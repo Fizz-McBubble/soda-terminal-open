@@ -30,7 +30,7 @@ describe('scanner Helper version and update policy', () => {
     { ...nativeIdentity, version: '2.2.0' },
     { ...nativeIdentity, version: '99.0.0' },
     { ...nativeIdentity, version: '2.3.0' },
-    { ...nativeIdentity, version: '2.4.5' },
+    { ...nativeIdentity, version: '2.4.6' },
     { ...nativeIdentity, version: ['2.3.9'] },
     { ...nativeIdentity, transport: 'node-compatibility' },
     { ...nativeIdentity, protocolVersion: 4 },
