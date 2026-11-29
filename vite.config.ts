@@ -326,7 +326,7 @@ export default defineConfig({
                   {
                     // Keep the Worker readiness handshake separate from the account graph.
                     name: 'worker-query-contract',
-                    test: /[/\\]src[/\\]application[/\\](?:calculationQueryContract|publicVersionIdentity)\.ts$/u,
+                    test: /[/\\]src[/\\](?:application[/\\](?:calculationQueryContract|publicVersionIdentity)|decision[/\\]boxDirectEvaluationRequired)\.ts$/u,
                     priority: 35,
                   },
                   // These data leaves have no runtime dependency on the account graph.

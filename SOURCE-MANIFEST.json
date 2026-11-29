@@ -2512,6 +2512,6 @@
     "tests/algorithm-quality/source-goal.test.mjs": "15bea49e049d2e3b1a96b898eb8a305a01875075fb2d2ea7468c044a2040ba41",
     "tests/algorithm-quality/team-search-audit.test.mjs": "1d30953fc7012c675818896a30bc8838bb682dca27105138efdb5866df528da3",
     "tsconfig.json": "4aec70435628e4bd86556908535d8ba6eb8e2653fbf6ecd941b8cc57cef6f8c5",
-    "vite.config.ts": "a43100e46f18c93aa0bc8a93b67dc1326b33480d7c90f5dd61573c3667578185"
+    "vite.config.ts": "77dd00ed58e7d7f9ac5c1f94679b9eaba6f4715c46aad2c20226209ba1be0a45"
   }
 }
