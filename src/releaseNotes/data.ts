@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    "id": "20261129-hugo-norma-rotation",
+    "date": "2026-11-29",
+    "title": "琉音、雨果、诺姆队升至毕业总榜第 183 名",
+    "scope": "队伍配装 · BOX 推荐与输出手法",
+    "changes": [
+      "同一套毕业十八盘下，这支队伍可以在六次失衡交接中打出八次决算。双场复算后，评分从 70 分升至 73 分，仍为 A 档；在 1,321 支默认队中从第 269 名升至第 183 名。",
+      "队伍详情更新了开场、交接、循环和爆发的说明，包括何时让雨果接连携，以及喧响蓄满时怎样衔接终结技和强化特殊技。"
+    ]
+  },
+  {
     "id": "20261128-offline-preparation-priority",
     "date": "2026-11-28",
     "title": "加快弱网开仓，恢复保存时的队伍玩法",

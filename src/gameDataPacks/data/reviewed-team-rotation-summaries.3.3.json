@@ -4031,14 +4031,14 @@
       "playId": "sha256:fd24e949a47bfc5eaf681adc7bd7f324f9ce68ab317ba27586424078fb8b0524",
       "memberIds": ["agent-dialyn", "agent-hugo", "agent-norma"],
       "primaryAgentId": "agent-hugo",
-      "opening": "琉音用普攻，换到诺姆用强化特殊技，换到琉音用普攻起手。",
-      "handoff": "接着雨果用连携技接强化特殊技。",
-      "loop": "雨果用强化特殊技，换到诺姆用普攻，循环中重复该段。",
-      "burst": "雨果用连携技接强化特殊技。",
+      "opening": "琉音和诺姆依次打完普攻四段。琉音接两段强化特殊技，再换诺姆打出穿甲弹。",
+      "handoff": "琉音或诺姆打出失衡时，让雨果接连携。若雨果先开终结技触发连携，可让琉音接招，再切回雨果。",
+      "loop": "失衡结束后，琉音用普攻和强化特殊技重新积累失衡值，诺姆穿插普攻和强化特殊技。",
+      "burst": "在失衡窗口用雨果的强化特殊技触发决算。喧响蓄满时，先用终结技决算，再用强化特殊技收尾。",
       "evidence": {
-        "axisSha256": "32598359c6d0b9cb81ba0f4c710e22a1a6f17315d8bcb769b99ec125deb6a62e",
-        "policySha256": "b7543ebed26549f1366a555c7a4b00cb6783770e39dff90431482af2afb5e3d6",
-        "productionReportSha256": "73edaecd58ff82e0b6f0c6a47223dea1914d5a6a496e97ef061a6a8fa3dc345b"
+        "axisSha256": "3ce434fe99a8f26cd9185e853872067107f1ba5be52ea9da24cdd88da5099472",
+        "policySha256": "8d622a8c9f0933fef930d5f53ddf2afae2ce80dfa10aaf35189c42aad377bc87",
+        "productionReportSha256": "8a165c9db9e0aee04f2ea017a4794131b144b039e367b6f34f9ce0da761a2045"
       }
     },
     {
