@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { Plugin } from 'vite'
+import { boxStartupNodeModule, projectBoxStartupIntrinsicReader } from './boxStartupNodeColumns'
 
 const dataFiles = new Map([
   [
@@ -45,7 +46,12 @@ export function packPreparedTemplates({
     return values.length < rows.length / 2 ? { values, ordinals } : { values: direct }
   })
 
-  const data = JSON.stringify({ metadata, keys, columns, rowCount: rows.length })
+  const data = JSON.stringify({
+    metadata,
+    keys,
+    columns,
+    rowCount: rows.length,
+  })
   return `const { metadata, keys, columns, rowCount } = JSON.parse(${JSON.stringify(data)});
 const templates = Array.from({ length: rowCount }, (_, row) =>
   Object.fromEntries(keys.map((key, index) => {
@@ -58,6 +64,8 @@ export default { ...metadata, templates };`
 
 export function boxStartupIndexAliases(): Plugin {
   let packedPreparedModule: string | null = null
+  const packedIntrinsicId = '\0soda-box-startup-intrinsic'
+  let intrinsicFile: string | undefined
   return {
     name: 'soda-box-startup-index-aliases',
     enforce: 'pre',
@@ -67,13 +75,24 @@ export function boxStartupIndexAliases(): Plugin {
       const pair = filename ? dataFiles.get(filename) : undefined
       if (!pair || source !== '../gameDataPacks/generated/' + pair[0]) return null
       const file = resolve(dirname(importer), '../gameDataPacks/generated', pair[1]!)
+      if (pair[1] === 'box-startup-intrinsic.v1.json') {
+        this.addWatchFile(file)
+        intrinsicFile = file
+        return packedIntrinsicId
+      }
       if (pair[1] !== 'box-startup-prepared.v1.json') return file
       this.addWatchFile(file)
       packedPreparedModule = packPreparedTemplates(JSON.parse(readFileSync(file, 'utf8')))
       return packedPreparedModule ? packedPreparedId : file
     },
     load(id) {
+      if (id === packedIntrinsicId && intrinsicFile)
+        return boxStartupNodeModule(readFileSync(intrinsicFile, 'utf8'))
       return id === packedPreparedId ? packedPreparedModule : null
+    },
+    transform(source, id) {
+      if (!id.replaceAll('\\', '/').endsWith('/decision/current31TeamIntrinsicIndex.ts')) return
+      return { code: projectBoxStartupIntrinsicReader(source), map: null }
     },
   }
 }

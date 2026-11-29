@@ -15,7 +15,7 @@ import { type CultivationPriorityInput } from './teamDecisionAuthority'
 import { isReviewedFallbackTeam } from './reviewedTeamRecommendationDisposition'
 import { currentReviewedTeamSourceDirections } from '../gameDataPacks/reviewedTeamSourceDirections'
 import { createTeamRecommendationPrerequisiteResolver } from './teamRecommendationPrerequisites'
-import { extractTeamStrengthMechanicFeatures } from './teamStrengthMechanicFeatures'
+import { extractTeamStrengthMechanicFeatures } from './boxDirectEvaluation'
 import { reviewedTeamAnalysis } from './reviewedTeamAnalysis'
 import {
   hasDefaultTeamRecommendationEvidence,

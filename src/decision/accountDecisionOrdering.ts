@@ -6,7 +6,7 @@ import type {
   CultivationPriorityResult,
 } from './teamDecisionAuthority'
 import { solveMemberDisjointPortfolio } from './memberDisjointPortfolio'
-import { reviewedTeamPreferences } from './reviewedTeamPreferences'
+import { boxGuidePreferenceFacts } from './boxGuidePreferenceFacts'
 import { resolveSourcePreferenceOrder } from './sourcePreferenceOrder'
 import { resolveReviewedCurrentTeamPreferences } from './reviewedTeamAnalysis'
 import { currentReviewedTeamSourceDirections } from '../gameDataPacks/reviewedTeamSourceDirections'
@@ -143,12 +143,12 @@ export function resolveComparableTeamCandidates<T>(
     const keyOf = (item: T) =>
       current31ProductionPartialOrderVariantKey({ memberIds: members(item), bangbooId: null }) ?? ''
     const relations: Array<readonly [string, string]> = [
-      ...reviewedTeamPreferences.acceptedFacts,
-      ...genericPreferences,
-    ].map((fact) => [
-      [...fact.preferredMemberIds].sort().join('|'),
-      [...fact.alternativeMemberIds].sort().join('|'),
-    ])
+      ...boxGuidePreferenceFacts.preferredPairs,
+      ...genericPreferences.map((fact) => [
+        [...fact.preferredMemberIds].sort().join('|'),
+        [...fact.alternativeMemberIds].sort().join('|'),
+      ] as const),
+    ]
     // Retain the already-adjudicated Gold relations without turning their
     // predecessor counts into global scores. Both source families are checked
     // together so a cross-source cycle cannot be resolved by execution order.

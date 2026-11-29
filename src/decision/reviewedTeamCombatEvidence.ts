@@ -1,46 +1,4 @@
-import performance323 from '../gameDataPacks/data/reviewed-team-performance.3.2.3.json'
-import performance31 from '../gameDataPacks/data/reviewed-team-performance.3.1.json'
-import { currentBangbooNumericCatalog } from '../gameDataPacks/currentBangbooNumericCatalog'
-
-const formationKey = (ids: readonly string[]) => [...ids].sort().join('|')
-const bangbooById = new Map(currentBangbooNumericCatalog.items.map((item) => [item.stableId, item]))
-
-type PerformanceData = typeof performance323 | typeof performance31
-
-function extractRecordsFromPerformance(perf: PerformanceData, memberIds: readonly string[]) {
-  const target = perf.targetTrios.find(
-    (row) => formationKey(row.stableMemberIds) === formationKey(memberIds),
-  )
-  if (!target) return null
-
-  const sourceMembers = formationKey(Object.values(target.sourceSlugByStableMemberId))
-  const records = perf.sources.flatMap((source) =>
-    source.observations.flatMap((row) => {
-      if (row.targetTrioId !== target.id || formationKey(row.characterSlugs) !== sourceMembers)
-        return []
-      const observedBangboo = bangbooById.get(`bangboo-${row.bangbooSlug}`)
-      return [
-        {
-          context: `${source.phase === 'shiyu_defense' ? '式舆防卫战' : '危局强袭'} ${source.partition}`,
-          bangbooId: observedBangboo?.stableId ?? null,
-          bangbooName: observedBangboo?.playerName ?? '未公布',
-          // Zero includes unpublished/suppressed results. It is not evidence
-          // that no player used this team at that investment.
-          hasM0: row.avgRoundM0 > 0,
-          hasM1: row.avgRoundM1 > 0,
-          m0Value: row.avgRoundM0 > 0 ? row.avgRoundM0 : null,
-          m1Value: row.avgRoundM1 > 0 ? row.avgRoundM1 : null,
-          metric: source.metric,
-          sourceUrl: source.url,
-          appearanceRank: 'rank' in row ? row.rank : null,
-          appRatePercent: row.appRate,
-        },
-      ]
-    }),
-  )
-
-  return { target, records, checkedAt: perf.checkedAt, gameVersion: perf.gameVersion }
-}
+import { boxHistoricalTeamFacts } from './boxHistoricalTeamFacts'
 
 export type ReviewedTeamCombatEvidenceOptions = {
   preferredVersion?: '3.2.3' | '3.1.3'
@@ -56,31 +14,30 @@ export function reviewedTeamCombatEvidence(
 ) {
   if (memberIds.length !== 3 || new Set(memberIds).size !== 3) return null
 
-  const preferred = options?.preferredVersion ?? '3.2.3'
-
-  let extracted: ReturnType<typeof extractRecordsFromPerformance>
-  let activeVersion: typeof preferred
-
-  if (preferred === '3.1.3') {
-    extracted = extractRecordsFromPerformance(performance31, memberIds)
-    activeVersion = '3.1.3'
-  } else {
-    // 3.2.3 prioritized
-    extracted = extractRecordsFromPerformance(performance323, memberIds)
-    activeVersion = '3.2.3'
-    // Fall back to 3.1.3 if not found in 3.2.3, preserving 3.1.3 without pretending to be current
-    if (!extracted) {
-      extracted = extractRecordsFromPerformance(performance31, memberIds)
-      if (extracted) {
-        activeVersion = '3.1.3'
-      }
+  const key = [...memberIds].sort().join('|')
+  const { combat } = boxHistoricalTeamFacts
+  const activeVersion =
+    options?.preferredVersion !== '3.1.3' && Object.hasOwn(combat['3.2.3'].teams, key)
+      ? '3.2.3'
+      : '3.1.3'
+  const { checkedAt, sources, teams } = combat[activeVersion]
+  if (!Object.hasOwn(teams, key)) return null
+  const records = teams[key].map(([source, bangboo, m0, m1, appearanceRank, appRatePercent]) => {
+    const observed = boxHistoricalTeamFacts.bangbooCatalog[bangboo]
+    return {
+      context: sources[source].context,
+      bangbooId: observed?.stableId ?? null,
+      bangbooName: observed?.playerName ?? '未公布',
+      hasM0: m0 > 0,
+      hasM1: m1 > 0,
+      m0Value: m0 > 0 ? m0 : null,
+      m1Value: m1 > 0 ? m1 : null,
+      metric: structuredClone(sources[source].metric),
+      sourceUrl: sources[source].sourceUrl,
+      appearanceRank,
+      appRatePercent,
     }
-  }
-
-  // Absence from this bounded corpus is not absence from all public data.
-  if (!extracted) return null
-
-  const { records, checkedAt } = extracted
+  })
   const selected = records.filter((row) => row.bangbooId === bangbooId)
   const selectedStatus = !bangbooId
     ? ('unselected' as const)

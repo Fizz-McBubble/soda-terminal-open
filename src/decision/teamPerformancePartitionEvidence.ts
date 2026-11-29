@@ -28,8 +28,8 @@ const exactKey = (ids: readonly unknown[]) =>
 
 /** Build a snapshot once, then resolve a pair in O(number of partitions).
  * No mode/version pooling, implicit M1 fallback, or synthetic confidence weight. */
-export function createPerformancePartitionEvidenceIndex(datasets: readonly PerformanceInput[]) {
-  const partitions = datasets.flatMap((input) => {
+export function compilePerformancePartitions(datasets: readonly PerformanceInput[]) {
+  return datasets.flatMap((input) => {
     const targets = new Map<string, PerformanceInput['targetTrios'][number]>()
     const ambiguous = new Set<string>()
     for (const target of input.targetTrios) {
@@ -77,11 +77,20 @@ export function createPerformancePartitionEvidenceIndex(datasets: readonly Perfo
           partition: source.partition ?? null,
           evidenceVersion: input.gameVersion ?? null,
           metric: structuredClone(metric),
-          values,
+          values: Object.fromEntries(values),
         },
       ]
     })
   })
+}
+
+export function createPerformancePartitionEvidenceIndex(datasets: readonly PerformanceInput[]) {
+  return readPerformancePartitions(compilePerformancePartitions(datasets))
+}
+
+export function readPerformancePartitions(
+  partitions: ReturnType<typeof compilePerformancePartitions>,
+) {
   return {
     sourcePartitionCount: partitions.length,
     review(strongerIds: readonly string[], weakerIds: readonly string[]) {
@@ -91,8 +100,8 @@ export function createPerformancePartitionEvidenceIndex(datasets: readonly Perfo
       const comparisons = !validIdentity
         ? []
         : partitions.flatMap((partition) => {
-            const a = partition.values.get(strongerKey!),
-              b = partition.values.get(weakerKey!)
+            const a = partition.values[strongerKey!],
+              b = partition.values[weakerKey!]
             if (a == null || b == null) return []
             const direction =
               a === b

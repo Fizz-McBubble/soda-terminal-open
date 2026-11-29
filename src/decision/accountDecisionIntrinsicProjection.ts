@@ -3,17 +3,17 @@ import type { AccountRoster } from '../assault/types'
 import type { TeamPortfolioPreference } from '../accounts/teamPortfolioPreference'
 import type { AccountBuildResult } from '../optimizer/optimizeAccountBuilds'
 import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'
-import { inspectCurrent31FormationMechanicState } from '../teamEngine/current31FormationMechanicAudit'
+import { inspectCurrent31FormationMechanicState } from './boxDirectEvaluation'
 import { stableContentHash } from '../gameDataPacks/types'
-import { evaluateCurrent31TeamRating } from './current31TeamRating'
-import { projectCurrent31TeamStrength } from './current31TeamStrengthCalibration'
+import { evaluateCurrent31TeamRating } from './boxDirectEvaluation'
+import { projectCurrent31TeamStrength } from './boxDirectEvaluation'
 import type { TeamRatingResult } from './teamDecisionAuthority'
 import { teamDecisionAuthorityContractId } from './teamDecisionAuthority'
 import {
   evaluateTeamRating,
   extractTeamFeatureVector,
   projectAgentRulesToTeamFeatureSignals,
-} from './teamRatingEvaluator'
+} from './boxDirectEvaluation'
 import {
   createAccountBandContext,
   deriveAccountBands,

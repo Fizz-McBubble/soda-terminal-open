@@ -1,7 +1,7 @@
 import { buildBoxNumericDecision, type BoxNumericDecision } from '../calculation/boxNumericDecision'
 import { applyCurrentTeamDpsAuthorityCalibration } from '../calculation/currentTeamDpsAuthorityCalibration'
 import type { TeamEngineResult } from '../teamEngine/contracts'
-import { currentCapabilityGapMatrix } from '../gameDataPacks/currentCapabilityGapMatrix'
+import { planningDpsReadyAgentIds } from './accountDecisionStaticAuthority'
 import { commonForbiddenClaims } from './accountDecisionClaimBoundaries'
 import type { AccountDecisionFingerprint } from './accountDecisionFingerprint'
 import type { DecisionClaim } from './accountDecisionService'
@@ -86,10 +86,8 @@ export function projectAccountBoxPlanning(input: {
   return { decision: boundedDecision, claim }
 }
 
+const readyAgentIds: ReadonlySet<string> = new Set(planningDpsReadyAgentIds)
+
 export function planningDpsReadyOwnedAgentIds(ownedAgentIds: readonly string[]) {
-  return ownedAgentIds.filter(
-    (agentId) =>
-      currentCapabilityGapMatrix.rows.find((row) => row.stableId === agentId)?.calculation
-        .status === 'ready',
-  )
+  return ownedAgentIds.filter((agentId) => readyAgentIds.has(agentId))
 }

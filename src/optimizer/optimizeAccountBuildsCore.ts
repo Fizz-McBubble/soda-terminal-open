@@ -16,10 +16,9 @@ import type { AgentDiscProfile } from '../assault/engine'
 import { optimizeBuild, allowedSetCountPatterns, type CandidatePanelInput } from './optimizeBuild'
 import { currentAgentDirectory } from '../assault/catalog'
 import { driveDiscImportSetIdentities } from '../data/gameData'
-import {
-  teamAssignmentObjectivePolicy,
-  type TeamAssignmentObjective,
-} from './selectTeamObjectiveAssignment'
+import type { TeamAssignmentObjective } from './selectTeamObjectiveAssignment'
+import { accountOptimizerInputHash } from './accountOptimizerInputHash'
+export { accountOptimizerInputHash } from './accountOptimizerInputHash'
 import type { TeamSearchEvidence } from './searchTeamAssignments'
 import { isAllowedMainStat } from './buildKnowledge'
 
@@ -66,28 +65,6 @@ export function createAccountCandidateGenerationCache(
     entries: new Map(),
     effectiveCritProjectionCache: new Map(),
   }
-}
-
-export function accountOptimizerInputHash(
-  profiles: AgentDiscProfile[],
-  options: AccountOptimizerOptions = {},
-) {
-  return contentHash({
-    discScoring: actualDiscScoreVersion,
-    allocationPolicy: teamAssignmentObjectivePolicy,
-    profiles,
-    // Priority is an ordered cultivation queue, not a set. Preserve the player's
-    // first-to-last intent in the reproducibility boundary and explanation hash.
-    priorityAgentIds: [...(options.priorityAgentIds ?? [])],
-    fixedDiscByAgent: Object.fromEntries(Object.entries(options.fixedDiscByAgent ?? {}).sort()),
-    excludedDiscIds: [...(options.excludedDiscIds ?? [])].sort(),
-    allowLocked: options.allowLocked ?? true,
-    panelInputsByAgent: options.panelInputsByAgent,
-    effectiveCritObjectivesByAgent: options.effectiveCritObjectivesByAgent,
-    ...(options.teamAssignmentObjective
-      ? { teamAssignmentObjective: options.teamAssignmentObjective.fingerprint }
-      : {}),
-  })
 }
 
 function cachedCandidates(

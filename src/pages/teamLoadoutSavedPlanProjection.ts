@@ -26,7 +26,7 @@ import {
 } from './savedTeamDiscCompletion'
 import { teamOverviewBangbooSuggestions } from './teamOverviewBangbooSuggestions'
 import { resolveReviewedTeamOutputModule } from '../gameDataPacks/reviewedTeamOutputModuleEvidence'
-import { resolveTeamMechanismDirection } from '../decision/teamMechanismDirection'
+import { resolveTeamMechanismDirection } from '../decision/boxDirectEvaluation'
 import { canonicalTeamPlayIdentity } from '../domain/teamPlayMechanismContract'
 import type { FiniteTeamPlay } from '../domain/finiteTeamPlayContract'
 

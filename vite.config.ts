@@ -1,3 +1,4 @@
+import { boxWorkerStaticAuthority } from './build/boxWorkerStaticAuthority'
 import reviewed32MediaUrls from './src/assets/reviewed32-media-urls.json'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { existsSync, readFileSync } from 'node:fs'
@@ -197,6 +198,37 @@ function officialCatalogCachePlugin(): Plugin {
 }
 
 // https://vite.dev/config/
+function workerSourcePlugins(): Plugin[] {
+  return [
+  communityConsumerPolicySourceHashes(),
+  workerRuntimePayloadSlimming(),
+  ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
+    ? [
+        boxStartupIndexAliases(),
+        {
+          name: 'soda-community-worker-local-team-view',
+          enforce: 'pre' as const,
+          resolveId(source: string) {
+            if (
+              source === './teamLoadoutDecisionViewModel' ||
+              source === '../teamLoadoutDecisionViewModel'
+            ) {
+              // This Worker already owns the local team projection. A top-level
+              // dynamic import of its own grouped dependencies would deadlock.
+              return fileURLToPath(
+                new URL('./src/pages/teamLoadoutDecisionViewModelLocal.ts', import.meta.url),
+              )
+            }
+            return null
+          },
+        },
+        communitySourceProjectionPlugin(),
+        catalogCodeSplitting(projectCommunitySourceText),
+      ]
+    : []),
+]
+}
+
 export default defineConfig({
   cacheDir: `${derivedStorageRoot}/vite/cache`,
   resolve: {
@@ -266,34 +298,10 @@ export default defineConfig({
     format: process.env.VITE_SODA_PUBLIC_BUILD === 'true' ? 'iife' : 'es',
     // Vite builds worker modules with a separate plugin container. Apply the same source
     // projection there or large guide catalogs can bypass the public locator scrub.
-    plugins: () => [
-      communityConsumerPolicySourceHashes(),
-      workerRuntimePayloadSlimming(),
-      ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
-        ? [
-            boxStartupIndexAliases(),
-            {
-              name: 'soda-community-worker-local-team-view',
-              enforce: 'pre' as const,
-              resolveId(source: string) {
-                if (
-                  source === './teamLoadoutDecisionViewModel' ||
-                  source === '../teamLoadoutDecisionViewModel'
-                ) {
-                  // This Worker already owns the local team projection. A top-level
-                  // dynamic import of its own grouped dependencies would deadlock.
-                  return fileURLToPath(
-                    new URL('./src/pages/teamLoadoutDecisionViewModelLocal.ts', import.meta.url),
-                  )
-                }
-                return null
-              },
-            },
-            communitySourceProjectionPlugin(),
-            catalogCodeSplitting(projectCommunitySourceText),
-          ]
-        : []),
-    ],
+    plugins: () =>
+      process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
+        ? [...workerSourcePlugins(), boxWorkerStaticAuthority(workerSourcePlugins)]
+        : workerSourcePlugins(),
     rolldownOptions:
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
         ? {

@@ -14,7 +14,7 @@ import {
   genericPlayClassificationBasis,
   type GenericRankingIntrinsicBinding,
 } from './teamGenericPlayBinding'
-import { teamStrengthMechanicDataFingerprint } from './teamStrengthMechanicFeatures'
+import { teamStrengthMechanicDataFingerprint } from './boxRankingStaticIdentity'
 import {
   genericRankingBands,
   genericRankingConfidences,

@@ -36,7 +36,7 @@ import {
 import { projectTargetTeamValueBenchmark } from '../decision/targetTeamValueBenchmark'
 import { projectTargetTeamExecution } from '../decision/teamExecutionProjection'
 import type { AccountLoadout } from '../optimizer/optimizeAccountBuilds'
-import { projectPrivateTeamExecution } from '../pages/privateTeamLoadoutPresentationProducer'
+import { projectPrivateTeamExecution } from '../pages/privateTeamExecutionPresentationProducer'
 import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'
 import { type AccountDecisionRun, type CalculationQueryClient } from './calculationQueryContract'
 import { resolvePlayerConfirmedTargetTeamQuery } from './localTargetTeamPlayerSelection'
@@ -92,7 +92,12 @@ export function createLocalTargetTeamFitQuery({
       const solveWarehouse = savedReplay?.warehouse ?? run.input.warehouse
       query = preparedRequest.query
       if (query.standardReferenceFitFingerprint32 !== undefined)
-        return applyCachedStandardReferenceUpdate32({ query, run, teamFits, standardInputs })
+        return applyCachedStandardReferenceUpdate32({
+          query,
+          run,
+          teamFits,
+          standardInputs,
+        })
       let declaredEventGoal32: DeclaredEventGoal32 | undefined
       let declaredEventReferenceAssignments: readonly AccountLoadout[] | undefined
       if (query.declaredEventComparison32) {
@@ -177,7 +182,10 @@ export function createLocalTargetTeamFitQuery({
           candidateId: query.candidateId,
           memberIds,
           ownedAgentIds,
-          ...targetTeamBuildDirectionConditions({ memberIds, roster: solveWarehouse.roster }),
+          ...targetTeamBuildDirectionConditions({
+            memberIds,
+            roster: solveWarehouse.roster,
+          }),
         })
         const fitInput = {
           warehouse: solveWarehouse,
@@ -279,7 +287,9 @@ export function createLocalTargetTeamFitQuery({
         (authorityCandidate && !authorityDirection) || unboundAuthorityForDirectCandidate,
       )
       const candidate = authorityDirection ?? authorityCandidate ?? directEngineCandidate!
-      const recommendedBangboo = recommendedTargetBangbooDefault({ memberIds: candidate.memberIds })
+      const recommendedBangboo = recommendedTargetBangbooDefault({
+        memberIds: candidate.memberIds,
+      })
       if (
         !recommendedBangboo &&
         ((authorityCandidate && !authorityDirection && !query.equipmentParameters?.bangbooId) ||
@@ -371,7 +381,9 @@ export function createLocalTargetTeamFitQuery({
         ? selectPlayerConfirmableTargetBangbooSelection({
             ...sourceBangbooInput,
             bangbooId: automaticBangboo.bangbooId,
-            bangbooStarsById: { [automaticBangboo.bangbooId]: automaticBangboo.defaultStars },
+            bangbooStarsById: {
+              [automaticBangboo.bangbooId]: automaticBangboo.defaultStars,
+            },
           })
         : selectedAuthorOption ||
             requiresPlayerBangbooConfirmation ||
@@ -383,7 +395,9 @@ export function createLocalTargetTeamFitQuery({
                 engineCandidate: sourceEngineCandidate,
                 roster: run.input.warehouse.roster,
                 bangbooId: query.equipmentParameters.bangbooId,
-                bangbooStarsById: { [selectedBangbooId]: requestedBangbooStar! },
+                bangbooStarsById: {
+                  [selectedBangbooId]: requestedBangbooStar!,
+                },
               })
             : (() => {
                 throw new Error('这只邦布暂不能用于当前队伍，请重新选择。')
@@ -541,7 +555,9 @@ export function createLocalTargetTeamFitQuery({
           ...fit,
           ...(standardReference ? { standardReference32: standardReference.result } : {}),
           ...(query.standardReference32
-            ? { standardReferenceRequest32: structuredClone(query.standardReference32) }
+            ? {
+                standardReferenceRequest32: structuredClone(query.standardReference32),
+              }
             : {}),
           portfolioContinuationEligible: isAdoptedPortfolioTeam(fit.memberIds),
           effectiveEquipmentParameters,

@@ -1,4 +1,4 @@
-import { projectDevelopmentDirectorySourceTargets } from './developmentDirectorySourceTargets'
+import type { projectDevelopmentDirectorySourceTargets } from './developmentDirectorySourceTargets'
 import { projectAgentDecisionSummary } from './accountDecisionProjections'
 import { accountDecisionNextAction, type AccountDecisionWorld } from './accountDecisionWorldModel'
 import type { AccountDecisionRun } from './calculationQueryContract'
@@ -10,6 +10,7 @@ type ReadyWorld = Extract<AccountDecisionWorld, { status: 'current' | 'stale' }>
 /** Private Query output; the browser receives only serializable display decisions. */
 export function projectDevelopmentDirectoryQuery(
   run: AccountDecisionRun,
+  projectTargets?: typeof projectDevelopmentDirectorySourceTargets,
 ): DevelopmentDirectoryProjection {
   const world = (status: 'current' | 'stale'): ReadyWorld => ({
     status,
@@ -39,13 +40,14 @@ export function projectDevelopmentDirectoryQuery(
     runId: run.runId,
     accountId: run.input.warehouse.accountId ?? '',
     inputFingerprint: run.snapshot.fingerprint.inputHash,
+    ...(projectTargets ? {} : { sourceTargetsDeferred: true as const }),
     decisions: run.input.warehouse.roster.agents
       .filter((record) => record.owned && eligibleIds.has(record.agentId))
       .map((record) => {
         const agentId = record.agentId
         const projection = projectAgentDecisionSummary(current, agentId)
         return {
-          ...projectDevelopmentDirectorySourceTargets(record),
+          ...(projectTargets ? projectTargets(record) : { agentId, skills: [] }),
           current: { status: projection.status, summary: projection.summary },
           staleSummary: projectAgentDecisionSummary(stale, agentId).summary,
           authority: projection.authorityRecommendation

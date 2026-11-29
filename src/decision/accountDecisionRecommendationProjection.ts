@@ -3,7 +3,7 @@ import {
   teamDecisionAuthorityContractId,
   type CultivationPriorityInput,
 } from './teamDecisionAuthority'
-import { evaluateCurrent31TeamRating } from './current31TeamRating'
+import { evaluateCurrent31TeamRating } from './boxDirectEvaluation'
 import { reviewedTeamCombatEvidence } from './reviewedTeamCombatEvidence'
 import { teamBangbooActivationAlternatives } from './teamBangbooActivationAlternatives'
 import { reviewedAuthorComparisonMembership32 } from './reviewedAuthorComparisonMembership32'
@@ -16,7 +16,7 @@ import {
 import { createPriorityResult, marginalGain } from './accountCultivationPriority'
 import type { createAccountTeamIndexReader } from './accountTeamIndexReader'
 import { projectGenericTeamRating } from './teamGenericRankingMethod'
-import { resolveTeamMechanismDirection } from './teamMechanismDirection'
+import { resolveTeamMechanismDirection } from './boxDirectEvaluation'
 import {
   currentGenericTeamRankingStatus,
   lookupCurrentGenericTeamRankingForPlay,

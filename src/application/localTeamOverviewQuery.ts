@@ -5,8 +5,6 @@ import {
   type CalculationQueryClient,
   type TargetTeamWarehouseFitQueryResult,
 } from './calculationQueryContract'
-import { prepareRemainingBox } from './remainingBox'
-import { loadBoxOverviewSelection } from './boxAdmissionQueryProjection'
 
 export function createLocalTeamOverviewQuery(
   runs: ReadonlyMap<string, AccountDecisionRun>,
@@ -35,6 +33,7 @@ export function createLocalTeamOverviewQuery(
         throw new Error('原队伍分析已失效，请重新分析剩余队伍。')
       if (source.input.warehouse.accountId !== run.input.warehouse.accountId)
         throw new Error('当前账户已切换，请重新分析。')
+      const { prepareRemainingBox } = await import('./remainingBox')
       const prepared = prepareRemainingBox(source.input, query.reservedPlanIds ?? [])
       if (
         buildAccountDecisionInputFingerprint(prepared.input).inputHash !==
@@ -42,11 +41,15 @@ export function createLocalTeamOverviewQuery(
       )
         throw new Error('保留队伍或剩余仓库已变化，请重新分析。')
     }
-    return projectPrivateTeamOverview(
-      loadBoxOverviewSelection(run, query.selection, query.fitCandidateIds),
-      query.context,
-      source,
-      fits,
-    )
+    let selectedRun = run
+    if (
+      query.selection?.text.trim() ||
+      query.selection?.includeReference ||
+      query.fitCandidateIds?.length
+    ) {
+      const { loadBoxOverviewSelection } = await import('./boxAdmissionQueryProjection')
+      selectedRun = loadBoxOverviewSelection(run, query.selection, query.fitCandidateIds)
+    }
+    return projectPrivateTeamOverview(selectedRun, query.context, source, fits)
   }
 }

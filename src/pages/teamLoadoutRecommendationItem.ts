@@ -11,10 +11,10 @@ import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { reviewedTeamCombatEvidence } from '../decision/reviewedTeamCombatEvidence'
 import { teamOverviewBangbooSuggestions } from './teamOverviewBangbooSuggestions'
 import { isReviewedFallbackTeam } from '../decision/reviewedTeamRecommendationDisposition'
-import { reviewedTeamPreferences } from '../decision/reviewedTeamPreferences'
+import { boxGuidePreferenceFacts } from '../decision/boxGuidePreferenceFacts'
 import { resolveReviewedTeamOutputModule } from '../gameDataPacks/reviewedTeamOutputModuleEvidence'
 import { lookupCurrentGenericTeamRankingForPlay } from '../decision/teamGenericRanking'
-import { resolveTeamMechanismDirection } from '../decision/teamMechanismDirection'
+import { resolveTeamMechanismDirection } from '../decision/boxDirectEvaluation'
 
 /** Returning from a fit shows the actual scheme choice without changing its source rating. */
 export function targetFitBangbooPresentation(
@@ -174,10 +174,9 @@ export function recommendationItem(
       : (authority?.candidateId ?? recommendation.candidateId)
   const hardPreference = decision.portfolioInput.preference
   const memberKey = [...recommendation.memberIds].sort().join('|')
-  const preferredOverMemberKeys = reviewedTeamPreferences
-    .forTeam(recommendation.memberIds)
-    .filter((fact) => [...fact.preferredMemberIds].sort().join('|') === memberKey)
-    .map((fact) => [...fact.alternativeMemberIds].sort().join('|'))
+  const preferredOverMemberKeys = boxGuidePreferenceFacts.preferredPairs
+    .filter(([preferred]) => preferred === memberKey)
+    .map(([, alternative]) => alternative)
   const hardPreferenceSatisfied =
     hardPreference.fixedAgentIds.every((agentId) => recommendation.memberIds.includes(agentId)) &&
     hardPreference.fixedBangbooIds.every((bangbooId) => schemeBangbooId === bangbooId) &&

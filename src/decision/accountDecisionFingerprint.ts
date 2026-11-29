@@ -1,53 +1,21 @@
+import {
+  bundledDecisionHashes,
+  decisionModelPolicyFacts,
+  savedTeamSolutionCalculationAuthorityFacts,
+} from './accountDecisionStaticAuthority'
+export { savedTeamSolutionCalculationAuthorityFacts } from './accountDecisionStaticAuthority'
 import type { CoreWarehouse } from '../accounts/coreFlow'
-import { valueBenchmarkEvidencePolicy } from '../calculation/valueBenchmarkEvidence'
-import { currentFormulaMechanicContractHash } from '../calculation/currentFormulaMechanicContracts'
-import { currentWEnginePersonalPlanningEffectVersion } from '../calculation/currentWEnginePersonalPlanningEffects'
-import { teamAssignmentObjectivePolicy } from '../optimizer/selectTeamObjectiveAssignment'
 import type { AgentDiscProfile } from '../assault/engine'
 import { contentHash } from '../evaluation/contentHash'
-import { currentDataAuthorityProjection } from '../gameDataPacks/currentDataAuthorityProjection'
 import { rosterFingerprintFacts } from '../application/publicRosterFingerprintFacts'
-import { getCandidateWarehouseProfiles } from '../optimizer/candidateWarehouseSolver'
-import { accountOptimizerInputHash } from '../optimizer/optimizeAccountBuilds'
-import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'
+import { getBoxDecisionWarehouseProfiles } from './boxDecisionWarehouseProfiles'
+import { accountOptimizerInputHash } from '../optimizer/accountOptimizerInputHash'
 import type { BuildAccountDecisionInput } from './accountDecisionService'
-import { current31TeamStrengthCalibrationBoundary } from './current31TeamStrengthCalibration'
-import { current31TeamStrengthProductReadiness } from './current31TeamStrengthProductGate'
-import { teamRatingDecisionTable } from './teamRatingEvaluator'
-import { portfolioSelectionPolicy } from '../optimizer/multiTeamCoordinator'
-import { candidateSetPlanPolicyVersion } from '../gameDataPacks/candidateSetPlanPolicy'
-import { defaultTeamRecommendationPolicyIdentity } from './defaultTeamRecommendationPolicyIdentity'
-import {
-  warehouseAnalysisRuleVersion,
-  warehouseUsePolicyVersion,
-} from '../warehouse/warehousePolicyVersion'
-import {
-  absoluteDiscRetentionCatalogHash,
-  absoluteDiscRetentionPolicy,
-} from '../warehouse/absoluteDiscRetentionCatalog'
 
 export const accountDecisionFingerprintContract = 'soda-account-decision-fingerprint/v4' as const
 
 export function accountDecisionModelHashForEvidencePolicy(evidencePolicy: string) {
-  return contentHash({
-    mechanicDecisionTable: teamRatingDecisionTable,
-    defaultTeamRecommendationPolicyIdentity,
-    teamStrengthCalibration: current31TeamStrengthCalibrationBoundary,
-    variantBangbooRecommendation: current31VariantBangbooRecommendationSet,
-    normalizedBangbooBinding: 'scheme-parameter-adapter-v1',
-    driveDiscFourPiecePolicy: 'disc-fixed-event-passives-r1',
-    equipmentFormulaContract: currentFormulaMechanicContractHash,
-    personalWEngineEffectVersion: currentWEnginePersonalPlanningEffectVersion,
-    valueBenchmarkEvidencePolicy: evidencePolicy,
-    teamAssignmentObjectivePolicy,
-    candidateSetPlanPolicyVersion,
-    warehouseUsePolicyVersion,
-    warehouseAnalysisRuleVersion,
-    absoluteDiscRetentionCatalogHash,
-    absoluteDiscRetentionPolicy,
-    teamStrengthProductGate: current31TeamStrengthProductReadiness,
-    portfolioSelectionPolicy,
-  })
+  return contentHash({ ...decisionModelPolicyFacts, valueBenchmarkEvidencePolicy: evidencePolicy })
 }
 
 export type AccountDecisionFingerprint = {
@@ -69,34 +37,11 @@ export type AccountDecisionFingerprint = {
   }
 }
 
-/**
- * A saved team solution needs account facts, its exact build intent, and calculation authorities.
- * Global BOX review/candidate changes still refresh discovery, but must not invalidate an
- * unrelated saved solution whose own build intent and calculation inputs are unchanged.
- */
-export const savedTeamSolutionCalculationAuthorityFacts = Object.freeze({
-  contract: 'soda-saved-team-calculation-authority/v1',
-  currentVersion: currentDataAuthorityProjection.currentVersion,
-  versionGate: currentDataAuthorityProjection.versionGate,
-  verifiedIncrementalCalculation: currentDataAuthorityProjection.verifiedIncrementalCalculation,
-  staticPlanningCalculation: currentDataAuthorityProjection.staticPlanningCalculation,
-})
-
 function sortedRecord(input: Readonly<Record<string, unknown>>) {
   return Object.fromEntries(
     Object.entries(input).sort(([left], [right]) => left.localeCompare(right)),
   )
 }
-
-function hashBundledDecisionInputs() {
-  return {
-    dataAuthorityHash: contentHash(currentDataAuthorityProjection),
-    teamEnginePackHash: contentHash(current31TeamEngineD1Pack),
-    decisionModelHash: accountDecisionModelHashForEvidencePolicy(valueBenchmarkEvidencePolicy),
-  }
-}
-
-let bundledDecisionHashes: ReturnType<typeof hashBundledDecisionInputs> | undefined
 
 export function resolveDecisionProfiles(
   warehouse: CoreWarehouse,
@@ -108,7 +53,7 @@ export function resolveDecisionProfiles(
     .sort((left, right) => left.localeCompare(right))
   const profiles =
     suppliedProfiles ??
-    getCandidateWarehouseProfiles(ownedAgentIds, [
+    getBoxDecisionWarehouseProfiles(ownedAgentIds, [
       ...new Set(warehouse.discs.map((disc) => disc.setId)),
     ])
   return { ownedAgentIds, profiles }
@@ -128,9 +73,8 @@ export function buildAccountDecisionInputFingerprint({
 }: BuildAccountDecisionInput): AccountDecisionFingerprint {
   if (!warehouse.accountId) throw new Error('决策指纹只接受具名活动账户，不能回退到旧表。')
   const { profiles } = resolveDecisionProfiles(warehouse, suppliedProfiles)
-  const bundled = (bundledDecisionHashes ??= hashBundledDecisionInputs())
   const components = {
-    dataAuthorityHash: bundled.dataAuthorityHash,
+    dataAuthorityHash: bundledDecisionHashes.dataAuthorityHash,
     accountHash: contentHash({ accountId: warehouse.accountId }),
     warehouseHash: contentHash(
       [...warehouse.discs].sort((left, right) => left.id.localeCompare(right.id)),
@@ -157,10 +101,10 @@ export function buildAccountDecisionInputFingerprint({
       [...profiles].sort((left, right) => left.agentId.localeCompare(right.agentId)),
     ),
     optimizerOptionsHash: accountOptimizerInputHash(profiles, optimizerOptions),
-    teamEnginePackHash: bundled.teamEnginePackHash,
+    teamEnginePackHash: bundledDecisionHashes.teamEnginePackHash,
     planningEvaluationHash: contentHash(planningDpsEvaluations),
     planningAuthorityHash: contentHash(sortedRecord(planningCandidateAuthorities)),
-    decisionModelHash: bundled.decisionModelHash,
+    decisionModelHash: bundledDecisionHashes.decisionModelHash,
   }
   return {
     contract: accountDecisionFingerprintContract,
@@ -183,4 +127,3 @@ export function buildSavedTeamSolutionInputComponents(input: BuildAccountDecisio
     planningAuthorityHash: components.planningAuthorityHash,
   }
 }
-import { current31VariantBangbooRecommendationSet } from './current31VariantBangbooRecommendation'

@@ -1,3 +1,4 @@
+import { projectPrivateTeamExecution } from './privateTeamExecutionPresentationProducer'
 import { describe, expect, it } from 'vitest'
 import { loadCoreWarehouse } from '../accounts/coreFlow'
 import { listAccountPlanningDrafts } from '../accounts/planningDrafts'
@@ -9,10 +10,7 @@ import {
   acceptTeamExecutionPresentation,
   acceptTeamOverviewPresentation,
 } from './teamLoadoutPresentationDto'
-import {
-  projectPrivateTeamExecution,
-  projectPrivateTeamOverview,
-} from './privateTeamLoadoutPresentationProducer'
+import { projectPrivateTeamOverview } from './privateTeamLoadoutPresentationProducer'
 import { resolveTargetTeamFitEntry } from './teamTargetFitEntry'
 import {
   buildTeamLoadoutOverviewModel,
@@ -46,7 +44,11 @@ describe('private team presentation Query result', () => {
         ...remainingIds,
       ])
       request.input.warehouse.roster.bangboos = request.input.warehouse.roster.bangboos.map(
-        (bangboo) => ({ ...bangboo, owned: true, stars: 5 }),
+        (bangboo) => ({
+          ...bangboo,
+          owned: true,
+          stars: 5,
+        }),
       )
       request.input.warehouse.discs = [...reservedIds, ...remainingIds].flatMap((agentId) =>
         Array.from({ length: 6 }, (_, index) => ({
@@ -86,7 +88,11 @@ describe('private team presentation Query result', () => {
           kind: 'team',
           name: `保留队伍 ${index + 1}`,
           state: 'saved',
-          selection: { agentIds, bangbooId: authority.bangbooId, scenario: 'general' },
+          selection: {
+            agentIds,
+            bangbooId: authority.bangbooId,
+            scenario: 'general',
+          },
           manualOverrides: {
             wEngineDirection: '',
             discDirection: '',
@@ -178,7 +184,10 @@ describe('private team presentation Query result', () => {
       expect(() =>
         projectPrivateTeamOverview(remaining, undefined, {
           ...source,
-          input: { ...source.input, warehouse: { ...source.input.warehouse, accountId: 'other' } },
+          input: {
+            ...source.input,
+            warehouse: { ...source.input.warehouse, accountId: 'other' },
+          },
         }),
       ).toThrow(/source account/)
     } finally {

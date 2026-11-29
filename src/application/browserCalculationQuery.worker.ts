@@ -1,3 +1,4 @@
+import { withBoxDirectEvaluation } from '../decision/boxDirectEvaluationRequired'
 import {
   browserCalculationQueryProtocolVersion,
   type BrowserCalculationQueryRequest,
@@ -50,29 +51,29 @@ async function loadCompleteRankings() {
 
 async function withTeamIndexFallback<T>(project: () => T | Promise<T>, assertCurrent: () => void) {
   try {
-    return await project()
+    return await withBoxDirectEvaluation(project, assertCurrent)
   } catch (error) {
     if (!(error instanceof Error) || error.name !== 'FullTeamIndexesRequired') throw error
     assertCurrent()
     await loadCompleteRankings()
     assertCurrent()
-    return project()
+    return withBoxDirectEvaluation(project, assertCurrent)
   }
 }
 
 function getClient() {
   if (!clientPromise) {
-    clientPromise = Promise.all([
-      import('./localCalculationQueryClientCore'),
-      import('../decision/accountDecisionService'),
-    ])
-      .then(([core, service]) => {
+    clientPromise = import('./localCalculationQueryClientCore')
+      .then((core) => {
         loadedClient = core.createLocalCalculationQueryClientCore({
+          deferDirectorySourceTargets: true,
           readRuntimeSelection: async () => {
             if (!runtime) throw new Error('游戏资料版本尚未校验。')
             return runtime
           },
           calculateSnapshot: async (input, options) => {
+            const { projectAccountDecisionSnapshot } =
+              await import('../decision/accountDecisionSnapshotProjection')
             options?.signal?.throwIfAborted()
             const snapshotInput = {
               ...input,
@@ -81,7 +82,7 @@ function getClient() {
               preferBoxAdmission: true,
             } as const
             return withTeamIndexFallback(
-              () => service.buildAccountDecisionSnapshot(snapshotInput),
+              () => projectAccountDecisionSnapshot(snapshotInput),
               () => options?.signal?.throwIfAborted(),
             )
           },
@@ -104,9 +105,10 @@ export async function calculateBrowserQueryResponse(
     // Share the same module loads as the next query. Preparation carries no account input.
     await Promise.all([
       getClient(),
+      import('../decision/accountDecisionSnapshotProjection'),
       import('./publicVersionIdentity'),
       import('./calculationQueryDispatch'),
-      import('./publicCalculationTransport'),
+      import('./publicAccountDecisionTransport'),
     ]).catch(() => undefined)
     return null
   }
@@ -130,7 +132,11 @@ export async function calculateBrowserQueryResponse(
     requestId: request.requestId,
   } as const
   if (request.protocolVersion !== browserCalculationQueryProtocolVersion)
-    return { ...response, status: 'failed', error: '计算版本不匹配，请刷新页面后重试。' }
+    return {
+      ...response,
+      status: 'failed',
+      error: '计算版本不匹配，请刷新页面后重试。',
+    }
   const runId = 'runId' in request.query ? request.query.runId : null
   if (runId) pendingRunCounts.set(runId, (pendingRunCounts.get(runId) ?? 0) + 1)
   if (runId && request.query.kind === 'account_decision')
@@ -219,14 +225,22 @@ export async function calculateBrowserQueryResponse(
       request.resultProjection === 'public-development' &&
       request.query.kind === 'warehouse_actions' &&
       request.warehouseEncoding === browserWarehouseGraphContract
-    const [client, { dispatchCalculationQuery }, publicTransport] = await Promise.all([
-      getClient(),
-      import('./calculationQueryDispatch'),
-      request.resultProjection === 'local' || useWarehouseGraph
-        ? Promise.resolve(null)
-        : import('./publicCalculationTransport'),
-    ])
     const query = request.query
+    const publicResult = request.resultProjection !== 'local'
+    const needsOtherTransport =
+      publicResult &&
+      ((query.kind === 'warehouse_actions' && !useWarehouseGraph) ||
+        query.kind === 'common_anomaly_settlement32' ||
+        query.kind === 'planning_benchmark32')
+    const [client, { dispatchCalculationQuery }, accountTransport, publicTransport] =
+      await Promise.all([
+        getClient(),
+        import('./calculationQueryDispatch'),
+        publicResult && query.kind === 'account_decision'
+          ? import('./publicAccountDecisionTransport')
+          : null,
+        needsOtherTransport ? import('./publicCalculationTransport') : null,
+      ])
     // Saved solution components only fingerprint captured account and build inputs.
     // The replay itself still requests the full indexes when its team is outside admission.
     if (query.kind === 'decision_portfolio') await loadCompleteRankings()
@@ -240,13 +254,18 @@ export async function calculateBrowserQueryResponse(
           transform: (kind, value) => {
             if (kind === 'warehouse_actions' && useWarehouseGraph)
               return packBrowserWarehouseGraph(value as WarehouseActionProjection)
-            return publicTransport &&
-              (kind === 'account_decision' ||
-                kind === 'warehouse_actions' ||
+            if (kind === 'account_decision' && accountTransport)
+              return accountTransport.projectPublicAccountDecisionRun(
+                value as import('./calculationQueryContract').AccountDecisionRun,
+              )
+            if (
+              publicTransport &&
+              (kind === 'warehouse_actions' ||
                 kind === 'common_anomaly_settlement32' ||
                 kind === 'planning_benchmark32')
-              ? publicTransport.projectPublicCalculationResult(kind, value)
-              : value
+            )
+              return publicTransport.projectPublicCalculationResult(kind, value)
+            return value
           },
         }),
       assertCurrent,

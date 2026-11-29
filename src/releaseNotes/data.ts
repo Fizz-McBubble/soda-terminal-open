@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    "id": "20261129-box-first-screen",
+    "date": "2026-11-29",
+    "title": "队伍配装优先加载 BOX 推荐列表",
+    "scope": "队伍配装 · 首次打开与方案重开",
+    "changes": [
+      "首次打开队伍配装时，先读取当前账户可组队伍的排序资料。选中队伍查看详情或计算十八盘时，再加载相应的配装资料。",
+      "从总览重开已保存方案，仍可逐人查看保存时的六个盘位。"
+    ]
+  },
+  {
     "id": "20261129-hugo-norma-rotation",
     "date": "2026-11-29",
     "title": "琉音、雨果、诺姆队升至毕业总榜第 183 名",

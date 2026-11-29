@@ -1,3 +1,4 @@
+import { projectPublicAccountDecisionRun } from './publicAccountDecisionTransport'
 import type { TeamRoutePresentation } from '../pages/publicTeamRoutePresentation'
 import type { TeamOverviewPresentationDto } from '../pages/teamLoadoutPresentationDto'
 import type {
@@ -149,7 +150,14 @@ export function projectPublicCalculationResult(
     case 'team_overview_presentation': {
       const view = result as TeamOverviewPresentationDto
       const { contract, runId, accountId, inputFingerprint, context, overviewModel } = view
-      return { contract, runId, accountId, inputFingerprint, context, overviewModel }
+      return {
+        contract,
+        runId,
+        accountId,
+        inputFingerprint,
+        context,
+        overviewModel,
+      }
     }
     case 'team_route_presentation': {
       const view = result as TeamRoutePresentation
@@ -203,12 +211,16 @@ export function projectPublicCalculationResult(
         status,
         ...(view.luminizeSettlement32 === undefined
           ? {}
-          : { luminizeSettlement32: savedLuminizeReplaySchema32.parse(view.luminizeSettlement32) }),
+          : {
+              luminizeSettlement32: savedLuminizeReplaySchema32.parse(view.luminizeSettlement32),
+            }),
         match: view.match
           ? {
               buildIntent: {
                 fingerprint: view.match.buildIntent.fingerprint,
-                exactTeam: { candidateId: view.match.buildIntent.exactTeam.candidateId },
+                exactTeam: {
+                  candidateId: view.match.buildIntent.exactTeam.candidateId,
+                },
               },
               effectiveEquipmentParameters: view.match.effectiveEquipmentParameters,
               accountFactBinding: view.match.accountFactBinding,
@@ -286,55 +298,15 @@ export function projectPublicCalculationResult(
       const view = result as WarehouseDiscTransitionUsesResult
       const { runId, inputFingerprint, discId, accountId, sideEffect, checkedAgentCount, uses } =
         view
-      return { runId, inputFingerprint, discId, accountId, sideEffect, checkedAgentCount, uses }
+      return {
+        runId,
+        inputFingerprint,
+        discId,
+        accountId,
+        sideEffect,
+        checkedAgentCount,
+        uses,
+      }
     }
   }
-}
-
-function projectPublicAccountDecisionRun(run: AccountDecisionRun): RemoteCalculationResult {
-  const {
-    runId,
-    capturedAt,
-    inputFingerprint,
-    claimStatus,
-    decisionAuthority,
-    warehouseActions,
-    developmentDirectory,
-    developmentWorkbenchPresentation,
-    teamPresentation,
-  } = run
-  // The browser keeps its own captured input (the remote client restores it after the response), so
-  // `input` never travels. The captured decision travels as a display/validation subset: every field
-  // kept here was enumerated from the audited public graph
-  // (`outputs/n5-gate-b-public-field-usage.mjs`); the private research facts stay server side.
-  const snapshot = {
-    // Read-only proof travels with the run so a consumer can state the capture wrote nothing.
-    sideEffect: run.snapshot?.sideEffect ?? ('read_only' as const),
-    fingerprint: { inputHash: run.inputFingerprint },
-    claims: { overall: { status: run.claimStatus } },
-    decisionAuthority: run.decisionAuthority,
-    hardConstraints: {
-      active: run.snapshot?.hardConstraints?.active ?? [],
-      canRestoreDefault: run.snapshot?.hardConstraints?.canRestoreDefault ?? false,
-    },
-    portfolioInput: {
-      preference: { teamCount: run.snapshot?.portfolioInput?.preference?.teamCount ?? 1 },
-    },
-    allocation: {
-      global: run.snapshot?.allocation?.global ?? [],
-      diagnostics: run.snapshot?.allocation?.diagnostics ?? [],
-    },
-  }
-  return {
-    runId,
-    capturedAt,
-    inputFingerprint,
-    claimStatus,
-    decisionAuthority,
-    snapshot,
-    ...(warehouseActions ? { warehouseActions: packPublicWarehouseActions(warehouseActions) } : {}),
-    ...(developmentDirectory ? { developmentDirectory } : {}),
-    ...(developmentWorkbenchPresentation ? { developmentWorkbenchPresentation } : {}),
-    ...(teamPresentation ? { teamPresentation } : {}),
-  } as RemoteCalculationResult
 }

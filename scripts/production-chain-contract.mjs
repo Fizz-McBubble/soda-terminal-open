@@ -642,6 +642,7 @@ export function inspectProductionChain(sources = reachableProductionSources()) {
 
   const forbiddenPageCalls = [
     'buildAccountDecisionSnapshot',
+    'projectAccountDecisionSnapshot',
     'analyzeAccountWarehouse',
     'solveTeamEngine',
     'coordinateMatchedTeams',
@@ -703,11 +704,12 @@ export function inspectProductionChain(sources = reachableProductionSources()) {
     'buildAccountDecisionSnapshot',
     'calculateAccountDecisionSnapshotWorkerResponse',
   ])
-  requireText(issues, sources, 'decision/accountDecisionService.ts', [
+  requireText(issues, sources, 'decision/accountDecisionSnapshotProjection.ts', [
     'solveTeamEngine',
     'coordinateDecisionPortfolio',
-    'analyzeAccountWarehouse',
   ])
+  requireOwnerCall(issues, sources, 'decision/accountDecisionService.ts', 'buildAccountDecisionSnapshot', 'projectAccountDecisionSnapshot')
+  requireText(issues, sources, 'decision/accountDecisionService.ts', ['analyzeAccountWarehouse', 'optimizeAccountBuilds'])
   requireText(issues, sources, 'decision/accountDecisionCoordination.ts', [
     'coordinateDecisionPortfolio',
     'return coordinateMatchedTeams(',
@@ -904,15 +906,15 @@ export function inspectProductionChain(sources = reachableProductionSources()) {
   }
 
   const builderOwners = [...sources.entries()]
-    .filter(([, source]) => source.includes('buildAccountDecisionSnapshot'))
+    .filter(([, source]) => /\b(?:buildAccountDecisionSnapshot|projectAccountDecisionSnapshot)\b/u.test(source))
     .map(([path]) => normalized(path))
     .sort()
   requirePromiseModuleOwnerCall(
     issues,
     sources,
     'application/browserCalculationQuery.worker.ts',
-    'decision/accountDecisionService.ts',
-    'buildAccountDecisionSnapshot',
+    'decision/accountDecisionSnapshotProjection.ts',
+    'projectAccountDecisionSnapshot',
     'calculateSnapshot',
   )
   requirePromiseModuleOwnerCall(
@@ -935,6 +937,7 @@ export function inspectProductionChain(sources = reachableProductionSources()) {
     'application/browserAccountDecisionWorker.ts',
     'application/browserCalculationQuery.worker.ts',
     'decision/accountDecisionService.ts',
+    'decision/accountDecisionSnapshotProjection.ts',
   ]
   for (const owner of builderOwners) {
     if (!allowedBuilderOwners.includes(owner))
