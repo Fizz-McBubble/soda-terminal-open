@@ -172,7 +172,7 @@
 }
 
 .f5v-shell .scanner-workbench__methods:not(.scanner-workbench__methods--active) {
-  align-items: start;
+  align-items: stretch;
 }
 
 .f5v-shell

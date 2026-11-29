@@ -177,8 +177,8 @@ test('1.2.1 HEAD and range requests use its exact candidate URL and identity', a
   assert.deepEqual(new Uint8Array(await range.arrayBuffer()), bytes)
 })
 
-test('only complete pinned 1.2.0 and 1.2.1 identities serve release metadata', async () => {
-  for (const manifest of [pinned120, pinned121]) {
+test('only complete pinned versions serve release metadata', async () => {
+  for (const manifest of [pinned120, pinned121, release]) {
     assert.equal(validAssetQuickReadRelease(manifest), true)
     const download = createAssetQuickReadInstallerReleaseDownload({ manifest })
     const response = await download(releaseRequest())

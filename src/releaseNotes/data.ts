@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    "id": "20261130-import-tools",
+    "date": "2026-11-30",
+    "title": "两种导入工作区对齐，更新客户端工具",
+    "scope": "扫描与导入",
+    "changes": [
+      "宽屏下画面扫描与资产快读两张工作区卡片同宽同高，窄屏继续上下排列。",
+      "画面扫描更新至 1.3.2，完整扫描仍为默认方式。资产快读 1.2.3 可识别已交付的 1.2.0 至 1.2.2 安装，升级时无需先卸载旧版。",
+    ],
+  },
+  {
     "id": "20261129-box-first-screen",
     "date": "2026-11-29",
     "title": "队伍配装优先加载 BOX 推荐列表",

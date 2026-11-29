@@ -157,7 +157,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     expect('1.0.9').not.toMatch(screenInstallerPattern)
   })
 
-  it('accepts current 1.3.1 and preserves candidate 1.3.0 scanner diagnostics through browser and receiver validation', () => {
+  it('accepts current 1.3.2 and preserves candidate 1.3.0 scanner diagnostics through browser and receiver validation', () => {
     const report = {
       schema: 1,
       reportId: '10f44460-1234-4123-8123-abc123abc123',
@@ -208,14 +208,14 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     attempts: [],
   }
 
-  it('accepts published 1.3.1 and earlier reviewed scanner installer feedback through browser and receiver validation', () => {
-    expect(installerReport.installerVersion).toBe('1.3.1')
+  it('accepts published 1.3.2 and earlier reviewed scanner installer feedback through browser and receiver validation', () => {
+    expect(installerReport.installerVersion).toBe('1.3.2')
     expect(sanitizeInstallerFeedback(installerReport)).toEqual(installerReport)
     expect(sanitizeScanFeedbackPayload(installerReport)).toEqual({
       ok: true,
       record: installerReport,
     })
-    for (const installerVersion of ['1.2.3', '1.3.0']) {
+    for (const installerVersion of ['1.2.3', '1.3.0', '1.3.1']) {
       const previousReport = { ...installerReport, installerVersion }
       expect(sanitizeInstallerFeedback(previousReport)).toEqual(previousReport)
       expect(sanitizeScanFeedbackPayload(previousReport)).toEqual({
@@ -227,7 +227,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
 
   it.each([
     { installerVersion: '1.0.9' },
-    { installerVersion: '1.3.2' },
+    { installerVersion: '1.3.3' },
     { installerVersion: '1.4.0' },
     { installerVersion: '2.0.0' },
     { installerVersion: '01.3.0' },
@@ -254,7 +254,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     expect(scannerInstallerManifest.helperVersion).not.toBe('1.0.49')
     expect(scannerRuntimeManifest.captureVersion).toMatch(/1\.0\.49/)
     expect(scannerInstallerManifest.version).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(scannerInstallerManifest.helperVersion).toBe('2.4.4')
+    expect(scannerInstallerManifest.helperVersion).toBe('2.4.5')
     expect(scannerRuntimeManifest.captureVersion).toBe(
       scannerDistributionManifest.runtime.nativeCapture.componentVersion,
     )
