@@ -48,10 +48,10 @@
       "const": "https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.27-local.20261128/soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip"
     },
     "size": {
-      "const": 131775890
+      "const": 131790959
     },
     "sha256": {
-      "const": "ddbca8ede47d8928f7c398ae31c00b0e1c1d42cf75243c7c9e5f2d46bd096a87"
+      "const": "83f48afe376d6aea5e1fffc696a9f96c4710fe5a4369dc509489866a5d568c93"
     },
     "platform": {
       "const": "windows"

@@ -2288,7 +2288,7 @@
     "src/scanner/runtimeLifecycleCases1.ts": "3287d44843853819462f9025abe3a00dfa7aeb6afb28ae762f8471d4d680bbd9",
     "src/scanner/runtimeLifecycleCases2.ts": "ae6a6da4a549b0d60f9df31d4acaba7dbf8eafabce6b355f3504462613fd4974",
     "src/scanner/runtimeOptions.ts": "df12ed3fff5572a0aebf1f8c34dd7947528ccf237c0212df60a28a7efdde8bb5",
-    "src/scanner/runtimeReleaseManifest.schema.json": "a1c6f86be08f134485b9368b4bcaf7cd7d0ffbfe1815e078da5ad69d835da829",
+    "src/scanner/runtimeReleaseManifest.schema.json": "6c6bf22fa78c4bf2a3ba37d54f672d20674a79d1ee71608f5bb220f7d210015c",
     "src/scanner/runtimeResultEvidenceReader.ts": "1aedb764c863f7efb8859c0e06dbafe46d9209866c1e801ad7333ed00c5d0a70",
     "src/scanner/runtimeResultTests.ts": "7f8f248899cbcdd7d133b398901144088c61a77a7fca7d207b60f457f5e5a6e0",
     "src/scanner/runtimeSnapshots.ts": "586ee71f87dace519ac4618b0cfd511c8317084182b0dc4cd72d84d090bb56b6",
