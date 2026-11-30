@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { benchmarkLabel, benchmarkScopeNote, candidateSearchLabel } from './top10Labels'
+import {
+  benchmarkConditionNote,
+  benchmarkLabel,
+  benchmarkScopeNote,
+  candidateSearchLabel,
+} from './top10Labels'
 
 type Benchmark = NonNullable<Parameters<typeof benchmarkLabel>[0]>
 function comparison(qualified: boolean): Benchmark {
@@ -44,7 +49,20 @@ describe('output model summary', () => {
     expect(benchmarkLabel(value, true)).toBe('需重新搭配')
     value.status = 'unsupported'
     expect(benchmarkScopeNote(value)).toBeNull()
-    expect(benchmarkLabel(value, false)).toBe('近似输出 —')
+    expect(benchmarkLabel(value, false)).toBe('暂无同条件输出')
+  })
+  it.each([
+    ['ye_verdict_target_state_unknown32', '确认目标是否在帷幕内'],
+    ['ye_verdict_replacement_value_unknown32', '确认裁决易伤上限或填写数值'],
+    ['钢铁肉垫来源裁决仍要求显式背后命中状态', '确认钢铁肉垫是否背后命中'],
+    ['涅槃初翎必须提供队伍异常暴击窗口状态或有效时序', '确认涅槃初翎的火伤增益是否生效'],
+  ])('explains only actionable unresolved conditions for %s', (reason, expected) => {
+    const value = comparison(false)
+    value.status = 'unsupported'
+    value.candidate!.reasons = [reason]
+    expect(benchmarkConditionNote(value, undefined)).toContain(expected)
+    value.status = 'supported'
+    expect(benchmarkConditionNote(value, undefined)).toBeNull()
   })
   it('labels single anomaly damage without presenting it as same-window output or DPS', () => {
     const value = {

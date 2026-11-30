@@ -661,7 +661,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
       },
     ],
     decisionReason:
-      'Seliathan支持普攻优先与终结特殊后续；保留聚合页主次，把两项后续技能置同一预算组。',
+      '核心与普攻先升，连携／终结和强化特殊随后仍值得升满。升级先后与最终投入分别取证。',
   },
   'agent-harumasa': {
     ordinaryPriority: ['dodge', 'chain', 'special', 'basic', 'assist'],
@@ -1208,14 +1208,40 @@ export type ReviewedDevelopmentSkillTargetSupplement = {
     hashKind?: 'sha256_file'
     evidenceSha256?: string
   }
-} & ({ kind: 'paid_maximum' } | { kind: 'image_floor'; level: number; levelBasis?: 'unspecified' })
+} & (
+  | { kind: 'paid_maximum' }
+  | { kind: 'image_floor' | 'text_floor'; level: number; levelBasis?: 'unspecified' }
+)
 
-/** Explicit cap prose and displayed image floors keep their own authorship.
- * Image floors do not claim paid/effective basis or the author's current meta.
+/** Explicit caps and reference floors keep their own authorship.
+ * Reference floors do not claim paid/effective basis or the author's current meta.
  * Utility-only old full-investment images were reviewed, not blindly adopted. */
 const reviewedDevelopmentSkillTargetSupplements33: Readonly<
   Record<string, readonly ReviewedDevelopmentSkillTargetSupplement[]>
 > = {
+  'agent-miyabi': (['basic', 'special', 'chain'] as const).map((skill) => ({
+    skill,
+    kind: 'paid_maximum',
+    source: {
+      url: 'https://www.gamersky.com/handbook/202412/1860240.shtml',
+      author: '紫喵Azunya',
+      sourceVersion: '1.4',
+    },
+  })),
+  'agent-evelyn': [
+    {
+      skill: 'chain',
+      kind: 'paid_maximum',
+      source: { url: 'https://wattbrother.com/366102', author: '瓦特', sourceVersion: '1.5' },
+    },
+    {
+      skill: 'special',
+      kind: 'text_floor',
+      level: 10,
+      levelBasis: 'unspecified',
+      source: { url: 'https://wattbrother.com/366102', author: '瓦特', sourceVersion: '1.5' },
+    },
+  ],
   'agent-roxy': [
     {
       skill: 'chain',

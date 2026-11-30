@@ -125,6 +125,9 @@ export function SkillRecommendationTargets({
           title="技能培养建议"
         >
           <p>高亮表示这项技能建议练到较高等级。想知道先练哪项，请看各技能的培养建议。</p>
+          {displaySkills.some(
+            (skill) => skill.targetType === 'soda_derived' && skill.targetLevel != null,
+          ) && <p>标为「培养参考」的等级按升级顺序估算，适合规划材料。</p>}
           {priorityGroups.length > 0 && (
             <p className="skill-comparison__priority-order">
               <span>升级顺序：</span>

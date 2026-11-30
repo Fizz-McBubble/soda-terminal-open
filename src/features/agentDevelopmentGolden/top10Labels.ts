@@ -48,13 +48,40 @@ export function benchmarkScopeNote(benchmark: Benchmark | undefined) {
   return benchmarkModelScope(benchmark) ? '比较同一时段内的动作输出。' : '比较代表动作的近似输出。'
 }
 
+export function benchmarkConditionNote(
+  benchmark: Benchmark | undefined,
+  conditions: GoldenTop10Data['comparisonConditions'],
+) {
+  if (benchmark?.status !== 'unsupported') return null
+  const reasons = [...(benchmark.baseline?.reasons ?? []), ...(benchmark.candidate?.reasons ?? [])]
+  const includes = (reason: string) => reasons.some((value) => value.includes(reason))
+  if (
+    includes('ye_enlightened_event_state_missing_or_inactive32') ||
+    includes('ye_verdict_active_state_missing_or_inactive32')
+  ) {
+    return conditions?.ye?.yeShunguangEnlightenedMind32 === false ||
+      conditions?.ye?.yeShunguangVerdictActive32 === false
+      ? '已声明澄明心境或帷幕未生效，当前增强动作无可比结果。'
+      : '到养成页「适用条件」确认澄明心境与帷幕是否生效。'
+  }
+  if (includes('ye_verdict_target_state_unknown32'))
+    return '到养成页「适用条件」确认目标是否在帷幕内。'
+  if (includes('ye_verdict_replacement_value_unknown32'))
+    return '到养成页「适用条件」确认裁决易伤上限或填写数值。'
+  if (includes('钢铁肉垫来源裁决仍要求显式背后命中状态'))
+    return '到养成页「适用条件」确认钢铁肉垫是否背后命中。'
+  if (includes('涅槃初翎必须提供队伍异常暴击窗口状态或有效时序'))
+    return '到养成页「适用条件」确认涅槃初翎的火伤增益是否生效。'
+  return null
+}
+
 export function benchmarkLabel(benchmark: Benchmark | undefined, stale: boolean) {
   if (stale) return '需重新搭配'
-  if (!benchmark || benchmark.status !== 'supported') return '近似输出 —'
+  if (!benchmark || benchmark.status !== 'supported') return '暂无同条件输出'
   if (benchmark.coverage.domain === 'prepared_anomaly_settlement') {
     const delta = benchmark.totalDamageDelta
     const percent = benchmark.totalDamagePercentDelta
-    if (delta === null) return '单次异常比较 —'
+    if (delta === null) return '暂无单次异常结果'
     if (delta === 0) return '单次异常比较持平'
     if (percent === null || Math.abs(percent) < 0.005)
       return `单次异常比较 ${delta > 0 ? '+' : ''}${delta.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（无法换算百分比）`
@@ -68,7 +95,7 @@ export function benchmarkLabel(benchmark: Benchmark | undefined, stale: boolean)
   const percentDelta = singleAction
     ? benchmark.totalDamagePercentDelta
     : benchmark.planningDpsPercentDelta
-  if (absoluteDelta === null) return `${outputLabel} —`
+  if (absoluteDelta === null) return '暂无同条件输出'
   if (percentDelta === null || (absoluteDelta !== 0 && Math.abs(percentDelta) < 0.005)) {
     return absoluteDelta === 0
       ? `${outputLabel}持平`

@@ -1,173 +1,25 @@
 import { Fragment } from 'react'
-import type {
-  DevelopmentCandidateRankingBasis,
-  DevelopmentCandidateRankingEntry,
-} from '../../decision/developmentCandidateRanking'
-import { stableContentHash } from '../../gameDataPacks/types'
+import type { DevelopmentCandidateRankingBasis } from '../../decision/developmentCandidateRanking'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data } from './types'
+import type { CandidateNavigationGroup } from './top10CandidateOrder'
 import { benchmarkLabel, effectiveHitLabel } from './top10Labels'
 import { comparisonImpactTone } from './comparisonImpactTone'
-import {
-  developmentCandidateRankingContract as candidateRankingContract,
-  developmentCandidateRankingVersion as candidateRankingVersion,
-} from '../../decision/developmentCandidateRankingIdentity'
 
 type CandidateRow = GoldenTop10Data['candidates'][number]
-type TrustedRankingEntry = DevelopmentCandidateRankingEntry
 
-function rankingLabel(entry: TrustedRankingEntry | undefined) {
-  if (!entry) return null
-  const basis: DevelopmentCandidateRankingBasis = entry.basis
-  if (entry.comparable && entry.groupRank !== null) {
-    const method =
-      basis.kind === 'panel_target'
-        ? '面板目标'
-        : basis.kind === 'fixed_event_output'
-          ? '固定事件输出'
-          : basis.kind === 'prepared_anomaly_output'
-            ? '单次异常结算'
-            : basis.kind === 'functional_capacity'
-              ? basis.unit === '失衡量'
-                ? '固定动作失衡量'
-                : basis.unit === '护盾量'
-                  ? '单次护盾'
-                  : `支援${basis.unit}增益`
-              : null
-    if (method) return `${method} · 组内 ${entry.groupRank}/${entry.groupSize}`
+function groupHeading(basis: DevelopmentCandidateRankingBasis) {
+  switch (basis.kind) {
+    case 'fixed_event_output':
+      return '固定动作输出从高到低'
+    case 'prepared_anomaly_output':
+      return '单次异常伤害从高到低'
+    case 'panel_target':
+      return '按面板目标排序'
+    case 'functional_capacity':
+      return `按${basis.unit}排序`
+    default:
+      return '同条件方案'
   }
-  if (basis.kind === 'source_priority') return '同类搭配'
-  return null
-}
-
-function candidateDiscIdentity(data: GoldenTop10Data, row: CandidateRow) {
-  if (!data.panelScopeKey || !row.discIds || row.discIds.length !== 6) return null
-  let agentId: unknown
-  try {
-    const scope = JSON.parse(data.panelScopeKey)
-    agentId = Array.isArray(scope) ? scope[1] : undefined
-  } catch {
-    return null
-  }
-  if (typeof agentId !== 'string' || !agentId) return null
-  const discsById = new Map(data.discs.map((disc) => [disc.id, disc]))
-  const discs = row.discIds.flatMap((id) => {
-    const disc = discsById.get(id)
-    return disc ? [[disc.slot, disc.id] as const] : []
-  })
-  if (
-    discs.length !== 6 ||
-    new Set(row.discIds).size !== 6 ||
-    new Set(discs.map(([slot]) => slot)).size !== 6 ||
-    discs.some(([slot]) => slot < 1 || slot > 6)
-  )
-    return null
-  return stableContentHash({
-    agentId,
-    discs: discs.toSorted((left, right) => left[0] - right[0]),
-  })
-}
-
-function trustedCandidateRanking(data: GoldenTop10Data) {
-  const ranking = data.candidateSearch?.candidateRanking
-  if (
-    !ranking ||
-    data.snapshot?.stale ||
-    ranking.contract !== candidateRankingContract ||
-    ranking.version !== candidateRankingVersion ||
-    ranking.candidateRarityScope !== 'S' ||
-    !ranking.identity ||
-    ranking.identity !==
-      stableContentHash({
-        contract: ranking.contract,
-        version: ranking.version,
-        source: ranking.source,
-        comparisonParametersIdentity: ranking.comparisonParametersIdentity,
-        entries: ranking.entries,
-      })
-  )
-    return null
-
-  const rowsByRank = new Map(data.candidates.map((row) => [row.rank, row]))
-  const entriesByRank = new Map<number, TrustedRankingEntry>()
-  const identities = new Set<string>()
-  for (const entry of ranking.entries) {
-    const groupId = entry.groupId
-    if (
-      !Number.isInteger(entry.candidateRank) ||
-      entry.candidateRank < 1 ||
-      !rowsByRank.has(entry.candidateRank) ||
-      entriesByRank.has(entry.candidateRank) ||
-      !entry.candidateIdentity ||
-      identities.has(entry.candidateIdentity) ||
-      !groupId ||
-      !Number.isInteger(entry.groupSize) ||
-      entry.groupSize < 1 ||
-      (entry.basis.kind === 'unranked' &&
-        entry.basis.reason === 'parameter_bound_projection_mismatch') ||
-      entry.comparisonParametersIdentity !== ranking.comparisonParametersIdentity
-    )
-      return null
-    entriesByRank.set(entry.candidateRank, entry)
-    identities.add(entry.candidateIdentity)
-  }
-  if (entriesByRank.size !== rowsByRank.size) return null
-
-  for (const row of data.candidates) {
-    const entry = entriesByRank.get(row.rank)
-    const identity = candidateDiscIdentity(data, row)
-    if (!entry || !identity || identity !== entry.candidateIdentity) return null
-  }
-
-  for (const [rankKey, search] of Object.entries(data.candidateSearchByRank ?? {})) {
-    const rank = Number(rankKey)
-    if (!Number.isInteger(rank) || rank < 1) continue
-    const boundRanking = search.candidateRanking
-    if (
-      !boundRanking ||
-      boundRanking.identity !== ranking.identity ||
-      boundRanking.comparisonParametersIdentity !== ranking.comparisonParametersIdentity
-    )
-      return null
-  }
-
-  const groups = new Map<string, TrustedRankingEntry[]>()
-  for (const entry of ranking.entries) {
-    const groupId = entry.groupId
-    if (!groupId) return null
-    const group = groups.get(groupId) ?? []
-    group.push(entry)
-    groups.set(groupId, group)
-  }
-  for (const group of groups.values()) {
-    const basis = group[0]?.basis
-    const comparable = group[0]?.comparable
-    if (
-      !basis ||
-      typeof comparable !== 'boolean' ||
-      group.some(
-        (entry) =>
-          entry.groupSize !== group.length ||
-          entry.comparable !== comparable ||
-          entry.basis.kind !== basis.kind ||
-          entry.basis.direction !== basis.direction,
-      )
-    )
-      return null
-    const ranked = group.flatMap((entry) =>
-      entry.groupRank === null ? [] : [{ entry, rank: entry.groupRank }],
-    )
-    if (comparable) {
-      if (
-        ranked.length !== group.length ||
-        new Set(ranked.map(({ rank }) => rank)).size !== group.length ||
-        ranked.some(({ rank }) => rank < 1 || rank > group.length)
-      )
-        return null
-    } else if (ranked.length) {
-      return null
-    }
-  }
-  return entriesByRank
 }
 
 /** Keep each set/count together while allowing breaks between set items. */
@@ -196,7 +48,7 @@ export interface Top10CandidateNavProps {
   setConflictFreeOnly: (value: boolean) => void
   selected: number
   selectedRow?: CandidateRow
-  visibleCandidates: CandidateRow[]
+  candidateGroups: CandidateNavigationGroup[]
   baselineAvailable: boolean
   baselineLabel: string
   baselineDisplay: string
@@ -210,27 +62,29 @@ export function Top10CandidateNav({
   setConflictFreeOnly,
   selected,
   selectedRow,
-  visibleCandidates,
+  candidateGroups,
   baselineAvailable,
   baselineLabel,
   baselineDisplay,
   onSelectCandidatePlan,
   setSelected,
 }: Top10CandidateNavProps) {
-  const rankingEntries = trustedCandidateRanking(data)
-  const renderCandidate = (row: CandidateRow, entry?: TrustedRankingEntry) => {
+  const rankedGroups = candidateGroups.filter(({ ranking }) => ranking !== null).length
+  const renderCandidate = (row: CandidateRow, group: CandidateNavigationGroup, index: number) => {
+    if (conflictFreeOnly && row.conflict) return null
     const isSelected = selectedRow?.rank === row.rank
     const benchmark = data.valueBenchmarks?.[row.rank - 1]
     const impactTone = comparisonImpactTone(benchmark, Boolean(data.snapshot?.stale))
-    const rankLabel = rankingLabel(entry)
+    const groupRank = group.ranking ? index + 1 : null
+    const rankLabel = groupRank === null ? null : `组内 ${groupRank}/${group.rows.length}`
     const hasScore =
       !data.snapshot?.stale && row.fit.trim() !== '' && Number.isFinite(Number(row.fit))
     return (
       <button
         key={row.rank}
         data-candidate-id={row.rank}
-        data-ranking-basis={entry?.basis.kind ?? 'unranked'}
-        title={rankLabel ? `${row.sets} · ${rankLabel}` : row.sets}
+        data-ranking-basis={group.ranking?.basis.kind ?? 'unranked'}
+        title={rankLabel ? `${row.label} · ${rankLabel}` : row.label}
         className={`comparison-candidate${isSelected ? ' is-selected' : ''}`}
         type="button"
         aria-pressed={isSelected}
@@ -240,14 +94,14 @@ export function Top10CandidateNav({
         }}
       >
         <span className="comparison-candidate__rank" aria-hidden="true">
-          {row.rank}
+          {groupRank ?? '—'}
         </span>
         <span className="comparison-candidate__identity">
           <strong>{row.label}</strong>
           <small>
             <SetSummary text={row.sets} />
           </small>
-          {rankLabel ? <small>{rankLabel}</small> : null}
+          {rankLabel ? <small className="sr-only">{rankLabel}</small> : null}
         </span>
         {baselineAvailable ? (
           <span className="comparison-candidate__impact">
@@ -333,7 +187,9 @@ export function Top10CandidateNav({
               const next = !conflictFreeOnly
               setConflictFreeOnly(next)
               if (next && selectedRow?.conflict) {
-                const first = data.candidates.find((row) => !row.conflict)
+                const first = candidateGroups
+                  .flatMap((group) => group.rows)
+                  .find((row) => !row.conflict)
                 if (first) {
                   setSelected(first.rank)
                   onSelectCandidatePlan?.(first.rank)
@@ -345,12 +201,31 @@ export function Top10CandidateNav({
           </button>
         </div>
       </div>
-      {conflictFreeOnly && !visibleCandidates.length ? (
+      {rankedGroups > 1 ? (
+        <p className="comparison-ranking-note">按适用条件和功能要求分组。</p>
+      ) : null}
+      {conflictFreeOnly &&
+      !candidateGroups.some(({ rows }) => rows.some((row) => !row.conflict)) ? (
         <p className="comparison-filter-empty" role="status">
           当前候选中没有无冲突方案。
         </p>
       ) : null}
-      {visibleCandidates.map((row) => renderCandidate(row, rankingEntries?.get(row.rank)))}
+      {candidateGroups.map((group, index) => {
+        if (conflictFreeOnly && group.rows.every((row) => row.conflict)) return null
+        const heading = group.ranking
+          ? `${rankedGroups > 1 ? `第 ${index + 1} 组 · ` : ''}${groupHeading(group.ranking.basis)}`
+          : '其他搭配 · 暂无同条件排序'
+        return (
+          <section
+            key={group.ranking?.groupId ?? 'unranked'}
+            aria-label={heading}
+            className="comparison-candidate-group"
+          >
+            <p className="comparison-ranking-note">{heading}</p>
+            {group.rows.map((row, rowIndex) => renderCandidate(row, group, rowIndex))}
+          </section>
+        )
+      })}
     </nav>
   )
 }

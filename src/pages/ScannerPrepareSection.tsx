@@ -107,7 +107,7 @@ export function ScannerPrepareSection({
       {showImportComplete ? (
         <section className="scanner-import-complete" aria-label="已导入扫描结果">
           <div className="scanner-task__completion" role="status" aria-live="polite">
-            <CheckCircle2 aria-hidden="true" size={28} />
+            <CheckCircle2 aria-hidden="true" size={20} />
             <div>
               <h2 id="scanner-stage-heading" ref={stageHeadingRef} tabIndex={-1}>
                 {taskOnly
@@ -116,10 +116,10 @@ export function ScannerPrepareSection({
                     ? '驱动盘已进入当前账户'
                     : '上次导入已完成'}
               </h2>
-              <span>
-                {completedImportCount} 张驱动盘已更新至
+              <p className="scanner-task__completion-detail">
+                <strong>{completedImportCount} 张驱动盘</strong>已更新至
                 {selectedAccount?.displayName ? `“${selectedAccount.displayName}”` : '当前账户'}
-              </span>
+              </p>
             </div>
           </div>
           <div className="scanner-import-complete__next">

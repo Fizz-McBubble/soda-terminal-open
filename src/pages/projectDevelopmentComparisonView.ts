@@ -309,6 +309,7 @@ export function projectDevelopmentComparisonView(input: {
       : undefined,
     candidates: alternatives.map((plan, index) => row(index + 1, plan, `方案 ${index + 1}`)),
     valueBenchmarks: candidateSnapshot.valueBenchmarks,
+    comparisonConditions: candidateSnapshot.eventConditionDeclarationsByAgentId?.[agentId],
     discs,
     coreStats: defaultStats,
     targetConditionsByLabel: hasStaticPanels

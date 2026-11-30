@@ -329,6 +329,7 @@ export type GoldenTop10Data = {
   candidates: LoadoutRow[]
   selectedCandidateRank?: number
   valueBenchmarks?: import('../../calculation/valueBenchmarkComparison').ValueBenchmarkComparison[]
+  comparisonConditions?: import('../../calculation/reviewedTemplateEventConditions32').ReviewedTemplateEventConditionDeclaration32
   discs: DiscFact[]
   /** The 4–5 role-relevant metrics visible by default. */
   coreStats: Array<{

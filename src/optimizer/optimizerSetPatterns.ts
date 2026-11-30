@@ -37,17 +37,18 @@ export function canStillCompleteSetPattern(
   remainingSlots: number,
   patterns: AllowedSetCountPattern[],
 ) {
+  // The selected discs are fixed for this check, even when many legal patterns
+  // need to be tried. Enumerate their counts once per beam branch.
+  const selectedCounts = Object.entries(counts)
   return patterns.some((pattern) => {
-    if (
-      Object.entries(counts).some(
-        ([setId, count]) => pattern[setId] === undefined || count > pattern[setId],
-      )
-    )
-      return false
-    const missing = Object.entries(pattern).reduce(
-      (total, [setId, target]) => total + target - (counts[setId] ?? 0),
-      0,
-    )
+    for (const [setId, count] of selectedCounts) {
+      const target = pattern[setId]
+      if (target === undefined || count > target) return false
+    }
+    let missing = 0
+    for (const [setId, target] of Object.entries(pattern)) {
+      missing = missing + target - (counts[setId] ?? 0)
+    }
     return missing === remainingSlots
   })
 }

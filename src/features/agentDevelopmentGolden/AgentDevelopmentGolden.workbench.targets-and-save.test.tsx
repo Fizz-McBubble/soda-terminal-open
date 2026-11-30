@@ -93,6 +93,17 @@ describe('AgentDevelopmentGolden warehouse candidate controls', () => {
       '11',
       '7',
     ])
+    const currentSkillLabels = container.querySelectorAll('.skill-comparison__skill-label')
+    expect(currentSkillLabels).toHaveLength(6)
+    expect(
+      [...currentSkillLabels].map((label) => label.querySelector('.sr-only')?.textContent),
+    ).toEqual(['普攻', '闪避', '支援', '特殊', '连携', '核心技'])
+    for (const label of currentSkillLabels) {
+      expect(label.querySelector('svg.skill-comparison__skill-fallback')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      )
+    }
     expect(skills.find((skill) => skill.key === 'special')?.targetType).toBe('minimum_reference')
     expect(
       levels

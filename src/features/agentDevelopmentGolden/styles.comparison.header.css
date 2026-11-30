@@ -95,6 +95,24 @@
   overflow: hidden;
 }
 
+.comparison-candidate-group {
+  display: grid;
+  min-width: 0;
+}
+
+.comparison-candidate-group + .comparison-candidate-group {
+  border-top: 1px solid var(--soda-line);
+}
+
+.comparison-ranking-note {
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--soda-line);
+  color: var(--soda-text-2);
+  font-size: var(--soda-font-small, 13px);
+  line-height: 1.45;
+}
+
 .comparison-baseline {
   display: grid;
   gap: 4px;

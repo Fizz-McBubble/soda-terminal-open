@@ -440,7 +440,9 @@
   justify-content: flex-start;
   align-items: flex-start;
   margin: 0;
-  padding: 0;
+}
+.f5v-shell .scanner-workbench .scanner-task__completion > svg {
+  flex: none;
 }
 .f5v-shell .scanner-workbench .scanner-import-complete h2 {
   margin: 0;

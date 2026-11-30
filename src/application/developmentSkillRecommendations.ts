@@ -93,8 +93,8 @@ function reviewedCombatTarget(
   const supplement = getReviewedDevelopmentSkillTargetSupplements33(
     agentId,
     currentVersionProjection.gameVersion,
-  ).find((entry) => entry.skill === skill && entry.kind === 'image_floor')
-  if (supplement?.kind === 'image_floor' && supplement.level === minimumReference)
+  ).find((entry) => entry.skill === skill && entry.kind !== 'paid_maximum')
+  if (supplement && supplement.kind !== 'paid_maximum' && supplement.level === minimumReference)
     return { floor: supplement.level, basis: 'unspecified' as const }
   const source = reviewedGuideSkillDirections[agentId]
   const sourceBasis = source?.authorTargets?.combatSourceLevelBasis
@@ -132,7 +132,7 @@ function materializeReviewedCombatFloorTargets(
   return {
     ...recommendation,
     skills: recommendation.skills.map((skill) => {
-      // A selected image floor explicitly marked as unspecified has no
+      // A selected floor explicitly marked as unspecified has no
       // established paid/effective basis. Equal numbers from an older source
       // cannot supply that missing identity or turn the reference into a target.
       const selectedReceiptFloor = getReviewedDevelopmentSkillTargetSupplements33(
@@ -141,7 +141,7 @@ function materializeReviewedCombatFloorTargets(
       ).find(
         (entry) =>
           entry.skill === skill.key &&
-          entry.kind === 'image_floor' &&
+          entry.kind !== 'paid_maximum' &&
           entry.levelBasis === 'unspecified' &&
           entry.level === skill.minimumReference,
       )

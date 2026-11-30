@@ -7,8 +7,14 @@ import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
 import { Top10StatTable } from './Top10StatTable'
 import { SetSummary, Top10CandidateNav } from './Top10CandidateNav'
+import { orderTop10Candidates } from './top10CandidateOrder'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data, JourneyScenario } from './types'
-import { benchmarkLabel, benchmarkOverallReason, benchmarkScopeNote } from './top10Labels'
+import {
+  benchmarkConditionNote,
+  benchmarkLabel,
+  benchmarkOverallReason,
+  benchmarkScopeNote,
+} from './top10Labels'
 import { comparisonImpactTone } from './comparisonImpactTone'
 
 function Top10Content({
@@ -32,11 +38,12 @@ function Top10Content({
   comparisonEquipmentControl?: AgentDevelopmentGoldenProps['comparisonEquipmentControl']
   onComparisonDetailsOpen?: AgentDevelopmentGoldenProps['onComparisonDetailsOpen']
 }) {
+  const candidateGroups = useMemo(() => orderTop10Candidates(data), [data])
   const preferredRank =
     data.selectedCandidateRank ??
-    (scenario === 'conflict'
-      ? (data.candidates[2]?.rank ?? data.candidates[0]?.rank ?? 0)
-      : (data.candidates[0]?.rank ?? 0))
+    (scenario === 'conflict' ? data.candidates[2]?.rank : undefined) ??
+    candidateGroups[0]?.rows[0]?.rank ??
+    0
   const [selection, setSelection] = useState({
     externalRank: data.selectedCandidateRank,
     rank: preferredRank,
@@ -62,7 +69,9 @@ function Top10Content({
     if (resultRef.current) resultRef.current.scrollTop = 0
   }
   const [conflictFreeOnly, setConflictFreeOnly] = useState(false)
-  const visibleCandidates = data.candidates.filter((row) => !conflictFreeOnly || !row.conflict)
+  const visibleCandidates = candidateGroups
+    .flatMap(({ rows }) => rows)
+    .filter((row) => !conflictFreeOnly || !row.conflict)
 
   const retainedCurrent = data.currentLoadout ?? data.currentPlan
   const selectedRow =
@@ -78,12 +87,12 @@ function Top10Content({
     onSavePlan,
   )
   const selectedBenchmark = selectedRow ? data.valueBenchmarks?.[selectedRow.rank - 1] : undefined
+  const selectedConditionNote = data.snapshot?.stale
+    ? null
+    : benchmarkConditionNote(selectedBenchmark, data.comparisonConditions)
   const selectedSearch =
     data.candidateSearchByRank?.[selectedRow?.rank ?? 0] ?? data.candidateSearch
-  const selectedImpactTone = comparisonImpactTone(
-    data.valueBenchmarks?.[Math.max(selectedRow?.rank ?? 1, 1) - 1],
-    Boolean(data.snapshot?.stale),
-  )
+  const selectedImpactTone = comparisonImpactTone(selectedBenchmark, Boolean(data.snapshot?.stale))
   const hasComparisonMethodDetails = Boolean(
     selectedRow &&
     selectedRow.rank > 0 &&
@@ -320,7 +329,7 @@ function Top10Content({
           setConflictFreeOnly={setConflictFreeOnly}
           selected={selected}
           selectedRow={selectedRow}
-          visibleCandidates={visibleCandidates}
+          candidateGroups={candidateGroups}
           baselineAvailable={baselineAvailable}
           baselineLabel={baselineLabel}
           baselineDisplay={baselineDisplay}
@@ -344,11 +353,13 @@ function Top10Content({
                   主词条：{selectedRow.mainStatDifferences.join('；')}
                 </span>
               ) : null}
-              {!data.snapshot?.stale &&
-              (selectedSearch?.rankingMethod === 'prepared_anomaly_settlement' ||
-                (selectedBenchmark &&
-                  (selectedBenchmark.coverage.domain === 'fixed_event_direct_damage' ||
-                    benchmarkOverallReason(selectedBenchmark)))) ? (
+              {selectedConditionNote ? (
+                <span className="comparison-summary-intro__note">{selectedConditionNote}</span>
+              ) : !data.snapshot?.stale &&
+                (selectedSearch?.rankingMethod === 'prepared_anomaly_settlement' ||
+                  (selectedBenchmark &&
+                    (selectedBenchmark.coverage.domain === 'fixed_event_direct_damage' ||
+                      benchmarkOverallReason(selectedBenchmark)))) ? (
                 <span className="comparison-summary-intro__note">
                   {selectedSearch?.rankingMethod === 'prepared_anomaly_settlement'
                     ? '同条件下先比较单次异常伤害；伤害相同时参考推荐套装。'

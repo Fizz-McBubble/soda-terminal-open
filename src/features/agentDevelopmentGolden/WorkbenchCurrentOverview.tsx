@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { ArrowLeftRight, CircleDot, Footprints, Link2, Sword, Zap } from 'lucide-react'
 import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData } from './types'
 import { selectDevelopmentSkillTargets } from '../../application/developmentSkillTargetSelection'
 import { SkillRecommendationTargets } from './SkillRecommendationTargets'
@@ -8,6 +9,15 @@ import { workbenchSkillSlots } from './workbenchSkillSlots'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { getVisualAsset } from '../../assets/visualAssets'
 import './WorkbenchCurrentOverview.css'
+
+const skillFallbackIcons = {
+  basic: Sword,
+  dodge: Footprints,
+  assist: ArrowLeftRight,
+  special: Zap,
+  chain: Link2,
+  core: CircleDot,
+}
 
 export function WorkbenchCurrentOverview({
   subject,
@@ -73,6 +83,7 @@ export function WorkbenchCurrentOverview({
                 {workbenchSkillSlots.map(({ key, short, label }) => {
                   const skill = subject.skills.find((entry) => entry.short === short)
                   const iconId = `skill-${key}`
+                  const SkillIcon = skillFallbackIcons[key]
                   return (
                     <span key={key} data-skill={key}>
                       <small className="skill-comparison__skill-label" title={label}>
@@ -91,9 +102,11 @@ export function WorkbenchCurrentOverview({
                             />
                           </span>
                         )}
-                        <span className="skill-comparison__skill-fallback" aria-hidden="true">
-                          {short}
-                        </span>
+                        <SkillIcon
+                          className="skill-comparison__skill-fallback"
+                          aria-hidden="true"
+                          size={18}
+                        />
                         <span className="sr-only">{label}</span>
                       </small>
                       <b>{skill?.value ?? '—'}</b>
