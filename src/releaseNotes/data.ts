@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    "id": "20261202-box-team-families",
+    "date": "2026-12-02",
+    "title": "合并同核心队伍，修正队伍体系",
+    "scope": "队伍配装",
+    "changes": [
+      "叶瞬光、琉音队的照、千夏和耀嘉音方案可在同一张卡里切换。每种搭配显示自己的评级。",
+      "同分打法按队伍机制确定默认体系。星见雅、蕾米埃尔·丹、维琳娜编队归入属性异常。"
+    ]
+  },
+  {
     "id": "20261130-import-tools",
     "date": "2026-11-30",
     "title": "更新画面扫描 1.3.2 与资产快读 1.2.3",

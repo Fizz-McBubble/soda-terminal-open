@@ -9,6 +9,11 @@ const bangbooShortlists: readonly (readonly string[])[] | undefined =
     ? (prepared.bangbooShortlists as readonly (readonly string[])[])
     : undefined
 const agentCount = positions.size
+const defaultPrimaries = new Map(
+  'defaultPrimaries' in prepared && Array.isArray(prepared.defaultPrimaries)
+    ? (prepared.defaultPrimaries as [number, number][])
+    : [],
+)
 
 function freezeTemplate(value: unknown) {
   if (!value || typeof value !== 'object') return
@@ -29,6 +34,16 @@ function formationRowKey(memberIds: readonly string[]): number {
   if (a > b) [a, b] = [b, a]
   if (a === b || b === c) return -1
   return a * agentCount * agentCount + b * agentCount + c
+}
+
+export function preparedBoxDefaultPrimary(memberIds: readonly string[]) {
+  const index = defaultPrimaries.get(formationRowKey(memberIds))
+  return index === undefined ? undefined : prepared.agentIds[index]
+}
+
+export function preparedBoxDefaultSystem(memberIds: readonly string[]) {
+  const formation = rows.get(formationRowKey(memberIds))
+  return formation?.[1] == null ? undefined : templates[formation[1]]?.system
 }
 
 /** O(1) lookup for precomputed activation-only Bangboo alternatives bound to the current catalog. */

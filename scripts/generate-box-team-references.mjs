@@ -69,6 +69,7 @@ async function generate() {
     const templates = [],
       templateIds = new Map(),
       formations = [],
+      defaultPrimaries = [],
       bangbooShortlists = [],
       shortlistIds = new Map(),
       count = catalog.agentIds.length
@@ -100,6 +101,9 @@ async function generate() {
         displayOrder,
       ]
       if (admitted.has([...members].sort().join('|'))) {
+        if (!play || !members.includes(play.primaryOutputAgentId))
+          throw new Error(`队伍缺少默认玩法主输出：${members.join('|')}`)
+        defaultPrimaries.push([formation[0], catalog.agentIds.indexOf(play.primaryOutputAgentId)])
         const ids = targetTeamBangbooOptions({ memberIds: members }).map(({ bangbooId }) => bangbooId)
         const key = JSON.stringify(ids)
         if (!shortlistIds.has(key)) {
@@ -117,6 +121,7 @@ async function generate() {
         templates,
         formations,
         bangbooShortlists,
+        defaultPrimaries,
       }) + '\n'
     const options = [],
       interned = new Map(),

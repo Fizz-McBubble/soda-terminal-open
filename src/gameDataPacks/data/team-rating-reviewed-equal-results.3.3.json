@@ -3,6 +3,18 @@
   "gameVersion": "3.3",
   "entries": [
     {
+      "members": ["agent-alice", "agent-jane", "agent-yuzuha"],
+      "preferred": {
+        "playId": "sha256:a6c056aaee2bfdd23b0c891aa1921f2b98182b87ed6322376096b85e27319722",
+        "evidence": "c2d8880199b9bdb932209632bfdc0a2e0423a49214ca4aed6dc7aa20def35ca5"
+      },
+      "equivalent": {
+        "playId": "sha256:c819e39906c926f265f1756a57d87923496b1addb183ef7951cd37c2ef255a01",
+        "evidence": "f228fc30faf7349e5ba37a03df8d41c81f74ddbf669a6d1d1ac3e683006819ad"
+      },
+      "reason": "The two Attribute Anomaly plays settle both scenes equally. Preserve the published Jane-led rotation and its primary output assignment."
+    },
+    {
       "members": ["agent-anton", "agent-grace", "agent-qingyi"],
       "preferred": {
         "playId": "sha256:8c585c707f5cf5582ee69642a79c51cbad711c9ad40ede482be52a51046037be",
