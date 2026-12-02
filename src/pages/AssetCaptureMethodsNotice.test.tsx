@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { assetQuickReadRelease } from '../assetQuickRead/distribution'
+import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import {
   AssetCaptureMethodsNotice,
   AssetCaptureRiskNotice,
@@ -35,8 +36,14 @@ it('compares only the scope, prerequisites and limits players need to choose a m
   expect(quick).toHaveTextContent('可查看换装前后的面板')
   expect(quick).toHaveTextContent('配装与分析使用 S 级盘，读到的 A/B 级盘也会保存在仓库')
   expect(quick).toHaveTextContent('未读到的潜能保留原值')
-  if (assetQuickReadRelease.version === '1.2.0')
-    expect(quick).toHaveTextContent('当前公开安装包（1.2.0）支持国服 3.2')
+  const gameVersion = currentGameDataSelection.gameVersion
+  if (
+    assetQuickReadRelease.gameProtocolVersion &&
+    assetQuickReadRelease.gameProtocolVersion !== gameVersion
+  )
+    expect(quick).toHaveTextContent(
+      `国服 ${gameVersion} 的快读适配待更新。读取驱动盘可用画面扫描。`,
+    )
   else expect(quick).toHaveTextContent('游戏更新后可能需等待适配')
   expect(quick).not.toHaveTextContent('游戏面板校对')
   expect(within(quick).queryByRole('button', { name: '测试版' })).not.toBeInTheDocument()

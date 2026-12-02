@@ -3,6 +3,7 @@
   "version": "1.2.3",
   "fileName": "SodaTerminal-AssetReader-Setup-1.2.3.exe",
   "releaseTag": "v1.2.3",
+  "gameProtocolVersion": "3.3",
   "repo": "Fizz-McBubble/soda-terminal-asset-quick-read",
   "downloadUrl": "/downloads/Soda-Asset-Quick-Read-Setup.exe",
   "size": 100218971,

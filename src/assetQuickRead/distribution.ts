@@ -3,6 +3,7 @@ export type AssetQuickReadRelease = {
   available: boolean
   version: string
   bridgeVersion?: string
+  gameProtocolVersion?: string
   fileName: string
   releaseTag: string
   repo: string
