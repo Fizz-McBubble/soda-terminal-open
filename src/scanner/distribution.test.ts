@@ -25,8 +25,8 @@ describe('scanner distribution contract', () => {
     )
     expect(scannerDistributionManifest.runtime.nativeCapture).toMatchObject({
       componentVersion: runtimeReleaseManifest.captureVersion,
-      entrySize: 72600832,
-      entrySha256: '2d5393777e44819f343309d9522c818d7ed16d0106728adab7be1a88c0436b84',
+      entrySize: 72600901,
+      entrySha256: '5f8b8bbd51a47f68213d718c593390cd3315deb97cbc1ad964f1e9ab89a545e5',
       schemaVersion: 'soda.zzz-scanner-next.direct-r4.v1',
       selfContained: true,
       publishAot: false,
@@ -34,7 +34,7 @@ describe('scanner distribution contract', () => {
     expect(scannerDistributionManifest.runtime.orchestration.entrySha256).toBe(
       scannerDistributionManifest.runtime.nativeCapture.entrySha256,
     )
-    expect(scannerDistributionManifest.runtime.installedSize).toBe(159430464)
+    expect(scannerDistributionManifest.runtime.installedSize).toBe(159431591)
     expect(scannerDistributionManifest.runtime.nativeOcr).toMatchObject({
       runtime: 'onnxruntime-1.23.1',
       selfContained: true,

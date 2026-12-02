@@ -15,6 +15,13 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    "id": "20261202-scanner-133",
+    "date": "2026-12-02",
+    "title": "画面扫描 1.3.3 支持两套新驱动盘",
+    "scope": "扫描与导入",
+    "changes": ["更新星之碑与赤翼夜曲的识别词典。可从 1.3.2 直接升级。"]
+  },
+  {
     "id": "20261202-box-team-families",
     "date": "2026-12-02",
     "title": "合并同核心队伍，修正队伍体系",
