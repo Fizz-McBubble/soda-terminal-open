@@ -44,7 +44,12 @@ describe('current cultivation with unassessed inventory', () => {
     expect(nearer.teamStrengthOrder).toBeNull()
     expect(stronger.metaCalibration.projectedStrengthBand).toBe('A+')
     expect(nearer.metaCalibration.projectedStrengthBand).toBe('B')
-    expect(stronger.teamRating).toMatchObject({ ratingBand: 'B+', confidence: 'high' })
+    expect(stronger.teamRating).toMatchObject({ ratingBand: 'A+', confidence: 'high' })
+    expect(stronger.teamSystemRanking?.graduatedScore).toMatchObject({
+      band: 'A+',
+      score: 83,
+      ratingBasis: 'standardized_theory',
+    })
     expect(stronger.teamSystemRanking?.genericOrder?.sourceAuthority).toBe(
       'standardized_theory_graduation',
     )
