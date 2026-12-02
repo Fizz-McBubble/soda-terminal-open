@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SodaDatabase } from '../db/database'
 import { gameBase30Formal, gameBase32Current, gameBase33Current } from './baseline'
 import { createManifest, gameDataPackageManifestSchema } from './types'
+import { compiledCurrentGameBase } from './currentVersionProjection'
 import { ensureBundledGameDataPacks, stateId } from './repositoryInitialization'
 import { isCompatibleManifestContent } from './manifestContentCompatibility'
 import releasedManifest from './releasedGameBase32Manifest.test.json'
@@ -160,8 +161,8 @@ describe('current game-data runtime selection', () => {
       contract: currentGameDataRuntimeSelectionContract,
       status: 'compiled_current',
       source: 'implicit_compiled_baseline',
-      packageId: gameBase33Current.id,
-      packageVersion: gameBase33Current.packageVersion,
+      packageId: compiledCurrentGameBase.id,
+      packageVersion: compiledCurrentGameBase.packageVersion,
     })
 
     await expect(
@@ -174,7 +175,7 @@ describe('current game-data runtime selection', () => {
     ).resolves.toEqual(before)
   })
 
-  it('updates the released 3.3 catalog correction on startup and preserves expired selections', async () => {
+  it('migrates a known 3.3 release to 3.4 while preserving the previous manifest and unrelated data', async () => {
     const db = createDatabase()
     await ensureBundledGameDataPacks(db)
     const previous = createManifest({
@@ -186,32 +187,44 @@ describe('current game-data runtime selection', () => {
     expect(previous.contentHash).toBe('fnv1a-b5d90f7b')
     expect(gameBase33Current.contentHash).toBe('fnv1a-88528391')
     await db.gameDataPacks.put(previous)
+    const state = (await db.gameDataPackState.get(stateId))!
+    const oldSelection = { ...state.activeFormalByKind, 'game-base': previous.id }
+    await db.gameDataPackState.update(stateId, { activeFormalByKind: oldSelection })
+    await db.settings.delete('game-data-pack-current-3.4-migrated')
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'unbound',
       reason: 'active_package_not_compiled_artifact',
     })
-    const state = await db.gameDataPackState.get(stateId)
+    await db.settings.put({ key: 'synthetic-unrelated', value: { marker: 17 } })
+    const accountFacts = await Promise.all([db.accounts.toArray(), db.accountDriveDiscs.toArray()])
     await ensureBundledGameDataPacks(db)
-    await expect(db.gameDataPacks.get(previous.id)).resolves.toEqual(gameBase33Current)
-    await expect(db.gameDataPackState.get(stateId)).resolves.toEqual(state)
+    await expect(db.gameDataPacks.get(previous.id)).resolves.toEqual(previous)
+    await expect(db.gameDataPackState.get(stateId)).resolves.toMatchObject({
+      activeFormalByKind: { ...oldSelection, 'game-base': compiledCurrentGameBase.id },
+      expiredCalculationPackageIds: [previous.id],
+    })
+    await expect(db.settings.get('synthetic-unrelated')).resolves.toMatchObject({ value: { marker: 17 } })
+    await expect(Promise.all([db.accounts.toArray(), db.accountDriveDiscs.toArray()])).resolves.toEqual(accountFacts)
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'compiled_current',
       source: 'active_formal_package',
     })
-
-    await db.gameDataPacks.put(previous)
-    await db.gameDataPackState.update(stateId, { expiredCalculationPackageIds: [previous.id] })
+    await db.gameDataPackState.update(stateId, { activeFormalByKind: oldSelection })
+    await db.settings.delete('game-data-pack-current-3.4-migrated')
     await ensureBundledGameDataPacks(db)
-    await expect(db.gameDataPacks.get(previous.id)).resolves.toEqual(previous)
+    await expect(db.gameDataPackState.get(stateId)).resolves.toMatchObject({
+      activeFormalByKind: oldSelection,
+      expiredCalculationPackageIds: [previous.id],
+    })
   })
 
   it('accepts only the selected, valid compiled formal package and fails closed for all other states', async () => {
     const db = createDatabase()
     await db.open()
-    await db.gameDataPacks.put(gameBase33Current)
+    await db.gameDataPacks.put(compiledCurrentGameBase)
     await db.gameDataPackState.put({
       id: 'active-game-data-packs',
-      activeFormalByKind: { 'game-base': gameBase33Current.id },
+      activeFormalByKind: { 'game-base': compiledCurrentGameBase.id },
       expiredCalculationPackageIds: [],
       updatedAt: '2026-09-06T00:00:00.000Z',
     })
@@ -240,9 +253,9 @@ describe('current game-data runtime selection', () => {
       packageId: gameBase32Current.id,
     })
 
-    await db.gameDataPacks.put({ ...gameBase33Current, contentHash: 'damaged' })
+    await db.gameDataPacks.put({ ...compiledCurrentGameBase, contentHash: 'damaged' })
     await db.gameDataPackState.update('active-game-data-packs', {
-      activeFormalByKind: { 'game-base': gameBase33Current.id },
+      activeFormalByKind: { 'game-base': compiledCurrentGameBase.id },
     })
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'unbound',
@@ -250,19 +263,19 @@ describe('current game-data runtime selection', () => {
     })
 
     const sameVersionDifferentContent = createManifest({
-      ...gameBase33Current,
-      changesFromPreviousFormal: [...gameBase33Current.changesFromPreviousFormal, '隔离内容变化。'],
+      ...compiledCurrentGameBase,
+      changesFromPreviousFormal: [...compiledCurrentGameBase.changesFromPreviousFormal, '隔离内容变化。'],
     })
     await db.gameDataPacks.put(sameVersionDifferentContent)
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'unbound',
       reason: 'active_package_not_compiled_artifact',
-      packageId: gameBase33Current.id,
+      packageId: compiledCurrentGameBase.id,
     })
 
-    await db.gameDataPacks.put(gameBase33Current)
+    await db.gameDataPacks.put(compiledCurrentGameBase)
     await db.gameDataPackState.update('active-game-data-packs', {
-      expiredCalculationPackageIds: [gameBase33Current.id],
+      expiredCalculationPackageIds: [compiledCurrentGameBase.id],
     })
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'unbound',

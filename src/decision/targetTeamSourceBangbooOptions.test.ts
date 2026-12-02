@@ -134,10 +134,13 @@ describe('targetTeamSourceBangbooOptions recommendation shortlist and policies',
     expect(esme?.primaryPurpose).toBe('sustain')
     expect(esme?.recipientFit).not.toBe('not_applicable')
   })
-  it('retains all 41 released manual choices and every explicit star, including inactive base skills', () => {
+  it('retains all 43 released manual choices and every explicit star, including inactive base skills', () => {
     const memberIds = ['agent-jane', 'agent-velina', 'agent-yuzuha'] as const
     const directory = currentBangbooDirectory.filter((row) => row.releaseState === 'released')
-    expect(directory).toHaveLength(41)
+    expect(directory).toHaveLength(43)
+    expect(directory.map((option) => option.id)).toEqual(
+      expect.arrayContaining(['bangboo-sleepwalkerboo', 'bangboo-pom-pom']),
+    )
     for (const entry of directory) {
       for (const stars of [1, 2, 3, 4, 5] as const) {
         const resolved = resolveTargetTeamBangbooOption(

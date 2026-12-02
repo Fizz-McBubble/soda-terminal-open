@@ -1,15 +1,15 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-788ee42",
+  "catalog": "fnv1a-bee60c57",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "2acf438971995841ce45282d83db85ebfe2d548a571227cce885139fb4db9318",
-    "current31-team-intrinsic-index.v1.json": "622cd47d4b8fc39ef89714388a1b01e8b63928e0ae3d63140b1d1a95c772e8a7",
+    "generic-team-ranking.v1.json": "c3fb7d434d7ddf6c93bbc0a875461b395f2ad4d1b50cc3e786d19ec34a62ef9d",
+    "current31-team-intrinsic-index.v1.json": "6cffb133724bf898e931f5d17f103776e36e7ce422d72e57586e724427d971d3",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
-    "integrated-scope.json": "e8615ea3197a28b0d370705ef4013854de307cf43007a7222fd1421f746be3a4",
+    "integrated-scope.json": "af238b528ee223232ea516b7bdcb40b76240192795bd8c9a4182848fe1a95444",
     "reviewed-team-output-modules.strict.3.1.json": "d216b0cca1fc6efc012d1422acc796eecf8f32e9c9d497e1325ae790f9e5193e",
     "default-team-admission-reviewed-plays.3.3.json": "caf14066d0cf704136b515438a43dc3ad42e8fa1abc0eea333b61ec5b89590a7",
     "community-completion-frozen-batch.json": "b1065b1e653380329d4429eac424e985cc94c52e9bbe15bc92cb1ce1a3ea8b06",
@@ -210,6 +210,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:314f0d059c3bb6658c096430f6e516b850b838db1ec7366c45d8f8b985c3f612"
+      ]
+    ],
+    [
+      "agent-alice|agent-burnice|agent-remielle",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:b57be14cb6d248ba7d4bda19cb5326b4ce7f61eadc812029cf6bcb94641d9d3d"
       ]
     ],
     [
@@ -1459,6 +1466,13 @@
       ]
     ],
     [
+      "agent-aria|agent-burnice|agent-remielle",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:5c19f7ddcf6bef91b279aeb413bd10321a4ff173f5ddeeb54b32f22eb2663994"
+      ]
+    ],
+    [
       "agent-aria|agent-burnice|agent-velina",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -1675,6 +1689,13 @@
       ]
     ],
     [
+      "agent-aria|agent-phoenix|agent-remielle",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:9dced54e1cf7dc59382cea5312615bbd76c3586d424d9f43221f8da6b353db0f"
+      ]
+    ],
+    [
       "agent-aria|agent-phoenix|agent-sunna",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -1772,6 +1793,13 @@
       [
         "sha256:67a9be2c5b8d56f11f9670283e91f912dc4ecea1da204600ca52691aaac4e830",
         "sha256:e06aeaebddb631d44604f79f945acc65656575c00ca742a02e5af4ae9e907a07"
+      ]
+    ],
+    [
+      "agent-aria|agent-remielle|agent-vivian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:0c16f99e5a604d1dda97e4488a52292a169d8f836152ce624654c5b8e137bef8"
       ]
     ],
     [
@@ -2065,6 +2093,13 @@
       ]
     ],
     [
+      "agent-astra|agent-dialyn|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f3f92a4d0bda30d80e9b3d03806632f742ab56946cfdd9c7c8d87cd4ebc2502c"
+      ]
+    ],
+    [
       "agent-astra|agent-dialyn|agent-sigrid",
       "exact_two_period_candidate",
       [
@@ -2312,6 +2347,13 @@
       ]
     ],
     [
+      "agent-astra|agent-harumasa|agent-roxy",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:8a55b6092c04a49f6f5a34c7e4cfeabff033e8f5f2e609a2f0b0e55a0ad74d14"
+      ]
+    ],
+    [
       "agent-astra|agent-harumasa|agent-trigger",
       "exact_two_period_candidate",
       [
@@ -2407,6 +2449,20 @@
       ]
     ],
     [
+      "agent-astra|agent-ju-fufu|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:e11b0b81c26ac62df5197002567a7b928fbc0e1b767d8530ea7a2646c9e73909"
+      ]
+    ],
+    [
+      "agent-astra|agent-ju-fufu|agent-sigrid",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:dec05fd5f445b23787e075ba3095bbd03a1e2266c5438fe96738e473ed97ecd2"
+      ]
+    ],
+    [
       "agent-astra|agent-ju-fufu|agent-soldier-0-anby",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -2446,6 +2502,13 @@
       "two_period_source_backed_candidate",
       [
         "sha256:64ca57964a43ab2b701c59a5aa8c3b05b839414339f39d8b10a2a9d5c4d739b3"
+      ]
+    ],
+    [
+      "agent-astra|agent-koleda|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:86d28a7f23520f0c409359aeba679f57fd81104c451e417bc3f88a3d66c3579a"
       ]
     ],
     [
@@ -2547,6 +2610,20 @@
       ]
     ],
     [
+      "agent-astra|agent-lycaon|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c040cfa0b07a8b9b924f9edf5d20ed0e04c984bc0ea225ae42779ebf4168d404"
+      ]
+    ],
+    [
+      "agent-astra|agent-lycaon|agent-sigrid",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:1f1f457af3eec70455e2cf90f11a7c28955b6f017bed5c960dcdd9a7ac9c92db"
+      ]
+    ],
+    [
       "agent-astra|agent-lycaon|agent-soldier-11",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -2590,6 +2667,13 @@
       [
         "sha256:ef2ab02e2053d27f35aeb1a9d5e8050ed3afc038608b82bacb0d4a2976810fc1",
         "sha256:f2affb5520f094db13db6103909dfbb9e4888a75767b061e89e308ecdf2adeae"
+      ]
+    ],
+    [
+      "agent-astra|agent-miyabi|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:85cd8be83b209a79f1c9977e01b7135f9d4c37ebbcc923ce11c522c79b3a2716"
       ]
     ],
     [
@@ -2704,6 +2788,13 @@
       ]
     ],
     [
+      "agent-astra|agent-nicole|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:02ac08e94e3b972f5c56b2c4c85a55e3611c7ee07dc023de6d4feae6e2467ec8"
+      ]
+    ],
+    [
       "agent-astra|agent-nicole|agent-soldier-0-anby",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -2753,6 +2844,13 @@
       [
         "sha256:91658060c3e12271f8da6ae57b8d2cae87c9fdec57e90cfde1f49e0a51e1e32b",
         "sha256:fd31e0b7675d3326fc02d6d53a26133e96bc6d99d4a1e904eac72a3301138adb"
+      ]
+    ],
+    [
+      "agent-astra|agent-norma|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:b5b143a154a31668c880ff62aae6ce40acc4d915c3df17361262ffba59277923"
       ]
     ],
     [
@@ -2816,6 +2914,13 @@
       ]
     ],
     [
+      "agent-astra|agent-orphie-magus|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:4a1c893469fa55a4f7eee0791be334405e75b02569de1de318a1c6ecc70b6733"
+      ]
+    ],
+    [
       "agent-astra|agent-orphie-magus|agent-soldier-0-anby",
       "two_period_source_backed_candidate",
       [
@@ -2863,6 +2968,13 @@
       ]
     ],
     [
+      "agent-astra|agent-pulchra|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:315a78000e3ead6946fc58324bbe1a0656321c4fae0d1dbc889dcb904273926e"
+      ]
+    ],
+    [
       "agent-astra|agent-pulchra|agent-soldier-0-anby",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -2899,6 +3011,13 @@
       ]
     ],
     [
+      "agent-astra|agent-qingyi|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f24e2541dde51099ef9bae2c6c511e087c58d8413076bf35c9cfc1eb200336e9"
+      ]
+    ],
+    [
       "agent-astra|agent-qingyi|agent-soldier-0-anby",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -2926,6 +3045,13 @@
       [
         "sha256:110bfeec9ce4e1c8023fef38e2b88bc8fae924166d96618d5abb106c4042b7d6",
         "sha256:efd336a4f6180438a6fe41fdb9532a35c5a6aecddcc1eb872eaefff37b28898f"
+      ]
+    ],
+    [
+      "agent-astra|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f36f4041367e43bd2a24da61fdd321d83d6050ef92c64929ae4ff3e713871cde"
       ]
     ],
     [
@@ -2958,6 +3084,13 @@
       ]
     ],
     [
+      "agent-astra|agent-seed|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:35685618940bbb35ef62bd83d101148605c32f6b78f107c7082052e123fee397"
+      ]
+    ],
+    [
       "agent-astra|agent-seed|agent-soldier-0-anby",
       "exact_two_period_candidate",
       [
@@ -2977,6 +3110,27 @@
       "exact_guide_or_observation_candidate",
       [
         "sha256:92526ca1d115e544ea55f8aa6acc01e1b8da7206db5a0ba2174a5b92158b4c33"
+      ]
+    ],
+    [
+      "agent-astra|agent-severian|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c4b6355633962aeb21480bb1b921d262a6bb8e78994b5b70fe4749d5f545c909"
+      ]
+    ],
+    [
+      "agent-astra|agent-severian|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:3c42a5b2844fa403bad81f5d9675d3600b7849b3bb646dc4982db685b21f00ec"
+      ]
+    ],
+    [
+      "agent-astra|agent-sigrid|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f695fcbaed47518a5a89fea34b69a9eb40f292b6b2915384a45e6701edd39ed8"
       ]
     ],
     [
@@ -3007,6 +3161,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:3ea0beab286a6e2f13a0aa120ba333309a5795b41b969d75beba6f7aad9e6f5f"
+      ]
+    ],
+    [
+      "agent-astra|agent-sunna|agent-ye-shunguang",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:27f815c5ef8edb3ef6fc949b430ef78c97c365b8ee51bcc135e13628d665db26"
       ]
     ],
     [
@@ -3752,6 +3913,13 @@
       ]
     ],
     [
+      "agent-burnice|agent-promeia|agent-remielle",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:ab6661f4ff9f01aa9d822b87248c2543a9cc3d8a72a2096f6fb75f7fc6c7c903"
+      ]
+    ],
+    [
       "agent-burnice|agent-promeia|agent-velina",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -3797,6 +3965,13 @@
       [
         "sha256:c5dcc415febe6cc415571971c93484c1a72a924aa2cbfdc879c82d122c437e88",
         "sha256:cd4fd0d2b839769934581decdfbf11e4d4139f868ed8b7b10408376e00c70cd5"
+      ]
+    ],
+    [
+      "agent-burnice|agent-remielle|agent-yanagi",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:5bfda7b6e79a135bc9ddbfa7fe63e36448f4807daa2fd8f60fa3980335267263"
       ]
     ],
     [
@@ -4021,6 +4196,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:319fc3e931198dcd2d69aaafe86210968a4eb374459eaaccfe0a08f0d18fe718"
+      ]
+    ],
+    [
+      "agent-caesar|agent-norma|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:af503f328f612fcf86ede7aa5293d4b3a258ccf4d18c9f24a744ea18a285d5a2"
       ]
     ],
     [
@@ -4307,6 +4489,13 @@
       ]
     ],
     [
+      "agent-claret|agent-dialyn|agent-rina",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:dc3ce3b516215d4950db93ac3977bc4df7e4966336bcfd780303f339f53dad5e"
+      ]
+    ],
+    [
       "agent-claret|agent-koleda|agent-rina",
       "exact_two_period_candidate",
       [
@@ -4381,6 +4570,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:d8ff41b85934c4c5d24741a58aa1422e85cd1c116c0b7a6ee8cc71e3bd72a91b"
+      ]
+    ],
+    [
+      "agent-claret|agent-qingyi|agent-rina",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:840ef6c0bafe014f353d1cc87d3caacc5fe85a1c1f71860e556532338798ff01"
       ]
     ],
     [
@@ -4465,6 +4661,13 @@
       "exact_two_period_candidate",
       [
         "sha256:fe7fa120f8121babc60bde0786175c396514c3d2411035299b01682cbdd48da7"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-ellen|agent-zhao",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:81eb1270f5e4ecd20a61093a96a76787f9f3798f1d7d68b0e68dcb4f80764ed2"
       ]
     ],
     [
@@ -4811,6 +5014,13 @@
       ]
     ],
     [
+      "agent-dialyn|agent-nicole|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:d4c53ccb136d368e1c5a350f9a3d4647f6a5b118d78af232bff8825221fa753d"
+      ]
+    ],
+    [
       "agent-dialyn|agent-nicole|agent-zhu-yuan",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -5043,6 +5253,20 @@
       ]
     ],
     [
+      "agent-dialyn|agent-rina|agent-soldier-0-anby",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c62176fcaea9b59d6241652bcfd41319cf52ada71e8d095930ae132fb70aa5a2"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:24743d6438b4ddc91d337c04116a58ca701e29588303631fc4ab58ca05972bad"
+      ]
+    ],
+    [
       "agent-dialyn|agent-roxy|agent-sigrid",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -5097,6 +5321,27 @@
       "two_period_source_backed_candidate",
       [
         "sha256:ea9e5da5eed6f866d1699798a6f07716f902a526b196c2e9e3ea4e459b1effa6"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-severian|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:0c086bf50d0524fabcf752cea7d37bded9f569fc54ba802dc96805734b3fadea"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-severian|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f902e68350c94e3a2867e42e89ba0d25c6ada044bf8fbfd9cb8e71028eae8ac9"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-severian|agent-zhao",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:d4e34a55fb54d91bc9f850ef68e4921065ddada4ff8439390f4d0d2af8a7fec5"
       ]
     ],
     [
@@ -5965,6 +6210,13 @@
       ]
     ],
     [
+      "agent-harumasa|agent-rina|agent-roxy",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:22cef3e315238b6a759e079e522b682f59146693a96c0e5d24db19c98812708a"
+      ]
+    ],
+    [
       "agent-harumasa|agent-rina|agent-trigger",
       "exact_two_period_candidate",
       [
@@ -6249,6 +6501,13 @@
       [
         "sha256:709ec8e4dfc5ee4ae75836beae490ac9aa70337ee155c5544e3ab115585f1aa3",
         "sha256:b8d0938059393262cfa4942a0d255099fc38f5360ce11ef84d97c589b1d69e8d"
+      ]
+    ],
+    [
+      "agent-jane|agent-phoenix|agent-remielle",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:98632a5862f4fb84bb2a0fb586227c78b1c7b4911cfdf2a3b2d8c4aaf6b57d58"
       ]
     ],
     [
@@ -6647,6 +6906,20 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:e47995a0e86c859ad1c13b999fde2f06faf3cae83ab5e0ed7bb7b5869c3a23d2"
+      ]
+    ],
+    [
+      "agent-ju-fufu|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f560f5e6eeb2c73f22004ea628e9f6cd7187335d9ea275805fc25100335d5420"
+      ]
+    ],
+    [
+      "agent-ju-fufu|agent-severian|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af"
       ]
     ],
     [
@@ -7118,6 +7391,13 @@
       ]
     ],
     [
+      "agent-lucy|agent-norma|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:9d73b6a3c85f5dc3480a6bfb1fac77ac73b7ceff729159dc18fdaac29107c10b"
+      ]
+    ],
+    [
       "agent-lucy|agent-norma|agent-soldier-11",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -7208,6 +7488,20 @@
       "two_period_source_backed_candidate",
       [
         "sha256:a22092f8d9350e362f43d17b66d9c75782da354bf8cf64b614ed93c279d84ca6"
+      ]
+    ],
+    [
+      "agent-lycaon|agent-miyabi|agent-soukaku",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c1830a2e6d6f4b1cc29ff4f4ec006b5bda747690003ebdb2becea4b4c5081067"
+      ]
+    ],
+    [
+      "agent-lycaon|agent-miyabi|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c250c670fba240e4f4350a2d091132b5545afb869352be1e7b78a213c2788731"
       ]
     ],
     [
@@ -7313,6 +7607,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:970d2c1d351e5c5dcc9aad359189390b0325b987783ebdeed571c74bd2f9b6ec"
+      ]
+    ],
+    [
+      "agent-lycaon|agent-sigrid|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:78d72618afc3569143e7d3b29397c27be0c14ad5501444edf8a7498eb305ac71"
       ]
     ],
     [
@@ -7560,6 +7861,13 @@
         "sha256:b7bd9877655a56e2aa2d036b07c1a318638cd7c61fd3f62042ade656e9f3ba6a",
         "sha256:b85ba0c71f5fc0c470af53ec1f65d84c2afd8d75b4a591947ba17e8d7bcd1aa6",
         "sha256:d15670fa15797b3d5b34612b3e054985d5f4b204c78c2ec41931fa888d4207f9"
+      ]
+    ],
+    [
+      "agent-miyabi|agent-promeia|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:84ab6c17bc22f0af9f3d20fe18da1b4519ca4fadafa8fadd0c5268a84a0f1cb1"
       ]
     ],
     [
@@ -7880,6 +8188,13 @@
       ]
     ],
     [
+      "agent-nangong|agent-remielle|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:2649a7c8ed17787ff9b05cf98e4473d4fa03df212601274e7043bf98f0a0cd88"
+      ]
+    ],
+    [
       "agent-nangong|agent-velina|agent-vivian",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -8072,6 +8387,13 @@
       ]
     ],
     [
+      "agent-nicole|agent-norma|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:119e385cc57c1093838ca97d9b8e13a21a3446a1c5503dab46b4132869cf8606"
+      ]
+    ],
+    [
       "agent-nicole|agent-norma|agent-velina",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -8167,6 +8489,13 @@
       ]
     ],
     [
+      "agent-nicole|agent-qingyi|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:8bec0eaf0b690ba36e4a4e31e5bd5808067f82784e3e8d11261de8e9b515810d"
+      ]
+    ],
+    [
       "agent-nicole|agent-qingyi|agent-velina",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -8199,6 +8528,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:b2781bc636a3f5c0a2713f0ac3d4b3a2f75edb4cd701218c09bfa641abfaa88b"
+      ]
+    ],
+    [
+      "agent-nicole|agent-severian|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:441cd6b493cf189658f015b1295e7640b4f3256879062360b60b60d7a1089b41"
       ]
     ],
     [
@@ -8380,6 +8716,13 @@
       ]
     ],
     [
+      "agent-norma|agent-rina|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:118a1efd62a44e312de7b2f27f0242e043866fdfb81b2312fba766cc9ded2e6e"
+      ]
+    ],
+    [
       "agent-norma|agent-rina|agent-sigrid",
       "exact_two_period_candidate",
       [
@@ -8400,6 +8743,13 @@
         "sha256:2d65e56146df0ff68799dd79c54a1dc7ead2c3ddac29d7d623fb7e316d3a6240",
         "sha256:67f6c44c72be91af477e1da3fcc4b0f8710dc8c1b88eb6f4c817a0f7bcb620fc",
         "sha256:c8c4c0dc90cbce52535455cc4619d1346b31aac6fa7d9fa67ac90e59180f7519"
+      ]
+    ],
+    [
+      "agent-norma|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:640737980e0852508c805597530c98f8866a769a9cb503d77fe5b5bd42147a25"
       ]
     ],
     [
@@ -8483,6 +8833,27 @@
       [
         "sha256:14b86e30bc337a650ce627ae048ffcd918e0284508f1e7d6521f092d0d543c83",
         "sha256:74c8fe5d1ec8109301f54c7ed792ce376be7dacee8beb77313eeab971a7b3384"
+      ]
+    ],
+    [
+      "agent-norma|agent-severian|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:811a340612ce8cb7a44c8b277386cc82910244c978c0057d22fb8f03bac04973"
+      ]
+    ],
+    [
+      "agent-norma|agent-severian|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:7f78471ff5d1b0e792adaaa2acf1cf3d6e07a519a94f59e33f6a58e76a5e003b"
+      ]
+    ],
+    [
+      "agent-norma|agent-severian|agent-zhao",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:8aee20b8ec25485bce9b017f47acc7ada7782d3468c4024c852acbf4afc4d497"
       ]
     ],
     [
@@ -8677,6 +9048,13 @@
         "sha256:048b4c3f1dee36e1d4863ea23dee74e30c6ba446de5a391fc0b13daaf10adbc2",
         "sha256:3ff9ff337d637b7ca884fd3d060d8cb4d58b575781ac8833826da1a6dd213106",
         "sha256:4ff3d5630722f15603acb0acc22379566cd06884785c9b1a3bc089a65f351522"
+      ]
+    ],
+    [
+      "agent-orphie-magus|agent-severian|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:d2b4437109d9e8b936d3816607e7716fe6113194e1473743071c40983dbb14a0"
       ]
     ],
     [
@@ -9216,6 +9594,13 @@
       ]
     ],
     [
+      "agent-pulchra|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:3c5c0e68405b4041ee3e9d4623a4d4ca34cbec8cef878b6543e212ad6c75fcfd"
+      ]
+    ],
+    [
       "agent-pulchra|agent-soldier-0-anby|agent-trigger",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -9357,6 +9742,13 @@
       ]
     ],
     [
+      "agent-qingyi|agent-roxy|agent-severian",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:c01468d21867bc02e9056f85f08f3129c6c7946d61c9443538423c0eb732d322"
+      ]
+    ],
+    [
       "agent-qingyi|agent-sunna|agent-zhu-yuan",
       "exact_guide_or_observation_candidate",
       [
@@ -9405,6 +9797,13 @@
       "exact_guide_or_observation_candidate",
       [
         "sha256:e23337cc0153664af7250453951c360c9a97ad63fde6d2ac07d8e7d7bc52cc7a"
+      ]
+    ],
+    [
+      "agent-remielle|agent-vivian|agent-yanagi",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:b69973dbb8d353e22174f5d4b73dbf57c732e2efc4a545360920df03a4bd467c"
       ]
     ],
     [
@@ -9525,6 +9924,13 @@
       ]
     ],
     [
+      "agent-roxy|agent-severian|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:8a31b5af70ac80e33f7f15374a7e9c9e3ad62f4d63d6e611ee6a022351d608fc"
+      ]
+    ],
+    [
       "agent-roxy|agent-sigrid|agent-sunna",
       "exact_two_period_candidate",
       [
@@ -9584,6 +9990,13 @@
       ]
     ],
     [
+      "agent-roxy|agent-sunna|agent-ye-shunguang",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:9bc53a4dee7a8fb14056b4b350a78c333ffb1cd32cea6016031464762b274511"
+      ]
+    ],
+    [
       "agent-roxy|agent-sunna|agent-zhao",
       "source_backed_core_and_two_contributions_candidate",
       [
@@ -9602,6 +10015,13 @@
       "exact_guide_or_observation_candidate",
       [
         "sha256:5550dec013e6190837c855f68432b81fc933b67507acd8dd9289bf7cb221f89b"
+      ]
+    ],
+    [
+      "agent-seed|agent-severian|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:73329beac68b0842734d3ac0bbba6e77f099f1ecabdf206c447c2cc1661914ff"
       ]
     ],
     [
@@ -9646,6 +10066,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:b85b4f40d598e788ea805a6e10df4e3b927209451f590d7ff640cc34a9a5c7e3"
+      ]
+    ],
+    [
+      "agent-severian|agent-sunna|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:a5cc81b2da83a5ad6e90cacd18c4baf868dead36a8a8ccf36b39875bec20b86a"
       ]
     ],
     [
@@ -9753,181 +10180,6 @@
       [
         "sha256:4c9b1e2b5909bc85756332b1ef3193bfb69944054eac6b19c2646e3294effc0c",
         "sha256:aacb76164b99899f8e4473f8976281c2c55e82e2a1bb7ffe5a37d9d5ee721c17"
-      ]
-    ],
-    [
-      "agent-alice|agent-burnice|agent-remielle",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:b57be14cb6d248ba7d4bda19cb5326b4ce7f61eadc812029cf6bcb94641d9d3d"
-      ]
-    ],
-    [
-      "agent-aria|agent-burnice|agent-remielle",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:5c19f7ddcf6bef91b279aeb413bd10321a4ff173f5ddeeb54b32f22eb2663994"
-      ]
-    ],
-    [
-      "agent-aria|agent-phoenix|agent-remielle",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:9dced54e1cf7dc59382cea5312615bbd76c3586d424d9f43221f8da6b353db0f"
-      ]
-    ],
-    [
-      "agent-aria|agent-remielle|agent-vivian",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:0c16f99e5a604d1dda97e4488a52292a169d8f836152ce624654c5b8e137bef8"
-      ]
-    ],
-    [
-      "agent-astra|agent-harumasa|agent-roxy",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:8a55b6092c04a49f6f5a34c7e4cfeabff033e8f5f2e609a2f0b0e55a0ad74d14"
-      ]
-    ],
-    [
-      "agent-astra|agent-ju-fufu|agent-sigrid",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:dec05fd5f445b23787e075ba3095bbd03a1e2266c5438fe96738e473ed97ecd2"
-      ]
-    ],
-    [
-      "agent-astra|agent-lycaon|agent-sigrid",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:1f1f457af3eec70455e2cf90f11a7c28955b6f017bed5c960dcdd9a7ac9c92db"
-      ]
-    ],
-    [
-      "agent-astra|agent-miyabi|agent-trigger",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:85cd8be83b209a79f1c9977e01b7135f9d4c37ebbcc923ce11c522c79b3a2716"
-      ]
-    ],
-    [
-      "agent-astra|agent-sigrid|agent-trigger",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:f695fcbaed47518a5a89fea34b69a9eb40f292b6b2915384a45e6701edd39ed8"
-      ]
-    ],
-    [
-      "agent-astra|agent-sunna|agent-ye-shunguang",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:27f815c5ef8edb3ef6fc949b430ef78c97c365b8ee51bcc135e13628d665db26"
-      ]
-    ],
-    [
-      "agent-burnice|agent-promeia|agent-remielle",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:ab6661f4ff9f01aa9d822b87248c2543a9cc3d8a72a2096f6fb75f7fc6c7c903"
-      ]
-    ],
-    [
-      "agent-burnice|agent-remielle|agent-yanagi",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:5bfda7b6e79a135bc9ddbfa7fe63e36448f4807daa2fd8f60fa3980335267263"
-      ]
-    ],
-    [
-      "agent-claret|agent-dialyn|agent-rina",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:dc3ce3b516215d4950db93ac3977bc4df7e4966336bcfd780303f339f53dad5e"
-      ]
-    ],
-    [
-      "agent-claret|agent-qingyi|agent-rina",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:840ef6c0bafe014f353d1cc87d3caacc5fe85a1c1f71860e556532338798ff01"
-      ]
-    ],
-    [
-      "agent-dialyn|agent-ellen|agent-zhao",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:81eb1270f5e4ecd20a61093a96a76787f9f3798f1d7d68b0e68dcb4f80764ed2"
-      ]
-    ],
-    [
-      "agent-dialyn|agent-rina|agent-soldier-0-anby",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:c62176fcaea9b59d6241652bcfd41319cf52ada71e8d095930ae132fb70aa5a2"
-      ]
-    ],
-    [
-      "agent-harumasa|agent-rina|agent-roxy",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:22cef3e315238b6a759e079e522b682f59146693a96c0e5d24db19c98812708a"
-      ]
-    ],
-    [
-      "agent-jane|agent-phoenix|agent-remielle",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:98632a5862f4fb84bb2a0fb586227c78b1c7b4911cfdf2a3b2d8c4aaf6b57d58"
-      ]
-    ],
-    [
-      "agent-lycaon|agent-miyabi|agent-soukaku",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:c1830a2e6d6f4b1cc29ff4f4ec006b5bda747690003ebdb2becea4b4c5081067"
-      ]
-    ],
-    [
-      "agent-lycaon|agent-miyabi|agent-yuzuha",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:c250c670fba240e4f4350a2d091132b5545afb869352be1e7b78a213c2788731"
-      ]
-    ],
-    [
-      "agent-lycaon|agent-sigrid|agent-sunna",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:78d72618afc3569143e7d3b29397c27be0c14ad5501444edf8a7498eb305ac71"
-      ]
-    ],
-    [
-      "agent-miyabi|agent-promeia|agent-yuzuha",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:84ab6c17bc22f0af9f3d20fe18da1b4519ca4fadafa8fadd0c5268a84a0f1cb1"
-      ]
-    ],
-    [
-      "agent-remielle|agent-vivian|agent-yanagi",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:b69973dbb8d353e22174f5d4b73dbf57c732e2efc4a545360920df03a4bd467c"
-      ]
-    ],
-    [
-      "agent-roxy|agent-sunna|agent-ye-shunguang",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:9bc53a4dee7a8fb14056b4b350a78c333ffb1cd32cea6016031464762b274511"
-      ]
-    ],
-    [
-      "agent-nangong|agent-remielle|agent-yuzuha",
-      "source_backed_core_and_two_contributions_candidate",
-      [
-        "sha256:2649a7c8ed17787ff9b05cf98e4473d4fa03df212601274e7043bf98f0a0cd88"
       ]
     ]
   ]

@@ -120,6 +120,38 @@ export function Workbench({
               }
             />
           </div>
+          {subject.graduation.teams.length > 0 && (
+            <details className="workbench-team-guidance">
+              <summary>配队建议</summary>
+              <ul className="loadout-team-options" aria-label="配队建议">
+                {subject.graduation.teams.map((team) => (
+                  <li key={team.label}>
+                    <div className="recommendation-square-group">
+                      {team.visuals.map((visual) => (
+                        <VisualEntityImage
+                          key={visual.entityId}
+                          entityType={visual.entityType}
+                          entityId={visual.entityId}
+                          slotId={
+                            visual.entityType === 'agent'
+                              ? 'agent.square-avatar'
+                              : 'bangboo.team-icon'
+                          }
+                          name={visual.name}
+                          className="recommendation-avatar"
+                        />
+                      ))}
+                    </div>
+                    <div>
+                      <strong>{team.members}</strong>
+                      {team.note && <p>{team.note}</p>}
+                      {team.conditions?.length ? <p>{team.conditions.join(' ')}</p> : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       </div>
 

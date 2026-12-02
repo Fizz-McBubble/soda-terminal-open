@@ -63,10 +63,11 @@ describe('production adopted-fact matrix', () => {
     },
   )
 
-  it('retains all 30 set identities while equal two-piece families share only effect utility', () => {
+  it('retains all 32 set identities while equal two-piece families share only effect utility', () => {
     const sets = absoluteDiscRetentionCatalog.sets
-    expect(sets).toHaveLength(30)
-    expect(new Set(sets.map((row) => row.id)).size).toBe(30)
+    expect(sets).toHaveLength(32)
+    expect(sets.map(row => row.id)).toEqual(expect.arrayContaining(['set-34300', 'set-34400']))
+    expect(new Set(sets.map((row) => row.id)).size).toBe(32)
     const families = new Map<string, typeof sets>()
     for (const set of sets) {
       expect(set.verified).toBe(true)

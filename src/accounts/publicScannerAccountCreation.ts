@@ -1,36 +1,14 @@
 import { createAccountWithRoster } from './accountCreationCore'
-import { agentCatalog, bangbooCatalog } from '../assault/catalogData'
-import {
-  currentReleasedIdentityMap,
-  resolveCurrentReleasedIdentity,
-} from '../gameDataPacks/currentReleasedIdentityMap'
+import { defaultRosterAgentIds, defaultRosterBangbooIds } from './rosterFacts'
 import { database, type SodaDatabase } from '../db/databaseCore'
 import { accountIdSchema } from './types'
 import type { AccountRoster } from '../assault/types'
 
 export function createPublicScannerEmptyRoster(now = new Date().toISOString()): AccountRoster {
-  const agentIds = [
-    ...new Set(
-      [
-        ...agentCatalog.filter((entry) => entry[7] === 'released').map(([id]) => id),
-        ...currentReleasedIdentityMap.entries
-          .filter(
-            (entry) => entry.releaseState === 'released' && entry.stableId.startsWith('agent-'),
-          )
-          .map((entry) => entry.stableId),
-      ].map(resolveCurrentReleasedIdentity),
-    ),
-  ]
-  const bangbooIds = [
-    ...bangbooCatalog.map(([id]) => id),
-    ...currentReleasedIdentityMap.entries
-      .filter((entry) => entry.releaseState === 'released' && entry.stableId.startsWith('bangboo-'))
-      .map((entry) => entry.stableId),
-  ]
   return {
     schemaVersion: 3,
     sourceCompleteness: 'complete',
-    agents: agentIds.map((agentId) => ({
+    agents: defaultRosterAgentIds.map((agentId) => ({
       agentId,
       owned: false,
       priority: 3,
@@ -58,7 +36,7 @@ export function createPublicScannerEmptyRoster(now = new Date().toISOString()): 
       wEngineCopyId: null,
       equippedDiscIds: null,
     })),
-    bangboos: bangbooIds.map((bangbooId) => ({
+    bangboos: defaultRosterBangbooIds.map((bangbooId) => ({
       bangbooId,
       owned: false,
       level: 1,

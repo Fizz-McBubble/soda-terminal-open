@@ -9,13 +9,12 @@ import { graduatedTeamRatingBands } from "../decision/graduatedTeamRatingBands";
 export function formatGraduatedTeamScore(
   value: import("../decision/graduatedTeamScoreIndex").GraduatedTeamScore,
 ) {
-  const label = value.referenceGameVersion ? value.referenceGameVersion + " 参考评级" : "评级";
   if (value.unconfirmedBuildAgentIds) {
     return graduatedTeamRatingBands.some((band) => band === value.band)
-      ? `${label} ${value.band}`
+      ? `评级 ${value.band}`
       : "暂无评级";
   }
-  return `${label} ${value.band} · ${value.score} 分`;
+  return `评级 ${value.band} · ${value.score} 分`;
 }
 
 export function formatTeamRating(

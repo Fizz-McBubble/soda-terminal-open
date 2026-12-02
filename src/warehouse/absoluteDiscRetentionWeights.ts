@@ -1,4 +1,5 @@
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
+import { getCurrentAgentNumericContract } from '../calculation/currentAgentNumericContracts'
 import { driveDiscData } from '../data/gameData'
 import type { CandidateWarehouseConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
 import { currentWEngineStaticCatalog } from '../gameDataPacks/currentWEngineStaticCatalog'
@@ -18,7 +19,19 @@ export const retentionWeightParameters = Object.freeze({
 })
 
 const referenceAttackBySpecialty = buildReferenceAttackBySpecialty()
-const attackReferenceSourceId = `current-wengine-static-catalog:${currentWEngineStaticCatalog.contentHash}:level60-s-median-by-specialty`
+const previousAttackReference = {
+  contentHash: 'fnv1a-6c6a5ec3',
+  medianBySpecialty: new Map([['damage', 713], ['rupture', 713], ['defense', 713],
+    ['anomaly', 713], ['stun', 713], ['support', 713], ['armorer', 0]]),
+}
+function attackReferenceSourceId(specialty: string) {
+  const median = referenceAttackBySpecialty.get(specialty)
+  const catalogHash =
+    median !== undefined && median === previousAttackReference.medianBySpecialty.get(specialty)
+      ? previousAttackReference.contentHash
+      : currentWEngineStaticCatalog.contentHash
+  return `current-wengine-static-catalog:${catalogHash}:level60-s-median-by-specialty`
+}
 
 function buildReferenceAttackBySpecialty() {
   const attacksBySpecialty = new Map<string, number[]>()
@@ -51,7 +64,11 @@ export function resolveRetentionQualityWeights(
       .map(([stat]) => stat),
   )
   const mechanic = getCurrentAgentEventContract(agentId)
-  const specialty = mechanic?.identity.specialty
+  // Promoted stats can be verified before a complete combat event contract exists.
+  const numeric = mechanic ? undefined : getCurrentAgentNumericContract(agentId)
+  const agentStats = mechanic ?? numeric
+  const numericSource = numeric?.source.provider === 'nanoka' ? numeric.source : undefined
+  const specialty = agentStats?.identity.specialty
   const engineSpecialty = specialty === 'attack' ? 'damage' : specialty
   const standard = driveDiscData?.rules.subStatStepsByRarity.S ?? []
   const step = (stat: string) => standard.find((entry) => entry.stat === stat)?.baseValue ?? 0
@@ -97,14 +114,14 @@ export function resolveRetentionQualityWeights(
     if (!functionalInput(`${kind}_`, [percent, flat])) continue
     const scaleWeight = isFunction ? 1 : retentionWeightParameters.scaling
     weights[percent] = scaleWeight
-    const promotion = mechanic?.promotionStats[5]?.[kind]
+    const promotion = agentStats?.promotionStats[5]?.[kind]
     const engineBase =
       kind === 'atk' && engineSpecialty ? referenceAttackBySpecialty.get(engineSpecialty) : 0
     const base =
-      !mechanic || promotion === undefined || engineBase === undefined
+      !agentStats || promotion === undefined || engineBase === undefined
         ? null
-        : mechanic.baseStats[`${kind}_base`] +
-          mechanic.baseStats[`${kind}_growth`] * 59 +
+        : agentStats.baseStats[`${kind}_base`] +
+          agentStats.baseStats[`${kind}_growth`] * 59 +
           promotion +
           engineBase
     // Only the standard attack reference adds a W-Engine's white stat. Other
@@ -124,7 +141,7 @@ export function resolveRetentionQualityWeights(
       qualityInputEvidence[flat] = {
         state: 'missing_fact',
         predicateId: `${agentId}:quality:${flat}:promoted-base`,
-        evidenceIds: mechanic ? [mechanic.source.statsSha256] : facts.sourceIds,
+        evidenceIds: mechanic ? [mechanic.source.statsSha256] : numericSource ? [numericSource.rawSha256] : facts.sourceIds,
         detail:
           engineBase === undefined
             ? '缺少该职业的参考音擎白值，固定攻击词条收益待核对。'
@@ -172,10 +189,10 @@ export function resolveRetentionQualityWeights(
     (noSubstatGoal || (Object.values(weights).some((value) => value > 0) && coreStats.size > 0))
   const sourceIds = [
     ...facts.sourceIds,
-    ...(usedAttackReference ? [attackReferenceSourceId] : []),
+    ...(usedAttackReference && engineSpecialty ? [attackReferenceSourceId(engineSpecialty)] : []),
     ...(mechanic
       ? [`${mechanic.source.repository}:${mechanic.source.commit}:${mechanic.source.statsSha256}`]
-      : []),
+      : numericSource ? [`${numericSource.url}#${numericSource.rawSha256}`] : []),
   ]
   return {
     weights:

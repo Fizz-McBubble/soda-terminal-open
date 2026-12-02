@@ -9,6 +9,8 @@ import { currentAssetProjection } from '../gameDataPacks/currentAssetProjection'
 import { getCurrentDriveDiscRecommendation } from '../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import { getRemielleEquipmentField } from '../gameDataPacks/gameData31RemielleEquipmentIntake'
 import { l3TeamRecommendationSeeds } from '../gameDataPacks/l3TeamRecommendationSeedProjection'
+import { reviewedReleasedTeamDirections } from '../gameDataPacks/active/releasedTeamGuidance'
+import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
 import { authorityConsumerRecommendations } from '../application/authorityConsumerRecommendations'
@@ -327,7 +329,7 @@ function teamDirectionsFromGraduatedCatalog(agentId: string) {
     .map((team, index) => {
       const members = team.memberIds.map((memberId) => agentsById.get(memberId)!)
       return {
-        label: `3.3 主流配队 ${index + 1}`,
+        label: `毕业配队 ${index + 1}`,
         note: `标准成型评级 ${team.band} · ${team.score} 分。`,
         conditions: [],
         members: members.map((member) => member.playerName).join(' · '),
@@ -382,9 +384,47 @@ function graduationTeamDirections(
   profileDirections: readonly string[],
 ): GoldenWorkbenchData['graduation']['teams'] {
   const accountTeams = teamDirectionsFromAuthority(agentId, authorityRecommendations)
-  if (accountTeams.length) return accountTeams
-  const catalogTeams = teamDirectionsFromGraduatedCatalog(agentId)
-  return catalogTeams.length ? catalogTeams : teamDirectionsFromProfile(agentId, profileDirections)
+  const teams = accountTeams.length ? accountTeams : teamDirectionsFromGraduatedCatalog(agentId)
+  const { agentsById } = knownTeamEntities()
+  const exactKey = (ids: readonly string[]) => [...ids].sort().join('|')
+  const existing = new Map(
+    teams.map((team, index) => [
+      exactKey(
+        team.visuals
+          .filter((visual) => visual.entityType === 'agent')
+          .map((visual) => visual.entityId),
+      ),
+      index,
+    ]),
+  )
+  const reviewed = reviewedReleasedTeamDirections(currentVersionProjection.gameVersion)
+  let added = 0
+  for (const team of reviewed) {
+    if (!team.memberIds.includes(agentId) || !team.memberIds.every((id) => agentsById.has(id)))
+      continue
+    const key = exactKey(team.memberIds)
+    const index = existing.get(key)
+    if (index !== undefined) {
+      const previous = teams[index]!
+      const conditions = [...new Set([...previous.conditions, ...team.conditions])]
+      teams[index] = { ...previous, conditions }
+      continue
+    }
+    const members = team.memberIds.map((id) => agentsById.get(id)!)
+    existing.set(key, teams.length)
+    teams.push({
+      label: `攻略配队 ${++added}`,
+      note: '',
+      conditions: team.conditions,
+      members: members.map((member) => member.playerName).join(' · '),
+      visuals: members.map((member) => ({
+        entityType: 'agent',
+        entityId: member.stableId,
+        name: member.playerName,
+      })),
+    })
+  }
+  return teams.length ? teams : teamDirectionsFromProfile(agentId, profileDirections)
 }
 
 function discSetRecommendation(setId: string) {

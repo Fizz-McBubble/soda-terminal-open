@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import data from './skillInvestmentMaterials32.data.json'
 import phoenix from './skillInvestmentMaterials33.phoenix.json'
 import severian from './skillInvestmentMaterials33.severian.json'
+import robin from '../gameDataPacks/data/skill-investment-materials.3.4.robin.json'
+import sunbringer from '../gameDataPacks/data/skill-investment-materials.3.4.sunbringer.json'
 import { currentAgentEventContracts } from './currentAgentMechanicContracts'
 import {
   resolveSkillInvestmentMaterials,
@@ -9,15 +11,16 @@ import {
 } from './skillInvestmentMaterials'
 
 const skills = ['basic', 'dodge', 'assist', 'special', 'chain'] as const
-const additions = [phoenix, severian]
+const version33Additions = [phoenix, severian]
+const additions = [...version33Additions, robin, sunbringer]
 describe('exact current-agent paid skill materials', () => {
-  it('preserves the 60 locked 3.2 identities and adds the two sourced 3.3 identities', () => {
+  it('preserves the 60 locked 3.2 identities and adds the two sourced identities from each of 3.3 and 3.4', () => {
     expect(data.rows).toHaveLength(60)
-    expect(skillInvestmentMaterialsIdentity.supportedAgentCount).toBe(62)
+    expect(skillInvestmentMaterialsIdentity.supportedAgentCount).toBe(64)
     expect(new Set(data.rows.map((row) => row.agentId)).size).toBe(60)
     expect(data.rows.map((row) => row.gameId).sort()).toEqual(
       currentAgentEventContracts
-        .filter((row) => !additions.some((added) => added.agentId === row.stableId))
+        .filter((row) => !version33Additions.some((added) => added.agentId === row.stableId))
         .map((row) => row.externalId)
         .sort(),
     )
@@ -28,7 +31,7 @@ describe('exact current-agent paid skill materials', () => {
         .filter((row) => !sourced.has(row.externalId))
         .map((row) => row.stableId)
         .sort(),
-    ).toEqual(additions.map((row) => row.agentId).sort())
+    ).toEqual(version33Additions.map((row) => row.agentId).sort())
     for (const row of data.rows) {
       expect(row.status).toBe('supported')
       expect(row.source.sourceVersion).toBe('3.2')

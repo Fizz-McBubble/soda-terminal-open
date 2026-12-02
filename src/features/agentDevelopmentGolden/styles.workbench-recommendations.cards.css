@@ -29,6 +29,38 @@
   font-size: 0.56rem;
 }
 
+.workbench-team-guidance {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(93, 79, 130, 0.13);
+}
+
+.workbench-team-guidance > summary {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workbench-team-guidance .loadout-team-options {
+  margin-top: 12px;
+}
+
+.workbench-team-guidance li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.workbench-team-guidance strong {
+  font-size: 0.86rem;
+}
+
+.workbench-team-guidance p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .loadout-recommendation-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

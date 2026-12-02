@@ -158,10 +158,21 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
     ) {
       const selected = await db.gameDataPackState.get(stateId)
       const previousId = selected?.activeFormalByKind['game-base']
-      // Only a known previous current package (3.3 or 3.2) advances automatically.
+      const previous = previousId ? await db.gameDataPacks.get(previousId) : undefined
+      const reviewedPredecessor =
+        previous &&
+        validateManifest(previous).success &&
+        ((previous.id === gameBase33Current.id &&
+          current33ManifestRevisions.some(
+            ([version, hash]) => previous.packageVersion === version && previous.contentHash === hash,
+          )) ||
+          (previous.id === gameBase32Current.id &&
+            previous.contentHash === gameBase32Current.contentHash))
       if (
         selected &&
-        (previousId === gameBase33Current.id || previousId === gameBase32Current.id)
+        previousId &&
+        reviewedPredecessor &&
+        !selected.expiredCalculationPackageIds.includes(previousId)
       ) {
         await db.gameDataPackState.put({
           ...selected,

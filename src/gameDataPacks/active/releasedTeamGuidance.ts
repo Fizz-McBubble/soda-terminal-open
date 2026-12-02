@@ -1,6 +1,7 @@
 import type { ReviewedTeamOutputModuleEvidence } from '../reviewedTeamOutputModuleEvidence'
 import type { ReviewedTeamSourceDirection } from '../reviewedTeamSourceDirectionTypes'
 import { teamOutputModules } from '../teamOutputModuleContract'
+import { stableContentHash } from '../types'
 
 type ReleasedTeamDirection = Pick<
   ReviewedTeamSourceDirection,
@@ -90,6 +91,100 @@ const communityTeams: ReleasedTeamDirection[] = [
   },
 ]
 
+function reviewedGuideTeam(
+  memberIds: ReleasedTeamDirection['memberIds'],
+  conditions: string[],
+  id: string,
+  url: string,
+  locator: string,
+  sourceVersion: string,
+): ReleasedTeamDirection {
+  return {
+    memberIds,
+    conditions,
+    sourceRefs: [
+      {
+        id,
+        url,
+        locator,
+        sourceVersion,
+        checkedAt: '2026-12-02',
+        contentHash: stableContentHash({ memberIds, id, url, locator, sourceVersion }),
+        hashDefinition: 'Local reviewed team claim fingerprint',
+        verificationStatus: 'reviewed_community_team_membership',
+      },
+    ],
+  }
+}
+
+const triggerTeam = reviewedGuideTeam(
+  ['agent-sunbringer', 'agent-robin', 'agent-trigger'],
+  ['扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。'],
+  'miyoushe-79904588-sunbringer-trigger',
+  'https://www.miyoushe.com/sr/article/79904588',
+  '挽昼配队：知更鸟辅助、扳机替换击破位',
+  gameVersion,
+)
+
+const additionalDirections = [
+  reviewedGuideTeam(
+    ['agent-sunbringer', 'agent-robin', 'agent-rina'],
+    ['缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。'],
+    'miyoushe-79904588-sunbringer-rina',
+    'https://www.miyoushe.com/sr/article/79904588',
+    '挽昼配队：知更鸟与丽娜双辅助',
+    gameVersion,
+  ),
+  reviewedGuideTeam(
+    ['agent-phoenix', 'agent-velina', 'agent-remielle'],
+    ['维琳娜触发风化与乱流，菲欧妮的异常暴击可配合蕾米埃尔的耀变。'],
+    'miyoushe-79112798-phoenix-remielle',
+    'https://www.miyoushe.com/zzz/article/79112798',
+    '配队：菲欧妮、维琳娜、蕾米埃尔',
+    '3.3',
+  ),
+  reviewedGuideTeam(
+    ['agent-phoenix', 'agent-velina', 'agent-yuzuha'],
+    ['没有蕾米埃尔时，柚叶与维琳娜配合积累火异常与触发乱流，菲欧妮承担主要输出。'],
+    'miyoushe-79112798-phoenix-yuzuha',
+    'https://www.miyoushe.com/zzz/article/79112798',
+    '配队：菲欧妮、维琳娜、柚叶',
+    '3.3',
+  ),
+  reviewedGuideTeam(
+    ['agent-severian', 'agent-norma', 'agent-astra'],
+    ['诺姆补充失衡与连携机会，耀嘉音衔接快速支援，赛维里安通过连携补充流息。'],
+    'miyoushe-79580495-severian-norma-astra',
+    'https://www.miyoushe.com/planet/article/79580495',
+    '配队推荐第二组：赛维里安、诺姆、耀嘉音',
+    '3.3',
+  ),
+  reviewedGuideTeam(
+    ['agent-severian', 'agent-dialyn', 'agent-astra'],
+    ['琉音可替诺姆，利用赛维里安连携回流息的机制安排爆发。'],
+    'miyoushe-79549683-severian-dialyn',
+    'https://www.miyoushe.com/sr/article/79549683',
+    '连携队：赛维里安、琉音、耀嘉音',
+    '3.3',
+  ),
+  reviewedGuideTeam(
+    ['agent-severian', 'agent-norma', 'agent-sunna'],
+    ['千夏辅助连携，诺姆提供击破与连携机会，适合按失衡窗口安排赛维里安的爆发。'],
+    'miyoushe-79537215-severian-norma-sunna',
+    'https://www.miyoushe.com/planet/article/79537215',
+    '诺姆配队第三组：赛维里安、诺姆、千夏',
+    '3.3',
+  ),
+  reviewedGuideTeam(
+    ['agent-severian', 'agent-roxy', 'agent-astra'],
+    ['洛克茜与赛维里安同为风属性，负责拉长失衡窗口，耀嘉音衔接快速支援与攻击增益。'],
+    'taptap-871446900421691625-severian-roxy',
+    'https://www.taptap.cn/moment/871446900421691625?group_id=330333',
+    '配队推荐：赛维里安、洛克茜、耀嘉音',
+    '3.3',
+  ),
+]
+
 const teams: ReleasedTeamDirection[] = [
   ...officialTeams.map((team) => ({
     memberIds: team.memberIds,
@@ -104,11 +199,12 @@ const teams: ReleasedTeamDirection[] = [
     ],
   })),
   ...communityTeams,
+  triggerTeam,
 ]
 
 export function reviewedReleasedTeamDirections(version: string): ReviewedTeamSourceDirection[] {
   if (version !== gameVersion) return []
-  return teams.map((team) => ({
+  return [...teams, ...additionalDirections].map((team) => ({
     ...team,
     conditionsBySourceId: Object.fromEntries(
       team.sourceRefs.map((source) => [source.id, team.conditions]),

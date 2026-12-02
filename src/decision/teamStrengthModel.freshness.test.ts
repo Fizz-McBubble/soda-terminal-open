@@ -19,8 +19,8 @@ vi.mock('../gameDataPacks/generated/team-strength-model.3.1.json', async (import
 it('keeps the production freshness guard closed for stale inputs in both evidence modes', () => {
   const memberIds = ['agent-nekomata', 'agent-caesar', 'agent-rina']
   expect(teamStrengthModelPolicy.reviewedForVersion).toBe('3.2')
-  expect(currentVersionProjection.gameVersion).toBe('3.3')
-  expect(currentReleasedIdentityMap.gameVersion).toBe('3.3')
+  expect(currentVersionProjection.gameVersion).toBe('3.4')
+  expect(currentReleasedIdentityMap.gameVersion).toBe('3.4')
   expect(inferTeamStrength(memberIds)).toBeNull()
   expect(inferTeamStrength(memberIds, 'independent_evaluation')).toBeNull()
   const unavailable = inferredStrengthCalibration(

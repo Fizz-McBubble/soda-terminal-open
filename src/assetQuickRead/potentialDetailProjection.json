@@ -58,16 +58,6 @@
       "gameId": 1381,
       "path": "character/1381.json",
       "sha256": "f13441f626c5b9eb17b3c7d44efd1edaff98598228550908169e40371ba47337"
-    },
-    {
-      "gameId": 1331,
-      "path": "character/1331.json",
-      "sha256": "cb719ebb6e4dfc896267f89011d52e8afef42911c20654496e69937e3ade8eec"
-    },
-    {
-      "gameId": 1391,
-      "path": "character/1391.json",
-      "sha256": "0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b"
     }
   ],
   "rows": [
@@ -399,66 +389,6 @@
     {
       "id": 138105,
       "gameId": 1381,
-      "level": 6
-    },
-    {
-      "id": 133100,
-      "gameId": 1331,
-      "level": 1
-    },
-    {
-      "id": 133101,
-      "gameId": 1331,
-      "level": 2
-    },
-    {
-      "id": 133102,
-      "gameId": 1331,
-      "level": 3
-    },
-    {
-      "id": 133103,
-      "gameId": 1331,
-      "level": 4
-    },
-    {
-      "id": 133104,
-      "gameId": 1331,
-      "level": 5
-    },
-    {
-      "id": 133105,
-      "gameId": 1331,
-      "level": 6
-    },
-    {
-      "id": 139100,
-      "gameId": 1391,
-      "level": 1
-    },
-    {
-      "id": 139101,
-      "gameId": 1391,
-      "level": 2
-    },
-    {
-      "id": 139102,
-      "gameId": 1391,
-      "level": 3
-    },
-    {
-      "id": 139103,
-      "gameId": 1391,
-      "level": 4
-    },
-    {
-      "id": 139104,
-      "gameId": 1391,
-      "level": 5
-    },
-    {
-      "id": 139105,
-      "gameId": 1391,
       "level": 6
     }
   ]

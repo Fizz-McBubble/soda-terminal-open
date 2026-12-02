@@ -3,7 +3,12 @@ import {
   getCurrentBuildTargetPanel as readPanel,
 } from './currentBuildAuthority'
 import { getAgentProfile, getProjectedBuildKnowledgeProfile as readProfile } from './agentProfile'
-import { projectBuildKnowledgeProfile } from './agentProfileBuildKnowledgeProjection'
+import { projectBuildKnowledgeProfile, strings } from './agentProfileBuildKnowledgeProjection'
+import type { AgentProfileField } from './agentProfile'
+import { currentScopeManifest } from './currentScopeManifest'
+import { currentTeamGuidanceField } from './currentTeamGuidanceField'
+import { currentVersionProjection } from './currentVersionProjection'
+import { reviewedReleasedTeamDirections } from './active/releasedTeamGuidance'
 import { stableContentHash } from './types'
 import reviewed from './data/reviewed-severian-build-guidance.3.3.json'
 
@@ -61,16 +66,98 @@ export function getPlayerBuildAuthorityProfile(...args: Parameters<typeof readAu
 }
 
 export function getPlayerBuildKnowledgeProfile(agentId: string) {
-  if (agentId !== reviewed.agentId) return readProfile(agentId)
+  const version = currentVersionProjection.gameVersion
+  const exactTeams = reviewedReleasedTeamDirections(version).filter((team) =>
+    team.memberIds.includes(agentId),
+  )
+  const baseline = version === '3.4' ? currentTeamGuidanceField(agentId) : undefined
+  const reviewedBaseline = baseline?.currentApplicability === 'continuous' ? baseline : undefined
+  if (!exactTeams.length && !reviewedBaseline && agentId !== reviewed.agentId)
+    return readProfile(agentId)
+
   const profile = getAgentProfile(agentId)
-  const fields = profile.fields.map((field) => {
-    if (field.path !== 'build.team_bangboo_scenario' || !Array.isArray(field.value)) return field
-    return {
-      ...field,
-      value: field.value.map((value) =>
-        typeof value === 'string' ? correctSeverianConditions([value])[0] : value,
-      ),
-    }
+  const path = 'build.team_bangboo_scenario'
+  const previous = profile.fields.find((field) => field.path === path)
+  const releasedNames = new Map(
+    currentScopeManifest.entries
+      .filter(
+        (entry) =>
+          entry.domain === 'agent' && entry.releaseState === 'released' && entry.accountOwnable,
+      )
+      .map((entry) => [entry.stableId, entry.displayName]),
+  )
+  const teams = exactTeams.flatMap((team) => {
+    const names = team.memberIds.map((id) => releasedNames.get(id))
+    if (names.some((name) => !name)) return []
+    return [{ ...team, names }]
   })
+  const previousLines = [
+    ...strings(reviewedBaseline?.value),
+    ...(Array.isArray(previous?.value) ? strings(previous.value) : []),
+  ]
+  const teamKey = (names: readonly (string | undefined)[]) => [...names].sort().join('|')
+  const publishedKeys = new Set(teams.map(({ names }) => teamKey(names)))
+  const retained = previousLines.filter((line) => {
+    const names = line
+      .replace(/^历史攻略参考：/, '')
+      .split('；', 1)[0]!
+      .split('、')
+    const key = teamKey(names)
+    if (publishedKeys.has(key)) return false
+    publishedKeys.add(key)
+    return true
+  })
+  const reviewedLines = teams.map(
+    (team) => team.names.join('、') + '；' + team.conditions.join('；'),
+  )
+  const lines = [...reviewedLines, ...retained]
+  const displayLines = agentId === reviewed.agentId ? correctSeverianConditions(lines) : lines
+  const sourceRefs = teams.flatMap((team) =>
+    team.sourceRefs.map((source) => ({
+      ...source,
+      licenseBoundary: '社区或官方攻略的配队事实摘要。',
+    })),
+  )
+  const field: AgentProfileField | undefined =
+    teams.length || reviewedBaseline
+      ? {
+          group: 'build_guidance',
+          path,
+          value:
+            previous?.value && typeof previous.value === 'object' && !Array.isArray(previous.value)
+              ? { reviewedTeams: displayLines, sourceScenario: previous.value }
+              : displayLines,
+          status: 'candidate',
+          gameVersion: teams.length ? version : (reviewedBaseline?.gameVersion ?? version),
+          originalSourceVersion: null,
+          lastChangeVersion: version,
+          currentApplicability: 'continuous',
+          sourceRefs: [
+            ...new Map(
+              [
+                ...sourceRefs,
+                ...(reviewedBaseline?.sourceRefs ?? []),
+                ...(previous?.sourceRefs ?? []),
+              ].map((source) => [source.id, source]),
+            ).values(),
+          ],
+          verifiedAt:
+            [
+              ...sourceRefs.map((source) => source.checkedAt),
+              reviewedBaseline?.verifiedAt,
+              previous?.verifiedAt,
+            ]
+              .filter((date): date is string => typeof date === 'string')
+              .sort()
+              .at(-1) ?? null,
+          conflict: null,
+          conditions: [...new Set(teams.flatMap((team) => team.conditions))],
+          reason: '当前可用的精确三人配队与替位。',
+        }
+      : previous
+        ? { ...previous, value: displayLines }
+        : undefined
+  if (!field) return readProfile(agentId)
+  const fields = [...profile.fields.filter((item) => item.path !== path), field]
   return projectBuildKnowledgeProfile(agentId, { ...profile, fields })
 }

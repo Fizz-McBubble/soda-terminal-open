@@ -62,12 +62,12 @@ it('browser composition keeps current data/runtime health without loading option
     expect(readHealth()).toMatchObject({
       databaseStatus: 'ready',
       dataStatus: 'ready',
-      gameVersion: '3.3',
+      gameVersion: '3.4',
       authority: null,
       capabilities: null,
     }),
   )
-  expect(initializer).toHaveBeenCalledWith(expect.objectContaining({ gameVersion: '3.3' }))
+  expect(initializer).toHaveBeenCalledWith(expect.objectContaining({ gameVersion: '3.4' }))
   expect(diagnostics.authorityLoad).not.toHaveBeenCalled()
   expect(diagnostics.capabilitiesLoad).not.toHaveBeenCalled()
   expect(diagnostics.create).not.toHaveBeenCalled()

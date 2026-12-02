@@ -4,13 +4,13 @@ import { readFile } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildGraduatedDefaultPlays } from './team-rating-default-plays.mjs'
-import { verifyRetainedTeamRating } from './retained-team-rating-reference.mjs'
 import { currentGraduatedScoreSourceInputs, verifyGraduatedScoreSourceIdentity } from './graduated-score-source-identity.mjs'
 import { currentGraduatedRatingSourceInputs, verifyCurrentGraduatedRatingArtifact } from './graduated-score-rating-identity.mjs'
 import { graduatedTeamRatingBandOrder } from '../src/decision/graduatedTeamRatingBands.ts'
 import { parseSourceMaterializationRecipeDocument, sourceMaterializationRecipeFile } from './source-input-recipes.mjs'
 
-export function verifyTeamRatingReleaseBindings({ index, admission, catalog, catalogSha, reviewed, fixedBuilds }) {
+export function verifyTeamRatingReleaseBindings({ index, admission, catalog, catalogSha, reviewed, fixedBuilds, equalResults }) {
+  assert.equal(index.referenceGameVersion, undefined, 'BOX scores must be reviewed for the catalog version')
   assert.equal(index.gameVersion, catalog.gameVersion, 'BOX score version differs from the catalog')
   assert.equal(index.catalogHash, catalog.contentHash, 'BOX scores refer to a different catalog')
   assert.equal(admission.gameVersion, catalog.gameVersion, 'BOX admission version differs from the catalog')
@@ -49,15 +49,10 @@ export function verifyTeamRatingReleaseBindings({ index, admission, catalog, cat
   const defaults = new Map(index.defaultPlays.map(row => [row.members, row.playId]))
   assert.equal(defaults.size, index.defaultPlays.length, 'duplicate BOX default')
   assert.equal(defaults.size, teams.size, 'BOX default coverage differs from admission')
-  if (index.referenceGameVersion) {
-    for (const [members, , ids] of admission.rows)
-      assert.ok(ids.includes(defaults.get(members)), 'Retained BOX default is outside admission: ' + members)
-  } else {
-    for (const row of buildGraduatedDefaultPlays(index, admission, reviewed))
-      assert.equal(defaults.get(row.members), row.playId, 'wrong BOX default for ' + row.members)
-  }
+  for (const row of buildGraduatedDefaultPlays(index, admission, reviewed, equalResults, catalog))
+    assert.equal(defaults.get(row.members), row.playId, 'wrong BOX default for ' + row.members)
 
-  assert.equal(fixedBuilds.gameVersion, index.referenceGameVersion ?? index.gameVersion, 'fixed-build review version differs')
+  assert.equal(fixedBuilds.gameVersion, index.gameVersion, 'fixed-build review version differs')
   assert.equal(new Set(fixedBuilds.entries.map(entry => entry.playId)).size, fixedBuilds.entries.length, 'duplicate fixed-build review')
   for (const review of fixedBuilds.entries) {
     const row = scores.get(review.playId)
@@ -73,7 +68,8 @@ export function verifyTeamRatingReleaseBindings({ index, admission, catalog, cat
 const root = fileURLToPath(new URL('../', import.meta.url))
 const ratingFiles = ['generated/graduated-team-scores.v1.json', 'generated/default-team-admission.3.3.json',
   'generated/generic-team-ranking.v1.json', 'data/default-team-admission-reviewed-plays.3.3.json',
-  'data/team-rating-fixed-build-references.3.3.json'].map(file => 'src/gameDataPacks/' + file)
+  'data/team-rating-fixed-build-references.3.3.json',
+  'data/team-rating-reviewed-equal-results.3.3.json'].map(file => 'src/gameDataPacks/' + file)
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 export const frozenRatingSourceFile = 'build/verified-team-rating-inputs.json'
 const installedPlanningPolicy = 'src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json'
@@ -202,21 +198,17 @@ export async function installedGraduatedAlgorithmInputs(index, readOriginal = re
 
 async function readRatingBindings(appRoot) {
   const bytes = await Promise.all(ratingFiles.map(file => readFile(resolve(appRoot, file))))
-  const [index, admission, catalog, reviewed, fixedBuilds] = bytes.map(file => JSON.parse(file))
-  const coverage = verifyTeamRatingReleaseBindings({ index, admission, catalog, reviewed, fixedBuilds, catalogSha: sha(bytes[2]) })
-  const retained = index.referenceGameVersion
-    ? await verifyRetainedTeamRating({ appRoot, index, admission, reviewed, fixedBuilds, catalog })
-    : null
-  return { index, coverage, retained, files: { ...Object.fromEntries(ratingFiles.map((file, i) => [file, sha(bytes[i])])), ...retained?.files } }
+  const [index, admission, catalog, reviewed, fixedBuilds, equalResults] = bytes.map(file => JSON.parse(file))
+  const coverage = verifyTeamRatingReleaseBindings({ index, admission, catalog, reviewed, fixedBuilds, equalResults, catalogSha: sha(bytes[2]) })
+  return { index, coverage, files: Object.fromEntries(ratingFiles.map((file, i) => [file, sha(bytes[i])])) }
 }
 
 // Source exports ship precomputed results. Bind their original scoring inputs
 // and every distributed projection of those inputs before creating the source manifest.
 export async function freezeTeamRatingSource(appRoot, projectedHashes) {
-  const { index, files, retained } = await readRatingBindings(appRoot)
+  const { index, files } = await readRatingBindings(appRoot)
   for (const [file, digest] of Object.entries(files))
     assert.equal(projectedHashes[file], digest, 'Source export changed an installed rating artifact: ' + file)
-  if (retained) return { contract: 'verified-retained-team-rating-inputs/v1', files, reference: retained.reference }
   const readOriginal = (file, ...options) => readFile(resolve(appRoot, relative(root, file)), ...options)
   const algorithm = await installedGraduatedAlgorithmInputs(index, readOriginal)
   const rating = await currentGraduatedRatingSourceInputs(readOriginal)
@@ -229,9 +221,8 @@ export async function freezeTeamRatingSource(appRoot, projectedHashes) {
 }
 
 export async function verifyInstalledTeamRatingRelease({ sourceKind = 'private' } = {}) {
-  const { coverage, index, files, retained } = await readRatingBindings(root)
+  const { coverage, index, files } = await readRatingBindings(root)
   if (sourceKind === 'private') {
-    if (retained) return coverage
     const algorithm = await installedGraduatedAlgorithmInputs(index)
     await verifyGraduatedScoreSourceIdentity(index, sha(JSON.stringify(algorithm)))
     await verifyCurrentGraduatedRatingArtifact()
@@ -239,10 +230,6 @@ export async function verifyInstalledTeamRatingRelease({ sourceKind = 'private' 
   }
   assert.equal(sourceKind, 'public')
   const proof = JSON.parse(await readFile(resolve(root, frozenRatingSourceFile)))
-  if (retained) {
-    assert.deepEqual(proof, { contract: 'verified-retained-team-rating-inputs/v1', files, reference: retained.reference })
-    return coverage
-  }
   assert.equal(proof.contract, 'verified-team-rating-inputs/v1')
   assert.deepEqual(proof.files, files, 'public rating artifacts have changed since source verification')
   assert.equal(sha(JSON.stringify(proof.algorithm)), index.algorithmSourceHash)

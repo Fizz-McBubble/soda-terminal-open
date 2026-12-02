@@ -121,7 +121,7 @@ it('shows the existing shell and current version while storage waits, then opens
   )
   expect(screen.getByRole('navigation', { name: '主导航' })).toBeInTheDocument()
   expect(screen.getByText(`资料版本 ${currentVersionProjection.gameVersion}`)).toHaveTextContent(
-    '3.3',
+    '3.4',
   )
   expect(screen.queryByText('资料版本 3.1')).not.toBeInTheDocument()
   expect(screen.queryByText('资料版本 3.2')).not.toBeInTheDocument()
@@ -133,7 +133,9 @@ it('shows the existing shell and current version while storage waits, then opens
   await act(async () => continueStartup())
   expect(await screen.findByRole('link', { name: /^前往扫描与导入/ })).toBeInTheDocument()
   expect(screen.getByText(`资料版本 ${currentVersionProjection.gameVersion}`)).toBeInTheDocument()
-  expect(initializer).toHaveBeenCalledWith(expect.objectContaining({ gameVersion: '3.3' }))
+  expect(initializer).toHaveBeenCalledWith(
+    expect.objectContaining({ gameVersion: currentVersionProjection.gameVersion }),
+  )
   expect(environment.createWorker).not.toHaveBeenCalled()
 })
 

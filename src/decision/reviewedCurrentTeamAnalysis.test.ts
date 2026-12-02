@@ -93,7 +93,8 @@ it('carries only explicitly reviewed local references into 3.3 with original ide
         runtimePromotion: false,
       },
     })
-    expect(resolveReviewedCurrentTeamAnalysis(record.memberIds, '3.4')).toBeNull()
+    expect(resolveReviewedCurrentTeamAnalysis(record.memberIds, '3.4')).toEqual(result)
+    expect(resolveReviewedCurrentTeamAnalysis(record.memberIds, '3.5')).toBeNull()
   }
 })
 
@@ -190,7 +191,7 @@ it('uses explicit 3.3 continuity only for the exact reviewed trio', () => {
       runtimePromotion: false,
     },
   })
-  expect(resolveReviewedCurrentTeamAnalysis(record.memberIds, '3.4')).toBeNull()
+  expect(resolveReviewedCurrentTeamAnalysis(record.memberIds, '3.5')).toBeNull()
   expect(
     resolveReviewedCurrentTeamAnalysis([...record.memberIds, 'bangboo-amillion'], '3.2'),
   ).toBeNull()

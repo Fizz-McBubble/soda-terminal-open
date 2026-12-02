@@ -96,18 +96,20 @@ describe('current 3.1 build-time team intrinsic index', () => {
       }
     }
   })
-  it('smoke: covers the old 58 and GO 60 cohorts plus the Phoenix and Severian extensions exactly once', () => {
+  it('smoke: covers the old 58 and GO 60 cohorts plus the four later extensions exactly once', () => {
     expect(oldIds.size).toBe(58)
-    expect(agentIds).toHaveLength(62)
+    expect(agentIds).toHaveLength(64)
     expect(goAgentIds).toHaveLength(60)
     expect(agentIds.filter((id) => !oldIds.has(id))).toEqual([
       'agent-claret',
       'agent-phoenix',
+      'agent-robin',
       'agent-roxy',
       'agent-severian',
+      'agent-sunbringer',
     ])
     expect(
-      agentIds.filter((id) => !['agent-phoenix', 'agent-severian'].includes(id)).sort(),
+      agentIds.filter((id) => !['agent-phoenix', 'agent-robin', 'agent-severian', 'agent-sunbringer'].includes(id)).sort(),
     ).toEqual(goAgentIds)
     expect((goAgentIds.length * (goAgentIds.length - 1) * (goAgentIds.length - 2)) / 6).toBe(34_220)
     expect(
@@ -122,10 +124,10 @@ describe('current 3.1 build-time team intrinsic index', () => {
       30_856,
     )
     expect(oraclePartitions.reduce((total, partition) => total + partition.addedCompared, 0)).toBe(
-      2 * ((58 * 57) / 2) + 58 + pairCount(60) + pairCount(61),
+      2 * ((58 * 57) / 2) + 58 + pairCount(60) + pairCount(61) + pairCount(62) + pairCount(63),
     )
     expect(oraclePartitions.reduce((total, partition) => total + partition.compared, 0)).toBe(
-      37_820,
+      41_664,
     )
     expect(current31TeamIntrinsicIndexStatus).toMatchObject({ status: 'ready', reason: null })
     expect(

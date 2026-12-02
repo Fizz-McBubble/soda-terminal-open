@@ -12,7 +12,6 @@ export type GraduatedTeamScore = Readonly<{
   orderGroup: number
   standardIdentity: string
   ratingBasis?: 'standardized_theory'
-  referenceGameVersion?: string
   /** The measured build is reproducible but lacks a qualified graduation replacement. */
   unconfirmedBuildAgentIds?: readonly string[]
 }>
@@ -40,7 +39,6 @@ export type GraduatedScoreIndex = {
   algorithmSourceHash?: string | null
   ratingSourceHash?: string | null
   gameVersion: string
-  referenceGameVersion?: string
   catalogHash: string
   standardIdentity: string | null
   protocolHash: string | null
@@ -108,14 +106,13 @@ export function createGraduatedTeamScoreLookup(index: GraduatedScoreIndex) {
       return null
     const row = rows.get(playId)
     if (!row || [...memberIds].sort().join('|') !== row.members) return null
-    const review = (index.referenceGameVersion ?? gameVersion) === fixedBuildReferences.gameVersion ? reviewedFixedBuilds.get(playId) : undefined
+    const review = gameVersion === fixedBuildReferences.gameVersion ? reviewedFixedBuilds.get(playId) : undefined
     const fixedBuild = review?.members === row.members && review.evidence === row.evidence ? review : undefined
     return {
       band: row.band as GraduatedTeamScore['band'],
       score: row.score,
       orderGroup: row.group,
       standardIdentity: index.standardIdentity,
-      ...(index.referenceGameVersion ? { referenceGameVersion: index.referenceGameVersion } : {}),
       ...(fixedBuild ? { unconfirmedBuildAgentIds: fixedBuild.unconfirmedAgentIds } : {}),
       ...((row.ratingBasis ?? index.ratingBasis) === 'standardized_theory' ? { ratingBasis: 'standardized_theory' as const } : {}),
     }

@@ -1186,8 +1186,13 @@ export const developmentSkillOrderReview33 = Object.freeze({
     'Author identity and field content, not domain count; HoyoBuild cross-references are not independent evidence. Floors, maxima and local budgets remain distinct.',
 })
 
+function isReviewedDevelopmentSkillVersion(agentId: string, targetVersion: string) {
+  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion ||
+    (targetVersion === '3.4' && agentId === 'agent-seed')
+}
+
 export function getReviewedDevelopmentSkillOrder33(agentId: string, targetVersion: string) {
-  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion
+  return isReviewedDevelopmentSkillVersion(agentId, targetVersion)
     ? reviewedDevelopmentSkillOrders33[agentId]
     : undefined
 }
@@ -1924,7 +1929,7 @@ export function getReviewedDevelopmentSkillTargetSupplements33(
   agentId: string,
   targetVersion: string,
 ): readonly ReviewedDevelopmentSkillTargetSupplement[] {
-  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion
+  return isReviewedDevelopmentSkillVersion(agentId, targetVersion)
     ? (reviewedDevelopmentSkillTargetSupplements33[agentId] ?? [])
     : []
 }

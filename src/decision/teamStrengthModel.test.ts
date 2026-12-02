@@ -22,6 +22,20 @@ import { constrainTeamStrengthScore } from './teamStrengthModelScore'
 import { currentScopeManifest, currentScopeManifest32 } from '../gameDataPacks/currentScopeManifest'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
 
+// Run diagnostic arithmetic and error handling with a compatible isolated model.
+// The real historical model stays expired in 3.4 and is covered by the freshness test.
+vi.mock('../gameDataPacks/generated/team-strength-model.3.1.json', async (importOriginal) => {
+  const { default: original } = await importOriginal<{ default: Record<string, unknown> }>()
+  const { teamStrengthMechanicDataFingerprint } = await import('./teamStrengthMechanicFeatures')
+  const { teamStrengthReferenceConditionsIdentity } = await import('./teamStrengthReferenceConditions')
+  return { default: {
+    ...original,
+    reviewedForVersion: '3.4',
+    mechanicDataFingerprint: teamStrengthMechanicDataFingerprint,
+    referenceConditionsIdentity: teamStrengthReferenceConditionsIdentity,
+  } }
+})
+
 const unavailableBenchmark = {
   status: 'unavailable' as const,
   baselineId: null,
@@ -87,7 +101,7 @@ function evaluate(
 }
 
 describe('team strength model diagnostics', () => {
-  it('adopts the reviewed legacy subjects for 3.3 without extending diagnostics to new agents', () => {
+  it('keeps isolated diagnostics within the reviewed legacy cohort', () => {
     const released = currentScopeManifest32.entries
       .filter(
         (entry) =>
