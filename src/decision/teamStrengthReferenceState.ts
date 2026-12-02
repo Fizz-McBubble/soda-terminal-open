@@ -1,4 +1,4 @@
-import { getAgentCapability, supportsPotentialImage } from '../assault/agentCapabilities'
+import { supportsPotentialImage } from '../assault/agentCapabilities'
 import { currentAgentDirectory } from '../assault/catalog'
 import {
   currentAgentEventContracts,
@@ -17,7 +17,11 @@ import {
 import { stableContentHash } from '../gameDataPacks/types'
 import type { TeamStrengthReferenceConditions } from './teamStrengthReferenceConditionsTypes'
 import { resolveSkillInvestmentMindscapeBonus } from './skillInvestmentProjection'
-import { formedAgentCultivation, formedTeamCultivationPolicy } from './formedTeamCultivation'
+import {
+  formedAgentCultivation,
+  formedTeamCultivationPolicy,
+  supportsFormedCombatPotential,
+} from './formedTeamCultivation'
 
 /** Local comparison protocol, never an author build or account observation. */
 export const teamStrengthReferenceStatePolicy = Object.freeze({
@@ -65,12 +69,7 @@ export function resolveTeamStrengthReferencePotential(
   }
   // The account's preserve_unknown observation policy does not prohibit an
   // explicitly declared theoretical P6 comparison for an eligible agent.
-  // 3.4 potential awakenings (Vivian, Ju Fufu) are catalog-eligible for roster
-  // recording, but remain unmodeled (0) in the bac568a2 combat engine until
-  // upstream 3.4 combat formulas are adopted.
-  const hasModeledCombatPotential =
-    supportsPotentialImage(agentId) && getAgentCapability(agentId)?.sourceVersion !== '3.4'
-  return hasModeledCombatPotential ? 6 : 0
+  return supportsFormedCombatPotential(agentId) ? 6 : 0
 }
 
 export function computeTeamStrengthReferenceStateIdentity() {
@@ -89,9 +88,7 @@ export function computeTeamStrengthReferenceStateIdentity() {
       base: agent.baseStats,
       promotion: agent.promotionStats[5],
       source: agent.source,
-      supportsPotentialImage:
-        supportsPotentialImage(agent.stableId) &&
-        getAgentCapability(agent.stableId)?.sourceVersion !== '3.4',
+      supportsPotentialImage: supportsFormedCombatPotential(agent.stableId),
     })),
   })
 }

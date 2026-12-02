@@ -29,7 +29,7 @@ import {
   teamPlayContributionMatchesSystem,
   resolveOrdinaryAnomalyContribution,
 } from './teamPlayMechanicEvidence'
-import { isAdmittedTeamPlay, deduplicateTeamPlays } from '../domain/teamPlayMechanismContract'
+import { canonicalTeamPlayIdentity, isAdmittedTeamPlay, deduplicateTeamPlays } from '../domain/teamPlayMechanismContract'
 import reusedDirections from '../gameDataPacks/data/reviewed-team-direction-reuse.3.1.json'
 import { stableContentHash } from '../domain/stableContentHash'
 export { finiteTeamPlayContract } from './teamFinitePlayContract'
@@ -595,4 +595,21 @@ export function resolveTeamMechanismDirection(
     variants: uniqueVariants,
     boundary,
   }
+}
+
+/** Keep already scored pre-awakening rotations addressable by their own proof.
+ * Ordinary recommendations and explicit comparisons still select their requested investment. */
+export function resolveCatalogTeamMechanismDirection(ids: readonly string[]) {
+  const direction = resolveTeamMechanismDirection(ids)
+  const agent = 'agent-ju-fufu'
+  if (!direction.playability || !ids.includes(agent)) return direction
+  const conditions = currentTeamStrengthReferenceConditions(ids)
+  if (resolveTeamStrengthReferencePotential(agent, conditions) !== 6) return direction
+  const unawakened = resolveTeamMechanismDirection(ids, {
+    ...conditions,
+    potentialByAgentId: { ...conditions.potentialByAgentId, [agent]: 0 },
+  })
+  const identities = new Set(direction.variants.map(canonicalTeamPlayIdentity))
+  const alternatives = unawakened.variants.filter((play) => !identities.has(canonicalTeamPlayIdentity(play)))
+  return { ...direction, variants: [...direction.variants, ...alternatives] }
 }

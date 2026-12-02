@@ -1,4 +1,6 @@
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
+import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirections'
+import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
 import { DecisionConditions } from '../components/DecisionConditions'
@@ -64,6 +66,10 @@ export function TeamLoadoutDecisionSummary({
 }) {
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
+  const direction = getReviewedTeamOperationDirection(
+    item.agentIds,
+    currentVersionProjection.gameVersion,
+  )
   const distinctReason = roles
     .reduce((text, role) => text.replace(role.purpose, ''), reason)
     .replace(/[。；;，、\s]/gu, '')
@@ -73,9 +79,21 @@ export function TeamLoadoutDecisionSummary({
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
       <DecisionConditions conditions={visibleConditions(conditions)} />
+      {!rotation && direction && (
+        <div className="f5v-box-team-rotation-summary">
+          <h3>操作要点</h3>
+          {direction.descriptions.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <a href={direction.sources[0]!.url} target="_blank" rel="noreferrer">
+            {direction.sources[0]!.label}
+          </a>
+        </div>
+      )}
       {rotation ? (
         <div className="f5v-box-team-rotation-summary">
           <h3>输出手法</h3>
+          {rotation.condition && <p>{rotation.condition}</p>}
           <p>
             <strong>开场：</strong>
             {rotation.opening}

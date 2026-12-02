@@ -1,4 +1,5 @@
-import reviewed from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.3.json'
+import previous from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.3.json'
+import update from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.4.json'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { isCompleteFiniteTeamPlay } from '../domain/finiteTeamPlayContract'
@@ -12,6 +13,7 @@ export type TeamRotationSummarySource = {
     playId: string
     memberIds: readonly string[]
     primaryAgentId: string
+    condition?: string
     opening: string
     handoff?: string
     loop: string
@@ -19,6 +21,21 @@ export type TeamRotationSummarySource = {
     evidence: { axisSha256: string; policySha256: string }
   }[]
 }
+
+const replacements = new Set(update.rows.map((row) => row.playId))
+const potentialConditions: Record<string, string> = update.parent.potentialBaselineByMember
+const inheritedRows = previous.rows
+  .filter((row) => !replacements.has(row.playId))
+  .map((row) => {
+    const conditions = row.memberIds.map((id) => potentialConditions[id]).filter(Boolean)
+    return conditions.length ? { ...row, condition: `${conditions.join('、')}时适用。` } : row
+  })
+
+const reviewed: TeamRotationSummarySource =
+  currentVersionProjection.gameVersion === update.gameVersion &&
+  previous.gameVersion === update.parent.gameVersion
+    ? { ...update, rows: [...inheritedRows, ...update.rows] }
+    : previous
 
 export type TeamStructuredRhythm = Readonly<{
   opening: string

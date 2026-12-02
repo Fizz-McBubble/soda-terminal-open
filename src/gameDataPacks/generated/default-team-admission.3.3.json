@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-ef978afd",
+  "catalog": "fnv1a-876c67cf",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "6cf15366146c4d53476130d2c94ba0d7e6f8e827391776b204d753b086e06a91",
-    "current31-team-intrinsic-index.v1.json": "d7bf2bfaa5003f12bbc4a0af57a539f9a08ac70065f64d2b6bb31a1eb163af34",
+    "generic-team-ranking.v1.json": "17f98201729d13d5f940fef3b2563270f485debec04fe11181a8a6cf6b005cc1",
+    "current31-team-intrinsic-index.v1.json": "48898e700d4666712dd4d296ee409c87c2fdc2e64021d0dcd569bcd99f9c583f",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -16,7 +16,9 @@
     "community-completion-scope.json": "aff8fd10f28a256e51c3af0c317fa4310a18b994ceb72fd826c5ffe40e77d7ce",
     "community-completion-preparation.json": "f936fb9dc79085cf196dbad47c8baba1cb7d0ac67655ef5190b725ce0acc5d9c",
     "qualification-source-carry.json": "e71217a4d569f6714f6221787e670ac2b41caa05dbcf54adcc025c1c9cfecd51",
-    "norma-team-rating-operation.json": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5"
+    "norma-team-rating-operation.json": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
+    "claret-roxy-team-rating-operation.json": "88b558cf3269cb7a65a74b0797ab11e18a7ff553fc1c988e7104128599ae3aa5",
+    "sharp-team-rating-operation.json": "e8c16c7d5d81fc78d2cb7f9bcff570eb18c624185dc866cd201013e84e126dc4"
   },
   "rows": [
     [
@@ -10188,6 +10190,20 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b"
+      ]
+    ],
+    [
+      "agent-claret|agent-robin|agent-roxy",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9"
+      ]
+    ],
+    [
+      "agent-ju-fufu|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257"
       ]
     ]
   ]

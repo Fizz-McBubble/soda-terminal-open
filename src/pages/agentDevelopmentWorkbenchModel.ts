@@ -10,6 +10,7 @@ import { getCurrentDriveDiscRecommendation } from '../gameDataPacks/currentDrive
 import { getRemielleEquipmentField } from '../gameDataPacks/gameData31RemielleEquipmentIntake'
 import { l3TeamRecommendationSeeds } from '../gameDataPacks/l3TeamRecommendationSeedProjection'
 import { reviewedReleasedTeamDirections } from '../gameDataPacks/active/releasedTeamGuidance'
+import { reviewedTeamOperationDirections } from './reviewedTeamOperationDirections'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
@@ -397,7 +398,17 @@ function graduationTeamDirections(
       index,
     ]),
   )
-  const reviewed = reviewedReleasedTeamDirections(currentVersionProjection.gameVersion)
+  const version = currentVersionProjection.gameVersion
+  const operationDirections = reviewedTeamOperationDirections.filter(
+    (row) => row.gameVersion === version,
+  )
+  const reviewed = [
+    ...reviewedReleasedTeamDirections(version),
+    ...operationDirections.map((row) => ({
+      memberIds: row.memberIds,
+      conditions: row.descriptions,
+    })),
+  ]
   let added = 0
   for (const team of reviewed) {
     if (!team.memberIds.includes(agentId) || !team.memberIds.every((id) => agentsById.has(id)))

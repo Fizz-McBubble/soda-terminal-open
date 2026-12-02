@@ -1,5 +1,5 @@
 import { currentAgentDirectory } from '../assault/catalog'
-import { getAgentCapability, supportsPotentialImage } from '../assault/agentCapabilities'
+import { getAgentCapability } from '../assault/agentCapabilities'
 import { getHoyoBuildCurrentSkillDirection32 } from '../gameDataPacks/reviewedHoyoBuildCurrentSkillGuidance32'
 import { stableContentHash } from '../gameDataPacks/types'
 import type { FormedTeamReference } from '../application/publicFormedTeamReference'
@@ -21,6 +21,14 @@ export const formedTeamCultivationPolicy = Object.freeze({
   coreLevel: 7,
   supportedPotential: 6,
 })
+
+export function supportsFormedCombatPotential(agentId: string) {
+  const capability = getAgentCapability(agentId)
+  if (!capability?.supportsPotentialImage) return false
+  if (capability.sourceVersion !== '3.4') return true
+  return agentId === 'agent-ju-fufu' &&
+    capability.sourceContentHash === '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b'
+}
 
 export function formedAgentCultivation(agentId: string, memberIds: readonly string[] = []) {
   const agent = currentAgentDirectory.find((row) => row.id === agentId)
@@ -87,8 +95,10 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
   if (mindscape === null) throw new Error(`成型参考缺少已复核关键影画：${agentId}`)
   const evidenceRefs = guide ? [guide.source.url] : []
   if (physicalPair) evidenceRefs.push('https://www.prydwen.gg/zenless/characters/jane-doe/')
-  const hasModeledCombatPotential =
-    supportsPotentialImage(agentId) && getAgentCapability(agentId)?.sourceVersion !== '3.4'
+  const hasModeledCombatPotential = supportsFormedCombatPotential(agentId)
+  const potentialSource = agentId === 'agent-ju-fufu' && hasModeledCombatPotential
+    ? getAgentCapability(agentId)?.sourceUrl : null
+  if (potentialSource) evidenceRefs.push(potentialSource)
   return {
     agentId,
     level: 60,

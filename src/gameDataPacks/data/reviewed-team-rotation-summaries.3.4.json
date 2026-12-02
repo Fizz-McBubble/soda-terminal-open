@@ -1,0 +1,56 @@
+{
+  "contract": "team-rotation-summaries/v1",
+  "gameVersion": "3.4",
+  "parent": {
+    "gameVersion": "3.3",
+    "sha256": "4e05ea43923bf156b755aa528162506addd45adc973051bf5a7685432f5f3c04",
+    "potentialBaselineByMember": {
+      "agent-vivian": "薇薇安未激发潜能",
+      "agent-ju-fufu": "橘福福未激发潜能"
+    }
+  },
+  "rows": [
+    {
+      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+      "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "opening": "挽昼放在诺姆前一位。诺姆用「嗯呢弹幕」起手，接四段「工程保险」攒膛温。",
+      "handoff": "预热膛温达到 80% 时，让「帽子把戏」命中，接挽昼的连携「以挽昼之名」。知更鸟随后开「星辰协奏曲」，用「万籁与我同歌」转入后台。",
+      "loop": "挽昼用「焚夜·曦生」接「斩棘」。遇到可招架的重击，接支援突击。诺姆再度上场时捡回礼帽，结算暂存的膛温。",
+      "burst": "进失衡后用 3,000 喧响开「此行，共赴前路」，按提示接连携。愿火满 120 时用「执旌·聚锋」，取得愿核再开「此愿，重塑万象」。这套轴在第一、第三次失衡各打出两次连携和两段终结。",
+      "evidence": {
+        "axisSha256": "c93b17304a1d0e15cf5e1adb874ad8f9d113986ffa3e7f9630c03ec553cd27d3",
+        "policySha256": "87f7719a12f45f6ef7b9a83d54e942d8bc29fad1dd4bddae57e86160f5d2ea28",
+        "draftSha256": "142b05fc4574d093d099ff4b405de997dabb8993b6689c490647ce69537f79dd"
+      }
+    },
+    {
+      "playId": "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9",
+      "memberIds": ["agent-claret", "agent-robin", "agent-roxy"],
+      "primaryAgentId": "agent-claret",
+      "opening": "知更鸟有 3,000 喧响时开「星辰协奏曲」，为克拉蕾补 20 锐能，再用「万籁与我同歌」转入后台。",
+      "handoff": "洛克茜长按「小心风寒」接「敬请安息」，随后切克拉蕾。场上有风眼且洛克茜有至少 3 点风能时，自动触发「恕不远送」。",
+      "loop": "克拉蕾攒够 60 锐能，用「血华誓·铸锋秘术」进入猩红铭刻。「血华誓·斩金断铁」上挑后接「血华誓·葬血强袭」。",
+      "burst": "失衡时让克拉蕾继续站场，留住上挑接葬血的节奏。喧响足够时接「血华誓·千锤百炼」。",
+      "evidence": {
+        "axisSha256": "496bbc3c8f4495e75c41c8dfd8650324a636afa6d726b3a7eeef18ad0f92a33d",
+        "policySha256": "689f18243339239840e709bedab485d2b07e4fb15a446c7f23ea07716a57cce6",
+        "draftSha256": "5e64ab4551ba5f4c856a8df57cbd3344f5accfe7c6400e0158ffbe990c753b56"
+      }
+    },
+    {
+      "playId": "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257",
+      "memberIds": ["agent-ju-fufu", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "opening": "知更鸟有 3,000 喧响时，用「星辰协奏曲」接「万籁与我同歌」。二影满潜橘福福以 60 能量开场，打完四段「燎身爪」再接「下山猛虎」。",
+      "handoff": "切挽昼开「焚夜·曦生」接「斩棘」。敌人出现可招架的重击时，用「坚守之誓」接「不灭热忱」。",
+      "loop": "橘福福退场后继续积攒威风。威风达到 100 且虎威命中时可触发「虎釜震煞」。挽昼攒够 120 愿火，再用「执旌·聚锋」。",
+      "burst": "首个失衡窗先用 3,000 喧响开「此行，共赴前路」，按提示接两次「筑万众之梦」。用「执旌·聚锋」取得愿核，接「焚夜·长暗终焉」和二段终结。第二窗只开一段，出窗后再用「聚锋」取得愿核，留到第三窗放二段。",
+      "evidence": {
+        "axisSha256": "f1876d3669418b83cd082a31fb8173656ba4b66bd98e599ef82987b61c90df83",
+        "policySha256": "814310ebb103d0ce05224fe05d9fbe865101b825a30d1dec78a7361a4d2a8c0d",
+        "draftSha256": "a14125ac5d977432d8891e2563d62ec7ae1678c82150dad10a7b2a62418ea41c"
+      }
+    }
+  ]
+}
