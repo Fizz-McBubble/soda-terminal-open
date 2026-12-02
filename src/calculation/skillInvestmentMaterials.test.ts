@@ -20,18 +20,18 @@ describe('exact current-agent paid skill materials', () => {
     expect(new Set(data.rows.map((row) => row.agentId)).size).toBe(60)
     expect(data.rows.map((row) => row.gameId).sort()).toEqual(
       currentAgentEventContracts
-        .filter((row) => !version33Additions.some((added) => added.agentId === row.stableId))
+        .filter((row) => !additions.some((added) => added.agentId === row.stableId))
         .map((row) => row.externalId)
         .sort(),
     )
-    expect(currentAgentEventContracts).toHaveLength(62)
+    expect(currentAgentEventContracts).toHaveLength(64)
     const sourced = new Set(data.rows.map((row) => row.gameId))
     expect(
       currentAgentEventContracts
         .filter((row) => !sourced.has(row.externalId))
         .map((row) => row.stableId)
         .sort(),
-    ).toEqual(version33Additions.map((row) => row.agentId).sort())
+    ).toEqual(additions.map((row) => row.agentId).sort())
     for (const row of data.rows) {
       expect(row.status).toBe('supported')
       expect(row.source.sourceVersion).toBe('3.2')
