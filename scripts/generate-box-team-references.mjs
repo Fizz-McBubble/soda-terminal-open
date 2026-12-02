@@ -17,8 +17,15 @@ export async function verifyBoxTeamReferences() {
   const { sources, contentHash, ...content } = JSON.parse(await readFile(generated, 'utf8'))
   if (hash(JSON.stringify({ sources, ...content })) !== contentHash)
     throw new Error('队伍邦布预计算内容不一致。')
-  if (hash(await readFile(ranksPath)) !== content.rankFileHash)
+  const rankBytes = await readFile(ranksPath)
+  if (hash(rankBytes) !== content.rankFileHash)
     throw new Error('队伍默认打法排序与生成记录不一致。')
+  const prepared = JSON.parse(rankBytes)
+  if (
+    prepared.catalog !== content.catalog ||
+    prepared.templates.some((template) => template !== null && template.contentHash !== content.catalog)
+  )
+    throw new Error('队伍默认打法的模板仍引用其他目录。')
   for (const [path, expected] of Object.entries(sources)) {
     if ((await sourceHash(path)) !== expected) throw new Error(`请重新生成队伍邦布候选：${path}`)
   }
