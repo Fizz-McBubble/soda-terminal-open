@@ -85,5 +85,11 @@
   "set-34400": "https://static.nanoka.cc/assets/zzz/SuitBloodwingNocturne.webp",
   "bangboo-sleepwalkerboo": "https://static.nanoka.cc/assets/zzz/BangbooGarageRole49.webp",
   "bangboo-pom-pom": "https://static.nanoka.cc/assets/zzz/BangbooGarageRole50.webp",
-  "wengine-14165": "https://static.nanoka.cc/assets/zzz/Weapon_S_1651.webp"
+  "wengine-14165": "https://static.nanoka.cc/assets/zzz/Weapon_S_1651.webp",
+  "skill-basic": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyNormal.png",
+  "skill-dodge": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyEvade.png",
+  "skill-assist": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeySwitch.png",
+  "skill-special": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeySpecial.png",
+  "skill-chain": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyUltimate.png",
+  "skill-core": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyCoreSkill.png"
 }
