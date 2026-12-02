@@ -3,6 +3,7 @@ import { agentCatalog } from '../assault/catalogData'
 import { currentReleasedIdentityMap } from '../gameDataPacks/currentReleasedIdentityMap'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { isRuntimeResourceFlowCompiled32 } from './currentAgentResourceFlow32'
+import { sharpTeamDecisionContracts34 } from './sharpTeamDecisionMechanics'
 import phoenixEventOverlay from '../gameDataPacks/data/phoenix-event-contract.3.3.json'
 import severianEventOverlay from '../gameDataPacks/data/severian-event-contract.3.3.json'
 import {
@@ -101,7 +102,13 @@ const catalogDecisionMechanicContracts = [...effectsByAgentId].map(([agentId, ef
 }))
 type CatalogDecisionContract = (typeof catalogDecisionMechanicContracts)[number]
 type CatalogEffectContract = CatalogDecisionContract['effectContract']
-type CurrentAgentDecisionMechanicContract = Omit<CatalogDecisionContract, 'effectContract'> & {
+type CurrentAgentDecisionMechanicContract = Omit<
+  CatalogDecisionContract,
+  'effectContract' | 'resourceContract'
+> & {
+  resourceContract:
+    | CatalogDecisionContract['resourceContract']
+    | (typeof sharpTeamDecisionContracts34)[number]['resourceContract']
   effectContract: Omit<
     CatalogEffectContract,
     'runtimeDefaults' | 'effects' | 'functionalInputs'
@@ -110,11 +117,13 @@ type CurrentAgentDecisionMechanicContract = Omit<CatalogDecisionContract, 'effec
       | CatalogEffectContract['effects'][number]
       | (typeof phoenixDecisionEffects33)[number]
       | (typeof severianDecisionEffects33)[number]
+      | (typeof sharpTeamDecisionContracts34)[number]['effectContract']['effects'][number]
     )[]
     functionalInputs:
       | CatalogEffectContract['functionalInputs']
       | typeof phoenixDecisionFunctionalInputs33
       | typeof severianDecisionFunctionalInputs33
+      | (typeof sharpTeamDecisionContracts34)[number]['effectContract']['functionalInputs']
     runtimeDefaults: {
       references: Record<string, unknown>
       source: CatalogEffectContract['runtimeDefaults']['source']
@@ -245,6 +254,7 @@ export const currentAgentDecisionMechanicContracts: readonly CurrentAgentDecisio
     ...catalogDecisionMechanicContracts,
     ...(phoenixDecisionMechanicContract ? [phoenixDecisionMechanicContract] : []),
     ...(severianDecisionMechanicContract ? [severianDecisionMechanicContract] : []),
+    ...(currentGameDataSelection.gameVersion === '3.4' ? sharpTeamDecisionContracts34 : []),
   ])
 
 const contractByAgentId = new Map(

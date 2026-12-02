@@ -9,7 +9,8 @@ import type { CurrentPlanningScenarioSelection32 } from '../calculation/currentP
 import type { ReviewedTemplateEventConditionDeclaration32 } from '../calculation/reviewedTemplateEventConditions32'
 import type { DeclaredEventGoal32 } from './targetTeamDeclaredEventObjective32'
 import type { CurrentWEngineFormulaRuntime } from '../calculation/currentWEnginePersonalPlanningEffects'
-import { getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
+import { isValidWeaponTriggerHistory } from '../calculation/reviewedSharpTeamWEngines'
+import { currentWEngineSourceRefs, getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
 import { currentFormulaMechanicContractHash } from '../calculation/currentFormulaMechanicContracts'
 import { stableContentHash } from '../gameDataPacks/types'
 import {
@@ -148,6 +149,13 @@ export function targetTeamWEngineRuntimeSource(engineId: string) {
       runtimeContract,
     }
   }
+  if (engine.source.provider === 'nanoka') {
+    const sourceRefs = [
+      ...currentWEngineSourceRefs(engine.source),
+      `nanoka-manifest:#sha256=${engine.source.providerManifestSha256}`,
+    ]
+    return { sourceIdentity: stableContentHash({ engineId, sourceRefs }), sourceRefs }
+  }
   const sourceRefs = [
     `${engine.source.formulaPath}#sha256=${engine.source.formulaSha256}`,
     `${engine.source.dataPath}#sha256=${engine.source.dataSha256}`,
@@ -193,6 +201,17 @@ export function resolveTargetTeamWEngineRuntime(input: {
     seen.add(declaration.agentId)
     const previous = runtimeByAgentId[declaration.agentId] ?? {}
     const next: CurrentWEngineFormulaRuntime = { ...previous }
+    const history = declaration.runtime.weaponTriggerHistory
+    if (history !== undefined) {
+      if (!isValidWeaponTriggerHistory(history) ||
+          history.events.some((event) => !input.memberIds.includes(event.agentId)) ||
+          (previous.weaponTriggerHistory !== undefined &&
+           stableContentHash(history) !== stableContentHash(previous.weaponTriggerHistory))) {
+        blockers.push(`音擎触发记录与队伍或已核时间线不一致：${declaration.agentId}`)
+        continue
+      }
+      next.weaponTriggerHistory = structuredClone(history)
+    }
     for (const group of ['flags', 'numbers', 'accumulators', 'recipients'] as const) {
       const values = declaration.runtime[group]
       if (!values) continue

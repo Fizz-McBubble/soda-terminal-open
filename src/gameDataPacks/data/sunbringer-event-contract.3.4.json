@@ -1,0 +1,1525 @@
+{
+  "schema": "soda-current-agent-event-overlay/v1",
+  "gameVersion": "3.4",
+  "agentId": "agent-sunbringer",
+  "stableId": "agent-sunbringer",
+  "externalId": "1601",
+  "upstreamKey": "Sunbringer",
+  "identity": {
+    "rarity": "S",
+    "attribute": "fire",
+    "specialty": "armorer",
+    "faction": "nanoka:camp:16"
+  },
+  "baseStats": {
+    "atk_base": 101,
+    "atk_growth": 5.8479,
+    "def_base": 35,
+    "def_growth": 4.8155,
+    "hp_base": 461,
+    "hp_growth": 62.5913,
+    "anomMas": 78,
+    "anomProf": 77,
+    "impact": 93,
+    "enerRegen": 0
+  },
+  "promotionStats": [
+    { "hp": 0, "atk": 0, "def": 0 },
+    { "hp": 317, "atk": 36, "def": 24 },
+    { "hp": 633, "atk": 72, "def": 49 },
+    { "hp": 950, "atk": 108, "def": 73 },
+    { "hp": 1266, "atk": 144, "def": 97 },
+    { "hp": 1583, "atk": 180, "def": 122 }
+  ],
+  "coreStats": [
+    { "crit_": 0.048 },
+    { "crit_": 0.096 },
+    { "crit_": 0.144 },
+    { "crit_": 0.192 },
+    { "crit_": 0.24 },
+    { "crit_": 0.288 }
+  ],
+  "eventContract": {
+    "schema": "soda-agent-event-contract/v1",
+    "operatorKinds": ["linear_skill_level", "constant"],
+    "eventDimensions": ["direct_damage", "daze_buildup", "anomaly_buildup"],
+    "interpretation": "reviewed_source_action_parameter_aggregates",
+    "events": [
+      {
+        "eventId": "basic.nanoka-1601001.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackBanner",
+        "hitIndex": 0,
+        "sourceSkillId": "1601001",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.535,
+            "growthPerLevel": 0.049,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.363,
+            "growthPerLevel": 0.017,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 45.03 }
+        },
+        "sourceLocator": "skill.basic:param.1601001",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601002.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackBanner",
+        "hitIndex": 1,
+        "sourceSkillId": "1601002",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.97,
+            "growthPerLevel": 0.089,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.658,
+            "growthPerLevel": 0.03,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 81.69 }
+        },
+        "sourceLocator": "skill.basic:param.1601002",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601003.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackBanner",
+        "hitIndex": 2,
+        "sourceSkillId": "1601003",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.247,
+            "growthPerLevel": 0.114,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.846,
+            "growthPerLevel": 0.039,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 105 }
+        },
+        "sourceLocator": "skill.basic:param.1601003",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601004.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackBanner",
+        "hitIndex": 3,
+        "sourceSkillId": "1601004",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.623,
+            "growthPerLevel": 0.148,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.101,
+            "growthPerLevel": 0.051,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 136.66 }
+        },
+        "sourceLocator": "skill.basic:param.1601004",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601101.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackThorns",
+        "hitIndex": 0,
+        "sourceSkillId": "1601101",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.831,
+            "growthPerLevel": 0.076,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.564,
+            "growthPerLevel": 0.026,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 70 }
+        },
+        "sourceLocator": "skill.basic:param.1601101",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601102.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackThorns",
+        "hitIndex": 1,
+        "sourceSkillId": "1601102",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.95,
+            "growthPerLevel": 0.087,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.645,
+            "growthPerLevel": 0.03,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 79.99 }
+        },
+        "sourceLocator": "skill.basic:param.1601102",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601103.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackThorns",
+        "hitIndex": 2,
+        "sourceSkillId": "1601103",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.702,
+            "growthPerLevel": 0.155,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.155,
+            "growthPerLevel": 0.053,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 143.36 }
+        },
+        "sourceLocator": "skill.basic:param.1601103",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601104.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackThorns",
+        "hitIndex": 3,
+        "sourceSkillId": "1601104",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.106,
+            "growthPerLevel": 0.283,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.108,
+            "growthPerLevel": 0.096,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 261.63 }
+        },
+        "sourceLocator": "skill.basic:param.1601104",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601209.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackShieldThrow",
+        "hitIndex": 0,
+        "sourceSkillId": "1601209",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.825,
+            "growthPerLevel": 0.075,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.789,
+            "growthPerLevel": 0.036,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 71.66 }
+        },
+        "sourceLocator": "skill.basic:param.1601209",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "third_form_active",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601015.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackFocus",
+        "hitIndex": 0,
+        "sourceSkillId": "1601015",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 9.806,
+            "growthPerLevel": 0.892,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.814,
+            "growthPerLevel": 0.174,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 136.66 }
+        },
+        "sourceLocator": "skill.basic:param.1601015",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "wishfire_at_least_120_and_no_chain_teeth_banner_or_wish_core",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601105.source-parameter",
+        "skill": "special",
+        "actionId": "SpecialAttackNight",
+        "hitIndex": 0,
+        "sourceSkillId": "1601105",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.547,
+            "growthPerLevel": 0.05,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.523,
+            "growthPerLevel": 0.024,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 47.5 }
+        },
+        "sourceLocator": "skill.special:param.1601105",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "special",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601005.source-parameter",
+        "skill": "special",
+        "actionId": "SpecialAttackLamp",
+        "hitIndex": 0,
+        "sourceSkillId": "1601005",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.556,
+            "growthPerLevel": 0.051,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.532,
+            "growthPerLevel": 0.025,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 48.31 }
+        },
+        "sourceLocator": "skill.special:param.1601005",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "special",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601106.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackDawn",
+        "hitIndex": 0,
+        "sourceSkillId": "1601106",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 7.019,
+            "growthPerLevel": 0.639,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.311,
+            "growthPerLevel": 0.196,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 449.62 }
+        },
+        "sourceLocator": "skill.special:param.1601106",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "sharp_energy_at_least_30",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601115.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackDawnModified",
+        "hitIndex": 0,
+        "sourceSkillId": "1601115",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 7.623,
+            "growthPerLevel": 0.693,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.553,
+            "growthPerLevel": 0.207,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 469.83 }
+        },
+        "sourceLocator": "skill.special:param.1601115",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "sharp_energy_at_least_30_after_qualified_erda_action",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601107.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackEndOfNight",
+        "hitIndex": 0,
+        "sourceSkillId": "1601107",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 9.615,
+            "growthPerLevel": 0.875,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 6.381,
+            "growthPerLevel": 0.291,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 370.03 }
+        },
+        "sourceLocator": "skill.special:param.1601107",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "consume_chain_teeth",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601006.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackDaybreak",
+        "hitIndex": 0,
+        "sourceSkillId": "1601006",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 6.911,
+            "growthPerLevel": 0.629,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.026,
+            "growthPerLevel": 0.183,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 440.58 }
+        },
+        "sourceLocator": "skill.special:param.1601006",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "sharp_energy_at_least_30",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601016.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackDaybreakModified",
+        "hitIndex": 0,
+        "sourceSkillId": "1601016",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 7.116,
+            "growthPerLevel": 0.647,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.102,
+            "growthPerLevel": 0.187,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 450.8 }
+        },
+        "sourceLocator": "skill.special:param.1601016",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "sharp_energy_at_least_30_after_qualified_lindwynn_action",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1601007.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackEternalTorch",
+        "hitIndex": 0,
+        "sourceSkillId": "1601007",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 8.415,
+            "growthPerLevel": 0.765,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 6.179,
+            "growthPerLevel": 0.281,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 366.7 }
+        },
+        "sourceLocator": "skill.special:param.1601007",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "consume_banner",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1601108.source-parameter",
+        "skill": "dodge",
+        "actionId": "DashAttackVoid",
+        "hitIndex": 0,
+        "sourceSkillId": "1601108",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.345,
+            "growthPerLevel": 0.032,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.33,
+            "growthPerLevel": 0.015,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 29.98 }
+        },
+        "sourceLocator": "skill.dodge:param.1601108",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "dash",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_dodge",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1601008.source-parameter",
+        "skill": "dodge",
+        "actionId": "DashAttackReversal",
+        "hitIndex": 0,
+        "sourceSkillId": "1601008",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.365,
+            "growthPerLevel": 0.034,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.349,
+            "growthPerLevel": 0.016,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 31.68 }
+        },
+        "sourceLocator": "skill.dodge:param.1601008",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "dash",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_dodge",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1601014.source-parameter",
+        "skill": "dodge",
+        "actionId": "DashAttackShadow",
+        "hitIndex": 0,
+        "sourceSkillId": "1601014",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.303,
+            "growthPerLevel": 0.119,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.247,
+            "growthPerLevel": 0.057,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 113.3 }
+        },
+        "sourceLocator": "skill.dodge:param.1601014",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "dash",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "night_patrol_state",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1601109.source-parameter",
+        "skill": "dodge",
+        "actionId": "DodgeCounterFlame",
+        "hitIndex": 0,
+        "sourceSkillId": "1601109",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.717,
+            "growthPerLevel": 0.338,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.989,
+            "growthPerLevel": 0.136,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 171.7 }
+        },
+        "sourceLocator": "skill.dodge:param.1601109",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "dodgeCounter",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "lindwynn_perfect_dodge",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1601009.source-parameter",
+        "skill": "dodge",
+        "actionId": "DodgeCounterEdge",
+        "hitIndex": 0,
+        "sourceSkillId": "1601009",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.393,
+            "growthPerLevel": 0.309,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.75,
+            "growthPerLevel": 0.125,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 150 }
+        },
+        "sourceLocator": "skill.dodge:param.1601009",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "dodgeCounter",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "erda_perfect_dodge",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1601110.source-parameter",
+        "skill": "chain",
+        "actionId": "ChainAttackDream",
+        "hitIndex": 0,
+        "sourceSkillId": "1601110",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 8.955,
+            "growthPerLevel": 0.815,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.713,
+            "growthPerLevel": 0.124,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 446.13 }
+        },
+        "sourceLocator": "skill.chain:param.1601110",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "chain",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "chain_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1601010.source-parameter",
+        "skill": "chain",
+        "actionId": "ChainAttackNamesake",
+        "hitIndex": 0,
+        "sourceSkillId": "1601010",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 8.955,
+            "growthPerLevel": 0.815,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.713,
+            "growthPerLevel": 0.124,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 446.13 }
+        },
+        "sourceLocator": "skill.chain:param.1601010",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "chain",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "chain_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1601111.source-parameter",
+        "skill": "chain",
+        "actionId": "UltimateJourney",
+        "hitIndex": 0,
+        "sourceSkillId": "1601111",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 14.174,
+            "growthPerLevel": 1.289,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.172,
+            "growthPerLevel": 0.145,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 288.33 }
+        },
+        "sourceLocator": "skill.chain:param.1601111",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "ult",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "ultimate_decibels_ready_and_no_wish_core",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1601011.source-parameter",
+        "skill": "chain",
+        "actionId": "UltimateWish",
+        "hitIndex": 0,
+        "sourceSkillId": "1601011",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 11.537,
+            "growthPerLevel": 1.049,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 6.637,
+            "growthPerLevel": 0.302,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 408.3 }
+        },
+        "sourceLocator": "skill.chain:param.1601011",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "ult",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "consume_wish_core",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601112.source-parameter",
+        "skill": "assist",
+        "actionId": "QuickAssistFearless",
+        "hitIndex": 0,
+        "sourceSkillId": "1601112",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.988,
+            "growthPerLevel": 0.09,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.945,
+            "growthPerLevel": 0.043,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 85.85 }
+        },
+        "sourceLocator": "skill.assist:param.1601112",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "quickAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "quick_assist_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601012.source-parameter",
+        "skill": "assist",
+        "actionId": "QuickAssistVanguard",
+        "hitIndex": 0,
+        "sourceSkillId": "1601012",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.863,
+            "growthPerLevel": 0.079,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.825,
+            "growthPerLevel": 0.038,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 75 }
+        },
+        "sourceLocator": "skill.assist:param.1601012",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "quickAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "quick_assist_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601113.source-parameter",
+        "skill": "assist",
+        "actionId": "AssistFollowUpPassion",
+        "hitIndex": 0,
+        "sourceSkillId": "1601113",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 5.276,
+            "growthPerLevel": 0.48,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.468,
+            "growthPerLevel": 0.204,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 432.42 }
+        },
+        "sourceLocator": "skill.assist:param.1601113",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "assistFollowUp",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "after_third_form_defensive_assist_or_lighthouse_followup",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601013.source-parameter",
+        "skill": "assist",
+        "actionId": "AssistFollowUpResolve",
+        "hitIndex": 0,
+        "sourceSkillId": "1601013",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.82,
+            "growthPerLevel": 0.439,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.063,
+            "growthPerLevel": 0.185,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 394.17 }
+        },
+        "sourceLocator": "skill.assist:param.1601013",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "assistFollowUp",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "after_third_form_defensive_assist_or_lighthouse_followup",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601201.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssistOath",
+        "hitIndex": 0,
+        "sourceSkillId": "1601201",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.713,
+            "growthPerLevel": 0.124,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 0 }
+        },
+        "sourceLocator": "skill.assist:param.1601201",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "incoming_light_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601202.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssistOath",
+        "hitIndex": 1,
+        "sourceSkillId": "1601202",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.428,
+            "growthPerLevel": 0.156,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 0 }
+        },
+        "sourceLocator": "skill.assist:param.1601202",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "incoming_heavy_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601203.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssistOath",
+        "hitIndex": 2,
+        "sourceSkillId": "1601203",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.668,
+            "growthPerLevel": 0.076,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 0 }
+        },
+        "sourceLocator": "skill.assist:param.1601203",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "incoming_chain_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601204.source-parameter",
+        "skill": "assist",
+        "actionId": "CounterAssistFortress",
+        "hitIndex": 0,
+        "sourceSkillId": "1601204",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 8.421,
+            "growthPerLevel": 0.766,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 6.124,
+            "growthPerLevel": 0.279,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 599.44 }
+        },
+        "sourceLocator": "skill.assist:param.1601204",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "counterAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "successful_counter_against_enemy_control",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1601205.source-parameter",
+        "skill": "assist",
+        "actionId": "AssistFollowUpLighthouse",
+        "hitIndex": 0,
+        "sourceSkillId": "1601205",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.69,
+            "growthPerLevel": 0.154,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.243,
+            "growthPerLevel": 0.057,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 113 }
+        },
+        "sourceLocator": "skill.assist:param.1601205",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "assistFollowUp",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "after_counter_assist",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1601114.source-parameter",
+        "skill": "basic",
+        "actionId": "Maim",
+        "hitIndex": 0,
+        "sourceSkillId": "1601114",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.805,
+            "growthPerLevel": 0.074,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": { "kind": "constant", "value": 0 }
+        },
+        "sourceLocator": "skill.basic:param.1601114",
+        "scalingAttribute": "def",
+        "formulaFamily": "sharp_damage",
+        "damageType": "maim",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient; hit timing, condition fulfillment and rotation are separate inputs.",
+          "requiredState": "residual_mark_consumed",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "fire",
+        "eventModifierRefs": []
+      }
+    ]
+  },
+  "teamActivationContract": {
+    "status": "compiled",
+    "predicate": {
+      "kind": "category_sum_minimum",
+      "terms": [
+        { "kind": "specialty", "value": "stun" },
+        { "kind": "specialty", "value": "defense" },
+        { "kind": "specialty", "value": "armorer" }
+      ],
+      "minimum": 2,
+      "dynamicTerms": [],
+      "evaluationBoundary": "base_mindscape_static_team_identity",
+      "locator": "1601.json#passive.level.1601501.desc[1]",
+      "normalizedFrom": "active_at_minimum"
+    }
+  },
+  "source": {
+    "repository": "https://static.nanoka.cc",
+    "commit": "sha256:59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1",
+    "license": "redistribution_not_confirmed",
+    "statsPath": "nanoka/3.4/zh/character/1601.json",
+    "statsSha256": "59CB879DAB01A3D143D08F8106186D845000C158CF34AA7E242AC9A4B978F0D1",
+    "formulaPath": "nanoka/3.4/zh/character/1601.json#skill.*.param",
+    "formulaSha256": "DB6D6B5EFCA590673D06EDE7BCBDB7CC071C9AD6518FDC475B19DC7700D13801",
+    "formulaOrigin": "soda_reviewed_source_aggregate_projection",
+    "formulaSha256Definition": "sha256(JSON.stringify(events)); not an upstream formula sheet",
+    "provider": "nanoka",
+    "providerManifestSha256": "A9F9D799D61F1B356B40FCA07517109093F65B4C96ECC8020831FA63C7E8C741",
+    "rawSha256": "59CB879DAB01A3D143D08F8106186D845000C158CF34AA7E242AC9A4B978F0D1",
+    "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json",
+    "licenseStatus": "redistribution_not_confirmed"
+  }
+}

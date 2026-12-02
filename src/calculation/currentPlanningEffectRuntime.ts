@@ -98,14 +98,19 @@ export function compileCurrentPlanningFormationEffectObservations(
       continue
     }
     const blueprint = blueprintByKey.get(result.effectKey)!
-    if (result.status === 'excluded_unknown') {
+    if (
+      result.status === 'excluded_unknown' ||
+      blueprint.formationWindowPolicy === 'event_snapshot_only'
+    ) {
       dispositions.push({
         effectKey: result.effectKey,
         disposition: 'excluded_unknown',
         activeSeconds: 0,
         targetAgentId: null,
         reason:
-          'The source effect has no explicit condition observation or reviewed source-bound selection; its value remains unknown in this comparison.',
+          blueprint.formationWindowPolicy === 'event_snapshot_only'
+            ? 'A single event observation does not establish the active intervals of this effect throughout a rotation.'
+            : 'The source effect has no explicit condition observation or reviewed source-bound selection; its value remains unknown in this comparison.',
         evidenceRefs: unique([...result.sourceRefs, baselineRef]),
       })
       continue
@@ -143,7 +148,20 @@ export function compileCurrentPlanningFormationEffectObservations(
       evidenceRefs,
     })
     if (!result.active) continue
+    const staticRecipients =
+      blueprint.formationWindowPolicy === 'static_by_recipient'
+        ? result.recipientValues.filter((row) => typeof row.value === 'number' && row.value !== 0)
+        : undefined
+    if (
+      staticRecipients &&
+      (!staticRecipients.length ||
+        staticRecipients.some((row) => row.value !== staticRecipients[0]!.value))
+    ) {
+      blockers.push(`${result.effectKey}: 共享效果缺少统一数值的合格接受者。`)
+      continue
+    }
     const recipientAgentIds =
+      staticRecipients?.map((row) => row.agentId) ??
       result.recipientAgentIds ??
       (blueprint.targetKinds.includes('self')
         ? [result.providerAgentId]
@@ -159,7 +177,7 @@ export function compileCurrentPlanningFormationEffectObservations(
       ownerAgentId: result.providerAgentId,
       recipientAgentIds: unique(recipientAgentIds),
       snapshotPolicy: 'recompute_per_event',
-      value: result.value as number,
+      value: (staticRecipients?.[0]?.value ?? result.value) as number,
       durationSeconds: currentNormalizedPlanningBaseline.declaredDurationSeconds,
       windows: [
         {

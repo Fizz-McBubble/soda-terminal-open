@@ -58,7 +58,7 @@ export function completePersonalValueBenchmarkCoverage(input: {
       ...input.discCoverage.includedEffectKeys,
       ...(input.sourceEffectKeys ?? []),
       ...(initialConversion.status === 'supported' && initialConversion.critRate !== 0
-        ? ['agent-claret:core_initial_crit_']
+        ? [`${input.member.agentId}:core_initial_crit_`]
         : []),
       ...(input.engineEffects?.buckets.map((bucket) => bucket.effectKey) ?? []),
       ...input.potentialApplications

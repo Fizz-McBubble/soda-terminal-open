@@ -1,4 +1,5 @@
 import { currentAgentDirectory } from '../assault/catalog'
+import { isSharpTeamWEngine, resolveSharpTeamWEnginePassive } from './reviewedSharpTeamWEngines'
 import type { PlanningBaseline } from './planningDpsContract'
 import {
   currentWEngineSourceRefs,
@@ -62,6 +63,23 @@ export function projectTargetTeamWEngineModifiers(input: {
       hasRuntime && selection.engineId === TRICK_OF_CANDLEGLOW_STABLE_ID
     const usesReviewedFirstPlumage = selection.engineId === FIRST_PLUMAGE_STABLE_ID
     const usesReviewedCageOfConfinedSin = selection.engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
+    const sharpTeamResult = isSharpTeamWEngine(selection.engineId)
+      ? resolveSharpTeamWEnginePassive({
+          engineId: selection.engineId,
+          agentId: selection.agentId,
+          refinement: selection.refinement,
+          specialtyMatches,
+          history: input.runtimeByAgentId?.[selection.agentId]?.weaponTriggerHistory,
+          multipleStarsongWearers:
+            selection.engineId === 'wengine-14166' &&
+            input.parameters.wEngines.some(
+              (other) =>
+                other.agentId !== selection.agentId &&
+                other.engineId === selection.engineId &&
+                agentSpecialtyById.get(other.agentId) === 'defense',
+            ),
+        })
+      : null
     const localBoundRuntime =
       usesReviewedCandleglowRuntime || usesReviewedFirstPlumage || usesReviewedCageOfConfinedSin
         ? bindCurrentWEngineFormulaRuntime({
@@ -73,7 +91,7 @@ export function projectTargetTeamWEngineModifiers(input: {
           })
         : null
     const recipientResults =
-      hasRuntime && !localBoundRuntime
+      hasRuntime && !localBoundRuntime && !sharpTeamResult
         ? input.memberIds.map((recipientAgentId) => {
             const bound = bindCurrentWEngineFormulaRuntime({
               agentId: selection.agentId,
@@ -123,54 +141,56 @@ export function projectTargetTeamWEngineModifiers(input: {
                 localBoundRuntime.numbers?.[TRICK_OF_CANDLEGLOW_RUNTIME_INPUT_KEYS.enemyHpPercent],
             })
       : null
-    const resolved = localResult
-      ? localResult.status === 'supported'
-        ? {
-            ...localResult,
-            // First Plumage's permanent AP is already in the initial panel.
-            effects: localResult.effects
-              .filter(
-                (effect) => !usesReviewedFirstPlumage || effect.stat !== 'anomaly_proficiency',
-              )
-              .map((effect) => ({
-                kind: 'modifier',
-                ...effect,
-                ...(usesReviewedFirstPlumage
-                  ? { stat: 'combat.dmg_.fire' }
-                  : usesReviewedCageOfConfinedSin && effect.stat === 'resistance_ignore'
-                    ? { stat: 'combat.resIgn_.wind' }
-                    : {}),
-                recipientAgentIds: [selection.agentId],
-              })),
-          }
-        : localResult
-      : recipientResults
-        ? {
-            status: 'supported' as const,
-            active: recipientResults.some(
-              (row) => row.result.status === 'supported' && row.result.active,
-            ),
-            effects: recipientResults.flatMap(({ recipientAgentId, result }) =>
-              result.status !== 'supported'
-                ? []
-                : result.effects
-                    .filter(
-                      (effect) =>
-                        effect.target === 'team' || recipientAgentId === selection.agentId,
-                    )
-                    .map((effect) => ({ ...effect, recipientAgentIds: [recipientAgentId] })),
-            ),
-            exclusions: recipientResults.flatMap(({ recipientAgentId, result }) =>
-              result.status !== 'supported'
-                ? []
-                : result.exclusions.map((row) => ({ ...row, recipientAgentId })),
-            ),
-          }
-        : resolveCurrentWEnginePassive(selection.engineId, {
-            refinement: selection.refinement,
-            specialtyMatches,
-            runtimePolicy: 'exclude_unobserved',
-          })
+    const resolved =
+      sharpTeamResult ??
+      (localResult
+        ? localResult.status === 'supported'
+          ? {
+              ...localResult,
+              // First Plumage's permanent AP is already in the initial panel.
+              effects: localResult.effects
+                .filter(
+                  (effect) => !usesReviewedFirstPlumage || effect.stat !== 'anomaly_proficiency',
+                )
+                .map((effect) => ({
+                  kind: 'modifier',
+                  ...effect,
+                  ...(usesReviewedFirstPlumage
+                    ? { stat: 'combat.dmg_.fire' }
+                    : usesReviewedCageOfConfinedSin && effect.stat === 'resistance_ignore'
+                      ? { stat: 'combat.resIgn_.wind' }
+                      : {}),
+                  recipientAgentIds: [selection.agentId],
+                })),
+            }
+          : localResult
+        : recipientResults
+          ? {
+              status: 'supported' as const,
+              active: recipientResults.some(
+                (row) => row.result.status === 'supported' && row.result.active,
+              ),
+              effects: recipientResults.flatMap(({ recipientAgentId, result }) =>
+                result.status !== 'supported'
+                  ? []
+                  : result.effects
+                      .filter(
+                        (effect) =>
+                          effect.target === 'team' || recipientAgentId === selection.agentId,
+                      )
+                      .map((effect) => ({ ...effect, recipientAgentIds: [recipientAgentId] })),
+              ),
+              exclusions: recipientResults.flatMap(({ recipientAgentId, result }) =>
+                result.status !== 'supported'
+                  ? []
+                  : result.exclusions.map((row) => ({ ...row, recipientAgentId })),
+              ),
+            }
+          : resolveCurrentWEnginePassive(selection.engineId, {
+              refinement: selection.refinement,
+              specialtyMatches,
+              runtimePolicy: 'exclude_unobserved',
+            }))
     const declaredLevel = input.wEngineLevelsByAgentId?.[selection.agentId]
     const blockers = [
       ...(declaredLevel !== undefined &&

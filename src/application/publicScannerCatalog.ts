@@ -1,5 +1,6 @@
 import type { DriveDiscImportSetIdentity } from '../domain/discImport'
 import { publicDriveDiscData } from './publicDataProjection'
+import { activeDiscImportSetIdentities } from '../gameDataPacks/active/driveDiscOverlay'
 
 /** Import identities only. Candidate sets do not carry combat effects into the browser. */
 const candidateScanSetIdentities: DriveDiscImportSetIdentity[] = [
@@ -10,18 +11,7 @@ const candidateScanSetIdentities: DriveDiscImportSetIdentity[] = [
     aliases: ['棘刺玫瑰', '荆棘玫瑰', 'Thorned Rose', 'ThornedRose'],
     effectStatus: 'candidate',
   },
-  {
-    id: 'set-34300',
-    name: '星之碑',
-    aliases: ['星之碑', 'Monument of the Star', 'MonumentOfTheStar'],
-    effectStatus: 'candidate',
-  },
-  {
-    id: 'set-34400',
-    name: '赤翼夜曲',
-    aliases: ['赤翼夜曲', 'Bloodwing Nocturne', 'BloodwingNocturne'],
-    effectStatus: 'candidate',
-  },
+  ...activeDiscImportSetIdentities,
 ]
 
 export const publicScannerDriveDiscData = publicDriveDiscData

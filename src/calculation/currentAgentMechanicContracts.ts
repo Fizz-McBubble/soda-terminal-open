@@ -2,6 +2,8 @@ import { rinaCleanupStages32 } from './reviewedRinaCleanupDispatch32'
 import agentMechanicCatalog from '../gameDataPacks/generated/current-agent-mechanic-catalog.v1.json' with { type: 'json' }
 import phoenixEventOverlay from '../gameDataPacks/data/phoenix-event-contract.3.3.json' with { type: 'json' }
 import severianEventOverlay from '../gameDataPacks/data/severian-event-contract.3.3.json' with { type: 'json' }
+import sunbringerEventOverlay from '../gameDataPacks/data/sunbringer-event-contract.3.4.json' with { type: 'json' }
+import robinEventOverlay from '../gameDataPacks/data/robin-event-contract.3.4.json' with { type: 'json' }
 import { agentCatalog } from '../assault/catalogData'
 import { resolvePotentialImage } from '../assault/agentCapabilities'
 import { currentReleasedIdentityMap } from '../gameDataPacks/currentReleasedIdentityMap'
@@ -100,6 +102,8 @@ const severianCurrentAgentEventContract: CurrentAgentEventContract | null =
   currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
     ? severianEventOverlay
     : null
+const phaseOne34EventOverlays =
+  currentGameDataSelection.gameVersion === '3.4' ? [sunbringerEventOverlay, robinEventOverlay] : []
 export const currentAgentEventContracts: readonly CurrentAgentEventContract[] = Object.freeze([
   ...baseCurrentAgentEventContracts.map((contract) => {
     if (
@@ -123,6 +127,7 @@ export const currentAgentEventContracts: readonly CurrentAgentEventContract[] = 
   }),
   ...(phoenixCurrentAgentEventContract ? [phoenixCurrentAgentEventContract] : []),
   ...(severianCurrentAgentEventContract ? [severianCurrentAgentEventContract] : []),
+  ...phaseOne34EventOverlays,
 ])
 export const baseCurrentAgentMechanicIdentity = Object.freeze({
   gameVersion: agentMechanicCatalog.gameVersion,
@@ -133,7 +138,9 @@ export const baseCurrentAgentMechanicIdentity = Object.freeze({
   eventCount: agentMechanicCatalog.coverage.numericSkillEvents,
 })
 export const currentAgentMechanicIdentity = Object.freeze({
-  gameVersion: phoenixCurrentAgentEventContract ? '3.3' : agentMechanicCatalog.gameVersion,
+  gameVersion: phoenixCurrentAgentEventContract
+    ? currentGameDataSelection.gameVersion
+    : agentMechanicCatalog.gameVersion,
   contentHash: phoenixCurrentAgentEventContract
     ? stableContentHash(currentAgentEventContracts.map(agentMechanicCalculationIdentity))
     : agentMechanicCatalog.contentHash,
@@ -172,6 +179,15 @@ export const currentAgentMechanicIdentity = Object.freeze({
                 },
               ]
             : []),
+          ...phaseOne34EventOverlays.map((overlay) => ({
+            agentId: overlay.stableId,
+            provider: 'Nanoka',
+            gameVersion: overlay.gameVersion,
+            sourceSha256: overlay.source.rawSha256,
+            formulaSha256: overlay.source.formulaSha256,
+            licenseStatus: overlay.source.licenseStatus,
+            binding: 'limited_source_parameter_projection',
+          })),
         ],
 })
 

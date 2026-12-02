@@ -2,6 +2,7 @@ import rawGameData from './game-data.json'
 import rawDriveDiscData from './drive-disc-data.v1.json'
 import { driveDiscDataManifestSchema, gameDataManifestSchema } from '../domain/schemas'
 import { scannerDriveDiscCatalog31 } from '../gameDataPacks/gameData31CatalogEntities'
+import { activeDiscImportSetIdentities } from '../gameDataPacks/active/driveDiscOverlay'
 import type { DriveDiscImportSetIdentity } from '../domain/discImport'
 
 function stableHash(value: string) {
@@ -53,6 +54,7 @@ export const driveDiscImportSetIdentities: DriveDiscImportSetIdentity[] = [
     aliases: set.aliases,
     effectStatus: 'candidate' as const,
   })),
+  ...activeDiscImportSetIdentities,
 ]
 
 export const gameDataResult = loadGameData(

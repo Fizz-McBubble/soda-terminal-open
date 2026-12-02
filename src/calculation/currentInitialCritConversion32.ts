@@ -12,14 +12,14 @@ export function evaluateInitialCritConversion32(input: {
   agentId: string
   initialStats: { crit_dmg_: number } & Readonly<Record<string, unknown>>
 }) {
-  if (input.agentId !== 'agent-claret')
+  if (input.agentId !== 'agent-claret' && input.agentId !== 'agent-sunbringer')
     return { status: 'supported' as const, critRate: 0, sourceRefs: [] as string[] }
-  const blueprint = getCurrentAgentPlanningEffectBlueprint('agent-claret:core_initial_crit_')
+  const blueprint = getCurrentAgentPlanningEffectBlueprint(`${input.agentId}:core_initial_crit_`)
   const contract = getCurrentAgentDecisionMechanicContract(input.agentId)
   if (!blueprint || !contract)
     return {
       status: 'unsupported' as const,
-      blockers: ['Claret initial crit conversion source missing'],
+      blockers: [`${input.agentId}: initial crit conversion source missing`],
     }
   const extracted = extractUpstreamEffectValueIr(blueprint.numericExpression.expressionIr)
   if (extracted.status === 'unsupported') return extracted
@@ -40,7 +40,7 @@ export function evaluateInitialCritConversion32(input: {
   if (typeof evaluated.value !== 'number' || !Number.isFinite(evaluated.value))
     return {
       status: 'unsupported' as const,
-      blockers: ['Claret initial crit conversion must be finite'],
+      blockers: [`${input.agentId}: initial crit conversion must be finite`],
     }
   return {
     status: 'supported' as const,

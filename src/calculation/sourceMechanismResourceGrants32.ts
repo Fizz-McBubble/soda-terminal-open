@@ -271,7 +271,8 @@ export function summarizeSourceMechanismResourceGrants32(input: {
         Boolean(contractSource?.profileHash) ||
         Boolean(
           descriptionSource &&
-          contractSource?.commit === reviewedSources.commit &&
+          contractSource && 'commit' in contractSource &&
+          contractSource.commit === reviewedSources.commit &&
           contractSource.path?.endsWith(descriptionSource.path) &&
           contractSource.contentHash?.toLowerCase() === descriptionSource.sha256,
         )

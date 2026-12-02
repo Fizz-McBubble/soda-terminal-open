@@ -26,6 +26,7 @@ export type CurrentAgentPlanningEffectBlueprint = {
   providerAgentId: string
   effectId: string
   applicationScope?: 'generic' | 'event_only'
+  formationWindowPolicy?: 'event_snapshot_only' | 'static_by_recipient'
   targetKinds: PlanningEffectTargetKind[]
   snapshotPolicy: 'recompute_per_event'
   activationBoundary: 'explicit_planning_baseline_disposition_required'
@@ -144,6 +145,9 @@ export function compileAgentPlanningEffectBlueprints(
         providerAgentId: agentId,
         effectId: effect.effectId,
         applicationScope: effect.applicationScope as 'generic' | 'event_only',
+        ...('formationWindowPolicy' in effect && effect.formationWindowPolicy
+          ? { formationWindowPolicy: effect.formationWindowPolicy }
+          : {}),
         targetKinds:
           reconciledTargetKinds ?? ([...new Set(effect.recipients)] as PlanningEffectTargetKind[]),
         // R1 never assumes that a buff persists or snapshots. Every included effect

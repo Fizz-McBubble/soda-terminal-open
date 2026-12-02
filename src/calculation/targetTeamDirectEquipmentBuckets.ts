@@ -45,20 +45,22 @@ export function compileTargetTeamDirectEquipmentBuckets(input: {
   const blockers = input.wEngines.flatMap((item) => item.blockers)
   const exclusions: Array<Record<string, unknown>> = input.wEngines.flatMap((item) =>
     item.exclusions.map((exclusion) => ({
-      ...(item.engineId === FIRST_PLUMAGE_STABLE_ID
-        ? functionalEffectMetadata32('own.combat.dmg_.fire', item.agentId, input.memberIds)
-        : item.engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
-          ? functionalEffectMetadata32('own.combat.atk_', item.agentId, input.memberIds)
-          : sourceEquipmentEffectMetadata32(
-              'wengine',
-              item.engineId,
-              exclusion.effectIndex,
-              item.agentId,
-              input.memberIds,
-              typeof exclusion.recipientAgentId === 'string'
-                ? exclusion.recipientAgentId
-                : undefined,
-            )),
+      ...(typeof exclusion.effectPath === 'string'
+        ? functionalEffectMetadata32(exclusion.effectPath, item.agentId, input.memberIds)
+        : item.engineId === FIRST_PLUMAGE_STABLE_ID
+          ? functionalEffectMetadata32('own.combat.dmg_.fire', item.agentId, input.memberIds)
+          : item.engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
+            ? functionalEffectMetadata32('own.combat.atk_', item.agentId, input.memberIds)
+            : sourceEquipmentEffectMetadata32(
+                'wengine',
+                item.engineId,
+                exclusion.effectIndex,
+                item.agentId,
+                input.memberIds,
+                typeof exclusion.recipientAgentId === 'string'
+                  ? exclusion.recipientAgentId
+                  : undefined,
+              )),
       engineId: item.engineId,
       agentId: item.agentId,
       reason: 'unobserved_conditional_effect',

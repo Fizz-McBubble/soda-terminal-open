@@ -13,3 +13,49 @@ export const assetAttributeIcons: Readonly<Record<string, { label: string; id?: 
 export function getAssetAttributeLabel(key: string | null | undefined) {
   return key ? assetAttributeIcons[key]?.label : undefined
 }
+
+export type SpecialAttributePanelMapping = Readonly<{
+  label: string
+  parentElement: 'ice' | 'fire'
+  panelDamageBonusKey: 'iceDamageBonus' | 'fireDamageBonus'
+  usesDedicatedBonusStat: false
+  expectedSpecialty: 'anomaly' | 'armorer'
+  expectedResourceFamily: 'energy' | 'sharpness'
+  status: 'released'
+  panelWiringNote: string
+}>
+
+/**
+ * Presentation & panel-family mapping contract for special attributes.
+ */
+export const SPECIAL_ATTRIBUTE_PANEL_MAPPINGS: Readonly<
+  Record<string, SpecialAttributePanelMapping>
+> = Object.freeze({
+  frost: Object.freeze({
+    label: '烈霜',
+    parentElement: 'ice',
+    panelDamageBonusKey: 'iceDamageBonus',
+    usesDedicatedBonusStat: false,
+    expectedSpecialty: 'anomaly',
+    expectedResourceFamily: 'energy',
+    status: 'released',
+    panelWiringNote: '共享冰属性伤害加成 (iceDamageBonus) 与常规能量面板族。',
+  }),
+  blazeforge: Object.freeze({
+    label: '燎源',
+    parentElement: 'fire',
+    panelDamageBonusKey: 'fireDamageBonus',
+    usesDedicatedBonusStat: false,
+    expectedSpecialty: 'armorer',
+    expectedResourceFamily: 'sharpness',
+    status: 'released',
+    panelWiringNote: '燎源按火属性结算伤害和增益，面板使用火属性伤害加成与锋御锐能。',
+  }),
+})
+
+export function resolveSpecialAttributePanelMapping(
+  attribute: string | null | undefined,
+): SpecialAttributePanelMapping | null {
+  if (!attribute) return null
+  return SPECIAL_ATTRIBUTE_PANEL_MAPPINGS[attribute] ?? null
+}

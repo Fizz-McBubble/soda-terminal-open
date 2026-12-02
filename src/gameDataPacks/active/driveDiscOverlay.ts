@@ -4,6 +4,9 @@
  * Base 3.2 GO generated catalog remains untouched; two-piece modifiers are strictly bound to
  * frozen Nanoka 3.4 live records.
  */
+import type { DriveDiscImportSetIdentity } from '../../domain/discImport'
+import { currentGameDataSelection } from '../currentGameDataSelection'
+
 export type ActiveDriveDiscOverlayItem = Readonly<{
   stableId: string
   gameId: string
@@ -62,3 +65,13 @@ export const activeDriveDiscOverlayItems: readonly ActiveDriveDiscOverlayItem[] 
     }),
   },
 ])
+
+export const activeDiscImportSetIdentities: DriveDiscImportSetIdentity[] =
+  activeDriveDiscOverlayItems
+    .filter((set) => currentGameDataSelection.gameVersion.localeCompare(set.version, 'en', { numeric: true }) >= 0)
+    .map((set) => ({
+      id: set.stableId,
+      name: set.playerName,
+      aliases: [set.playerName, set.englishName, set.upstreamKey],
+      effectStatus: 'candidate',
+    }))

@@ -1,10 +1,18 @@
 import { getCurrentAgentEventContract } from './currentAgentMechanicContracts'
 import {
+  isSharpTeamWEngine,
+  resolveSharpTeamWEnginePassive,
+  type WeaponTriggerHistory,
+} from './reviewedSharpTeamWEngines'
+import {
   currentFormulaMechanicContractHash,
   resolveCurrentFormulaWEngineContract,
   getCurrentFormulaContractRequirements,
 } from './currentFormulaMechanicContracts'
-import { getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
+import {
+  currentWEngineSourceRefs,
+  getCurrentWEngineStaticData,
+} from '../gameDataPacks/currentWEngineStaticCatalog'
 import { stableContentHash } from '../gameDataPacks/types'
 import type { SourceBackedEquipmentModifierBucket } from './currentPlanningTeamDpsRuntime'
 import {
@@ -48,6 +56,7 @@ export const CAGE_OF_CONFINED_SIN_WINDOW_FLAG =
 const directStats = currentCombatPlanningModifierTargets
 
 export type CurrentWEngineFormulaRuntime = {
+  weaponTriggerHistory?: WeaponTriggerHistory
   flags?: Readonly<Record<string, boolean>>
   numbers?: Readonly<Record<string, number>>
   accumulators?: Readonly<Record<string, number>>
@@ -127,11 +136,13 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
     ? input.engineId === FIRST_PLUMAGE_STABLE_ID ||
       input.engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
       ? [`${source.source.url}#sha256=${source.source.rawSha256}`, reviewedWEngine33Hash]
-      : [
-          `${source.source.formulaPath}#sha256=${source.source.formulaSha256}`,
-          `${source.source.dataPath}#sha256=${source.source.dataSha256}`,
-          currentFormulaMechanicContractHash,
-        ]
+      : source.source.provider === 'nanoka'
+        ? currentWEngineSourceRefs(source.source)
+        : [
+            `${source.source.formulaPath}#sha256=${source.source.formulaSha256}`,
+            `${source.source.dataPath}#sha256=${source.source.dataSha256}`,
+            currentFormulaMechanicContractHash,
+          ]
     : []
   if (input.engineId === 'wengine-14102') {
     const pin = steelCushionReconciliation
@@ -171,8 +182,14 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
       ['formulaAdoption', 'passive'],
     )
   } else {
-    const result =
-      input.engineId === FIRST_PLUMAGE_STABLE_ID
+    const result = isSharpTeamWEngine(input.engineId)
+      ? resolveSharpTeamWEnginePassive({
+          ...input,
+          engineId: input.engineId,
+          specialtyMatches: true,
+          history: input.runtime?.weaponTriggerHistory,
+        })
+      : input.engineId === FIRST_PLUMAGE_STABLE_ID
         ? (() => {
             if (
               source.source.provider !== 'nanoka' ||
@@ -250,6 +267,8 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
               })
     if (result.status === 'unsupported') blockers.push(...result.blockers)
     else if (
+      (source.source.provider === 'nanoka' &&
+        (!('rawSha256' in result.source) || result.source.rawSha256 !== source.source.rawSha256)) ||
       result.source.formulaSha256 !== source.source.formulaSha256 ||
       result.source.dataSha256 !== source.source.dataSha256
     )
@@ -261,10 +280,12 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
           `wengine:${input.engineId}:formula:${item.effectIndex}`,
           '固定事件缺少被动触发条件或累计状态，未假定效果已激活。',
           item.reasons,
-          sourceEquipmentEffectPath32('wengine', input.engineId, item.effectIndex),
+          'effectPath' in item && typeof item.effectPath === 'string'
+            ? item.effectPath
+            : sourceEquipmentEffectPath32('wengine', input.engineId, item.effectIndex),
         ),
       )
-      for (const item of result.exclusions)
+      for (const item of result.exclusions.filter((item) => !('effectPath' in item)))
         Object.assign(
           exclusions.find(
             (row) => row.effectKey === `wengine:${input.engineId}:formula:${item.effectIndex}`,
@@ -311,6 +332,7 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
           input.engineId === 'wengine-14134' &&
           effect.target === 'team' &&
           (stat === 'combat.atk_' || stat === 'combat.hp_' || stat === 'combat.crit_dmg_')
+        const starsongSelfShare = input.engineId === 'wengine-14166' && effect.target === 'team'
         const enemyDefenseReduction =
           effect.target === 'enemy' && application === 'defense_reduction'
         if (
@@ -318,6 +340,7 @@ export function compileCurrentWEnginePersonalPlanningEffects(input: {
           (effect.target !== 'own' &&
             !transferableEnergy &&
             !halfSugarSelfShare &&
+            !starsongSelfShare &&
             !enemyDefenseReduction) ||
           !application
         ) {

@@ -80,7 +80,7 @@
         }
       },
       "formulaAdoption": {
-        "status": "static_only",
+        "status": "wrap_or_adapt",
         "todoMarkers": []
       }
     },
@@ -162,7 +162,7 @@
         }
       },
       "formulaAdoption": {
-        "status": "static_only",
+        "status": "wrap_or_adapt",
         "todoMarkers": []
       }
     },

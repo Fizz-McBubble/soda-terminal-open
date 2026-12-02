@@ -1,5 +1,6 @@
 import { publicDevelopmentDirectoryCatalog } from './publicDevelopmentDirectoryCatalog'
 import { attributePanelKeys } from '../domain/characterPanelStats'
+import { resolveSpecialAttributePanelMapping } from './publicAssetIdentityLabels'
 import { getCurrentAgentDecisionMechanicContract } from '../calculation/currentAgentDecisionMechanicContracts'
 import {
   type CharacterPanelFieldBasis,
@@ -49,7 +50,8 @@ const attributeLabels = {
 export function getCharacterPanelFields(agentId: string): CharacterPanelField[] {
   const identity = publicDevelopmentDirectoryCatalog.find((row) => row.stableId === agentId)
   const specialty = identity?.specialty
-  const attribute = identity?.attribute as keyof typeof attributePanelKeys | 'lumiflux' | undefined
+  const attribute = (resolveSpecialAttributePanelMapping(identity?.attribute)?.parentElement ??
+    identity?.attribute) as keyof typeof attributePanelKeys | 'lumiflux' | undefined
   const usesAdrenaline = specialty === 'rupture'
   const usesSharpEnergy = Boolean(
     getCurrentAgentDecisionMechanicContract(agentId)?.resourceContract?.resourceFlow.resources.some(
