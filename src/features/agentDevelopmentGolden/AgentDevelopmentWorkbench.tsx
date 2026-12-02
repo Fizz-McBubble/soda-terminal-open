@@ -1,13 +1,17 @@
-import { useEffect, useRef } from 'react'
-import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
-import { DevelopmentDiscGuide } from './DevelopmentDiscGuide'
-import { VisualEntityImage } from '../../components/VisualEntityImage'
-import { AgentVisualSlot } from './agentVisualSlot'
-import { BackNavigation } from '../../components/BackNavigation'
-import { specialtyIconIds } from './agentDevelopmentWorkbenchPresentation'
-import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData, JourneyScenario } from './types'
-import { DecisionLoadoutSection } from './DecisionLoadoutSection'
-import { usePageOperationScope } from '../../components/usePageOperationScope'
+import { useEffect, useRef } from "react";
+import { WorkbenchCurrentOverview } from "./WorkbenchCurrentOverview";
+import { DevelopmentDiscGuide } from "./DevelopmentDiscGuide";
+import { VisualEntityImage } from "../../components/VisualEntityImage";
+import { AgentVisualSlot } from "./agentVisualSlot";
+import { BackNavigation } from "../../components/BackNavigation";
+import { specialtyIconIds } from "./agentDevelopmentWorkbenchPresentation";
+import type {
+  AgentDevelopmentGoldenProps,
+  GoldenWorkbenchData,
+  JourneyScenario,
+} from "./types";
+import { DecisionLoadoutSection } from "./DecisionLoadoutSection";
+import { usePageOperationScope } from "../../components/usePageOperationScope";
 
 export function Workbench({
   toOverview,
@@ -22,26 +26,30 @@ export function Workbench({
   onAnalyzeWarehouse,
   onCancelWarehouseAnalysis,
 }: {
-  toOverview: () => void
-  toTop10: () => void
-  onContinueOptimization?: () => void
-  scenario: JourneyScenario
-  data: GoldenWorkbenchData
-  onEditCurrent?: () => void
-  currentUpdate?: AgentDevelopmentGoldenProps['currentUpdate']
-  workbenchComparisonConditions?: AgentDevelopmentGoldenProps['workbenchComparisonConditions']
-  onSavePlan?: AgentDevelopmentGoldenProps['onSavePlan']
-  onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
-  onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
+  toOverview: () => void;
+  toTop10: () => void;
+  onContinueOptimization?: () => void;
+  scenario: JourneyScenario;
+  data: GoldenWorkbenchData;
+  onEditCurrent?: () => void;
+  currentUpdate?: AgentDevelopmentGoldenProps["currentUpdate"];
+  workbenchComparisonConditions?: AgentDevelopmentGoldenProps["workbenchComparisonConditions"];
+  onSavePlan?: AgentDevelopmentGoldenProps["onSavePlan"];
+  onAnalyzeWarehouse?: AgentDevelopmentGoldenProps["onAnalyzeWarehouse"];
+  onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps["onCancelWarehouseAnalysis"];
 }) {
-  const workbenchRef = useRef<HTMLElement>(null)
+  const workbenchRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const owner = workbenchRef.current?.closest<HTMLElement>('[data-f5-scroll-owner]')
-    if (owner) owner.scrollTop = 0
-  }, [data.agentId])
-  const subject = data
-  const captureDirectionScope = usePageOperationScope(subject.panelScopeKey ?? subject.agentId)
-  const specialtyIcon = specialtyIconIds[subject.specialty]
+    const owner = workbenchRef.current?.closest<HTMLElement>(
+      "[data-f5-scroll-owner]",
+    );
+    if (owner) owner.scrollTop = 0;
+  }, [data.agentId]);
+  const subject = data;
+  const captureDirectionScope = usePageOperationScope(
+    subject.panelScopeKey ?? subject.agentId,
+  );
+  const specialtyIcon = specialtyIconIds[subject.specialty];
   return (
     <section
       ref={workbenchRef}
@@ -57,14 +65,19 @@ export function Workbench({
         />
         <div className="agent-identity">
           <div className="agent-identity__name-line">
-            <span className={`rarity rarity--${subject.rarity.toLowerCase()} large`}>
+            <span
+              className={`rarity rarity--${subject.rarity.toLowerCase()} large`}
+            >
               {subject.rarity}
             </span>
             <h1 id="workbench-title">{subject.name}</h1>
           </div>
           <p>
             {specialtyIcon ? (
-              <span className="agent-identity__trait-icon" title={specialtyIcon.name}>
+              <span
+                className="agent-identity__trait-icon"
+                title={specialtyIcon.name}
+              >
                 <VisualEntityImage
                   entityType="illustration"
                   entityId={specialtyIcon.entityId}
@@ -74,7 +87,7 @@ export function Workbench({
               </span>
             ) : (
               subject.specialty
-            )}{' '}
+            )}{" "}
             · {subject.mindscape} 影 · Lv.{subject.level} <small>/ 60</small>
           </p>
         </div>
@@ -94,27 +107,30 @@ export function Workbench({
         />
 
         <section className="loadout-recommendations" aria-label="配装建议">
-          {scenario === 'incomplete' && (
+          {scenario === "incomplete" && (
             <div className="scenario-note" role="status">
               <b>还没有可靠的培养目标</b>
               <span>当前属性仍可查看；暂时无法给出可靠的培养目标。</span>
             </div>
           )}
-          <div className="loadout-recommendation-grid" data-motion-scheme-content>
+          <div
+            className="loadout-recommendation-grid"
+            data-motion-scheme-content
+          >
             <DevelopmentDiscGuide
               key={subject.agentId}
               guide={subject.graduation.discs}
               onSelectDirection={
                 onAnalyzeWarehouse
                   ? async (directionId) => {
-                      const isCurrent = captureDirectionScope()
-                      await onAnalyzeWarehouse('compare', {
+                      const isCurrent = captureDirectionScope();
+                      await onAnalyzeWarehouse("compare", {
                         independentDirection: {
                           directionId,
-                          conditionState: 'met',
+                          conditionState: "met",
                         },
-                      })
-                      if (isCurrent()) toTop10()
+                      });
+                      if (isCurrent()) toTop10();
                     }
                   : undefined
               }
@@ -127,25 +143,26 @@ export function Workbench({
                 {subject.graduation.teams.map((team) => (
                   <li key={team.label}>
                     <div className="recommendation-square-group">
-                      {team.visuals.map((visual) => (
-                        <VisualEntityImage
-                          key={visual.entityId}
-                          entityType={visual.entityType}
-                          entityId={visual.entityId}
-                          slotId={
-                            visual.entityType === 'agent'
-                              ? 'agent.square-avatar'
-                              : 'bangboo.team-icon'
-                          }
-                          name={visual.name}
-                          className="recommendation-avatar"
-                        />
-                      ))}
+                      {team.visuals
+                        .filter((visual) => visual.entityType === "agent")
+                        .map((visual) => (
+                          <VisualEntityImage
+                            key={visual.entityId}
+                            entityType="agent"
+                            entityId={visual.entityId}
+                            slotId="agent.square-avatar"
+                            consumer="agent-development.workbench"
+                            name={visual.name}
+                            className="recommendation-avatar"
+                          />
+                        ))}
                     </div>
                     <div>
                       <strong>{team.members}</strong>
                       {team.note && <p>{team.note}</p>}
-                      {team.conditions?.length ? <p>{team.conditions.join(' ')}</p> : null}
+                      {team.conditions?.length ? (
+                        <p>{team.conditions.join(" ")}</p>
+                      ) : null}
                     </div>
                   </li>
                 ))}
@@ -165,5 +182,5 @@ export function Workbench({
         onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
       />
     </section>
-  )
+  );
 }
