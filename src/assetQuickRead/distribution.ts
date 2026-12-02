@@ -3,7 +3,6 @@ export type AssetQuickReadRelease = {
   available: boolean
   version: string
   bridgeVersion?: string
-  gameProtocolVersion?: string
   fileName: string
   releaseTag: string
   repo: string
@@ -12,6 +11,13 @@ export type AssetQuickReadRelease = {
   sha256: string | null
 }
 export const assetQuickReadRelease: AssetQuickReadRelease = manifest
+const protocolByInstaller = new Map([
+  ['1.2.0', '3.2'],
+  ['1.2.1', '3.3'],
+  ['1.2.3', '3.3'],
+])
+export const assetQuickReadReleaseProtocol = protocolByInstaller.get(assetQuickReadRelease.version)
+
 export function assetQuickReadDownloadAvailable(
   release: AssetQuickReadRelease = assetQuickReadRelease,
 ) {

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { assetQuickReadRelease } from '../assetQuickRead/distribution'
+import { assetQuickReadReleaseProtocol } from '../assetQuickRead/distribution'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetQuickReadScope } from './AssetQuickReadIntroduction'
 import {
@@ -46,7 +46,7 @@ it('compares only the scope, prerequisites and limits players need to choose a m
 it('uses the active installer protocol when showing quick-read availability', () => {
   render(<AssetQuickReadScope renderParts />)
   const gameVersion = currentGameDataSelection.gameVersion
-  const protocolVersion = assetQuickReadRelease.gameProtocolVersion
+  const protocolVersion = assetQuickReadReleaseProtocol
   if (protocolVersion && protocolVersion !== gameVersion) {
     expect(
       screen.getByText(`国服 ${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`),
