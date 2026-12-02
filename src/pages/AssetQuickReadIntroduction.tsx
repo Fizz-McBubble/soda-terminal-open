@@ -1,5 +1,6 @@
 import { Check, Database } from 'lucide-react'
 import { assetQuickReadRelease } from '../assetQuickRead/distribution'
+import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetQuickReadGuide } from './AssetQuickReadGuide'
 
 export function AssetQuickReadHeading({
@@ -65,33 +66,33 @@ export function AssetQuickReadScope({
   renderParts: boolean
   connectedBridgeVersion?: string
 }) {
-  const connectedFor33 = connectedBridgeVersion === '1.1.1'
-  const olderPublicDownload =
-    assetQuickReadRelease.version === '1.2.0' && assetQuickReadRelease.bridgeVersion === '1.1.0'
-  const compatibility = connectedFor33
-    ? '已连接本机快读，支持国服 3.3。'
-    : olderPublicDownload
-      ? '官网下载版 1.2.0 支持国服 3.2。'
-      : null
+  const bridgeProtocolVersion =
+    connectedBridgeVersion && connectedBridgeVersion === assetQuickReadRelease.bridgeVersion
+      ? assetQuickReadRelease.gameProtocolVersion
+      : connectedBridgeVersion === '1.1.1'
+        ? '3.3'
+        : connectedBridgeVersion === '1.1.0'
+          ? '3.2'
+          : undefined
+  const protocolVersion = bridgeProtocolVersion ?? assetQuickReadRelease.gameProtocolVersion
+  const gameVersion = currentGameDataSelection.gameVersion
+  const needsUpdate = protocolVersion && protocolVersion !== gameVersion
   return (
     <>
       {renderParts ? (
         <p className="scanner-workbench__scope">
           驱动盘 · 代理人养成{' '}
-          <span className="scanner-workbench__metric">
-            {connectedFor33
-              ? '本机支持国服 3.3'
-              : olderPublicDownload
-                ? '官网下载版支持国服 3.2'
-                : '一键读取'}
-          </span>
-          <span> 国服 3.4 快读适配中，可用画面扫描或导入已保存的快读结果。</span>
+          {needsUpdate ? (
+            <span>{`国服 ${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`}</span>
+          ) : (
+            <span className="scanner-workbench__metric">一键读取</span>
+          )}
         </p>
       ) : (
         <p>
           读取已拥有代理人的真实养成和驱动盘。配装与分析只使用 S 级，A/B
           级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。
-          {compatibility && ` ${compatibility}`}
+          {bridgeProtocolVersion && ` 已连接本机快读，支持国服 ${bridgeProtocolVersion}。`}
         </p>
       )}
     </>

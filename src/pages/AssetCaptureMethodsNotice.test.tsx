@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { assetQuickReadRelease } from '../assetQuickRead/distribution'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
+import { AssetQuickReadScope } from './AssetQuickReadIntroduction'
 import {
   AssetCaptureMethodsNotice,
   AssetCaptureRiskNotice,
@@ -36,19 +37,24 @@ it('compares only the scope, prerequisites and limits players need to choose a m
   expect(quick).toHaveTextContent('可查看换装前后的面板')
   expect(quick).toHaveTextContent('配装与分析使用 S 级盘，读到的 A/B 级盘也会保存在仓库')
   expect(quick).toHaveTextContent('未读到的潜能保留原值')
-  const gameVersion = currentGameDataSelection.gameVersion
-  if (
-    assetQuickReadRelease.gameProtocolVersion &&
-    assetQuickReadRelease.gameProtocolVersion !== gameVersion
-  )
-    expect(quick).toHaveTextContent(
-      `国服 ${gameVersion} 的快读适配待更新。读取驱动盘可用画面扫描。`,
-    )
-  else expect(quick).toHaveTextContent('游戏更新后可能需等待适配')
   expect(quick).not.toHaveTextContent('游戏面板校对')
   expect(within(quick).queryByRole('button', { name: '测试版' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: '能帮你做什么' })).not.toBeInTheDocument()
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+})
+
+it('uses the active installer protocol when showing quick-read availability', () => {
+  render(<AssetQuickReadScope renderParts />)
+  const gameVersion = currentGameDataSelection.gameVersion
+  const protocolVersion = assetQuickReadRelease.gameProtocolVersion
+  if (protocolVersion && protocolVersion !== gameVersion) {
+    expect(
+      screen.getByText(`国服 ${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`),
+    ).toBeVisible()
+    expect(screen.queryByText('一键读取')).not.toBeInTheDocument()
+  } else {
+    expect(screen.getByText('一键读取')).toBeVisible()
+  }
 })
 
 it('retains distinct driver, privacy and uncertainty information without repeating import instructions', () => {

@@ -1,7 +1,5 @@
 import { AlertTriangle, Database, ScanLine } from 'lucide-react'
-import { assetQuickReadRelease } from '../assetQuickRead/distribution'
 import { ExplanationPopover } from '../components/ExplanationPopover'
-import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import './AssetCaptureMethodsNotice.css'
 
 const officialTermsUrl =
@@ -47,10 +45,6 @@ export function AssetCaptureRiskDetails({ label = '风险说明' }: { label?: st
 
 /** Only facts that help choose a method belong here; operational steps stay in its guide. */
 export function AssetCaptureMethodsNotice() {
-  const captureVersion = assetQuickReadRelease.gameProtocolVersion
-  const currentVersion = currentGameDataSelection.gameVersion
-  const needsProtocolUpdate = captureVersion && captureVersion !== currentVersion
-
   return (
     <section
       id="scanner-capture-methods"
@@ -108,11 +102,6 @@ export function AssetCaptureMethodsNotice() {
               。
             </li>
             <li>未读到的潜能保留原值。</li>
-            <li>
-              {needsProtocolUpdate
-                ? `国服 ${currentVersion} 的快读适配待更新。读取驱动盘可用画面扫描。`
-                : '游戏更新后可能需等待适配。'}
-            </li>
           </ul>
         </article>
       </div>
