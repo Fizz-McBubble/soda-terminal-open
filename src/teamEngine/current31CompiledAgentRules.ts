@@ -243,16 +243,19 @@ export function compileCurrent31AgentRules(existingRules: readonly AgentRule[]) 
   const identityByAgentId = new Map<string, Identity>()
   for (const [agentId, asset] of assetById) {
     const event = getCurrentAgentEventContract(agentId)
-    const directFaction =
-      existingById.get(agentId)?.faction.trim() || legacyFactionById.get(agentId)
+    const existingRule = existingById.get(agentId)
+    const directFaction = existingRule?.faction.trim() || legacyFactionById.get(agentId)
     const faction = directFaction || (event && factionByUpstream.get(event.identity.faction))
-    if (!event || !faction) throw new Error(`全部代理人身份合同不完整：${agentId}`)
+    const specialty = asset.specialty ?? event?.identity.specialty ?? existingRule?.specialty
+    const attribute = asset.attribute ?? event?.identity.attribute ?? existingRule?.attribute
+    if ((!event && !existingRule) || !faction || !specialty || !attribute)
+      throw new Error(`全部代理人身份合同不完整：${agentId}`)
     identityByAgentId.set(agentId, {
       agentId,
       name: asset.playerName,
-      specialty: asset.specialty ?? event.identity.specialty,
+      specialty,
       faction,
-      attribute: asset.attribute ?? event.identity.attribute,
+      attribute,
     })
   }
   if (identityByAgentId.size !== currentAssetProjection.agents.length)

@@ -103,8 +103,9 @@ export function resolveReviewedPhoenixTeam33(
   targetVersion = currentGameDataSelection.gameVersion,
 ) {
   if (
-    targetVersion !== '3.3' ||
-    currentGameDataSelection.gameVersion !== '3.3' ||
+    (targetVersion !== '3.3' && targetVersion !== '3.4') ||
+    (currentGameDataSelection.gameVersion !== '3.3' &&
+      currentGameDataSelection.gameVersion !== '3.4') ||
     memberIds.length !== 3 ||
     new Set(memberIds).size !== 3
   )
@@ -163,7 +164,12 @@ export function resolveReviewedPhoenixTeam33(
 export function reviewedPhoenixSourceDirections33(
   reviewVersion: string,
 ): ReviewedTeamSourceDirection[] {
-  if (reviewVersion !== '3.3' || currentGameDataSelection.gameVersion !== '3.3') return []
+  if (
+    (reviewVersion !== '3.3' && reviewVersion !== '3.4') ||
+    (currentGameDataSelection.gameVersion !== '3.3' &&
+      currentGameDataSelection.gameVersion !== '3.4')
+  )
+    return []
   const sourceRows = [...reviewedPhoenixTeams33, ...reviewedPhoenixUnresolvedOutputTeams33]
   return sourceRows.flatMap((row) =>
     'authorSlot' in row

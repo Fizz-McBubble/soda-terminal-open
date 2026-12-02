@@ -26,7 +26,7 @@ export function reviewCurrent31ProductionPairwiseEvidence(
     // become current 3.3 measurements. Unknown future views cannot borrow them.
     const { partitions } = boxHistoricalTeamFacts
     const rows =
-      version === '3.2' || version === '3.3'
+      version === '3.2' || version === '3.3' || version === '3.4'
         ? [...partitions['3.2.3'], ...partitions['3.1.3']]
         : version === '3.1'
           ? partitions['3.1.3']

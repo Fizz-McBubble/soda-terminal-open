@@ -1,5 +1,6 @@
 import {
   getCurrentAgentNumericContract,
+  isReviewedActiveReleaseNumericContract,
   isReviewedPhoenixNumericContract,
   isReviewedSeverianNumericContract,
 } from './currentAgentNumericContracts'
@@ -36,7 +37,11 @@ export function projectCurrentBangbooComposition32(memberIds: readonly string[])
     const contract = getCurrentAgentNumericContract(agentId)
     if (
       contract?.source.provider === 'nanoka' &&
-      !(isReviewedPhoenixNumericContract(contract) || isReviewedSeverianNumericContract(contract))
+      !(
+        isReviewedPhoenixNumericContract(contract) ||
+        isReviewedSeverianNumericContract(contract) ||
+        isReviewedActiveReleaseNumericContract(contract)
+      )
     )
       return null
     const identity = getCurrentAgentEventContract(agentId)?.identity ?? contract?.identity

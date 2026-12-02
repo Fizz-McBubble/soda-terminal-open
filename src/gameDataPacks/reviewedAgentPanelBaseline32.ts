@@ -1,5 +1,5 @@
 import { stableContentHash } from './types'
-import ruptureResourceFacts from './data/reviewed-rupture-resource-panel.3.3.json'
+import ruptureResourceFacts from './data/reviewed-rupture-resource-panel.3.4.json'
 
 const reviewedAgentPanelBaselineSource = Object.freeze({
   id: 'zzz-data-mechanics-energy-baseline-2025-07-11',

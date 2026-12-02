@@ -93,12 +93,20 @@ export const baseCurrentAgentEventContracts: readonly CurrentAgentEventContract[
   }),
 )
 const phoenixCurrentAgentEventContract: CurrentAgentEventContract | null =
-  currentGameDataSelection.gameVersion === '3.3' ? phoenixEventOverlay : null
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
+    ? phoenixEventOverlay
+    : null
 const severianCurrentAgentEventContract: CurrentAgentEventContract | null =
-  currentGameDataSelection.gameVersion === '3.3' ? severianEventOverlay : null
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
+    ? severianEventOverlay
+    : null
 export const currentAgentEventContracts: readonly CurrentAgentEventContract[] = Object.freeze([
   ...baseCurrentAgentEventContracts.map((contract) => {
-    if (contract.stableId !== 'agent-rina' || currentGameDataSelection.gameVersion !== '3.3')
+    if (
+      contract.stableId !== 'agent-rina' ||
+      (currentGameDataSelection.gameVersion !== '3.3' &&
+        currentGameDataSelection.gameVersion !== '3.4')
+    )
       return contract
     return {
       ...contract,

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import rawCatalog from './generated/current-bangboo-numeric-catalog.v1.json'
+import reviewedBangboo34 from './data/reviewed-bangboo-numeric.3.4.json' with { type: 'json' }
 import reviewedContinuity from './reviewedBangbooContinuity32.json'
+import { currentGameDataSelection } from './currentGameDataSelection'
 import { stableContentHash } from './types'
 
 const ascensionSchema = z.object({
@@ -201,18 +203,31 @@ export function validateBangbooContinuity32(raw: unknown, review: typeof reviewe
 if (!validateBangbooContinuity32(historicalCatalog, reviewedContinuity))
   throw new Error('Bangboo current 3.2 source continuity binding failed.')
 
+const bangboo34Items = reviewedBangboo34.items.map((item) => itemSchema.parse(item))
+
 export const currentBangbooNumericCatalog = {
   ...historicalCatalog,
   sourceVersion: historicalCatalog.gameVersion,
   reviewedForVersion: reviewedContinuity.reviewedForVersion,
   continuityReview: reviewedContinuity,
+  get items() {
+    return currentGameDataSelection.gameVersion === '3.4'
+      ? [...historicalCatalog.items, ...bangboo34Items]
+      : historicalCatalog.items
+  },
 }
-const byStableId = new Map(
-  currentBangbooNumericCatalog.items.map((item) => [item.stableId, item] as const),
+const byStableId33 = new Map(
+  historicalCatalog.items.map((item) => [item.stableId, item] as const),
 )
+const byStableId34 = new Map([
+  ...historicalCatalog.items.map((item) => [item.stableId, item] as const),
+  ...bangboo34Items.map((item) => [item.stableId, item] as const),
+])
 
 export function getCurrentBangbooNumericData(stableId: string) {
-  return byStableId.get(stableId) ?? null
+  return (currentGameDataSelection.gameVersion === '3.4' ? byStableId34 : byStableId33).get(
+    stableId,
+  ) ?? null
 }
 
 export function projectCurrentBangbooStats(input: {

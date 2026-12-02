@@ -35,6 +35,8 @@ import {
 } from './reviewedHoyoBuildMiyabiPanels32'
 import { getReviewedHoyoBuildCurrentSkillGuidance32 } from './reviewedHoyoBuildCurrentSkillGuidance32'
 import { getReviewedPotentialOverlayGuidance32 } from './reviewedPotentialOverlayGuidance32'
+import { getActiveReleasedBuildConstraint } from './active/releasedBuildGuidance'
+import { projectedCurrentConstraintFields } from './agentProfileFieldProjection'
 import { getGameData33BuildGuidanceFields } from './gameData33BuildGuidance'
 import {
   getReviewedPhoenixTeam33,
@@ -151,6 +153,15 @@ function partialCurrentFieldFacts(
   agentId: string,
   targetVersion: string,
 ) {
+  if (currentVersionProjection.gameVersion === '3.4') {
+    const constraint = getActiveReleasedBuildConstraint(agentId)
+    const current =
+      constraint &&
+      projectedCurrentConstraintFields(constraint).find(
+        (field) => field.path === fieldId && field.status !== 'missing',
+      )
+    if (current) return current
+  }
   if (fieldId === 'progression.lv60_and_ascension') {
     const panel = currentPanelData.agents[agentId]
     const contract = currentAgentEventContracts.find((item) => item.stableId === agentId)
@@ -260,7 +271,8 @@ export function selectedGuidanceField(
   agentId: string,
 ): AgentProfileField | undefined {
   if (
-    currentVersionProjection.gameVersion === '3.3' &&
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4') &&
     (agentId === 'agent-phoenix' || agentId === 'agent-severian')
   )
     return getGameData33BuildGuidanceFields(agentId).find((field) => field.path === fieldId)
@@ -349,7 +361,9 @@ export function getCurrentBuildFieldSourceRefs(agentId: string, fieldId: Current
   const existing =
     selectedGuidanceField(fieldId, getAgentProfile(agentId).fields, agentId)?.sourceRefs ?? []
   const team =
-    currentVersionProjection.gameVersion === '3.3' && fieldId === 'build.team_bangboo_scenario'
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4') &&
+    fieldId === 'build.team_bangboo_scenario'
       ? getReviewedPhoenixTeam33(agentId)
       : undefined
   const engine =
@@ -364,7 +378,9 @@ function authorityField(
   field = selectedGuidanceField(fieldId, fields, agentId),
 ): CurrentBuildAuthorityField {
   const teamReference =
-    currentVersionProjection.gameVersion === '3.3' && fieldId === 'build.team_bangboo_scenario'
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4') &&
+    fieldId === 'build.team_bangboo_scenario'
       ? getReviewedPhoenixTeam33(agentId)
       : undefined
   const wEngineReference =
@@ -376,7 +392,7 @@ function authorityField(
   const potentialApplicable = fieldId !== 'progression.potential_overlay' || !potentialAbsence
   const targetVersion = currentVersionProjection.gameVersion
   const continuity =
-    targetVersion === '3.3'
+    targetVersion === '3.3' || targetVersion === '3.4'
       ? resolveReviewedBuildFieldContinuity33({
           agentId,
           targetVersion,
@@ -392,13 +408,13 @@ function authorityField(
       : fieldState(field, targetVersion)
   const rederivedVersionImpact =
     fieldId === 'build.version_change_impact' &&
-    targetVersion === '3.3' &&
+    (targetVersion === '3.3' || targetVersion === '3.4') &&
     continuity &&
     field?.value &&
     typeof field.value === 'object'
       ? {
           ...(field.value as Record<string, unknown>),
-          targetVersion: '3.3',
+          targetVersion,
           disposition: 'rederived_current_reference_continuity',
           historicalVersionImpact: {
             sourceReviewVersion: field.gameVersion,
@@ -416,7 +432,7 @@ function authorityField(
             importPromotion: false,
             strengthPromotion: false,
             boundary:
-              '原3.2字段值、来源及角色公式逐字段绑定后派生3.3一般参考延续；不证明热修复运行时或meta优劣。',
+              '原3.2字段值、来源及角色公式逐字段绑定后派生当前版本一般参考延续；不证明热修复运行时或meta优劣。',
           },
         }
       : null
@@ -425,7 +441,7 @@ function authorityField(
       ? 'not_applicable'
       : state !== 'ready'
         ? 'incomplete'
-        : targetVersion === '3.3' && field?.gameVersion === '3.3'
+        : (targetVersion === '3.3' || targetVersion === '3.4') && field?.gameVersion === '3.3'
           ? 'direct_current_3_3'
           : continuity
             ? 'continuity_reviewed'

@@ -3,7 +3,11 @@
   "gameVersion": "3.3",
   "entries": [
     {
-      "members": ["agent-alice", "agent-jane", "agent-yuzuha"],
+      "members": [
+        "agent-alice",
+        "agent-jane",
+        "agent-yuzuha"
+      ],
       "preferred": {
         "playId": "sha256:a6c056aaee2bfdd23b0c891aa1921f2b98182b87ed6322376096b85e27319722",
         "evidence": "c2d8880199b9bdb932209632bfdc0a2e0423a49214ca4aed6dc7aa20def35ca5"
@@ -15,7 +19,11 @@
       "reason": "The two Attribute Anomaly plays settle both scenes equally. Preserve the published Jane-led rotation and its primary output assignment."
     },
     {
-      "members": ["agent-anton", "agent-grace", "agent-qingyi"],
+      "members": [
+        "agent-anton",
+        "agent-grace",
+        "agent-qingyi"
+      ],
       "preferred": {
         "playId": "sha256:8c585c707f5cf5582ee69642a79c51cbad711c9ad40ede482be52a51046037be",
         "evidence": "d2d237dd2444cbfc6adffdecc7ac621e1a2a751433fd8c83a52fff15425a46b3"
@@ -28,7 +36,11 @@
       "reason": "The adopted operations, physical reference builds and settlements tie. Use the reviewed direct stun burst as the default while retaining the Shock branch."
     },
     {
-      "members": ["agent-anby", "agent-anton", "agent-nicole"],
+      "members": [
+        "agent-anby",
+        "agent-anton",
+        "agent-nicole"
+      ],
       "preferred": {
         "playId": "sha256:f48ae35333f055e9da577e0b78d8dec9e367999bc6e1a6cf427bd3ceb393df4f",
         "evidence": "c0ec233665e31a7bbd611f8519a196e4086cfb249ee496fe121d605233676285"

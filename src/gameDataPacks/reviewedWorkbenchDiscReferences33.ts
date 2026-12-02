@@ -185,7 +185,10 @@ const references: Readonly<Record<string, ReviewedWorkbenchDiscReference>> = {
 }
 
 export function getReviewedWorkbenchDiscReference33(agentId: string, potential?: number | null) {
-  const reference = currentGameDataSelection.gameVersion === '3.3' ? references[agentId] : undefined
+  const reference =
+    currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
+      ? references[agentId]
+      : undefined
   return reference &&
     (reference.minPotential === undefined ||
       (potential != null && potential >= reference.minPotential))

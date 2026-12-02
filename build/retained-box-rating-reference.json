@@ -1,0 +1,14 @@
+{
+  "commit": "3a39fa51fad4b825bb58d299ba7b3159fe543829",
+  "gameVersion": "3.3",
+  "score": "b3dcf109bc0393771cf5896d07c395a9d39a65d0c2589abf872aa723a73d2215",
+  "admission": "334c6d00e8f0b1aed7fbf0013d067540db30c7ae0d1a4e7187ccea974cdac292",
+  "selection": "82e263f8fc8e79e7fe8db19d563104539fe999290d3ea695ef91b78458f07972",
+  "fixed": "918907c384064479ebcec0bf3b2d6cdd8a84d66be8119330cebd62aaff6773b7",
+  "equal": "d9c8f27d78dbe6e261e6a97765b4a33097eb8ba5abfa58ce3ac2048713212bc9",
+  "catalog": "fnv1a-7de6827f",
+  "catalogInputs": [
+    "1c849391cfe7a9d738e027fecd47236d779327d1776b2ec6bc21d3fb87e45a69",
+    "51d6c699830ab60db82e6b621962049dc3ef1747a771691d3774395a1f9b7eca"
+  ]
+}

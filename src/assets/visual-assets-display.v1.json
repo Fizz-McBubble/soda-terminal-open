@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.20",
-  "gameVersion": "3.3",
+  "packVersion": "zzz-visual-assets-3.1.21",
+  "gameVersion": "3.4",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
     "agent",
@@ -3361,9 +3361,9 @@
       "entityId": "specialty-armorer",
       "name": "锋御",
       "variant": "icon",
-      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/3456cd0f6f5bea10e168074502460dac2fcd6df4/libs/zzz/assets/src/common/speciality/IconArmorer.png",
-      "contentHash": "sha256-0226bbe2676a4f1f8f4189e217a70bab0008af77de239517307b6e529c7d5d25",
-      "sourceType": "community",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/167019/23fe60e82814033208496ad0d356b727_8909733422678377912.png",
+      "contentHash": "sha256-08032f4890bd6def6555580b40af6e0488270190846f7e9275efe729c7e8fcc2",
+      "sourceType": "official",
       "cachePolicy": "explicit-personal-cache",
       "status": "verified"
     },
@@ -4105,6 +4105,72 @@
       "status": "verified"
     },
     {
+      "entityType": "illustration",
+      "entityId": "skill-basic",
+      "name": "普攻",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyNormal.png",
+      "contentHash": "sha256-ab36ed8c631f1988ebd1b0f7fb89c406f72e17dc554d5aea33f33c2930427af1",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "skill-dodge",
+      "name": "闪避",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyEvade.png",
+      "contentHash": "sha256-e92455d60793a5d7a72a6a621efaf7cffbd5a424022051b76456e5f7bcdec752",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "skill-assist",
+      "name": "支援技",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeySwitch.png",
+      "contentHash": "sha256-255d8a670b5f12132820fa037ecb41008bee265a13534e8a52da1652b2a7398d",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "skill-special",
+      "name": "特殊技",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeySpecial.png",
+      "contentHash": "sha256-5f928254dd31bb25f2ddb9ab1a47bf66ec81cfd96572bb8321dc8a406844acd2",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "skill-chain",
+      "name": "连携技",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyUltimate.png",
+      "contentHash": "sha256-65600cb74d04e30338994c9fc31b40742bbf49e98183130448772eb1a1b1e33f",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "skill-core",
+      "name": "核心技",
+      "variant": "icon",
+      "remoteUrl": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyCoreSkill.png",
+      "contentHash": "sha256-a4b4b61e270cd7e49797ef26679913e763ac14139b2c1c16b895b553dedda177",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
       "entityType": "agent",
       "entityId": "agent-severian",
       "name": "赛维里安",
@@ -4147,7 +4213,172 @@
       "sourceType": "community",
       "cachePolicy": "explicit-personal-cache",
       "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-sunbringer",
+      "name": "挽昼",
+      "variant": "square_avatar",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconRoleCrop1601.webp",
+      "contentHash": "sha256-855e042ece8b2838bf5614fe08fed90170f4a54b3685eb482f33ad5b9066d5d2",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-sunbringer",
+      "name": "挽昼",
+      "variant": "interknot",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconInterKnotRole1601.webp",
+      "contentHash": "sha256-5664ed91c2ad9a8f8b1cedb4661de0f03ef4288bee67091e36b2bddd44b4ca57",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-robin",
+      "name": "知更鸟",
+      "variant": "square_avatar",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconRoleCrop1661.webp",
+      "contentHash": "sha256-4120567f000d16c22f215436554b49dad9d8788e2d0140007040e38a1c487960",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-robin",
+      "name": "知更鸟",
+      "variant": "interknot",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconInterKnotRole1661.webp",
+      "contentHash": "sha256-8a99cfab7d8229a13371a42c007a048d34546f7c19805bd30ae4ec07c9419a07",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "wengine",
+      "entityId": "wengine-14160",
+      "name": "蜃炎梦火",
+      "variant": "catalog_icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/Weapon_S_1601.webp",
+      "contentHash": "sha256-e680d3dea692b30227c1c2cb97a3a217c2f3ee02088ce7167cea33deafdb715c",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "wengine",
+      "entityId": "wengine-14166",
+      "name": "星韵流彩",
+      "variant": "catalog_icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/Weapon_S_1661.webp",
+      "contentHash": "sha256-1f076641fa3110c939e4143995403741531ebc2ae5a5ca7211832ea25b5a1df0",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "drive_disc_set",
+      "entityId": "set-34300",
+      "name": "星之碑",
+      "variant": "set_icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/SuitMonumentoftheStar.webp",
+      "contentHash": "sha256-e8a3005e4e712aadb4892ebf8980ab65ee231cbcb9bf5426dac728c4f8a2382e",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "drive_disc_set",
+      "entityId": "set-34400",
+      "name": "赤翼夜曲",
+      "variant": "set_icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/SuitBloodwingNocturne.webp",
+      "contentHash": "sha256-23a6ae4e43dc82184472017323e0377947de449c131d9ea7af109a3c96944ca1",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "bangboo",
+      "entityId": "bangboo-sleepwalkerboo",
+      "name": "梦游布",
+      "variant": "icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/BangbooGarageRole49.webp",
+      "contentHash": "sha256-222954763d0771d16727da2f713f6cb563f7425fab7edb64e1819dffc3c6c5ec",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "bangboo",
+      "entityId": "bangboo-pom-pom",
+      "name": "「帕姆」",
+      "variant": "icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/BangbooGarageRole50.webp",
+      "contentHash": "sha256-f1c6ebb3742b075964b4b02eef08945399cc6f1488aa709902aa7c29fc61f7f5",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-sunbringer",
+      "name": "挽昼",
+      "variant": "full_body",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/167019/2610c60c1a72180954cd120384f2e65a_1689418667012824793.png",
+      "contentHash": "sha256-faf8d93f7be4e0ee7d2336d9619e72250ff1670fdacdfce1df19e0422b0db352",
+      "sourceType": "official",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-robin",
+      "name": "知更鸟",
+      "variant": "full_body",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/166651/01c50fc6948b875b7852ad27612e8e03_577539315095712694.png",
+      "contentHash": "sha256-384e8f40f6ba6e91977324e8d1f38b1f9d4cf167859a4e3ff0b5090141fe0023",
+      "sourceType": "official",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "wengine",
+      "entityId": "wengine-14165",
+      "name": "蛛蜕遗歌",
+      "variant": "catalog_icon",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/Weapon_S_1651.webp",
+      "contentHash": "sha256-42e8fbdec4378571733e6e708e2773fa78de7cd452f53fa167032fa5c468dbb4",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "attribute-blazeforge",
+      "name": "燎源",
+      "variant": "icon",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/167019/0c7aefad4fd9d6793d7be9fbc2470dd0_883337539100672898.png",
+      "contentHash": "sha256-94c07247903ff7401a4e1edc7cb8f9de2e2985d76cfd849fef2d4190ef0f1f6d",
+      "sourceType": "official",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
+    },
+    {
+      "entityType": "illustration",
+      "entityId": "attribute-frost",
+      "name": "烈霜",
+      "variant": "icon",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/103379/f34937cd1b3c1c94437f71d10be0d2b7_6561396471949869496.png",
+      "contentHash": "sha256-1a0d616a209569f279b66f39f565b0c15ec727bc74fc77086dc2ee63e009c93e",
+      "sourceType": "official",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
     }
   ],
-  "contentHash": "sha256-60111714b19d0b2c79e0325214e36866dc68e781873f42e2610e506b6bf03535"
+  "contentHash": "sha256-f602cf5a67050215209930bc152f7559dee785fb545e16499fe0e7ef64f7c9ff"
 }

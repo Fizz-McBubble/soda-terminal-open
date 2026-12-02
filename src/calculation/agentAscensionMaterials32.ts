@@ -5,6 +5,8 @@ import { stableContentHash } from '../gameDataPacks/types'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { getPhoenixAscensionMaterialFacts33 } from './phoenixAscensionMaterials33'
 import { getSeverianAscensionMaterialFacts33 } from './severianAscensionMaterials33'
+import sunbringerAscensionData from '../gameDataPacks/data/sunbringer-ascension-materials.3.4.json'
+import robinAscensionData from '../gameDataPacks/data/robin-ascension-materials.3.4.json'
 
 type MaterialStep = {
   ascension: number
@@ -57,17 +59,46 @@ export const agentAscensionMaterials32Identity = Object.freeze({
   contentHash: stableContentHash(data),
 })
 
+const isVersion33OrLater = () =>
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
+
 export function getAgentAscensionMaterialFacts(
   agentId: string,
 ): SupportedMaterialRecord | UnknownMaterialRecord | null {
   if (agentId === 'agent-phoenix')
-    return currentGameDataSelection.gameVersion === '3.3'
-      ? getPhoenixAscensionMaterialFacts33()
-      : null
+    return isVersion33OrLater() ? getPhoenixAscensionMaterialFacts33() : null
   if (agentId === 'agent-severian')
-    return currentGameDataSelection.gameVersion === '3.3'
-      ? getSeverianAscensionMaterialFacts33()
-      : null
+    return isVersion33OrLater() ? getSeverianAscensionMaterialFacts33() : null
+  if (agentId === 'agent-sunbringer' && currentGameDataSelection.gameVersion === '3.4') {
+    return {
+      agentId: sunbringerAscensionData.agentId,
+      gameId: sunbringerAscensionData.gameId,
+      status: 'supported',
+      attribute: sunbringerAscensionData.attribute,
+      specialty: sunbringerAscensionData.specialty,
+      source: {
+        url: sunbringerAscensionData.source.url,
+        sourceVersion: sunbringerAscensionData.source.sourceVersion,
+        sha256: sunbringerAscensionData.source.sha256.toUpperCase(),
+      },
+      steps: sunbringerAscensionData.steps as unknown as readonly MaterialStep[],
+    }
+  }
+  if (agentId === 'agent-robin' && currentGameDataSelection.gameVersion === '3.4') {
+    return {
+      agentId: robinAscensionData.agentId,
+      gameId: robinAscensionData.gameId,
+      status: 'supported',
+      attribute: robinAscensionData.attribute,
+      specialty: robinAscensionData.specialty,
+      source: {
+        url: robinAscensionData.source.url,
+        sourceVersion: robinAscensionData.source.sourceVersion,
+        sha256: robinAscensionData.source.sha256.toUpperCase(),
+      },
+      steps: robinAscensionData.steps as unknown as readonly MaterialStep[],
+    }
+  }
   const record = byAgentId.get(agentId)
   if (!record) return null
   if (record.status !== 'supported')

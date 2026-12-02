@@ -7,6 +7,7 @@ export const stateId = 'active-game-data-packs' as const
 const current31MigrationKey = 'game-data-pack-current-3.1-migrated'
 const current32MigrationKey = 'game-data-pack-current-3.2-migrated'
 const current33MigrationKey = 'game-data-pack-current-3.3-migrated'
+const current34MigrationKey = 'game-data-pack-current-3.4-migrated'
 
 // These releases share a package ID, including the catalog correction within current.3.
 const current33ManifestRevisions = [
@@ -22,8 +23,8 @@ const bundledGameDataPacks = bundledProjection.packs.map((pack) => {
   return checked.manifest
 })
 if (
-  bundledGameDataPacks.length !== 7 ||
-  new Set(bundledGameDataPacks.map((pack) => pack.id)).size !== 7
+  bundledGameDataPacks.length !== 8 ||
+  new Set(bundledGameDataPacks.map((pack) => pack.id)).size !== 8
 )
   throw new Error('应用自带游戏资料不完整，无法初始化。')
 const required = (id: string, kind: string) => {
@@ -33,6 +34,7 @@ const required = (id: string, kind: string) => {
 }
 const gameBase31Current = required(bundledProjection.identities.gameBase31, 'game-base')
 const gameBase32Current = required(bundledProjection.identities.gameBase32, 'game-base')
+const gameBase33Current = required(bundledProjection.identities.gameBase33, 'game-base')
 const buildKnowledge30Formal = required(
   bundledProjection.identities.buildKnowledge,
   'build-knowledge',
@@ -89,8 +91,13 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
     if (!state) {
       await db.gameDataPackState.add(initialState())
       await db.settings.put({ key: current32MigrationKey, value: true })
-      if (compiledCurrentGameBase.gameVersion === '3.3')
+      if (
+        compiledCurrentGameBase.gameVersion === '3.3' ||
+        compiledCurrentGameBase.gameVersion === '3.4'
+      )
         await db.settings.put({ key: current33MigrationKey, value: true })
+      if (compiledCurrentGameBase.gameVersion === '3.4')
+        await db.settings.put({ key: current34MigrationKey, value: true })
       return
     }
     // One-time migration to the installed current-version view. The marker prevents a deliberate
@@ -144,6 +151,32 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
         })
       }
       await db.settings.put({ key: current33MigrationKey, value: true })
+    }
+    if (
+      compiledCurrentGameBase.gameVersion === '3.4' &&
+      !(await db.settings.get(current34MigrationKey))?.value
+    ) {
+      const selected = await db.gameDataPackState.get(stateId)
+      const previousId = selected?.activeFormalByKind['game-base']
+      // Only a known previous current package (3.3 or 3.2) advances automatically.
+      if (
+        selected &&
+        (previousId === gameBase33Current.id || previousId === gameBase32Current.id)
+      ) {
+        await db.gameDataPackState.put({
+          ...selected,
+          activeFormalByKind: {
+            ...selected.activeFormalByKind,
+            'game-base': compiledCurrentGameBase.id,
+          },
+          expiredCalculationPackageIds: [
+            ...new Set([...selected.expiredCalculationPackageIds, previousId]),
+          ],
+          updatedAt: new Date().toISOString(),
+        })
+      }
+      await db.settings.put({ key: current33MigrationKey, value: true })
+      await db.settings.put({ key: current34MigrationKey, value: true })
     }
   })
 }

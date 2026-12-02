@@ -1,6 +1,8 @@
 // Released catalog display order. Keep this presentation list in sync with the
 // private source projection through publicDiscSetOrder.test.ts.
 export const publicDiscSetOrder = [
+  'set-34300',
+  'set-34400',
   'set-34100',
   'set-34200',
   'set-wuthering-salon',

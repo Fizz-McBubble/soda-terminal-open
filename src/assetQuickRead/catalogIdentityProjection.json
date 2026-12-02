@@ -514,6 +514,21 @@
       "gameId": "13022",
       "name": "烛光诡计",
       "id": "wengine-13022"
+    },
+    {
+      "gameId": "14160",
+      "name": "蜃炎梦火",
+      "id": "wengine-14160"
+    },
+    {
+      "gameId": "14166",
+      "name": "星韵流彩",
+      "id": "wengine-14166"
+    },
+    {
+      "gameId": "14165",
+      "name": "蛛蜕遗歌",
+      "id": "wengine-14165"
     }
   ],
   "discs": [
@@ -956,6 +971,16 @@
       "gameId": "1631",
       "id": "agent-severian",
       "name": "赛维里安"
+    },
+    {
+      "gameId": "1601",
+      "id": "agent-sunbringer",
+      "name": "挽昼"
+    },
+    {
+      "gameId": "1661",
+      "id": "agent-robin",
+      "name": "知更鸟"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { supportsPotentialImage } from '../assault/agentCapabilities'
+import { getAgentCapability, supportsPotentialImage } from '../assault/agentCapabilities'
 import { currentAgentDirectory } from '../assault/catalog'
 import {
   currentAgentEventContracts,
@@ -65,14 +65,22 @@ export function resolveTeamStrengthReferencePotential(
   }
   // The account's preserve_unknown observation policy does not prohibit an
   // explicitly declared theoretical P6 comparison for an eligible agent.
-  return supportsPotentialImage(agentId) ? 6 : 0
+  // 3.4 potential awakenings (Vivian, Ju Fufu) are catalog-eligible for roster
+  // recording, but remain unmodeled (0) in the bac568a2 combat engine until
+  // upstream 3.4 combat formulas are adopted.
+  const hasModeledCombatPotential =
+    supportsPotentialImage(agentId) && getAgentCapability(agentId)?.sourceVersion !== '3.4'
+  return hasModeledCombatPotential ? 6 : 0
 }
 
 export function computeTeamStrengthReferenceStateIdentity() {
+  const modeledAgentIds = new Set(currentAgentEventContracts.map((agent) => agent.stableId))
   return stableContentHash({
     policy: teamStrengthReferenceStatePolicy,
     formedMembers: currentAgentDirectory
-      .filter((row) => row.releaseState === 'released' && row.accountOwnable)
+      .filter(
+        (row) => row.releaseState === 'released' && row.accountOwnable && modeledAgentIds.has(row.id),
+      )
       .map((row) => formedAgentCultivation(row.id)),
     coreGrowth: currentCoreGrowthHash32,
     formulaBaseStats: currentFormulaBaseStats,
@@ -81,7 +89,9 @@ export function computeTeamStrengthReferenceStateIdentity() {
       base: agent.baseStats,
       promotion: agent.promotionStats[5],
       source: agent.source,
-      supportsPotentialImage: supportsPotentialImage(agent.stableId),
+      supportsPotentialImage:
+        supportsPotentialImage(agent.stableId) &&
+        getAgentCapability(agent.stableId)?.sourceVersion !== '3.4',
     })),
   })
 }

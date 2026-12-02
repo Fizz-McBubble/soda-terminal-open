@@ -301,6 +301,8 @@
     "../gameDataPacks/candidatePanelPolicy.ts",
     "../gameDataPacks/candidateSetPlanPolicy.ts",
     "../gameDataPacks/candidateSetPlans.ts",
+    "../gameDataPacks/active/currentReleaseIdentities.ts",
+    "../gameDataPacks/active/releasedBuildGuidance.ts",
     "../gameDataPacks/candidateWarehouseConstraints.ts",
     "../gameDataPacks/buildApplicabilityDependencyAnalysis.ts",
     "../optimizer/candidatePanelObjective.ts",

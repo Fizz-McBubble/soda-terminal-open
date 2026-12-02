@@ -1,0 +1,105 @@
+{
+  "schema": "soda-reviewed-robin-numeric/v1",
+  "gameVersion": "3.4",
+  "stableId": "agent-robin",
+  "externalId": "1661",
+  "attackType": {
+    "gameEnum": 102,
+    "key": "strike",
+    "locator": "hit_type.102,103"
+  },
+  "identity": {
+    "rarity": "S",
+    "attribute": "ether",
+    "specialty": "defense",
+    "faction": "nanoka:camp:18"
+  },
+  "baseStats": {
+    "atk_base": 108,
+    "atk_growth": 6.3517,
+    "def_base": 57,
+    "def_growth": 7.6993,
+    "hp_base": 704,
+    "hp_growth": 95.5238,
+    "anomMas": 96,
+    "anomProf": 95,
+    "impact": 90,
+    "enerRegen": 1.2
+  },
+  "promotionStats": [
+    {
+      "hp": 0,
+      "atk": 0,
+      "def": 0
+    },
+    {
+      "hp": 483,
+      "atk": 39,
+      "def": 39
+    },
+    {
+      "hp": 966,
+      "atk": 77,
+      "def": 78
+    },
+    {
+      "hp": 1449,
+      "atk": 116,
+      "def": 117
+    },
+    {
+      "hp": 1932,
+      "atk": 154,
+      "def": 156
+    },
+    {
+      "hp": 2415,
+      "atk": 193,
+      "def": 195
+    }
+  ],
+  "coreStats": [
+    {
+      "hp_": 0.06,
+      "atk": 0
+    },
+    {
+      "hp_": 0.06,
+      "atk": 25
+    },
+    {
+      "hp_": 0.12,
+      "atk": 25
+    },
+    {
+      "hp_": 0.12,
+      "atk": 50
+    },
+    {
+      "hp_": 0.18,
+      "atk": 50
+    },
+    {
+      "hp_": 0.18,
+      "atk": 75
+    }
+  ],
+  "source": {
+    "provider": "nanoka",
+    "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1661.json",
+    "rawSha256": "55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065",
+    "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+    "locators": {
+      "baseStats": "stats",
+      "promotionStats": "level.1..6",
+      "coreStats": "extra_level.1..6.extra",
+      "corePassive": "passive.level",
+      "potential": "potential;potential_detail"
+    }
+  },
+  "potentialAbsence": {
+    "potentialEmpty": true,
+    "potentialDetailEmpty": true
+  },
+  "boundary": "Transformed 3.4 live numeric facts only; no copied source prose, media or executable skill events. Nanoka redistribution license is not asserted."
+}

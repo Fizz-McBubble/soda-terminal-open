@@ -1,4 +1,5 @@
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
+import { assetAttributeIcons } from '../../application/publicAssetIdentityLabels'
 import type { AgentSummary } from './types'
 
 const directoryAttributes = new Map(
@@ -10,10 +11,11 @@ export function developmentDirectoryAttribute(agent: AgentSummary) {
 }
 
 export const attributeIcons: Record<string, { id: string; label: string }> = {
+  blazeforge: { id: assetAttributeIcons.blazeforge.id!, label: '燎源属性' },
   electric: { id: 'attribute-electric', label: '电属性' },
   ether: { id: 'attribute-ether', label: '以太属性' },
   fire: { id: 'attribute-fire', label: '火属性' },
-  frost: { id: 'attribute-ice', label: '烈霜属性' },
+  frost: { id: assetAttributeIcons.frost.id!, label: '烈霜属性' },
   ice: { id: 'attribute-ice', label: '冰属性' },
   lumiflux: { id: 'attribute-lumiflux', label: '流明属性' },
   physical: { id: 'attribute-physical', label: '物理属性' },

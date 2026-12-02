@@ -2,6 +2,7 @@ import {
   currentAgentNumericContracts,
   isReviewedPhoenixNumericContract,
   isReviewedSeverianNumericContract,
+  isReviewedActiveReleaseNumericContract,
   getCurrentAgentNumericContract,
 } from '../../calculation/currentAgentNumericContracts'
 import { currentWEngineStaticCatalog } from '../currentWEngineStaticCatalog'
@@ -216,7 +217,9 @@ export function resolveCurrentAgentCoreGrowth(input: {
     (contract.source.provider === 'genshin_optimizer'
       ? contract.source.commit !== currentCoreGrowthSource.commit
       : !(
-          isReviewedPhoenixNumericContract(contract) || isReviewedSeverianNumericContract(contract)
+          isReviewedPhoenixNumericContract(contract) ||
+          isReviewedSeverianNumericContract(contract) ||
+          isReviewedActiveReleaseNumericContract(contract)
         )) ||
     contract.coreStats.length !== 6 ||
     contract.coreStats.some((row) => Object.values(row).some((value) => !Number.isFinite(value)))

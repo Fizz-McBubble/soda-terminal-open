@@ -1,0 +1,282 @@
+{
+  "schema": "soda-reviewed-bangboo-numeric/v1",
+  "gameVersion": "3.4",
+  "items": [
+    {
+      "stableId": "bangboo-sleepwalkerboo",
+      "gameId": "54024",
+      "playerName": "梦游布",
+      "englishName": "Sleepwalkerboo",
+      "codename": "Sleepwalkerboo",
+      "rarity": "S",
+      "stats": {
+        "hpBase": 396,
+        "hpUpgrade": 471237,
+        "attackBase": 72,
+        "attackUpgrade": 360408,
+        "defenceBase": 28,
+        "defenceUpgrade": 78871,
+        "breakStun": 103,
+        "anomalyMastery": 110,
+        "critRate": 500,
+        "critDamage": 5000,
+        "penetrationRatio": 0,
+        "ascensionByLevelCap": {
+          "10": {
+            "hp": 0,
+            "attack": 0,
+            "defence": 0,
+            "critRate": 0,
+            "critDamage": 0
+          },
+          "20": {
+            "hp": 207,
+            "attack": 67,
+            "defence": 35,
+            "critRate": 450,
+            "critDamage": 0
+          },
+          "30": {
+            "hp": 414,
+            "attack": 333,
+            "defence": 69,
+            "critRate": 2250,
+            "critDamage": 0
+          },
+          "40": {
+            "hp": 621,
+            "attack": 1000,
+            "defence": 104,
+            "critRate": 2250,
+            "critDamage": 2500
+          },
+          "50": {
+            "hp": 828,
+            "attack": 2666,
+            "defence": 139,
+            "critRate": 4500,
+            "critDamage": 2500
+          },
+          "60": {
+            "hp": 1034,
+            "attack": 6665,
+            "defence": 173,
+            "critRate": 4500,
+            "critDamage": 5000
+          }
+        }
+      },
+      "skills": [
+        {
+          "slot": "a",
+          "role": "active",
+          "name": "破阵先锋",
+          "levelCount": 10,
+          "levelParams": [
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
+            "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒"
+          ],
+          "paramRefs": [
+            "5402401"
+          ],
+          "semanticSha256": "8040A4398F1811BFE80C31F0B1B030B2307BFA5E66EA15E819B7357284F4DAEE"
+        },
+        {
+          "slot": "b",
+          "role": "additional_ability",
+          "name": "不坠旌旗",
+          "levelCount": 5,
+          "levelParams": [
+            "2.5%|30%",
+            "3%|37.5%",
+            "3.5%|45%",
+            "4%|52.5%",
+            "5%|60%"
+          ],
+          "paramRefs": [],
+          "semanticSha256": "03EF692724F72DF772489ED84009BB3F274CB358B3D32E261043BB08A1ED0223"
+        },
+        {
+          "slot": "c",
+          "role": "chain",
+          "name": "绝对军势",
+          "levelCount": 10,
+          "levelParams": [
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
+            "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}"
+          ],
+          "paramRefs": [
+            "5402402"
+          ],
+          "semanticSha256": "4EF3940157EA4AEC6A157393667A77920B5083412BF1D5CB5F9DED5BB1B9CB16"
+        }
+      ],
+      "skillProps": [
+        {
+          "skillId": "5402401",
+          "elementAccumulationValue": 0,
+          "properties": []
+        }
+      ],
+      "source": {
+        "url": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54024.json",
+        "sha256": "3D25C59265CCB27448A63C9194E59B6703A61E6904368F60B5084BABCF9E4BB5",
+        "license": "unknown"
+      }
+    },
+    {
+      "stableId": "bangboo-pom-pom",
+      "gameId": "54025",
+      "playerName": "「帕姆」",
+      "englishName": "Pom-Pom",
+      "codename": "PomPom",
+      "rarity": "A",
+      "stats": {
+        "hpBase": 360,
+        "hpUpgrade": 428397,
+        "attackBase": 53,
+        "attackUpgrade": 267156,
+        "defenceBase": 32,
+        "defenceUpgrade": 92587,
+        "breakStun": 94,
+        "anomalyMastery": 100,
+        "critRate": 500,
+        "critDamage": 5000,
+        "penetrationRatio": 0,
+        "ascensionByLevelCap": {
+          "10": {
+            "hp": 0,
+            "attack": 0,
+            "defence": 0,
+            "critRate": 0,
+            "critDamage": 0
+          },
+          "20": {
+            "hp": 188,
+            "attack": 49,
+            "defence": 41,
+            "critRate": 450,
+            "critDamage": 0
+          },
+          "30": {
+            "hp": 376,
+            "attack": 247,
+            "defence": 81,
+            "critRate": 2250,
+            "critDamage": 0
+          },
+          "40": {
+            "hp": 564,
+            "attack": 741,
+            "defence": 122,
+            "critRate": 2250,
+            "critDamage": 2500
+          },
+          "50": {
+            "hp": 752,
+            "attack": 1976,
+            "defence": 163,
+            "critRate": 4500,
+            "critDamage": 2500
+          },
+          "60": {
+            "hp": 940,
+            "attack": 4941,
+            "defence": 203,
+            "critRate": 4500,
+            "critDamage": 5000
+          }
+        }
+      },
+      "skills": [
+        {
+          "slot": "a",
+          "role": "active",
+          "name": "无死角大扫除",
+          "levelCount": 10,
+          "levelParams": [
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
+            "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒"
+          ],
+          "paramRefs": [
+            "5402501"
+          ],
+          "semanticSha256": "F23D5D47E903E8AC6673814D3E8E99D503629FE336E99647AE29489D06F9B42E"
+        },
+        {
+          "slot": "b",
+          "role": "additional_ability",
+          "name": "大分析师",
+          "levelCount": 5,
+          "levelParams": [
+            "1%|40%",
+            "1.2%|50%",
+            "1.4%|60%",
+            "1.6%|70%",
+            "2%|80%"
+          ],
+          "paramRefs": [],
+          "semanticSha256": "CE69D8590E40FF26E8F974858F53A1EB1D486605C4558D4B3A80F09537CE66B7"
+        },
+        {
+          "slot": "c",
+          "role": "chain",
+          "name": "除尘连打",
+          "levelCount": 10,
+          "levelParams": [
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
+            "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}"
+          ],
+          "paramRefs": [
+            "5402502"
+          ],
+          "semanticSha256": "497CDDB26B1A12D6EEDBBDEB5988E9D17CC39DC3F51AEE3B554E92F4B01CE453"
+        }
+      ],
+      "skillProps": [
+        {
+          "skillId": "5402501",
+          "elementAccumulationValue": 0,
+          "properties": []
+        }
+      ],
+      "source": {
+        "url": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54025.json",
+        "sha256": "970AEC335E5BADAD0E127CD728454403DF3DEA315F932AB7E1091F464397B9E2",
+        "license": "unknown"
+      }
+    }
+  ]
+}

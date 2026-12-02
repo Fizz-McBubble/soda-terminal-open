@@ -41,5 +41,8 @@ export function resolvePhoenixAscensionSource33(
 }
 
 export function getPhoenixAscensionMaterialFacts33() {
-  return currentGameDataSelection.gameVersion === '3.3' ? resolvePhoenixAscensionSource33() : null
+  return currentGameDataSelection.gameVersion === '3.3' ||
+    currentGameDataSelection.gameVersion === '3.4'
+    ? resolvePhoenixAscensionSource33()
+    : null
 }

@@ -1,7 +1,25 @@
 {
   "schemaVersion": 1,
-  "sourceProjectionId": "current-asset-projection-3.3-r1",
+  "sourceProjectionId": "current-asset-projection-3.4-r1",
   "agents": [
+    {
+      "stableId": "agent-sunbringer",
+      "entityType": "agent",
+      "playerName": "挽昼",
+      "rarity": "S",
+      "specialty": "armorer",
+      "attribute": "blazeforge",
+      "supportsPotentialImage": false
+    },
+    {
+      "stableId": "agent-robin",
+      "entityType": "agent",
+      "playerName": "知更鸟",
+      "rarity": "S",
+      "specialty": "defense",
+      "attribute": "ether",
+      "supportsPotentialImage": false
+    },
     {
       "stableId": "agent-severian",
       "entityType": "agent",
@@ -234,7 +252,7 @@
       "rarity": "S",
       "specialty": "stun",
       "attribute": "fire",
-      "supportsPotentialImage": false
+      "supportsPotentialImage": true
     },
     {
       "stableId": "agent-yixuan",
@@ -261,7 +279,7 @@
       "rarity": "S",
       "specialty": "anomaly",
       "attribute": "ether",
-      "supportsPotentialImage": false
+      "supportsPotentialImage": true
     },
     {
       "stableId": "agent-trigger",
@@ -562,6 +580,33 @@
     }
   ],
   "wengines": [
+    {
+      "stableId": "wengine-14160",
+      "entityType": "wengine",
+      "playerName": "蜃炎梦火",
+      "rarity": "S",
+      "specialty": "armorer",
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
+    {
+      "stableId": "wengine-14166",
+      "entityType": "wengine",
+      "playerName": "星韵流彩",
+      "rarity": "S",
+      "specialty": "defense",
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
+    {
+      "stableId": "wengine-14165",
+      "entityType": "wengine",
+      "playerName": "蛛蜕遗歌",
+      "rarity": "S",
+      "specialty": "anomaly",
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
     {
       "stableId": "wengine-14163",
       "entityType": "wengine",
@@ -1492,6 +1537,15 @@
   ],
   "bangboos": [
     {
+      "stableId": "bangboo-sleepwalkerboo",
+      "entityType": "bangboo",
+      "playerName": "梦游布",
+      "rarity": "S",
+      "specialty": null,
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
+    {
       "stableId": "bangboo-ariel",
       "entityType": "bangboo",
       "playerName": "艾瑞儿",
@@ -1681,6 +1735,15 @@
       "supportsPotentialImage": false
     },
     {
+      "stableId": "bangboo-pom-pom",
+      "entityType": "bangboo",
+      "playerName": "「帕姆」",
+      "rarity": "A",
+      "specialty": null,
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
+    {
       "stableId": "bangboo-booltergeist",
       "entityType": "bangboo",
       "playerName": "幽浮布",
@@ -1862,6 +1925,24 @@
     }
   ],
   "driveDiscSets": [
+    {
+      "stableId": "set-34300",
+      "entityType": "drive_disc_set",
+      "playerName": "星之碑",
+      "rarity": null,
+      "specialty": null,
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
+    {
+      "stableId": "set-34400",
+      "entityType": "drive_disc_set",
+      "playerName": "赤翼夜曲",
+      "rarity": null,
+      "specialty": null,
+      "attribute": null,
+      "supportsPotentialImage": false
+    },
     {
       "stableId": "set-34100",
       "entityType": "drive_disc_set",
@@ -2133,5 +2214,9 @@
       "supportsPotentialImage": false
     }
   ],
-  "potentialMissingObservationPolicy": { "agent-koleda": "preserve_unknown" }
+  "potentialMissingObservationPolicy": {
+    "agent-ju-fufu": "preserve_unknown",
+    "agent-vivian": "preserve_unknown",
+    "agent-koleda": "preserve_unknown"
+  }
 }

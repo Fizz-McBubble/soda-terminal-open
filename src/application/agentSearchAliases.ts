@@ -1,10 +1,6 @@
-import encyclopedia from '../gameDataPacks/currentEncyclopediaData'
+import publicAgentFullNames from './publicAgentFullNames.data.json'
 
-const fullNames = new Map(
-  (encyclopedia as { agents: { stableId: string; fullName: string }[] }).agents.map(
-    ({ stableId, fullName }) => [stableId, fullName],
-  ),
-)
+const fullNames = new Map(Object.entries(publicAgentFullNames))
 
 /**
  * Player-facing search aliases (English names, mainstream CN nicknames, and
@@ -81,6 +77,39 @@ const AGENT_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   'agent-roxy': ['roxy', '洛克茜'],
   'agent-phoenix': ['phoenix', '菲欧妮', '菲欧妮蕾法爱菈', '凰'],
   'agent-severian': ['severian', '赛维里安'],
+  'agent-sunbringer': ['sunbringer', '挽昼', '燎源', '结使', '锋御'],
+  'agent-robin': ['robin', '知更鸟'],
+}
+
+export type PendingReleaseAgentAliasEntry = Readonly<{
+  plannedStableId: string
+  displayName: string
+  targetVersion: '3.4'
+  phase: 'phase_i' | 'phase_ii'
+  status: 'pending_cn_release'
+  aliases: readonly string[]
+}>
+
+/**
+ * 3.4 Phase II pending-release agent search alias registry (pre-staged, NOT active in Phase I search).
+ * Sunbringer & Robin were promoted to AGENT_SEARCH_ALIASES on 2026-12-02 (3.4 Phase I launch);
+ * Kafka remains scheduled until 2027-01-01 Phase II release.
+ */
+export const PENDING_RELEASE_AGENT_SEARCH_ALIASES: Readonly<
+  Record<string, PendingReleaseAgentAliasEntry>
+> = Object.freeze({
+  'agent-kafka': Object.freeze({
+    plannedStableId: 'agent-kafka',
+    displayName: '卡芙卡',
+    targetVersion: '3.4',
+    phase: 'phase_ii',
+    status: 'pending_cn_release',
+    aliases: Object.freeze(['kafka', '卡芙卡', '卡妈']),
+  }),
+})
+
+export function getPendingReleaseAgentSearchAliases(): readonly PendingReleaseAgentAliasEntry[] {
+  return Object.values(PENDING_RELEASE_AGENT_SEARCH_ALIASES)
 }
 
 function normalizeSearchToken(value: string) {

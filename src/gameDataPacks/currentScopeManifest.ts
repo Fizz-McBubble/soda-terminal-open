@@ -9,9 +9,10 @@ import {
   resolveCurrentReleasedIdentity,
 } from './currentReleasedIdentityMap'
 import { type GameData31CatalogEntity } from './gameData31CatalogIntake'
-import { catalogEntities32, catalogEntities33 } from './currentCatalogIntake'
+import { catalogEntities32, catalogEntities33, catalogEntitiesActive } from './currentCatalogIntake'
 import { currentGameDataSelection } from './currentGameDataSelection'
 import { gameData33ScopeEffectiveAsOf } from './gameData33CatalogEntities'
+import { activeReleaseScopeEffectiveAsOf } from './active/currentReleaseIdentities'
 import { stableContentHash } from './types'
 
 export type CurrentScopeDomain = 'agent' | 'wengine' | 'bangboo' | 'drive_disc_set'
@@ -258,10 +259,22 @@ function buildScope(
 
 const scope32 = buildScope(catalogEntities32, '3.2', 'phase_ii', '2026-09-30')
 const scope33 = buildScope(catalogEntities33, '3.3', 'phase_ii', gameData33ScopeEffectiveAsOf)
+const scopeActive = buildScope(
+  catalogEntitiesActive,
+  '3.4',
+  'phase_i',
+  activeReleaseScopeEffectiveAsOf,
+)
 /** Historical package identity never depends on the installed selection. */
 export const currentScopeManifest32 = scope32.manifest
 export const currentScopeManifest33 = scope33.manifest
-const installedScope = currentGameDataSelection.gameVersion === '3.3' ? scope33 : scope32
+export const currentScopeManifestActive = scopeActive.manifest
+const installedScope =
+  currentGameDataSelection.gameVersion === '3.4'
+    ? scopeActive
+    : currentGameDataSelection.gameVersion === '3.3'
+      ? scope33
+      : scope32
 export const currentScopeManifest = installedScope.manifest
 
 export function getCurrentScopeEntry(identity: string) {

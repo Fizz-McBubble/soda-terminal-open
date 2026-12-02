@@ -5,11 +5,59 @@ import {
   gameData33OfficialUpdateUrl,
   gameData33SourceIdentities,
 } from '../domain/releasedIdentitySource33.ts'
+import {
+  activeReleaseCheckedAt,
+  activeReleaseOfficialEventUrl,
+  activeReleaseOfficialPhaseOneUrl,
+  activeReleaseOfficialUpdateUrl,
+  activeReleaseSourceIdentities,
+} from './active/currentReleaseIdentities.ts'
 
 export const currentReleasedIdentitySourceRegistry = {
   schema: 'soda-released-identity-source-registry/v1',
-  gameVersion: '3.3' as string,
+  gameVersion: '3.4' as string,
   sources: [
+    {
+      id: 'official-3.4-update-2026-12-02',
+      url: activeReleaseOfficialUpdateUrl,
+      sourceVersion: '3.4',
+      publishedAt: '2026-12-02',
+      checkedAt: activeReleaseCheckedAt,
+      contentHash: null,
+      stableIds: activeReleaseSourceIdentities.map((identity) => identity.stableId),
+      boundary:
+        '官方公告闭合3.4「长日终尽」上半（2026-12-02）发行与可获取身份，并明确卡芙卡为2027-01-01下半开放（scheduled）；不据发行身份推导账户拥有、Formal或媒体许可。',
+    },
+    {
+      id: 'official-3.4-phase-i-2026-12-02',
+      url: activeReleaseOfficialPhaseOneUrl,
+      sourceVersion: '3.4',
+      publishedAt: '2026-12-02',
+      checkedAt: activeReleaseCheckedAt,
+      contentHash: null,
+      stableIds: [
+        'agent-sunbringer',
+        'agent-robin',
+        'wengine-14160',
+        'wengine-14166',
+        'bangboo-sleepwalkerboo',
+        'set-34300',
+        'set-34400',
+      ],
+      boundary:
+        '3.4上半挽昼、知更鸟、蜃炎梦火、星韵流彩、梦游布与双新盘套（星之碑/赤翼夜曲）已开放；不据发行身份推导数值、账户拥有、Formal或媒体许可。',
+    },
+    {
+      id: 'official-3.4-event-2026-12-02',
+      url: activeReleaseOfficialEventUrl,
+      sourceVersion: '3.4',
+      publishedAt: '2026-12-02',
+      checkedAt: activeReleaseCheckedAt,
+      contentHash: null,
+      stableIds: ['agent-robin', 'wengine-14165', 'bangboo-pom-pom'],
+      boundary:
+        '3.4上半限时活动开放知更鸟登录即送、点映返礼自选蛛蜕遗歌及戏梦不知归处免费帕姆；不推导账户拥有或媒体许可。',
+    },
     {
       id: 'official-3.3-update-2026-10-21',
       url: gameData33OfficialUpdateUrl,
@@ -94,9 +142,29 @@ export const currentReleasedIdentitySourceRegistry = {
 
 export const currentReleasedIdentityMap = {
   schema: 'soda-released-identity-map/v1',
-  gameVersion: '3.3' as string,
-  cutoff: '2026-11-11',
+  gameVersion: '3.4' as string,
+  cutoff: '2026-12-02',
   entries: [
+    ...activeReleaseSourceIdentities.map((identity) => ({
+      stableId: identity.stableId,
+      aliases: [`candidate-3.4-${identity.stableId}`],
+      gameEvidenceId: identity.gameId,
+      playerName: identity.displayName,
+      releaseState:
+        identity.releaseState === 'released' ? ('released' as const) : ('unreleased' as const),
+      releaseAt: identity.releaseAt,
+      sourceRefs: [
+        identity.releaseState === 'released'
+          ? identity.stableId === 'wengine-14165' || identity.stableId === 'bangboo-pom-pom'
+            ? 'official-3.4-event-2026-12-02'
+            : 'official-3.4-phase-i-2026-12-02'
+          : 'official-3.4-update-2026-12-02',
+      ],
+      boundary:
+        identity.releaseState === 'released'
+          ? '3.4上半已发布身份；Nanoka 3.4 live 数值保持独立来源与 candidate 字段，不推导账户拥有、精准DPS或媒体再分发许可。'
+          : '3.4下半预约身份（2027-01-01开放）；明确采用前不进入生产可拥有目录。',
+    })),
     ...gameData33SourceIdentities.map((identity) => ({
       stableId: identity.stableId,
       aliases: [`candidate-3.3-${identity.stableId}`],

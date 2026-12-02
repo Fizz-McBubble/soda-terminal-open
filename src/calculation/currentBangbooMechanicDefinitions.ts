@@ -307,4 +307,15 @@ export const definitionsByGameId: Record<string, AdditionalContractDefinition> =
       effect('damage_multiplier', 'chain', [0]),
     ],
   },
+  '54024': {
+    agentPresent: currentBangbooAgentCompositionKey('agent-sunbringer'),
+    effects: [effect('damage_multiplier', 'active', [1])],
+  },
+  '54025': {
+    anyOf: [
+      { key: currentBangbooAgentCompositionKey('agent-robin'), minimum: 1 },
+      { key: currentBangbooAgentCompositionKey('agent-kafka'), minimum: 1 },
+    ],
+    effects: [effect('anomaly_buildup_multiplier', 'active', [1])],
+  },
 }

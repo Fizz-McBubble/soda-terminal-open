@@ -55,10 +55,22 @@ if (
 
 /** Game hit/hits fields, never inferred from a role or a skill's name. */
 export function getReviewedAgentAttackTypes32(agentId: string) {
-  if (agentId === 'agent-phoenix' && currentGameDataSelection.gameVersion === '3.3')
+  if (
+    agentId === 'agent-phoenix' &&
+    (currentGameDataSelection.gameVersion === '3.3' ||
+      currentGameDataSelection.gameVersion === '3.4')
+  )
     return [phoenix.attackType.key] as AgentAttackType32[]
-  if (agentId === 'agent-severian' && currentGameDataSelection.gameVersion === '3.3')
+  if (
+    agentId === 'agent-severian' &&
+    (currentGameDataSelection.gameVersion === '3.3' ||
+      currentGameDataSelection.gameVersion === '3.4')
+  )
     return [severian.attackType.key] as AgentAttackType32[]
+  if (agentId === 'agent-sunbringer' && currentGameDataSelection.gameVersion === '3.4')
+    return ['slash'] as AgentAttackType32[]
+  if (agentId === 'agent-robin' && currentGameDataSelection.gameVersion === '3.4')
+    return ['strike', 'pierce'] as AgentAttackType32[]
   return byAgentId.get(agentId) ?? null
 }
 

@@ -6,7 +6,7 @@ export const currentGameDataSelection: Readonly<{
   packageId: string
   phase: 'phase_i' | 'phase_ii'
 }> = Object.freeze({
-  gameVersion: '3.3',
-  packageId: 'game-base-3.3.0-current',
-  phase: 'phase_ii',
+  gameVersion: '3.4',
+  packageId: 'game-base-3.4.0-current',
+  phase: 'phase_i',
 })

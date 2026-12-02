@@ -9,7 +9,7 @@ import type { BuildApplicabilityIdentity } from './buildApplicabilityDependencyA
 export type CandidateWarehouseConstraint = {
   agentId: string
   agentName: string
-  gameVersion: '3.0' | '3.1' | '3.2' | '3.3'
+  gameVersion: '3.0' | '3.1' | '3.2' | '3.3' | '3.4'
   status: 'candidate' | 'missing'
   setPlanReadiness:
     | {

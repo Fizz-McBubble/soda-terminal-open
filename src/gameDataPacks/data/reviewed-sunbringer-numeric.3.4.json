@@ -1,0 +1,99 @@
+{
+  "schema": "soda-reviewed-sunbringer-numeric/v1",
+  "gameVersion": "3.4",
+  "stableId": "agent-sunbringer",
+  "externalId": "1601",
+  "attackType": {
+    "gameEnum": 101,
+    "key": "slash",
+    "locator": "hit_type.101"
+  },
+  "identity": {
+    "rarity": "S",
+    "attribute": "blazeforge",
+    "specialty": "armorer",
+    "faction": "nanoka:camp:16"
+  },
+  "baseStats": {
+    "atk_base": 101,
+    "atk_growth": 5.8479,
+    "def_base": 35,
+    "def_growth": 4.8155,
+    "hp_base": 461,
+    "hp_growth": 62.5913,
+    "anomMas": 78,
+    "anomProf": 77,
+    "impact": 93,
+    "enerRegen": 0
+  },
+  "promotionStats": [
+    {
+      "hp": 0,
+      "atk": 0,
+      "def": 0
+    },
+    {
+      "hp": 317,
+      "atk": 36,
+      "def": 24
+    },
+    {
+      "hp": 633,
+      "atk": 72,
+      "def": 49
+    },
+    {
+      "hp": 950,
+      "atk": 108,
+      "def": 73
+    },
+    {
+      "hp": 1266,
+      "atk": 144,
+      "def": 97
+    },
+    {
+      "hp": 1583,
+      "atk": 180,
+      "def": 122
+    }
+  ],
+  "coreStats": [
+    {
+      "crit_": 0.048
+    },
+    {
+      "crit_": 0.096
+    },
+    {
+      "crit_": 0.144
+    },
+    {
+      "crit_": 0.192
+    },
+    {
+      "crit_": 0.24
+    },
+    {
+      "crit_": 0.288
+    }
+  ],
+  "source": {
+    "provider": "nanoka",
+    "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json",
+    "rawSha256": "59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1",
+    "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+    "locators": {
+      "baseStats": "stats",
+      "promotionStats": "level.1..6",
+      "coreStats": "extra_level.1..6.extra",
+      "corePassive": "passive.level",
+      "potential": "potential;potential_detail"
+    }
+  },
+  "potentialAbsence": {
+    "potentialEmpty": true,
+    "potentialDetailEmpty": true
+  },
+  "boundary": "Transformed 3.4 live numeric facts only; no copied source prose, media or executable skill events. Nanoka redistribution license is not asserted."
+}

@@ -4,8 +4,13 @@ import type { AccountRoster, RosterAgent } from '../assault/types'
 import { getProjectedBuildKnowledgeProfile } from '../gameDataPacks/agentProfile'
 import { resolveBuildIntentWEngineIds } from '../gameDataPacks/buildIntentWEngineIdentity'
 import { getCandidateWarehouseConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
+import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
 import { getReviewedCurrentWEngineRecommendation33 } from '../gameDataPacks/reviewedCurrentGuidance33'
+import {
+  getReviewedWorkbenchEngineGuidance33,
+  reviewedWorkbenchEngineGuidanceVersion33,
+} from '../gameDataPacks/reviewedWorkbenchEngineGuidance33'
 
 export const wEngineResolverContract = 'soda-w-engine-resolver/v1' as const
 
@@ -120,6 +125,13 @@ function currentFact(
 }
 
 function defaultRecommendationIds(agentId: string) {
+  const reviewedGuidance =
+    currentGameDataSelection.gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
+    currentGameDataSelection.gameVersion === '3.4'
+      ? getReviewedWorkbenchEngineGuidance33(agentId)
+      : undefined
+  const reviewedDisplayIds = reviewedGuidance?.displayEngineIds ?? []
+  const reviewedOptionIds = reviewedGuidance?.reviewedOptions.map((option) => option.id) ?? []
   const profileDirections =
     getProjectedBuildKnowledgeProfile(agentId).recommendation?.wEngines ?? []
   const constraintDirections = getCandidateWarehouseConstraint(agentId)?.wEngineDirections ?? []
@@ -134,6 +146,8 @@ function defaultRecommendationIds(agentId: string) {
   const current = getReviewedCurrentWEngineRecommendation33(agentId)
   return [
     ...new Set([
+      ...reviewedDisplayIds,
+      ...reviewedOptionIds,
       ...(current ? [current.engineId, current.previousEngineId] : []),
       ...adoptedIds,
       ...namedIds,

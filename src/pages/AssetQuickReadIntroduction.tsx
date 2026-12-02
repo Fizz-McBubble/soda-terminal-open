@@ -85,6 +85,7 @@ export function AssetQuickReadScope({
                 ? '官网下载版支持国服 3.2'
                 : '一键读取'}
           </span>
+          <span> 国服 3.4 快读适配中，可用画面扫描或导入已保存的快读结果。</span>
         </p>
       ) : (
         <p>

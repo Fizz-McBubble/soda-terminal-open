@@ -1,5 +1,5 @@
 import { currentAgentDirectory } from '../assault/catalog'
-import { supportsPotentialImage } from '../assault/agentCapabilities'
+import { getAgentCapability, supportsPotentialImage } from '../assault/agentCapabilities'
 import { getHoyoBuildCurrentSkillDirection32 } from '../gameDataPacks/reviewedHoyoBuildCurrentSkillGuidance32'
 import { stableContentHash } from '../gameDataPacks/types'
 import type { FormedTeamReference } from '../application/publicFormedTeamReference'
@@ -28,7 +28,8 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
     throw new Error(`成型参考缺少S/A身份：${agentId}`)
   if (
     (agentId === 'agent-phoenix' || agentId === 'agent-severian') &&
-    currentVersionProjection.gameVersion === '3.3'
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4')
   ) {
     const reference =
       agentId === 'agent-severian' ? getSeverianFormedReference33() : getPhoenixFormedReference33()
@@ -50,6 +51,29 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
       conditions: [...reference.conditions],
     }
   }
+  if (
+    (agentId === 'agent-sunbringer' || agentId === 'agent-robin') &&
+    currentVersionProjection.gameVersion === '3.4'
+  ) {
+    const isSunbringer = agentId === 'agent-sunbringer'
+    return {
+      agentId,
+      level: 60,
+      mindscape: 0,
+      potential: null,
+      baseSkillLevel: 11,
+      coreLevel: 7,
+      reason: '3.4 上半新上线S级代理人，暂按0影基线参考；关键影画节点与BOX实算待后续复核。',
+      evidenceRefs: [
+        isSunbringer
+          ? 'https://static.nanoka.cc/zzz/3.4/zh/character/1601.json'
+          : 'https://static.nanoka.cc/zzz/3.4/zh/character/1661.json',
+      ],
+      sourceHash: isSunbringer
+        ? '59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1'
+        : '55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065',
+    }
+  }
   const guide = getHoyoBuildCurrentSkillDirection32(agentId)
   const levels =
     guide?.entry.cinemaLevels
@@ -63,11 +87,13 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
   if (mindscape === null) throw new Error(`成型参考缺少已复核关键影画：${agentId}`)
   const evidenceRefs = guide ? [guide.source.url] : []
   if (physicalPair) evidenceRefs.push('https://www.prydwen.gg/zenless/characters/jane-doe/')
+  const hasModeledCombatPotential =
+    supportsPotentialImage(agentId) && getAgentCapability(agentId)?.sourceVersion !== '3.4'
   return {
     agentId,
     level: 60,
     mindscape,
-    potential: supportsPotentialImage(agentId) ? 6 : null,
+    potential: hasModeledCombatPotential ? 6 : null,
     baseSkillLevel: 11,
     coreLevel: 7,
     reason:
@@ -87,7 +113,8 @@ export function formedTeamCultivation(memberIds: readonly string[]): FormedTeamR
   const members = [...memberIds].sort().map((id) => formedAgentCultivation(id, memberIds))
   const current33 =
     (memberIds.includes('agent-phoenix') || memberIds.includes('agent-severian')) &&
-    currentVersionProjection.gameVersion === '3.3'
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4')
   const gameVersion = current33 ? '3.3' : formedTeamCultivationPolicy.gameVersion
   return {
     policy: formedTeamCultivationPolicy.id,

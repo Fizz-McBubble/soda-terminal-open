@@ -3,7 +3,7 @@ import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelect
 import { resolveFieldTimeDemand } from './fieldTimeDemandOperator'
 
 export const current33D1AgentRules: AgentRule[] =
-  currentGameDataSelection.gameVersion === '3.3'
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
     ? [
         {
           agentId: 'agent-phoenix',
@@ -76,5 +76,80 @@ export const current33D1AgentRules: AgentRule[] =
             },
           ],
         } satisfies AgentRule,
+        ...(currentGameDataSelection.gameVersion === '3.4'
+          ? [
+              {
+                agentId: 'agent-sunbringer',
+                name: '挽昼',
+                releaseState: 'released',
+                specialty: 'armorer',
+                faction: '罗斯凯利法',
+                attribute: 'blazeforge',
+                fieldTimeDemand: resolveFieldTimeDemand('primary_field'),
+                produces: ['sharp_damage', 'fire_damage'],
+                consumes: ['stun_window'],
+                effects: [],
+                additionalAbility: {
+                  status: 'modeled',
+                  predicate: {
+                    kind: 'category_sum_minimum',
+                    agentId: 'agent-sunbringer',
+                    terms: [
+                      { kind: 'specialty', value: 'stun' },
+                      { kind: 'specialty', value: 'defense' },
+                      { kind: 'specialty', value: 'armorer' },
+                    ],
+                    minimum: 1,
+                    dynamicTerms: [],
+                  },
+                  description: '需要另一名击破、防护或锋御代理人激活领袖之证。',
+                },
+                evidence: [
+                  {
+                    sourceId: 'nanoka-sunbringer-3.4-live',
+                    gameVersion: '3.4',
+                    status: 'limited',
+                    locator:
+                      'https://static.nanoka.cc/zzz/3.4/zh/character/1601.json; rawSha256=59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1; passive.level.1601501.desc[1]; catalog identity & additional ability only, combat simulation pending upstream 3.4 engine',
+                  },
+                ],
+              } satisfies AgentRule,
+              {
+                agentId: 'agent-robin',
+                name: '知更鸟',
+                releaseState: 'released',
+                specialty: 'defense',
+                faction: '未明界域',
+                attribute: 'ether',
+                fieldTimeDemand: resolveFieldTimeDemand('burst_swap'),
+                produces: ['team_buff', 'shield'],
+                consumes: [],
+                effects: [],
+                additionalAbility: {
+                  status: 'modeled',
+                  predicate: {
+                    kind: 'category_sum_minimum',
+                    agentId: 'agent-robin',
+                    terms: [
+                      { kind: 'specialty', value: 'armorer' },
+                      { kind: 'specialty', value: 'stun' },
+                    ],
+                    minimum: 1,
+                    dynamicTerms: [],
+                  },
+                  description: '需要另一名锋御或击破代理人激活重音共振。',
+                },
+                evidence: [
+                  {
+                    sourceId: 'nanoka-robin-3.4-live',
+                    gameVersion: '3.4',
+                    status: 'limited',
+                    locator:
+                      'https://static.nanoka.cc/zzz/3.4/zh/character/1661.json; rawSha256=55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065; passive.level.1661501.desc[1]; catalog identity & additional ability only, combat simulation pending upstream 3.4 engine',
+                  },
+                ],
+              } satisfies AgentRule,
+            ]
+          : []),
       ]
     : []

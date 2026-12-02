@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import rawCatalog from './generated/current-wengine-static-catalog.v1.json'
 import reviewedWEngineData33 from './data/reviewed-wengine.3.3.json' with { type: 'json' }
+import reviewedWEngineData34 from './data/reviewed-wengine.3.4.json' with { type: 'json' }
 import { currentGameDataSelection } from './currentGameDataSelection'
 import { stableContentHash } from './types'
 
@@ -320,6 +321,9 @@ export const reviewedWEngine33StaticRecords = [
   cageOfConfinedSinStaticRecord,
 ] as const
 
+export const reviewedWEngine34StaticRecords: readonly CurrentWEngineNanokaItem[] =
+  reviewedWEngineData34.items.map((item) => nanokaItemSchema.parse(item))
+
 const byStableId32 = new Map(
   baseWEngineStaticCatalog.items.map(
     (item) => [item.stableId, item as CurrentWEngineStaticCatalogItem] as const,
@@ -335,12 +339,25 @@ const byStableId33 = new Map<string, CurrentWEngineStaticCatalogItem>([
   ),
 ])
 
+const byStableId34 = new Map<string, CurrentWEngineStaticCatalogItem>([
+  ...byStableId33.entries(),
+  ...reviewedWEngine34StaticRecords.map(
+    (item) => [item.stableId, item as CurrentWEngineStaticCatalogItem] as const,
+  ),
+])
+
 export const currentWEngineStaticCatalog = {
   ...baseWEngineStaticCatalog,
   // generatedFrom describes only the unchanged GO subset. The composition has
   // its own identity and per-item sources; Nanoka never inherits a GO license.
   baseCatalogIdentity: baseWEngineStaticCatalog.contentHash,
   get contentHash() {
+    if (currentGameDataSelection.gameVersion === '3.4') {
+      return stableContentHash({
+        baseCatalogHash: baseWEngineStaticCatalog.contentHash,
+        addedRecords: [...reviewedWEngine33StaticRecords, ...reviewedWEngine34StaticRecords],
+      })
+    }
     return currentGameDataSelection.gameVersion === '3.3'
       ? stableContentHash({
           baseCatalogHash: baseWEngineStaticCatalog.contentHash,
@@ -361,16 +378,41 @@ export const currentWEngineStaticCatalog = {
     }
   },
   get gameVersion() {
-    return currentGameDataSelection.gameVersion === '3.3'
-      ? '3.3'
-      : baseWEngineStaticCatalog.gameVersion
+    return currentGameDataSelection.gameVersion === '3.4'
+      ? '3.4'
+      : currentGameDataSelection.gameVersion === '3.3'
+        ? '3.3'
+        : baseWEngineStaticCatalog.gameVersion
   },
   get items(): readonly CurrentWEngineStaticCatalogItem[] {
+    if (currentGameDataSelection.gameVersion === '3.4') {
+      return [
+        ...baseWEngineStaticCatalog.items,
+        ...reviewedWEngine33StaticRecords,
+        ...reviewedWEngine34StaticRecords,
+      ]
+    }
     return currentGameDataSelection.gameVersion === '3.3'
       ? [...baseWEngineStaticCatalog.items, ...reviewedWEngine33StaticRecords]
       : baseWEngineStaticCatalog.items
   },
   get additionalSources() {
+    if (currentGameDataSelection.gameVersion === '3.4') {
+      return [
+        {
+          provider: 'nanoka' as const,
+          gameVersion: '3.3' as const,
+          itemsCount: reviewedWEngine33StaticRecords.length,
+          manifestPin: '4d30f529d6e0568a130ebe4d79557b30d9c65d2219e77461763df1c4b42cb029',
+        },
+        {
+          provider: 'nanoka' as const,
+          gameVersion: '3.4' as const,
+          itemsCount: reviewedWEngine34StaticRecords.length,
+          manifestPin: 'a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741',
+        },
+      ]
+    }
     return currentGameDataSelection.gameVersion === '3.3'
       ? [
           {
@@ -397,6 +439,9 @@ export function currentWEngineSourceRefs(source: CurrentWEngineStaticCatalogItem
 export function getCurrentWEngineStaticData(
   stableId: string,
 ): CurrentWEngineStaticCatalogItem | null {
+  if (currentGameDataSelection.gameVersion === '3.4') {
+    return byStableId34.get(stableId) ?? null
+  }
   if (currentGameDataSelection.gameVersion === '3.3') {
     return byStableId33.get(stableId) ?? null
   }

@@ -1,13 +1,20 @@
 import { currentVersionAdoption32, gameBase32Current } from './currentVersionAdoption32'
 import { currentVersionAdoption33, gameBase33Current } from './currentVersionAdoption33'
+import { currentVersionAdoptionActive, gameBaseActiveCurrent } from './active/currentVersionAdoption'
 import { currentGameDataSelection } from './currentGameDataSelection'
 
 const adoption =
-  currentGameDataSelection.gameVersion === '3.3'
-    ? currentVersionAdoption33
-    : currentVersionAdoption32
+  currentGameDataSelection.gameVersion === '3.4'
+    ? currentVersionAdoptionActive
+    : currentGameDataSelection.gameVersion === '3.3'
+      ? currentVersionAdoption33
+      : currentVersionAdoption32
 export const compiledCurrentGameBase =
-  currentGameDataSelection.gameVersion === '3.3' ? gameBase33Current : gameBase32Current
+  currentGameDataSelection.gameVersion === '3.4'
+    ? gameBaseActiveCurrent
+    : currentGameDataSelection.gameVersion === '3.3'
+      ? gameBase33Current
+      : gameBase32Current
 
 if (
   currentGameDataSelection.gameVersion !== adoption.gameVersion ||

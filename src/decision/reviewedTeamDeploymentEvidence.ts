@@ -393,7 +393,10 @@ export function currentReviewedTeamDeploymentEvidence(): ReviewedTeamDeploymentE
       byMembers.set(key, entry)
     }
   }
-  if (currentVersionProjection.gameVersion === '3.3') {
+  if (
+    currentVersionProjection.gameVersion === '3.3' ||
+    currentVersionProjection.gameVersion === '3.4'
+  ) {
     const reviewedKey = memberKey(reviewedExactOpening.memberIds)
     const reviewedEntry = byMembers.get(reviewedKey) ?? {
       memberIds: [...reviewedExactOpening.memberIds] as [string, string, string],

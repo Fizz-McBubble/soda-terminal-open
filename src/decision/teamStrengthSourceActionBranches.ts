@@ -244,7 +244,8 @@ export function resolveTeamStrengthSourceActionBranches(input: {
   if (
     input.source.commit !== commit ||
     input.source.formulaSha256 !== row.formulaSha256 ||
-    currentVersionProjection.gameVersion !== '3.3' ||
+    (currentVersionProjection.gameVersion !== '3.3' &&
+      currentVersionProjection.gameVersion !== '3.4') ||
     input.hitIndices.length !== row.count ||
     new Set(input.hitIndices).size !== row.count ||
     input.hitIndices.some((i) => !Number.isInteger(i) || i < 0 || i >= row.count)

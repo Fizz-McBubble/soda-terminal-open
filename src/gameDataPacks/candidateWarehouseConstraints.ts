@@ -44,6 +44,7 @@ export { candidateStatKeys, candidateSubStatWeights } from './candidateStatParsi
 import { withReviewedHoyoBuildDriveDiscSets32 } from './reviewedHoyoBuildDriveDiscSets32'
 import { withReviewedHoyoBuildMiyabiPanel32 } from './reviewedHoyoBuildMiyabiPanels32'
 import { currentGameDataSelection } from './currentGameDataSelection'
+import { getActiveReleasedBuildConstraint } from './active/releasedBuildGuidance'
 import { getGameData33CandidateWarehouseConstraint } from './gameData33BuildGuidance'
 
 import type { CandidateWarehouseConstraint } from './candidateWarehouseConstraintTypes'
@@ -220,9 +221,18 @@ export function getCandidateWarehouseConstraint(agentId: string) {
   const releasedAgentId = resolveCurrentReleasedIdentity(agentId)
   const cached = currentConstraintCache.get(releasedAgentId)
   if (cached) return cached
+  const releasedConstraint =
+    currentGameDataSelection.gameVersion === '3.4'
+      ? getActiveReleasedBuildConstraint(releasedAgentId)
+      : undefined
+  if (releasedConstraint) {
+    currentConstraintCache.set(releasedAgentId, releasedConstraint)
+    return releasedConstraint
+  }
   const constraint =
     (releasedAgentId === 'agent-phoenix' || releasedAgentId === 'agent-severian') &&
-    currentGameDataSelection.gameVersion === '3.3'
+    (currentGameDataSelection.gameVersion === '3.3' ||
+      currentGameDataSelection.gameVersion === '3.4')
       ? getGameData33CandidateWarehouseConstraint(releasedAgentId)
       : (candidateWarehouseConstraints32.find(
           (constraint) => constraint.agentId === releasedAgentId,
@@ -235,7 +245,7 @@ export function getCandidateWarehouseConstraint(agentId: string) {
         ))
   if (!constraint) return undefined
   const currentAlternatives =
-    currentGameDataSelection.gameVersion === '3.3'
+    currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
       ? getReviewedCurrentMainStatAlternatives33(releasedAgentId)
       : []
   if (
@@ -287,7 +297,11 @@ export function getCandidateWarehouseConstraintForIndependentDirection(
   agentId: string,
   input: { directionId: string; conditionState: 'met' | 'not_met' | 'unknown' },
 ): CandidateWarehouseConstraint | undefined {
-  if (currentGameDataSelection.gameVersion !== '3.3') return undefined
+  if (
+    currentGameDataSelection.gameVersion !== '3.3' &&
+    currentGameDataSelection.gameVersion !== '3.4'
+  )
+    return undefined
   const releasedAgentId = resolveCurrentReleasedIdentity(agentId)
   const direction = resolveReviewedCurrentIndependentDirection33(releasedAgentId, input)
   const base = getCandidateWarehouseConstraint(releasedAgentId)

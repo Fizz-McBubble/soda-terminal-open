@@ -67,7 +67,7 @@ export function canApplyReviewedReferenceSupport32(input: {
   const delta = currentVersionAdoption32.sourceIdentity.deltaIdentity
   return (
     (input.targetVersion === identity.adoptedForVersion ||
-      (input.targetVersion === '3.3' &&
+      ((input.targetVersion === '3.3' || input.targetVersion === '3.4') &&
         ['strengthGold', 'realityProfiles', 'publishedStrength', 'editorialAnalysis'].includes(
           input.sourceKind,
         ) &&

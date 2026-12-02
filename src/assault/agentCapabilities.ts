@@ -27,6 +27,7 @@ export type AgentCapability = {
     status: 'source_registered'
     missingObservationPolicy: 'preserve_unknown'
   }
+  missingObservationPolicy?: 'preserve_unknown'
 }
 
 type ReviewedPotentialGuideEntry = {
@@ -143,6 +144,23 @@ const potentialImageCapabilities: Readonly<Record<string, AgentCapability>> = {
       missingObservationPolicy: 'preserve_unknown',
     },
   },
+  // 3.4 Phase I Potential Awakenings (潜能激发): preserve_unknown keeps missing account observations empty.
+  'agent-vivian': {
+    supportsPotentialImage: true,
+    sourceVersion: '3.4',
+    evidence: 'reviewed_guide_direct',
+    sourceUrl: 'https://static.nanoka.cc/zzz/3.4/zh/character/1331.json',
+    sourceContentHash: 'cb719ebb6e4dfc896267f89011d52e8afef42911c20654496e69937e3ade8eec',
+    missingObservationPolicy: 'preserve_unknown',
+  },
+  'agent-ju-fufu': {
+    supportsPotentialImage: true,
+    sourceVersion: '3.4',
+    evidence: 'reviewed_guide_direct',
+    sourceUrl: 'https://static.nanoka.cc/zzz/3.4/zh/character/1391.json',
+    sourceContentHash: '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b',
+    missingObservationPolicy: 'preserve_unknown',
+  },
 }
 
 export function getAgentCapability(agentId: string): AgentCapability | null {
@@ -163,7 +181,11 @@ export function resolvePotentialImage(
   value: number | null | undefined,
 ): number | undefined {
   if (value !== null && value !== undefined) return value
-  if (getAgentCapability(agentId)?.sourceBinding32?.missingObservationPolicy === 'preserve_unknown')
+  const capability = getAgentCapability(agentId)
+  if (
+    capability?.sourceBinding32?.missingObservationPolicy === 'preserve_unknown' ||
+    capability?.missingObservationPolicy === 'preserve_unknown'
+  )
     return undefined
   return supportsPotentialImage(agentId) ? 6 : undefined
 }

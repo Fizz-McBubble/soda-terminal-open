@@ -18,8 +18,11 @@ const byStableId = new Map(
   }),
 )
 
-if (Object.keys(definitionsByGameId).length !== 41 || byStableId.size !== 41)
-  throw new Error('邦布 Mechanic Contract 必须覆盖 41 个 3.1 Phase II 实体。')
+if (
+  byStableId.size !== currentBangbooNumericCatalog.items.length ||
+  Object.keys(definitionsByGameId).length < byStableId.size
+)
+  throw new Error('邦布 Mechanic Contract 必须覆盖当前版本的全部邦布实体。')
 
 export const currentBangbooMechanicContractIds = Object.freeze([...byStableId.keys()])
 

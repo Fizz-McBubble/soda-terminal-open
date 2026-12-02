@@ -63,7 +63,7 @@ export const reviewedSeverianTeamOutput33 = {
 
 /** Discovery evidence for an exact released trio. */
 export function reviewedSeverianSourceDirections33(version: string): ReviewedTeamSourceDirection[] {
-  if (version !== gameVersion) return []
+  if (version !== gameVersion && version !== '3.4') return []
   return [
     {
       memberIds,

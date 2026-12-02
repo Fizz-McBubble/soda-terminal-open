@@ -5,6 +5,8 @@ import { gameBase32Current } from './currentVersionAdoption32'
 export { gameBase32Current } from './currentVersionAdoption32'
 import { gameBase33Current } from './currentVersionAdoption33'
 export { gameBase33Current } from './currentVersionAdoption33'
+import { gameBaseActiveCurrent } from './active/currentVersionAdoption'
+export { gameBaseActiveCurrent } from './active/currentVersionAdoption'
 import {
   gameData31CurrentCanonical,
   gameData31CurrentFields,
@@ -247,6 +249,7 @@ export const bundledGameDataPacks: GameDataPackageManifest[] = [
   gameBase31Current,
   gameBase32Current,
   gameBase33Current,
+  gameBaseActiveCurrent,
   buildKnowledge30Formal,
   rotation30Formal,
   visualCatalog30Formal,

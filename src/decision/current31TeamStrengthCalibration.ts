@@ -165,7 +165,7 @@ export function resolveCurrent31MetaCalibration(input: {
       ...(useContinuity
         ? {
             referenceContinuity:
-              targetVersion === '3.3'
+              targetVersion === '3.3' || targetVersion === '3.4'
                 ? reviewedGenericReferenceContinuity33
                 : reviewedReferenceSupportContinuity32,
           }

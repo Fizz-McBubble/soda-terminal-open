@@ -30,6 +30,7 @@ const labels: Record<string, string> = {
   'specialty:rupture': '命破成员',
   'specialty:armorer': '锋御成员',
   'attack_type:pierce': '擅长穿透类型招式的成员',
+  'agent:kafka': '卡芙卡',
 }
 for (const [id, , , , , , faction] of agentCatalog) {
   const composition = projectCurrentBangbooComposition([id])

@@ -11,6 +11,7 @@ import {
 } from '../decision/skillInvestmentProjection'
 import { getCurrentBuildAuthorityProfile } from '../gameDataPacks/currentBuildAuthority'
 import { getProjectedBuildKnowledgeProfile } from '../gameDataPacks/agentProfile'
+import { getActiveReleasedSkillPriority } from '../gameDataPacks/active/releasedBuildGuidance'
 import { getCandidateWarehouseConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
 import { reviewedGuideSkillTargets20261014 } from '../gameDataPacks/reviewedGuideSkillTargets20261014'
 import { reviewedGuideSkillDirections } from '../gameDataPacks/reviewedGuideSkillDirections'
@@ -231,6 +232,7 @@ export function developmentSkillRecommendations(
     getCandidateWarehouseConstraint(agent.agentId)?.progressionDirection ??
     []
   const validGroups =
+    getActiveReleasedSkillPriority(agent.agentId, currentVersionProjection.gameVersion) ??
     getReviewedDevelopmentSkillGroups33(agent.agentId, currentVersionProjection.gameVersion) ??
     projectStructuredSkillPriorityGroups(value?.skillPriority)
   const selectedPrimary = validGroups?.[0]

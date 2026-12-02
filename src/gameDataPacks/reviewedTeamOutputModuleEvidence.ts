@@ -4,6 +4,7 @@ import { reviewedTeamOutputModuleCoverageExpansion32 } from './reviewedTeamOutpu
 import { reviewedTeamOutputModuleCurrentSemanticBatch32 } from './reviewedTeamOutputModuleCurrentSemanticBatch32'
 import { reviewedTeamOutputModuleStrictBatch32 } from './reviewedTeamOutputModuleStrictBatch32'
 import { reviewedHoyoBuildCurrentOutputModules32 } from './reviewedHoyoBuildCurrentOutputModules32'
+import { reviewedReleasedTeamOutput } from './active/releasedTeamGuidance'
 import { reviewedSeverianTeamOutput33 } from './reviewedSeverianTeam33'
 import {
   reviewedPhoenixGuideSource33,
@@ -38,6 +39,7 @@ export const reviewedTeamOutputModuleEvidence = [
   ...reviewedTeamOutputModuleStrictBatch32,
   ...reviewedHoyoBuildCurrentOutputModules32,
   reviewedSeverianTeamOutput33,
+  ...reviewedReleasedTeamOutput,
   ...reviewedPhoenixTeams33.slice(0, 4).map((team, index) => ({
     memberIds: team.memberIds,
     classification: 'current_exact_team_review' as const,

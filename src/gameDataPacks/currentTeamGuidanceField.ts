@@ -11,7 +11,8 @@ import { currentReviewedTeamSourceDirections } from './reviewedTeamSourceDirecti
 export function currentTeamGuidanceField(agentId: string): AgentProfileField | undefined {
   // Source review remains 3.2 for the exact frozen actors; authority owns the separate 3.3 target review.
   const sourceReviewVersion =
-    currentVersionProjection.gameVersion === '3.3' &&
+    (currentVersionProjection.gameVersion === '3.3' ||
+      currentVersionProjection.gameVersion === '3.4') &&
     buildContinuity33.formulaBindings.some((row) => row.agentId === agentId)
       ? '3.2'
       : currentVersionProjection.gameVersion

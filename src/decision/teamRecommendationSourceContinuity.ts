@@ -93,8 +93,8 @@ export function resolveTeamRecommendationSourceContinuity(input: {
 }) {
   const { memberIds, source, reviewVersion } = input
   if (
-    reviewVersion !== '3.3' ||
-    reviewedVersionApplicability33.targetVersion !== reviewVersion ||
+    (reviewVersion !== '3.3' && reviewVersion !== '3.4') ||
+    (reviewVersion === '3.3' && reviewedVersionApplicability33.targetVersion !== reviewVersion) ||
     reviewedVersionApplicability33.boundary.strengthPromotion !== false ||
     reviewedVersionApplicability33.boundary.formalPromotion !== false ||
     reviewedVersionApplicability33.boundary.importPromotion !== false ||

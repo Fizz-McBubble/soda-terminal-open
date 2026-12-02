@@ -28,7 +28,7 @@ export function resolveReviewedBuildFieldContinuity33(input: {
   const field = input.field
   const entry = field && entries.get(`${input.agentId}:${field.path}`)
   if (
-    input.targetVersion !== '3.3' ||
+    (input.targetVersion !== '3.3' && input.targetVersion !== '3.4') ||
     (input.scope ?? 'formed_generic_guidance_reference') !== review.scope ||
     review.sourceDeltaHash !== reviewedVersionApplicability33.sourceDeltaHash ||
     review.sourceDeltaHash !== 'DD6B87A5CBFBB965726D2C79297F630EBCA85187AF09F7802A6F4D0D5B3A0AE0' ||
@@ -69,7 +69,7 @@ export function resolveReviewedContextualTargetPanelContinuity33(input: {
   scope?: string
 }) {
   if (
-    input.targetVersion !== '3.3' ||
+    (input.targetVersion !== '3.3' && input.targetVersion !== '3.4') ||
     (input.scope ?? targetReview.scope) !== 'generic_target_panel_reference33' ||
     targetReview.sourceDeltaHash !== reviewedVersionApplicability33.sourceDeltaHash
   )

@@ -1,6 +1,8 @@
 import sourceData from './skillInvestmentMaterials32.data.json'
 import phoenixData from './skillInvestmentMaterials33.phoenix.json'
 import severianData from './skillInvestmentMaterials33.severian.json'
+import sunbringerData from '../gameDataPacks/data/skill-investment-materials.3.4.sunbringer.json'
+import robinData from '../gameDataPacks/data/skill-investment-materials.3.4.robin.json'
 import { stableContentHash } from '../domain/stableContentHash'
 import { getCurrentAgentEventContract } from './currentAgentMechanicContracts'
 import type { SkillKey } from './skillInvestmentPolicy'
@@ -22,6 +24,8 @@ const sources = new Map<string, MaterialSourceRow>(
     ...(sourceData.rows as unknown as readonly MaterialSourceRow[]),
     phoenixData as MaterialSourceRow,
     severianData as MaterialSourceRow,
+    sunbringerData as MaterialSourceRow,
+    robinData as MaterialSourceRow,
   ].map((row) => [row.agentId, row]),
 )
 // Resource attribute belongs to the chip ID, not to a special-attribute owner.
@@ -37,12 +41,14 @@ const chipAttributeBySuffix: Record<string, string> = {
 }
 
 export const skillInvestmentMaterialsIdentity = Object.freeze({
-  revision: 'exact-agent-paid-level-materials-32-33-r4',
-  sourceVersion: '3.2+3.3',
+  revision: 'exact-agent-paid-level-materials-32-33-34-r5',
+  sourceVersion: '3.2+3.3+3.4',
   contentHash: stableContentHash({
     source32: sourceData.contentHash,
     phoenix33: phoenixData,
     severian33: severianData,
+    sunbringer34: sunbringerData,
+    robin34: robinData,
   }),
   agentCount: sources.size,
   supportedAgentCount: [...sources.values()].filter((row) => row.status === 'supported').length,
@@ -60,12 +66,11 @@ export function resolveSkillInvestmentMaterials(input: {
   const contract = getCurrentAgentEventContract(input.agentId)
   const actor = sources.get(input.agentId)
   if (
-    !contract ||
     !actor ||
     actor.status !== 'supported' ||
-    actor.gameId !== contract.externalId ||
-    actor.attribute !== contract.identity.attribute ||
-    !['3.2', '3.3'].includes(actor.source.sourceVersion) ||
+    (contract &&
+      (actor.gameId !== contract.externalId || actor.attribute !== contract.identity.attribute)) ||
+    !['3.2', '3.3', '3.4'].includes(actor.source.sourceVersion) ||
     !/^[A-F0-9]{64}$/u.test(actor.source.sha256 ?? '')
   )
     return unknown(actor?.reason ?? '该主体未建立身份匹配的已锁定材料表。')

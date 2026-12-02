@@ -1,0 +1,252 @@
+{
+  "schema": "soda-reviewed-wengine/v1",
+  "gameVersion": "3.4",
+  "generatedAt": "2026-12-02",
+  "boundary": "Transformed 3.4 Phase I W-Engine facts (14160 Dragonfire Mirage, 14166 Iridescent Starsong, 14165 Requiem Araneae via Phase I event).",
+  "items": [
+    {
+      "stableId": "wengine-14160",
+      "gameId": "14160",
+      "playerName": "蜃炎梦火",
+      "nativeKey": "DragonfireMirage",
+      "rarity": "S",
+      "specialty": "armorer",
+      "releaseStatus": "released_first_half",
+      "releaseAt": "2026-12-02T11:00:00+08:00",
+      "staticStats": {
+        "baseStat": {
+          "key": "def",
+          "value": 30
+        },
+        "level60BaseStat": {
+          "key": "def",
+          "value": 446
+        },
+        "secondaryStatKey": "def_",
+        "secondaryStatBaseValue": 0.192,
+        "level60SecondaryValue": 0.48
+      },
+      "passiveParameterTable": [
+        {
+          "refinement": 1,
+          "params": [
+            0.2,
+            0.2,
+            0.1
+          ]
+        },
+        {
+          "refinement": 2,
+          "params": [
+            0.22,
+            0.23,
+            0.115
+          ]
+        },
+        {
+          "refinement": 3,
+          "params": [
+            0.24,
+            0.26,
+            0.13
+          ]
+        },
+        {
+          "refinement": 4,
+          "params": [
+            0.26,
+            0.29,
+            0.145
+          ]
+        },
+        {
+          "refinement": 5,
+          "params": [
+            0.28,
+            0.32,
+            0.16
+          ]
+        }
+      ],
+      "source": {
+        "provider": "nanoka",
+        "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14160.json",
+        "rawSha256": "9b4c98a5928912aace1a56d845d6054655546430b06d11a168ddde8b1d2446e5",
+        "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+        "locators": {
+          "baseProperty": "base_property",
+          "randProperty": "rand_property",
+          "talents": "talents.1..5"
+        }
+      },
+      "formulaAdoption": {
+        "status": "static_only",
+        "todoMarkers": []
+      }
+    },
+    {
+      "stableId": "wengine-14166",
+      "gameId": "14166",
+      "playerName": "星韵流彩",
+      "nativeKey": "IridescentStarsong",
+      "rarity": "S",
+      "specialty": "defense",
+      "releaseStatus": "released_first_half",
+      "releaseAt": "2026-12-02T11:00:00+08:00",
+      "staticStats": {
+        "baseStat": {
+          "key": "atk",
+          "value": 48
+        },
+        "level60BaseStat": {
+          "key": "atk",
+          "value": 713
+        },
+        "secondaryStatKey": "hp_",
+        "secondaryStatBaseValue": 0.12,
+        "level60SecondaryValue": 0.3,
+        "atkBase": 48,
+        "level60BaseAttack": 713
+      },
+      "passiveParameterTable": [
+        {
+          "refinement": 1,
+          "params": [
+            0.15,
+            0.15,
+            0.085
+          ]
+        },
+        {
+          "refinement": 2,
+          "params": [
+            0.17300000000000001,
+            0.17300000000000001,
+            0.098
+          ]
+        },
+        {
+          "refinement": 3,
+          "params": [
+            0.195,
+            0.195,
+            0.11
+          ]
+        },
+        {
+          "refinement": 4,
+          "params": [
+            0.218,
+            0.218,
+            0.12300000000000001
+          ]
+        },
+        {
+          "refinement": 5,
+          "params": [
+            0.24,
+            0.24,
+            0.136
+          ]
+        }
+      ],
+      "source": {
+        "provider": "nanoka",
+        "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14166.json",
+        "rawSha256": "e7db06fa03d11b65bf3c5e32eeb27089ddc17b89b1824023bdc655371b9b1d5d",
+        "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+        "locators": {
+          "baseProperty": "base_property",
+          "randProperty": "rand_property",
+          "talents": "talents.1..5"
+        }
+      },
+      "formulaAdoption": {
+        "status": "static_only",
+        "todoMarkers": []
+      }
+    },
+    {
+      "stableId": "wengine-14165",
+      "gameId": "14165",
+      "playerName": "蛛蜕遗歌",
+      "nativeKey": "RequiemAraneae",
+      "rarity": "S",
+      "specialty": "anomaly",
+      "releaseStatus": "released_event",
+      "releaseAt": "2026-12-02T11:00:00+08:00",
+      "staticStats": {
+        "baseStat": {
+          "key": "atk",
+          "value": 48
+        },
+        "level60BaseStat": {
+          "key": "atk",
+          "value": 713
+        },
+        "secondaryStatKey": "enerRegen_",
+        "secondaryStatBaseValue": 0.24,
+        "level60SecondaryValue": 0.6,
+        "atkBase": 48,
+        "level60BaseAttack": 713
+      },
+      "passiveParameterTable": [
+        {
+          "refinement": 1,
+          "params": [
+            30,
+            0.35,
+            0.15
+          ]
+        },
+        {
+          "refinement": 2,
+          "params": [
+            35,
+            0.40299999999999997,
+            0.17
+          ]
+        },
+        {
+          "refinement": 3,
+          "params": [
+            39,
+            0.455,
+            0.2
+          ]
+        },
+        {
+          "refinement": 4,
+          "params": [
+            44,
+            0.508,
+            0.22
+          ]
+        },
+        {
+          "refinement": 5,
+          "params": [
+            48,
+            0.56,
+            0.24
+          ]
+        }
+      ],
+      "source": {
+        "provider": "nanoka",
+        "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14165.json",
+        "rawSha256": "c6f1604e66e77ef5ca1133e3fac68e521acbb67b4ad51d4f6773a281bbb73b7b",
+        "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+        "locators": {
+          "baseProperty": "base_property",
+          "randProperty": "rand_property",
+          "talents": "talents.1..5"
+        }
+      },
+      "formulaAdoption": {
+        "status": "static_only",
+        "todoMarkers": []
+      }
+    }
+  ]
+}

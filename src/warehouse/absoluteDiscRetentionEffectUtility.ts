@@ -31,6 +31,7 @@ export const ELEMENT_EFFECT_MAP: Record<string, string> = {
   ether: 'ether_dmg_',
   wind: 'wind_dmg_',
   frost: 'ice_dmg_',
+  blazeforge: 'fire_dmg_',
 }
 
 export function resolveEffectUtility(
@@ -85,7 +86,7 @@ export function resolveEffectUtility(
   if (Object.values(ELEMENT_EFFECT_MAP).includes(effectStat)) {
     const matchingEffect = ELEMENT_EFFECT_MAP[agentAttr]
     if (effectStat === matchingEffect) {
-      const isSpecial = agentAttr === 'frost'
+      const isSpecial = agentAttr === 'frost' || agentAttr === 'blazeforge'
       return ev(
         'valid',
         isSpecial ? 'sourced_special_attribute_channel' : 'matching_elemental_damage_channel',

@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import rawCatalog from './generated/current-drive-disc-formula-catalog.v1.json'
+import { activeDriveDiscOverlayItems } from './active/driveDiscOverlay'
+import { currentGameDataSelection } from './currentGameDataSelection'
+import { stableContentHash } from './types'
 
 const modifierSchema = z
   .object({
@@ -88,14 +91,61 @@ const catalogSchema = z
 export type CurrentDriveDiscTwoPieceModifier = z.infer<typeof modifierSchema>
 export type CurrentDriveDiscFormulaItem = z.infer<typeof itemSchema>
 
-export const currentDriveDiscFormulaCatalog = catalogSchema.parse(rawCatalog)
+const baseDriveDiscFormulaCatalog = catalogSchema.parse(rawCatalog)
 
-const byStableId = new Map(
-  currentDriveDiscFormulaCatalog.items.map((item) => [item.stableId, item] as const),
+const overlayItems34: readonly CurrentDriveDiscFormulaItem[] = activeDriveDiscOverlayItems.map(
+  (entry) =>
+    itemSchema.parse({
+      stableId: entry.stableId,
+      gameId: entry.gameId,
+      upstreamKey: entry.upstreamKey,
+      englishName: entry.englishName,
+      twoPieceModifiers: entry.twoPieceModifiers,
+      fourPieceFormula: entry.fourPieceFormula,
+    }),
 )
 
+const isVersion34OrLater = () =>
+  currentGameDataSelection.gameVersion !== '3.2' && currentGameDataSelection.gameVersion !== '3.3'
+
+export const currentDriveDiscFormulaCatalog = {
+  ...baseDriveDiscFormulaCatalog,
+  get items(): readonly CurrentDriveDiscFormulaItem[] {
+    return isVersion34OrLater()
+      ? [...baseDriveDiscFormulaCatalog.items, ...overlayItems34]
+      : baseDriveDiscFormulaCatalog.items
+  },
+  get coverage(): typeof baseDriveDiscFormulaCatalog.coverage {
+    const items = this.items
+    return {
+      entities: items.length,
+      twoPieceModifiers: items.filter((item) => item.twoPieceModifiers.length > 0).length,
+      fourPieceFormulaSheets: items.filter(
+        (item) => item.fourPieceFormula.status === 'wrap_or_adapt',
+      ).length,
+      formulaTodoFiles: items.filter((item) => item.fourPieceFormula.todoMarkers.length > 0).length,
+    }
+  },
+  get contentHash() {
+    return isVersion34OrLater()
+      ? stableContentHash({
+          baseCatalogHash: baseDriveDiscFormulaCatalog.contentHash,
+          addedRecords: overlayItems34,
+        })
+      : baseDriveDiscFormulaCatalog.contentHash
+  },
+}
+
+const byStableId32 = new Map(
+  baseDriveDiscFormulaCatalog.items.map((item) => [item.stableId, item] as const),
+)
+const byStableId34 = new Map([
+  ...baseDriveDiscFormulaCatalog.items.map((item) => [item.stableId, item] as const),
+  ...overlayItems34.map((item) => [item.stableId, item] as const),
+])
+
 export function getCurrentDriveDiscFormulaData(stableId: string) {
-  return byStableId.get(stableId) ?? null
+  return (isVersion34OrLater() ? byStableId34 : byStableId32).get(stableId) ?? null
 }
 
 /**

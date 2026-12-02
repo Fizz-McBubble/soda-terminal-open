@@ -253,7 +253,8 @@ export function resolveReviewedCurrentTeamAnalysis(
   reviewVersion: string,
 ): ReviewedTeamAnalysis | null {
   if (reviewVersion === currentDataset32.gameVersion) return currentCatalog32.resolve(memberIds)
-  return reviewVersion === '3.3' && currentVersionProjection.gameVersion === reviewVersion
+  return (reviewVersion === '3.3' || reviewVersion === '3.4') &&
+    currentVersionProjection.gameVersion === reviewVersion
     ? currentCatalog33.resolve(memberIds)
     : null
 }

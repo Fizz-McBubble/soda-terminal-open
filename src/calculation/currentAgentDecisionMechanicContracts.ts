@@ -171,7 +171,7 @@ if (!isReviewedSeverianDecisionSource33(severianDecisionSource33))
   throw new Error('Severian decision formula/source identity mismatch')
 
 const phoenixDecisionMechanicContract: CurrentAgentDecisionMechanicContract | null =
-  currentGameDataSelection.gameVersion === '3.3'
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
     ? {
         agentId: 'agent-phoenix',
         resourceContract: null,
@@ -206,7 +206,7 @@ const phoenixDecisionMechanicContract: CurrentAgentDecisionMechanicContract | nu
     : null
 
 const severianDecisionMechanicContract: CurrentAgentDecisionMechanicContract | null =
-  currentGameDataSelection.gameVersion === '3.3'
+  currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
     ? {
         agentId: 'agent-severian',
         resourceContract: null,

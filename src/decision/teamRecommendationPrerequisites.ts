@@ -180,7 +180,7 @@ export function createTeamRecommendationPrerequisiteResolver(input: {
       sources.some(
         (source) =>
           source.recommendationPrerequisites?.length ||
-          (input.reviewVersion === '3.3' &&
+          ((input.reviewVersion === '3.3' || input.reviewVersion === '3.4') &&
             hasRegisteredTeamRecommendationPrerequisites({
               memberIds: team.split('|'),
               sourceId: source.id,

@@ -18,6 +18,7 @@ import { reviewedCurrentTeamGuidance32 } from './reviewedCurrentTeamGuidance32'
 import { reviewedHoyoBuildCurrentTeams32 } from './reviewedHoyoBuildCurrentTeams32'
 import { resolveReviewedTeamOutputModule } from './reviewedTeamOutputModuleEvidence'
 import { reviewedPhoenixSourceDirections33 } from '../decision/reviewedPhoenixTeams33'
+import { reviewedReleasedTeamDirections } from './active/releasedTeamGuidance'
 import { reviewedSeverianSourceDirections33 } from './reviewedSeverianTeam33'
 
 import type {
@@ -187,12 +188,17 @@ function projectReviewedTeamSourceDirections(reviewVersion: string) {
       .map((entry) => entry.stableId),
   )
   const observations: ReviewedTeamSourceDirection[] = [
-    ...(reviewVersion === reviewedCurrentTeamGuidance32.gameVersion || reviewVersion === '3.3'
+    ...(reviewVersion === reviewedCurrentTeamGuidance32.gameVersion ||
+    reviewVersion === '3.3' ||
+    reviewVersion === '3.4'
       ? [...reviewedCurrentTeamGuidance32.entries, ...reviewedHoyoBuildCurrentTeams32.entries]
       : []),
-    ...reviewedSourceTeamDirectionProjection32(reviewVersion === '3.3' ? '3.2' : reviewVersion),
+    ...reviewedSourceTeamDirectionProjection32(
+      reviewVersion === '3.3' || reviewVersion === '3.4' ? '3.2' : reviewVersion,
+    ),
     ...reviewedPhoenixSourceDirections33(reviewVersion),
     ...reviewedSeverianSourceDirections33(reviewVersion),
+    ...reviewedReleasedTeamDirections(reviewVersion),
     ...reviewedTeamPublishedStrength.facts
       .filter((fact) => !fact.withdrawn && fact.sourceVersion === reviewVersion)
       .map((fact) => ({

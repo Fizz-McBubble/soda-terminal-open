@@ -41,5 +41,8 @@ export function resolveSeverianAscensionSource33(
 }
 
 export function getSeverianAscensionMaterialFacts33() {
-  return currentGameDataSelection.gameVersion === '3.3' ? resolveSeverianAscensionSource33() : null
+  return currentGameDataSelection.gameVersion === '3.3' ||
+    currentGameDataSelection.gameVersion === '3.4'
+    ? resolveSeverianAscensionSource33()
+    : null
 }

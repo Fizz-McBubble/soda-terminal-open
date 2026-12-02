@@ -262,7 +262,11 @@ export function getReviewedPhoenixTeam33(agentId: string) {
 
 /** Current candidate ordering is separate from equipped/account equipment facts. */
 export function getReviewedCurrentWEngineRecommendation33(agentId: string) {
-  if (currentGameDataSelection.gameVersion !== '3.3') return undefined
+  if (
+    currentGameDataSelection.gameVersion !== '3.3' &&
+    currentGameDataSelection.gameVersion !== '3.4'
+  )
+    return undefined
   const rows = {
     'agent-soldier-11': {
       engineId: 'wengine-14132',

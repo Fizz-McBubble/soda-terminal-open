@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261202-game-data-34-phase1',
+    date: '2026-12-02',
+    title: '更新 3.4 图鉴与养成',
+    scope: '图鉴、养成与队伍配装',
+    changes: [
+      '挽昼、知更鸟及一期新装备、邦布已加入目录。养成页可查看新角色配装与队伍建议。',
+      '队伍榜单沿用标有「3.3 参考评级」的已验证成绩，新玩法可作为配队候选。',
+      '国服 3.4 的资产快读仍在适配，导入旧快读结果与画面扫描仍可使用。',
+    ],
+  },
+  {
     "id": "20261202-scanner-133",
     "date": "2026-12-02",
     "title": "画面扫描 1.3.3 支持两套新驱动盘",

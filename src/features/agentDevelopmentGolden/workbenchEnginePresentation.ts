@@ -23,7 +23,8 @@ export function workbenchEnginePresentation(subject: Input) {
   const level = recorded ? knownInteger(subject.engine.level, 60, 0) : null
   const refinement = recorded ? knownInteger(subject.engine.refinement, 5) : null
   const reviewedGuidance =
-    currentGameDataSelection.gameVersion === reviewedWorkbenchEngineGuidanceVersion33
+    currentGameDataSelection.gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
+    currentGameDataSelection.gameVersion === '3.4'
       ? getReviewedWorkbenchEngineGuidance33(subject.agentId)
       : undefined
   const selectedOptions = reviewedGuidance
@@ -65,7 +66,7 @@ export function workbenchEnginePresentation(subject: Input) {
     groups.set(option.id, { engineId: option.id, name: option.name, lines: [option.condition] })
   }
   const rules =
-    currentGameDataSelection.gameVersion === '3.3'
+    currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
       ? (reviewedEngineConditionRules33[subject.agentId] ?? [])
       : []
   const bySource = new Map(rules.map((rule) => [rule.sourceText, rule]))

@@ -1,6 +1,7 @@
 import {
   currentAgentNumericContracts,
   getCurrentAgentNumericContract,
+  isReviewedActiveReleaseNumericContract,
   isReviewedPhoenixNumericContract,
   isReviewedSeverianNumericContract,
   sourceBoundPotentialAbsence,
@@ -213,7 +214,11 @@ const nanokaPotentialAbsence = new Map(
     const numeric = getCurrentAgentNumericContract(entry.stableId)
     if (
       !numeric ||
-      !(isReviewedPhoenixNumericContract(numeric) || isReviewedSeverianNumericContract(numeric)) ||
+      !(
+        isReviewedPhoenixNumericContract(numeric) ||
+        isReviewedSeverianNumericContract(numeric) ||
+        isReviewedActiveReleaseNumericContract(numeric)
+      ) ||
       entry.externalId !== numeric.externalId ||
       !entry.potentialEmpty ||
       !entry.potentialDetailEmpty ||
@@ -237,17 +242,19 @@ if (
 
 export function currentVersionPotentialAbsence(agentId: string) {
   const nanoka = nanokaPotentialAbsence.get(agentId)
-  if (nanoka)
+  if (nanoka) {
+    const version = nanoka.source.url.includes('/3.4/') ? '3.4' : '3.3'
     return {
       externalId: nanoka.externalId,
-      sourceVersion: '3.3',
-      evaluatedForVersion: '3.3',
+      sourceVersion: version,
+      evaluatedForVersion: version,
       upstreamPath: nanoka.source.url,
       sourceStatsSha256: nanoka.source.rawSha256,
       provider: 'nanoka' as const,
       locator: nanoka.source.locators.potential,
       providerManifestSha256: nanoka.source.providerManifestSha256,
     }
+  }
   const go = currentVersionPotentialNotApplicableIds.get(agentId)
   return go ? { ...go, provider: 'genshin_optimizer' as const } : undefined
 }
