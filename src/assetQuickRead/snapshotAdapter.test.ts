@@ -166,9 +166,11 @@ describe('asset snapshot local candidate adapter', () => {
     const byGameId = (a: { gameId: string }, b: { gameId: string }) =>
       a.gameId.localeCompare(b.gameId)
     expect([...identities.agents].sort(byGameId)).toEqual(expectedAgents.sort(byGameId))
-    expect(identities.discs).toEqual(
-      discCatalog.items.map((row) => ({ gameId: row.gameId, id: row.stableId })),
-    )
+    expect(identities.discs).toEqual([
+      ...discCatalog.items.map((row) => ({ gameId: row.gameId, id: row.stableId })),
+      { gameId: '34300', id: 'set-34300' },
+      { gameId: '34400', id: 'set-34400' },
+    ])
     expect([...identities.engines].sort(byGameId)).toEqual(
       engineCatalog.items
         .map((row) => ({

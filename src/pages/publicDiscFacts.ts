@@ -3,6 +3,7 @@ import { getCandidateSetLabels, getCandidateStatLabels } from '../application/pu
 import { publicAssetDiscSetById } from '../application/publicAssetCatalog'
 import { getCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
 import type { DriveDisc, StatKey } from '../domain/schemas'
+import { publicScannerSetIdentities } from '../application/publicScannerCatalog'
 
 /**
  * Player-facing driver-disc facts with no private rules, weights or warehouse analysis. The desktop
@@ -67,7 +68,7 @@ export function resolveDriveDiscSetLabel(setId: string, adoptedName?: string | n
   const releasedIdentity = getCurrentReleasedIdentity(setId)
   if (releasedIdentity?.releaseState === 'released' && releasedIdentity.stableId.startsWith('set-'))
     return releasedIdentity.playerName
-  return '未知套装'
+  return publicScannerSetIdentities.find((set) => set.id === setId)?.name ?? '未知套装'
 }
 
 export function displayDriveDiscSet(setId: string) {
