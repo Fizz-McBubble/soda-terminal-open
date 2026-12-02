@@ -6,8 +6,8 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "83d9e96b3735d433e7f07c3c4bc62760f2cd82ae8d2de274bf41b7241099bb75",
-  "ratingSourceHash": "8dc04efe9d3a23e7692f2e7ec94ae492539d588a7539abe3f886559b2e803b79",
+  "algorithmSourceHash": "35dadaed307256415a3b655ae96f390d572c82e63d6980b99cdab56f2cc60e36",
+  "ratingSourceHash": "0ecf92c80a9a0999d3bd6602466d9b692a1d91f78c58fe32259d644e4ed2187b",
   "gameVersion": "3.4",
   "catalogHash": "fnv1a-ef978afd",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
@@ -18211,6 +18211,15 @@
       "group": 27229068,
       "evidence": "4067599d9f8180649803100f22ec300407fc6dc9b7bd0bb81bca2294e57adfe8",
       "ratingBasis": "standardized_theory"
+    },
+    {
+      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+      "members": "agent-norma|agent-robin|agent-sunbringer",
+      "evidence": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
+      "ratingBasis": "standardized_theory",
+      "score": 94,
+      "band": "S",
+      "group": 5675568
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -23648,6 +23657,10 @@
     {
       "members": "agent-astra|agent-orphie-magus|agent-severian",
       "playId": "sha256:4a1c893469fa55a4f7eee0791be334405e75b02569de1de318a1c6ecc70b6733"
+    },
+    {
+      "members": "agent-norma|agent-robin|agent-sunbringer",
+      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b"
     }
   ],
   "reviewedSettlement": {
@@ -23659,7 +23672,22 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2022,
-    "physicalInputs": 1839
+    "ratedPlays": 2023,
+    "physicalInputs": 1840,
+    "archivedRatedPlays": 2022,
+    "archivedPhysicalInputs": 1839,
+    "supplementalOperations": [
+      {
+        "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+        "evidence": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
+        "checkedInputSha256": "142b05fc4574d093d099ff4b405de997dabb8993b6689c490647ce69537f79dd",
+        "operationSelectionSha256": "892c3faf98c3863a285b06cde6c57ce3bcc32f99634e1007376a86682ea85fa3",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "94a2d4b064b125f8be8b3c04ba9c17a13f6e245e0cd52bf8c6d90f945019f3b8",
+        "fixedActionSha256": "c93b17304a1d0e15cf5e1adb874ad8f9d113986ffa3e7f9630c03ec553cd27d3",
+        "settlementSha256": "ebd9bf0d87389d4817e6a77d2e4a67e8eb723791a37136ca670312c814cfe843",
+        "operatingRange": null
+      }
+    ]
   }
 }

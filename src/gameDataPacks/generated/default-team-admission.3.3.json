@@ -15,7 +15,8 @@
     "community-completion-frozen-batch.json": "b1065b1e653380329d4429eac424e985cc94c52e9bbe15bc92cb1ce1a3ea8b06",
     "community-completion-scope.json": "aff8fd10f28a256e51c3af0c317fa4310a18b994ceb72fd826c5ffe40e77d7ce",
     "community-completion-preparation.json": "f936fb9dc79085cf196dbad47c8baba1cb7d0ac67655ef5190b725ce0acc5d9c",
-    "qualification-source-carry.json": "e71217a4d569f6714f6221787e670ac2b41caa05dbcf54adcc025c1c9cfecd51"
+    "qualification-source-carry.json": "e71217a4d569f6714f6221787e670ac2b41caa05dbcf54adcc025c1c9cfecd51",
+    "norma-team-rating-operation.json": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5"
   },
   "rows": [
     [
@@ -10180,6 +10181,13 @@
       [
         "sha256:4c9b1e2b5909bc85756332b1ef3193bfb69944054eac6b19c2646e3294effc0c",
         "sha256:aacb76164b99899f8e4473f8976281c2c55e82e2a1bb7ffe5a37d9d5ee721c17"
+      ]
+    ],
+    [
+      "agent-norma|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b"
       ]
     ]
   ]
