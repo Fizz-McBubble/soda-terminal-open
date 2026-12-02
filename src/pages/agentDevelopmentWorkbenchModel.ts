@@ -385,7 +385,9 @@ function graduationTeamDirections(
   profileDirections: readonly string[],
 ): GoldenWorkbenchData['graduation']['teams'] {
   const accountTeams = teamDirectionsFromAuthority(agentId, authorityRecommendations)
-  const teams = accountTeams.length ? accountTeams : teamDirectionsFromGraduatedCatalog(agentId)
+  const teams: GoldenWorkbenchData['graduation']['teams'] = accountTeams.length
+    ? accountTeams
+    : teamDirectionsFromGraduatedCatalog(agentId)
   const { agentsById } = knownTeamEntities()
   const exactKey = (ids: readonly string[]) => [...ids].sort().join('|')
   const existing = new Map(
@@ -417,7 +419,7 @@ function graduationTeamDirections(
     const index = existing.get(key)
     if (index !== undefined) {
       const previous = teams[index]!
-      const conditions = [...new Set([...previous.conditions, ...team.conditions])]
+      const conditions = [...new Set([...(previous.conditions ?? []), ...team.conditions])]
       teams[index] = { ...previous, conditions }
       continue
     }

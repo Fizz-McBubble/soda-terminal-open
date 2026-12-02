@@ -1806,7 +1806,7 @@
     "src/pages/agentDevelopmentSkillPriority.ts": "04e939b69f094c415088eb80281c635b353485a81a7060f34b781a2236f712f8",
     "src/pages/agentDevelopmentSkillRecommendations.ts": "e3ab9b5bb2beb1a213ba7145a8bd78d0b1c94345f401b981e33a9380d30ad5b2",
     "src/pages/agentDevelopmentWEngineSelection.ts": "a34db1350145ba53d7793cce49a9a9623bee314406c4e4e2292880c9c15c04ac",
-    "src/pages/agentDevelopmentWorkbenchModel.ts": "d457da904a9764d6ca2774f46f38ec3843dd9b5bddcbb6ee7948278d28aa3bd6",
+    "src/pages/agentDevelopmentWorkbenchModel.ts": "199df4e4328d4dc1cd2c87992d9c5fe586bd56d7cab000fd59acfeeb61b5fd40",
     "src/pages/AgentDevelopmentWorkbenchPage.tsx": "654bf45c788ec11106b45082a24aeab75a37a52576c14d455721eb01f69d964c",
     "src/pages/AgentDevelopmentWorkbenchView.lifecycle.test.tsx": "0b88164e8dbb58dcb7d0badfe5766036b4f081b0b0d0eef9a68017c3daf8ecd5",
     "src/pages/AgentDevelopmentWorkbenchView.tsx": "875579c25e8d28464b065585dceb6d6499edb59e20a1967873a02e1ff65237f2",
