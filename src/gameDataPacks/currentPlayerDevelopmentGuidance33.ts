@@ -11,14 +11,10 @@ import { currentVersionProjection } from './currentVersionProjection'
 import { reviewedReleasedTeamDirections } from './active/releasedTeamGuidance'
 import { stableContentHash } from './types'
 import reviewed from './data/reviewed-severian-build-guidance.3.3.json'
-import phoenix from './data/reviewed-phoenix-build-guidance.3.3.json'
-import { reviewedRemielleBuildReference33 } from './reviewedRemielleBuildReference33'
-import { reviewedDevelopmentSource34 } from './reviewedDevelopmentFacts34'
 
 import {
   correctSeverianConditions,
   severianSignatureCritCondition,
-  severianSignatureMenuCritTarget,
 } from './severianPlayerConditions33'
 
 function reviewedPanel<
@@ -34,77 +30,11 @@ function reviewedPanel<
   return { ...panel, conditions }
 }
 
-function reviewedDevelopmentPanel34(agentId: string, context?: Parameters<typeof readPanel>[1]) {
-  const source = reviewedDevelopmentSource34(agentId)
-  if (!source || context?.memberIds) return null
-  const base = { gameVersion: '3.4', status: 'candidate' as const, sourceRefs: [source] }
-  const outOfCombat = {
-    requirement: 'required',
-    boundary: 'minimum',
-    observation: 'out_of_combat',
-  } as const
-  const reference = { ...outOfCombat, observation: 'reference' as const }
-
-  if (agentId === reviewed.agentId) {
-    const { maximumCritRatePercent, atkPerCritRatePercent, maximumBonusAtk } =
-      reviewed.additionalAbilityCritCapReference.additionalAbility
-    const localCrit = severianSignatureMenuCritTarget(context?.engineId, context?.engineRefinement)
-    const condition = severianSignatureCritCondition(context?.engineId, context?.engineRefinement)
-    return {
-      ...base,
-      value: {
-        critRate: localCrit ?? maximumCritRatePercent,
-        targetSemantics: {
-          critRate: localCrit == null ? { ...outOfCombat, observation: 'in_combat' } : outOfCombat,
-        },
-      },
-      conditions: [
-        `队伍中有其他支援、击破或同阵营代理人时，「最优编配」每1%暴击率提供${atkPerCritRatePercent}攻击力。战斗内${maximumCritRatePercent}%暴击率时可获得${maximumBonusAtk}攻击力。`,
-        ...(condition ? [condition] : []),
-      ],
-    }
-  }
-  if (agentId === phoenix.agentId) {
-    return {
-      ...base,
-      value: {
-        anomalyMastery: phoenix.initialMasteryReference.minimumForScorchCritCap,
-        targetSemantics: { anomalyMastery: outOfCombat },
-      },
-      conditions: [
-        '初始异常掌控255时，「灼蚀」下敌人受到的异常伤害暴击率达到上限。战斗中的临时掌控增益不计入。',
-        '满核心搭配60级专属音擎、法厄同之歌2件和6号位异常掌控，局外异常掌控约255.36。',
-      ],
-    }
-  }
-  if (agentId === 'agent-remielle') {
-    const gear = reviewedRemielleBuildReference33
-    const { id, sourceVersion, checkedAt, contentHash } = gear.source
-    return {
-      ...base,
-      sourceRefs: [
-        ...base.sourceRefs,
-        { id, sourceVersion, checkedAt, contentHash, evaluatedForVersion: '3.4' },
-      ],
-      value: {
-        ...gear.observation.observed,
-        targetSemantics: { atk: reference, anomalyProficiency: reference },
-      },
-      conditions: [gear.condition, '攻击力和异常精通来自同一套参考配装。'],
-    }
-  }
-  return null
-}
-
-export function getPlayerBuildTargetPanel(
-  agentId: string,
-  context?: Parameters<typeof readPanel>[1],
-) {
-  const panel = readPanel(agentId, context)
-  if (!panel) return reviewedDevelopmentPanel34(agentId, context)
-  if (agentId === reviewed.agentId && panel.sourceRefs.some((source) => source.id === reviewed.id))
-    return reviewedPanel(panel, context)
-  return panel
+export function getPlayerBuildTargetPanel(...args: Parameters<typeof readPanel>) {
+  const panel = readPanel(...args)
+  if (args[0] !== reviewed.agentId || !panel?.sourceRefs.some((s) => s.id === reviewed.id))
+    return panel
+  return reviewedPanel(panel, args[1])
 }
 
 export function getPlayerBuildAuthorityProfile(...args: Parameters<typeof readAuthority>) {
