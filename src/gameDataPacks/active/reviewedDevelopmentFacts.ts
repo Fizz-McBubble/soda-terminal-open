@@ -1,10 +1,10 @@
-import type { CurrentBuildTargetPanelContext } from './currentBuildAuthorityTypes'
-import reviewed from './data/reviewed-severian-build-guidance.3.3.json'
-import phoenix from './data/reviewed-phoenix-build-guidance.3.3.json'
-import { reviewedRemielleBuildReference33 } from './reviewedRemielleBuildReference33'
-import { severianSignatureCritCondition } from './severianPlayerConditions33'
-import type { skillLabels } from '../pages/agentDevelopmentSkillPriority'
-import { currentVersionProjection } from './currentVersionProjection'
+import type { CurrentBuildTargetPanelContext } from '../currentBuildAuthorityTypes'
+import reviewed from '../data/reviewed-severian-build-guidance.3.3.json'
+import phoenix from '../data/reviewed-phoenix-build-guidance.3.3.json'
+import { reviewedRemielleBuildReference33 } from '../reviewedRemielleBuildReference33'
+import { severianSignatureCritCondition } from '../severianPlayerConditions33'
+import type { skillLabels } from '../../pages/agentDevelopmentSkillPriority'
+import { currentVersionProjection } from '../currentVersionProjection'
 
 type Skill = keyof typeof skillLabels
 
@@ -35,7 +35,7 @@ const reviewedSources = {
   'agent-sunbringer': [1601, '59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1'],
 } satisfies Record<string, [number, string]>
 
-export function reviewedDevelopmentSource34(agentId: string) {
+export function reviewedDevelopmentSource(agentId: string) {
   if (currentVersionProjection.gameVersion !== '3.4') return undefined
   const source = reviewedSources[agentId as keyof typeof reviewedSources]
   if (!source) return undefined
@@ -50,15 +50,15 @@ export function reviewedDevelopmentSource34(agentId: string) {
   }
 }
 
-export function reviewedSharpEnergyPanel34(agentId: string) {
+export function reviewedSharpEnergyPanel(agentId: string) {
   if (agentId !== 'agent-sunbringer') return undefined
-  const source = reviewedDevelopmentSource34(agentId)
+  const source = reviewedDevelopmentSource(agentId)
   if (!source) return undefined
   return { source, values: { sharpEnergyRegen: 1.5, maxSharpEnergy: 120 } }
 }
 
-export function getReviewedDevelopmentSkillGroups34(agentId: string): Skill[][] | undefined {
-  if (!reviewedDevelopmentSource34(agentId)) return undefined
+export function getReviewedDevelopmentSkillGroups(agentId: string): Skill[][] | undefined {
+  if (!reviewedDevelopmentSource(agentId)) return undefined
   return skillPriorities[agentId as keyof typeof skillPriorities]
 }
 
@@ -71,11 +71,11 @@ function severianSignatureMenuCritTarget(engineId?: string | null, refinement?: 
     : Math.round(additionalAbility.maximumCritRatePercent - bonus * 100)
 }
 
-export function reviewedDevelopmentPanel34(
+export function reviewedDevelopmentPanel(
   agentId: string,
   context?: CurrentBuildTargetPanelContext,
 ) {
-  const source = reviewedDevelopmentSource34(agentId)
+  const source = reviewedDevelopmentSource(agentId)
   if (!source || context?.memberIds) return null
   const base = { gameVersion: '3.4', status: 'candidate' as const, sourceRefs: [source] }
   const outOfCombat = {

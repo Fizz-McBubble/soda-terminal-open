@@ -35,6 +35,7 @@ export function runCommunityPreflight({
   }
   const steps = [
     ['scripts/source-manifest.mjs', '--check'],
+    ['scripts/cli/check-version-hardcoding.mjs'],
     ['scripts/generate-box-startup-indexes.mjs', '--check'],
     ['scripts/test-community.mjs', '--runtime-check'],
     ['node_modules/typescript/bin/tsc', '--noEmit', '--project', 'tsconfig.json'],

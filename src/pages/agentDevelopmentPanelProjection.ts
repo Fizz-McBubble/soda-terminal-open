@@ -3,7 +3,7 @@ import type { DriveDisc } from '../domain/schemas'
 import { resolveRecordedAscension } from '../gameDataPacks/panel/wEngineGrowth'
 import { hasCurrentWEngineProgression } from '../decision/wEngineResolver'
 import { projectOutOfCombatMenuPanel, type PanelResult } from '../calculation/outOfCombatPanel'
-import { reviewedSharpEnergyPanel34 } from '../gameDataPacks/reviewedDevelopmentFacts34'
+import { reviewedSharpEnergyPanel } from '../gameDataPacks/active/reviewedDevelopmentFacts'
 import {
   getGraduationCandidateProfile,
   type RuntimeGraduationCandidateProfile,
@@ -179,7 +179,7 @@ export function createAgentDevelopmentPanelProjection(input: {
     },
     discs,
   })
-  const reviewedResource = reviewedSharpEnergyPanel34(input.agent.agentId)
+  const reviewedResource = reviewedSharpEnergyPanel(input.agent.agentId)
   if (result.status === 'ok' && reviewedResource) {
     // Intrinsic resource caps and passive rates are independent of the loadout.
     for (const key of ['sharpEnergyRegen', 'maxSharpEnergy'] as const) {

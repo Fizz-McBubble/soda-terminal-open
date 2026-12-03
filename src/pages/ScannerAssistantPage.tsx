@@ -26,6 +26,8 @@ import {
   type CompletedScannerImport,
 } from './scannerAssistantStatePresentation'
 import { AssetQuickReadController } from './AssetQuickReadController'
+import { assetQuickReadSupportsGameVersion } from '../assetQuickRead/distribution'
+import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetCaptureMethodsNotice, AssetCaptureRiskNotice } from './AssetCaptureMethodsNotice'
 import { ScannerTargetAccountPicker } from './ScannerTargetAccountPicker'
 import { ScannerTargetAccountSummary } from './ScannerTargetAccountSummary'
@@ -629,6 +631,7 @@ function HydratedScannerAssistantPage({
 
   return (
     <AssetQuickReadController
+      liveReadAvailable={assetQuickReadSupportsGameVersion(currentGameDataSelection.gameVersion)}
       targetAccountId={selectedAccount?.id}
       targetAccountName={selectedAccount?.displayName}
       activeAccountId={accountState.activeAccount?.id}

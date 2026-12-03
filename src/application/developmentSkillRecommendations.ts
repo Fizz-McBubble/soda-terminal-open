@@ -21,7 +21,7 @@ import {
   getReviewedDevelopmentSkillTargetSupplements33,
 } from '../gameDataPacks/reviewedDevelopmentSkillOrders33'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
-import { getReviewedDevelopmentSkillGroups34 } from '../gameDataPacks/reviewedDevelopmentFacts34'
+import { getReviewedDevelopmentSkillGroups } from '../gameDataPacks/active/reviewedDevelopmentFacts'
 import { agentDevelopmentSkillRecommendations } from '../pages/agentDevelopmentSkillRecommendations'
 import { skillLabels, skillTargetsFromDirections } from '../pages/agentDevelopmentSkillPriority'
 
@@ -234,7 +234,7 @@ export function developmentSkillRecommendations(
     []
   const validGroups =
     getActiveReleasedSkillPriority(agent.agentId, currentVersionProjection.gameVersion) ??
-    getReviewedDevelopmentSkillGroups34(agent.agentId) ??
+    getReviewedDevelopmentSkillGroups(agent.agentId) ??
     getReviewedDevelopmentSkillGroups33(agent.agentId, currentVersionProjection.gameVersion) ??
     projectStructuredSkillPriorityGroups(value?.skillPriority)
   const selectedPrimary = validGroups?.[0]

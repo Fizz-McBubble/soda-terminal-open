@@ -33,6 +33,11 @@ const runtimeState = vi.hoisted(() => ({
 const releaseStateFixture = vi.hoisted(() => ({
   override: null as null | 'published' | 'not_published',
 }))
+const quickReadReleaseFixture = vi.hoisted(() => ({ supported: true }))
+vi.mock('../assetQuickRead/distribution', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../assetQuickRead/distribution')>()),
+  assetQuickReadSupportsGameVersion: () => quickReadReleaseFixture.supported,
+}))
 vi.mock('../scanner/distribution', async (importOriginal) => {
   const { scannerDistributionFixture } = await import('../testing/scannerManifestFixture')
   return scannerDistributionFixture(
@@ -68,6 +73,7 @@ const job = syntheticWorkbenchBridgeJob(accountId)
 
 beforeEach(async () => {
   releaseStateFixture.override = null
+  quickReadReleaseFixture.supported = true
   vi.clearAllMocks()
   vi.stubGlobal('crypto', webcrypto)
   await resetScannerPageTestDatabase()
@@ -194,9 +200,14 @@ it('shows an empty target selector beside account creation before allowing acqui
   expect(bridge.start).not.toHaveBeenCalled()
 })
 
-it('drops a quick snapshot into the existing shared inspection without connecting or writing accounts', async () => {
+it('opens saved quick-read files even when the live reader does not support the current game', async () => {
+  quickReadReleaseFixture.supported = false
   const before = await facts()
   await showPage()
+  const quick = within(screen.getByRole('region', { name: '资产快读' }))
+  expect(quick.getByText(/国服 .* 快读适配中/)).toBeVisible()
+  expect(quick.queryByRole('button', { name: '连接资产快读' })).not.toBeInTheDocument()
+  expect(quick.queryByRole('button', { name: /下载|安装|一键读取/ })).not.toBeInTheDocument()
   fireEvent.drop(screen.getByRole('region', { name: '扫描与导入' }), {
     dataTransfer: { files: [quickFile()], types: ['Files'] },
   })

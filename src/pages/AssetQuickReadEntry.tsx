@@ -75,6 +75,7 @@ function QuickReadDetail({
 export function AssetQuickReadEntry({
   capability = 'unavailable',
   connectedBridgeVersion,
+  liveReadAvailable = true,
   state = 'idle',
   onConnect,
   installationDirectory = '',
@@ -878,7 +879,7 @@ export function AssetQuickReadEntry({
                         {diagnostic}
                       </div>
                     </>
-                  ) : (
+                  ) : liveReadAvailable ? (
                     <>
                       <div className="asset-quick-read__game-preparation">
                         <h4>准备游戏</h4>
@@ -892,6 +893,8 @@ export function AssetQuickReadEntry({
                       {preparationActions}
                       {extras}
                     </>
+                  ) : (
+                    preparationRecovery
                   )}
                 </div>
               )}

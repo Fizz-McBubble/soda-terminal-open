@@ -348,7 +348,7 @@ function buildOverlay({ key, root, providerSha, manifest }) {
 
 const root = process.argv[2]
 if (!root)
-  throw new Error('Usage: project-phase-one-event-contracts34.mjs <frozen-root> [output-directory]')
+  throw new Error('Usage: project-phase-one-event-contracts.mjs <frozen-root> [output-directory]')
 const provider = readFileSync(join(root, 'nanoka-manifest.json'))
 const providerSha = sha256(provider)
 const manifest = readJson(join(root, 'nanoka-3.4-detail-manifest.json'))

@@ -25,6 +25,7 @@ export type AssetQuickReadWorkbenchView = {
 }
 export type AssetQuickReadControllerProps = {
   blocked?: boolean
+  liveReadAvailable?: boolean
   preparationCondensed?: boolean
   onViewAssets?: () => void
   riskNoticeHref?: string

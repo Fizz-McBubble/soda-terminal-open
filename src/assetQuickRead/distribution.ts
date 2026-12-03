@@ -18,6 +18,10 @@ const protocolByInstaller = new Map([
 ])
 export const assetQuickReadReleaseProtocol = protocolByInstaller.get(assetQuickReadRelease.version)
 
+export function assetQuickReadSupportsGameVersion(gameVersion: string): boolean {
+  return assetQuickReadReleaseProtocol === gameVersion
+}
+
 export function assetQuickReadDownloadAvailable(
   release: AssetQuickReadRelease = assetQuickReadRelease,
 ) {

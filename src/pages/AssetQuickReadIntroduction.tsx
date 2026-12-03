@@ -1,5 +1,9 @@
 import { Check, Database } from 'lucide-react'
-import { assetQuickReadRelease, assetQuickReadReleaseProtocol } from '../assetQuickRead/distribution'
+import {
+  assetQuickReadRelease,
+  assetQuickReadReleaseProtocol,
+  assetQuickReadSupportsGameVersion,
+} from '../assetQuickRead/distribution'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetQuickReadGuide } from './AssetQuickReadGuide'
 
@@ -76,7 +80,9 @@ export function AssetQuickReadScope({
           : undefined
   const protocolVersion = bridgeProtocolVersion ?? assetQuickReadReleaseProtocol
   const gameVersion = currentGameDataSelection.gameVersion
-  const needsUpdate = protocolVersion && protocolVersion !== gameVersion
+  const needsUpdate = bridgeProtocolVersion
+    ? protocolVersion !== gameVersion
+    : !assetQuickReadSupportsGameVersion(gameVersion)
   return (
     <>
       {renderParts ? (

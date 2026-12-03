@@ -61,6 +61,7 @@ function AccountBoundQuickRead({
   onTaskStart,
   client: suppliedClient,
   blocked = false,
+  liveReadAvailable = true,
   preparationCondensed = false,
   onViewAssets,
   riskNoticeHref,
@@ -644,6 +645,7 @@ function AccountBoundQuickRead({
   const entry = (
     <AssetQuickReadEntry
       targetRequired
+      liveReadAvailable={liveReadAvailable}
       preparationCondensed={preparationCondensed}
       resumeAvailable={pending.state.status === 'available'}
       pendingResultStatus={targetAccountId ? pending.state.status : 'none'}
@@ -651,7 +653,7 @@ function AccountBoundQuickRead({
       downloadAvailable={assetQuickReadDownloadAvailable()}
       diagnosticAction={workbench ? diagnosticFeedback : undefined}
       installer={
-        workbench ? (
+        workbench && liveReadAvailable ? (
           <AssetQuickReadInstallerAction
             connected={connected}
             toolVersion={connected ? toolVersion : null}
@@ -676,11 +678,15 @@ function AccountBoundQuickRead({
       state={state}
       installationDirectory={directory}
       onDirectoryChange={changeDirectory}
-      onConnect={active(job) ? undefined : connect}
+      onConnect={liveReadAvailable && !active(job) ? connect : undefined}
       targetAccountId={targetAccountId}
       targetAccountName={targetAccountName}
       onStart={
-        accountReady && !pendingBlocksReplacement && directory.trim() && !active(job)
+        liveReadAvailable &&
+        accountReady &&
+        !pendingBlocksReplacement &&
+        directory.trim() &&
+        !active(job)
           ? start
           : undefined
       }
