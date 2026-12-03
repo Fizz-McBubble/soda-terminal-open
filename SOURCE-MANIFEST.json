@@ -1291,7 +1291,7 @@
     "src/features/agentDevelopmentGolden/AgentDevelopmentOverviewComponents.tsx": "6ba5b9721ef16cc9d45e32ee08bb5bdd98b2334fc7e0ff881a95c45de6970532",
     "src/features/agentDevelopmentGolden/agentDevelopmentOverviewHelpers.ts": "01624974aec9e49f34f9fc372836423dd7978663c495e70e01f63660f9a32ddd",
     "src/features/agentDevelopmentGolden/AgentDevelopmentTop10.tsx": "0f5ae955e33175d955fe2d651bd5a07fb6bc182ccf2475250b11b217317e2b9e",
-    "src/features/agentDevelopmentGolden/AgentDevelopmentWorkbench.tsx": "6644188a8fc0c39160db2253deb1720e19a5300a68c8a15bc39aca086fc975ef",
+    "src/features/agentDevelopmentGolden/AgentDevelopmentWorkbench.tsx": "b563fea6102f0600c41ea477d8a388d324098784e80b12497d97cb40891d6d95",
     "src/features/agentDevelopmentGolden/agentDevelopmentWorkbenchPresentation.ts": "940a32a817d0966b153e01b1a0754dc74fb6ae95652474e1525775949145bb29",
     "src/features/agentDevelopmentGolden/agentVisualSlot.tsx": "bd7f2c30636c941672bf14c9dff81155e45f9748ea60a815c931fe6507608145",
     "src/features/agentDevelopmentGolden/characterPanelExpansion.test.tsx": "16b23de364655ee9071e806b28e697b44dd601ab6023f372306d432882159713",

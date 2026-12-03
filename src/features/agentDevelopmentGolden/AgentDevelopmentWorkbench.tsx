@@ -31,6 +31,7 @@ export function Workbench({
   currentUpdate,
   workbenchComparisonConditions,
   onAnalyzeWarehouse,
+  onCancelWarehouseAnalysis,
 }: {
   toOverview: () => void
   toTop10: () => void
@@ -42,6 +43,7 @@ export function Workbench({
   workbenchComparisonConditions?: AgentDevelopmentGoldenProps['workbenchComparisonConditions']
   onSavePlan?: AgentDevelopmentGoldenProps['onSavePlan']
   onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
+  onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
 }) {
   const workbenchRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -203,6 +205,7 @@ export function Workbench({
         onContinueOptimization={onContinueOptimization}
         onSavePlan={onSavePlan}
         onAnalyzeWarehouse={onAnalyzeWarehouse}
+        onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
       />
     </section>
   )
