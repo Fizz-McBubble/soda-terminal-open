@@ -44,6 +44,8 @@ const snapshotSourceSchema = z.object({
 // Response identities are bound to the reviewed protocol source, not the UI version.
 // 3.3: native protocol-source.json at 444d2ccf, datamine load commands and
 // nap BIGOOGEGJEL int32 status descriptors (native response.rs verifies the same map).
+// 3.4: native protocol-source.json at f86c1876, datamine load commands and
+// nap GCOLOMFDFLL int32 status descriptors (native response.rs verifies the same map).
 export const assetSnapshotProtocols = {
   '3.2': {
     upstreamCommit: '4853f07c8fb5322c12b9b580d6364b577c2ac96a',
@@ -52,6 +54,10 @@ export const assetSnapshotProtocols = {
   '3.3': {
     upstreamCommit: '444d2ccf3bae448d6a205e5d35107e85d462875a',
     responses: { discs: [1744, 6], engines: [8256, 3], agents: [7398, 2] },
+  },
+  '3.4': {
+    upstreamCommit: 'f86c1876ae03b2ffe6ccd4b043a944d11c8dfb8d',
+    responses: { discs: [1336, 9], engines: [5358, 1], agents: [3943, 3] },
   },
 } as const
 export type AssetSnapshotProtocolVersion = keyof typeof assetSnapshotProtocols
@@ -63,6 +69,10 @@ const supportedSnapshotSourceSchema = z.discriminatedUnion('protocol_version', [
   snapshotSourceSchema.extend({
     protocol_version: z.literal('3.3'),
     upstream_commit: z.literal(assetSnapshotProtocols['3.3'].upstreamCommit),
+  }),
+  snapshotSourceSchema.extend({
+    protocol_version: z.literal('3.4'),
+    upstream_commit: z.literal(assetSnapshotProtocols['3.4'].upstreamCommit),
   }),
 ])
 export const assetSnapshotSchema = z.object({

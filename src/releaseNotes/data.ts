@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261203-asset-quick-read-124',
+    date: '2026-12-03',
+    title: '资产快读 1.2.4 支持国服 3.4',
+    scope: '扫描与导入',
+    changes: [
+      '资产快读更新至 1.2.4（Bridge 1.1.2），适配国服 3.4 协议，恢复扫描与导入页的实时一键读取与下载入口。',
+      '已安装 1.2.0 至 1.2.3 的用户可直接运行新安装器升级；未读到的潜能字段仍保留原值。',
+    ],
+  },
+  {
     id: '20261203-team-rating-astra-calibration',
     date: '2026-12-03',
     title: '3.4 队伍评级与手法校准',

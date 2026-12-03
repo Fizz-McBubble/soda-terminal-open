@@ -30,19 +30,21 @@ test('asset receiver strictly rejects raw/private facts and cross-tool whitelist
     assert.equal(sanitizeScanFeedbackPayload({ ...report, ...fields }).status, 400)
 })
 
-test('runtime Bridge candidate is exactly 1.1.1 while unknown versions and game protocol substitutions stay rejected', () => {
-  const candidate = { ...report, versions: { bridge: '1.1.1', protocol: '1' } }
-  assert.deepEqual(sanitizeScanFeedbackPayload(candidate), { ok: true, record: candidate })
+test('runtime Bridge candidate is 1.1.2 (preserving 1.1.1) while unknown versions and game protocol substitutions stay rejected', () => {
+  for (const version of ['1.1.1', '1.1.2']) {
+    const candidate = { ...report, versions: { bridge: version, protocol: '1' } }
+    assert.deepEqual(sanitizeScanFeedbackPayload(candidate), { ok: true, record: candidate })
+  }
   for (const versions of [
-    { bridge: '1.1.2', protocol: '1' },
+    { bridge: '1.1.3', protocol: '1' },
     { bridge: '1.2.0', protocol: '1' },
     { bridge: '1.2.1', protocol: '1' },
     { bridge: '1.3.0', protocol: '1' },
     { bridge: '2.0.0', protocol: '1' },
-    { bridge: '1.1.1-private', protocol: '1' },
-    { bridge: '1.1.1', protocol: '3.3' },
-    { bridge: '1.1.1', protocol: '1', gameProtocol: '3.3' },
-    { bridge: '1.1.1', protocol: '1', token: 'private' },
+    { bridge: '1.1.2-private', protocol: '1' },
+    { bridge: '1.1.2', protocol: '3.4' },
+    { bridge: '1.1.2', protocol: '1', gameProtocol: '3.4' },
+    { bridge: '1.1.2', protocol: '1', token: 'private' },
   ])
     assert.equal(sanitizeScanFeedbackPayload({ ...report, versions }).status, 400)
   assert.deepEqual(sanitizeScanFeedbackPayload({ ...report, versions: {} }), {

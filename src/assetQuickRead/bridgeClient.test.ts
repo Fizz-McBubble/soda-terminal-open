@@ -68,7 +68,7 @@ describe('independent asset bridge client', () => {
     ])
     const client = new AssetQuickReadBridgeClient(fetcher)
     await client.connect()
-    expect((await client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).diagnostics).toEqual(
+    expect((await client.start('D:\\Synthetic Game', 'account-synthetic')).diagnostics).toEqual(
       details,
     )
   })
@@ -84,10 +84,10 @@ describe('independent asset bridge client', () => {
     ])
     const client = new AssetQuickReadBridgeClient(fetcher)
     await client.connect()
-    await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).rejects.toThrow()
+    await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow()
   })
 
-  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1'])(
+  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2'])(
     'pairs with supported bridge %s',
     async (version) => {
       const fetcher = transport([
@@ -97,10 +97,10 @@ describe('independent asset bridge client', () => {
       ])
       const client = new AssetQuickReadBridgeClient(fetcher)
       await expect(client.connect()).resolves.toMatchObject({ version })
-      await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).resolves.toEqual(job)
+      await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).resolves.toEqual(job)
     },
   )
-  it.each(['1.1.2', '1.1.9', '1.2.0', '2.0.0'])(
+  it.each(['1.1.3', '1.1.9', '1.2.0', '2.0.0'])(
     'rejects unsupported bridge %s before pairing',
     async (version) => {
       const fetcher = transport([{ body: { ...health, version } }])
@@ -115,7 +115,7 @@ describe('independent asset bridge client', () => {
     ])
     const client = new AssetQuickReadBridgeClient(fetcher)
     await expect(client.connect()).rejects.toThrow()
-    await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).rejects.toThrow('先连接')
+    await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow('先连接')
     expect(fetcher).toHaveBeenCalledTimes(2)
   })
   it('binds the native browser fetch receiver when using the default transport', async () => {
@@ -129,7 +129,7 @@ describe('independent asset bridge client', () => {
   it('cannot start without a RAM session and never makes a protected request', async () => {
     const fetcher = transport([])
     await expect(
-      new AssetQuickReadBridgeClient(fetcher).start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic'),
+      new AssetQuickReadBridgeClient(fetcher).start('D:\\Synthetic Game', 'account-synthetic'),
     ).rejects.toThrow('先连接')
     expect(fetcher).not.toHaveBeenCalled()
   })
@@ -137,13 +137,13 @@ describe('independent asset bridge client', () => {
     const fetcher = transport([{ body: health }, { body: session }, { status: 202, body: job }])
     const client = new AssetQuickReadBridgeClient(fetcher)
     await client.connect()
-    expect(await client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).toEqual(job)
+    expect(await client.start('D:\\Synthetic Game', 'account-synthetic')).toEqual(job)
     const [url, request] = fetcher.mock.calls[2]!
     expect(url).toBe(`${assetQuickReadBridgeUrl}/jobs`)
     expect(url).not.toContain(session.token)
     expect(request?.headers).toMatchObject({ Authorization: `Bearer ${session.token}` })
     expect(JSON.parse(request!.body as string)).toEqual({
-      clientDirectory: "soda-source-ref:24d5780e541a1a1ad1393e8962be6e18",
+      clientDirectory: 'D:\\Synthetic Game',
       targetAccountId: 'account-synthetic',
       riskAcknowledged: true,
     })
@@ -158,7 +158,7 @@ describe('independent asset bridge client', () => {
     })
     const client = new AssetQuickReadBridgeClient(fetcher)
     await client.connect()
-    await client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')
+    await client.start('D:\\Synthetic Game', 'account-synthetic')
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
       `${assetQuickReadBridgeUrls[0]}/health`,
       `${assetQuickReadBridgeUrls[1]}/health`,
@@ -181,7 +181,7 @@ describe('independent asset bridge client', () => {
     ])
     const client = new AssetQuickReadBridgeClient(fetcher)
     await client.connect()
-    await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).rejects.toThrow(
+    await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow(
       '完全退出',
     )
     expect(fetcher).toHaveBeenCalledTimes(3)
@@ -304,7 +304,7 @@ it('does not let a late settling connection response overwrite an aborted or sup
 
   resolveSession(new Response(JSON.stringify(session)))
   await Promise.resolve()
-  await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).rejects.toThrow('先连接')
+  await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow('先连接')
 })
 
 it('records the finite failed health-probe stage without exposing a local address', async () => {
@@ -354,5 +354,5 @@ it('bounds the last health request by the remaining connection deadline and neve
   await vi.advanceTimersByTimeAsync(1000)
   expect(launch).toHaveBeenCalledOnce()
   expect(attempts).toBe(assetQuickReadBridgeUrls.length * 2)
-  await expect(client.start("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", 'account-synthetic')).rejects.toThrow('先连接')
+  await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow('先连接')
 })

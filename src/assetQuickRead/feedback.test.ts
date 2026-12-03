@@ -119,7 +119,7 @@ it('rejects malformed native evidence and raw or filename-suffixed failure strin
     { nativeErrorCode: -1 },
     { nativeErrorCode: 4294967296 },
     { nativeErrorCode: 1.5 },
-    { nativeErrorCode: "soda-source-ref:61ed5e34eb22556ab3b6b6fcd94f5347" },
+    { nativeErrorCode: 'C:\\private\\raw' },
     { childExitCode: 4294967296 },
     { candidateStatus: 'private status' },
     { candidateIssueCount: 101 },
@@ -134,7 +134,7 @@ it('rejects malformed native evidence and raw or filename-suffixed failure strin
   for (const code of [
     'protocol_file_missing:manifest.json',
     'capture_open_failed_win32:5',
-    "soda-source-ref:1108f972c93ca7ec01527caab53bca00",
+    'C:\\private',
   ]) {
     expect(assetFailureDiagnostic('startup', undefined, { ...failedNativeJob, code }).code).toBe(
       'capture_failed',
@@ -275,8 +275,8 @@ it.each(['import_recovery_limit_reached', 'import_snapshot_reused'] as const)(
   },
 )
 
-it('retains the named Bridge 1.1.1 candidate and historical identities in failure and status producers', () => {
-  for (const version of ['1.0.0', '1.0.7', '1.0.999', '1.1.0', '1.1.1']) {
+it('retains the named Bridge 1.1.2 candidate and historical identities in failure and status producers', () => {
+  for (const version of ['1.0.0', '1.0.7', '1.0.999', '1.1.0', '1.1.1', '1.1.2']) {
     for (const report of [
       assetFailureDiagnostic('startup', undefined, failedNativeJob, version),
       assetQuickReadStatusDiagnostic('error', failedNativeJob, version),
@@ -296,7 +296,7 @@ it('keeps unknown Bridge identities unknown and rejects invented runtime version
   for (const version of [
     undefined,
     'unknown',
-    '1.1.2',
+    '1.1.3',
     '1.1.9',
     '1.2.0',
     '1.2.1',
@@ -392,7 +392,7 @@ it('captures only allowlisted facts for each failure, never message, account, pa
   ] as const) {
     const report = assetFailureDiagnostic(
       stage,
-      new Error("soda-source-ref:99323e1ff63d8d7773c0370b36f53271"),
+      new Error('C:\\private\\user token snapshot account'),
     )
     expect(report.stage).toBe(stage)
     expect(JSON.stringify(report)).not.toMatch(/private|token|snapshot|account/)

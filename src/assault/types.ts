@@ -47,7 +47,7 @@ export type ObservedAgentField =
 export type ObservedAgentFacts = {
   schemaVersion: 1
   source: 'asset_quick_read'
-  protocolVersion: '3.2' | '3.3'
+  protocolVersion: '3.2' | '3.3' | '3.4'
   fields: Partial<
     Record<
       ObservedAgentField,
@@ -55,7 +55,7 @@ export type ObservedAgentFacts = {
         capturedAt: string
         snapshotSha256: string
         /** Present when retained fields originate from another protocol generation. */
-        protocolVersion?: '3.2' | '3.3'
+        protocolVersion?: '3.2' | '3.3' | '3.4'
       }
     >
   >

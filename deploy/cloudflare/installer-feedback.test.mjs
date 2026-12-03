@@ -84,12 +84,21 @@ test('same-version repair and classified service failures survive reception and 
   }
 })
 
-test('installer receiver accepts the reviewed 1.2.3 release and historical versions only', () => {
-  for (const installerVersion of ['1.0.9', '1.1.0', '1.2.0', '1.2.1', '1.2.2', '1.2.3', '1.3.0']) {
+test('installer receiver accepts the reviewed 1.2.4 release and historical versions only', () => {
+  for (const installerVersion of [
+    '1.0.9',
+    '1.1.0',
+    '1.2.0',
+    '1.2.1',
+    '1.2.2',
+    '1.2.3',
+    '1.2.4',
+    '1.3.0',
+  ]) {
     const report = { ...validReport, installerVersion }
     assert.deepEqual(sanitizeScanFeedbackPayload(report).record, report)
   }
-  for (const installerVersion of ['1.2.4', '1.3.1', '1.4.0', '2.0.0', '1000.0.0'])
+  for (const installerVersion of ['1.2.5', '1.3.1', '1.4.0', '2.0.0', '1000.0.0'])
     assert.equal(sanitizeScanFeedbackPayload({ ...validReport, installerVersion }).status, 400)
   for (const patch of [{ bridgeVersion: '1.2.0' }, { protocolVersion: '3.3' }])
     assert.equal(
@@ -470,7 +479,7 @@ test('installer receiver accepts carried release 1.2.0 asset_quick_read_installe
       await send({
         ...validReport,
         reportId: '12000000-0000-4000-8000-000000000001',
-        installerVersion: '1.2.4',
+        installerVersion: '1.2.5',
       })
     ).status,
     400,

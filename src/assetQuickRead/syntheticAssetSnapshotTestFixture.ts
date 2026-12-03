@@ -94,3 +94,16 @@ export function syntheticAssetSnapshot33() {
   }))
   return snapshot
 }
+
+/** 3.4 native report shape; identities are independently specified from the adapter map. */
+export function syntheticAssetSnapshot34() {
+  const snapshot = syntheticAssetSnapshot()
+  snapshot.source.protocol_version = '3.4'
+  snapshot.source.upstream_commit = 'f86c1876ae03b2ffe6ccd4b043a944d11c8dfb8d'
+  snapshot.response_observations = snapshot.response_observations.map((response) => ({
+    ...response,
+    command_id: { discs: 1336, engines: 5358, agents: 3943 }[response.kind],
+    status_field: { discs: 9, engines: 1, agents: 3 }[response.kind],
+  }))
+  return snapshot
+}
