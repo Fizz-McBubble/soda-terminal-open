@@ -15,6 +15,28 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261203-development-and-potential-34',
+    date: '2026-12-03',
+    title: '3.4 养成、锋御配队与满潜手法',
+    summary: '复核全部 64 名已实装代理人的养成建议，并更新部分锋御队和满潜队的实算评级与手法。',
+    sections: [
+      {
+        title: '代理人养成',
+        changes: [
+          '补齐挽昼的锐能面板、满锐暴条件和音擎、盘位备选。补回赛维里安、菲欧妮和蕾米埃尔·丹的毕业参考。',
+          '橘福福、薇薇安采用国服当前技能优先级。已开放潜能的 13 名代理人都可按实际潜能查看养成建议。',
+        ],
+      },
+      {
+        title: '队伍配装',
+        changes: [
+          '挽昼／知更鸟／诺姆 S94，克拉蕾／知更鸟／洛克茜 S93，挽昼／知更鸟／橘福福 S92。挽昼与知更鸟搭配珂蕾妲、丽娜、扳机或洛克茜时可查看各自手法。',
+          '同配装下，伊芙琳／橘福福／诺姆从潜能 0 的 B+62 到满潜 B+64，普罗米娅／薇薇安／柚叶从 A77 到 A+82。选择对应打法可查看实算条件与手法。',
+        ],
+      },
+    ],
+  },
+  {
     id: '20261202-game-data-34-phase1',
     date: '2026-12-02',
     title: '更新 3.4 图鉴与养成',
