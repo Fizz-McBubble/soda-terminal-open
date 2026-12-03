@@ -19,6 +19,9 @@ const stunPartnerGuide = {
   label: '指玩 · 挽昼击破位选择',
   url: 'https://www.zw148.com/news/7949.html',
 }
+const robinOpening = '知更鸟用「万籁与我同歌」，接快速支援转入幕后协奏。'
+const sunbringerBurst =
+  '挽昼有 120 愿火且手上没有链齿、旗令和愿核时，可长按普攻打「执旌·聚锋」。一段终结花 3,000 喧响，把已有的旗令转成愿核。若一段命中失衡敌人时手上没有旗令，下一次获得旗令时再转成愿核。有愿核即可放二段。'
 
 // Sorted IDs identify a complete trio independent of the display or formation order.
 type TeamOperationInput = Pick<ReviewedTeamOperationDirection, 'memberIds' | 'descriptions'> & {
@@ -29,8 +32,10 @@ const entries: readonly TeamOperationInput[] = [
   {
     memberIds: ['agent-koleda', 'agent-robin', 'agent-sunbringer'],
     descriptions: [
-      '知更鸟留在后台，让珂蕾妲先打失衡。珂蕾妲能量足够时，在普攻第二或第四段后点按「沸腾熔炉」可以直接引爆，再让挽昼接失衡连携。',
+      `${robinOpening}让珂蕾妲接战。她有能量时，普攻第二或第四段后接强化特殊技「沸腾熔炉」直接引爆。`,
       '珂蕾妲解锁强化后的额外能力后，挽昼的锋御身份可触发该能力。',
+      '失衡前让挽昼攒愿火，珂蕾妲打出失衡后再让挽昼接连携。',
+      sunbringerBurst,
     ],
     sources: [
       { label: '米游社 · 挽昼与珂蕾妲配队', url: 'https://www.miyoushe.com/wd/article/79814434' },
@@ -41,24 +46,33 @@ const entries: readonly TeamOperationInput[] = [
   {
     memberIds: ['agent-rina', 'agent-robin', 'agent-sunbringer'],
     descriptions: [
-      '丽娜有能量时用「笨蛋消失魔法」派出两个人偶，再换挽昼利用穿透率增益输出。留意人偶位置，两只都回来后再派出。',
-      '这队由知更鸟和丽娜双辅助。遇到能招架的攻击时，让挽昼接招架支援和支援突击来积累失衡。',
+      `${robinOpening}丽娜有能量时开「笨蛋消失魔法」派出人偶，再切挽昼吃穿透率增益。`,
+      '挽昼主要靠招架支援接支援突击积累失衡。等敌人快失衡时，用丽娜补人偶，把穿透增益留给挽昼的爆发。',
+      sunbringerBurst,
     ],
-    sources: [sunbringerGuide, releasedSkill(1211, '丽娜 · 笨蛋消失魔法与迷你毁灭拍档')],
+    sources: [
+      sunbringerGuide,
+      { label: '米游社 · 挽昼与丽娜双辅助', url: 'https://www.miyoushe.com/dby/article/79908356' },
+      releasedSkill(1211, '丽娜 · 笨蛋消失魔法与迷你毁灭拍档'),
+    ],
   },
   {
     memberIds: ['agent-robin', 'agent-sunbringer', 'agent-trigger'],
     descriptions: [
-      '长按扳机普攻进入狙击姿态，射击命中积攒「绝意」后换挽昼。挽昼普攻或特殊技命中时，后台的扳机会消耗「绝意」发动「协奏狙杀」。',
-      '扳机的额外能力要求队友为强攻或电属性，这组成员只使用她的后台追加攻击和失衡能力。',
+      `${robinOpening}长按扳机普攻进入狙击姿态，射击命中攒「绝意」后切挽昼。`,
+      '让挽昼普攻或特殊技命中，触发后台「协奏狙杀」积累失衡。扳机的「绝意」见底时再短暂回场补充。这队的扳机额外能力不会激活。',
+      '敌人快失衡时，挽昼留住愿火和终结资源，等扳机的追加攻击或挽昼的招架推入失衡后接爆发。',
+      sunbringerBurst,
     ],
     sources: [sunbringerGuide, releasedSkill(1361, '扳机 · 无音狙杀与协奏狙杀')],
   },
   {
     memberIds: ['agent-robin', 'agent-roxy', 'agent-sunbringer'],
     descriptions: [
-      '知更鸟开「万籁与我同歌」后换人进入幕后协奏。洛克茜长按「小心风寒」接「敬请安息」。',
-      '场上的风眼与洛克茜的风能合计至少 3 个时，「敬请安息」会自动接「恕不远送」。敌人失衡后换挽昼集中输出。',
+      `${robinOpening}洛克茜有能量时长按「小心风寒」进入自旋，退出自旋时自动接「敬请安息」。`,
+      '风眼与风能合计至少 3 个时，「敬请安息」会接「恕不远送」。洛克茜随后退场交给挽昼攒愿火，留意能量再回场。',
+      '挽昼能启用洛克茜的失衡易伤与延长效果。洛克茜打出失衡后，把延长出的窗口留给挽昼爆发。',
+      sunbringerBurst,
     ],
     sources: [
       {
