@@ -35,6 +35,7 @@ export type AdditionalContractDefinition = {
   anyOf?: CompositionRequirement[]
   agentPresent?: string
   conditionMinimumIndex?: number
+  independentDamageBonus?: { recipientIds: readonly string[]; valueIndex: number }
   effects: AdditionalEffectSpec[]
 }
 
@@ -309,9 +310,11 @@ export const definitionsByGameId: Record<string, AdditionalContractDefinition> =
   },
   '54024': {
     agentPresent: currentBangbooAgentCompositionKey('agent-sunbringer'),
+    independentDamageBonus: { recipientIds: ['agent-sunbringer'], valueIndex: 0 },
     effects: [effect('damage_multiplier', 'active', [1])],
   },
   '54025': {
+    independentDamageBonus: { recipientIds: ['agent-robin', 'agent-kafka'], valueIndex: 0 },
     anyOf: [
       { key: currentBangbooAgentCompositionKey('agent-robin'), minimum: 1 },
       { key: currentBangbooAgentCompositionKey('agent-kafka'), minimum: 1 },

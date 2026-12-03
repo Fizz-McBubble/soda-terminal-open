@@ -1,5 +1,5 @@
 import { supportsPotentialImage } from '../assault/agentCapabilities'
-import { agentCatalog } from '../assault/catalogData'
+import { currentAssetProjection } from './currentAssetProjection'
 import type { PlayerBuildSource } from './playerBuildSources'
 import {
   reviewedEvelynDialynDiscDirection,
@@ -7,12 +7,14 @@ import {
   getReviewedAdditionalDiscSources,
 } from './reviewedAdditionalDiscDirections'
 import { reviewedImageDiscDirections } from './reviewedImageDiscDirections'
+import { reviewedActiveTeamDiscDirections } from './active/releasedBuildGuidance'
 
 import type {
   ReviewedTeamDiscConditionContext,
   ReviewedTeamDiscDirection,
   AppliedReviewedTeamDiscDirection,
 } from './reviewedTeamDiscConditionTypes'
+export { sunbringerRinaPenetrationDirectionId } from './active/releasedBuildGuidance'
 export type {
   ReviewedTeamAgentState,
   ReviewedTeamDiscConditionContext,
@@ -141,6 +143,7 @@ const claretKoledaRinaSource: ReviewedTeamDiscDirection['source'] = {
  * entries here; matching below has no agent-specific branch.
  */
 export const reviewedTeamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
+  ...reviewedActiveTeamDiscDirections(currentAssetProjection.gameVersion),
   {
     ...miyabiDanAnomalyDirection,
     // Keep the historical identity readable; execution now requires observed M0/M1.
@@ -247,7 +250,7 @@ export const reviewedTeamDiscDirections: readonly ReviewedTeamDiscDirection[] = 
     id: 'reviewed-qingyi-crit-team-king',
     agentId: 'agent-qingyi',
     exactMemberSets: [],
-    teamCondition: 'direct-damage',
+    teamCondition: 'standard-direct-damage',
     potentialMinimumByAgentId: {},
     retainBasePlans: true,
     setPlan: {
@@ -483,19 +486,26 @@ export function resolveReviewedTeamDiscDirections(
       exactMemberIds = [...members] as [string, string, string]
     }
     if (members.includes(agentId) && direction.teamCondition) {
-      const teammates = agentCatalog.filter(([id]) => id !== agentId && members.includes(id))
-      const direct = teammates.some(([, , role]) => role === 'damage' || role === 'rupture')
-      const anomaly = teammates.some(([, , role]) => role === 'anomaly')
+      const teammateSpecialties = currentAssetProjection.agents
+        .filter(({ stableId }) => stableId !== agentId && members.includes(stableId))
+        .map(({ specialty }) => specialty)
+      const standardDirect = teammateSpecialties.some(
+        (role) => role === 'damage' || role === 'rupture',
+      )
+      const direct = standardDirect || teammateSpecialties.includes('armorer')
+      const anomaly = teammateSpecialties.includes('anomaly')
       const matches =
         direction.teamCondition === 'aria'
           ? members.includes('agent-aria')
           : direction.teamCondition === 'direct-damage'
             ? direct && !anomaly
-            : direction.teamCondition === 'anomaly-damage'
-              ? anomaly && !direct
-              : !members.includes('agent-aria') &&
-                teammates.some(([, , role]) => role === 'anomaly') &&
-                teammates.some(([, , role]) => role === 'support')
+            : direction.teamCondition === 'standard-direct-damage'
+              ? standardDirect && !anomaly
+              : direction.teamCondition === 'anomaly-damage'
+                ? anomaly && !direct
+                : !members.includes('agent-aria') &&
+                  anomaly &&
+                  teammateSpecialties.includes('support')
       if (matches) exactMemberIds = [...members] as [string, string, string]
     }
     if (!exactMemberIds) return []

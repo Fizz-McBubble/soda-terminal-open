@@ -1,5 +1,6 @@
 import rawDisplay from './currentEncyclopediaData'
 import {
+  getCurrentBangbooNumericData,
   projectCurrentBangbooStats,
   resolveCurrentBangbooSkillProperty,
 } from './currentBangbooNumericCatalog'
@@ -8,6 +9,7 @@ import {
   formatEncyclopediaCalculatedText,
   formatEncyclopediaProperty,
 } from './encyclopediaPropertyFormat'
+import { bangbooBaseSkillLevelForStars } from './bangbooPlanningBaseline'
 
 export type CatalogStat = { label: string; value: string }
 export type CatalogEffect = { name: string; description: string; properties: CatalogStat[] }
@@ -238,10 +240,61 @@ export function getBangbooCatalogBaseStats(id: string): CatalogStat[] {
   )
 }
 export function getBangbooCatalogSkills(id: string, stars: number): CatalogSkillGroup[] {
+  const skillLevel = bangbooBaseSkillLevelForStars(stars)
+  if (skillLevel === null) return []
   const entry = bangboos.get(id)
-  if (!entry || !Number.isInteger(stars) || stars < 1 || stars > 5) return []
+  if (!entry) {
+    const numeric = getCurrentBangbooNumericData(id)
+    if (!numeric || !['54024', '54025'].includes(numeric.gameId)) return []
+    return numeric.skills.map((skill) => {
+      const level = skill.slot === 'b' ? stars : skillLevel
+      const [recipientDamage, activeBonus] = skill.levelParams[level - 1]?.split('|') ?? []
+      const sleepwalker = numeric.gameId === '54024'
+      const properties =
+        skill.slot === 'b'
+          ? [
+              { label: '指定代理人独立伤害加成', value: recipientDamage ?? '' },
+              {
+                label: sleepwalker ? '邦布主动伤害加成' : '邦布主动异常积蓄加成',
+                value: activeBonus ?? '',
+              },
+            ]
+          : skill.paramRefs.flatMap((skillId) =>
+              [
+                { key: '1001', label: '伤害倍率' },
+                { key: '1002', label: '失衡倍率' },
+              ].flatMap(({ key, label }) => {
+                const value = resolveCurrentBangbooSkillProperty({
+                  stableId: id,
+                  skillId,
+                  propertyKey: key,
+                  skillLevel: level,
+                })
+                return value.status === 'supported'
+                  ? [{ label, value: `${value.value * 100}%` }]
+                  : []
+              }),
+            )
+      return {
+        slot: skill.slot,
+        title: `${skills[skill.slot]} · Lv.${level}`,
+        effects: [
+          {
+            name: skill.name,
+            description:
+              skill.slot === 'b'
+                ? sleepwalker
+                  ? '挽昼在队时，独立提高挽昼的伤害，并提高梦游布的主动技伤害。'
+                  : '知更鸟或卡芙卡在队时，独立提高对应成员的伤害，并提高「帕姆」的主动技异常积蓄。'
+                : '造成物理伤害。',
+            properties,
+          },
+        ],
+      }
+    })
+  }
   return entry.skills.map((s) => {
-    const level = s.slot === 'b' ? stars : stars + 5
+    const level = s.slot === 'b' ? stars : skillLevel
     const e = s.levels.find((x) => x.level === level)
     return {
       slot: s.slot,

@@ -5,7 +5,10 @@ import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { formatBangbooCardDisplay } from './teamBangbooPresentation'
 import { describeBangbooConditions } from '../decision/bangbooConditionPresentation'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
-import { bangbooBaseSkillLevelForStars } from '../gameDataPacks/bangbooPlanningBaseline'
+import {
+  bangbooBaseSkillLevelForStars,
+  bangbooReferenceLevel,
+} from '../gameDataPacks/bangbooPlanningBaseline'
 import { EffectDescription } from '../components/EffectDescription'
 
 type BangbooOption = NonNullable<TeamLoadoutOverviewItem['bangbooSuggestions']>[number]
@@ -86,6 +89,10 @@ export function TeamBangbooSuggestions({
             activationStatus: details?.activationStatus ?? option.activationStatus,
             recommendationReason: details?.purposeSummary ?? option.recommendationReason,
           })
+          const basis = option.recommendationReason?.split('；', 1)[0] ?? ''
+          const evidence = /^(资料推荐(?:、同队实战)?|同队实战|同队记录)$/.test(basis)
+            ? basis
+            : '技能与阵容条件'
           const matchingMembers = [
             ...new Set(
               details?.requirements.flatMap((requirement) => requirement.matchingMemberIds) ?? [],
@@ -158,6 +165,13 @@ export function TeamBangbooSuggestions({
                   className="f5v-box-team-bangboo-explanation"
                   variant="button"
                 >
+                  <p>推荐依据 · {evidence}。整队收益需结合实际输出与触发覆盖验证。</p>
+                  {baseSkillLevel !== null ? (
+                    <p>
+                      比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}星 · 主动与连携 Lv.
+                      {baseSkillLevel}
+                    </p>
+                  ) : null}
                   {display.fullReason ? (
                     <p>
                       <EffectDescription text={display.fullReason} />
@@ -181,6 +195,11 @@ export function TeamBangbooSuggestions({
                         <p>
                           额外能力 · {details.additionalAbility.name}：
                           <EffectDescription text={details.additionalAbility.description} />
+                          {details.additionalAbility.description !==
+                            details.additionalAbility.effectDescription &&
+                          details.sourceVersion === '3.4'
+                            ? ` ${details.additionalAbility.effectDescription}。`
+                            : null}
                         </p>
                       ) : null}
                       {details.baseSkills.map((skill) => (

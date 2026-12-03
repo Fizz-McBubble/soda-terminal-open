@@ -131,6 +131,9 @@ function projectWithMembers(
     eventFlags: input.eventFlags,
     chainEnemiesHit: input.chainEnemiesHit,
   })
+  const independentBonus = additionalUtilityCapacities.find(
+    (capacity) => capacity.unit === 'independent_damage_ratio',
+  )
   const effectiveUtilities = settleBangbooBaseUtilityCapacity({
     baseUtilities,
     activeEffects,
@@ -138,7 +141,7 @@ function projectWithMembers(
     stars: input.stars,
   })
 
-  let direct = false
+  let direct = Boolean(independentBonus)
   if (operators.has('attack_flat_formula')) {
     direct ||= specialties.has('attack') || specialties.has('anomaly')
   }
@@ -184,7 +187,11 @@ function projectWithMembers(
     recommendationReason = presented.recommendationReason
   } else {
     // Other 33 Bangboo without base utility contracts
-    const purposes: string[] = []
+    const purposes: string[] = independentBonus
+      ? [
+          `使${independentBonus.recipientIds.map(getAgentName).join('、')}造成的伤害独立提高${Number((independentBonus.value * 100).toFixed(2))}%`,
+        ]
+      : []
     const triggers: string[] = []
 
     if (operators.has('attack_flat_formula')) {
@@ -278,6 +285,7 @@ function projectWithMembers(
       energy_point: '点普通能量',
       shield_point: '点护盾',
       hp_ratio_target_hp: '角色生命上限比例',
+      independent_damage_ratio: '独立伤害加成比例',
     }
     recommendationReason += additionalUtilityCapacities
       .map(

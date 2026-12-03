@@ -4,10 +4,11 @@ import type { ScanImportBatchMeta, ScanImportItem } from '../domain/scanImportSt
 import type { DiscEvaluation, DriveDisc } from '../domain/schemas'
 
 export const accountIdSchema = z.string().regex(/^account-[a-z0-9][a-z0-9-]{2,63}$/)
+export const accountDisplayNameMaxLength = 40
 
 export const accountProfileSchema = z.object({
   id: accountIdSchema,
-  displayName: z.string().trim().min(1).max(40),
+  displayName: z.string().trim().min(1).max(accountDisplayNameMaxLength),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   isDefault: z.boolean(),

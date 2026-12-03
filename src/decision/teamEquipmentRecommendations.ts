@@ -3,7 +3,8 @@ import { currentBangbooDirectory } from '../assault/catalog'
 import type { AccountRoster } from '../assault/types'
 import { stableContentHash } from '../gameDataPacks/types'
 import type { BangbooSelection } from '../teamEngine/contracts'
-import { defaultWEngineRefinement, resolveWEngine } from './wEngineResolver'
+import { resolveWEngine } from './wEngineResolver'
+import { bangbooReferenceStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import {
   maxTargetTeamBangbooRecommendations,
   resolveTargetTeamBangbooOption,
@@ -13,9 +14,7 @@ import { describeBangbooConditions } from './bangbooConditionPresentation'
 
 const bangbooById = new Map(currentBangbooDirectory.map((bangboo) => [bangboo.id, bangboo]))
 
-export function defaultEquipmentRankForRarity(rarity: string | null | undefined) {
-  return defaultWEngineRefinement(rarity) as 1 | 5
-}
+export { bangbooReferenceStars as defaultEquipmentRankForRarity }
 
 function bangbooOption(
   bangbooId: string,
@@ -30,7 +29,7 @@ function bangbooOption(
     rarity: bangboo?.rarity ?? null,
     // A raised value comes from the evaluated exact formation, not from the
     // account. Ordinary recommendations retain the global rarity baseline.
-    defaultStars: sourceRequiredStars ?? defaultEquipmentRankForRarity(bangboo?.rarity),
+    defaultStars: sourceRequiredStars ?? bangbooReferenceStars(bangboo?.rarity),
     ...(activationStatus ? { activationStatus } : {}),
     ...(recommendationReason ? { recommendationReason } : {}),
   }

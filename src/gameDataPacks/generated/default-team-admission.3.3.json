@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-e627d740",
+  "catalog": "fnv1a-b37c64a5",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "fdeb3dd9814e3f9b70b3ad9ee2718002fbe0859048ebf1575217b3703427d659",
-    "current31-team-intrinsic-index.v1.json": "238b8814a75c3096b110cdc4bf6d7272fe3f29ae5d544a72e507d285a476be9f",
+    "generic-team-ranking.v1.json": "405010ff1c7243b45f968e899ead99d63a37ec34965907690322aa396b0db70a",
+    "current31-team-intrinsic-index.v1.json": "cf960553399b70b2b2f5e970865222f2fc6780fb1c9bc836ac2336c5f6d0cf30",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -30,7 +30,12 @@
     "potential-operation-7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713.json": "db7f2132ca58af524b52365dbdc71fc0ab17d2e4d4662c18ba4c7169f4d82c5c",
     "potential-operation-922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307.json": "defa71efb3ca368fec472caf59e60565b3e0e6ce21ff644e23d8c69d8505fecd",
     "potential-operation-e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603.json": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
-    "retired-operation-c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58.json": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
+    "retired-operation-c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58.json": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2",
+    "reviewed-operation-cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e.json": "f3a02479f57784adc46db97551d3216cefccafce84cf6784cd17bf390498d873",
+    "reviewed-operation-a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c.json": "aa63bfbdf3fec4c05a602a408e52acad4a8c131411a6d13795d6b2a506edaf62",
+    "reviewed-operation-e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9.json": "ef6a6d92df0739f98b126d388b2ef873c153cee22edceebf32e07e363714e7dd",
+    "reviewed-operation-0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8.json": "40560db31d837e6795fb8edad2638403d791cc3901073f20adcab7e0b7a9ee79",
+    "reviewed-operation-4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df.json": "c018190e2eb33bd6c58e26e85d437d62b1e65dd185c18b08824afe34d13506f3"
   },
   "rows": [
     [
@@ -6755,7 +6760,8 @@
       "exact_two_period_candidate",
       [
         "sha256:3256043415c3cc997ee75ecb101333db3f7a65caa598ab500d9402fbe8fdd565",
-        "sha256:daac233d57f118b044d3bea7b7225aa5af6e3d35468777e742d7312de4852abd"
+        "sha256:daac233d57f118b044d3bea7b7225aa5af6e3d35468777e742d7312de4852abd",
+        "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df"
       ]
     ],
     [
@@ -10220,6 +10226,34 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257"
+      ]
+    ],
+    [
+      "agent-koleda|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e"
+      ]
+    ],
+    [
+      "agent-rina|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c"
+      ]
+    ],
+    [
+      "agent-robin|agent-roxy|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9"
+      ]
+    ],
+    [
+      "agent-robin|agent-sunbringer|agent-trigger",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8"
       ]
     ]
   ]

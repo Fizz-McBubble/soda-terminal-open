@@ -26,7 +26,12 @@ export type ReviewedTeamDiscDirection = {
   requiredMemberIds?: readonly string[]
   retainBasePlans?: boolean
   additionalSources?: PlayerBuildSource[]
-  teamCondition?: 'aria' | 'other-anomaly-support' | 'direct-damage' | 'anomaly-damage'
+  teamCondition?:
+    | 'aria'
+    | 'other-anomaly-support'
+    | 'direct-damage'
+    | 'standard-direct-damage'
+    | 'anomaly-damage'
   mainStats?: Partial<Record<'4' | '5' | '6', StatKey[]>>
   subStatWeights?: Partial<Record<StatKey, number>>
   subStatCandidates?: readonly StatKey[]
@@ -41,11 +46,12 @@ export type ReviewedTeamDiscDirection = {
     postId: string
     url: string
     contentHash: string
-    bodyHash: string
+    bodyHash?: string
+    hashBasis?: 'reviewed_claim'
     sourceVersion: string | null
-    targetVersion: '3.1' | '3.2'
+    targetVersion: '3.1' | '3.2' | '3.4'
     authorVersion?: string
-    localReviewVersion?: '3.2'
+    localReviewVersion?: '3.2' | '3.4'
     localReviewedAt?: string
     localReviewScope?: string
     secondaryEvidence?: readonly {

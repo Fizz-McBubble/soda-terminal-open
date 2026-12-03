@@ -16,12 +16,11 @@ import { getCurrentAgentNumericContract } from '../calculation/currentAgentNumer
 import { createBangbooUtilityProjector } from '../calculation/currentBangbooUtilityProjection'
 import { projectCurrentBangbooComposition } from './exhaustiveBangbooScoring'
 
-import { defaultWEngineRefinement } from './wEngineResolver'
+import { bangbooReferenceStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import { compareBangbooTeamOptions } from './bangbooTeamFit'
 import { selectTargetTeamBangbooShortlist } from './targetTeamBangbooShortlist'
 
-export const defaultEquipmentRankForRarity = (rarity: string | null | undefined) =>
-  defaultWEngineRefinement(rarity) as 1 | 5
+export { bangbooReferenceStars as defaultEquipmentRankForRarity }
 
 export const maxTargetTeamBangbooRecommendations = 3
 
@@ -181,7 +180,7 @@ function computeTargetBangbooOptions(
         (item) => item.id === bangbooId && item.releaseState === 'released',
       )
       if (!entry) return []
-      const defaultStars = defaultEquipmentRankForRarity(entry.rarity)
+      const defaultStars = bangbooReferenceStars(entry.rarity)
       const explicitStars = input.bangbooStarsById?.[bangbooId]
       if (
         explicitStars !== undefined &&

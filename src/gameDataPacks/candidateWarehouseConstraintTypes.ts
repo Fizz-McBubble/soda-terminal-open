@@ -6,10 +6,12 @@ import type { AppliedReviewedTeamDiscDirection } from './reviewedTeamDiscConditi
 import type { ReviewedMainStatAlternative } from './reviewedMainStatAlternatives'
 import type { BuildApplicabilityIdentity } from './buildApplicabilityDependencyAnalysis'
 
+export const candidateWarehouseSupportedVersions = ['3.0', '3.1', '3.2', '3.3', '3.4'] as const
+
 export type CandidateWarehouseConstraint = {
   agentId: string
   agentName: string
-  gameVersion: '3.0' | '3.1' | '3.2' | '3.3' | '3.4'
+  gameVersion: (typeof candidateWarehouseSupportedVersions)[number]
   status: 'candidate' | 'missing'
   setPlanReadiness:
     | {

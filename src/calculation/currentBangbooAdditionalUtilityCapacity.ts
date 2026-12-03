@@ -11,8 +11,13 @@ export interface BangbooAdditionalUtilityCapacity {
   readonly purpose: BangbooUtilityPurpose
   readonly mechanic: string
   readonly value: number
-  readonly unit: 'attack_point' | 'shield_point' | 'hp_ratio_target_hp' | 'energy_point'
-  readonly receiver: 'team_agents' | 'pickup_agent' | 'triggering_agent'
+  readonly unit:
+    | 'attack_point'
+    | 'shield_point'
+    | 'hp_ratio_target_hp'
+    | 'energy_point'
+    | 'independent_damage_ratio'
+  readonly receiver: 'team_agents' | 'pickup_agent' | 'triggering_agent' | 'specified_agents'
   readonly recipientIds: readonly string[]
   readonly trigger: string
   readonly targetAction: string
@@ -71,7 +76,7 @@ export function resolveBangbooAdditionalUtilityCapacities(input: {
     )
     return effect?.constantValues?.[0] ?? read(effect?.valueIndices?.[0])
   }
-  return definition.effects.flatMap((effect): BangbooAdditionalUtilityCapacity[] => {
+  const capacities = definition.effects.flatMap((effect): BangbooAdditionalUtilityCapacity[] => {
     const value = read(effect.valueIndices?.[0])
     if (value === undefined || !Number.isFinite(value)) return []
     const shared = {
@@ -158,4 +163,26 @@ export function resolveBangbooAdditionalUtilityCapacities(input: {
     }
     return []
   })
+  if (definition.independentDamageBonus) {
+    const value = read(definition.independentDamageBonus.valueIndex)
+    const recipientIds = definition.independentDamageBonus.recipientIds.filter((id) =>
+      input.memberIds.includes(id),
+    )
+    if (value !== undefined && recipientIds.length) {
+      capacities.push({
+        purpose: 'damage_bonus',
+        mechanic: 'independent_damage_bonus',
+        value,
+        unit: 'independent_damage_ratio',
+        receiver: 'specified_agents',
+        recipientIds,
+        trigger: 'composition_active',
+        targetAction: 'recipient_damage',
+        applicationStatus: 'conditional_capacity',
+        capacityOnly: true,
+        source,
+      })
+    }
+  }
+  return capacities
 }

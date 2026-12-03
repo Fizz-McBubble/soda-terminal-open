@@ -1,6 +1,8 @@
 import type { CandidateSetPlan } from '../candidateSetPlans'
 import type { CandidateWarehouseConstraint } from '../candidateWarehouseConstraintTypes'
 import { stableContentHash } from '../types'
+import type { ReviewedTeamDiscDirection } from '../reviewedTeamDiscConditionTypes'
+import { gameData32BuildSources } from '../gameData32BuildSources'
 import { activeReleaseSourceIdentities } from './currentReleaseIdentities'
 
 const skillNames = {
@@ -46,11 +48,11 @@ const reviewedBuilds = {
   'agent-sunbringer': {
     primary: 'set-34300',
     secondary: ['set-woodpecker-electro', 'set-34200'],
-    mainStats: { 4: ['crit_rate'], 5: ['fire_dmg'], 6: ['def_percent'] },
+    mainStats: { 4: ['crit_rate'], 5: ['fire_dmg', 'def_percent'], 6: ['def_percent'] },
     subStatWeights: { crit_rate: 1, def_percent: 1, crit_dmg: 1 },
     engine: 'wengine-14160',
     groups: [['core', 'special', 'chain'], ['basic', 'assist'], ['dodge']],
-    gaps: ['5号位防御力备选仍待独立装备条件。'],
+    gaps: ['5号位通常选火伤，防御力百分比盘的有效副词条更好时可比较。'],
   },
   'agent-robin': {
     primary: 'set-bunny-in-wonderland',
@@ -161,4 +163,117 @@ export function getActiveReleasedBuildConstraint(
     boundary: '候选装备条件。副词条按同一计数政策处理，实战收益与配置上限仍待验证。',
   } satisfies Omit<CandidateWarehouseConstraint, 'contentHash'>
   return { ...candidate, contentHash: stableContentHash(candidate) }
+}
+
+const sunbringerRinaPenetrationClaim = {
+  postId: '79904588',
+  url: 'https://www.miyoushe.com/wd/article/79904588',
+  memberIds: ['agent-sunbringer', 'agent-robin', 'agent-rina'],
+  primarySetId: 'set-34200',
+  secondarySetId: 'set-puffer-electro',
+  mainStats: { '4': ['crit_rate'], '5': ['pen_ratio'], '6': ['def_percent'] },
+} as const
+
+export const sunbringerRinaPenetrationDirectionId =
+  'miyoushe-79904588-sunbringer-robin-rina-penetration'
+
+const roxyBloodwingClaim = {
+  postId: '79908448',
+  url: 'https://www.miyoushe.com/planet/article/79908448',
+  memberIds: ['agent-roxy', 'agent-robin', 'agent-sunbringer'],
+  primarySetId: 'set-34400',
+  secondarySetId: 'set-moonlight-lullaby',
+} as const
+
+const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
+  {
+    id: sunbringerRinaPenetrationDirectionId,
+    agentId: 'agent-sunbringer',
+    exactMemberSets: [sunbringerRinaPenetrationClaim.memberIds],
+    requiresExplicitSelection: true,
+    potentialMinimumByAgentId: {},
+    mainStats: {
+      '4': [...sunbringerRinaPenetrationClaim.mainStats['4']],
+      '5': [...sunbringerRinaPenetrationClaim.mainStats['5']],
+      '6': [...sunbringerRinaPenetrationClaim.mainStats['6']],
+    },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [sunbringerRinaPenetrationClaim.primarySetId],
+      secondarySetIds: [sunbringerRinaPenetrationClaim.secondarySetId],
+      sourceText: '挽昼／知更鸟／丽娜：荆棘玫瑰4＋河豚电音2，5号位穿透率。',
+    },
+    source: {
+      postId: sunbringerRinaPenetrationClaim.postId,
+      url: sunbringerRinaPenetrationClaim.url,
+      contentHash: stableContentHash(sunbringerRinaPenetrationClaim),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: '3.4',
+      authorVersion: '3.4',
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-04',
+      secondaryEvidence: [
+        {
+          url: 'https://www.miyoushe.com/dby/article/79908356',
+          contentHash: stableContentHash({
+            postId: '79908356',
+            rinaMindscape: 1,
+            rinaSignature: true,
+          }),
+          sourceVersion: '3.4',
+          locator: 'P3 配装选择：带一影加专武丽娜和知更鸟时比较荆棘玫瑰4件。',
+        },
+      ],
+      locator: {
+        kind: 'structured_text_span',
+        text: '驱动盘装配推荐的丽娜穿透备选，与配队推荐中的知更鸟／丽娜双辅助。',
+      },
+    },
+    boundary:
+      '丽娜一影并装备专属音擎时优先比较这套。核对挽昼的荆棘玫瑰防御触发，以及丽娜人偶覆盖挽昼爆发的时机。',
+  },
+  {
+    id: 'miyoushe-79908448-roxy-robin-sunbringer-bloodwing',
+    agentId: 'agent-roxy',
+    exactMemberSets: [roxyBloodwingClaim.memberIds],
+    requiresExplicitSelection: true,
+    potentialMinimumByAgentId: {},
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [roxyBloodwingClaim.primarySetId],
+      secondarySetIds: [roxyBloodwingClaim.secondarySetId],
+      purpose: 'conditional',
+      sourceText: '挽昼／知更鸟／洛克茜：赤翼夜曲4件，保留洛克茜已有的月光骑士颂2件备选。',
+    },
+    source: {
+      postId: roxyBloodwingClaim.postId,
+      url: roxyBloodwingClaim.url,
+      contentHash: stableContentHash(roxyBloodwingClaim),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: '3.4',
+      authorVersion: '3.4',
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-04',
+      secondaryEvidence: [
+        {
+          url: gameData32BuildSources.roxyGuide!.url,
+          contentHash: gameData32BuildSources.roxyGuide!.contentHash,
+          sourceVersion: '3.2',
+          locator: '洛克茜既有配装的月光骑士颂2件参考。',
+        },
+      ],
+      locator: {
+        kind: 'structured_text_span',
+        text: '队伍搭配的单击破段：挽昼队比较击破位的赤翼夜曲4件。',
+      },
+    },
+    boundary:
+      '洛克茜暴击率达到50%后，以强化特殊技或连携技触发25秒的全队锐化增益。重复触发刷新持续时间，全队只生效一份。按挽昼的实际爆发窗口比较。',
+  },
+]
+
+export function reviewedActiveTeamDiscDirections(gameVersion: string) {
+  return teamDiscDirections.filter((direction) => direction.source.targetVersion === gameVersion)
 }

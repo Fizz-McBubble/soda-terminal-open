@@ -6,10 +6,10 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "2c3c672dfc27e54265a5601c65d780e08127a2e629a67ff14fe2dc20befca33c",
-  "ratingSourceHash": "c78e6eb266593ad2f13e43440a3f25e0ad044ba8000a1015414dafccb0ed1755",
+  "algorithmSourceHash": "5ed280cffc9c24b90ef2944d9237bbd86d16302c29d7b2d962c05f5b65040d99",
+  "ratingSourceHash": "7e3db56a0eb9294a45efe296d1c0c09f4acea10fa7c50d2149c99f74b4046f9e",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-e627d740",
+  "catalogHash": "fnv1a-b37c64a5",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -18274,6 +18274,51 @@
       "score": 87,
       "band": "A+",
       "group": 12758389
+    },
+    {
+      "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
+      "members": "agent-koleda|agent-robin|agent-sunbringer",
+      "evidence": "c404b9447a92ada1ea264dbb175580a21336fb38971f0a80a892751c29841cf8",
+      "ratingBasis": "standardized_theory",
+      "score": 76,
+      "band": "A",
+      "group": 24311008
+    },
+    {
+      "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
+      "members": "agent-rina|agent-robin|agent-sunbringer",
+      "evidence": "6442da5cf7381b9187c120ffefc7b642ba4de7c33a8effef644fa5e753d504a6",
+      "ratingBasis": "standardized_theory",
+      "score": 81,
+      "band": "A+",
+      "group": 18624555
+    },
+    {
+      "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
+      "members": "agent-robin|agent-roxy|agent-sunbringer",
+      "evidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe",
+      "ratingBasis": "standardized_theory",
+      "score": 82,
+      "band": "A+",
+      "group": 18483587
+    },
+    {
+      "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
+      "members": "agent-robin|agent-sunbringer|agent-trigger",
+      "evidence": "728d617a31f5d4ba4a9ff9ba678330749e56de9fdfdf104d955e55bf7a0037ed",
+      "ratingBasis": "standardized_theory",
+      "score": 86,
+      "band": "A+",
+      "group": 13507546
+    },
+    {
+      "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
+      "members": "agent-jane|agent-vivian|agent-yuzuha",
+      "evidence": "c018190e2eb33bd6c58e26e85d437d62b1e65dd185c18b08824afe34d13506f3",
+      "ratingBasis": "standardized_theory",
+      "score": 74,
+      "band": "A",
+      "group": 25708445
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -18382,7 +18427,7 @@
     },
     {
       "members": "agent-jane|agent-vivian|agent-yuzuha",
-      "playId": "sha256:3256043415c3cc997ee75ecb101333db3f7a65caa598ab500d9402fbe8fdd565"
+      "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df"
     },
     {
       "members": "agent-alice|agent-astra|agent-yanagi",
@@ -23723,6 +23768,22 @@
     {
       "members": "agent-ju-fufu|agent-robin|agent-sunbringer",
       "playId": "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257"
+    },
+    {
+      "members": "agent-koleda|agent-robin|agent-sunbringer",
+      "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e"
+    },
+    {
+      "members": "agent-rina|agent-robin|agent-sunbringer",
+      "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c"
+    },
+    {
+      "members": "agent-robin|agent-roxy|agent-sunbringer",
+      "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9"
+    },
+    {
+      "members": "agent-robin|agent-sunbringer|agent-trigger",
+      "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8"
     }
   ],
   "reviewedSettlement": {
@@ -23734,7 +23795,7 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2029,
+    "ratedPlays": 2034,
     "physicalInputs": 1847,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
@@ -23893,6 +23954,59 @@
         "fixedActionSha256": "159a46dcd30065794287c35c073610b614c7638ad52c1908907e7cd9daf77544",
         "settlementSha256": "b495558f8ae8a35cc7bc60d935e1c13f641833a23a4e764a866936dc43362416",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
+        "evidence": "c404b9447a92ada1ea264dbb175580a21336fb38971f0a80a892751c29841cf8",
+        "checkedInputSha256": "e9520b42093833cba118027af8eb84a7b05e9a88bb7081b30dbcb89672a89ff6",
+        "operationSelectionSha256": "492e7699af2093ef75b11b4906e20c5bd80f73cd4aa9a40704e782ffa23a6d26",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "dc291891dbbe24d84d0939f4d9dbb7ad528603755f80ded6e517209009f74677",
+        "fixedActionSha256": "ff8dc6fa847a256478128de8cccca56c170f9d4c3c8e4ab97bc2cf0c7769b58f",
+        "settlementSha256": "e47142169f58004d9842a66aefd4e57eb6eaadee27bcd1458c925a0a8025038f",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
+        "evidence": "6442da5cf7381b9187c120ffefc7b642ba4de7c33a8effef644fa5e753d504a6",
+        "checkedInputSha256": "2566cf934569ebda50e0844610bc37dd04e8c265e54ffd48efde00e64ad68373",
+        "operationSelectionSha256": "ae6607de9a44bd9a440301668307ed604b5907dd75b40af09c2a11a21a690901",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "4b9faf07fefef28b30f1d5b33e25158f0992a31e5c20f58240dfcb817ebc03fe",
+        "fixedActionSha256": "f26e3046c7d306f536816a94779da2e992826913a5df2c7cacf3dba0a2ceae00",
+        "settlementSha256": "ac33678b5da7b3c77b9db8368cda3c32b4df7eaef0c0ca1e86dcd7f426b42d4b",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
+        "evidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe",
+        "checkedInputSha256": "a4a540f09cefbafdd7842ea41bf2f4fca6bd339844bd4c7345fc3e9990d0b26f",
+        "operationSelectionSha256": "4fbdf94d5c66d90dbb8bfa3b5eb4b81df0b506cc1b641ba4561a891276b6499f",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "135bfa848b4b5ce9945d92afadcf4c77d0d0701d7f3ca89a0056116ca3623e36",
+        "fixedActionSha256": "29f961d6d3074fc0d96980c19d2fe9ba54964918094fed91c8d185c85dbc3605",
+        "settlementSha256": "f62e87b274d3aea5be02c3e3b33d6158c250bad91a4c9438e1505ef64af2df49",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
+        "evidence": "728d617a31f5d4ba4a9ff9ba678330749e56de9fdfdf104d955e55bf7a0037ed",
+        "checkedInputSha256": "709ce3d99c1e696d49916458fdb6ac28073ba257d89f2d7cf377e4b8abe4365f",
+        "operationSelectionSha256": "95184f0c029742deea0285ab0e2746e2050595a32ae87a6cfc0e5d938bf98160",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "6fe4ff92f8cf9b0f63bbedfe9d33ff9384f6f5c4a67ec039e78c471122a9cb21",
+        "fixedActionSha256": "a04e5945b3c7c866c41757ecfe4d802812d5bf7c43c9b9f3f96a76f06a280626",
+        "settlementSha256": "728402811c679bdcc073ebef556b84b8ac40a024036fa189b6b9acf9bfe3996b",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
+        "evidence": "c018190e2eb33bd6c58e26e85d437d62b1e65dd185c18b08824afe34d13506f3",
+        "checkedInputSha256": "c018190e2eb33bd6c58e26e85d437d62b1e65dd185c18b08824afe34d13506f3",
+        "physicalBuildSha256": "69e1fd6c031e2a29df59dfbad5686a95cfd2be5011b676adcb3d2e7729929756",
+        "fixedActionSha256": "89838e438f1dc9910a9fcca335bae56f4b04b5b103f175208dcec4a5f09ede04",
+        "settlementSha256": "6eb3e782dbd657b5483175b8d628608bc1b22a871c3adc87aef51b37e39791b0",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -23948,6 +24062,17 @@
         "physicalBinding": "6e199a17b02285bbe3871e7d",
         "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
       }
-    ]
+    ],
+    "incrementalPhysicalInputs": 5,
+    "sourceReuse": {
+      "contract": "soda-retained-rating-source-review/v1",
+      "receiptSha256": "5d5f6d6570f4ca338952e1c1543860c356e8b214f2e9e6cfd1837e165243c621",
+      "previousCommit": "e45d99398289c51febf0bf1070bf137beb9e2f6a",
+      "previousScoreSha256": "920ea8f56bc2ccd5b7bf7cc6060bb320284b59b09c35fcf1161bef6cd18b1d6e",
+      "archivedRows": 2015,
+      "supplementalRows": 14,
+      "plays": 2029,
+      "teams": 1360
+    }
   }
 }

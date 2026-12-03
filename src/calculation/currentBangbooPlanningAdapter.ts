@@ -3,6 +3,7 @@ import {
   projectCurrentBangbooStats,
 } from '../gameDataPacks/currentBangbooNumericCatalog'
 import { stableContentHash } from '../gameDataPacks/types'
+import { bangbooBaseSkillLevelForStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import { projectCurrentBangbooComposition32 } from './currentBangbooCompositionIdentity'
 import { resolveCurrentBangbooMechanicContract } from './currentBangbooMechanicContracts'
 import {
@@ -45,6 +46,7 @@ export interface EvaluateCurrentBangbooPlanningParameterInput {
 export function evaluateCurrentBangbooPlanningParameter(
   input: EvaluateCurrentBangbooPlanningParameterInput,
 ) {
+  const skillLevel = bangbooBaseSkillLevelForStars(input.stars)
   const composition = projectCurrentBangbooComposition32(input.memberIds)
   const stats = projectCurrentBangbooStats({
     stableId: input.stableId,
@@ -68,7 +70,7 @@ export function evaluateCurrentBangbooPlanningParameter(
     stableId: input.stableId,
     bangbooLevel: 60,
     ascensionLevelCap: 60,
-    skillLevel: 10,
+    skillLevel: skillLevel ?? 0,
     additionalAbilityLevel: input.stars,
     composition,
     flags: input.eventFlags ?? {},
@@ -77,6 +79,7 @@ export function evaluateCurrentBangbooPlanningParameter(
     additionalAbilityEnabled: input.additionalAbilityEnabled ?? true,
   })
   const blockers = [
+    ...(skillLevel === null ? ['邦布星级必须为 1–5。'] : []),
     ...(stats.status === 'supported' ? [] : [`邦布 ${input.stableId} 缺少 60 级静态数值。`]),
     ...(mechanic.status === 'unsupported' ? mechanic.blockers : []),
   ]
@@ -296,7 +299,7 @@ export function evaluateCurrentBangbooPlanningParameter(
     stableId: input.stableId,
     level: 60 as const,
     stars: input.stars,
-    skillLevel: 10 as const,
+    skillLevel,
     additionalAbilityLevel: input.stars,
     additionalAbilityEnabled: input.additionalAbilityEnabled ?? true,
     eventFlags: input.eventFlags ?? {},
@@ -326,7 +329,7 @@ export function evaluateCurrentBangbooPlanningParameter(
     declaredObservation: currentBangbooFixedEventObservation,
     blockers: unique(blockers),
     boundary:
-      '星级映射为附加能力 1–5 级；主动技/连携技固定采用60级技能10级、一次主动与一次连携，默认单敌人。概率增益按期望结算；未知事件状态只排除对应额外输出并保留来源基础伤害，组成激活不等于状态常驻。失衡、异常积蓄与回复/护盾/回能等非伤害 outputs 归类在直接伤害目标之外，未计入队伍综合收益；guarantee显式排除，已声明但仍无法表达的事件计划变更继续拒绝。此为固定伤害片段，不是邦布推荐收益排序或完整实战DPS。',
+      '按60级邦布计算一次主动与一次连携，默认单敌人。1–5星对应主动和连携6–10级、额外能力1–5级。概率增益按期望结算，未知触发只保留已确认的基础伤害。失衡、异常积蓄和支援效果单列，整队实战收益需要完整战斗模拟。',
   }
   return { ...core, fingerprint: stableContentHash(core) }
 }

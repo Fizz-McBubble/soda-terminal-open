@@ -11,6 +11,74 @@
   },
   "rows": [
     {
+      "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
+      "memberIds": [
+        "agent-koleda",
+        "agent-robin",
+        "agent-sunbringer"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟均为0影，珂蕾妲2影满潜，三人专属音擎1阶。挽昼五号位火伤。",
+      "opening": "知更鸟开终结转入幕后协奏，让珂蕾妲接战。",
+      "loop": "珂蕾妲有能量时用强化特殊技接炉火强化普攻，挽昼穿插招架并积累愿火。",
+      "burst": "本次180秒轮转有4次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
+      "evidence": {
+        "axisSha256": "ff8dc6fa847a256478128de8cccca56c170f9d4c3c8e4ab97bc2cf0c7769b58f",
+        "policySha256": "492e7699af2093ef75b11b4906e20c5bd80f73cd4aa9a40704e782ffa23a6d26"
+      }
+    },
+    {
+      "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
+      "memberIds": [
+        "agent-rina",
+        "agent-robin",
+        "agent-sunbringer"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟均为0影，丽娜1影满潜，三人专属音擎1阶。挽昼五号位火伤。",
+      "opening": "知更鸟开终结后，丽娜连用两次普通特殊技派出人偶，挽昼接强化特殊技进场。",
+      "loop": "挽昼用招架支援和支援突击推进失衡，丽娜补人偶覆盖挽昼的爆发。",
+      "burst": "本次180秒轮转有2次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
+      "evidence": {
+        "axisSha256": "f26e3046c7d306f536816a94779da2e992826913a5df2c7cacf3dba0a2ceae00",
+        "policySha256": "ae6607de9a44bd9a440301668307ed604b5907dd75b40af09c2a11a21a690901"
+      }
+    },
+    {
+      "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
+      "memberIds": [
+        "agent-robin",
+        "agent-roxy",
+        "agent-sunbringer"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟均为0影，洛克茜1影，三人专属音擎1阶。洛克茜穿星声四件和月光两件。",
+      "opening": "知更鸟开终结后转入幕后。洛克茜有能量时启动自旋，退出自旋后接敬请安息。",
+      "loop": "洛克茜补失衡，挽昼接过站场并储备愿火。",
+      "burst": "本次180秒轮转有2次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
+      "evidence": {
+        "axisSha256": "29f961d6d3074fc0d96980c19d2fe9ba54964918094fed91c8d185c85dbc3605",
+        "policySha256": "4fbdf94d5c66d90dbb8bfa3b5eb4b81df0b506cc1b641ba4561a891276b6499f"
+      }
+    },
+    {
+      "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
+      "memberIds": [
+        "agent-robin",
+        "agent-sunbringer",
+        "agent-trigger"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟均为0影，扳机1影，三人专属音擎1阶。挽昼五号位火伤。",
+      "opening": "知更鸟开终结后转入幕后，扳机进入狙击姿态攒绝意。",
+      "loop": "挽昼命中触发后台协奏狙杀。扳机绝意将尽时回场补充。",
+      "burst": "本次180秒轮转有3次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
+      "evidence": {
+        "axisSha256": "a04e5945b3c7c866c41757ecfe4d802812d5bf7c43c9b9f3f96a76f06a280626",
+        "policySha256": "95184f0c029742deea0285ab0e2746e2050595a32ae87a6cfc0e5d938bf98160"
+      }
+    },
+    {
       "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
       "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
@@ -106,6 +174,21 @@
       "evidence": {
         "axisSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
         "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
+      "memberIds": ["agent-jane", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-jane",
+      "condition": "简2影满潜、薇薇安2影满潜、柚叶2影，三人专属音擎1阶。",
+      "opening": "薇薇安四段普攻接「悬落」准备护羽，切柚叶打完普攻，再用薇薇安「堇花悼亡」触发落羽。",
+      "handoff": "简入场打完整普攻。随后薇薇安用「悬落」补护羽，柚叶用强化特殊技补增益，再切回简。",
+      "loop": "简负责前台物理异常，薇薇安靠后台落羽积攒以太异常。按护羽和能量补薇薇安悬落、柚叶强化特殊技。",
+      "burst": "简用终结技和强化特殊技打强击。薇薇安与柚叶喧响充足时各自补终结技，推进后续紊乱。",
+      "evidence": {
+        "axisSha256": "89838e438f1dc9910a9fcca335bae56f4b04b5b103f175208dcec4a5f09ede04",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
+        "productionReportSha256": "069cd9d0defc3ce04255bd46634790367d50bf51cc0548aad7e10513f73e422d"
       }
     },
     {

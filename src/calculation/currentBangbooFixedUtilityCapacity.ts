@@ -2,6 +2,7 @@ import { evaluateCurrentBangbooPlanningParameter } from './currentBangbooPlannin
 import type { AdditionalContractDefinition } from './currentBangbooMechanicDefinitions'
 import { projectCurrentBangbooComposition32 } from './currentBangbooCompositionIdentity'
 import { currentBangbooNumericCatalog } from '../gameDataPacks/currentBangbooNumericCatalog'
+import { bangbooBaseSkillLevelForStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import type {
   BangbooComparableSlice,
   BangbooUtilityProjectionInput,
@@ -40,7 +41,7 @@ export function projectBangbooFixedUtilityCapacity(
     currentBangbooNumericCatalog.continuityReview.releaseSource.commit,
     definition,
     compositionKeys.map((key) => [key, composition[key] ?? 0]),
-    [60, 60, 10],
+    [60, 60, bangbooBaseSkillLevelForStars(input.stars)],
     input.eventFlags ?? {},
     input.accumulators ?? {},
     input.enemyCount ?? 1,
@@ -62,7 +63,7 @@ export function projectBangbooFixedUtilityCapacity(
     receiver: 'one_normalized_enemy',
     trigger: 'one_active_and_one_chain',
     isDeterministic: true,
-    deliveryModel: 'level60_skill10_fixed_source_events',
+    deliveryModel: 'level60_star_matched_skill_fixed_source_events',
     capacityBasis: JSON.stringify(result.settledEnemyConditions),
   }
   if (

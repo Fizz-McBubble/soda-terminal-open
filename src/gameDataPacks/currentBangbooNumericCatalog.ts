@@ -203,7 +203,24 @@ export function validateBangbooContinuity32(raw: unknown, review: typeof reviewe
 if (!validateBangbooContinuity32(historicalCatalog, reviewedContinuity))
   throw new Error('Bangboo current 3.2 source continuity binding failed.')
 
-const bangboo34Items = reviewedBangboo34.items.map((item) => itemSchema.parse(item))
+const bangboo34Items = reviewedBangboo34.items.map((item) => {
+  // The 3.4 source stores ratio fields in basis points, including ascension bonuses.
+  const ratios = <T extends { critRate: number; critDamage: number }>(stats: T) => ({
+    ...stats,
+    critRate: stats.critRate / 10_000,
+    critDamage: stats.critDamage / 10_000,
+  })
+  return itemSchema.parse({
+    ...item,
+    stats: {
+      ...ratios(item.stats),
+      penetrationRatio: item.stats.penetrationRatio / 10_000,
+      ascensionByLevelCap: Object.fromEntries(
+        Object.entries(item.stats.ascensionByLevelCap).map(([cap, stats]) => [cap, ratios(stats)]),
+      ),
+    },
+  })
+})
 
 export const currentBangbooNumericCatalog = {
   ...historicalCatalog,
@@ -216,18 +233,17 @@ export const currentBangbooNumericCatalog = {
       : historicalCatalog.items
   },
 }
-const byStableId33 = new Map(
-  historicalCatalog.items.map((item) => [item.stableId, item] as const),
-)
+const byStableId33 = new Map(historicalCatalog.items.map((item) => [item.stableId, item] as const))
 const byStableId34 = new Map([
   ...historicalCatalog.items.map((item) => [item.stableId, item] as const),
   ...bangboo34Items.map((item) => [item.stableId, item] as const),
 ])
 
 export function getCurrentBangbooNumericData(stableId: string) {
-  return (currentGameDataSelection.gameVersion === '3.4' ? byStableId34 : byStableId33).get(
-    stableId,
-  ) ?? null
+  return (
+    (currentGameDataSelection.gameVersion === '3.4' ? byStableId34 : byStableId33).get(stableId) ??
+    null
+  )
 }
 
 export function projectCurrentBangbooStats(input: {

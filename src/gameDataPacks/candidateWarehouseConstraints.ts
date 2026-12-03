@@ -329,7 +329,9 @@ function sourceForReviewedTeamDiscDirection(
       : {}),
     contentHash: direction.source.contentHash,
     licenseBoundary:
-      '米游社原帖的精确队伍条件化候选构筑方向；仅用于本地 candidate 盘套分支，不作为 Formal、精确伤害、最高伤害或自动写入。',
+      direction.source.hashBasis === 'reviewed_claim'
+        ? '来源原文链接及核对后的条件摘要；哈希绑定采用字段。仅用于候选构筑。'
+        : '米游社原帖的精确队伍条件化候选构筑方向；仅用于本地 candidate 盘套分支，不作为 Formal、精确伤害、最高伤害或自动写入。',
     verified: true,
   }
 }
@@ -398,7 +400,9 @@ export function getCandidateWarehouseConstraintForTeam(
     reviewedTeamDirectionId: direction.id,
     reviewedTeamDirectionSource: direction.source,
     reviewedTeamMindscapeByAgentId: direction.effectiveMindscapeByAgentId,
-    ...(direction.source.targetVersion === '3.2' ? { gameVersion: '3.2' as const } : {}),
+    ...(direction.source.targetVersion !== '3.1'
+      ? { gameVersion: direction.source.targetVersion }
+      : {}),
     ...(direction.objective ? { buildObjective: direction.objective } : {}),
     ...(direction.mainStats ? { mainStats: { ...base.mainStats, ...direction.mainStats } } : {}),
     ...(direction.subStatWeights ? { subStatWeights: direction.subStatWeights } : {}),

@@ -120,4 +120,6 @@ export const primaryPurposeByGameId: Readonly<Record<string, BangbooUtilityPurpo
     '54021': 'bangboo_damage',
     '54022': 'energy',
     '54023': 'bangboo_damage',
+    '54024': 'damage_bonus',
+    '54025': 'anomaly',
   })

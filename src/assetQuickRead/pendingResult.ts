@@ -4,8 +4,36 @@ import { assertActiveAccountScope } from '../db/accountScanImportScope'
 import { database, type SodaDatabase } from '../db/databaseCore'
 import { prepareAssetSnapshotExport } from './snapshotRecovery'
 
-const key = 'asset-quick-read-pending-result'
+export const pendingAssetResultKey = 'asset-quick-read-pending-result'
 export type PendingAssetResult = { snapshot: unknown; snapshotSha256: string; savedAt: string }
+
+type StoredPendingAssetResult = PendingAssetResult & { version?: unknown; accountId: string }
+
+function isStoredPendingAssetResult(
+  value: unknown,
+  accountId: string,
+): value is StoredPendingAssetResult {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return (
+    record.format === 'soda-pending-asset-result' &&
+    record.accountId === accountId &&
+    typeof record.snapshotSha256 === 'string' &&
+    /^[a-f0-9]{64}$/i.test(record.snapshotSha256) &&
+    typeof record.savedAt === 'string' &&
+    Number.isFinite(Date.parse(record.savedAt)) &&
+    record.hash === contentHash(record.snapshot) &&
+    prepareAssetSnapshotExport(record.snapshot) !== null
+  )
+}
+
+export function rescopePendingAssetResult(
+  value: unknown,
+  sourceAccountId: string,
+  accountId: string,
+) {
+  return isStoredPendingAssetResult(value, sourceAccountId) ? { ...value, accountId } : value
+}
 
 export async function savePendingAssetResult(
   accountId: string,
@@ -29,7 +57,7 @@ export async function savePendingAssetResult(
   }
   return db.transaction('rw', [db.settings, db.accountPreferences], async () => {
     await assertActiveAccountScope(accountId, db)
-    const scopedId = getScopedId(accountId, key)
+    const scopedId = getScopedId(accountId, pendingAssetResultKey)
     if (replaceOnlyIfCurrent) {
       const existing = await db.accountPreferences.get(scopedId)
       if (
@@ -42,7 +70,7 @@ export async function savePendingAssetResult(
     await db.accountPreferences.put({
       scopedId,
       accountId,
-      key,
+      key: pendingAssetResultKey,
       value,
       updatedAt: value.savedAt,
     })
@@ -56,21 +84,10 @@ export async function readPendingAssetResult(
 ): Promise<PendingAssetResult | null> {
   return db.transaction('r', [db.settings, db.accountPreferences], async () => {
     await assertActiveAccountScope(accountId, db)
-    const stored = await db.accountPreferences.get(getScopedId(accountId, key))
+    const stored = await db.accountPreferences.get(getScopedId(accountId, pendingAssetResultKey))
     if (!stored) return null
-    const value = stored.value as Record<string, unknown> | null
-    if (
-      !value ||
-      value.format !== 'soda-pending-asset-result' ||
-      stored.accountId !== accountId ||
-      value.accountId !== accountId ||
-      typeof value.snapshotSha256 !== 'string' ||
-      !/^[a-f0-9]{64}$/i.test(value.snapshotSha256) ||
-      typeof value.savedAt !== 'string' ||
-      !Number.isFinite(Date.parse(value.savedAt)) ||
-      value.hash !== contentHash(value.snapshot) ||
-      !prepareAssetSnapshotExport(value.snapshot)
-    )
+    const value = stored.value
+    if (stored.accountId !== accountId || !isStoredPendingAssetResult(value, accountId))
       throw new Error('上次读取结果未通过完整性检查，请重新读取或选择已导出的文件。')
     const imported = await db.accountPreferences.get(
       getScopedId(accountId, `asset-quick-read-recovery-${value.snapshotSha256.toLowerCase()}`),
@@ -99,7 +116,7 @@ export async function clearPendingAssetResult(
 ) {
   await db.transaction('rw', [db.settings, db.accountPreferences], async () => {
     await assertActiveAccountScope(accountId, db)
-    const stored = await db.accountPreferences.get(getScopedId(accountId, key))
+    const stored = await db.accountPreferences.get(getScopedId(accountId, pendingAssetResultKey))
     if (
       (stored?.value as Partial<PendingAssetResult> | undefined)?.snapshotSha256 === snapshotSha256
     )

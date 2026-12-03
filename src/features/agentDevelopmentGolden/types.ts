@@ -207,6 +207,15 @@ export type GoldenWorkbenchData = {
       isCurrent?: boolean
     }>
     engineConditions?: readonly string[]
+    teamDiscDirections?: Array<{
+      id: string
+      label: string
+      sourceUrl: string
+      guide: Pick<
+        GoldenWorkbenchData['graduation']['discs'],
+        'sets' | 'mainStats' | 'subStats' | 'directionNote'
+      >
+    }>
     discs: {
       /** Authority-provided reading only, separate from automatic set suggestions. */
       historicalReferences?: readonly string[]

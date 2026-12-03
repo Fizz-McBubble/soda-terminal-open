@@ -1,4 +1,5 @@
 import { database, databaseSchemaVersion, type SodaDatabase } from '../db/databaseCore'
+import { pendingAssetResultKey, rescopePendingAssetResult } from '../assetQuickRead/pendingResult'
 import { preflightAccountBackup, preflightVaultBackup } from './backupPreflight'
 import {
   accountBackupFormat,
@@ -15,6 +16,7 @@ import { exportRosterSnapshot } from './publicRosterSnapshot'
 import { restoreBackupRoster } from './restoreBackupRoster'
 import { saveRestoreRecovery } from './restoreRecovery'
 import {
+  accountDisplayNameMaxLength,
   accountIdSchema,
   getScopedId,
   type AccountDiscEvaluation,
@@ -217,6 +219,10 @@ function rescopeBackupForIndependentRestore(
     ...item,
     accountId,
     scopedId: getScopedId(accountId, item.key),
+    value:
+      item.key === pendingAssetResultKey
+        ? rescopePendingAssetResult(item.value, backup.account.id, accountId)
+        : item.value,
   }))
   return {
     ...backup,
@@ -242,6 +248,17 @@ function rescopeBackupForIndependentRestore(
   }
 }
 
+export function getIndependentRestoreDisplayName(displayName: string) {
+  const suffix = '（恢复副本）'
+  const maxPrefixLength = accountDisplayNameMaxLength - suffix.length
+  let prefix = ''
+  for (const character of displayName.trim()) {
+    if (prefix.length + character.length > maxPrefixLength) break
+    prefix += character
+  }
+  return `${prefix.trimEnd()}${suffix}`
+}
+
 /**
  * Restores a backup whose stable ID is not present locally as an explicitly separate account.
  * This deliberately never matches or overwrites by display name.
@@ -258,9 +275,10 @@ export async function restoreAccountBackupIndependently(
   }
   const accountId = accountIdSchema.parse(options.accountId ?? `account-${crypto.randomUUID()}`)
   const displayName = (
-    options.displayName ?? `${preflight.backup.account.displayName}（恢复副本）`
+    options.displayName ?? getIndependentRestoreDisplayName(preflight.backup.account.displayName)
   ).trim()
-  if (!displayName || displayName.length > 40) throw new Error('恢复副本名称无效。')
+  if (!displayName || displayName.length > accountDisplayNameMaxLength)
+    throw new Error('恢复副本名称无效。')
   const restored = rescopeBackupForIndependentRestore(
     preflight.backup,
     accountId,

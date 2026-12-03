@@ -1,10 +1,10 @@
 import { agentCatalog, currentAgentDirectory, getBangbooName } from '../assault/catalog'
-import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
 import { currentBangbooAgentCompositionKey } from '../calculation/currentBangbooCompositionIdentity'
 import { definitionsByGameId } from '../calculation/currentBangbooMechanicDefinitions'
 import { resolveCurrentBangbooAdditionalActivation } from '../calculation/currentBangbooMechanicContracts'
 import { bangbooBaseSkillLevelForStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import { getCurrentBangbooNumericData } from '../gameDataPacks/currentBangbooNumericCatalog'
+import { getBangbooCatalogSkills } from '../gameDataPacks/currentEncyclopedia'
 import display from '../gameDataPacks/data/current-bangboo-display.3.1.json'
 import { projectCurrentBangbooComposition } from './exhaustiveBangbooScoring'
 import { describeBangbooTeamFit } from './bangbooTeamFit'
@@ -59,11 +59,10 @@ export function describeBangbooConditions(input: {
   const definition = numeric ? definitionsByGameId[numeric.gameId] : undefined
   const text = display.items.find((item) => item.stableId === input.bangbooId)
   const validStars = Number.isInteger(input.stars) && input.stars >= 1 && input.stars <= 5
-  const validTeam =
-    input.memberIds.length === 3 &&
-    new Set(input.memberIds).size === 3 &&
-    input.memberIds.every((id) => getCurrentAgentEventContract(id))
+  const validTeam = input.memberIds.length === 3 && new Set(input.memberIds).size === 3
   const composition = validTeam ? projectCurrentBangbooComposition(input.memberIds) : null
+  const releasedSkills = !text ? getBangbooCatalogSkills(input.bangbooId, input.stars) : []
+  const releasedAdditional = releasedSkills.find((skill) => skill.slot === 'b')?.effects[0]
   const additional = text?.skills
     .find((skill) => skill.slot === 'b')
     ?.levels.find((level) => level.level === input.stars)
@@ -84,6 +83,17 @@ export function describeBangbooConditions(input: {
         },
       ]
     })
+  for (const skill of releasedSkills) {
+    if (skill.slot === 'b') continue
+    const effect = skill.effects[0]
+    if (!effect) continue
+    baseSkills.push({
+      kind: skill.slot === 'a' ? 'active' : 'chain',
+      label: skill.title,
+      name: effect.name,
+      description: effect.description,
+    })
+  }
   const parameterRow = numeric?.skills.find((skill) => skill.role === 'additional_ability')
     ?.levelParams[input.stars - 1]
   const override =
@@ -191,8 +201,16 @@ export function describeBangbooConditions(input: {
               .slice(1)
               .join('时触发：') || additionalDescription,
         }
-      : null,
-    sourceVersion: display.gameVersion,
-    sourceUrl: text?.source.url ?? null,
+      : releasedAdditional
+        ? {
+            name: releasedAdditional.name,
+            description: releasedAdditional.description,
+            effectDescription: releasedAdditional.properties
+              .map(({ label, value }) => `${label} ${value}`)
+              .join('，'),
+          }
+        : null,
+    sourceVersion: releasedSkills.length ? '3.4' : display.gameVersion,
+    sourceUrl: text?.source.url ?? (releasedSkills.length ? (numeric?.source.url ?? null) : null),
   }
 }

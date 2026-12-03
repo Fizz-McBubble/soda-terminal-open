@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -23,7 +23,10 @@ function walk(dir, out = []) {
 
 export function auditVersionHardcoding(root = appRoot) {
   const srcRoot = path.join(root, 'src')
-  const files = walk(srcRoot).map((file) => path.relative(root, file).replaceAll('\\', '/'))
+  const dataScriptsRoot = path.join(root, 'scripts', 'data-upstream')
+  const scanned = walk(srcRoot)
+  if (existsSync(dataScriptsRoot)) walk(dataScriptsRoot, scanned)
+  const files = scanned.map((file) => path.relative(root, file).replaceAll('\\', '/'))
   const forbiddenFutureVersionFiles = []
   const legacyVersionSuffixedFiles = []
 
@@ -39,7 +42,7 @@ export function auditVersionHardcoding(root = appRoot) {
   return {
     ok: forbiddenFutureVersionFiles.length === 0,
     policy:
-      'Starting from 3.4, version-suffixed source filenames are prohibited; register data in src/gameDataPacks/active/.',
+      'Version-suffixed source filenames for 3.4 and later are prohibited in src/ and scripts/data-upstream/. Register data in src/gameDataPacks/active/.',
     forbiddenFutureVersionFiles,
     legacyVersionSuffixedCount: legacyVersionSuffixedFiles.length,
     totalScannedFiles: files.length,

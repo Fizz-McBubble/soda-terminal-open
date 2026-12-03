@@ -9,6 +9,7 @@ import { isN2AcceptanceRecoveryAvailable } from '../accounts/acceptanceAccountRe
 import {
   createAccountBackup,
   getAccountBackupFilename,
+  getIndependentRestoreDisplayName,
   preflightAccountBackupAgainstDatabase,
   restoreAccountBackup,
   restoreAccountBackupIndependently,
@@ -350,7 +351,7 @@ export function AssetCenterPage() {
       identity: preflight.identity,
       archived: backup.account.status === 'archived',
       replacementNotice: preflight.conflicts.join(' '),
-      restoreDisplayName: `${backup.account.displayName}（恢复副本）`,
+      restoreDisplayName: getIndependentRestoreDisplayName(backup.account.displayName),
     }
   }
 
@@ -464,6 +465,7 @@ export function AssetCenterPage() {
               defaultAgentSelection(propsData.roster, propsData.lastSelectedAgentId) ??
               undefined,
             wengines: searchParams.get('selected') ?? undefined,
+          bangboos: searchParams.get('selected') ?? undefined,
           }}
           message={message.text}
           onNavigate={(tab) => navigate(tab === 'account' ? '/assets/account' : `/assets/${tab}`)}

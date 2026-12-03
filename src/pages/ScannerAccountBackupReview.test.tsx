@@ -6,7 +6,8 @@ const mocks = vi.hoisted(() => ({ recognize: vi.fn(), restore: vi.fn(), independ
 vi.mock('../accounts/accountBackupRecognition', () => ({
   recognizeAccountBackupFile: mocks.recognize,
 }))
-vi.mock('../accounts/backup', () => ({
+vi.mock(import('../accounts/backup'), async (importOriginal) => ({
+  ...(await importOriginal()),
   restoreAccountBackup: mocks.restore,
   restoreAccountBackupIndependently: mocks.independent,
 }))

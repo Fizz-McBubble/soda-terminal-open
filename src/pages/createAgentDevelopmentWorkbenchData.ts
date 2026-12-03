@@ -29,6 +29,12 @@ import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatD
 import { resolveWEngine } from '../decision/wEngineResolver'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
+import { getCandidateStatLabels } from '../application/publicCandidateLabels'
+import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
+import {
+  resolveReviewedTeamDiscDirections,
+  reviewedTeamDiscDirections,
+} from '../gameDataPacks/reviewedTeamDiscConditions'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
 import {
   createAgentDevelopmentDecisionGuide,
@@ -210,6 +216,42 @@ export function createAgentDevelopmentWorkbenchData({
     ) ?? []),
   ]
   const historicalDiscReferences = equipment?.historicalDiscReferences ?? []
+  const teamDiscDirections = reviewedTeamDiscDirections.flatMap((direction) => {
+    if (direction.agentId !== agentId) return []
+    return direction.exactMemberSets.flatMap((memberIds) => {
+      const condition = {
+        memberIds,
+        agentStateById: { [agentId]: agent },
+        selectedDirectionIdByAgentId: { [agentId]: direction.id },
+      }
+      const [matched] = resolveReviewedTeamDiscDirections(agentId, condition)
+      if (!matched) return []
+      const constraint = getCandidateWarehouseConstraintForTeam(agentId, condition)
+      if (!constraint || constraint.reviewedTeamDirectionId !== matched.id) return []
+      const sets = candidateDiscRecommendations([matched.setPlan], constraint)
+      if (!sets.length) return []
+      return [
+        {
+          id: `${matched.id}:${memberIds.join('|')}`,
+          label: memberIds.map(getAgentName).join(' · '),
+          sourceUrl: matched.source.url,
+          guide: {
+            sets,
+            directionNote: matched.boundary,
+            mainStats: (['4', '5', '6'] as const).flatMap((slot) => {
+              const stats = getCandidateStatLabels(constraint.mainStats[slot] ?? [], '主词条')
+              return stats.length ? [{ slot: `${slot}号位`, value: stats.join(' / ') }] : []
+            }),
+            subStats:
+              getCandidateStatLabels(
+                [...(constraint.reviewedSubStatCandidates ?? [])],
+                '副词条',
+              ).join('、') || visibleSubStats,
+          },
+        },
+      ]
+    })
+  })
   const discSetConditions = equipment?.discSetConditions ?? []
   const presentedConditions = presentAgentDevelopmentGraduationConditions({
     panelConditions: [
@@ -296,6 +338,7 @@ export function createAgentDevelopmentWorkbenchData({
       teams: displayedGraduationTeams,
       engines: graduationEngines,
       engineConditions: presentedConditions.engineConditions,
+      teamDiscDirections,
       discs: {
         sets: graduationDiscSets,
         historicalReferences: historicalDiscReferences,

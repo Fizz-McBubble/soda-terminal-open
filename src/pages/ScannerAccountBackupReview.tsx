@@ -2,7 +2,11 @@ import { playerErrorMessage } from '../application/playerErrorMessage'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { DataCenterFileRecognition } from '../accounts/dataCenter'
 import { recognizeAccountBackupFile } from '../accounts/accountBackupRecognition'
-import { restoreAccountBackup, restoreAccountBackupIndependently } from '../accounts/backup'
+import {
+  getIndependentRestoreDisplayName,
+  restoreAccountBackup,
+  restoreAccountBackupIndependently,
+} from '../accounts/backup'
 import { useAppHealth } from '../appHealthContext'
 import { publicScannerDriveDiscData } from '../application/publicScannerCatalog'
 import { DataCenterRestoreConfirmationDialog } from '../components/dataCenter/DataCenterRestoreConfirmationDialog'
@@ -96,7 +100,9 @@ export function ScannerAccountBackupReview({
             `${recognition.errors.join('；') || '单账户备份预检失败。'} 请重新导出完整备份后选择文件。`,
           )
         }
-        setDisplayName(`${recognition.targetAccountName ?? '玩家账户'}（恢复副本）`)
+        setDisplayName(
+          getIndependentRestoreDisplayName(recognition.targetAccountName ?? '玩家账户'),
+        )
         setReview({ file, scopeKey, state: 'ready', recognition, message: '' })
         callbacks.current.onStateChange?.('ready')
         headingRef.current?.focus()

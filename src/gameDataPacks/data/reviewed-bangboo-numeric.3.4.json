@@ -84,9 +84,7 @@
             "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒",
             "{Skill:5402401, Prop:1001}|{Skill:5402401, Prop:1002}|25秒"
           ],
-          "paramRefs": [
-            "5402401"
-          ],
+          "paramRefs": ["5402401"],
           "semanticSha256": "8040A4398F1811BFE80C31F0B1B030B2307BFA5E66EA15E819B7357284F4DAEE"
         },
         {
@@ -94,13 +92,7 @@
           "role": "additional_ability",
           "name": "不坠旌旗",
           "levelCount": 5,
-          "levelParams": [
-            "2.5%|30%",
-            "3%|37.5%",
-            "3.5%|45%",
-            "4%|52.5%",
-            "5%|60%"
-          ],
+          "levelParams": ["2.5%|30%", "3%|37.5%", "3.5%|45%", "4%|52.5%", "5%|60%"],
           "paramRefs": [],
           "semanticSha256": "03EF692724F72DF772489ED84009BB3F274CB358B3D32E261043BB08A1ED0223"
         },
@@ -121,17 +113,26 @@
             "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}",
             "{Skill:5402402, Prop:1001}|{Skill:5402402, Prop:1002}"
           ],
-          "paramRefs": [
-            "5402402"
-          ],
+          "paramRefs": ["5402402"],
           "semanticSha256": "4EF3940157EA4AEC6A157393667A77920B5083412BF1D5CB5F9DED5BB1B9CB16"
         }
       ],
       "skillProps": [
         {
           "skillId": "5402401",
-          "elementAccumulationValue": 0,
-          "properties": []
+          "elementAccumulationValue": 37500,
+          "properties": [
+            { "key": "1001", "main": 80000, "growth": 8000, "format": "%" },
+            { "key": "1002", "main": 29300, "growth": 2930, "format": "%" }
+          ]
+        },
+        {
+          "skillId": "5402402",
+          "elementAccumulationValue": 46300,
+          "properties": [
+            { "key": "1001", "main": 107900, "growth": 10790, "format": "%" },
+            { "key": "1002", "main": 15400, "growth": 1540, "format": "%" }
+          ]
         }
       ],
       "source": {
@@ -222,9 +223,7 @@
             "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒",
             "{Skill:5402501, Prop:1001}|{Skill:5402501, Prop:1002}|24秒"
           ],
-          "paramRefs": [
-            "5402501"
-          ],
+          "paramRefs": ["5402501"],
           "semanticSha256": "F23D5D47E903E8AC6673814D3E8E99D503629FE336E99647AE29489D06F9B42E"
         },
         {
@@ -232,13 +231,7 @@
           "role": "additional_ability",
           "name": "大分析师",
           "levelCount": 5,
-          "levelParams": [
-            "1%|40%",
-            "1.2%|50%",
-            "1.4%|60%",
-            "1.6%|70%",
-            "2%|80%"
-          ],
+          "levelParams": ["1%|40%", "1.2%|50%", "1.4%|60%", "1.6%|70%", "2%|80%"],
           "paramRefs": [],
           "semanticSha256": "CE69D8590E40FF26E8F974858F53A1EB1D486605C4558D4B3A80F09537CE66B7"
         },
@@ -259,17 +252,26 @@
             "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}",
             "{Skill:5402502, Prop:1001}|{Skill:5402502, Prop:1002}"
           ],
-          "paramRefs": [
-            "5402502"
-          ],
+          "paramRefs": ["5402502"],
           "semanticSha256": "497CDDB26B1A12D6EEDBBDEB5988E9D17CC39DC3F51AEE3B554E92F4B01CE453"
         }
       ],
       "skillProps": [
         {
           "skillId": "5402501",
-          "elementAccumulationValue": 0,
-          "properties": []
+          "elementAccumulationValue": 36000,
+          "properties": [
+            { "key": "1001", "main": 48000, "growth": 4800, "format": "%" },
+            { "key": "1002", "main": 28100, "growth": 2810, "format": "%" }
+          ]
+        },
+        {
+          "skillId": "5402502",
+          "elementAccumulationValue": 38000,
+          "properties": [
+            { "key": "1001", "main": 88700, "growth": 8870, "format": "%" },
+            { "key": "1002", "main": 12700, "growth": 1270, "format": "%" }
+          ]
         }
       ],
       "source": {

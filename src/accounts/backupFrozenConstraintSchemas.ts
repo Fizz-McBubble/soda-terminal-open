@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { statKeySchema } from '../domain/schemas'
 import { targetPanelMetricKeys } from '../gameDataPacks/targetPanelSemantics'
+import { candidateWarehouseSupportedVersions } from '../gameDataPacks/candidateWarehouseConstraintTypes'
 
 const portfolioBuildSourceSchema = z
   .object({
@@ -64,7 +65,7 @@ export const portfolioConstraintSchema = z
   .object({
     agentId: z.string().min(1),
     agentName: z.string().min(1),
-    gameVersion: z.enum(['3.0', '3.1', '3.2']),
+    gameVersion: z.enum(candidateWarehouseSupportedVersions),
     status: z.enum(['candidate', 'missing']),
     setPlanReadiness: z.discriminatedUnion('status', [
       z
@@ -134,11 +135,12 @@ export const portfolioConstraintSchema = z
         postId: z.string().min(1),
         url: z.string().url(),
         contentHash: z.string().min(1),
-        bodyHash: z.string().min(1),
+        bodyHash: z.string().min(1).optional(),
+        hashBasis: z.literal('reviewed_claim').optional(),
         sourceVersion: z.string().nullable(),
-        targetVersion: z.enum(['3.1', '3.2']),
+        targetVersion: z.enum(['3.1', '3.2', '3.4']),
         authorVersion: z.string().optional(),
-        localReviewVersion: z.literal('3.2').optional(),
+        localReviewVersion: z.enum(['3.2', '3.4']).optional(),
         localReviewedAt: z.string().optional(),
         localReviewScope: z.string().optional(),
         locator: z
@@ -161,6 +163,7 @@ export const portfolioConstraintSchema = z
           .optional(),
       })
       .strict()
+      .refine((source) => source.bodyHash !== undefined || source.hashBasis === 'reviewed_claim')
       .optional(),
     guidanceApplicability: z
       .array(

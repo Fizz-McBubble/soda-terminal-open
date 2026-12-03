@@ -6,6 +6,7 @@ import {
   recognizeDataCenterFile,
 } from '../../accounts/dataCenter'
 import {
+  getIndependentRestoreDisplayName,
   restoreAccountBackup,
   restoreAccountBackupIndependently,
   restoreVaultBackup,
@@ -159,7 +160,9 @@ export function useDataCenterFileOperations({
         }
       } else if (recognition.kind === 'account_backup') {
         const identity = recognition.backupPreflight.identity
-        setRestoreDisplayName(`${recognition.targetAccountName ?? '玩家账户'}（恢复副本）`)
+        setRestoreDisplayName(
+          getIndependentRestoreDisplayName(recognition.targetAccountName ?? '玩家账户'),
+        )
         setRestoreConfirmation(identity === 'same_name_different_id' ? 'independent' : 'replace')
       } else if (recognition.kind === 'vault_backup') {
         const fresh = await preflightVaultBackupAgainstDatabase(recognition.input)

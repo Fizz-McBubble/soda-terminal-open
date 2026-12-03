@@ -44,7 +44,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
       ? (discSearch.get('selected') ?? undefined)
       : undefined)
   const incomingCatalogId =
-    (kind === 'agents' || kind === 'wengines') &&
+    kind !== 'discs' &&
     (!discSearch.has('account') || discSearch.get('account') === props.accountId)
       ? (discSearch.get('selected') ?? undefined)
       : undefined
