@@ -3,7 +3,7 @@ import type { DriveDisc } from '../domain/schemas'
 import { resolveRecordedAscension } from '../gameDataPacks/panel/wEngineGrowth'
 import { hasCurrentWEngineProgression } from '../decision/wEngineResolver'
 import { projectOutOfCombatMenuPanel, type PanelResult } from '../calculation/outOfCombatPanel'
-import { getAgentEncyclopedia } from '../gameDataPacks/currentEncyclopedia'
+import { reviewedSharpEnergyPanel34 } from '../gameDataPacks/reviewedDevelopmentFacts34'
 import {
   getGraduationCandidateProfile,
   type RuntimeGraduationCandidateProfile,
@@ -179,18 +179,18 @@ export function createAgentDevelopmentPanelProjection(input: {
     },
     discs,
   })
-  const encyclopedia = getAgentEncyclopedia(input.agent.agentId)
-  if (result.status === 'ok' && encyclopedia?.specialty === 'armorer') {
+  const reviewedResource = reviewedSharpEnergyPanel34(input.agent.agentId)
+  if (result.status === 'ok' && reviewedResource) {
     // Intrinsic resource caps and passive rates are independent of the loadout.
     for (const key of ['sharpEnergyRegen', 'maxSharpEnergy'] as const) {
-      const value = encyclopedia.baseStats60[key]
-      if (result.values[key] !== undefined || value === undefined || value <= 0) continue
+      if (result.values[key] !== undefined) continue
+      const value = reviewedResource.values[key]
       result.values[key] = value
       result.trace.push({
         key,
         value,
         operation: 'base',
-        source: `nanoka:${encyclopedia.gameId}@${encyclopedia.source.sha256}#${key}`,
+        source: `${reviewedResource.source.id}@${reviewedResource.source.contentHash}#${key}`,
       })
     }
   }

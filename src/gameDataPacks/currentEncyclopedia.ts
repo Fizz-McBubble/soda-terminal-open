@@ -21,8 +21,6 @@ type Property = {
 type Effect = { name: string; description: string; properties: Property[]; potentialIds?: number[] }
 type Agent = {
   stableId: string
-  gameId: string
-  source: { version: string; sha256: string }
   fullName: string
   faction: string
   attribute: string

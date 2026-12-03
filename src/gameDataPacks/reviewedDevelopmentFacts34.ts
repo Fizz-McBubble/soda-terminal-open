@@ -4,7 +4,6 @@ import phoenix from './data/reviewed-phoenix-build-guidance.3.3.json'
 import { reviewedRemielleBuildReference33 } from './reviewedRemielleBuildReference33'
 import { severianSignatureCritCondition } from './severianPlayerConditions33'
 import type { skillLabels } from '../pages/agentDevelopmentSkillPriority'
-import { getAgentEncyclopedia } from './currentEncyclopedia'
 import { currentVersionProjection } from './currentVersionProjection'
 
 type Skill = keyof typeof skillLabels
@@ -26,27 +25,36 @@ const skillPriorities = {
   'agent-severian': [['core', 'basic'], ['chain', 'special', 'assist'], ['dodge']],
 } satisfies Record<string, Skill[][]>
 
-const reviewedSourceSha256 = {
-  'agent-ju-fufu': '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b',
-  'agent-vivian': 'cb719ebb6e4dfc896267f89011d52e8afef42911c20654496e69937e3ade8eec',
-  'agent-phoenix': '196a1a4645c965fb2edd24152a58df017dbdb5f6fdd975094cfcc7315354ac1a',
-  'agent-severian': '479444e00be90c36835cd3a16e047849ad624680831798193a9d4b6a191dc963',
-  'agent-remielle': 'cebe990fbe0b36fb25d09f86b2240f8d8db3ea77e2fecbbca897dcb56fe0aa7e',
-} satisfies Record<string, string>
+// Minimal reviewed facts available to both distributors. Raw character archives stay private.
+const reviewedSources = {
+  'agent-ju-fufu': [1391, '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b'],
+  'agent-vivian': [1331, 'cb719ebb6e4dfc896267f89011d52e8afef42911c20654496e69937e3ade8eec'],
+  'agent-phoenix': [1641, '196a1a4645c965fb2edd24152a58df017dbdb5f6fdd975094cfcc7315354ac1a'],
+  'agent-severian': [1631, '479444e00be90c36835cd3a16e047849ad624680831798193a9d4b6a191dc963'],
+  'agent-remielle': [1581, 'cebe990fbe0b36fb25d09f86b2240f8d8db3ea77e2fecbbca897dcb56fe0aa7e'],
+  'agent-sunbringer': [1601, '59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1'],
+} satisfies Record<string, [number, string]>
 
 export function reviewedDevelopmentSource34(agentId: string) {
   if (currentVersionProjection.gameVersion !== '3.4') return undefined
-  const agent = getAgentEncyclopedia(agentId)
-  const sha256 = reviewedSourceSha256[agentId as keyof typeof reviewedSourceSha256]
-  if (!agent || !sha256 || agent.source.version !== '3.4' || agent.source.sha256 !== sha256)
-    return undefined
+  const source = reviewedSources[agentId as keyof typeof reviewedSources]
+  if (!source) return undefined
+  const [gameId, sha256] = source
   return {
-    id: `nanoka-3.4-character-${agent.gameId}:development`,
+    id: `nanoka-3.4-character-${gameId}:development`,
+    gameId,
     sourceVersion: '3.4',
     evaluatedForVersion: '3.4',
     checkedAt: '2026-12-03',
     contentHash: sha256,
   }
+}
+
+export function reviewedSharpEnergyPanel34(agentId: string) {
+  if (agentId !== 'agent-sunbringer') return undefined
+  const source = reviewedDevelopmentSource34(agentId)
+  if (!source) return undefined
+  return { source, values: { sharpEnergyRegen: 1.5, maxSharpEnergy: 120 } }
 }
 
 export function getReviewedDevelopmentSkillGroups34(agentId: string): Skill[][] | undefined {
