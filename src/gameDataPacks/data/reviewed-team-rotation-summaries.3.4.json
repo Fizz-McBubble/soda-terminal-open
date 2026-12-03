@@ -107,6 +107,36 @@
         "axisSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
         "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
       }
+    },
+    {
+      "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影潜能0，三人均精1专武。",
+      "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
+      "handoff": "耀嘉音开终结后，下两次快速支援改为连携。第一段由伊芙琳接，第二段由橘福福接。",
+      "loop": "伊芙琳站场攒燎索，橘福福用后台「虎威」推进失衡。威风和能量就绪时，回场接「下山猛虎」与「虎釜震煞」。",
+      "burst": "失衡后按实际提示接自然连携。让伊芙琳的燎索连携和终结技落在耀嘉音的增益及橘福福的虎啸窗口内。",
+      "evidence": {
+        "axisSha256": "159fac8b3989a942de5bfcc12d6e3222378b573cf66b0bde41bda5e87b385d3a",
+        "policySha256": "fd6260dd38dd99243739b68abd22c6ae6a5d307d3409fa9635dd32a0b52a7b64",
+        "draftSha256": "e11ab35e9fa93ba1b082253d0b691020502f83c2133790aaafa86249608a9ad2"
+      }
+    },
+    {
+      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影满潜，三人均精1专武。",
+      "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
+      "handoff": "耀嘉音开终结后，下两次快速支援改为连携。第一段由伊芙琳接，第二段由橘福福接。",
+      "loop": "伊芙琳站场攒燎索，橘福福用后台「虎威」推进失衡。威风和能量就绪时，回场接「下山猛虎」与「虎釜震煞」。",
+      "burst": "失衡后按实际提示接自然连携。让伊芙琳的燎索连携和终结技落在耀嘉音的增益及橘福福的虎啸窗口内。",
+      "evidence": {
+        "axisSha256": "99c7dc25e7dd4b93865322ebab603c5973b2eb79621b5a419d4f120364dd7db9",
+        "policySha256": "fd6260dd38dd99243739b68abd22c6ae6a5d307d3409fa9635dd32a0b52a7b64",
+        "draftSha256": "d81834ccda3818048beb797bc2d8b08b91411d50fde0c0a91552d372d8bce9e6"
+      }
     }
   ]
 }

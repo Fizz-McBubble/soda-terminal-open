@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261203-team-rating-astra-calibration',
+    date: '2026-12-03',
+    title: '3.4 队伍评级与手法校准',
+    scope: '队伍配装',
+    changes: [
+      '同配装下，伊芙琳／橘福福／耀嘉音在潜能 0 时为 B+61，满潜为 B+65。队伍推荐采用满潜打法作为成型参考。',
+      '输出手法补充耀嘉音终结后的两次支援转连携。伊芙琳接第一段，橘福福接第二段。',
+    ],
+  },
+  {
     id: '20261203-development-and-potential-34',
     date: '2026-12-03',
     title: '3.4 养成、锋御配队与满潜手法',

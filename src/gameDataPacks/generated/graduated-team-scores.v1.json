@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "algorithmSourceHash": "2c3c672dfc27e54265a5601c65d780e08127a2e629a67ff14fe2dc20befca33c",
-  "ratingSourceHash": "c656cf034fe443b269ac1fcad7f32d2de2eb4868292cbee351f32fc097efeaf4",
+  "ratingSourceHash": "ba21b72b9214eea22c61c175a0b665e594b9f6ed3c495ede4af97a5bf6debd06",
   "gameVersion": "3.4",
   "catalogHash": "fnv1a-1ee26876",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
@@ -2879,11 +2879,11 @@
     {
       "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
       "members": "agent-astra|agent-evelyn|agent-ju-fufu",
+      "evidence": "9e1f2e97b8f61f1b9139df7d44b46d26b64f6b0bf33664871cc5905c92e3960c",
+      "ratingBasis": "standardized_theory",
+      "score": 61,
       "band": "B+",
-      "score": 64,
-      "group": 36239457,
-      "evidence": "7257fcedc88944dad8af621c74a35b7bc74ea4c31e3463d7fe32203364512dea",
-      "ratingBasis": "standardized_theory"
+      "group": 39269534
     },
     {
       "playId": "sha256:99ca01cf4adca2ae60bb53fac1edd03fa6a6b61520d1c6e9feff994c61eec722",
@@ -18256,6 +18256,15 @@
       "score": 82,
       "band": "A+",
       "group": 17555474
+    },
+    {
+      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
+      "members": "agent-astra|agent-evelyn|agent-ju-fufu",
+      "evidence": "117c3d18fbb3dffa9b5e8533e65f313418a5872f3eb84455ee268952e8130675",
+      "ratingBasis": "standardized_theory",
+      "score": 65,
+      "band": "B+",
+      "group": 34666443
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -19036,7 +19045,7 @@
     },
     {
       "members": "agent-astra|agent-evelyn|agent-ju-fufu",
-      "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa"
+      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5"
     },
     {
       "members": "agent-aria|agent-nangong|agent-remielle",
@@ -23716,8 +23725,8 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2027,
-    "physicalInputs": 1844,
+    "ratedPlays": 2028,
+    "physicalInputs": 1845,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
     "supplementalOperations": [
@@ -23798,6 +23807,28 @@
         "fixedActionSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
         "settlementSha256": "2f676d6b09c4aa25f5e434b37d6ec5507ca09685b87d801eddce9c3883a43b4e",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
+        "evidence": "9e1f2e97b8f61f1b9139df7d44b46d26b64f6b0bf33664871cc5905c92e3960c",
+        "checkedInputSha256": "f2c54bb05e43a8b43cca6755f042f329f4394a34c285a102211044819db67b1c",
+        "operationSelectionSha256": "632f150e9e4ddd064fe81d276b5972ced81798b3fb7c8130b3c6d2d435caa444",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "d039424413220f60c700a74379ac3184d2efef8d0c95f730932480edea9da271",
+        "fixedActionSha256": "2d02f0190521ab189da84db6371b93ee184c892d8d75133b52c2ab91e8566607",
+        "settlementSha256": "268c2368649d6842cf37b59581655f82f1203791c03cec84f079befdc7e4a974",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
+        "evidence": "117c3d18fbb3dffa9b5e8533e65f313418a5872f3eb84455ee268952e8130675",
+        "checkedInputSha256": "3ab0995ff49623138ecf11a3f49178c74f81a90e3e2ca698683d115eba25c7cb",
+        "operationSelectionSha256": "632f150e9e4ddd064fe81d276b5972ced81798b3fb7c8130b3c6d2d435caa444",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "9f0591d417b4773b5b782f377a613a6318db4527572a3e70eace26f24a21a101",
+        "fixedActionSha256": "61a59184bbafc785d3f7977dd442828b94f480f4b6bbe7f4b839e1101e14ac66",
+        "settlementSha256": "1259e8970f5766dd9c5e014438e326154bedfa5bff05520ead14dd7868b95219",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -23812,11 +23843,18 @@
         "archivedEvidence": "082460e75248d41bada3ce7b920c50ec7f02f5b36f4774787b61e0713cb5d412",
         "replacementEvidence": "000c1752976a9f49e78e486e9576464f20e9748002ca4e64e749632a67efc7af",
         "physicalBinding": "9828d350212ef64ca848d899"
+      },
+      {
+        "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
+        "archivedEvidence": "7257fcedc88944dad8af621c74a35b7bc74ea4c31e3463d7fe32203364512dea",
+        "replacementEvidence": "9e1f2e97b8f61f1b9139df7d44b46d26b64f6b0bf33664871cc5905c92e3960c",
+        "physicalBinding": "c15a50e4e9ff7da79ca69fc4"
       }
     ],
     "supersededArchivePhysicalBindings": [
       "077cbff73e8b2da7258a53f2",
-      "9828d350212ef64ca848d899"
+      "9828d350212ef64ca848d899",
+      "c15a50e4e9ff7da79ca69fc4"
     ]
   }
 }
