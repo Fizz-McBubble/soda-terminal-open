@@ -29,6 +29,7 @@ import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatD
 import { resolveWEngine } from '../decision/wEngineResolver'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
+import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
 import {
   createAgentDevelopmentDecisionGuide,
   createAgentDevelopmentPanelFacts,
@@ -150,6 +151,7 @@ export function createAgentDevelopmentWorkbenchData({
       ?.map((owner) => ({ agentId: owner, name: getAgentName(owner) }))
   }
   const graduationPanel = routeProjection?.graduationPanel ?? []
+  const sunbringerGuide = reviewedSunbringerGraduationGuide(agentId)
   const {
     targets: sourcedSkillTargets,
     priority: skillPriority,
@@ -186,6 +188,13 @@ export function createAgentDevelopmentWorkbenchData({
       name: formatDevelopmentEntityText(engine.name),
       bonus: formatDevelopmentEntityText(engine.bonus),
     }))
+  if (sunbringerGuide) {
+    graduationEngines.push(
+      ...sunbringerGuide.engineAlternatives
+        .filter((option) => !graduationEngines.some((engine) => engine.name === option.name))
+        .map((option) => ({ ...option, isCurrent: currentEngineId === option.visual?.entityId })),
+    )
+  }
   const sourceDiscSets = routeProjection?.setRecommendations ?? []
   const workbenchDiscReference = sourceDiscSets.length
     ? getReviewedWorkbenchDiscReference33(agentId, equipment?.potential ?? agent.potentialImage)
@@ -206,6 +215,7 @@ export function createAgentDevelopmentWorkbenchData({
     panelConditions: [
       ...new Set([
         ...(targetPanel?.conditions ?? []),
+        ...(sunbringerGuide?.conditions ?? []),
         ...(workbench?.slices.currentPanel.facts
           .filter((fact) => graduationPanel.some((target) => target.name === fact.label))
           .flatMap((fact) => fact.targetConditions ?? []) ?? []),
@@ -278,8 +288,9 @@ export function createAgentDevelopmentWorkbenchData({
       skillPriorityGroups: skillPriorityGroups.map((group) =>
         group.map((key) => recommendationSkills.find((skill) => skill.key === key)?.label ?? key),
       ),
-      panel: graduationPanel,
-      panelDirection: graduationPanel.length ? undefined : visibleSubStats || undefined,
+      panel: sunbringerGuide?.panel ?? graduationPanel,
+      panelDirection:
+        graduationPanel.length || sunbringerGuide ? undefined : visibleSubStats || undefined,
       panelConditions: workbenchPanelConditionPresentation(presentedConditions.panelConditions),
       panelSourceNotes,
       teams: displayedGraduationTeams,
@@ -296,7 +307,12 @@ export function createAgentDevelopmentWorkbenchData({
           : undefined,
         unavailableReason: undefined,
         mainStats,
-        mainStatAlternatives: equipment?.graduationDisplay.mainStatAlternatives,
+        mainStatAlternatives: sunbringerGuide
+          ? [
+              ...(equipment?.graduationDisplay.mainStatAlternatives ?? []),
+              ...sunbringerGuide.mainStatAlternatives,
+            ]
+          : equipment?.graduationDisplay.mainStatAlternatives,
         subStats: visibleSubStats,
       },
     },
@@ -311,7 +327,7 @@ export function createAgentDevelopmentWorkbenchData({
       engines: graduationEngines,
       discSets: graduationDiscSets,
       teamCount: displayedGraduationTeams.length,
-      panelCount: graduationPanel.length,
+      panelCount: (sunbringerGuide?.panel ?? graduationPanel).length,
       gaps: equipment?.graduationDisplay.gaps ?? [],
       sources: equipment?.graduationDisplay.sources ?? [],
       constraintSources: equipment?.graduationDisplay.constraintSources ?? [],
