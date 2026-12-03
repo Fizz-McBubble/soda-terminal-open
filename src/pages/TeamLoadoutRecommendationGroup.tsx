@@ -80,6 +80,7 @@ export const TeamGroup = memo(function TeamGroup({
               <p>
                 当前推荐列出已拥有成员能组成的队伍。评级和分数反映所选打法在毕业配置下的表现。
               </p>
+              <p>潜能角色的新评级默认按满潜计算。</p>
               <p>评级从高到低为 {graduatedTeamRatingBands.join("、")}。</p>
               <p>
                 同档队伍在相同毕业条件下也有先后。只有档位或区间时，可按关卡增益、敌人和手法选队。

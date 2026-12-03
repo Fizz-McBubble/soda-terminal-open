@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "algorithmSourceHash": "2c3c672dfc27e54265a5601c65d780e08127a2e629a67ff14fe2dc20befca33c",
-  "ratingSourceHash": "ba21b72b9214eea22c61c175a0b665e594b9f6ed3c495ede4af97a5bf6debd06",
+  "ratingSourceHash": "7707753d8164041a421e5ec1b47ebf9b5a76407afb2ed596a5b10270ed80a6e9",
   "gameVersion": "3.4",
   "catalogHash": "fnv1a-1ee26876",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
@@ -197,11 +197,11 @@
     {
       "playId": "sha256:e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603",
       "members": "agent-phoenix|agent-remielle|agent-velina",
-      "band": "S+",
+      "evidence": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
+      "ratingBasis": "standardized_theory",
       "score": 100,
-      "group": 0,
-      "evidence": "4ae9734720668c1da6a848d4b7a7207b80765167e7bf40d9834603ab8bd8e708",
-      "ratingBasis": "standardized_theory"
+      "band": "S+",
+      "group": 0
     },
     {
       "playId": "sha256:474c2d75878f00318b2cc5ed668284cb969dfe73f38aaf8e085ec85df1d3f867",
@@ -7989,15 +7989,6 @@
       "ratingBasis": "standardized_theory"
     },
     {
-      "playId": "sha256:c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58",
-      "members": "agent-miyabi|agent-remielle|agent-velina",
-      "band": "A+",
-      "score": 87,
-      "group": 12659287,
-      "evidence": "d473a3f1cf4aea304c55e7ee500e3f1ab7aecdd3e972ae1312b7deb8c1840f27",
-      "ratingBasis": "standardized_theory"
-    },
-    {
       "playId": "sha256:99b9ac656429e21c708ed950d65eac720470a0162bbeed797b4772d17b35bc85",
       "members": "agent-burnice|agent-miyabi|agent-yuzuha",
       "band": "A",
@@ -8324,11 +8315,11 @@
     {
       "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
       "members": "agent-miyabi|agent-remielle|agent-velina",
+      "evidence": "db7f2132ca58af524b52365dbdc71fc0ab17d2e4d4662c18ba4c7169f4d82c5c",
+      "ratingBasis": "standardized_theory",
+      "score": 89,
       "band": "A+",
-      "score": 87,
-      "group": 12659287,
-      "evidence": "48511c788a3821a0f385c7e546b7ce9bd246bd34e7ecbca56debd6eaceb5bffb",
-      "ratingBasis": "standardized_theory"
+      "group": 11019177
     },
     {
       "playId": "sha256:757024a51e522a5480fc89aa1343ff3ebecb270030cb6c13275f71857ced2969",
@@ -17126,11 +17117,11 @@
     {
       "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
       "members": "agent-dialyn|agent-lucia|agent-yixuan",
+      "evidence": "defa71efb3ca368fec472caf59e60565b3e0e6ce21ff644e23d8c69d8505fecd",
+      "ratingBasis": "standardized_theory",
+      "score": 84,
       "band": "A+",
-      "score": 83,
-      "group": 16978942,
-      "evidence": "9f011575bc3c4213e2b4491afc03a570a3e1e5e910519c5eb83597075d85878b",
-      "ratingBasis": "standardized_theory"
+      "group": 15679771
     },
     {
       "playId": "sha256:88bcf557ac68879bbc135b6fde8c40b01a62e2bd09c2355afe0df76bac25c76d",
@@ -18265,6 +18256,24 @@
       "score": 65,
       "band": "B+",
       "group": 34666443
+    },
+    {
+      "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81",
+      "members": "agent-dialyn|agent-ju-fufu|agent-norma",
+      "evidence": "58679bb3b5e0e1260cb9729d242ac33bd2bfd511a3ab38d1243fc8fce40b42a1",
+      "ratingBasis": "standardized_theory",
+      "score": 56,
+      "band": "B",
+      "group": 44415907
+    },
+    {
+      "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6",
+      "members": "agent-ju-fufu|agent-severian|agent-sunna",
+      "evidence": "5671b40c77473c70709e8b09ddef388c0d9d5dd4c1fde2a26455d17a6607de33",
+      "ratingBasis": "standardized_theory",
+      "score": 87,
+      "band": "A+",
+      "group": 12758389
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -18885,7 +18894,7 @@
     },
     {
       "members": "agent-dialyn|agent-ju-fufu|agent-norma",
-      "playId": "sha256:e5f31139eafe2f71a277fe1f213891438e8065bd2b0d335b2b9cac9ab793f0ee"
+      "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81"
     },
     {
       "members": "agent-dialyn|agent-orphie-magus|agent-sunna",
@@ -20408,10 +20417,6 @@
       "playId": "sha256:e45c112aa3b6bb6f122c080d079bf34c566dc14cec940c5be05d9f824d9c52e0"
     },
     {
-      "members": "agent-miyabi|agent-remielle|agent-velina",
-      "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713"
-    },
-    {
       "members": "agent-miyabi|agent-nangong|agent-velina",
       "playId": "sha256:a350e99122b124dfcb8d2ecd97322e8dced2278e64f6714f1f7391b44c8a4500"
     },
@@ -20458,6 +20463,10 @@
     {
       "members": "agent-jane|agent-remielle|agent-velina",
       "playId": "sha256:f7ef3725264ff41943f50cfe7cf33eef9a0188fc99be51b58114480a591ffe0d"
+    },
+    {
+      "members": "agent-miyabi|agent-remielle|agent-velina",
+      "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713"
     },
     {
       "members": "agent-astra|agent-jane|agent-nangong",
@@ -23649,7 +23658,7 @@
     },
     {
       "members": "agent-ju-fufu|agent-severian|agent-sunna",
-      "playId": "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af"
+      "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6"
     },
     {
       "members": "agent-astra|agent-qingyi|agent-severian",
@@ -23725,8 +23734,8 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2028,
-    "physicalInputs": 1845,
+    "ratedPlays": 2029,
+    "physicalInputs": 1847,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
     "supplementalOperations": [
@@ -23829,6 +23838,61 @@
         "fixedActionSha256": "61a59184bbafc785d3f7977dd442828b94f480f4b6bbe7f4b839e1101e14ac66",
         "settlementSha256": "1259e8970f5766dd9c5e014438e326154bedfa5bff05520ead14dd7868b95219",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81",
+        "evidence": "58679bb3b5e0e1260cb9729d242ac33bd2bfd511a3ab38d1243fc8fce40b42a1",
+        "checkedInputSha256": "3a261c8cdcd27ec60191f22b2132e4d1a6a7e171b08f44d08eabfb9e768e56c1",
+        "operationSelectionSha256": "2ce7a104e5187c9166ee6fd4aa6523076fd46c7760de1b99d892cac9a1d2fa60",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "bd56e7f3ba866a25de23811f4eda80536d1e15e30fa791a33cf656764bc0647e",
+        "fixedActionSha256": "c681456e03b88bebb840c8c25707cdeb6a35ae32777c88f8eb9fca3e829c6dff",
+        "settlementSha256": "8f9a216af4c442b7ca0cd020b41242da2531e4d4daa456930abf04d647596fd4",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6",
+        "evidence": "5671b40c77473c70709e8b09ddef388c0d9d5dd4c1fde2a26455d17a6607de33",
+        "checkedInputSha256": "ac85a20035f6f46ac0b7959e25e781dfd74bc9ff67e6d6c8bf5fd0170831d797",
+        "operationSelectionSha256": "2ce7a104e5187c9166ee6fd4aa6523076fd46c7760de1b99d892cac9a1d2fa60",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "physicalBuildSha256": "464735e34e0edc5763674107a86eae222eef523125e329563317f3c40bbaab7a",
+        "fixedActionSha256": "88366ee958a61006514f66fdb77fb98d8f1ce21a492e91a26ebd1fa4d2a8e914",
+        "settlementSha256": "fa4e799922fff084efc7a8767f76cec91e8a2e9bba160a2bf5323e09cd81c1c3",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
+        "evidence": "db7f2132ca58af524b52365dbdc71fc0ab17d2e4d4662c18ba4c7169f4d82c5c",
+        "checkedInputSha256": "16c83ac6f7ce7ac5f3200d8bf0ffc97f5c76ad61f2c94d1c7b7c4069c01786b2",
+        "operationSelectionSha256": "2ce7a104e5187c9166ee6fd4aa6523076fd46c7760de1b99d892cac9a1d2fa60",
+        "workerSha256": "b77717b155cdf3e42219746836dcac1eb65f043a37525f3df38e8f44a2a9b195",
+        "physicalBuildSha256": "496a49f5e7cd305930a406a0f3b1baafe9e234496385a4afcb932ec49e04199d",
+        "fixedActionSha256": "141bc253ad1f9f625206836df70391f95e4154b4f4b091a04832f11facebf0ec",
+        "settlementSha256": "05c831c7fb6fb08c2bb8e7f6a32e2e52cd0abf24782873509c4ccc7472bea82e",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
+        "evidence": "defa71efb3ca368fec472caf59e60565b3e0e6ce21ff644e23d8c69d8505fecd",
+        "checkedInputSha256": "f77b2111977d25808e12728ec4f07917bdd9e749e7c25f87b4c2877c13309202",
+        "operationSelectionSha256": "2ce7a104e5187c9166ee6fd4aa6523076fd46c7760de1b99d892cac9a1d2fa60",
+        "workerSha256": "ee634844d43779db36ad623fc78320703e2b9fb1cdb94e8324f0ea90566d7b43",
+        "physicalBuildSha256": "577cfc88e3474e7dc02d7609eab5b9a792fd9a6b387a4c0e52a814ef2a77a8f8",
+        "fixedActionSha256": "c1321bbe53e457f384c1c70554fb944959af4c36d9efe3518c50ce48b8a77717",
+        "settlementSha256": "d5df3761560215173b572c798760967204c40a3a007d53aa77d2bbc903bfa5b5",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603",
+        "evidence": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
+        "checkedInputSha256": "54d983577f66ccbebfc7593ea5c843606afaec58ac6a7eed838f9c3933c73c8b",
+        "operationSelectionSha256": "2ce7a104e5187c9166ee6fd4aa6523076fd46c7760de1b99d892cac9a1d2fa60",
+        "workerSha256": "b77717b155cdf3e42219746836dcac1eb65f043a37525f3df38e8f44a2a9b195",
+        "physicalBuildSha256": "c3001206f0e6033d3bd94dbc6b2d2d60ad36d6c3761a4b1258836e2aca2798ba",
+        "fixedActionSha256": "159a46dcd30065794287c35c073610b614c7638ad52c1908907e7cd9daf77544",
+        "settlementSha256": "b495558f8ae8a35cc7bc60d935e1c13f641833a23a4e764a866936dc43362416",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -23849,12 +23913,41 @@
         "archivedEvidence": "7257fcedc88944dad8af621c74a35b7bc74ea4c31e3463d7fe32203364512dea",
         "replacementEvidence": "9e1f2e97b8f61f1b9139df7d44b46d26b64f6b0bf33664871cc5905c92e3960c",
         "physicalBinding": "c15a50e4e9ff7da79ca69fc4"
+      },
+      {
+        "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
+        "archivedEvidence": "48511c788a3821a0f385c7e546b7ce9bd246bd34e7ecbca56debd6eaceb5bffb",
+        "replacementEvidence": "db7f2132ca58af524b52365dbdc71fc0ab17d2e4d4662c18ba4c7169f4d82c5c",
+        "physicalBinding": "6e199a17b02285bbe3871e7d"
+      },
+      {
+        "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
+        "archivedEvidence": "9f011575bc3c4213e2b4491afc03a570a3e1e5e910519c5eb83597075d85878b",
+        "replacementEvidence": "defa71efb3ca368fec472caf59e60565b3e0e6ce21ff644e23d8c69d8505fecd",
+        "physicalBinding": "9f93d578a5c0a23055ee632c"
+      },
+      {
+        "playId": "sha256:e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603",
+        "archivedEvidence": "4ae9734720668c1da6a848d4b7a7207b80765167e7bf40d9834603ab8bd8e708",
+        "replacementEvidence": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
+        "physicalBinding": "50d231bcbf6b5fd14de9c176"
       }
     ],
     "supersededArchivePhysicalBindings": [
       "077cbff73e8b2da7258a53f2",
+      "50d231bcbf6b5fd14de9c176",
+      "6e199a17b02285bbe3871e7d",
       "9828d350212ef64ca848d899",
+      "9f93d578a5c0a23055ee632c",
       "c15a50e4e9ff7da79ca69fc4"
+    ],
+    "withdrawnNumericOperations": [
+      {
+        "playId": "sha256:c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58",
+        "archivedEvidence": "d473a3f1cf4aea304c55e7ee500e3f1ab7aecdd3e972ae1312b7deb8c1840f27",
+        "physicalBinding": "6e199a17b02285bbe3871e7d",
+        "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
+      }
     ]
   }
 }

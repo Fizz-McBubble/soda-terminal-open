@@ -24,7 +24,13 @@
     "potential-operation-a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46.json": "000c1752976a9f49e78e486e9576464f20e9748002ca4e64e749632a67efc7af",
     "potential-operation-6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355.json": "ad565a16cd57800906891f00b27525dec227a8ddeb7e9d01641cd7e46f53f0af",
     "potential-operation-e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa.json": "9e1f2e97b8f61f1b9139df7d44b46d26b64f6b0bf33664871cc5905c92e3960c",
-    "potential-operation-1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5.json": "117c3d18fbb3dffa9b5e8533e65f313418a5872f3eb84455ee268952e8130675"
+    "potential-operation-1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5.json": "117c3d18fbb3dffa9b5e8533e65f313418a5872f3eb84455ee268952e8130675",
+    "potential-operation-158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81.json": "58679bb3b5e0e1260cb9729d242ac33bd2bfd511a3ab38d1243fc8fce40b42a1",
+    "potential-operation-86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6.json": "5671b40c77473c70709e8b09ddef388c0d9d5dd4c1fde2a26455d17a6607de33",
+    "potential-operation-7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713.json": "db7f2132ca58af524b52365dbdc71fc0ab17d2e4d4662c18ba4c7169f4d82c5c",
+    "potential-operation-922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307.json": "defa71efb3ca368fec472caf59e60565b3e0e6ce21ff644e23d8c69d8505fecd",
+    "potential-operation-e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603.json": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
+    "retired-operation-c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58.json": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
   },
   "rows": [
     [
@@ -4824,7 +4830,8 @@
       "agent-dialyn|agent-ju-fufu|agent-norma",
       "source_backed_core_and_two_contributions_candidate",
       [
-        "sha256:e5f31139eafe2f71a277fe1f213891438e8065bd2b0d335b2b9cac9ab793f0ee"
+        "sha256:e5f31139eafe2f71a277fe1f213891438e8065bd2b0d335b2b9cac9ab793f0ee",
+        "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81"
       ]
     ],
     [
@@ -6930,7 +6937,8 @@
       "agent-ju-fufu|agent-severian|agent-sunna",
       "source_backed_core_and_two_contributions_candidate",
       [
-        "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af"
+        "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af",
+        "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6"
       ]
     ],
     [
@@ -7902,8 +7910,7 @@
       "exact_two_period_candidate",
       [
         "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
-        "sha256:9cebd0c9bef1fe5583942e8e653ec5e4a6f0117a02ecf8b633e114dbf79044a8",
-        "sha256:c1ed2c758c8c571426cb3a7c6600df3d89b458b537b98bc3874211f8c183fc58"
+        "sha256:9cebd0c9bef1fe5583942e8e653ec5e4a6f0117a02ecf8b633e114dbf79044a8"
       ]
     ],
     [
