@@ -107,34 +107,6 @@
         "axisSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
         "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
       }
-    },
-    {
-      "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
-      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
-      "primaryAgentId": "agent-evelyn",
-      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影潜能0，三人均精1专武。",
-      "opening": "耀嘉音用特殊技演奏，伊芙琳接快速支援「锋刃」入场，衔接五段「绞勒式」。",
-      "handoff": "耀嘉音进入后台后，利用实际出现的快速支援提示切回伊芙琳。橘福福威风和能量充足时补「下山猛虎」与「虎釜震煞」。",
-      "loop": "伊芙琳站场积累燎索并结算自带连携。橘福福通过后台「虎威」推失衡，耀嘉音有提示时交接。",
-      "burst": "失衡后接自然连携，让伊芙琳在耀嘉音增益覆盖时结算燎索连携与终结技。",
-      "evidence": {
-        "axisSha256": "a87346af418f6bb9d33a2a2ad565308ca9bfd026a6c023f6472a0e705e5e59e4",
-        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
-      }
-    },
-    {
-      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
-      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
-      "primaryAgentId": "agent-evelyn",
-      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影满潜，三人均精1专武。",
-      "opening": "耀嘉音用特殊技演奏，伊芙琳接快速支援「锋刃」入场，衔接五段「绞勒式」。",
-      "handoff": "耀嘉音进入后台后，利用实际出现的快速支援提示切回伊芙琳。橘福福威风和能量充足时补「下山猛虎」与「虎釜震煞」。",
-      "loop": "伊芙琳站场积累燎索并结算自带连携。橘福福通过后台「虎威」推失衡，耀嘉音有提示时交接。",
-      "burst": "失衡后接自然连携，让伊芙琳在耀嘉音增益覆盖时结算燎索连携与终结技。",
-      "evidence": {
-        "axisSha256": "82383dfab7cbb809b5cf1ac90e239f953b08864a8e2c204b8a1a00146bbda842",
-        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
-      }
     }
   ]
 }

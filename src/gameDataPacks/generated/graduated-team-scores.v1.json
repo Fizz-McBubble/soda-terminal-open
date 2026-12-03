@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "algorithmSourceHash": "2c3c672dfc27e54265a5601c65d780e08127a2e629a67ff14fe2dc20befca33c",
-  "ratingSourceHash": "57dcecaf211fad3c4882b970fb8b2e3c8e71844bddf7f0e57b66bda7c07943e5",
+  "ratingSourceHash": "c656cf034fe443b269ac1fcad7f32d2de2eb4868292cbee351f32fc097efeaf4",
   "gameVersion": "3.4",
   "catalogHash": "fnv1a-1ee26876",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
@@ -1349,7 +1349,7 @@
     {
       "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
       "members": "agent-evelyn|agent-ju-fufu|agent-norma",
-      "evidence": "a69519fd8ddb3490127edad4f088cdefdb40c550ba7149e9bbc35cd18c4f8168",
+      "evidence": "c37913a370d8aede64c278d850b93e9d95e387c304ea667fa4eb049361e02e93",
       "ratingBasis": "standardized_theory",
       "score": 62,
       "band": "B+",
@@ -2879,11 +2879,11 @@
     {
       "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
       "members": "agent-astra|agent-evelyn|agent-ju-fufu",
-      "evidence": "3462ccc0f170ec1ff7675356ea3228c85749b6eca75df0f41b2e26c970da8282",
-      "ratingBasis": "standardized_theory",
-      "score": 60,
       "band": "B+",
-      "group": 40012253
+      "score": 64,
+      "group": 36239457,
+      "evidence": "7257fcedc88944dad8af621c74a35b7bc74ea4c31e3463d7fe32203364512dea",
+      "ratingBasis": "standardized_theory"
     },
     {
       "playId": "sha256:99ca01cf4adca2ae60bb53fac1edd03fa6a6b61520d1c6e9feff994c61eec722",
@@ -11915,7 +11915,7 @@
     {
       "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
       "members": "agent-promeia|agent-vivian|agent-yuzuha",
-      "evidence": "d847570e443826e533929a3732a8ee40d52e0f8d37f13de8a66afd53a0fdc892",
+      "evidence": "000c1752976a9f49e78e486e9576464f20e9748002ca4e64e749632a67efc7af",
       "ratingBasis": "standardized_theory",
       "score": 77,
       "band": "A",
@@ -18242,7 +18242,7 @@
     {
       "playId": "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70",
       "members": "agent-evelyn|agent-ju-fufu|agent-norma",
-      "evidence": "bb8e2ddf0543be19ec1869fc675450ec5738a8e81dd8e2958a463cc6725b7df3",
+      "evidence": "e090694a6978889245a2096d37ffe0be5b6d2d3fa1415631a24afa382caeb593",
       "ratingBasis": "standardized_theory",
       "score": 64,
       "band": "B+",
@@ -18251,20 +18251,11 @@
     {
       "playId": "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355",
       "members": "agent-promeia|agent-vivian|agent-yuzuha",
-      "evidence": "b40e8793b57779213dc532a605ac6659dadefb3e3bba650227e3f6476c03550d",
+      "evidence": "ad565a16cd57800906891f00b27525dec227a8ddeb7e9d01641cd7e46f53f0af",
       "ratingBasis": "standardized_theory",
       "score": 82,
       "band": "A+",
       "group": 17555474
-    },
-    {
-      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
-      "members": "agent-astra|agent-evelyn|agent-ju-fufu",
-      "evidence": "85a13ac2926030c774778ba0ecfa103bcb98f7651f134662d278708eac8a89ad",
-      "ratingBasis": "standardized_theory",
-      "score": 62,
-      "band": "B+",
-      "group": 38001476
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -19045,7 +19036,7 @@
     },
     {
       "members": "agent-astra|agent-evelyn|agent-ju-fufu",
-      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5"
+      "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa"
     },
     {
       "members": "agent-aria|agent-nangong|agent-remielle",
@@ -23725,8 +23716,8 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2028,
-    "physicalInputs": 1845,
+    "ratedPlays": 2027,
+    "physicalInputs": 1844,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
     "supplementalOperations": [
@@ -23766,9 +23757,9 @@
       },
       {
         "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
-        "evidence": "a69519fd8ddb3490127edad4f088cdefdb40c550ba7149e9bbc35cd18c4f8168",
+        "evidence": "c37913a370d8aede64c278d850b93e9d95e387c304ea667fa4eb049361e02e93",
         "checkedInputSha256": "096ffdc12f7f435e3a546d84d2f579964568b79dcf1551e92a9340a6e12b5cb3",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
+        "operationSelectionSha256": "ccfae6a184ef8959b44c0cc53d8f29d3c13692a824ee6f1efc1e0e74538b8658",
         "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
         "physicalBuildSha256": "a8e8dcb9db21f92a283313c2a1e273c5396de87bafc18cca231d8d88b162a4e1",
         "fixedActionSha256": "43307ca0ac58430e4d7d4d3655900598a29d505f918348bef7075d7f32d0f6d4",
@@ -23777,9 +23768,9 @@
       },
       {
         "playId": "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70",
-        "evidence": "bb8e2ddf0543be19ec1869fc675450ec5738a8e81dd8e2958a463cc6725b7df3",
+        "evidence": "e090694a6978889245a2096d37ffe0be5b6d2d3fa1415631a24afa382caeb593",
         "checkedInputSha256": "c4704a780eff7b448356cbac86fa759cdc931991c96e30d6de0ae604b68596c0",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
+        "operationSelectionSha256": "ccfae6a184ef8959b44c0cc53d8f29d3c13692a824ee6f1efc1e0e74538b8658",
         "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
         "physicalBuildSha256": "a15cfaaf61b535ff8c3a83f88b877ffac9cb1c3c0408898f6695c2e4f65eb456",
         "fixedActionSha256": "e3dd1cabeef9a63c7a30c98c46ceb283fc491bd1af731654acfc39138ae8184d",
@@ -23788,9 +23779,9 @@
       },
       {
         "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
-        "evidence": "d847570e443826e533929a3732a8ee40d52e0f8d37f13de8a66afd53a0fdc892",
+        "evidence": "000c1752976a9f49e78e486e9576464f20e9748002ca4e64e749632a67efc7af",
         "checkedInputSha256": "591ac35f9a66df0dcc71421a6bba6cbab495e9eae943f80c41d11242726509ae",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
+        "operationSelectionSha256": "ccfae6a184ef8959b44c0cc53d8f29d3c13692a824ee6f1efc1e0e74538b8658",
         "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
         "physicalBuildSha256": "e82c3e32c410ca6d6e5bf4bf0372676414920e478f5799a90436facf63a764ef",
         "fixedActionSha256": "1d7741879e73fd7f573bc84a1fffd05dd968e45b9527a77d7bf8ba5dcdf5d8da",
@@ -23799,35 +23790,13 @@
       },
       {
         "playId": "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355",
-        "evidence": "b40e8793b57779213dc532a605ac6659dadefb3e3bba650227e3f6476c03550d",
+        "evidence": "ad565a16cd57800906891f00b27525dec227a8ddeb7e9d01641cd7e46f53f0af",
         "checkedInputSha256": "900261b1300ba1cb954b5b0b3a62d1025ab32af6dc811ed558139e8002a16849",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
+        "operationSelectionSha256": "ccfae6a184ef8959b44c0cc53d8f29d3c13692a824ee6f1efc1e0e74538b8658",
         "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
         "physicalBuildSha256": "6c034d2f3f2512e1b59b8035b857e909a672c7902d18dcf2fdc3284aad32d3b1",
         "fixedActionSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
         "settlementSha256": "2f676d6b09c4aa25f5e434b37d6ec5507ca09685b87d801eddce9c3883a43b4e",
-        "operatingRange": null
-      },
-      {
-        "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
-        "evidence": "3462ccc0f170ec1ff7675356ea3228c85749b6eca75df0f41b2e26c970da8282",
-        "checkedInputSha256": "2825730fe641dc352e3cf8a43dbec03a4dcd72a9e423b8243e0ce818b287e5d8",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
-        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
-        "physicalBuildSha256": "d039424413220f60c700a74379ac3184d2efef8d0c95f730932480edea9da271",
-        "fixedActionSha256": "a87346af418f6bb9d33a2a2ad565308ca9bfd026a6c023f6472a0e705e5e59e4",
-        "settlementSha256": "d8e955af23ccba80e2d73e6b1c7689392003fc7f93ca47591f1daf8cf10c0958",
-        "operatingRange": null
-      },
-      {
-        "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
-        "evidence": "85a13ac2926030c774778ba0ecfa103bcb98f7651f134662d278708eac8a89ad",
-        "checkedInputSha256": "d3ec5681008121d445bef6423f031d12e574d93939d5ed4f5da47cabf9db2e21",
-        "operationSelectionSha256": "1959a686c518a498a09f009134b6701726ae3a10cf935ab6ab9c58d2e4868b6e",
-        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
-        "physicalBuildSha256": "9f0591d417b4773b5b782f377a613a6318db4527572a3e70eace26f24a21a101",
-        "fixedActionSha256": "82383dfab7cbb809b5cf1ac90e239f953b08864a8e2c204b8a1a00146bbda842",
-        "settlementSha256": "a12383a35fef644d2a967a66dbfc11474cfed4e751c47218a24b32bb6e8cf171",
         "operatingRange": null
       }
     ],
@@ -23835,26 +23804,19 @@
       {
         "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
         "archivedEvidence": "b598fdceab08ae35911302222d476aba14b53f57c163b2fd83536f49e20d1bdb",
-        "replacementEvidence": "a69519fd8ddb3490127edad4f088cdefdb40c550ba7149e9bbc35cd18c4f8168",
+        "replacementEvidence": "c37913a370d8aede64c278d850b93e9d95e387c304ea667fa4eb049361e02e93",
         "physicalBinding": "077cbff73e8b2da7258a53f2"
       },
       {
         "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
         "archivedEvidence": "082460e75248d41bada3ce7b920c50ec7f02f5b36f4774787b61e0713cb5d412",
-        "replacementEvidence": "d847570e443826e533929a3732a8ee40d52e0f8d37f13de8a66afd53a0fdc892",
+        "replacementEvidence": "000c1752976a9f49e78e486e9576464f20e9748002ca4e64e749632a67efc7af",
         "physicalBinding": "9828d350212ef64ca848d899"
-      },
-      {
-        "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
-        "archivedEvidence": "7257fcedc88944dad8af621c74a35b7bc74ea4c31e3463d7fe32203364512dea",
-        "replacementEvidence": "3462ccc0f170ec1ff7675356ea3228c85749b6eca75df0f41b2e26c970da8282",
-        "physicalBinding": "c15a50e4e9ff7da79ca69fc4"
       }
     ],
     "supersededArchivePhysicalBindings": [
       "077cbff73e8b2da7258a53f2",
-      "9828d350212ef64ca848d899",
-      "c15a50e4e9ff7da79ca69fc4"
+      "9828d350212ef64ca848d899"
     ]
   }
 }
