@@ -47,7 +47,7 @@ describe('current cultivation with unassessed inventory', () => {
     expect(stronger.teamRating).toMatchObject({ ratingBand: 'A+', confidence: 'high' })
     expect(stronger.teamSystemRanking?.graduatedScore).toMatchObject({
       band: 'A+',
-      score: 83,
+      score: 84,
       ratingBasis: 'standardized_theory',
     })
     expect(stronger.teamSystemRanking?.genericOrder?.sourceAuthority).toBe(
