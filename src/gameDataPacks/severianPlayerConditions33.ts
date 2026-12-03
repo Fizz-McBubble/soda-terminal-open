@@ -21,7 +21,7 @@ export function correctSeverianConditions(lines: readonly string[]) {
   return lines.map((line) => correction.get(line) ?? line)
 }
 
-export function severianSignatureCritCondition(
+export function severianSignatureMenuCritTarget(
   engineId?: string | null,
   refinement?: number | null,
 ) {
@@ -30,7 +30,15 @@ export function severianSignatureCritCondition(
     return null
   const bonus = engine.passivePermanentCritRateByRefinement[refinement - 1]
   if (bonus === undefined) return null
-  const required = Math.round(additionalAbility.maximumCritRatePercent - bonus * 100)
+  return Math.round(additionalAbility.maximumCritRatePercent - bonus * 100)
+}
+
+export function severianSignatureCritCondition(
+  engineId?: string | null,
+  refinement?: number | null,
+) {
+  const required = severianSignatureMenuCritTarget(engineId, refinement)
+  if (required === null) return null
   return `当前记录装备「禁罪囚笼」${refinement}阶。只计音擎的战斗内暴击加成时，局外暴击率达到${required}%可在战斗内满暴。`
 }
 

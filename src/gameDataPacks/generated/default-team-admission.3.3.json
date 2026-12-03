@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-876c67cf",
+  "catalog": "fnv1a-1ee26876",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "17f98201729d13d5f940fef3b2563270f485debec04fe11181a8a6cf6b005cc1",
-    "current31-team-intrinsic-index.v1.json": "48898e700d4666712dd4d296ee409c87c2fdc2e64021d0dcd569bcd99f9c583f",
+    "generic-team-ranking.v1.json": "c3134042f1d0248c823177457bb79b936c5e6135d629c09a7456538702a2530c",
+    "current31-team-intrinsic-index.v1.json": "14b5020acc3cf8413c1224c75756d31a48894e1f9ef1263e1b49e6314a510a64",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -18,7 +18,13 @@
     "qualification-source-carry.json": "e71217a4d569f6714f6221787e670ac2b41caa05dbcf54adcc025c1c9cfecd51",
     "norma-team-rating-operation.json": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
     "claret-roxy-team-rating-operation.json": "88b558cf3269cb7a65a74b0797ab11e18a7ff553fc1c988e7104128599ae3aa5",
-    "sharp-team-rating-operation.json": "e8c16c7d5d81fc78d2cb7f9bcff570eb18c624185dc866cd201013e84e126dc4"
+    "sharp-team-rating-operation.json": "e8c16c7d5d81fc78d2cb7f9bcff570eb18c624185dc866cd201013e84e126dc4",
+    "potential-operation-747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba.json": "a69519fd8ddb3490127edad4f088cdefdb40c550ba7149e9bbc35cd18c4f8168",
+    "potential-operation-2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70.json": "bb8e2ddf0543be19ec1869fc675450ec5738a8e81dd8e2958a463cc6725b7df3",
+    "potential-operation-a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46.json": "d847570e443826e533929a3732a8ee40d52e0f8d37f13de8a66afd53a0fdc892",
+    "potential-operation-6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355.json": "b40e8793b57779213dc532a605ac6659dadefb3e3bba650227e3f6476c03550d",
+    "potential-operation-e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa.json": "3462ccc0f170ec1ff7675356ea3228c85749b6eca75df0f41b2e26c970da8282",
+    "potential-operation-1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5.json": "85a13ac2926030c774778ba0ecfa103bcb98f7651f134662d278708eac8a89ad"
   },
   "rows": [
     [
@@ -2226,7 +2232,8 @@
       "agent-astra|agent-evelyn|agent-ju-fufu",
       "two_period_source_backed_candidate",
       [
-        "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa"
+        "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
+        "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5"
       ]
     ],
     [
@@ -5626,7 +5633,8 @@
       "agent-evelyn|agent-ju-fufu|agent-norma",
       "source_backed_core_and_two_contributions_candidate",
       [
-        "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba"
+        "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
+        "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70"
       ]
     ],
     [
@@ -9586,7 +9594,8 @@
       "two_period_source_backed_candidate",
       [
         "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
-        "sha256:da943968cfa0273c6565ac40bb0c34fc855cc7bb6194268ec365ffa3985ff0bd"
+        "sha256:da943968cfa0273c6565ac40bb0c34fc855cc7bb6194268ec365ffa3985ff0bd",
+        "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355"
       ]
     ],
     [

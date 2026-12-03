@@ -3,6 +3,7 @@ import type { DriveDisc } from '../domain/schemas'
 import { resolveRecordedAscension } from '../gameDataPacks/panel/wEngineGrowth'
 import { hasCurrentWEngineProgression } from '../decision/wEngineResolver'
 import { projectOutOfCombatMenuPanel, type PanelResult } from '../calculation/outOfCombatPanel'
+import { getAgentEncyclopedia } from '../gameDataPacks/currentEncyclopedia'
 import {
   getGraduationCandidateProfile,
   type RuntimeGraduationCandidateProfile,
@@ -162,23 +163,36 @@ export function createAgentDevelopmentPanelProjection(input: {
       input.agent.agentId,
     )
   }
-  return withLazyEvidence(input.agent.agentId, {
-    source,
-    result: projectOutOfCombatMenuPanel({
-      agentId: input.agent.agentId,
-      level: input.agent.level,
-      ascension: agentAscension,
-      mindscape: input.agent.mindscape,
-      potentialImage: input.agent.potentialImage,
-      // local1 -> explicit source-zero -1; learned2..7 -> A..F indices0..5.
-      core: input.agent.skillLevels.core - 2,
-      wEngine: {
-        id: engine.id,
-        level: engine.level,
-        ascension: engineAscension,
-        refinement: engine.refinement,
-      },
-      discs,
-    }),
+  const result = projectOutOfCombatMenuPanel({
+    agentId: input.agent.agentId,
+    level: input.agent.level,
+    ascension: agentAscension,
+    mindscape: input.agent.mindscape,
+    potentialImage: input.agent.potentialImage,
+    // local1 -> explicit source-zero -1; learned2..7 -> A..F indices0..5.
+    core: input.agent.skillLevels.core - 2,
+    wEngine: {
+      id: engine.id,
+      level: engine.level,
+      ascension: engineAscension,
+      refinement: engine.refinement,
+    },
+    discs,
   })
+  const encyclopedia = getAgentEncyclopedia(input.agent.agentId)
+  if (result.status === 'ok' && encyclopedia?.specialty === 'armorer') {
+    // Intrinsic resource caps and passive rates are independent of the loadout.
+    for (const key of ['sharpEnergyRegen', 'maxSharpEnergy'] as const) {
+      const value = encyclopedia.baseStats60[key]
+      if (result.values[key] !== undefined || value === undefined || value <= 0) continue
+      result.values[key] = value
+      result.trace.push({
+        key,
+        value,
+        operation: 'base',
+        source: `nanoka:${encyclopedia.gameId}@${encyclopedia.source.sha256}#${key}`,
+      })
+    }
+  }
+  return withLazyEvidence(input.agent.agentId, { source, result })
 }

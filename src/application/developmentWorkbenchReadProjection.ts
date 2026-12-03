@@ -147,7 +147,6 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
             ...historicalEquipment.profileSave,
             scenario: getPlayerBuildKnowledgeProfile(selection.agentId).scenario,
           },
-          targetPanel: getPlayerBuildTargetPanel(selection.agentId, developmentBuildContext(agent)),
           engineConditions: correctSeverianConditions(historicalEquipment.engineConditions),
           discSetConditions: correctSeverianConditions(historicalEquipment.discSetConditions),
         }
@@ -367,6 +366,13 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     agentId: selection.agentId,
   }
   const targetPanel = getPlayerBuildTargetPanel(selection.agentId, targetBuildContext)
+  const displayedEquipment =
+    equipmentResult && targetPanel
+      ? {
+          ...equipmentResult,
+          targetPanel: { ...targetPanel, conditions: [...targetPanel.conditions] },
+        }
+      : equipmentResult
   const workbench = createAgentDevelopmentWorkbenchViewModel({
     agent,
     profile: getPlayerBuildKnowledgeProfile(selection.agentId),
@@ -398,7 +404,7 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     discFacts,
     workbench,
     graduationPanel,
-    equipment: equipmentResult,
+    equipment: displayedEquipment,
     ...(comparisonTarget ? { comparisonTarget } : {}),
     ...(currentRecord
       ? { currentRecordBinding: developmentCurrentRecordBinding(currentRecord) }

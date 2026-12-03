@@ -51,6 +51,90 @@
         "policySha256": "814310ebb103d0ce05224fe05d9fbe865101b825a30d1dec78a7361a4d2a8c0d",
         "draftSha256": "a14125ac5d977432d8891e2563d62ec7ae1678c82150dad10a7b2a62418ea41c"
       }
+    },
+    {
+      "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
+      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为伊芙琳1影、橘福福2影潜能0、诺姆1影，三人均精1专武。",
+      "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
+      "handoff": "橘福福在后台积攒威风，有足够能量时再回场用「下山猛虎」。诺姆让礼帽接上后台炮火，再交给伊芙琳站场。",
+      "loop": "伊芙琳普攻打到第五段，积满燎索后打出自带连携。诺姆回场时留意礼帽与膛温，橘福福后台触发「虎釜震煞」。",
+      "burst": "敌人失衡且实际出现连携提示时再接自然连携。伊芙琳在失衡和虎啸覆盖时尽量结算燎索连携与终结技。",
+      "evidence": {
+        "axisSha256": "43307ca0ac58430e4d7d4d3655900598a29d505f918348bef7075d7f32d0f6d4",
+        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
+      }
+    },
+    {
+      "playId": "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70",
+      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为伊芙琳1影、橘福福2影满潜、诺姆1影，三人均精1专武。",
+      "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
+      "handoff": "橘福福在后台积攒威风，有足够能量时再回场用「下山猛虎」。诺姆让礼帽接上后台炮火，再交给伊芙琳站场。",
+      "loop": "伊芙琳普攻打到第五段，积满燎索后打出自带连携。诺姆回场时留意礼帽与膛温，橘福福后台触发「虎釜震煞」。",
+      "burst": "敌人失衡且实际出现连携提示时再接自然连携。伊芙琳在失衡和虎啸覆盖时尽量结算燎索连携与终结技。",
+      "evidence": {
+        "axisSha256": "e3dd1cabeef9a63c7a30c98c46ceb283fc491bd1af731654acfc39138ae8184d",
+        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
+      }
+    },
+    {
+      "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
+      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-promeia",
+      "condition": "评级配装为普罗米娅1影、薇薇安2影潜能0、柚叶2影，三人均精1专武。",
+      "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
+      "handoff": "用薇薇安「堇花悼亡」、普罗米娅强化审判与柚叶的强化特殊技依次触发「落羽生花」。",
+      "loop": "普罗米娅持续积攒异常，柚叶按需补增益。薇薇安有护羽时，强化特殊技命中或队友施加异常都可触发「落羽生花」。",
+      "burst": "冰与以太异常交替施加来触发紊乱。喧响充足时用普罗米娅终结技，薇薇安在资源充足时补终结技继续触发后台伤害。",
+      "evidence": {
+        "axisSha256": "1d7741879e73fd7f573bc84a1fffd05dd968e45b9527a77d7bf8ba5dcdf5d8da",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355",
+      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-promeia",
+      "condition": "评级配装为普罗米娅1影、薇薇安2影满潜、柚叶2影，三人均精1专武。这条轴靠「落羽生花」叠至三层。",
+      "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
+      "handoff": "用薇薇安「堇花悼亡」、普罗米娅强化审判与柚叶的强化特殊技依次触发「落羽生花」。",
+      "loop": "普罗米娅持续积攒异常，柚叶按需补增益。薇薇安有护羽时，强化特殊技命中或队友施加异常都可触发「落羽生花」。",
+      "burst": "冰与以太异常交替施加来触发紊乱。喧响充足时用普罗米娅终结技，薇薇安在资源充足时补终结技继续触发后台伤害。",
+      "evidence": {
+        "axisSha256": "2267aa03439d1b7c77a7dd924aee20795ad5ef8aa416073ecaa630cb75a79883",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影潜能0，三人均精1专武。",
+      "opening": "耀嘉音用特殊技演奏，伊芙琳接快速支援「锋刃」入场，衔接五段「绞勒式」。",
+      "handoff": "耀嘉音进入后台后，利用实际出现的快速支援提示切回伊芙琳。橘福福威风和能量充足时补「下山猛虎」与「虎釜震煞」。",
+      "loop": "伊芙琳站场积累燎索并结算自带连携。橘福福通过后台「虎威」推失衡，耀嘉音有提示时交接。",
+      "burst": "失衡后接自然连携，让伊芙琳在耀嘉音增益覆盖时结算燎索连携与终结技。",
+      "evidence": {
+        "axisSha256": "a87346af418f6bb9d33a2a2ad565308ca9bfd026a6c023f6472a0e705e5e59e4",
+        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
+      }
+    },
+    {
+      "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影满潜，三人均精1专武。",
+      "opening": "耀嘉音用特殊技演奏，伊芙琳接快速支援「锋刃」入场，衔接五段「绞勒式」。",
+      "handoff": "耀嘉音进入后台后，利用实际出现的快速支援提示切回伊芙琳。橘福福威风和能量充足时补「下山猛虎」与「虎釜震煞」。",
+      "loop": "伊芙琳站场积累燎索并结算自带连携。橘福福通过后台「虎威」推失衡，耀嘉音有提示时交接。",
+      "burst": "失衡后接自然连携，让伊芙琳在耀嘉音增益覆盖时结算燎索连携与终结技。",
+      "evidence": {
+        "axisSha256": "82383dfab7cbb809b5cf1ac90e239f953b08864a8e2c204b8a1a00146bbda842",
+        "policySha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7"
+      }
     }
   ]
 }
