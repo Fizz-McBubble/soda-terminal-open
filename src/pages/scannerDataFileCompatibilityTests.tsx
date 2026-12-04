@@ -82,17 +82,19 @@ export function registerScannerDataFileCompatibilityTests({
           <App />
         </StrictMode>,
       )
-      fireEvent.change(
-        await screen.findByLabelText('选择本机文件（JSON）', {}, { timeout: 5000 }),
-        {
-          target: { files: [file] },
-        },
-      )
-      const dialog = await screen.findByRole(
-        'dialog',
-        { name: '用所选备份恢复账户？' },
-        { timeout: 15000 },
-      )
+      const fileInput = await screen.findByLabelText('选择本机文件（JSON）', {}, { timeout: 5000 })
+      const deferFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(-1)
+      let dialog: HTMLElement
+      try {
+        fireEvent.change(fileInput, { target: { files: [file] } })
+        dialog = await screen.findByRole(
+          'dialog',
+          { name: '用所选备份恢复账户？' },
+          { timeout: 15000 },
+        )
+      } finally {
+        deferFrame.mockRestore()
+      }
       expect(window.location.pathname).toBe('/assets/account')
       expect(window.location.hash).toBe('#restore-backup')
       expect(within(dialog).getByText(file.name)).toBeVisible()
@@ -100,15 +102,16 @@ export function registerScannerDataFileCompatibilityTests({
       expect(screen.queryByRole('region', { name: '单账户备份检查' })).not.toBeInTheDocument()
       expect(screen.getAllByRole('dialog')).toHaveLength(1)
       expect(await accountSnapshot()).toEqual(before)
-      fireEvent.click(within(dialog).getByRole('button', { name: '取消' }))
+      const cancel = within(dialog).getByRole('button', { name: '取消' })
+      expect(cancel).toHaveFocus()
+      fireEvent.click(cancel)
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       await waitFor(() =>
         expect(screen.queryByRole('region', { name: '单账户备份检查' })).not.toBeInTheDocument(),
       )
       const reads = vi.mocked(file.text).mock.calls.length
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: '选择或拖入 JSON' })).toHaveFocus(),
-      )
+      const picker = screen.getByRole('button', { name: '选择或拖入 JSON' })
+      await waitFor(() => expect(picker).toHaveFocus())
       await act(async () => {
         const returned = new Promise((resolve) =>
           window.addEventListener('popstate', resolve, { once: true }),

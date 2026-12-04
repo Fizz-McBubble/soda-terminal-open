@@ -69,10 +69,14 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     dialog?.addEventListener('close', focus)
     return () => dialog?.removeEventListener('close', focus)
   }, [])
+  useEffect(() => {
+    if (restoreDialogOpen) restoreCancelRef.current?.focus()
+  }, [restoreDialogOpen])
   const openRestoreDialog = () => {
-    if (typeof dialogRef.current?.showModal === 'function') dialogRef.current.showModal()
-    else setRestoreDialogOpen(true)
-    window.requestAnimationFrame(() => restoreCancelRef.current?.focus())
+    if (typeof dialogRef.current?.showModal === 'function') {
+      dialogRef.current.showModal()
+      restoreCancelRef.current?.focus()
+    } else setRestoreDialogOpen(true)
   }
   const choose = async (file: File) => {
     const generation = ++inspectionGeneration.current
