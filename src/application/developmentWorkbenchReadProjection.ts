@@ -1,75 +1,75 @@
-import {
-  getPlayerBuildKnowledgeProfile,
-  getPlayerBuildTargetPanel,
-} from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
-import { developmentBuildContext } from './developmentBuildContext'
-import { correctSeverianConditions } from '../gameDataPacks/severianPlayerConditions33'
-import { contentHash } from './contentHash'
-import { developmentPanelDiscFingerprint } from './publicDevelopmentComparisonPanels'
+import { getPlayerBuildKnowledgeProfile } from "../gameDataPacks/currentPlayerDevelopmentGuidance33";
+import { developmentBuildContext } from "./developmentBuildContext";
+import { correctSeverianConditions } from "../gameDataPacks/severianPlayerConditions33";
+import { contentHash } from "./contentHash";
+import { developmentPanelDiscFingerprint } from "./publicDevelopmentComparisonPanels";
 import type {
   DevelopmentWorkbenchRoutePresentation,
   DevelopmentCurrentRecord,
-} from './publicDevelopmentWorkbenchRoute'
-import { developmentCurrentRecordBinding } from './publicDevelopmentWorkbenchRoute'
-import { resolveSavedAgentPlanRoute } from '../pages/agentDevelopmentSavedPlanRoute'
-import { readSavedAgentComparisonContext } from './readSavedAgentComparisonContext'
-import { developmentComparisonParametersSchema } from '../accounts/developmentComparisonParametersSchema'
-import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolver'
-import { createAgentDevelopmentPanelProjection } from '../pages/agentDevelopmentPanelProjection'
-import { createDevelopmentPanelContext } from '../pages/agentDevelopmentPanelContext'
+} from "./publicDevelopmentWorkbenchRoute";
+import { developmentCurrentRecordBinding } from "./publicDevelopmentWorkbenchRoute";
+import { resolveSavedAgentPlanRoute } from "../pages/agentDevelopmentSavedPlanRoute";
+import { readSavedAgentComparisonContext } from "./readSavedAgentComparisonContext";
+import { developmentComparisonParametersSchema } from "../accounts/developmentComparisonParametersSchema";
+import type { CandidateWarehousePlan } from "../optimizer/candidateWarehouseSolver";
+import { createAgentDevelopmentPanelProjection } from "../pages/agentDevelopmentPanelProjection";
+import { createDevelopmentPanelContext } from "../pages/agentDevelopmentPanelContext";
 import {
   getCurrentBuildProfile,
   getBuildRecommendation,
   getSelectedBuildBranchId,
-} from '../assault/currentBuildProfiles'
+} from "../assault/currentBuildProfiles";
 import {
   getCandidateWarehouseConstraint,
   candidateSetPlansForConstraint,
-} from '../gameDataPacks/candidateWarehouseConstraints'
-import { candidateDiscRecommendations } from '../pages/candidateDiscRecommendations'
-import { reviewedPlayerDiscAlternative } from '../gameDataPacks/reviewedPlayerDiscAlternatives'
+} from "../gameDataPacks/candidateWarehouseConstraints";
+import { candidateDiscRecommendations } from "../pages/candidateDiscRecommendations";
+import { reviewedPlayerDiscAlternative } from "../gameDataPacks/reviewedPlayerDiscAlternatives";
 import {
   evaluateDevelopmentRecordedDiscs,
   developmentDiscFacts,
-} from '../pages/developmentRecordedDiscEvaluation'
-import { createAgentDevelopmentWorkbenchViewModel } from '../pages/agentDevelopmentWorkbenchViewModel'
-import { resolvePersonalReferenceDiscs } from '../accounts/personalCurrentReference'
-import { developmentGraduationTargets } from '../pages/developmentGraduationTargets'
-import { developmentPanelTargetPresentation } from '../pages/developmentPanelTargetPresentation'
-import { resolveWEngine } from '../decision/wEngineResolver'
-import { supportsPotentialImage } from '../assault/agentCapabilities'
-import { resolveCurrentPlanningScenario32 } from '../calculation/currentPlanningScenario32'
+} from "../pages/developmentRecordedDiscEvaluation";
+import { createAgentDevelopmentWorkbenchViewModel } from "../pages/agentDevelopmentWorkbenchViewModel";
+import { resolvePersonalReferenceDiscs } from "../accounts/personalCurrentReference";
+import { developmentGraduationTargets } from "../pages/developmentGraduationTargets";
+import {
+  developmentPanelTargetPresentation,
+  readDevelopmentPanelForDisplay,
+} from "../pages/developmentPanelTargetPresentation";
+import { resolveWEngine } from "../decision/wEngineResolver";
+import { supportsPotentialImage } from "../assault/agentCapabilities";
+import { resolveCurrentPlanningScenario32 } from "../calculation/currentPlanningScenario32";
 import type {
   DevelopmentWorkbenchFactsInput,
   DevelopmentWorkbenchFactsPresentation,
-} from './publicDevelopmentWorkbenchFacts'
-import type { DevelopmentWorkbenchEquipmentDecision } from './publicDevelopmentWorkbenchPresentation'
-import type { PersonalDevelopmentRoute } from './publicPersonalDevelopment'
-import type { DevelopmentComparisonParameters } from '../decision/developmentValueBenchmarkProjection'
+} from "./publicDevelopmentWorkbenchFacts";
+import type { DevelopmentWorkbenchEquipmentDecision } from "./publicDevelopmentWorkbenchPresentation";
+import type { PersonalDevelopmentRoute } from "./publicPersonalDevelopment";
+import type { DevelopmentComparisonParameters } from "../decision/developmentValueBenchmarkProjection";
 
 type RouteBody = Omit<
   DevelopmentWorkbenchRoutePresentation,
-  'contract' | 'runId' | 'accountId' | 'inputFingerprint' | 'selection'
->
+  "contract" | "runId" | "accountId" | "inputFingerprint" | "selection"
+>;
 type ReadBase =
   | Pick<
       DevelopmentWorkbenchRoutePresentation,
-      'contract' | 'runId' | 'accountId' | 'inputFingerprint' | 'selection'
+      "contract" | "runId" | "accountId" | "inputFingerprint" | "selection"
     >
   | Pick<
       DevelopmentWorkbenchFactsPresentation,
-      'contract' | 'authority' | 'accountId' | 'inputFingerprint' | 'selection'
+      "contract" | "authority" | "accountId" | "inputFingerprint" | "selection"
     >
   | Pick<
       PersonalDevelopmentRoute,
-      | 'contract'
-      | 'sessionId'
-      | 'generationIdentity'
-      | 'accountId'
-      | 'inputFingerprint'
-      | 'selection'
-    >
-type CandidateLoadout = CandidateWarehousePlan['loadouts'][number]
+      | "contract"
+      | "sessionId"
+      | "generationIdentity"
+      | "accountId"
+      | "inputFingerprint"
+      | "selection"
+    >;
+type CandidateLoadout = CandidateWarehousePlan["loadouts"][number];
 
 /** Shared real-fact projection; candidate resolution is injected only by the run-backed route. */
 export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
@@ -80,19 +80,21 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
   resolveCandidate,
   scoringParameters,
 }: {
-  input: DevelopmentWorkbenchFactsInput
-  base: T
-  currentRecord?: DevelopmentCurrentRecord
+  input: DevelopmentWorkbenchFactsInput;
+  base: T;
+  currentRecord?: DevelopmentCurrentRecord;
   equipment: (
-    agent: NonNullable<DevelopmentWorkbenchFactsInput['warehouse']['roster']['agents'][number]>,
-  ) => DevelopmentWorkbenchEquipmentDecision | null
-  resolveCandidate?: () => CandidateLoadout | undefined
-  scoringParameters?: DevelopmentComparisonParameters
+    agent: NonNullable<
+      DevelopmentWorkbenchFactsInput["warehouse"]["roster"]["agents"][number]
+    >,
+  ) => DevelopmentWorkbenchEquipmentDecision | null;
+  resolveCandidate?: () => CandidateLoadout | undefined;
+  scoringParameters?: DevelopmentComparisonParameters;
 }): T & RouteBody {
-  const warehouse = input.warehouse
-  const selection = base.selection
+  const warehouse = input.warehouse;
+  const selection = base.selection;
   const unavailable = (
-    status: Exclude<DevelopmentWorkbenchRoutePresentation['status'], 'ready'>,
+    status: Exclude<DevelopmentWorkbenchRoutePresentation["status"], "ready">,
   ): T & RouteBody => ({
     ...base,
     status,
@@ -104,9 +106,12 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     discFacts: [],
     workbench: null,
     graduationPanel: [],
-  })
-  const capturedAgent = warehouse.roster.agents.find((item) => item.agentId === selection.agentId)
-  if (!capturedAgent?.owned || !warehouse.accountId) return unavailable('missing')
+  });
+  const capturedAgent = warehouse.roster.agents.find(
+    (item) => item.agentId === selection.agentId,
+  );
+  if (!capturedAgent?.owned || !warehouse.accountId)
+    return unavailable("missing");
   if (
     currentRecord &&
     (currentRecord.accountId !== warehouse.accountId ||
@@ -116,90 +121,115 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
       selection.candidateRank !== null ||
       selection.candidateLoadoutFingerprint !== null ||
       currentRecord.selectedDiscIds.length > 6 ||
-      new Set(currentRecord.selectedDiscIds).size !== currentRecord.selectedDiscIds.length ||
-      currentRecord.selectedDiscIds.some((id) => !warehouse.discs.some((disc) => disc.id === id)))
+      new Set(currentRecord.selectedDiscIds).size !==
+        currentRecord.selectedDiscIds.length ||
+      currentRecord.selectedDiscIds.some(
+        (id) => !warehouse.discs.some((disc) => disc.id === id),
+      ))
   )
-    return unavailable('references_changed')
-  const agent = currentRecord ? { ...capturedAgent, ...currentRecord.agent } : capturedAgent
+    return unavailable("references_changed");
+  const agent = currentRecord
+    ? { ...capturedAgent, ...currentRecord.agent }
+    : capturedAgent;
   if (
-    (selection.preferEquipped && (selection.requestedPlanId || selection.candidateRank !== null)) ||
+    (selection.preferEquipped &&
+      (selection.requestedPlanId || selection.candidateRank !== null)) ||
     (selection.requestedPlanId && selection.candidateRank !== null)
   )
-    return unavailable('candidate_mismatch')
+    return unavailable("candidate_mismatch");
   const saved = selection.preferEquipped
-    ? { status: 'current' as const, plan: undefined }
+    ? { status: "current" as const, plan: undefined }
     : resolveSavedAgentPlanRoute({
         requestedPlanId: selection.requestedPlanId,
         agentId: selection.agentId,
         activePlanId: input.activePlanIds[selection.agentId],
         planningDrafts: input.drafts,
         discs: warehouse.discs,
-      })
-  if (saved.status === 'missing' || saved.status === 'references_changed')
-    return unavailable(saved.status)
-  if (saved.plan && typeof saved.plan.name !== 'string') return unavailable('missing')
-  const historicalEquipment = equipment(agent)
+      });
+  if (saved.status === "missing" || saved.status === "references_changed")
+    return unavailable(saved.status);
+  if (saved.plan && typeof saved.plan.name !== "string")
+    return unavailable("missing");
+  const historicalEquipment = equipment(agent);
   const equipmentResult =
-    selection.agentId === 'agent-severian' && historicalEquipment
+    selection.agentId === "agent-severian" && historicalEquipment
       ? {
           ...historicalEquipment,
           profileSave: {
             ...historicalEquipment.profileSave,
-            scenario: getPlayerBuildKnowledgeProfile(selection.agentId).scenario,
+            scenario: getPlayerBuildKnowledgeProfile(selection.agentId)
+              .scenario,
           },
-          engineConditions: correctSeverianConditions(historicalEquipment.engineConditions),
-          discSetConditions: correctSeverianConditions(historicalEquipment.discSetConditions),
+          engineConditions: correctSeverianConditions(
+            historicalEquipment.engineConditions,
+          ),
+          discSetConditions: correctSeverianConditions(
+            historicalEquipment.discSetConditions,
+          ),
         }
-      : historicalEquipment
+      : historicalEquipment;
   const savedContext =
     saved.plan && selection.candidateRank === null
       ? readSavedAgentComparisonContext(saved.plan, selection.agentId)
-      : null
+      : null;
   // Candidate parameters are rank-bound. Omitted dimensions use the same
   // current-account basis as the solver; historical saved omissions stay unknown.
   const parsedCandidate =
     selection.candidateRank !== null && scoringParameters !== undefined
       ? developmentComparisonParametersSchema.safeParse(scoringParameters)
-      : null
+      : null;
   if (
     parsedCandidate &&
     (!parsedCandidate.success ||
-      (parsedCandidate.data.potential !== undefined && !supportsPotentialImage(selection.agentId)))
+      (parsedCandidate.data.potential !== undefined &&
+        !supportsPotentialImage(selection.agentId)))
   )
-    return unavailable('candidate_mismatch')
-  const candidateParameters = parsedCandidate?.success ? parsedCandidate.data : undefined
-  const currentEngine = resolveWEngine({ agent, legacyWEngines: warehouse.roster.wEngines }).current
-  const currentPotential = developmentComparisonParametersSchema.shape.potential.safeParse(
-    agent.potentialImage,
-  )
+    return unavailable("candidate_mismatch");
+  const candidateParameters = parsedCandidate?.success
+    ? parsedCandidate.data
+    : undefined;
+  const currentEngine = resolveWEngine({
+    agent,
+    legacyWEngines: warehouse.roster.wEngines,
+  }).current;
+  const currentPotential =
+    developmentComparisonParametersSchema.shape.potential.safeParse(
+      agent.potentialImage,
+    );
   const comparison = savedContext
     ? {
-        source: 'saved_plan' as const,
+        source: "saved_plan" as const,
         wEngine:
-          savedContext.parameters.wEngine.state === 'recorded'
+          savedContext.parameters.wEngine.state === "recorded"
             ? savedContext.parameters.wEngine.value
             : null,
         potential:
-          savedContext.parameters.potential.state === 'recorded'
+          savedContext.parameters.potential.state === "recorded"
             ? savedContext.parameters.potential.value
             : null,
       }
     : selection.candidateRank !== null
       ? {
-          source: 'candidate' as const,
+          source: "candidate" as const,
           wEngine: candidateParameters?.wEngine ?? currentEngine ?? null,
           potential:
             candidateParameters?.potential ??
             (currentPotential.success ? (currentPotential.data ?? null) : null),
         }
-      : null
-  const appliedEngine = savedContext ? comparison?.wEngine : candidateParameters?.wEngine
-  const appliedPotential = savedContext ? comparison?.potential : candidateParameters?.potential
+      : null;
+  const appliedEngine = savedContext
+    ? comparison?.wEngine
+    : candidateParameters?.wEngine;
+  const appliedPotential = savedContext
+    ? comparison?.potential
+    : candidateParameters?.potential;
   const comparisonAgent =
     appliedEngine != null || appliedPotential != null
       ? {
           ...agent,
-          ...(appliedPotential == null ? {} : { potentialImage: appliedPotential }),
+          ...(appliedPotential == null
+            ? {}
+            : { potentialImage: appliedPotential }),
           ...(appliedEngine
             ? {
                 wEngineDetails: {
@@ -212,10 +242,12 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
               }
             : {}),
         }
-      : agent
+      : agent;
   const resolvedTargetEngine = appliedEngine
-    ? resolveWEngine({ agent: { ...comparisonAgent, observedFacts: undefined } }).current
-    : currentEngine
+    ? resolveWEngine({
+        agent: { ...comparisonAgent, observedFacts: undefined },
+      }).current
+    : currentEngine;
   const comparisonTarget = comparison
     ? {
         source: comparison.source,
@@ -232,67 +264,74 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
           : null,
         potential: comparison.potential,
       }
-    : null
-  let candidateChoices: CandidateLoadout['discs'] = []
+    : null;
+  let candidateChoices: CandidateLoadout["discs"] = [];
   if (selection.candidateRank !== null) {
     if (
       !Number.isSafeInteger(selection.candidateRank) ||
       selection.candidateRank < 1 ||
       !selection.candidateLoadoutFingerprint
     )
-      return unavailable('candidate_mismatch')
-    const loadout = resolveCandidate?.()
+      return unavailable("candidate_mismatch");
+    const loadout = resolveCandidate?.();
     if (
       !loadout ||
       loadout.agentId !== selection.agentId ||
       contentHash(loadout) !== selection.candidateLoadoutFingerprint
     )
-      return unavailable('candidate_mismatch')
-    candidateChoices = loadout.discs
+      return unavailable("candidate_mismatch");
+    candidateChoices = loadout.discs;
   } else if (selection.candidateLoadoutFingerprint !== null)
-    return unavailable('candidate_mismatch')
-  const hasComparablePlan = candidateChoices.length === 6
-  const candidateIds = candidateChoices.map((choice) => choice.disc.id)
-  const equippedIds = agent.equippedDiscIds ?? []
+    return unavailable("candidate_mismatch");
+  const hasComparablePlan = candidateChoices.length === 6;
+  const candidateIds = candidateChoices.map((choice) => choice.disc.id);
+  const equippedIds = agent.equippedDiscIds ?? [];
   const savedIds = saved.plan
-    ? resolvePersonalReferenceDiscs(saved.plan, warehouse.discs)?.map((disc) => disc.id)
-    : undefined
+    ? resolvePersonalReferenceDiscs(saved.plan, warehouse.discs)?.map(
+        (disc) => disc.id,
+      )
+    : undefined;
   const selectedIds =
-    currentRecord?.selectedDiscIds ?? (hasComparablePlan ? candidateIds : (savedIds ?? equippedIds))
+    currentRecord?.selectedDiscIds ??
+    (hasComparablePlan ? candidateIds : (savedIds ?? equippedIds));
   const selectedDiscs = warehouse.discs
     .filter((disc) => selectedIds.includes(disc.id))
-    .toSorted((a, b) => a.slot - b.slot)
+    .toSorted((a, b) => a.slot - b.slot);
   const source = hasComparablePlan
-    ? ('仓库候选' as const)
+    ? ("仓库候选" as const)
     : saved.plan
-      ? ('当前方案' as const)
+      ? ("当前方案" as const)
       : selectedDiscs.length === 6
-        ? ('当前已装备' as const)
-        : ('未关联实体盘' as const)
-  let savedTargetUnavailableReason: string | undefined
+        ? ("当前已装备" as const)
+        : ("未关联实体盘" as const);
+  let savedTargetUnavailableReason: string | undefined;
   if (savedContext) {
-    const engineState = savedContext.parameters.wEngine.state
-    const potentialState = savedContext.parameters.potential.state
-    const supportsPotential = supportsPotentialImage(selection.agentId)
+    const engineState = savedContext.parameters.wEngine.state;
+    const potentialState = savedContext.parameters.potential.state;
+    const supportsPotential = supportsPotentialImage(selection.agentId);
     const currentComparisonContext =
       !savedContext.replayBlocked &&
-      savedContext.scenario.state === 'recorded' &&
+      savedContext.scenario.state === "recorded" &&
       savedContext.scenario.value.storedIdentity ===
-        resolveCurrentPlanningScenario32(savedContext.scenario.value.selection).identity
+        resolveCurrentPlanningScenario32(savedContext.scenario.value.selection)
+          .identity;
     if (
-      engineState === 'invalid' ||
-      potentialState === 'invalid' ||
-      (potentialState === 'recorded' && !supportsPotential)
+      engineState === "invalid" ||
+      potentialState === "invalid" ||
+      (potentialState === "recorded" && !supportsPotential)
     ) {
-      savedTargetUnavailableReason = '已保存方案的音擎或潜能记录有误，无法重算面板。'
+      savedTargetUnavailableReason =
+        "已保存方案的音擎或潜能记录有误，无法重算面板。";
     } else if (
       supportsPotential &&
-      (engineState === 'recorded') !== (potentialState === 'recorded') &&
+      (engineState === "recorded") !== (potentialState === "recorded") &&
       !currentComparisonContext
     ) {
-      savedTargetUnavailableReason = '已保存方案缺少音擎或潜能记录，无法重算该方案面板。'
-    } else if (selectedDiscs.some((disc) => disc.rarity !== 'S')) {
-      savedTargetUnavailableReason = '已保存方案包含非 S 级或品质未确认的盘，可查看原盘。'
+      savedTargetUnavailableReason =
+        "已保存方案缺少音擎或潜能记录，无法重算该方案面板。";
+    } else if (selectedDiscs.some((disc) => disc.rarity !== "S")) {
+      savedTargetUnavailableReason =
+        "已保存方案包含非 S 级或品质未确认的盘，可查看原盘。";
     }
   }
   const panelProjection = createAgentDevelopmentPanelProjection({
@@ -302,7 +341,7 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     planDiscIds: currentRecord?.selectedDiscIds ?? savedIds,
     planWEngine: appliedEngine ? comparisonAgent.wEngineDetails : undefined,
     savedTargetUnavailableReason,
-  })
+  });
   const panelContext = createDevelopmentPanelContext({
     coreLevel: agent.skillLevels.core,
     mindscape: agent.mindscape,
@@ -312,16 +351,16 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     savedDiscIds: savedIds,
     currentDiscIds: equippedIds,
     data: { discs: warehouse.discs },
-  })
-  const buildProfile = getCurrentBuildProfile(selection.agentId)
+  });
+  const buildProfile = getCurrentBuildProfile(selection.agentId);
   const recommendation = buildProfile
     ? getBuildRecommendation(
         buildProfile,
         getSelectedBuildBranchId(agent) ?? buildProfile.defaultBranchId,
       )
-    : null
-  const constraint = getCandidateWarehouseConstraint(selection.agentId)
-  const reviewedAlternative = reviewedPlayerDiscAlternative(constraint)
+    : null;
+  const constraint = getCandidateWarehouseConstraint(selection.agentId);
+  const reviewedAlternative = reviewedPlayerDiscAlternative(constraint);
   const setRecommendations = constraint
     ? candidateDiscRecommendations(
         [
@@ -339,40 +378,48 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
         })),
         undefined,
         panelContext,
-      )
+      );
   if (
     hasComparablePlan &&
     candidateChoices.some((choice) => {
-      const actual = selectedDiscs.find((disc) => disc.id === choice.disc.id)
-      return !actual || contentHash(actual) !== contentHash(choice.disc)
+      const actual = selectedDiscs.find((disc) => disc.id === choice.disc.id);
+      return !actual || contentHash(actual) !== contentHash(choice.disc);
     })
   )
-    return unavailable('references_changed')
+    return unavailable("references_changed");
   const independentDirection = hasComparablePlan
     ? candidateParameters?.independentDirection
-    : savedContext?.comparisonParameters?.independentDirection
+    : savedContext?.comparisonParameters?.independentDirection;
   const recordedEvaluation =
-    savedContext?.parameters.independentDirection.state === 'invalid'
+    savedContext?.parameters.independentDirection.state === "invalid"
       ? null
-      : evaluateDevelopmentRecordedDiscs(selection.agentId, selectedDiscs, { independentDirection })
+      : evaluateDevelopmentRecordedDiscs(selection.agentId, selectedDiscs, {
+          independentDirection,
+        });
   const discFacts = developmentDiscFacts(
     selection.agentId,
     selectedDiscs,
     recordedEvaluation?.choices ?? [],
-  )
-  const targetBuildContext = developmentBuildContext(comparisonAgent)
+  );
+  const targetBuildContext = developmentBuildContext(comparisonAgent);
   const targetPresentationContext = {
     ...targetBuildContext,
     agentId: selection.agentId,
-  }
-  const targetPanel = getPlayerBuildTargetPanel(selection.agentId, targetBuildContext)
+  };
+  const targetPanel = readDevelopmentPanelForDisplay(
+    selection.agentId,
+    targetBuildContext,
+  );
   const displayedEquipment =
     equipmentResult && targetPanel
       ? {
           ...equipmentResult,
-          targetPanel: { ...targetPanel, conditions: [...targetPanel.conditions] },
+          targetPanel: {
+            ...targetPanel,
+            conditions: [...targetPanel.conditions],
+          },
         }
-      : equipmentResult
+      : equipmentResult;
   const workbench = createAgentDevelopmentWorkbenchViewModel({
     agent,
     profile: getPlayerBuildKnowledgeProfile(selection.agentId),
@@ -383,7 +430,7 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     targetContext: targetPresentationContext,
     panel: panelProjection.result,
     discSelection: { source, discIds: selectedIds },
-  })
+  });
   const graduationPanel = developmentPanelTargetPresentation({
     facts: workbench.slices.goalState.sourcedFacts,
     relevantFacts: developmentGraduationTargets(
@@ -392,10 +439,10 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     ),
     panel: targetPanel,
     context: targetPresentationContext,
-  })
+  });
   return {
     ...base,
-    status: 'ready',
+    status: "ready",
     selectedDiscFingerprint: developmentPanelDiscFingerprint(selectedDiscs),
     source,
     panel: { source: panelProjection.source, result: panelProjection.result },
@@ -409,5 +456,5 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     ...(currentRecord
       ? { currentRecordBinding: developmentCurrentRecordBinding(currentRecord) }
       : {}),
-  }
+  };
 }

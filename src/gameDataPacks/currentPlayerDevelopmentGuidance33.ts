@@ -9,8 +9,6 @@ import { currentScopeManifest } from './currentScopeManifest'
 import { currentTeamGuidanceField } from './currentTeamGuidanceField'
 import { currentVersionProjection } from './currentVersionProjection'
 import { reviewedReleasedTeamDirections } from './active/releasedTeamGuidance'
-import { reviewedDevelopmentPanel } from './active/reviewedDevelopmentFacts'
-import { reviewedRemielleBuildReference33 } from './reviewedRemielleBuildReference33'
 import { stableContentHash } from './types'
 import reviewed from './data/reviewed-severian-build-guidance.3.3.json'
 
@@ -32,25 +30,11 @@ function reviewedPanel<
   return { ...panel, conditions }
 }
 
-export function getPlayerBuildTargetPanel(
-  agentId: string,
-  context?: Parameters<typeof readPanel>[1],
-) {
-  const panel = readPanel(agentId, context)
-  if (!panel) {
-    // This observation is keyed to a named loadout, independently of the team.
-    // A team comparison may show it only beside the matching suggested W-Engine.
-    const remielleRecipe =
-      agentId === 'agent-remielle' &&
-      context?.engineId === reviewedRemielleBuildReference33.engineId
-    return reviewedDevelopmentPanel(
-      agentId,
-      remielleRecipe ? { ...context, memberIds: undefined } : context,
-    )
-  }
-  if (agentId !== reviewed.agentId || !panel.sourceRefs.some((s) => s.id === reviewed.id))
+export function getPlayerBuildTargetPanel(...args: Parameters<typeof readPanel>) {
+  const panel = readPanel(...args)
+  if (args[0] !== reviewed.agentId || !panel?.sourceRefs.some((s) => s.id === reviewed.id))
     return panel
-  return reviewedPanel(panel, context)
+  return reviewedPanel(panel, args[1])
 }
 
 export function getPlayerBuildAuthorityProfile(...args: Parameters<typeof readAuthority>) {
