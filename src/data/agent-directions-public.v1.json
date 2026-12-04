@@ -1,20 +1,20 @@
 {
   "contract": "soda-public-agent-directions/v1",
-  "gameVersion": "3.3",
-  "packageVersion": "3.3.0-current.3",
+  "gameVersion": "3.4",
+  "packageVersion": "3.4.0-current.1",
   "fallbackProfile": {
     "id": "agent-profile-projection-3.1-__unknown_agent__",
     "agentId": "__unknown_agent__",
     "agentName": "__unknown_agent__",
     "role": "资料待补",
     "gameVersion": "3.1",
-    "packageVersion": "3.3.0-current.2-agent-projected",
+    "packageVersion": "3.4.0-current.1-agent-projected",
     "status": "missing",
     "updatedAt": "2026-07-27T00:00:00.000Z",
     "scenario": "当前版本资料待补",
     "assumptions": [
       "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-      "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+      "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
     ],
     "gaps": [
       "当前角色缺少可追溯构筑方向。",
@@ -24,7 +24,7 @@
       "当前角色缺少可追溯构筑方向。"
     ],
     "recommendation": null,
-    "contentHash": "fnv1a-fea7c5cc",
+    "contentHash": "fnv1a-f42454cd",
     "sources": []
   },
   "agents": {
@@ -35,21 +35,17 @@
         "agentName": "安比",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "通用击破；电队可提高属性协同。；bangboo-amillion；bangboo-plugboo；电属性击破与失衡窗口前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-13101",
-            "wengine-13005",
-            "wengine-13006"
-          ],
+          "wEngines": ["wengine-13101", "wengine-13005", "wengine-13006"],
           "sets": [
             "set-shockstar-disco",
             "set-swing-jazz",
@@ -59,34 +55,12 @@
             "set-thunder-metal"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "electric_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "impact"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["electric_dmg", "atk_percent", "pen_ratio"],
+            "6": ["impact"]
           },
-          "subStats": [
-            "impact",
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "special",
-            "chain",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["impact", "crit_rate", "crit_dmg", "atk_percent", "pen"],
+          "skillPriority": ["core", "basic", "special", "chain", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "通用击破；电队可提高属性协同。",
@@ -96,7 +70,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-154fb40",
+        "contentHash": "fnv1a-d9db412d",
         "sources": [
           {
             "label": "build-knowledge-v1a-a00b45f7",
@@ -125,12 +99,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen"]
     },
     "agent-nekomata": {
       "profile": {
@@ -139,23 +108,17 @@
         "agentName": "猫又",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "需要强击覆盖或物理队友激活獠牙4件。；bangboo-amillion；bangboo-bangvolver；物理强击与失衡窗口前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-14102",
-            "wengine-14104",
-            "wengine-13004"
-          ],
+          "wEngines": ["wengine-14102", "wengine-14104", "wengine-13004"],
           "sets": [
             "set-fanged-metal",
             "set-woodpecker-electro",
@@ -165,33 +128,12 @@
             "set-puffer-electro"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "physical_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["physical_dmg", "atk_percent"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "chain",
-            "special",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "basic", "chain", "special", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "需要强击覆盖或物理队友激活獠牙4件。",
@@ -201,7 +143,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-af63f1dd",
+        "contentHash": "fnv1a-c624a24f",
         "sources": [
           {
             "label": "build-knowledge-nv1a-33be289",
@@ -230,13 +172,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-nicole": {
       "profile": {
@@ -245,23 +181,17 @@
         "agentName": "妮可",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "适合爆发窗口与以太队；需保证减防覆盖。；bangboo-amillion；bangboo-resonaboo；以太支援与减防覆盖前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13103",
-            "wengine-13002",
-            "wengine-12006"
-          ],
+          "wEngines": ["wengine-13103", "wengine-13002", "wengine-12006"],
           "sets": [
             "月光骑士颂 4 件 + 摇摆爵士 / 法厄同之歌 2 件（当前主要方向；同队已有月光骑士颂四件时同名团队增益不叠加，不采用重复配置；Icy Veins偏好摇摆二件补充回能，Prydwen首推法厄同二件）",
             "静听嘉音 4 件 + 法厄同之歌 / 月光骑士颂 / 激素朋克 2 件（条件候选：快速支援叠层可提供最高24%增益，但队伍与循环可能无法全程维持或满层；法厄同为两源共同首选，月光为Icy Veins特定队伍替代，激素为共同候选）",
@@ -270,32 +200,12 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：自由蓝调 4 件 + 摇摆爵士 / 月光骑士颂 / 法厄同之歌 2 件（2025年发布攻略参考：用于异常队打紊乱；回能够用后可选法厄同提高积蓄效率）"
           ],
           "mainStats": {
-            "4": [
-              "anomaly_proficiency"
-            ],
-            "5": [
-              "ether_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "energy_regen",
-              "anomaly_mastery"
-            ]
+            "4": ["anomaly_proficiency"],
+            "5": ["ether_dmg", "atk_percent"],
+            "6": ["energy_regen", "anomaly_mastery"]
           },
-          "subStats": [
-            "energy_regen",
-            "atk_percent",
-            "anomaly_proficiency",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "assist",
-            "basic",
-            "dodge"
-          ],
+          "subStats": ["energy_regen", "atk_percent", "anomaly_proficiency", "pen"],
+          "skillPriority": ["core", "special", "chain", "assist", "basic", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "适合爆发窗口与以太队；需保证减防覆盖。",
@@ -305,7 +215,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-97bbf976",
+        "contentHash": "fnv1a-a321b188",
         "sources": [
           {
             "label": "build-knowledge-nv1a-d0d31fd",
@@ -344,11 +254,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "pen"]
     },
     "agent-soldier-11": {
       "profile": {
@@ -357,23 +263,17 @@
         "agentName": "「11号」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "需要稳定触发灼烧或提供火增益的击破/支援队友。；bangboo-rocketboo；火属性直伤与失衡窗口前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-14104",
-            "wengine-13004",
-            "wengine-13001"
-          ],
+          "wEngines": ["wengine-14104", "wengine-13004", "wengine-13001"],
           "sets": [
             "set-inferno-metal",
             "set-woodpecker-electro",
@@ -383,34 +283,12 @@
             "set-branch-blade-song"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "fire_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["fire_dmg", "atk_percent", "pen_ratio"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "chain",
-            "special",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "basic", "chain", "special", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "需要稳定触发灼烧或提供火增益的击破/支援队友。",
@@ -419,7 +297,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-11cb9c0b",
+        "contentHash": "fnv1a-b7a91579",
         "sources": [
           {
             "label": "build-knowledge-v1a-995584ec",
@@ -448,13 +326,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-yidhari": {
       "profile": {
@@ -463,13 +335,13 @@
         "agentName": "伊德海莉",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "裂隙输出：卢西娅为优先辅助，潘引壶为可获得替代；琉音优先击破、莱卡恩替代。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -481,19 +353,11 @@
             "Radiowave Journey",
             "Puzzle Sphere"
           ],
-          "sets": [
-            "Yunkui Tales 4 件 + Woodpecker Electro / Branch & Blade Song 2 件"
-          ],
+          "sets": ["Yunkui Tales 4 件 + Woodpecker Electro / Branch & Blade Song 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：冰伤或生命值%"
-            ],
-            "6": [
-              "6号位：生命值%"
-            ]
+            "4": ["4号位：暴击伤害/暴击率"],
+            "5": ["5号位：冰伤或生命值%"],
+            "6": ["6号位：生命值%"]
           },
           "subStats": [
             "暴击率、暴击伤害、生命值%、攻击力%、固定生命值；候选暴击率为 58.6–65.8%（战斗内可提高）。"
@@ -507,7 +371,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-f64f952a",
+        "contentHash": "fnv1a-5a9bf791",
         "sources": [
           {
             "label": "prydwen-yidhari-page-candidate",
@@ -541,13 +405,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "hp_percent",
-        "atk_percent",
-        "hp_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "hp_percent", "atk_percent", "hp_flat"]
     },
     "agent-corin": {
       "profile": {
@@ -556,21 +414,17 @@
         "agentName": "可琳",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "依赖失衡窗口持续输出；优先击破与物理异常协同。；bangboo-butler；bangboo-bangvolver；物理失衡窗口输出前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-13106",
-            "wengine-13004",
-            "wengine-13001"
-          ],
+          "wEngines": ["wengine-13106", "wengine-13004", "wengine-13001"],
           "sets": [
             "set-fanged-metal",
             "set-woodpecker-electro",
@@ -580,34 +434,12 @@
             "set-puffer-electro"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "physical_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["physical_dmg", "atk_percent", "pen_ratio"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "basic",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "special", "chain", "basic", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "依赖失衡窗口持续输出；优先击破与物理异常协同。",
@@ -617,7 +449,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-7732e749",
+        "contentHash": "fnv1a-97da873c",
         "sources": [
           {
             "label": "build-knowledge-v1a-6da7c332",
@@ -646,13 +478,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-caesar": {
       "profile": {
@@ -661,17 +487,15 @@
         "agentName": "凯撒",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "通用护盾增益或物理异常支援方向；团队套装需避免与队内同一 4 件效果重复，邦布未作为稳定优先级录入。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Tusks of Fury",
@@ -686,33 +510,19 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：自由蓝调 4 件 + 震星迪斯科 2 件（2025年发布攻略参考：搭配强击队，加快物理异常积蓄）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/异常精通；暴击伤害（补齐当前已有直伤方向的双暴范围）"
-            ],
-            "5": [
-              "5号位：物理伤害优先，其次攻击力%/穿透率"
-            ],
-            "6": [
-              "6号位：冲击力"
-            ]
+            "4": ["4号位：暴击率/异常精通；暴击伤害（补齐当前已有直伤方向的双暴范围）"],
+            "5": ["5号位：物理伤害优先，其次攻击力%/穿透率"],
+            "6": ["6号位：冲击力"]
           },
-          "subStats": [
-            "暴击率、暴击伤害、攻击力%、穿透率、攻击力；物理异常方向保留异常精通分支。"
-          ],
-          "skillPriority": [
-            "普攻 7+",
-            "闪避 7+",
-            "支援技 9+",
-            "特殊技优先升至 11+",
-            "连携技 8+"
-          ],
+          "subStats": ["暴击率、暴击伤害、攻击力%、穿透率、攻击力；物理异常方向保留异常精通分支。"],
+          "skillPriority": ["普攻 7+", "闪避 7+", "支援技 9+", "特殊技优先升至 11+", "连携技 8+"],
           "coreTarget": 1,
           "teammates": [
             "通用护盾增益或物理异常支援方向；团队套装需避免与队内同一 4 件效果重复，邦布未作为稳定优先级录入。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c3a1db60",
+        "contentHash": "fnv1a-1a6b31ca",
         "sources": [
           {
             "label": "prydwen-caesar-page-candidate",
@@ -761,21 +571,17 @@
         "agentName": "比利",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-15T00:00:00.000Z",
         "scenario": "持续直伤与普攻强化为不同场景，当前模板按持续直伤。；bangboo-amillion；站场物理直伤与失衡窗口（非精确伤害计算）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-13108",
-            "wengine-13004",
-            "wengine-13001"
-          ],
+          "wEngines": ["wengine-13108", "wengine-13004", "wengine-13001"],
           "sets": [
             "set-woodpecker-electro",
             "set-fanged-metal",
@@ -785,33 +591,12 @@
             "set-dawns-bloom"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "physical_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["physical_dmg", "atk_percent"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "chain",
-            "special",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "basic", "chain", "special", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "持续直伤与普攻强化为不同场景，当前模板按持续直伤。",
@@ -820,7 +605,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-60118ff",
+        "contentHash": "fnv1a-a5faabac",
         "sources": [
           {
             "label": "build-knowledge-v1a-9de0377e",
@@ -849,13 +634,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-miyabi": {
       "profile": {
@@ -864,18 +643,18 @@
         "agentName": "星见雅",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "需持续属性异常覆盖；不等同唯一队伍或正式最优。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。",
-          "build.main_sub_stats 仅复核至 3.1；当前 3.3 适用性未闭合。",
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
+          "build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。",
+          "build.main_sub_stats 仅复核至 3.1；当前 3.4 适用性未闭合。",
+          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"
         ],
         "recommendation": {
           "wEngines": [
@@ -889,29 +668,17 @@
             "Woodpecker Electro 4 件 + Polar Metal 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/攻击力"
-            ],
-            "5": [
-              "5号位：冰伤/攻击力"
-            ],
-            "6": [
-              "6号位：攻击力"
-            ]
+            "4": ["4号位：暴击率/攻击力"],
+            "5": ["5号位：冰伤/攻击力"],
+            "6": ["6号位：攻击力"]
           },
-          "subStats": [
-            "暴击率（至80%）、暴击伤害、攻击力、异常精通/穿透"
-          ],
-          "skillPriority": [
-            "所以升级技能时，优先升级普攻提高蓄力普攻的伤害。"
-          ],
+          "subStats": ["暴击率（至80%）、暴击伤害、攻击力、异常精通/穿透"],
+          "skillPriority": ["所以升级技能时，优先升级普攻提高蓄力普攻的伤害。"],
           "coreTarget": 1,
-          "teammates": [
-            "需持续属性异常覆盖；不等同唯一队伍或正式最优。"
-          ],
+          "teammates": ["需持续属性异常覆盖；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-92f5545",
+        "contentHash": "fnv1a-1a78b82b",
         "sources": [
           {
             "label": "prydwen-miyabi-2.1",
@@ -940,13 +707,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "anomaly_proficiency", "pen"]
     },
     "agent-koleda": {
       "profile": {
@@ -955,13 +716,13 @@
         "agentName": "珂蕾妲",
         "role": "stun",
         "gameVersion": "3.2",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20T07:02:17.826Z",
         "scenario": "当前来源方向：克拉蕾／珂蕾妲／丽娜；仪玄／珂蕾妲／卢西娅；「11号」／珂蕾妲／露西。；邦布随精确队伍核对额外能力；来源列举不成为自动默认。；潜能对锋御与非锋御的增益接受者不同；使用实际潜能等级，不把满潜能增益自动给未解锁账户。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -978,15 +739,9 @@
             "震星迪斯科 4 件 + 摇摆爵士 2 件：失衡与回能过渡方向。"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率／暴击伤害"
-            ],
-            "5": [
-              "5号位：火属性伤害／攻击力百分比"
-            ],
-            "6": [
-              "6号位：冲击力"
-            ]
+            "4": ["4号位：暴击率／暴击伤害"],
+            "5": ["5号位：火属性伤害／攻击力百分比"],
+            "6": ["6号位：冲击力"]
           },
           "subStats": [
             "副词条：暴击率、暴击伤害、攻击力百分比、穿透值、固定攻击力；来源次序不转为伤害权重。"
@@ -1002,7 +757,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-cd8b4e89",
+        "contentHash": "fnv1a-77aebf30",
         "sources": [
           {
             "label": "prydwen-original-koleda32",
@@ -1056,13 +811,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-anton": {
       "profile": {
@@ -1071,23 +820,17 @@
         "agentName": "安东",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "需要电异常覆盖维持雷暴4件效果。；bangboo-safety；bangboo-plugboo；电属性直伤与感电覆盖前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13111",
-            "wengine-13004",
-            "wengine-13001"
-          ],
+          "wEngines": ["wengine-13111", "wengine-13004", "wengine-13001"],
           "sets": [
             "set-thunder-metal",
             "set-woodpecker-electro",
@@ -1097,34 +840,12 @@
             "set-puffer-electro"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "electric_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["electric_dmg", "atk_percent", "pen_ratio"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "special",
-            "chain",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "basic", "special", "chain", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "需要电异常覆盖维持雷暴4件效果。",
@@ -1134,7 +855,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-266c91fe",
+        "contentHash": "fnv1a-7fc1d700",
         "sources": [
           {
             "label": "build-knowledge-v1a-54f931f3",
@@ -1163,13 +884,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-ben": {
       "profile": {
@@ -1178,54 +893,37 @@
         "agentName": "本",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "火队或团队防御辅助方向；来源仅列出「11号」协同，未给出可核验邦布优先级。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。",
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
+          "build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。",
+          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"
         ],
         "recommendation": {
-          "wEngines": [
-            "本的专属音擎",
-            "兔能环",
-            "「恒等式」- 本格",
-            "「恒等式」- 变格"
-          ],
+          "wEngines": ["本的专属音擎", "兔能环", "「恒等式」- 本格", "「恒等式」- 变格"],
           "sets": [
             "摇摆爵士 4 件",
             "自由蓝调 4 件",
             "炎狱重金属 4 件 + 啄木鸟电音 / 灵魂摇滚 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：防御力/暴击伤害"
-            ],
-            "5": [
-              "5号位：火属性伤害/防御力"
-            ],
-            "6": [
-              "6号位：能量回复效率/防御力"
-            ]
+            "4": ["4号位：防御力/暴击伤害"],
+            "5": ["5号位：火属性伤害/防御力"],
+            "6": ["6号位：能量回复效率/防御力"]
           },
-          "subStats": [
-            "暴击率/暴击伤害、防御力、穿透值"
-          ],
-          "skillPriority": [
-            "核心技 > 特殊技 > 连携技；以团队护盾与短轴火伤为适用前提。"
-          ],
+          "subStats": ["暴击率/暴击伤害、防御力、穿透值"],
+          "skillPriority": ["核心技 > 特殊技 > 连携技；以团队护盾与短轴火伤为适用前提。"],
           "coreTarget": 1,
-          "teammates": [
-            "火队或团队防御辅助方向；来源仅列出「11号」协同，未给出可核验邦布优先级。"
-          ],
+          "teammates": ["火队或团队防御辅助方向；来源仅列出「11号」协同，未给出可核验邦布优先级。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-3ccf4a58",
+        "contentHash": "fnv1a-5f198805",
         "sources": [
           {
             "label": "bwiki-ben-unversioned",
@@ -1254,12 +952,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "def_percent",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "def_percent", "pen"]
     },
     "agent-soukaku": {
       "profile": {
@@ -1268,23 +961,17 @@
         "agentName": "苍角",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "优先冰属性主C；需满足展旗与攻击增益覆盖。；bangboo-sharkboo；冰属性支援与展旗覆盖前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13113",
-            "wengine-13002",
-            "wengine-12006"
-          ],
+          "wEngines": ["wengine-13113", "wengine-13002", "wengine-12006"],
           "sets": [
             "set-swing-jazz",
             "set-hormone-punk",
@@ -1295,31 +982,12 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：自由蓝调 4 件 + 摇摆爵士 2 件（2025年发布攻略参考：搭配冰属性主力输出，降低冰属性异常积蓄抗性）"
           ],
           "mainStats": {
-            "4": [
-              "atk_percent"
-            ],
-            "5": [
-              "ice_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "energy_regen"
-            ]
+            "4": ["atk_percent"],
+            "5": ["ice_dmg", "atk_percent"],
+            "6": ["energy_regen"]
           },
-          "subStats": [
-            "energy_regen",
-            "atk_percent",
-            "anomaly_proficiency",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "assist",
-            "basic",
-            "dodge"
-          ],
+          "subStats": ["energy_regen", "atk_percent", "anomaly_proficiency", "pen"],
+          "skillPriority": ["core", "special", "chain", "assist", "basic", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "优先冰属性主C；需满足展旗与攻击增益覆盖。",
@@ -1328,7 +996,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-2198a2db",
+        "contentHash": "fnv1a-b1803e4d",
         "sources": [
           {
             "label": "build-knowledge-v1a-8c73e0f4",
@@ -1367,11 +1035,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "pen"]
     },
     "agent-lycaon": {
       "profile": {
@@ -1380,13 +1044,13 @@
         "agentName": "莱卡恩",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "冰队：雅/艾莲；也可与雨果双击破，通用辅助方向为耀嘉音/柚叶/妮可，冰队可配苍角。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -1402,19 +1066,11 @@
             "Shockstar Disco 4 件 + King of the Summit / Swing Jazz 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/暴击伤害"
-            ],
-            "5": [
-              "5号位：冰伤优先，其次攻击力%"
-            ],
-            "6": [
-              "6号位：冲击力"
-            ]
+            "4": ["4号位：暴击率/暴击伤害"],
+            "5": ["5号位：冰伤优先，其次攻击力%"],
+            "6": ["6号位：冲击力"]
           },
-          "subStats": [
-            "暴击率/暴击伤害、攻击力%、穿透、攻击力；候选冲击力目标 169–190+。"
-          ],
+          "subStats": ["暴击率/暴击伤害、攻击力%、穿透、攻击力；候选冲击力目标 169–190+。"],
           "skillPriority": [
             "特殊技、支援优先，随后连携、普攻、闪避；由支援追击进入 Encircle Prey，并以 EX 特殊技开启失衡。"
           ],
@@ -1424,7 +1080,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-14f75267",
+        "contentHash": "fnv1a-c5378378",
         "sources": [
           {
             "label": "prydwen-lycaon-page-candidate",
@@ -1453,13 +1109,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-lucy": {
       "profile": {
@@ -1468,23 +1118,17 @@
         "agentName": "露西",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "需要快速支援入场的主C；攻击目标随小猪继承需求调整。；bangboo-red-moccus；bangboo-rocketboo；支援增益与快速支援前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13115",
-            "wengine-13002",
-            "wengine-12006"
-          ],
+          "wEngines": ["wengine-13115", "wengine-13002", "wengine-12006"],
           "sets": [
             "set-astral-voice",
             "set-swing-jazz",
@@ -1494,33 +1138,12 @@
             "set-hormone-punk"
           ],
           "mainStats": {
-            "4": [
-              "atk_percent",
-              "crit_rate"
-            ],
-            "5": [
-              "fire_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "energy_regen",
-              "atk_percent"
-            ]
+            "4": ["atk_percent", "crit_rate"],
+            "5": ["fire_dmg", "atk_percent"],
+            "6": ["energy_regen", "atk_percent"]
           },
-          "subStats": [
-            "energy_regen",
-            "atk_percent",
-            "anomaly_proficiency",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "assist",
-            "basic",
-            "dodge"
-          ],
+          "subStats": ["energy_regen", "atk_percent", "anomaly_proficiency", "pen"],
+          "skillPriority": ["core", "special", "chain", "assist", "basic", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "需要快速支援入场的主C；攻击目标随小猪继承需求调整。",
@@ -1530,7 +1153,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-641ee943",
+        "contentHash": "fnv1a-ec29c895",
         "sources": [
           {
             "label": "build-knowledge-v1a-7896c764",
@@ -1564,11 +1187,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "pen"]
     },
     "agent-lighter": {
       "profile": {
@@ -1577,13 +1196,13 @@
         "agentName": "莱特",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "火/冰暴击队的击破与增益方向；套装覆盖依赖队内是否已有 Astral Voice 持有者，邦布未作为稳定优先级录入。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -1600,15 +1219,9 @@
             "Proto Punk 4 件 + King of the Summit / Shockstar Disco / Swing Jazz 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率优先，其次暴击伤害"
-            ],
-            "5": [
-              "5号位：攻击力%/火伤/穿透率"
-            ],
-            "6": [
-              "6号位：冲击力"
-            ]
+            "4": ["4号位：暴击率优先，其次暴击伤害"],
+            "5": ["5号位：攻击力%/火伤/穿透率"],
+            "6": ["6号位：冲击力"]
           },
           "subStats": [
             "暴击率、暴击伤害、攻击力%、穿透率、攻击力；King of the Summit 方向需暴击率 50%+。"
@@ -1627,7 +1240,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-f97870ba",
+        "contentHash": "fnv1a-6ffe8a47",
         "sources": [
           {
             "label": "prydwen-lighter-page-candidate",
@@ -1656,12 +1269,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "atk_flat"]
     },
     "agent-burnice": {
       "profile": {
@@ -1670,17 +1278,15 @@
         "agentName": "柏妮思",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "火异常/紊乱副C方向；页面示例为爱丽丝 + 柚叶，或与其他异常主C协同；邦布未作为稳定优先级录入。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Flamemaker Shaker",
@@ -1694,19 +1300,11 @@
             "混沌爵士 4 件 + 炎狱重金属 2 件（1.2版攻略参考：兼顾强化特殊技直伤）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通"
-            ],
-            "5": [
-              "5号位：火伤/穿透率；攻击力%（词条优秀时的次选，火伤仍优先）"
-            ],
-            "6": [
-              "6号位：异常掌控或能量回复（取决于音擎与热量循环）"
-            ]
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：火伤/穿透率；攻击力%（词条优秀时的次选，火伤仍优先）"],
+            "6": ["6号位：异常掌控或能量回复（取决于音擎与热量循环）"]
           },
-          "subStats": [
-            "异常精通、攻击力%、穿透值、固定攻击力；不把候选面板阈值升格为正式规则。"
-          ],
+          "subStats": ["异常精通、攻击力%、穿透值、固定攻击力；不把候选面板阈值升格为正式规则。"],
           "skillPriority": [
             "核心技优先升级",
             "普攻 7+",
@@ -1721,7 +1319,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a85c0b8c",
+        "contentHash": "fnv1a-e666f016",
         "sources": [
           {
             "label": "prydwen-burnice-page-candidate",
@@ -1750,12 +1348,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-grace": {
       "profile": {
@@ -1764,17 +1357,15 @@
         "agentName": "格莉丝",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "电异常或紊乱副C方向；来源计算队示例为柏妮思+柚叶，具体邦布和版本化异常顺序仍待核验。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Timeweaver",
@@ -1788,19 +1379,11 @@
             "自由蓝调 4 件 + 雷暴重金属 2 件（历史攻略参考）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通；攻击力%（异常精通之后的现行备选）"
-            ],
-            "5": [
-              "5号位：电伤/穿透率"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通；攻击力%（异常精通之后的现行备选）"],
+            "5": ["5号位：电伤/穿透率"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "异常精通、攻击力%、穿透、攻击力；不把候选面板阈值升格为正式规则。"
-          ],
+          "subStats": ["异常精通、攻击力%、穿透、攻击力；不把候选面板阈值升格为正式规则。"],
           "skillPriority": [
             "普攻 7+",
             "闪避 7+",
@@ -1815,7 +1398,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1258ac6",
+        "contentHash": "fnv1a-81fbf360",
         "sources": [
           {
             "label": "prydwen-grace-page-candidate",
@@ -1844,12 +1427,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-ellen": {
       "profile": {
@@ -1858,21 +1436,17 @@
         "agentName": "艾莲",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "优先冰属性增益、击破与支援队友。；bangboo-sharkboo；bangboo-butler；通用失衡窗口冰直伤（非危局专项）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14119",
-            "wengine-14104",
-            "wengine-13004"
-          ],
+          "wEngines": ["wengine-14119", "wengine-14104", "wengine-13004"],
           "sets": [
             "河豚电音 4 件 + 啄木鸟电音 / 极地重金属 / 折枝剑歌 2 件（琉音在队时的推荐方向：利用终结技后的攻击窗口，不推定全程覆盖）",
             "啄木鸟电音 4 件 + 河豚电音 / 极地重金属 / 折枝剑歌 2 件（常规候选：按普攻、闪避反击和强化特殊技暴击的实际叠层选择，不预设满层常驻）",
@@ -1880,34 +1454,12 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：啄木鸟电音 4 件 + 极地重金属 2 件（2025年发布攻略参考：队伍仅艾莲一名冰属性角色时可用）"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "ice_dmg",
-              "pen_ratio",
-              "atk_percent"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["ice_dmg", "pen_ratio", "atk_percent"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "chain",
-            "special",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "basic", "chain", "special", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "优先冰属性增益、击破与支援队友。",
@@ -1917,7 +1469,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-2da50ce7",
+        "contentHash": "fnv1a-333f9876",
         "sources": [
           {
             "label": "build-knowledge-v1a-4da5be63",
@@ -1951,13 +1503,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-harumasa": {
       "profile": {
@@ -1966,13 +1512,13 @@
         "agentName": "悠真",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-08T00:00:00.000Z",
         "scenario": "击破爆发：琉音/青衣/扳机/安比之一 + 柚叶/妮可/耀嘉音等辅助；电异常对齐会影响 Thunder Metal 覆盖。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -1989,29 +1535,19 @@
             "Shadow Harmony 4 件 + Branch & Blade Song / Woodpecker Electro / Astral Voice / Hormone Punk 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：攻击力%优先，暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：攻击力%/电伤"
-            ],
-            "6": [
-              "6号位：攻击力%"
-            ]
+            "4": ["4号位：攻击力%优先，暴击伤害/暴击率"],
+            "5": ["5号位：攻击力%/电伤"],
+            "6": ["6号位：攻击力%"]
           },
-          "subStats": [
-            "暴击率至面板 75%，其后攻击力%、暴击伤害、穿透值、攻击力"
-          ],
-          "skillPriority": [
-            "技能优先级按页面顺序投入：闪避、连携技、特殊技、普攻、支援技。"
-          ],
+          "subStats": ["暴击率至面板 75%，其后攻击力%、暴击伤害、穿透值、攻击力"],
+          "skillPriority": ["技能优先级按页面顺序投入：闪避、连携技、特殊技、普攻、支援技。"],
           "coreTarget": 1,
           "teammates": [
             "击破爆发：琉音/青衣/扳机/安比之一 + 柚叶/妮可/耀嘉音等辅助；电异常对齐会影响 Thunder Metal 覆盖。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-5fc27be0",
+        "contentHash": "fnv1a-1d5173cd",
         "sources": [
           {
             "label": "prydwen-harumasa-page-candidate",
@@ -2040,13 +1576,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "atk_percent",
-        "crit_dmg",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "atk_percent", "crit_dmg", "pen", "atk_flat"]
     },
     "agent-rina": {
       "profile": {
@@ -2055,17 +1585,17 @@
         "agentName": "丽娜",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "电异常：柳/简；电输出：悠真。通过同属性/阵营满足额外能力，并保持 Shock 与人偶部署。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。",
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
+          "build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。",
+          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"
         ],
         "recommendation": {
           "wEngines": [
@@ -2081,19 +1611,11 @@
             "Swing Jazz 4 件 + Puffer Electro / Astral Voice / Hormone Punk / Thunder Metal 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：攻击力%/异常精通"
-            ],
-            "5": [
-              "5号位：穿透率"
-            ],
-            "6": [
-              "6号位：能量回复优先，其次攻击力%"
-            ]
+            "4": ["4号位：攻击力%/异常精通"],
+            "5": ["5号位：穿透率"],
+            "6": ["6号位：能量回复优先，其次攻击力%"]
           },
-          "subStats": [
-            "异常精通、攻击力%、穿透/攻击力；候选团队穿透方向为核心 6 时穿透率约 72%。"
-          ],
+          "subStats": ["异常精通、攻击力%、穿透/攻击力；候选团队穿透方向为核心 6 时穿透率约 72%。"],
           "skillPriority": [
             "连携技、特殊技优先，其次普攻、支援、闪避；保持人偶在场以维持穿透率增益。"
           ],
@@ -2103,7 +1625,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-97140694",
+        "contentHash": "fnv1a-ff396701",
         "sources": [
           {
             "label": "prydwen-rina-2.2",
@@ -2137,12 +1659,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-yanagi": {
       "profile": {
@@ -2151,43 +1668,28 @@
         "agentName": "柳",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "站场紊乱：耀嘉音 + 扳机/妮可/丽娜/凯撒；页面示例邦布为插头布或恶魔布。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "柳的专属音擎",
-            "嵌合编译器",
-            "wengine-13009",
-            "wengine-13008"
-          ],
+          "wEngines": ["柳的专属音擎", "嵌合编译器", "wengine-13009", "wengine-13008"],
           "sets": [
             "混沌爵士 4 件 + 自由蓝调 / 法厄同之歌 / 雷暴重金属 2 件",
             "丽娜穿透前提下可考虑河豚电音 2 件",
             "历史来源参考（当前适用性待核验，不参与自动配装）：雷暴重金属 4 件 + 自由蓝调 / 混沌爵士 2 件（2025年发布攻略参考：用于感电队）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通"
-            ],
-            "5": [
-              "5号位：电伤/穿透率；攻击力%（可选，收益随队伍与音擎变化）"
-            ],
-            "6": [
-              "6号位：攻击力%/异常掌控"
-            ]
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：电伤/穿透率；攻击力%（可选，收益随队伍与音擎变化）"],
+            "6": ["6号位：攻击力%/异常掌控"]
           },
-          "subStats": [
-            "异常精通优先，其次攻击力%、穿透值、攻击力"
-          ],
+          "subStats": ["异常精通优先，其次攻击力%、穿透值、攻击力"],
           "skillPriority": [
             "技能等级不影响异常积蓄值，资源紧张时可先提高特殊技、核心技的等级。",
             "终结技的极性紊乱倍率会随着终结技的等级提升，如有需要也可升级。",
@@ -2199,12 +1701,10 @@
             "核心技 F"
           ],
           "coreTarget": 1,
-          "teammates": [
-            "站场紊乱：耀嘉音 + 扳机/妮可/丽娜/凯撒；页面示例邦布为插头布或恶魔布。"
-          ],
+          "teammates": ["站场紊乱：耀嘉音 + 扳机/妮可/丽娜/凯撒；页面示例邦布为插头布或恶魔布。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-97350912",
+        "contentHash": "fnv1a-b92b954",
         "sources": [
           {
             "label": "bwiki-yanagi-2.1",
@@ -2253,12 +1753,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-zhu-yuan": {
       "profile": {
@@ -2267,13 +1762,13 @@
         "agentName": "朱鸢",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "页面计算假设：琉音与妮可；不等同唯一队伍或正式最优。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -2291,29 +1786,19 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：混沌重金属 2 件 + 啄木鸟电音 2 件 + 激素朋克 2 件（2024年发布攻略参考）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：攻击力/以太伤害/穿透率"
-            ],
-            "6": [
-              "6号位：攻击力"
-            ]
+            "4": ["4号位：暴击伤害/暴击率"],
+            "5": ["5号位：攻击力/以太伤害/穿透率"],
+            "6": ["6号位：攻击力"]
           },
-          "subStats": [
-            "暴击率/暴击伤害/攻击力%/穿透/固定攻击力"
-          ],
+          "subStats": ["暴击率/暴击伤害/攻击力%/穿透/固定攻击力"],
           "skillPriority": [
             "朱鸢的主要输出手段来源于【普通攻击】（长按普攻键的【压制模式】），因此优先升级普攻；其次考虑升级【特殊技】【支援技】和【连携技】，闪避最后升级。"
           ],
           "coreTarget": 1,
-          "teammates": [
-            "页面计算假设：琉音与妮可；不等同唯一队伍或正式最优。"
-          ],
+          "teammates": ["页面计算假设：琉音与妮可；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-38496e69",
+        "contentHash": "fnv1a-df34aa54",
         "sources": [
           {
             "label": "prydwen-zhuyuan-2.4",
@@ -2347,13 +1832,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-qingyi": {
       "profile": {
@@ -2362,53 +1841,28 @@
         "agentName": "青衣",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "面向需要长失衡窗口的强攻主C。；bangboo-officer-cui；bangboo-plugboo；击破窗口与队伍增益（跨版本候选，需 3.0 复核）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14125",
-            "wengine-13005",
-            "wengine-13101"
-          ],
+          "wEngines": ["wengine-14125", "wengine-13005", "wengine-13101"],
           "sets": [
             "震星迪斯科 4 件 + 摇摆爵士 / 啄木鸟电音 2 件（保留原有击破方向）",
             "山大王 4 件 + 震星迪斯科 / 摇摆爵士 2 件（团队暴击收益候选：击破角色发动强化特殊技或连携技后提供15秒团队暴伤增益；暴击率达到50%时由15%提高到30%，未达到仍有基础15%；同名效果不叠加，按实际循环覆盖）"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "electric_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "impact"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["electric_dmg", "atk_percent"],
+            "6": ["impact"]
           },
-          "subStats": [
-            "impact",
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "basic",
-            "special",
-            "chain",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["impact", "crit_rate", "crit_dmg", "atk_percent", "pen"],
+          "skillPriority": ["core", "basic", "special", "chain", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "面向需要长失衡窗口的强攻主C。",
@@ -2418,7 +1872,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-7576ea2c",
+        "contentHash": "fnv1a-a5eaa61d",
         "sources": [
           {
             "label": "build-knowledge-v1a-f01a0a98",
@@ -2447,12 +1901,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen"]
     },
     "agent-jane": {
       "profile": {
@@ -2461,17 +1910,15 @@
         "agentName": "简",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:30:00.000Z",
         "scenario": "物理异常主C；页面列出薇薇安/柏妮思/赛斯/柚叶/爱丽丝等协同，依赖持续冲击/异常节奏。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Sharpened Stinger",
@@ -2484,33 +1931,19 @@
             "Fanged Metal 4 件 + Phaethon's Melody / Puffer Electro / Freedom Blues / Chaos Jazz / Astral Voice / Hormone Punk 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通"
-            ],
-            "5": [
-              "5号位：穿透率优先，其次物理伤害/攻击力%"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：穿透率优先，其次物理伤害/攻击力%"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "异常精通优先，其次攻击力%、穿透、攻击力"
-          ],
-          "skillPriority": [
-            "普攻优先升至 11+",
-            "闪避 9+",
-            "支援技 9+",
-            "特殊技 9+",
-            "连携技 7+"
-          ],
+          "subStats": ["异常精通优先，其次攻击力%、穿透、攻击力"],
+          "skillPriority": ["普攻优先升至 11+", "闪避 9+", "支援技 9+", "特殊技 9+", "连携技 7+"],
           "coreTarget": 1,
           "teammates": [
             "物理异常主C；页面列出薇薇安/柏妮思/赛斯/柚叶/爱丽丝等协同，依赖持续冲击/异常节奏。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-76195102",
+        "contentHash": "fnv1a-8e45aaec",
         "sources": [
           {
             "label": "prydwen-jane-page-candidate",
@@ -2539,12 +1972,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-seth": {
       "profile": {
@@ -2553,17 +1981,15 @@
         "agentName": "赛斯",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "面向异常队的护盾与异常效率支援；不等同唯一队伍或正式最优。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Peacekeeper - Specialized",
@@ -2578,19 +2004,11 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：静听嘉音 4 件 + 原始朋克 / 激素朋克 2 件（2025年发布攻略参考：通过快速支援提供增伤，副套侧重护盾量）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：攻击力/异常精通"
-            ],
-            "5": [
-              "5号位：攻击力/电伤"
-            ],
-            "6": [
-              "6号位：能量回复/异常掌控"
-            ]
+            "4": ["4号位：攻击力/异常精通"],
+            "5": ["5号位：攻击力/电伤"],
+            "6": ["6号位：能量回复/异常掌控"]
           },
-          "subStats": [
-            "攻击力%、异常精通、攻击力、穿透"
-          ],
+          "subStats": ["攻击力%、异常精通、攻击力、穿透"],
           "skillPriority": [
             "普攻 9+",
             "闪避 7+",
@@ -2600,12 +2018,10 @@
             "核心技 F"
           ],
           "coreTarget": 1,
-          "teammates": [
-            "面向异常队的护盾与异常效率支援；不等同唯一队伍或正式最优。"
-          ],
+          "teammates": ["面向异常队的护盾与异常效率支援；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1a0ec846",
+        "contentHash": "fnv1a-16deaf10",
         "sources": [
           {
             "label": "prydwen-seth-1.5",
@@ -2649,12 +2065,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "atk_flat",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "atk_flat", "pen"]
     },
     "agent-piper": {
       "profile": {
@@ -2663,23 +2074,17 @@
         "agentName": "派派",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "物理异常或紊乱队；需按队伍确认异常覆盖。；bangboo-bangvolver；bangboo-red-moccus；物理异常与紊乱前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13128",
-            "wengine-13003",
-            "wengine-13008"
-          ],
+          "wEngines": ["wengine-13128", "wengine-13003", "wengine-13008"],
           "sets": [
             "set-fanged-metal",
             "set-freedom-blues",
@@ -2690,31 +2095,12 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：自由蓝调 4 件 + 獠牙重金属 / 摇摆爵士 2 件（2025年发布攻略参考：辅助紊乱或强击主力输出）"
           ],
           "mainStats": {
-            "4": [
-              "anomaly_proficiency"
-            ],
-            "5": [
-              "physical_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "anomaly_mastery"
-            ]
+            "4": ["anomaly_proficiency"],
+            "5": ["physical_dmg", "atk_percent"],
+            "6": ["anomaly_mastery"]
           },
-          "subStats": [
-            "anomaly_proficiency",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "basic",
-            "dodge",
-            "assist"
-          ],
+          "subStats": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "special", "chain", "basic", "dodge", "assist"],
           "coreTarget": 1,
           "teammates": [
             "物理异常或紊乱队；需按队伍确认异常覆盖。",
@@ -2724,7 +2110,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-d97d73a3",
+        "contentHash": "fnv1a-72674a59",
         "sources": [
           {
             "label": "build-knowledge-nv1a-6947b81",
@@ -2758,12 +2144,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-hugo": {
       "profile": {
@@ -2772,13 +2153,13 @@
         "agentName": "雨果",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "优先与莱特/莱卡恩/扳机等击破协同；可用青衣/普露夏，辅助方向列出苍角/耀嘉音。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -2794,15 +2175,9 @@
             "Dialyn 前提下可考虑 Puffer Electro 4 件 + Polar Metal 等 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害优先，其次暴击率"
-            ],
-            "5": [
-              "5号位：冰伤优先，其次攻击力%/穿透率"
-            ],
-            "6": [
-              "6号位：攻击力%"
-            ]
+            "4": ["4号位：暴击伤害优先，其次暴击率"],
+            "5": ["5号位：冰伤优先，其次攻击力%/穿透率"],
+            "6": ["6号位：攻击力%"]
           },
           "subStats": [
             "暴击率、暴击伤害、攻击力%、攻击力、穿透；候选终局方向为暴击率 70–88%、暴击伤害 160–200%+。"
@@ -2816,7 +2191,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-455c78ed",
+        "contentHash": "fnv1a-4a0527c8",
         "sources": [
           {
             "label": "prydwen-hugo-page-candidate",
@@ -2845,13 +2220,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "atk_flat",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "atk_flat", "pen"]
     },
     "agent-orphie-magus": {
       "profile": {
@@ -2860,13 +2229,13 @@
         "agentName": "奥菲丝&「鬼火」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "副C/Aftershock：优先席德或零号·安比，可与扳机/橘福福协同；邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -2884,15 +2253,9 @@
             "双攻击队可用 Astral Voice 4 件 + Swing Jazz / Moonlight Lullaby 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：火伤优先，其次攻击力%；穿透率（可选，收益随队伍增益变化）"
-            ],
-            "6": [
-              "6号位：能量回复或攻击力%"
-            ]
+            "4": ["4号位：暴击伤害/暴击率"],
+            "5": ["5号位：火伤优先，其次攻击力%；穿透率（可选，收益随队伍增益变化）"],
+            "6": ["6号位：能量回复或攻击力%"]
           },
           "subStats": [
             "暴击伤害/暴击率、攻击力%、穿透、攻击力；候选终局方向为暴击率 90–100%、能量回复 80%+。"
@@ -2906,7 +2269,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-db9d6958",
+        "contentHash": "fnv1a-81c2952f",
         "sources": [
           {
             "label": "prydwen-orphie-magus-page-candidate",
@@ -2935,13 +2298,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_dmg",
-        "crit_rate",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_dmg", "crit_rate", "atk_percent", "pen", "atk_flat"]
     },
     "agent-astra": {
       "profile": {
@@ -2950,38 +2307,25 @@
         "agentName": "耀嘉音",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "泛用低站场辅助；与伊芙琳及多数攻击特性角色、或雅/柳/简/柏妮思等异常角色协同。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "Elegant Vanity",
-            "Bashful Demon",
-            "Kaboom the Cannon",
-            "The Vault"
-          ],
+          "wEngines": ["Elegant Vanity", "Bashful Demon", "Kaboom the Cannon", "The Vault"],
           "sets": [
             "Astral Voice 4 件 + Swing Jazz / Moonlight Lullaby / Hormone Punk 2 件",
             "队内已有 Astral Voice 时使用 Moonlight Lullaby 4 件 + Swing Jazz / Hormone Punk / Astral Voice 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：攻击力%"
-            ],
-            "5": [
-              "5号位：攻击力%"
-            ],
-            "6": [
-              "6号位：能量回复或攻击力%"
-            ]
+            "4": ["4号位：攻击力%"],
+            "5": ["5号位：攻击力%"],
+            "6": ["6号位：能量回复或攻击力%"]
           },
           "subStats": [
             "先保证攻击力至约 3430 以满足核心团队增益上限；之后在暴击或异常方向二选一，能量回复随音擎/副套装调整。"
@@ -2995,7 +2339,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9edc8f85",
+        "contentHash": "fnv1a-3a51f3ff",
         "sources": [
           {
             "label": "prydwen-astra-page-candidate",
@@ -3039,10 +2383,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "crit_rate"
-      ]
+      "preferredStatKeys": ["atk_percent", "crit_rate"]
     },
     "agent-evelyn": {
       "profile": {
@@ -3051,13 +2392,13 @@
         "agentName": "伊芙琳",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "输出+击破+增伤辅助；页面示例为耀嘉音+莱特/珂蕾妲，邦布可用咔嚓仔或飚速布。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -3079,29 +2420,19 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：啄木鸟电音 4 件 + 折枝剑歌 2 件（原图明确适用V1.5：普攻、闪避反击、强化特殊技独立叠层，长失衡期间难维持满层）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害优先/暴击率"
-            ],
-            "5": [
-              "5号位：火伤或穿透率/攻击力%"
-            ],
-            "6": [
-              "6号位：攻击力%"
-            ]
+            "4": ["4号位：暴击伤害优先/暴击率"],
+            "5": ["5号位：火伤或穿透率/攻击力%"],
+            "6": ["6号位：攻击力%"]
           },
-          "subStats": [
-            "暴击率/暴击伤害优先，攻击力%/穿透值"
-          ],
-          "skillPriority": [
-            "核心技=连携技优先，其次普攻、强化特殊技；支援技取决于快速支援循环。"
-          ],
+          "subStats": ["暴击率/暴击伤害优先，攻击力%/穿透值"],
+          "skillPriority": ["核心技=连携技优先，其次普攻、强化特殊技；支援技取决于快速支援循环。"],
           "coreTarget": 1,
           "teammates": [
             "输出+击破+增伤辅助；页面示例为耀嘉音+莱特/珂蕾妲，邦布可用咔嚓仔或飚速布。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-4861efc",
+        "contentHash": "fnv1a-66ad0da3",
         "sources": [
           {
             "label": "bwiki-evelyn-unversioned",
@@ -3145,12 +2476,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen"]
     },
     "agent-vivian": {
       "profile": {
@@ -3159,40 +2485,26 @@
         "agentName": "薇薇安",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "需要另一名异常主C；页面列出雅/柳/爱丽丝/简/派派/格莉丝与耀嘉音/柚叶/妮可/露西等协同。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "Flight of Fancy",
-            "Weeping Gemini",
-            "wengine-13009"
-          ],
+          "wEngines": ["Flight of Fancy", "Weeping Gemini", "wengine-13009"],
           "sets": [
             "Phaethon's Melody 4 件 + Chaos Jazz / Freedom Blues / Chaotic Metal / Astral Voice / Hormone Punk / Puffer Electro 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通"
-            ],
-            "5": [
-              "5号位：以太伤害优先，其次穿透率/攻击力%"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：以太伤害优先，其次穿透率/攻击力%"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "异常精通优先，其次攻击力%、攻击力、穿透"
-          ],
+          "subStats": ["异常精通优先，其次攻击力%、攻击力、穿透"],
           "skillPriority": [
             "普攻 9+",
             "闪避 7+",
@@ -3207,7 +2519,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-e2a2df77",
+        "contentHash": "fnv1a-b48833b1",
         "sources": [
           {
             "label": "prydwen-vivian-2.3",
@@ -3241,12 +2553,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "atk_flat",
-        "pen"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "atk_flat", "pen"]
     },
     "agent-zhao": {
       "profile": {
@@ -3255,41 +2562,27 @@
         "agentName": "照",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "防护辅助：以叶瞬光等需要以太帷幕增益的队伍为前提；可用招架/回避支援触发套装。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "Half-Sugar Bunny",
-            "Tusks of Fury",
-            "Original Transmorpher"
-          ],
+          "wEngines": ["Half-Sugar Bunny", "Tusks of Fury", "Original Transmorpher"],
           "sets": [
             "Bunny in Wonderland 4 件 + Yunkui Tales 2 件",
             "Astral Voice 4 件 + Swing Jazz 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：生命值%"
-            ],
-            "5": [
-              "5号位：生命值%"
-            ],
-            "6": [
-              "6号位：能量自动回复；生命值百分比（生命目标未达标时可选）"
-            ]
+            "4": ["4号位：生命值%"],
+            "5": ["5号位：生命值%"],
+            "6": ["6号位：能量自动回复；生命值百分比（生命目标未达标时可选）"]
           },
-          "subStats": [
-            "生命值%、生命值、暴击率、暴击伤害"
-          ],
+          "subStats": ["生命值%、生命值、暴击率、暴击伤害"],
           "skillPriority": [
             "频繁消耗 Frostbite Points 以维持 Ether Veil: Wellspring；强化特殊技和连携为优先。"
           ],
@@ -3299,7 +2592,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-e4b7b699",
+        "contentHash": "fnv1a-efee29c7",
         "sources": [
           {
             "label": "prydwen-r5-zhao",
@@ -3328,12 +2621,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "hp_percent",
-        "hp_flat",
-        "crit_rate",
-        "crit_dmg"
-      ]
+      "preferredStatKeys": ["hp_percent", "hp_flat", "crit_rate", "crit_dmg"]
     },
     "agent-pulchra": {
       "profile": {
@@ -3342,21 +2630,17 @@
         "agentName": "波可娜",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "余震队优先；非余震队需要M6后再确认泛用收益。；bangboo-bangvolver；余震或击破协同前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-13135",
-            "wengine-14110",
-            "wengine-13006"
-          ],
+          "wEngines": ["wengine-13135", "wengine-14110", "wengine-13006"],
           "sets": [
             "set-astral-voice",
             "set-proto-punk",
@@ -3366,33 +2650,12 @@
             "set-shockstar-disco"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "physical_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "impact"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["physical_dmg", "atk_percent"],
+            "6": ["impact"]
           },
-          "subStats": [
-            "impact",
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "assist",
-            "chain",
-            "basic",
-            "dodge"
-          ],
+          "subStats": ["impact", "crit_rate", "crit_dmg", "atk_percent", "pen"],
+          "skillPriority": ["core", "special", "assist", "chain", "basic", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "余震队优先；非余震队需要M6后再确认泛用收益。",
@@ -3401,7 +2664,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-d9e8cd91",
+        "contentHash": "fnv1a-b933fe34",
         "sources": [
           {
             "label": "build-knowledge-v1a-16f7524b",
@@ -3430,12 +2693,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen"]
     },
     "agent-trigger": {
       "profile": {
@@ -3444,13 +2702,13 @@
         "agentName": "「扳机」",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "后台击破/Aftershock：优先零号·安比，亦可为火/冰队提供击破与团队增益；邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -3467,15 +2725,9 @@
             "Astral Voice 4 件 + King of the Summit / Shockstar Disco / Swing Jazz 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率"
-            ],
-            "5": [
-              "5号位：电伤优先，其次攻击力%"
-            ],
-            "6": [
-              "6号位：冲击力"
-            ]
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：电伤优先，其次攻击力%"],
+            "6": ["6号位：冲击力"]
           },
           "subStats": [
             "暴击率、暴击伤害、攻击力%、穿透、攻击力；候选冲击力 162–186+，额外能力上限前暴击率可至 90%。"
@@ -3489,7 +2741,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-6b2193e7",
+        "contentHash": "fnv1a-dde3a964",
         "sources": [
           {
             "label": "prydwen-trigger-page-candidate",
@@ -3523,13 +2775,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-yixuan": {
       "profile": {
@@ -3538,13 +2784,13 @@
         "agentName": "仪玄",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "页面计算假设：橘福福与卢西娅；不等同唯一队伍或正式最优。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -3554,33 +2800,21 @@
             "Radiowave Journey",
             "Puzzle Sphere"
           ],
-          "sets": [
-            "Yunkui Tales 4 件 + Woodpecker Electro / Branch & Blade Song 2 件"
-          ],
+          "sets": ["Yunkui Tales 4 件 + Woodpecker Electro / Branch & Blade Song 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：以太伤害/生命值"
-            ],
-            "6": [
-              "6号位：生命值"
-            ]
+            "4": ["4号位：暴击伤害/暴击率"],
+            "5": ["5号位：以太伤害/生命值"],
+            "6": ["6号位：生命值"]
           },
-          "subStats": [
-            "暴击率/暴击伤害、生命值%、攻击力%、固定生命值"
-          ],
+          "subStats": ["暴击率/暴击伤害、生命值%、攻击力%、固定生命值"],
           "skillPriority": [
             "推荐后期把终结技、特殊技、核心技和普攻这4个技能先拉满，闪避、支援技根据需求升级。"
           ],
           "coreTarget": 1,
-          "teammates": [
-            "页面计算假设：橘福福与卢西娅；不等同唯一队伍或正式最优。"
-          ],
+          "teammates": ["页面计算假设：橘福福与卢西娅；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-273a15dd",
+        "contentHash": "fnv1a-87bc2b96",
         "sources": [
           {
             "label": "prydwen-yixuan-2.5",
@@ -3609,13 +2843,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "hp_percent",
-        "atk_percent",
-        "hp_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "hp_percent", "atk_percent", "hp_flat"]
     },
     "agent-soldier-0-anby": {
       "profile": {
@@ -3624,13 +2852,13 @@
         "agentName": "零号·安比",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "追加攻击队：奥菲丝&「鬼火」与扳机；需击破或支援队友激活额外能力，邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -3640,33 +2868,21 @@
             "Heartstring Nocturne",
             "Marcato Desire"
           ],
-          "sets": [
-            "Shadow Harmony 4 件 + Woodpecker Electro 2 件"
-          ],
+          "sets": ["Shadow Harmony 4 件 + Woodpecker Electro 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/暴击伤害"
-            ],
-            "5": [
-              "5号位：电属性伤害/攻击力%"
-            ],
-            "6": [
-              "6号位：攻击力%"
-            ]
+            "4": ["4号位：暴击率/暴击伤害"],
+            "5": ["5号位：电属性伤害/攻击力%"],
+            "6": ["6号位：攻击力%"]
           },
-          "subStats": [
-            "暴击率、暴击伤害、攻击力%、穿透值/攻击力"
-          ],
-          "skillPriority": [
-            "【白雷】【雷殛】的伤害占比最高，倍率与特殊技等级有关，推荐优先升级。"
-          ],
+          "subStats": ["暴击率、暴击伤害、攻击力%、穿透值/攻击力"],
+          "skillPriority": ["【白雷】【雷殛】的伤害占比最高，倍率与特殊技等级有关，推荐优先升级。"],
           "coreTarget": 1,
           "teammates": [
             "追加攻击队：奥菲丝&「鬼火」与扳机；需击破或支援队友激活额外能力，邦布不作固定候选。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a3c76551",
+        "contentHash": "fnv1a-fa0e02ca",
         "sources": [
           {
             "label": "prydwen-r5-anby-demara-soldier-0",
@@ -3695,13 +2911,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-ju-fufu": {
       "profile": {
@@ -3710,13 +2920,13 @@
         "agentName": "橘福福",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "仪玄优先协同；亦可为零号·安比、艾莲、11号、伊芙琳、雨果等提供后台击破与连携/终结技增益。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -3733,15 +2943,9 @@
             "队内已有 King of the Summit 时使用 Swing Jazz 4 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/攻击力%"
-            ],
-            "5": [
-              "5号位：攻击力%"
-            ],
-            "6": [
-              "6号位：冲击力/攻击力%"
-            ]
+            "4": ["4号位：暴击率/攻击力%"],
+            "5": ["5号位：攻击力%"],
+            "6": ["6号位：冲击力/攻击力%"]
           },
           "subStats": [
             "King 4 件时暴击率至 50%，再堆攻击力至约 3400，随后暴击伤害/穿透；候选冲击力 139–160+。"
@@ -3761,7 +2965,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-99f6ecfa",
+        "contentHash": "fnv1a-45586409",
         "sources": [
           {
             "label": "prydwen-jufufu-2.0",
@@ -3815,12 +3019,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "atk_percent",
-        "crit_dmg",
-        "pen"
-      ]
+      "preferredStatKeys": ["crit_rate", "atk_percent", "crit_dmg", "pen"]
     },
     "agent-alice": {
       "profile": {
@@ -3829,17 +3028,15 @@
         "agentName": "爱丽丝",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "物理异常主C：与薇薇安、柳、柏妮思或格莉丝等可快速施加异常的副C协同；邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Practiced Perfection",
@@ -3847,23 +3044,13 @@
             "Fusion Compiler",
             "Weeping Gemini"
           ],
-          "sets": [
-            "Fanged Metal 4 件 + Phaethon's Melody 2 件"
-          ],
+          "sets": ["Fanged Metal 4 件 + Phaethon's Melody 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：异常精通/攻击力%"
-            ],
-            "5": [
-              "5号位：穿透率/物理属性伤害/攻击力%"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通/攻击力%"],
+            "5": ["5号位：穿透率/物理属性伤害/攻击力%"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "异常精通、攻击力%、穿透值、攻击力"
-          ],
+          "subStats": ["异常精通、攻击力%、穿透值、攻击力"],
           "skillPriority": [
             "普攻 9+",
             "闪避 7+",
@@ -3878,7 +3065,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9509a652",
+        "contentHash": "fnv1a-dd301f1c",
         "sources": [
           {
             "label": "prydwen-r5-alice",
@@ -3907,12 +3094,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-yuzuha": {
       "profile": {
@@ -3921,24 +3103,17 @@
         "agentName": "柚叶",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "异常队优先柳、简、派派并配薇薇安或柏妮思；物理队也可用，按队伍异常需求调整。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "Metanukimorphosis",
-            "Weeping Cradle",
-            "Kaboom the Cannon",
-            "Thoughtbop"
-          ],
+          "wEngines": ["Metanukimorphosis", "Weeping Cradle", "Kaboom the Cannon", "Thoughtbop"],
           "sets": [
             "Moonlight Lullaby 4 件 + Phaethon's Melody 2 件",
             "Astral Voice 4 件 + Phaethon's Melody 2 件",
@@ -3946,19 +3121,11 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：原始朋克 4 件 + 法厄同之歌 2 件（2025年发布攻略参考：通过招架支援触发全队增伤）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：攻击力%/异常精通"
-            ],
-            "5": [
-              "5号位：攻击力%/穿透率"
-            ],
-            "6": [
-              "6号位：异常掌控/攻击力%"
-            ]
+            "4": ["4号位：攻击力%/异常精通"],
+            "5": ["5号位：攻击力%/穿透率"],
+            "6": ["6号位：异常掌控/攻击力%"]
           },
-          "subStats": [
-            "攻击力%、攻击力、异常精通、穿透值"
-          ],
+          "subStats": ["攻击力%、攻击力、异常精通、穿透值"],
           "skillPriority": [
             "普攻 11+",
             "闪避 7+",
@@ -3973,7 +3140,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-19b1f9cc",
+        "contentHash": "fnv1a-a3169366",
         "sources": [
           {
             "label": "prydwen-r5-ukinami-yuzuha",
@@ -4007,12 +3174,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "atk_flat",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "atk_flat", "anomaly_proficiency", "pen"]
     },
     "agent-pan-yinhu": {
       "profile": {
@@ -4021,23 +3183,17 @@
         "agentName": "潘引壶",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "只在命破主C队中作为优先兼容建议；需满足攻击力Buff阈值。；命破队攻击增益前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.drive_disc_sets 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.drive_disc_sets 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-13142",
-            "wengine-13007",
-            "wengine-13010"
-          ],
+          "wEngines": ["wengine-13142", "wengine-13007", "wengine-13010"],
           "sets": [
             "set-astral-voice",
             "set-hormone-punk",
@@ -4047,31 +3203,12 @@
             "set-swing-jazz"
           ],
           "mainStats": {
-            "4": [
-              "atk_percent"
-            ],
-            "5": [
-              "atk_percent"
-            ],
-            "6": [
-              "energy_regen",
-              "atk_percent"
-            ]
+            "4": ["atk_percent"],
+            "5": ["atk_percent"],
+            "6": ["energy_regen", "atk_percent"]
           },
-          "subStats": [
-            "energy_regen",
-            "atk_percent",
-            "anomaly_proficiency",
-            "pen"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "assist",
-            "basic",
-            "dodge"
-          ],
+          "subStats": ["energy_regen", "atk_percent", "anomaly_proficiency", "pen"],
+          "skillPriority": ["core", "special", "chain", "assist", "basic", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "只在命破主C队中作为优先兼容建议；需满足攻击力Buff阈值。",
@@ -4079,7 +3216,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-3ddf97ae",
+        "contentHash": "fnv1a-a387a7c4",
         "sources": [
           {
             "label": "build-knowledge-v1a-a4900cb0",
@@ -4118,11 +3255,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "pen"]
     },
     "agent-ye-shunguang": {
       "profile": {
@@ -4131,21 +3264,17 @@
         "agentName": "叶瞬光",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-19T00:00:00.000Z",
         "scenario": "需要能稳定提供以太帷幕或失衡窗口的队友。；物理直伤与队伍协同前提（跨版本候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14143",
-            "wengine-14104",
-            "wengine-14102"
-          ],
+          "wEngines": ["wengine-14143", "wengine-14104", "wengine-14102"],
           "sets": [
             "set-white-water-ballad",
             "set-branch-blade-song",
@@ -4155,26 +3284,11 @@
             "set-puffer-electro"
           ],
           "mainStats": {
-            "4": [
-              "atk_percent",
-              "crit_dmg"
-            ],
-            "5": [
-              "physical_dmg",
-              "pen_ratio",
-              "atk_percent"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["atk_percent", "crit_dmg"],
+            "5": ["physical_dmg", "pen_ratio", "atk_percent"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
           "skillPriority": [
             "核心技优先升至 F",
             "普攻 11+",
@@ -4190,7 +3304,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a66ab0a2",
+        "contentHash": "fnv1a-8832be7f",
         "sources": [
           {
             "label": "build-knowledge-v1a-1c8e9d8c",
@@ -4219,13 +3333,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-manato": {
       "profile": {
@@ -4234,13 +3342,13 @@
         "agentName": "狛野真斗",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "命破主C：卢西娅或潘引壶辅助，戴音或橘福福击破；以生命值转贯穿与失衡爆发为前提。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -4256,19 +3364,11 @@
             "Yunkui Tales 4 件 + Branch & Blade Song 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/暴击伤害"
-            ],
-            "5": [
-              "5号位：火属性伤害/生命值%"
-            ],
-            "6": [
-              "6号位：生命值%"
-            ]
+            "4": ["4号位：暴击率/暴击伤害"],
+            "5": ["5号位：火属性伤害/生命值%"],
+            "6": ["6号位：生命值%"]
           },
-          "subStats": [
-            "暴击率、暴击伤害、生命值%、生命值、攻击力%、攻击力"
-          ],
+          "subStats": ["暴击率、暴击伤害、生命值%、生命值、攻击力%、攻击力"],
           "skillPriority": [
             "普攻 12+",
             "闪避 10+",
@@ -4283,7 +3383,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9a3dd292",
+        "contentHash": "fnv1a-69010321",
         "sources": [
           {
             "label": "prydwen-r5-manato",
@@ -4328,17 +3428,15 @@
         "agentName": "卢西娅",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "命破辅助：仪玄、狛野真斗、般岳或伊德海莉；以持续以太帷幕覆盖为前提。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Dreamlit Hearth",
@@ -4351,19 +3449,11 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：月光骑士颂 4 件 + 摇摆爵士 2 件（2.3版攻略参考：使用铸梦炉歌且生命值已满足目标时，补充回能）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：生命值%"
-            ],
-            "5": [
-              "5号位：生命值%"
-            ],
-            "6": [
-              "6号位：生命值%"
-            ]
+            "4": ["4号位：生命值%"],
+            "5": ["5号位：生命值%"],
+            "6": ["6号位：生命值%"]
           },
-          "subStats": [
-            "生命值%、生命值、暴击率、暴击伤害"
-          ],
+          "subStats": ["生命值%、生命值、暴击率、暴击伤害"],
           "skillPriority": [
             "维持 Ether Veil 以提供命破队增益；优先特殊与连携，按能量循环触发强化特殊技。"
           ],
@@ -4373,7 +3463,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-48a0a6f9",
+        "contentHash": "fnv1a-96c195b",
         "sources": [
           {
             "label": "prydwen-r5-lucia",
@@ -4412,12 +3502,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "hp_percent",
-        "hp_flat",
-        "crit_rate",
-        "crit_dmg"
-      ]
+      "preferredStatKeys": ["hp_percent", "hp_flat", "crit_rate", "crit_dmg"]
     },
     "agent-seed": {
       "profile": {
@@ -4426,13 +3511,13 @@
         "agentName": "「席德」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "可与奥菲丝&「鬼火」组成双强攻协同，也可配零号·安比等强攻；角色与队伍能量循环为前提。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -4447,19 +3532,11 @@
             "Woodpecker Electro 4 件 + Branch & Blade Song 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害/暴击率"
-            ],
-            "5": [
-              "5号位：穿透率/攻击力%/电属性伤害"
-            ],
-            "6": [
-              "6号位：攻击力%"
-            ]
+            "4": ["4号位：暴击伤害/暴击率"],
+            "5": ["5号位：穿透率/攻击力%/电属性伤害"],
+            "6": ["6号位：攻击力%"]
           },
-          "subStats": [
-            "暴击伤害、暴击率、攻击力%、穿透值、攻击力"
-          ],
+          "subStats": ["暴击伤害、暴击率、攻击力%、穿透值、攻击力"],
           "skillPriority": [
             "普攻优先升至 12",
             "核心技优先升至 F",
@@ -4474,7 +3551,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c55c2603",
+        "contentHash": "fnv1a-8a253262",
         "sources": [
           {
             "label": "prydwen-r5-seed",
@@ -4503,13 +3580,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_dmg",
-        "crit_rate",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_dmg", "crit_rate", "atk_percent", "pen", "atk_flat"]
     },
     "agent-banyue": {
       "profile": {
@@ -4518,35 +3589,25 @@
         "agentName": "般岳",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "裂隙主C：琉音优先击破、卢西娅辅助；来源页面强调二者的终结技转换和失衡延长协同。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "Wrathful Vajra",
-            "Qingming Birdcage",
-            "wengine-13014"
-          ],
+          "wEngines": ["Wrathful Vajra", "Qingming Birdcage", "wengine-13014"],
           "sets": [
             "云岿如我 4 件 + 折枝剑歌 / 啄木鸟电音 2 件",
             "云岿如我 4 件 + 炎狱重金属 2 件（副词条优秀时可选）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害优先，其次暴击率"
-            ],
-            "5": [
-              "5号位：火伤优先，其次生命值%"
-            ],
-            "6": [
-              "6号位：生命值%"
-            ]
+            "4": ["4号位：暴击伤害优先，其次暴击率"],
+            "5": ["5号位：火伤优先，其次生命值%"],
+            "6": ["6号位：生命值%"]
           },
           "subStats": [
             "暴击率/暴击伤害、生命值%、攻击力%、生命值；候选目标 Sheer Force 2200+、生命 18000+。"
@@ -4561,7 +3622,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-eea10294",
+        "contentHash": "fnv1a-968faebb",
         "sources": [
           {
             "label": "prydwen-banyue-page-candidate",
@@ -4605,13 +3666,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "hp_percent",
-        "atk_percent",
-        "hp_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "hp_percent", "atk_percent", "hp_flat"]
     },
     "agent-dialyn": {
       "profile": {
@@ -4620,13 +3675,13 @@
         "agentName": "琉音",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "击破：叶瞬光、仪玄、伊德海莉或狛野真斗等；以失衡延长与终结技转换为适用前提。邦布不作固定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -4642,29 +3697,19 @@
             "历史来源参考（当前适用性待核验，不参与自动配装）：山大王 4 件 + 震星迪斯科 / 啄木鸟电音 / 月光骑士颂 / 摇摆爵士 2 件（2025年发布攻略参考：暴击率要求100%，副套按暴击、冲击或回能需求选择）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率"
-            ],
-            "5": [
-              "5号位：攻击力%/物理属性伤害/穿透率"
-            ],
-            "6": [
-              "6号位：能量自动回复"
-            ]
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：攻击力%/物理属性伤害/穿透率"],
+            "6": ["6号位：能量自动回复"]
           },
-          "subStats": [
-            "暴击率、暴击伤害、攻击力%、穿透值、攻击力"
-          ],
-          "skillPriority": [
-            "以强化特殊技与终结技转换维持失衡期收益；优先连携、特殊与支援。"
-          ],
+          "subStats": ["暴击率、暴击伤害、攻击力%、穿透值、攻击力"],
+          "skillPriority": ["以强化特殊技与终结技转换维持失衡期收益；优先连携、特殊与支援。"],
           "coreTarget": 1,
           "teammates": [
             "击破：叶瞬光、仪玄、伊德海莉或狛野真斗等；以失衡延长与终结技转换为适用前提。邦布不作固定候选。"
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ea6faab6",
+        "contentHash": "fnv1a-f4c03a51",
         "sources": [
           {
             "label": "prydwen-r5-dialyn",
@@ -4698,13 +3743,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-sunna": {
       "profile": {
@@ -4713,41 +3752,24 @@
         "agentName": "千夏",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "叶瞬光+照/琉音，或比利/艾莲/悠真等攻击输出；爱芮队可走异常分支。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "Thoughtbop",
-            "Weeping Cradle",
-            "Kaboom the Cannon",
-            "Unfettered Game Ball"
-          ],
-          "sets": [
-            "Moonlight Lullaby 4 件 + Swing Jazz / Astral Voice / Hormone Punk 2 件"
-          ],
+          "wEngines": ["Thoughtbop", "Weeping Cradle", "Kaboom the Cannon", "Unfettered Game Ball"],
+          "sets": ["Moonlight Lullaby 4 件 + Swing Jazz / Astral Voice / Hormone Punk 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：攻击力%"
-            ],
-            "5": [
-              "5号位：攻击力%"
-            ],
-            "6": [
-              "6号位：能量回复"
-            ]
+            "4": ["4号位：攻击力%"],
+            "5": ["5号位：攻击力%"],
+            "6": ["6号位：能量回复"]
           },
-          "subStats": [
-            "攻击力至约 3500，再按异常或暴击分支选择异常精通或双暴/穿透。"
-          ],
+          "subStats": ["攻击力至约 3500，再按异常或暴击分支选择异常精通或双暴/穿透。"],
           "skillPriority": [
             "千夏的增益幅度与【核心技】等级有关，推荐优先升级。",
             "虽然【强化特殊技】等级不影响增益能力，但作为重要的启动手段，仍可优先升级。"
@@ -4758,7 +3780,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-5b09bf53",
+        "contentHash": "fnv1a-b5591d51",
         "sources": [
           {
             "label": "prydwen-sunna-2.6",
@@ -4787,13 +3809,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "crit_rate",
-        "anomaly_proficiency",
-        "crit_dmg",
-        "pen"
-      ]
+      "preferredStatKeys": ["atk_percent", "crit_rate", "anomaly_proficiency", "crit_dmg", "pen"]
     },
     "agent-aria": {
       "profile": {
@@ -4802,45 +3818,27 @@
         "agentName": "爱芮",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T08:54:51.000Z",
         "scenario": "候选计算队为千夏+柚叶；与南宫羽等异常协同需按异常与失衡时机手动对照。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-14150",
-            "wengine-14133",
-            "wengine-13008",
-            "wengine-13009"
-          ],
+          "wEngines": ["wengine-14150", "wengine-14133", "wengine-13008", "wengine-13009"],
           "sets": [
             "法厄同之歌 4 件 + 流光咏叹 2 件（当前版本优先）",
             "流光咏叹 4 件 + 法厄同之歌 2 件（备选，当前版本不优选）"
           ],
           "mainStats": {
-            "4": [
-              "anomaly_proficiency"
-            ],
-            "5": [
-              "ether_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "anomaly_mastery"
-            ]
+            "4": ["anomaly_proficiency"],
+            "5": ["ether_dmg", "atk_percent"],
+            "6": ["anomaly_mastery"]
           },
-          "subStats": [
-            "anomaly_proficiency",
-            "atk_percent",
-            "atk_flat"
-          ],
+          "subStats": ["anomaly_proficiency", "atk_percent", "atk_flat"],
           "skillPriority": [
             "核心技优先升至 F",
             "普攻 11+",
@@ -4855,7 +3853,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-6d19a5bf",
+        "contentHash": "fnv1a-49033ca1",
         "sources": [
           {
             "label": "miyoushe-3.1-post-76995934-author-79695828-build-image-001",
@@ -4884,11 +3882,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "atk_flat"]
     },
     "agent-nangong": {
       "profile": {
@@ -4897,13 +3891,13 @@
         "agentName": "南宫羽",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "异常协同：爱芮/爱丽丝/简/派派/格莉丝/柏妮思/雅/柳等；不同队伍的能量与异常顺序不可混用。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -4914,23 +3908,13 @@
             "Precious Fossilized Core",
             "Roaring Fur-nace"
           ],
-          "sets": [
-            "法厄同之歌 4 件 + 自由蓝调 / 混沌爵士 2 件"
-          ],
+          "sets": ["法厄同之歌 4 件 + 自由蓝调 / 混沌爵士 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：异常精通"
-            ],
-            "5": [
-              "5号位：以太伤害/攻击力%/穿透率"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：以太伤害/攻击力%/穿透率"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "异常精通、攻击力%、穿透、攻击力；候选异常精通 280–350、异常掌控 173–211。"
-          ],
+          "subStats": ["异常精通、攻击力%、穿透、攻击力；候选异常精通 280–350、异常掌控 173–211。"],
           "skillPriority": [
             "依异常与失衡时机管理资源和强化特殊；技能优先特殊、连携、普攻、支援、闪避。"
           ],
@@ -4940,7 +3924,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-61862bf8",
+        "contentHash": "fnv1a-ebf693b9",
         "sources": [
           {
             "label": "prydwen-nangong-page-candidate",
@@ -4969,12 +3953,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-cissia": {
       "profile": {
@@ -4983,35 +3962,25 @@
         "agentName": "希希芙",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-14T00:00:00.000Z",
         "scenario": "席德优先，千夏/耀嘉音等攻击辅助可用；电队可配扳机。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "Serpentine Seeker",
-            "Bellicose Blaze",
-            "wengine-13111"
-          ],
+          "wEngines": ["Serpentine Seeker", "Bellicose Blaze", "wengine-13111"],
           "sets": [
             "电队可用 Thunder Metal 4 件 + Swing Jazz / Moonlight Lullaby / Branch & Blade Song 2 件；其余主套方向需同版本字段核验。",
             "拂晓生花 4 件 + 月光骑士颂 / 摇摆爵士 2 件（个人输出候选：利用普攻加成，二件套补充能量回复；不假设效果全程覆盖）"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率优先，其次暴击伤害"
-            ],
-            "5": [
-              "5号位：电伤优先，其次攻击力%"
-            ],
-            "6": [
-              "6号位：能量回复"
-            ]
+            "4": ["4号位：暴击率优先，其次暴击伤害"],
+            "5": ["5号位：电伤优先，其次攻击力%"],
+            "6": ["6号位：能量回复"]
           },
           "subStats": [
             "暴击率、暴击伤害、攻击力%、穿透、攻击力；候选暴击率 50–57%、暴击伤害 110%+。"
@@ -5031,7 +4000,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c5542351",
+        "contentHash": "fnv1a-9a918190",
         "sources": [
           {
             "label": "prydwen-cissia-page-candidate",
@@ -5075,13 +4044,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-starlight-billy": {
       "profile": {
@@ -5090,13 +4053,13 @@
         "agentName": "星徽·比利",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "裂隙：琉音+卢西娅候选计算队；诺姆可提供额外连携的替代方向。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
@@ -5107,19 +4070,11 @@
             "Steel Cushion",
             "Grill O'Wisp"
           ],
-          "sets": [
-            "云岿如我 4 件 + 折枝剑歌 / 啄木鸟电音 2 件"
-          ],
+          "sets": ["云岿如我 4 件 + 折枝剑歌 / 啄木鸟电音 2 件"],
           "mainStats": {
-            "4": [
-              "4号位：暴击率/暴击伤害/生命值%"
-            ],
-            "5": [
-              "5号位：物理伤害优先，其次生命值%"
-            ],
-            "6": [
-              "6号位：生命值%"
-            ]
+            "4": ["4号位：暴击率/暴击伤害/生命值%"],
+            "5": ["5号位：物理伤害优先，其次生命值%"],
+            "6": ["6号位：生命值%"]
           },
           "subStats": [
             "暴击率、暴击伤害、生命值%、固定生命值、固定攻击力；候选 Sheer Force 2200+、生命 18000+。"
@@ -5133,7 +4088,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9cbb95fd",
+        "contentHash": "fnv1a-2c1193d4",
         "sources": [
           {
             "label": "prydwen-starlight-billy-2.8",
@@ -5162,13 +4117,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "hp_percent",
-        "hp_flat",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "hp_percent", "hp_flat", "atk_flat"]
     },
     "agent-promeia": {
       "profile": {
@@ -5177,23 +4126,17 @@
         "agentName": "普罗米娅",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "优先异常或支援队友；不同绽放循环不混为同一场景。；bangboo-sharkboo；3.0冰异常站场与绽放循环",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-14154",
-            "wengine-14118",
-            "wengine-13008"
-          ],
+          "wEngines": ["wengine-14154", "wengine-14118", "wengine-13008"],
           "sets": [
             "set-notes-from-the-chained",
             "set-phaethons-melody",
@@ -5209,32 +4152,12 @@
             "set-hormone-punk"
           ],
           "mainStats": {
-            "4": [
-              "anomaly_proficiency"
-            ],
-            "5": [
-              "ice_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "anomaly_mastery"
-            ]
+            "4": ["anomaly_proficiency"],
+            "5": ["ice_dmg", "atk_percent", "pen_ratio"],
+            "6": ["anomaly_mastery"]
           },
-          "subStats": [
-            "anomaly_proficiency",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "basic",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "special", "chain", "basic", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "优先异常或支援队友；不同绽放循环不混为同一场景。",
@@ -5243,7 +4166,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-46e43cfc",
+        "contentHash": "fnv1a-b93c71e",
         "sources": [
           {
             "label": "build-knowledge-v1a-c1b8ecb2",
@@ -5272,12 +4195,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-pyrois": {
       "profile": {
@@ -5286,21 +4204,17 @@
         "agentName": "佩洛伊斯",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-08T00:00:00.000Z",
         "scenario": "围绕多终结技循环；队友需补充增益和失衡窗口。；bangboo-resonaboo；终结技循环与以太直伤前提（3.0 候选）",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14155",
-            "wengine-14104",
-            "wengine-13004"
-          ],
+          "wEngines": ["wengine-14155", "wengine-14104", "wengine-13004"],
           "sets": [
             "set-the-sky-ablaze",
             "set-branch-blade-song",
@@ -5310,34 +4224,12 @@
             "set-woodpecker-electro"
           ],
           "mainStats": {
-            "4": [
-              "crit_rate",
-              "crit_dmg"
-            ],
-            "5": [
-              "pen_ratio",
-              "ether_dmg",
-              "atk_percent"
-            ],
-            "6": [
-              "atk_percent"
-            ]
+            "4": ["crit_rate", "crit_dmg"],
+            "5": ["pen_ratio", "ether_dmg", "atk_percent"],
+            "6": ["atk_percent"]
           },
-          "subStats": [
-            "crit_rate",
-            "crit_dmg",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "chain",
-            "basic",
-            "special",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "chain", "basic", "special", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "围绕多终结技循环；队友需补充增益和失衡窗口。",
@@ -5346,7 +4238,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-6ec3da45",
+        "contentHash": "fnv1a-a0ac1d5a",
         "sources": [
           {
             "label": "build-knowledge-v1a-deba39a5",
@@ -5375,13 +4267,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-velina": {
       "profile": {
@@ -5390,55 +4276,25 @@
         "agentName": "维琳娜",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-17T00:00:00.000Z",
         "scenario": "优先异常或支援队友；以风化/乱流后台循环为当前场景。；bangboo-ultra-jake；3.0后台异常副C与风化/乱流循环",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
-          "wEngines": [
-            "wengine-14156",
-            "wengine-14118",
-            "wengine-13008"
-          ],
-          "sets": [
-            "set-wuthering-salon",
-            "set-moonlight-lullaby",
-            "set-swing-jazz"
-          ],
+          "wEngines": ["wengine-14156", "wengine-14118", "wengine-13008"],
+          "sets": ["set-wuthering-salon", "set-moonlight-lullaby", "set-swing-jazz"],
           "mainStats": {
-            "4": [
-              "anomaly_proficiency"
-            ],
-            "5": [
-              "wind_dmg",
-              "atk_percent",
-              "pen_ratio"
-            ],
-            "6": [
-              "energy_regen"
-            ]
+            "4": ["anomaly_proficiency"],
+            "5": ["wind_dmg", "atk_percent", "pen_ratio"],
+            "6": ["energy_regen"]
           },
-          "subStats": [
-            "anomaly_proficiency",
-            "atk_percent",
-            "pen",
-            "atk_flat"
-          ],
-          "skillPriority": [
-            "core",
-            "special",
-            "chain",
-            "basic",
-            "assist",
-            "dodge"
-          ],
+          "subStats": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"],
+          "skillPriority": ["core", "special", "chain", "basic", "assist", "dodge"],
           "coreTarget": 1,
           "teammates": [
             "优先异常或支援队友；以风化/乱流后台循环为当前场景。",
@@ -5447,7 +4303,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a1a1e189",
+        "contentHash": "fnv1a-9b6cbbdf",
         "sources": [
           {
             "label": "build-knowledge-v1a-32a7c315",
@@ -5476,12 +4332,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen", "atk_flat"]
     },
     "agent-norma": {
       "profile": {
@@ -5490,17 +4341,15 @@
         "agentName": "诺姆",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "千夏泛用辅助组合，佩洛伊斯/11号、希希芙/奥菲丝、雨果或裂隙输出可选；团队按额外连携和失衡窗口调整。邦布方向未作稳定候选。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
-        "gaps": [
-          "build.team_bangboo_scenario 仅复核至 3.1；当前 3.3 适用性未闭合。"
-        ],
+        "gaps": ["build.team_bangboo_scenario 仅复核至 3.1；当前 3.4 适用性未闭合。"],
         "recommendation": {
           "wEngines": [
             "Chief Sidekick",
@@ -5513,15 +4362,9 @@
             "King of the Summit 4 件 + Swing Jazz / Moonlight Lullaby / Woodpecker Electro 2 件"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率"
-            ],
-            "5": [
-              "5号位：火伤优先，其次穿透率/攻击力%"
-            ],
-            "6": [
-              "6号位：能量回复/冲击力"
-            ]
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：火伤优先，其次穿透率/攻击力%"],
+            "6": ["6号位：能量回复/冲击力"]
           },
           "subStats": [
             "暴击率至战斗内 100%，随后暴击伤害、攻击力%、穿透、攻击力；候选攻击力 2400+。"
@@ -5536,7 +4379,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-13611bc8",
+        "contentHash": "fnv1a-ba794a5a",
         "sources": [
           {
             "label": "prydwen-norma-page-candidate",
@@ -5565,13 +4408,320 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
+    },
+    "agent-sunbringer": {
+      "profile": {
+        "id": "agent-profile-projection-3.1-agent-sunbringer",
+        "agentId": "agent-sunbringer",
+        "agentName": "挽昼",
+        "role": "资料待补",
+        "gameVersion": "3.1",
+        "packageVersion": "3.4.0-current.1-agent-projected",
+        "status": "candidate",
+        "updatedAt": "2026-12-02T06:00:00.000Z",
+        "scenario": "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。；挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。；挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。；挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。；挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。",
+        "assumptions": [
+          "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
+        ],
+        "gaps": [],
+        "recommendation": {
+          "wEngines": ["wengine-14160"],
+          "sets": ["executable", "4+2", "set-34300", "set-woodpecker-electro"],
+          "mainStats": {
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：火属性伤害 / 防御力百分比"],
+            "6": ["6号位：防御力百分比"]
+          },
+          "subStats": ["副词条：暴击率、防御力百分比、暴击伤害"],
+          "skillPriority": ["核心技、特殊技、连携技与终结技", "普通攻击、支援技", "闪避"],
+          "coreTarget": 1,
+          "teammates": [
+            "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。",
+            "挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。",
+            "挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。",
+            "挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。",
+            "挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。"
+          ],
+          "bangboos": []
+        },
+        "contentHash": "fnv1a-3c45f360",
+        "sources": [
+          {
+            "label": "nanoka-3.4-fairy-recommend:1601",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1601",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1601",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1601",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "hoyoverse-167460-robin-sunbringer-norma",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-robin-roxy",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-robin-roxy",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79814434-koleda",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "zw148-7949-koleda",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79904588-sunbringer-trigger",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79904588-sunbringer-rina",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          }
+        ]
+      },
+      "preferredStatKeys": ["crit_rate", "def_percent", "crit_dmg"]
+    },
+    "agent-robin": {
+      "profile": {
+        "id": "agent-profile-projection-3.1-agent-robin",
+        "agentId": "agent-robin",
+        "agentName": "知更鸟",
+        "role": "资料待补",
+        "gameVersion": "3.1",
+        "packageVersion": "3.4.0-current.1-agent-projected",
+        "status": "candidate",
+        "updatedAt": "2026-12-02T07:08:00.000Z",
+        "scenario": "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。；克拉蕾、知更鸟、洛克茜；邦布需按队伍条件选择。克拉蕾负责锋御输出，知更鸟提供护盾与增益，洛克茜补充失衡。；挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。；挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。；挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。；挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。",
+        "assumptions": [
+          "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
+        ],
+        "gaps": [],
+        "recommendation": {
+          "wEngines": ["wengine-14166"],
+          "sets": ["executable", "4+2", "set-bunny-in-wonderland", "set-yunkui-tales"],
+          "mainStats": {
+            "4": ["4号位：hp_percent"],
+            "5": ["5号位：hp_percent"],
+            "6": ["6号位：hp_percent"]
+          },
+          "subStats": ["副词条：hp_percent、hp_flat、暴击率"],
+          "skillPriority": ["核心技、特殊技", "支援技、连携技与终结技", "普通攻击、闪避"],
+          "coreTarget": 1,
+          "teammates": [
+            "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。",
+            "克拉蕾、知更鸟、洛克茜；邦布需按队伍条件选择。克拉蕾负责锋御输出，知更鸟提供护盾与增益，洛克茜补充失衡。",
+            "挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。",
+            "挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。",
+            "挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。",
+            "挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。"
+          ],
+          "bangboos": []
+        },
+        "contentHash": "fnv1a-21cad06e",
+        "sources": [
+          {
+            "label": "nanoka-3.4-fairy-recommend:1661",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "ldshop-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1661",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "ldshop-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1661",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "ldshop-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1661",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "ldshop-34-robin-disc-conditions",
+            "updatedAt": "2026-12-02T07:08:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "hoyoverse-167460-robin-sunbringer-norma",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "hoyoverse-167460-robin-claret-roxy",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "uu-top-robin-roxy",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-robin-roxy",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79814434-koleda",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "zw148-7949-koleda",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79904588-sunbringer-trigger",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "miyoushe-79904588-sunbringer-rina",
+            "updatedAt": "2026-12-02",
+            "kind": "community_candidate"
+          }
+        ]
+      },
+      "preferredStatKeys": ["hp_percent", "hp_flat", "crit_rate"]
+    },
+    "agent-severian": {
+      "profile": {
+        "id": "agent-profile-projection-3.1-agent-severian",
+        "agentId": "agent-severian",
+        "agentName": "赛维里安",
+        "role": "资料待补",
+        "gameVersion": "3.1",
+        "packageVersion": "3.4.0-current.1-agent-projected",
+        "status": "candidate",
+        "updatedAt": "2026-11-11",
+        "scenario": "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。；游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。；泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。；追加能力暴击率超过80%的暴击伤害转化至多按超出15%计（95%封顶），需激活治安铁腕。；M1普通攻击、冲刺攻击、闪避反击与支援攻击无视目标12%风属性抗性；流息获取按招式触发，不默认全程满层。；M2苍风影猎与终结技无视防御及强化特殊技后普攻增伤单列，不推算精确抽取收益或全队DPS。；追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
+        "assumptions": [
+          "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
+        ],
+        "gaps": [],
+        "recommendation": {
+          "wEngines": ["wengine-14163"],
+          "sets": ["executable", "4+2", "set-dawns-bloom", "set-puffer-electro"],
+          "mainStats": {
+            "4": ["4号位：暴击率 / 暴击伤害 / 攻击力百分比"],
+            "5": ["5号位：穿透率 / 风属性伤害 / 攻击力百分比"],
+            "6": ["6号位：攻击力百分比"]
+          },
+          "subStats": ["副词条：暴击率、暴击伤害、攻击力百分比"],
+          "skillPriority": [
+            "第一优先：核心技与普攻；第二优先：连携技、特殊技与支援技；第三优先：闪避；组内并列。",
+            "泛用成型选择M1；M2保留为不同投资分支，不声明精确提升。",
+            "无潜能条目，不补潜能6；实际账户等级、影画和技能由玩家数据决定。"
+          ],
+          "coreTarget": 1,
+          "teammates": [
+            "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
+            "游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。",
+            "泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。",
+            "追加能力暴击率超过80%的暴击伤害转化至多按超出15%计（95%封顶），需激活治安铁腕。",
+            "M1普通攻击、冲刺攻击、闪避反击与支援攻击无视目标12%风属性抗性；流息获取按招式触发，不默认全程满层。",
+            "M2苍风影猎与终结技无视防御及强化特殊技后普攻增伤单列，不推算精确抽取收益或全队DPS。",
+            "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。"
+          ],
+          "bangboos": []
+        },
+        "contentHash": "fnv1a-1371605d",
+        "sources": [
+          {
+            "label": "reviewed-severian-build-guidance-3.3-r1",
+            "updatedAt": "2026-11-11",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "reviewed-severian-build-guidance-3.3-r1",
+            "updatedAt": "2026-11-11",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "reviewed-severian-build-guidance-3.3-r1",
+            "updatedAt": "2026-11-11",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "reviewed-severian-build-guidance-3.3-r1",
+            "updatedAt": "2026-11-11",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "reviewed-severian-build-guidance-3.3-r1",
+            "updatedAt": "2026-11-11",
+            "kind": "community_candidate"
+          }
+        ]
+      },
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent"]
     },
     "agent-phoenix": {
       "profile": {
@@ -5580,39 +4730,24 @@
         "agentName": "菲欧妮",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-11-02",
         "scenario": "追加能力要求其他异常或同阵营队友；没有精确来源三人及邦布时不补默认队伍。；游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。；泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。；初始异常掌控255门槛仅在对应静态装备分支满足；瞬时增益不计入初始掌控。；M1队伍异常暴伤需目标处于灼蚀；自身燔焰效率需燃烧攻击造成伤害，不默认全程覆盖。；M2自身对灼蚀目标增伤及自身灼烧延长单列，不推算精确抽取收益或全队DPS。；追加能力要求其他异常或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14164"
-          ],
-          "sets": [
-            "executable",
-            "4+2",
-            "set-freedom-blues",
-            "set-phaethons-melody"
-          ],
+          "wEngines": ["wengine-14164"],
+          "sets": ["executable", "4+2", "set-freedom-blues", "set-phaethons-melody"],
           "mainStats": {
-            "4": [
-              "4号位：异常精通 / 攻击力百分比"
-            ],
-            "5": [
-              "5号位：火属性伤害 / 攻击力百分比"
-            ],
-            "6": [
-              "6号位：异常掌控"
-            ]
+            "4": ["4号位：异常精通 / 攻击力百分比"],
+            "5": ["5号位：火属性伤害 / 攻击力百分比"],
+            "6": ["6号位：异常掌控"]
           },
-          "subStats": [
-            "副词条：异常精通、攻击力百分比"
-          ],
+          "subStats": ["副词条：异常精通、攻击力百分比"],
           "skillPriority": [
             "第一优先：核心技与普攻；第二优先：特殊技与连携技；第三优先：支援技与闪避；组内并列。",
             "泛用成型选择M1；M2保留为不同投资分支，不声明精确提升。",
@@ -5630,7 +4765,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9c657cd1",
+        "contentHash": "fnv1a-c22d3668",
         "sources": [
           {
             "label": "reviewed-phoenix-build-guidance-3.3-r1",
@@ -5684,10 +4819,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "anomaly_proficiency",
-        "atk_percent"
-      ]
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent"]
     },
     "agent-roxy": {
       "profile": {
@@ -5696,35 +4828,25 @@
         "agentName": "洛克茜",
         "role": "资料待补",
         "gameVersion": "3.2",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11",
         "scenario": "追加能力需队友为强攻、命破或锋御；与克拉蕾同队可相互满足追加能力。；团队暴伤或锐暴增益需匹配浸染 / 涤净属性及受益角色特性，不能把所有增益同时无条件开启。；邦布来源候选：ZZZ.gg在克拉蕾 + 洛克茜 + 丽娜队列出超极杰克；仅用于该三人场景，需另行核对阵营额外能力，不设自动默认或全局最优。；完整固定轴仍缺逐动作时间与资源记录；来源邦布方向不补足此缺口。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14162",
-            "wengine-13005",
-            "wengine-14110"
-          ],
+          "wEngines": ["wengine-14162", "wengine-13005", "wengine-14110"],
           "sets": [
             "强攻 / 命破队：山大王 4 件 + 月光骑士颂 / 摇摆爵士 2 件；需强化特殊技触发套装效果。",
             "锋御队：静听嘉音 4 件 + 月光骑士颂 / 摇摆爵士 2 件；需要支援队员或被击飞后的快速支援叠层与传递，不能默认常驻。"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率"
-            ],
-            "5": [
-              "5号位：穿透率 > 风属性伤害 = 攻击力百分比"
-            ],
-            "6": [
-              "6号位：能量自动回复"
-            ]
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：穿透率 > 风属性伤害 = 攻击力百分比"],
+            "6": ["6号位：能量自动回复"]
           },
           "subStats": [
             "副词条：暴击率 > 暴击伤害 > 攻击力百分比 > 穿透值 > 固定攻击力；不转为数值权重。"
@@ -5741,7 +4863,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-fa841a7e",
+        "contentHash": "fnv1a-241b2c29",
         "sources": [
           {
             "label": "gachabase-release-roxy",
@@ -5845,13 +4967,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
     "agent-claret": {
       "profile": {
@@ -5860,39 +4976,27 @@
         "agentName": "克拉蕾",
         "role": "资料待补",
         "gameVersion": "3.2",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11",
         "scenario": "追加能力需队友为击破、锋御或同属性；诺姆 / 珂蕾妲 + 丽娜是已读取独立攻略讨论的队伍方向。；洛克茜与克拉蕾相互满足追加能力；该机制适配不代表来源已证明全局最优队伍。；珂蕾妲潜能的锋御锐暴增益需采用正确潜能等级映射，不能把暴击伤害增益直接给锋御。；六次毁伤定性顺序：预攒三层残痕及可用终结技，长特殊技 → 连携 → 普攻三段 → 连携 → 普攻三段 → 终结技 → 长特殊技。；来源声称该顺序可置于十二秒基础失衡窗口，未提供完整动作时间与资源表；不得包装成精确固定轴。；邦布来源候选：ZZZ.gg在克拉蕾 + 洛克茜 + 丽娜队列出超极杰克；仅用于该三人场景，需另行核对阵营额外能力，不设自动默认或全局最优。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.2 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14161",
-            "wengine-13021",
-            "wengine-13017"
-          ],
+          "wEngines": ["wengine-14161", "wengine-13021", "wengine-13017"],
           "sets": [
             "荆棘玫瑰 4 件 + 河豚电音 2 件：丽娜队的来源建议；不能无条件套用到减防队。",
             "荆棘玫瑰 4 件 + 啄木鸟电音 / 灵魂摇滚 / 雷暴重金属 / 折枝剑歌 2 件：来源列出的条件化替代。"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击率"
-            ],
-            "5": [
-              "5号位：穿透率优先，电属性伤害、防御力百分比为备选"
-            ],
-            "6": [
-              "6号位：防御力百分比"
-            ]
+            "4": ["4号位：暴击率"],
+            "5": ["5号位：穿透率优先，电属性伤害、防御力百分比为备选"],
+            "6": ["6号位：防御力百分比"]
           },
-          "subStats": [
-            "副词条：暴击率 > 防御力百分比 > 暴击伤害 > 穿透值 > 固定防御力"
-          ],
+          "subStats": ["副词条：暴击率 > 防御力百分比 > 暴击伤害 > 穿透值 > 固定防御力"],
           "skillPriority": [
             "核心技与特殊技优先，再比较连携、普通攻击与支援；这是来源养成方向，不是自动指定技能等级。"
           ],
@@ -5907,7 +5011,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b16a227a",
+        "contentHash": "fnv1a-356e8807",
         "sources": [
           {
             "label": "gachabase-release-claret",
@@ -6011,13 +5115,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_rate",
-        "def_percent",
-        "crit_dmg",
-        "pen",
-        "def_flat"
-      ]
+      "preferredStatKeys": ["crit_rate", "def_percent", "crit_dmg", "pen", "def_flat"]
     },
     "agent-sigrid": {
       "profile": {
@@ -6026,19 +5124,17 @@
         "agentName": "希格莉德·德拉叙尔",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20T07:02:19.116Z",
         "scenario": "至少搭配一名击破或支援代理人以满足额外能力；实装后候选以希格莉德 + 击破 + 支援为主。；邦布优先 bangboo-ultra-jake（超极杰克），其次根据队伍选择 bangboo-snap（咔嚓仔）等支援型邦布。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14159"
-          ],
+          "wEngines": ["wengine-14159"],
           "sets": [
             "executable",
             "4+2",
@@ -6051,19 +5147,11 @@
             "set-astral-voice"
           ],
           "mainStats": {
-            "4": [
-              "4号位：暴击伤害 / 攻击力百分比"
-            ],
-            "5": [
-              "5号位：穿透率 / 冰属性伤害"
-            ],
-            "6": [
-              "6号位：攻击力百分比"
-            ]
+            "4": ["4号位：暴击伤害 / 攻击力百分比"],
+            "5": ["5号位：穿透率 / 冰属性伤害"],
+            "6": ["6号位：攻击力百分比"]
           },
-          "subStats": [
-            "副词条：暴击伤害、攻击力百分比、暴击率、穿透值、攻击力"
-          ],
+          "subStats": ["副词条：暴击伤害、攻击力百分比、暴击率、穿透值、攻击力"],
           "skillPriority": [
             "核心技与普攻优先，其次终结技/连携技和强化特殊技；暴击率面板约 33.8% 后避免继续堆叠。"
           ],
@@ -6074,7 +5162,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-751356ba",
+        "contentHash": "fnv1a-a2decc59",
         "sources": [
           {
             "label": "prydwen-sigrid-live-build-2026-09-04",
@@ -6328,13 +5416,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "crit_dmg",
-        "atk_percent",
-        "crit_rate",
-        "pen",
-        "atk_flat"
-      ]
+      "preferredStatKeys": ["crit_dmg", "atk_percent", "crit_rate", "pen", "atk_flat"]
     },
     "agent-remielle": {
       "profile": {
@@ -6343,19 +5425,17 @@
         "agentName": "蕾米埃尔·丹",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.2-agent-projected",
+        "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20",
         "scenario": "星见雅、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、比克布利克、超极杰克，额外能力需另行核对。雅按影画使用直伤或精通分支；0影可由直伤转为4自由蓝调+2法厄同之歌，2/6影保留原套装并只替换对应主词。；雅、丹与维丽娜的当前三人身份可由3.2来源复核；完整动作帧、资源循环和强度档位不从成员身份外推。；星见雅在该体系更多需要改为精通配装；0影画可尝试自由4件套、4号精通和6号掌控。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；雅走精通玩法，作为维蕾驾驶员；普罗米娅、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、飚速布、超极杰克、鲨牙布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；普罗米娅在非失衡期也消耗霜刑点打异放，使异常触发更均匀。；普罗米娅置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变冰。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；普罗米娅主打异放伤害，可选对应属性的邦布加快累积异常。；配合冰乱流打出异放伤害，蕾米埃尔提高爆发输出。；三异常触发蕾米埃尔额外能力；普罗米娅主打异放，维琳娜积蓄风异常。邦布也可选其他冰邦布。；爱芮、蕾米埃尔·丹、维琳娜；攻略可选邦布：阿饭、艾瑞儿、超极杰克、左轮布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；爱芮置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变以太；蕾米埃尔满三豆登场爆发，终结技通常留给失衡期。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；三异常角色触发蕾米埃尔额外能力；爱芮承担以太异常爆发，维琳娜补充乱流与风化。；作者另允许其他以太邦布加速以太异常积蓄，未指定额外具名选项。；蕾米埃尔流变以太属性，爱芮配合维琳娜触发乱流，蕾米埃尔提高全队攻击并提供爆发输出。；此来源只讨论三异常基线：三异常才能获得所列初始攻击转全队攻击及额外失衡值增益，不能外推到一或二异常队。；爱芮、维琳娜、蕾米队的虚曜可分别记录侵蚀与风化，耀变属性随各虚曜独立结算，不等同于原异常类型。；三异常提高蕾米埃尔全队加攻与异常积蓄效率，队伍触发以太乱流。；爱丽丝、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、左轮布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；爱丽丝置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变物理；非失衡期使用南十字、失衡期使用北十字。；爱丽丝1、2影画可优化剑仪与极性强击，但不是入队硬门。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；物理异常位也可选择爱丽丝。；三异常触发蕾米埃尔额外能力，爱丽丝极性强击为蕾米埃尔积累资源；队伍不触发紊乱，剑仪回复较慢，1或2影提供额外剑仪回复手段。邦布也可选其他物理邦布。；简、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、左轮布、超极杰克，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；简置于蕾米后一位、维琳娜前一位，使蕾米流变物理；该段采用加强后的简，高分需要手法与排轴；蕾米终结技通常用于失衡期爆发。；简以紊乱队伍为主要方向。；三异常角色触发蕾米埃尔额外能力；耀变不能继承简的强击双暴，维琳娜提供乱流与风化。；作者另允许其他物理邦布，未指定额外具名选项。；三异常角色触发蕾米埃尔全队加攻；简的核心被动可使物理乱流暴击，蕾米埃尔异化队内异常伤害并通过耀变输出。；此来源只讨论三异常基线：三异常才能获得所列初始攻击转全队攻击及额外失衡值增益，不能外推到一或二异常队。；异常角色较少时，可在3.1自选简作为主输出。；采用潜能强化后的简。；派派、蕾米埃尔·丹、维琳娜；攻略可选邦布：磁力布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；派派置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变物理；新人需练习派派手感，蕾米埃尔终结技通常留在失衡期。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；派派异常积蓄较快时，蕾米流明点可能吃紧，可开局先打一轮普攻施加流明点。；没有简时可使用派派替代。；物理异常位也可选择派派。；蕾米埃尔·丹、维琳娜、柳；攻略可选邦布：艾瑞儿，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；月城柳可用自由4件套搭配法厄同2件套。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；柳的增益偏向紊乱；来源将此队列为可用替代搭配，未提供强度档位。；格莉丝、蕾米埃尔·丹、维琳娜；攻略可选邦布：超极杰克、艾瑞儿，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；该搭配以格莉丝获得加强后的潜能玩法为语境，快速积攒并施放脉冲。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
         ],
         "gaps": [],
         "recommendation": {
-          "wEngines": [
-            "wengine-14158"
-          ],
+          "wEngines": ["wengine-14158"],
           "sets": [
             "executable",
             "4+2",
@@ -6366,22 +5446,12 @@
             "set-astral-voice"
           ],
           "mainStats": {
-            "4": [
-              "4号位：异常精通 / 攻击力百分比"
-            ],
-            "5": [
-              "5号位：攻击力百分比"
-            ],
-            "6": [
-              "6号位：攻击力百分比"
-            ]
+            "4": ["4号位：异常精通 / 攻击力百分比"],
+            "5": ["5号位：攻击力百分比"],
+            "6": ["6号位：攻击力百分比"]
           },
-          "subStats": [
-            "副词条：攻击力百分比、异常精通、攻击力"
-          ],
-          "skillPriority": [
-            "先满足攻击力目标，再比较异常精通；不把候选仓库分解释为伤害。"
-          ],
+          "subStats": ["副词条：攻击力百分比、异常精通、攻击力"],
+          "skillPriority": ["先满足攻击力目标，再比较异常精通；不把候选仓库分解释为伤害。"],
           "coreTarget": 1,
           "teammates": [
             "星见雅、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、比克布利克、超极杰克，额外能力需另行核对。雅按影画使用直伤或精通分支；0影可由直伤转为4自由蓝调+2法厄同之歌，2/6影保留原套装并只替换对应主词。；雅、丹与维丽娜的当前三人身份可由3.2来源复核；完整动作帧、资源循环和强度档位不从成员身份外推。；星见雅在该体系更多需要改为精通配装；0影画可尝试自由4件套、4号精通和6号掌控。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；雅走精通玩法，作为维蕾驾驶员",
@@ -6395,7 +5465,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-be70c0c2",
+        "contentHash": "fnv1a-c04d0953",
         "sources": [
           {
             "label": "gamewith-remielle-build-2026-07-30",
@@ -6904,103 +5974,7 @@
           }
         ]
       },
-      "preferredStatKeys": [
-        "atk_percent",
-        "anomaly_proficiency",
-        "atk_flat"
-      ]
-    },
-    "agent-severian": {
-      "profile": {
-        "id": "agent-profile-projection-3.1-agent-severian",
-        "agentId": "agent-severian",
-        "agentName": "赛维里安",
-        "role": "资料待补",
-        "gameVersion": "3.1",
-        "packageVersion": "3.3.0-current.3-agent-projected",
-        "status": "candidate",
-        "updatedAt": "2026-11-11",
-        "scenario": "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。；游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。；泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。；「最优编配」生效时，每1%暴击率提供8.5点攻击力，暴击率达到100%时获得全部850点攻击力。；1影攻击命中时无视15%风抗，连携技积累50点流息。「清场时刻」每60秒可替换为连携技一次，「苍风影猎」可获得一层凭风。；2影入场回复150点流息，勘域模式每180秒限一次。极限闪避或发动「苍风影猎」后，穿透率提升20%，持续25秒。；追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
-        "assumptions": [
-          "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
-          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.3 自动获得新版本连续性。"
-        ],
-        "gaps": [],
-        "recommendation": {
-          "wEngines": [
-            "wengine-14163"
-          ],
-          "sets": [
-            "executable",
-            "4+2",
-            "set-dawns-bloom",
-            "set-puffer-electro"
-          ],
-          "mainStats": {
-            "4": [
-              "4号位：暴击率 / 暴击伤害 / 攻击力百分比"
-            ],
-            "5": [
-              "5号位：穿透率 / 风属性伤害 / 攻击力百分比"
-            ],
-            "6": [
-              "6号位：攻击力百分比"
-            ]
-          },
-          "subStats": [
-            "副词条：暴击率、暴击伤害、攻击力百分比"
-          ],
-          "skillPriority": [
-            "第一优先：核心技与普攻；第二优先：连携技、特殊技与支援技；第三优先：闪避；组内并列。",
-            "泛用成型选择M1；M2保留为不同投资分支，不声明精确提升。",
-            "无潜能条目，不补潜能6；实际账户等级、影画和技能由玩家数据决定。"
-          ],
-          "coreTarget": 1,
-          "teammates": [
-            "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
-            "游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。",
-            "泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。",
-            "「最优编配」生效时，每1%暴击率提供8.5点攻击力，暴击率达到100%时获得全部850点攻击力。",
-            "1影攻击命中时无视15%风抗，连携技积累50点流息。「清场时刻」每60秒可替换为连携技一次，「苍风影猎」可获得一层凭风。",
-            "2影入场回复150点流息，勘域模式每180秒限一次。极限闪避或发动「苍风影猎」后，穿透率提升20%，持续25秒。",
-            "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。"
-          ],
-          "bangboos": []
-        },
-        "contentHash": "fnv1a-854d22f1",
-        "sources": [
-          {
-            "label": "reviewed-severian-build-guidance-3.3-r1",
-            "updatedAt": "2026-11-11",
-            "kind": "community_candidate"
-          },
-          {
-            "label": "reviewed-severian-build-guidance-3.3-r1",
-            "updatedAt": "2026-11-11",
-            "kind": "community_candidate"
-          },
-          {
-            "label": "reviewed-severian-build-guidance-3.3-r1",
-            "updatedAt": "2026-11-11",
-            "kind": "community_candidate"
-          },
-          {
-            "label": "reviewed-severian-build-guidance-3.3-r1",
-            "updatedAt": "2026-11-11",
-            "kind": "community_candidate"
-          },
-          {
-            "label": "reviewed-severian-build-guidance-3.3-r1",
-            "updatedAt": "2026-11-11",
-            "kind": "community_candidate"
-          }
-        ]
-      },
-      "preferredStatKeys": [
-        "crit_rate",
-        "crit_dmg",
-        "atk_percent"
-      ]
+      "preferredStatKeys": ["atk_percent", "anomaly_proficiency", "atk_flat"]
     }
   }
 }

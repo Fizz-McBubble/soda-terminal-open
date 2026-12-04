@@ -912,7 +912,7 @@
     "src/components/VisualEntityImage.tsx": "1aa54ec4500354a1e42151c4b29734bca80ec71c4f648e3d719bf071e7121d30",
     "src/components/VisualEntityImageLocal.tsx": "d7dcf2add5251d31cec468e8e3bafe51bc856ba77afb9aee4b374f9f09b7dfc2",
     "src/components/WarehouseMatchMessage.tsx": "e849a4be558927f1c2e4997d2bfd7d94074cfb3a956c26fe8a45d57cf28fc59c",
-    "src/data/agent-directions-public.v1.json": "1602b6df42e950370620a1bb46754f6f0637637a1070c9602239eede03805109",
+    "src/data/agent-directions-public.v1.json": "7cfbcaec6e122a599c1b907373f09dd23b7631ee87e763d62f599562ddcd59f5",
     "src/data/build-knowledge.v1.json": "3e2970cdd677ca477f3cf965330788314e4c3c0ea59c7a51db91dd4c4ab11ddf",
     "src/data/build-profiles.v1.json": "8528a5770a6baa42e2e1e9886c6bd58e9ae19440324f482ffb262d07272abeb3",
     "src/data/drive-disc-data.v1.json": "92dd1729a6aea3b77bdaa36eeeda76302736551effda3bf73e34b1f936b0e310",
