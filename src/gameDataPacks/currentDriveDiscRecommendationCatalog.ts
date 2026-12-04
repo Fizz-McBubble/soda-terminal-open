@@ -1,4 +1,8 @@
 import { driveDiscData } from '../data/gameData'
+import {
+  activeDiscImportSetIdentities,
+  activeDriveDiscOverlayItems,
+} from './active/driveDiscOverlay'
 import { gameData31CatalogEntities, scannerDriveDiscCatalog31 } from './gameData31CatalogIntake'
 import {
   gameData31RemielleEquipmentIntake,
@@ -158,17 +162,43 @@ const candidateEntries: CurrentDriveDiscRecommendationEntry[] = scannerDriveDisc
     ]
   })
 
+const activeCandidateEntries: CurrentDriveDiscRecommendationEntry[] =
+  activeDriveDiscOverlayItems.flatMap((set) => {
+    const identity = activeDiscImportSetIdentities.find(({ id }) => id === set.stableId)
+    if (!identity) return []
+    return [
+      {
+        id: identity.id,
+        name: set.playerName,
+        englishName: set.englishName,
+        aliases: identity.aliases,
+        twoPieceEffect: set.twoPieceText,
+        fourPieceEffect: set.fourPieceText,
+        version: set.version,
+        evidence: 'candidate' as const,
+        source: {
+          refs: [set.fourPieceFormula.path],
+          contentHashes: [set.fourPieceFormula.sha256],
+        },
+      },
+    ]
+  })
+
 /**
  * The read-only recommendation directory: all released identities that may be
  * named by a candidate plan. Candidate effects stay outside the frozen formal
  * import manifest and never elevate a calculation to Formal.
  */
-export const currentDriveDiscRecommendationCatalog = [...formalEntries, ...candidateEntries]
+export const currentDriveDiscRecommendationCatalog = [
+  ...formalEntries,
+  ...candidateEntries,
+  ...activeCandidateEntries,
+]
 
 export const currentDriveDiscRecommendationCatalogIdentity = {
   contract: 'soda-current-drive-disc-recommendation-catalog/v1' as const,
   formalCount: formalEntries.length,
-  candidateCount: candidateEntries.length,
+  candidateCount: candidateEntries.length + activeCandidateEntries.length,
   contentHash: stableContentHash(currentDriveDiscRecommendationCatalog),
 }
 

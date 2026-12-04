@@ -4,6 +4,7 @@ import { currentWEnginePassiveAdapterIds } from '../calculation/currentWEnginePa
 import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'
 import { currentAssetProjection, type CurrentAssetProjectionEntry } from './currentAssetProjection'
 import { gameData31CatalogEntities } from './gameData31CatalogIntake'
+import { activeDriveDiscOverlayItems } from './active/driveDiscOverlay'
 import { getL3NoncharacterMiyousheCandidateSidecar } from './l3ProductionProjection'
 import { currentPanelData } from './panel/currentPanelData'
 import { knightsExtolmentCompatibilitySource } from '../upstream/genshinOptimizer/zzzWEngineKnightsExtolmentCompat'
@@ -234,6 +235,7 @@ const driveDiscSets: NonAgentCompletenessRow[] = currentAssetProjection.driveDis
     const intake = candidateByStableId.get(entry.stableId)
     const hasCandidateEffects =
       typeof intake?.fields.twoPiece === 'string' && typeof intake.fields.fourPiece === 'string'
+    const overlay = activeDriveDiscOverlayItems.find((set) => set.stableId === entry.stableId)
     const formulaData = getCurrentDriveDiscFormulaData(entry.stableId)
     const twoPieceAdapter =
       Boolean(formulaData) || entry.stableId in planningStaticTwoPieceModifiers
@@ -243,22 +245,26 @@ const driveDiscSets: NonAgentCompletenessRow[] = currentAssetProjection.driveDis
       release: promoted(entry.stableId, 'release', releaseField(entry)),
       twoPieceEffect: legacyRule?.twoPieceEffect
         ? ready('data/drive-disc-data.v1.json')
-        : hasCandidateEffects
-          ? promoted(
-              entry.stableId,
-              'twoPieceEffect',
-              candidate('gameData31CatalogIntake/current-candidate'),
-            )
-          : missing('no-current-two-piece-effect'),
+        : overlay?.twoPieceText
+          ? candidate('gameDataPacks/active/driveDiscOverlay')
+          : hasCandidateEffects
+            ? promoted(
+                entry.stableId,
+                'twoPieceEffect',
+                candidate('gameData31CatalogIntake/current-candidate'),
+              )
+            : missing('no-current-two-piece-effect'),
       fourPieceEffect: legacyRule?.fourPieceEffect
         ? ready('data/drive-disc-data.v1.json')
-        : hasCandidateEffects
-          ? promoted(
-              entry.stableId,
-              'fourPieceEffect',
-              candidate('gameData31CatalogIntake/current-candidate'),
-            )
-          : missing('no-current-four-piece-effect'),
+        : overlay?.fourPieceText
+          ? candidate('gameDataPacks/active/driveDiscOverlay')
+          : hasCandidateEffects
+            ? promoted(
+                entry.stableId,
+                'fourPieceEffect',
+                candidate('gameData31CatalogIntake/current-candidate'),
+              )
+            : missing('no-current-four-piece-effect'),
       twoPieceCalculationAdapter: twoPieceAdapter
         ? ready('gameDataPacks/currentDriveDiscFormulaCatalog/two-piece-resolver')
         : missing('no-current-two-piece-calculation-adapter'),
