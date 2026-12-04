@@ -11,6 +11,8 @@ import { getAgentProfile } from '../gameDataPacks/agentProfile'
 import { currentPanelData } from '../gameDataPacks/panel/currentPanelData'
 import { defaultAscensionForLevel } from '../gameDataPacks/panel/wEngineGrowth'
 import { type CurrentBuildTargetPanelContext } from '../gameDataPacks/currentBuildAuthority'
+import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
+import { resolveReviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { createAgentDevelopmentPanelProjection } from './agentDevelopmentPanelProjection'
 import {
   evaluateSourceBoundAttackSupport,
@@ -221,6 +223,20 @@ export function createTeamExecutionAttributePanel(input: {
     mainStatGuidance?.contextualApplicability && mainStatGuidance.value !== null
       ? mainStatGuidance
       : null
+  const selectedDirection =
+    buildContext && !branchGuidance
+      ? getCandidateWarehouseConstraintForTeam(input.agent.agentId, buildContext)
+          ?.reviewedTeamDirectionId
+      : undefined
+  const reviewedDirection =
+    selectedDirection && buildContext
+      ? resolveReviewedTeamDiscDirections(input.agent.agentId, buildContext).find(
+          (direction) =>
+            direction.id === selectedDirection &&
+            (Object.keys(direction.mainStats ?? {}).length > 0 ||
+              direction.subStatCandidates?.length),
+        )
+      : undefined
   const equippedDiscIds = input.equippedDiscIds ?? input.member.current.discIds
   const currentEngine = wEngineResolution.current
   const currentProjectionAgent = agentWithWEngine(input.agent, currentEngine)
@@ -297,7 +313,7 @@ export function createTeamExecutionAttributePanel(input: {
   const priority =
     Array.isArray(branchSubStats) && branchSubStats.every((stat) => typeof stat === 'string')
       ? branchSubStats
-      : (profile.recommendation?.subStats ?? [])
+      : (reviewedDirection?.subStatCandidates ?? profile.recommendation?.subStats ?? [])
   const knownValue = (values: object, key: string): number | undefined => {
     const value = (values as Record<string, unknown>)[key]
     return typeof value === 'number' && Number.isFinite(value) ? value : undefined
@@ -339,13 +355,20 @@ export function createTeamExecutionAttributePanel(input: {
         comparable && currentValue !== undefined && target !== null && currentValue < target,
     } satisfies TeamExecutionAttributeRow
   })
+  const baseRecommendationSourceIds = agentProfile.fields
+    .filter((field) => field.path === 'build.main_sub_stats')
+    .flatMap((field) => field.sourceRefs.map((source) => source.id))
   const recommendationSourceIds = [
     ...new Set(
       branchGuidance
         ? branchGuidance.sourceRefs.map((source) => source.id)
-        : agentProfile.fields
-            .filter((field) => field.path === 'build.main_sub_stats')
-            .flatMap((field) => field.sourceRefs.map((source) => source.id)),
+        : reviewedDirection
+          ? [
+              ...(!reviewedDirection.subStatCandidates?.length ? baseRecommendationSourceIds : []),
+              `reviewed-team-disc-${reviewedDirection.id}`,
+              ...(reviewedDirection.additionalSources ?? []).map((source) => source.id),
+            ]
+          : baseRecommendationSourceIds,
     ),
   ]
   const availability =

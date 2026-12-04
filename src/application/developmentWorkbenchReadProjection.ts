@@ -2,7 +2,6 @@ import {
   getPlayerBuildKnowledgeProfile,
   getPlayerBuildTargetPanel,
 } from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
-import { reviewedDevelopmentPanel } from '../gameDataPacks/active/reviewedDevelopmentFacts'
 import { developmentBuildContext } from './developmentBuildContext'
 import { correctSeverianConditions } from '../gameDataPacks/severianPlayerConditions33'
 import { contentHash } from './contentHash'
@@ -366,9 +365,7 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     ...targetBuildContext,
     agentId: selection.agentId,
   }
-  const targetPanel =
-    getPlayerBuildTargetPanel(selection.agentId, targetBuildContext) ??
-    reviewedDevelopmentPanel(selection.agentId, targetBuildContext)
+  const targetPanel = getPlayerBuildTargetPanel(selection.agentId, targetBuildContext)
   const displayedEquipment =
     equipmentResult && targetPanel
       ? {

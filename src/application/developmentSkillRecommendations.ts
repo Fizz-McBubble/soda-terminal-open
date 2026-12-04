@@ -16,6 +16,7 @@ import { getCandidateWarehouseConstraint } from '../gameDataPacks/candidateWareh
 import { reviewedGuideSkillTargets20261014 } from '../gameDataPacks/reviewedGuideSkillTargets20261014'
 import { reviewedGuideSkillDirections } from '../gameDataPacks/reviewedGuideSkillDirections'
 import {
+  developmentSkillOrderReview33,
   getReviewedDevelopmentSkillOrder33,
   getReviewedDevelopmentSkillGroups33,
   getReviewedDevelopmentSkillTargetSupplements33,
@@ -24,6 +25,13 @@ import { currentVersionProjection } from '../gameDataPacks/currentVersionProject
 import { getReviewedDevelopmentSkillGroups } from '../gameDataPacks/active/reviewedDevelopmentFacts'
 import { agentDevelopmentSkillRecommendations } from '../pages/agentDevelopmentSkillRecommendations'
 import { skillLabels, skillTargetsFromDirections } from '../pages/agentDevelopmentSkillPriority'
+
+// 3.4 retains reviewed ordinary skill advice where the current sources do not
+// replace it. Current priority groups still win and potential targets stay separate.
+const reviewedSkillReceiptVersion =
+  currentVersionProjection.gameVersion === '3.4'
+    ? developmentSkillOrderReview33.evaluatedForVersion
+    : currentVersionProjection.gameVersion
 
 type StructuredSkillPriority = {
   ordered?: unknown
@@ -94,7 +102,7 @@ function reviewedCombatTarget(
   if (skill === 'core') return null
   const supplement = getReviewedDevelopmentSkillTargetSupplements33(
     agentId,
-    currentVersionProjection.gameVersion,
+    reviewedSkillReceiptVersion,
   ).find((entry) => entry.skill === skill && entry.kind !== 'paid_maximum')
   if (supplement && supplement.kind !== 'paid_maximum' && supplement.level === minimumReference)
     return { floor: supplement.level, basis: 'unspecified' as const }
@@ -139,7 +147,7 @@ function materializeReviewedCombatFloorTargets(
       // cannot supply that missing identity or turn the reference into a target.
       const selectedReceiptFloor = getReviewedDevelopmentSkillTargetSupplements33(
         agentId,
-        currentVersionProjection.gameVersion,
+        reviewedSkillReceiptVersion,
       ).find(
         (entry) =>
           entry.skill === skill.key &&
@@ -235,13 +243,10 @@ export function developmentSkillRecommendations(
   const validGroups =
     getActiveReleasedSkillPriority(agent.agentId, currentVersionProjection.gameVersion) ??
     getReviewedDevelopmentSkillGroups(agent.agentId) ??
-    getReviewedDevelopmentSkillGroups33(agent.agentId, currentVersionProjection.gameVersion) ??
+    getReviewedDevelopmentSkillGroups33(agent.agentId, reviewedSkillReceiptVersion) ??
     projectStructuredSkillPriorityGroups(value?.skillPriority)
   const selectedPrimary = validGroups?.[0]
-  const review = getReviewedDevelopmentSkillOrder33(
-    agent.agentId,
-    currentVersionProjection.gameVersion,
-  )
+  const review = getReviewedDevelopmentSkillOrder33(agent.agentId, reviewedSkillReceiptVersion)
   const recommendation = agentDevelopmentSkillRecommendations(
     agent.agentId,
     mergeSkillDirectionsForSourcePrecedence(directions, profileDirections),
@@ -253,7 +258,7 @@ export function developmentSkillRecommendations(
       priorityGroups: validGroups,
       reviewedTargetSupplements: getReviewedDevelopmentSkillTargetSupplements33(
         agent.agentId,
-        currentVersionProjection.gameVersion,
+        reviewedSkillReceiptVersion,
       ),
       utilityOnlyCombat: review?.utilityOnlyCombat,
     },

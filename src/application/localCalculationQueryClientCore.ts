@@ -80,12 +80,12 @@ export function createLocalCalculationQueryClientCore(options: {
       return projectDevelopmentWorkbenchFacts(query)
     },
     async queryCommonAnomalySettlement32(request) {
-      const { projectCommonAnomalySettlementQuery32 } =
-        await import('./privateCommonAnomalySettlementQuery32')
       const query = structuredClone(request)
       if (query.contractVersion !== calculationQueryContractVersion)
         throw new Error(`Unsupported Calculation/Query contract: ${query.contractVersion}.`)
       await requireCompiledRuntime()
+      const { projectCommonAnomalySettlementQuery32 } =
+        await import('./privateCommonAnomalySettlementQuery32')
       return projectCommonAnomalySettlementQuery32(query)
     },
     async queryPlanningBenchmark32(query) {

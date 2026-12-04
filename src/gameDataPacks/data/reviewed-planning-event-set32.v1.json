@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-f7ca5464",
+  "semanticIdentityHash": "fnv1a-15e46471",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5474,7 +5474,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10352,7 +10352,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -15230,7 +15230,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -20108,7 +20108,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24986,7 +24986,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29864,7 +29864,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -34742,7 +34742,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -39620,7 +39620,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -44498,7 +44498,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "244ac2d771417ff387147920300866707cc2f025345badf825efbf1b87b28c9b",
+              "implementation_sha256": "081c9006a2530f410a504913619dc13c1f99d261d2ac5803846e7f95fab441dd",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -44696,7 +44696,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "371d85fc3062739f66b9fe24c02c1620cd09454c5ab203c80e62acd8cf1fd671",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "a8e5635c5175efdceea54b4d735cec4fd13f834b80bf2283de3c49e936dd022c",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -44982,7 +44982,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "29dd62159e6faa06f8c8902c12a1ce3cd2aa0a16ae11c12ddeb7a96748b96094",
+      "baselineContentSha256": "373cc6b331d3124a8b714dfa431ecede9ec8399086e92cac5fb8b6efafca67f9",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -44994,202 +44994,10 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
-          "file": ".prettierrc.json",
-          "before": "92bc76807b2f2c249f23a3d3c9a9a78e130df5cf713a876c082077da43ed10e4",
-          "after": null,
-          "reason": "excluded tooling"
-        },
-        {
-          "file": "scripts/planning32-formal-proof.mjs",
-          "before": "bc661074f236a6ce461dcaddc3e5ec5c71adb60ba4ac49ffb69c43b8f2564501",
-          "after": "5cdbf917d3ca72f623319b1f0cf1f3375b955dca56fb0dd0a62b1584274d9925",
-          "reason": "verified private input"
-        },
-        {
-          "file": "scripts/planning32-formal-proof.test.mjs",
-          "before": "defe097723ac77b4d16b24b3f1470728635f85d16d77b329cba0d3261c70fa69",
-          "after": null,
-          "reason": "excluded tooling"
-        },
-        {
-          "file": "src/application/planningBenchmark32.independent.test.ts",
-          "before": "a79baed910f1803ca8621cd35a527dee8aed488250dc0cbde4c08fdd73616eb0",
-          "after": null,
-          "reason": "excluded tooling"
-        },
-        {
-          "file": "src/calculation/currentBangbooAdditionalUtilityCapacity.ts",
-          "before": "822a4ad03b1f78f7cd94aaec99d38a80b0b1d8ed2c69c56ad90e535dbdc7aa8f",
-          "after": "40a895c60a4be32beb118dec54d133af3a87598a81c13602ff20cbf3faff255c",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/calculation/currentBangbooMechanicDefinitions.ts",
-          "before": "36ef3c6c9c13ff8640b3290874dd94ba74540afb07313727c32b1bb08d076eb0",
-          "after": "7c20b83da09b524ad5b61428e77ae66c03cba81bc3bb8feaf062335b6e4d7285",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/calculation/currentBangbooPlanningAdapter.ts",
-          "before": "1bfc5863bdf8a78335e73df6e1f165cf80d6c232d585011d840ccaf90289343c",
-          "after": "441ea36a51cc7a51f7c3b8515b35b9068f11c94745dcde9db8e920f0306ac578",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/calculation/currentPlanningStatIndependentSelf32.ts",
-          "before": "3c7369a013d73870fbd1a286a58ea3c2646a980bb365a7e78bb5bc853ba348ca",
-          "after": "3b6e19541d611c6bdb63796c9e7f1fde2aa2e41736d8c4a0493085d84fbaed90",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/currentWEnginePersonalPlanningEffects.ts",
-          "before": "6f151df74fda1098292afb23fb1e68f150b27d7a47f531884916f7861212c0cb",
-          "after": "f6aad732daf265b6373786abd8e97460539918db93fd5f7f452658b64086a00b",
-          "reason": "verified released public input"
-        },
-        {
           "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "6af557cb2133f792d4ac3e214ad8ba11ae50c40799f07392dccf062b783c9809",
-          "after": "371d85fc3062739f66b9fe24c02c1620cd09454c5ab203c80e62acd8cf1fd671",
-          "reason": "regenerated policy selectors for reviewed public inputs"
-        },
-        {
-          "file": "src/calculation/phoenixAscensionMaterials33.ts",
-          "before": "459874b1b9db3d8a41bc54085c0a2e9e941c92b71e1f4662c9788bfa2147f15b",
-          "after": "cb47ac84c1bbbe15ff5306c6e85583939438e9048091ce822ccda54c1e85d479",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/reviewedRoxyHeldAction32.ts",
-          "before": "d25460836e2829d702ab243d87a6193703de12ebebdc66186aaa7f4428b2c88b",
-          "after": "6cba198c570502d6e606c180699bebf589b4ae155007039faaaa04d133fb9d6f",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/reviewedRoxyResourceSettlement32.ts",
-          "before": "a95fd889bc4f2ccce0c5beb4e25dd0cb984f44553dc26ca8639c1b30f85ece57",
-          "after": "6ce28487db25e5f9693a6f9a527c481576dca8e3112239bf6a616dbbab82c992",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/reviewedRoxyTapAction32.ts",
-          "before": "f82581b644c33cc789b525bb1d4995230db4e51d98db99af285df5f8f873e11c",
-          "after": "90677dd3f58ca42374654c9343c67596a6c8a43826ebdb1ebab3a48ec16bfde6",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/reviewedSteelCushionPlanning.ts",
-          "before": null,
-          "after": "7287f7c6f58d7e804cc66879ef85498dc3b8a16d415f44c2c4bc48880b186526",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/targetTeamDirectEquipmentBuckets.ts",
-          "before": null,
-          "after": "84d4c691c264f32080449617cfc5d0aa971478edfd0ccbf8bcd0c912b24636fb",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/calculation/targetTeamEquipmentModifierProjection.ts",
-          "before": "9dc1fdbe01e26e24213561ec39a353decfe6c85c28c6270c027134ccaf4afc08",
-          "after": "6a267cf1f7c79e648b06f8a1a56d24ca0ce2df1a6c289b932a45ec66644ae8f2",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/active/releasedBuildGuidance.ts",
-          "before": "f21f471914f38c547b82622dea3c89d6fcd1bbc9abb008ab204e003b1cb919e5",
-          "after": "1294ba5291bd5b09a17c30062d42d21ace7db2ed6ea334e44f04da40c7945f0d",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/bangbooPlanningBaseline.ts",
-          "before": null,
-          "after": "34a9066e38d75de16cbb2b6943ecaff25ed44eb51636385d92ea9a4bf265dfb0",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/candidateWarehouseConstraintTypes.ts",
-          "before": "8ef902c51b59aff1b6cfb1667f797e30d4246aeabde57fcb068f7c35ff771a95",
-          "after": "3b5376a663c63bab7cc6bfd841251bb7acdb70cc96b85fd229636dddc3c5ec70",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/candidateWarehouseConstraints.ts",
-          "before": "18e62c585f2d7257c4a4c514023a0a1fdf017a73bbb1c8db981765b8e0f8578c",
-          "after": "acf2679a9c4c77dce51c7aeed2962d9cf1be0107e294e38f7e5feebb8c947c96",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/currentBangbooNumericCatalog.ts",
-          "before": "83c0ffb9c850e5719da558bd11bfe6c3f7a5ab7bcaf700107ef5c175d6228f89",
-          "after": "f1476b115892681fcaefab6179593c422dd2c384c80b375691b9e01f107a73bc",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/data/reviewed-bangboo-numeric.3.4.json",
-          "before": "5a596b3212d6585363a01c6956cf67f68ddce65707c163879a14ddcc93e8e81d",
-          "after": "8780f47d2aa38b1fb91e70988d1a58272afab28eebeb694c173d750f2ea5e9a8",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/gameDataPacks/generated/current-agent-decision-mechanic-catalog.v1.json",
-          "before": "8cc6f253eb0e4532f7eafc6d70a16d42cf3a80f0435273218852640f0a6d72c3",
-          "after": "8ad43dfcd4fbf28574756df40f9d600fa07f64635fd575f339c095ada39fd341",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/generated/current-agent-mechanic-catalog.v1.json",
-          "before": "848a798c78f1f64754ad40295b08c6a7bff7843cd4710baf1d719a546fc28b3b",
-          "after": "6701b761ac5577bd5415a76a801772872a3fdba08010b78794f13cef6cc79eae",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/generated/l3-457fce3ccb1869e6f9f9/agentDevelopmentEvidence.ts",
-          "before": "f3fda6a772fce3d67050e7c0cd2c4668cfc890a10daece55fa7e2a6205945e2d",
-          "after": "5cbe675eb17f0cd63b9e1d4a34737bd85229972fd11958e79139a9ffc9b0bd9e",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/reviewedBangbooRecoverySemantics.ts",
-          "before": "9c766c9eacbff0fa839c75d33f6efd8fa37ff7e8c86986638cb6bef0fdce67bd",
-          "after": "4e6eba0304e186f7161062f20f43dd4f6d3b087fc230b0a81ced5803a9593379",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/reviewedPotentialDefinitionContract.ts",
-          "before": "95bb1564d9ea85e189d85c5f3e066c69d4931144fe2b8942cfce9d4d695cc6dd",
-          "after": "7533d31b6bf25e10ec046b3a2471ca4e14fcd896a7f3d494f9b4e1853d8ff094",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/reviewedPotentialOffenseDefinitions.ts",
-          "before": "affe12a95c38df15bbcb0a1e48d01678774c22ad5a716e3ffbc0bc6cd6b83b30",
-          "after": "a4ae6b5037ac3a9a36d82d990226ffeccae14a95d2e9b239aee4a06ca7288fc5",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/reviewedPotentialSupportDefinitions.ts",
-          "before": "d85cc71b6d6842be732df6f8bf6fe6efdcb5fe4662b83f1991cecf7d511e454f",
-          "after": "3afe7dc575eb49d05c64223d8065c06bfecb34a792e1a563f2566a2f2edfbcb1",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/gameDataPacks/reviewedTeamDiscConditions.ts",
-          "before": "c239f159a5d42b31dde7f650e58274e6705c809704a374ebb12a06d64aaf1b2a",
-          "after": "145cb69c0a026892de28d0744f0669bd5cb3f130adb04ff56c9853e25b9387e0",
-          "reason": "verified private input"
-        },
-        {
-          "file": "src/teamEngine/current31LegalCandidateUniverse.ts",
-          "before": "a4b6710f5c8afd0684bcd1d8e82a9c8b07c6f5ab0da4e603142b669e2b69a428",
-          "after": "4412ca0efc865e90e67b91da0c0b3f3d39b0cbb7a2ba13cde739016ca7b02a38",
-          "reason": "verified released public input"
-        },
-        {
-          "file": "src/testing/planningBenchmark32IndependentOracle.ts",
-          "before": "9ac2315eb79c4ea2e9a892fa4e77ba1633eda4fafb2d3f3ee9238dbb588404e4",
-          "after": "03289b1b1d128007a85c7fa4371c176d34c736171bf0b0b823518844ead6be77",
-          "reason": "verified private input"
+          "before": "371d85fc3062739f66b9fe24c02c1620cd09454c5ab203c80e62acd8cf1fd671",
+          "after": "a8e5635c5175efdceea54b4d735cec4fd13f834b80bf2283de3c49e936dd022c",
+          "reason": "Regenerated policy binds request snapshot capture before any async boundary. The fixed equipped named-event proof does not call the query client and uses the same numeric operands."
         }
       ]
     },
@@ -45437,5 +45245,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "373cc6b331d3124a8b714dfa431ecede9ec8399086e92cac5fb8b6efafca67f9"
+  "contentSha256": "8345208bc375e38258954148b5603c471526db49496cf75b91e230f2557e9792"
 }
