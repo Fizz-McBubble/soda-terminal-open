@@ -96,7 +96,7 @@ describe('current 3.1 build-time team intrinsic index', () => {
       }
     }
   })
-  it('smoke: covers the old 58 and GO 60 cohorts plus the four later extensions exactly once', () => {
+  it('smoke: covers the legacy 58, GO 60, reviewed 62 and current 64 cohorts exactly once', () => {
     expect(oldIds.size).toBe(58)
     expect(agentIds).toHaveLength(64)
     expect(goAgentIds).toHaveLength(60)
@@ -109,14 +109,19 @@ describe('current 3.1 build-time team intrinsic index', () => {
       'agent-sunbringer',
     ])
     expect(
-      agentIds.filter((id) => !['agent-phoenix', 'agent-robin', 'agent-severian', 'agent-sunbringer'].includes(id)).sort(),
+      agentIds
+        .filter(
+          (id) =>
+            !['agent-phoenix', 'agent-robin', 'agent-severian', 'agent-sunbringer'].includes(id),
+        )
+        .sort(),
     ).toEqual(goAgentIds)
     expect((goAgentIds.length * (goAgentIds.length - 1) * (goAgentIds.length - 2)) / 6).toBe(34_220)
     expect(
       [...reviewedStrengthModel.reviewedSubjectIds].sort((left, right) =>
         left.localeCompare(right),
       ),
-    ).toEqual(goAgentIds)
+    ).toEqual([...goAgentIds, 'agent-phoenix', 'agent-severian'].sort())
     expect(oraclePartitions.map(({ first }) => first)).toEqual(
       Array.from({ length: agentIds.length - 2 }, (_, first) => first),
     )
