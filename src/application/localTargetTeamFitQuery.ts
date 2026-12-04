@@ -90,7 +90,12 @@ export function createLocalTargetTeamFitQuery({
       const preparedRequest = prepareLocalTargetTeamFitRequest(query, run)
       const savedReplay = preparedRequest.replay
       const solveWarehouse = savedReplay?.warehouse ?? run.input.warehouse
-      query = preparedRequest.query
+      query = savedReplay
+        ? {
+            ...preparedRequest.query,
+            developmentTeamDirection: savedReplay.plan.solutionContext?.developmentTeamDirection,
+          }
+        : preparedRequest.query
       if (query.standardReferenceFitFingerprint32 !== undefined)
         return applyCachedStandardReferenceUpdate32({
           query,
@@ -185,6 +190,7 @@ export function createLocalTargetTeamFitQuery({
           ...targetTeamBuildDirectionConditions({
             memberIds,
             roster: solveWarehouse.roster,
+            developmentTeamDirection: query.developmentTeamDirection,
           }),
         })
         const fitInput = {
@@ -227,6 +233,7 @@ export function createLocalTargetTeamFitQuery({
           ...fit,
           portfolioContinuationEligible: false,
           effectiveEquipmentParameters: null,
+          developmentTeamDirection: query.developmentTeamDirection,
           accountFactBinding: authorComparisonAccountBinding(
             run.input.warehouse,
             memberIds,
@@ -561,6 +568,7 @@ export function createLocalTargetTeamFitQuery({
             : {}),
           portfolioContinuationEligible: isAdoptedPortfolioTeam(fit.memberIds),
           effectiveEquipmentParameters,
+          developmentTeamDirection: query.developmentTeamDirection,
           targetExecution: projectTargetTeamExecution({
             candidate: benchmarkCandidate,
             warehousePlan: fit.warehousePlan,

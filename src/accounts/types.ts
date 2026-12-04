@@ -72,6 +72,8 @@ export type PlanningSolutionContext = {
   exactVariantKey: string | null
   /** Canonical rated play selected when the three-member plan was saved. */
   ratedTeamPlayId?: string
+  /** Player-selected reviewed branch for the three saved members. */
+  developmentTeamDirection?: { agentId: string; directionId: string }
   scenarioSelection?: import('../application/publicPlanningScenarioContract').CurrentPlanningScenarioSelection32
   scenarioIdentity?: string
   /** Independently issued standard reference; absent on historical plans and account-only runs. */

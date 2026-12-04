@@ -12,11 +12,7 @@
   "rows": [
     {
       "playId": "sha256:c27bfedcab977b70bbf0b5fe784ad86de6e11c3e93d98a281d39ff8c19762818",
-      "memberIds": [
-        "agent-evelyn",
-        "agent-ju-fufu",
-        "agent-lighter"
-      ],
+      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-lighter"],
       "primaryAgentId": "agent-evelyn",
       "condition": "伊芙琳1影、橘福福2影满潜、莱特2影，三人专属音擎1阶。",
       "opening": "橘福福普攻至第四段。莱特接四段普攻和强化特殊技，随后交给伊芙琳。",
@@ -29,11 +25,7 @@
     },
     {
       "playId": "sha256:5679135dde38287059c86ca9297a9de2920f2b24e64198546f67304ba74c860a",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-miyabi", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-miyabi",
       "condition": "三人均为2影、专属音擎1阶。薇薇安按满潜评级。",
       "opening": "薇薇安四段普攻后接悬停，柚叶接普攻。薇薇安有能量时用强化特殊技，再交给星见雅。",
@@ -46,11 +38,7 @@
     },
     {
       "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
-      "memberIds": [
-        "agent-koleda",
-        "agent-robin",
-        "agent-sunbringer"
-      ],
+      "memberIds": ["agent-koleda", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "condition": "挽昼与知更鸟均为0影，珂蕾妲2影满潜，三人专属音擎1阶。挽昼五号位火伤。",
       "opening": "知更鸟开终结转入幕后协奏，让珂蕾妲接战。",
@@ -63,11 +51,7 @@
     },
     {
       "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
-      "memberIds": [
-        "agent-rina",
-        "agent-robin",
-        "agent-sunbringer"
-      ],
+      "memberIds": ["agent-rina", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "condition": "挽昼与知更鸟均为0影，丽娜1影满潜，三人专属音擎1阶。挽昼五号位火伤。",
       "opening": "知更鸟开终结后，丽娜连用两次普通特殊技派出人偶，挽昼接强化特殊技进场。",
@@ -80,45 +64,33 @@
     },
     {
       "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
-      "memberIds": [
-        "agent-robin",
-        "agent-roxy",
-        "agent-sunbringer"
-      ],
+      "memberIds": ["agent-robin", "agent-roxy", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "挽昼与知更鸟均为0影，洛克茜1影，三人专属音擎1阶。洛克茜穿静听嘉音四件和月光骑士颂两件。",
+      "condition": "挽昼与知更鸟0影、洛克茜1影，三人专属音擎1阶。洛克茜使用赤翼夜曲四件与月光骑士颂两件。",
       "opening": "知更鸟开终结后转入幕后。洛克茜有能量时启动自旋，退出自旋后接敬请安息。",
       "loop": "洛克茜补失衡，挽昼接过站场并储备愿火。",
       "burst": "本次180秒轮转有2次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
       "evidence": {
-        "axisSha256": "29f961d6d3074fc0d96980c19d2fe9ba54964918094fed91c8d185c85dbc3605",
-        "policySha256": "4fbdf94d5c66d90dbb8bfa3b5eb4b81df0b506cc1b641ba4561a891276b6499f"
+        "axisSha256": "cb7db80198d2ef7a9cf388f9f8d219853bf5f8584f013c11ee0d905fb1517236",
+        "policySha256": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee"
       }
     },
     {
       "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
-      "memberIds": [
-        "agent-robin",
-        "agent-sunbringer",
-        "agent-trigger"
-      ],
+      "memberIds": ["agent-robin", "agent-sunbringer", "agent-trigger"],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "挽昼与知更鸟均为0影，扳机1影，三人专属音擎1阶。挽昼五号位火伤。",
+      "condition": "挽昼与知更鸟0影、扳机1影，三人专属音擎1阶。扳机使用赤翼夜曲四件与震星迪斯科两件，挽昼五号位火伤。",
       "opening": "知更鸟开终结后转入幕后，扳机进入狙击姿态攒绝意。",
       "loop": "挽昼命中触发后台协奏狙杀。扳机绝意将尽时回场补充。",
       "burst": "本次180秒轮转有3次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
       "evidence": {
-        "axisSha256": "a04e5945b3c7c866c41757ecfe4d802812d5bf7c43c9b9f3f96a76f06a280626",
-        "policySha256": "95184f0c029742deea0285ab0e2746e2050595a32ae87a6cfc0e5d938bf98160"
+        "axisSha256": "b8200518040bf4aadd78752eaf25147a2befd9ef95ed14a5ff5565ddd1bec792",
+        "policySha256": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b"
       }
     },
     {
       "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
-      "memberIds": [
-        "agent-norma",
-        "agent-robin",
-        "agent-sunbringer"
-      ],
+      "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "opening": "挽昼放在诺姆前一位。诺姆用「嗯呢弹幕」起手，接四段「工程保险」攒膛温。",
       "handoff": "预热膛温达到 80% 时，让「帽子把戏」命中，接挽昼的连携「以挽昼之名」。知更鸟随后开「星辰协奏曲」，用「万籁与我同歌」转入后台。",
@@ -132,11 +104,7 @@
     },
     {
       "playId": "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9",
-      "memberIds": [
-        "agent-claret",
-        "agent-robin",
-        "agent-roxy"
-      ],
+      "memberIds": ["agent-claret", "agent-robin", "agent-roxy"],
       "primaryAgentId": "agent-claret",
       "opening": "知更鸟有 3,000 喧响时开「星辰协奏曲」，为克拉蕾补 20 锐能，再用「万籁与我同歌」转入后台。",
       "handoff": "洛克茜长按「小心风寒」，退出自旋时接「敬请安息」。风眼与风能合计至少 3 个时会自动接「恕不远送」。打完这一段再切克拉蕾。",
@@ -150,11 +118,7 @@
     },
     {
       "playId": "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257",
-      "memberIds": [
-        "agent-ju-fufu",
-        "agent-robin",
-        "agent-sunbringer"
-      ],
+      "memberIds": ["agent-ju-fufu", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "opening": "知更鸟有 3,000 喧响时，用「星辰协奏曲」接「万籁与我同歌」。二影满潜橘福福以 60 能量开场，打完四段「燎身爪」再接「下山猛虎」。",
       "handoff": "切挽昼开「焚夜·曦生」接「斩棘」。敌人出现可招架的重击时，用「坚守之誓」接「不灭热忱」。",
@@ -168,11 +132,7 @@
     },
     {
       "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
-      "memberIds": [
-        "agent-evelyn",
-        "agent-ju-fufu",
-        "agent-norma"
-      ],
+      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为伊芙琳1影、橘福福2影潜能0、诺姆1影，三人均精1专武。",
       "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
@@ -186,11 +146,7 @@
     },
     {
       "playId": "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70",
-      "memberIds": [
-        "agent-evelyn",
-        "agent-ju-fufu",
-        "agent-norma"
-      ],
+      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为伊芙琳1影、橘福福2影满潜、诺姆1影，三人均精1专武。",
       "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
@@ -204,11 +160,7 @@
     },
     {
       "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
-      "memberIds": [
-        "agent-promeia",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-promeia",
       "condition": "评级配装为普罗米娅1影、薇薇安2影潜能0、柚叶2影，三人均精1专武。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
@@ -222,11 +174,7 @@
     },
     {
       "playId": "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355",
-      "memberIds": [
-        "agent-promeia",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-promeia",
       "condition": "评级配装为普罗米娅1影、薇薇安2影满潜、柚叶2影，三人均精1专武。这条轴靠「落羽生花」叠至三层。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
@@ -240,11 +188,7 @@
     },
     {
       "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
-      "memberIds": [
-        "agent-jane",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-jane", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-jane",
       "condition": "简2影满潜、薇薇安2影满潜、柚叶2影，三人专属音擎1阶。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，切柚叶打完普攻，再用薇薇安「堇花悼亡」触发落羽。",
@@ -259,11 +203,7 @@
     },
     {
       "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
-      "memberIds": [
-        "agent-astra",
-        "agent-evelyn",
-        "agent-ju-fufu"
-      ],
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影潜能0，三人均精1专武。",
       "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
@@ -278,11 +218,7 @@
     },
     {
       "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
-      "memberIds": [
-        "agent-astra",
-        "agent-evelyn",
-        "agent-ju-fufu"
-      ],
+      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影满潜，三人均精1专武。",
       "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
@@ -297,11 +233,7 @@
     },
     {
       "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-ju-fufu",
-        "agent-norma"
-      ],
+      "memberIds": ["agent-dialyn", "agent-ju-fufu", "agent-norma"],
       "primaryAgentId": "agent-norma",
       "condition": "诺姆1影、琉音2影、橘福福2影满潜，三人专属音擎1阶。",
       "opening": "琉音普攻打到第四段，切诺姆接强化特殊技。",
@@ -314,11 +246,7 @@
     },
     {
       "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6",
-      "memberIds": [
-        "agent-ju-fufu",
-        "agent-severian",
-        "agent-sunna"
-      ],
+      "memberIds": ["agent-ju-fufu", "agent-severian", "agent-sunna"],
       "primaryAgentId": "agent-severian",
       "condition": "赛维里安1影、千夏1影、橘福福2影满潜，三人专属音擎1阶。",
       "opening": "橘福福普攻打到第四段，切千夏接普通攻击，赛维里安随后接手输出。",
@@ -331,11 +259,7 @@
     },
     {
       "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-miyabi",
       "condition": "雅2影、蕾米埃尔·丹2影、维琳娜1影，三人专属音擎1阶。雅用折枝剑歌4件、极地重金属2件，4号异常精通、5号冰伤、6号异常掌控。48次副词条中分配14次暴击率、12次暴击伤害、6次攻击力百分比、4次异常精通，其余各2次。",
       "opening": "按蕾米埃尔·丹、星见雅、维琳娜的顺序组队。丹从60能量开局，用普通攻击起手，雅2影入场持有6点落霜。",
@@ -348,11 +272,7 @@
     },
     {
       "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-lucia",
-        "agent-yixuan"
-      ],
+      "memberIds": ["agent-dialyn", "agent-lucia", "agent-yixuan"],
       "primaryAgentId": "agent-yixuan",
       "condition": "仪玄、琉音和卢西娅均2影、专属音擎1阶。仪玄用云岿如我4件、啄木鸟电音2件，4号暴击伤害、5号以太伤、6号生命值。48次副词条中分配14次暴击率、14次暴击伤害、6次生命值百分比，其余各2次。",
       "opening": "仪玄以120点术法值施放符法千重，玄墨极阵接青溟震击。",
@@ -365,11 +285,7 @@
     },
     {
       "playId": "sha256:86f98c495468b57ada51a68e303ee920e43f4276d63798731d92bc3adb4cecbe",
-      "memberIds": [
-        "agent-piper",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-piper", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用派派6影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由派派起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -382,11 +298,7 @@
     },
     {
       "playId": "sha256:942b15fa6da8e743e3a59e552ff7b650f5991d0b212f874ae87bd19c1dd3ed52",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -399,11 +311,7 @@
     },
     {
       "playId": "sha256:e10c79c5abda564e7a90160654a6339d56a441c2bb34314681faecfa991828ed",
-      "memberIds": [
-        "agent-burnice",
-        "agent-jane",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-jane", "agent-remielle"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用柏妮思2影满潜、简2影满潜、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -416,11 +324,7 @@
     },
     {
       "playId": "sha256:b8afab8e57c490dbcdbcbd9bf4bee535a2a151b5fffbb14176ea40b264a41783",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-seth"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-seth"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、赛斯6影的配装。",
       "opening": "由赛斯起手，依次切到蕾米埃尔·丹、赛斯。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -433,11 +337,7 @@
     },
     {
       "playId": "sha256:6ea8664d4779e73372672753b4f080fe6b75c6fdeab6bf086ad9686b9a172f6a",
-      "memberIds": [
-        "agent-alice",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-alice", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、柳、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -450,11 +350,7 @@
     },
     {
       "playId": "sha256:4a261316cc0cc89e973dc3d06d55d3a6e71431db34b97ae4398aa128f2f8f826",
-      "memberIds": [
-        "agent-promeia",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -467,11 +363,7 @@
     },
     {
       "playId": "sha256:4bc7fe96b56e47c48cb12166f7ce4c6fdbc1a63e2f79801412c06f87832d713e",
-      "memberIds": [
-        "agent-burnice",
-        "agent-piper",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-piper", "agent-remielle"],
       "primaryAgentId": "agent-piper",
       "condition": "本次沿用柏妮思2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -484,11 +376,7 @@
     },
     {
       "playId": "sha256:52e4f01f430ae1cc4dd6765845bdfa92064ceddda922f6d73b3cd3c7d7455466",
-      "memberIds": [
-        "agent-burnice",
-        "agent-piper",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-piper", "agent-remielle"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
       "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -501,11 +389,7 @@
     },
     {
       "playId": "sha256:1d44c0df0ae4541ba258f0869943eb5732f52eb4d9576f903564d15504f329af",
-      "memberIds": [
-        "agent-nangong",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-nangong", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由南宫羽起手，依次切到薇薇安、蕾米埃尔·丹、南宫羽、薇薇安、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -518,11 +402,7 @@
     },
     {
       "playId": "sha256:ab6661f4ff9f01aa9d822b87248c2543a9cc3d8a72a2096f6fb75f7fc6c7c903",
-      "memberIds": [
-        "agent-burnice",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用柏妮思2影满潜、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -535,11 +415,7 @@
     },
     {
       "playId": "sha256:8d18ffd0c1a068ecbb922fd231ca981fb66b3337c1db4bf88a9c1a8f96596587",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由菲欧妮起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -552,11 +428,7 @@
     },
     {
       "playId": "sha256:1c0125ca4f828c36a78811ee8e25386c62135ebd8bf29b996aa8d321c383713d",
-      "memberIds": [
-        "agent-anton",
-        "agent-remielle",
-        "agent-trigger"
-      ],
+      "memberIds": ["agent-anton", "agent-remielle", "agent-trigger"],
       "primaryAgentId": "agent-anton",
       "condition": "本次沿用安东6影、蕾米埃尔·丹2影、「扳机」1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到「扳机」、蕾米埃尔·丹。约5秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -569,11 +441,7 @@
     },
     {
       "playId": "sha256:bf6c63879fac0fbca0cc3711b3b57d62f0ecf6e016628bea7db75ac30abd15a5",
-      "memberIds": [
-        "agent-jane",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-jane", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -586,11 +454,7 @@
     },
     {
       "playId": "sha256:4e2baa4100b2ee92905d026a4ece1c60234db9126519ced89779bcbd686366f8",
-      "memberIds": [
-        "agent-burnice",
-        "agent-miyabi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-miyabi", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用柏妮思2影满潜、星见雅2影、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -603,11 +467,7 @@
     },
     {
       "playId": "sha256:48d31072d12b1da8a7e5d0f9a88554f9b916d6c41a2368209b4b6f32a4f1ea6f",
-      "memberIds": [
-        "agent-burnice",
-        "agent-miyabi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-miyabi", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用柏妮思2影满潜、星见雅2影、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -620,11 +480,7 @@
     },
     {
       "playId": "sha256:3bc9c2375b31649bbf4ddcefd7fd83a8b98850f15e96187c89a47aad76536e12",
-      "memberIds": [
-        "agent-remielle",
-        "agent-velina",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-remielle", "agent-velina", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、维琳娜、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -637,11 +493,7 @@
     },
     {
       "playId": "sha256:9cebd0c9bef1fe5583942e8e653ec5e4a6f0117a02ecf8b633e114dbf79044a8",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -654,11 +506,7 @@
     },
     {
       "playId": "sha256:dcc4f3e39b0b731dcc11a999012fc781d8196c22026c5b22781dd63fdcf73664",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-dialyn", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用琉音2影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由琉音起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -671,11 +519,7 @@
     },
     {
       "playId": "sha256:cc57717c1a995613e8c9e1de55b6376ae3584336d8d883832ca01cbef7b50f18",
-      "memberIds": [
-        "agent-burnice",
-        "agent-lucy",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-lucy", "agent-remielle"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、露西6影、蕾米埃尔·丹2影的配装。",
       "opening": "由露西起手，依次切到蕾米埃尔·丹、露西、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -688,11 +532,7 @@
     },
     {
       "playId": "sha256:e161c079da945139a6be402b130983f8191efe5f9161dc6a397954d89f87a50d",
-      "memberIds": [
-        "agent-alice",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-alice", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-alice",
       "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -705,11 +545,7 @@
     },
     {
       "playId": "sha256:812d5a896be4847d48049960a1c6842c03bf5f47f738827ad50bacf93bc1bf95",
-      "memberIds": [
-        "agent-qingyi",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-qingyi", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用青衣2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、维琳娜、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -722,11 +558,7 @@
     },
     {
       "playId": "sha256:48d3f2c126c0b6f4b9b0f27b374fc1cf4c5dc75a863245d5a541603a21fbd8b9",
-      "memberIds": [
-        "agent-aria",
-        "agent-grace",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-grace", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、格莉丝2影满潜、蕾米埃尔·丹2影的配装。",
       "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -739,11 +571,7 @@
     },
     {
       "playId": "sha256:eb6c2d3c403267d350c474c3cc4849bb6a5335d87dfce23f4d19dce4c7d9ed95",
-      "memberIds": [
-        "agent-alice",
-        "agent-jane",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-jane", "agent-remielle"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用爱丽丝2影、简2影满潜、蕾米埃尔·丹2影的配装。",
       "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、简、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -756,11 +584,7 @@
     },
     {
       "playId": "sha256:167ce573f1a71235739e350c5f98c615fbc71590268c62a3cfea63fba54d9827",
-      "memberIds": [
-        "agent-grace",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-grace", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-grace",
       "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -773,11 +597,7 @@
     },
     {
       "playId": "sha256:5101ae7786cf53aabe1710c7e427fb5e4d909059b87ee457a64698898551b5c8",
-      "memberIds": [
-        "agent-grace",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-grace", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-grace",
       "condition": "本次沿用格莉丝2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、格莉丝、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -790,11 +610,7 @@
     },
     {
       "playId": "sha256:59985ec254debcd77462c8a4dc945ef9c8ea1d56a155d25363fd06688a980954",
-      "memberIds": [
-        "agent-grace",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-grace", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-grace",
       "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -807,11 +623,7 @@
     },
     {
       "playId": "sha256:de74c9894288289d3e7aac23ee987fb298463202846bab40962f11fc4b6726e9",
-      "memberIds": [
-        "agent-burnice",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用柏妮思2影满潜、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -824,11 +636,7 @@
     },
     {
       "playId": "sha256:1d88e53261903ac6938897634aba6ed35c85716766df1afb9bd3096aec46a5eb",
-      "memberIds": [
-        "agent-grace",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-grace", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、维琳娜、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -841,11 +649,7 @@
     },
     {
       "playId": "sha256:f1e918a999918e39d66716010e09b3a94c721cee45e8b8e214b20eba8e2730d0",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -858,11 +662,7 @@
     },
     {
       "playId": "sha256:cf4b27433487d2536bffefa70f21f32d7534d31b0cb2bb6d6cb55e04fcd6f49c",
-      "memberIds": [
-        "agent-grace",
-        "agent-qingyi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-grace", "agent-qingyi", "agent-remielle"],
       "primaryAgentId": "agent-grace",
       "condition": "本次沿用格莉丝2影满潜、青衣2影、蕾米埃尔·丹2影的配装。",
       "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、格莉丝、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -875,11 +675,7 @@
     },
     {
       "playId": "sha256:9ea982980ee9b49779e9fbf719337ff59d158ac966cfb51e32aba65b39384354",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -892,11 +688,7 @@
     },
     {
       "playId": "sha256:0ab3b92ce8cb1dc5aaad6094cc84631a9f032856f67e31ad9d078b25b567584c",
-      "memberIds": [
-        "agent-grace",
-        "agent-piper",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-grace", "agent-piper", "agent-remielle"],
       "primaryAgentId": "agent-grace",
       "condition": "本次沿用格莉丝2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
       "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -909,11 +701,7 @@
     },
     {
       "playId": "sha256:6abce1d8ac29993c47846022cec16bc22f2b2c157495dea8ea03d3273d674c0f",
-      "memberIds": [
-        "agent-alice",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-alice",
       "condition": "本次沿用爱丽丝1影、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、爱丽丝、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -926,11 +714,7 @@
     },
     {
       "playId": "sha256:07552754b10a438cb36aebdfd1ec5ee28b027bff2b3b5d10b3a62cce667a6ae5",
-      "memberIds": [
-        "agent-alice",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-alice", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由爱丽丝起手，依次切到薇薇安、蕾米埃尔·丹、爱丽丝、薇薇安、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -943,11 +727,7 @@
     },
     {
       "playId": "sha256:e3901f757d43c24fc66e70d3dbe44acf93b281da1748bbb29294194feeae66a3",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -960,11 +740,7 @@
     },
     {
       "playId": "sha256:5bfda7b6e79a135bc9ddbfa7fe63e36448f4807daa2fd8f60fa3980335267263",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -977,11 +753,7 @@
     },
     {
       "playId": "sha256:cd4fd0d2b839769934581decdfbf11e4d4139f868ed8b7b10408376e00c70cd5",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由柏妮思起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -994,11 +766,7 @@
     },
     {
       "playId": "sha256:edd345494d7503c90a3d98687abf3bf9cb48f5ff94ddbb0ca68e55909e05cc56",
-      "memberIds": [
-        "agent-alice",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-alice",
       "condition": "本次沿用爱丽丝1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1011,11 +779,7 @@
     },
     {
       "playId": "sha256:82d9d28388dbd4919eb960e30cfa66bcae612f8125f21ed7391641004ea2f8c2",
-      "memberIds": [
-        "agent-alice",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-alice", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-alice",
       "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1028,11 +792,7 @@
     },
     {
       "playId": "sha256:8ebcf2a2bfc3ae7aa978de2ba56d67d33951bc25621f66fbf1077cfff6e83be1",
-      "memberIds": [
-        "agent-alice",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用爱丽丝1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、菲欧妮、蕾米埃尔·丹。约13秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1045,11 +805,7 @@
     },
     {
       "playId": "sha256:a9b1d6804e68bc8f8043a71881fe1d3bf21fb57ee9d434f4e03cec08737991de",
-      "memberIds": [
-        "agent-remielle",
-        "agent-velina",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-remielle", "agent-velina", "agent-vivian"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1062,11 +818,7 @@
     },
     {
       "playId": "sha256:f58c0aa0885508cda6a44b273015caf42e10c0c1b69536864638e59423c7f144",
-      "memberIds": [
-        "agent-grace",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-grace", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用格莉丝2影满潜、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、普罗米娅、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1079,11 +831,7 @@
     },
     {
       "playId": "sha256:5c19f7ddcf6bef91b279aeb413bd10321a4ff173f5ddeeb54b32f22eb2663994",
-      "memberIds": [
-        "agent-aria",
-        "agent-burnice",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-burnice", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、柏妮思2影满潜、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1096,11 +844,7 @@
     },
     {
       "playId": "sha256:0dc3fb19075f47f04b533f995cd6091281d59f89731e428dc1188eef089c026a",
-      "memberIds": [
-        "agent-burnice",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-burnice", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1113,11 +857,7 @@
     },
     {
       "playId": "sha256:b69973dbb8d353e22174f5d4b73dbf57c732e2efc4a545360920df03a4bd467c",
-      "memberIds": [
-        "agent-remielle",
-        "agent-vivian",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-remielle", "agent-vivian", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影未激发潜能、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1130,11 +870,7 @@
     },
     {
       "playId": "sha256:0c16f99e5a604d1dda97e4488a52292a169d8f836152ce624654c5b8e137bef8",
-      "memberIds": [
-        "agent-aria",
-        "agent-remielle",
-        "agent-vivian"
-      ],
+      "memberIds": ["agent-aria", "agent-remielle", "agent-vivian"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1147,11 +883,7 @@
     },
     {
       "playId": "sha256:e41eba41b3afc5222523af930383d1aaa193c8bfd912bc477e5d79d4628f7255",
-      "memberIds": [
-        "agent-alice",
-        "agent-aria",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-aria", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱丽丝1影、爱芮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、爱芮、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1164,11 +896,7 @@
     },
     {
       "playId": "sha256:5bdb2ba9f69ec7b0209824a1dcd12134114b43634806c46a3beb913f71f04f2c",
-      "memberIds": [
-        "agent-remielle",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-remielle", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-vivian",
       "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影未激发潜能、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、柚叶、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1181,11 +909,7 @@
     },
     {
       "playId": "sha256:b57be14cb6d248ba7d4bda19cb5326b4ce7f61eadc812029cf6bcb94641d9d3d",
-      "memberIds": [
-        "agent-alice",
-        "agent-burnice",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-alice", "agent-burnice", "agent-remielle"],
       "primaryAgentId": "agent-alice",
       "condition": "本次沿用爱丽丝1影、柏妮思2影满潜、蕾米埃尔·丹2影的配装。",
       "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1198,11 +922,7 @@
     },
     {
       "playId": "sha256:28a86c8a592b204e4feae474001e1957c8f87073a86a95a67adf1823af81d7af",
-      "memberIds": [
-        "agent-jane",
-        "agent-qingyi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-jane", "agent-qingyi", "agent-remielle"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、青衣2影、蕾米埃尔·丹2影的配装。",
       "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、简、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1215,11 +935,7 @@
     },
     {
       "playId": "sha256:71c7a9b22125f98070baf9c47bbb2b7621d8813e7733d404e54c563918fcc250",
-      "memberIds": [
-        "agent-burnice",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-burnice", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-burnice",
       "condition": "本次沿用柏妮思2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1232,11 +948,7 @@
     },
     {
       "playId": "sha256:e06aeaebddb631d44604f79f945acc65656575c00ca742a02e5af4ae9e907a07",
-      "memberIds": [
-        "agent-aria",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-aria", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1249,11 +961,7 @@
     },
     {
       "playId": "sha256:53924f5aacaf8429a3066435e0610a6459aed67d26e1a4b140eda425e04df36e",
-      "memberIds": [
-        "agent-remielle",
-        "agent-velina",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-remielle", "agent-velina", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1266,11 +974,7 @@
     },
     {
       "playId": "sha256:baf2517521b65f5b171152f84f35b661a46905c76295d470a9b29526d64379fe",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1283,11 +987,7 @@
     },
     {
       "playId": "sha256:f7ef3725264ff41943f50cfe7cf33eef9a0188fc99be51b58114480a591ffe0d",
-      "memberIds": [
-        "agent-jane",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-jane", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1300,11 +1000,7 @@
     },
     {
       "playId": "sha256:19ab7f7716dfaffbc613fb7349724b6d5b4bdb1087354d06a968b9ca131274be",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1317,11 +1013,7 @@
     },
     {
       "playId": "sha256:973e49941c9e49998b2e91979f593b4439133a52e29a9e0fc9b2826f10640b40",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1334,11 +1026,7 @@
     },
     {
       "playId": "sha256:324acc1754d4e230e9fd28f162560f550617fc81eaba5ae2e811b30311998703",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1351,11 +1039,7 @@
     },
     {
       "playId": "sha256:71e1e2bd95f1a39943220d44e144c00b49b91da0abc5bab05bbc2b73fb636109",
-      "memberIds": [
-        "agent-nangong",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-nangong", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用南宫羽2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、普罗米娅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1368,11 +1052,7 @@
     },
     {
       "playId": "sha256:008cb4643d45d81c35c21098387e80776afa2a787b9e19c7c5f5254ada59053e",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1385,11 +1065,7 @@
     },
     {
       "playId": "sha256:57ff14bd997de2b38368eac8576fc011b49fa4b84ce664778c903794172cd26c",
-      "memberIds": [
-        "agent-aria",
-        "agent-miyabi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-miyabi", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
       "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1402,11 +1078,7 @@
     },
     {
       "playId": "sha256:7d480c8062c8845915e0e133ecbe4edab54ab404673dcd23ce8d0d43e33771ce",
-      "memberIds": [
-        "agent-aria",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-aria", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1419,11 +1091,7 @@
     },
     {
       "playId": "sha256:67a9be2c5b8d56f11f9670283e91f912dc4ecea1da204600ca52691aaac4e830",
-      "memberIds": [
-        "agent-aria",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-aria", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1436,11 +1104,7 @@
     },
     {
       "playId": "sha256:174e584f6c924269e1d52811897b171f4add79bcf0b0e86c033a6daf128dfd01",
-      "memberIds": [
-        "agent-piper",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-piper", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-piper",
       "condition": "本次沿用派派6影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1453,11 +1117,7 @@
     },
     {
       "playId": "sha256:9897f6d7cb51e1dbbdd1301ccbd4ecaf99ce7a383337bdcc2ed7dd734d516f79",
-      "memberIds": [
-        "agent-promeia",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1470,11 +1130,7 @@
     },
     {
       "playId": "sha256:374e3a20109d6b3326129850ddf7ab43eb8ad489067a5e51314dd2e7ea4d666c",
-      "memberIds": [
-        "agent-nangong",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-nangong", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用南宫羽2影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、菲欧妮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1487,11 +1143,7 @@
     },
     {
       "playId": "sha256:00759576f04d2219d0ca7ac10236030f1005a46ba19f7bd63c40e45f18ac1020",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-phoenix", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用菲欧妮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1504,11 +1156,7 @@
     },
     {
       "playId": "sha256:5ada4d74702efc1e36e504af7543d733667c5a7d33b9412f2a7a6a1b3c8a8112",
-      "memberIds": [
-        "agent-piper",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-piper", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用派派6影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1521,11 +1169,7 @@
     },
     {
       "playId": "sha256:5dee9a7f9bbfdfbcaed938aa6cf1b06a266502b06cc9713f231ab793c3147def",
-      "memberIds": [
-        "agent-aria",
-        "agent-miyabi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-miyabi", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1538,11 +1182,7 @@
     },
     {
       "playId": "sha256:95d399135d6f142ee6255fcdeb21d6322556fa3e64710ee170b775d24a4bb524",
-      "memberIds": [
-        "agent-aria",
-        "agent-miyabi",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-miyabi", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1555,11 +1195,7 @@
     },
     {
       "playId": "sha256:a4e7a9d5234bedae31be976ad5be3711f88409ac0c4cab482537d46b8e127256",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1572,11 +1208,7 @@
     },
     {
       "playId": "sha256:e23337cc0153664af7250453951c360c9a97ad63fde6d2ac07d8e7d7bc52cc7a",
-      "memberIds": [
-        "agent-remielle",
-        "agent-velina",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-remielle", "agent-velina", "agent-yuzuha"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1589,11 +1221,7 @@
     },
     {
       "playId": "sha256:4d6f3ecf88b50693bb1a074ff26ddf4db0bf35d763592e1fbb30630953fa5b36",
-      "memberIds": [
-        "agent-remielle",
-        "agent-velina",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-remielle", "agent-velina", "agent-yanagi"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1606,11 +1234,7 @@
     },
     {
       "playId": "sha256:8210443c0b150aafdb6a8bd3159f9b61c8246905e0bb943a119fdb50b84de7b9",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-miyabi", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1623,11 +1247,7 @@
     },
     {
       "playId": "sha256:eb51eb44d41e5c3201fccbe04be3dd1681627e6118ccba180b3be062a0eb5574",
-      "memberIds": [
-        "agent-jane",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-jane", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由简起手，依次切到蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1640,11 +1260,7 @@
     },
     {
       "playId": "sha256:4fa8497c45671f67f60d79dc4c26d2a4b5a2b7f4743e832b41f723dd26e5ff2c",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1657,11 +1273,7 @@
     },
     {
       "playId": "sha256:b2a67cda714ab0d388954431bf4131d12d539ad51821556f3f759cfa5416259d",
-      "memberIds": [
-        "agent-aria",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、爱芮、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1674,11 +1286,7 @@
     },
     {
       "playId": "sha256:4c807c24c00d983cecee598578f1d2edf766de33c6d01c8646e71c0f9f59d8b1",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-miyabi", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、星见雅、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1691,11 +1299,7 @@
     },
     {
       "playId": "sha256:2de33dbcfab039612fb8aa33b4642058098e613f6f1eecc4d4629395d2ba7f9f",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-miyabi", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、星见雅、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1708,11 +1312,7 @@
     },
     {
       "playId": "sha256:e8fa1c8602941e8442c8648053051aeffa2e46d2c212a680b197c6186477714a",
-      "memberIds": [
-        "agent-piper",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-piper", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-piper",
       "condition": "本次沿用派派6影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1725,11 +1325,7 @@
     },
     {
       "playId": "sha256:0ca2691da744cccc3d1c4ce43460084717c7222c93fa18744ab8cb542e96419b",
-      "memberIds": [
-        "agent-promeia",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、柳、蕾米埃尔·丹。约16秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1742,11 +1338,7 @@
     },
     {
       "playId": "sha256:6d1e9e94f3cee498181b0f382b3676fbff6b99f5fd77ec72c3f7d140f0e189ea",
-      "memberIds": [
-        "agent-aria",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用爱芮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1759,11 +1351,7 @@
     },
     {
       "playId": "sha256:bf4ca12c9706183137040196201ec7eb1a1a0e691aeaaa071b1faedbb5eaf472",
-      "memberIds": [
-        "agent-nangong",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-nangong", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、维琳娜、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1776,11 +1364,7 @@
     },
     {
       "playId": "sha256:3c574d678c2c8d3e47c6ca12fa289e801844725490fff3171e928a614ca13030",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1793,11 +1377,7 @@
     },
     {
       "playId": "sha256:81191a99cba9423a6bdf02071b6b57f38acf9c5e5ec61d93eb74545624f42695",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1810,11 +1390,7 @@
     },
     {
       "playId": "sha256:e2f5071c4d75922746f081aa8455ba0c4177c70c889cddfc8860dc7c2af853b7",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-phoenix", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用菲欧妮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、菲欧妮、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1827,11 +1403,7 @@
     },
     {
       "playId": "sha256:9dced54e1cf7dc59382cea5312615bbd76c3586d424d9f43221f8da6b353db0f",
-      "memberIds": [
-        "agent-aria",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-phoenix",
       "condition": "本次沿用爱芮1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1844,11 +1416,7 @@
     },
     {
       "playId": "sha256:6155db5f08c9e4909836902b20b5c1e9f322355b14a90b2f32baa66560435e18",
-      "memberIds": [
-        "agent-promeia",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-promeia",
       "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1861,11 +1429,7 @@
     },
     {
       "playId": "sha256:40cf129f916a3bedcffd39e964f59625ee344a3d67e0d7ea2c437844a20153e3",
-      "memberIds": [
-        "agent-nangong",
-        "agent-remielle",
-        "agent-yanagi"
-      ],
+      "memberIds": ["agent-nangong", "agent-remielle", "agent-yanagi"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、柳2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、柳、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1878,11 +1442,7 @@
     },
     {
       "playId": "sha256:8fd94020b29de8057b8d4b02ad290f917445be10b39c11f7aafb9cd17dd58c70",
-      "memberIds": [
-        "agent-remielle",
-        "agent-yanagi",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-remielle", "agent-yanagi", "agent-yuzuha"],
       "primaryAgentId": "agent-yanagi",
       "condition": "本次沿用蕾米埃尔·丹2影、柳2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1895,11 +1455,7 @@
     },
     {
       "playId": "sha256:d686bd9ccb8911c033a4e346507087e0acd804244ce30f3e5c2563b6fbe38a07",
-      "memberIds": [
-        "agent-jane",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-jane", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1912,11 +1468,7 @@
     },
     {
       "playId": "sha256:acb5f8096dae46c1bd694d7a81ee044b2311bb3210dbdf80778a9f0b7f0c62d0",
-      "memberIds": [
-        "agent-piper",
-        "agent-remielle",
-        "agent-velina"
-      ],
+      "memberIds": ["agent-piper", "agent-remielle", "agent-velina"],
       "primaryAgentId": "agent-velina",
       "condition": "本次沿用派派6影、蕾米埃尔·丹2影、维琳娜1影的配装。",
       "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1929,11 +1481,7 @@
     },
     {
       "playId": "sha256:c4db09a3226286f407cb70f8485ef9d8b535e903ebec7b18d1cb75ed530b3c8c",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-miyabi", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、星见雅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1946,11 +1494,7 @@
     },
     {
       "playId": "sha256:ece45efcc633cb0f1a36532608dffe4a3176b025bae0ba90d5ebf7c58fa48d70",
-      "memberIds": [
-        "agent-miyabi",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-miyabi", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-miyabi",
       "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、星见雅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1963,11 +1507,7 @@
     },
     {
       "playId": "sha256:98632a5862f4fb84bb2a0fb586227c78b1c7b4911cfdf2a3b2d8c4aaf6b57d58",
-      "memberIds": [
-        "agent-jane",
-        "agent-phoenix",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-jane", "agent-phoenix", "agent-remielle"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、菲欧妮1影、蕾米埃尔·丹2影的配装。",
       "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1980,11 +1520,7 @@
     },
     {
       "playId": "sha256:67976447dda8573eec682bb4682f24d04dc73dca00e11cfbe3ee74544aa0c38f",
-      "memberIds": [
-        "agent-aria",
-        "agent-promeia",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-aria", "agent-promeia", "agent-remielle"],
       "primaryAgentId": "agent-aria",
       "condition": "本次沿用爱芮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
       "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、爱芮、蕾米埃尔·丹。约16秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -1997,11 +1533,7 @@
     },
     {
       "playId": "sha256:bce6fd60f5a7da8885e777de175420818717a6322ceed920f6a2ae6c0f478f61",
-      "memberIds": [
-        "agent-jane",
-        "agent-nangong",
-        "agent-remielle"
-      ],
+      "memberIds": ["agent-jane", "agent-nangong", "agent-remielle"],
       "primaryAgentId": "agent-jane",
       "condition": "本次沿用简2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
       "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、简、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
@@ -2014,11 +1546,7 @@
     },
     {
       "playId": "sha256:2649a7c8ed17787ff9b05cf98e4473d4fa03df212601274e7043bf98f0a0cd88",
-      "memberIds": [
-        "agent-nangong",
-        "agent-remielle",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-nangong", "agent-remielle", "agent-yuzuha"],
       "primaryAgentId": "agent-remielle",
       "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、柚叶2影的配装。",
       "opening": "由南宫羽起手，依次切到柚叶、南宫羽、蕾米埃尔·丹、柚叶、蕾米埃尔·丹。约18秒时，蕾米埃尔·丹首次释放强化特殊技。",

@@ -209,8 +209,12 @@ export type GoldenWorkbenchData = {
     engineConditions?: readonly string[]
     teamDiscDirections?: Array<{
       id: string
+      directionId?: string
+      memberIds: readonly [string, string, string]
+      owned: boolean
       label: string
-      sourceUrl: string
+      sourceUrl?: string
+      engines?: Array<{ name: string; reviewed: boolean }>
       guide: Pick<
         GoldenWorkbenchData['graduation']['discs'],
         'sets' | 'mainStats' | 'subStats' | 'directionNote'
@@ -373,6 +377,9 @@ export type GoldenTop10Data = {
 }
 
 export type AgentDevelopmentGoldenProps = {
+  onOpenTeamDirection?: (
+    direction: NonNullable<GoldenWorkbenchData['graduation']['teamDiscDirections']>[number],
+  ) => Promise<void>
   browseAccountId?: string
   initialView?: JourneyView
   scenario?: JourneyScenario

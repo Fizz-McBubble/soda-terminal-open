@@ -214,8 +214,9 @@ export function createLocalCalculationQueryClientCore(options: {
         requestOptions?.signal,
       )
       return projectPrivateTeamRoute(
-        loadBoxCandidate(run, query.candidateId, true),
+        loadBoxCandidate(run, query.developmentMemberIds ? 'formation:' + [...query.developmentMemberIds].sort().join('+') : query.candidateId, true),
         query.candidateId,
+        query.developmentMemberIds,
       )
     },
 

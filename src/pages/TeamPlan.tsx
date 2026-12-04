@@ -1,8 +1,8 @@
 import { createTeamPlanFitActions } from './teamPlanFitActions'
 import { TeamPlanRecoveryStatus } from './TeamPlanRecoveryStatus'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
-import { useContext, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getAgentName } from '../application/publicRosterNames'
 import { TeamDecisionAuthorityDetail } from './TeamDecisionAuthorityDetail'
 import { InvalidPlan } from './InvalidPlan'
@@ -42,7 +42,33 @@ export function TeamPlan({
   const resolveProfile = useContext(PlanningProfileContext)
   const calculationClient = useContext(CalculationQueryClientContext)
   const explicitFitPending = useRef(false)
-  const calculateTargetTeamWarehouseFit = useTargetTeamWarehouseFitCalculation()
+  const [params] = useSearchParams()
+  const buildAgent = params.get('buildAgent')
+  const buildDirection = params.get('buildDirection')
+  const developmentTeamDirection = useMemo(
+    () =>
+      buildAgent && buildDirection
+        ? { agentId: buildAgent, directionId: buildDirection }
+        : undefined,
+    [buildAgent, buildDirection],
+  )
+  const calculateFit = useTargetTeamWarehouseFitCalculation()
+  const calculateTargetTeamWarehouseFit = useCallback<typeof calculateFit>(
+    (run, candidate, equipment, scenario, declarations, event, standard, saved, signal) =>
+      calculateFit(
+        run,
+        candidate,
+        equipment,
+        scenario,
+        declarations,
+        event,
+        standard,
+        saved,
+        signal,
+        developmentTeamDirection,
+      ),
+    [calculateFit, developmentTeamDirection],
+  )
   const { retainedSession, route, routeStatus } = useTeamRoutePresentation({
     analysisRunId,
     warehouse,
@@ -54,10 +80,11 @@ export function TeamPlan({
   const sessionMatchesRun =
     retainedSession?.analysisRunId === analysisRunId &&
     retainedSession?.decisionSnapshot.fingerprint.inputHash === decision?.fingerprint.inputHash
-  const retainedTargetTeamFit = team
-    ? ((sessionMatchesRun ? retainedSession?.targetTeamFits?.[team.id] : undefined) ??
-      targetTeamFits?.[team.id])
-    : undefined
+  const retainedTargetTeamFit =
+    team && !developmentTeamDirection
+      ? ((sessionMatchesRun ? retainedSession?.targetTeamFits?.[team.id] : undefined) ??
+        targetTeamFits?.[team.id])
+      : undefined
   const [targetFitState, setTargetFitState] = useState({
     runId: analysisRunId,
     fit: retainedTargetTeamFit,
@@ -82,6 +109,7 @@ export function TeamPlan({
       : result
     if (
       team &&
+      !developmentTeamDirection &&
       currentTeamAnalysisSession &&
       currentTeamAnalysisSession?.result.analysisRunId === analysisRunId &&
       currentTeamAnalysisSession.result.decisionSnapshot.fingerprint.inputHash ===
@@ -110,7 +138,13 @@ export function TeamPlan({
   const recommendationScore = route?.recommendationScore ?? undefined
   const teamRatingLabel = route?.teamRatingLabel ?? ''
   const targetCandidateId = route?.targetCandidateId ?? null
-  const targetFitRouteIdentity = `${analysisRunId ?? ''}:${team?.id ?? ''}:${targetCandidateId ?? ''}`
+  const targetFitRouteIdentity = JSON.stringify([
+    analysisRunId,
+    team?.id,
+    targetCandidateId,
+    buildAgent,
+    buildDirection,
+  ])
   const capturePageScope = usePageOperationScope(
     JSON.stringify([
       warehouse.accountId,
@@ -118,6 +152,8 @@ export function TeamPlan({
       analysisRunId,
       decision?.fingerprint.inputHash,
       readOnly,
+      buildAgent,
+      buildDirection,
     ]),
   )
   const automaticBangboo = route?.automaticBangboo ?? null
@@ -125,12 +161,18 @@ export function TeamPlan({
   // TeamPlan stays mounted while the route selects a same-core alternative. A fit is
   // an exact Candidate result, never a reusable family-level presentation object.
   // Hide an old fit immediately, before the route effect can schedule the new query.
-  const currentTargetTeamFit =
+  const fitForCandidate =
     targetTeamFit?.candidateId === targetCandidateId
       ? targetTeamFit
       : retainedTargetTeamFit?.candidateId === targetCandidateId
         ? retainedTargetTeamFit
         : undefined
+  const fitDirection = fitForCandidate?.developmentTeamDirection
+  const currentTargetTeamFit =
+    fitDirection?.agentId === developmentTeamDirection?.agentId &&
+    fitDirection?.directionId === developmentTeamDirection?.directionId
+      ? fitForCandidate
+      : undefined
   const scenarioSelection =
     currentTargetTeamFit?.scenarioSelection ?? planningScenarioSelection32('normalized-comparison')
   const { rematching, rematchTeam } = useTeamRematch({
@@ -191,7 +233,7 @@ export function TeamPlan({
     recoveryAccountId,
     recoveryAttempt,
     recoveryInputHash,
-    recoveryTeamId,
+    recoveryTeamId: developmentTeamDirection ? null : recoveryTeamId,
     targetCandidateId,
     retainedTargetTeamFit,
     targetFitRequestGenerationRef: targetFitRequestGeneration,
@@ -288,6 +330,7 @@ export function TeamPlan({
         eventConditionDeclarationsByAgentId:
           currentTargetTeamFit?.eventConditionDeclarationsByAgentId,
         playerBangbooSelection: { teamKey, ...selection },
+        developmentTeamDirection,
         standardReference32: standardReferenceContinuation32(
           currentTargetTeamFit,
           targetCandidateId,

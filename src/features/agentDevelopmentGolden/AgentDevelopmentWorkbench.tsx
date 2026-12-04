@@ -32,6 +32,7 @@ export function Workbench({
   workbenchComparisonConditions,
   onAnalyzeWarehouse,
   onCancelWarehouseAnalysis,
+  onOpenTeamDirection,
 }: {
   toOverview: () => void
   toTop10: () => void
@@ -44,6 +45,7 @@ export function Workbench({
   onSavePlan?: AgentDevelopmentGoldenProps['onSavePlan']
   onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
   onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
+  onOpenTeamDirection?: AgentDevelopmentGoldenProps['onOpenTeamDirection']
 }) {
   const workbenchRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -55,6 +57,22 @@ export function Workbench({
   const [selectedTeamDirectionId, setSelectedTeamDirectionId] = useState('')
   const teamDiscDirections = subject.graduation.teamDiscDirections ?? []
   const selectedTeamDirection = teamDiscDirections.find(({ id }) => id === selectedTeamDirectionId)
+  const [teamOpening, setTeamOpening] = useState(false)
+  const [teamFeedback, setTeamFeedback] = useState('')
+  const openTeam = async () => {
+    if (!onOpenTeamDirection || !selectedTeamDirection?.owned || teamOpening) return
+    const isCurrent = captureDirectionScope()
+    setTeamOpening(true)
+    setTeamFeedback('')
+    try {
+      await onOpenTeamDirection(selectedTeamDirection)
+    } catch (error) {
+      if (isCurrent())
+        setTeamFeedback(error instanceof Error ? error.message : '队伍配装暂不可用。')
+    } finally {
+      if (isCurrent()) setTeamOpening(false)
+    }
+  }
   const specialtyIcon = specialtyIconIds[subject.specialty]
   return (
     <section
@@ -119,18 +137,45 @@ export function Workbench({
               <div className="disc-guide__choices">
                 <SelectMenu
                   label="配队配装方案"
+                  disabled={teamOpening}
                   value={selectedTeamDirection?.id ?? ''}
                   options={[
                     { value: '', label: '通用配装' },
                     ...teamDiscDirections.map(({ id, label }) => ({ value: id, label })),
                   ]}
-                  onChange={setSelectedTeamDirectionId}
+                  onChange={(id) => {
+                    setSelectedTeamDirectionId(id)
+                    setTeamFeedback('')
+                  }}
                 />
-                {selectedTeamDirection ? (
+                {selectedTeamDirection?.sourceUrl ? (
                   <a href={selectedTeamDirection.sourceUrl} target="_blank" rel="noreferrer">
                     配队配装来源
                   </a>
                 ) : null}
+                {selectedTeamDirection?.owned && onOpenTeamDirection ? (
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    onClick={openTeam}
+                    disabled={teamOpening}
+                  >
+                    {teamOpening ? '正在读取队伍…' : '按此阵容搭配仓库'}
+                  </button>
+                ) : selectedTeamDirection && !selectedTeamDirection.owned ? (
+                  <span>集齐三名代理人后可按此阵容配装。</span>
+                ) : null}
+                {teamFeedback ? <span role="status">{teamFeedback}</span> : null}
+              </div>
+            ) : null}
+            {selectedTeamDirection?.engines?.length ? (
+              <div className="disc-guide__choices" aria-label="该阵容音擎推荐">
+                <strong>音擎推荐</strong>
+                <span>
+                  {selectedTeamDirection.engines
+                    .map(({ name, reviewed }) => (reviewed ? `${name}（同队实装）` : name))
+                    .join(' · ')}
+                </span>
               </div>
             ) : null}
             <DevelopmentDiscGuide

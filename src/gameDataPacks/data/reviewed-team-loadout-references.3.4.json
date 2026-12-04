@@ -1,0 +1,667 @@
+{
+  "gameVersion": "3.4",
+  "scopeSha256": "3eca55c34de551723f70348a95cb34bab4459ca8df465e7f7b681557fa65ef39",
+  "archiveSha256": "cd63857f4f6fbc50b9240e3159256250d12202774e2b58d4c93ba49268c7cfd0",
+  "reviewSha256": "eea83ded4346ab572ffb87c640a93b98f9e8e2696027c14a35bba4574814ca17",
+  "entries": [
+    {
+      "playId": "sha256:0386c43939612f693ffe7d5aa0dbbaaeaf16725e73aefa8810546f46ccbad1bf",
+      "members": "agent-miyabi|agent-nangong|agent-sunna",
+      "evidence": "aad925c34530c6325171fbe1fad5d92222704d8b1e0f1b1fd7e41f4e326fc33d",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-sunna": "wengine-14149"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0688e1c5f6423ddc819bf374a40483ddb550326e5fe5f8b6e4a0dd43f2090c5d",
+      "members": "agent-miyabi|agent-nangong|agent-yuzuha",
+      "evidence": "dc84ffc7d7f29cd04c5eb142ca562611d0b0e5d01b361dbdc56c9b01e303118c",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:09a2a167d48f486156c5eae16d0da469afb7bbc8d82d3480703777b8e69a1d75",
+      "members": "agent-miyabi|agent-nangong|agent-yuzuha",
+      "evidence": "1c1ffd0acfc5eac88c20c293ad1c8c4e5d6fb278fff58bd94691d1d1c10674be",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:161f875c5c62e6a2978cd3ed6b9b9ca231e5787f35b689b9fec28108c7b71059",
+      "members": "agent-jane|agent-nangong|agent-yuzuha",
+      "evidence": "55cb210b4c4088ac06be7f9aa84c1a880ea19148b17b2738a905f5537fd269b0",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:340c79fd1ed6f2e9e952cb427a8076a9eded1ee5b0ce70bfcbdc4dd7286bfbe9",
+      "members": "agent-nangong|agent-yanagi|agent-yuzuha",
+      "evidence": "762dc4645e255e76a096440efbe0290b1108e5cd3da2de594eff5cde3d271b1a",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-yanagi": "wengine-14122",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:3c3551b188d1eb2aab059ad7ba2a8dda7e3ad2d9078fb0b9355b7a901f406000",
+      "members": "agent-astra|agent-nekomata|agent-pulchra",
+      "evidence": "7ac844e5096461c4aea1b9d4d3c2e6f6dbcd4cf8d609f1cd63a43728ba2ee403",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-nekomata": "wengine-14102",
+        "agent-pulchra": "wengine-13135"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-pulchra",
+          "four": "set-astral-voice",
+          "two": "set-proto-punk"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:4627a66d4380313ac63f28a83bf224e1130d931b2c1e85498a2dbd4e7b432c61",
+      "members": "agent-astra|agent-jane|agent-nangong",
+      "evidence": "946e3bf4410ad36921ac035503a48f8cadae73c47d8c9c86ae46996c3721e2a3",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-jane": "wengine-14126",
+        "agent-nangong": "wengine-14151"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-nangong",
+          "four": "set-astral-voice",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": [
+        "agent-nangong"
+      ]
+    },
+    {
+      "playId": "sha256:4e0f0aaed0d97fac66ebfbb45ccd09b82f68fa0a2573a855a5ac494849cab356",
+      "members": "agent-astra|agent-nangong|agent-vivian",
+      "evidence": "49201c6a2c68555543905056bd51777329dde685f9b242c92e27505e24fe725e",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-nangong",
+          "four": "set-astral-voice",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": [
+        "agent-nangong"
+      ]
+    },
+    {
+      "playId": "sha256:51891cb577913653a72480e0c8a863e609382097dda39b410a972789ebbeb337",
+      "members": "agent-astra|agent-miyabi|agent-nangong",
+      "evidence": "1d91f6d9cb3f7d427e6a7e4837369470275af4358e21e46f18c3ae14f04adae9",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-nangong",
+          "four": "set-astral-voice",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": [
+        "agent-nangong"
+      ]
+    },
+    {
+      "playId": "sha256:52afcde175c4921f3b727051531068c94e88a35e427239e141ecb51130a45dd0",
+      "members": "agent-astra|agent-lucy|agent-piper",
+      "evidence": "80c08d1c9e4a628960f81c27fa6d70f72ec64a7b4be682c9529c5d5fe7bce74c",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-lucy": "wengine-13115",
+        "agent-piper": "wengine-13128"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-hormone-punk"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:5963996d01047cd97eaedd16fc9d1945dc3d7df3e25e04f796ed9309bb84cb5e",
+      "members": "agent-nangong|agent-promeia|agent-sunna",
+      "evidence": "9b7d4847dfa28bed35bececbb97d5b35dff776d349235f134f86d05977911913",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-promeia": "wengine-14154",
+        "agent-sunna": "wengine-14149"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:62bbc8d4373db14757dcedc6d8d2022c0229b7bf3f2aa3b912a537160ce44372",
+      "members": "agent-astra|agent-miyabi|agent-nangong",
+      "evidence": "4cd12d921b00dc0ad24096d4d0296b9b4666c0bca3706667e4aab655043df555",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-nangong",
+          "four": "set-astral-voice",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": [
+        "agent-nangong"
+      ]
+    },
+    {
+      "playId": "sha256:63c2692fa046230cfc69ef64923c0c94b050b59acb2ac6fea84c7dd4cb2bb7f2",
+      "members": "agent-miyabi|agent-nangong|agent-sunna",
+      "evidence": "8166c758065ed1e23adacfc5961df9a6f035a5ad1c8b23612607263c653b5125",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-sunna": "wengine-14149"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:70e5ed8c4f6a6ebee6dab999f112a9898aac42eb348753a4290c436e371a6751",
+      "members": "agent-grace|agent-nangong|agent-yuzuha",
+      "evidence": "1fef2d3f6d275c435961ff442b3cb6cf173c4a7de3e9cc2e54e9a30d63f75140",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:876b8ef3ad34f7d99e7829a369a48d002fb6e0fc2cfd1686efa837ad1ca4b14d",
+      "members": "agent-nangong|agent-velina|agent-yuzuha",
+      "evidence": "2c1ffa36cc7df5c8e2f29c0ea29d0b543cdf2ab64d20057f53edf916e1f3a504",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-velina": "wengine-14156",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:88d4b192e0abac5d14b17f8cff1db5563a419037ef58ad1dcb6238a7578f5cba",
+      "members": "agent-astra|agent-lucy|agent-miyabi",
+      "evidence": "bca4fbf9403033d35c745afb12c14dce44aa0b314a9d90a49ab70af6d993625f",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-lucy": "wengine-13115",
+        "agent-miyabi": "wengine-14109"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-hormone-punk"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:8c8ba008e8381c2e12f554caebed5f3fdab3cb5ecefb8259e8c5cf053acf7435",
+      "members": "agent-burnice|agent-nangong|agent-yuzuha",
+      "evidence": "4eeda0d1b02e97e3de2d2f85dddaa3378b1564a1e3d1d965724a23795ef0bdf3",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a5a8286744a9b08435e513e366387315072a9f4e15a530cfa5fdcae562f6c6c6",
+      "members": "agent-astra|agent-pulchra|agent-soldier-0-anby",
+      "evidence": "1eee739c3144a9c82697f0203b2a59bc6ea1a76d51d516dc67b0a08c103e9dc3",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-pulchra": "wengine-13135",
+        "agent-soldier-0-anby": "wengine-14138"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-pulchra",
+          "four": "set-astral-voice",
+          "two": "set-proto-punk"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a9f6c5155c307ebe999b1693927a9ab4f57f28e45e6bef674213eec50dc1ec08",
+      "members": "agent-astra|agent-lucy|agent-miyabi",
+      "evidence": "19cc8b4f46a3d251fa8fbfa3de182ace6b85fda3acb080d18647cf923a08e31c",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-lucy": "wengine-13115",
+        "agent-miyabi": "wengine-14109"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-hormone-punk"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:ae9fb6a1bb345dd7a318904d613fa1ab8feea6c4d8e1bb58cd9c71049e1df716",
+      "members": "agent-alice|agent-nangong|agent-yuzuha",
+      "evidence": "c9f38c797beaf864b88acaf0bbdb980b85f28118c4ae7b1f7477e7f94dcb907a",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-nangong": "wengine-14151",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b5d8a4846de0c3c8bab592d51bac87debd678fd925064c9bd045bec1f72d82fc",
+      "members": "agent-nangong|agent-vivian|agent-yuzuha",
+      "evidence": "0efc6527ada78771285620d75138c0f79129fbf62533cd4eb075dfe6d685b9dc",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b85de16d7d0155027f5f8e583fcc512319504e8395259abdad1e525d3e065f01",
+      "members": "agent-astra|agent-pulchra|agent-soldier-0-anby",
+      "evidence": "cfe9ebd2905df833f6d65416b6162a54e222f6cd204055957ac88194adc86066",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-pulchra": "wengine-13135",
+        "agent-soldier-0-anby": "wengine-14138"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-pulchra",
+          "four": "set-astral-voice",
+          "two": "set-proto-punk"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c47d11bb784bcb252ec364c27b0e1644bb1dafcbfcd1a16134baeb99c53cb8ef",
+      "members": "agent-astra|agent-evelyn|agent-lucy",
+      "evidence": "775b59485205cc3e68e4a560d686d6d53fcd9d2f5cc4fbecff9effd263ab7b15",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-evelyn": "wengine-14132",
+        "agent-lucy": "wengine-13115"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:cd898e8979e7382e73472bc0338c8ca3dcd2cfafe8a3be6e934f6781155ee705",
+      "members": "agent-astra|agent-lucy|agent-soldier-0-anby",
+      "evidence": "cbda7df447cdacb59785ab36d113eb621afbb6ddf77cab37a2cffefb50ac7a24",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-lucy": "wengine-13115",
+        "agent-soldier-0-anby": "wengine-14138"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-hormone-punk"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:dbdd65985b1691c701e3b9a0da5d08b945df3a3dc60d6d59cb9756798ee18ddf",
+      "members": "agent-miyabi|agent-nangong|agent-nicole",
+      "evidence": "53a87210db26ef6712916592b918aa2a9fe8c19f112a5bef673bef1a01cde8d7",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-nicole": "wengine-13103"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e4d77cb9f690a50b6b8eb6166966308445ab1dc2c54d30dc555e1bfd0daab886",
+      "members": "agent-nangong|agent-promeia|agent-yuzuha",
+      "evidence": "ed822525faddc8a4d3bf53cd560b2f81d9059f39e3abc586b96d77fabdf81661",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-promeia": "wengine-14154",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e69b2ef5dab5769ee6ae7d3fd9105d956e9f8f304e1c1d12cc90a9d467767f68",
+      "members": "agent-astra|agent-lucy|agent-soldier-0-anby",
+      "evidence": "6977b6fe81894cb2055bf8cd18eed7e607338c32492bd6c8689d8a67b5067a5a",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-lucy": "wengine-13115",
+        "agent-soldier-0-anby": "wengine-14138"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-hormone-punk"
+        },
+        {
+          "agentId": "agent-lucy",
+          "four": "set-astral-voice",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f83eb29b522371810447401a9ae80943fd4005c3e467e5dc8199914a32939782",
+      "members": "agent-miyabi|agent-nangong|agent-nicole",
+      "evidence": "1d638ce8d7dfa40919a4f98ff65c5ae0aefdf6cf1978357c18f4db20da61cff5",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-nangong": "wengine-14151",
+        "agent-nicole": "wengine-13103"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
+      "members": "agent-rina|agent-robin|agent-sunbringer",
+      "evidence": "6442da5cf7381b9187c120ffefc7b642ba4de7c33a8effef644fa5e753d504a6",
+      "fixedEquipmentSha256": "4b9faf07fefef28b30f1d5b33e25158f0992a31e5c20f58240dfcb817ebc03fe",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-rina": "wengine-14121",
+        "agent-robin": "wengine-14166"
+      },
+      "pairs": [],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
+      "members": "agent-robin|agent-roxy|agent-sunbringer",
+      "evidence": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee",
+      "fixedEquipmentSha256": "929659dbaf53d8e3515c2728c62671f3e4bdf1ba82dda6fe928a7596f83ab9cc",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-roxy": "wengine-14162",
+        "agent-robin": "wengine-14166"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-roxy",
+          "four": "set-34400",
+          "two": "set-moonlight-lullaby"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
+      "members": "agent-robin|agent-sunbringer|agent-trigger",
+      "evidence": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b",
+      "fixedEquipmentSha256": "67f1ed688292b7af661ba6d74b0cdfca840119953d95f8dc18b8a9c6a05f6209",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-trigger": "wengine-14136",
+        "agent-robin": "wengine-14166"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-trigger",
+          "four": "set-34400",
+          "two": "set-shockstar-disco"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
+      "members": "agent-koleda|agent-robin|agent-sunbringer",
+      "evidence": "c404b9447a92ada1ea264dbb175580a21336fb38971f0a80a892751c29841cf8",
+      "fixedEquipmentSha256": "dc291891dbbe24d84d0939f4d9dbb7ad528603755f80ded6e517209009f74677",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-koleda": "wengine-14110",
+        "agent-robin": "wengine-14166"
+      },
+      "pairs": [],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:ec5372ba00965ccfa140aa85b3123c6b3cdfc98cd949e0fc8409487156887262",
+      "members": "agent-astra|agent-nangong|agent-promeia",
+      "evidence": "1ffe511ff4c388aba9c4820d57605fce2fb2ba0a7fe999e2668dffe5cd88d473",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-nangong": "wengine-14151",
+        "agent-promeia": "wengine-14154"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-astra",
+          "four": "set-moonlight-lullaby",
+          "two": "set-swing-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    }
+  ]
+}

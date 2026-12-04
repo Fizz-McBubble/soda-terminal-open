@@ -1,28 +1,28 @@
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
-import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
+import { reviewedBangbooTeamOutcome } from '../decision/reviewedBangbooTeamOutcomes'
 
-// Two 180 s fields with the same 3.4 reference build and agent action sequence.
-// The replay includes active attacks and their impact on anomaly and stun timing.
 export function reviewedBangbooTeamComparison(
   memberIds: readonly string[] | undefined,
   bangbooId: string,
   stars: number,
 ) {
-  if (currentVersionProjection.gameVersion !== '3.4' || !memberIds) return null
-  const team = [...memberIds].sort().join('|')
-  const dreamwalker = bangbooId === 'bangboo-sleepwalkerboo' && stars === 1
-  const pom = bangbooId === 'bangboo-pom-pom' && stars === 5
-  if (team === 'agent-rina|agent-robin|agent-sunbringer') {
-    if (dreamwalker) return '3.4 固定配装双场模拟中，梦游布 1 星让整队伤害比空位提高约 3.1%–3.2%。'
-    if (pom) return '3.4 固定配装双场模拟中，帕姆 5 星补充异常积蓄，整队伤害与空位接近。'
-  }
-  if (team === 'agent-robin|agent-roxy|agent-sunbringer') {
-    if (dreamwalker)
-      return '固定配装的双场模拟采用无招架、无连携轮转。梦游布 1 星让整队伤害比空位提高约 1.6%–1.7%。'
-    if (pom)
-      return '固定配装的双场模拟采用无招架、无连携轮转。帕姆 5 星让失衡提前，整队伤害比空位低约 0.5%–0.6%。'
-  }
-  return null
+  const outcome = memberIds && reviewedBangbooTeamOutcome(memberIds, bangbooId, stars)
+  if (!outcome) return null
+  const min = Math.min(...outcome.fields.map((field) => field.min))
+  const max = Math.max(...outcome.fields.map((field) => field.max))
+  const change =
+    Math.max(Math.abs(min), Math.abs(max)) < 0.1
+      ? '整队伤害与空位接近'
+      : min > 0
+        ? `整队伤害比空位提高约 ${min.toFixed(1)}%–${max.toFixed(1)}%`
+        : `整队伤害比空位低约 ${Math.abs(max).toFixed(1)}%–${Math.abs(min).toFixed(1)}%`
+  const condition =
+    bangbooId === 'bangboo-exploreboo'
+      ? '。已比较随机回血、护盾和回能分支，游戏未公布概率'
+      : bangbooId === 'bangboo-sumoboo'
+        ? '。命中时机和失衡窗口会影响扑击布的表现'
+        : ''
+  return `3.4 双场对照（${outcome.fitBoundary}）：${change}${condition}。`
 }
 
 export const BANGBOO_PURPOSE_LABELS: Record<BangbooUtilityPurpose, string> = {

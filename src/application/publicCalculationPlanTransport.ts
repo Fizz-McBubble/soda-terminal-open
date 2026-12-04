@@ -129,6 +129,9 @@ export function projectPublicTargetTeamFit(
   const publicValueBenchmark = projectPublicValueBenchmark(valueBenchmark)
   return {
     scenarioSelection: fit.scenarioSelection,
+    ...(fit.developmentTeamDirection
+      ? { developmentTeamDirection: fit.developmentTeamDirection }
+      : {}),
     ...(fit.savedPlanReplay ? { savedPlanReplay: { ...fit.savedPlanReplay } } : {}),
     ...(fit.standardReference32 ? { standardReference32: fit.standardReference32 } : {}),
     ...(fit.formedTeamReference ? { formedTeamReference: fit.formedTeamReference } : {}),

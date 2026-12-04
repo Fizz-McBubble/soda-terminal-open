@@ -272,6 +272,42 @@ const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
     boundary:
       '洛克茜暴击率达到50%后，以强化特殊技或连携技触发25秒的全队锐化增益。重复触发刷新持续时间，全队只生效一份。按挽昼的实际爆发窗口比较。',
   },
+  {
+    id: 'reviewed-34-trigger-robin-sunbringer-bloodwing',
+    agentId: 'agent-trigger',
+    exactMemberSets: [['agent-trigger', 'agent-robin', 'agent-sunbringer']],
+    requiresExplicitSelection: true,
+    potentialMinimumByAgentId: {},
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: ['set-34400'],
+      secondarySetIds: ['set-shockstar-disco'],
+      purpose: 'conditional',
+      sourceText: '挽昼／知更鸟／扳机：赤翼夜曲4件＋震星迪斯科2件。',
+    },
+    source: {
+      postId: '167559',
+      url: 'https://zenless.hoyoverse.com/en-us/news/167559',
+      contentHash: stableContentHash({
+        postId: '167559',
+        team: ['agent-robin', 'agent-sunbringer', 'agent-trigger'],
+        set: 'set-34400',
+        threshold: 50,
+        durationSeconds: 25,
+      }),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: '3.4',
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-05',
+      locator: {
+        kind: 'structured_text_span',
+        text: '新增驱动盘的效果与现版本触发条件。组队和收益取自本地同实装、同出招双场对照。',
+      },
+    },
+    boundary:
+      '扳机面板暴击率达到50%后，用强化特殊技或连携技触发全队锐化。在相同配装投入和出招顺序下，同队两场整队伤害约增加3.4%。',
+  },
 ]
 
 export function reviewedActiveTeamDiscDirections(gameVersion: string) {

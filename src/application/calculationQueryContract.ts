@@ -85,6 +85,8 @@ export type TargetTeamWarehouseFitQuery = {
   runId: string
   candidateId: string
   equipmentParameters?: TargetTeamEquipmentParameterSelection
+  /** An explicit source branch selected for this exact team from the development page. */
+  developmentTeamDirection?: { agentId: string; directionId: string }
   /** Re-evaluate the captured saved assignment; never search for replacement discs. */
   savedPlanReplay?: {
     planId: string
@@ -138,6 +140,8 @@ export type TeamRoutePresentationQuery = {
   kind: 'team_route_presentation'
   runId: string
   candidateId: string
+  /** Resolve one selected formation from the same private decision run. */
+  developmentMemberIds?: readonly [string, string, string]
 }
 
 export type SavedTeamPlanReplayQuery = {
@@ -157,6 +161,7 @@ export type SavedTeamSolutionComponentsQuery = {
 
 export type TargetTeamWarehouseFitQueryResult =
   import('../decision/targetTeamWarehouseFit').TargetTeamWarehouseFit & {
+    developmentTeamDirection?: TargetTeamWarehouseFitQuery['developmentTeamDirection']
     /** Issued only after validating and scoring the captured saved assignment. */
     savedPlanReplay?: TargetTeamWarehouseFitQuery['savedPlanReplay']
     formedTeamReference?: import('./publicFormedTeamReference').FormedTeamReference

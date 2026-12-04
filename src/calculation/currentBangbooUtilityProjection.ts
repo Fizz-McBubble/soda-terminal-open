@@ -160,7 +160,7 @@ function projectWithMembers(
   }
 
   const ordinaryEnergyRecipients = input.memberIds.filter(
-    (_, index) => identities[index]!.specialty !== 'rupture',
+    (_, index) => !['rupture', 'armorer'].includes(identities[index]!.specialty),
   )
   const hasRupture = specialties.has('rupture')
   const ruptureNote = hasRupture ? '不能补充命破成员的闪能' : ''

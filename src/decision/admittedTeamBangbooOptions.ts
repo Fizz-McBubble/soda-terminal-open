@@ -47,7 +47,7 @@ export function admittedTeamBangbooOptions(input: Parameters<typeof targetTeamBa
 function hasUsableBaseSkill(memberIds: readonly string[], id: string, stars: number) {
   const receivesEnergy = memberIds.some((id) => {
     const identity = getCurrentAgentNumericContract(id)?.identity
-    return identity && identity.specialty !== 'rupture'
+    return identity && !['rupture', 'armorer'].includes(identity.specialty)
   })
   const { baseUtilities } = projectBangbooUtility({
     memberIds,

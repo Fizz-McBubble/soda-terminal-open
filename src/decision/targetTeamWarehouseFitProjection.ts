@@ -18,7 +18,12 @@ export type TargetTeamWarehouseFitSourceResult = {
     searchComplete?: boolean
   } & (
     | {
-        status: 'preferred' | 'reviewed_play' | 'conflict_fallback' | 'source_preferred_partial' | 'not_needed'
+        status:
+          | 'preferred'
+          | 'reviewed_play'
+          | 'conflict_fallback'
+          | 'source_preferred_partial'
+          | 'not_needed'
         preferredMemberCount: number
       }
     | {
@@ -45,6 +50,7 @@ export function projectTargetTeamWarehouseFit(
     memberIds,
     bangbooSelection: input.bangbooSelection,
     roster: input.warehouse.roster,
+    ratedPlayId: buildIntent.exactTeam.reviewedDiscPlay?.playId,
   })
   const loadouts = plan.loadouts.map((loadout) => ({
     agentId: loadout.agentId,

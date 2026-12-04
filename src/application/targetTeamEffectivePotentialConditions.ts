@@ -1,6 +1,7 @@
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { supportsPotentialImage } from '../assault/agentCapabilities'
 import type { ReviewedTeamAgentState } from '../gameDataPacks/reviewedTeamDiscConditions'
+import { resolveReviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { getCurrentBuildProfile, getSelectedBuildBranchId } from '../assault/currentBuildProfiles'
 
 /** Per-call planning assumptions; does not normalize or edit account observations. */
@@ -57,10 +58,29 @@ export function targetTeamSelectedDirectionConditions(input: {
 
 /** The same observed state and explicit selection for live, saved and portfolio compilation. */
 export function targetTeamBuildDirectionConditions(
-  input: Parameters<typeof targetTeamEffectivePotentialConditions>[0],
+  input: Parameters<typeof targetTeamEffectivePotentialConditions>[0] & {
+    developmentTeamDirection?: { agentId: string; directionId: string }
+  },
 ) {
-  return {
+  const conditions = {
     agentStateById: targetTeamEffectivePotentialConditions(input),
     selectedDirectionIdByAgentId: targetTeamSelectedDirectionConditions(input),
   }
+  const direction = input.developmentTeamDirection
+  if (!direction) return conditions
+  const { agentId, directionId } = direction
+  const selectedDirectionIdByAgentId = {
+    ...conditions.selectedDirectionIdByAgentId,
+    [agentId]: directionId,
+  }
+  if (
+    !input.memberIds.includes(agentId) ||
+    !resolveReviewedTeamDiscDirections(agentId, {
+      ...conditions,
+      selectedDirectionIdByAgentId,
+      memberIds: input.memberIds,
+    }).some((match) => match.id === directionId)
+  )
+    throw new Error('这套配装的阵容或养成条件已变化，请返回代理人养成重新选择。')
+  return { ...conditions, selectedDirectionIdByAgentId }
 }

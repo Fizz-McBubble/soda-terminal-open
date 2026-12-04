@@ -451,6 +451,10 @@ const planningSolutionContextSchema = z.object({
   knowledgeVersion: z.string().min(1),
   exactVariantKey: z.string().min(1).nullable(),
   ratedTeamPlayId: z.string().regex(ratedTeamPlayIdPattern).optional(),
+  developmentTeamDirection: z
+    .object({ agentId: z.string().min(1), directionId: z.string().min(1) })
+    .strict()
+    .optional(),
   scenarioSelection: z
     .custom<
       import('../application/publicPlanningScenarioContract').CurrentPlanningScenarioSelection32

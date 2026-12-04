@@ -488,6 +488,7 @@ export function AgentDevelopmentWorkbenchPage() {
   const baseWorkbenchData = createAgentDevelopmentWorkbenchData({
     agentId,
     agent,
+    roster,
     catalog,
     legacyCatalog,
     equipment,

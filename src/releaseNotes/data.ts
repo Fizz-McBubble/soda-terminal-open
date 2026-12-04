@@ -15,6 +15,18 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261205-team-loadout-continuity',
+    date: '2026-12-05',
+    title: '按阵容看配装与音擎，优化邦布推荐',
+    scope: '养成、仓库配装与队伍评级',
+    changes: [
+      '养成页选择三人阵容后，可查看该队驱动盘和音擎建议，并直接按阵容用仓库配装。保存后仍可恢复所选配装方向。',
+      '逐条复核 29 条旧配装绑定，28 条完整沿用。耀嘉音／南宫羽／普罗米娅保留已核实的耀嘉音套装，南宫羽的静听嘉音按快支条件显示。',
+      '挽昼／知更鸟／洛克茜和扳机两队的赤翼夜曲方案分别更新为 A+83、A+87。丽娜穿透方案可按战斗条件比较。',
+      '寻宝布、扑击布加入固定配装的双场对照。对应阵容的邦布建议同时参考已验证的整队伤害、触发条件和星级。',
+    ],
+  },
+  {
     id: '20261204-remielle-and-potential-ratings',
     date: '2026-12-04',
     title: '修正蕾米埃尔队伍评级，补齐两支满潜打法',

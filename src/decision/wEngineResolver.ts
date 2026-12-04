@@ -325,11 +325,14 @@ export function resolveWEngine(input: {
   legacyWEngines?: AccountRoster['wEngines']
   recommendedWEngineIds?: readonly string[]
   roster?: AccountRoster
+  teamReferenceWEngineId?: string
 }): WEngineResolution {
   const current = currentFact(input.agent, input.legacyWEngines)
-  const recommendationIds =
+  const defaultIds =
     input.recommendedWEngineIds ??
     (input.agent ? defaultRecommendationIds(input.agent.agentId) : [])
+  const reference = input.teamReferenceWEngineId
+  const recommendationIds = reference ? [...new Set([reference, ...defaultIds])] : defaultIds
   const recommendations = recommendationIds.flatMap((engineId) => {
     const resolved = recommendation(engineId)
     return resolved ? [resolved] : []
@@ -355,7 +358,7 @@ export function resolveWEngine(input: {
         agent: input.agent,
         legacyWEngines: input.legacyWEngines,
         roster: input.roster,
-        recommendedWEngineIds: input.recommendedWEngineIds,
+        recommendedWEngineIds: reference ? recommendationIds : input.recommendedWEngineIds,
       })
     : []
 

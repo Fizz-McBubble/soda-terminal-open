@@ -19,6 +19,7 @@ import { projectCurrentBangbooComposition } from './exhaustiveBangbooScoring'
 import { bangbooReferenceStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import { compareBangbooTeamOptions } from './bangbooTeamFit'
 import { selectTargetTeamBangbooShortlist } from './targetTeamBangbooShortlist'
+import { rankBangbooByReviewedTeamOutcome } from './reviewedBangbooTeamOutcomes'
 
 export { bangbooReferenceStars as defaultEquipmentRankForRarity }
 
@@ -121,14 +122,15 @@ export function targetTeamBangbooOptions(
 
   const hasOrdinaryEnergyRecipient = input.memberIds.some((id) => {
     const identity = getCurrentAgentNumericContract(id)?.identity
-    return identity !== undefined && identity.specialty !== 'rupture'
+    return identity !== undefined && !['rupture', 'armorer'].includes(identity.specialty)
   })
-  return selectTargetTeamBangbooShortlist({
+  const shortlist = selectTargetTeamBangbooShortlist({
     reviewed: activeReviewed,
     alternatives: activeAlternatives,
     hasOrdinaryEnergyRecipient,
     limit: maxTargetTeamBangbooRecommendations,
   })
+  return rankBangbooByReviewedTeamOutcome(input.memberIds, shortlist)
 }
 
 function evaluateTargetBangbooOptions(

@@ -1,5 +1,4 @@
-import reviewed from '../gameDataPacks/data/reviewed-team-disc-pairs.3.3.json'
-import scores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
+import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
 import { candidateSetPlansForConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
 import { orderedCandidateSetPlans } from '../gameDataPacks/candidateSetPlanPolicy'
 import {
@@ -12,21 +11,9 @@ import type { TeamJointBuildIntent } from './buildIntent'
 import type { TargetTeamWarehouseFitSourceResult } from './targetTeamWarehouseFitProjection'
 import { completeTargetTeamPlan, improvesCompletePlan } from './targetTeamWarehouseFitComparison'
 
-const current = new Map(reviewed.entries.map((entry) => [entry.playId, entry]))
-for (const [id, entry] of current) {
-  if (
-    scores.gameVersion !== reviewed.gameVersion ||
-    !scores.rows.some(
-      (row) =>
-        row.playId === id && row.members === entry.members && row.evidence === entry.evidence,
-    )
-  )
-    current.delete(id)
-}
-
 export function findReviewedDiscPlay(memberIds: readonly string[], playId?: string | null) {
-  const entry = playId ? current.get(playId) : undefined
-  return entry?.members === [...memberIds].sort().join('|') ? entry : undefined
+  const entry = findReviewedTeamLoadoutReference(memberIds, playId ?? null)
+  return entry?.pairs.length ? entry : undefined
 }
 
 /** Try the reviewed holders together, with the same source conditions and warehouse constraints. */

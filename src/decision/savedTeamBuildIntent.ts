@@ -80,7 +80,11 @@ export function currentSavedTeamBuildIntent(
         candidateId: candidate.candidateId,
         memberIds: ids as [string, string, string],
         ownedAgentIds: owned,
-        ...targetTeamBuildDirectionConditions({ memberIds: ids, roster: liveWarehouse.roster }),
+        ...targetTeamBuildDirectionConditions({
+          memberIds: ids,
+          roster: liveWarehouse.roster,
+          developmentTeamDirection: plan.solutionContext?.developmentTeamDirection,
+        }),
       }),
       effectiveEquipmentParameters: undefined,
       accountFactBinding: binding,
@@ -148,6 +152,7 @@ export function currentSavedTeamBuildIntent(
       memberIds: candidate.memberIds,
       roster: warehouse.roster,
       potentialByAgentId: parameters.potentialByAgentId,
+      developmentTeamDirection: plan.solutionContext?.developmentTeamDirection,
     })
     // The calculation route allows retained catalog choices with base skills,
     // independently of the legacy Engine's source/activation candidate set.

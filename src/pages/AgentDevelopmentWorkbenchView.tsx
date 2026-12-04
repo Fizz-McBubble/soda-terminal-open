@@ -19,6 +19,8 @@ import type { Props } from './agentDevelopmentWorkbenchViewState'
 import type { WarehouseAnalysisIntent } from '../features/agentDevelopmentGolden'
 import { developmentWorkbenchFactsFingerprint } from '../application/publicDevelopmentWorkbenchFacts'
 import { runDecisionWorldWorkbenchAnalysis } from './workbenchWarehouseAnalysis'
+import { calculationQueryContractVersion } from '../application/calculationQueryContract'
+import { acceptTeamRoutePresentation } from './publicTeamRoutePresentation'
 export function AgentDevelopmentWorkbenchView({
   agentId,
   accountId,
@@ -385,6 +387,40 @@ export function AgentDevelopmentWorkbenchView({
         }
         onAnalyzeWarehouse={analyzeWarehouse}
         onCancelWarehouseAnalysis={cancelWarehouseAnalysis}
+        onOpenTeamDirection={async ({ memberIds, directionId, owned }) => {
+          if (!owned || !personalClient) throw new Error('暂时无法读取该队伍。')
+          const isCurrent = capturePageScope()
+          const run =
+            decisionWorld.status === 'current' ? decisionWorld.run : await decisionWorld.refresh()
+          if (!isCurrent()) return
+          if (!run || run.input.warehouse.accountId !== accountId)
+            throw new Error('当前账户分析暂不可用。')
+          const route = await personalClient.queryTeamRoutePresentation({
+            contractVersion: calculationQueryContractVersion,
+            kind: 'team_route_presentation',
+            runId: run.runId,
+            candidateId: '',
+            developmentMemberIds: memberIds,
+          })
+          if (!isCurrent()) return
+          const accepted = acceptTeamRoutePresentation(route, {
+            runId: run.runId,
+            accountId,
+            inputFingerprint: run.inputFingerprint,
+            candidateId: route.candidateId,
+          })
+          if (
+            !accepted?.targetCandidateId ||
+            !memberIds.every((id) => accepted.team?.agentIds.includes(id))
+          )
+            throw new Error('该阵容暂未纳入当前仓库配装。')
+          const scope = new URLSearchParams({ from: 'development' })
+          if (directionId) {
+            scope.set('buildAgent', agentId)
+            scope.set('buildDirection', directionId)
+          }
+          navigate(`/loadouts/team/${encodeURIComponent(accepted.candidateId)}?${scope}`)
+        }}
         workbenchComparisonConditions={
           conditionsAvailable ? (
             <DevelopmentComparisonConditions

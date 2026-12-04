@@ -4,6 +4,7 @@ import { resolveTargetTeamBangbooOption } from '../decision/targetTeamSourceBang
 import { admittedTeamBangbooOptions } from '../decision/admittedTeamBangbooOptions'
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
+import { rankBangbooByReviewedTeamOutcome } from '../decision/reviewedBangbooTeamOutcomes'
 
 type Suggestion = NonNullable<TeamLoadoutOverviewItem['bangbooSuggestions']>[number]
 type Stars = 1 | 2 | 3 | 4 | 5
@@ -46,7 +47,7 @@ export function teamOverviewBangbooSuggestions(
   }
   const list =
     baseline && (!stars || previous?.defaultStars === stars)
-      ? baseline
+      ? rankBangbooByReviewedTeamOutcome(memberIds, baseline)
       : admittedTeamBangbooOptions(input).map(summary)
   if (!selectedId) return list
   const ranked = list.find((option) => option.bangbooId === selectedId)

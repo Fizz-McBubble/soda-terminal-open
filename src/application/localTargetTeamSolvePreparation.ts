@@ -42,6 +42,7 @@ export function prepareLocalTargetTeamSolve({
         memberIds: candidate.memberIds,
         bangbooSelection: compatibleBangbooSelection,
         roster: run.input.warehouse.roster,
+        ratedPlayId,
       }),
     })
   // Use the same per-call potential assumptions as the numeric context. Keep
@@ -55,6 +56,7 @@ export function prepareLocalTargetTeamSolve({
     memberIds: candidate.memberIds,
     roster: run.input.warehouse.roster,
     potentialByAgentId: schemeParameters?.potentialByAgentId,
+    developmentTeamDirection: query.developmentTeamDirection,
   })
   const panelInputsByAgent = candidatePanelInputsForScheme(
     run.input.warehouse.roster.agents,

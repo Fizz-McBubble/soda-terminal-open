@@ -4,7 +4,10 @@ import {
 } from '../calculation/reviewedEventConditionDeclarations32'
 import { saveAccountPlanningDraft, type PlanningDraftInput } from '../accounts/planningDrafts'
 import type { AccountPlanningDraft } from '../accounts/types'
-import { ratedTeamPlayIdPattern, savedTeamRatedPlayId } from '../accounts/savedTeamRatingPlayIdentity'
+import {
+  ratedTeamPlayIdPattern,
+  savedTeamRatedPlayId,
+} from '../accounts/savedTeamRatingPlayIdentity'
 import { verifyRemainingBoxReservationInTransaction } from '../application/remainingBox'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import { contentHash } from '../application/contentHash'
@@ -164,10 +167,12 @@ export async function persistPlanEditorDraft({
       ? luminizeSnapshot.snapshot
       : draft.solutionContext?.declaredLuminizeSettlement32
   const prior = approved ?? draft
-  const previousPlayId = prior.solutionContext?.sourceCandidateId === targetTeamFit?.candidateId &&
+  const previousPlayId =
+    prior.solutionContext?.sourceCandidateId === targetTeamFit?.candidateId &&
     prior.solutionContext?.gameVersion === publicVersionIdentity.gameVersion &&
     [...prior.selection.agentIds].sort().join('|') === [...(team?.agentIds ?? [])].sort().join('|')
-    ? savedTeamRatedPlayId(prior) : null
+      ? savedTeamRatedPlayId(prior)
+      : null
   const savedPlayId = ratedTeamPlayId ?? previousPlayId
   const input: PlanningDraftInput = {
     ...draft,
@@ -206,8 +211,14 @@ export async function persistPlanEditorDraft({
               profiles.map((profile) => [profile.id, profile.packageVersion]),
             ),
             exactVariantKey: exactVariantKey!,
-            ...(savedPlayId && ratedTeamPlayIdPattern.test(savedPlayId) && !teamExecutionSnapshot?.authorComparisonMembership
-              ? { ratedTeamPlayId: savedPlayId } : {}),
+            ...(targetTeamFit.developmentTeamDirection
+              ? { developmentTeamDirection: targetTeamFit.developmentTeamDirection }
+              : {}),
+            ...(savedPlayId &&
+            ratedTeamPlayIdPattern.test(savedPlayId) &&
+            !teamExecutionSnapshot?.authorComparisonMembership
+              ? { ratedTeamPlayId: savedPlayId }
+              : {}),
             eventConditionDeclarationsByAgentId: declarations,
             eventConditionDeclarationsIdentity: declarationIdentity,
             ...(savedScenarioSelection ? { scenarioSelection: savedScenarioSelection } : {}),

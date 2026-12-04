@@ -1,0 +1,121 @@
+{
+  "gameVersion": "3.4",
+  "horizonSeconds": 180,
+  "proofSha256": "c00c754b8393d95fcfb8ed7f5a7d23bdecd57f0de7ac4ed7e08769318c42e88c",
+  "priorProofSha256": "bcf08066ac5034b9dd8e43d2b9f4b421a584d859026b64e3f7d37912b8f761eb",
+  "entries": [
+    {
+      "members": "agent-rina|agent-robin|agent-sunbringer",
+      "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
+      "evidence": "6442da5cf7381b9187c120ffefc7b642ba4de7c33a8effef644fa5e753d504a6",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-sleepwalkerboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 3.191102787450295,
+              "max": 3.191102787450295
+            },
+            {
+              "def": 1000,
+              "min": 3.1358872302628127,
+              "max": 3.1358872302628127
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-pom-pom",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.0007772595566613028,
+              "max": -0.0007772595566613028
+            },
+            {
+              "def": 1000,
+              "min": -0.05215713872098737,
+              "max": -0.05215713872098737
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-exploreboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.008883866930708972,
+              "max": 0
+            },
+            {
+              "def": 1000,
+              "min": -0.008467724113847552,
+              "max": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-robin|agent-roxy|agent-sunbringer",
+      "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
+      "evidence": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee",
+      "fitBoundary": "独立固定配装与出招，无招架、无连携",
+      "options": [
+        {
+          "bangbooId": "bangboo-sleepwalkerboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.6647014428456064,
+              "max": 1.6647014428456064
+            },
+            {
+              "def": 1000,
+              "min": 1.641365997099764,
+              "max": 1.641365997099764
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-pom-pom",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.5444665078893074,
+              "max": -0.5444665078893074
+            },
+            {
+              "def": 1000,
+              "min": -0.5741048508320912,
+              "max": -0.5741048508320912
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-sumoboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": -3.4514928118931643,
+              "max": -0.7306800860356066
+            },
+            {
+              "def": 1000,
+              "min": -3.459678448272996,
+              "max": -0.7376246490321647
+            }
+          ]
+        }
+      ],
+      "fixedComparisonScoreEvidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe"
+    }
+  ]
+}

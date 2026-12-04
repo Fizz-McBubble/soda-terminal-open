@@ -6,10 +6,10 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "283b40f8ccf952c55995b2b96fb7631df9cf7ce7f2d331e37a2bb43230478525",
-  "ratingSourceHash": "712788725911d526a7b1997e82729f9ff956bb0bf746af94ea4bdcefcc4e1ad8",
+  "algorithmSourceHash": "72458a75a7e8735b7c392b6d754daa5518f67da44623afea88ce612d5fbdc219",
+  "ratingSourceHash": "a0a1bdf2d0b39da84654f7ea7a07928bd38d20d7b0f0ae1172041a00d343fa41",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-8a8128bc",
+  "catalogHash": "fnv1a-2049d348",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -18296,20 +18296,20 @@
     {
       "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
       "members": "agent-robin|agent-roxy|agent-sunbringer",
-      "evidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe",
+      "evidence": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee",
       "ratingBasis": "standardized_theory",
-      "score": 82,
+      "score": 83,
       "band": "A+",
-      "group": 18483587
+      "group": 17006101
     },
     {
       "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
       "members": "agent-robin|agent-sunbringer|agent-trigger",
-      "evidence": "728d617a31f5d4ba4a9ff9ba678330749e56de9fdfdf104d955e55bf7a0037ed",
+      "evidence": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b",
       "ratingBasis": "standardized_theory",
-      "score": 86,
+      "score": 87,
       "band": "A+",
-      "group": 13507546
+      "group": 12651188
     },
     {
       "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
@@ -23997,24 +23997,24 @@
       },
       {
         "playId": "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9",
-        "evidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe",
-        "checkedInputSha256": "a4a540f09cefbafdd7842ea41bf2f4fca6bd339844bd4c7345fc3e9990d0b26f",
+        "evidence": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee",
+        "checkedInputSha256": "5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee",
         "operationSelectionSha256": "4fbdf94d5c66d90dbb8bfa3b5eb4b81df0b506cc1b641ba4561a891276b6499f",
         "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
-        "physicalBuildSha256": "135bfa848b4b5ce9945d92afadcf4c77d0d0701d7f3ca89a0056116ca3623e36",
-        "fixedActionSha256": "29f961d6d3074fc0d96980c19d2fe9ba54964918094fed91c8d185c85dbc3605",
-        "settlementSha256": "f62e87b274d3aea5be02c3e3b33d6158c250bad91a4c9438e1505ef64af2df49",
+        "physicalBuildSha256": "929659dbaf53d8e3515c2728c62671f3e4bdf1ba82dda6fe928a7596f83ab9cc",
+        "fixedActionSha256": "cb7db80198d2ef7a9cf388f9f8d219853bf5f8584f013c11ee0d905fb1517236",
+        "settlementSha256": "79de2af0c34bf1b3b500590510ec4f9f6a1d0aa3d755fcec3f05f694daf12d70",
         "operatingRange": null
       },
       {
         "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
-        "evidence": "728d617a31f5d4ba4a9ff9ba678330749e56de9fdfdf104d955e55bf7a0037ed",
-        "checkedInputSha256": "709ce3d99c1e696d49916458fdb6ac28073ba257d89f2d7cf377e4b8abe4365f",
+        "evidence": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b",
+        "checkedInputSha256": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b",
         "operationSelectionSha256": "95184f0c029742deea0285ab0e2746e2050595a32ae87a6cfc0e5d938bf98160",
         "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
-        "physicalBuildSha256": "6fe4ff92f8cf9b0f63bbedfe9d33ff9384f6f5c4a67ec039e78c471122a9cb21",
-        "fixedActionSha256": "a04e5945b3c7c866c41757ecfe4d802812d5bf7c43c9b9f3f96a76f06a280626",
-        "settlementSha256": "728402811c679bdcc073ebef556b84b8ac40a024036fa189b6b9acf9bfe3996b",
+        "physicalBuildSha256": "67f1ed688292b7af661ba6d74b0cdfca840119953d95f8dc18b8a9c6a05f6209",
+        "fixedActionSha256": "b8200518040bf4aadd78752eaf25147a2befd9ef95ed14a5ff5565ddd1bec792",
+        "settlementSha256": "b7d0124b4041eb9f6cf84385d6602318ae56c9372010f68a74f71ae4079f2718",
         "operatingRange": null
       },
       {

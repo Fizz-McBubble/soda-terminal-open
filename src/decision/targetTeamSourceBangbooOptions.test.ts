@@ -3,6 +3,7 @@ import { getCurrentBangbooContractRequirements } from '../calculation/currentBan
 import { describe, expect, it } from 'vitest'
 import { currentBangbooDirectory } from '../assault/catalog'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
+import { rankBangbooByReviewedTeamOutcome } from './reviewedBangbooTeamOutcomes'
 import {
   targetTeamBangbooOptions,
   resolveTargetTeamBangbooOption,
@@ -12,6 +13,31 @@ import {
 } from './targetTeamSourceBangbooOptions'
 
 describe('targetTeamSourceBangbooOptions recommendation shortlist and policies', () => {
+  it('uses matching dual-field outcomes without ranking unmeasured star variants', () => {
+    const members = ['agent-robin', 'agent-roxy', 'agent-sunbringer']
+    const option = (bangbooId: string, defaultStars: number) => ({
+      bangbooId,
+      defaultStars,
+      activationStatus: 'active',
+    })
+    const sumo = option('bangboo-sumoboo', 5)
+    const pom = option('bangboo-pom-pom', 5)
+    const dreamwalker = option('bangboo-sleepwalkerboo', 1)
+    expect(rankBangbooByReviewedTeamOutcome(members, [sumo, pom, dreamwalker])).toEqual([
+      dreamwalker,
+      pom,
+      sumo,
+    ])
+    expect(
+      rankBangbooByReviewedTeamOutcome(members, [sumo, { ...pom, defaultStars: 4 }, dreamwalker]),
+    ).toEqual([dreamwalker, { ...pom, defaultStars: 4 }, sumo])
+    expect(
+      rankBangbooByReviewedTeamOutcome(
+        ['agent-robin', 'agent-rina', 'agent-sunbringer'],
+        [sumo, pom],
+      ),
+    ).toEqual([sumo, pom])
+  })
   it('smoke: supports Phoenix composition without inventing events or restricting unranked exploration', () => {
     const memberIds = ['agent-phoenix', 'agent-velina', 'agent-remielle']
     const options = targetTeamBangbooOptions({ memberIds })

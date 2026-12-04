@@ -12,6 +12,7 @@ import { lookupGraduatedScoreForSelection } from '../decision/teamGenericRanking
 import { hasGraduatedTeamScores } from '../decision/graduatedTeamScoreIndex'
 import { canonicalTeamPlayIdentity } from '../domain/teamPlayMechanismContract'
 import { resolveTargetTeamFitEntry } from './teamTargetFitEntry'
+import { authorityConsumerRecommendations } from '../application/authorityConsumerRecommendations'
 import {
   teamRoutePresentationContract,
   type TeamRoutePresentation,
@@ -20,7 +21,26 @@ import {
 export function projectPrivateTeamRoute(
   run: AccountDecisionRun,
   candidateId: string,
+  developmentMemberIds?: readonly [string, string, string],
 ): TeamRoutePresentation {
+  if (developmentMemberIds) {
+    const owned = new Set(
+      run.input.warehouse.roster.agents
+        .filter((agent) => agent.owned)
+        .map((agent) => agent.agentId),
+    )
+    if (
+      developmentMemberIds.length !== 3 ||
+      new Set(developmentMemberIds).size !== 3 ||
+      !developmentMemberIds.every((id) => owned.has(id))
+    )
+      throw new Error('请先登记阵容中的三名代理人。')
+    const candidate = authorityConsumerRecommendations(run.snapshot.decisionAuthority).find((row) =>
+      developmentMemberIds.every((id) => row.memberIds.includes(id)),
+    )
+    if (!candidate) throw new Error('该阵容暂未纳入当前仓库配装，可继续查看配装建议。')
+    candidateId = candidate.candidateId
+  }
   const entry = resolveTargetTeamFitEntry(run.snapshot, candidateId, run.input.warehouse)
   const team = entry.team
   const ratingCandidate =

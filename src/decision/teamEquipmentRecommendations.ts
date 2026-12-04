@@ -11,6 +11,7 @@ import {
 } from './targetTeamSourceBangbooOptions'
 import { describeBangbooTeamFit } from './bangbooTeamFit'
 import { describeBangbooConditions } from './bangbooConditionPresentation'
+import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
 
 const bangbooById = new Map(currentBangbooDirectory.map((bangboo) => [bangboo.id, bangboo]))
 
@@ -51,11 +52,16 @@ export function projectTeamEquipmentRecommendations(input: {
   bangbooSelection: BangbooSelection
   roster: AccountRoster
   includeReviewedSourceOptions?: boolean
+  ratedPlayId?: string | null
 }) {
+  const reference = findReviewedTeamLoadoutReference(input.memberIds, input.ratedPlayId)
+  const referenceEngines: Readonly<Record<string, string | undefined>> | undefined =
+    reference?.engines
   const wEngines = input.memberIds.map((agentId) => {
     const resolution = resolveWEngine({
       agent: input.roster.agents.find((agent) => agent.agentId === agentId),
       legacyWEngines: input.roster.wEngines,
+      teamReferenceWEngineId: referenceEngines?.[agentId],
     })
     return {
       agentId,

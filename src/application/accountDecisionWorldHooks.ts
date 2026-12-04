@@ -117,6 +117,7 @@ export function useTargetTeamWarehouseFitCalculation() {
       standardReference32?: import('./targetTeamStandardReference32').TargetTeamStandardReferenceRequest32,
       savedPlanReplay?: import('./calculationQueryContract').TargetTeamWarehouseFitQuery['savedPlanReplay'],
       signal?: AbortSignal,
+      developmentTeamDirection?: import('./calculationQueryContract').TargetTeamWarehouseFitQuery['developmentTeamDirection'],
     ): Promise<TargetTeamWarehouseFitQueryResult> => {
       if (!client) throw new Error('Calculation/Query client is unavailable.')
       return client.calculateTargetTeamWarehouseFit(
@@ -131,6 +132,7 @@ export function useTargetTeamWarehouseFitCalculation() {
           declaredEventComparison32,
           standardReference32,
           savedPlanReplay,
+          developmentTeamDirection,
         },
         signal ? { signal } : undefined,
       )

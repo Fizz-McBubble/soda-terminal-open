@@ -60,7 +60,7 @@ export function resolveBangbooAdditionalUtilityCapacities(input: {
   })
   const ordinaryRecipients = input.memberIds.filter((id) => {
     const identity = getCurrentAgentEventContract(id)?.identity
-    return identity && identity.specialty !== 'rupture'
+    return identity && !['rupture', 'armorer'].includes(identity.specialty)
   })
   const source = {
     url: item.source.url,

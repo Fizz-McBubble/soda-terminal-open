@@ -81,6 +81,8 @@ function OptimizerFlowWorkspace() {
   const teamKey = isTeamDetail
     ? decodeURIComponent(location.pathname.slice('/loadouts/team/'.length).split('/')[0] ?? '')
     : null
+  const recoverTeamKey =
+    new URLSearchParams(location.search).get('from') === 'development' ? null : teamKey
   const sessionFromMemory =
     isTeamDetail &&
     accountSummary &&
@@ -107,7 +109,7 @@ function OptimizerFlowWorkspace() {
   const eagerRestoredSession = useMemo(() => {
     if (!canRestoreCurrentRun || !currentDecisionWorld || !accountSummary?.accountId) return null
     if (!sessionFromMemory)
-      return restoreCurrentTeamAnalysisSession(accountSummary, currentDecisionWorld, teamKey)
+      return restoreCurrentTeamAnalysisSession(accountSummary, currentDecisionWorld, recoverTeamKey)
     if (!memoryCanRebind) return null
     const sourceId = sessionFromMemory.result.sourceRunId ?? sessionFromMemory.result.analysisRunId
     const overview =
@@ -128,7 +130,7 @@ function OptimizerFlowWorkspace() {
     currentDecisionWorld,
     memoryCanRebind,
     sessionFromMemory,
-    teamKey,
+    recoverTeamKey,
   ])
   const recoveryKey =
     (!sessionFromMemory || memoryCanRebind) &&
@@ -164,7 +166,7 @@ function OptimizerFlowWorkspace() {
             : restoreCurrentTeamAnalysisSession(
                 accountSummary,
                 currentDecisionWorld,
-                teamKey,
+                recoverTeamKey,
                 overviewModel,
               )
         setAsyncRecovery({ key: recoveryKey, session: restored })
@@ -181,6 +183,7 @@ function OptimizerFlowWorkspace() {
     currentDecisionWorld,
     recoveryKey,
     sessionFromMemory,
+    recoverTeamKey,
     teamKey,
   ])
   const asyncRestoredSession = asyncRecovery?.key === recoveryKey ? asyncRecovery.session : null

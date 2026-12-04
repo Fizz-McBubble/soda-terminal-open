@@ -44,6 +44,7 @@ export function resolvePlayerConfirmedTargetTeamQuery(
     runId: query.runId,
     candidateId: query.candidateId,
     equipmentParameters,
+    developmentTeamDirection: query.developmentTeamDirection,
     scenarioSelection: query.scenarioSelection,
     eventConditionDeclarationsByAgentId: query.eventConditionDeclarationsByAgentId,
     declaredEventComparison32: query.declaredEventComparison32,
