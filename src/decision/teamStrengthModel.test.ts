@@ -19,7 +19,7 @@ import {
 import { predictStrengthRegression } from './teamStrengthRegression'
 import { teamRecommendationScore } from './teamRecommendationScore'
 import { constrainTeamStrengthScore } from './teamStrengthModelScore'
-import { currentScopeManifest, currentScopeManifest32 } from '../gameDataPacks/currentScopeManifest'
+import { currentScopeManifest, currentScopeManifest33 } from '../gameDataPacks/currentScopeManifest'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
 
 // Run diagnostic arithmetic and error handling with a compatible isolated model.
@@ -102,7 +102,7 @@ function evaluate(
 
 describe('team strength model diagnostics', () => {
   it('keeps isolated diagnostics within the reviewed legacy cohort', () => {
-    const released = currentScopeManifest32.entries
+    const released = currentScopeManifest33.entries
       .filter(
         (entry) =>
           entry.domain === 'agent' && entry.releaseState === 'released' && entry.accountOwnable,

@@ -1207,7 +1207,7 @@
     "src/decision/teamStrengthMechanicInputs.ts": "2b80d29870387c6d818e5831a9bb177d6bc9e300ec50d7100d3bec274572a71e",
     "src/decision/teamStrengthMemberFacts.ts": "f7531b32bf69b4e9fe52c8f06c70f61117d6ac53573f0036454201d90da1094d",
     "src/decision/teamStrengthModel.freshness.test.ts": "ab297b3e427e9988e4e28ae070fad71217aa5ace52330fbd157ef85768cd2ef5",
-    "src/decision/teamStrengthModel.test.ts": "f546f1dcfc659c80a7a7e6d3fc06bacd396f6230c71892d56bdc2de56a61659d",
+    "src/decision/teamStrengthModel.test.ts": "893bed2858557d8590371bb62ed5fb1a0347c3f12c5358279af3827a830cc23f",
     "src/decision/teamStrengthModel.ts": "167546c7bf8c57f24ea1e00e056dfed5c15d67cca1460490534e5365d2fde419",
     "src/decision/teamStrengthModelScore.ts": "e7f18024ca8174d24715727f4a2db1818f0d7f927281410221caffe25043107b",
     "src/decision/teamStrengthNumericError.ts": "2593270404e5c8c49dd8973d42429ec2279a9acef467d477c296adb11ec34f75",
