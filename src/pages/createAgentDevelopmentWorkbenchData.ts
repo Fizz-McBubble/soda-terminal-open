@@ -46,6 +46,13 @@ type DisplaySnapshot = CandidateSnapshot | PersonalDevelopmentCandidatesResult
 type Candidate = DisplaySnapshot['candidates'][number]
 type CandidateLoadout = Candidate['loadouts'][number]
 
+const reviewedTeamDiscComparisons: Readonly<Record<string, string>> = {
+  'miyoushe-79904588-sunbringer-robin-rina-penetration':
+    '同副词条投入的双场模拟中，低防御场星之碑略优，高防御场穿透套略优。',
+  'miyoushe-79908448-roxy-robin-sunbringer-bloodwing':
+    '同副词条投入和出招顺序的双场模拟中，赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
+}
+
 function uniquePlayerConditionTexts(values: readonly string[]) {
   const seen = new Set<string>()
   return playerConditionLines(values).flatMap((line) => {
@@ -237,7 +244,14 @@ export function createAgentDevelopmentWorkbenchData({
           sourceUrl: matched.source.url,
           guide: {
             sets,
-            directionNote: matched.boundary,
+            directionNote: [
+              matched.boundary,
+              matched.source.targetVersion === '3.4'
+                ? reviewedTeamDiscComparisons[matched.id]
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' '),
             mainStats: (['4', '5', '6'] as const).flatMap((slot) => {
               const stats = getCandidateStatLabels(constraint.mainStats[slot] ?? [], '主词条')
               return stats.length ? [{ slot: `${slot}号位`, value: stats.join(' / ') }] : []

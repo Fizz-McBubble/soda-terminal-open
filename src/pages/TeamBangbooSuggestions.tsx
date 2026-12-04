@@ -2,7 +2,7 @@ import { VisualEntityImage } from '../components/VisualEntityImage'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
-import { formatBangbooCardDisplay } from './teamBangbooPresentation'
+import { formatBangbooCardDisplay, reviewedBangbooTeamComparison } from './teamBangbooPresentation'
 import { describeBangbooConditions } from '../decision/bangbooConditionPresentation'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import {
@@ -84,6 +84,7 @@ export function TeamBangbooSuggestions({
             memberIds && baseSkillLevel !== null
               ? describeBangbooConditions({ memberIds, bangbooId, stars: explanationStars })
               : null
+          const comparison = reviewedBangbooTeamComparison(memberIds, bangbooId, explanationStars)
           const display = formatBangbooCardDisplay({
             ...option,
             activationStatus: details?.activationStatus ?? option.activationStatus,
@@ -165,7 +166,8 @@ export function TeamBangbooSuggestions({
                   className="f5v-box-team-bangboo-explanation"
                   variant="button"
                 >
-                  <p>推荐依据 · {evidence}。整队收益需结合实际输出与触发覆盖验证。</p>
+                  <p>推荐依据 · {evidence}。</p>
+                  {comparison && <p>{comparison}</p>}
                   {baseSkillLevel !== null ? (
                     <p>
                       比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}星 · 主动与连携 Lv.

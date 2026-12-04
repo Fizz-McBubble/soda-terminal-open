@@ -11,6 +11,40 @@
   },
   "rows": [
     {
+      "playId": "sha256:c27bfedcab977b70bbf0b5fe784ad86de6e11c3e93d98a281d39ff8c19762818",
+      "memberIds": [
+        "agent-evelyn",
+        "agent-ju-fufu",
+        "agent-lighter"
+      ],
+      "primaryAgentId": "agent-evelyn",
+      "condition": "伊芙琳1影、橘福福2影满潜、莱特2影，三人专属音擎1阶。",
+      "opening": "橘福福普攻至第四段。莱特接四段普攻和强化特殊技，随后交给伊芙琳。",
+      "loop": "莱特士气满时，切入先接快速支援，再打完爆发普攻。橘福福在后台攒威风并触发虎釜，伊芙琳持续用普攻和强化特殊技积攒燎索。",
+      "burst": "伊芙琳攒满3点燎索后打出自带连携。本次180秒轮转打出了10次燎索连携，敌人进入失衡3次。",
+      "evidence": {
+        "axisSha256": "07c67bb8e5c429a02ab1ae7c70aafed2ef5d172e753383fb05b8d3ee0438f2cc",
+        "policySha256": "056f2087ac77678df881076d40f0b97df33843c05da8501f04ca7c62df5a779a"
+      }
+    },
+    {
+      "playId": "sha256:5679135dde38287059c86ca9297a9de2920f2b24e64198546f67304ba74c860a",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "三人均为2影、专属音擎1阶。薇薇安按满潜评级。",
+      "opening": "薇薇安四段普攻后接悬停，柚叶接普攻。薇薇安有能量时用强化特殊技，再交给星见雅。",
+      "loop": "薇薇安补羽并让柚叶续增益，星见雅攒足6点落霜后打满蓄霜月，交替施加霜烈和以太异常。",
+      "burst": "本次180秒轮转接了2次自然连携，放出6次终结技。满潜额外羽弹随薇薇安的触发结算。",
+      "evidence": {
+        "axisSha256": "0ae596ba2c3f312a8493598dd51a08bb8adf5123e91abc0349cd3c321096f9f2",
+        "policySha256": "9e9eb2f605392c4876fa696a5173972fc0294f250e1e8aa3dc666824bc423030"
+      }
+    },
+    {
       "playId": "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e",
       "memberIds": [
         "agent-koleda",
@@ -38,7 +72,7 @@
       "condition": "挽昼与知更鸟均为0影，丽娜1影满潜，三人专属音擎1阶。挽昼五号位火伤。",
       "opening": "知更鸟开终结后，丽娜连用两次普通特殊技派出人偶，挽昼接强化特殊技进场。",
       "loop": "挽昼用招架支援和支援突击推进失衡，丽娜补人偶覆盖挽昼的爆发。",
-      "burst": "本次180秒轮转有2次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
+      "burst": "本次180秒轮转有2次自然失衡。挽昼按愿火和喧响储备交分段终结。",
       "evidence": {
         "axisSha256": "f26e3046c7d306f536816a94779da2e992826913a5df2c7cacf3dba0a2ceae00",
         "policySha256": "ae6607de9a44bd9a440301668307ed604b5907dd75b40af09c2a11a21a690901"
@@ -52,7 +86,7 @@
         "agent-sunbringer"
       ],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "挽昼与知更鸟均为0影，洛克茜1影，三人专属音擎1阶。洛克茜穿星声四件和月光两件。",
+      "condition": "挽昼与知更鸟均为0影，洛克茜1影，三人专属音擎1阶。洛克茜穿静听嘉音四件和月光骑士颂两件。",
       "opening": "知更鸟开终结后转入幕后。洛克茜有能量时启动自旋，退出自旋后接敬请安息。",
       "loop": "洛克茜补失衡，挽昼接过站场并储备愿火。",
       "burst": "本次180秒轮转有2次自然失衡。挽昼在失衡窗口交连携和可支付的分段终结。",
@@ -80,7 +114,11 @@
     },
     {
       "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
-      "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
+      "memberIds": [
+        "agent-norma",
+        "agent-robin",
+        "agent-sunbringer"
+      ],
       "primaryAgentId": "agent-sunbringer",
       "opening": "挽昼放在诺姆前一位。诺姆用「嗯呢弹幕」起手，接四段「工程保险」攒膛温。",
       "handoff": "预热膛温达到 80% 时，让「帽子把戏」命中，接挽昼的连携「以挽昼之名」。知更鸟随后开「星辰协奏曲」，用「万籁与我同歌」转入后台。",
@@ -94,7 +132,11 @@
     },
     {
       "playId": "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9",
-      "memberIds": ["agent-claret", "agent-robin", "agent-roxy"],
+      "memberIds": [
+        "agent-claret",
+        "agent-robin",
+        "agent-roxy"
+      ],
       "primaryAgentId": "agent-claret",
       "opening": "知更鸟有 3,000 喧响时开「星辰协奏曲」，为克拉蕾补 20 锐能，再用「万籁与我同歌」转入后台。",
       "handoff": "洛克茜长按「小心风寒」，退出自旋时接「敬请安息」。风眼与风能合计至少 3 个时会自动接「恕不远送」。打完这一段再切克拉蕾。",
@@ -108,7 +150,11 @@
     },
     {
       "playId": "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257",
-      "memberIds": ["agent-ju-fufu", "agent-robin", "agent-sunbringer"],
+      "memberIds": [
+        "agent-ju-fufu",
+        "agent-robin",
+        "agent-sunbringer"
+      ],
       "primaryAgentId": "agent-sunbringer",
       "opening": "知更鸟有 3,000 喧响时，用「星辰协奏曲」接「万籁与我同歌」。二影满潜橘福福以 60 能量开场，打完四段「燎身爪」再接「下山猛虎」。",
       "handoff": "切挽昼开「焚夜·曦生」接「斩棘」。敌人出现可招架的重击时，用「坚守之誓」接「不灭热忱」。",
@@ -122,7 +168,11 @@
     },
     {
       "playId": "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba",
-      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
+      "memberIds": [
+        "agent-evelyn",
+        "agent-ju-fufu",
+        "agent-norma"
+      ],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为伊芙琳1影、橘福福2影潜能0、诺姆1影，三人均精1专武。",
       "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
@@ -136,7 +186,11 @@
     },
     {
       "playId": "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70",
-      "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-norma"],
+      "memberIds": [
+        "agent-evelyn",
+        "agent-ju-fufu",
+        "agent-norma"
+      ],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为伊芙琳1影、橘福福2影满潜、诺姆1影，三人均精1专武。",
       "opening": "橘福福用四段「燎身爪」起手，再换诺姆打四段「工程保险」攒膛温。",
@@ -150,7 +204,11 @@
     },
     {
       "playId": "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46",
-      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
+      "memberIds": [
+        "agent-promeia",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
       "primaryAgentId": "agent-promeia",
       "condition": "评级配装为普罗米娅1影、薇薇安2影潜能0、柚叶2影，三人均精1专武。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
@@ -164,7 +222,11 @@
     },
     {
       "playId": "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355",
-      "memberIds": ["agent-promeia", "agent-vivian", "agent-yuzuha"],
+      "memberIds": [
+        "agent-promeia",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
       "primaryAgentId": "agent-promeia",
       "condition": "评级配装为普罗米娅1影、薇薇安2影满潜、柚叶2影，三人均精1专武。这条轴靠「落羽生花」叠至三层。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，再换柚叶打普攻，随后让普罗米娅站场。",
@@ -178,7 +240,11 @@
     },
     {
       "playId": "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df",
-      "memberIds": ["agent-jane", "agent-vivian", "agent-yuzuha"],
+      "memberIds": [
+        "agent-jane",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
       "primaryAgentId": "agent-jane",
       "condition": "简2影满潜、薇薇安2影满潜、柚叶2影，三人专属音擎1阶。",
       "opening": "薇薇安四段普攻接「悬落」准备护羽，切柚叶打完普攻，再用薇薇安「堇花悼亡」触发落羽。",
@@ -193,7 +259,11 @@
     },
     {
       "playId": "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa",
-      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "memberIds": [
+        "agent-astra",
+        "agent-evelyn",
+        "agent-ju-fufu"
+      ],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影潜能0，三人均精1专武。",
       "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
@@ -208,7 +278,11 @@
     },
     {
       "playId": "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5",
-      "memberIds": ["agent-astra", "agent-evelyn", "agent-ju-fufu"],
+      "memberIds": [
+        "agent-astra",
+        "agent-evelyn",
+        "agent-ju-fufu"
+      ],
       "primaryAgentId": "agent-evelyn",
       "condition": "评级配装为耀嘉音1影、伊芙琳1影、橘福福2影满潜，三人均精1专武。",
       "opening": "耀嘉音先用特殊技开始演奏，伊芙琳接快速支援「锋刃」入场，打完五段普攻。",
@@ -221,73 +295,1739 @@
         "draftSha256": "d81834ccda3818048beb797bc2d8b08b91411d50fde0c0a91552d372d8bce9e6"
       }
     },
-      {
-        "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81",
-        "memberIds": [
-          "agent-dialyn",
-          "agent-ju-fufu",
-          "agent-norma"
-        ],
-        "primaryAgentId": "agent-norma",
-        "condition": "诺姆1影、琉音2影、橘福福2影满潜，三人专属音擎1阶。",
-        "opening": "琉音普攻打到第四段，切诺姆接强化特殊技。",
-        "loop": "诺姆收回礼帽后再接下一轮，琉音的免费终结技按实际触发兑现，橘福福在后台积累失衡。",
-        "burst": "本次轮转中收回7次礼帽，兑现3次琉音免费终结技，接6次自然连携。",
-        "evidence": {
-          "axisSha256": "c681456e03b88bebb840c8c25707cdeb6a35ae32777c88f8eb9fca3e829c6dff",
-          "policySha256": "47e3bf16e8e5c80c908e8f59b4511a29bd911b20c41e7542718c00b3b3165a5c"
-        }
-      },
-      {
-        "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6",
-        "memberIds": [
-          "agent-ju-fufu",
-          "agent-severian",
-          "agent-sunna"
-        ],
-        "primaryAgentId": "agent-severian",
-        "condition": "赛维里安1影、千夏1影、橘福福2影满潜，三人专属音擎1阶。",
-        "opening": "橘福福普攻打到第四段，切千夏接普通攻击，赛维里安随后接手输出。",
-        "loop": "千夏的强化特殊技按既有泡泡糖状态衔接，赛维里安保留有资源的强化特殊技，橘福福在后台继续积累失衡。",
-        "burst": "等敌人实际进入失衡再接连携。本次轮转有3次失衡、7次自然连携。",
-        "evidence": {
-          "axisSha256": "88366ee958a61006514f66fdb77fb98d8f1ce21a492e91a26ebd1fa4d2a8e914",
-          "policySha256": "c1d90db42f3296f5e56552cd56ea4ffb5368a3fda68f49be2a165f853252d413"
-        }
-      },
-      {
-        "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
-        "memberIds": [
-          "agent-miyabi",
-          "agent-remielle",
-          "agent-velina"
-        ],
-        "primaryAgentId": "agent-miyabi",
-        "condition": "雅2影、蕾米埃尔·丹2影、维琳娜1影，三人专属音擎1阶。雅用折枝剑歌4件、极地重金属2件，4号异常精通、5号冰伤、6号异常掌控。48次副词条中分配14次暴击率、12次暴击伤害、6次攻击力百分比、4次异常精通，其余各2次。",
-        "opening": "按蕾米埃尔·丹、星见雅、维琳娜的顺序组队。丹从60能量开局，用普通攻击起手，雅2影入场持有6点落霜。",
-        "loop": "雅攒满6点落霜再打满蓄霜月，打完切队友继续施加异常。",
-        "burst": "本次轮转打出7次满蓄，2次失衡期间共接3次自然连携。",
-        "evidence": {
-          "axisSha256": "30885f399411dbdbbe9b356de3cc4d8acdb7ed82f0731fc1c481853a11e92f4a",
-          "policySha256": "4eaa2ac29f4b5e6c8e0c1da23f20661fef23c50f6e962644d3eb9c4e5e2f6fdc"
-        }
-      },
-      {
-        "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
-        "memberIds": [
-          "agent-dialyn",
-          "agent-lucia",
-          "agent-yixuan"
-        ],
-        "primaryAgentId": "agent-yixuan",
-        "condition": "仪玄、琉音和卢西娅均2影、专属音擎1阶。仪玄用云岿如我4件、啄木鸟电音2件，4号暴击伤害、5号以太伤、6号生命值。48次副词条中分配14次暴击率、14次暴击伤害、6次生命值百分比，其余各2次。",
-        "opening": "仪玄以120点术法值施放符法千重，玄墨极阵接青溟震击。",
-        "loop": "墨烬影消起段至少需要60点闪能，发动消耗20点。凝云术再花40点，留足蓄力时间。",
-        "burst": "凝云术收束段无需再次消耗闪能，回到仪玄继续输出。",
-        "evidence": {
-          "axisSha256": "44f3f54f6e2bb009177d0fc10570fa7ab935b33a812391362475c035ca1d683b",
-          "policySha256": "4eaa2ac29f4b5e6c8e0c1da23f20661fef23c50f6e962644d3eb9c4e5e2f6fdc"
-        }
+    {
+      "playId": "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-ju-fufu",
+        "agent-norma"
+      ],
+      "primaryAgentId": "agent-norma",
+      "condition": "诺姆1影、琉音2影、橘福福2影满潜，三人专属音擎1阶。",
+      "opening": "琉音普攻打到第四段，切诺姆接强化特殊技。",
+      "loop": "诺姆收回礼帽后再接下一轮，琉音的免费终结技按实际触发兑现，橘福福在后台积累失衡。",
+      "burst": "本次轮转中收回7次礼帽，兑现3次琉音免费终结技，接6次自然连携。",
+      "evidence": {
+        "axisSha256": "c681456e03b88bebb840c8c25707cdeb6a35ae32777c88f8eb9fca3e829c6dff",
+        "policySha256": "47e3bf16e8e5c80c908e8f59b4511a29bd911b20c41e7542718c00b3b3165a5c"
       }
+    },
+    {
+      "playId": "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6",
+      "memberIds": [
+        "agent-ju-fufu",
+        "agent-severian",
+        "agent-sunna"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "赛维里安1影、千夏1影、橘福福2影满潜，三人专属音擎1阶。",
+      "opening": "橘福福普攻打到第四段，切千夏接普通攻击，赛维里安随后接手输出。",
+      "loop": "千夏的强化特殊技按既有泡泡糖状态衔接，赛维里安保留有资源的强化特殊技，橘福福在后台继续积累失衡。",
+      "burst": "等敌人实际进入失衡再接连携。本次轮转有3次失衡、7次自然连携。",
+      "evidence": {
+        "axisSha256": "88366ee958a61006514f66fdb77fb98d8f1ce21a492e91a26ebd1fa4d2a8e914",
+        "policySha256": "c1d90db42f3296f5e56552cd56ea4ffb5368a3fda68f49be2a165f853252d413"
+      }
+    },
+    {
+      "playId": "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "雅2影、蕾米埃尔·丹2影、维琳娜1影，三人专属音擎1阶。雅用折枝剑歌4件、极地重金属2件，4号异常精通、5号冰伤、6号异常掌控。48次副词条中分配14次暴击率、12次暴击伤害、6次攻击力百分比、4次异常精通，其余各2次。",
+      "opening": "按蕾米埃尔·丹、星见雅、维琳娜的顺序组队。丹从60能量开局，用普通攻击起手，雅2影入场持有6点落霜。",
+      "loop": "雅攒满6点落霜再打满蓄霜月，打完切队友继续施加异常。",
+      "burst": "本次轮转打出7次满蓄，2次失衡期间共接3次自然连携。",
+      "evidence": {
+        "axisSha256": "30885f399411dbdbbe9b356de3cc4d8acdb7ed82f0731fc1c481853a11e92f4a",
+        "policySha256": "4eaa2ac29f4b5e6c8e0c1da23f20661fef23c50f6e962644d3eb9c4e5e2f6fdc"
+      }
+    },
+    {
+      "playId": "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-lucia",
+        "agent-yixuan"
+      ],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "仪玄、琉音和卢西娅均2影、专属音擎1阶。仪玄用云岿如我4件、啄木鸟电音2件，4号暴击伤害、5号以太伤、6号生命值。48次副词条中分配14次暴击率、14次暴击伤害、6次生命值百分比，其余各2次。",
+      "opening": "仪玄以120点术法值施放符法千重，玄墨极阵接青溟震击。",
+      "loop": "墨烬影消起段至少需要60点闪能，发动消耗20点。凝云术再花40点，留足蓄力时间。",
+      "burst": "凝云术收束段无需再次消耗闪能，回到仪玄继续输出。",
+      "evidence": {
+        "axisSha256": "44f3f54f6e2bb009177d0fc10570fa7ab935b33a812391362475c035ca1d683b",
+        "policySha256": "4eaa2ac29f4b5e6c8e0c1da23f20661fef23c50f6e962644d3eb9c4e5e2f6fdc"
+      }
+    },
+    {
+      "playId": "sha256:86f98c495468b57ada51a68e303ee920e43f4276d63798731d92bc3adb4cecbe",
+      "memberIds": [
+        "agent-piper",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用派派6影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由派派起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "59056c55662df469192eb1ef565a473228086e6c11e0130e9d9c28477e1d3bf1",
+        "policySha256": "975cc45db5d7d432cbe78eca4aad24731dff4bdb07699b6274a067dbf009902e"
+      }
+    },
+    {
+      "playId": "sha256:942b15fa6da8e743e3a59e552ff7b650f5991d0b212f874ae87bd19c1dd3ed52",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "621ffe4cf5de3db0ff41654b2243347c2c6fb860f1579084291a06cebf8f1e7f",
+        "policySha256": "85134a8b90f00309f5f54e1350861d3c947a0a11136aac1244581daf0739b449"
+      }
+    },
+    {
+      "playId": "sha256:e10c79c5abda564e7a90160654a6339d56a441c2bb34314681faecfa991828ed",
+      "memberIds": [
+        "agent-burnice",
+        "agent-jane",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用柏妮思2影满潜、简2影满潜、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "51d4e5711988eefd578d46818252402351e9d77a10492c07a563d402bed9ec07",
+        "policySha256": "8ede2aaa611920b0ad468e5343f897782f0928c708871f4afebc5847cdd14b3a"
+      }
+    },
+    {
+      "playId": "sha256:b8afab8e57c490dbcdbcbd9bf4bee535a2a151b5fffbb14176ea40b264a41783",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-seth"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、赛斯6影的配装。",
+      "opening": "由赛斯起手，依次切到蕾米埃尔·丹、赛斯。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "56af1a255d8063a3126eae507dc0f0d041ab8fa343184bab94dc948a37556bd3",
+        "policySha256": "3fe76eafd17bfbaa65b2bed4d5c17e5feb0d3b88cb0213c63a71f070b34c7322"
+      }
+    },
+    {
+      "playId": "sha256:6ea8664d4779e73372672753b4f080fe6b75c6fdeab6bf086ad9686b9a172f6a",
+      "memberIds": [
+        "agent-alice",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、柳、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "78eac734a3f844c28b893fe9339d4e31a7ab7f770dbdfe0d1a7fca00968c9a66",
+        "policySha256": "2bef4605723c4994fb9362c679ca2ace078ad31facc45b10e6b0280c64ad8969"
+      }
+    },
+    {
+      "playId": "sha256:4a261316cc0cc89e973dc3d06d55d3a6e71431db34b97ae4398aa128f2f8f826",
+      "memberIds": [
+        "agent-promeia",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "9f3a8ea186ec3875a56c8cf8015762c5c2937b9c40d53c7248d25954dd05f4e5",
+        "policySha256": "d7de3560345e6f315ea25e1326d6ea4f3732fa52cacfc3c81b2159b43a14b9dc"
+      }
+    },
+    {
+      "playId": "sha256:4bc7fe96b56e47c48cb12166f7ce4c6fdbc1a63e2f79801412c06f87832d713e",
+      "memberIds": [
+        "agent-burnice",
+        "agent-piper",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-piper",
+      "condition": "本次沿用柏妮思2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "派派负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "23a8837da6a29896517abecf45de2580f7f2893d9178270e91b5cfb88071cb3f",
+        "policySha256": "a5d4736bc2188969671cc6b5efe71cfde152f791c12f0d215b9ce7459ca02db2"
+      }
+    },
+    {
+      "playId": "sha256:52e4f01f430ae1cc4dd6765845bdfa92064ceddda922f6d73b3cd3c7d7455466",
+      "memberIds": [
+        "agent-burnice",
+        "agent-piper",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
+      "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "91fd4801a1def36676d298678e091cbf3eb4b52ddd09cd34f540d11e68b573c0",
+        "policySha256": "ee7944f8732ef83f4e759ac1984814158e606816312cf3683220234167b27293"
+      }
+    },
+    {
+      "playId": "sha256:1d44c0df0ae4541ba258f0869943eb5732f52eb4d9576f903564d15504f329af",
+      "memberIds": [
+        "agent-nangong",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由南宫羽起手，依次切到薇薇安、蕾米埃尔·丹、南宫羽、薇薇安、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "f9ec6f56e917592b5992f00f8abc1a8a30895970d7730080424329d8d674cd92",
+        "policySha256": "d9c2531b271e98d4e89e514116e33b79f2f68e19468984526226435f58c2d9e2"
+      }
+    },
+    {
+      "playId": "sha256:ab6661f4ff9f01aa9d822b87248c2543a9cc3d8a72a2096f6fb75f7fc6c7c903",
+      "memberIds": [
+        "agent-burnice",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用柏妮思2影满潜、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "eb886a6f7816780b487b0a2c0c3a9b25668b22c46ebde799677c6d77d7e2e270",
+        "policySha256": "bb224d1e36cd6c2931bca94c2c2e8d42ef2b8ec54fab960c6ebeeba33b0322f0"
+      }
+    },
+    {
+      "playId": "sha256:8d18ffd0c1a068ecbb922fd231ca981fb66b3337c1db4bf88a9c1a8f96596587",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由菲欧妮起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "2ba1a56a7cfe14516ccff92e4b39af4cf971f8e67f58db0385ff8d996f86d73a",
+        "policySha256": "40e64e0337b96beffce41607fb6456bbfd1644c019f9d3885b640afe2cc80705"
+      }
+    },
+    {
+      "playId": "sha256:1c0125ca4f828c36a78811ee8e25386c62135ebd8bf29b996aa8d321c383713d",
+      "memberIds": [
+        "agent-anton",
+        "agent-remielle",
+        "agent-trigger"
+      ],
+      "primaryAgentId": "agent-anton",
+      "condition": "本次沿用安东6影、蕾米埃尔·丹2影、「扳机」1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到「扳机」、蕾米埃尔·丹。约5秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "安东负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡3次。",
+      "evidence": {
+        "axisSha256": "5b469257049fdefeb3d30d5bcaf2ed606ae432f13ab632434f6bba3d09d3e785",
+        "policySha256": "6834376e2a5b4b63397e0f09cdddd7cf3927e491a6f953f9319f99a1e675475f"
+      }
+    },
+    {
+      "playId": "sha256:bf6c63879fac0fbca0cc3711b3b57d62f0ecf6e016628bea7db75ac30abd15a5",
+      "memberIds": [
+        "agent-jane",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "56740d845f8a9ce8db87cefc5cb41ffd535f99b1e2a317bbc63d477f0b4a9f72",
+        "policySha256": "e505cd5a346d15ceaaba4deb2b8c1fc37b0aba0bb8ee8b5844de55e274d592c4"
+      }
+    },
+    {
+      "playId": "sha256:4e2baa4100b2ee92905d026a4ece1c60234db9126519ced89779bcbd686366f8",
+      "memberIds": [
+        "agent-burnice",
+        "agent-miyabi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用柏妮思2影满潜、星见雅2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "ee652633b0c3957204ae5609fce35511665dafea16667d4ce9d89443cb8fdf6e",
+        "policySha256": "dd33da68b9a827cd42576d382a3b8c54209ebb105a1ebdca2ed9c4c1977e12db"
+      }
+    },
+    {
+      "playId": "sha256:48d31072d12b1da8a7e5d0f9a88554f9b916d6c41a2368209b4b6f32a4f1ea6f",
+      "memberIds": [
+        "agent-burnice",
+        "agent-miyabi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用柏妮思2影满潜、星见雅2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "ee652633b0c3957204ae5609fce35511665dafea16667d4ce9d89443cb8fdf6e",
+        "policySha256": "dd33da68b9a827cd42576d382a3b8c54209ebb105a1ebdca2ed9c4c1977e12db"
+      }
+    },
+    {
+      "playId": "sha256:3bc9c2375b31649bbf4ddcefd7fd83a8b98850f15e96187c89a47aad76536e12",
+      "memberIds": [
+        "agent-remielle",
+        "agent-velina",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、维琳娜、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "aaa84395345be677e062be30c67521a23b277a40754640f983c79c88170317e6",
+        "policySha256": "44c425c1a1c8619fb8eae0e8f007d234add78a65c088c9e62d0d1e9c05318453"
+      }
+    },
+    {
+      "playId": "sha256:9cebd0c9bef1fe5583942e8e653ec5e4a6f0117a02ecf8b633e114dbf79044a8",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "65a73e4cf567e1e6b879c7b35225ab3e9acc1efa13a63d707f42aebc1b28fe23",
+        "policySha256": "9c9f9eed6f9a2a1bf6d160af277a3409049a847301f244de41df39f155113d0b"
+      }
+    },
+    {
+      "playId": "sha256:dcc4f3e39b0b731dcc11a999012fc781d8196c22026c5b22781dd63fdcf73664",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用琉音2影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由琉音起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡3次。",
+      "evidence": {
+        "axisSha256": "9005d5b1c16f7b3633db701715525e6aed0d5b375b6cb5cca0393cc881448abe",
+        "policySha256": "dfc41376dd565f70d0c3a4a4be9240cbb91ffffc5555d3f0ea3c6bd09dc9a360"
+      }
+    },
+    {
+      "playId": "sha256:cc57717c1a995613e8c9e1de55b6376ae3584336d8d883832ca01cbef7b50f18",
+      "memberIds": [
+        "agent-burnice",
+        "agent-lucy",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、露西6影、蕾米埃尔·丹2影的配装。",
+      "opening": "由露西起手，依次切到蕾米埃尔·丹、露西、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "90937f25794caac9ceadf3b023304a98ae46505c802e760bcdf4ff11931d7e6e",
+        "policySha256": "d55c595b4b4c7e9aff84d983417e901060ddbdd9956f081dc1c6a41a05fd3673"
+      }
+    },
+    {
+      "playId": "sha256:e161c079da945139a6be402b130983f8191efe5f9161dc6a397954d89f87a50d",
+      "memberIds": [
+        "agent-alice",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-alice",
+      "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱丽丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "3dbdf8fe3e1f39ff93daf69dfa0c12b10fc961c63eed59fdc7b7b27d1a897ea8",
+        "policySha256": "b9f983fa29c96c509cf79d68592c51b695ab6fee263a54898482f594cdc57c24"
+      }
+    },
+    {
+      "playId": "sha256:812d5a896be4847d48049960a1c6842c03bf5f47f738827ad50bacf93bc1bf95",
+      "memberIds": [
+        "agent-qingyi",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用青衣2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、维琳娜、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "252839db6c3dcda48ea5b3aae7707194aa3384b06b1f772cacfd87576022cf16",
+        "policySha256": "73c9f640754fb77773cfdc601c0687a12e0f3ab80a5bccd51b43ba5fa51e5184"
+      }
+    },
+    {
+      "playId": "sha256:48d3f2c126c0b6f4b9b0f27b374fc1cf4c5dc75a863245d5a541603a21fbd8b9",
+      "memberIds": [
+        "agent-aria",
+        "agent-grace",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、格莉丝2影满潜、蕾米埃尔·丹2影的配装。",
+      "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "7f546a14dd368af16d132cc110d10c5d8f290e4a1a12f03edc6bab13867e26d0",
+        "policySha256": "859a1faaa3d5887352f5dd924350b2a97a0dd5b98277cdc8a98de61cd9c7faa9"
+      }
+    },
+    {
+      "playId": "sha256:eb6c2d3c403267d350c474c3cc4849bb6a5335d87dfce23f4d19dce4c7d9ed95",
+      "memberIds": [
+        "agent-alice",
+        "agent-jane",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用爱丽丝2影、简2影满潜、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、简、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "d216efa2b865f4557415648b9528ad7cdb41fb19c9e294ba8562df971b4c3d39",
+        "policySha256": "63b5de1541fb667eae0fb0254d84ba9d10f33367d13b12c4e79fd8bcc88f4f0d"
+      }
+    },
+    {
+      "playId": "sha256:167ce573f1a71235739e350c5f98c615fbc71590268c62a3cfea63fba54d9827",
+      "memberIds": [
+        "agent-grace",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-grace",
+      "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "格莉丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放7次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "cd79130bfaebadac1a69fa28fc318117df3eeec35373382181efc182d7d44da1",
+        "policySha256": "0278ea2e26283fa938f11232cebb8c8c291858e1a6d04a360fe3939c7df82411"
+      }
+    },
+    {
+      "playId": "sha256:5101ae7786cf53aabe1710c7e427fb5e4d909059b87ee457a64698898551b5c8",
+      "memberIds": [
+        "agent-grace",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-grace",
+      "condition": "本次沿用格莉丝2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、格莉丝、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "格莉丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "32a3190890fd42b8641ea728439a4cd9908e3b656cad3cc3f322fb2646f1b9e2",
+        "policySha256": "b52fa5b5681a0ef224f36a5812e631532fd9825ffaa9af1168f698fa7ca17bb0"
+      }
+    },
+    {
+      "playId": "sha256:59985ec254debcd77462c8a4dc945ef9c8ea1d56a155d25363fd06688a980954",
+      "memberIds": [
+        "agent-grace",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-grace",
+      "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "格莉丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "0f192a4460df320e94c86e36f2d30d9bec9ecc4b1a2463d561070a20b1235248",
+        "policySha256": "bfdd931808c07e0d5a6436845d6b6811a281b1c4c43490d0dca704c13313e331"
+      }
+    },
+    {
+      "playId": "sha256:de74c9894288289d3e7aac23ee987fb298463202846bab40962f11fc4b6726e9",
+      "memberIds": [
+        "agent-burnice",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用柏妮思2影满潜、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "e7abbe4f8a93d60b2458d095e4ad7f3f948b11e5275068681dc0fac189cf833c",
+        "policySha256": "1ddbb7474a25b91bffd0c8648b9f3722e158437910ac74862a65addd37d49b0b"
+      }
+    },
+    {
+      "playId": "sha256:1d88e53261903ac6938897634aba6ed35c85716766df1afb9bd3096aec46a5eb",
+      "memberIds": [
+        "agent-grace",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用格莉丝2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、维琳娜、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "48c87560e4945b5bbdb61314ff9575d17d3176b5b7f01a21562a7ef8cb8a70de",
+        "policySha256": "bd33e9d9275ee8b701bcb2a62537039901feee39cda7442ade74c9d2bd343881"
+      }
+    },
+    {
+      "playId": "sha256:f1e918a999918e39d66716010e09b3a94c721cee45e8b8e214b20eba8e2730d0",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "d66750a7c4f5f305dbe9425c0a9ad871216a81de58d6462c9cfac10f7027169f",
+        "policySha256": "ecbf4c94978bd9ad65db6f3ff56acd9a3fc222cbb8ced0543430572fb346fdf9"
+      }
+    },
+    {
+      "playId": "sha256:cf4b27433487d2536bffefa70f21f32d7534d31b0cb2bb6d6cb55e04fcd6f49c",
+      "memberIds": [
+        "agent-grace",
+        "agent-qingyi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-grace",
+      "condition": "本次沿用格莉丝2影满潜、青衣2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、格莉丝、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "格莉丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4385da19e319add688d750e946ea4a83b170f9040129c7309540fb3011717410",
+        "policySha256": "0718051f124a4ab8a3dfcb5c0391776b26dd8beba9470398e412fbcdbaa45af4"
+      }
+    },
+    {
+      "playId": "sha256:9ea982980ee9b49779e9fbf719337ff59d158ac966cfb51e32aba65b39384354",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放7次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "c917ad588fecbafc143c3d88242db4238174245ea16d8a7b350c3cf40c301e05",
+        "policySha256": "16411412bf0688d3dd7a546c6c6fd92ce096f33551f3a9d3cd2c3f677a3e5992"
+      }
+    },
+    {
+      "playId": "sha256:0ab3b92ce8cb1dc5aaad6094cc84631a9f032856f67e31ad9d078b25b567584c",
+      "memberIds": [
+        "agent-grace",
+        "agent-piper",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-grace",
+      "condition": "本次沿用格莉丝2影满潜、派派6影、蕾米埃尔·丹2影的配装。",
+      "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "格莉丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "123248a8f9e783362ff5c979bf27a28d392b675418815384c672850adeb06664",
+        "policySha256": "3bba587edc7f83931bbbdb3ae8648d69eb1e1367ad47b3c2259cdd8738b5f2b4"
+      }
+    },
+    {
+      "playId": "sha256:6abce1d8ac29993c47846022cec16bc22f2b2c157495dea8ea03d3273d674c0f",
+      "memberIds": [
+        "agent-alice",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-alice",
+      "condition": "本次沿用爱丽丝1影、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、爱丽丝、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱丽丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "5bde69d0ead67b26729526a55ab9f5a0d924cb8c2415247b6bb7b8096559dcaf",
+        "policySha256": "2686a1c82d20f299d01b42f9034360def6ca6609ca73345e16ea275b5bb01027"
+      }
+    },
+    {
+      "playId": "sha256:07552754b10a438cb36aebdfd1ec5ee28b027bff2b3b5d10b3a62cce667a6ae5",
+      "memberIds": [
+        "agent-alice",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由爱丽丝起手，依次切到薇薇安、蕾米埃尔·丹、爱丽丝、薇薇安、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "73da3a14cfc229c20a3a4d283e7a67cb8e925922d58061ffd7854183574c122b",
+        "policySha256": "c900ce22fe6a695702b34b5cde795f9a73283a6f981b27e724241b590e5d2b74"
+      }
+    },
+    {
+      "playId": "sha256:e3901f757d43c24fc66e70d3dbe44acf93b281da1748bbb29294194feeae66a3",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "3cbc12a65ac6175c0722f118cdf0e064b9bc3a5cb5389a5025b266470306f428",
+        "policySha256": "3606fe405635639fefe56bec408dcc043f1101c299986a684290229646f2cba9"
+      }
+    },
+    {
+      "playId": "sha256:5bfda7b6e79a135bc9ddbfa7fe63e36448f4807daa2fd8f60fa3980335267263",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "b2e2b1f2d6d98690c16f2244e8980ead21a6caf249856ac0abccbd94aa1a9c17",
+        "policySha256": "39e4e63be5180ac3a4824513c063b23e342cade7899fdcb3f7f39666233eff26"
+      }
+    },
+    {
+      "playId": "sha256:cd4fd0d2b839769934581decdfbf11e4d4139f868ed8b7b10408376e00c70cd5",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由柏妮思起手，依次切到薇薇安、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "8d285b176a9e30ddce8d04801b5674a5a46fffdde52fda74d08367f883d49e32",
+        "policySha256": "e2601b4654f28f252fbf8f7b462a109331661a47ab4494c820717271b06d64c6"
+      }
+    },
+    {
+      "playId": "sha256:edd345494d7503c90a3d98687abf3bf9cb48f5ff94ddbb0ca68e55909e05cc56",
+      "memberIds": [
+        "agent-alice",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-alice",
+      "condition": "本次沿用爱丽丝1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱丽丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "d5d2e2e0e3af1701955fa2e1be50308aa966d1606d86aacca16dc1182a7c1ff3",
+        "policySha256": "96d589c14331763d6b4f0d326fa040c27f85c3bf0844b8674d6000bc085ee3fb"
+      }
+    },
+    {
+      "playId": "sha256:82d9d28388dbd4919eb960e30cfa66bcae612f8125f21ed7391641004ea2f8c2",
+      "memberIds": [
+        "agent-alice",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-alice",
+      "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱丽丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "2d8ed3d09acac67b9439bba0379fcbffd83247303b288b3f44e2633907ee537d",
+        "policySha256": "d7a034648a77a455e29e7814f9ca030bac96290d51edbae5c2b4ac852dbf6dff"
+      }
+    },
+    {
+      "playId": "sha256:8ebcf2a2bfc3ae7aa978de2ba56d67d33951bc25621f66fbf1077cfff6e83be1",
+      "memberIds": [
+        "agent-alice",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用爱丽丝1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、菲欧妮、蕾米埃尔·丹。约13秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "99f7adf26774d199f0c6c19586d62a8929fb263448be0d58d2e6d7002896f3c8",
+        "policySha256": "e53f8e7fbce2d65139602fe04cbbc136bfca5a016c71c19f9a4e0e09cccc14f0"
+      }
+    },
+    {
+      "playId": "sha256:a9b1d6804e68bc8f8043a71881fe1d3bf21fb57ee9d434f4e03cec08737991de",
+      "memberIds": [
+        "agent-remielle",
+        "agent-velina",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "a9b1b300b9e287ddcbd4057b5fe99cd6b15071f5aa8b6dd1d1e331fd684c829c",
+        "policySha256": "349c42d386cf7c4f6dbf872b9f78b469f305279349e86599272fe6519dcf81f1"
+      }
+    },
+    {
+      "playId": "sha256:f58c0aa0885508cda6a44b273015caf42e10c0c1b69536864638e59423c7f144",
+      "memberIds": [
+        "agent-grace",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用格莉丝2影满潜、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由格莉丝起手，依次切到蕾米埃尔·丹、格莉丝、普罗米娅、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "ffd8a3f33070a45c2ec08d90bd9e460a76a658cefe3aeb0ab90001d74dc3bb9d",
+        "policySha256": "3b4b477529a1c4307521cbf071ca0bf1671f1e320b3f28fa6c19120a80c26acb"
+      }
+    },
+    {
+      "playId": "sha256:5c19f7ddcf6bef91b279aeb413bd10321a4ff173f5ddeeb54b32f22eb2663994",
+      "memberIds": [
+        "agent-aria",
+        "agent-burnice",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、柏妮思2影满潜、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "968cfe7018d67ee3a88ef053c1c8cadb5a147e91082707ea88f6fcaf3f82be2a",
+        "policySha256": "f3224b7380cfd259e3c9459f74959f3277049d892384f0f43f2369c870cce8c4"
+      }
+    },
+    {
+      "playId": "sha256:0dc3fb19075f47f04b533f995cd6091281d59f89731e428dc1188eef089c026a",
+      "memberIds": [
+        "agent-burnice",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放6次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4a5823b266ab458d66bb5dbed8e2ab687e6a2ac1a04496e1ec906f9a9932b8e7",
+        "policySha256": "ea7fa4245a9174e9ca6283d5db5e2e86cde23cd897396c8792af1d37a5a4f1c2"
+      }
+    },
+    {
+      "playId": "sha256:b69973dbb8d353e22174f5d4b73dbf57c732e2efc4a545360920df03a4bd467c",
+      "memberIds": [
+        "agent-remielle",
+        "agent-vivian",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影未激发潜能、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "05cfb1d53dd5266a2924ec15b3e9ae2a962970bf363937e3cf79af89ed607d78",
+        "policySha256": "bf1a697b5b43b004db41f5d5d9e6ff8e3a3e49acc3af79f54fd3edcb18cb5de4"
+      }
+    },
+    {
+      "playId": "sha256:0c16f99e5a604d1dda97e4488a52292a169d8f836152ce624654c5b8e137bef8",
+      "memberIds": [
+        "agent-aria",
+        "agent-remielle",
+        "agent-vivian"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、薇薇安2影未激发潜能的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c127de861bf6c78d4cb021882d653ce82d3bc8e4376b9bed66b3316b89ac2502",
+        "policySha256": "fc065c0793c8921ff1a0018c7177ba4b0c9703c8dc83f191bf3d7103e0951b57"
+      }
+    },
+    {
+      "playId": "sha256:e41eba41b3afc5222523af930383d1aaa193c8bfd912bc477e5d79d4628f7255",
+      "memberIds": [
+        "agent-alice",
+        "agent-aria",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱丽丝1影、爱芮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱丽丝起手，依次切到蕾米埃尔·丹、爱丽丝、爱芮、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "798fa51dd72f336766115cd1a666131e21d9b9745b79921ed1801f7f9b237455",
+        "policySha256": "4bd73ec2d06cee90e3e29e1f7df34d5919f5cb507bb54b87b6c7c4af9ed924cd"
+      }
+    },
+    {
+      "playId": "sha256:5bdb2ba9f69ec7b0209824a1dcd12134114b43634806c46a3beb913f71f04f2c",
+      "memberIds": [
+        "agent-remielle",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影未激发潜能、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、柚叶、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "d4b5e0126e1bb0a140bd3eb012fd2cb265c5ae342f486660a25c994b0f4a75c9",
+        "policySha256": "ee7401d82330d685ce50954780aa56a0e70dc6b0fa92951d5273b982d744583c"
+      }
+    },
+    {
+      "playId": "sha256:b57be14cb6d248ba7d4bda19cb5326b4ce7f61eadc812029cf6bcb94641d9d3d",
+      "memberIds": [
+        "agent-alice",
+        "agent-burnice",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-alice",
+      "condition": "本次沿用爱丽丝1影、柏妮思2影满潜、蕾米埃尔·丹2影的配装。",
+      "opening": "由柏妮思起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱丽丝负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "d1830736e2123804bd8cf775dc30955cd4041603b48dffb0f25f2051892129ec",
+        "policySha256": "4529cbd584441d9814e2779166e0653aaa71d6459296727272e110f03c295c5f"
+      }
+    },
+    {
+      "playId": "sha256:28a86c8a592b204e4feae474001e1957c8f87073a86a95a67adf1823af81d7af",
+      "memberIds": [
+        "agent-jane",
+        "agent-qingyi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、青衣2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由青衣起手，依次切到蕾米埃尔·丹、青衣、简、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "f61ab40288f86f06406f152c06f05c91f99b59fc16d6c2a93980cb444f7786e4",
+        "policySha256": "84dc7bb11bc4beffa61c32b23364f7b39ec0f10514d5185fd9769c48b568667d"
+      }
+    },
+    {
+      "playId": "sha256:71c7a9b22125f98070baf9c47bbb2b7621d8813e7733d404e54c563918fcc250",
+      "memberIds": [
+        "agent-burnice",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "本次沿用柏妮思2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柏妮思负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡3次。",
+      "evidence": {
+        "axisSha256": "2a653206110faed295be3cedb76ffc37fb0af7a676c98a732c536a4678ac70cf",
+        "policySha256": "eacc1a75eebd554269c573e3c3e367e08e46294d23e89b74ae6b3bba472d6770"
+      }
+    },
+    {
+      "playId": "sha256:e06aeaebddb631d44604f79f945acc65656575c00ca742a02e5af4ae9e907a07",
+      "memberIds": [
+        "agent-aria",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "bb08ca486ac1fd8d537173fcf5873af710968bc8d6e9ca70cef9a37da7df6c0e",
+        "policySha256": "8815c50b01a3b38d4db52571fe6aee0fe0b261c53a3aae263de1045ce4b0ad53"
+      }
+    },
+    {
+      "playId": "sha256:53924f5aacaf8429a3066435e0610a6459aed67d26e1a4b140eda425e04df36e",
+      "memberIds": [
+        "agent-remielle",
+        "agent-velina",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "735cede4032567630597d327ec2aa6fc79bc0ff541f13b0c8cf5fca9a287cc17",
+        "policySha256": "ec424ee7ba5bda20692a20ae5b621cfef8dad9d0fc592435717cfd3966304061"
+      }
+    },
+    {
+      "playId": "sha256:baf2517521b65f5b171152f84f35b661a46905c76295d470a9b29526d64379fe",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "176d1110328734cdd156452c262a8967f19bef544abc0c72c74ba1260634f0fd",
+        "policySha256": "6bb06e4ed8eb7979eb55cd713c2169cee8fd6ceaa941642346af6cddf8f8857d"
+      }
+    },
+    {
+      "playId": "sha256:f7ef3725264ff41943f50cfe7cf33eef9a0188fc99be51b58114480a591ffe0d",
+      "memberIds": [
+        "agent-jane",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "6905ba8f75b5729da2860720a500881d9b66a7c96f791b7521d169ed8b34cf9d",
+        "policySha256": "feaa9612c1890d2ea150c5dc14c6c4b48fbcb313763f0c1e36760ec70890d531"
+      }
+    },
+    {
+      "playId": "sha256:19ab7f7716dfaffbc613fb7349724b6d5b4bdb1087354d06a968b9ca131274be",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "780d89bd8825e1dc22ea39af597cf913dc8f3664ffe299a2fcf02a49ba29f6c8",
+        "policySha256": "7a3b80bb4ac07e1b7e776de6a052b77c4c2b77a6fc8ff430772a69278ee0e7bf"
+      }
+    },
+    {
+      "playId": "sha256:973e49941c9e49998b2e91979f593b4439133a52e29a9e0fc9b2826f10640b40",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "780d89bd8825e1dc22ea39af597cf913dc8f3664ffe299a2fcf02a49ba29f6c8",
+        "policySha256": "7a3b80bb4ac07e1b7e776de6a052b77c4c2b77a6fc8ff430772a69278ee0e7bf"
+      }
+    },
+    {
+      "playId": "sha256:324acc1754d4e230e9fd28f162560f550617fc81eaba5ae2e811b30311998703",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "1844a1526214ce069acc579c325442a004dfcc6df48fa0ed8bc53f5662567182",
+        "policySha256": "4039dfd658d8e107284b74b96038f91a673aee6c1fd3777e94532e84524cb579"
+      }
+    },
+    {
+      "playId": "sha256:71e1e2bd95f1a39943220d44e144c00b49b91da0abc5bab05bbc2b73fb636109",
+      "memberIds": [
+        "agent-nangong",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用南宫羽2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、普罗米娅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "7d9081de4aa2f9999f69d1c7f890ddf6a5b23e7bcdb5296b769c6be238f48a6d",
+        "policySha256": "b11c9ac405c1e5278c56144c1921ad7fda3a3ea74e4f31c7e82e67f0c45e943a"
+      }
+    },
+    {
+      "playId": "sha256:008cb4643d45d81c35c21098387e80776afa2a787b9e19c7c5f5254ada59053e",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "6704645d817a4f5aa9afb456b2a435ad096085775b40da7cba7c82e375ea9ca9",
+        "policySha256": "ac8859e57d40f2e873cb31b9f790102ec091b9b140e97d0ffa8867766b8770f6"
+      }
+    },
+    {
+      "playId": "sha256:57ff14bd997de2b38368eac8576fc011b49fa4b84ce664778c903794172cd26c",
+      "memberIds": [
+        "agent-aria",
+        "agent-miyabi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "aa5d3f6979f1da64e73a8a59fc62db10dc43dcf1d6db0cfade22a763b2298c0c",
+        "policySha256": "c441c47a68c7bad5b764944f31e5e7c22d60b21fffd91aea1ab23e244f76c3e8"
+      }
+    },
+    {
+      "playId": "sha256:7d480c8062c8845915e0e133ecbe4edab54ab404673dcd23ce8d0d43e33771ce",
+      "memberIds": [
+        "agent-aria",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "8fc8ed132da6f6a94d8c0b68b4fd4ee91d2e9d213c3c860290a6faab8d824991",
+        "policySha256": "cddac5ffc86ed6bf23af29e4ba5fd696b918c880791ad50859b453f448a4895c"
+      }
+    },
+    {
+      "playId": "sha256:67a9be2c5b8d56f11f9670283e91f912dc4ecea1da204600ca52691aaac4e830",
+      "memberIds": [
+        "agent-aria",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "79793ab72aa51b0044ad3717a63919a73773124f18946d541415f75cf1452968",
+        "policySha256": "d67d6a0f895757d992195dad240a46732c00859b3d1029bd3c44b2a4e9887add"
+      }
+    },
+    {
+      "playId": "sha256:174e584f6c924269e1d52811897b171f4add79bcf0b0e86c033a6daf128dfd01",
+      "memberIds": [
+        "agent-piper",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-piper",
+      "condition": "本次沿用派派6影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "派派负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c1fd469d91e257aa2a39a9c61821eb0fac34973f42170649f7b964c2a77df1a0",
+        "policySha256": "98973e8fa8dbd013ac645a5eb059cd775daa5cbbd83a6350325f51ef89d08b71"
+      }
+    },
+    {
+      "playId": "sha256:9897f6d7cb51e1dbbdd1301ccbd4ecaf99ce7a383337bdcc2ed7dd734d516f79",
+      "memberIds": [
+        "agent-promeia",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到维琳娜、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "44c91050ac84a3dd5879214da31a2248b0c9f2fe8934b9b3f09630e384bafa52",
+        "policySha256": "8931608017986e3e7d9d39c196c479b1dc9ba521bff98c1be418c1f4390729ea"
+      }
+    },
+    {
+      "playId": "sha256:374e3a20109d6b3326129850ddf7ab43eb8ad489067a5e51314dd2e7ea4d666c",
+      "memberIds": [
+        "agent-nangong",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用南宫羽2影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、菲欧妮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4049fa0580825a95800050011b5fca9b64abeda07fca02c8d088c4819cccf3b5",
+        "policySha256": "ad2428e034bd650831bae03d90206b735a06bce2223204736c39c5dc67a9c76e"
+      }
+    },
+    {
+      "playId": "sha256:00759576f04d2219d0ca7ac10236030f1005a46ba19f7bd63c40e45f18ac1020",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用菲欧妮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "c1f9c5bef02abd13f0d058d8ae906c61a34fc6050e4f6f4b155a9d41311ec529",
+        "policySha256": "62171837229087a52b1dc437cc4146f36a0aa34a68bea1c812920758b241df3f"
+      }
+    },
+    {
+      "playId": "sha256:5ada4d74702efc1e36e504af7543d733667c5a7d33b9412f2a7a6a1b3c8a8112",
+      "memberIds": [
+        "agent-piper",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用派派6影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "48f2129a0d23fd2a90b01bc902d2ddc52efc8a92fd56ffbc7454cb5c968fc7f9",
+        "policySha256": "3fb3c751d0b7b54b79ea9aa5e7c20e9dea62641d7ddc062f5cee5aa9c08b0e6b"
+      }
+    },
+    {
+      "playId": "sha256:5dee9a7f9bbfdfbcaed938aa6cf1b06a266502b06cc9713f231ab793c3147def",
+      "memberIds": [
+        "agent-aria",
+        "agent-miyabi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "ff1fcba1c089095b5d8427967f9bfcab1efd80e2a22b94e98a222f329602cbbf",
+        "policySha256": "d2b2cf9a8ba3336c7eebefa3df840beb0430e8bd0020aea08e1ae8f41f332b19"
+      }
+    },
+    {
+      "playId": "sha256:95d399135d6f142ee6255fcdeb21d6322556fa3e64710ee170b775d24a4bb524",
+      "memberIds": [
+        "agent-aria",
+        "agent-miyabi",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用爱芮1影、星见雅2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "ff1fcba1c089095b5d8427967f9bfcab1efd80e2a22b94e98a222f329602cbbf",
+        "policySha256": "d2b2cf9a8ba3336c7eebefa3df840beb0430e8bd0020aea08e1ae8f41f332b19"
+      }
+    },
+    {
+      "playId": "sha256:a4e7a9d5234bedae31be976ad5be3711f88409ac0c4cab482537d46b8e127256",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "8041dea16099d9e6ebc307633cf1337b16e3a46b613486935118ae87cf7d1e5e",
+        "policySha256": "3a921b23b2eb4d00d424ce4072c13c6bd0bc733995ab86d2597d83ba0751a23c"
+      }
+    },
+    {
+      "playId": "sha256:e23337cc0153664af7250453951c360c9a97ad63fde6d2ac07d8e7d7bc52cc7a",
+      "memberIds": [
+        "agent-remielle",
+        "agent-velina",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "40aed439b7cffd6a3f35cb68d9e81d720796ff8c1fb50c38d4b1d3c30090e01b",
+        "policySha256": "a001af9f5e0f0cb08c229ddcae1445e61e5bc0ef3eefb16c8cea4295e78097ee"
+      }
+    },
+    {
+      "playId": "sha256:4d6f3ecf88b50693bb1a074ff26ddf4db0bf35d763592e1fbb30630953fa5b36",
+      "memberIds": [
+        "agent-remielle",
+        "agent-velina",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用蕾米埃尔·丹2影、维琳娜1影、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "f3aeff7fb57e43e68398a9dd2a913530b1c2014653833ff4115e46ce9b5e6abb",
+        "policySha256": "322018779e4048983dced782e3da315dd9b6794f8ffd323ea8c9523d696e7f96"
+      }
+    },
+    {
+      "playId": "sha256:8210443c0b150aafdb6a8bd3159f9b61c8246905e0bb943a119fdb50b84de7b9",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由星见雅起手，依次切到蕾米埃尔·丹。约7秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "83c70e7b966b129a7db9e13fa4f0c20c0cc0ed27d902f848c9bf6d3d28658916",
+        "policySha256": "f7d9ac68da9578676f8e2ee3502a27a459c6e4e7321a04aa78eab4ce46c6a2a6"
+      }
+    },
+    {
+      "playId": "sha256:eb51eb44d41e5c3201fccbe04be3dd1681627e6118ccba180b3be062a0eb5574",
+      "memberIds": [
+        "agent-jane",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由简起手，依次切到蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "6330d525511b40a2e1e355c1a2863d22299172b70e81f432c1147128e7a92aa4",
+        "policySha256": "c4fb8c59a6fd78c339a88e51a29167372740539c4e29148d73cd332973dff9b0"
+      }
+    },
+    {
+      "playId": "sha256:4fa8497c45671f67f60d79dc4c26d2a4b5a2b7f4743e832b41f723dd26e5ff2c",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柳、蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "48f19fbae588cbd9350160034ded80f7c264685cdc77069b125e7d4161b26b6a",
+        "policySha256": "4b1579257dbdbccd40fe37d39ef2ca9f7230ad409ea9df327f5a7d573d892f0d"
+      }
+    },
+    {
+      "playId": "sha256:b2a67cda714ab0d388954431bf4131d12d539ad51821556f3f759cfa5416259d",
+      "memberIds": [
+        "agent-aria",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、爱芮、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "02706e63dbc1c71a304574999e9f58779ad6add72d516485bf7573dce39b4510",
+        "policySha256": "4bde8b3de12cfc024ca7f3bef10249e6ebfa97b4af29dde6d3c98f0a877b1c07"
+      }
+    },
+    {
+      "playId": "sha256:4c807c24c00d983cecee598578f1d2edf766de33c6d01c8646e71c0f9f59d8b1",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、星见雅、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "e0603a38047d109378fc995a7946cafc507274d0087248565aa6d14ce04666ea",
+        "policySha256": "97d7996e235d9702e7845bcbfa2e76af3c537aa017ff3299cd8eb09fcb58dfbc"
+      }
+    },
+    {
+      "playId": "sha256:2de33dbcfab039612fb8aa33b4642058098e613f6f1eecc4d4629395d2ba7f9f",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、星见雅、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "e0603a38047d109378fc995a7946cafc507274d0087248565aa6d14ce04666ea",
+        "policySha256": "97d7996e235d9702e7845bcbfa2e76af3c537aa017ff3299cd8eb09fcb58dfbc"
+      }
+    },
+    {
+      "playId": "sha256:e8fa1c8602941e8442c8648053051aeffa2e46d2c212a680b197c6186477714a",
+      "memberIds": [
+        "agent-piper",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-piper",
+      "condition": "本次沿用派派6影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "派派负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "8c9b0f274766c7fa87d43e76d2d4bf3d0723b3b6f09f73e4fb2828f595871e61",
+        "policySha256": "aad2211aad35101fa9cb685f03d161edde588121fbfd7c3057955bc29f31ad58"
+      }
+    },
+    {
+      "playId": "sha256:0ca2691da744cccc3d1c4ce43460084717c7222c93fa18744ab8cb542e96419b",
+      "memberIds": [
+        "agent-promeia",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、柳、蕾米埃尔·丹。约16秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "22cf7eadf311e1df5c3c3e75704497f90a26c0988eebe1515e467a4ae935cac7",
+        "policySha256": "02f016ba974051b510fd17e592726ac92907bf3d6ea9fbfd717a149164d42485"
+      }
+    },
+    {
+      "playId": "sha256:6d1e9e94f3cee498181b0f382b3676fbff6b99f5fd77ec72c3f7d140f0e189ea",
+      "memberIds": [
+        "agent-aria",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用爱芮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "5c967eef3baaa709c6fddbdb44bcd84b86e98b0aab088c911b87b0ed8868bdce",
+        "policySha256": "cfbf47133c82059656a307aacee60b4c3c113376225ad482d628a3c894e51404"
+      }
+    },
+    {
+      "playId": "sha256:bf4ca12c9706183137040196201ec7eb1a1a0e691aeaaa071b1faedbb5eaf472",
+      "memberIds": [
+        "agent-nangong",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、维琳娜、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "136ade1fb6caa76b760aa6b60ae36f33cf29fcd03cecd3305008d0b276814eb8",
+        "policySha256": "c07c0fda2a9cc495c57a684db27a5aefbe87e34822fb3a79dba09f56edaccbb6"
+      }
+    },
+    {
+      "playId": "sha256:3c574d678c2c8d3e47c6ca12fa289e801844725490fff3171e928a614ca13030",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "7f5a503a21cc6986d6f2cbc0585f82db5998f0f467cc1dc964d854214e331359",
+        "policySha256": "1c8a8161f316e5572df6b3d888ff7389fa8d85cb5c9e0017df509c18649b1cf6"
+      }
+    },
+    {
+      "playId": "sha256:81191a99cba9423a6bdf02071b6b57f38acf9c5e5ec61d93eb74545624f42695",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "7f5a503a21cc6986d6f2cbc0585f82db5998f0f467cc1dc964d854214e331359",
+        "policySha256": "1c8a8161f316e5572df6b3d888ff7389fa8d85cb5c9e0017df509c18649b1cf6"
+      }
+    },
+    {
+      "playId": "sha256:e2f5071c4d75922746f081aa8455ba0c4177c70c889cddfc8860dc7c2af853b7",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用菲欧妮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、菲欧妮、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "b709ed7b3ecc5d9bcc9374d20ee6213d57999f72a688bb4feb13c2b56e24d462",
+        "policySha256": "c8120d512372d2796e67b39e78ef118b3be7c035af6c7f29e0d52fba16630d1e"
+      }
+    },
+    {
+      "playId": "sha256:9dced54e1cf7dc59382cea5312615bbd76c3586d424d9f43221f8da6b353db0f",
+      "memberIds": [
+        "agent-aria",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用爱芮1影、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由爱芮起手，依次切到蕾米埃尔·丹、爱芮、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "1353bad8430deec936df160eb56fd39f2ce9d43e45b177de2be3fc6ec3192e9a",
+        "policySha256": "46ab563950e9d3d95d1839319702379fd88fec40f373858d9dba85ea8e5bda6b"
+      }
+    },
+    {
+      "playId": "sha256:6155db5f08c9e4909836902b20b5c1e9f322355b14a90b2f32baa66560435e18",
+      "memberIds": [
+        "agent-promeia",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "9aa43336a557874a42aec1736ba155014c3c7e3994eed61c6b27d8aee920cc46",
+        "policySha256": "f82d3016f5f4c5552be49ffb88135ff252b904a30262d399601ff65a6b4aff07"
+      }
+    },
+    {
+      "playId": "sha256:40cf129f916a3bedcffd39e964f59625ee344a3d67e0d7ea2c437844a20153e3",
+      "memberIds": [
+        "agent-nangong",
+        "agent-remielle",
+        "agent-yanagi"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、柳2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、柳、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "b4a3843e34bce233c4b3857e37345f37e4983f7ec0156d1d2777a1f4efe05b8c",
+        "policySha256": "7691276a95805efc1c7371352bb49fa98fcd630f700e473b0e7a09d6401eb5e8"
+      }
+    },
+    {
+      "playId": "sha256:8fd94020b29de8057b8d4b02ad290f917445be10b39c11f7aafb9cd17dd58c70",
+      "memberIds": [
+        "agent-remielle",
+        "agent-yanagi",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用蕾米埃尔·丹2影、柳2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "1791bf10c78678ea3f4d8bea83dae7b006c26a918e3ba8430d44268f7f517124",
+        "policySha256": "f5f17808f2aff8d15f9e588bd9fc8a6152e4347273525ce667d0a03f02a3f1ef"
+      }
+    },
+    {
+      "playId": "sha256:d686bd9ccb8911c033a4e346507087e0acd804244ce30f3e5c2563b6fbe38a07",
+      "memberIds": [
+        "agent-jane",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到柚叶、蕾米埃尔·丹。约9秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "15f5d1f9a24c372ed63925f9868ac8df626e3597286b7d5010120f21db528326",
+        "policySha256": "29554af0ab59ecd06320a9dc9e01be49d3d69dec619ca358585aa88d1be34af6"
+      }
+    },
+    {
+      "playId": "sha256:acb5f8096dae46c1bd694d7a81ee044b2311bb3210dbdf80778a9f0b7f0c62d0",
+      "memberIds": [
+        "agent-piper",
+        "agent-remielle",
+        "agent-velina"
+      ],
+      "primaryAgentId": "agent-velina",
+      "condition": "本次沿用派派6影、蕾米埃尔·丹2影、维琳娜1影的配装。",
+      "opening": "由派派起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "维琳娜负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "17e846d9c55eb842a0e4141d7116d93f2e9c9d963ae1f0beec01c58a0cb73be3",
+        "policySha256": "e661c7c0c7cfe5559a1b68350220fe272de39cceceb314dcffd0e7920bf63a21"
+      }
+    },
+    {
+      "playId": "sha256:c4db09a3226286f407cb70f8485ef9d8b535e903ebec7b18d1cb75ed530b3c8c",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、星见雅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4484a0f1635eccff343faa7750e983c70b529cd1ed4aa58f65c3edbe54bd1bef",
+        "policySha256": "aebcbc3a8ea71c2f91aefcd6c8d087f65f25f22d058ba2321ca597d3969e971f"
+      }
+    },
+    {
+      "playId": "sha256:ece45efcc633cb0f1a36532608dffe4a3176b025bae0ba90d5ebf7c58fa48d70",
+      "memberIds": [
+        "agent-miyabi",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、星见雅、蕾米埃尔·丹。约15秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4484a0f1635eccff343faa7750e983c70b529cd1ed4aa58f65c3edbe54bd1bef",
+        "policySha256": "aebcbc3a8ea71c2f91aefcd6c8d087f65f25f22d058ba2321ca597d3969e971f"
+      }
+    },
+    {
+      "playId": "sha256:98632a5862f4fb84bb2a0fb586227c78b1c7b4911cfdf2a3b2d8c4aaf6b57d58",
+      "memberIds": [
+        "agent-jane",
+        "agent-phoenix",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、菲欧妮1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由菲欧妮起手，依次切到蕾米埃尔·丹。约8秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "4e96d4e88ddb82398146f16a8249f85f26c5741f37dad8e5604a820ff691b21b",
+        "policySha256": "ea2f14e8a476fd62c3fbdc6a1584d6b4b344ee66909db9bf7d7e4728d1fb9c96"
+      }
+    },
+    {
+      "playId": "sha256:67976447dda8573eec682bb4682f24d04dc73dca00e11cfbe3ee74544aa0c38f",
+      "memberIds": [
+        "agent-aria",
+        "agent-promeia",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、普罗米娅1影、蕾米埃尔·丹2影的配装。",
+      "opening": "由普罗米娅起手，依次切到蕾米埃尔·丹、普罗米娅、爱芮、蕾米埃尔·丹。约16秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "4ac9511efe67110275313058db496e3ecdffa407db07d2130bc45be9e569d730",
+        "policySha256": "7ca2cd37ca6f171d42462701e4e91966f5d0b8da321c335bbf10afc9d05df9c9"
+      }
+    },
+    {
+      "playId": "sha256:bce6fd60f5a7da8885e777de175420818717a6322ceed920f6a2ae6c0f478f61",
+      "memberIds": [
+        "agent-jane",
+        "agent-nangong",
+        "agent-remielle"
+      ],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、南宫羽2影、蕾米埃尔·丹2影的配装。",
+      "opening": "由南宫羽起手，依次切到蕾米埃尔·丹、南宫羽、简、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c23653a8f4f5108165b5082cab5587dfd5003c3dcf0bc051e721d7d23f3e43f9",
+        "policySha256": "d152e6a1ec27fe21df618dbe8a93809adcb2f82efcd60ca36c87f0db34eb61ae"
+      }
+    },
+    {
+      "playId": "sha256:2649a7c8ed17787ff9b05cf98e4473d4fa03df212601274e7043bf98f0a0cd88",
+      "memberIds": [
+        "agent-nangong",
+        "agent-remielle",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-remielle",
+      "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、柚叶2影的配装。",
+      "opening": "由南宫羽起手，依次切到柚叶、南宫羽、蕾米埃尔·丹、柚叶、蕾米埃尔·丹。约18秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "蕾米埃尔·丹负责主要输出，能量达到60点后用强化特殊技。每次出手后靠普攻和支援续攒能量。",
+      "burst": "180秒内蕾米埃尔·丹释放7次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "d3768e9742a7db297910d5d6f3f9b5a86581f78c96c99a82c54e7f780e8b6be1",
+        "policySha256": "81eeba7f0878e7e5b3afc99557e1cdf6fd172eaf59938d24c145b957349bf666"
+      }
+    }
   ]
 }

@@ -1,4 +1,29 @@
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
+import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
+
+// Two 180 s fields with the same 3.4 reference build and agent action sequence.
+// The replay includes active attacks and their impact on anomaly and stun timing.
+export function reviewedBangbooTeamComparison(
+  memberIds: readonly string[] | undefined,
+  bangbooId: string,
+  stars: number,
+) {
+  if (currentVersionProjection.gameVersion !== '3.4' || !memberIds) return null
+  const team = [...memberIds].sort().join('|')
+  const dreamwalker = bangbooId === 'bangboo-sleepwalkerboo' && stars === 1
+  const pom = bangbooId === 'bangboo-pom-pom' && stars === 5
+  if (team === 'agent-rina|agent-robin|agent-sunbringer') {
+    if (dreamwalker) return '3.4 固定配装双场模拟中，梦游布 1 星让整队伤害比空位提高约 3.1%–3.2%。'
+    if (pom) return '3.4 固定配装双场模拟中，帕姆 5 星补充异常积蓄，整队伤害与空位接近。'
+  }
+  if (team === 'agent-robin|agent-roxy|agent-sunbringer') {
+    if (dreamwalker)
+      return '固定配装的双场模拟采用无招架、无连携轮转。梦游布 1 星让整队伤害比空位提高约 1.6%–1.7%。'
+    if (pom)
+      return '固定配装的双场模拟采用无招架、无连携轮转。帕姆 5 星让失衡提前，整队伤害比空位低约 0.5%–0.6%。'
+  }
+  return null
+}
 
 export const BANGBOO_PURPOSE_LABELS: Record<BangbooUtilityPurpose, string> = {
   energy: '补充普通能量',

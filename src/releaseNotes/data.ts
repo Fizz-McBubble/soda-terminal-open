@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261204-remielle-and-potential-ratings',
+    date: '2026-12-04',
+    title: '修正蕾米埃尔队伍评级，补齐两支满潜打法',
+    scope: '队伍评级与手法',
+    changes: [
+      '按强化特殊技的实际能量消耗复算 116 条蕾米埃尔·丹相关玩法，并同步对应的输出手法。星见雅／爱芮／蕾米埃尔·丹默认打法更新为 A+86。',
+      '星见雅／薇薇安／柚叶新增满潜默认打法 A77。伊芙琳／橘福福／莱特新增满潜默认打法 B+61。原打法与评级仍可查看。',
+      '邦布建议补充梦游布 1 星、帕姆 5 星在挽昼／知更鸟不同替换队中的触发条件与双场对照结果。',
+    ],
+  },
+  {
     id: '20261204-lineup-builds-and-bangboo',
     date: '2026-12-04',
     title: '补齐挽昼替换队评级，按阵容查看配装',
