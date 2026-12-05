@@ -18,7 +18,7 @@
     "build/retained-box-rating-reference.json": "4a14ff098401f59caf77f2b89dc12051eedb4e316692f7295354331261aae49c",
     "build/scannerReleaseManifests.d.mts": "0df7e7dcef2eb8ae8672ffe8f1ed5e02b107675fc4f5f8cdac7fab8e0907eb96",
     "build/scannerReleaseManifests.mjs": "489b35362affcba3a2134ec21e8c99a461fa04ad02111fd41c5dbec18e0e754b",
-    "build/verified-team-rating-inputs.json": "3af06ccfb748283460b9bb48c9a9f5c4864b8d6e9a1f68930e25c65f70cce234",
+    "build/verified-team-rating-inputs.json": "4c20012385a6edc5edba7746bf0a08bc8559bc8dafef3ef47bd0da0979282d5f",
     "deploy/auditPublicMediaClearance.mjs": "c177fd772285ef85b30a836f7e1fa80bcd3d0aae25f1a5498f20079850670435",
     "deploy/cloudflare/asset-feedback.test.mjs": "6aca489d0e7befd269365fd8883b669c8dfe1e8dc419d6960841f9fcd78e1d46",
     "deploy/cloudflare/asset-quick-read-distribution.mjs": "c02a900f24f2dad3ab28b9e79fbb0e7a125b1dd597c25937c0fa2503ef94dc6b",
