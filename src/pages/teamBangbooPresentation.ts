@@ -10,12 +10,17 @@ export function reviewedBangbooTeamComparison(
   if (!outcome) return null
   const min = Math.min(...outcome.fields.map((field) => field.min))
   const max = Math.max(...outcome.fields.map((field) => field.max))
+  const formatRange = (low: number, high: number) => {
+    const start = low.toFixed(1)
+    const end = high.toFixed(1)
+    return start === end ? `${start}%` : `${start}%–${end}%`
+  }
   const change =
     Math.max(Math.abs(min), Math.abs(max)) < 0.1
       ? '整队伤害与空位接近'
       : min > 0
-        ? `整队伤害比空位提高约 ${min.toFixed(1)}%–${max.toFixed(1)}%`
-        : `整队伤害比空位低约 ${Math.abs(max).toFixed(1)}%–${Math.abs(min).toFixed(1)}%`
+        ? `整队伤害比空位提高约 ${formatRange(min, max)}`
+        : `整队伤害比空位低约 ${formatRange(Math.abs(max), Math.abs(min))}`
   const condition =
     bangbooId === 'bangboo-exploreboo'
       ? '。已比较随机回血、护盾和回能分支，游戏未公布概率'

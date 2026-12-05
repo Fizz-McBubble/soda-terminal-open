@@ -157,6 +157,7 @@ export function recommendationItem(
           recommendation.memberIds,
           sourceSchemeBangbooId,
           sourceSchemeBangbooStars,
+          { pinSelected: false },
         )
   const defaultOptions = sourceSchemeBangbooId ? [] : bangbooOptions
   const automaticBangbooId = defaultOptions[0]?.bangbooId ?? null

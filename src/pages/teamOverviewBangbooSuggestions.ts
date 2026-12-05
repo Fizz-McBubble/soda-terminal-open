@@ -33,6 +33,7 @@ export function teamOverviewBangbooSuggestions(
   memberIds: readonly string[],
   selectedId?: string | null,
   stars?: Stars,
+  options?: { pinSelected?: boolean },
 ) {
   const indices = ready ? rows[[...memberIds].sort().join('|')] : undefined
   const baseline = indices?.map((index) => {
@@ -57,6 +58,8 @@ export function teamOverviewBangbooSuggestions(
     (retained?.recipientFit === 'direct' || retained?.recipientFit === 'general'
       ? retained
       : undefined)
+  // An initial recommendation can keep a valid selection without changing the comparison order.
+  if (ranked && options?.pinSelected === false) return list
   if (selected?.activationStatus !== 'active') return list
   return [summary(selected), ...list.filter((option) => option.bangbooId !== selectedId)].slice(
     0,
