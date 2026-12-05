@@ -1,5 +1,7 @@
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirections'
+import { getSunbringerReplacementComparison } from './reviewedTeamReplacementComparison'
+import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
@@ -70,6 +72,10 @@ export function TeamLoadoutDecisionSummary({
     item.agentIds,
     currentVersionProjection.gameVersion,
   )
+  const replacement = getSunbringerReplacementComparison(
+    item.agentIds,
+    currentVersionProjection.gameVersion,
+  )
   const distinctReason = roles
     .reduce((text, role) => text.replace(role.purpose, ''), reason)
     .replace(/[。；;，、\s]/gu, '')
@@ -79,6 +85,44 @@ export function TeamLoadoutDecisionSummary({
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
       <DecisionConditions conditions={visibleConditions(conditions)} />
+      {replacement && (
+        <div className="f5v-box-team-rotation-summary">
+          <h3>挽昼 · 击破位实战对照</h3>
+          <p>
+            {replacement.community.scenario}，{replacement.community.characterBuild}配知更鸟。以
+            {playerFacingAgentLabel(replacement.community.baselineAgentId)}队的通关分为 100%，
+            {replacement.community.clearScoreRatios
+              .filter(({ agentId }) => agentId !== replacement.community.baselineAgentId)
+              .map(({ agentId, percent }) => `${playerFacingAgentLabel(agentId)} ${percent}%`)
+              .join('、')}
+            。
+          </p>
+          <p>{replacement.community.advice}</p>
+          <p>
+            Soda 同投入的 {replacement.fixedAxis.durationSeconds} 秒固定模拟中，防御
+            {replacement.fixedAxis.fields.map(({ defense }) => defense).join('／')}，抗性
+            {replacement.fixedAxis.resistPercent}%。扳机队 {replacement.fixedAxis.triggerStuns}{' '}
+            次失衡，洛克茜队 {replacement.fixedAxis.roxyStuns} 次。空邦布位时扳机队整队伤害高
+            {replacement.fixedAxis.fields
+              .map(({ noBangbooPercent }) => `${noBangbooPercent}%`)
+              .join('／')}
+            。都带 1 星梦游布时分别高
+            {replacement.fixedAxis.fields
+              .map(({ sleepwalkerRankOnePercent }) => `${sleepwalkerRankOnePercent}%`)
+              .join('／')}
+            。
+          </p>
+          <p>
+            <a href={replacement.community.source.url} target="_blank" rel="noreferrer">
+              {replacement.community.source.label}
+            </a>
+            {' · '}
+            <a href={replacement.community.encounterSource.url} target="_blank" rel="noreferrer">
+              {replacement.community.encounterSource.label}
+            </a>
+          </p>
+        </div>
+      )}
       {!rotation && direction && (
         <div className="f5v-box-team-rotation-summary">
           <h3>操作要点</h3>

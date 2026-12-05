@@ -1,0 +1,21 @@
+diff --git a/dist/core-server/index.js b/dist/core-server/index.js
+--- a/dist/core-server/index.js
++++ b/dist/core-server/index.js
+@@ -7278,7 +7278,7 @@
+ // src/core-server/utils/copy-all-static-files.ts
+ var import_picocolors = __toESM(require_picocolors(), 1);
+ import { cp } from "node:fs/promises";
+-import { join as join2, relative as relative2 } from "node:path";
++import { join as join2, relative as relative2, win32 } from "node:path";
+ import { getDirectoryFromWorkingDir } from "storybook/internal/common";
+ import { logger as logger2 } from "storybook/internal/node-logger";
+ async function copyAllStaticFilesRelativeToMain(staticDirs, outputDir, configDir) {
+@@ -7286,7 +7286,7 @@
+   return staticDirs?.reduce(async (acc, dir) => {
+     await acc;
+     let staticDirAndTarget = typeof dir == "string" ? dir : `${dir.from}:${dir.to}`, { staticPath: from, targetEndpoint: to } = parseStaticDir(
+-      getDirectoryFromWorkingDir({
++      win32.isAbsolute(staticDirAndTarget) ? staticDirAndTarget : getDirectoryFromWorkingDir({
+         configDir,
+         workingDir,
+         directory: staticDirAndTarget

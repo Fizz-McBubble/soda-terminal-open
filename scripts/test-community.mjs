@@ -147,6 +147,7 @@ function runCommunityTests({ nodeOnly = false, shard } = {}) {
         '--test',
         resolve(root, 'build/communitySourceProjection.node-test.mjs'),
         resolve(root, 'scripts/source-manifest.test.mjs'),
+        resolve(root, 'scripts/public-ci-proof.test.mjs'),
         resolve(root, 'scripts/current-agent-effect-compiler.test.mjs'),
         resolve(root, 'deploy/cloudflare/edge.test.mjs'),
         resolve(root, 'deploy/cloudflare/scan-feedback.test.mjs'),

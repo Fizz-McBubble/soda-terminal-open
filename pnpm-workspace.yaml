@@ -1,6 +1,7 @@
 allowBuilds:
   esbuild: true
 patchedDependencies:
-  storybook@10.5.10: patches/storybook@10.5.10.patch
+  storybook@10.6.2: patches/storybook@10.6.2.patch
 overrides:
+  cross-spawn@7: 7.1.1
   eslint-plugin-react-hooks>zod: 4.6.6

@@ -1582,6 +1582,235 @@
         "axisSha256": "840554aa4039b119c8b4b2d95b2b34584ea647b3ecd422956fc7892502269bf6",
         "policySha256": "ef2e3b6895776459c9509a3ae654f774b791f8c38e64afc9a6da08fc85fa6589"
       }
+    },
+    {
+      "playId": "sha256:26dea637573decc5d4853696b5108cec44d4e1a11c3c702cf80ada304e217de5",
+      "memberIds": ["agent-astra", "agent-vivian", "agent-yanagi"],
+      "primaryAgentId": "agent-yanagi",
+      "opening": "耀嘉音特殊技起手，薇薇安接快速支援，再切柳使用强化特殊技。",
+      "handoff": "耀嘉音特殊技交薇薇安快速支援，再切柳；薇薇安补好护羽即退场。",
+      "loop": "柳持续站场积累电异常，普攻后切换架势；薇薇安补护羽后退场，耀嘉音保持演奏。",
+      "burst": "敌人进入异常后由柳强化特殊技或终结技触发极性紊乱，带动薇薇安的后台攻击。",
+      "evidence": {
+        "axisSha256": "61d5019439654a070f274f740e9ceb2ef2191f49cc6e5f06381a7fad36f3cdf8",
+        "policySha256": "85f909625c307b99eec90a69ff00213a0e9da082040a3b9a9551c79ecff3747f"
+      },
+      "condition": "薇薇安满潜，同队配装和出招沿用对照。"
+    },
+    {
+      "playId": "sha256:aedb05772340c845b742a1cd51d704e28f1dd8700434b292a411a78c92722f88",
+      "memberIds": ["agent-vivian", "agent-yanagi", "agent-yuzuha"],
+      "primaryAgentId": "agent-yanagi",
+      "opening": "柳用强化特殊技起手。",
+      "handoff": "接着柚叶用强化特殊技，换到薇薇安用快速支援接特殊普攻。",
+      "loop": "柳用特殊普攻接特殊技，循环中重复该段。",
+      "burst": "柳用终结技接特殊普攻。",
+      "evidence": {
+        "axisSha256": "44464010e4b0745743cb6abf3ba1b29a2047b57f481a4d293b5e84d023ddca4c",
+        "policySha256": "4696170c0a539f72b3c2177eea7566ead8dce7be6fb7dace29fb6b706836f220"
+      },
+      "condition": "薇薇安满潜，同队配装和出招沿用对照。"
+    },
+    {
+      "playId": "sha256:05af5eff13bc58eab54c617542ff4c2e1feaa324a1d51a0bcb62a79657944397",
+      "memberIds": ["agent-astra", "agent-jane", "agent-vivian"],
+      "primaryAgentId": "agent-jane",
+      "opening": "耀嘉音用特殊技开歌起手。",
+      "handoff": "接着简用快速支援接普攻。",
+      "loop": "简用普攻接强化特殊技，循环中重复该段。",
+      "burst": "简用终结技，换到薇薇安用快速支援。",
+      "evidence": {
+        "axisSha256": "c0762dc409186bb583b3fd75d39d876fd1a040bc36042ed7ea93592d13d0fdff",
+        "policySha256": "f6c25d22b9f1d43f7b7fb9e334730cee9d9b44a0f1041f230b18d56f43f11a2d"
+      },
+      "condition": "薇薇安满潜，同队配装和出招沿用对照。"
+    },
+    {
+      "playId": "sha256:91175768e73f849729c2dd1a29d5dafba7530b96071922ab84131b58863e4cab",
+      "memberIds": ["agent-phoenix", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "本次沿用菲欧妮1影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "菲欧妮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c05794663da4e072488474d33ed14e2e1bf53c50eaf5aee88fa6971e68e59b3a",
+        "policySha256": "56597e92fd47e31ed166cf8a8c160e84e91f80b58a218c1940ea20c2cab7f4b9"
+      }
+    },
+    {
+      "playId": "sha256:0f374ecd080d2de566fe0a667645ee11274931261f6e3960f59243d3fd5e9ee1",
+      "memberIds": ["agent-remielle", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影满潜、柚叶2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、柚叶、蕾米埃尔·丹。约11秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放5次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "48b442b2ad3d1d8d5e32395fbebe2890803efae32322560aa2d594450fef4a39",
+        "policySha256": "b3c5fc30a07bc906ea188afb1bedc045729d32b51c3e537850c7d7619f85a670"
+      }
+    },
+    {
+      "playId": "sha256:578f19f43bad7b2219ed5f01829491d967c1ec4a8ad8fadac7ce97acc7bb4fa0",
+      "memberIds": ["agent-claret", "agent-trigger", "agent-vivian"],
+      "primaryAgentId": "agent-claret",
+      "opening": "薇薇安用普攻，换到「扳机」用普攻起手。",
+      "handoff": "接着克拉蕾用强化特殊技接特殊技。",
+      "loop": "克拉蕾用普攻接特殊技，循环中重复该段。",
+      "burst": "「扳机」用连携技，换到克拉蕾用特殊技。",
+      "evidence": {
+        "axisSha256": "1fe822ed26d245e3d9fb51abad4f0d72934c514e1e16a0081df8373a69e45ed6",
+        "policySha256": "9278cabd25264a56750365893122a2a7924f4fc2f8e84bcdb82890060bf43b69"
+      },
+      "condition": "薇薇安满潜，同队配装和出招沿用对照。"
+    },
+    {
+      "playId": "sha256:6f263004b63248cdb3f15d8be3e2a4dbe48a8a0866a1864380bcfe8c3e382b42",
+      "memberIds": ["agent-nangong", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用南宫羽2影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由南宫羽起手，依次切到薇薇安、蕾米埃尔·丹、南宫羽、薇薇安、蕾米埃尔·丹。约12秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c017c458346516987ec6308f446a14062cc27d1d26e4c48b6c8e2da29941d347",
+        "policySha256": "67e590a94a6b4d59d8ecd93c20a8e6f55e7f87eedb229a71e587f9fa70ff1988"
+      }
+    },
+    {
+      "playId": "sha256:33f06296fe3ef83d13f3a915eebaf850081b73f343eb59d93202e8981fb6039f",
+      "memberIds": ["agent-miyabi", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "本次沿用星见雅2影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "星见雅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "c407f51a306288e3f8b47efc63e735264fa447e8d684b68275911b7fa9ab211b",
+        "policySha256": "51de3cfcb326627a32eed2f1e21ed9d901120159d641f2615bb6bdd18dd2c355"
+      }
+    },
+    {
+      "playId": "sha256:3b2fead2d1bbbe5a582d5c5a8e573476ffb1fc79f16fc7723c13c34d04e1763b",
+      "memberIds": ["agent-jane", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-jane",
+      "condition": "本次沿用简2影满潜、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "简负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "e264312f70ba764b23f51d2ed33bc873b833089d3a9ec279c9b197885d1b00c6",
+        "policySha256": "447472e046ab7bc286c09cbfdf4daedff756d2f7bb1332f4f0a747a43b7d57f5"
+      }
+    },
+    {
+      "playId": "sha256:4a923808801dae6479edbb16ba96feedcae321305f283d9992a40eb624afd3ed",
+      "memberIds": ["agent-alice", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "本次沿用爱丽丝1影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由爱丽丝起手，依次切到薇薇安、蕾米埃尔·丹、爱丽丝、薇薇安、蕾米埃尔·丹。约14秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "2bfcee2024ed01080b6d59c19c690fc2a0323749418e4888a8750dc60850a3d3",
+        "policySha256": "87119eb329e41506b6727bc7030ee42b3e695e1deb82bfd8b947a27d1a692647"
+      }
+    },
+    {
+      "playId": "sha256:a5138aa2fa2a1b186614d427eb60dd9573236d9a724afc085a62f94c54edcadf",
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-promeia",
+      "condition": "本次沿用普罗米娅1影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "普罗米娅负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "15d562e8bfc75a8176afb29540848634e850ac6f4c757b9a6102150629ea90a7",
+        "policySha256": "f25597f0099b41ba24354d125eed5ed9c5d69c71a35d4eed48448b36b9c37320"
+      }
+    },
+    {
+      "playId": "sha256:a20cf6c6a59498b75a3ade18c956931298a0f38f77d2a31323958b5aba89b3ef",
+      "memberIds": ["agent-aria", "agent-remielle", "agent-vivian"],
+      "primaryAgentId": "agent-aria",
+      "condition": "本次沿用爱芮1影、蕾米埃尔·丹2影、薇薇安2影满潜的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "爱芮负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "6a661f6e12559970d9d0ee92b983fc2def0d53d54ccd26b3a2195c805cedcf4b",
+        "policySha256": "90e89c9e51d52c6008ee89579c81b8bf0505bb20896bc6d08110593c3434a227"
+      }
+    },
+    {
+      "playId": "sha256:83fddefc5fe1100b34bab5e1a8570cd6e86086793ab8b5dfb664d6fd99246e80",
+      "memberIds": ["agent-remielle", "agent-vivian", "agent-yanagi"],
+      "primaryAgentId": "agent-yanagi",
+      "condition": "本次沿用蕾米埃尔·丹2影、薇薇安2影满潜、柳2影的配装。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、蕾米埃尔·丹。约6秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "柳负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "180秒内蕾米埃尔·丹释放4次强化特殊技，敌人进入失衡1次。",
+      "evidence": {
+        "axisSha256": "b8319c370581ff9381c8cfa26f281268b359712a0ed8bc202e8ce75edada17b7",
+        "policySha256": "a973da4f23a4b89807efaa88ec2bb1136985c04820b18e911069494feadfb348"
+      }
+    },
+    {
+      "playId": "sha256:84f54f6f7fbc524bf18c25e041e778f5aa9ae4fdf7533af66d4b7ddc48146abc",
+      "memberIds": ["agent-astra", "agent-miyabi", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "耀嘉音用特殊技开歌起手。",
+      "handoff": "接着星见雅用快速支援接三段蓄力普攻接强化特殊技。",
+      "loop": "雅先完成普攻循环，第五段命中可补落霜。薇薇安用快速支援或强化特殊技补护羽后退场。落霜不足时继续打普攻。",
+      "burst": "薇薇安用连携技，换到星见雅用普攻。",
+      "evidence": {
+        "axisSha256": "8b6cb0e41e4a42e50d55921e624d088653f205064513f8d24c980c5ddfe32901",
+        "policySha256": "0a970c67914cea6fb63d0c6a4532e66c632bac3fe8b91ec5ad65487902ce27b9"
+      },
+      "condition": "薇薇安满潜，配装沿用同队未激发潜能的对照。雅攒满6点落霜再释放三段蓄力。"
+    },
+    {
+      "playId": "sha256:eacc3d38a7d923c8f866cdfb1a38b064a101c3cdf7a60e613958626211cde7b8",
+      "memberIds": ["agent-astra", "agent-ju-fufu", "agent-ye-shunguang"],
+      "primaryAgentId": "agent-ye-shunguang",
+      "opening": "叶瞬光快速支援入场打完首轮剑势连段，耀嘉音开启演奏、橘福福普攻攒威风触发连携技镇虎鼎启动后台虎威增益。",
+      "handoff": "橘福福触发镇虎鼎挂满虎威增益后由耀嘉音快速支援切回叶瞬光，保持高覆盖前台输出。",
+      "loop": "叶瞬光循环常态攒势与明心境爆发；橘福福按威风节奏触发镇虎鼎压失衡续增益，耀嘉音后台持续演奏。",
+      "burst": "橘福福攒够100点威风，由后台虎威或高速旋转命中触发虎釜震煞。叶瞬光抓失衡窗口完成输出。",
+      "evidence": {
+        "axisSha256": "d057c86433bcd05e20dc4fd84b0ac22fecc05ab44c33b655ebb921347f881e98",
+        "policySha256": "d3c3e8111f4d76fa47758b26b96d1a87ded02b6e6b7b585a9b410aed2ff40aa3"
+      },
+      "condition": "橘福福满潜，沿用同队配装。后台按实际命中和威风安排虎釜震煞。"
+    },
+    {
+      "playId": "sha256:725bf352e86849ec182c4ab6f3c65104a55c4478f0928d6103af6c21dceaa5c8",
+      "memberIds": ["agent-ju-fufu", "agent-ye-shunguang", "agent-zhao"],
+      "primaryAgentId": "agent-ye-shunguang",
+      "opening": "橘福福开场触发连携技镇虎鼎启动后台虎威增益，快速支援切叶瞬光打满首轮明心境剑势连段，随后照普攻攒能补强化特殊技。",
+      "handoff": "橘福福后台续威风并适时触发镇虎鼎、照刷新强特增益后第一时间交回叶瞬光接管前台。",
+      "loop": "叶瞬光循环常态攒剑势与明心境连段；橘福福通过后台威风与镇虎鼎维持全队双暴及失衡节奏，照按周期补强特。",
+      "burst": "橘福福攒够100点威风，由后台虎威或高速旋转命中触发虎釜震煞。叶瞬光抓失衡窗口完成输出。",
+      "evidence": {
+        "axisSha256": "b5c6fe26f139c37e6e9f1ff62eb38f4747e55d11ddc1e2b8006b9cdfeb505633",
+        "policySha256": "a7c9f22ac1f6725018a929c990c9e902d3f2a123c7043019118bb19f0c59247e"
+      },
+      "condition": "橘福福满潜，沿用同队配装。后台按实际命中和威风安排虎釜震煞。"
+    },
+    {
+      "playId": "sha256:ea0d4b2148a05cd628c25d0db35849fd7cea5c646ee4ddbe5b6e926382c53d59",
+      "memberIds": ["agent-ju-fufu", "agent-sunna", "agent-ye-shunguang"],
+      "primaryAgentId": "agent-ye-shunguang",
+      "opening": "橘福福开场触发连携技镇虎鼎启动后台虎威增益，快速支援切叶瞬光直接打满剑势普攻、强化特殊技与极意连段。",
+      "handoff": "叶瞬光打完一轮剑势爆发后，切橘福福四段普攻攒威风补虎威、千夏补普攻与双段强特，随后迅速交回叶瞬光。",
+      "loop": "叶瞬光围绕剑势普攻与强化特殊技交替打出高额直伤，橘福福后台续威风压失衡，千夏稳定补足双段强特增益。",
+      "burst": "橘福福攒够100点威风，由后台虎威或高速旋转命中触发虎釜震煞。叶瞬光抓失衡窗口完成输出。",
+      "evidence": {
+        "axisSha256": "27cbe10912bf714618e249167d8d0bca9c4c0088fd87aae9585c922023dafd3e",
+        "policySha256": "f610fd36f32b795047343a375e819ea5933a12a9940de7f614eddc681a4bbec1"
+      },
+      "condition": "橘福福满潜，沿用同队配装。后台按实际命中和威风安排虎釜震煞。"
     }
   ]
 }

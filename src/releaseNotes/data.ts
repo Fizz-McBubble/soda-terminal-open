@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261205-full-potential-and-encounter-review',
+    date: '2026-12-05',
+    title: '补充满潜评级与挽昼危局实战对照',
+    scope: '队伍评级、实战对照与快读说明',
+    changes: [
+      '补充 14 支薇薇安队和 3 支橘福福队的满潜默认评级、配装与手法。原未激发打法仍可选择。',
+      '挽昼与知更鸟的四支击破替位队可查看异构·库萨里库的实战通关分。固定轴伤害对照也可在同一处查看。',
+      '更新国服 3.4 快读说明，补上已核对的范围。正式网页升级路由依赖。',
+    ],
+  },
+  {
     id: '20261205-recovery-and-team-build-choices',
     date: '2026-12-05',
     title: '修复快读撤销，区分评级实装与攻略配装',
