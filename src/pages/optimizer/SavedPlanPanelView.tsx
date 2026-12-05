@@ -14,6 +14,7 @@ import { PlanEditorSavedStateNotices } from '../PlanEditorSavedStateNotices'
 import { currentSavedTeamRatingLabel } from '../savedTeamRatingPresentation'
 import { StandardTeamReferenceControl32 } from '../StandardTeamReferenceControl32'
 import { TeamExecutionPanel } from '../TeamExecutionPanel'
+import { teamDiscChoiceLabel } from '../teamExecutionPlayerText'
 import { useSavedPlanDeletion } from './useSavedPlanDeletion'
 
 /** Reopen the saved allocation using the same three-member UI without loading solver/editing code. */
@@ -50,6 +51,7 @@ export function SavedPlanPanelView({
         back="/loadouts/team"
         name={savedPlanDisplayName(plan)}
         teamRatingLabel={currentSavedTeamRatingLabel({ plan }) ?? undefined}
+        discChoice={teamDiscChoiceLabel(plan.solutionContext?.developmentTeamDirection)}
         deleteAction={deleteAction}
         onReviewSavedRating={onReview}
         standardReferenceControl={

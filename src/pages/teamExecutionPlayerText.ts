@@ -1,3 +1,17 @@
+import { getAgentName } from '../application/publicRosterNames'
+import {
+  explicitGuideTeamDiscPrefix,
+  isExplicitTeamDiscChoice,
+} from '../gameDataPacks/reviewedTeamDiscChoice'
+
+export function teamDiscChoiceLabel(selection?: { agentId: string; directionId: string }) {
+  if (!selection || !isExplicitTeamDiscChoice(selection.directionId)) return undefined
+  const source = selection.directionId.startsWith(explicitGuideTeamDiscPrefix)
+    ? '攻略配装'
+    : '评级实装'
+  return getAgentName(selection.agentId) + ' · ' + source
+}
+
 const overlyPreciseDecimal = /-?\d+\.\d{3,}/g
 
 export function formatTeamExecutionNumberText(value: string | number) {
