@@ -1013,9 +1013,9 @@
     "src/accounts/observedAgentFacts.ts": "db4ae9008e92229ea3c06f4ec0215dcc9ade90116aa61a529e46214281112793",
     "src/pages/developmentPlanSaveHandler.ts": "6c3ab8c9a3f29264b2fa9ad4444465d01156c2590aaa139f2bbf1909db92efd8",
     "src/application/targetTeamEffectivePotentialConditions.ts": "4b1c64d3fd1b83a274eadf7be6468ee06911b2d4b44b2aa5eb47a1122ca7667b",
-    "src/decision/reviewedBangbooTeamOutcomes.ts": "cf1df8000b1d646a040656976170c4faf2723f76965b00d02d9caa3907b4febb",
+    "src/decision/reviewedBangbooTeamOutcomes.ts": "9e4d33ab1472c19b7c68e0eb1d878df5753d890090d2840dcef447a52c000654",
     "src/gameDataPacks/currentReviewedTeamLoadoutReferences.ts": "da00c3c40dccf6f7728867353301d4e4fec6033ca1e5c7b18ac1241bbb283320",
-    "src/gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json": "786bfa8b2e1c2c00d65eb6ad4adb032eb935a32646ea092b2591d6392b30ec7a",
+    "src/gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json": "33cf7341ae6d9062530f3c2edb944a184b3bf8f62f175f8f8ddcea6b143fe28b",
     "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "5a35bb9a8a5dc6469c137e6750a55d2fd91fe5c4e07b47b1ae5f7ec08af5a72c"
   },
   "trainingFingerprint": "fnv1a-435522f9",

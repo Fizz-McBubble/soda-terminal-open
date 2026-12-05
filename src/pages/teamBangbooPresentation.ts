@@ -1,33 +1,47 @@
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
-import { reviewedBangbooTeamOutcome } from '../decision/reviewedBangbooTeamOutcomes'
+import { reviewedBangbooTeamOutcomes } from '../decision/reviewedBangbooTeamOutcomes'
 
 export function reviewedBangbooTeamComparison(
   memberIds: readonly string[] | undefined,
   bangbooId: string,
   stars: number,
 ) {
-  const outcome = memberIds && reviewedBangbooTeamOutcome(memberIds, bangbooId, stars)
-  if (!outcome) return null
-  const min = Math.min(...outcome.fields.map((field) => field.min))
-  const max = Math.max(...outcome.fields.map((field) => field.max))
+  if (!memberIds) return []
+  const { primary, recommended } = reviewedBangbooTeamOutcomes(memberIds, bangbooId, stars)
+  return [
+    ...(recommended
+      ? [
+          `推荐排序依据。两种敌方防御设定（${recommended.fitBoundary}），${describeOutcome(recommended.fields)}。`,
+        ]
+      : []),
+    ...(primary
+      ? [
+          `3.4 双场对照（${primary.fitBoundary}）：${describeOutcome(primary.fields)}${otherConditions(bangbooId)}。`,
+        ]
+      : []),
+  ]
+}
+
+function describeOutcome(fields: ReadonlyArray<{ min: number; max: number }>) {
+  const min = Math.min(...fields.map((field) => field.min))
+  const max = Math.max(...fields.map((field) => field.max))
   const formatRange = (low: number, high: number) => {
     const start = low.toFixed(1)
     const end = high.toFixed(1)
     return start === end ? `${start}%` : `${start}%–${end}%`
   }
-  const change =
-    Math.max(Math.abs(min), Math.abs(max)) < 0.1
-      ? '整队伤害与空位接近'
-      : min > 0
-        ? `整队伤害比空位提高约 ${formatRange(min, max)}`
-        : `整队伤害比空位低约 ${formatRange(Math.abs(max), Math.abs(min))}`
-  const condition =
-    bangbooId === 'bangboo-exploreboo'
-      ? '。已比较随机回血、护盾和回能分支，游戏未公布概率'
-      : bangbooId === 'bangboo-sumoboo'
-        ? '。命中时机和失衡窗口会影响扑击布的表现'
-        : ''
-  return `3.4 双场对照（${outcome.fitBoundary}）：${change}${condition}。`
+  if (Math.max(Math.abs(min), Math.abs(max)) < 0.1) return '整队伤害与空位接近'
+  if (min >= 0) return `整队伤害比空位提高约 ${formatRange(min, max)}`
+  if (max <= 0) return `整队伤害比空位低约 ${formatRange(Math.abs(max), Math.abs(min))}`
+  return `整队伤害相对空位约 ${min.toFixed(1)}% 至 +${max.toFixed(1)}%`
+}
+
+function otherConditions(bangbooId: string) {
+  return bangbooId === 'bangboo-exploreboo'
+    ? '。已比较随机回血、护盾和回能分支，游戏未公布概率'
+    : bangbooId === 'bangboo-sumoboo'
+      ? '。命中时机和失衡窗口会影响扑击布的表现'
+      : ''
 }
 
 export const BANGBOO_PURPOSE_LABELS: Record<BangbooUtilityPurpose, string> = {

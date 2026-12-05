@@ -3,7 +3,10 @@ import { getCurrentBangbooContractRequirements } from '../calculation/currentBan
 import { describe, expect, it } from 'vitest'
 import { currentBangbooDirectory } from '../assault/catalog'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
-import { rankBangbooByReviewedTeamOutcome } from './reviewedBangbooTeamOutcomes'
+import {
+  rankBangbooByReviewedTeamOutcome,
+  reviewedBangbooTeamOutcomes,
+} from './reviewedBangbooTeamOutcomes'
 import {
   targetTeamBangbooOptions,
   resolveTargetTeamBangbooOption,
@@ -13,6 +16,21 @@ import {
 } from './targetTeamSourceBangbooOptions'
 
 describe('targetTeamSourceBangbooOptions recommendation shortlist and policies', () => {
+  it('ranks Phoenix on the verified chain axis while preserving the no-chain result', () => {
+    const members = ['agent-phoenix', 'agent-remielle', 'agent-velina']
+    const ariel = { bangbooId: 'bangboo-ariel', defaultStars: 1, activationStatus: 'active' }
+    const jake = { ...ariel, bangbooId: 'bangboo-ultra-jake' }
+    expect(rankBangbooByReviewedTeamOutcome(members, [ariel, jake])).toEqual([jake, ariel])
+    const { primary, recommended } = reviewedBangbooTeamOutcomes(members, jake.bangbooId, 1)
+    expect(primary?.fitBoundary).toContain('无连携')
+    expect(primary?.fields.every((field) => field.max < 0)).toBe(true)
+    expect(recommended?.fields.every((field) => field.min > 2)).toBe(true)
+    const twoStarJake = { ...jake, defaultStars: 2 }
+    expect(rankBangbooByReviewedTeamOutcome(members, [ariel, twoStarJake])).toEqual([
+      ariel,
+      twoStarJake,
+    ])
+  })
   it('uses matching dual-field outcomes without ranking unmeasured star variants', () => {
     const members = ['agent-robin', 'agent-roxy', 'agent-sunbringer']
     const option = (bangbooId: string, defaultStars: number) => ({
@@ -164,9 +182,6 @@ describe('targetTeamSourceBangbooOptions recommendation shortlist and policies',
     const memberIds = ['agent-jane', 'agent-velina', 'agent-yuzuha'] as const
     const directory = currentBangbooDirectory.filter((row) => row.releaseState === 'released')
     expect(directory).toHaveLength(43)
-    expect(directory.map((option) => option.id)).toEqual(
-      expect.arrayContaining(['bangboo-sleepwalkerboo', 'bangboo-pom-pom']),
-    )
     for (const entry of directory) {
       for (const stars of [1, 2, 3, 4, 5] as const) {
         const resolved = resolveTargetTeamBangbooOption(

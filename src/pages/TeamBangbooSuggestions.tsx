@@ -112,7 +112,7 @@ export function TeamBangbooSuggestions({
               details?.purposeSummary ?? option.recommendationReason,
           });
           const basis = option.recommendationReason?.split("；", 1)[0] ?? "";
-          const evidence = comparison
+          const evidence = comparison.length
             ? "同队双场对照"
             : /^(资料推荐(?:、同队实战)?|同队实战|同队记录)$/.test(basis)
               ? basis
@@ -194,7 +194,9 @@ export function TeamBangbooSuggestions({
                   variant="button"
                 >
                   <p>推荐依据 · {evidence}。</p>
-                  {comparison && <p>{comparison}</p>}
+                  {comparison.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
                   {baseSkillLevel !== null ? (
                     <p>
                       比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}

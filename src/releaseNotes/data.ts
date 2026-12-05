@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: "20261206-phoenix-chain-bangboo",
+    date: "2026-12-06",
+    title: "复核菲欧妮队连携手法的邦布排序",
+    scope: "队伍邦布推荐与适配说明",
+    changes: [
+      "菲欧妮／蕾米埃尔／维琳娜采用失衡接菲欧妮连携的手法时，1 星超极杰克在两种防御设定均领先 1 星艾瑞儿，进入推荐首位。",
+      "适配说明并列展示连携与无连携结果，两种手法的首选不同。比较使用同一配装与星级。",
+    ],
+  },
+  {
     id: '20261206-matched-bangboo-outcomes',
     date: '2026-12-06',
     title: '补充高频队伍邦布整队对照',
