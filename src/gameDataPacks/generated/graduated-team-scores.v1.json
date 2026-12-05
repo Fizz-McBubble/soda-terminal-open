@@ -6,10 +6,10 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "981f7a195847f9c461423e5afedfc193958a3406d60de49a90b69a6d6b005242",
-  "ratingSourceHash": "95e5a5704183c3f376202e59e6a5cc003010bc319de38b09547d2d84719a4669",
+  "algorithmSourceHash": "9a4fdfc26eef81cb321281a289bf9371dc8187ca70e72373047b57ae86d6a8c0",
+  "ratingSourceHash": "3abc6ee2356978dc0d9ab2e997e7b965a2502ebc3c77464ecb0d3c5c292fe539",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-8486490e",
+  "catalogHash": "fnv1a-7a85c946",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
