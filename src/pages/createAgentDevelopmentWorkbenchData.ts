@@ -28,6 +28,7 @@ import type {
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
 import { resolveWEngine } from '../decision/wEngineResolver'
 import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
+import reviewedTeamLoadouts from '../gameDataPacks/data/reviewed-team-loadout-references.3.4.json'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
@@ -247,6 +248,14 @@ export function createAgentDevelopmentWorkbenchData({
       ? [[members[0].entityId, members[1].entityId, members[2].entityId] as const]
       : []
   })
+  for (const reference of reviewedTeamLoadouts.entries) {
+    if (!reference.pairs.some((pair) => pair.agentId === agentId)) continue
+    const [first, second, third, extra] = reference.members.split('|')
+    if (!first || !second || !third || extra) continue
+    const members = [first, second, third] as const
+    if (findReviewedTeamLoadoutReference(members)?.playId === reference.playId)
+      recommendedTeams.push(members)
+  }
   const teamDiscDirections: NonNullable<GoldenWorkbenchData['graduation']['teamDiscDirections']> =
     reviewedTeamDiscDirections.flatMap((direction) => {
       if (direction.agentId !== agentId) return []
