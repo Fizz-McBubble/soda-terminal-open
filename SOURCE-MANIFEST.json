@@ -2285,7 +2285,7 @@
     "src/pages/workbenchCandidateFreshness.ts": "5b6d3e3c143604b39f41744fea1fd34cabbca356c8f7eadac9e4045017e4474f",
     "src/pages/workbenchWarehouseAnalysis.ts": "2758a0edc385db5a627e5a0f68725339a52f0ca550bc69b030f6380f0dbcd89f",
     "src/releaseInfo.ts": "a3acb34180f7f65356a81217ce7080019edc727660f0ac78bd6da44dd150ed79",
-    "src/releaseNotes/data.ts": "35efc46c5b3165f819924c7627f92be9c11f3e4a710b30b48f01e875a4688496",
+    "src/releaseNotes/data.ts": "2159f63ed24127c6b5bf1d0e73ffe480244aea34b64e627312949407e0a41c85",
     "src/routes/legacyRedirects.tsx": "4f4dd248ccdedd8c7ee178e29f64835c6b193eb9def32cedcdfb041982c44b4a",
     "src/routes/preloadPlayerRoute.ts": "d5a0d55bcb65da10bd8d46114c36dc82a110d2b69d9f1382bf2038c327ea32d9",
     "src/scanner/assistant.ts": "958cb30d59e3f300cc3cb9f4ef374e9b0b53fdef70b57c3d2439ef3b78f2b4d2",
