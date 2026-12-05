@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-matched-bangboo-outcomes',
+    date: '2026-12-06',
+    title: '补充高频队伍邦布整队对照',
+    scope: '队伍邦布推荐与适配说明',
+    changes: [
+      '挽昼／知更鸟／扳机、蕾米埃尔／维琳娜／满潜薇薇安、菲欧妮／蕾米埃尔／维琳娜，新增对应星级的邦布整队双场对照。',
+      '罗宾在蕾米埃尔／维琳娜／满潜薇薇安队的同条件对照中领先艾瑞儿，已接入推荐顺序。各队可在邦布「适配说明」查看比较条件和收益。',
+    ],
+  },
+  {
     id: '20261205-full-potential-and-encounter-review',
     date: '2026-12-05',
     title: '补充满潜评级与挽昼危局实战对照',

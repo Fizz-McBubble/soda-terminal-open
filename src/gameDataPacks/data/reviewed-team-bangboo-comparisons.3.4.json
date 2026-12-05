@@ -1,8 +1,8 @@
 {
   "gameVersion": "3.4",
   "horizonSeconds": 180,
-  "proofSha256": "c00c754b8393d95fcfb8ed7f5a7d23bdecd57f0de7ac4ed7e08769318c42e88c",
-  "priorProofSha256": "bcf08066ac5034b9dd8e43d2b9f4b421a584d859026b64e3f7d37912b8f761eb",
+  "proofSha256": "971ab418ae070d6113c5d8c8d193000e3339520be10b2ca097129c60838f89f1",
+  "priorProofSha256": "c00c754b8393d95fcfb8ed7f5a7d23bdecd57f0de7ac4ed7e08769318c42e88c",
   "entries": [
     {
       "members": "agent-rina|agent-robin|agent-sunbringer",
@@ -116,6 +116,126 @@
         }
       ],
       "fixedComparisonScoreEvidence": "e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe"
+    },
+    {
+      "members": "agent-robin|agent-sunbringer|agent-trigger",
+      "playId": "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8",
+      "evidence": "2fff816e97d5352032e2815ffda51cd8873497894bbc809119a5d1d446e79f9b",
+      "fitBoundary": "固定配装与出招，无招架、无连携",
+      "options": [
+        {
+          "bangbooId": "bangboo-sleepwalkerboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.124068802288772,
+              "max": 4.124068802288772
+            },
+            {
+              "def": 1000,
+              "min": 4.050235047877493,
+              "max": 4.050235047877493
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-pom-pom",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.0165781133564478,
+              "max": 1.0165781133564478
+            },
+            {
+              "def": 1000,
+              "min": 0.9639598509519676,
+              "max": 0.9639598509519676
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-remielle|agent-velina|agent-vivian",
+      "playId": "sha256:75624beacc086416af43c13c637c2084117808b9d83f35ce86907741413ed59f",
+      "evidence": "10ef9eeba176cf491a19bfe614741f82e5fd2fe2def457a3fac1f3fd600a25d7",
+      "fitBoundary": "固定配装与出招，薇薇安满潜",
+      "options": [
+        {
+          "bangbooId": "bangboo-ariel",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 3.377855212912806,
+              "max": 3.377855212912806
+            },
+            {
+              "def": 1000,
+              "min": 3.3736669465514124,
+              "max": 3.3736669465514124
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-robin",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 7.140412651195849,
+              "max": 7.140412651195849
+            },
+            {
+              "def": 1000,
+              "min": 7.140610332690311,
+              "max": 7.140610332690311
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-phoenix|agent-remielle|agent-velina",
+      "playId": "sha256:e67a0b7f705017c000bfca0070ed4210c9dc8e181d7ac788c14579c63dfdd603",
+      "evidence": "e2b257f2e6cd3cbda7c6cf96eda971a5c83b7c2a0a6d86950df12167e7d45fcb",
+      "fitBoundary": "固定配装与出招，无连携",
+      "options": [
+        {
+          "bangbooId": "bangboo-ariel",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -2.2201560572899237,
+              "max": -2.2201560572899237
+            },
+            {
+              "def": 1000,
+              "min": -2.22453893642538,
+              "max": -2.22453893642538
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -7.671260764295584,
+              "max": -7.671260764295584
+            },
+            {
+              "def": 1000,
+              "min": -7.683051585794476,
+              "max": -7.683051585794476
+            }
+          ]
+        }
+      ]
     }
   ]
 }
