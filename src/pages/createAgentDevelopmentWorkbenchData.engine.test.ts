@@ -1,0 +1,158 @@
+import { expect, it } from 'vitest'
+import { createEmptyRoster } from '../accounts/rosterHydration'
+import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
+import { projectDevelopmentWorkbenchEquipmentFacts } from '../application/developmentWorkbenchPresentationProjection'
+import { createAgentDevelopmentWorkbenchData } from './createAgentDevelopmentWorkbenchData'
+import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
+import type { RosterAgent } from '../assault/types'
+
+const roster = createEmptyRoster()
+const actor: RosterAgent = {
+  ...roster.agents.find((agent) => agent.agentId === 'agent-billy')!,
+  owned: true,
+  level: 60,
+  mindscape: 0,
+  progressionManuallySet: true,
+  wEngineCopyId: null,
+  wEngineDetails: { id: 'wengine-13004', name: '星徽引擎', level: 40, ascension: 3, refinement: 2 },
+}
+const equipment = projectDevelopmentWorkbenchEquipmentFacts(
+  {
+    account: null,
+    accountId: 'account-engine-fixture',
+    roster: { ...roster, agents: [actor], wEngines: [] },
+    discs: [],
+  },
+  actor.agentId,
+)!
+function project(agent: RosterAgent, activeRoster?: typeof roster) {
+  return createAgentDevelopmentWorkbenchData({
+    agentId: agent.agentId,
+    agent,
+    roster: activeRoster,
+    catalog: publicDevelopmentDirectoryCatalog.find((row) => row.stableId === agent.agentId)!,
+    legacyCatalog: undefined,
+    equipment,
+    routeProjection: null,
+    selectedDiscs: [],
+    planningDrafts: [],
+    accountId: 'account-engine-fixture',
+    requestedPlanId: null,
+    candidateSnapshot: null,
+    candidateSnapshotStale: false,
+    currentCandidateSnapshot: null,
+    selectedCandidateIndex: 0,
+    candidates: [],
+    selectedCandidate: undefined,
+    candidateLoadout: undefined,
+    candidateChoices: [],
+    hasComparablePlan: false,
+    replacementCount: undefined,
+    analysisRequested: false,
+    savedAgentBuild: undefined,
+  })
+}
+
+it('keeps fresh current equipment ahead of a stale captured route', () => {
+  const updated = {
+    ...actor,
+    wEngineDetails: {
+      id: 'wengine-13003',
+      name: '雨林饕客',
+      level: 51,
+      ascension: null,
+      refinement: null,
+    },
+  }
+  const before = JSON.stringify({ updated, equipment })
+  expect(project(updated).engine).toMatchObject({
+    currentId: 'wengine-13003',
+    name: '雨林饕客',
+    level: 51,
+    refinement: null,
+    visual: { entityId: 'wengine-13003' },
+  })
+  expect(JSON.stringify({ updated, equipment })).toBe(before)
+})
+
+it('does not restore cleared equipment from the previous route', () => {
+  const updated = {
+    ...actor,
+    wEngineDetails: { id: '', name: '', level: null, ascension: null, refinement: null },
+  }
+  expect(project(updated).engine).toMatchObject({
+    currentId: null,
+    name: '未记录音擎',
+    level: null,
+    refinement: null,
+  })
+  expect(project(updated).engine.visual).toBeUndefined()
+})
+
+it('retains resolved copy facts only for an existing copy link', () => {
+  const linked = {
+    ...actor,
+    wEngineCopyId: 'synthetic-owned-copy',
+    wEngineDetails: { id: '', name: '', level: null, ascension: null, refinement: null },
+  }
+  expect(project(linked).engine).toMatchObject({
+    currentId: 'wengine-13004',
+    name: '星徽引擎',
+    level: 40,
+    refinement: 2,
+  })
+})
+
+it('offers both valid Nangong source choices for each conflicting trio', () => {
+  const memberSets = [
+    ['agent-miyabi', 'agent-nangong', 'agent-yuzuha'],
+    ['agent-miyabi', 'agent-nangong', 'agent-nicole'],
+    ['agent-alice', 'agent-nangong', 'agent-yuzuha'],
+    ['agent-yanagi', 'agent-nangong', 'agent-yuzuha'],
+  ]
+  const owned = new Set(memberSets.flat())
+  const activeRoster = {
+    ...roster,
+    agents: roster.agents.map((agent) => ({ ...agent, owned: owned.has(agent.agentId) })),
+  }
+  const nangong = activeRoster.agents.find(({ agentId }) => agentId === 'agent-nangong')!
+  const options = project(nangong, activeRoster).graduation.teamDiscDirections!
+  for (const memberIds of memberSets) {
+    const choices = options.filter((option) =>
+      memberIds.every((agentId) => option.memberIds.includes(agentId)),
+    )
+    expect(choices).toHaveLength(2)
+    expect(new Set(choices.map(({ id }) => id)).size).toBe(2)
+    for (const [label, four, two] of [
+      ['攻略配装', 'set-astral-voice', 'set-phaethons-melody'],
+      ['评级实装', 'set-phaethons-melody', 'set-freedom-blues'],
+    ]) {
+      const selected = choices.find((option) => option.label.includes(label!))!
+      expect(selected.owned).toBe(true)
+      const developmentTeamDirection = {
+        agentId: nangong.agentId,
+        directionId: selected.directionId!,
+      }
+      const conditions = targetTeamBuildDirectionConditions({
+        memberIds,
+        roster: activeRoster,
+        developmentTeamDirection,
+      })
+      expect(
+        getCandidateWarehouseConstraintForTeam(nangong.agentId, { memberIds, ...conditions })
+          ?.setPlans,
+      ).toEqual([
+        expect.objectContaining({
+          pattern: '4+2',
+          primarySetIds: [four],
+          secondarySetIds: [two],
+        }),
+      ])
+    }
+  }
+  const sourceOnlyTrio = ['agent-astra', 'agent-nangong', 'agent-promeia']
+  expect(
+    options.filter((option) => sourceOnlyTrio.every((id) => option.memberIds.includes(id))),
+  ).toHaveLength(1)
+})

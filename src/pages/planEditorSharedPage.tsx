@@ -7,6 +7,22 @@ import type { PlanEditorProps } from './PlanEditorProps'
 import { StandardTeamReferenceControl32 } from './StandardTeamReferenceControl32'
 import { TeamPlanHeader } from './TeamPlanHeader'
 import { usesRemainingBoxReservation } from './planEditorSaveProjection'
+import { getAgentName } from '../application/publicRosterNames'
+import {
+  explicitGuideTeamDiscPrefix,
+  isExplicitTeamDiscChoice,
+} from '../gameDataPacks/reviewedTeamDiscChoice'
+
+function planDiscChoice(props: PlanEditorProps) {
+  const selection =
+    props.targetTeamFit?.developmentTeamDirection ??
+    props.restored?.solutionContext?.developmentTeamDirection
+  if (!selection || !isExplicitTeamDiscChoice(selection.directionId)) return undefined
+  const source = selection.directionId.startsWith(explicitGuideTeamDiscPrefix)
+    ? '攻略配装'
+    : '评级实装'
+  return getAgentName(selection.agentId) + ' · ' + source
+}
 
 type TeamHeaderState = Pick<
   Parameters<typeof TeamPlanHeader>[0],
@@ -43,6 +59,7 @@ export function PlanEditorSharedTeamHeader({
         ) : undefined
       }
       teamRatingLabel={props.teamRatingLabel}
+      discChoice={planDiscChoice(props)}
       usingRemainingBox={usesRemainingBoxReservation(Boolean(props.restored), props.analysisRunId)}
     />
   )
@@ -68,6 +85,7 @@ export function PlanEditorSharedSavedTeamHeader({
       navigate={navigate}
       back={props.back}
       name={name}
+      discChoice={planDiscChoice(props)}
       teamRatingLabel={props.teamRatingLabel}
       deleteAction={props.deleteAction}
       standardReferenceControl={

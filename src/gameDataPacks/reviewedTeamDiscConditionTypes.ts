@@ -61,7 +61,7 @@ export type ReviewedTeamDiscDirection = {
       locator: string
     }[]
     locator: {
-      kind: 'structured_text_span' | 'archived_image_region'
+      kind: 'structured_text_span' | 'archived_image_region' | 'rating_evidence'
       text: string
     }
   }

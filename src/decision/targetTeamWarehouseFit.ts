@@ -1,5 +1,6 @@
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { compareReviewedDiscAssignment } from './reviewedTeamDiscPairs'
+import { isExplicitTeamDiscChoice } from '../gameDataPacks/reviewedTeamDiscChoice'
 import {
   candidateRecommendationForSetPlan,
   createAccountCandidateGenerationCache,
@@ -194,7 +195,12 @@ function solveSourceOrderedTargetTeam(input: {
   if (input.options.teamAssignmentObjective?.domain === 'game_legal_inventory') {
     const sourceOptions = { ...input.options, teamAssignmentObjective: undefined }
     const fallback = solveSourceOrderedTargetTeam({ ...input, options: sourceOptions })
-    const source = compareReviewedDiscAssignment(fallback, input.buildIntent, input.warehouse, sourceOptions)
+    const source = compareReviewedDiscAssignment(
+      fallback,
+      input.buildIntent,
+      input.warehouse,
+      sourceOptions,
+    )
     const objective = input.options.teamAssignmentObjective
     const plan = solveCandidateWarehouse(
       input.warehouse.discs,
@@ -215,7 +221,8 @@ function solveSourceOrderedTargetTeam(input: {
       },
       input.buildIntent.recommendations,
     )
-    const isComplete = (value: typeof plan) => completeTargetTeamPlan(value, input.buildIntent.agentIds)
+    const isComplete = (value: typeof plan) =>
+      completeTargetTeamPlan(value, input.buildIntent.agentIds)
     if (
       !isComplete(plan) ||
       (isComplete(source.plan) &&
@@ -412,14 +419,24 @@ export function calculateTargetTeamWarehouseFit(input: {
   teamAssignmentObjective?: TeamAssignmentObjective
 }) {
   const { buildIntent } = input
+  const hasExplicitDiscChoice = Object.values(
+    buildIntent.exactTeam.selectedDirectionIdByAgentId ?? {},
+  ).some(isExplicitTeamDiscChoice)
+  const objective = input.teamAssignmentObjective
   const options = {
     ...optimizerOptionsFromBuildIntent(buildIntent),
-    teamAssignmentObjective: input.teamAssignmentObjective,
+    // An explicitly selected source limits candidate sets even when the objective
+    // ordinarily searches every legal disc in the inventory.
+    teamAssignmentObjective:
+      hasExplicitDiscChoice && objective ? { ...objective, domain: undefined } : objective,
   }
   const source = solveSourceOrderedTargetTeam({
     warehouse: input.warehouse,
     buildIntent,
     options,
   })
-  return projectTargetTeamWarehouseFit(input, compareReviewedDiscAssignment(source, buildIntent, input.warehouse, options))
+  return projectTargetTeamWarehouseFit(
+    input,
+    compareReviewedDiscAssignment(source, buildIntent, input.warehouse, options),
+  )
 }

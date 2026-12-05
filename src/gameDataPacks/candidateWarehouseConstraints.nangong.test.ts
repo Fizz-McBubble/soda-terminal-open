@@ -1,5 +1,11 @@
 import { candidateFourPieceInventory } from './candidateWarehouseConstraint.testFixture'
 import { describe, expect, it } from 'vitest'
+import { createEmptyRoster } from '../accounts/rosterHydration'
+import { compileTeamBuildIntent } from '../decision/buildIntent'
+import { calculateTargetTeamWarehouseFit } from '../decision/targetTeamWarehouseFit'
+import { calculateSavedTargetTeamWarehouseFit } from '../application/localSavedTargetTeamReplay'
+import { findReviewedTeamLoadoutReference } from './currentReviewedTeamLoadoutReferences'
+import { explicitGuideTeamDiscPrefix, ratedTeamDiscDirectionId } from './reviewedTeamDiscChoice'
 import { solveCandidateWarehouse } from '../optimizer/candidateWarehouseSolver'
 import {
   getCandidateWarehouseConstraint,
@@ -121,4 +127,62 @@ describe('Nangong team candidate warehouse constraints', () => {
     expect(unmatched.setPlans).toEqual(getCandidateWarehouseConstraint('agent-nangong')!.setPlans)
     expect(unmatched.setIds).not.toContain('set-astral-voice')
   })
+})
+
+it('solves and replays the actual inventory for either pinned Nangong recipe', () => {
+  const agentId = 'agent-nangong'
+  const memberIds = ['agent-miyabi', agentId, 'agent-yuzuha'] as const
+  const reference = findReviewedTeamLoadoutReference(memberIds)!
+  const guideId = 'miyoushe-74153268-nangong-anomaly-support-astral-voice'
+  const variants = [
+    [ratedTeamDiscDirectionId(reference), 'set-phaethons-melody', 'set-freedom-blues'],
+    [explicitGuideTeamDiscPrefix + guideId, 'set-astral-voice', 'set-phaethons-melody'],
+  ] as const
+  const discs = memberIds.flatMap((id) => {
+    const constraint = getCandidateWarehouseConstraintForTeam(id, { memberIds })!
+    if (id === agentId) {
+      return variants.flatMap(([, four, two]) => candidateFourPieceInventory(constraint, four, two))
+    }
+    const plan = constraint.setPlans!.find((row) => row.pattern === '4+2')!
+    return candidateFourPieceInventory(
+      constraint,
+      plan.primarySetIds[0]!,
+      plan.secondarySetIds[0]!,
+      id,
+    )
+  })
+  const roster = createEmptyRoster()
+  for (const [directionId, four, two] of variants) {
+    const source = { agentId, directionId }
+    const buildIntent = compileTeamBuildIntent({
+      candidateId: 'fixture-nangong',
+      memberIds,
+      bangbooId: 'bangboo-butler',
+      selectedDirectionIdByAgentId: { [source.agentId]: source.directionId },
+    })
+    const input = {
+      warehouse: { account: null, accountId: 'account-disc-choice', roster, discs },
+      buildIntent,
+      bangbooSelection: { status: 'selected', bangbooId: 'bangboo-butler' } as const,
+      teamAssignmentObjective: {
+        fingerprint: 'fixture-pin-domain',
+        domain: 'game_legal_inventory' as const,
+        evaluate: () => null,
+      },
+    }
+    const fit = calculateTargetTeamWarehouseFit(input)
+    expect(fit).toMatchObject({ status: 'ready', uniqueDiscCount: 18 })
+    expect(
+      fit.warehousePlan.loadouts.find((row) => row.agentId === agentId)?.setCounts,
+    ).toMatchObject({ [four]: 4, [two]: 2 })
+    const replay = calculateSavedTargetTeamWarehouseFit(input, {
+      match: { buildIntent },
+      plan: { solutionContext: { developmentTeamDirection: source } },
+      assignments: fit.loadouts,
+    } as Parameters<typeof calculateSavedTargetTeamWarehouseFit>[1])
+    expect(replay.loadouts).toEqual(fit.loadouts)
+    expect(
+      replay.warehousePlan.loadouts.find((row) => row.agentId === agentId)?.setCounts,
+    ).toMatchObject({ [four]: 4, [two]: 2 })
+  }
 })

@@ -1,6 +1,8 @@
 import { database, databaseSchemaVersion, type SodaDatabase } from '../db/databaseCore'
 import { pendingAssetResultKey, rescopePendingAssetResult } from '../assetQuickRead/pendingResult'
-import { preflightAccountBackup, preflightVaultBackup } from './backupPreflight'
+import { assertScope, validRecovery } from '../assetQuickRead/accountImportRecoverySupport'
+import { contentHash } from '../application/contentHash'
+import { getCounts, preflightAccountBackup, preflightVaultBackup } from './backupPreflight'
 import {
   accountBackupFormat,
   accountBackupFormatVersion,
@@ -14,6 +16,11 @@ import {
 } from './backupSchemas'
 import { exportRosterSnapshot } from './publicRosterSnapshot'
 import { restoreBackupRoster } from './restoreBackupRoster'
+import {
+  bindQuickReadRecoveryForBackup,
+  restoredQuickReadPreferences,
+  scopeQuickReadRecoveryFacts,
+} from './backupQuickReadRecovery'
 import { saveRestoreRecovery } from './restoreRecovery'
 import {
   accountDisplayNameMaxLength,
@@ -86,7 +93,7 @@ export async function createAccountBackup(
       preferences,
       planningDrafts,
     }
-    return accountBackupSchema.parse({
+    const backup = accountBackupSchema.parse({
       format: accountBackupFormat,
       formatVersion: accountBackupFormatVersion,
       exportedAt: now.toISOString(),
@@ -109,10 +116,15 @@ export async function createAccountBackup(
       },
       data,
     })
+    return bindQuickReadRecoveryForBackup(backup, { discs: driveDiscs, roster: roster ?? null })
   })
 }
 
-async function replaceAccountBackupData(backup: AccountBackup, db: SodaDatabase) {
+async function replaceAccountBackupData(
+  backup: AccountBackup,
+  db: SodaDatabase,
+  sourceBackup = backup,
+) {
   const accountId = backup.account.id
   await Promise.all([
     db.accountDriveDiscs.where('accountId').equals(accountId).delete(),
@@ -138,18 +150,21 @@ async function replaceAccountBackupData(backup: AccountBackup, db: SodaDatabase)
   await db.accountDiscEvaluations.bulkAdd(backup.data.discEvaluations as AccountDiscEvaluation[])
   await db.accountScanImportBatches.bulkAdd(backup.data.scanBatches as AccountScanImportBatch[])
   await db.accountScanImportItems.bulkAdd(backup.data.scanItems as AccountScanImportItem[])
-  if (backup.data.roster) {
-    await db.accountRosters.add({
-      accountId,
-      roster: restoreBackupRoster(backup.data.roster),
-      updatedAt: backup.exportedAt,
-      source: 'backup_restore',
-    })
-  }
+  const roster = backup.data.roster
+    ? {
+        accountId,
+        roster: restoreBackupRoster(backup.data.roster),
+        updatedAt: backup.exportedAt,
+        source: 'backup_restore' as const,
+      }
+    : null
+  if (roster) await db.accountRosters.add(roster)
   await db.accountOptimizationResults.bulkAdd(
     backup.data.optimizationResults as AccountOptimizationResult[],
   )
-  await db.accountPreferences.bulkAdd(backup.data.preferences as AccountPreference[])
+  await db.accountPreferences.bulkAdd(
+    restoredQuickReadPreferences(sourceBackup, backup, { discs: backup.data.driveDiscs, roster }),
+  )
   await db.accountPlanningDrafts.bulkAdd(backup.data.planningDrafts as AccountPlanningDraft[])
 }
 
@@ -290,11 +305,88 @@ export async function restoreAccountBackupIndependently(
     if (await db.accounts.get(preflight.backup!.account.id))
       throw new Error('该备份的稳定账号已存在；请使用完整替换确认，而不是创建副本。')
     if (await db.accounts.get(accountId)) throw new Error('恢复副本标识已存在，请重新确认。')
-    await replaceAccountBackupData(restored, db)
+    await replaceAccountBackupData(restored, db, preflight.backup!)
     await selectRestoredActiveAccount(accountId, db)
     beforeCommit?.()
   })
   return { account: restored.account, counts: restored.counts }
+}
+
+/** Provide a separate asset copy if the original receipt cannot authorize in-place undo. */
+export async function createQuickReadBeforeBackup(
+  accountId: string,
+  recoveryKey: string,
+  expectedHash: string,
+  db: SodaDatabase = database,
+  now = new Date(),
+): Promise<AccountBackup> {
+  return db.transaction('r', accountTables(db), async () => {
+    await assertScope(accountId, db)
+    const account = (await db.accounts.get(accountId))!
+    const preference = await db.accountPreferences.get(getScopedId(accountId, recoveryKey))
+    if (
+      preference?.accountId !== accountId ||
+      !/^asset-quick-read-recovery-[a-f0-9]{64}$/.test(recoveryKey) ||
+      !validRecovery(preference.value, accountId) ||
+      contentHash(preference.value) !== expectedHash
+    )
+      throw new Error('快读恢复副本已变化或无法核对，请重新选择。')
+
+    const copyId = ['account', crypto.randomUUID()].join('-')
+    const { discs, roster } = scopeQuickReadRecoveryFacts(preference.value.before, copyId)
+    const liveDiscIds = new Set(discs.map((disc) => disc.id))
+    const archivedDiscIds = new Set(
+      roster?.roster.agents
+        .flatMap((agent) => agent.equippedDiscIds ?? [])
+        .filter((discId) => !liveDiscIds.has(discId)),
+    )
+    const scanBatches = archivedDiscIds.size
+      ? (await db.accountScanImportBatches.where('accountId').equals(accountId).toArray())
+          .filter((batch) => batch.replacedDiscs?.some((disc) => archivedDiscIds.has(disc.id)))
+          .map((batch) => ({
+            ...batch,
+            accountId: copyId,
+            scopedId: getScopedId(copyId, batch.id),
+          }))
+      : []
+    const exportedAt = now.toISOString()
+    const data = {
+      driveDiscs: discs,
+      discEvaluations: [],
+      scanBatches,
+      scanItems: [],
+      roster: roster ? exportRosterSnapshot(roster.roster) : null,
+      optimizationResults: [],
+      preferences: [],
+      planningDrafts: [],
+    }
+    const name = getIndependentRestoreDisplayName(account.displayName)
+    const checked = preflightAccountBackup({
+      format: accountBackupFormat,
+      formatVersion: accountBackupFormatVersion,
+      exportedAt,
+      databaseSchemaVersion,
+      account: {
+        ...account,
+        id: copyId,
+        displayName: name.replace(/恢复副本）$/, '导入前）'),
+        createdAt: exportedAt,
+        updatedAt: exportedAt,
+        isDefault: false,
+        source: 'backup_restore',
+      },
+      dataPackRefs: {
+        gameDataVersion: discs[0]?.dataVersion ?? 'unknown',
+        buildKnowledgeVersion: null,
+        rotationId: null,
+      },
+      counts: getCounts(data),
+      data,
+    })
+    if (!checked.success || !checked.backup)
+      throw new Error(checked.errors[0] ?? '导入前资产无法安全导出。')
+    return checked.backup
+  })
 }
 
 export async function createVaultBackup(

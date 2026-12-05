@@ -685,6 +685,12 @@ export const accountBackupSchema = z.object({
   }),
   counts: accountBackupCountsSchema,
   data: accountBackupDataSchema,
+  quickReadRecoveryBinding: z
+    .object({
+      recoveryKeys: z.array(z.string().regex(/^asset-quick-read-recovery-[a-f0-9]{64}$/)),
+      afterExportHash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+    })
+    .optional(),
 })
 
 export const vaultBackupSchema = z.object({

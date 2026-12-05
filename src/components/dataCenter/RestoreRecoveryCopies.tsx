@@ -1,7 +1,11 @@
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { createAccountBackup, getAccountBackupFilename } from '../../accounts/backup'
+import {
+  createAccountBackup,
+  createQuickReadBeforeBackup,
+  getAccountBackupFilename,
+} from '../../accounts/backup'
 import {
   readRestoreRecoveryInventory,
   removeDamagedRestoreRecovery,
@@ -183,6 +187,20 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     }
   }
 
+  async function downloadBeforeQuickRead(copy: RecoveryCopy) {
+    if (!accountId || !copy.hash) return
+    setBusy(true)
+    try {
+      const backup = await createQuickReadBeforeBackup(accountId, copy.key, copy.hash)
+      downloadJson(backup, getAccountBackupFilename(backup.account.id))
+      setMessage('已开始下载导入前的驱动盘和养成。可在账户与备份中独立恢复这份文件。')
+    } catch (error) {
+      setMessage(playerErrorMessage(error, '导入前资产导出失败。'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function requestRemoval(copy: (typeof copies)[number]) {
     try {
       if (!copy.exportable || copy.hash === null)
@@ -318,6 +336,16 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
                   : '下载备份'
                 : '无法安全导出'}
             </button>
+            {copy.kind === 'quick-read' && accountId && (
+              <button
+                type="button"
+                className="button button--quiet"
+                disabled={busy}
+                onClick={() => void downloadBeforeQuickRead(copy)}
+              >
+                导出导入前资产
+              </button>
+            )}
             <button
               type="button"
               className="button button--quiet"

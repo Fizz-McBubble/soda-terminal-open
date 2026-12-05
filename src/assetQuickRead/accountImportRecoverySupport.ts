@@ -142,7 +142,7 @@ export async function recoveryUnavailableReason(
   if (recovery.restoredAt || currentHash !== recovery.afterHash)
     return recovery.restoredAt || currentHash === recovery.beforeHash
       ? '这次资产快读导入已恢复，恢复副本继续保留。'
-      : '导入后账户已有其他修改，恢复副本保留，不能直接覆盖；请通过账户备份单独恢复。'
+      : '导入后账户已有其他修改，或旧备份缺少核对依据。请在账户与备份的恢复副本中导出导入前资产，再独立恢复。'
 
   const previousById = new Map(recovery.before.discs.map((disc) => [disc.id, disc]))
   const affectedIds = new Set(

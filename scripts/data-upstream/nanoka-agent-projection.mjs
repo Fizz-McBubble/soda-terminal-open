@@ -26,6 +26,7 @@ const coreProperties = {
   12101: ['atk', 1],
   12201: ['impact', 1],
   21101: ['crit_dmg_', 10000],
+  31201: ['anomProf', 1],
   31401: ['anomMas', 1],
 }
 

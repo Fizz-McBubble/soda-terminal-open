@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261205-recovery-and-team-build-choices',
+    date: '2026-12-05',
+    title: '修复快读撤销，区分评级实装与攻略配装',
+    scope: '账户备份、阵容配装与版本数据',
+    changes: [
+      '从账户备份恢复后，可撤销仍与备份资产匹配的快读导入。缺少撤销校验信息的旧备份可以导出导入前资产，恢复成独立账户。',
+      '南宫羽的四支阵容可分别选择评级实装和攻略配装。所选方案会带入仓库配装，保存后再打开仍可查看。',
+      '版本采集保留待实装角色的排期状态，开放后再进入可拥有目录。',
+    ],
+  },
+  {
     id: '20261205-quick-assist-and-full-potential',
     date: '2026-12-05',
     title: '补齐南宫羽快支配装与薇薇安满潜评级',

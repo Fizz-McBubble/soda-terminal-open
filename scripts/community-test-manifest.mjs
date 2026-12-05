@@ -96,6 +96,8 @@ export const communityTests = Object.freeze([
   'src/assetQuickRead/installerFeedback.test.ts',
   'src/pages/InstallerFeedbackPage.test.tsx',
   'src/assetQuickRead/accountImport.test.ts',
+  'src/components/dataCenter/RestoreRecoveryCopies.test.tsx',
+  'src/pages/createAgentDevelopmentWorkbenchData.engine.test.ts',
   'src/assetQuickRead/bridgeClient.test.ts',
   'src/assetQuickRead/launcher.test.ts',
   'src/assetQuickRead/feedback.test.ts',

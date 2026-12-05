@@ -6,7 +6,6 @@ import type { DevelopmentWorkbenchEquipmentDecision } from '../application/publi
 import type { DevelopmentWorkbenchRoutePresentation } from '../application/publicDevelopmentWorkbenchRoute'
 import type { DevelopmentWorkbenchFactsPresentation } from '../application/publicDevelopmentWorkbenchFacts'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
-import { playerConditionLines } from '../application/playerDecisionPresentation'
 import { graduationConditionPresentation } from '../features/agentDevelopmentGolden/graduationConditionPresentation'
 import { workbenchPanelConditionPresentation } from '../features/agentDevelopmentGolden/workbenchPanelConditions'
 import {
@@ -18,6 +17,7 @@ import {
 import {
   developmentPanelSummary as currentPanelSummary,
   developmentRecordedDiscFacts,
+  uniquePlayerConditionTexts,
 } from './agentDevelopmentPublicDisplay'
 import { currentIndependentPlans, independentDiscConflicts } from './agentIndependentPlanReferences'
 import type { CandidateSnapshot } from './agentDevelopmentCandidateSession'
@@ -27,6 +27,11 @@ import type {
 } from '../application/publicPersonalDevelopment'
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
 import { resolveWEngine } from '../decision/wEngineResolver'
+import {
+  explicitGuideTeamDiscPrefix,
+  ratedTeamDiscDirectionId,
+  reviewedRatingMatchesSetPlan,
+} from '../gameDataPacks/reviewedTeamDiscChoice'
 import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
 import reviewedTeamLoadouts from '../gameDataPacks/data/reviewed-team-loadout-references.3.4.json'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
@@ -63,15 +68,6 @@ function contextualEngineNames(agent: RosterAgent, memberIds: readonly string[])
   return [result.recommendedPrimary, ...result.recommendedAlternatives].flatMap((engine) =>
     engine ? [{ name: engine.name, reviewed: engine.engineId === teamReferenceWEngineId }] : [],
   )
-}
-
-function uniquePlayerConditionTexts(values: readonly string[]) {
-  const seen = new Set<string>()
-  return playerConditionLines(values).flatMap((line) => {
-    if (seen.has(line.text)) return []
-    seen.add(line.text)
-    return [line.text]
-  })
 }
 
 export function presentAgentDevelopmentGraduationConditions({
@@ -256,6 +252,7 @@ export function createAgentDevelopmentWorkbenchData({
     if (findReviewedTeamLoadoutReference(members)?.playId === reference.playId)
       recommendedTeams.push(members)
   }
+  const teamsWithDistinctRating = new Set<string>()
   const teamDiscDirections: NonNullable<GoldenWorkbenchData['graduation']['teamDiscDirections']> =
     reviewedTeamDiscDirections.flatMap((direction) => {
       if (direction.agentId !== agentId) return []
@@ -276,13 +273,20 @@ export function createAgentDevelopmentWorkbenchData({
         if (!constraint || constraint.reviewedTeamDirectionId !== matched.id) return []
         const sets = candidateDiscRecommendations([matched.setPlan], constraint)
         if (!sets.length) return []
+        const ratedPair = findReviewedTeamLoadoutReference(memberIds)?.pairs.find(
+          (pair) => pair.agentId === agentId,
+        )
+        const differsFromRating =
+          ratedPair && !reviewedRatingMatchesSetPlan(ratedPair, matched.setPlan)
+        if (differsFromRating) teamsWithDistinctRating.add(teamKey)
+        const label = memberIds.map(getAgentName).join(' · ')
         return [
           {
             id: `${matched.id}:${memberIds.join('|')}`,
-            directionId: matched.id,
+            directionId: differsFromRating ? explicitGuideTeamDiscPrefix + matched.id : matched.id,
             memberIds,
             owned: memberIds.every((id) => owned.has(id)),
-            label: memberIds.map(getAgentName).join(' · '),
+            label: differsFromRating ? label + '（攻略配装）' : label,
             sourceUrl: matched.source.url,
             engines: contextualEngineNames(agent, memberIds),
             guide: {
@@ -309,12 +313,22 @@ export function createAgentDevelopmentWorkbenchData({
         ]
       })
     })
+  const coveredTeamKeys = new Set(
+    teamDiscDirections
+      .map((option) => [...option.memberIds].sort().join('|'))
+      .filter((key) => !teamsWithDistinctRating.has(key)),
+  )
   for (const memberIds of recommendedTeams) {
     const memberKey = [...memberIds].sort().join('|')
-    if (teamDiscDirections.some((option) => [...option.memberIds].sort().join('|') === memberKey))
-      continue
+    if (coveredTeamKeys.has(memberKey)) continue
+    coveredTeamKeys.add(memberKey)
     const reference = findReviewedTeamLoadoutReference(memberIds)
     const pair = reference?.pairs.find((row) => row.agentId === agentId)
+    const directionId =
+      reference && pair && teamsWithDistinctRating.has(memberKey)
+        ? ratedTeamDiscDirectionId(reference)
+        : undefined
+    const label = memberIds.map(getAgentName).join(' · ')
     const sets = pair
       ? candidateDiscRecommendations([
           {
@@ -327,9 +341,10 @@ export function createAgentDevelopmentWorkbenchData({
       : graduationDiscSets
     teamDiscDirections.push({
       id: memberKey,
+      ...(directionId ? { directionId } : {}),
       memberIds,
       owned: memberIds.every((id) => owned.has(id)),
-      label: memberIds.map(getAgentName).join(' · '),
+      label: directionId ? label + '（评级实装）' : label,
       guide: { sets, mainStats, subStats: visibleSubStats },
       engines: contextualEngineNames(agent, memberIds),
     })

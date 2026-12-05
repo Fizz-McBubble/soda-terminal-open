@@ -1,7 +1,14 @@
+import {
+  createAccountBackup,
+  createQuickReadBeforeBackup,
+  restoreAccountBackup,
+  restoreAccountBackupIndependently,
+} from '../accounts/backup'
 import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 import { saveAccountRoster } from '../accounts/repository'
 import { hydrateRosterDefaults } from '../accounts/rosterHydration'
+import { contentHash } from '../application/contentHash'
 import { readLatestAssetQuickReadRecovery, restoreAssetQuickReadImport } from './accountImport'
 import { accountId, agentId, candidate, otherAccountId, storedDisc } from './accountImport.fixtures'
 import type { AccountImportTransactionsFixture } from './accountImportTransactionsFixture'
@@ -167,5 +174,101 @@ export function registerAccountImportTransactionsCases5(fixture: AccountImportTr
       progressionManuallySet: true,
     })
     expect(original.level).toBe(40)
+  })
+  it('restores a downloaded recovery over the same account and blocks later changes', async () => {
+    const { db, apply, patchAgent } = fixture
+    const original = await patchAgent({ level: 10, owned: true })
+    const { recoveryKey } = await apply()
+    const backup = JSON.parse(JSON.stringify(await createAccountBackup(accountId, db)))
+    expect(backup.quickReadRecoveryBinding?.recoveryKeys).toEqual([recoveryKey])
+    await db.accountPreferences.delete(`${accountId}:${recoveryKey}`)
+    await restoreAccountBackup(backup, db)
+    expect(await readLatestAssetQuickReadRecovery(accountId, db)).toMatchObject({
+      recoveryKey,
+      canRestore: true,
+    })
+    await patchAgent({ level: 40 })
+    const edited = await createAccountBackup(accountId, db)
+    expect(edited.quickReadRecoveryBinding).toBeUndefined()
+    await restoreAccountBackup(edited, db)
+    expect(await readLatestAssetQuickReadRecovery(accountId, db)).toMatchObject({
+      canRestore: false,
+    })
+    await expect(
+      restoreAssetQuickReadImport(accountId, recoveryKey, 'restore_asset_quick_read', db),
+    ).rejects.toThrow('已有其他修改')
+    await restoreAccountBackup(backup, db)
+    await restoreAssetQuickReadImport(accountId, recoveryKey, 'restore_asset_quick_read', db)
+    expect(await fixture.agent()).toEqual(original)
+    const restored = await createAccountBackup(accountId, db)
+    expect(restored.quickReadRecoveryBinding).toBeUndefined()
+  })
+
+  it('undoes from an independently restored backup without modifying another account', async () => {
+    const { db, apply, patchAgent } = fixture
+    const priorDisc = storedDisc('prior-disc', 'asset-quick-read:889998')
+    await db.accountDriveDiscs.put(priorDisc)
+    const original = await patchAgent({ level: 10, owned: true })
+    const { recoveryKey } = await apply()
+    const backup = JSON.parse(JSON.stringify(await createAccountBackup(accountId, db)))
+    // Model a same-name conflict with an independently owned account.
+    const otherDiscs = await db.accountDriveDiscs
+      .where('accountId')
+      .equals(otherAccountId)
+      .toArray()
+    await db.accounts.delete(accountId)
+    const copyId = 'account-quick-read-recovery-copy'
+    await restoreAccountBackupIndependently(backup, { accountId: copyId }, db)
+    expect(await readLatestAssetQuickReadRecovery(copyId, db)).toMatchObject({
+      recoveryKey,
+      canRestore: true,
+    })
+    await restoreAssetQuickReadImport(copyId, recoveryKey, 'restore_asset_quick_read', db)
+    expect(await db.accountDriveDiscs.where('accountId').equals(copyId).toArray()).toEqual([
+      { ...priorDisc, accountId: copyId, scopedId: `${copyId}:${priorDisc.id}` },
+    ])
+    expect(
+      (await db.accountRosters.get(copyId))?.roster.agents.find(
+        (agent) => agent.agentId === agentId,
+      ),
+    ).toEqual(original)
+    expect(await db.accountDriveDiscs.where('accountId').equals(otherAccountId).toArray()).toEqual(
+      otherDiscs,
+    )
+    expect(await readLatestAssetQuickReadRecovery(copyId, db)).toMatchObject({
+      recoveryKey,
+      canRestore: false,
+      unavailableReason: expect.stringContaining('已恢复'),
+    })
+  })
+  it('exports the before assets from an old backup as a separate account without authorizing undo', async () => {
+    const { db, apply, patchAgent, facts } = fixture
+    const original = await patchAgent({ level: 10, owned: true })
+    const { recoveryKey } = await apply()
+    const supported = await createAccountBackup(accountId, db)
+    const legacy = { ...supported, quickReadRecoveryBinding: undefined }
+    await restoreAccountBackup(legacy, db)
+    expect(await readLatestAssetQuickReadRecovery(accountId, db)).toMatchObject({
+      recoveryKey,
+      canRestore: false,
+    })
+    const saved = legacy.data.preferences.find(({ key }) => key === recoveryKey)!
+    const before = await facts()
+    const separate = await createQuickReadBeforeBackup(
+      accountId,
+      recoveryKey,
+      contentHash(saved.value),
+      db,
+    )
+    expect(await facts()).toEqual(before)
+    expect(separate.account.id).not.toBe(accountId)
+    expect(separate.data.roster?.agents.find(({ agentId: id }) => id === agentId)).toMatchObject({
+      level: original.level,
+    })
+    await restoreAccountBackup(separate, db)
+    expect(await fixture.agent()).toMatchObject({ level: 20 })
+    expect(await db.accountDriveDiscs.where('accountId').equals(separate.account.id).count()).toBe(
+      0,
+    )
   })
 }

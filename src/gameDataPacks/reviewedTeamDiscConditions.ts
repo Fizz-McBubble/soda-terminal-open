@@ -6,6 +6,7 @@ import {
   reviewedCissiaSeedDiscDirection,
   getReviewedAdditionalDiscSources,
 } from './reviewedAdditionalDiscDirections'
+import { explicitGuideTeamDiscPrefix, findRatedTeamDiscDirection } from './reviewedTeamDiscChoice'
 import { reviewedImageDiscDirections } from './reviewedImageDiscDirections'
 import { reviewedActiveTeamDiscDirections } from './active/releasedBuildGuidance'
 
@@ -462,13 +463,50 @@ export function resolveReviewedTeamDiscDirections(
 ): AppliedReviewedTeamDiscDirection[] {
   const members = context.memberIds
   if (!members || members.length !== 3 || new Set(members).size !== 3) return []
+  const selectedDirectionId = context.selectedDirectionIdByAgentId?.[agentId]
+  const rated = selectedDirectionId && findRatedTeamDiscDirection(members, selectedDirectionId)
+  if (selectedDirectionId && rated) {
+    const pair = rated.pairs.find((row) => row.agentId === agentId)
+    if (!pair) return []
+    return [
+      {
+        id: selectedDirectionId,
+        agentId,
+        exactMemberIds: [members[0]!, members[1]!, members[2]!],
+        effectivePotentialByAgentId: {},
+        potentialMinimumByAgentId: {},
+        effectiveMindscapeByAgentId: {},
+        setPlan: {
+          pattern: '4+2',
+          primarySetIds: [pair.four],
+          secondarySetIds: [pair.two],
+          sourceText: '该阵容评分采用的驱动盘套装。',
+        },
+        source: {
+          postId: rated.playId,
+          url: 'https://sodaterminal.com/loadouts/team',
+          contentHash: rated.evidence,
+          hashBasis: 'reviewed_claim',
+          sourceVersion: '3.4',
+          targetVersion: '3.4',
+          localReviewedAt: '2026-12-05T00:00:00.000Z',
+          locator: { kind: 'rating_evidence', text: rated.playId },
+        },
+        boundary: '按评级实装的盘套匹配当前仓库，实际属性以用盘结果为准。',
+      },
+    ]
+  }
+  const explicitGuide = selectedDirectionId?.startsWith(explicitGuideTeamDiscPrefix) ?? false
+  const sourceDirectionId = explicitGuide
+    ? selectedDirectionId?.slice(explicitGuideTeamDiscPrefix.length)
+    : selectedDirectionId
+  if (explicitGuide && !sourceDirectionId) return []
   const observedMindscapes = reviewedTeamMindscapeByAgentId(context)
   return reviewedTeamDiscDirections.flatMap((direction) => {
     if (direction.agentId !== agentId) return []
-    const selectedDirectionId = context.selectedDirectionIdByAgentId?.[agentId]
     // An explicit choice is exclusive even for branches that ordinarily need no choice.
-    if (selectedDirectionId && selectedDirectionId !== direction.id) return []
-    if (direction.requiresExplicitSelection && selectedDirectionId !== direction.id) return []
+    if (sourceDirectionId && sourceDirectionId !== direction.id) return []
+    if (direction.requiresExplicitSelection && sourceDirectionId !== direction.id) return []
     if (
       Object.entries(direction.mindscapeRangeByAgentId ?? {}).some(([id, range]) => {
         const value = observedMindscapes[id]
@@ -517,7 +555,7 @@ export function resolveReviewedTeamDiscDirections(
     }
     return [
       {
-        id: direction.id,
+        id: explicitGuide ? selectedDirectionId! : direction.id,
         agentId: direction.agentId,
         setPlan: {
           ...direction.setPlan,
@@ -532,7 +570,7 @@ export function resolveReviewedTeamDiscDirections(
         targetPanelPolicy: direction.targetPanelPolicy,
         objective: direction.objective,
         additionalSources: direction.additionalSources,
-        retainBasePlans: direction.retainBasePlans,
+        retainBasePlans: !explicitGuide && direction.retainBasePlans,
         exactMemberIds: [...exactMemberIds],
         potentialMinimumByAgentId: { ...direction.potentialMinimumByAgentId },
         effectivePotentialByAgentId,

@@ -1,3 +1,4 @@
+import { playerConditionLines } from '../application/playerDecisionPresentation'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
 import type { AgentDevelopmentPanelProjection } from './agentDevelopmentPanelProjection'
 import type { DriveDisc } from '../domain/schemas'
@@ -56,3 +57,12 @@ export function developmentRecordedDiscFacts(
 }
 
 export { applyRecordedDevelopmentMetrics } from '../application/publicDevelopmentDiscScore'
+
+export function uniquePlayerConditionTexts(values: readonly string[]) {
+  const seen = new Set<string>()
+  return playerConditionLines(values).flatMap((line) => {
+    if (seen.has(line.text)) return []
+    seen.add(line.text)
+    return [line.text]
+  })
+}

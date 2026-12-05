@@ -15,6 +15,7 @@ type TeamPlanHeaderProps = {
   savedPlanState?: 'saved' | 'stale' | 'refreshing'
   usingRemainingBox?: boolean
   teamRatingLabel?: string
+  discChoice?: string
   onBack: () => void
   onReanalyze: () => void
   onSave: () => void
@@ -36,6 +37,7 @@ export function TeamPlanHeader({
   savedPlanState,
   usingRemainingBox = false,
   teamRatingLabel,
+  discChoice,
   onBack,
   onReanalyze,
   onSave,
@@ -52,6 +54,7 @@ export function TeamPlanHeader({
       <div className="optimizer-plan__team-actions">
         {comparisonScenarioControl}
         {standardReferenceControl}
+        {discChoice ? <span className="optimizer-plan__execution-state">{discChoice}</span> : null}
         {usingRemainingBox ? <span className="f5v-remaining-box-badge">另一支队伍</span> : null}
         {savedPlanState && savedPlanState !== 'stale' ? (
           <span className="optimizer-plan__stale-state">
