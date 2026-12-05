@@ -14,11 +14,7 @@
         "agent-sunna": "wengine-14149"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -32,11 +28,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -50,11 +42,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -68,11 +56,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -86,11 +70,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -104,16 +84,8 @@
         "agent-pulchra": "wengine-13135"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-pulchra",
-          "four": "set-astral-voice",
-          "two": "set-proto-punk"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -127,20 +99,10 @@
         "agent-nangong": "wengine-14151"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-nangong",
-          "four": "set-astral-voice",
-          "two": "set-phaethons-melody"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" }
       ],
-      "verifiedQuickAssistAgentIds": [
-        "agent-nangong"
-      ]
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
     },
     {
       "playId": "sha256:4e0f0aaed0d97fac66ebfbb45ccd09b82f68fa0a2573a855a5ac494849cab356",
@@ -152,20 +114,10 @@
         "agent-vivian": "wengine-14133"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-nangong",
-          "four": "set-astral-voice",
-          "two": "set-phaethons-melody"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" }
       ],
-      "verifiedQuickAssistAgentIds": [
-        "agent-nangong"
-      ]
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
     },
     {
       "playId": "sha256:51891cb577913653a72480e0c8a863e609382097dda39b410a972789ebbeb337",
@@ -177,20 +129,10 @@
         "agent-nangong": "wengine-14151"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-nangong",
-          "four": "set-astral-voice",
-          "two": "set-phaethons-melody"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" }
       ],
-      "verifiedQuickAssistAgentIds": [
-        "agent-nangong"
-      ]
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
     },
     {
       "playId": "sha256:52afcde175c4921f3b727051531068c94e88a35e427239e141ecb51130a45dd0",
@@ -202,16 +144,8 @@
         "agent-piper": "wengine-13128"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-hormone-punk"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-hormone-punk" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -225,11 +159,7 @@
         "agent-sunna": "wengine-14149"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -243,20 +173,10 @@
         "agent-nangong": "wengine-14151"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-nangong",
-          "four": "set-astral-voice",
-          "two": "set-phaethons-melody"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" }
       ],
-      "verifiedQuickAssistAgentIds": [
-        "agent-nangong"
-      ]
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
     },
     {
       "playId": "sha256:63c2692fa046230cfc69ef64923c0c94b050b59acb2ac6fea84c7dd4cb2bb7f2",
@@ -268,11 +188,7 @@
         "agent-sunna": "wengine-14149"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -286,11 +202,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -304,11 +216,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -322,16 +230,8 @@
         "agent-miyabi": "wengine-14109"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-hormone-punk"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-hormone-punk" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -345,11 +245,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -363,16 +259,8 @@
         "agent-soldier-0-anby": "wengine-14138"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-pulchra",
-          "four": "set-astral-voice",
-          "two": "set-proto-punk"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -386,16 +274,8 @@
         "agent-miyabi": "wengine-14109"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-hormone-punk"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-hormone-punk" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -409,11 +289,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -427,11 +303,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -445,16 +317,8 @@
         "agent-soldier-0-anby": "wengine-14138"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-pulchra",
-          "four": "set-astral-voice",
-          "two": "set-proto-punk"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -468,16 +332,8 @@
         "agent-lucy": "wengine-13115"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -491,16 +347,8 @@
         "agent-soldier-0-anby": "wengine-14138"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-hormone-punk"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-hormone-punk" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -514,11 +362,7 @@
         "agent-nicole": "wengine-13103"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -532,11 +376,7 @@
         "agent-yuzuha": "wengine-14141"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -550,16 +390,8 @@
         "agent-soldier-0-anby": "wengine-14138"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-hormone-punk"
-        },
-        {
-          "agentId": "agent-lucy",
-          "four": "set-astral-voice",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-hormone-punk" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -573,11 +405,7 @@
         "agent-nicole": "wengine-13103"
       },
       "pairs": [
-        {
-          "agentId": "agent-nangong",
-          "four": "set-phaethons-melody",
-          "two": "set-freedom-blues"
-        }
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" }
       ],
       "verifiedQuickAssistAgentIds": []
     },
@@ -604,13 +432,7 @@
         "agent-roxy": "wengine-14162",
         "agent-robin": "wengine-14166"
       },
-      "pairs": [
-        {
-          "agentId": "agent-roxy",
-          "four": "set-34400",
-          "two": "set-moonlight-lullaby"
-        }
-      ],
+      "pairs": [{ "agentId": "agent-roxy", "four": "set-34400", "two": "set-moonlight-lullaby" }],
       "verifiedQuickAssistAgentIds": []
     },
     {
@@ -623,13 +445,7 @@
         "agent-trigger": "wengine-14136",
         "agent-robin": "wengine-14166"
       },
-      "pairs": [
-        {
-          "agentId": "agent-trigger",
-          "four": "set-34400",
-          "two": "set-shockstar-disco"
-        }
-      ],
+      "pairs": [{ "agentId": "agent-trigger", "four": "set-34400", "two": "set-shockstar-disco" }],
       "verifiedQuickAssistAgentIds": []
     },
     {
@@ -648,20 +464,17 @@
     {
       "playId": "sha256:ec5372ba00965ccfa140aa85b3123c6b3cdfc98cd949e0fc8409487156887262",
       "members": "agent-astra|agent-nangong|agent-promeia",
-      "evidence": "1ffe511ff4c388aba9c4820d57605fce2fb2ba0a7fe999e2668dffe5cd88d473",
+      "evidence": "1f86ab2afee03e4a386f3c565a8ee41418eb774bed504efaa7625a521ff52902",
       "engines": {
         "agent-astra": "wengine-14131",
         "agent-nangong": "wengine-14151",
         "agent-promeia": "wengine-14154"
       },
       "pairs": [
-        {
-          "agentId": "agent-astra",
-          "four": "set-moonlight-lullaby",
-          "two": "set-swing-jazz"
-        }
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" }
       ],
-      "verifiedQuickAssistAgentIds": []
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
     }
   ]
 }

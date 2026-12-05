@@ -1556,6 +1556,32 @@
         "axisSha256": "d3768e9742a7db297910d5d6f3f9b5a86581f78c96c99a82c54e7f780e8b6be1",
         "policySha256": "81eeba7f0878e7e5b3afc99557e1cdf6fd172eaf59938d24c145b957349bf666"
       }
+    },
+    {
+      "playId": "sha256:75624beacc086416af43c13c637c2084117808b9d83f35ce86907741413ed59f",
+      "memberIds": ["agent-remielle", "agent-velina", "agent-vivian"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "蕾米埃尔·丹2影、维琳娜1影、薇薇安2影满潜。配装沿用同队未激发潜能的对照。",
+      "opening": "由蕾米埃尔·丹起手，依次切到薇薇安、维琳娜、蕾米埃尔·丹。约10秒时，蕾米埃尔·丹首次释放强化特殊技。",
+      "loop": "薇薇安负责主要输出，蕾米埃尔·丹攒够60点能量时切入释放强化特殊技，再交回队友。",
+      "burst": "队友触发落羽生花，消耗护羽维持增益并叠至三层。180秒内敌人进入失衡2次。",
+      "evidence": {
+        "axisSha256": "150d65e081753c726270075ae23dd09984d8bd41f68b19809bb986becf40bd49",
+        "policySha256": "7e1ae513b337b1f81d5b77b33e6c0b77cffbd6e9147a4199b4dd2ef05d8209bb"
+      }
+    },
+    {
+      "playId": "sha256:ec5372ba00965ccfa140aa85b3123c6b3cdfc98cd949e0fc8409487156887262",
+      "memberIds": ["agent-astra", "agent-nangong", "agent-promeia"],
+      "primaryAgentId": "agent-promeia",
+      "condition": "耀嘉音1影、南宫羽2影、普罗米娅1影，三人专属音擎1阶。南宫羽使用静听嘉音4件与法厄同之歌2件。",
+      "opening": "耀嘉音开场用特殊技命中，南宫羽接快速支援触发静听嘉音，再交给普罗米娅。",
+      "loop": "普罗米娅完成普攻循环，在能量足够时释放强化特殊技。南宫羽按资源切入补失衡。",
+      "burst": "耀嘉音攒够喧响后释放终结技，普罗米娅继续站场结算。",
+      "evidence": {
+        "axisSha256": "840554aa4039b119c8b4b2d95b2b34584ea647b3ecd422956fc7892502269bf6",
+        "policySha256": "ef2e3b6895776459c9509a3ae654f774b791f8c38e64afc9a6da08fc85fa6589"
+      }
     }
   ]
 }
