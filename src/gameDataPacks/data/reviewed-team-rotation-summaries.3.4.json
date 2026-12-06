@@ -2154,59 +2154,60 @@
     },
     {
       "playId": "sha256:f3f92a4d0bda30d80e9b3d03806632f742ab56946cfdd9c7c8d87cd4ebc2502c",
-      "memberIds": [
-        "agent-astra",
-        "agent-dialyn",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-astra", "agent-dialyn", "agent-severian"],
       "primaryAgentId": "agent-severian",
-      "condition": "按好评和喧响决定连携能否升级。赛维里安有流息时，可在终结前先花一轮。",
-      "opening": "耀嘉音启动协奏后交赛维里安，赛维里安用强化特殊技拿烁影并开始站场。",
-      "loop": "琉音用石头、剪刀、布推进失衡。赛维里安集到100流息便可长按普攻打「苍风影猎」。耀嘉音用快速支援续增益。",
-      "burst": "琉音满足升级条件时开「送客！」，交赛维里安接终结。还在失衡窗口内时，再把终结返还的流息用于「苍风影猎」。",
+      "condition": "复原轴采用耀嘉音 1 影、琉音 2 影、赛维里安 1 影。",
+      "opening": "耀嘉音用「风铃与旧约」起协奏。琉音先打满四段普攻，赛维里安接「瞬风裂毁」、追加风刃和烁影派生。",
+      "handoff": "用协奏的快支在琉音与赛维里安间交接。琉音凑齐石头、剪刀、布后，留意好评与客诉。",
+      "loop": "赛维里安用普攻和强化特殊技积攒流息。流息满 100 点就长按普攻打「苍风影猎」，再接下一轮交接。",
+      "burst": "客诉可用且好评达到 90 点时，琉音用「送客！」交赛维里安接「戮灭的风灾」。第一次用终结补满流息后接「苍风影猎」。",
+      "evidence": {
+        "axisSha256": "fe44cd9747036b9b0c2547a0fa37677f0e60ab5c27caf1753a945edf66471da1",
+        "policySha256": "4d59abc3092e13bc8e26c6cb64cbcafdd7f09d5c02c3b6b664e0e62e0ee1ac4f"
+      },
       "reference": {
         "sources": [
           {
-            "label": "TL&D · 赛维里安连携与终结循环",
-            "url": "https://tlnd.cc/blog/zh-tw/zenless-zone-zero/severian"
+            "label": "社区实战 · 同阵容危局 3.3",
+            "url": "https://www.youtube.com/watch?v=QoRXcxM9Y48&t=14s"
           },
           {
-            "label": "3.4 技能资料 · 赛维里安",
+            "label": "3.4 技能资料 · 琉音的送客与升级连携",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1481.json"
+          },
+          {
+            "label": "3.4 技能资料 · 赛维里安的流息",
             "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
-          },
-          {
-            "label": "官方 · 3.4 更新与赛维里安影画修正",
-            "url": "https://www.taptap.cn/moment/876883340051874263"
           }
         ]
       }
     },
     {
       "playId": "sha256:b5b143a154a31668c880ff62aae6ce40acc4d915c3df17361262ffba59277923",
-      "memberIds": [
-        "agent-astra",
-        "agent-norma",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-astra", "agent-norma", "agent-severian"],
       "primaryAgentId": "agent-severian",
-      "condition": "诺姆预热膛温达到 80% 时，礼帽可将快速支援替换为额外连携。",
-      "opening": "耀嘉音起协奏，诺姆上场用「嗯呢弹幕」启炮台。赛维里安接手后通过强化特殊技取得烁影。",
-      "handoff": "长按普攻派出礼帽，让站在诺姆前一位的赛维里安接额外连携。",
-      "loop": "诺姆退场积累失衡，炮台到期回场刷新。",
-      "burst": "连携帮助赛维里安攒流息。够100便打「苍风影猎」，能开终结就把返还的流息接到下一次长按普攻。",
+      "condition": "复原轴采用耀嘉音、诺姆和赛维里安各 1 影，靠炮台、快速支援和常规失衡连携交接。",
+      "opening": "耀嘉音起协奏。诺姆打完四段「工程保险」后用「嗯呢弹幕」部署炮台，再交赛维里安接强化特殊技和追加风刃。",
+      "handoff": "诺姆通过快速支援回场，按能量补「嗯呢弹幕」。炮台在后台推进失衡，赛维里安接回前台。",
+      "loop": "赛维里安用普攻和强化特殊技攒流息。满 100 点先用「苍风影猎」，诺姆再按炮台状态回场。",
+      "burst": "耀嘉音开终结后，赛维里安接「戮灭的风灾」与「苍风影猎」。敌人失衡时，让赛维里安接「冽刃收割」。",
+      "evidence": {
+        "axisSha256": "4404c5f19d64381470481561518e487ab4e5e9f15145fb54a2729e93801b3009",
+        "policySha256": "4d59abc3092e13bc8e26c6cb64cbcafdd7f09d5c02c3b6b664e0e62e0ee1ac4f"
+      },
       "reference": {
         "sources": [
           {
-            "label": "HoyoBuild · 诺姆与赛维里安编队",
-            "url": "https://hoyobuild.com/en/zzz/characters/norma"
+            "label": "社区实战 · 同阵容危局 3.4",
+            "url": "https://www.youtube.com/watch?v=r9xna5V9tbA&t=236s"
           },
           {
-            "label": "TL&D · 赛维里安连携与终结循环",
-            "url": "https://tlnd.cc/blog/zh-tw/zenless-zone-zero/severian"
+            "label": "3.4 技能资料 · 诺姆的炮台与快速支援",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1571.json"
           },
           {
-            "label": "官方 · 3.4 更新与赛维里安影画修正",
-            "url": "https://www.taptap.cn/moment/876883340051874263"
+            "label": "3.4 技能资料 · 赛维里安的流息",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
           }
         ]
       }
@@ -2406,6 +2407,40 @@
           {
             "label": "3.4 技能资料 · 耀嘉音的风铃与旧约",
             "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1311.json"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:f902e68350c94e3a2867e42e89ba0d25c6ada044bf8fbfd9cb8e71028eae8ac9",
+      "memberIds": ["agent-dialyn", "agent-severian", "agent-yuzuha"],
+      "primaryAgentId": "agent-severian",
+      "condition": "复原轴采用琉音 2 影、赛维里安 1 影、柚叶 2 影。",
+      "opening": "琉音先打完四段普攻，柚叶打五段普攻接「小心蛀牙」。赛维里安进场打「瞬风裂毁」，接追加风刃和烁影派生。",
+      "handoff": "琉音在赛维里安站场间隙穿插石头、剪刀、布。柚叶用强化特殊技或终结技命中，续上「狸之愿」。",
+      "loop": "到 100 点流息用「苍风影猎」，随后补赛维里安的普攻和强化特殊技。等柚叶增益将到期时再回场续上。",
+      "burst": "琉音有客诉且好评达到 90 点时用「送客！」，交赛维里安接终结技。第一次接终结后用补满的流息打「苍风影猎」。",
+      "evidence": {
+        "axisSha256": "31c5b49a0f928041554627aa88bb7b75e7e0814d5c18bfac5cc8c71145547757",
+        "policySha256": "4d59abc3092e13bc8e26c6cb64cbcafdd7f09d5c02c3b6b664e0e62e0ee1ac4f"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "社区攻略 · 赛维里安与琉音的流息循环",
+            "url": "https://www.tldrgacha.com/zzz/teams/severian-stun-support"
+          },
+          {
+            "label": "3.4 技能资料 · 柚叶的狸之愿",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1411.json"
+          },
+          {
+            "label": "3.4 技能资料 · 琉音的送客与升级连携",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1481.json"
+          },
+          {
+            "label": "3.4 技能资料 · 赛维里安的流息",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
           }
         ]
       }

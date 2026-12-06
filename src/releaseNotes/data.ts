@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-severian-fixed-axes',
+    date: '2026-12-06',
+    title: '补齐三支赛维里安队的固定轴',
+    scope: '队伍配装',
+    changes: [
+      '新增耀嘉音／琉音／赛维里安、琉音／赛维里安／柚叶、耀嘉音／诺姆／赛维里安的固定轴。三队沿用 S90、S91、A+88。',
+      '诺姆队的评级轴采用炮台、快速支援和常规失衡连携。',
+    ],
+  },
+  {
     id: '20261206-box-mainstay-guidance',
     date: '2026-12-06',
     title: '补齐爱芮／耀嘉音／维琳娜的固定轴',
