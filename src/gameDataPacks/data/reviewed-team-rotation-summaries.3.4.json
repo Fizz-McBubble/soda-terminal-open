@@ -2375,6 +2375,40 @@
           }
         ]
       }
+    },
+    {
+      "playId": "sha256:c9488ce827786b64941cb51a3e6cba66e44d4e771d3a13a345c6edff77712100",
+      "memberIds": ["agent-aria", "agent-astra", "agent-velina"],
+      "primaryAgentId": "agent-aria",
+      "condition": "固定轴采用爱芮、耀嘉音和维琳娜各 1 影，以快速支援交接。",
+      "opening": "耀嘉音用「风铃与旧约」开咏叹华彩。爱芮打完四段普攻，维琳娜接五段普攻和「风切变·扬清」。",
+      "handoff": "维琳娜用「风切变·扬清」后，爱芮有快速支援提示就接回前台，用强化特殊技补应援能量。",
+      "loop": "爱芮打完四段普攻或强化特殊技后，附近有两个应援能量就长按普攻打第三段「绝对音准」。维琳娜回场补「风切变·扬清」。",
+      "burst": "爱芮喧响足够就开终结技，再连续使用强化版「绝对音准」。维琳娜按资源穿插终结技。",
+      "evidence": {
+        "axisSha256": "9215e981f22fa4c8e7a8495224a16a3f8902fa5a50852fee86f011f769c28500",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "米游社 · 维琳娜与爱芮的搭配、柚叶替位",
+            "url": "https://www.miyoushe.com/sr/article/76105418"
+          },
+          {
+            "label": "3.4 技能资料 · 爱芮的绝对音准",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1501.json"
+          },
+          {
+            "label": "3.4 技能资料 · 维琳娜的风切变",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1561.json"
+          },
+          {
+            "label": "3.4 技能资料 · 耀嘉音的风铃与旧约",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1311.json"
+          }
+        ]
+      }
     }
   ]
 }

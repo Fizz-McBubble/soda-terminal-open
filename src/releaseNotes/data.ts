@@ -15,6 +15,15 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-mainstay-guidance',
+    date: '2026-12-06',
+    title: '补齐爱芮／耀嘉音／维琳娜的固定轴',
+    scope: '队伍配装',
+    changes: [
+      '选中爱芮／耀嘉音／维琳娜后，可查看耀嘉音起手、维琳娜快速支援交接和爱芮蓄力爆发的完整打法。评级沿用 A72。',
+    ],
+  },
+  {
     id: '20261206-box-playbook-p6',
     date: '2026-12-06',
     title: '队伍打法分层，新增满潜薇薇安评级',
