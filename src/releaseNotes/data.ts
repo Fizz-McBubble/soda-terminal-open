@@ -15,6 +15,15 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-severian-yuzuha-handoff',
+    date: '2026-12-06',
+    title: '修正赛维里安柚叶队的首轮交接',
+    scope: '队伍配装',
+    changes: [
+      '琉音／赛维里安／柚叶的固定轴补明「送客！」升级终结的条件，以及首轮终结接「苍风影猎」后柚叶回场续「狸之愿」的顺序。',
+    ],
+  },
+  {
     id: '20261206-box-severian-fixed-axes',
     date: '2026-12-06',
     title: '补齐三支赛维里安队的固定轴',
