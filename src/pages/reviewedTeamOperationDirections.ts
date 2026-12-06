@@ -103,6 +103,47 @@ const entries: readonly TeamOperationInput[] = [
     ],
     sources: [stunPartnerGuide, releasedSkill(1391, '橘福福 · 下山猛虎、虎釜震煞与虎啸')],
   },
+  {
+    memberIds: ['agent-dialyn', 'agent-severian', 'agent-yuzuha'],
+    playId: 'sha256:f902e68350c94e3a2867e42e89ba0d25c6ada044bf8fbfd9cb8e71028eae8ac9',
+    descriptions: [
+      '柚叶用强化特殊技或终结技命中敌人，可为全队施加持续 40 秒的「狸之愿」。本队能获得攻击力和增伤。',
+      '琉音有 90 点好评并打开连携窗口时，可用升级连携让赛维里安接终结技。赛维里安手上有 100 流息时，先用「苍风影猎」消耗，再用终结技补回。',
+    ],
+    sources: [
+      { label: 'TL;DR ZZZ · 赛维里安与琉音', url: 'https://www.tldrgacha.com/zzz/teams/severian-stun-support' },
+      releasedSkill(1411, '3.4 技能资料 · 柚叶的狸之愿'),
+      releasedSkill(1481, '3.4 技能资料 · 琉音的升级连携'),
+      releasedSkill(1631, '3.4 技能资料 · 赛维里安的流息'),
+    ],
+  },
+  {
+    memberIds: ['agent-norma', 'agent-severian', 'agent-yuzuha'],
+    playId: 'sha256:7f78471ff5d1b0e792adaaa2acf1cf3d6e07a519a94f59e33f6a58e76a5e003b',
+    descriptions: [
+      '柚叶用强化特殊技或终结技命中后开启「狸之愿」，覆盖赛维里安的站场输出。',
+      '诺姆用「嗯呢弹幕」部署炮台。预热膛温满 80% 时，用「帽子把戏」把快速支援替换为额外连携，让站在诺姆前一位的赛维里安接手。',
+    ],
+    sources: [
+      { label: '社区实战 · 同阵容危局 3.3', url: 'https://www.youtube.com/watch?v=H3Bj36vi_94&t=540s' },
+      releasedSkill(1571, '3.4 技能资料 · 诺姆的炮台与额外连携'),
+      releasedSkill(1411, '3.4 技能资料 · 柚叶的狸之愿'),
+    ],
+  },
+  {
+    memberIds: ['agent-dialyn', 'agent-roxy', 'agent-severian'],
+    playId: 'sha256:24743d6438b4ddc91d337c04116a58ca701e29588303631fc4ab58ca05972bad',
+    descriptions: [
+      '洛克茜让队里有两名风属性角色，赛维里安获得额外增伤。琉音和洛克茜的同类失衡延时不叠加。',
+      '留意琉音的好评和洛克茜的风化状态。琉音攒到 90 点好评，用「送客！」打开连携窗口时，可让赛维里安接终结技。赛维里安有 100 流息时，可先花流息，再用终结技补回。',
+    ],
+    sources: [
+      { label: '社区实战 · 同阵容双击破 3.3', url: 'https://www.youtube.com/watch?v=C4l81bIYUC4&t=739s' },
+      releasedSkill(1481, '3.4 技能资料 · 琉音的升级连携'),
+      releasedSkill(1621, '3.4 技能资料 · 洛克茜的风化与失衡'),
+      releasedSkill(1631, '3.4 技能资料 · 赛维里安的风队增益'),
+    ],
+  },
 ]
 
 export const reviewedTeamOperationDirections: readonly ReviewedTeamOperationDirection[] =

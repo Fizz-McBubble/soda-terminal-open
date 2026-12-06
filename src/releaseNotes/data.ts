@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-playbook-p6',
+    date: '2026-12-06',
+    title: '队伍打法分层，新增满潜薇薇安评级',
+    scope: '队伍配装',
+    changes: [
+      '选中队伍后在「打法要点」查看关键前提和操作。主流队直接显示开场、交接与爆发，常规队先看简明要点，较长的循环可展开。',
+      '补上琉音／赛维里安／柚叶、诺姆／赛维里安／柚叶和琉音／洛克茜／赛维里安的操作要点。',
+      '维琳娜／满潜薇薇安／柚叶新增独立固定轴，双场评级为 S93，未激发打法仍为 A+88。',
+    ],
+  },
+  {
     id: '20261206-box-mainstream-operations',
     date: '2026-12-06',
     title: '补齐 21 支主流队伍的手法',

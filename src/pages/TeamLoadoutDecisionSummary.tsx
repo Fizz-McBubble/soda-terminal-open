@@ -6,7 +6,6 @@ import { currentVersionProjection } from '../gameDataPacks/currentVersionProject
 import { playerConditionLines } from '../application/playerDecisionPresentation'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
-import { DecisionConditions } from '../components/DecisionConditions'
 import {
   presentTeamRotationSummary,
   selectedTeamPlayId,
@@ -39,31 +38,49 @@ function contentKey(text: string) {
   return text.replace(/[\s。；;，、,.：:！!?？]+/gu, '')
 }
 
+function operationClauses(text: string) {
+  return text
+    .split(/(?<=[；;。])/u)
+    .map((clause) => clause.trim())
+    .filter(Boolean)
+}
+
 function visibleConditions(conditions: readonly string[], actionKeys: readonly string[]) {
-  return [
-    ...new Set(
-      conditions
-        .filter((condition) => !/^\s*(?:较早版本[（(]|历史攻略参考)/u.test(condition))
-        .map((condition) =>
-          condition
-            .split(/(?<=[；;。])/u)
-            .filter((clause) => {
-              const key = contentKey(clause)
-              return (
-                key &&
-                !isGenericPotentialCycleClause(clause) &&
-                !isSourceRatingClause(clause) &&
-                !isSourceMetadataOnlyClause(clause) &&
-                !actionKeys.some((action) => action.includes(key))
-              )
-            })
-            .join('')
-            .replace(/^[；;，,\s]+/u, '')
-            .trim(),
-        )
-        .filter(Boolean),
-    ),
-  ]
+  const seen = new Set<string>()
+  return conditions
+    .filter((condition) => !/^\s*(?:较早版本[（(]|历史攻略参考)/u.test(condition))
+    .flatMap(operationClauses)
+    .filter((clause) => {
+      const key = contentKey(clause)
+      if (
+        !key ||
+        seen.has(key) ||
+        isGenericPotentialCycleClause(clause) ||
+        isSourceRatingClause(clause) ||
+        isSourceMetadataOnlyClause(clause) ||
+        actionKeys.some((action) => action.includes(key))
+      )
+        return false
+      seen.add(key)
+      return true
+    })
+}
+
+type OperationStep = { label?: string; text: string }
+
+function uniqueOperationSteps(steps: readonly OperationStep[]) {
+  const seen = new Set<string>()
+  return steps.flatMap(({ label, text }) => {
+    const unique = operationClauses(text)
+      .filter((clause) => {
+        const key = contentKey(clause)
+        if (!key || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .join('')
+    return unique ? [{ label, text: unique }] : []
+  })
 }
 
 /** Read the selected presentation only; this surface does not assign eligibility or rank. */
@@ -71,40 +88,49 @@ export function TeamLoadoutDecisionSummary({
   item,
   presentation,
   rotationSummaries,
+  mainstayReplacement = false,
 }: {
   item: TeamLoadoutOverviewItem
   presentation?: TeamDecisionPresentation
   rotationSummaries?: TeamRotationSummarySource
+  mainstayReplacement?: boolean
 }) {
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
+  const playId = selectedTeamPlayId(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
   const direction = rotation
     ? null
-    : getReviewedTeamOperationDirection(
-        item.agentIds,
-        selectedTeamPlayId(item),
-        currentVersionProjection.gameVersion,
-      )
-  const steps = rotation
-    ? [
-        { label: '开场', text: rotation.opening },
-        { label: '交接', text: rotation.handoff },
-        { label: '循环', text: rotation.loop },
-        { label: '爆发', text: rotation.burst },
-      ].filter((step) => step.text?.trim())
-    : []
-  const sourceLinks = rotation?.reference?.sources ?? direction?.sources ?? []
-  const hasOperation = Boolean(rotation || direction)
-  const actionKeys = (
-    rotation ? steps.map(({ text }) => text ?? '') : (direction?.descriptions ?? [])
-  ).map(contentKey)
-  const conditionLines = visibleConditions(
-    [...(rotation?.condition ? [rotation.condition] : []), ...conditions],
-    actionKeys,
+    : getReviewedTeamOperationDirection(item.agentIds, playId, currentVersionProjection.gameVersion)
+  const steps = uniqueOperationSteps(
+    rotation
+      ? [
+          { label: '开场', text: rotation.opening },
+          { label: '交接', text: rotation.handoff ?? '' },
+          { label: '爆发', text: rotation.burst },
+          { label: '循环', text: rotation.loop },
+        ]
+      : (direction?.descriptions ?? []).map((text) => ({ text })),
   )
-  const operationConditions = hasOperation ? playerConditionLines(conditionLines) : []
-  const operationLabel = sourceLinks.length && !rotation?.evidence ? '攻略参考' : '输出手法'
-  const sectionLabel = operationConditions.length ? `使用条件与${operationLabel}` : operationLabel
+  const sourceLinks = rotation?.reference?.sources ?? direction?.sources ?? []
+  const actionKeys = steps.map(({ text }) => contentKey(text))
+  const conditionLines = playerConditionLines(
+    visibleConditions(
+      [...(rotation?.condition ? [rotation.condition] : []), ...conditions],
+      actionKeys,
+    ),
+  )
+  const mainstay =
+    mainstayReplacement || item.teamRatingBand === 'S+' || item.teamRatingBand === 'S'
+  const regular = mainstay || item.teamRatingBand === 'A+' || item.teamRatingBand === 'A'
+  const visibleSteps = steps.filter((step, index) =>
+    rotation
+      ? mainstay
+        ? step.label !== '循环'
+        : regular && (step.label === '开场' || step.label === '爆发')
+      : index < (mainstay ? 3 : 2),
+  )
+  const furtherSteps = steps.filter((step) => !visibleSteps.includes(step))
+  const operationLabel = rotation?.evidence ? '固定轴' : sourceLinks.length ? '攻略参考' : null
   const replacement = getSunbringerReplacementComparison(
     item.agentIds,
     currentVersionProjection.gameVersion,
@@ -117,25 +143,42 @@ export function TeamLoadoutDecisionSummary({
       {distinctReason && reason !== '先查看这队的配装与使用条件。' ? (
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
-      {hasOperation ? (
-        <section className="f5v-box-team-rotation-summary" aria-label={sectionLabel}>
-          <h3>{sectionLabel}</h3>
-          {operationConditions.length ? (
+      {steps.length || conditionLines.length ? (
+        <section className="f5v-box-team-rotation-summary" aria-label="打法要点">
+          <h3>打法要点</h3>
+          {conditionLines.length ? (
             <ul>
-              {operationConditions.map(({ source, text }) => (
+              {conditionLines.map(({ source, text }) => (
                 <li key={source}>{text}</li>
               ))}
             </ul>
           ) : null}
-          {steps.map(({ label, text }) => (
-            <p key={label}>
-              <strong>{label}：</strong>
+          {visibleSteps.map(({ label, text }) => (
+            <p key={text}>
+              {label && <strong>{label}　</strong>}
               {text}
             </p>
           ))}
-          {direction?.descriptions.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
+          {furtherSteps.length ? (
+            <details key={playId ?? item.id} className="f5v-box-team-rotation-summary__more">
+              <summary>
+                {visibleSteps.length
+                  ? '查看详细打法'
+                  : rotation?.evidence
+                    ? '查看固定轴'
+                    : '查看攻略参考'}
+              </summary>
+              {furtherSteps.map(({ label, text }) => (
+                <p key={text}>
+                  {label && <strong>{label}　</strong>}
+                  {text}
+                </p>
+              ))}
+            </details>
+          ) : null}
+          {operationLabel ? (
+            <p className="f5v-box-team-rotation-summary__source">{operationLabel}</p>
+          ) : null}
           {sourceLinks.length ? (
             <p>
               {sourceLinks.map(({ label, url }, index) => (
@@ -149,9 +192,7 @@ export function TeamLoadoutDecisionSummary({
             </p>
           ) : null}
         </section>
-      ) : (
-        <DecisionConditions conditions={conditionLines} />
-      )}
+      ) : null}
       {replacement && (
         <div className="f5v-box-team-rotation-summary">
           <h3>挽昼 · 击破位实战对照</h3>

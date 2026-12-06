@@ -787,6 +787,30 @@
         }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1",
+      "members": "agent-velina|agent-vivian|agent-yuzuha",
+      "evidence": "891dac6ec21edd3108b25dfcf1909e38a20375764979a4743e7f6fbbe649c101",
+      "engines": {
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }

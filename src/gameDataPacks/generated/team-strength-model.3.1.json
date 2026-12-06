@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-b4c97e3a",
+  "mechanicDataFingerprint": "fnv1a-3627a36a",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "782f59afe85f2d2117c0d86fadde14334b623930e54844109e199eb1c94d4500",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "c42f7b919d4f3662ac28f9ef48ccade8695e44abaf0b0c98ab2f2de645656e73",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "d3152612174f6ce3a648d6939189db84be983659914567d93292087f0cc6d366",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -1016,7 +1016,7 @@
     "src/decision/reviewedBangbooTeamOutcomes.ts": "9e4d33ab1472c19b7c68e0eb1d878df5753d890090d2840dcef447a52c000654",
     "src/gameDataPacks/currentReviewedTeamLoadoutReferences.ts": "da00c3c40dccf6f7728867353301d4e4fec6033ca1e5c7b18ac1241bbb283320",
     "src/gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json": "33cf7341ae6d9062530f3c2edb944a184b3bf8f62f175f8f8ddcea6b143fe28b",
-    "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "5a35bb9a8a5dc6469c137e6750a55d2fd91fe5c4e07b47b1ae5f7ec08af5a72c"
+    "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "fb71069d69e33c5b4141405a93b2f1e2ada3f422d5cae97f264b4d6261c37bc3"
   },
   "trainingFingerprint": "fnv1a-435522f9",
   "validationFingerprint": "fnv1a-df84507f",

@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-68367b9b",
+  "catalog": "fnv1a-ba83ab4b",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "2269ea6798a65de2a1366780145e9d71214b666ca808ba84cf2cf6527c12e296",
-    "current31-team-intrinsic-index.v1.json": "defa6e8e907779d343e6fb1373a22be90c81cb71a2975c61a902f00bc29fb660",
+    "generic-team-ranking.v1.json": "c265fbcb361dc25ce63ffd99867d6a3dffda298e5339d0e57b61a91e3871d399",
+    "current31-team-intrinsic-index.v1.json": "4d02cdb97fd4be7b6419a53a5fcdab2ab754edd070637c97452e1ed2b5f2d88f",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -172,7 +172,8 @@
     "reviewed-operation-84f54f6f7fbc524bf18c25e041e778f5aa9ae4fdf7533af66d4b7ddc48146abc.json": "dcdf0a229ee327f61ddd8a7b7fa8a333088053b34b1950ff3ceb16d7fad9d8db",
     "reviewed-operation-eacc3d38a7d923c8f866cdfb1a38b064a101c3cdf7a60e613958626211cde7b8.json": "de06cf4504decd56d7adb001b1d54c2efff5db6588a80b0052d225d3e1b3aaed",
     "reviewed-operation-725bf352e86849ec182c4ab6f3c65104a55c4478f0928d6103af6c21dceaa5c8.json": "19bf3991aae41fde4207879f66102313cd04b3ab619c33c470ab221d80b178e3",
-    "reviewed-operation-ea0d4b2148a05cd628c25d0db35849fd7cea5c646ee4ddbe5b6e926382c53d59.json": "8a26093c6caa9e103c69afbc522ec633e1a05d6d3a2d620fc2f52171df400b02"
+    "reviewed-operation-ea0d4b2148a05cd628c25d0db35849fd7cea5c646ee4ddbe5b6e926382c53d59.json": "8a26093c6caa9e103c69afbc522ec633e1a05d6d3a2d620fc2f52171df400b02",
+    "reviewed-operation-9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1.json": "891dac6ec21edd3108b25dfcf1909e38a20375764979a4743e7f6fbbe649c101"
   },
   "rows": [
     [
@@ -10337,7 +10338,8 @@
       "two_period_source_backed_candidate",
       [
         "sha256:05c54f79d638b317d8280efa7398dc1516059611625a5a6d1c9bd7dedaccba1e",
-        "sha256:5d9b7d21b2b91e499e36c900153ae843f2f8d184ebd79b527bc3cd027e09b06c"
+        "sha256:5d9b7d21b2b91e499e36c900153ae843f2f8d184ebd79b527bc3cd027e09b06c",
+        "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1"
       ]
     ],
     [

@@ -379,7 +379,16 @@ export const TeamPreview = memo(function TeamPreview({
                   }
             }
           />
-          <TeamLoadoutDecisionSummary item={item} presentation={decisionPresentation} />
+          <TeamLoadoutDecisionSummary
+            item={item}
+            presentation={decisionPresentation}
+            mainstayReplacement={
+              variants.length > 1 &&
+              variants.some(
+                ({ teamRatingBand }) => teamRatingBand === 'S+' || teamRatingBand === 'S',
+              )
+            }
+          />
           <TeamLoadoutPreviewEquipment item={item} agentIds={orderedAgentIds} />
           <TeamGuidePreference
             key={item.id}

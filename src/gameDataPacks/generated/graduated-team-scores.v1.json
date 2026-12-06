@@ -6,10 +6,10 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "519cb780c6edcc721a40aaf5f81b841ed8998a1aa64a27307f256d97cd432b67",
-  "ratingSourceHash": "6d551ff79e0371e4ae2b279cdc6f375fb1ef9eed5328bee7cd35889620ea8c29",
+  "algorithmSourceHash": "75f8b44d5243579dd4857df10a223c352e4e7b566dfeed062892cc64770ec4e6",
+  "ratingSourceHash": "4d94d9400d56c25726699a9bb1fa6160bdd4c1d4a0c9d6f02faa85622f0ba95c",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-68367b9b",
+  "catalogHash": "fnv1a-ba83ab4b",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -18499,6 +18499,15 @@
       "group": 15133110,
       "evidence": "8a26093c6caa9e103c69afbc522ec633e1a05d6d3a2d620fc2f52171df400b02",
       "ratingBasis": "standardized_theory"
+    },
+    {
+      "playId": "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1",
+      "members": "agent-velina|agent-vivian|agent-yuzuha",
+      "band": "S",
+      "score": 93,
+      "group": 6885097,
+      "evidence": "891dac6ec21edd3108b25dfcf1909e38a20375764979a4743e7f6fbbe649c101",
+      "ratingBasis": "standardized_theory"
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -19227,7 +19236,7 @@
     },
     {
       "members": "agent-velina|agent-vivian|agent-yuzuha",
-      "playId": "sha256:5d9b7d21b2b91e499e36c900153ae843f2f8d184ebd79b527bc3cd027e09b06c"
+      "playId": "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1"
     },
     {
       "members": "agent-norma|agent-roxy|agent-sunna",
@@ -23975,8 +23984,8 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2054,
-    "physicalInputs": 1865,
+    "ratedPlays": 2055,
+    "physicalInputs": 1866,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
     "supplementalOperations": [
@@ -25420,6 +25429,15 @@
         "fixedActionSha256": "27cbe10912bf714618e249167d8d0bca9c4c0088fd87aae9585c922023dafd3e",
         "settlementSha256": "f610fd36f32b795047343a375e819ea5933a12a9940de7f614eddc681a4bbec1",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1",
+        "evidence": "891dac6ec21edd3108b25dfcf1909e38a20375764979a4743e7f6fbbe649c101",
+        "checkedInputSha256": "ba6541f5c0ccd9ba06ebb06082242b4fed21890d8092f4603bd82da52f149384",
+        "physicalBuildSha256": "3ffff2f3008bd478fac9cc21cc62c136b7126ba9631062e796a998fa51c374c0",
+        "fixedActionSha256": "ed03b3d6d5d0f18fde5ba9c2be4086f8a89ed944d16ddaf32c04fc03d3f7391e",
+        "settlementSha256": "7b8a29588a6b02b2669464df988a3863d6a62e1094aa7a3c77aa0f5eee512c60",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -26288,7 +26306,7 @@
         "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
       }
     ],
-    "incrementalPhysicalInputs": 135,
+    "incrementalPhysicalInputs": 136,
     "sourceReuse": {
       "contract": "soda-retained-rating-source-review/v1",
       "receiptSha256": "5d5f6d6570f4ca338952e1c1543860c356e8b214f2e9e6cfd1837e165243c621",
