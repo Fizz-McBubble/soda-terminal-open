@@ -4,9 +4,12 @@ import { playerErrorMessage } from '../application/playerErrorMessage'
 import { playerDecisionText } from './teamEquipmentParameterPresentation'
 import { displayableLocalAnalysis } from './teamLocalAnalysisPresentation'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
-import { isCompleteFiniteTeamPlay, type TeamPlayRoleKind } from '../domain/finiteTeamPlayContract'
+import {
+  isCompleteFiniteTeamPlay,
+  type FiniteTeamPlay,
+  type TeamPlayRoleKind,
+} from '../domain/finiteTeamPlayContract'
 import { resolveReviewedTeamOutputModule } from '../gameDataPacks/reviewedTeamOutputModuleEvidence'
-import { projectReviewedTeamOperationConditions } from './reviewedTeamOperationPresentation'
 
 export function visibleDecisionText(value: string) {
   return formatDevelopmentEntityText(value)
@@ -456,7 +459,12 @@ function reviewedTeamPlay(agentIds: readonly string[]) {
   if (agentIds.length !== 3 || new Set(agentIds).size !== 3) return ''
   const ids = [...agentIds].sort() as [string, string, string]
   const source = resolveReviewedTeamOutputModule(ids)
-  if (source?.status !== 'classified' || !source.sourceEvidence?.length) return ''
+  if (
+    source?.status !== 'classified' ||
+    source.classification !== 'current_exact_team_review' ||
+    !source.sourceEvidence?.length
+  )
+    return ''
   const text = source.sourceEvidence.map((entry) => entry.text)
   const key = ids.join('|')
   if (
@@ -494,28 +502,21 @@ function reviewedTeamPlay(agentIds: readonly string[]) {
     text.some((s) => s.startsWith('An all-Fire team with Ben'))
   )
     return '莱特延长失衡窗口后，本可在其中使用两次强化特殊技；露西提供攻击增益与连携配合。'
-  if (
-    source.classification === 'historical_exact_team_review' &&
-    [
-      'agent-hugo|agent-lycaon|agent-trigger',
-      'agent-hugo|agent-lighter|agent-qingyi',
-      'agent-hugo|agent-lucy|agent-qingyi',
-    ].includes(key) &&
-    text.includes('终结技：渎神者（衔接失衡后使用）')
-  )
-    return '历史攻略参考：敌人失衡后，雨果使用终结技。'
-  if (
-    key === 'agent-hugo|agent-ju-fufu|agent-lycaon' &&
-    text.includes('雨果施放【强化特殊技】【终结技】均能触发决算') &&
-    text.includes('雨果的核心出伤机制是【决算】，将剩余失衡时间转化为额外伤害')
-  )
-    return '历史攻略参考：敌人失衡时，雨果可用强化特殊技或终结技触发决算，将剩余失衡时间转化为额外伤害。'
-  if (
-    key === 'agent-ju-fufu|agent-lighter|agent-soldier-11' &&
-    text.some((s) => s.includes('通过有节奏地施放普攻可持续打出火刀'))
-  )
-    return '历史攻略参考：11号按节奏使用普攻打出火刀；橘福福提供增益。'
   return ''
+}
+
+function selectedPlayConditions(play: FiniteTeamPlay) {
+  return play.conditions.flatMap(({ kind, label }) => {
+    // An original anomaly is an actual prerequisite, independent of the choice
+    // of opening and rotation. Leave general resource and support advice out.
+    if (kind === 'original_anomaly' && !/^以实际积蓄动作/u.test(label)) return [label]
+    if (kind === 'field_handoff') {
+      const match = label.match(/^(.+?)使用(.+?)积累失衡，再切回.+?；/u)
+      if (!match || /来源|[A-Za-z]/u.test(match[2]!)) return []
+      return [`${match[1]}可使用${match[2]}积累失衡。`]
+    }
+    return /(?:潜能|影画|专属音擎|霰弹|至少\s*\d|\d\s*[%％点层])/u.test(label) ? [label] : []
+  })
 }
 
 /** Selected-item presentation only: preserve IDs, eligibility, investment and ordering. */
@@ -548,68 +549,51 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
     if (raw && raw !== reasonLines[0]) addDiagnostic(diagnostics, '建议依据', raw)
   }
   const sourceConditions = [...(item.sourceConditions ?? []), ...(analysis?.conditions ?? [])]
-  // A finite-model handoff is not an observed team rotation. Retain only a
-  // concrete named action whose source contract establishes its individual effect.
-  const playSteps =
-    playMatches && play
-      ? play.conditions.flatMap((condition) => {
-          if (condition.kind !== 'field_handoff') return []
-          const match = condition.label.match(/^(.+?)使用(.+?)积累失衡，再切回.+?；/u)
-          if (!match || /来源|[A-Za-z]/u.test(match[2]!)) return []
-          return [`${match[1]}可使用${match[2]}积累失衡。`]
-        })
-      : []
-  const exactTeamPlay = reviewedTeamPlay(item.agentIds)
-  const reviewedOperationLines = lines(
-    projectReviewedTeamOperationConditions(item.agentIds, [
-      ...sourceConditions,
-      ...(exactTeamPlay ? [exactTeamPlay] : []),
-    ]),
-    'condition',
-  )
-  const reviewedConditions = sourceConditions.flatMap((text) => {
-    const reviewed = reviewedTeamCondition(text.trim(), item.agentIds)
-    return reviewed ? [reviewed] : []
-  })
-  const sourceClauses = lines(
-    sourceConditions
-      .filter((text) => !reviewedTeamCondition(text.trim(), item.agentIds))
-      .flatMap(decisionSegments),
-    'condition',
-  )
-  const sourceSteps = sourceClauses.filter(
-    (text) =>
-      /(?:先.+再|后切|后交|随后|然后|之前|之后|失衡前|失衡期|站场|染(?:冰|火|电|以太|色)|施放|释放|触发|切入|切回|切人|切.{0,8}输出|快速支援|连携|帷幕|蓄力|攒到|积攒|积累|登场|特殊技|结算(?:紊乱|异常)|提供.{0,12}(?:增益|减防|异常|失衡)|该流程不可当0影基线)/u.test(
-        text,
-      ) &&
-      !/(?:来源|攻略|计算|评级|排名|证明|模型|DPS|版本|闭合|推断|外推|不预设|尚待确认|未完成.{0,12}循环)/iu.test(
-        text,
-      ),
-  )
-  const prerequisites = sourceClauses.filter(
-    (text) =>
-      /(?:潜能|影画|音擎|暴击率|能量恢复)|(?:需要|必须|仅限|至少|要求|依赖).{0,35}(?:同队|阵营|装备|等级|触发|减防|资源|异常|灼蚀)/u.test(
-        text,
-      ) &&
-      !/(?:来源|攻略|计算|评级|排名|证明|模型|DPS|版本|闭合|不预设|尚待确认|需先确认潜能激活状态)/iu.test(
-        text,
-      ),
-  )
-  const conditions = [
-    ...(play && !playMatches ? ['玩法说明与当前成员不一致，请重新分析后核对。'] : []),
-    ...(play && !playMatches
-      ? []
-      : [
-          joinSentences(uniqueLines([exactTeamPlay, ...sourceSteps, ...playSteps])),
-          ...reviewedOperationLines,
-          joinSentences(
-            uniqueLines([
-              ...reviewedConditions,
-              ...prerequisites.filter((text) => !sourceSteps.includes(text)),
-            ]),
-          ),
+  let conditions: string[]
+  if (play) {
+    conditions = playMatches
+      ? lines(selectedPlayConditions(play), 'condition')
+      : ['玩法说明与当前成员不一致，请重新分析后核对。']
+  } else if (item.historicalReferenceOnly) {
+    conditions = []
+  } else {
+    const reviewedConditions: string[] = []
+    const pendingConditions: string[] = []
+    for (const raw of sourceConditions) {
+      if (/^\s*(?:较早版本[（(]|历史攻略参考)/u.test(raw)) continue
+      const reviewed = reviewedTeamCondition(raw.trim(), item.agentIds)
+      if (reviewed) reviewedConditions.push(reviewed)
+      else pendingConditions.push(...decisionSegments(raw))
+    }
+    const sourceClauses = lines(pendingConditions, 'condition')
+    const sourceSteps = sourceClauses.filter(
+      (text) =>
+        /(?:先.+再|后切|后交|随后|然后|之前|之后|失衡前|失衡期|站场|染(?:冰|火|电|以太|色)|施放|释放|触发|切入|切回|切人|切.{0,8}输出|快速支援|连携|帷幕|蓄力|攒到|积攒|积累|登场|特殊技|结算(?:紊乱|异常)|提供.{0,12}(?:增益|减防|异常|失衡)|该流程不可当0影基线)/u.test(
+          text,
+        ) &&
+        !/(?:来源|攻略|计算|评级|排名|证明|模型|DPS|版本|闭合|推断|外推|不预设|尚待确认|未完成.{0,12}循环)/iu.test(
+          text,
+        ),
+    )
+    const prerequisites = sourceClauses.filter(
+      (text) =>
+        /(?:潜能|影画|音擎|暴击率|能量恢复)|(?:需要|必须|仅限|至少|要求|依赖).{0,35}(?:同队|阵营|装备|等级|触发|减防|资源|异常|灼蚀)/u.test(
+          text,
+        ) &&
+        !/(?:来源|攻略|计算|评级|排名|证明|模型|DPS|版本|闭合|不预设|尚待确认|需先确认潜能激活状态)/iu.test(
+          text,
+        ),
+    )
+    conditions = [
+      joinSentences(uniqueLines([reviewedTeamPlay(item.agentIds), ...sourceSteps])),
+      joinSentences(
+        uniqueLines([
+          ...reviewedConditions,
+          ...prerequisites.filter((text) => !sourceSteps.includes(text)),
         ]),
-  ].filter(Boolean)
+      ),
+    ].filter(Boolean)
+  }
   if (!conditions.length) addDiagnostic(diagnostics, '使用条件', '操作循环资料尚未确认。')
   for (const raw of sourceConditions) addDiagnostic(diagnostics, '使用条件', raw)
   const primaryActions = play && !playMatches ? [] : lines(item.primaryActions, 'action')

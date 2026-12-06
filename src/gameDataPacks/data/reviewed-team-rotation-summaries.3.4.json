@@ -89,7 +89,7 @@
       }
     },
     {
-      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+      "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4",
       "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "opening": "挽昼放在诺姆前一位。诺姆用「嗯呢弹幕」起手，接四段「工程保险」攒膛温。",
@@ -275,9 +275,9 @@
       "memberIds": ["agent-dialyn", "agent-lucia", "agent-yixuan"],
       "primaryAgentId": "agent-yixuan",
       "condition": "仪玄、琉音和卢西娅均2影、专属音擎1阶。仪玄用云岿如我4件、啄木鸟电音2件，4号暴击伤害、5号以太伤、6号生命值。48次副词条中分配14次暴击率、14次暴击伤害、6次生命值百分比，其余各2次。",
-      "opening": "仪玄以120点术法值施放符法千重，玄墨极阵接青溟震击。",
-      "loop": "墨烬影消起段至少需要60点闪能，发动消耗20点。凝云术再花40点，留足蓄力时间。",
-      "burst": "凝云术收束段无需再次消耗闪能，回到仪玄继续输出。",
+      "opening": "仪玄以120点术法值施放符法千重，玄墨极阵接青溟震击。琉音和卢西娅短切普攻，卢西娅随后用强化特殊技开启梦境。",
+      "loop": "仪玄用墨烬影消接凝云术积攒术法值。卢西娅续梦境，琉音用石头、剪刀等招式攒好评，准备让仪玄以终结技接替连携。",
+      "burst": "本次180秒轮转中，仪玄用术法值施放4次终结技，接琉音的连携转换施放4次，自行消耗喧响值施放2次。敌人进入失衡2次。",
       "evidence": {
         "axisSha256": "44f3f54f6e2bb009177d0fc10570fa7ab935b33a812391362475c035ca1d683b",
         "policySha256": "4eaa2ac29f4b5e6c8e0c1da23f20661fef23c50f6e962644d3eb9c4e5e2f6fdc"
@@ -1811,6 +1811,54 @@
         "policySha256": "f610fd36f32b795047343a375e819ea5933a12a9940de7f614eddc681a4bbec1"
       },
       "condition": "橘福福满潜，沿用同队配装。后台按实际命中和威风安排虎釜震煞。"
+    },
+    {
+      "playId": "sha256:0688e1c5f6423ddc819bf374a40483ddb550326e5fe5f8b6e4a0dd43f2090c5d",
+      "memberIds": ["agent-miyabi", "agent-nangong", "agent-yuzuha"],
+      "primaryAgentId": "agent-miyabi",
+      "condition": "星见雅2影可满落霜进场，南宫羽1影可满重拍进场。较低影画先攒资源。按失衡时长决定能打几次满蓄。",
+      "opening": "柚叶强化特殊技末段命中挂增益，再交给星见雅打出烈霜。南宫羽用强化特殊技和蓄力推进失衡。",
+      "handoff": "换人前留意目标身上的异常状态。南宫羽进场触发极性紊乱后，用快速支援切回星见雅接输出。",
+      "loop": "星见雅用强化特殊技等手段积累落霜。柚叶按持续时间补增益，南宫羽在失衡前攒好重拍。",
+      "burst": "目标同时处于异常和失衡时，用南宫羽的极性紊乱补落霜。南宫羽2影时，连携技重击可在每次失衡额外触发一次极性紊乱。星见雅攒满6点先打满蓄，再用终结技和强化特殊技补下一次。资源与失衡窗口允许时，可接成三次满蓄配一次终结技。",
+      "reference": {
+        "sources": [
+          {
+            "label": "璐洛洛 · 雅南柚实战（16:00）",
+            "url": "https://www.hoyolab.com/article/44408393"
+          },
+          {
+            "label": "TL;DR ZZZ · 雅南柚轮转",
+            "url": "https://www.tldrgacha.com/zzz/teams/miyabi-nangong-yuzuha"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:a1142c6c1f2bf35d9016e02bf5464fe5bc8297976cb506afa2e5a0db06f78169",
+      "memberIds": ["agent-ju-fufu", "agent-lucia", "agent-yixuan"],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "三人均2影、精1专武，橘福福满潜。单首领、空邦布位，固定180秒。",
+      "opening": "仪玄先放术法终结技「符法千重」，接「玄墨极阵」和「青溟震击」。橘福福从100威风起手，后台结算首轮虎釜。",
+      "handoff": "卢西娅补五段普攻，能量够再用强化特殊技开梦境。仪玄接回前台，打满三段强化特殊技，橘福福的后台攻击不会打断连段。",
+      "loop": "卢西娅按能量续梦境。仪玄用完整强化特殊技积累术法值，橘福福在后台推进失衡。该轴结算28次后台虎釜。",
+      "burst": "固定轴迎来3次失衡，约在46.8、93.3和158.9秒。仪玄共用4次术法终结技、3次喧响终结技，其中2次术法终结技打入失衡。",
+      "evidence": {
+        "axisSha256": "fa50683bf260bb7bdb50018f83606f5649164f5ce3656bd45653ba4461a39b85",
+        "policySha256": "bf7c54ee18d358d10432d2c03c84de3c62b46fc180ff25c4cbb74e0f11fa9cf3"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "紫罗兰打烊啦 · 3.4 仪橘卢",
+            "url": "https://www.miyoushe.com/zzz/article/79941021"
+          },
+          {
+            "label": "青枫 · 3.4 橘福福潜能机制",
+            "url": "https://www.taptap.cn/moment/877439509677999228?group_id=330333"
+          }
+        ]
+      }
     }
   ]
 }

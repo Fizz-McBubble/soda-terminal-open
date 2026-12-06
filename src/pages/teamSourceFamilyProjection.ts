@@ -90,16 +90,40 @@ export function buildSourceFamilyProjection(
   return result
 }
 
-let sourceFamilies: ReturnType<typeof buildSourceFamilyProjection> | undefined
-
-// 同一套叶瞬光和琉音配置下逐队复算过的同槽替换，见 M7 24-02-04。
-const yeDialynCore = ['agent-ye-shunguang', 'agent-dialyn'] as const
-const yeDialynVariants = new Set(
-  ['agent-zhao', 'agent-sunna', 'agent-astra'].map((id) => keyOf([...yeDialynCore, id])),
-)
-
 type ReviewedCore = { familyId: string; coreAgentIds: readonly string[] }
 type CoreScope = { core: ReviewedCore; primary: string; system: string }
+const reviewedSlotOverrides = [
+  {
+    familyId: 'core-ye-dialyn',
+    coreAgentIds: ['agent-ye-shunguang', 'agent-dialyn'],
+    // 同一套叶瞬光和琉音配置下逐队复算过的同槽替换，见 M7 24-02-04。
+    replacements: ['agent-zhao', 'agent-sunna', 'agent-astra'],
+  },
+  {
+    familyId: 'core-sunbringer-robin',
+    coreAgentIds: ['agent-sunbringer', 'agent-robin'],
+    // 国服 3.4 同核心替位。丽娜保留独立的穿透配装和爆发手法。
+    replacements: [
+      'agent-norma',
+      'agent-ju-fufu',
+      'agent-trigger',
+      'agent-roxy',
+      'agent-rina',
+      'agent-koleda',
+    ],
+  },
+]
+const overrideByTrio = new Map(
+  reviewedSlotOverrides.flatMap(({ familyId, coreAgentIds, replacements }) =>
+    replacements.map(
+      (replacement) =>
+        [
+          keyOf([...coreAgentIds, replacement]),
+          { familyId, coreAgentIds, status: 'aggregated' as const },
+        ] as const,
+    ),
+  ),
+)
 
 const establishedFamilies = current31TeamCoreAggregation.families.map((family) => ({
   ...family,
@@ -166,25 +190,102 @@ const outputAgentIds = new Set<string>(
     )
     .map((agent) => agent[0]),
 )
-export function resolveTeamPresentationFamily(memberIds: Trio) {
+function pinnedFamily(memberIds: Trio) {
   const key = keyOf(memberIds)
-  if (yeDialynVariants.has(key))
-    return {
-      familyId: 'core-ye-dialyn',
-      coreAgentIds: yeDialynCore,
-      status: 'aggregated' as const,
-    }
+  const override = overrideByTrio.get(key)
+  if (override) return override
   const known = resolveCurrent31TeamFamily(memberIds)
   if (known.status === 'aggregated') return known
   const reviewed = agreeWithReviewedCore(memberIds)
   if (reviewed) return { ...reviewed, status: 'aggregated' as const }
-  sourceFamilies ??= buildSourceFamilyProjection(currentReviewedTeamSourceSlotGroups(), {
+  return known
+}
+
+type RatedSlot = {
+  core: string[]
+  members: Set<string>
+  anchors: Set<string>
+  familyId: string
+}
+
+function indexSourceFamilies() {
+  const slots = currentReviewedTeamSourceSlotGroups()
+  const sourceFamilies = buildSourceFamilyProjection(slots, {
     establishedFamilies,
     primaryForTrio: preparedBoxDefaultPrimary,
     // A guide's reusable support pair can serve different damage teams. Keep
     // those teams distinct instead of naming both after their shared supports.
     acceptsCore: (core) => core.some((id) => outputAgentIds.has(id)),
   })
-  const source = sourceFamilies.get(key)
+  const ratedSlots = new Map<string, RatedSlot>()
+  const pinnedKeys = new Set<string>()
+  for (const slot of slots) {
+    const core = slot[0]!.filter((id) => slot.every((trio) => trio.includes(id))).sort()
+    if (core.length !== 2) continue
+    const coreKey = keyOf(core)
+    for (const trio of slot) {
+      const primary = preparedBoxDefaultPrimary(trio)
+      const system = preparedBoxDefaultSystem(trio)
+      if (!primary || !system || !core.includes(primary)) continue
+      const trioKey = keyOf(trio)
+      const pinned = pinnedFamily(trio)
+      if (pinned.status === 'aggregated') pinnedKeys.add(trioKey)
+      const current = pinned.status === 'aggregated' ? pinned : sourceFamilies.get(trioKey)
+      if (current && keyOf(current.coreAgentIds) !== coreKey) continue
+      const slotKey = `${coreKey}:${primary}:${system}`
+      const group = ratedSlots.get(slotKey) ?? {
+        core,
+        members: new Set<string>(),
+        anchors: new Set<string>(),
+        familyId: `source-core:${slotKey}`,
+      }
+      group.members.add(trioKey)
+      if (current) {
+        group.anchors.add(current.familyId)
+      }
+      ratedSlots.set(slotKey, group)
+    }
+  }
+
+  // An exact trio may be offered in two independent slots. Prefer the slot with
+  // an existing card, then the slot with more rated replacements. A tie does
+  // not establish which pair should own the card.
+  const candidates = new Map<string, RatedSlot[]>()
+  for (const group of ratedSlots.values()) {
+    if (group.members.size < 2 || group.anchors.size > 1) continue
+    group.familyId = [...group.anchors][0] ?? group.familyId
+    for (const key of group.members) {
+      candidates.set(key, [...(candidates.get(key) ?? []), group])
+    }
+  }
+  const compare = (left: RatedSlot, right: RatedSlot) =>
+    right.anchors.size - left.anchors.size || right.members.size - left.members.size
+  const additions = new Map<string, typeof sourceFamilies>()
+  for (const [key, choices] of candidates) {
+    if (sourceFamilies.has(key) || pinnedKeys.has(key)) continue
+    choices.sort(compare)
+    const [first, second] = choices
+    if (!first || (second && compare(first, second) === 0)) continue
+    const group = additions.get(first.familyId) ?? new Map()
+    group.set(key, { familyId: first.familyId, coreAgentIds: first.core })
+    additions.set(first.familyId, group)
+  }
+  const anchoredFamilies = new Set([...ratedSlots.values()].flatMap((slot) => [...slot.anchors]))
+  for (const [familyId, group] of additions) {
+    if (group.size < 2 && !anchoredFamilies.has(familyId)) continue
+    for (const [key, family] of group) sourceFamilies.set(key, family)
+  }
+  return sourceFamilies
+}
+
+let sourceFamilies: ReturnType<typeof indexSourceFamilies> | undefined
+
+export function resolveTeamPresentationFamily(
+  memberIds: Trio,
+): ReviewedCore & { status: 'aggregated' | 'exact_only'; label?: string } {
+  const known = pinnedFamily(memberIds)
+  if (known.status === 'aggregated') return known
+  sourceFamilies ??= indexSourceFamilies()
+  const source = sourceFamilies.get(keyOf(memberIds))
   return source ? { ...source, status: 'aggregated' as const } : known
 }

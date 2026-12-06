@@ -10,25 +10,13 @@ import { reviewedSupplementaryPanelTargets } from '../gameDataPacks/reviewedTarg
 import { getCharacterPanelFields } from '../application/characterPanelFields'
 import { getCharacterPanelDisplayContract } from '../application/characterPanelMenuPresentation'
 
-import { reviewedDevelopmentPanel } from '../gameDataPacks/active/reviewedDevelopmentFacts'
 import { getPlayerBuildTargetPanel } from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
-import { reviewedRemielleBuildReference33 } from '../gameDataPacks/reviewedRemielleBuildReference33'
 
 export function readDevelopmentPanelForDisplay(
   agentId: string,
   context?: Parameters<typeof getPlayerBuildTargetPanel>[1],
 ) {
-  const panel = getPlayerBuildTargetPanel(agentId, context)
-  if (panel) return panel
-
-  // The observation belongs to the named loadout. A team comparison can
-  // show it with the matching suggested W-Engine.
-  const remielleRecipe =
-    agentId === 'agent-remielle' && context?.engineId === reviewedRemielleBuildReference33.engineId
-  return reviewedDevelopmentPanel(
-    agentId,
-    remielleRecipe ? { ...context, memberIds: undefined } : context,
-  )
+  return getPlayerBuildTargetPanel(agentId, context)
 }
 
 type Target = GoldenWorkbenchData['graduation']['panel'][number]

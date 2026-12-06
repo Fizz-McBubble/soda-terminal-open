@@ -76,6 +76,14 @@ import {
   potentialSourceCommit,
 } from './currentBuildAuthoritySourceFields'
 import { reviewedMiyabiTraditionalPanel32 } from './currentBuildAuthorityMiyabiPanel32'
+import {
+  reviewedActiveDevelopmentField34,
+  reviewedActiveDevelopmentVersionImpact34,
+} from './active/reviewedReleasedDevelopmentGuidance'
+import {
+  hasReviewedDevelopmentPanel,
+  reviewedDevelopmentPanel,
+} from './active/reviewedDevelopmentFacts'
 
 function fieldState(
   field: AgentProfileField | undefined,
@@ -270,6 +278,15 @@ export function selectedGuidanceField(
   fields: readonly AgentProfileField[],
   agentId: string,
 ): AgentProfileField | undefined {
+  if (currentVersionProjection.gameVersion === '3.4') {
+    const current =
+      fieldId === 'build.version_change_impact'
+        ? reviewedActiveDevelopmentVersionImpact34(agentId, (path) =>
+            selectedGuidanceField(path, fields, agentId),
+          )
+        : reviewedActiveDevelopmentField34(agentId, fieldId)
+    if (current) return current
+  }
   if (
     (currentVersionProjection.gameVersion === '3.3' ||
       currentVersionProjection.gameVersion === '3.4') &&
@@ -441,11 +458,13 @@ function authorityField(
       ? 'not_applicable'
       : state !== 'ready'
         ? 'incomplete'
-        : (targetVersion === '3.3' || targetVersion === '3.4') && field?.gameVersion === '3.3'
-          ? 'direct_current_3_3'
-          : continuity
-            ? 'continuity_reviewed'
-            : (field?.reviewedSourceTier ?? 'direct_current_3_2')
+        : field?.gameVersion === '3.4'
+          ? (field.reviewedSourceTier ?? 'direct_current_3_4')
+          : (targetVersion === '3.3' || targetVersion === '3.4') && field?.gameVersion === '3.3'
+            ? 'direct_current_3_3'
+            : continuity
+              ? 'continuity_reviewed'
+              : (field?.reviewedSourceTier ?? 'direct_current_3_2')
   const reason = field?.reason ?? `${fieldId} 缺少可追溯的当前版本构筑字段。`
   const partialKnownFacts =
     state === 'missing' ? partialCurrentFieldFacts(fieldId, fields, agentId, targetVersion) : null
@@ -626,10 +645,8 @@ const authorityCore = {
     guidanceFieldsDirectCurrent: profiles.reduce(
       (count, profile) =>
         count +
-        profile.guidance.fields.filter(
-          (field) =>
-            field.sourceTier === 'direct_current_3_2' || field.sourceTier === 'direct_current_3_3',
-        ).length,
+        profile.guidance.fields.filter((field) => field.sourceTier.startsWith('direct_current_'))
+          .length,
       0,
     ),
     guidanceFieldsContinuityReviewed: profiles.reduce(
@@ -734,6 +751,27 @@ export function getCurrentBuildAuthorityProfile(
         contextualApplicability: expansion.contextualApplicability,
       })
   }
+  if (hasReviewedDevelopmentPanel(stableId) && baseTarget.state === 'ready') {
+    replacements.push(
+      target
+        ? {
+            ...baseTarget,
+            value: target.value,
+            conditions: target.conditions,
+            sourceRefs: target.sourceRefs,
+          }
+        : {
+            ...baseTarget,
+            state: 'missing',
+            sourceTier: 'incomplete',
+            sourceStatus: 'missing',
+            value: null,
+            conditions: [],
+            blockers: ['所选配队或配装缺少适用的已审面板参考。'],
+            nextEvidence: ['补充该方案的条件与面板来源。'],
+          },
+    )
+  }
   if (!replacements.length) return profile
   const fields = profile.guidance.fields.map(
     (field) => replacements.find((replacement) => replacement.fieldId === field.fieldId) ?? field,
@@ -781,6 +819,7 @@ export function getCurrentBuildTargetPanel(
     getCandidateWarehouseConstraintForTeam(stableId, context)?.targetPanelApplicability
   )
     return null
+  if (hasReviewedDevelopmentPanel(stableId)) return reviewedDevelopmentPanel(stableId, context)
   const profile = getCurrentBuildAuthorityProfile(stableId)
   const field = profile?.guidance.fields.find((item) => item.fieldId === 'build.target_panel')
   if (stableId === 'agent-miyabi') {

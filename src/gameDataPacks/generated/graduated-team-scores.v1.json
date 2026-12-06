@@ -6,10 +6,10 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "9a4fdfc26eef81cb321281a289bf9371dc8187ca70e72373047b57ae86d6a8c0",
-  "ratingSourceHash": "3abc6ee2356978dc0d9ab2e997e7b965a2502ebc3c77464ecb0d3c5c292fe539",
+  "algorithmSourceHash": "519cb780c6edcc721a40aaf5f81b841ed8998a1aa64a27307f256d97cd432b67",
+  "ratingSourceHash": "6d551ff79e0371e4ae2b279cdc6f375fb1ef9eed5328bee7cd35889620ea8c29",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-7a85c946",
+  "catalogHash": "fnv1a-68367b9b",
   "standardIdentity": "9484428d8d556da0b91d60403b1c6c951f558d735c864ebf188de07cc9e8daab",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -16642,8 +16642,8 @@
       "members": "agent-ju-fufu|agent-lucia|agent-yixuan",
       "band": "A",
       "score": 78,
-      "group": 22102161,
-      "evidence": "80d81b570608224921b31b371b419c56407e376912690836f1a98d4b580f2881",
+      "group": 22374392,
+      "evidence": "4303f8f285ff6f953a3d44b433f0713c831b1dda56426116e0eb469c355a7731",
       "ratingBasis": "standardized_theory"
     },
     {
@@ -18204,7 +18204,7 @@
       "ratingBasis": "standardized_theory"
     },
     {
-      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+      "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4",
       "members": "agent-norma|agent-robin|agent-sunbringer",
       "evidence": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
       "ratingBasis": "standardized_theory",
@@ -23939,7 +23939,7 @@
     },
     {
       "members": "agent-norma|agent-robin|agent-sunbringer",
-      "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b"
+      "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4"
     },
     {
       "members": "agent-claret|agent-robin|agent-roxy",
@@ -23981,7 +23981,7 @@
     "archivedPhysicalInputs": 1839,
     "supplementalOperations": [
       {
-        "playId": "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b",
+        "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4",
         "evidence": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
         "checkedInputSha256": "142b05fc4574d093d099ff4b405de997dabb8993b6689c490647ce69537f79dd",
         "operationSelectionSha256": "892c3faf98c3863a285b06cde6c57ce3bcc32f99634e1007376a86682ea85fa3",

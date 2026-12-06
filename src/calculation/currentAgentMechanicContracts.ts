@@ -6,6 +6,7 @@ import sunbringerEventOverlay from '../gameDataPacks/data/sunbringer-event-contr
 import robinEventOverlay from '../gameDataPacks/data/robin-event-contract.3.4.json' with { type: 'json' }
 import { agentCatalog } from '../assault/catalogData'
 import { resolvePotentialImage } from '../assault/agentCapabilities'
+import { canonicalFactionId } from '../decision/bangbooCompositionIdentity'
 import { currentReleasedIdentityMap } from '../gameDataPacks/currentReleasedIdentityMap'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { stableContentHash } from '../gameDataPacks/types'
@@ -202,6 +203,15 @@ export function getCurrentAgentEventContract(stableId: string) {
   return contractByStableId.get(stableId) ?? null
 }
 
+function matchesActivationTerm(
+  identity: (typeof currentAgentEventContracts)[number]['identity'],
+  term: AgentTeamActivationPredicate['terms'][number],
+) {
+  return term.kind === 'faction'
+    ? canonicalFactionId(identity.faction) === canonicalFactionId(term.value)
+    : identity[term.kind] === term.value
+}
+
 /**
  * Upstream count predicates include the owner in their threshold. Product
  * activation is phrased as "another teammate", so remove the owner's static
@@ -219,8 +229,8 @@ export function resolveOtherMemberActivationMinimum(
     predicate.minimum,
     reviewedTeammateActivationMinimum(stableId, predicate.minimum),
   )
-  const selfContribution = predicate.terms.filter(
-    (term) => contract.identity[term.kind] === term.value,
+  const selfContribution = predicate.terms.filter((term) =>
+    matchesActivationTerm(contract.identity, term),
   ).length
   const minimum = reviewedMinimum - selfContribution
   if (minimum < 1)
@@ -412,7 +422,7 @@ export function evaluateCurrentAgentTeamActivation(input: {
   // Source terms are alternatives. A teammate that matches multiple terms is
   // still one qualifying teammate, and source/member order cannot change it.
   const categoryContribution = uniqueOtherMembers.filter((member) =>
-    predicate.terms.some((term) => member.identity[term.kind] === term.value),
+    predicate.terms.some((term) => matchesActivationTerm(member.identity, term)),
   ).length
   let dynamicContribution = 0
   for (const term of predicate.dynamicTerms) {

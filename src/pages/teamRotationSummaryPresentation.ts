@@ -6,6 +6,8 @@ import { isCompleteFiniteTeamPlay } from '../domain/finiteTeamPlayContract'
 import { canonicalTeamPlayIdentity } from '../domain/teamPlayMechanismContract'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 
+type RotationGuideSource = { label: string; url: string }
+
 export type TeamRotationSummarySource = {
   contract: string
   gameVersion: string
@@ -18,7 +20,8 @@ export type TeamRotationSummarySource = {
     handoff?: string
     loop: string
     burst: string
-    evidence: { axisSha256: string; policySha256: string }
+    evidence?: { axisSha256: string; policySha256: string }
+    reference?: { sources: readonly RotationGuideSource[] }
   }[]
 }
 
@@ -43,6 +46,27 @@ export type TeamStructuredRhythm = Readonly<{
   burst: string
 }>
 
+export function selectedTeamPlayId(
+  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
+) {
+  const play = item.playDirection
+  return play &&
+    item.agentIds.length === 3 &&
+    isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|'))
+    ? canonicalTeamPlayIdentity(play)
+    : null
+}
+
+function validGuideSource(source: RotationGuideSource) {
+  if (!source?.label?.trim()) return false
+  try {
+    const url = new URL(source.url)
+    return url.protocol === 'https:' && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 /** A team's summary belongs only to the explicitly selected play. */
 export function presentTeamRotationSummary(
   item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
@@ -56,13 +80,8 @@ export function presentTeamRotationSummary(
   )
     return null
   const members = [...item.agentIds].sort().join('|')
-  if (
-    item.agentIds.length !== 3 ||
-    new Set(item.agentIds).size !== 3 ||
-    [...play.memberIds].sort().join('|') !== members
-  )
-    return null
-  const id = canonicalTeamPlayIdentity(play)
+  const id = selectedTeamPlayId(item)
+  if (!id) return null
   const matches = source.rows.filter(
     (row) =>
       row.playId === id &&
@@ -72,7 +91,19 @@ export function presentTeamRotationSummary(
       row.primaryAgentId === play.primaryOutputAgentId &&
       [row.opening, row.loop, row.burst].every((text) => typeof text === 'string' && text.trim()),
   )
-  return matches.length === 1 ? matches[0]! : null
+  if (matches.length !== 1) return null
+  const row = matches[0]!
+  const digest = /^[a-f0-9]{64}$/u
+  if (
+    row.evidence &&
+    (!digest.test(row.evidence.axisSha256) || !digest.test(row.evidence.policySha256))
+  )
+    return null
+  if (row.reference !== undefined) {
+    const sources = row.reference?.sources
+    return Array.isArray(sources) && sources.length && sources.every(validGuideSource) ? row : null
+  }
+  return row.evidence ? row : null
 }
 
 function formatNames(ids: readonly string[]) {
@@ -85,11 +116,17 @@ export function presentTeamStructuredRhythm(
   item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
 ): TeamStructuredRhythm | null {
   const play = item.playDirection
-  if (!play || item.agentIds.length !== 3 || !isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|')))
+  if (
+    !play ||
+    item.agentIds.length !== 3 ||
+    !isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|'))
+  )
     return null
   const primaryName = playerFacingAgentLabel(play.primaryOutputAgentId)
   const byRole = (role: string) =>
-    play.roles.filter((entry) => entry.role === role && entry.agentId !== play.primaryOutputAgentId).map((entry) => entry.agentId)
+    play.roles
+      .filter((entry) => entry.role === role && entry.agentId !== play.primaryOutputAgentId)
+      .map((entry) => entry.agentId)
   const supports = byRole('support')
   const stuns = byRole('stun')
   const anomalies = byRole('ordinary_anomaly')

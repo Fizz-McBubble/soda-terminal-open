@@ -142,7 +142,7 @@ export function decisionTeamViewModel(
     agentIds: [...memberIds],
     title: localizedAgentNames(
       candidate?.label ??
-        ('label' in family && family.status === 'aggregated'
+        (family.status === 'aggregated' && family.label
           ? family.label
           : memberIds.map(getAgentName).join(' · ')),
       memberIds,

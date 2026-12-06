@@ -3,11 +3,13 @@ import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirect
 import { getSunbringerReplacementComparison } from './reviewedTeamReplacementComparison'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
+import { playerConditionLines } from '../application/playerDecisionPresentation'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
 import { DecisionConditions } from '../components/DecisionConditions'
 import {
   presentTeamRotationSummary,
+  selectedTeamPlayId,
   type TeamRotationSummarySource,
 } from './teamRotationSummaryPresentation'
 
@@ -33,21 +35,29 @@ function isSourceMetadataOnlyClause(clause: string) {
   )
 }
 
-function visibleConditions(conditions: readonly string[]) {
+function contentKey(text: string) {
+  return text.replace(/[\s。；;，、,.：:！!?？]+/gu, '')
+}
+
+function visibleConditions(conditions: readonly string[], actionKeys: readonly string[]) {
   return [
     ...new Set(
       conditions
+        .filter((condition) => !/^\s*(?:较早版本[（(]|历史攻略参考)/u.test(condition))
         .map((condition) =>
           condition
             .split(/(?<=[；;。])/u)
-            .filter(
-              (clause) =>
+            .filter((clause) => {
+              const key = contentKey(clause)
+              return (
+                key &&
                 !isGenericPotentialCycleClause(clause) &&
                 !isSourceRatingClause(clause) &&
-                !isSourceMetadataOnlyClause(clause),
-            )
+                !isSourceMetadataOnlyClause(clause) &&
+                !actionKeys.some((action) => action.includes(key))
+              )
+            })
             .join('')
-            .replace(/^较早版本（[^）]+）[｜|]\s*/u, '')
             .replace(/^[；;，,\s]+/u, '')
             .trim(),
         )
@@ -68,10 +78,33 @@ export function TeamLoadoutDecisionSummary({
 }) {
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
-  const direction = getReviewedTeamOperationDirection(
-    item.agentIds,
-    currentVersionProjection.gameVersion,
+  const direction = rotation
+    ? null
+    : getReviewedTeamOperationDirection(
+        item.agentIds,
+        selectedTeamPlayId(item),
+        currentVersionProjection.gameVersion,
+      )
+  const steps = rotation
+    ? [
+        { label: '开场', text: rotation.opening },
+        { label: '交接', text: rotation.handoff },
+        { label: '循环', text: rotation.loop },
+        { label: '爆发', text: rotation.burst },
+      ].filter((step) => step.text?.trim())
+    : []
+  const sourceLinks = rotation?.reference?.sources ?? direction?.sources ?? []
+  const hasOperation = Boolean(rotation || direction)
+  const actionKeys = (
+    rotation ? steps.map(({ text }) => text ?? '') : (direction?.descriptions ?? [])
+  ).map(contentKey)
+  const conditionLines = visibleConditions(
+    [...(rotation?.condition ? [rotation.condition] : []), ...conditions],
+    actionKeys,
   )
+  const operationConditions = hasOperation ? playerConditionLines(conditionLines) : []
+  const operationLabel = sourceLinks.length && !rotation?.evidence ? '攻略参考' : '输出手法'
+  const sectionLabel = operationConditions.length ? `使用条件与${operationLabel}` : operationLabel
   const replacement = getSunbringerReplacementComparison(
     item.agentIds,
     currentVersionProjection.gameVersion,
@@ -84,7 +117,41 @@ export function TeamLoadoutDecisionSummary({
       {distinctReason && reason !== '先查看这队的配装与使用条件。' ? (
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
-      <DecisionConditions conditions={visibleConditions(conditions)} />
+      {hasOperation ? (
+        <section className="f5v-box-team-rotation-summary" aria-label={sectionLabel}>
+          <h3>{sectionLabel}</h3>
+          {operationConditions.length ? (
+            <ul>
+              {operationConditions.map(({ source, text }) => (
+                <li key={source}>{text}</li>
+              ))}
+            </ul>
+          ) : null}
+          {steps.map(({ label, text }) => (
+            <p key={label}>
+              <strong>{label}：</strong>
+              {text}
+            </p>
+          ))}
+          {direction?.descriptions.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          {sourceLinks.length ? (
+            <p>
+              {sourceLinks.map(({ label, url }, index) => (
+                <span key={url}>
+                  {index > 0 ? ' · ' : ''}
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </section>
+      ) : (
+        <DecisionConditions conditions={conditionLines} />
+      )}
       {replacement && (
         <div className="f5v-box-team-rotation-summary">
           <h3>挽昼 · 击破位实战对照</h3>
@@ -123,41 +190,6 @@ export function TeamLoadoutDecisionSummary({
           </p>
         </div>
       )}
-      {!rotation && direction && (
-        <div className="f5v-box-team-rotation-summary">
-          <h3>操作要点</h3>
-          {direction.descriptions.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-          <a href={direction.sources[0]!.url} target="_blank" rel="noreferrer">
-            {direction.sources[0]!.label}
-          </a>
-        </div>
-      )}
-      {rotation ? (
-        <div className="f5v-box-team-rotation-summary">
-          <h3>输出手法</h3>
-          {rotation.condition && <p>{rotation.condition}</p>}
-          <p>
-            <strong>开场：</strong>
-            {rotation.opening}
-          </p>
-          {rotation.handoff?.trim() ? (
-            <p>
-              <strong>交接：</strong>
-              {rotation.handoff}
-            </p>
-          ) : null}
-          <p>
-            <strong>循环：</strong>
-            {rotation.loop}
-          </p>
-          <p>
-            <strong>爆发：</strong>
-            {rotation.burst}
-          </p>
-        </div>
-      ) : null}
     </section>
   )
 }

@@ -33,6 +33,7 @@ export type CurrentBuildFieldState = 'ready' | 'missing' | 'stale' | 'conflict' 
 export type CurrentBuildAuthoritySourceTier =
   | 'direct_current_3_2'
   | 'direct_current_3_3'
+  | 'direct_current_3_4'
   | 'continuity_reviewed'
   | 'not_applicable'
   | 'incomplete'

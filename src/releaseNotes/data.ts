@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-selected-play',
+    date: '2026-12-06',
+    title: '合并队伍手法和使用条件，补齐核心替位',
+    scope: '队伍推荐、阵营判定与代理人养成',
+    changes: [
+      '挽昼／知更鸟的六支替位归到同一核心卡。每支队保留独立评级、配装和打法。其他有阵容来源的同核心搭配也补做了归组。',
+      '切换打法时，使用条件和手法一起更新。星见雅／南宫羽／柚叶补充攻略参考，仪玄／橘福福／卢西娅复算满潜固定轴，评级仍为 A78。',
+      '修正罗斯凯利法阵营的追加能力判定。补齐挽昼、知更鸟、菲欧妮、赛维里安和蕾米埃尔的养成字段。',
+    ],
+  },
+  {
     id: "20261206-phoenix-chain-bangboo",
     date: "2026-12-06",
     title: "复核菲欧妮队连携手法的邦布排序",

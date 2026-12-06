@@ -1,6 +1,7 @@
 import { bangbooStarForId } from './contracts'
 import { requiredAgentResources } from './teamResourceRequirements'
 import { resolvePotentialImage } from '../assault/agentCapabilities'
+import { canonicalFactionId } from '../decision/bangbooCompositionIdentity'
 import type {
   AgentRule,
   BangbooStar,
@@ -56,11 +57,13 @@ export function evaluateTeamPredicate(predicate: TeamPredicate, context: TeamCon
         context.agents.filter((agent) => agent.specialty === predicate.specialty).length >=
         predicate.minimum
       )
-    case 'faction_count':
+    case 'faction_count': {
+      const faction = canonicalFactionId(predicate.faction)
       return (
-        context.agents.filter((agent) => agent.faction === predicate.faction).length >=
+        context.agents.filter((agent) => canonicalFactionId(agent.faction) === faction).length >=
         predicate.minimum
       )
+    }
     case 'attribute_count':
       return (
         context.agents.filter((agent) => agent.attribute === predicate.attribute).length >=
@@ -83,7 +86,11 @@ export function evaluateTeamPredicate(predicate: TeamPredicate, context: TeamCon
           .filter(
             (agent) =>
               agent.agentId !== predicate.agentId &&
-              predicate.terms.some((term) => agent[term.kind] === term.value),
+              predicate.terms.some((term) =>
+                term.kind === 'faction'
+                  ? canonicalFactionId(agent.faction) === canonicalFactionId(term.value)
+                  : agent[term.kind] === term.value,
+              ),
           )
           .map((agent) => agent.agentId),
       ).size

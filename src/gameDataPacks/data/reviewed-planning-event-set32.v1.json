@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-3d81eaa8",
+  "semanticIdentityHash": "fnv1a-aeed8eb1",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5474,7 +5474,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10352,7 +10352,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -15230,7 +15230,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -20108,7 +20108,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24986,7 +24986,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29864,7 +29864,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -34742,7 +34742,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -39620,7 +39620,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -44498,7 +44498,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "9506760203acd041990be85f33a9e76af9e62d9dea5a251e70c122da16fd813e",
+              "implementation_sha256": "9d160a23c30822106bcc6a4e4ff28d8f9b3daf14b84a7f494fc693090ed83a9b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -44632,7 +44632,7 @@
     "src/calculation/calculationContext.ts": "9f9d698abc5e8d38f05a47dd20a2b647b4e87298e28cdfc223110cf282a96f09",
     "src/calculation/compileDeclaredRemielleRadiance32.ts": "9da48840969221b0012ab922f85476f10aef70ee6ff9c380c50a1d41167022b9",
     "src/calculation/currentAgentDecisionMechanicContracts.ts": "53aff0c888131065c7be9ed9c0002b9f78a1306b2b6c8e4033188c49be0a5f84",
-    "src/calculation/currentAgentMechanicContracts.ts": "8d65f169c1834882f18ea829112f16c9a830569743c596adaaeedc374040224b",
+    "src/calculation/currentAgentMechanicContracts.ts": "3627e510a81294220a4f6e87e82a7617eb10608dbf2fbff2af334f5dbe213af4",
     "src/calculation/currentAgentNumericContracts.ts": "97ea44c441a8fc4d81a70919fb37e5f994a03e194daf8c16d5881906f0dd8adb",
     "src/calculation/currentAgentPlanningEffectBlueprint.ts": "6e53dc6af984440ba3f84105c5322ee2f622d06de1f1f1c69083ded45f35e361",
     "src/calculation/currentAgentResourceEvents32.ts": "a388687bebd9bfbfc9adda6ae1c67e75595cdf22056d7b179c647a436f95670f",
@@ -44696,7 +44696,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "c6d95bd2f674690fa4d890db5226b5998eb099afcc61c61a9899cd452f8afa3e",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "c42f7b919d4f3662ac28f9ef48ccade8695e44abaf0b0c98ab2f2de645656e73",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -44799,7 +44799,7 @@
     "src/data/game-data.json": "7e35b0c6123ebdd8d8de3b570494d034a0c454cec289ea050948baebb31353ee",
     "src/data/gameData.ts": "f3db28768e5fcbbb57f11056e9bbef89eb7faccbd29313f7b4f218779094287c",
     "src/data/visual-assets.v1.json": "143d8fbbc7df17d2ff3a50d5d09149f3d96c382867043b98a44303eca49b4846",
-    "src/decision/bangbooCompositionIdentity.ts": "c1465248bc647f1df91f708f1125aece15c6821169d32e0af15efa0f7ac674d0",
+    "src/decision/bangbooCompositionIdentity.ts": "ca49e39d9536b415addd3199af2ba364ec2ce8e3723d5a9c564232db4598b26b",
     "src/decision/developmentSourceAction32.ts": "1597c94b28c65034d6d232375bcabc70a3f2621111ae8421fd122b04e5edbcb1",
     "src/decision/incremental32PlanningSourceSelection.ts": "7e0b9d1e28e68318e0bfbbc6bfe491c2e9d8a29178eda31475f513fba3814a73",
     "src/decision/normalizedAccountDiscModifiers.ts": "be7f123e66f4659e6b2bedb9c3f5a0a46cbd28e84bd53a2eafd59c1f3075d445",
@@ -44984,7 +44984,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "338b181538e7660f389c8d1abd025f97b0fe326ba5d950fa4e4601e9d641d44f",
+      "baselineContentSha256": "e63573ec539ea46aa527b85d8beb60aee31916115a5ea3fdc22fa342f3e87cca",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -44996,10 +44996,22 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
+          "file": "src/calculation/currentAgentMechanicContracts.ts",
+          "before": "8d65f169c1834882f18ea829112f16c9a830569743c596adaaeedc374040224b",
+          "after": "3627e510a81294220a4f6e87e82a7617eb10608dbf2fbff2af334f5dbe213af4",
+          "reason": "Matches two independently verified local names for official faction 16. The retained formal tuples contain no Roscaelifer agent."
+        },
+        {
           "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "5473343135c977ef852ffa220abd65dcb757d4e3d9304f9d2a4b2c80f4caaa8d",
-          "after": "c6d95bd2f674690fa4d890db5226b5998eb099afcc61c61a9899cd452f8afa3e",
-          "reason": "Updates the exact reviewed whole-team Bangboo comparisons. The explicit qualification scenarios run on their retained inputs."
+          "before": "c6d95bd2f674690fa4d890db5226b5998eb099afcc61c61a9899cd452f8afa3e",
+          "after": "c42f7b919d4f3662ac28f9ef48ccade8695e44abaf0b0c98ab2f2de645656e73",
+          "reason": "Binds the faction and development lookup changes to the reviewed consumer policy. The designated formal scenarios retain their explicit actors and operands."
+        },
+        {
+          "file": "src/decision/bangbooCompositionIdentity.ts",
+          "before": "c1465248bc647f1df91f708f1125aece15c6821169d32e0af15efa0f7ac674d0",
+          "after": "ca49e39d9536b415addd3199af2ba364ec2ce8e3723d5a9c564232db4598b26b",
+          "reason": "Normalizes official Roscaelifer faction identity. The retained catalogue and numeric fixtures do not contain this camp."
         }
       ]
     },
@@ -45247,5 +45259,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "e63573ec539ea46aa527b85d8beb60aee31916115a5ea3fdc22fa342f3e87cca"
+  "contentSha256": "f54ce57c8bba8faf0d6825dee97b9b1246da2a70ecdcd5fa8022f701e4e7f1b8"
 }

@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-7a85c946",
+  "catalog": "fnv1a-68367b9b",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "d4f82a45678d84ee6e1de85ac7f1b9c34a31ebbbca70f1827c9607dc985eb567",
-    "current31-team-intrinsic-index.v1.json": "7cb30739096c096fe20b01f3d316835a3aa70c91016aef0b01769c7652d8244f",
+    "generic-team-ranking.v1.json": "2269ea6798a65de2a1366780145e9d71214b666ca808ba84cf2cf6527c12e296",
+    "current31-team-intrinsic-index.v1.json": "defa6e8e907779d343e6fb1373a22be90c81cb71a2975c61a902f00bc29fb660",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -10368,7 +10368,7 @@
       "agent-norma|agent-robin|agent-sunbringer",
       "source_backed_core_and_two_contributions_candidate",
       [
-        "sha256:bd7f8698ac83f9d001f83ae1d90f7c1e8a77db9d90f3cc85351aeec9b52ff82b"
+        "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4"
       ]
     ],
     [

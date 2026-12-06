@@ -3,6 +3,7 @@ const gameVersion = '3.4'
 export type ReviewedTeamOperationDirection = {
   gameVersion: string
   memberIds: readonly [string, string, string]
+  playId: string
   descriptions: readonly string[]
   sources: readonly { label: string; url: string; gameVersion: string }[]
 }
@@ -24,13 +25,17 @@ const sunbringerBurst =
   '挽昼有 120 愿火且手上没有链齿、旗令和愿核时，可长按普攻打「执旌·聚锋」。一段终结花 3,000 喧响，把已有的旗令转成愿核。若一段命中失衡敌人时手上没有旗令，下一次获得旗令时再转成愿核。有愿核即可放二段。'
 
 // Sorted IDs identify a complete trio independent of the display or formation order.
-type TeamOperationInput = Pick<ReviewedTeamOperationDirection, 'memberIds' | 'descriptions'> & {
+type TeamOperationInput = Pick<
+  ReviewedTeamOperationDirection,
+  'memberIds' | 'playId' | 'descriptions'
+> & {
   sources: readonly { label: string; url: string }[]
 }
 
 const entries: readonly TeamOperationInput[] = [
   {
     memberIds: ['agent-koleda', 'agent-robin', 'agent-sunbringer'],
+    playId: 'sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e',
     descriptions: [
       `${robinOpening}让珂蕾妲接战。她有能量时，普攻第二或第四段后接强化特殊技「沸腾熔炉」直接引爆。`,
       '珂蕾妲解锁强化后的额外能力后，挽昼的锋御身份可触发该能力。',
@@ -45,6 +50,7 @@ const entries: readonly TeamOperationInput[] = [
   },
   {
     memberIds: ['agent-rina', 'agent-robin', 'agent-sunbringer'],
+    playId: 'sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c',
     descriptions: [
       `${robinOpening}丽娜有能量时开「笨蛋消失魔法」派出人偶，再切挽昼吃穿透率增益。`,
       '挽昼主要靠招架支援接支援突击积累失衡。等敌人快失衡时，用丽娜补人偶，把穿透增益留给挽昼的爆发。',
@@ -58,6 +64,7 @@ const entries: readonly TeamOperationInput[] = [
   },
   {
     memberIds: ['agent-robin', 'agent-sunbringer', 'agent-trigger'],
+    playId: 'sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8',
     descriptions: [
       `${robinOpening}长按扳机普攻进入狙击姿态，射击命中攒「绝意」后切挽昼。`,
       '让挽昼普攻或特殊技命中，触发后台「协奏狙杀」积累失衡。扳机的「绝意」见底时再短暂回场补充。这队的扳机额外能力不会激活。',
@@ -68,6 +75,7 @@ const entries: readonly TeamOperationInput[] = [
   },
   {
     memberIds: ['agent-robin', 'agent-roxy', 'agent-sunbringer'],
+    playId: 'sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9',
     descriptions: [
       `${robinOpening}洛克茜有能量时长按「小心风寒」进入自旋，退出自旋时自动接「敬请安息」。`,
       '风眼与风能合计至少 3 个时，「敬请安息」会接「恕不远送」。洛克茜随后退场交给挽昼攒愿火，留意能量再回场。',
@@ -88,6 +96,7 @@ const entries: readonly TeamOperationInput[] = [
   },
   {
     memberIds: ['agent-ju-fufu', 'agent-robin', 'agent-sunbringer'],
+    playId: 'sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257',
     descriptions: [
       '橘福福用「恶虎七式改·下山猛虎」攒 80 点威风，再换挽昼站场。让知更鸟留在后台维持护盾。',
       '橘福福在后台且威风达到 100 点时，「虎威」命中可触发「虎釜震煞」。在随之开启的「虎啸」期间使用挽昼的连携和终结技。',
@@ -105,11 +114,13 @@ export const reviewedTeamOperationDirections: readonly ReviewedTeamOperationDire
 
 export function getReviewedTeamOperationDirection(
   memberIds: readonly string[],
-  version: string = gameVersion,
+  playId: string | null,
+  version: string,
 ): ReviewedTeamOperationDirection | undefined {
-  if (version !== gameVersion || memberIds.length !== 3) return undefined
+  if (!playId || version !== gameVersion || memberIds.length !== 3) return undefined
   const sorted = [...memberIds].sort()
-  return reviewedTeamOperationDirections.find((entry) =>
-    entry.memberIds.every((id, index) => id === sorted[index]),
+  return reviewedTeamOperationDirections.find(
+    (entry) =>
+      entry.playId === playId && entry.memberIds.every((id, index) => id === sorted[index]),
   )
 }
