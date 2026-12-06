@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-mainstream-operations',
+    date: '2026-12-06',
+    title: '补齐 21 支主流队伍的手法',
+    scope: '队伍配装',
+    changes: [
+      '新增 14 支队伍的固定轴手法和 7 支队伍的攻略参考，可在选中对应打法后查看使用条件、开场、交接和爆发。',
+      '包括赛维里安／琉音／千夏、赛维里安／诺姆／千夏、仪玄／卢西娅／扳机等队。沿用各队现有评级。',
+    ],
+  },
+  {
     id: '20261206-box-selected-play',
     date: '2026-12-06',
     title: '合并队伍手法和使用条件，补齐核心替位',

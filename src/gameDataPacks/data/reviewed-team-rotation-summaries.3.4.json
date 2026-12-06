@@ -1859,6 +1859,497 @@
           }
         ]
       }
+    },
+    {
+      "playId": "sha256:0c086bf50d0524fabcf752cea7d37bded9f569fc54ba802dc96805734b3fadea",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-severian",
+        "agent-sunna"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为琉音2影、赛维里安1影、千夏1影。",
+      "opening": "琉音打完四段普攻。千夏补四段普攻，按顺序接「泡泡糖轰炸」和「特别拍照技巧」。",
+      "handoff": "赛维里安接强化特殊技并补风刃，再用「苍风影猎」。换琉音用石头、剪刀、布推进失衡。",
+      "loop": "琉音积攒好评时，赛维里安以普攻和强化特殊技维持场上循环。千夏能接双段强化特殊技时再交回赛维里安。",
+      "burst": "琉音具备升级连携的资源时用「送客！」，让赛维里安接终结技。流息已够时先打「苍风影猎」，再用终结补流息。",
+      "evidence": {
+        "axisSha256": "e03925789321e89fde2e677c41107643272b8a7672d16c7419b1df2815fb7dec",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:811a340612ce8cb7a44c8b277386cc82910244c978c0057d22fb8f03bac04973",
+      "memberIds": [
+        "agent-norma",
+        "agent-severian",
+        "agent-sunna"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为诺姆1影、赛维里安1影、千夏1影。",
+      "opening": "诺姆与千夏先各补一套普攻。诺姆用「嗯呢弹幕」部署炮台，千夏接两段强化特殊技。",
+      "handoff": "赛维里安接强化特殊技和额外风刃，再用「苍风影猎」接管前台。",
+      "loop": "诺姆按能量刷新炮台，千夏补泡泡糖和拍照。赛维里安用普攻和反击攒流息。",
+      "burst": "诺姆触发额外连携或推入失衡时交给赛维里安。连携补到可用流息后接「苍风影猎」，再看喧响使用终结技。",
+      "evidence": {
+        "axisSha256": "6c55da2bf1c4d5e65d712b0510a6ef1f70ba62e6192a5fcba886976ad0e4d056",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "米游社 · 诺姆、赛维里安与千夏",
+            "url": "https://www.miyoushe.com/zzz/article/79537215"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:c4b6355633962aeb21480bb1b921d262a6bb8e78994b5b70fe4749d5f545c909",
+      "memberIds": [
+        "agent-astra",
+        "agent-severian",
+        "agent-sunna"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为耀嘉音1影、赛维里安1影、千夏1影。",
+      "opening": "耀嘉音先用「风铃与旧约」，千夏四段普攻后接两段强化特殊技。",
+      "handoff": "交赛维里安打强化特殊技、补风刃和「苍风影猎」，随后接得上的快速支援继续交接。",
+      "loop": "千夏及时续泡泡糖增益，耀嘉音保持协奏。赛维里安用完整普攻、强化特殊技和长按普攻保持前台输出。",
+      "burst": "有连携提示时由赛维里安接。流息和喧响都够时，先用一次「苍风影猎」再交终结。",
+      "evidence": {
+        "axisSha256": "439e6d93bfe0a3100866ca047f08368ce633e3a99d117b2f5116ebbfa5457213",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:a5cc81b2da83a5ad6e90cacd18c4baf868dead36a8a8ccf36b39875bec20b86a",
+      "memberIds": [
+        "agent-severian",
+        "agent-sunna",
+        "agent-trigger"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为赛维里安1影、千夏1影、「扳机」1影。",
+      "opening": "千夏先补一套普攻，扳机进入狙击姿态命中后退场。千夏接两段强化特殊技。",
+      "handoff": "赛维里安用强化特殊技补烁影，随后用「苍风影猎」接管前台。",
+      "loop": "赛维里安站场触发扳机的后台追击。绝意见底时回场补射击，千夏按资源补两段强化特殊技。",
+      "burst": "把千夏的增益与赛维里安的流息留给扳机推进出的失衡。赛维里安有连携提示再接，喧响够时开终结。",
+      "evidence": {
+        "axisSha256": "b29130fee5ddbf1127d393cf2e64c503bfdc7950be23702b26c0128e3f53246b",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "BWIKI · 扳机的绝意与后台攻击",
+            "url": "https://wiki.biligame.com/zzz/%E6%89%B3%E6%9C%BA"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:d4e34a55fb54d91bc9f850ef68e4921065ddada4ff8439390f4d0d2af8a7fec5",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-severian",
+        "agent-zhao"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为琉音2影、赛维里安1影、照1影。",
+      "opening": "琉音先打四段普攻，照登场布置霜寒支援。赛维里安接强化特殊技、风刃和「苍风影猎」。",
+      "handoff": "琉音按能量接石头、剪刀等强化特殊技，随后交回赛维里安普攻积攒流息。",
+      "loop": "照能续领域时补强化特殊技，避免主输出脱离增益。琉音留好评，赛维里安留流息。",
+      "burst": "琉音能升级连携时，用「送客！」让赛维里安接终结技。若流息已够，先打「苍风影猎」再用终结补回。",
+      "evidence": {
+        "axisSha256": "1500a80098aca17103aa77c097dc93cf86913032243d7e8817867cce856cac5c",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:8aee20b8ec25485bce9b017f47acc7ada7782d3468c4024c852acbf4afc4d497",
+      "memberIds": [
+        "agent-norma",
+        "agent-severian",
+        "agent-zhao"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "固定轴投入为诺姆1影、赛维里安1影、照1影。",
+      "opening": "诺姆先打完四段「工程保险」，照登场铺场后，诺姆用「嗯呢弹幕」部署炮台。",
+      "handoff": "赛维里安接强化特殊技和风刃，再接「苍风影猎」。",
+      "loop": "照按领域持续时间补强化特殊技。诺姆在后台推进失衡，炮台结束后回来刷新。",
+      "burst": "有失衡连携或诺姆额外连携时交回赛维里安。手上有流息先兑现「苍风影猎」，随后接喧响终结。",
+      "evidence": {
+        "axisSha256": "a237d554bfaff96865f30d5cff950d35504ce34b09b8ff4acb46e1d4d24feec1",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:9d8ea6aa9113b29794162e7e7550824b322b9d877dd38fdcb1bc6857515431be",
+      "memberIds": [
+        "agent-burnice",
+        "agent-velina",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-burnice",
+      "condition": "固定轴投入为柏妮思2影满潜、维琳娜1影、柚叶2影。",
+      "opening": "维琳娜先打五段普攻，柚叶补五段。维琳娜出「风切变·扬清」，柚叶随后用「小心蛀牙」。",
+      "handoff": "维琳娜能接「风切变·风暴眼」时继续出招，柏妮思上场用强化特殊技喷射，给后续后台火伤准备燃点。",
+      "loop": "柚叶按增益持续时间补强化特殊技。让柏妮思维持火异常来源，维琳娜观察目标异常，再用风属性招式结算涡流。",
+      "burst": "异常覆盖合适时，用维琳娜强化特殊技和终结结算。柏妮思补喷射和燃点后交回维琳娜。",
+      "evidence": {
+        "axisSha256": "6c7bd94a471cd6c3ce2c0db1d34d1c93724fa79b41a544efc3b45930cabd3282",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "打游戏的老二 · 维琳娜／柚叶／柏妮思",
+            "url": "https://jingxuan.douyin.com/m/video/7655971476427951401"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:80a3a531bfe8944c2a3531f690c2ce385809c4532d7b90b695b64f37a019f8e9",
+      "memberIds": [
+        "agent-astra",
+        "agent-lucia",
+        "agent-yixuan"
+      ],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "固定轴投入为耀嘉音1影、卢西娅2影、仪玄2影。",
+      "opening": "耀嘉音先启动协奏，仪玄开术法终结「符法千重」，接「玄墨极阵」和后续普攻。",
+      "handoff": "卢西娅补到第五段普攻积累梦境值；能量够时用「死神协奏曲·破晓」，快速支援回仪玄。",
+      "loop": "仪玄用完整三段强化特殊技推进术法值。卢西娅按资源刷新梦境，耀嘉音通过快速支援续增益。",
+      "burst": "优先让术法终结和强化特殊技吃到梦境。按当下两种资源决定先后，有玄墨值再接「玄墨极阵」。",
+      "evidence": {
+        "axisSha256": "19f61644d25d22ef5d4ea56ef8a7288b19e3a3e2f72ffa69435827516752e6c1",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:1eb4ce6d49809f1389b2bb676a0a41eb41c820fe8ff18951ed96ba4a53cbae42",
+      "memberIds": [
+        "agent-lucia",
+        "agent-trigger",
+        "agent-yixuan"
+      ],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "固定轴投入为卢西娅2影、「扳机」1影、仪玄2影。",
+      "opening": "仪玄开「符法千重」，接「玄墨极阵」与后续普攻。卢西娅补到第五段普攻，扳机随后架枪命中。",
+      "handoff": "扳机退场后由仪玄打完整强化特殊技。卢西娅有能量时用「死神协奏曲·破晓」续梦境。",
+      "loop": "扳机的绝意见底时短暂回场补射击；其余时间由仪玄站场，同时留意卢西娅的梦境。",
+      "burst": "扳机推近失衡时存仪玄的术法与喧响，失衡后让仪玄接手，按手上的资源施放两种终结技。",
+      "evidence": {
+        "axisSha256": "2a06d5d672336d73a3ada44e8e239d0433eadff48109ff1096ed835155fc4bbf",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "卢西娅攻略 · 仪玄与扳机的站位和交接",
+            "url": "https://news.17173.com/content/10152025/143436355.shtml"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:f695fcbaed47518a5a89fea34b69a9eb40f292b6b2915384a45e6701edd39ed8",
+      "memberIds": [
+        "agent-astra",
+        "agent-sigrid",
+        "agent-trigger"
+      ],
+      "primaryAgentId": "agent-sigrid",
+      "condition": "固定轴投入为耀嘉音1影、希格莉德·德拉叙尔1影、「扳机」1影。",
+      "opening": "耀嘉音先进入协奏，扳机架枪命中后，用快速支援交给希格莉德。",
+      "handoff": "希格莉德打满四段普攻，按「敛枪式」前后两段衔接强化特殊技。",
+      "loop": "扳机在后台追击推进失衡，绝意耗尽时补狙击。耀嘉音保持协奏，让希格莉德继续普攻与敛枪。",
+      "burst": "失衡时留出希格莉德的连携、强化特殊技和终结窗口，出招以当前资源为准。",
+      "evidence": {
+        "axisSha256": "0bdd68afd2396434e71b65f0fcb6318ad3e4bf8b94ce04ca047255c3e06d8d34",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:c4a0115ba0e7246386bb16f0a9ff3d6e56f753ee5d68b8e03f781b0c41c8a854",
+      "memberIds": [
+        "agent-alice",
+        "agent-promeia",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-promeia",
+      "condition": "固定轴投入为爱丽丝1影、普罗米娅1影、柚叶2影。",
+      "opening": "爱丽丝与柚叶各打到第五段普攻，爱丽丝有能量后用强化特殊技，随后换普罗米娅。",
+      "handoff": "普罗米娅补完整普攻，再用强化特殊技准备处刑；等目标出现相应异常标记后结算。",
+      "loop": "让柚叶续强化特殊技，爱丽丝补物理异常与剑气。普罗米娅资源足够时转回前台，用处刑消耗标记。",
+      "burst": "有冰异常窗口时用普罗米娅强化特殊技或终结完成处刑。爱丽丝有剑气时再插长按普攻。",
+      "evidence": {
+        "axisSha256": "ac4c97bb154474a5167b4e76da6ef1a9d2b2977a15309477f642b90808e3e35c",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:0dae0afdb957fc69367463fda1d93f98bfb3f136b24f1b45bc6506065c10fd9a",
+      "memberIds": [
+        "agent-aria",
+        "agent-astra",
+        "agent-sunna"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "固定轴投入为爱芮1影、耀嘉音1影、千夏1影。",
+      "opening": "耀嘉音先进入协奏，爱芮与千夏依次补完普攻，千夏接「泡泡糖轰炸」和「特别拍照技巧」。",
+      "handoff": "爱芮接强化特殊技后消耗可用资源，连续释放加速的三段蓄力。",
+      "loop": "千夏有增益可续时回场。爱芮通过快速支援接回前台，交替积攒资源和蓄力。",
+      "burst": "目标已有异常且支援增益生效时，优先让爱芮结算满蓄。喧响够时开终结并继续蓄力。",
+      "evidence": {
+        "axisSha256": "97423182d145f08806cc28b0b67ed78827c3117f1eff4167b2caa36fd51bc8e9",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:0ee93b7f4ec6b17099746ce9ca0616b6dd1e957a7335d801712f031a1fe0a7e4",
+      "memberIds": [
+        "agent-phoenix",
+        "agent-vivian",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "固定轴投入为菲欧妮1影、薇薇安2影、柚叶2影。",
+      "opening": "薇薇安先打四段普攻并进入浮游，柚叶补完普攻。薇薇安随后以「堇花悼亡」准备异放资源。",
+      "handoff": "交菲欧妮补普攻与燔焰。在目标已有异常时，用菲欧妮的火属性招式继续触发反应。",
+      "loop": "柚叶按持续时间续强特，薇薇安回场补异放资源。菲欧妮有能量时接「燎斩」「眩焰」「坠阳」。",
+      "burst": "菲欧妮等燔焰达出招条件再长按普攻，喧响够时用「万死重明」，随后按实际可用状态交接。",
+      "evidence": {
+        "axisSha256": "4d7371da64e44bb237f0655ad3499f16c7ad701e29d7b43e327bc63eedfe39bd",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "TapTap · 菲欧妮、薇薇安与柚叶",
+            "url": "https://www.taptap.cn/moment/862040246487876929?group_id=330333"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:0d7c50d773f389c9979e66af9c851c1612d5c3cc29968e4b5e8af0b2c71762dc",
+      "memberIds": [
+        "agent-aria",
+        "agent-astra",
+        "agent-nangong"
+      ],
+      "primaryAgentId": "agent-aria",
+      "condition": "固定轴投入为爱芮1影、耀嘉音1影、南宫羽2影。",
+      "opening": "耀嘉音起协奏，爱芮先补一套普攻。南宫羽打完三段普攻后以强化特殊技接手。",
+      "handoff": "南宫羽推进失衡并补异常触发后，爱芮回到前台，以普攻、三段蓄力和强化特殊技交替出招。",
+      "loop": "保持耀嘉音增益，南宫羽按资源回场，爱芮有加速蓄力资源就兑现满蓄。",
+      "burst": "异常和失衡窗口重合时，让南宫羽的触发先落地，再让爱芮接蓄力或终结。",
+      "evidence": {
+        "axisSha256": "77301787a373a5ee64922a8a79440391437488c3716982b66135270aaf1a0816",
+        "policySha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
+      }
+    },
+    {
+      "playId": "sha256:f3f92a4d0bda30d80e9b3d03806632f742ab56946cfdd9c7c8d87cd4ebc2502c",
+      "memberIds": [
+        "agent-astra",
+        "agent-dialyn",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "按好评和喧响决定连携能否升级。赛维里安有流息时，可在终结前先花一轮。",
+      "opening": "耀嘉音启动协奏后交赛维里安，赛维里安用强化特殊技拿烁影并开始站场。",
+      "loop": "琉音用石头、剪刀、布推进失衡。赛维里安集到100流息便可长按普攻打「苍风影猎」。耀嘉音用快速支援续增益。",
+      "burst": "琉音满足升级条件时开「送客！」，交赛维里安接终结。还在失衡窗口内时，再把终结返还的流息用于「苍风影猎」。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL&D · 赛维里安连携与终结循环",
+            "url": "https://tlnd.cc/blog/zh-tw/zenless-zone-zero/severian"
+          },
+          {
+            "label": "3.4 技能资料 · 赛维里安",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
+          },
+          {
+            "label": "官方 · 3.4 更新与赛维里安影画修正",
+            "url": "https://www.taptap.cn/moment/876883340051874263"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:b5b143a154a31668c880ff62aae6ce40acc4d915c3df17361262ffba59277923",
+      "memberIds": [
+        "agent-astra",
+        "agent-norma",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "保持炮台与协奏覆盖。额外连携取决于诺姆的预热膛温，普通快速支援与额外连携是两种提示。",
+      "opening": "耀嘉音起协奏，诺姆上场用「嗯呢弹幕」启炮台。赛维里安接手后通过强化特殊技取得烁影。",
+      "loop": "诺姆退场积累失衡，炮台到期回场刷新。膛温足够时，长按普攻派出礼帽，让前一位的赛维里安接额外连携。",
+      "burst": "连携帮助赛维里安攒流息。够100便打「苍风影猎」，能开终结就把返还的流息接到下一次长按普攻。",
+      "reference": {
+        "sources": [
+          {
+            "label": "HoyoBuild · 诺姆与赛维里安编队",
+            "url": "https://hoyobuild.com/en/zzz/characters/norma"
+          },
+          {
+            "label": "TL&D · 赛维里安连携与终结循环",
+            "url": "https://tlnd.cc/blog/zh-tw/zenless-zone-zero/severian"
+          },
+          {
+            "label": "官方 · 3.4 更新与赛维里安影画修正",
+            "url": "https://www.taptap.cn/moment/876883340051874263"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:f36f4041367e43bd2a24da61fdd321d83d6050ef92c64929ae4ff3e713871cde",
+      "memberIds": [
+        "agent-astra",
+        "agent-roxy",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "洛克茜与赛维里安同为风属性。失衡延长需要洛克茜自己的出招与状态成立。",
+      "opening": "洛克茜有能量时用「小心风寒」启动自旋，退出接「敬请安息」。切耀嘉音开启协奏后交赛维里安。",
+      "loop": "赛维里安靠普攻、反击和强化特殊技回收流息。洛克茜回场补失衡，耀嘉音用快速支援维持增益。",
+      "burst": "洛克茜拉长实际失衡窗口后交回赛维里安。以「苍风影猎」消耗当前流息，喧响够时再用终结接下一次。",
+      "reference": {
+        "sources": [
+          {
+            "label": "米游社 · 赛维里安的通用击破替位",
+            "url": "https://www.miyoushe.com/zzz/article/79782531"
+          },
+          {
+            "label": "TL&D · 赛维里安连携与终结循环",
+            "url": "https://tlnd.cc/blog/zh-tw/zenless-zone-zero/severian"
+          },
+          {
+            "label": "3.4 技能资料 · 洛克茜",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1621.json"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:d4c53ccb136d368e1c5a350f9a3d4647f6a5b118d78af232bff8825221fa753d",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-nicole",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "妮可用能量场给主输出覆盖减防。赛维里安的长动作需安排在减防实际覆盖的时间内。",
+      "opening": "琉音有能量时打强化特殊技积好评。妮可用强化特殊技布场，快速支援切赛维里安接强化特殊技。",
+      "loop": "赛维里安以普攻、反击和「苍风影猎」占住前台。琉音推进失衡，妮可保留能量补第二轮减防。",
+      "burst": "失衡前先刷新妮可的能量场。琉音满足「送客！」条件时交赛维里安接终结，再按剩余失衡时间用「苍风影猎」。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · 赛维里安击破与支援替位",
+            "url": "https://www.tldrgacha.com/zzz/teams/severian-stun-support"
+          },
+          {
+            "label": "官方 · 3.4 更新与赛维里安影画修正",
+            "url": "https://www.taptap.cn/moment/876883340051874263"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:119e385cc57c1093838ca97d9b8e13a21a3446a1c5503dab46b4132869cf8606",
+      "memberIds": [
+        "agent-nicole",
+        "agent-norma",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "让赛维里安接诺姆向前一位发出的支援。妮可的减防按能量场实际命中维持。",
+      "opening": "诺姆部署炮台后退场。妮可用强化特殊技触发快速支援，交赛维里安接强化特殊技与普攻。",
+      "loop": "炮台在后台积累失衡，赛维里安把流息花在「苍风影猎」。妮可保留能量为下一轮爆发补能量场。",
+      "burst": "先刷新妮可减防。诺姆膛温足够时可用礼帽交额外连携，让赛维里安补流息，再接长按普攻或终结。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · 赛维里安击破与支援替位",
+            "url": "https://www.tldrgacha.com/zzz/teams/severian-stun-support"
+          },
+          {
+            "label": "HoyoBuild · 诺姆与赛维里安编队",
+            "url": "https://hoyobuild.com/en/zzz/characters/norma"
+          },
+          {
+            "label": "官方 · 3.4 更新与赛维里安影画修正",
+            "url": "https://www.taptap.cn/moment/876883340051874263"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:c040cfa0b07a8b9b924f9edf5d20ed0e04c984bc0ea225ae42779ebf4168d404",
+      "memberIds": [
+        "agent-astra",
+        "agent-lycaon",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "莱卡恩用蓄力普攻推进失衡。队友提供的支援须覆盖赛维里安的站场输出。",
+      "opening": "耀嘉音开启协奏，莱卡恩先用能打中的蓄力普攻推进失衡，再交赛维里安以强化特殊技积累烁影。",
+      "loop": "赛维里安用普攻和反击攒流息。敌人接近失衡时回莱卡恩，用蓄力普攻或可用的强化特殊技补足失衡。",
+      "burst": "莱卡恩打出失衡后交赛维里安，按流息使用「苍风影猎」，喧响够时再接终结。耀嘉音用快速支援维持增益。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · 赛维里安击破与支援替位",
+            "url": "https://www.tldrgacha.com/zzz/teams/severian-stun-support"
+          },
+          {
+            "label": "米游社 · 赛维里安的通用击破替位",
+            "url": "https://www.miyoushe.com/zzz/article/79782531"
+          },
+          {
+            "label": "3.4 技能资料 · 赛维里安",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:86d28a7f23520f0c409359aeba679f57fd81104c451e417bc3f88a3d66c3579a",
+      "memberIds": [
+        "agent-astra",
+        "agent-koleda",
+        "agent-severian"
+      ],
+      "primaryAgentId": "agent-severian",
+      "condition": "珂蕾妲推进失衡的速度随能量和目标而变。按实际失衡进度留赛维里安的流息。",
+      "opening": "耀嘉音起协奏。珂蕾妲有能量时，用普攻第二或第四段接强化特殊技「沸腾熔炉」；随后换赛维里安站场。",
+      "loop": "赛维里安用强化特殊技补烁影，普攻和反击积累流息。珂蕾妲有能量时再回场推进失衡。",
+      "burst": "让珂蕾妲把敌人打进失衡，赛维里安接连携或快速支援。流息够便打「苍风影猎」，再按喧响接终结。",
+      "reference": {
+        "sources": [
+          {
+            "label": "米游社 · 赛维里安的通用击破替位",
+            "url": "https://www.miyoushe.com/zzz/article/79782531"
+          },
+          {
+            "label": "3.4 技能资料 · 赛维里安",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
+          },
+          {
+            "label": "3.4 技能资料 · 珂蕾妲",
+            "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1101.json"
+          }
+        ]
+      }
     }
   ]
 }
