@@ -24,7 +24,7 @@ export function AgentDevelopmentGolden({
   onSelectCandidatePlan,
   onAnalyzeWarehouse,
   onCancelWarehouseAnalysis,
-  onOpenTeamDirection,
+  onOpenRecommendedTeam,
   onReanalyzeWarehouse,
   comparisonScenarioControl,
   comparisonEquipmentControl,
@@ -73,7 +73,7 @@ export function AgentDevelopmentGolden({
       onSavePlan={onSavePlan}
       onAnalyzeWarehouse={onAnalyzeWarehouse}
       onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
-      onOpenTeamDirection={onOpenTeamDirection}
+      onOpenRecommendedTeam={onOpenRecommendedTeam}
     />
   ) : (
     <Top10

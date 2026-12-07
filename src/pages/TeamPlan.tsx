@@ -3,6 +3,9 @@ import { TeamPlanRecoveryStatus } from './TeamPlanRecoveryStatus'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { PlayerSelect } from '../components/PlayerSelect'
+import { ExplanationPopover } from '../components/ExplanationPopover'
+import { teamPlanBuildDirections } from './teamPlanBuildDirections'
 import { getAgentName } from '../application/publicRosterNames'
 import { TeamDecisionAuthorityDetail } from './TeamDecisionAuthorityDetail'
 import { InvalidPlan } from './InvalidPlan'
@@ -42,7 +45,7 @@ export function TeamPlan({
   const resolveProfile = useContext(PlanningProfileContext)
   const calculationClient = useContext(CalculationQueryClientContext)
   const explicitFitPending = useRef(false)
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const buildAgent = params.get('buildAgent')
   const buildDirection = params.get('buildDirection')
   const developmentTeamDirection = useMemo(
@@ -186,8 +189,16 @@ export function TeamPlan({
     setAlternativeError,
     readOnly,
   })
+  const workspaceReadOnly = readOnly || rematching || Boolean(switchingAlternativeId)
+  const confirmedEquipment =
+    fitForCandidate?.effectiveEquipmentParameters?.source === 'player_confirmed'
+      ? fitForCandidate.effectiveEquipmentParameters
+      : undefined
   const needsBangbooChoice =
-    Boolean(targetCandidateId) && playerConfirmableBangbooOptions.length > 0 && !automaticBangboo
+    Boolean(targetCandidateId) &&
+    playerConfirmableBangbooOptions.length > 0 &&
+    !automaticBangboo &&
+    !confirmedEquipment?.bangbooId
   const bangbooUnavailable =
     !route?.discOnlyCandidate &&
     !team?.bangbooId &&
@@ -303,6 +314,61 @@ export function TeamPlan({
     ) : (
       <InvalidPlan back="/loadouts/team" label="队伍" />
     )
+  const buildDirections = teamPlanBuildDirections({
+    memberIds: team.agentIds,
+    roster: warehouse.roster,
+    ratedTeamPlayId: route?.ratedTeamPlayId,
+    potentialByAgentId: fitForCandidate?.effectiveEquipmentParameters?.potentialByAgentId,
+  })
+  const activeDirection = buildDirections.find(
+    ({ agentId, directionId }) => buildAgent === agentId && buildDirection === directionId,
+  )
+  const buildSelectionControl =
+    buildDirections.length > 0 || developmentTeamDirection ? (
+      <>
+        <PlayerSelect
+          aria-label="队伍配装方案"
+          value={
+            activeDirection
+              ? String(buildDirections.indexOf(activeDirection))
+              : developmentTeamDirection
+                ? 'previous'
+                : ''
+          }
+          onChange={(value) => {
+            if (explicitFitPending.current) return
+            const direction = value === '' ? undefined : buildDirections[Number(value)]
+            const next = new URLSearchParams(params)
+            if (direction) {
+              next.set('buildAgent', direction.agentId)
+              next.set('buildDirection', direction.directionId)
+            } else {
+              next.delete('buildAgent')
+              next.delete('buildDirection')
+            }
+            setParams(next, { replace: true })
+          }}
+          disabled={workspaceReadOnly || fitStatus === 'running'}
+        >
+          <option value="">推荐配装</option>
+          {!activeDirection && developmentTeamDirection ? (
+            <option value="previous" disabled>
+              当前配装
+            </option>
+          ) : null}
+          {buildDirections.map(({ agentId, directionId, label }, index) => (
+            <option key={agentId + ':' + directionId} value={index}>
+              {label}
+            </option>
+          ))}
+        </PlayerSelect>
+        {activeDirection?.note ? (
+          <ExplanationPopover label="配装说明" title="配装说明">
+            <p>{activeDirection.note}</p>
+          </ExplanationPopover>
+        ) : null}
+      </>
+    ) : null
   const confirmPlayerBangbooAndCalculate = async (selection: {
     bangbooId: string
     bangbooStars: 1 | 2 | 3 | 4 | 5
@@ -397,6 +463,9 @@ export function TeamPlan({
               )}
             </p>
           </div>
+          {buildSelectionControl ? (
+            <div className="optimizer-plan__team-actions">{buildSelectionControl}</div>
+          ) : null}
         </header>
         <PlanEditorTransitionNotice
           notice={switchingAlternativeId ? '正在搭配替换队伍…' : null}
@@ -441,10 +510,11 @@ export function TeamPlan({
   }))
   return (
     <PlanEditor
-      key={`${warehouse.accountId}:team:${team.id}`}
+      key={`${warehouse.accountId}:team:${team.id}:${buildAgent ?? ''}:${buildDirection ?? ''}`}
       warehouse={warehouse}
       kind="team"
       team={resolvedTeam}
+      buildSelectionControl={buildSelectionControl}
       teamRatingLabel={teamRatingLabel}
       ratedTeamPlayId={
         route?.targetCandidateId === currentTargetTeamFit?.candidateId

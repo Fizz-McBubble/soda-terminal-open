@@ -70,11 +70,14 @@ export function workbenchTargetPresentation(subject: GoldenWorkbenchData) {
   const candidates = subject.graduation.panel.filter(
     (fact) => fact.placement !== 'reference' && fact.semantic?.observation !== 'in_combat',
   )
-  const main = candidates.slice(0, 4)
+  const targets = subject.graduation.panel
+  const fallback = targets.filter((fact) => fact.semantic?.requirement !== 'optional')
+  const main = (candidates.length ? candidates : fallback.length ? fallback : targets).slice(0, 4)
   const reference = subject.graduation.panel.filter((fact) => !main.includes(fact))
   return {
     main,
     reference,
+    referenceOnly: !candidates.length && main.length > 0,
     optionalOnly:
       main.length > 0 && main.every((fact) => fact.semantic?.requirement === 'optional'),
   }

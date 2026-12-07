@@ -9,6 +9,7 @@ import type { DecisionTeamViewModel } from './teamLoadoutDecisionViewModel'
 import type { PlanningProfile } from './planningProfile'
 
 export type PlanEditorProps = {
+  buildSelectionControl?: import('react').ReactNode
   deleteAction?: import('react').ReactNode
   comparisonScenarioControl?: import('react').ReactNode
   warehouse: CoreWarehouse

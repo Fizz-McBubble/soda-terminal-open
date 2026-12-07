@@ -134,7 +134,7 @@ function WorkbenchGraduationTargets({
   contextKey: string
   comparisonConditions?: ReactNode
 }) {
-  const { main, reference, optionalOnly } = workbenchTargetPresentation(subject)
+  const { main, reference, referenceOnly, optionalOnly } = workbenchTargetPresentation(subject)
   const hasPanelTargets = main.length > 0
   const conditions = subject.graduation.panelConditions ?? []
   const configurationNotes = conditions.filter((condition) => condition.startsWith('参考配置：'))
@@ -149,10 +149,10 @@ function WorkbenchGraduationTargets({
           <small className="panel-graduation-targets__kind">
             {optionalOnly
               ? '可选参考'
-              : hasPanelTargets
-                ? '配装参考'
-                : reference.length
-                  ? '条件参考'
+              : referenceOnly
+                ? '条件参考'
+                : hasPanelTargets
+                  ? '配装参考'
                   : '副词条方向'}
           </small>
         </div>
@@ -223,12 +223,15 @@ function WorkbenchGraduationTargets({
       <div className="panel-graduation-targets__items">
         {!hasPanelTargets ? (
           <span className="panel-graduation-targets__direction">
-            {reference.length ? '参考目标见适用条件' : subject.graduation.panelDirection}
+            {subject.graduation.panelDirection}
           </span>
         ) : null}
         {main.map((fact) => (
           <span className="panel-graduation-targets__item" key={fact.name}>
-            <small>{fact.name}</small>
+            <small>
+              {fact.name}
+              {fact.semantic?.observation === 'in_combat' ? '（战斗内）' : ''}
+            </small>
             <b>{displayValue(fact)}</b>
           </span>
         ))}

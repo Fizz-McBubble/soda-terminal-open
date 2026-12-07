@@ -27,21 +27,8 @@ import type {
 } from '../application/publicPersonalDevelopment'
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
 import { resolveWEngine } from '../decision/wEngineResolver'
-import {
-  explicitGuideTeamDiscPrefix,
-  ratedTeamDiscDirectionId,
-  reviewedRatingMatchesSetPlan,
-} from '../gameDataPacks/reviewedTeamDiscChoice'
-import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
-import reviewedTeamLoadouts from '../gameDataPacks/data/reviewed-team-loadout-references.3.4.json'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
-import { getCandidateStatLabels } from '../application/publicCandidateLabels'
-import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
-import {
-  resolveReviewedTeamDiscDirections,
-  reviewedTeamDiscDirections,
-} from '../gameDataPacks/reviewedTeamDiscConditions'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
 import {
   createAgentDevelopmentDecisionGuide,
@@ -52,23 +39,6 @@ import {
 type DisplaySnapshot = CandidateSnapshot | PersonalDevelopmentCandidatesResult
 type Candidate = DisplaySnapshot['candidates'][number]
 type CandidateLoadout = Candidate['loadouts'][number]
-
-const reviewedTeamDiscComparisons: Readonly<Record<string, string>> = {
-  'miyoushe-79904588-sunbringer-robin-rina-penetration':
-    '同副词条投入的双场模拟中，低防御场星之碑略优，高防御场穿透套略优。',
-  'miyoushe-79908448-roxy-robin-sunbringer-bloodwing':
-    '同副词条投入和出招顺序的双场模拟中，赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
-}
-
-function contextualEngineNames(agent: RosterAgent, memberIds: readonly string[]) {
-  const reference = findReviewedTeamLoadoutReference(memberIds)
-  const engines: Readonly<Record<string, string | undefined>> | undefined = reference?.engines
-  const teamReferenceWEngineId = engines?.[agent.agentId]
-  const result = resolveWEngine({ agent, teamReferenceWEngineId })
-  return [result.recommendedPrimary, ...result.recommendedAlternatives].flatMap((engine) =>
-    engine ? [{ name: engine.name, reviewed: engine.engineId === teamReferenceWEngineId }] : [],
-  )
-}
 
 export function presentAgentDevelopmentGraduationConditions({
   panelConditions,
@@ -233,122 +203,24 @@ export function createAgentDevelopmentWorkbenchData({
     ) ?? []),
   ]
   const historicalDiscReferences = equipment?.historicalDiscReferences ?? []
-  const rosterAgents = roster?.agents ?? [agent]
-  const owned = new Set(
-    rosterAgents.filter((member) => member.owned).map((member) => member.agentId),
+  const ownedAgentIds = new Set(
+    (roster?.agents ?? [agent]).filter((member) => member.owned).map((member) => member.agentId),
   )
-  const agentStateById = Object.fromEntries(rosterAgents.map((member) => [member.agentId, member]))
-  const recommendedTeams = displayedGraduationTeams.flatMap((team) => {
-    const members = team.visuals.filter((visual) => visual.entityType === 'agent')
-    return members.length === 3 && new Set(members.map(({ entityId }) => entityId)).size === 3
-      ? [[members[0].entityId, members[1].entityId, members[2].entityId] as const]
-      : []
-  })
-  for (const reference of reviewedTeamLoadouts.entries) {
-    if (!reference.pairs.some((pair) => pair.agentId === agentId)) continue
-    const [first, second, third, extra] = reference.members.split('|')
-    if (!first || !second || !third || extra) continue
-    const members = [first, second, third] as const
-    if (findReviewedTeamLoadoutReference(members)?.playId === reference.playId)
-      recommendedTeams.push(members)
-  }
-  const teamsWithDistinctRating = new Set<string>()
-  const teamDiscDirections: NonNullable<GoldenWorkbenchData['graduation']['teamDiscDirections']> =
-    reviewedTeamDiscDirections.flatMap((direction) => {
-      if (direction.agentId !== agentId) return []
-      const teams = direction.exactMemberSets.length ? direction.exactMemberSets : recommendedTeams
-      const seen = new Set<string>()
-      return teams.flatMap((memberIds) => {
-        const teamKey = [...memberIds].sort().join('|')
-        if (seen.has(teamKey)) return []
-        seen.add(teamKey)
-        const condition = {
-          memberIds,
-          agentStateById,
-          selectedDirectionIdByAgentId: { [agentId]: direction.id },
-        }
-        const [matched] = resolveReviewedTeamDiscDirections(agentId, condition)
-        if (!matched) return []
-        const constraint = getCandidateWarehouseConstraintForTeam(agentId, condition)
-        if (!constraint || constraint.reviewedTeamDirectionId !== matched.id) return []
-        const sets = candidateDiscRecommendations([matched.setPlan], constraint)
-        if (!sets.length) return []
-        const ratedPair = findReviewedTeamLoadoutReference(memberIds)?.pairs.find(
-          (pair) => pair.agentId === agentId,
-        )
-        const differsFromRating =
-          ratedPair && !reviewedRatingMatchesSetPlan(ratedPair, matched.setPlan)
-        if (differsFromRating) teamsWithDistinctRating.add(teamKey)
-        const label = memberIds.map(getAgentName).join(' · ')
-        return [
-          {
-            id: `${matched.id}:${memberIds.join('|')}`,
-            directionId: differsFromRating ? explicitGuideTeamDiscPrefix + matched.id : matched.id,
-            memberIds,
-            owned: memberIds.every((id) => owned.has(id)),
-            label: differsFromRating ? label + '（攻略配装）' : label,
-            sourceUrl: matched.source.url,
-            engines: contextualEngineNames(agent, memberIds),
-            guide: {
-              sets,
-              directionNote: [
-                matched.boundary,
-                matched.source.targetVersion === '3.4'
-                  ? reviewedTeamDiscComparisons[matched.id]
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(' '),
-              mainStats: (['4', '5', '6'] as const).flatMap((slot) => {
-                const stats = getCandidateStatLabels(constraint.mainStats[slot] ?? [], '主词条')
-                return stats.length ? [{ slot: `${slot}号位`, value: stats.join(' / ') }] : []
-              }),
-              subStats:
-                getCandidateStatLabels(
-                  [...(constraint.reviewedSubStatCandidates ?? [])],
-                  '副词条',
-                ).join('、') || visibleSubStats,
-            },
-          },
-        ]
-      })
-    })
-  const coveredTeamKeys = new Set(
-    teamDiscDirections
-      .map((option) => [...option.memberIds].sort().join('|'))
-      .filter((key) => !teamsWithDistinctRating.has(key)),
-  )
-  for (const memberIds of recommendedTeams) {
-    const memberKey = [...memberIds].sort().join('|')
-    if (coveredTeamKeys.has(memberKey)) continue
-    coveredTeamKeys.add(memberKey)
-    const reference = findReviewedTeamLoadoutReference(memberIds)
-    const pair = reference?.pairs.find((row) => row.agentId === agentId)
-    const directionId =
-      reference && pair && teamsWithDistinctRating.has(memberKey)
-        ? ratedTeamDiscDirectionId(reference)
+  const graduationTeams = displayedGraduationTeams.map((team) => {
+    const ids = [
+      ...new Set(
+        team.visuals
+          .filter((visual) => visual.entityType === 'agent')
+          .map(({ entityId }) => entityId),
+      ),
+    ]
+    const [first, second, third] = ids
+    const ownedMemberIds: [string, string, string] | undefined =
+      ids.length === 3 && first && second && third && ids.every((id) => ownedAgentIds.has(id))
+        ? [first, second, third]
         : undefined
-    const label = memberIds.map(getAgentName).join(' · ')
-    const sets = pair
-      ? candidateDiscRecommendations([
-          {
-            pattern: '4+2',
-            primarySetIds: [pair.four],
-            secondarySetIds: [pair.two],
-            sourceText: '该阵容当前评级采用的实装。仓库将按三人共同试配。',
-          },
-        ])
-      : graduationDiscSets
-    teamDiscDirections.push({
-      id: memberKey,
-      ...(directionId ? { directionId } : {}),
-      memberIds,
-      owned: memberIds.every((id) => owned.has(id)),
-      label: directionId ? label + '（评级实装）' : label,
-      guide: { sets, mainStats, subStats: visibleSubStats },
-      engines: contextualEngineNames(agent, memberIds),
-    })
-  }
+    return { ...team, ownedMemberIds }
+  })
   const discSetConditions = equipment?.discSetConditions ?? []
   const presentedConditions = presentAgentDevelopmentGraduationConditions({
     panelConditions: [
@@ -432,10 +304,9 @@ export function createAgentDevelopmentWorkbenchData({
         graduationPanel.length || sunbringerGuide ? undefined : visibleSubStats || undefined,
       panelConditions: workbenchPanelConditionPresentation(presentedConditions.panelConditions),
       panelSourceNotes,
-      teams: displayedGraduationTeams,
+      teams: graduationTeams,
       engines: graduationEngines,
       engineConditions: presentedConditions.engineConditions,
-      teamDiscDirections,
       discs: {
         sets: graduationDiscSets,
         historicalReferences: historicalDiscReferences,

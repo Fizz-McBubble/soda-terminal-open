@@ -32,7 +32,7 @@ export function Workbench({
   workbenchComparisonConditions,
   onAnalyzeWarehouse,
   onCancelWarehouseAnalysis,
-  onOpenTeamDirection,
+  onOpenRecommendedTeam,
 }: {
   toOverview: () => void
   toTop10: () => void
@@ -45,7 +45,7 @@ export function Workbench({
   onSavePlan?: AgentDevelopmentGoldenProps['onSavePlan']
   onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
   onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
-  onOpenTeamDirection?: AgentDevelopmentGoldenProps['onOpenTeamDirection']
+  onOpenRecommendedTeam?: AgentDevelopmentGoldenProps['onOpenRecommendedTeam']
 }) {
   const workbenchRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -54,23 +54,25 @@ export function Workbench({
   }, [data.agentId])
   const subject = data
   const captureDirectionScope = usePageOperationScope(subject.panelScopeKey ?? subject.agentId)
-  const [selectedTeamDirectionId, setSelectedTeamDirectionId] = useState('')
-  const teamDiscDirections = subject.graduation.teamDiscDirections ?? []
-  const selectedTeamDirection = teamDiscDirections.find(({ id }) => id === selectedTeamDirectionId)
-  const [teamOpening, setTeamOpening] = useState(false)
-  const [teamFeedback, setTeamFeedback] = useState('')
-  const openTeam = async () => {
-    if (!onOpenTeamDirection || !selectedTeamDirection?.owned || teamOpening) return
+  const recommendedTeams = subject.graduation.teams.slice(0, 3)
+  const [openingTeam, setOpeningTeam] = useState<string | null>(null)
+  const [teamFeedback, setTeamFeedback] = useState<{ label: string; message: string } | null>(null)
+  const openTeam = async (label: string, memberIds: readonly [string, string, string]) => {
+    if (!onOpenRecommendedTeam || openingTeam) return
     const isCurrent = captureDirectionScope()
-    setTeamOpening(true)
-    setTeamFeedback('')
+    setOpeningTeam(label)
+    setTeamFeedback(null)
     try {
-      await onOpenTeamDirection(selectedTeamDirection)
+      await onOpenRecommendedTeam(memberIds)
     } catch (error) {
-      if (isCurrent())
-        setTeamFeedback(error instanceof Error ? error.message : '队伍配装暂不可用。')
+      if (isCurrent()) {
+        setTeamFeedback({
+          label,
+          message: error instanceof Error ? error.message : '队伍配装暂不可用。',
+        })
+      }
     } finally {
-      if (isCurrent()) setTeamOpening(false)
+      if (isCurrent()) setOpeningTeam(null)
     }
   }
   const specialtyIcon = specialtyIconIds[subject.specialty]
@@ -133,80 +135,11 @@ export function Workbench({
             </div>
           )}
           <div className="loadout-recommendation-grid" data-motion-scheme-content>
-            {teamDiscDirections.length > 0 ? (
-              <div className="workbench-disc-directions">
-                <div className="workbench-disc-directions__row">
-                  <div
-                    className="workbench-disc-directions__choices"
-                    role="group"
-                    aria-label="配队配装方案"
-                  >
-                    <button
-                      type="button"
-                      className="workbench-disc-directions__choice"
-                      aria-pressed={!selectedTeamDirection}
-                      disabled={teamOpening}
-                      onClick={() => {
-                        setSelectedTeamDirectionId('')
-                        setTeamFeedback('')
-                      }}
-                    >
-                      通用配装
-                    </button>
-                    {teamDiscDirections.map(({ id, label }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        className="workbench-disc-directions__choice"
-                        aria-pressed={selectedTeamDirection?.id === id}
-                        disabled={teamOpening}
-                        onClick={() => {
-                          setSelectedTeamDirectionId(id)
-                          setTeamFeedback('')
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  {selectedTeamDirection?.owned && onOpenTeamDirection ? (
-                    <button
-                      className="workbench-disc-directions__action"
-                      type="button"
-                      onClick={openTeam}
-                      disabled={teamOpening}
-                    >
-                      {teamOpening ? '正在读取队伍…' : '去队伍配装'}
-                    </button>
-                  ) : null}
-                </div>
-                {selectedTeamDirection && (!selectedTeamDirection.owned || teamFeedback || selectedTeamDirection.engines?.length) ? (
-                  <div className="workbench-disc-directions__meta">
-                    {selectedTeamDirection.engines?.length ? (
-                      <span className="workbench-disc-directions__engines" aria-label="该阵容音擎推荐">
-                        <strong>音擎推荐</strong>
-                        {selectedTeamDirection.engines.map(({ name }) => name).join(' · ')}
-                      </span>
-                    ) : null}
-                    {!selectedTeamDirection.owned ? (
-                      <span className="workbench-disc-directions__hint">
-                        拥有全部三名成员后可直接去队伍配装。
-                      </span>
-                    ) : null}
-                    {teamFeedback ? (
-                      <span className="workbench-disc-directions__hint" role="status">
-                        {teamFeedback}
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
             <DevelopmentDiscGuide
-              key={selectedTeamDirection?.id ?? subject.agentId}
-              guide={selectedTeamDirection?.guide ?? subject.graduation.discs}
+              key={subject.agentId}
+              guide={subject.graduation.discs}
               onSelectDirection={
-                onAnalyzeWarehouse && !selectedTeamDirection
+                onAnalyzeWarehouse
                   ? async (directionId) => {
                       const isCurrent = captureDirectionScope()
                       await onAnalyzeWarehouse('compare', {
@@ -221,12 +154,12 @@ export function Workbench({
               }
             />
           </div>
-          {subject.graduation.teams.length > 0 && (
+          {recommendedTeams.length > 0 && (
             <details className="workbench-team-guidance">
               <summary className="workbench-team-guidance__summary">
                 <span className="workbench-team-guidance__title">配队建议</span>
                 <span className="workbench-team-guidance__meta">
-                  {subject.graduation.teams.length} 支参考配队
+                  {recommendedTeams.length} 支参考配队
                 </span>
                 <ChevronDown
                   className="workbench-team-guidance__chevron"
@@ -236,7 +169,10 @@ export function Workbench({
                 />
               </summary>
               <ul className="loadout-team-options" aria-label="配队建议">
-                {subject.graduation.teams.map((team) => {
+                {recommendedTeams.map((team) => {
+                  const agents = team.visuals.filter((visual) => visual.entityType === 'agent')
+                  const members =
+                    agents.length === 3 ? agents.map(({ name }) => name).join(' · ') : team.members
                   const bangboo = team.visuals.find((entry) => entry.entityType === 'bangboo')
                   const stars = bangboo
                     ? bangbooReferenceStars(bangbooRarityById.get(bangboo.entityId))
@@ -244,22 +180,20 @@ export function Workbench({
                   return (
                     <li key={team.label} className="workbench-team-guidance__item">
                       <div className="recommendation-square-group">
-                        {team.visuals
-                          .filter((visual) => visual.entityType === 'agent')
-                          .map((visual) => (
-                            <VisualEntityImage
-                              key={visual.entityId}
-                              entityType="agent"
-                              entityId={visual.entityId}
-                              slotId="agent.square-avatar"
-                              consumer="agent-development.workbench"
-                              name={visual.name}
-                              className="recommendation-avatar"
-                            />
-                          ))}
+                        {agents.map((visual) => (
+                          <VisualEntityImage
+                            key={visual.entityId}
+                            entityType="agent"
+                            entityId={visual.entityId}
+                            slotId="agent.square-avatar"
+                            consumer="agent-development.workbench"
+                            name={visual.name}
+                            className="recommendation-avatar"
+                          />
+                        ))}
                       </div>
                       <div className="workbench-team-guidance__body">
-                        <strong>{team.members}</strong>
+                        <strong>{members}</strong>
                         {bangboo && stars !== null ? (
                           <p>
                             邦布参考 · {bangboo.name} · Lv.{bangbooReferenceLevel} · {stars}星 ·
@@ -268,6 +202,21 @@ export function Workbench({
                         ) : null}
                         {team.note && <p>{team.note}</p>}
                         {team.conditions?.length ? <p>{team.conditions.join(' ')}</p> : null}
+                        {team.ownedMemberIds && onOpenRecommendedTeam ? (
+                          <button
+                            className="workbench-team-guidance__action"
+                            type="button"
+                            disabled={openingTeam !== null}
+                            onClick={() =>
+                              team.ownedMemberIds && void openTeam(team.label, team.ownedMemberIds)
+                            }
+                          >
+                            {openingTeam === team.label ? '正在读取队伍…' : '去队伍配装'}
+                          </button>
+                        ) : null}
+                        {teamFeedback?.label === team.label ? (
+                          <p role="status">{teamFeedback.message}</p>
+                        ) : null}
                       </div>
                     </li>
                   )

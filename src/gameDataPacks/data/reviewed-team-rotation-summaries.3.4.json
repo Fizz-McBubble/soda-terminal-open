@@ -11,6 +11,22 @@
   },
   "rows": [
     {
+      "playId": "sha256:dedea02f0fa12f4bdfae311a7f4f394999eaa1d1fe90cf97839c9875b433ab8a",
+      "memberIds": ["agent-orphie-magus", "agent-soldier-0-anby", "agent-trigger"],
+      "primaryAgentId": "agent-soldier-0-anby",
+      "condition": "零号·安比2影满潜、扳机1影、奥菲丝2影，均使用1阶专属音擎。",
+      "opening": "扳机长按普攻攒绝意，零号·安比先打一轮普攻。奥菲丝蓄炎达到100时，打蓄热充能和燥焰迸射，再切回零号·安比。",
+      "handoff": "蓄热充能命中给队友施加准星聚焦。奥菲丝能量达到60时，队友在前台命中可触发强化后台援击；低于60时走普通援击。两种援击共用5秒冷却。",
+      "loop": "扳机绝意见底时回场补充。奥菲丝在后台回复蓄炎，满100后再回场续准星聚焦。零号·安比能量达到60时用「极雷断空」，再用「苍光」兑现白雷。",
+      "burst": "把有资源的「苍光」、强化特殊技和终结技留给合适的输出窗口。只在连携提示出现时接连携，避免为凑失衡打断后台追击。",
+      "evidence": {
+        "axisSha256": "43bd288061dc1f2084cac0929dc68c33600cfe79eae03b16a9ca3bc95a97b8b9",
+        "policySha256": "33b3536d7d0d6354cf246beefe3bfa1fc03b33e0fde5f06e4a536a26700e9136",
+        "reportSha256": "efb5e2527343d0f212a1b6d0238c945f6fd0e35374e6d45eacc0f3b09c1bf310",
+        "sourceUrl": "https://news.17173.com/content/10062025/083926128.shtml"
+      }
+    },
+    {
       "playId": "sha256:c27bfedcab977b70bbf0b5fe784ad86de6e11c3e93d98a281d39ff8c19762818",
       "memberIds": ["agent-evelyn", "agent-ju-fufu", "agent-lighter"],
       "primaryAgentId": "agent-evelyn",
@@ -2411,6 +2427,175 @@
             "url": "https://www.taptap.cn/moment/877439509677999228?group_id=330333"
           }
         ]
+      }
+    },
+    {
+      "playId": "sha256:c1830a2e6d6f4b1cc29ff4f4ec006b5bda747690003ebdb2becea4b4c5081067",
+      "memberIds": ["agent-lycaon", "agent-miyabi", "agent-soukaku"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "按「莱卡恩、苍角、星见雅」排站位。莱卡恩先用蓄力普攻推进失衡，苍角攒够能量后放强化特殊技接展旗。",
+      "handoff": "展旗打完后，星见雅接快速支援「花信风」继承攻击力增益。苍角有三个涡流时展旗，攻击力增益翻倍。",
+      "loop": "星见雅站场施加烈霜。莱卡恩和苍角补普通冰积蓄，冰与烈霜交替触发才能结算紊乱。",
+      "burst": "先让雅挂上烈霜。失衡后让莱卡恩或苍角补冰结算紊乱，雅有六点落霜时打满蓄力，喧响足再接终结技。",
+      "evidence": {
+        "axisSha256": "c3d181ae295bc9d97d800e073387aacc203e5a32d4182d19476ad54e7f9aa8bd",
+        "policySha256": "e8bd147e8cbeb2ac05c9d483e5326f989e72d83820aef5623d18849b037c23eb",
+        "reportSha256": "5a7ff39dbd19b53bb88874fbb04676929e87d38ea9b9b4773a394c2ad38a6af3",
+        "sourceUrl": "https://www.youtube.com/watch?v=ssFJTfjc4gE"
+      }
+    },
+    {
+      "playId": "sha256:127595ed58126d0493b1c3f25a3175ef357d83b2016447b3d041a0b75424153a",
+      "memberIds": ["agent-nangong", "agent-velina", "agent-vivian"],
+      "primaryAgentId": "agent-vivian",
+      "opening": "南宫羽先用普攻起手。",
+      "handoff": "薇薇安补护羽后切回南宫羽与维琳娜，按能量分配强化特殊技。",
+      "loop": "能量不足时用各自完整普攻段过渡，再用强化特殊技。连携只在实际失衡触发。",
+      "burst": "利用实际出现的失衡窗口完成紊乱和追加伤害。",
+      "condition": "薇薇安满潜，保留同队对照配装。资源与连携窗口随本轴重排。",
+      "evidence": {
+        "axisSha256": "31827d3c1bba645effd152b5ba2580adc31c44135465d32fd71189e8de3c0184",
+        "policySha256": "754189b107fa160b4ba0b673a5c0e3db3435ce3bac0e75cb87b587853af40fcb"
+      }
+    },
+    {
+      "playId": "sha256:fdaad4f3713d683c575a7fab7823f5194163fb71faf0c64c491a092c870bdacf",
+      "memberIds": ["agent-miyabi", "agent-vivian", "agent-zhao"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "薇薇安先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "fa9a1263e2145ab4f5c3fbfab12c50bd7448018ff13a75d40567d8a1504c9a35",
+        "policySha256": "37a5850047ef5c5766b98acbeceac2e01619303d97d26ec39c70cfcc8b1dabb1"
+      }
+    },
+    {
+      "playId": "sha256:20f7b9921e7f177bef5318d71ff27fbf80173ce6cc1f8c0da2f5f34521fca496",
+      "memberIds": ["agent-miyabi", "agent-trigger", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "扳机先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "f5f3b445b4fb6acfdf30ef51d500d8b88d9b3bbcf7cf0d023505446fc5eb7d6d",
+        "policySha256": "4d17925b4060fedbc40fb5115653fa4ad5a22b691e06e3e5a4faaf9a722fbde7"
+      }
+    },
+    {
+      "playId": "sha256:5ddd3dbb8326954246fa4a564c5b7830713263e9a14554ae564ef9f817be4e52",
+      "memberIds": ["agent-miyabi", "agent-velina", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "维琳娜先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "0f662777faff148e45f666cb47946f82599c10b21251425652bbfe8de103046f",
+        "policySha256": "f26d5ccf946c7ab27a58412aa53a561910717ed717b2226122fc80eed645ca2a"
+      }
+    },
+    {
+      "playId": "sha256:aae30a8b6aca0829ecbd27159baf985ad43a8aa50cd39afdf087c4b63b3d37c9",
+      "memberIds": ["agent-miyabi", "agent-nangong", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "南宫羽先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅落霜不足先补普攻，南宫羽能量未满40时用普攻三段过渡。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "bdfda9883ac17f59b342a27b5b3bb5dcb73858dc7969a1f34886560024e3ff99",
+        "policySha256": "db7de8c365c0bd58a6718dbfa559d52fd90db6e22a2340da488266ea7010a535"
+      }
+    },
+    {
+      "playId": "sha256:cd8bf9d6f55633866a3c4bf3b9bca37a2d02fd222f4f5f29a0a00c3c85a43565",
+      "memberIds": ["agent-miyabi", "agent-nicole", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "妮可先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "2afa62fc51eb7b7cb2d0e0afb9f8b7db69a2004f0a4a6fcac6319fded3bb5fb0",
+        "policySha256": "88be3484ef28deaa7f66be8cd379aa67aa58f25dbd1d35e7687a3104f684c0ae"
+      }
+    },
+    {
+      "playId": "sha256:7704aef6ad985fc90a091cc3343a256e077a0de0a1fadbf67a34990014a8a7da",
+      "memberIds": ["agent-harumasa", "agent-trigger", "agent-vivian"],
+      "primaryAgentId": "agent-harumasa",
+      "opening": "扳机先用普攻起手。",
+      "handoff": "薇薇安补护羽后离场，扳机在后台协同，悠真接管站场。",
+      "loop": "悠真用普攻第五段或强化特殊技布置电壶，用落羽命中触发电壶，按目标实际标记接斩击。",
+      "burst": "敌人已有足够标记再接飞弦斩，标记不足先补落羽。",
+      "condition": "薇薇安满潜，保留同队对照配装。悠真斩击需要已命中的标记。",
+      "evidence": {
+        "axisSha256": "19d2fcfbef4d9fed53ec10a27a2eed2c4f29428eb8727d233ada085cf07ed932",
+        "policySha256": "187f0ac651f8729e7b48617022385770da184932147f58c1b8cf3088c16758a0"
+      }
+    },
+    {
+      "playId": "sha256:4d0372e979337bc29ae7c4b98fa69271c808a4a56842c6dc86e50d9fd0094dd3",
+      "memberIds": ["agent-jane", "agent-miyabi", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "简先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "891f032dd5429a84cd2585362dff39868ce94f804b33e205b88551e1e838797e",
+        "policySha256": "914bbf7f26b7e3126721f8793233d23bd16ca76fc0cb025b6e3d9fae9415d8c0"
+      }
+    },
+    {
+      "playId": "sha256:2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2",
+      "memberIds": ["agent-burnice", "agent-promeia", "agent-vivian"],
+      "primaryAgentId": "agent-burnice",
+      "opening": "普罗米娅先用普攻起手。",
+      "handoff": "普罗米娅先完成冰属性连段，薇薇安在柏妮思强化特殊技前补护羽。",
+      "loop": "按冰火异常推进链交替出手，薇薇安以悬羽续护羽。柏妮思的强化特殊技顺接护羽覆盖。",
+      "burst": "由普罗米娅完成强化特殊技追击，按冰火实际异常状态结算。",
+      "condition": "薇薇安满潜，保留同队对照配装。护羽补充时点跟随柏妮思的强化特殊技。",
+      "evidence": {
+        "axisSha256": "6bb73b52227aa9730c3b75be2cc3b5008d9e83de9826b52fbea38049905b4184",
+        "policySha256": "44d31757fa29ec9f0fce5ef6cdf7b734490a4eaa5f476da8b2a24d51b552eba4"
+      }
+    },
+    {
+      "playId": "sha256:11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581",
+      "memberIds": ["agent-miyabi", "agent-soukaku", "agent-vivian"],
+      "primaryAgentId": "agent-miyabi",
+      "opening": "苍角先用普攻起手。",
+      "handoff": "薇薇安用悬羽补护羽后退场，由星见雅接手积累霜异常。",
+      "loop": "雅未攒满6点落霜时补普攻至第五段，命中后重新核对落霜再释放三段蓄力。",
+      "burst": "实际异常和紊乱到位后再结算追加效果，雅完整释放三段霜落。",
+      "condition": "薇薇安满潜，保留同队对照配装。三段霜落消耗6点落霜。",
+      "evidence": {
+        "axisSha256": "94dee993f8a3f237e9333c9d015b88fae6a90d6af32d956d6e64c63cb74c891e",
+        "policySha256": "afc600ccfb77f49dc6a8b7c95de26ca0273036ff58a7496fdddde7506aa926ca"
+      }
+    },
+    {
+      "playId": "sha256:ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f",
+      "memberIds": ["agent-dialyn", "agent-ju-fufu", "agent-yixuan"],
+      "primaryAgentId": "agent-yixuan",
+      "opening": "仪玄以术法值终结技起手，接阵法普攻。",
+      "handoff": "橘福福退场后由虎威压失衡，琉音攒资源并交回仪玄。",
+      "loop": "仪玄完成强化特殊技后续。橘福福后台真实命中且威风达到100时才触发虎釜震煞。",
+      "burst": "前移后的失衡窗口内接连携和仪玄输出。窗口结束后回到正常循环。",
+      "condition": "橘福福满潜，沿用同队对照配装。失衡窗口按本队橘福福的实际初始攻击和命中核对。",
+      "evidence": {
+        "axisSha256": "be7f5b9956dc7bd543de49dacc4982196e64ceb77a6016209bb59b7f3cf3b8b9",
+        "policySha256": "25de29baad637a2b8ccc79c8ece062b6ab016834bb31e47b15b2e7393931b359"
       }
     }
   ]

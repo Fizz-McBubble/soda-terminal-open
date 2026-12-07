@@ -15,6 +15,18 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261207-development-box-potential',
+    date: '2026-12-07',
+    title: '养成页优化与队伍评级校准',
+    scope: '代理人养成与队伍配装',
+    changes: [
+      '养成页优先展示通用配装与培养目标数值，适用条件可展开查看。独立玩法保留专属配装，配队建议展示前三支。展开建议时，桌面立绘随页面调整位置。',
+      '指定阵容的评级实装和攻略配装可在队伍配装内选择，并带入仓库试配与方案保存。',
+      '重排零号·安比／扳机／奥菲丝的追击轴，评级由 B 53 调整为 A 79。更新星见雅／莱卡恩／苍角的展旗交接，评级调整为 B+ 63。',
+      '补齐 10 支满潜薇薇安队和 1 支满潜橘福福队的独立打法与双场评级。仪玄／琉音／满潜橘福福调整为 S 90。',
+    ],
+  },
+  {
     id: '20261207-box-aggregation-rating-calibration',
     date: '2026-12-07',
     title: '合并同主输出搭配，优化多队规划，补齐挽昼阵容',

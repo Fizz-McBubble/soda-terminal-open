@@ -4,6 +4,7 @@ import type { DecisionTeamViewModel } from './teamLoadoutDecisionViewModel'
 import { TeamPlanHeaderIdentity } from './TeamPlanHeaderIdentity'
 
 type TeamPlanHeaderProps = {
+  buildSelectionControl?: import('react').ReactNode
   deleteAction?: import('react').ReactNode
   comparisonScenarioControl?: import('react').ReactNode
   standardReferenceControl?: import('react').ReactNode
@@ -25,6 +26,7 @@ type TeamPlanHeaderProps = {
  * stays independent of the legacy agent-plan editor below it.
  */
 export function TeamPlanHeader({
+  buildSelectionControl,
   deleteAction,
   comparisonScenarioControl,
   standardReferenceControl,
@@ -50,6 +52,7 @@ export function TeamPlanHeader({
         onBack={onBack}
       />
       <div className="optimizer-plan__team-actions">
+        {buildSelectionControl}
         {comparisonScenarioControl}
         {standardReferenceControl}
         {usingRemainingBox ? <span className="f5v-remaining-box-badge">另一支队伍</span> : null}

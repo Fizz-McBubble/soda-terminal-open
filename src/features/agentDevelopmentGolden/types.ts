@@ -192,6 +192,7 @@ export type GoldenWorkbenchData = {
       members: string
       note?: string
       conditions?: readonly string[]
+      ownedMemberIds?: readonly [string, string, string]
       visuals: Array<{
         entityType: 'agent' | 'bangboo'
         entityId: string
@@ -207,19 +208,6 @@ export type GoldenWorkbenchData = {
       isCurrent?: boolean
     }>
     engineConditions?: readonly string[]
-    teamDiscDirections?: Array<{
-      id: string
-      directionId?: string
-      memberIds: readonly [string, string, string]
-      owned: boolean
-      label: string
-      sourceUrl?: string
-      engines?: Array<{ name: string; reviewed: boolean }>
-      guide: Pick<
-        GoldenWorkbenchData['graduation']['discs'],
-        'sets' | 'mainStats' | 'subStats' | 'directionNote'
-      >
-    }>
     discs: {
       /** Authority-provided reading only, separate from automatic set suggestions. */
       historicalReferences?: readonly string[]
@@ -377,9 +365,7 @@ export type GoldenTop10Data = {
 }
 
 export type AgentDevelopmentGoldenProps = {
-  onOpenTeamDirection?: (
-    direction: NonNullable<GoldenWorkbenchData['graduation']['teamDiscDirections']>[number],
-  ) => Promise<void>
+  onOpenRecommendedTeam?: (memberIds: readonly [string, string, string]) => Promise<void>
   browseAccountId?: string
   initialView?: JourneyView
   scenario?: JourneyScenario

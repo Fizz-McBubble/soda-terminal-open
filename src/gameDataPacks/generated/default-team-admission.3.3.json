@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-97b93523",
+  "catalog": "fnv1a-6f42cbbe",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "d673982652adfe207a5924008e0954cfd77d9b1966afdcd3b64beb81dae20ec4",
-    "current31-team-intrinsic-index.v1.json": "761eb32f05be5804437c1053b9e85b5855ae4dc46fe9cd948a91f936c4a71ffd",
+    "generic-team-ranking.v1.json": "9f7d8c8a2a30a275ef33a140cd0743e8dd0aa4a6b3a5e15d6b5d0a28101acf6e",
+    "current31-team-intrinsic-index.v1.json": "02968b527e767f4626658835e61ac23b67a277cdf32203262bb1be1c81948fdd",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -418,7 +418,18 @@
     "reviewed-operation-a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e.json": "0f726bb379e989a0671969ebe968144a0a3c4b7c5fa5113c7b660a4b4fc94ac4",
     "reviewed-operation-8d53470d82cfa5b8ab1a3b692d8bf16d519d20b66745066729f08d156f2960d2.json": "e7bc273cdb0dddc3da52a0680065df3d149834bdd92de5617fd86c82b8bf9754",
     "reviewed-operation-356a76f576a5ce2068b20826884881c882cc2bdf94ff8662d4870cd4f1f94bc6.json": "0b6da657ffa54c27b134353b50c7f4ff52f86db8f3acf83230121c1772142f62",
-    "reviewed-operation-4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0.json": "4e81b3736f244aa6c783af5b979f1dd71337216e8577ee8702e289875a29712b"
+    "reviewed-operation-4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0.json": "4e81b3736f244aa6c783af5b979f1dd71337216e8577ee8702e289875a29712b",
+    "reviewed-operation-127595ed58126d0493b1c3f25a3175ef357d83b2016447b3d041a0b75424153a.json": "dcb7123647b743180364c6eeb055ae72207c6fc5f8b706f89755dcef17460959",
+    "reviewed-operation-fdaad4f3713d683c575a7fab7823f5194163fb71faf0c64c491a092c870bdacf.json": "da3cc8efe3c76e0f0b3ef67de2ccf9072e589fa29aa6cc40c8ae1d8ad2d2166c",
+    "reviewed-operation-20f7b9921e7f177bef5318d71ff27fbf80173ce6cc1f8c0da2f5f34521fca496.json": "9bf89a580b8047766dbf4405dbe83f1315bd91c976c2b1417bc13f7a682fdc6b",
+    "reviewed-operation-5ddd3dbb8326954246fa4a564c5b7830713263e9a14554ae564ef9f817be4e52.json": "397fba1bee51009fd8f4140a683f2a112b00d716a4de9822fc49f3286a324746",
+    "reviewed-operation-aae30a8b6aca0829ecbd27159baf985ad43a8aa50cd39afdf087c4b63b3d37c9.json": "b20bb0ef527a9ae4334129b070b77153ea349b73a7c9ee9cf458b48d145aa9d1",
+    "reviewed-operation-cd8bf9d6f55633866a3c4bf3b9bca37a2d02fd222f4f5f29a0a00c3c85a43565.json": "af945d24ca6975fa88768c23b49b54ddf174e507fecb7f8327e7149b27229841",
+    "reviewed-operation-7704aef6ad985fc90a091cc3343a256e077a0de0a1fadbf67a34990014a8a7da.json": "36f7bd1e31accb695b73eb7bbb34529c47b6c25abc379f2a67440bdfa533c429",
+    "reviewed-operation-4d0372e979337bc29ae7c4b98fa69271c808a4a56842c6dc86e50d9fd0094dd3.json": "f59e9d4ebdb427f38dfb6a4faa77657e82a6cce3272836756ebe3ab6dfa88516",
+    "reviewed-operation-2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2.json": "16bc9fd8b8166646954d3ade90003586156e7ea0e08385d671572dc9673ac79e",
+    "reviewed-operation-11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581.json": "ea46fff056f4b9e17a091628ef200b67756a85f0ed62653efe48291307737fc9",
+    "reviewed-operation-ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f.json": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb"
   },
   "rows": [
     [
@@ -4386,7 +4397,8 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:8ab1cf8119826f3de35e85c068bb22f74e023c6e1860419d97f19bf5e5f23d7a",
-        "sha256:ff841a20cbcb3a4736c0cc72d7b9e47505423aeb6ad14da5d3cd15b9b72e8dc4"
+        "sha256:ff841a20cbcb3a4736c0cc72d7b9e47505423aeb6ad14da5d3cd15b9b72e8dc4",
+        "sha256:2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2"
       ]
     ],
     [
@@ -5307,7 +5319,8 @@
       "agent-dialyn|agent-ju-fufu|agent-yixuan",
       "two_period_source_backed_candidate",
       [
-        "sha256:91f0e2745859294939075fe642336a0fdc03840693f2803e2d892a841f708e4f"
+        "sha256:91f0e2745859294939075fe642336a0fdc03840693f2803e2d892a841f708e4f",
+        "sha256:ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f"
       ]
     ],
     [
@@ -6723,7 +6736,8 @@
       "agent-harumasa|agent-trigger|agent-vivian",
       "source_backed_core_and_two_contributions_candidate",
       [
-        "sha256:6a70c156fd227940956aae1deec507f04a7573c96fdef05a5707f30a58160da6"
+        "sha256:6a70c156fd227940956aae1deec507f04a7573c96fdef05a5707f30a58160da6",
+        "sha256:7704aef6ad985fc90a091cc3343a256e077a0de0a1fadbf67a34990014a8a7da"
       ]
     ],
     [
@@ -6906,7 +6920,8 @@
         "sha256:6898a4a3ac87599723a862108ebce06aa5e589fe53ba71dbe7611573cab83d8b",
         "sha256:6f9a6f197e6a540e3eeb519eda890109f68843fcaafbeb1a8e7c1923144d791d",
         "sha256:876e3b8209f55d989ad10464088795a241ed8469f481dd03301c206d03ec6fa4",
-        "sha256:e5cd6d28dceba8309f34cf83a2409501dbdab254237de0fa8933d01c813c26de"
+        "sha256:e5cd6d28dceba8309f34cf83a2409501dbdab254237de0fa8933d01c813c26de",
+        "sha256:4d0372e979337bc29ae7c4b98fa69271c808a4a56842c6dc86e50d9fd0094dd3"
       ]
     ],
     [
@@ -8185,7 +8200,8 @@
       [
         "sha256:b34e57c72186f1a0210d6b9d6e31d9a47ee8c3389918019e8f969455b14a63ca",
         "sha256:f14bb36e413007e7283c7c2b99ba42f3e45212227610745c135d0d000e59ea2e",
-        "sha256:f62a0b8408c355564fc6690802f3e95d778f42dc84ffc3a814697698abd2ec26"
+        "sha256:f62a0b8408c355564fc6690802f3e95d778f42dc84ffc3a814697698abd2ec26",
+        "sha256:aae30a8b6aca0829ecbd27159baf985ad43a8aa50cd39afdf087c4b63b3d37c9"
       ]
     ],
     [
@@ -8211,7 +8227,8 @@
       [
         "sha256:20df31aebf19d2343d69d5c351659ed595604d222791a41454fa7c7ff02695bb",
         "sha256:da698b493bc6251c0c15ca5fccc4c098e85ac3a58186e1ac348a6f738345f1e6",
-        "sha256:dda02387807ac5db25df4472ecfd4501845cab7a6bed372157b29baede6e1337"
+        "sha256:dda02387807ac5db25df4472ecfd4501845cab7a6bed372157b29baede6e1337",
+        "sha256:cd8bf9d6f55633866a3c4bf3b9bca37a2d02fd222f4f5f29a0a00c3c85a43565"
       ]
     ],
     [
@@ -8434,7 +8451,8 @@
       [
         "sha256:97372f0f3c1ab260d1e81e4781c9ca329110f82053a4332d943fda27f51a7175",
         "sha256:a2c8e96067df4c02f8745d86c35dafdc9c2f0b0fffe547ed285599f5e2c3abac",
-        "sha256:ae1b14dbff1efccbbeb67f09ca31b6863b1761488d66767d829d8d0fa2e5f3ae"
+        "sha256:ae1b14dbff1efccbbeb67f09ca31b6863b1761488d66767d829d8d0fa2e5f3ae",
+        "sha256:11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581"
       ]
     ],
     [
@@ -8469,7 +8487,8 @@
       [
         "sha256:31ae7c3d0a14a14ca95f5c440a81421c4a81058d0753257dab3bfb43f8247059",
         "sha256:5e86748d16b7d7e12739591dd961640dc0d5779db39634a406219860eb800234",
-        "sha256:d83c5e473b2b2fdd9c5137d86026c489eb5d909288de4c1e328f3c4846b6f4c3"
+        "sha256:d83c5e473b2b2fdd9c5137d86026c489eb5d909288de4c1e328f3c4846b6f4c3",
+        "sha256:20f7b9921e7f177bef5318d71ff27fbf80173ce6cc1f8c0da2f5f34521fca496"
       ]
     ],
     [
@@ -8488,7 +8507,8 @@
         "sha256:2afe83d9cfe743cb5140593e1a5cb26311279bb82c38bfac3193a2c787f19c0d",
         "sha256:6907f00242dc82ccf150b07cf92069981a345a5d7544f3b7edf0ac8d09425820",
         "sha256:9f0aed8e3da37e6aabb97fe75b6349fcfa3858f681d76079beb07d96533448b7",
-        "sha256:c463b10390b13fbdddb0496c022e22a74b860f866151b431e493d9e657305fb6"
+        "sha256:c463b10390b13fbdddb0496c022e22a74b860f866151b431e493d9e657305fb6",
+        "sha256:5ddd3dbb8326954246fa4a564c5b7830713263e9a14554ae564ef9f817be4e52"
       ]
     ],
     [
@@ -8543,7 +8563,8 @@
       [
         "sha256:66d16c62e56475af8d6cc08cbbed2b5e16939ad66446c3ac90dacd32c2400b25",
         "sha256:79be51008d23f16dcf4a469cd8cc4bbd30f81413e45b8eb01cf002dabad4cc3a",
-        "sha256:db18d416dcf7d8cf16b0909377409a0def4df96de8c8e9fda2b741e5b99698aa"
+        "sha256:db18d416dcf7d8cf16b0909377409a0def4df96de8c8e9fda2b741e5b99698aa",
+        "sha256:fdaad4f3713d683c575a7fab7823f5194163fb71faf0c64c491a092c870bdacf"
       ]
     ],
     [
@@ -8701,7 +8722,8 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:b215e856b39b3d11c79416cb454093209bf7e2f2e49a2121da5ae9f792cc3e1c",
-        "sha256:fe56868667bec69b5cded7e747fafc45cbb41cae59b153b806a70dad568e6921"
+        "sha256:fe56868667bec69b5cded7e747fafc45cbb41cae59b153b806a70dad568e6921",
+        "sha256:127595ed58126d0493b1c3f25a3175ef357d83b2016447b3d041a0b75424153a"
       ]
     ],
     [

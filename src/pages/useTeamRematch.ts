@@ -51,7 +51,7 @@ export function useTeamRematch({
   readOnly: boolean
 }) {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const calculationClient = useContext(CalculationQueryClientContext)
   const decisionWorld = useAccountDecisionWorld()
   const accountSummary = useF5AccountSummary()
@@ -74,7 +74,9 @@ export function useTeamRematch({
     const previousFit = currentTargetTeamFit
     const generation = ++rematchGeneration.current
     const active = () =>
-      generation === rematchGeneration.current && window.location.pathname === pathname
+      generation === rematchGeneration.current &&
+      window.location.pathname === pathname &&
+      window.location.search === search
     rematchPending.current = true
     setRematching(true)
     setAlternativeError(null)
@@ -156,6 +158,7 @@ export function useTeamRematch({
             ? previousFit.effectiveEquipmentParameters
             : undefined,
         scenarioSelection: previousFit?.scenarioSelection,
+        developmentTeamDirection: previousFit?.developmentTeamDirection,
         eventConditionDeclarationsByAgentId: previousFit?.eventConditionDeclarationsByAgentId,
         standardReference32: standardReferenceContinuation32(previousFit, entry.targetCandidateId, {
           refreshMetadata: Boolean(refreshed),
@@ -241,7 +244,7 @@ export function useTeamRematch({
           fitOverviewModel: undefined,
           targetTeamFits: {
             ...(refreshed ? {} : previousSession.result.targetTeamFits),
-            [entry.team.id]: nextFit,
+            ...(nextFit.developmentTeamDirection ? {} : { [entry.team.id]: nextFit }),
           },
           teamRoutePresentations: {
             ...(refreshed ? {} : previousSession.result.teamRoutePresentations),
@@ -250,7 +253,7 @@ export function useTeamRematch({
         },
       })
       setTargetFitState({ runId, fit: nextFit })
-      navigate(`/loadouts/team/${encodeURIComponent(teamKey)}`, { replace: true })
+      navigate(`/loadouts/team/${encodeURIComponent(teamKey)}${search}`, { replace: true })
     } catch (error) {
       const cancelled = error instanceof Error && error.name === 'AbortError'
       finishUsage(active() && !cancelled ? 'failure' : 'cancelled')
@@ -260,7 +263,7 @@ export function useTeamRematch({
         )
     } finally {
       if (!active()) finishUsage('cancelled')
-      if (active()) {
+      if (generation === rematchGeneration.current) {
         rematchPending.current = false
         setRematching(false)
       }

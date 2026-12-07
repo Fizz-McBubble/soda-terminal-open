@@ -4,6 +4,7 @@ import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopm
 import { projectDevelopmentWorkbenchEquipmentFacts } from '../application/developmentWorkbenchPresentationProjection'
 import { createAgentDevelopmentWorkbenchData } from './createAgentDevelopmentWorkbenchData'
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+import { teamPlanBuildDirections } from './teamPlanBuildDirections'
 import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
 import type { RosterAgent } from '../assault/types'
 
@@ -117,19 +118,17 @@ it('offers both valid Nangong source choices for each conflicting trio', () => {
     agents: roster.agents.map((agent) => ({ ...agent, owned: owned.has(agent.agentId) })),
   }
   const nangong = activeRoster.agents.find(({ agentId }) => agentId === 'agent-nangong')!
-  const options = project(nangong, activeRoster).graduation.teamDiscDirections!
   for (const memberIds of memberSets) {
-    const choices = options.filter((option) =>
-      memberIds.every((agentId) => option.memberIds.includes(agentId)),
+    const choices = teamPlanBuildDirections({ memberIds, roster: activeRoster }).filter(
+      (option) => option.agentId === nangong.agentId,
     )
     expect(choices).toHaveLength(2)
-    expect(new Set(choices.map(({ id }) => id)).size).toBe(2)
+    expect(new Set(choices.map(({ directionId }) => directionId)).size).toBe(2)
     for (const [label, four, two] of [
       ['攻略配装', 'set-astral-voice', 'set-phaethons-melody'],
       ['评级实装', 'set-phaethons-melody', 'set-freedom-blues'],
     ]) {
       const selected = choices.find((option) => option.label.includes(label!))!
-      expect(selected.owned).toBe(true)
       const developmentTeamDirection = {
         agentId: nangong.agentId,
         directionId: selected.directionId!,
@@ -151,8 +150,16 @@ it('offers both valid Nangong source choices for each conflicting trio', () => {
       ])
     }
   }
-  const sourceOnlyTrio = ['agent-astra', 'agent-nangong', 'agent-promeia']
+  const uniformTrio = ['agent-astra', 'agent-nangong', 'agent-promeia']
+  const uniformConditions = targetTeamBuildDirectionConditions({
+    memberIds: uniformTrio,
+    roster: activeRoster,
+  })
   expect(
-    options.filter((option) => sourceOnlyTrio.every((id) => option.memberIds.includes(id))),
-  ).toHaveLength(1)
+    getCandidateWarehouseConstraintForTeam(nangong.agentId, {
+      memberIds: uniformTrio,
+      ...uniformConditions,
+    })?.setPlans?.length ?? 0,
+  ).toBeGreaterThan(0)
+  expect(teamPlanBuildDirections({ memberIds: uniformTrio, roster: activeRoster })).toEqual([])
 })

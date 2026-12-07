@@ -227,6 +227,40 @@ describe('AgentDevelopmentGolden warehouse candidate controls', () => {
     expect(popup).toHaveTextContent('按队伍与音擎选择')
     expect(popup).not.toHaveTextContent('1700')
   })
+  it('shows source-backed cultivation references inline when all targets are conditional', () => {
+    const { container } = render(
+      <WorkbenchPanelSnapshot
+        subject={{
+          ...workbench,
+          graduation: {
+            ...workbench.graduation,
+            panel: [
+              { name: '攻击力', value: '4000+', placement: 'reference' },
+              {
+                name: '异常精通',
+                value: '412+',
+                placement: 'reference',
+                semantic: {
+                  requirement: 'required',
+                  boundary: 'minimum',
+                  observation: 'in_combat',
+                },
+              },
+            ],
+            panelConditions: ['配置和战斗条件以该参考为准'],
+          },
+        }}
+      />,
+    )
+    const targets = container.querySelector('.panel-graduation-targets__items')
+    expect(targets).toHaveTextContent('攻击力4000+')
+    expect(targets).toHaveTextContent('异常精通（战斗内）412+')
+    expect(container.querySelector('.panel-graduation-targets__kind')).toHaveTextContent('条件参考')
+    const trigger = screen.getByRole('button', { name: '适用条件' })
+    const popup = document.getElementById(trigger.getAttribute('popovertarget')!)
+    expect(popup).toHaveTextContent('配置和战斗条件以该参考为准')
+    expect(popup).not.toHaveTextContent('4000')
+  })
   it('keeps optional source advice readable beside a fixed four-target primary region', () => {
     const { container } = render(
       <WorkbenchPanelSnapshot

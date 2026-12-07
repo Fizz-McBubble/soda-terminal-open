@@ -31,6 +31,7 @@ export function PlanEditorSharedTeamHeader({
     <TeamPlanHeader
       {...state}
       team={props.team}
+      buildSelectionControl={props.buildSelectionControl}
       deleteAction={props.deleteAction}
       comparisonScenarioControl={props.comparisonScenarioControl}
       standardReferenceControl={

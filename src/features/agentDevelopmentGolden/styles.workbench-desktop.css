@@ -15,6 +15,11 @@
     position: relative;
     grid-column: 1;
     grid-row: 1;
+    --agent-scene-offset: clamp(
+      0px,
+      calc((100% - 605px) / 2),
+      max(0px, calc((100svh - 605px) / 2))
+    );
     height: 100%;
     min-height: 0;
     border: 0;
@@ -35,7 +40,7 @@
   }
 
   .workbench--single-page .agent-identity {
-    top: 76px;
+    top: calc(76px + var(--agent-scene-offset));
   }
 
   .workbench--single-page .agent-identity__name-line {
@@ -101,9 +106,10 @@
     font-weight: 650;
   }
 
-  .workbench--single-page .agent-scene > .agent-art {
+  .f5v-shell .workbench--single-page .agent-scene > img.agent-art,
+  .workbench--single-page .agent-scene > img.agent-art {
     left: -47%;
-    top: -4%;
+    top: calc(-4% + var(--agent-scene-offset));
     width: 198%;
   }
 
@@ -142,15 +148,15 @@
   }
 
   .workbench--single-page .loadout-recommendations {
-    height: 100%;
+    height: auto;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .workbench--single-page .loadout-recommendation-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0;
-    height: 100%;
+    height: auto;
   }
 
   .workbench--single-page .loadout-recommendation-card {
