@@ -1,6 +1,24 @@
 .f5v-box-team-group > [role='list'] {
   container: team-family-list / inline-size;
 }
+
+.f5v-box-team-overview
+  .f5v-box-team-group.is-recommended
+  .f5v-box-team-row__identity
+  .f5v-box-team-card__title-line {
+  display: grid;
+  justify-items: start;
+}
+
+@container team-family-list (min-width: 860px) {
+  .f5v-box-team-overview
+    .f5v-box-team-group.is-recommended
+    .f5v-box-team-row__identity
+    .f5v-box-team-card__title-line {
+    grid-template-columns: clamp(100px, 100cqi - 760px, 240px) max-content;
+  }
+}
+
 .f5v-box-team-row-shell.has-variants {
   --variant-width: 78px;
   display: grid;
