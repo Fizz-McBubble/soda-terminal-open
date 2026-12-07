@@ -15,6 +15,13 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261207-cultivation-narrow-layout',
+    date: '2026-12-07',
+    title: '修复养成页手机宽度下的属性溢出',
+    scope: '代理人养成',
+    changes: ['当前面板和培养目标适应窄屏，挽昼的长属性名称和配装参考数值可完整阅读。'],
+  },
+  {
     id: '20261207-development-box-potential',
     date: '2026-12-07',
     title: '养成页优化与队伍评级校准',

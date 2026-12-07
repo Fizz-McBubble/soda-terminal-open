@@ -263,13 +263,29 @@
 }
 
 @container soda-viewport (max-width: 600px) {
-  .f5v-shell .workbench--single-page .panel-snapshot--menu .stat-grid.panel-snapshot__main-grid,
+  .f5v-shell .workbench--single-page .panel-snapshot--menu .stat-grid.panel-snapshot__main-grid {
+    column-gap: 10px;
+    grid-template-rows: repeat(5, minmax(24px, auto));
+  }
+  .f5v-shell .panel-snapshot--menu .panel-snapshot__main-grid dt {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 18px;
+  }
   .f5v-shell
     .workbench--single-page
     .panel-snapshot--menu
     .panel-graduation-targets
     > .panel-graduation-targets__items {
-    column-gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(24px, auto);
+  }
+  .f5v-shell .panel-snapshot--menu .panel-graduation-targets__item :is(small, b) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .f5v-shell .panel-snapshot--menu .panel-graduation-targets__item > b {
+    text-align: right;
   }
 }
 .f5v-shell .explanation-popover .development-comparison-conditions {
