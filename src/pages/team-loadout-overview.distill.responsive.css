@@ -253,9 +253,33 @@
   display: none;
 }
 @container soda-viewport (max-width: 640px) {
+  .f5v-box-team-recommendation-pagination {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .f5v-box-team-recommendation-pagination :is(button, span) {
+    min-width: 0;
+  }
+  .f5v-box-team-overview .f5v-box-team-completion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .f5v-box-team-overview .f5v-box-team-completion > header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
   .f5v-box-team-overview .f5v-box-team-completion > ul > li {
     grid-template-columns: 126px minmax(0, 1fr);
     padding-inline: 0;
+  }
+  .f5v-box-team-overview .f5v-box-team-completion__copy {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .f5v-box-team-overview
+    .f5v-box-team-completion__summary
+    .f5v-box-team-completion__member-label {
+    display: block;
+    white-space: normal;
   }
   .f5v-box-team-completion__team-portrait {
     width: 38px;
