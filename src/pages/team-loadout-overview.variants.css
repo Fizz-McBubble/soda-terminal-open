@@ -141,7 +141,7 @@
 .f5v-box-row-choice__text small {
   color: var(--soda-text-2);
 }
-@container team-family-list (max-width: 680px) {
+@container team-family-list (max-width: 760px) {
   .f5v-box-team-overview .f5v-box-team-row-shell.has-variants > .f5v-box-team-row {
     grid-area: 1 / 1 / 3 / -1;
     padding-inline-end: 10px;
@@ -196,7 +196,7 @@
     }
   }
 
-  @container team-family-list (680px < width <= 850px) {
+  @container team-family-list (760px < width <= 850px) {
     .f5v-box-team-overview .f5v-box-team-row-shell.has-variants > .f5v-box-team-row {
       padding-inline-end: calc(var(--variant-width) + 50px);
     }
