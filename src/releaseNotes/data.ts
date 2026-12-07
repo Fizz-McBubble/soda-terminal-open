@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261208-sunbringer-matched-ratings',
+    date: '2026-12-08',
+    title: '校准挽昼与赛维里安的四支替换队',
+    scope: '队伍配装',
+    changes: [
+      '按一影精一辅助对照，丽娜穿透队评级调整为 A+ 86，柚叶队调整为 A+ 85。丽娜穿透队在高防御场领先更明显。可在所选队伍的打法要点查看配装、影画和操作条件。',
+      '赛维里安的两支柚叶队按一影柚叶复算。琉音队调整为 S 92，诺姆队调整为 S 90，并同步打法要点。',
+    ],
+  },
+  {
     id: '20261208-cultivation-team-disc',
     date: '2026-12-08',
     title: '挽昼穿透配装、推荐队伍与驱动盘分析优化',

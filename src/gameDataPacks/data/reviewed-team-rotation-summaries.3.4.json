@@ -69,13 +69,14 @@
       "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
       "memberIds": ["agent-rina", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "挽昼与知更鸟均为0影，丽娜1影满潜，三人专属音擎1阶。挽昼五号位火伤。",
+      "condition": "挽昼与知更鸟0影，丽娜1影满潜，三人精1专武。挽昼带荆棘玫瑰4件、河豚电音2件，五号位穿透率。",
       "opening": "知更鸟开终结后，丽娜连用两次普通特殊技派出人偶，挽昼接强化特殊技进场。",
       "loop": "挽昼用招架支援和支援突击推进失衡，丽娜补人偶覆盖挽昼的爆发。",
       "burst": "本次180秒轮转有2次自然失衡。挽昼按愿火和喧响储备交分段终结。",
       "evidence": {
-        "axisSha256": "f26e3046c7d306f536816a94779da2e992826913a5df2c7cacf3dba0a2ceae00",
-        "policySha256": "ae6607de9a44bd9a440301668307ed604b5907dd75b40af09c2a11a21a690901"
+        "axisSha256": "38f26f7442fb38837055a424dbfbffe221ad2335191d7b4aadb68e4724d09a9b",
+        "policySha256": "56e4e3ab74415b73460e476a4975ac4a1f68b62a8b56977a2c53013bca01c7e8",
+        "reportSha256": "79eab6ac3c8fb0bc400ad27898d34932f26ffb4009cc6474e1e09e2e7d3b96d4"
       }
     },
     {
@@ -2351,14 +2352,15 @@
       "playId": "sha256:f902e68350c94e3a2867e42e89ba0d25c6ada044bf8fbfd9cb8e71028eae8ac9",
       "memberIds": ["agent-dialyn", "agent-severian", "agent-yuzuha"],
       "primaryAgentId": "agent-severian",
-      "condition": "复原轴采用琉音 2 影、赛维里安 1 影、柚叶 2 影。",
+      "condition": "琉音2影，赛维里安和柚叶1影，三人精1专武。",
       "opening": "琉音先打完四段普攻，柚叶打五段普攻接「小心蛀牙」。赛维里安进场打「瞬风裂毁」，接追加风刃和烁影派生。",
       "handoff": "琉音在赛维里安站场间隙穿插石头、剪刀、布。柚叶用强化特殊技或终结技命中，续上「狸之愿」。",
       "loop": "到 100 点流息用「苍风影猎」，随后补赛维里安的普攻和强化特殊技。",
       "burst": "琉音有客诉、好评满 90 点时，用「送客！」命中尚未开启连携窗口的敌人，选择赛维里安接终结技。首轮接终结后先打「苍风影猎」，再让柚叶回场用「小心蛀牙」续狸之愿。",
       "evidence": {
         "axisSha256": "31c5b49a0f928041554627aa88bb7b75e7e0814d5c18bfac5cc8c71145547757",
-        "policySha256": "4d59abc3092e13bc8e26c6cb64cbcafdd7f09d5c02c3b6b664e0e62e0ee1ac4f"
+        "policySha256": "ae777bb33e0e5e8a380a0afe5d78757b38421f17247a68fb163aa5df19685130",
+        "reportSha256": "46af2f6f8c8a58401413a89d217561f10904fb5ca74fa68e30d8fcce133b5a35"
       },
       "reference": {
         "sources": [
@@ -2596,6 +2598,34 @@
       "evidence": {
         "axisSha256": "be7f5b9956dc7bd543de49dacc4982196e64ceb77a6016209bb59b7f3cf3b8b9",
         "policySha256": "25de29baad637a2b8ccc79c8ece062b6ab016834bb31e47b15b2e7393931b359"
+      }
+    },
+    {
+      "playId": "sha256:f210be9e06512e3211a365f953bf381dd156afd7091322867dc42bba205b1651",
+      "memberIds": ["agent-robin", "agent-sunbringer", "agent-yuzuha"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟0影，柚叶1影，三人精1专武。柚叶的额外能力在本队不触发。",
+      "opening": "知更鸟开终结、接特殊技后切柚叶，强化特殊技命中给全队挂狸之愿，再切挽昼。",
+      "loop": "通过挽昼招架、强化特殊技与普攻推进循环。柚叶用强化特殊技或终结技刷新狸之愿，一影的开场回能用于起手。",
+      "burst": "失衡时挽昼按愿火和喧响交分段终结。柚叶在自然失衡窗口接连携。",
+      "evidence": {
+        "axisSha256": "3fca5090a15f30d9667feb9ccc8242ed4ca00f002d3d31cdfd7caef8b6b544f1",
+        "policySha256": "d0d926ac65f45cbdd1f3329173387e80e8e64c04a9ed4e69e7e0477418a9d78a",
+        "reportSha256": "16e47cee20f5c41e50cffa5c10c3fec53d535d65088358b49f13584086a30634"
+      }
+    },
+    {
+      "playId": "sha256:7f78471ff5d1b0e792adaaa2acf1cf3d6e07a519a94f59e33f6a58e76a5e003b",
+      "memberIds": ["agent-norma", "agent-severian", "agent-yuzuha"],
+      "primaryAgentId": "agent-severian",
+      "condition": "三人1影，精1专武。",
+      "opening": "诺姆和柚叶先用普攻攒资源。诺姆接强化特殊技，柚叶用「小心蛀牙」挂狸之愿，再切赛维里安。",
+      "loop": "赛维里安用「瞬风裂毁」、风刃与烁影派生积攒流息。诺姆补失衡，柚叶用强化特殊技或终结技续狸之愿。",
+      "burst": "失衡时由赛维里安接连携，按流息和喧响使用「苍风影猎」和终结技。",
+      "evidence": {
+        "axisSha256": "3ecdb875733ab4402315ee833674cf59d67c5e861d65b585fd9906e647e04242",
+        "policySha256": "a04bd799511b2cf926b849f138ea22baef0a1f9688c4aac7ea1db37d4b5caf9d",
+        "reportSha256": "875bfc39a70c5fb80cb3d47de425b5c4a47534f71ff5d1c3b118afbca2f48625"
       }
     }
   ]

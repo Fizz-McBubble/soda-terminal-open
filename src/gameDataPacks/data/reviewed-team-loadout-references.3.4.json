@@ -412,14 +412,20 @@
     {
       "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
       "members": "agent-rina|agent-robin|agent-sunbringer",
-      "evidence": "6442da5cf7381b9187c120ffefc7b642ba4de7c33a8effef644fa5e753d504a6",
-      "fixedEquipmentSha256": "4b9faf07fefef28b30f1d5b33e25158f0992a31e5c20f58240dfcb817ebc03fe",
+      "evidence": "9c696c5a696e858044f519363ee50eacb4b689f12ffc80b36fb2d85636536218",
+      "fixedEquipmentSha256": "cf3e66d3720ddbd388a1928e41f1346351072976afd8ed9d00e9285021db0fbf",
       "engines": {
         "agent-sunbringer": "wengine-14160",
         "agent-rina": "wengine-14121",
         "agent-robin": "wengine-14166"
       },
-      "pairs": [],
+      "pairs": [
+        {
+          "agentId": "agent-sunbringer",
+          "four": "set-34200",
+          "two": "set-puffer-electro"
+        }
+      ],
       "verifiedQuickAssistAgentIds": []
     },
     {
