@@ -167,7 +167,7 @@ it('presents one account area, both acquisition methods and exactly one file inp
   expect(result.container.querySelectorAll('input[type="file"]')).toHaveLength(1)
   expect(screen.queryByRole('region', { name: '本次任务' })).not.toBeInTheDocument()
   expect(result.container.querySelector('.scanner-journey-cards')).toBeNull()
-  assertFocusedWorkspace()
+  assertFocusedWorkspace('idle')
 })
 
 it('keeps account selection in the shared action area with only one account', async () => {
@@ -288,7 +288,7 @@ it('recognizes a synthetic quick snapshot from the shared file without connectin
   expect(screen.getByText('资产快读指南')).toBeVisible()
   expect(screen.queryByRole('heading', { name: '资产快读指南' })).not.toBeInTheDocument()
   expect(screen.queryByRole('list', { name: '代理人读取预览' })).not.toBeInTheDocument()
-  assertFocusedWorkspace()
+  assertFocusedWorkspace('task')
 })
 
 it('keeps an existing installer download mounted and cancellable when a quick file becomes the task', async () => {
@@ -325,7 +325,7 @@ it('keeps an existing installer download mounted and cancellable when a quick fi
   expect(screen.getByRole('heading', { name: '本次读取结果' })).toBeVisible()
   expect(await facts()).toEqual(before)
   expect(bridge.start).not.toHaveBeenCalled()
-  assertFocusedWorkspace()
+  assertFocusedWorkspace('task')
 })
 
 it.each(['starting', 'capturing'] as const)(
@@ -355,7 +355,7 @@ it.each(['starting', 'capturing'] as const)(
     expect(bridge.cancel).toHaveBeenCalledWith(job.jobId)
     expect(commands.startScan).not.toHaveBeenCalled()
     expect(await facts()).toEqual(before)
-    assertFocusedWorkspace()
+    assertFocusedWorkspace('task')
   },
 )
 
@@ -369,7 +369,7 @@ it('blocks quick actions and shared file while OCR owns an active scan', async (
     screen.getByRole('region', { name: '画面扫描操作与结果' }).closest('#scanner-ocr'),
   ).not.toBeNull()
   expect(bridge.start).not.toHaveBeenCalled()
-  assertFocusedWorkspace()
+  assertFocusedWorkspace('task')
 })
 
 it('keeps the shared account picker focused while invalidating an old quick candidate on account change', async () => {
@@ -392,7 +392,7 @@ it('keeps the shared account picker focused while invalidating an old quick cand
   expect(screen.queryByRole('button', { name: '导入' })).not.toBeInTheDocument()
   expect(await facts()).toEqual(before)
   expect(bridge.start).not.toHaveBeenCalled()
-  assertFocusedWorkspace()
+  assertFocusedWorkspace('idle')
 })
 
 it('automatically imports newer observed progression and current equipment over older manual values', async () => {
@@ -507,7 +507,7 @@ it.each(['none', 'optional-agent', 'disc-identity'] as const)(
     await screen.findByRole('heading', { name: '本次读取结果' })
     expect(screen.getByRole('button', { name: '导入' })).toBeEnabled()
     expect(await facts()).toEqual(before)
-    assertFocusedWorkspace()
+    assertFocusedWorkspace('task')
   },
 )
 

@@ -20,10 +20,12 @@ export async function showPage() {
   return result
 }
 
-export function assertFocusedWorkspace() {
+export function assertFocusedWorkspace(state: 'idle' | 'task') {
   expect(screen.getByRole('complementary', { name: '非官方工具风险提示' })).toBeVisible()
   expect(document.getElementById('scanner-workbench-guides')).toBeNull()
-  expect(screen.getByRole('region', { name: '采集方式与风险说明' })).toBeVisible()
+  const comparison = screen.queryByRole('region', { name: '采集方式与风险说明' })
+  if (state === 'idle') expect(comparison).toBeVisible()
+  else expect(comparison).not.toBeInTheDocument()
 }
 
 export async function facts() {
