@@ -72,14 +72,14 @@ export async function findFitTeamEquipmentButton() {
   return within(actions).findByRole('button', { name: '搭配装备' }, optimizerFlowTransitionTimeout)
 }
 
-/** Select the original reviewed core explicitly; list order is not a core identity. */
+/** Select the reviewed Severian and Dialyn core explicitly. */
 export async function selectSameCoreFixtureTeam(user: {
   click: (target: HTMLElement) => Promise<unknown>
 }) {
   const teams = await findCurrentTeamRecommendations()
   const core = await within(teams).findByRole(
     'button',
-    { name: /^蕾米埃尔.*[维薇]琳娜/u },
+    { name: /^赛维里安.*琉音核心/u },
     optimizerFlowTransitionTimeout,
   )
   await user.click(core)

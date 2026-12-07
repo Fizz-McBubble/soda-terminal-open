@@ -62,7 +62,7 @@ export function teamWarehouseMaterializerMemberIds(
         : options.noDefaultBangbooTeam
           ? ['agent-burnice', 'agent-grace', 'agent-rina']
           : options.sameCoreAlternatives
-            ? ['agent-remielle', 'agent-velina', 'agent-aria', 'agent-promeia']
+            ? ['agent-severian', 'agent-dialyn', 'agent-sunna', 'agent-astra']
             : ['agent-yixuan', 'agent-dialyn', 'agent-lucia']
 }
 

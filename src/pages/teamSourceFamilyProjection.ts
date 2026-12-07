@@ -59,7 +59,7 @@ export function buildSourceFamilyProjection(
     proposals.set(coreKey, proposal)
   }
   const memberships = new Map<string, string[]>()
-  for (const [coreKey, proposal] of proposals) {
+  for (const proposal of proposals.values()) {
     if (options.primaryForTrio) {
       const primaries = new Set<string>()
       for (const [key, members] of proposal.members) {

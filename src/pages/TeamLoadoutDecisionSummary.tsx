@@ -98,9 +98,11 @@ export function TeamLoadoutDecisionSummary({
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
   const playId = selectedTeamPlayId(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
-  const direction = rotation
-    ? null
-    : getReviewedTeamOperationDirection(item.agentIds, playId, currentVersionProjection.gameVersion)
+  const direction = getReviewedTeamOperationDirection(
+    item.agentIds,
+    playId,
+    currentVersionProjection.gameVersion,
+  )
   const steps = uniqueOperationSteps(
     rotation
       ? [
@@ -111,7 +113,9 @@ export function TeamLoadoutDecisionSummary({
         ]
       : (direction?.descriptions ?? []).map((text) => ({ text })),
   )
-  const sourceLinks = rotation?.reference?.sources ?? direction?.sources ?? []
+  const sourceLinks = rotation
+    ? (rotation.reference?.sources ?? [])
+    : (direction?.sources ?? [])
   const actionKeys = steps.map(({ text }) => contentKey(text))
   const conditionLines = playerConditionLines(
     visibleConditions(
@@ -121,7 +125,9 @@ export function TeamLoadoutDecisionSummary({
   )
   const mainstay =
     mainstayReplacement || item.teamRatingBand === 'S+' || item.teamRatingBand === 'S'
-  const regular = mainstay || item.teamRatingBand === 'A+' || item.teamRatingBand === 'A'
+  const regular =
+    mainstay || item.teamRatingBand === "A+" || item.teamRatingBand === "A"
+  const quickGuide = rotation && !regular ? direction : null
   const visibleSteps = steps.filter((step, index) =>
     rotation
       ? mainstay
@@ -159,6 +165,20 @@ export function TeamLoadoutDecisionSummary({
               {text}
             </p>
           ))}
+          {quickGuide && (
+            <>
+              {quickGuide.descriptions.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              <p>
+                {quickGuide.sources.map(({ label, url }) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer">
+                    {label}
+                  </a>
+                ))}
+              </p>
+            </>
+          )}
           {furtherSteps.length ? (
             <details key={playId ?? item.id} className="f5v-box-team-rotation-summary__more">
               <summary>
