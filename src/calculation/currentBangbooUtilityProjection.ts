@@ -86,6 +86,14 @@ function projectWithMembers(
 
   let primaryPurpose = primaryPurposeByGameId[numeric.gameId] ?? 'utility_general'
   const specialties = new Set(identities.map((identity) => identity!.specialty))
+  // Robin (54016) dynamically switches active form by on-field carry specialty:
+  // Crown (anomaly buildup) for Anomaly, Heart (physical burst) for Attack/Rupture/Armorer, Spade for Stun.
+  if (numeric.gameId === '54016') {
+    if (specialties.has('anomaly')) primaryPurpose = 'anomaly'
+    else if (specialties.has('attack') || specialties.has('rupture') || specialties.has('armorer'))
+      primaryPurpose = 'bangboo_damage'
+    else primaryPurpose = 'daze'
+  }
   const skillLevel = bangbooBaseSkillLevelForStars(input.stars)
   if (skillLevel === null) {
     return {
@@ -141,27 +149,69 @@ function projectWithMembers(
     stars: input.stars,
   })
 
-  let direct = Boolean(independentBonus)
-  if (operators.has('attack_flat_formula')) {
-    direct ||= specialties.has('attack') || specialties.has('anomaly')
-  }
-  if (operators.has('anomaly_buildup_multiplier')) {
-    const attributeKeys = [...(definition.allOf ?? []), ...(definition.anyOf ?? [])]
-      .map((condition) => condition.key)
-      .filter((key) => key.startsWith('attribute:'))
-    direct ||= identities.some(
-      (identity) =>
-        identity!.specialty === 'anomaly' &&
-        (!attributeKeys.length || attributeKeys.includes(`attribute:${identity!.attribute}`)),
-    )
-  }
-  if (operators.has('daze_multiplier')) {
-    direct ||= specialties.has('stun')
-  }
-
   const ordinaryEnergyRecipients = input.memberIds.filter(
     (_, index) => !['rupture', 'armorer'].includes(identities[index]!.specialty),
   )
+  const hasOrdinaryEnergyCarry = identities.some(
+    (identity) => identity && (identity.specialty === 'attack' || identity.specialty === 'anomaly'),
+  )
+  const hasAnyCarry = identities.some(
+    (identity) =>
+      identity && ['attack', 'anomaly', 'rupture', 'armorer'].includes(identity.specialty),
+  )
+  const conditionKeys = [
+    ...(definition.allOf ?? []).map((condition) => condition.key),
+    ...(definition.anyOf ?? []).map((condition) => condition.key),
+    ...(definition.agentPresent ? [definition.agentPresent] : []),
+  ]
+  const hasFactionSynergy = conditionKeys.some((key) => key.startsWith('faction:'))
+  const hasAgentSynergy = conditionKeys.some((key) => key.startsWith('agent:'))
+  const requiresRupture = conditionKeys.includes('specialty:rupture')
+
+  const isRobin = numeric.gameId === '54016'
+  const hasUnconditionalBaseEnergy = baseUtilities.some(
+    (output) => output.utilityType === 'energy_flat' || output.utilityType === 'energy_regen',
+  )
+
+  let direct = Boolean(independentBonus)
+  if (input.activationStatus === 'active') {
+    if (hasAgentSynergy) direct = true
+    if (primaryPurpose === 'damage_bonus' && hasAnyCarry) direct = true
+    if (operators.has('attack_flat_formula')) {
+      direct ||=
+        primaryPurpose === 'attack_buff'
+          ? specialties.has('attack') || specialties.has('anomaly')
+          : hasOrdinaryEnergyCarry
+    }
+    if (operators.has('anomaly_buildup_multiplier')) {
+      const attributeKeys = conditionKeys.filter((key) => key.startsWith('attribute:'))
+      direct ||= identities.some(
+        (identity) =>
+          identity!.specialty === 'anomaly' &&
+          (!attributeKeys.length || attributeKeys.includes(`attribute:${identity!.attribute}`)),
+      )
+    }
+    if (
+      operators.has('daze_multiplier') ||
+      (!isRobin && hasFactionSynergy && primaryPurpose === 'daze')
+    ) {
+      direct ||= specialties.has('stun')
+    }
+    if (!isRobin && hasFactionSynergy && primaryPurpose === 'bangboo_damage' && hasAnyCarry) {
+      direct = true
+    }
+    if (
+      hasFactionSynergy &&
+      primaryPurpose === 'energy' &&
+      hasUnconditionalBaseEnergy &&
+      ordinaryEnergyRecipients.length > 0
+    ) {
+      direct = true
+    }
+    if (requiresRupture && specialties.has('rupture')) {
+      direct = true
+    }
+  }
   const hasRupture = specialties.has('rupture')
   const ruptureNote = hasRupture ? '不能补充命破成员的闪能' : ''
   const ordinaryRecipientsText = ordinaryEnergyRecipients.length

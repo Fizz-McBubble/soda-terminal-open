@@ -65,12 +65,138 @@ export function reviewedSourceBangbooOptions(
 /** Reuse the full current mechanic catalog; the older Team Engine rule pack is
  * a partial model, not the released Bangboo universe. Source options validate
  * a pairing but their absence must not prevent mechanic-based alternatives. */
+const PURE_SUSTAIN_BANGBOO_IDS = new Set([
+  'bangboo-exploreboo',
+  'bangboo-avocaboo',
+  'bangboo-paperboo',
+])
+
+const PURPOSE_RANK_BY_ARCHETYPE = {
+  anomaly: {
+    anomaly: 0,
+    damage_bonus: 1,
+    attack_buff: 2,
+    energy: 3,
+    bangboo_damage: 4,
+    daze: 5,
+    utility_general: 6,
+    sustain: 7,
+  },
+  rupture_or_armorer: {
+    damage_bonus: 0,
+    bangboo_damage: 1,
+    daze: 2,
+    attack_buff: 3,
+    anomaly: 4,
+    energy: 5,
+    utility_general: 6,
+    sustain: 7,
+  },
+  attack: {
+    damage_bonus: 0,
+    attack_buff: 1,
+    bangboo_damage: 2,
+    daze: 3,
+    energy: 4,
+    anomaly: 5,
+    utility_general: 6,
+    sustain: 7,
+  },
+} as const
+
+function buildTeamArchetypeContext(memberIds: readonly string[]) {
+  const identities = memberIds
+    .map((id) => getCurrentAgentNumericContract(id)?.identity)
+    .filter((idn): idn is NonNullable<typeof idn> => Boolean(idn))
+  const specialties = new Set(identities.map((idn) => idn.specialty))
+  const hasRuptureOrArmorerCarry = specialties.has('rupture') || specialties.has('armorer')
+  const hasAnomalyCarry = specialties.has('anomaly')
+  const hasAttackCarry = specialties.has('attack')
+  const anomalyAttributes = new Set(
+    identities
+      .filter((idn) => idn.specialty === 'anomaly')
+      .map((idn) => `attribute:${idn.attribute}`),
+  )
+  const archetype: keyof typeof PURPOSE_RANK_BY_ARCHETYPE =
+    hasAnomalyCarry && !hasRuptureOrArmorerCarry
+      ? 'anomaly'
+      : hasRuptureOrArmorerCarry && !hasAttackCarry && !hasAnomalyCarry
+        ? 'rupture_or_armorer'
+        : 'attack'
+  const mainCarryUsesOrdinaryEnergy = hasAttackCarry || hasAnomalyCarry || !hasRuptureOrArmorerCarry
+  return { archetype, hasAnomalyCarry, anomalyAttributes, mainCarryUsesOrdinaryEnergy }
+}
+
+function bangbooArchetypeOrderTuple(
+  team: ReturnType<typeof buildTeamArchetypeContext>,
+  option: ReturnType<typeof computeTargetBangbooOptions>[number],
+) {
+  const entry = currentBangbooDirectory.find((item) => item.id === option.bangbooId)
+  const isSRank = entry?.rarity === 'S'
+  const keys = getCurrentBangbooContractRequirements(option.bangbooId)?.compositionKeys ?? []
+  const hasAgent = keys.some((key) => key.startsWith('agent:'))
+  const hasFaction = keys.some((key) => key.startsWith('faction:'))
+  const attrKeys = keys.filter((key) => key.startsWith('attribute:'))
+  const matchesAnomalyAttr =
+    team.hasAnomalyCarry &&
+    (!attrKeys.length || attrKeys.some((key) => team.anomalyAttributes.has(key)))
+  const isRuptureSpecific = keys.includes('specialty:rupture')
+  const isPureSustain =
+    PURE_SUSTAIN_BANGBOO_IDS.has(option.bangbooId) || option.primaryPurpose === 'sustain'
+  const energyOnNonEnergyCarry =
+    !team.mainCarryUsesOrdinaryEnergy && option.primaryPurpose === 'energy'
+  const anomalyOnNonAnomalyTeam = !team.hasAnomalyCarry && option.primaryPurpose === 'anomaly'
+
+  // Synergy specificity tier (0 = highest): agent exclusive > S faction > S matched attr / rupture-specific > A offensive/utility > mismatched anomaly > pure sustain
+  let synergyTier = 3
+  if (isPureSustain) synergyTier = 5
+  else if (hasAgent) synergyTier = 0
+  else if (hasFaction && isSRank) synergyTier = 1
+  else if (anomalyOnNonAnomalyTeam) synergyTier = 4
+  else if (isSRank && (matchesAnomalyAttr || option.primaryPurpose !== 'anomaly')) synergyTier = 2
+  else if (isRuptureSpecific) synergyTier = 2
+
+  const purposeRank = PURPOSE_RANK_BY_ARCHETYPE[team.archetype][option.primaryPurpose] ?? 6
+  return {
+    sustainGuard: Number(isPureSustain),
+    energyGuard: Number(energyOnNonEnergyCarry),
+    synergyTier,
+    purposeRank,
+    rarityRank: isSRank ? 0 : 1,
+    sliceValue: option.comparableSlice?.value ?? 0,
+    sliceUnit: option.comparableSlice?.key.unit ?? '',
+  }
+}
+
+function compareArchetypeOrder(
+  team: ReturnType<typeof buildTeamArchetypeContext>,
+  observedOrder: ReadonlyMap<string, number>,
+  observedCount: number,
+  left: ReturnType<typeof computeTargetBangbooOptions>[number],
+  right: ReturnType<typeof computeTargetBangbooOptions>[number],
+) {
+  const l = bangbooArchetypeOrderTuple(team, left)
+  const r = bangbooArchetypeOrderTuple(team, right)
+  return (
+    l.sustainGuard - r.sustainGuard ||
+    l.energyGuard - r.energyGuard ||
+    l.synergyTier - r.synergyTier ||
+    l.purposeRank - r.purposeRank ||
+    l.rarityRank - r.rarityRank ||
+    (observedOrder.get(left.bangbooId) ?? observedCount) -
+      (observedOrder.get(right.bangbooId) ?? observedCount) ||
+    (l.sliceUnit && l.sliceUnit === r.sliceUnit ? r.sliceValue - l.sliceValue : 0) ||
+    left.bangbooId.localeCompare(right.bangbooId)
+  )
+}
+
 export function targetTeamBangbooOptions(
   input: Pick<SourceSupportedTargetBangbooInput, 'memberIds' | 'bangbooStarsById'>,
 ) {
   const reviewed = reviewedSourceBangbooOptions(input)
   const observedIds = sampleLeaders(input.memberIds)
   const reviewedIds = new Set(reviewed.map((option) => option.bangbooId))
+  const teamArchetype = buildTeamArchetypeContext(input.memberIds)
   const alternatives = evaluateTargetBangbooOptions(
     input,
     currentBangbooDirectory
@@ -108,10 +234,8 @@ export function targetTeamBangbooOptions(
         !reviewedIds.has(option.bangbooId) &&
         !observedSet.has(option.bangbooId),
     )
-    .sort(
-      (left, right) =>
-        (observedOrder.get(left.bangbooId) ?? observedOptions.length) -
-        (observedOrder.get(right.bangbooId) ?? observedOptions.length),
+    .sort((left, right) =>
+      compareArchetypeOrder(teamArchetype, observedOrder, observedOptions.length, left, right),
     )
     .map((option) => ({
       ...option,

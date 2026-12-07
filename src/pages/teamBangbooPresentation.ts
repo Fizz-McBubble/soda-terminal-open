@@ -67,25 +67,36 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
 
   if (layer.kind === 'typical_diffusion') {
     const evidenceBadge = fallbackBasis ? `${fallbackBasis} · 同体系典型参考` : '同体系典型参考'
+    const synergyPrefix = layer.synergyNote ? `${layer.synergyNote}。` : ''
     if (layer.source === 'same_bangboo_archetype') {
       return {
         evidenceBadge,
         lines: [
-          `同体系典型参考（基于 ${layer.sampleTeams} 支同星级已实算典型队）：双场对照参考区间约 ${formatSignedRange(layer.minDelta, layer.maxDelta)}，属于稳定型邦布的体系参考，非本队单独模拟值${otherConditions(bangbooId)}。`,
+          `${synergyPrefix}同体系典型参考（基于 ${layer.sampleTeams} 支同星级已实算典型队）：双场对照参考区间约 ${formatSignedRange(layer.minDelta, layer.maxDelta)}，属于稳定型邦布的体系参考，非本队单独模拟值${otherConditions(bangbooId)}。`,
+        ],
+      }
+    }
+    if (layer.primaryPurpose === 'bangboo_damage' && layer.analyticalRange) {
+      const { minPct, maxPct } = layer.analyticalRange
+      return {
+        evidenceBadge,
+        lines: [
+          `${synergyPrefix}同体系典型参考（直伤解析概算）：基于 60 级面板与已激活倍率，180 秒直伤贡献概算约 ${formatSignedRange(minPct, maxPct)}，不干扰代理人循环；非本队逐帧实算值。`,
         ],
       }
     }
     return {
       evidenceBadge,
-      lines: [PURPOSE_TYPICAL_REFERENCE_COPY[layer.primaryPurpose]],
+      lines: [`${synergyPrefix}${PURPOSE_TYPICAL_REFERENCE_COPY[layer.primaryPurpose]}`],
     }
   }
 
   if (layer.kind === 'anomaly_timing_boundary') {
+    const synergyPrefix = layer.synergyNote ? `${layer.synergyNote}。` : ''
     const line =
       layer.sampleTeams >= 2 && layer.minDelta !== null && layer.maxDelta !== null
-        ? `异常时序边界提示：该邦布在已实算的 ${layer.sampleTeams} 支队伍中跨度较大（${formatSignedRange(layer.minDelta, layer.maxDelta)}），异常积蓄既可能加速紊乱，也可能稀释主输出异常占比或打乱轴序；本队未单独模拟前，不直接套用其他队伍百分比。`
-        : PURPOSE_TYPICAL_REFERENCE_COPY.anomaly
+        ? `${synergyPrefix}异常时序边界提示：该邦布在已实算的 ${layer.sampleTeams} 支队伍中跨度较大（${formatSignedRange(layer.minDelta, layer.maxDelta)}），异常积蓄既可能加速紊乱，也可能稀释主输出异常占比或打乱轴序；本队未单独模拟前，不直接套用其他队伍百分比。`
+        : `${synergyPrefix}${PURPOSE_TYPICAL_REFERENCE_COPY.anomaly}`
     return {
       evidenceBadge: baseLabel,
       lines: [line],

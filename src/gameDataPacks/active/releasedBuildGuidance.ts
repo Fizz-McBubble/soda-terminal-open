@@ -51,7 +51,7 @@ const reviewedBuilds = {
     mainStats: { 4: ['crit_rate'], 5: ['fire_dmg', 'def_percent'], 6: ['def_percent'] },
     subStatWeights: { crit_rate: 1, def_percent: 1, crit_dmg: 1 },
     engine: 'wengine-14160',
-    groups: [['core', 'special', 'chain'], ['basic', 'assist'], ['dodge']],
+    groups: [['core', 'special', 'chain', 'basic'], ['assist'], ['dodge']],
     gaps: ['5号位通常选火伤，防御力百分比盘的有效副词条更好时可比较。'],
   },
   'agent-robin': {
@@ -60,11 +60,7 @@ const reviewedBuilds = {
     mainStats: { 4: ['hp_percent'], 5: ['hp_percent'], 6: ['hp_percent'] },
     subStatWeights: { hp_percent: 1, hp_flat: 1, crit_rate: 1 },
     engine: 'wengine-14166',
-    groups: [
-      ['core', 'special'],
-      ['assist', 'chain'],
-      ['basic', 'dodge'],
-    ],
+    groups: [['core'], ['special', 'chain'], ['assist'], ['basic', 'dodge']],
     gaps: ['实战回能需求随队伍的毁伤触发频率变化。'],
   },
 } satisfies Record<

@@ -25,7 +25,7 @@ const skillPriorities = {
     ['special', 'chain'],
     ['assist', 'dodge'],
   ],
-  'agent-severian': [['core', 'basic'], ['chain', 'special', 'assist'], ['dodge']],
+  'agent-severian': [['core', 'basic', 'chain', 'special'], ['assist'], ['dodge']],
 } satisfies Record<string, Skill[][]>
 
 // Minimal reviewed facts available to both distributors. Raw character archives stay private.

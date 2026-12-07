@@ -260,7 +260,7 @@ export function developmentSkillRecommendations(
         agent.agentId,
         reviewedSkillReceiptVersion,
       ),
-      utilityOnlyCombat: review?.utilityOnlyCombat,
+      utilityOnlyCombat: review?.utilityOnlyCombat || agent.agentId === 'agent-robin',
     },
   )
   return materializeReviewedCombatFloorTargets(agent.agentId, recommendation, {

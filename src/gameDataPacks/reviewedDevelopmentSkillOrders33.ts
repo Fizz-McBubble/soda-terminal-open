@@ -64,12 +64,13 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Lin-0给出核心、特殊、连携与支援并列，Lily确认核心与主要输出技；普通招式不套攻击角色通用满级。',
+    utilityOnlyCombat: true,
   },
   'agent-claret': {
     ordinaryPriority: ['special', 'chain', 'basic', 'assist', 'dodge'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/claret',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core', 'special'], ['chain', 'basic'], ['assist'], ['dodge']],
+    selectedGroups: [['core', 'special', 'chain', 'basic'], ['assist'], ['dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -151,6 +152,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       '核心与强化特殊为启动及主要失衡；Lin-0明确连携和支援并列，烟雨如诗与Asgater折叠正文交叉支持。',
+    utilityOnlyCombat: true,
   },
   'agent-pyrois': {
     ordinaryPriority: ['chain', 'basic', 'special', 'assist', 'dodge'],
@@ -443,7 +445,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['special', 'chain', 'assist', 'basic', 'dodge'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/orphie-and-magus',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['special'], ['chain'], ['assist', 'basic'], ['dodge']],
+    selectedGroups: [['core'], ['special', 'chain'], ['assist', 'basic'], ['dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -603,7 +605,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['special', 'chain', 'basic', 'dodge', 'assist'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/anby-demara-soldier-0',
     retrievedAt: '2026-11-01',
-    selectedGroups: [['core'], ['special'], ['chain'], ['basic'], ['dodge'], ['assist']],
+    selectedGroups: [['core'], ['special', 'basic', 'chain'], ['dodge'], ['assist']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -667,7 +669,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['dodge', 'chain', 'special', 'basic', 'assist'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/harumasa',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['dodge'], ['special', 'chain', 'basic'], ['assist']],
+    selectedGroups: [['core'], ['dodge', 'chain', 'special'], ['basic'], ['assist']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -705,7 +707,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['special', 'chain', 'basic', 'assist', 'dodge'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/yanagi',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['special'], ['basic', 'chain'], ['assist', 'dodge']],
+    selectedGroups: [['core'], ['special'], ['chain'], ['assist'], ['basic', 'dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -737,7 +739,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['assist', 'special', 'basic', 'dodge', 'chain'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/caesar',
     retrievedAt: '2026-11-01',
-    selectedGroups: [['core'], ['assist', 'special'], ['basic'], ['dodge'], ['chain']],
+    selectedGroups: [['core'], ['special', 'assist'], ['chain'], ['basic', 'dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -749,10 +751,10 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     decisionReason: 'Jaymo确认核心、支援、特殊；保留作者下限和优先提示，支援及特殊共同承担失衡。',
   },
   'agent-jane': {
-    ordinaryPriority: ['chain', 'special', 'basic', 'dodge', 'assist'],
+    ordinaryPriority: ['basic', 'dodge', 'special', 'assist', 'chain'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/jane-doe',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['chain', 'special'], ['basic'], ['dodge', 'assist']],
+    selectedGroups: [['core'], ['basic'], ['dodge', 'special', 'assist'], ['chain']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -790,7 +792,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['basic', 'chain', 'special', 'dodge', 'assist'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/zhu-yuan',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['basic'], ['chain', 'special'], ['assist'], ['dodge']],
+    selectedGroups: [['core'], ['basic', 'chain', 'special'], ['assist'], ['dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -866,6 +868,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
       },
     ],
     decisionReason: 'Jaymo与BWIKI支持特殊失衡第一、终结及闪反后续；P0与P6不共用等级目标。',
+    utilityOnlyCombat: true,
   },
   'agent-lycaon': {
     ordinaryPriority: ['special', 'assist', 'chain', 'basic', 'dodge'],
@@ -888,6 +891,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Icy确认站场普攻，BWIKI速切强调特殊和招架；共同部分特殊优先，普通第二组保留两种用途，不把速切独有降级作为全局规则。',
+    utilityOnlyCombat: true,
   },
   'agent-grace': {
     ordinaryPriority: ['special', 'chain', 'assist', 'basic', 'dodge'],
@@ -909,7 +913,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ordinaryPriority: ['chain', 'special', 'basic', 'dodge', 'assist'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/ellen',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['basic'], ['special', 'chain'], ['dodge'], ['assist']],
+    selectedGroups: [['core'], ['basic', 'special', 'chain'], ['dodge'], ['assist']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -921,10 +925,10 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     decisionReason: 'Shikhu及P0作者图确认普攻主轴、特殊终结后续；潜能后终结顺序只供P6，不回填P0。',
   },
   'agent-rina': {
-    ordinaryPriority: ['chain', 'special', 'basic', 'assist', 'dodge'],
+    ordinaryPriority: ['special', 'chain', 'basic', 'assist', 'dodge'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/rina',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['chain'], ['special'], ['basic'], ['assist', 'dodge']],
+    selectedGroups: [['core'], ['special'], ['chain'], ['basic'], ['assist', 'dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -934,7 +938,8 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
       },
     ],
     decisionReason:
-      'Piyo及HoYo青枫确认核心穿透增益；终结特殊为普通技能后续，P6仍消费01+等独立目标。',
+      'Piyo及HoYo青枫确认核心穿透增益；特殊续人偶与终结为工具性后续，不推荐耗仓鼠笼拉满12。',
+    utilityOnlyCombat: true,
   },
   'agent-manato': {
     ordinaryPriority: ['chain', 'assist', 'basic', 'special', 'dodge'],
@@ -967,6 +972,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Piyo确认核心贯穿增益、特殊输出和终结治疗；拒绝仅据聚合排序让支援先于特殊，与失衡/治疗用途分开。',
+    utilityOnlyCombat: true,
   },
   'agent-pulchra': {
     ordinaryPriority: ['special', 'chain', 'assist', 'basic', 'dodge'],
@@ -983,12 +989,13 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Piyo明确核心猎步、支援和连携；改用具名攻略实际加点，避免聚合特殊第一被当作所有玩法唯一顺序。',
+    utilityOnlyCombat: true,
   },
   'agent-seth': {
-    ordinaryPriority: ['chain', 'special', 'assist', 'basic', 'dodge'],
+    ordinaryPriority: ['chain', 'special', 'basic', 'assist', 'dodge'],
     sourceUrl: 'https://www.prydwen.gg/zenless/characters/seth',
     retrievedAt: '2026-10-30',
-    selectedGroups: [['core'], ['assist', 'special'], ['chain'], ['basic'], ['dodge']],
+    selectedGroups: [['core'], ['chain'], ['special', 'basic'], ['assist', 'dodge']],
     reviewedSources: [
       {
         publisher: 'Icy Veins',
@@ -997,8 +1004,8 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
         section: 'Skill Priority',
       },
     ],
-    decisionReason:
-      'Jaymo确认核心、支援、特殊；保留Asgater等级下限，核心精通盾和普通失衡用途分开。',
+    decisionReason: '核心精通盾严格吃核心技；普通招式按归档实测目标对齐，消除排序与目标倒挂。',
+    utilityOnlyCombat: true,
   },
   'agent-anby': {
     ordinaryPriority: ['special', 'basic', 'chain', 'dodge', 'assist'],
@@ -1015,6 +1022,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Piyo独立正文以EX闪电为主要失衡、普攻落雷后续；排除零号安比62601775同名误命中，不将其白雷机制用于安比。',
+    utilityOnlyCombat: true,
   },
   'agent-nicole': {
     ordinaryPriority: ['chain', 'special', 'basic', 'assist', 'dodge'],
@@ -1031,6 +1039,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Shikhu及Asgater同帖妮可段落确认核心辅助，特殊连携为失衡和直伤；不从同帖朱鸢段落借普攻优先。',
+    utilityOnlyCombat: true,
   },
   'agent-corin': {
     ordinaryPriority: ['chain', 'special', 'assist', 'dodge', 'basic'],
@@ -1107,6 +1116,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Shikhu与Asgater同帖本段落确认特殊格挡主机制；连携招架后续，不从同帖其他代理人借加点。',
+    utilityOnlyCombat: true,
   },
   'agent-soukaku': {
     ordinaryPriority: ['special', 'chain', 'basic', 'assist', 'dodge'],
@@ -1129,6 +1139,7 @@ export const reviewedDevelopmentSkillOrders33: Readonly<
     ],
     decisionReason:
       'Shikhu与BWIKI区分辅助核心增益与输出特殊；本轮沿辅助默认，普通技能只作失衡预算，不把高频使用等同增益成长。',
+    utilityOnlyCombat: true,
   },
   'agent-lucy': {
     ordinaryPriority: ['special', 'chain', 'basic', 'assist', 'dodge'],
@@ -1186,13 +1197,8 @@ export const developmentSkillOrderReview33 = Object.freeze({
     'Author identity and field content, not domain count; HoyoBuild cross-references are not independent evidence. Floors, maxima and local budgets remain distinct.',
 })
 
-function isReviewedDevelopmentSkillVersion(agentId: string, targetVersion: string) {
-  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion ||
-    (targetVersion === '3.4' && agentId === 'agent-seed')
-}
-
 export function getReviewedDevelopmentSkillOrder33(agentId: string, targetVersion: string) {
-  return isReviewedDevelopmentSkillVersion(agentId, targetVersion)
+  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion
     ? reviewedDevelopmentSkillOrders33[agentId]
     : undefined
 }
@@ -1929,7 +1935,7 @@ export function getReviewedDevelopmentSkillTargetSupplements33(
   agentId: string,
   targetVersion: string,
 ): readonly ReviewedDevelopmentSkillTargetSupplement[] {
-  return isReviewedDevelopmentSkillVersion(agentId, targetVersion)
+  return targetVersion === developmentSkillOrderReview33.evaluatedForVersion
     ? (reviewedDevelopmentSkillTargetSupplements33[agentId] ?? [])
     : []
 }
