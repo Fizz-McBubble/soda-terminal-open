@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-45ebc972",
+  "semanticIdentityHash": "fnv1a-8430c214",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "7e32c9425e5b3cb755dbb317d90ea57b6f179ec200b1f641e9c088eeb8295170",
+              "implementation_sha256": "2cdf84ee8b34a30df365ccde05acf951b46d2144f9f1ae5c90976fca7564e4cc",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43575,7 +43575,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "a696083f81e25529ee5a0f211067f5d7d3c008408ffb22a13a198f6b02b88830",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "ac486637d25af74db565f592c7143a89afac75ec177bdb177b51b15a7175306a",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -43877,8 +43877,8 @@
         {
           "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
           "before": "f905f674cadc16f2475ac38091dba6d31d7a3560cb21224e5048376185d44cd4",
-          "after": "a696083f81e25529ee5a0f211067f5d7d3c008408ffb22a13a198f6b02b88830",
-          "reason": "Rebind after the team workbench selects and preserves the reviewed build direction. Mechanics and the reviewed numerical evidence are retained."
+          "after": "ac486637d25af74db565f592c7143a89afac75ec177bdb177b51b15a7175306a",
+          "reason": "Bind the confirmed public workbench and the same exact-team loadout data consumed by the published browser worker."
         },
         {
           "before": "78f16710d5c8a07814aa311bf6a9aed050726e753ce1b9ca24f0e9b07adf697d",
@@ -44130,5 +44130,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "f0d91dc600bdd841ac79d45e588f96d6474c4a1653964eb5198ca6967f863ec6"
+  "contentSha256": "0a93c4c4522f0da51cdb1ba531ffa1f5983b0833a591eb752596ccfabaae2673"
 }
