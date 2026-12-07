@@ -1,8 +1,8 @@
 {
   "gameVersion": "3.4",
   "horizonSeconds": 180,
-  "proofSha256": "a3ea319c9c260740bc47609101630065ae573dfa3c6ac268ab382ed4175a83bd",
-  "priorProofSha256": "971ab418ae070d6113c5d8c8d193000e3339520be10b2ca097129c60838f89f1",
+  "proofSha256": "5a80ab9a77539a5ee95ccd28b37572643fb92f6319e09f9e7843897f14d94d47",
+  "priorProofSha256": "a3ea319c9c260740bc47609101630065ae573dfa3c6ac268ab382ed4175a83bd",
   "entries": [
     {
       "members": "agent-rina|agent-robin|agent-sunbringer",
@@ -1246,6 +1246,718 @@
               "def": 1000,
               "min": 2.3390106724685333,
               "max": 2.3390106724685333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-astra|agent-evelyn|agent-norma",
+      "playId": "sha256:ead64ea1e9a65585c64ef24eec716956df18b25acf9b143ba786b9298f9d5b0b",
+      "evidence": "835090f10d9b8b50b575bb126888757fcebf874ee087071422064e01d95ac147",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-snap",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 0.8758322460531875,
+              "max": 0.8758322460531875
+            },
+            {
+              "def": 1000,
+              "min": 0.8756032719892781,
+              "max": 0.8756032719892781
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 5.454647210661001,
+              "max": 5.454647210661001
+            },
+            {
+              "def": 1000,
+              "min": 5.4406010400868565,
+              "max": 5.4406010400868565
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-rocketboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.772860525521461,
+              "max": 4.772860525521461
+            },
+            {
+              "def": 1000,
+              "min": 4.763924581404955,
+              "max": 4.763924581404955
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-astra|agent-evelyn|agent-lighter",
+      "playId": "sha256:8c5538ac6a336f157a93b7eff17955167e50256db9140f8e88b1b2b0e2ac6b1b",
+      "evidence": "4e6688a30dd0b693c343df2bf1a7b98919ed2ab52b10aaf5bee9b86c88588a59",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-snap",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 0.5751309632126889,
+              "max": 0.5751309632126889
+            },
+            {
+              "def": 1000,
+              "min": 0.5736841334299081,
+              "max": 0.5736841334299081
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-rocketboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.506487773663337,
+              "max": 4.506487773663337
+            },
+            {
+              "def": 1000,
+              "min": 4.463837422454353,
+              "max": 4.463837422454353
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-astra|agent-evelyn|agent-koleda",
+      "playId": "sha256:16a55a4f5d066e4a443a93c6728ed8c2c69119282f52eabfb18fedc8052e03f3",
+      "evidence": "c23b4d5c34e6268ca6976af0abac95d565a98fc2e3e8ad05a8ca737743b91e0b",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-snap",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 0.559428297921527,
+              "max": 0.559428297921527
+            },
+            {
+              "def": 1000,
+              "min": 0.5586329171650473,
+              "max": 0.5586329171650473
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-rocketboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.259803595914356,
+              "max": 2.259803595914356
+            },
+            {
+              "def": 1000,
+              "min": 2.216214258176552,
+              "max": 2.216214258176552
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-astra|agent-evelyn|agent-orphie-magus",
+      "playId": "sha256:2c93e353b9959f2fd598f662b3114500e9c2fa1ff9c7ccdcadd65a37db1035df",
+      "evidence": "83adbc71eb59eddde76ba72965f58110261038e3a70e3f6b36d58d8051e95e09",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-snap",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 0.5490535029882171,
+              "max": 0.5490535029882171
+            },
+            {
+              "def": 1000,
+              "min": 0.5486333186217607,
+              "max": 0.5486333186217607
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-rocketboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 6.321616453913137,
+              "max": 6.321616453913137
+            },
+            {
+              "def": 1000,
+              "min": 6.2734343267268455,
+              "max": 6.2734343267268455
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-nangong|agent-zhao",
+      "playId": "sha256:13e15cd23531fcc5e9af529b854f156128c2bb3e80da74d7a76f9591e7f539b1",
+      "evidence": "5cc5354f956234371301a0f13d0332acaf675b94717e2e64961f886daf35695b",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.0014513273230774,
+              "max": 1.0014513273230774
+            },
+            {
+              "def": 1000,
+              "min": 1.0014321398380543,
+              "max": 1.0014321398380543
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-devilboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": -9.55434624377568,
+              "max": -9.55434624377568
+            },
+            {
+              "def": 1000,
+              "min": -9.54892622090403,
+              "max": -9.54892622090403
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-astra|agent-nangong",
+      "playId": "sha256:0d7c50d773f389c9979e66af9c851c1612d5c3cc29968e4b5e8af0b2c71762dc",
+      "evidence": "34dd7fedae319713818e3006be75c0705ba090456a7c90549a5316f312643c57",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.301533906011798,
+              "max": 1.301533906011798
+            },
+            {
+              "def": 1000,
+              "min": 1.301457996069999,
+              "max": 1.301457996069999
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-devilboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.102435818554406,
+              "max": 4.102435818554406
+            },
+            {
+              "def": 1000,
+              "min": 4.109638895258905,
+              "max": 4.109638895258905
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-astra|agent-velina",
+      "playId": "sha256:c9488ce827786b64941cb51a3e6cba66e44d4e771d3a13a345c6edff77712100",
+      "evidence": "10f9533ef6102424d2ff0ac6e13bb1437557e10a0b062274621408da00c9658a",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 6.079166557011884,
+              "max": 6.079166557011884
+            },
+            {
+              "def": 1000,
+              "min": 6.087917740203941,
+              "max": 6.087917740203941
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-devilboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": 8.036983611489035,
+              "max": 8.036983611489035
+            },
+            {
+              "def": 1000,
+              "min": 8.042071456047628,
+              "max": 8.042071456047628
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-velina|agent-vivian",
+      "playId": "sha256:0c1aa0d3888a2d2f1b24f0b9c20fb517937916d98b2b9a962e44bd5867b883e5",
+      "evidence": "85ed72e560e106d9db8d34a6af9967799e95ed9874fef7b6ac98a03c359bbfe8",
+      "fitBoundary": "固定配装与出招，薇薇安满潜",
+      "options": [
+        {
+          "bangbooId": "bangboo-robin",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 15.274153485859209,
+              "max": 15.274153485859209
+            },
+            {
+              "def": 1000,
+              "min": 15.283715339594606,
+              "max": 15.283715339594606
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-devilboo",
+          "stars": 5,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.6419646843931943,
+              "max": 2.6419646843931943
+            },
+            {
+              "def": 1000,
+              "min": 2.642813469580796,
+              "max": 2.642813469580796
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.5105827030654764,
+              "max": -0.5105827030654764
+            },
+            {
+              "def": 1000,
+              "min": -0.5056282779567045,
+              "max": -0.5056282779567045
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-phoenix|agent-velina|agent-vivian",
+      "playId": "sha256:1f8a6e4c67a868cb24c2d3223900532fb7660faacff1f4d22e404c728e18ea0c",
+      "evidence": "af86eb325c4803d4d4591bf9f0a6ee4e09618a9e16105fd888964b318e184de4",
+      "fitBoundary": "固定配装与出招，薇薇安满潜",
+      "options": [
+        {
+          "bangbooId": "bangboo-robin",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.1848327245454815,
+              "max": 1.1848327245454815
+            },
+            {
+              "def": 1000,
+              "min": 1.1810339881086263,
+              "max": 1.1810339881086263
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.12326709858633267,
+              "max": -0.12326709858633267
+            },
+            {
+              "def": 1000,
+              "min": -0.11799182781379036,
+              "max": -0.11799182781379036
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-nangong|agent-vivian|agent-yuzuha",
+      "playId": "sha256:86d37e9f5f72dc6cebd9aca1d5a59d969eb3c5be4ac9e476d24886ea13a38193",
+      "evidence": "9ba10969307661269c31f27bfd5bdf438d20a2819917477d1cfcee4126a28830",
+      "fitBoundary": "固定配装与出招，薇薇安满潜",
+      "options": [
+        {
+          "bangbooId": "bangboo-robin",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.1656255327696208,
+              "max": 1.1656255327696208
+            },
+            {
+              "def": 1000,
+              "min": 1.1708388013673021,
+              "max": 1.1708388013673021
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-resonaboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.6217085652243446,
+              "max": 1.6217085652243446
+            },
+            {
+              "def": 1000,
+              "min": 1.6276691254296427,
+              "max": 1.6276691254296427
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-astra|agent-yuzuha",
+      "playId": "sha256:a0af380a9d639b1d09a5eec08813257a2c78c74897ee38883fe0b071715fa18b",
+      "evidence": "5c93e2e3b1d00f943628edd7f4130d54f17420c4109a02931359e829ffd3c906",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 3,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.7535696851247007,
+              "max": 1.7535696851247007
+            },
+            {
+              "def": 1000,
+              "min": 1.7534143462084817,
+              "max": 1.7534143462084817
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-resonaboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.215287390332079,
+              "max": 4.215287390332079
+            },
+            {
+              "def": 1000,
+              "min": 4.220870651086606,
+              "max": 4.220870651086606
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-nangong|agent-sunna",
+      "playId": "sha256:97955a22483178a79ab6ba195e4d29d681f9dff049895b436f128c0ed93ff5fd",
+      "evidence": "d38a2a3f309d42b6c8b76fc60a1fb163a87586aca525c5d2f5b90ca19c847ec5",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.158382786154033,
+              "max": 1.158382786154033
+            },
+            {
+              "def": 1000,
+              "min": 1.1574937602846669,
+              "max": 1.1574937602846669
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-resonaboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 4.058105971206127,
+              "max": 4.058105971206127
+            },
+            {
+              "def": 1000,
+              "min": 4.112726778956088,
+              "max": 4.112726778956088
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-aria|agent-astra|agent-sunna",
+      "playId": "sha256:0dae0afdb957fc69367463fda1d93f98bfb3f136b24f1b45bc6506065c10fd9a",
+      "evidence": "dc30bd1476b4405e4e70c334e17d3d90b0e1e24f24cecda8ea9923d1d511da9e",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-resonaboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 23.082278892429088,
+              "max": 23.082278892429088
+            },
+            {
+              "def": 1000,
+              "min": 23.018436320766167,
+              "max": 23.018436320766167
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 0.806464872101853,
+              "max": 0.806464872101853
+            },
+            {
+              "def": 1000,
+              "min": 0.8062576026256263,
+              "max": 0.8062576026256263
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-cissia|agent-sunna|agent-trigger",
+      "playId": "sha256:0b1d31f829b836b16b8cc533a44387afbbbf851cade5177d138eb36183604212",
+      "evidence": "d549f6de4ac48c2b3b50cd2972e981bf0affa5a32c600483208291514912b28c",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-plugboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.5151984309524034,
+              "max": 2.5151984309524034
+            },
+            {
+              "def": 1000,
+              "min": 2.215884169036575,
+              "max": 2.215884169036575
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 3,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.583879074469996,
+              "max": 1.583879074469996
+            },
+            {
+              "def": 1000,
+              "min": 1.5969134980934774,
+              "max": 1.5969134980934774
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-claret|agent-nicole|agent-trigger",
+      "playId": "sha256:84abc52fc48574104f4596b71b481fc20aa21a1ea2fa54d0461d65e0983e232f",
+      "evidence": "8f59dd98dd7fb18036eaa7f1347b93e65cd10393b3b35a9b899d9160d03726bf",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-plugboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.9197393976346557,
+              "max": -0.9197393976346557
+            },
+            {
+              "def": 1000,
+              "min": -0.926195158662535,
+              "max": -0.926195158662535
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": -0.46839131192689676,
+              "max": -0.46839131192689676
+            },
+            {
+              "def": 1000,
+              "min": -0.504131994671797,
+              "max": -0.504131994671797
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-claret|agent-roxy|agent-trigger",
+      "playId": "sha256:680984a57b6f8beaefdd9256c150c8d297998640ef340cf47192c9a33ba97e99",
+      "evidence": "c4c3666626e48eb505ff008e3d3daa74722f5ac64854eb8b1f2fb82ce43aff36",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-plugboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.1559993581624415,
+              "max": 2.1559993581624415
+            },
+            {
+              "def": 1000,
+              "min": 2.118041747733046,
+              "max": 2.118041747733046
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.6765736885486557,
+              "max": 2.6765736885486557
+            },
+            {
+              "def": 1000,
+              "min": 2.622465649633776,
+              "max": 2.622465649633776
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-claret|agent-dialyn|agent-rina",
+      "playId": "sha256:dc3ce3b516215d4950db93ac3977bc4df7e4966336bcfd780303f339f53dad5e",
+      "evidence": "120b12bd48dbed05d30b90a71f92c610bdb15c13281a328951839d51fab63147",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-plugboo",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.7866803807612186,
+              "max": 1.7866803807612186
+            },
+            {
+              "def": 1000,
+              "min": 1.6440522086498266,
+              "max": 1.6440522086498266
+            }
+          ]
+        },
+        {
+          "bangbooId": "bangboo-ultra-jake",
+          "stars": 1,
+          "fields": [
+            {
+              "def": 700,
+              "min": 2.0339648173802516,
+              "max": 2.0339648173802516
+            },
+            {
+              "def": 1000,
+              "min": 1.8722717533467659,
+              "max": 1.8722717533467659
             }
           ]
         }

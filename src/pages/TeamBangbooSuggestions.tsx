@@ -1,22 +1,20 @@
-import { VisualEntityImage } from "../components/VisualEntityImage";
-import { playerFacingBangbooLabel } from "../application/playerFacingLabels";
-import { ExplanationPopover } from "../components/ExplanationPopover";
-import type { TeamLoadoutOverviewItem } from "./teamLoadoutOverviewTypes";
+import { VisualEntityImage } from '../components/VisualEntityImage'
+import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
+import { ExplanationPopover } from '../components/ExplanationPopover'
+import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import {
   formatBangbooCardDisplay,
-  reviewedBangbooTeamComparison,
-} from "./teamBangbooPresentation";
-import { describeBangbooConditions } from "../decision/bangbooConditionPresentation";
-import { playerFacingAgentLabel } from "../application/playerFacingLabels";
+  reviewedBangbooTeamEvidenceDisplay,
+} from './teamBangbooPresentation'
+import { describeBangbooConditions } from '../decision/bangbooConditionPresentation'
+import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import {
   bangbooBaseSkillLevelForStars,
   bangbooReferenceLevel,
-} from "../gameDataPacks/bangbooPlanningBaseline";
-import { EffectDescription } from "../components/EffectDescription";
+} from '../gameDataPacks/bangbooPlanningBaseline'
+import { EffectDescription } from '../components/EffectDescription'
 
-type BangbooOption = NonNullable<
-  TeamLoadoutOverviewItem["bangbooSuggestions"]
->[number];
+type BangbooOption = NonNullable<TeamLoadoutOverviewItem['bangbooSuggestions']>[number]
 
 export function TeamBangbooSuggestions({
   options,
@@ -24,52 +22,48 @@ export function TeamBangbooSuggestions({
   selectedBangbooId,
   selectedBangbooLabel,
   selectedBangbooStars,
-  selectedBangbooStarLabel = "当前",
+  selectedBangbooStarLabel = '当前',
   selectedOption,
   onSelect,
   accountStarsById,
 }: {
-  options: NonNullable<TeamLoadoutOverviewItem["bangbooSuggestions"]>;
-  memberIds?: readonly string[];
-  selectedBangbooId?: string | null;
-  selectedBangbooLabel?: string;
-  selectedBangbooStars?: 1 | 2 | 3 | 4 | 5;
-  selectedBangbooStarLabel?: "当前" | "方案";
-  selectedOption?: BangbooOption | null;
-  onSelect?: (bangbooId: string) => void;
-  accountStarsById?: Readonly<Record<string, 1 | 2 | 3 | 4 | 5>>;
+  options: NonNullable<TeamLoadoutOverviewItem['bangbooSuggestions']>
+  memberIds?: readonly string[]
+  selectedBangbooId?: string | null
+  selectedBangbooLabel?: string
+  selectedBangbooStars?: 1 | 2 | 3 | 4 | 5
+  selectedBangbooStarLabel?: '当前' | '方案'
+  selectedOption?: BangbooOption | null
+  onSelect?: (bangbooId: string) => void
+  accountStarsById?: Readonly<Record<string, 1 | 2 | 3 | 4 | 5>>
 }) {
   const selectedFallback =
-    selectedBangbooId &&
-    !options.some((option) => option.bangbooId === selectedBangbooId)
+    selectedBangbooId && !options.some((option) => option.bangbooId === selectedBangbooId)
       ? (selectedOption ?? {
           bangbooId: selectedBangbooId,
           defaultStars: 0,
-          recommendationReason: "",
+          recommendationReason: '',
         })
-      : null;
+      : null
   const selectedDisplay =
     selectedOption ??
     options.find((option) => option.bangbooId === selectedBangbooId) ??
-    selectedFallback;
+    selectedFallback
   const ordered =
-    selectedDisplay &&
-    !options.some((option) => option.bangbooId === selectedDisplay.bangbooId)
+    selectedDisplay && !options.some((option) => option.bangbooId === selectedDisplay.bangbooId)
       ? [selectedDisplay, ...options]
       : options.map((option) =>
-          option.bangbooId === selectedDisplay?.bangbooId
-            ? selectedDisplay
-            : option,
-        );
-  const seen = new Set<string>();
-  const visibleOptions: BangbooOption[] = [];
+          option.bangbooId === selectedDisplay?.bangbooId ? selectedDisplay : option,
+        )
+  const seen = new Set<string>()
+  const visibleOptions: BangbooOption[] = []
   for (const option of ordered) {
-    if (seen.has(option.bangbooId)) continue;
-    seen.add(option.bangbooId);
-    visibleOptions.push(option);
-    if (visibleOptions.length === 3) break;
+    if (seen.has(option.bangbooId)) continue
+    seen.add(option.bangbooId)
+    visibleOptions.push(option)
+    if (visibleOptions.length === 3) break
   }
-  if (!visibleOptions.length) return null;
+  if (!visibleOptions.length) return null
   return (
     <section className="f5v-box-team-bangboo-options" aria-label="可搭配邦布">
       <div className="f5v-box-team-bangboo-header">
@@ -77,65 +71,59 @@ export function TeamBangbooSuggestions({
       </div>
       <ul className="f5v-box-team-bangboo-list" aria-label="邦布推荐">
         {visibleOptions.map((option) => {
-          const { bangbooId, defaultStars } = option;
+          const { bangbooId, defaultStars } = option
           const name =
             bangbooId === selectedBangbooId && selectedBangbooLabel
               ? selectedBangbooLabel
-              : playerFacingBangbooLabel(bangbooId);
-          const isSelected = bangbooId === selectedBangbooId;
+              : playerFacingBangbooLabel(bangbooId)
+          const isSelected = bangbooId === selectedBangbooId
           const actualStars =
-            isSelected && selectedBangbooStarLabel === "方案"
+            isSelected && selectedBangbooStarLabel === '方案'
               ? selectedBangbooStars
-              : (accountStarsById?.[bangbooId] ??
-                (isSelected ? selectedBangbooStars : undefined));
-          const explanationStars = actualStars || defaultStars;
-          const baseSkillLevel =
-            bangbooBaseSkillLevelForStars(explanationStars);
+              : (accountStarsById?.[bangbooId] ?? (isSelected ? selectedBangbooStars : undefined))
+          const explanationStars = actualStars || defaultStars
+          const baseSkillLevel = bangbooBaseSkillLevelForStars(explanationStars)
           const details =
             memberIds && baseSkillLevel !== null
-              ? describeBangbooConditions({
-                  memberIds,
-                  bangbooId,
-                  stars: explanationStars,
-                })
-              : null;
-          const comparison = reviewedBangbooTeamComparison(
-            memberIds,
-            bangbooId,
-            explanationStars,
-          );
+              ? describeBangbooConditions({ memberIds, bangbooId, stars: explanationStars })
+              : null
+          const effectiveActivationStatus = details?.activationStatus ?? option.activationStatus
           const display = formatBangbooCardDisplay({
             ...option,
-            activationStatus:
-              details?.activationStatus ?? option.activationStatus,
-            recommendationReason:
-              details?.purposeSummary ?? option.recommendationReason,
-          });
-          const basis = option.recommendationReason?.split("；", 1)[0] ?? "";
-          const evidence = comparison.length
-            ? "同队双场对照"
-            : /^(资料推荐(?:、同队实战)?|同队实战|同队记录)$/.test(basis)
-              ? basis
-              : "技能与阵容条件";
+            activationStatus: effectiveActivationStatus,
+            recommendationReason: details?.purposeSummary ?? option.recommendationReason,
+          })
+          const basis = option.recommendationReason?.split('；', 1)[0] ?? ''
+          const fallbackBasis = /^(资料推荐(?:、同队实战)?|同队实战|同队记录)$/.test(basis)
+            ? basis
+            : undefined
+          const { evidenceBadge: evidence, lines: comparison } = reviewedBangbooTeamEvidenceDisplay(
+            {
+              memberIds,
+              bangbooId,
+              stars: explanationStars,
+              activationStatus: effectiveActivationStatus,
+              primaryPurpose: option.primaryPurpose,
+              fallbackBasis,
+            },
+          )
           const matchingMembers = [
             ...new Set(
-              details?.requirements.flatMap(
-                (requirement) => requirement.matchingMemberIds,
-              ) ?? [],
+              details?.requirements.flatMap((requirement) => requirement.matchingMemberIds) ?? [],
             ),
-          ];
+          ]
           const starText = actualStars
-            ? `${isSelected ? selectedBangbooStarLabel : "当前"}${actualStars}星`
+            ? `${isSelected ? selectedBangbooStarLabel : '当前'}${actualStars}星`
             : defaultStars
               ? `推荐${defaultStars}星`
-              : null;
+              : null
           return (
             <li
               key={bangbooId}
-              className={isSelected ? "is-selected" : undefined}
+              className={isSelected ? 'is-selected' : undefined}
               aria-label={isSelected ? `${name}，已选中` : undefined}
               title={display.fullReason || undefined}
-              data-current-selection={isSelected ? "true" : undefined}
+              data-current-selection={isSelected ? 'true' : undefined}
             >
               {onSelect ? (
                 <button
@@ -158,7 +146,7 @@ export function TeamBangbooSuggestions({
                 {starText ? (
                   <span
                     className={`f5v-box-team-mindscape-badge ${
-                      actualStars ? "is-recorded" : "is-reference_only"
+                      actualStars ? 'is-recorded' : 'is-reference_only'
                     }`}
                     aria-label={starText}
                     title={starText}
@@ -174,7 +162,7 @@ export function TeamBangbooSuggestions({
                 {display.statusBadge ? (
                   <span
                     className={`f5v-box-team-bangboo-status f5v-box-team-bangboo-status--${
-                      display.statusBadge === "未激活" ? "inactive" : "unknown"
+                      display.statusBadge === '未激活' ? 'inactive' : 'unknown'
                     }`}
                   >
                     {display.statusBadge}
@@ -182,9 +170,7 @@ export function TeamBangbooSuggestions({
                 ) : null}
               </div>
               {option.primaryPurpose ? (
-                <small className="f5v-box-team-bangboo-purpose">
-                  {display.shortPurpose}
-                </small>
+                <small className="f5v-box-team-bangboo-purpose">{display.shortPurpose}</small>
               ) : null}
               {display.fullReason || details?.sourceUrl ? (
                 <ExplanationPopover
@@ -199,8 +185,7 @@ export function TeamBangbooSuggestions({
                   ))}
                   {baseSkillLevel !== null ? (
                     <p>
-                      比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}
-                      星 · 主动与连携 Lv.
+                      比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}星 · 主动与连携 Lv.
                       {baseSkillLevel}
                     </p>
                   ) : null}
@@ -213,35 +198,23 @@ export function TeamBangbooSuggestions({
                     <>
                       <p>
                         额外能力条件（按
-                        {actualStars
-                          ? isSelected
-                            ? selectedBangbooStarLabel
-                            : "当前"
-                          : "推荐"}
-                        {explanationStars}星核对）：{details.requirementSummary}
-                        。
-                        {details.activationStatus === "unknown"
-                          ? ""
-                          : details.progressSummary}
+                        {actualStars ? (isSelected ? selectedBangbooStarLabel : '当前') : '推荐'}
+                        {explanationStars}星核对）：{details.requirementSummary}。
+                        {details.activationStatus === 'unknown' ? '' : details.progressSummary}
                       </p>
                       {matchingMembers.length ? (
                         <p>
                           符合条件的队伍成员：
-                          {matchingMembers
-                            .map(playerFacingAgentLabel)
-                            .join("、")}
-                          。
+                          {matchingMembers.map(playerFacingAgentLabel).join('、')}。
                         </p>
                       ) : null}
                       {details.additionalAbility ? (
                         <p>
                           额外能力 · {details.additionalAbility.name}：
-                          <EffectDescription
-                            text={details.additionalAbility.description}
-                          />
+                          <EffectDescription text={details.additionalAbility.description} />
                           {details.additionalAbility.description !==
                             details.additionalAbility.effectDescription &&
-                          details.sourceVersion === "3.4"
+                          details.sourceVersion === '3.4'
                             ? ` ${details.additionalAbility.effectDescription}。`
                             : null}
                         </p>
@@ -257,9 +230,9 @@ export function TeamBangbooSuggestions({
                 </ExplanationPopover>
               ) : null}
             </li>
-          );
+          )
         })}
       </ul>
     </section>
-  );
+  )
 }

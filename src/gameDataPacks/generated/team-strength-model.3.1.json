@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-4150961d",
+  "mechanicDataFingerprint": "fnv1a-917e582d",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "782f59afe85f2d2117c0d86fadde14334b623930e54844109e199eb1c94d4500",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "dd34aab4856bbf45883c39dc9395fe91f4cf6f0d3771c3e775d79448b74ce837",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "be595e150bb6c00a821247f1a4eac248b4badb067eec1ca0e7d9640d34a7e4c3",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -1013,9 +1013,9 @@
     "src/accounts/observedAgentFacts.ts": "db4ae9008e92229ea3c06f4ec0215dcc9ade90116aa61a529e46214281112793",
     "src/pages/developmentPlanSaveHandler.ts": "6c3ab8c9a3f29264b2fa9ad4444465d01156c2590aaa139f2bbf1909db92efd8",
     "src/application/targetTeamEffectivePotentialConditions.ts": "4b1c64d3fd1b83a274eadf7be6468ee06911b2d4b44b2aa5eb47a1122ca7667b",
-    "src/decision/reviewedBangbooTeamOutcomes.ts": "9e4d33ab1472c19b7c68e0eb1d878df5753d890090d2840dcef447a52c000654",
+    "src/decision/reviewedBangbooTeamOutcomes.ts": "b02010c5e6f0b882c1a25a8e7ac005618c7723a042d73a2ff314fea62ec5272a",
     "src/gameDataPacks/currentReviewedTeamLoadoutReferences.ts": "da00c3c40dccf6f7728867353301d4e4fec6033ca1e5c7b18ac1241bbb283320",
-    "src/gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json": "29ca8987478220b0ff051a1726ff4c986254ad3a075028ad669d4b1ea3ed4111",
+    "src/gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json": "8deb6a6c7cefe215106d56891fa382e4602ac1a5d1191fdf1b66bea41ba0f5b6",
     "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "78f16710d5c8a07814aa311bf6a9aed050726e753ce1b9ca24f0e9b07adf697d"
   },
   "trainingFingerprint": "fnv1a-435522f9",

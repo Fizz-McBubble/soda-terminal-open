@@ -1,5 +1,102 @@
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
-import { reviewedBangbooTeamOutcomes } from '../decision/reviewedBangbooTeamOutcomes'
+import {
+  resolveBangbooTeamEvidenceLayer,
+  reviewedBangbooTeamOutcomes,
+} from '../decision/reviewedBangbooTeamOutcomes'
+
+function formatSignedPercent(value: number) {
+  if (Math.abs(value) < 0.05) return '0.0%'
+  return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`
+}
+
+function formatSignedRange(min: number, max: number) {
+  const low = formatSignedPercent(min)
+  const high = formatSignedPercent(max)
+  return low === high ? low : `${low}～${high}`
+}
+
+const PURPOSE_TYPICAL_REFERENCE_COPY: Record<BangbooUtilityPurpose, string> = {
+  attack_buff:
+    '同体系典型参考（攻击增益型）：已实算同类增益邦布全队收益稳定在约 +1.3%～+2.0% 且对出招轴敏感度低；本队未单独模拟，仅作体系参考。',
+  damage_bonus:
+    '同体系典型参考（增伤增益型）：全队增伤类邦布与出招时序弱耦合，收益随星级稳定放大；本队未单独模拟，仅作体系参考。',
+  bangboo_damage:
+    '同体系典型参考（直伤输出型）：在已实算直伤/阵营典型队中，邦布主动与连携直伤通常为整队贡献约 +1.5%～+4.5%，不干扰代理人循环；本队未单独模拟，仅作体系参考。',
+  daze: '同体系典型参考（辅助失衡型）：在已实算失衡典型队中，主要通过补充失衡值提前进入失衡窗口（正向典型区间约 +0.6%～+6.1%），具体表现受失衡轴对齐影响；本队未单独模拟。',
+  energy:
+    '同体系典型参考（回能辅助型）：核心价值在于补充普通能量、缓解强化特殊技循环缺口（对命破/装甲等非普通能量主轴无效）；本队未单独模拟，收益取决于队伍实际能量缺口。',
+  sustain:
+    '同体系典型参考（生存支援型）：已实算寻宝布样本整队伤害与空位接近（-0.01%～0%），核心价值为护盾/治疗容错而非直接抬高输出；本队未单独模拟。',
+  utility_general:
+    '同体系典型参考（通用功能型）：侧重功能性辅助与队伍条件适配，本队未单独双场模拟。',
+  anomaly:
+    '异常时序边界提示：异常积蓄类邦布高度依赖队伍异常占比与紊乱节奏，跨队波动大；本队未单独双场模拟前，仅按激活条件与技能基准参考，不套用其他队伍百分比。',
+}
+
+export function reviewedBangbooTeamEvidenceDisplay(input: {
+  memberIds: readonly string[] | undefined
+  bangbooId: string
+  stars: number
+  activationStatus?: 'active' | 'inactive' | 'unknown'
+  primaryPurpose?: BangbooUtilityPurpose
+  fallbackBasis?: string
+}): { evidenceBadge: string; lines: string[] } {
+  const { memberIds, bangbooId, stars, activationStatus, primaryPurpose, fallbackBasis } = input
+  const layer = resolveBangbooTeamEvidenceLayer({
+    memberIds,
+    bangbooId,
+    stars,
+    activationStatus,
+    primaryPurpose,
+  })
+  const baseLabel = fallbackBasis || '技能与阵容条件'
+
+  if (layer.kind === 'exact') {
+    return {
+      evidenceBadge: '同队双场对照',
+      lines: [
+        ...(layer.recommended
+          ? [
+              `推荐排序依据。两种敌方防御设定（${layer.recommended.fitBoundary}），${describeOutcome(layer.recommended.fields)}。`,
+            ]
+          : []),
+        `3.4 双场对照（${layer.primary.fitBoundary}）：${describeOutcome(layer.primary.fields)}${otherConditions(bangbooId)}。`,
+      ],
+    }
+  }
+
+  if (layer.kind === 'typical_diffusion') {
+    const evidenceBadge = fallbackBasis ? `${fallbackBasis} · 同体系典型参考` : '同体系典型参考'
+    if (layer.source === 'same_bangboo_archetype') {
+      return {
+        evidenceBadge,
+        lines: [
+          `同体系典型参考（基于 ${layer.sampleTeams} 支同星级已实算典型队）：双场对照参考区间约 ${formatSignedRange(layer.minDelta, layer.maxDelta)}，属于稳定型邦布的体系参考，非本队单独模拟值${otherConditions(bangbooId)}。`,
+        ],
+      }
+    }
+    return {
+      evidenceBadge,
+      lines: [PURPOSE_TYPICAL_REFERENCE_COPY[layer.primaryPurpose]],
+    }
+  }
+
+  if (layer.kind === 'anomaly_timing_boundary') {
+    const line =
+      layer.sampleTeams >= 2 && layer.minDelta !== null && layer.maxDelta !== null
+        ? `异常时序边界提示：该邦布在已实算的 ${layer.sampleTeams} 支队伍中跨度较大（${formatSignedRange(layer.minDelta, layer.maxDelta)}），异常积蓄既可能加速紊乱，也可能稀释主输出异常占比或打乱轴序；本队未单独模拟前，不直接套用其他队伍百分比。`
+        : PURPOSE_TYPICAL_REFERENCE_COPY.anomaly
+    return {
+      evidenceBadge: baseLabel,
+      lines: [line],
+    }
+  }
+
+  return {
+    evidenceBadge: baseLabel,
+    lines: [],
+  }
+}
 
 export function reviewedBangbooTeamComparison(
   memberIds: readonly string[] | undefined,
