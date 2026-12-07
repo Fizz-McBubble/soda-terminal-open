@@ -46,6 +46,46 @@ export function preparedBoxDefaultSystem(memberIds: readonly string[]) {
   return formation?.[1] == null ? undefined : templates[formation[1]]?.system
 }
 
+export type PreparedBoxDefaultFormationSummary = {
+  memberIds: readonly [string, string, string]
+  primary: string
+  system: string
+  score: number
+  orderGroup: number
+}
+
+/** Enumerate all admitted default formations already packed in the startup index. */
+export function listPreparedBoxDefaultFormations(): PreparedBoxDefaultFormationSummary[] {
+  const result: PreparedBoxDefaultFormationSummary[] = []
+  for (const row of prepared.formations) {
+    const key = row[0]
+    const templateIndex = row[1]
+    if (templateIndex == null) continue
+    const template = templates[templateIndex]
+    const primaryIndex = defaultPrimaries.get(key)
+    if (!template || !template.system || primaryIndex === undefined) continue
+    const c = key % agentCount
+    const rest = Math.floor(key / agentCount)
+    const b = rest % agentCount
+    const a = Math.floor(rest / agentCount)
+    const idA = prepared.agentIds[a]
+    const idB = prepared.agentIds[b]
+    const idC = prepared.agentIds[c]
+    const primary = prepared.agentIds[primaryIndex]
+    if (!idA || !idB || !idC || !primary) continue
+    const score = template.graduatedScore?.score ?? 0
+    const orderGroup = template.graduatedScore?.orderGroup ?? Number.MAX_SAFE_INTEGER
+    result.push({
+      memberIds: [idA, idB, idC],
+      primary,
+      system: template.system,
+      score,
+      orderGroup,
+    })
+  }
+  return result
+}
+
 /** O(1) lookup for precomputed activation-only Bangboo alternatives bound to the current catalog. */
 export function preparedBoxBangbooAlternatives(
   memberIds: readonly string[],

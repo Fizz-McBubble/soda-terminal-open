@@ -310,9 +310,20 @@ function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthority
   const intrinsicOrdered = allIntrinsicOrdered.filter(defaultRecommendation)
   // A display limit cannot prove that the account has no disjoint full portfolio.
   const portfolioOrdered = allIntrinsicOrdered.filter(portfolioEligible)
+  const portfolioObjective = input.preference.portfolioObjective ?? 'lexicographic'
+  const portfolioOptions =
+    portfolioObjective === 'balanced_max_min' || portfolioObjective === 'total_max_sum'
+      ? {
+          objective: portfolioObjective,
+          scoreOf: (item: (typeof portfolioOrdered)[number]) =>
+            item.systemRanking?.graduatedScore?.score ?? null,
+        }
+      : undefined
   const longTermSelection = resolveMemberDisjointPortfolio(
     portfolioOrdered,
     input.preference.teamCount,
+    50_000,
+    portfolioOptions,
   )
   const longTermSelected = longTermSelection.selected
   const longTermSelectedIds = new Set(
@@ -334,6 +345,8 @@ function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthority
   const currentSelection = resolveMemberDisjointPortfolio(
     accountPortfolioOrdered,
     input.preference.teamCount,
+    50_000,
+    portfolioOptions,
   )
   const currentSelected = currentSelection.selected
   const currentSelectedIds = new Set(

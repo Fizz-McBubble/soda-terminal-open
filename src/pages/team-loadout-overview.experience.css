@@ -240,20 +240,6 @@
 .f5v-box-team-rotation-summary p + p {
   margin-top: 4px;
 }
-
-.f5v-box-team-rotation-summary__more > summary {
-  width: fit-content;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.f5v-box-team-rotation-summary__more[open] > summary {
-  margin-bottom: 0.35rem;
-}
-
-.f5v-box-team-rotation-summary__source {
-  font-size: 0.88em;
-}
 .f5v-box-team-preview :is(ul, ol) {
   overflow-wrap: anywhere;
 }

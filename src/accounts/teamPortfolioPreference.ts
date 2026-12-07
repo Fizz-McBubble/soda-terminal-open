@@ -1,11 +1,14 @@
 import { getAccountPreference, saveAccountPreference } from './accountPreferenceRepository'
 import type { SodaDatabase } from '../db/databaseCore'
+import type { PortfolioOptimizationObjective } from '../decision/memberDisjointPortfolio'
 
 const preferenceKey = 'optimizer.team-portfolio-v1'
 
 export type TeamPortfolioPreference = {
   /** Number of saved/locked teams. Runtime feasibility is bounded by the available candidates. */
   teamCount: number
+  /** Multi-team selection objective; omitted defaults to backwards-compatible lexicographic order. */
+  portfolioObjective?: PortfolioOptimizationObjective
   templateIds: string[]
   favoriteAgentIds: string[]
   fixedAgentIds: string[]
@@ -38,6 +41,11 @@ export function normalizeTeamPortfolioPreference(value: unknown): TeamPortfolioP
         typeof entry[0] === 'string' && typeof entry[1] === 'string',
     ),
   )
+  const objective =
+    candidate.portfolioObjective === 'balanced_max_min' ||
+    candidate.portfolioObjective === 'total_max_sum'
+      ? candidate.portfolioObjective
+      : undefined
   return {
     teamCount:
       typeof candidate.teamCount === 'number' &&
@@ -45,6 +53,7 @@ export function normalizeTeamPortfolioPreference(value: unknown): TeamPortfolioP
       candidate.teamCount > 0
         ? candidate.teamCount
         : 1,
+    ...(objective ? { portfolioObjective: objective } : {}),
     templateIds: stringList(candidate.templateIds),
     favoriteAgentIds: stringList(candidate.favoriteAgentIds),
     fixedAgentIds: stringList(candidate.fixedAgentIds),

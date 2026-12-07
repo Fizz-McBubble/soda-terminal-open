@@ -19,17 +19,14 @@ function formatSignedRange(min: number, max: number) {
 }
 
 const PURPOSE_TYPICAL_REFERENCE_COPY: Record<BangbooUtilityPurpose, string> = {
-  attack_buff: '同体系典型参考（攻击增益型）：队友能吃到攻击加成时优先考虑。',
-  damage_bonus: '同体系典型参考（增伤增益型）：优先让增伤覆盖主要爆发。',
-  bangboo_damage: '同体系典型参考（直伤输出型）：主要通过主动技与连携补伤。',
-  daze: '同体系典型参考（辅助失衡型）：可补充失衡值，留意爆发能否跟上提前的失衡窗口。',
-  energy:
-    '同体系典型参考（回能辅助型）：核心价值在于补充普通能量、缓解强化特殊技循环缺口（对命破/装甲等非普通能量主轴无效）；本队未单独模拟，收益取决于队伍实际能量缺口。',
-  sustain: '同体系典型参考（生存支援型）：主要提供护盾或治疗，提升容错。',
-  utility_general:
-    '同体系典型参考（通用功能型）：侧重功能性辅助与队伍条件适配，本队未单独双场模拟。',
-  anomaly:
-    '异常时序边界提示：异常积蓄类邦布高度依赖队伍异常占比与紊乱节奏，跨队波动大；本队未单独双场模拟前，仅按激活条件与技能基准参考，不套用其他队伍百分比。',
+  attack_buff: '增益型参考：同类攻击增益邦布对整队提升稳定（约 +1.3%～+2.0%），对循环影响低。',
+  damage_bonus: '增益型参考：全队增伤收益稳定，随星级平滑提升。',
+  bangboo_damage: '直伤型参考：主动与连携直伤约贡献 +1.5%～+4.5%，不干扰代理人循环。',
+  daze: '失衡型参考：可补充失衡值，提前进入失衡窗口（留意爆发节奏对齐）。',
+  energy: '回能型参考：补充普通能量、缓解强化特殊技缺口（对非普通能量主轴无效）。',
+  sustain: '生存型参考：侧重护盾/治疗容错，对直接伤害提升极小。',
+  utility_general: '通用辅助参考：侧重功能性辅助与队伍条件适配。',
+  anomaly: '异常型提示：收益随队伍异常占比与紊乱节奏波动较大，建议按实战手感微调。',
 }
 
 const measuredTeamsBySystem = new Map<string, Map<string, Array<{ min: number; max: number }>>>()
@@ -68,24 +65,22 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
     activationStatus,
     primaryPurpose,
   })
-  const baseLabel = fallbackBasis || '技能与阵容条件'
+  const baseLabel = fallbackBasis || '机制匹配'
 
   if (layer.kind === 'exact') {
     return {
-      evidenceBadge: '同队双场对照',
+      evidenceBadge: '实测对照',
       lines: [
         ...(layer.recommended
-          ? [
-              `推荐排序依据。两种敌方防御设定（${layer.recommended.fitBoundary}），${describeOutcome(layer.recommended.fields)}。`,
-            ]
+          ? [`推荐参考（${layer.recommended.fitBoundary}）：${describeOutcome(layer.recommended.fields)}。`]
           : []),
-        `3.4 双场对照（${layer.primary.fitBoundary}）：${describeOutcome(layer.primary.fields)}${otherConditions(bangbooId)}。`,
+        `双场对照（${layer.primary.fitBoundary}）：${describeOutcome(layer.primary.fields)}${otherConditions(bangbooId)}。`,
       ],
     }
   }
 
   if (layer.kind === 'typical_diffusion') {
-    const evidenceBadge = fallbackBasis ? `${fallbackBasis} · 同体系典型参考` : '同体系典型参考'
+    const evidenceBadge = '体系参考'
     const synergyPrefix = layer.synergyNote ? `${layer.synergyNote}。` : ''
     const system = memberIds && preparedBoxDefaultSystem(memberIds)
     const teams = system && measuredTeamsBySystem.get(system)?.get([bangbooId, stars].join('|'))
@@ -96,9 +91,22 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
         return {
           evidenceBadge,
           lines: [
-            `${synergyPrefix}同体系典型参考（基于 ${teams.length} 支同星级已实算典型队）：约 ${formatSignedRange(min, max)}，供同体系选型参考。`,
+            `${synergyPrefix}同体系实测参考（${teams.length} 支同星级队）：约 ${formatSignedRange(min, max)}${otherConditions(bangbooId)}。`,
           ],
         }
+      }
+    }
+    if (
+      layer.source === 'purpose_archetype' &&
+      layer.primaryPurpose === 'bangboo_damage' &&
+      layer.analyticalRange
+    ) {
+      const { minPct, maxPct } = layer.analyticalRange
+      return {
+        evidenceBadge,
+        lines: [
+          `${synergyPrefix}60 级面板直伤贡献概算约 ${formatSignedRange(minPct, maxPct)}，不干扰代理人循环。`,
+        ],
       }
     }
     const purpose = layer.primaryPurpose ?? primaryPurpose
@@ -112,7 +120,7 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
     const synergyPrefix = layer.synergyNote ? `${layer.synergyNote}。` : ''
     const line =
       layer.sampleTeams >= 2 && layer.minDelta !== null && layer.maxDelta !== null
-        ? `${synergyPrefix}异常时序边界提示：该邦布在已实算的 ${layer.sampleTeams} 支队伍中跨度较大（${formatSignedRange(layer.minDelta, layer.maxDelta)}），异常积蓄既可能加速紊乱，也可能稀释主输出异常占比或打乱轴序；本队未单独模拟前，不直接套用其他队伍百分比。`
+        ? `${synergyPrefix}异常类邦布跨队波动较大（已测区间 ${formatSignedRange(layer.minDelta, layer.maxDelta)}），请结合队伍异常节奏选用。`
         : `${synergyPrefix}${PURPOSE_TYPICAL_REFERENCE_COPY.anomaly}`
     return {
       evidenceBadge: baseLabel,

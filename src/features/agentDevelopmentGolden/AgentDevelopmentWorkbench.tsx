@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
 import { DevelopmentDiscGuide } from './DevelopmentDiscGuide'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
@@ -8,7 +9,6 @@ import { specialtyIconIds } from './agentDevelopmentWorkbenchPresentation'
 import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData, JourneyScenario } from './types'
 import { DecisionLoadoutSection } from './DecisionLoadoutSection'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
-import { SelectMenu } from '../../components/assets/r6/SelectMenu'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import {
   bangbooBaseSkillLevelForStars,
@@ -134,48 +134,74 @@ export function Workbench({
           )}
           <div className="loadout-recommendation-grid" data-motion-scheme-content>
             {teamDiscDirections.length > 0 ? (
-              <div className="disc-guide__choices">
-                <SelectMenu
-                  label="配队配装方案"
-                  disabled={teamOpening}
-                  value={selectedTeamDirection?.id ?? ''}
-                  options={[
-                    { value: '', label: '通用配装' },
-                    ...teamDiscDirections.map(({ id, label }) => ({ value: id, label })),
-                  ]}
-                  onChange={(id) => {
-                    setSelectedTeamDirectionId(id)
-                    setTeamFeedback('')
-                  }}
-                />
-                {selectedTeamDirection?.sourceUrl ? (
-                  <a href={selectedTeamDirection.sourceUrl} target="_blank" rel="noreferrer">
-                    配队配装来源
-                  </a>
-                ) : null}
-                {selectedTeamDirection?.owned && onOpenTeamDirection ? (
-                  <button
-                    className="button button--secondary"
-                    type="button"
-                    onClick={openTeam}
-                    disabled={teamOpening}
+              <div className="workbench-disc-directions">
+                <div className="workbench-disc-directions__row">
+                  <div
+                    className="workbench-disc-directions__choices"
+                    role="group"
+                    aria-label="配队配装方案"
                   >
-                    {teamOpening ? '正在读取队伍…' : '按此阵容搭配仓库'}
-                  </button>
-                ) : selectedTeamDirection && !selectedTeamDirection.owned ? (
-                  <span>集齐三名代理人后可按此阵容配装。</span>
+                    <button
+                      type="button"
+                      className="workbench-disc-directions__choice"
+                      aria-pressed={!selectedTeamDirection}
+                      disabled={teamOpening}
+                      onClick={() => {
+                        setSelectedTeamDirectionId('')
+                        setTeamFeedback('')
+                      }}
+                    >
+                      通用配装
+                    </button>
+                    {teamDiscDirections.map(({ id, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="workbench-disc-directions__choice"
+                        aria-pressed={selectedTeamDirection?.id === id}
+                        disabled={teamOpening}
+                        onClick={() => {
+                          setSelectedTeamDirectionId(id)
+                          setTeamFeedback('')
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {selectedTeamDirection?.owned && onOpenTeamDirection ? (
+                    <button
+                      className="workbench-disc-directions__action"
+                      type="button"
+                      onClick={openTeam}
+                      disabled={teamOpening}
+                    >
+                      {teamOpening ? '正在读取队伍…' : '按此阵容搭配仓库'}
+                    </button>
+                  ) : null}
+                </div>
+                {selectedTeamDirection && (!selectedTeamDirection.owned || teamFeedback || selectedTeamDirection.engines?.length) ? (
+                  <div className="workbench-disc-directions__meta">
+                    {selectedTeamDirection.engines?.length ? (
+                      <span className="workbench-disc-directions__engines" aria-label="该阵容音擎推荐">
+                        <strong>音擎推荐</strong>
+                        {selectedTeamDirection.engines
+                          .map(({ name, reviewed }) => (reviewed ? `${name}（同队实装）` : name))
+                          .join(' · ')}
+                      </span>
+                    ) : null}
+                    {!selectedTeamDirection.owned ? (
+                      <span className="workbench-disc-directions__hint">
+                        集齐三名代理人后可按此阵容搭配仓库。
+                      </span>
+                    ) : null}
+                    {teamFeedback ? (
+                      <span className="workbench-disc-directions__hint" role="status">
+                        {teamFeedback}
+                      </span>
+                    ) : null}
+                  </div>
                 ) : null}
-                {teamFeedback ? <span role="status">{teamFeedback}</span> : null}
-              </div>
-            ) : null}
-            {selectedTeamDirection?.engines?.length ? (
-              <div className="disc-guide__choices" aria-label="该阵容音擎推荐">
-                <strong>音擎推荐</strong>
-                <span>
-                  {selectedTeamDirection.engines
-                    .map(({ name, reviewed }) => (reviewed ? `${name}（同队实装）` : name))
-                    .join(' · ')}
-                </span>
               </div>
             ) : null}
             <DevelopmentDiscGuide
@@ -199,7 +225,18 @@ export function Workbench({
           </div>
           {subject.graduation.teams.length > 0 && (
             <details className="workbench-team-guidance">
-              <summary>配队建议</summary>
+              <summary className="workbench-team-guidance__summary">
+                <span className="workbench-team-guidance__title">配队建议</span>
+                <span className="workbench-team-guidance__meta">
+                  {subject.graduation.teams.length} 支参考配队
+                </span>
+                <ChevronDown
+                  className="workbench-team-guidance__chevron"
+                  size={16}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </summary>
               <ul className="loadout-team-options" aria-label="配队建议">
                 {subject.graduation.teams.map((team) => {
                   const bangboo = team.visuals.find((entry) => entry.entityType === 'bangboo')
@@ -207,7 +244,7 @@ export function Workbench({
                     ? bangbooReferenceStars(bangbooRarityById.get(bangboo.entityId))
                     : null
                   return (
-                    <li key={team.label}>
+                    <li key={team.label} className="workbench-team-guidance__item">
                       <div className="recommendation-square-group">
                         {team.visuals
                           .filter((visual) => visual.entityType === 'agent')
@@ -223,7 +260,7 @@ export function Workbench({
                             />
                           ))}
                       </div>
-                      <div>
+                      <div className="workbench-team-guidance__body">
                         <strong>{team.members}</strong>
                         {bangboo && stars !== null ? (
                           <p>

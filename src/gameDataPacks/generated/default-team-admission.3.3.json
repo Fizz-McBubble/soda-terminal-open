@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-1eb79f6c",
+  "catalog": "fnv1a-56aa8d77",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "e4fd009b666310fce365dd6b1780f8dd37634bfd0f37748497fe44db8620910f",
-    "current31-team-intrinsic-index.v1.json": "68afb70ff349f99921bdf5262fcc5b717f7d88d7a0f565112a2efacf8ec835eb",
+    "generic-team-ranking.v1.json": "d3576ce4dbfdbd9413ee594507618a4fba7de888b8630aed45de8c93bac810c3",
+    "current31-team-intrinsic-index.v1.json": "baf2964926e86b146981533456cc0704e51fb8c3938314e4ec2afc3c8b4010f2",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -404,7 +404,21 @@
     "reviewed-operation-e2fc0052d44e3459a8a37846b58f01faaf73d7ff345531cd710e084b174650b7.json": "3a6b79073a245d1de202db9214c30568d7272a5103af7120c122bf20adb94751",
     "reviewed-operation-2b739a2de16d2001aaec04f4c067651c40b11a443da9d4d6f3d569f4411b9c14.json": "0755951b5e7fe931052e8a2da1a8724cce0d24bd20afd43032d4fb564da00794",
     "reviewed-operation-0a3e3eb19cb9b96028e4cc75867b07b858e5acffe845521d6148018186538d87.json": "5b7be869a57de8856b2b4b0e37ce2e51b943e5b0abf3090508c18505be3116bc",
-    "reviewed-operation-e373cd84b7d436c632d2dc1b1a5b90e331fb572c8e0e4806848e63bcca0764a5.json": "22c1064deb9e3079f0505c9e38e4cfbacef4b98bab0b30cad5994f9b94fc668b"
+    "reviewed-operation-e373cd84b7d436c632d2dc1b1a5b90e331fb572c8e0e4806848e63bcca0764a5.json": "22c1064deb9e3079f0505c9e38e4cfbacef4b98bab0b30cad5994f9b94fc668b",
+    "reviewed-operation-b9352c866f1df7c1643daf27d183cf81342e9dc2702a60d7e9a0637b1f0f2aa3.json": "7fff8db3ebb4a647ed24ff07ce1556a4f4292ef4fb532efa26704652346812da",
+    "reviewed-operation-3546d968427f5dcd5205c5688f7a0ebfd49b39e4e92bb20d012dc62570e90d45.json": "7cd9c31f00351e19b596ae183cfbab39eca71cf09b6a37af188239d24a315895",
+    "reviewed-operation-5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba.json": "78b7b3fe583ab367509f642bf85bf33dffd57176c97a0de7454e9a9879866d8b",
+    "reviewed-operation-f210be9e06512e3211a365f953bf381dd156afd7091322867dc42bba205b1651.json": "39f85e3d224055bfca396819f89a5b9e9afb0bb95f632dce3b4c90b4522cc5b5",
+    "reviewed-operation-bb4d86fd76702cc6317d7320abfe1f67742a7939bb3bb51890f41536149fdab3.json": "61a4eefcf4a16dca40c6f704258836c5fbf4b83572a800b7aea65bbb29deb62f",
+    "reviewed-operation-4f8f516f8559f43d159dc2a78fe35e0f246c2046f7101e238e581aa7b1d59ee9.json": "e3d0e2e85f860e08c9b0f5ac0b7ea9f092ff91412a61ef7be6261e137fc3f8fe",
+    "reviewed-operation-def305d080c42b28a01f643388ff45c7ebbd24ae1953992bce96798ffc2b6fc0.json": "8191e5ab754bc4fb2459335c823323e5991b834af4986f7d26fb10f7c9f324b4",
+    "reviewed-operation-72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e.json": "beea77bf3fc6b6357ba0a81308c305b052d442c5b841b00dc7f7df991c8ad8c8",
+    "reviewed-operation-2903c663fa8b2f9014d674c2d82bf456b17e6bb77c33d83d9a87fd82fe6d4939.json": "834ebbbae9c396422b4ba8b8d49c0289780990fb80b12b80faadfdc0e382c56b",
+    "reviewed-operation-2f08f20ae6503355ef985c74f397597eb51a20fbc920dc34476fa9726e164e37.json": "09b2ad86cb618c5f64899802690239bd5e8c0f34cf29a28e6881882c5ac0d3bb",
+    "reviewed-operation-a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e.json": "0f726bb379e989a0671969ebe968144a0a3c4b7c5fa5113c7b660a4b4fc94ac4",
+    "reviewed-operation-8d53470d82cfa5b8ab1a3b692d8bf16d519d20b66745066729f08d156f2960d2.json": "e7bc273cdb0dddc3da52a0680065df3d149834bdd92de5617fd86c82b8bf9754",
+    "reviewed-operation-356a76f576a5ce2068b20826884881c882cc2bdf94ff8662d4870cd4f1f94bc6.json": "0b6da657ffa54c27b134353b50c7f4ff52f86db8f3acf83230121c1772142f62",
+    "reviewed-operation-4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0.json": "4e81b3736f244aa6c783af5b979f1dd71337216e8577ee8702e289875a29712b"
   },
   "rows": [
     [
@@ -10766,6 +10780,104 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:b9352c866f1df7c1643daf27d183cf81342e9dc2702a60d7e9a0637b1f0f2aa3"
+      ]
+    ],
+    [
+      "agent-robin|agent-sunbringer|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:3546d968427f5dcd5205c5688f7a0ebfd49b39e4e92bb20d012dc62570e90d45"
+      ]
+    ],
+    [
+      "agent-astra|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba"
+      ]
+    ],
+    [
+      "agent-robin|agent-sunbringer|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:f210be9e06512e3211a365f953bf381dd156afd7091322867dc42bba205b1651"
+      ]
+    ],
+    [
+      "agent-lycaon|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:bb4d86fd76702cc6317d7320abfe1f67742a7939bb3bb51890f41536149fdab3"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-sunbringer|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:4f8f516f8559f43d159dc2a78fe35e0f246c2046f7101e238e581aa7b1d59ee9"
+      ]
+    ],
+    [
+      "agent-astra|agent-dialyn|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:def305d080c42b28a01f643388ff45c7ebbd24ae1953992bce96798ffc2b6fc0"
+      ]
+    ],
+    [
+      "agent-dialyn|agent-sunbringer|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e"
+      ]
+    ],
+    [
+      "agent-norma|agent-sunbringer|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:2903c663fa8b2f9014d674c2d82bf456b17e6bb77c33d83d9a87fd82fe6d4939"
+      ]
+    ],
+    [
+      "agent-astra|agent-norma|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:2f08f20ae6503355ef985c74f397597eb51a20fbc920dc34476fa9726e164e37"
+      ]
+    ],
+    [
+      "agent-norma|agent-sunbringer|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e"
+      ]
+    ],
+    [
+      "agent-astra|agent-ju-fufu|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:8d53470d82cfa5b8ab1a3b692d8bf16d519d20b66745066729f08d156f2960d2"
+      ]
+    ],
+    [
+      "agent-ju-fufu|agent-sunbringer|agent-sunna",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:356a76f576a5ce2068b20826884881c882cc2bdf94ff8662d4870cd4f1f94bc6"
+      ]
+    ],
+    [
+      "agent-norma|agent-rina|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0"
       ]
     ]
   ]

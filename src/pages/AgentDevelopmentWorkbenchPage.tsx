@@ -32,8 +32,6 @@ import {
 } from '../application/publicDevelopmentWorkbenchRoute'
 import { developmentPanelDiscFingerprint } from '../application/publicDevelopmentComparisonPanels'
 import { createAgentDevelopmentWorkbenchData } from './createAgentDevelopmentWorkbenchData'
-import { DevelopmentDiscCard } from '../features/agentDevelopmentGolden/DevelopmentDiscCard'
-import { developmentRecordedDiscFacts } from './agentDevelopmentPublicDisplay'
 import { AgentDevelopmentWorkbenchView } from './AgentDevelopmentWorkbenchView'
 import {
   developmentAnalysisRecoveryDisplay,
@@ -422,29 +420,6 @@ export function AgentDevelopmentWorkbenchPage() {
           }}
         />
       )
-    if (
-      facts.request?.input.warehouse.accountId === account.id &&
-      facts.request.selection.agentId === agentId &&
-      !requestedPlanId &&
-      !savedAgentBuild &&
-      !hasComparablePlan &&
-      currentDiscs.length > 0
-    ) {
-      const recorded = developmentRecordedDiscFacts(agentId, currentDiscs).sort(
-        (a, b) => a.slot - b.slot,
-      )
-      return (
-        <section className="disc-section disc-section--workbench decision-loadout-result is-actual">
-          <h1>{catalog.playerName} · 当前装备</h1>
-          <p role="status">正在整理当前养成资料…</p>
-          <div className="disc-grid decision-loadout-result__grid">
-            {recorded.map((disc) => (
-              <DevelopmentDiscCard key={disc.slot} disc={disc} showGrade={false} />
-            ))}
-          </div>
-        </section>
-      )
-    }
     return <AppLoadingState heading="代理人养成" title="正在整理当前养成资料…" compact />
   }
   if (personalRouteKey && personalRouteFailure === personalRouteKey)

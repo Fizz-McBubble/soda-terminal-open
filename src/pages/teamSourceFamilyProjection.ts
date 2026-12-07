@@ -6,6 +6,7 @@ import {
 import { agentCatalog } from '../assault/catalogData'
 import { getCurrentAgentDecisionMechanicContract } from '../calculation/currentAgentDecisionMechanicContracts'
 import {
+  listPreparedBoxDefaultFormations,
   preparedBoxDefaultPrimary,
   preparedBoxDefaultSystem,
 } from '../decision/preparedBoxFormationRanking'
@@ -113,14 +114,19 @@ const reviewedSlotOverrides = [
   {
     familyId: 'core-sunbringer-robin',
     coreAgentIds: ['agent-sunbringer', 'agent-robin'],
-    // 国服 3.4 同核心替位。丽娜保留独立的穿透配装和爆发手法。
+    // 国服 3.4 同核心替位（含 2026-12-07 双场实算扩面 5 队）。丽娜保留独立的穿透配装和爆发手法。
     replacements: [
       'agent-norma',
       'agent-ju-fufu',
       'agent-trigger',
+      'agent-yuzuha',
       'agent-roxy',
       'agent-rina',
+      'agent-astra',
+      'agent-dialyn',
+      'agent-sunna',
       'agent-koleda',
+      'agent-lycaon',
     ],
   },
 ]
@@ -295,6 +301,142 @@ function indexSourceFamilies() {
 }
 
 let sourceFamilies: ReturnType<typeof indexSourceFamilies> | undefined
+let carryAnchoredFamilies: Map<string, { familyId: string; coreAgentIds: string[] }> | undefined
+
+/**
+ * Primary-carry-anchored presentation aggregation for admitted trios not already
+ * claimed by a reviewed/source 2-agent core. Presentation grouping only — never
+ * inherits ratings, bands, or Bangboo choices.
+ */
+function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { familyId: string; coreAgentIds: string[] }>) {
+  const result = new Map<string, { familyId: string; coreAgentIds: string[] }>()
+  type Entry = {
+    key: string
+    memberIds: readonly [string, string, string]
+    primary: string
+    system: string
+    score: number
+    orderGroup: number
+  }
+  const existingCoreByScope = new Map<string, { familyId: string; coreAgentIds: string[] }>()
+  for (const formation of listPreparedBoxDefaultFormations()) {
+    const key = keyOf(formation.memberIds)
+    const source = existingSourceFamilies.get(key)
+    if (source && source.coreAgentIds.length === 2 && source.coreAgentIds.includes(formation.primary)) {
+      const scopeKey = `${keyOf(source.coreAgentIds)}:${formation.primary}:${formation.system}`
+      existingCoreByScope.set(scopeKey, source)
+    }
+  }
+  const buckets = new Map<string, Entry[]>()
+  for (const formation of listPreparedBoxDefaultFormations()) {
+    const key = keyOf(formation.memberIds)
+    if (pinnedFamily(formation.memberIds).status === 'aggregated') continue
+    if (existingSourceFamilies.has(key)) continue
+    const bucketKey = `${formation.primary}:${formation.system}`
+    const list = buckets.get(bucketKey) ?? []
+    list.push({ ...formation, key })
+    buckets.set(bucketKey, list)
+  }
+
+  for (const [bucketKey, entries] of buckets) {
+    if (entries.length < 2) {
+      const only = entries[0]
+      if (only) {
+        for (const memberId of only.memberIds) {
+          if (memberId === only.primary) continue
+          const existing = existingCoreByScope.get(
+            `${keyOf([only.primary, memberId])}:${only.primary}:${only.system}`,
+          )
+          if (existing) {
+            result.set(only.key, existing)
+            break
+          }
+        }
+      }
+      continue
+    }
+    entries.sort(
+      (left, right) =>
+        left.orderGroup - right.orderGroup ||
+        right.score - left.score ||
+        left.key.localeCompare(right.key),
+    )
+    const remaining = new Map(entries.map((entry) => [entry.key, entry]))
+
+    // First attach any ungrouped trio whose (primary, partner, system) already has a Layer-2 core.
+    for (const entry of [...remaining.values()]) {
+      const matches = entry.memberIds
+        .filter((memberId) => memberId !== entry.primary)
+        .map((partner) =>
+          existingCoreByScope.get(
+            `${keyOf([entry.primary, partner])}:${entry.primary}:${entry.system}`,
+          ),
+        )
+        .filter((match): match is { familyId: string; coreAgentIds: string[] } => Boolean(match))
+      if (matches.length === 1) {
+        result.set(entry.key, matches[0]!)
+        remaining.delete(entry.key)
+      }
+    }
+
+    // Phase 1: Greedy primary-carry + core-partner 2-agent cores so cards stay
+    // compact 1-slot substitutions anchored on the primary carry's strongest duo.
+    while (remaining.size >= 2) {
+      const partnerStats = new Map<
+        string,
+        { partner: string; keys: string[]; bestOrderGroup: number; bestScore: number }
+      >()
+      for (const entry of remaining.values()) {
+        for (const memberId of entry.memberIds) {
+          if (memberId === entry.primary) continue
+          const stat = partnerStats.get(memberId) ?? {
+            partner: memberId,
+            keys: [],
+            bestOrderGroup: Number.MAX_SAFE_INTEGER,
+            bestScore: -1,
+          }
+          stat.keys.push(entry.key)
+          if (entry.orderGroup < stat.bestOrderGroup) stat.bestOrderGroup = entry.orderGroup
+          if (entry.score > stat.bestScore) stat.bestScore = entry.score
+          partnerStats.set(memberId, stat)
+        }
+      }
+      const viable = [...partnerStats.values()].filter((stat) => stat.keys.length >= 2)
+      if (!viable.length) break
+      viable.sort(
+        (left, right) =>
+          left.bestOrderGroup - right.bestOrderGroup ||
+          right.keys.length - left.keys.length ||
+          right.bestScore - left.bestScore ||
+          left.partner.localeCompare(right.partner),
+      )
+      const chosen = viable[0]!
+      const primary = remaining.get(chosen.keys[0]!)!.primary
+      const system = remaining.get(chosen.keys[0]!)!.system
+      const existing = existingCoreByScope.get(
+        `${keyOf([primary, chosen.partner])}:${primary}:${system}`,
+      )
+      const coreAgentIds = existing?.coreAgentIds ?? [primary, chosen.partner]
+      const familyId = existing?.familyId ?? `carry-pair:${primary}|${chosen.partner}:${system}`
+      for (const key of chosen.keys) {
+        result.set(key, { familyId, coreAgentIds })
+        remaining.delete(key)
+      }
+    }
+
+    // Phase 2: Group any remaining multi-variant trios for the same (primary, system)
+    // under the primary carry core.
+    if (remaining.size >= 2) {
+      const accepted = [...remaining.values()]
+      const primary = accepted[0]!.primary
+      const familyId = `carry-core:${bucketKey}`
+      for (const entry of accepted) {
+        result.set(entry.key, { familyId, coreAgentIds: [primary] })
+      }
+    }
+  }
+  return result
+}
 
 export function resolveTeamPresentationFamily(
   memberIds: Trio,
@@ -302,6 +444,10 @@ export function resolveTeamPresentationFamily(
   const known = pinnedFamily(memberIds)
   if (known.status === 'aggregated') return known
   sourceFamilies ??= indexSourceFamilies()
-  const source = sourceFamilies.get(keyOf(memberIds))
-  return source ? { ...source, status: 'aggregated' as const } : known
+  const key = keyOf(memberIds)
+  const source = sourceFamilies.get(key)
+  if (source) return { ...source, status: 'aggregated' as const }
+  carryAnchoredFamilies ??= indexCarryAnchoredFamilies(sourceFamilies)
+  const carryAnchored = carryAnchoredFamilies.get(key)
+  return carryAnchored ? { ...carryAnchored, status: 'aggregated' as const } : known
 }

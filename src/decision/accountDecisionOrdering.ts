@@ -5,7 +5,10 @@ import type {
   TeamRatingResult,
   CultivationPriorityResult,
 } from './teamDecisionAuthority'
-import { solveMemberDisjointPortfolio } from './memberDisjointPortfolio'
+import {
+  solveMemberDisjointPortfolio,
+  type SolveMemberDisjointPortfolioOptions,
+} from './memberDisjointPortfolio'
 import { boxGuidePreferenceFacts } from './boxGuidePreferenceFacts'
 import { resolveSourcePreferenceOrder } from './sourcePreferenceOrder'
 import { resolveReviewedCurrentTeamPreferences } from './reviewedTeamAnalysis'
@@ -196,8 +199,13 @@ export function hasOverlap(left: readonly string[], right: readonly string[]) {
 /** Preserve the public result contract and the caller's distinct objective. */
 export function resolveMemberDisjointPortfolio<
   T extends { candidate: RankedFormation; memberIds: readonly string[] },
->(ordered: readonly T[], teamCount: number, searchBudget = 50_000) {
-  return solveMemberDisjointPortfolio(ordered, teamCount, searchBudget)
+>(
+  ordered: readonly T[],
+  teamCount: number,
+  searchBudget = 50_000,
+  options?: SolveMemberDisjointPortfolioOptions<T>,
+) {
+  return solveMemberDisjointPortfolio(ordered, teamCount, searchBudget, options)
 }
 
 export function selectMemberDisjointPortfolio<
