@@ -65,6 +65,8 @@ const discTextReplacements: readonly [string, string][] = [
   ['补异常精通，按完整面板和副词条取舍', '补异常精通'],
   ['补攻击，按完整面板和副词条取舍', '补攻击'],
   ['按队伍和词条比较', ''],
+  ['仅作配装参考', ''],
+  ['同队实装', '推荐搭配'],
   ['历史攻略参考', '可选方向'],
 ]
 const playerGuideText = (value: string) => {
@@ -297,16 +299,32 @@ export function DevelopmentDiscGuide({
     commonCondition: string,
   ) => {
     const priorityLabel = optionPriorityLabel(set)
+    const isTrivialSecondaryNote = (text: string) =>
+      /^(?:可选副套|可选方向|备选副套|补攻击|补异常精通)[。.]?$/u.test(text)
     const explanation = informativeExplanation(set.recommendationExplanation)
-    const uniqueExplanation = explanation === commonExplanation ? '' : explanation
-    const priorityExplanation = set.twoPiecePriority
+    const uniqueExplanation =
+      explanation === commonExplanation || isTrivialSecondaryNote(explanation) ? '' : explanation
+    const rawPriorityExplanation = set.twoPiecePriority
       ? playerDiscPriorityText(set.twoPiecePriority.reason)
       : ''
+    const priorityExplanation =
+      !rawPriorityExplanation ||
+      rawPriorityExplanation === uniqueExplanation ||
+      isTrivialSecondaryNote(rawPriorityExplanation)
+        ? ''
+        : rawPriorityExplanation
     const condition =
       set.recommendationConditionHint !== commonCondition && set.recommendationConditionHint
         ? localizeDiscTerms(set.recommendationConditionHint)
         : ''
-    const hasDetail = Boolean(uniqueExplanation || priorityExplanation)
+    const detailNotes = [uniqueExplanation, priorityExplanation].filter(Boolean)
+    const inlineNote =
+      detailNotes.length === 1 &&
+      detailNotes[0]!.length <= 24 &&
+      !/[；;]/u.test(detailNotes[0]!)
+        ? detailNotes[0]!
+        : ''
+    const popoverNotes = inlineNote ? [] : detailNotes
     return (
       <li
         className="disc-guide__secondary-card"
@@ -338,22 +356,22 @@ export function DevelopmentDiscGuide({
               <EffectDescription text={set.twoPiece.effect.replace(/[。.]\s*$/, '')} />
             </p>
           ) : null}
+          {inlineNote ? (
+            <p className="disc-guide__secondary-note">
+              <EffectDescription text={inlineNote} />
+            </p>
+          ) : null}
         </div>
-        {hasDetail ? (
+        {popoverNotes.length > 0 ? (
           <ExplanationPopover
             label="搭配说明"
             title={`${set.fourPiece.name} 4件 + ${set.twoPiece.name} 2件`}
           >
-            {uniqueExplanation ? (
-              <p>
-                <EffectDescription text={uniqueExplanation} />
+            {popoverNotes.map((note) => (
+              <p key={note}>
+                <EffectDescription text={note} />
               </p>
-            ) : null}
-            {priorityExplanation ? (
-              <p>
-                <EffectDescription text={priorityExplanation} />
-              </p>
-            ) : null}
+            ))}
           </ExplanationPopover>
         ) : null}
       </li>

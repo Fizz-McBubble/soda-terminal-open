@@ -16,7 +16,7 @@ export function DiscWorkspaceModeSwitch({
         onFocus={() => preloadPlayerRoute('/assets/discs')}
         onClick={() => onNavigate('/assets/discs')}
       >
-        库存
+        驱动盘库存
       </button>
       <button
         type="button"
@@ -25,7 +25,7 @@ export function DiscWorkspaceModeSwitch({
         onFocus={() => preloadPlayerRoute('/warehouse/discs')}
         onClick={() => onNavigate('/warehouse/discs')}
       >
-        分析
+        留存分析
       </button>
     </nav>
   )

@@ -9,7 +9,6 @@ export function PlanEditorSavedTeamHeader({
   back,
   name,
   teamRatingLabel,
-  discChoice,
   deleteAction,
   standardReferenceControl,
   onReviewSavedRating,
@@ -20,7 +19,6 @@ export function PlanEditorSavedTeamHeader({
   back: string
   name: string
   teamRatingLabel: string | undefined
-  discChoice?: string
   deleteAction: ReactNode
   onReviewSavedRating?: () => void
   standardReferenceControl?: ReactNode
@@ -36,7 +34,6 @@ export function PlanEditorSavedTeamHeader({
       />
       <div className="optimizer-plan__team-actions">
         {standardReferenceControl}
-        {discChoice ? <span className="optimizer-plan__execution-state">{discChoice}</span> : null}
         {onReviewSavedRating ? (
           <button type="button" className="button button--secondary" onClick={onReviewSavedRating}>
             读取当前评分

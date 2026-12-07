@@ -64,7 +64,7 @@ export const navigationGroups: NavigationGroup[] = [
 
 export const quickActions = [
   { label: '扫描与导入', path: '/system/scanner', icon: ScanLine, tone: 'cyan' },
-  { label: '查看仓库', path: '/warehouse/discs', icon: Archive, tone: 'orange' },
+  { label: '驱动盘分析', path: '/warehouse/discs', icon: Archive, tone: 'orange' },
 ] as const
 
 export const mobileNavigation = [

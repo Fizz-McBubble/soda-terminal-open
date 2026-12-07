@@ -134,9 +134,7 @@ export function TeamLoadoutOverview({
                 favoriteLabel: matches.length
                   ? `包含收藏：${matches.map(getAgentName).join('、')}`
                   : null,
-                favoriteReason: matches.length
-                  ? '收藏不改变队伍评级，也不要求每队都包含收藏角色。'
-                  : null,
+                favoriteReason: null,
               }
             }),
           })),
@@ -458,7 +456,7 @@ export function TeamLoadoutOverview({
 
   if (!families.length && !completionOnlyGroups.length) {
     const blocker = answer.blockers.find((text) => text !== answer.summary)
-    const summary = coverage.available ? answer.summary : '当前版本暂无可用的队伍建议。'
+    const summary = coverage.available ? answer.summary : '资料待补齐。'
     const description = [
       ...new Set(
         [

@@ -194,6 +194,12 @@
   font-size: var(--soda-type-meta);
   line-height: 1.45;
 }
+.f5v-shell .workbench--single-page .disc-guide .disc-guide__secondary-note {
+  margin: 2px 0 0;
+  color: var(--soda-text-3);
+  font-size: var(--soda-type-meta);
+  line-height: 1.4;
+}
 .f5v-shell
   .workbench--single-page
   .disc-guide

@@ -32,7 +32,6 @@ export function TeamDeploymentControl({
           {recommended.handoffReasons.map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
-          <p>首发可根据敌人和开场操作调整。</p>
         </ExplanationPopover>
       ) : null}
       {onChange ? (

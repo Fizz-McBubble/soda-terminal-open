@@ -176,7 +176,7 @@ export function Workbench({
                       onClick={openTeam}
                       disabled={teamOpening}
                     >
-                      {teamOpening ? '正在读取队伍…' : '按此阵容搭配仓库'}
+                      {teamOpening ? '正在读取队伍…' : '去队伍配装'}
                     </button>
                   ) : null}
                 </div>
@@ -185,14 +185,12 @@ export function Workbench({
                     {selectedTeamDirection.engines?.length ? (
                       <span className="workbench-disc-directions__engines" aria-label="该阵容音擎推荐">
                         <strong>音擎推荐</strong>
-                        {selectedTeamDirection.engines
-                          .map(({ name, reviewed }) => (reviewed ? `${name}（同队实装）` : name))
-                          .join(' · ')}
+                        {selectedTeamDirection.engines.map(({ name }) => name).join(' · ')}
                       </span>
                     ) : null}
                     {!selectedTeamDirection.owned ? (
                       <span className="workbench-disc-directions__hint">
-                        集齐三名代理人后可按此阵容搭配仓库。
+                        拥有全部三名成员后可直接去队伍配装。
                       </span>
                     ) : null}
                     {teamFeedback ? (

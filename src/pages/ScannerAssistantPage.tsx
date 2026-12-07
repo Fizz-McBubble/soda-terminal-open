@@ -941,7 +941,7 @@ function HydratedScannerAssistantPage({
                     </div>
                   </div>
                 </section>
-                <AssetCaptureMethodsNotice />
+                {!methodActive ? <AssetCaptureMethodsNotice /> : null}
               </JsonFileDropTarget>
             }
           />

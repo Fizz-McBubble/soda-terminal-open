@@ -1,4 +1,3 @@
-import { assetQuickReadRelease } from '../assetQuickRead/distribution'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { ToolBlockGuidance } from '../components/ToolBlockGuidance'
 import './scanner-guide.css'
@@ -18,31 +17,22 @@ export function AssetQuickReadGuide() {
         <div>
           <dt>首次使用</dt>
           <dd>
-            当前适配 Windows
-            本机游戏。下载并安装资产快读，返回本页连接。填写游戏目录；不确定路径时，使用输入框旁的“如何查找”。
-            {assetQuickReadRelease.version === '1.2.0' &&
-              assetQuickReadRelease.bridgeVersion === '1.1.0' &&
-              ` 当前公开安装包（${assetQuickReadRelease.version} / Bridge ${assetQuickReadRelease.bridgeVersion}）支持国服 3.2。已有读取结果仍可查看与恢复。`}
+            支持 Windows 本机游戏：安装后返回本页连接并填写游戏目录（不确定可点“如何查找”）。
           </dd>
         </div>
         <div>
           <dt>读取顺序</dt>
-          <dd>
-            先完成游戏更新和首次着色器编译。退出游戏后点击“一键读取”，允许本次管理员权限请求；看到“已就绪”再启动游戏并登录。
-          </dd>
+          <dd>退出游戏后点“一键读取”并允许权限；看到“已就绪”再启动并登录游戏，等待完成即可。</dd>
         </div>
         <div>
           <dt>读到数据以后</dt>
           <dd>
-            核对目标账户、驱动盘数量和装备变更后再导入。稍后回来可点“继续上次读取”检查保留的结果。导入后如需撤销，在“导入记录”查看是否仍可恢复。
+            核对账户、驱动盘与装备变更后导入；可点“继续上次读取”查看保留结果，导入后可在“导入记录”查看是否仍可恢复。
           </dd>
         </div>
         <div>
           <dt>等待或重试</dt>
-          <dd>
-            数据齐全即完成，最长等待 3
-            分钟。超时或失败后按提示处理，再重新读取；云·绝区零请使用画面扫描。
-          </dd>
+          <dd>最长等待 3 分钟，失败按提示重试；云·绝区零请使用画面扫描。</dd>
         </div>
         <div>
           <dt>下载或启动受阻</dt>
