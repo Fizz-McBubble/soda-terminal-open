@@ -282,12 +282,12 @@ function isGenericWarehousePlaceholder(value: string) {
 // Match the source action identities found in the released BOX proofs. Chinese
 // names are checked against the current encyclopedia. Leave the source proof intact.
 const teamConditionActionNames = [
-  ['Basic Attack:Dancing Fans · 1st-Hit', '普攻「扇舞」第一段'],
-  ['Basic Attack:Sweet Melody · 1st-Hit', '普攻「甜心律动」第一段'],
-  ['Basic Attack:Sweeping Edge · 1st-Hit', '普攻「偏锋」第一段'],
-  ['Basic Attack:High-Pressure Spike · 1st-Hit', '普攻「高压射钉」第一段'],
-  ['Basic Attack:Dancing Blades · 1st-Hit', '普攻「跳步刃舞」第一段'],
-  ['Basic Attack:Kazahana · 1st-Hit', '普攻「风花」第一段'],
+  ['Basic Attack:Dancing Fans · 1st-Hit', '普攻「扇舞」'],
+  ['Basic Attack:Sweet Melody · 1st-Hit', '普攻「甜心律动」'],
+  ['Basic Attack:Sweeping Edge · 1st-Hit', '普攻「偏锋」'],
+  ['Basic Attack:High-Pressure Spike · 1st-Hit', '普攻「高压射钉」'],
+  ['Basic Attack:Dancing Blades · 1st-Hit', '普攻「跳步刃舞」'],
+  ['Basic Attack:Kazahana · 1st-Hit', '普攻「风花」'],
   ['EX Special Attack:Lightning Bolt', '强化特殊技「苍雷斩」'],
 ] as const
 
@@ -325,7 +325,10 @@ function actionableDecisionText(raw: string, field: TeamVisibleDecisionField) {
         /^(.+?)使用已核对的来源动作积累失衡，再切回(.+?)输出。$/u,
         '$1积累失衡后切回$2输出。',
       )
-      .replace(/^(.+?)需实际打出(.+?)并形成普通异常[。；;]?$/u, '$1用$2形成普通异常。')
+      .replace(
+        /^(.+?)需实际打出(.+?)并形成普通异常[。；;]?$/u,
+        '$1上场用$2积蓄异常，并在目标上实际触发属性异常。',
+      )
       .replace(/^仅离场蓄力释放不算自动触发[。；;]?$/u, '离场蓄力不替代这一步。')
       .replace(/^(.+?)短时上场后交回(.+?)，两人不同时按完整站场计算。$/u, '$1短时上场后交回$2。')
       .replace(

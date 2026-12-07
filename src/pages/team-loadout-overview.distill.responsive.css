@@ -275,9 +275,7 @@
     grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
   }
-  .f5v-box-team-overview
-    .f5v-box-team-completion__summary
-    .f5v-box-team-completion__member-label {
+  .f5v-box-team-overview .f5v-box-team-completion__summary .f5v-box-team-completion__member-label {
     display: block;
     white-space: normal;
   }
