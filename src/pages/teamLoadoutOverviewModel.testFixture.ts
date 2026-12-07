@@ -12,16 +12,14 @@ it('groups documented core replacements independently of member order and scenar
       candidateId: memberIds.join('+'),
       scenarioTags: [scenario],
     }) as Parameters<typeof teamRecommendationFamilyKey>[0]
-  const first = candidate(['agent-aria', 'agent-remielle', 'agent-velina'], 'first')
-  const replacement = candidate(['agent-remielle', 'agent-piper', 'agent-velina'], 'second')
-  const reordered = candidate(['agent-velina', 'agent-aria', 'agent-remielle'], 'third')
+  const first = candidate(['agent-severian', 'agent-dialyn', 'agent-sunna'], 'first')
+  const replacement = candidate(['agent-dialyn', 'agent-yuzuha', 'agent-severian'], 'second')
+  const reordered = candidate(['agent-sunna', 'agent-severian', 'agent-dialyn'], 'third')
   expect(teamRecommendationFamilyKey(first)).toBe(teamRecommendationFamilyKey(replacement))
   expect(teamRecommendationFamilyKey(first)).toBe(teamRecommendationFamilyKey(reordered))
-  expect(teamRecommendationFamilyKey(first)).not.toBe(
-    teamRecommendationFamilyKey(
-      candidate(['agent-promeia', 'agent-velina', 'agent-yuzuha'], 'first'),
-    ),
-  )
+  const aria = candidate(['agent-aria', 'agent-remielle', 'agent-velina'], 'first')
+  const piper = candidate(['agent-remielle', 'agent-piper', 'agent-velina'], 'second')
+  expect(teamRecommendationFamilyKey(aria)).not.toBe(teamRecommendationFamilyKey(piper))
 })
 
 it('distinguishes missing activation evidence, no match and an unbound player choice', () => {
