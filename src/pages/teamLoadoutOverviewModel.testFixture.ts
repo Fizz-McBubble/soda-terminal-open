@@ -19,7 +19,12 @@ it('groups documented core replacements independently of member order and scenar
   expect(teamRecommendationFamilyKey(first)).toBe(teamRecommendationFamilyKey(reordered))
   const aria = candidate(['agent-aria', 'agent-remielle', 'agent-velina'], 'first')
   const piper = candidate(['agent-remielle', 'agent-piper', 'agent-velina'], 'second')
-  expect(teamRecommendationFamilyKey(aria)).not.toBe(teamRecommendationFamilyKey(piper))
+  const phoenix = candidate(['agent-phoenix', 'agent-remielle', 'agent-velina'], 'third')
+  const miyabi = candidate(['agent-miyabi', 'agent-remielle', 'agent-velina'], 'fourth')
+  expect(teamRecommendationFamilyKey(aria)).toBe('core-remielle-velina-triple-anomaly')
+  expect(teamRecommendationFamilyKey(piper)).toBe(teamRecommendationFamilyKey(aria))
+  expect(teamRecommendationFamilyKey(phoenix)).toBe('core-phoenix-velina')
+  expect(teamRecommendationFamilyKey(miyabi)).not.toBe(teamRecommendationFamilyKey(aria))
 })
 
 it('distinguishes missing activation evidence, no match and an unbound player choice', () => {
