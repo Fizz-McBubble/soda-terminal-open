@@ -811,6 +811,2166 @@
         }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:7202efaa1bee8d1e2de80f4c100f8b3960eedc27a74e016200b13dba0a1ec52d",
+      "members": "agent-phoenix|agent-vivian|agent-yuzuha",
+      "evidence": "65bbb8e59e436e81962d4e220ac291c943e544530b91673aacb337de18e603f9",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:1f8a6e4c67a868cb24c2d3223900532fb7660faacff1f4d22e404c728e18ea0c",
+      "members": "agent-phoenix|agent-velina|agent-vivian",
+      "evidence": "af86eb325c4803d4d4591bf9f0a6ee4e09618a9e16105fd888964b318e184de4",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:86d37e9f5f72dc6cebd9aca1d5a59d969eb3c5be4ac9e476d24886ea13a38193",
+      "members": "agent-nangong|agent-vivian|agent-yuzuha",
+      "evidence": "9ba10969307661269c31f27bfd5bdf438d20a2819917477d1cfcee4126a28830",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e96fee6387aa94bab383c3096e5fa2d83dd78cfc8502131f61a327ccb9a7b2ba",
+      "members": "agent-norma|agent-velina|agent-vivian",
+      "evidence": "9259e26bea98d29f188661d9e7ba678b8331ad333d679d6abf4b5071a9b410f4",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:d55a987fdd13a5574487d75e4c7c22d7d1a24ecc88a6d43d5f72083d9e30fad7",
+      "members": "agent-velina|agent-vivian|agent-zhao",
+      "evidence": "e8b40fdb9c045ee63b6f5115209257c072c792dfe1d044b28cf1f4351f627b3a",
+      "engines": {
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133",
+        "agent-zhao": "wengine-14134"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-zhao", "four": "set-bunny-in-wonderland", "two": "set-yunkui-tales" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:667a5d07ab1ce00bc7d0ab92b859e3a6824575e779093450110523ef947c123e",
+      "members": "agent-piper|agent-remielle|agent-vivian",
+      "evidence": "e30ba44399454849b88c1de8d7ef0af3f35cc79e455a31854830e4481660c9be",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-remielle": "wengine-14158",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-remielle", "four": "set-34100", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:05962514625a1a03d7362cd6bf8e9f1c1574f2a6baf82b1a58b6f7170b937ab6",
+      "members": "agent-grace|agent-vivian|agent-yuzuha",
+      "evidence": "d64383fa5eb180bbfafa0b88ba7dba8a5f1b88fa95a07e02fbd4cd7287816278",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:60391329fa4ab3244844e5a0f041a5f54afd9824d65e1236a1df0fc2594f4e5c",
+      "members": "agent-burnice|agent-remielle|agent-vivian",
+      "evidence": "bd29f24c43c6ef00be5c1f8f160f133852139b5543215dc40b4de395ed1d012c",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-remielle": "wengine-14158",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-remielle", "four": "set-34100", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0c1aa0d3888a2d2f1b24f0b9c20fb517937916d98b2b9a962e44bd5867b883e5",
+      "members": "agent-aria|agent-velina|agent-vivian",
+      "evidence": "85ed72e560e106d9db8d34a6af9967799e95ed9874fef7b6ac98a03c359bbfe8",
+      "engines": {
+        "agent-aria": "wengine-14150",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b7ee2ea81a3a7a43c5933a8f87be7d80e0144849587aa885f6498e805dfe7011",
+      "members": "agent-grace|agent-velina|agent-vivian",
+      "evidence": "c59e92a6d4288b6dd8a403a1a4536edac28679d3ab9b8c878c5d1f33373d7512",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:9659d8baef19807ee688130f397ad5c610f42adde3f07da8d82a60359d7249d0",
+      "members": "agent-burnice|agent-vivian|agent-yuzuha",
+      "evidence": "2e6ed6065302b6671c8e4e44e53c4269f3ebd3db4eab5c6abce1a69ae202a7dd",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2b7773a29dfc34a1274ba8e2a2b76c7f758739a3faa5e531457390023ebbe02f",
+      "members": "agent-promeia|agent-velina|agent-vivian",
+      "evidence": "bd486b66a18a9a5274b05ba3478d8926ccc9ab2f2583efe634380009814c8ff3",
+      "engines": {
+        "agent-promeia": "wengine-14154",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:5b5217ea67bd21857984046211afb36e6cbbddad1131042eddc073de29f16133",
+      "members": "agent-trigger|agent-velina|agent-vivian",
+      "evidence": "2d1d32869c56b18bf081fc6027e62824ae6f29d34b8e475214424e35666a2128",
+      "engines": {
+        "agent-trigger": "wengine-14136",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:d8782cda2469ecbd9676f2598a9dfa9f90916b6baf4099e881debdd8a7bf0c7f",
+      "members": "agent-norma|agent-vivian|agent-yuzuha",
+      "evidence": "0568f2bb0d614c179e48f7c11d4cada93c2ae897c4423fde501f24526202eba6",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:8e4b74d9c9f85cff2096829c6b85191aa5741c0a3df7cb0819ad62182aaab704",
+      "members": "agent-nicole|agent-velina|agent-vivian",
+      "evidence": "b5731413dd2dd1947c561e1704ef987f7e30e5fa3984c6504a41e7aa1158082a",
+      "engines": {
+        "agent-nicole": "wengine-13103",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2177f6505b48200856dcbff980ab79290aa590b7ad0986a6bd24ed31dd08ae86",
+      "members": "agent-burnice|agent-velina|agent-vivian",
+      "evidence": "294fdbe1a99cdb2113427e69a2ec550784354398d9ff6c327ee68e8e255d641a",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a3f37fc6af9201e6600f9a3a69914fdebe005cd258a9fe078aa408a0cab929fb",
+      "members": "agent-phoenix|agent-vivian|agent-zhao",
+      "evidence": "3897782e90c8a3b0e36d62c1c6e193ec498cd275a9db8fbba7991df1c484abd0",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133",
+        "agent-zhao": "wengine-14134"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-zhao", "four": "set-bunny-in-wonderland", "two": "set-yunkui-tales" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:673c3ce2d1dc56cfcddc6393f7b2f36d258a4e4e3bf73d71160b4c09858fd790",
+      "members": "agent-velina|agent-vivian|agent-yanagi",
+      "evidence": "3606fbe4c86fb9728c63a3aabb3e70e114ba3ac2379bb8feae6e71560fefc647",
+      "engines": {
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133",
+        "agent-yanagi": "wengine-14122"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-yanagi", "four": "set-chaos-jazz", "two": "set-freedom-blues" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2e80e37536514b3c2a79f0f8447752e367d103abd8d5d066316b2b38fdef994c",
+      "members": "agent-nangong|agent-phoenix|agent-vivian",
+      "evidence": "41cc5bded53f00e1d189eb6f24304aac673ba5ed9af3c192fdb00c9bd9ddbb93",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f81982086c4c8c33e7b19aa1126e1a5a67df77b9b7150dc25da17e0d07c4881b",
+      "members": "agent-piper|agent-vivian|agent-yuzuha",
+      "evidence": "f0870669e858e81a1330e4c30e56c25aa94ca80b10380b9c8bece1178aa729b4",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:3086eac59cabb6c2e74c790dc2cd35fd32b0ca8a82bd515926ffbe0f0fe69295",
+      "members": "agent-piper|agent-velina|agent-vivian",
+      "evidence": "d550805626479fd28c7bc10ec63e7a676f3d537fdb264538e612f5245f77a7ea",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:71c7da941494a21231ab5e06b236a9b6e05775ecbbdf68f29b6fadff2971df2b",
+      "members": "agent-aria|agent-miyabi|agent-vivian",
+      "evidence": "117b0f5e4dede06d90b8227e58b79185f3ebc648d4adc1550f54938dfed76252",
+      "engines": {
+        "agent-aria": "wengine-14150",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:56f462e4b079cdd793703fc732f1ed60d162b41a6cb27c6e1c0b3bbc88db425c",
+      "members": "agent-alice|agent-vivian|agent-yuzuha",
+      "evidence": "06ce6f31734a6bf28935157be3f432efae629245c785be76eb44c848a2c5ccdf",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2c4bb0a0795a5f31da0feb21618d9ee35e497caf0a4b84418fcb20fbf6a0c467",
+      "members": "agent-jane|agent-velina|agent-vivian",
+      "evidence": "3a14f9889985137f967a4d578f32f395dc579518a08ea32dc533e5957df5346b",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:4d032b908d2509707f648419b445c3a0ffbc1c58a89df943cfa9ce8d1888eb12",
+      "members": "agent-pulchra|agent-velina|agent-vivian",
+      "evidence": "b553307949ed08b8c1065319f586886a3b8d119436001241953f39216d5bf1c5",
+      "engines": {
+        "agent-pulchra": "wengine-13135",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:3032c5e53601d68f77ab6eb843a31ffe21ed2175b105232c481dd02de0203783",
+      "members": "agent-caesar|agent-jane|agent-vivian",
+      "evidence": "78d20ced432bda8bba153ae950a7516f62034caceacd5eee23c7fe62b22c35fd",
+      "engines": {
+        "agent-caesar": "wengine-14107",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-caesar", "four": "set-astral-voice", "two": "set-shockstar-disco" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e0e82eca6eae41fd085cb457ba66d911e23f53b87ccc59ce382a5dbfd33c2b15",
+      "members": "agent-anby|agent-velina|agent-vivian",
+      "evidence": "03d87083bbb1e6e43d2d6c5e5f1bcf509ea70c22e8f309309f8bed1c5edd1727",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:60a36b2a3fe7dbb0527e26d37a1202820b7a18e881546bd28717f79d9d73aafe",
+      "members": "agent-cissia|agent-trigger|agent-vivian",
+      "evidence": "8c5514375d5dd376656c91165332c3ff6472bf1746be382fe632836decd3dbd8",
+      "engines": {
+        "agent-cissia": "wengine-14152",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-cissia", "four": "set-dawns-bloom", "two": "set-moonlight-lullaby" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a1df7444e9453e6394b400ac7c251d4685abf8b41756c93c813b4874972eb3fd",
+      "members": "agent-nangong|agent-vivian|agent-zhao",
+      "evidence": "d5092cfc2258bace565b2a670bec205b3fbf3f5adc1b291c17284459bbcb6162",
+      "engines": {
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133",
+        "agent-zhao": "wengine-14134"
+      },
+      "pairs": [
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-zhao", "four": "set-bunny-in-wonderland", "two": "set-yunkui-tales" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:93301d98c7282f1ffa949371f24f8492bf1647d7349f10d18ce82c2a85374c37",
+      "members": "agent-lucy|agent-miyabi|agent-vivian",
+      "evidence": "37fe7815275431ed8b131d355819690e0f017a15e2b958dc502f71f7149be302",
+      "engines": {
+        "agent-lucy": "wengine-13115",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:dda6179973b938601af1dffecdb3798743220b685b97757ee746cfb4b4f306c1",
+      "members": "agent-burnice|agent-miyabi|agent-vivian",
+      "evidence": "858768d322d55448718df7f31b8ed4aea56c49c3f0b165a8ef58a3a83ebd9c65",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c11988ef6617a28d41878a5703045f9c320c3ebc961ccc20ed868cc096b04d19",
+      "members": "agent-alice|agent-velina|agent-vivian",
+      "evidence": "e4aae19cc20ffed69ddb17d0437f86763003076c1b6a346600ce283c30eb56f2",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-velina": "wengine-14156",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-velina",
+          "four": "set-wuthering-salon",
+          "two": "set-moonlight-lullaby"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e126460badb94d7d77e35d0fc1b89a5dec46ea77e0b093369dc72a442bf64572",
+      "members": "agent-norma|agent-vivian|agent-zhao",
+      "evidence": "c0cb55b859ad6c3059282a6a5a3c51551646d62a45bf534619dba240b07c27c5",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133",
+        "agent-zhao": "wengine-14134"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-zhao", "four": "set-bunny-in-wonderland", "two": "set-yunkui-tales" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:d82394a86c8d8db86caa3abb7dc6413f0002cc3f189f356a67ae10ec65440aba",
+      "members": "agent-miyabi|agent-phoenix|agent-vivian",
+      "evidence": "39d5c2603831a6720f614248767025d0ced9fa6d2f12e38cbd9d274d2948419e",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b9db453311562ec6bd600f00b709b0f7c9c22e16626f16e577098c5a0d37345d",
+      "members": "agent-jane|agent-nangong|agent-vivian",
+      "evidence": "adf806f1b6fbdf3ec85e14d172ef544373d3fe862ab96a94f7ebc8d8b8e1d723",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0e512d8d733ac239d1438e95b045b5ae6de34292aeac3c97a3e09d6e608cb8c8",
+      "members": "agent-caesar|agent-piper|agent-vivian",
+      "evidence": "ac96822ce4936edf305427e98ea704fb0f2a5c0c1f2e241a602c8676ad4ab021",
+      "engines": {
+        "agent-caesar": "wengine-14107",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-caesar", "four": "set-astral-voice", "two": "set-shockstar-disco" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:82adb70559d5709b23393a82e4548df82346b48530f798708b1350549646287b",
+      "members": "agent-aria|agent-piper|agent-vivian",
+      "evidence": "dc998421c97e5ce96569692a21cd543e930a86701aa3141426d37cf272e59956",
+      "engines": {
+        "agent-aria": "wengine-14150",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:bd34e888ed8b5ed2ae4903dfae031fdef983011d6fa527ad24c617a9266015bc",
+      "members": "agent-anby|agent-aria|agent-vivian",
+      "evidence": "7aead1a9ea5a6701b039348a915b6004123355b26a6b0dff512774aa7f51bff8",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-aria": "wengine-14150",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:7d6c553211e1c0a6dc54a73c607ecf52005cb42f1a5dc9ebf449e6227418da81",
+      "members": "agent-jane|agent-trigger|agent-vivian",
+      "evidence": "62c844aacf288dbec603884a440875edb1f29a1753f6fd8f5a61cedff1d02e30",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:681bc4a628a0a24cc4a9de1c6cfafa1de99bb92e9eb85ab440db198488ea94c4",
+      "members": "agent-norma|agent-phoenix|agent-vivian",
+      "evidence": "c46573fd8e7a5790384b650172281d3e82517b250854bb1ba8d2bf2f7c17d214",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:3a30818bac33ca16f04d5a83004f60369e3dfb34bacc43d1e06d65554d7fdc56",
+      "members": "agent-astra|agent-burnice|agent-vivian",
+      "evidence": "bf3b35a804c60d5a58d7e7b7d4b78034a38d206ae2fef4ff4d9a78227f3c3836",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-burnice": "wengine-14117",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:ae8e4cba42611920953339e0bcd0be0622aaee862ecc5d20c833828655979592",
+      "members": "agent-burnice|agent-nangong|agent-vivian",
+      "evidence": "a32f426f0bdc357c4e0bdb2547ee1f02c6a6a7208bf25837113c9abe8eabfa83",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0691be682c53881a9e8bfe28f5d78c8840c210bc1d5b59b18629c5028e7d9691",
+      "members": "agent-astra|agent-norma|agent-vivian",
+      "evidence": "f4e5c987d81ad1d49ed7c9342c0b10b6c59708c397303239cfc5fc3e2be7c04b",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b81a4aaab6ede0451988191e270097121f80a400a74d9369eac84a27ffb3d6d0",
+      "members": "agent-astra|agent-nangong|agent-vivian",
+      "evidence": "d1ceb71b798e50e9a9e7d530235d15414053948c6f45e61ee162f32f9b844576",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-nangong", "four": "set-astral-voice", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": ["agent-nangong"]
+    },
+    {
+      "playId": "sha256:0e72c51890fb5b97943cd4f4548e33d24390d669f18f6a8f9144659e9f01bf47",
+      "members": "agent-aria|agent-jane|agent-vivian",
+      "evidence": "fa1065ed97b3fb23d803fef3fe846f5e685873b964b564a7d769988cf80709c1",
+      "engines": {
+        "agent-aria": "wengine-14150",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:6243ebb2b58e1ffd2fb15924b152e0f2bf541efea4e97df4125e54b01c7c05f9",
+      "members": "agent-phoenix|agent-promeia|agent-vivian",
+      "evidence": "4e2ebc8138f165eb2d0cfa4258b736497b43452c48de0d3d6a1b92ca9969ec5d",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:d01799a78ba5bfc11f875855f135566054029ca481a3a5c5093322f6333c2a07",
+      "members": "agent-soldier-0-anby|agent-trigger|agent-vivian",
+      "evidence": "565ce5a83b7abb4a5e2929edbef736ac484293b1ac506859c204fb3f613c0323",
+      "engines": {
+        "agent-soldier-0-anby": "wengine-14138",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-soldier-0-anby",
+          "four": "set-shadow-harmony",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c7013df1dba6833573414e0d6eee62eff8d8c4fd74f293d523b69bd32fecca62",
+      "members": "agent-aria|agent-burnice|agent-vivian",
+      "evidence": "ccd53e60b42f243c0767927d264a91e644fdd8ff9152f301ce4c966fc07e910d",
+      "engines": {
+        "agent-aria": "wengine-14150",
+        "agent-burnice": "wengine-14117",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:06fccccd5a297ded6d4221fb7e85fefe666346092f4092833f3b82a2b27bd5d0",
+      "members": "agent-jane|agent-norma|agent-vivian",
+      "evidence": "e951ce8bf4925e6d7010b469fc9f9e87718b029ddcc269f25f991629224f8bd8",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:eded4058292b19f66ad1050b5d68218fe26a1ef17a02a8e82fe4fde14ffffda1",
+      "members": "agent-pyrois|agent-trigger|agent-vivian",
+      "evidence": "fa317ef3a67832d421494be17a954549300762bb59c3e7e1662034f9e13976cf",
+      "engines": {
+        "agent-pyrois": "wengine-14155",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-pyrois", "four": "set-the-sky-ablaze", "two": "set-branch-blade-song" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2f08380d9c291e5f156159c1f2347cec738b86830392c210a065f3970aff4a7a",
+      "members": "agent-phoenix|agent-trigger|agent-vivian",
+      "evidence": "79de1dcf2f9a51140e34c1c2428247288076e3be4fc0e9d881b3587a5eb4777c",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:624808c23bbd4413f4fa59a21b840e2c3cc25415f2d9a7e2c67f34ef977ee420",
+      "members": "agent-jane|agent-lucy|agent-vivian",
+      "evidence": "d3f801f8df06b0b6e8d9229f2678c09c311d8f23bf2dda18cc0d446055278dec",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-lucy": "wengine-13115",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0ebefd96104a76401929bae368679e4d9844497d49ccc70c44f8fc6320a4fc87",
+      "members": "agent-lucy|agent-piper|agent-vivian",
+      "evidence": "c258a07dbb6ba92fb3d878980c59027f9e91b3d523c6cbe08e91b2995610eb1e",
+      "engines": {
+        "agent-lucy": "wengine-13115",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:fed4a320f802707dc32bbee0685a4a2567887086028520c8e4e207289d6ef3d0",
+      "members": "agent-burnice|agent-piper|agent-vivian",
+      "evidence": "3e66fc54dc9925d120d23560ded1137f1b4129d740e617b20cdd647b298dfcae",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e527f01cc839c0bb2ac348b221d02292767f529293c23f060063f989b4ace813",
+      "members": "agent-norma|agent-piper|agent-vivian",
+      "evidence": "c3f6d1480c6164ddd0aecb61ac6db57fd51a08b58f58303b2d893ebec020ba14",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:91d3d4895d7c1c03252f35e3125066dd25380373e808c2fc134c3905d45865fb",
+      "members": "agent-phoenix|agent-vivian|agent-yanagi",
+      "evidence": "5ed5800bc3eca40f00bb46910ea8201013f02b6411b398c0b316d52518dd2e4f",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133",
+        "agent-yanagi": "wengine-14122"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-yanagi", "four": "set-chaos-jazz", "two": "set-freedom-blues" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b558f0ad5dbe181d926cfa4bb6c27e322747c2643f5c249ad7891e1ccbaf4bf5",
+      "members": "agent-miyabi|agent-promeia|agent-vivian",
+      "evidence": "9782bed0e8c13fda3ca82f42a2de1f48c234fd54d95b655b238028f92a47ddbb",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:9214fabdb688710ca5633b487863185fedeed3897a40cbe8789f940d555da164",
+      "members": "agent-anton|agent-trigger|agent-vivian",
+      "evidence": "7747d088fce458a7567652db6d2cca4d58521f16be9675832496f7b7e15e90e8",
+      "engines": {
+        "agent-anton": "wengine-13111",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anton", "four": "set-thunder-metal", "two": "set-woodpecker-electro" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:8aed1d57726260671498279890024f293afe91d640c16e495df66ec086ca92e2",
+      "members": "agent-norma|agent-trigger|agent-vivian",
+      "evidence": "c82d45a3625b91cb341e587bb9bdb9c85c63951f04f7ebe74fe3778ee5303521",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e57f7e4350b124dc01c9bf10dfbbea256b3790ddac03a2901723da7ae48e1f7d",
+      "members": "agent-burnice|agent-jane|agent-vivian",
+      "evidence": "6519f5e96b094460cc9196c5688c8e97be1eaaade8dccb669392c2192bcfb374",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a0ccb45a48465e68f5b6d2761d961ae9bd82038c9ea853d5e683fdbaa8357797",
+      "members": "agent-phoenix|agent-piper|agent-vivian",
+      "evidence": "7431b51042276fb9968093532637c6e1701a71461efa2b122e14632634cb76f2",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a930972667dfe649511606ff41671f27e4485c0b38b7af297b6c13fadfbdad34",
+      "members": "agent-burnice|agent-phoenix|agent-vivian",
+      "evidence": "1dd101d0635d877da08eafc40085919ef97308ea19d150e880d2ec0781d1e871",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e509840f3dae8f9f2fc15c01f211d834406ea106d1b5349e65ca316e172431cc",
+      "members": "agent-astra|agent-piper|agent-vivian",
+      "evidence": "7e8e0af8ac129d989fa40fbd2788cd618af28f7afd07b16667446a145a266dad",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:569e1e71115589231ce38686e891f0f38acda640e5c419f5cf7234cc032f69ae",
+      "members": "agent-burnice|agent-norma|agent-vivian",
+      "evidence": "3a9882ce4ee5ee5fc1d0f2460a4590376306eb86cd9d5b24105bb45517f8a860",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f822e21897246b21233eca768bf03dd03b809221398a11d6a1c1ca231e182734",
+      "members": "agent-jane|agent-promeia|agent-vivian",
+      "evidence": "8e2469f288d1ddda81622b8c721741c9f4fc443d93e0dbf6f59e2bb44dc44439",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f1ccca2bbb90f504896310dbbcc164edf108a1cea119e6feb85ef34beaf13004",
+      "members": "agent-jane|agent-phoenix|agent-vivian",
+      "evidence": "c6b80e989616481aa63b3ec3076eb6074dc1b43434211416b80e4c76c4786bed",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:9b27144d8a0c25c4070d14333f3cd0fe372d0c13880567f5bf4dbc93b9cc79ae",
+      "members": "agent-miyabi|agent-piper|agent-vivian",
+      "evidence": "f22c60f409c9cca2b101f8da24bd63bba22d8689eee9e0ee0c4480545ceb98b1",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:df56d32a99d3b8c15eb635cb680ba113d3a32090ef29d285345952a92170dda0",
+      "members": "agent-jane|agent-piper|agent-vivian",
+      "evidence": "b9f5a6f61a84401b590cb28659c181b97c5d4b95114c9ef357dc00bf188ab45b",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:40830c2b8f4d776a53750a903045682de857bae1b6804ebce48633cfd17b55e4",
+      "members": "agent-piper|agent-trigger|agent-vivian",
+      "evidence": "f69bc8edd91b521d0c4ceab8a167a93d6bc2311eb8cc06a5d5864ef04fe7d787",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:8fc6f8a8aac5a4abb5e11d8860be31a583bbb5c4f288da5bed530bcb9d627bbb",
+      "members": "agent-jane|agent-nicole|agent-vivian",
+      "evidence": "415b93bddea4c72ac98b1e7a3b70e983ca0f08c2e171976291c22a7d710ee95c",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:7ceec23aa6da6d689c146f6fba10f1a1b4405cc3a4447b171d0f912c3d181437",
+      "members": "agent-alice|agent-nangong|agent-vivian",
+      "evidence": "d68aee83e78a5ac4a5658df432c738723124e4183c85e0f702f335cb5ae51fdf",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-nangong", "four": "set-phaethons-melody", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:10b08b85688d3fa1e9a761c7240a73c13de03ec5b55e3fec37704c9fbcc94837",
+      "members": "agent-alice|agent-miyabi|agent-vivian",
+      "evidence": "98bb3c60e4f535a996d996981d744a11d10a108fda0fe885349735fa0bc53fb7",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:cafc49b62ea57c45d58f62c2ca7a5e5b49fa3440e9f7cb2bcc3c6b4bc9855beb",
+      "members": "agent-nekomata|agent-trigger|agent-vivian",
+      "evidence": "c045779545a7ef3facd54126b64b006c3506fe25c4b7b870936833ed35dd85e3",
+      "engines": {
+        "agent-nekomata": "wengine-14102",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-nekomata",
+          "four": "set-fanged-metal",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:ff5d3c0dfb6956d8e29d2f8d969c6b6aee05251af66d044adc41bb768fc67561",
+      "members": "agent-astra|agent-vivian|agent-zhao",
+      "evidence": "36b7aa554fcfa14c04b4fa0fb79bae6320161d51402b92a89abd53b64af80839",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-vivian": "wengine-14133",
+        "agent-zhao": "wengine-14134"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-zhao", "four": "set-bunny-in-wonderland", "two": "set-yunkui-tales" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:554f24dd3f047289c157bd587abc6886c972ce25c8e5a94d5327122ac086fcc7",
+      "members": "agent-burnice|agent-trigger|agent-vivian",
+      "evidence": "92350defa4c2e9db2df30c80ffac2104d6120fc70dc6db5e10ae5c83690061bc",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:26655e25f41c28abb0d0de2692823b2cec82428cac18f4eec047574b009ddb55",
+      "members": "agent-phoenix|agent-pulchra|agent-vivian",
+      "evidence": "ca7df3f2b0d4ed70504f53a846d3c36a44f236b90c98275b50c596eacf7208e7",
+      "engines": {
+        "agent-phoenix": "wengine-14164",
+        "agent-pulchra": "wengine-13135",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:acdc8067b414ea1db91ad17fad046fa7a6d957d616655ddf057c7ff46bdd084d",
+      "members": "agent-grace|agent-norma|agent-vivian",
+      "evidence": "e17c9c8d28b1e73746987add338136f62cdaa010360e5f5f93d1e93038b530f6",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:cbe256e395a502574524b5251992b9802c12acb4edfe2ca1eae80cc7114748c3",
+      "members": "agent-grace|agent-phoenix|agent-vivian",
+      "evidence": "e5454e5417575e562debcb60194476c52802af744c75e2f4a4cbe3ab7f778ebf",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:bf8abce9f3c883d32d88e60d9258a17a31d768dfe8fc096d48df1954056d0fa8",
+      "members": "agent-grace|agent-miyabi|agent-vivian",
+      "evidence": "7918102617a89baf679f2b36402a2404ab96ebb72feacfb707b9674754ea09c3",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:ced332dc1bf4242168d269b8a6f7f9e72099f61589aa2e2cbaa9bc8e022ba71e",
+      "members": "agent-alice|agent-phoenix|agent-vivian",
+      "evidence": "ac6abccaa08abf9490eae49e533b4892ae4b0b3103ed2ae0452f2e2a4949527f",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-phoenix": "wengine-14164",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-phoenix", "four": "set-freedom-blues", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:73b7adbcf2f21fe9c822de3338fce92821f22caca13c204d0853f27ac624016b",
+      "members": "agent-nicole|agent-norma|agent-vivian",
+      "evidence": "ff3f568e7b17e8a70d84c7f9eaad34dbd446aa6945957f5e1ce273d31232fb9f",
+      "engines": {
+        "agent-nicole": "wengine-13103",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:fe243bc588869d5ede55781f6e68521cf41d10432a24be5ea0b272e42b901d67",
+      "members": "agent-astra|agent-grace|agent-vivian",
+      "evidence": "c35085906d7d7ebb5ff3018247c66dc4d32fc264dad42642ff1064f055b51877",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-grace": "wengine-14122",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e795100484f176b3d2ba6baa21a53293fd5175d6b5b976e96bde82ba96492541",
+      "members": "agent-alice|agent-aria|agent-vivian",
+      "evidence": "7ca87d99d8100e41d6842d7a24e0507d19e7328ab9f7e3b67b3315b2c7029e1d",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-aria": "wengine-14150",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-aria", "four": "set-phaethons-melody", "two": "set-shining-aria" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:9973c213381e6ebdbbd6c96b00edffaf6368d4c3c3e4f87e6b56d5c42427f87f",
+      "members": "agent-seed|agent-trigger|agent-vivian",
+      "evidence": "57862343ce9b4ec342925ee3aea49d0eadc0ef608d2b4b0dd6cf4378dbdbb029",
+      "engines": {
+        "agent-seed": "wengine-14146",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-seed", "four": "set-dawns-bloom", "two": "set-woodpecker-electro" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:653e561fe23c32a2428fa99e4dd486e70a13cdd5bb2bf59d3c98acd2994a85c7",
+      "members": "agent-alice|agent-jane|agent-vivian",
+      "evidence": "400c4f65eaaee31df80c8f7ce15eecc49d87fae4165b7ad00c0136389edae55a",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:fe28b7434ca30ba7c5437cf4eb29ada374341f64c0b854dbddb5d7c960c12126",
+      "members": "agent-alice|agent-lucy|agent-vivian",
+      "evidence": "24d18351d56d32b1d16b53003e928bd5fed15f64fddb04afbd652cceac45a637",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-lucy": "wengine-13115",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:28129fdd1d39f73225679d2395d0bdab50ee1bbf07fb995e578746bc47758598",
+      "members": "agent-jane|agent-seth|agent-vivian",
+      "evidence": "9989506620340e73ace06002764f6da146a7f915fc2c95aedb28e9ddb144525f",
+      "engines": {
+        "agent-jane": "wengine-14126",
+        "agent-seth": "wengine-13127",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-seth", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:42e2a8b39ac501f9663b34be29907eb805ec90baaa9cb993d6bd2ed0472e851c",
+      "members": "agent-miyabi|agent-vivian|agent-yanagi",
+      "evidence": "bca8cca1fc30949d176bd3a218fef30d21e303b2950e8f4a40cc3329b85d73c9",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133",
+        "agent-yanagi": "wengine-14122"
+      },
+      "pairs": [
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-yanagi", "four": "set-chaos-jazz", "two": "set-freedom-blues" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:40a56a2dc215cd2381fbd2978c80dc2c02811a10a84016a28405df949d078e3a",
+      "members": "agent-piper|agent-promeia|agent-vivian",
+      "evidence": "1be83a0d0ee3f94bdb30f3dd75e665540938514d02a48295b1ea5d9db50a57ad",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:1b3107dd5a3e4d43ed280b1b753d2546387c38b27345fa47cc5611c7614023b7",
+      "members": "agent-grace|agent-piper|agent-vivian",
+      "evidence": "16bfee7c156572e5cf6dcc0ea7b112452d2883f7620524b4d40d89ef58801c31",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:945938e0630af0c88196c982f7246d15d3189fbbaa3cd6fbe959393a34a93700",
+      "members": "agent-burnice|agent-grace|agent-vivian",
+      "evidence": "38a6f5909308e1ddc7a80a537758e6e14f5461e0ea419f143b8cca131689949b",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-grace": "wengine-14122",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f320afa3349d5372c95b2af2ba82fad8c1ac6c6519d6456657a163ffdd5530ec",
+      "members": "agent-alice|agent-trigger|agent-vivian",
+      "evidence": "a16ef6b05e8b693872a7daec10929c807c39d8794740168ac3fb648647c99cc3",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a2a6a233d2a9681cc15b6281b854b4b2ac1d2a8d9d654850f320bec3669044a0",
+      "members": "agent-nicole|agent-piper|agent-vivian",
+      "evidence": "c6b1f8696103647af7613659004636b7e629d0474cc008176199ce1de97bc002",
+      "engines": {
+        "agent-nicole": "wengine-13103",
+        "agent-piper": "wengine-13128",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c1b5c170d475d4b4e30e3884ec2d12ee693ae4e45620d472718564c85f9c84e0",
+      "members": "agent-burnice|agent-koleda|agent-vivian",
+      "evidence": "fb3c6a7aebb7fc63754bcec66d35ebed02aa8af27a31ab95a202a824b3d6537a",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-koleda": "wengine-14110",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-koleda", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e259118906765a185b1f05cea1e9fc5ac089d45b1903eb0c30a16b3353e8e01f",
+      "members": "agent-koleda|agent-norma|agent-vivian",
+      "evidence": "db05e0ee2d6afa2165db1634f73d3ae13fe9731a17965bf57a26587bcc9e9e55",
+      "engines": {
+        "agent-koleda": "wengine-14110",
+        "agent-norma": "wengine-14157",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-koleda", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:5598642c6aba3259484f74af7a841c6f5828641729ec77580ef6b1c9ada5447b",
+      "members": "agent-anby|agent-pyrois|agent-vivian",
+      "evidence": "401781173c08379833baccf491e4be82cce62568a9e15bc66a0a35ab33f05cd2",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-pyrois": "wengine-14155",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-pyrois", "four": "set-the-sky-ablaze", "two": "set-branch-blade-song" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:13d0509e903ae0730a2baa4bec35bb13d074ab977f5d59b030c3f98125cd8768",
+      "members": "agent-norma|agent-qingyi|agent-vivian",
+      "evidence": "ca948a408dc2e8853e90480685bd831e08161e6cb30b4894d834fa3166e3b8eb",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-qingyi": "wengine-14125",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-qingyi", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:afdc3d80f077e0c514f46068f4ac0d718e3deb1158e23e8db2574980350e79ec",
+      "members": "agent-burnice|agent-lucy|agent-vivian",
+      "evidence": "e6ebadfdc42073ee508583b4ecd1176fdaa04ba4de422af443500a4404deef49",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-lucy": "wengine-13115",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-lucy", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f3f17b079f1f7d6c22b7ba57f046b375912d11e1d1cefeac2d1c6ebef1dc2513",
+      "members": "agent-norma|agent-pulchra|agent-vivian",
+      "evidence": "c864be66d109be06a277da7d309f096c523ff55824e5671a50119c2803d280d6",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-pulchra": "wengine-13135",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f9fb22598f97869cdc899f55a3d36526db231a9f9a4a52479f7f18a7deb65ad0",
+      "members": "agent-burnice|agent-nicole|agent-vivian",
+      "evidence": "fe4981d4b3e42d1411d447e828093b252e44ab71a66c823fe4f1f494a4ee749e",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:30dcc8a78260b3eff8fb8d38056a5b34fe5d300e0a8732a9c634dc6aa8a2e738",
+      "members": "agent-grace|agent-jane|agent-vivian",
+      "evidence": "6291c54a60a9d7585668b7b0c2220ce825ea613bba8e1dd1db9612f72f831053",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e182e930ce5227a97dc84d3fa0a26233b0ee3567fdfb710e7c09eedf1b269c77",
+      "members": "agent-norma|agent-promeia|agent-vivian",
+      "evidence": "845af3dcbd596797a6cc96dfb3c98f7b72da5317c17727a7457eab24030015ac",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:6203297623be81758900d045ac03a1b191602f89ba4f8b91c469571eeb536c9f",
+      "members": "agent-alice|agent-astra|agent-vivian",
+      "evidence": "bd7fccabf4495b80ef558eb3f6127351ec4a47d372170cd9802c1cba8f9be4e1",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-astra": "wengine-14131",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e5decdc32dcef4f6e07bd352ee86309819bd9579213d97ba860f3ed3b242689c",
+      "members": "agent-burnice|agent-seth|agent-vivian",
+      "evidence": "e832725bd0f6e0c284e0a2a6069b7a56d4c6681ff0f091baa3f8ec145d063e17",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-seth": "wengine-13127",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-burnice", "four": "set-chaos-jazz", "two": "set-freedom-blues" },
+        { "agentId": "agent-seth", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:eb4cb935b457dd93ffc7054add89110a5ad6c08312549fbf58fb0dd673a2c138",
+      "members": "agent-piper|agent-seth|agent-vivian",
+      "evidence": "9ac1b2b4a15bcd2f034feca22a33a86150e25578fba0ac5ea7f7b9952a9523da",
+      "engines": {
+        "agent-piper": "wengine-13128",
+        "agent-seth": "wengine-13127",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-piper", "four": "set-fanged-metal", "two": "set-freedom-blues" },
+        { "agentId": "agent-seth", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:924b7cfbcbbd3e5bacfb6b5182cd93113790677ce40d5656b6d56cfdce8cc718",
+      "members": "agent-anby|agent-miyabi|agent-vivian",
+      "evidence": "33f63fb70d4acc2e9f26f25885c4f15983129ff1ef60ce198f290d16b1f515f6",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-miyabi": "wengine-14109",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2f0354deb12cb9a2998bb0a34d72094f421c1c58335e1d6b69355c21adb0b32a",
+      "members": "agent-billy|agent-trigger|agent-vivian",
+      "evidence": "b8bd23e3b4bc6d0dd50ce011edd76d2c1218f647b4e429ae006918452df0c927",
+      "engines": {
+        "agent-billy": "wengine-13108",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-billy", "four": "set-woodpecker-electro", "two": "set-fanged-metal" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a5081852d50ad670113c5d038e9e9cf276a194017218fbdf22728e4ebaa71c8a",
+      "members": "agent-alice|agent-nicole|agent-vivian",
+      "evidence": "08edb1a4267211915db65e116c633ed47761eaacef19bb7c7e95ae082852d446",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c6aca1a3bc70b3c4473c4bce0f28ca6ffb538a604dae48d21c8b2c1f66707a7c",
+      "members": "agent-grace|agent-nicole|agent-vivian",
+      "evidence": "1c90ec9cd7af93edc6a005b640321f30e4966155e7bf0e7595f380caa71be3ec",
+      "engines": {
+        "agent-grace": "wengine-14122",
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0485c7a15385053882c2209e47210bb4e58aab7a16de003e13b5ede13653c228",
+      "members": "agent-alice|agent-grace|agent-vivian",
+      "evidence": "a9a3e30b01117d6cb13bf139be892e6d00f637a1df723af6262c04940a9bfec3",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-grace": "wengine-14122",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-grace", "four": "set-freedom-blues", "two": "set-thunder-metal" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:865f088426e71e0ee63b421aef1b4c144946bfbfdcab1bdc500aa3dc073539d4",
+      "members": "agent-norma|agent-soukaku|agent-vivian",
+      "evidence": "c7c22e1740341945b2557421444075e127c0046888fff1316b4d37bc93c47f8a",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-soukaku": "wengine-13113",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-norma", "four": "set-king-of-the-summit", "two": "set-swing-jazz" },
+        { "agentId": "agent-soukaku", "four": "set-swing-jazz", "two": "set-hormone-punk" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:3b40a54996e2a49c7aa822ce001d34a7eef8d2a1c8f1c67a8a1a587fb48b8723",
+      "members": "agent-seth|agent-trigger|agent-vivian",
+      "evidence": "699e78b19ba0fca568ce5617b3990ef92a2bd3039db6ce9b88324e02bbde18bc",
+      "engines": {
+        "agent-seth": "wengine-13127",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-seth", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:da95369c2c1ca657ac283d968e0200be9106dc649e837489a62cfc5b1ef0ad2f",
+      "members": "agent-nicole|agent-vivian|agent-yanagi",
+      "evidence": "f9148c5911f89a2e76d83b140e2e433a498ce74c07a2dec952aa4fc51a0ceee9",
+      "engines": {
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133",
+        "agent-yanagi": "wengine-14122"
+      },
+      "pairs": [
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" },
+        { "agentId": "agent-yanagi", "four": "set-chaos-jazz", "two": "set-freedom-blues" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b121544feb740795575741b608e7e45a0c0f43ecc7b276bb96461f310d0a3deb",
+      "members": "agent-miyabi|agent-pulchra|agent-vivian",
+      "evidence": "fa2486594bb02fb58472098a258e411c191433441bb23ef368828ad31a995ebf",
+      "engines": {
+        "agent-miyabi": "wengine-14109",
+        "agent-pulchra": "wengine-13135",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-miyabi", "four": "set-branch-blade-song", "two": "set-polar-metal" },
+        { "agentId": "agent-pulchra", "four": "set-astral-voice", "two": "set-proto-punk" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f0340336bce20a34727a3516cd5ec329ecda8bdf1013cc25f458c88a0293c6ea",
+      "members": "agent-anby|agent-anton|agent-vivian",
+      "evidence": "622b38693f2f5a53b2f19f3e777decb713d0c431977acf8ff768ff5aafc809e2",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-anton": "wengine-13111",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-anton", "four": "set-thunder-metal", "two": "set-woodpecker-electro" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:f3c1e7f792810d775506bd6f8050f239aa86167baf45316760bf2c8a40b5b7b4",
+      "members": "agent-dialyn|agent-orphie-magus|agent-vivian",
+      "evidence": "c7c14b0950abdb2da0bee9e66a4827d94be9e126525823137761d22e54bd112d",
+      "engines": {
+        "agent-dialyn": "wengine-14148",
+        "agent-orphie-magus": "wengine-14130",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-dialyn",
+          "four": "set-king-of-the-summit",
+          "two": "set-woodpecker-electro"
+        },
+        { "agentId": "agent-orphie-magus", "four": "set-shadow-harmony", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:c17135d01604ef5520108efa2c58a7daa13d92d154e7daa4b56a68b4a9971a6f",
+      "members": "agent-astra|agent-nicole|agent-vivian",
+      "evidence": "1c1593fa2cf261c50fd08b6384e533e63e1121d754bc49337be18f69431c60b3",
+      "engines": {
+        "agent-astra": "wengine-14131",
+        "agent-nicole": "wengine-13103",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-astra", "four": "set-astral-voice", "two": "set-swing-jazz" },
+        { "agentId": "agent-nicole", "four": "set-moonlight-lullaby", "two": "set-swing-jazz" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:6b566eb76e47d7128ad29c1321c97d98d928512917ebeee31c46ae6cce907f67",
+      "members": "agent-alice|agent-promeia|agent-vivian",
+      "evidence": "d70d16f44cafa2e7848d07f18b2fa9eb203118535806e9b5f203a8b12dce0f12",
+      "engines": {
+        "agent-alice": "wengine-14140",
+        "agent-promeia": "wengine-14154",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-alice", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        {
+          "agentId": "agent-promeia",
+          "four": "set-notes-from-the-chained",
+          "two": "set-phaethons-melody"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e2fc0052d44e3459a8a37846b58f01faaf73d7ff345531cd710e084b174650b7",
+      "members": "agent-anby|agent-jane|agent-vivian",
+      "evidence": "3a6b79073a245d1de202db9214c30568d7272a5103af7120c122bf20adb94751",
+      "engines": {
+        "agent-anby": "wengine-13101",
+        "agent-jane": "wengine-14126",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-anby", "four": "set-shockstar-disco", "two": "set-swing-jazz" },
+        { "agentId": "agent-jane", "four": "set-fanged-metal", "two": "set-phaethons-melody" },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:2b739a2de16d2001aaec04f4c067651c40b11a443da9d4d6f3d569f4411b9c14",
+      "members": "agent-orphie-magus|agent-trigger|agent-vivian",
+      "evidence": "0755951b5e7fe931052e8a2da1a8724cce0d24bd20afd43032d4fb564da00794",
+      "engines": {
+        "agent-orphie-magus": "wengine-14130",
+        "agent-trigger": "wengine-14136",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        { "agentId": "agent-orphie-magus", "four": "set-shadow-harmony", "two": "set-swing-jazz" },
+        {
+          "agentId": "agent-trigger",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-vivian", "four": "set-phaethons-melody", "two": "set-chaos-jazz" }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:0a3e3eb19cb9b96028e4cc75867b07b858e5acffe845521d6148018186538d87",
+      "members": "agent-dialyn|agent-ju-fufu|agent-soldier-0-anby",
+      "evidence": "5b7be869a57de8856b2b4b0e37ce2e51b943e5b0abf3090508c18505be3116bc",
+      "engines": {
+        "agent-dialyn": "wengine-14148",
+        "agent-ju-fufu": "wengine-14139",
+        "agent-soldier-0-anby": "wengine-14138"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-dialyn",
+          "four": "set-king-of-the-summit",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-ju-fufu",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        {
+          "agentId": "agent-soldier-0-anby",
+          "four": "set-shadow-harmony",
+          "two": "set-woodpecker-electro"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e373cd84b7d436c632d2dc1b1a5b90e331fb572c8e0e4806848e63bcca0764a5",
+      "members": "agent-ju-fufu|agent-lucia|agent-yixuan",
+      "evidence": "22c1064deb9e3079f0505c9e38e4cfbacef4b98bab0b30cad5994f9b94fc668b",
+      "engines": {
+        "agent-ju-fufu": "wengine-14139",
+        "agent-lucia": "wengine-14145",
+        "agent-yixuan": "wengine-14137"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-ju-fufu",
+          "four": "set-king-of-the-summit",
+          "two": "set-shockstar-disco"
+        },
+        { "agentId": "agent-lucia", "four": "set-moonlight-lullaby", "two": "set-yunkui-tales" },
+        { "agentId": "agent-yixuan", "four": "set-yunkui-tales", "two": "set-woodpecker-electro" }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }

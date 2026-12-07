@@ -20,7 +20,10 @@
       "bossBinding": "source-node-only; enemy-roster-not-declared",
       "sourceStage": {
         "kind": "shiyu_defense_node",
-        "rawFloor": { "relation": "equal", "value": 5 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 5
+        },
         "rawNode": 1,
         "bossSourceSlot": null,
         "bossName": null
@@ -56,7 +59,10 @@
       "bossBinding": "source-node-only; enemy-roster-not-declared",
       "sourceStage": {
         "kind": "shiyu_defense_node",
-        "rawFloor": { "relation": "equal", "value": 5 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 5
+        },
         "rawNode": 2,
         "bossSourceSlot": null,
         "bossName": null
@@ -92,7 +98,10 @@
       "bossBinding": "source-node-only; enemy-roster-not-declared",
       "sourceStage": {
         "kind": "shiyu_defense_node",
-        "rawFloor": { "relation": "equal", "value": 5 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 5
+        },
         "rawNode": 3,
         "bossSourceSlot": null,
         "bossName": null
@@ -125,15 +134,30 @@
       "periodEndsOn": "23/10/2026",
       "dateConvention": "DD/MM/YYYY; source has no timezone or end-inclusivity declaration",
       "modeBossRoster": [
-        { "sourceSlot": "boss_1", "name": "Phaethon of the Scorched Horizon" },
-        { "sourceSlot": "boss_2", "name": "Infernal Revenant" },
-        { "sourceSlot": "boss_3", "name": "Kusarikku" },
-        { "sourceSlot": "boss_4", "name": "Integrated: Girtablullu" }
+        {
+          "sourceSlot": "boss_1",
+          "name": "Phaethon of the Scorched Horizon"
+        },
+        {
+          "sourceSlot": "boss_2",
+          "name": "Infernal Revenant"
+        },
+        {
+          "sourceSlot": "boss_3",
+          "name": "Kusarikku"
+        },
+        {
+          "sourceSlot": "boss_4",
+          "name": "Integrated: Girtablullu"
+        }
       ],
       "bossBinding": "source-floor-decoder-to-configured-boss-slot; combat-stats-unbound",
       "sourceStage": {
         "kind": "deadly_assault_regular",
-        "rawFloor": { "relation": "equal", "value": 1 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 1
+        },
         "rawNode": null,
         "bossSourceSlot": "boss_1",
         "bossName": "Phaethon of the Scorched Horizon"
@@ -166,15 +190,30 @@
       "periodEndsOn": "23/10/2026",
       "dateConvention": "DD/MM/YYYY; source has no timezone or end-inclusivity declaration",
       "modeBossRoster": [
-        { "sourceSlot": "boss_1", "name": "Phaethon of the Scorched Horizon" },
-        { "sourceSlot": "boss_2", "name": "Infernal Revenant" },
-        { "sourceSlot": "boss_3", "name": "Kusarikku" },
-        { "sourceSlot": "boss_4", "name": "Integrated: Girtablullu" }
+        {
+          "sourceSlot": "boss_1",
+          "name": "Phaethon of the Scorched Horizon"
+        },
+        {
+          "sourceSlot": "boss_2",
+          "name": "Infernal Revenant"
+        },
+        {
+          "sourceSlot": "boss_3",
+          "name": "Kusarikku"
+        },
+        {
+          "sourceSlot": "boss_4",
+          "name": "Integrated: Girtablullu"
+        }
       ],
       "bossBinding": "source-floor-decoder-to-configured-boss-slot; combat-stats-unbound",
       "sourceStage": {
         "kind": "deadly_assault_regular",
-        "rawFloor": { "relation": "equal", "value": 2 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 2
+        },
         "rawNode": null,
         "bossSourceSlot": "boss_2",
         "bossName": "Infernal Revenant"
@@ -207,15 +246,30 @@
       "periodEndsOn": "23/10/2026",
       "dateConvention": "DD/MM/YYYY; source has no timezone or end-inclusivity declaration",
       "modeBossRoster": [
-        { "sourceSlot": "boss_1", "name": "Phaethon of the Scorched Horizon" },
-        { "sourceSlot": "boss_2", "name": "Infernal Revenant" },
-        { "sourceSlot": "boss_3", "name": "Kusarikku" },
-        { "sourceSlot": "boss_4", "name": "Integrated: Girtablullu" }
+        {
+          "sourceSlot": "boss_1",
+          "name": "Phaethon of the Scorched Horizon"
+        },
+        {
+          "sourceSlot": "boss_2",
+          "name": "Infernal Revenant"
+        },
+        {
+          "sourceSlot": "boss_3",
+          "name": "Kusarikku"
+        },
+        {
+          "sourceSlot": "boss_4",
+          "name": "Integrated: Girtablullu"
+        }
       ],
       "bossBinding": "source-floor-decoder-to-configured-boss-slot; combat-stats-unbound",
       "sourceStage": {
         "kind": "deadly_assault_regular",
-        "rawFloor": { "relation": "equal", "value": 3 },
+        "rawFloor": {
+          "relation": "equal",
+          "value": 3
+        },
         "rawNode": null,
         "bossSourceSlot": "boss_3",
         "bossName": "Kusarikku"
@@ -248,15 +302,30 @@
       "periodEndsOn": "23/10/2026",
       "dateConvention": "DD/MM/YYYY; source has no timezone or end-inclusivity declaration",
       "modeBossRoster": [
-        { "sourceSlot": "boss_1", "name": "Phaethon of the Scorched Horizon" },
-        { "sourceSlot": "boss_2", "name": "Infernal Revenant" },
-        { "sourceSlot": "boss_3", "name": "Kusarikku" },
-        { "sourceSlot": "boss_4", "name": "Integrated: Girtablullu" }
+        {
+          "sourceSlot": "boss_1",
+          "name": "Phaethon of the Scorched Horizon"
+        },
+        {
+          "sourceSlot": "boss_2",
+          "name": "Infernal Revenant"
+        },
+        {
+          "sourceSlot": "boss_3",
+          "name": "Kusarikku"
+        },
+        {
+          "sourceSlot": "boss_4",
+          "name": "Integrated: Girtablullu"
+        }
       ],
       "bossBinding": "source-floor-decoder-to-configured-boss-slot; combat-stats-unbound",
       "sourceStage": {
         "kind": "deadly_assault_adversity",
-        "rawFloor": { "relation": "greater_than", "value": 3 },
+        "rawFloor": {
+          "relation": "greater_than",
+          "value": 3
+        },
         "rawNode": null,
         "bossSourceSlot": "boss_4",
         "bossName": "Integrated: Girtablullu"
@@ -290,7 +359,7 @@
     "bangboo": "source-string-equality-stratum-only-not-a-controlled-build-claim"
   },
   "pairMembershipSha256": "5f696aac7934607a4be8a8f69ff0fbf7e9235a17761d485dfce6c5235e303c7f",
-  "mechanicDataFingerprint": "fnv1a-3627a36a",
+  "mechanicDataFingerprint": "fnv1a-4150961d",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "featureNames": [
     "direct_action_scale",
@@ -366,7 +435,7 @@
   ],
   "diagnosticBaseline": {
     "kind": "historical-label-directional-ridge",
-    "contentHash": "fnv1a-2382c008",
+    "contentHash": "fnv1a-733b9043",
     "trainingCount": 105
   },
   "target": "all-same-partition-limited-S-M0-aggregate-shared-two-member-replacements-observed-direction/v3",
@@ -664,44 +733,220 @@
   "model": {
     "method": "partition-balanced-monotone-pairwise-logistic/v1",
     "scales": [
-      1.6704669735915152, 0.7335013807985059, 0.17105237668447115,
-      0.9276404874509142, 2.9602775483131385, 0.24426980665944023,
-      0.07132299249079747, 0.4412412383965808, 0.3865741415829107,
-      0.12332463735337426, 0.040651337842920444, 0.354431155542232,
-      0.306442376202826, 0.33501525463706744, 0.37417474784551735,
-      0.43784080789636987, 0.44978407941146004, 0.29957544307065115,
-      0.031528219900562315, 0.39236395748033315, 3.1725507423476214,
-      0.48032530059295897, 1, 2.1181847853702824, 0.7592061130261519,
-      1.3386362150760647, 1, 1, 0.15695708788753143, 0.047955030792963475,
-      0.013777088790264718, 0.09597482990476364, 0.0038760646213895932,
-      0.009039384523234956, 0.5603902892397205, 0.38490255159861075,
-      0.4567984938852736, 0.07561125105101302, 0.055594332783902474, 1,
-      0.14190337977636808, 0.031373566293326154, 0.2022654536894077, 1,
-      0.21551869878042554, 0.07887757611611154, 0.07887757611611154,
-      0.06953459287226292, 0.18495218364509616, 0.23378485473923055, 1, 1,
-      1.61090276411877, 2.3364849620949992, 0.1822657682193422,
-      0.12594977312057792, 0.3987823046909668, 0.22925239666486452,
-      0.2085199134175059, 1, 0.05920997654978432, 1, 1, 0.5820583191350513,
-      0.05920997654978432, 0.3749706117088245, 0.4583651538143512,
-      0.05912120307286448, 1, 0.25874135706138573
+      1.6704669735915152,
+      0.7335013807985059,
+      0.17105237668447115,
+      0.9276404874509142,
+      2.9602775483131385,
+      0.24426980665944023,
+      0.07132299249079747,
+      0.4412412383965808,
+      0.3865741415829107,
+      0.12332463735337426,
+      0.040651337842920444,
+      0.354431155542232,
+      0.306442376202826,
+      0.33501525463706744,
+      0.37417474784551735,
+      0.43784080789636987,
+      0.44978407941146004,
+      0.29957544307065115,
+      0.031528219900562315,
+      0.39236395748033315,
+      3.1725507423476214,
+      0.48032530059295897,
+      1,
+      2.1181847853702824,
+      0.7592061130261519,
+      1.3386362150760647,
+      1,
+      1,
+      0.15695708788753143,
+      0.047955030792963475,
+      0.013777088790264718,
+      0.09597482990476364,
+      0.0038760646213895932,
+      0.009039384523234956,
+      0.5603902892397205,
+      0.38490255159861075,
+      0.4567984938852736,
+      0.07561125105101302,
+      0.055594332783902474,
+      1,
+      0.14190337977636808,
+      0.031373566293326154,
+      0.2022654536894077,
+      1,
+      0.21551869878042554,
+      0.07887757611611154,
+      0.07887757611611154,
+      0.06953459287226292,
+      0.18495218364509616,
+      0.23378485473923055,
+      1,
+      1,
+      1.61090276411877,
+      2.3364849620949992,
+      0.1822657682193422,
+      0.12594977312057792,
+      0.3987823046909668,
+      0.22925239666486452,
+      0.2085199134175059,
+      1,
+      0.05920997654978432,
+      1,
+      1,
+      0.5820583191350513,
+      0.05920997654978432,
+      0.3749706117088245,
+      0.4583651538143512,
+      0.05912120307286448,
+      1,
+      0.25874135706138573
     ],
     "coefficients": [
-      0, 0.01341347643260303, 0.0021536391771812477, 0.04977182170533379, 0,
-      -0.11589754349599328, -0.13884935961423045, 0.047070409525028147,
-      -0.09078453119855284, -0.048571249675626274, 0, -0.036633018209338515, 0,
-      0.015062285042315557, 0, 0.09840175816944204, 0, 0, 0, 0.138385172199236,
-      0.007128039000299871, 0, 0, 0, 0, 0.012337335427013853, 0, 0,
-      0.03336620568390524, 0.04613833279498472, 0, 0.13191190373617204,
-      0.15114997963345547, 0, 0, 0.19248647425097773, 0, 0,
-      0.023528113457852686, 0, 0.08004257214380656, 0, 0, 0, 0, 0, 0,
-      0.08708415036703226, 0, 0, 0, 0, 0, 0.03143979676315797, 0,
-      0.042607164090994555, 0.17002731064593873, 0.3316441946269689,
-      0.01053831993645492, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03757877114615462
+      0,
+      0.01341347643260303,
+      0.0021536391771812477,
+      0.04977182170533379,
+      0,
+      -0.11589754349599328,
+      -0.13884935961423045,
+      0.047070409525028147,
+      -0.09078453119855284,
+      -0.048571249675626274,
+      0,
+      -0.036633018209338515,
+      0,
+      0.015062285042315557,
+      0,
+      0.09840175816944204,
+      0,
+      0,
+      0,
+      0.138385172199236,
+      0.007128039000299871,
+      0,
+      0,
+      0,
+      0,
+      0.012337335427013853,
+      0,
+      0,
+      0.03336620568390524,
+      0.04613833279498472,
+      0,
+      0.13191190373617204,
+      0.15114997963345547,
+      0,
+      0,
+      0.19248647425097773,
+      0,
+      0,
+      0.023528113457852686,
+      0,
+      0.08004257214380656,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.08708415036703226,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.03143979676315797,
+      0,
+      0.042607164090994555,
+      0.17002731064593873,
+      0.3316441946269689,
+      0.01053831993645492,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.03757877114615462
     ],
     "directions": [
-      1, 1, 1, 1, 1, 0, -1, 0, 0, -1, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      -1,
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ],
     "lambda": 0.09523809523809523,
     "samplePairs": 5584,
@@ -712,5 +957,5 @@
   "runtimeStrengthAuthority": false,
   "currentIndependentAccuracy": false,
   "boundary": "Observed Limited-S-M0 aggregate preference only; Standard-S and A-rank Mindscapes are unrestricted. Player/build/potential differences remain uncontrolled; correlated pairs are not independent samples. No generic S/A/B tier, DPS, pull value or default ranking authority.",
-  "contentHash": "fnv1a-2cde9cdd"
+  "contentHash": "fnv1a-4eab5073"
 }

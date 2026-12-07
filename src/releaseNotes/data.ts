@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261206-box-p6-bangboo-expansion',
+    date: '2026-12-06',
+    title: '满潜长尾评级与 22 支旗舰队邦布双场对照扩面',
+    scope: '队伍配装',
+    changes: [
+      '新增 120 支满潜薇薇安队与 2 支满潜橘福福队的独立双场逐事件评级（如菲欧妮／薇薇安／柚叶 A75→A+83、维琳娜／薇薇安／照 A72→A+80），原未激发打法保留为备选，总评级扩至 2,177 条；3.3 遗留 124 玩法完成全量独立逐事件核验。',
+      '新增 22 支 S+/S/A+ 旗舰队共 50 组同条件双场邦布对照（含艾瑞儿、超极杰克、大粉丝、比克布利克、共鸣布、插头布、飚速布等真实建模邦布），实算邦布对照扩至 27 队／62 组，展开「适配说明」即可查看整队伤害变化。',
+    ],
+  },
+  {
     id: '20261206-box-severian-yuzuha-handoff',
     date: '2026-12-06',
     title: '修正赛维里安柚叶队的首轮交接',

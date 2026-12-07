@@ -1862,11 +1862,7 @@
     },
     {
       "playId": "sha256:0c086bf50d0524fabcf752cea7d37bded9f569fc54ba802dc96805734b3fadea",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-severian",
-        "agent-sunna"
-      ],
+      "memberIds": ["agent-dialyn", "agent-severian", "agent-sunna"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为琉音2影、赛维里安1影、千夏1影。",
       "opening": "琉音打完四段普攻。千夏补四段普攻，按顺序接「泡泡糖轰炸」和「特别拍照技巧」。",
@@ -1880,11 +1876,7 @@
     },
     {
       "playId": "sha256:811a340612ce8cb7a44c8b277386cc82910244c978c0057d22fb8f03bac04973",
-      "memberIds": [
-        "agent-norma",
-        "agent-severian",
-        "agent-sunna"
-      ],
+      "memberIds": ["agent-norma", "agent-severian", "agent-sunna"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为诺姆1影、赛维里安1影、千夏1影。",
       "opening": "诺姆与千夏先各补一套普攻。诺姆用「嗯呢弹幕」部署炮台，千夏接两段强化特殊技。",
@@ -1906,11 +1898,7 @@
     },
     {
       "playId": "sha256:c4b6355633962aeb21480bb1b921d262a6bb8e78994b5b70fe4749d5f545c909",
-      "memberIds": [
-        "agent-astra",
-        "agent-severian",
-        "agent-sunna"
-      ],
+      "memberIds": ["agent-astra", "agent-severian", "agent-sunna"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为耀嘉音1影、赛维里安1影、千夏1影。",
       "opening": "耀嘉音先用「风铃与旧约」，千夏四段普攻后接两段强化特殊技。",
@@ -1924,11 +1912,7 @@
     },
     {
       "playId": "sha256:a5cc81b2da83a5ad6e90cacd18c4baf868dead36a8a8ccf36b39875bec20b86a",
-      "memberIds": [
-        "agent-severian",
-        "agent-sunna",
-        "agent-trigger"
-      ],
+      "memberIds": ["agent-severian", "agent-sunna", "agent-trigger"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为赛维里安1影、千夏1影、「扳机」1影。",
       "opening": "千夏先补一套普攻，扳机进入狙击姿态命中后退场。千夏接两段强化特殊技。",
@@ -1950,11 +1934,7 @@
     },
     {
       "playId": "sha256:d4e34a55fb54d91bc9f850ef68e4921065ddada4ff8439390f4d0d2af8a7fec5",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-severian",
-        "agent-zhao"
-      ],
+      "memberIds": ["agent-dialyn", "agent-severian", "agent-zhao"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为琉音2影、赛维里安1影、照1影。",
       "opening": "琉音先打四段普攻，照登场布置霜寒支援。赛维里安接强化特殊技、风刃和「苍风影猎」。",
@@ -1968,11 +1948,7 @@
     },
     {
       "playId": "sha256:8aee20b8ec25485bce9b017f47acc7ada7782d3468c4024c852acbf4afc4d497",
-      "memberIds": [
-        "agent-norma",
-        "agent-severian",
-        "agent-zhao"
-      ],
+      "memberIds": ["agent-norma", "agent-severian", "agent-zhao"],
       "primaryAgentId": "agent-severian",
       "condition": "固定轴投入为诺姆1影、赛维里安1影、照1影。",
       "opening": "诺姆先打完四段「工程保险」，照登场铺场后，诺姆用「嗯呢弹幕」部署炮台。",
@@ -1986,11 +1962,7 @@
     },
     {
       "playId": "sha256:9d8ea6aa9113b29794162e7e7550824b322b9d877dd38fdcb1bc6857515431be",
-      "memberIds": [
-        "agent-burnice",
-        "agent-velina",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-burnice", "agent-velina", "agent-yuzuha"],
       "primaryAgentId": "agent-burnice",
       "condition": "固定轴投入为柏妮思2影满潜、维琳娜1影、柚叶2影。",
       "opening": "维琳娜先打五段普攻，柚叶补五段。维琳娜出「风切变·扬清」，柚叶随后用「小心蛀牙」。",
@@ -2012,11 +1984,7 @@
     },
     {
       "playId": "sha256:80a3a531bfe8944c2a3531f690c2ce385809c4532d7b90b695b64f37a019f8e9",
-      "memberIds": [
-        "agent-astra",
-        "agent-lucia",
-        "agent-yixuan"
-      ],
+      "memberIds": ["agent-astra", "agent-lucia", "agent-yixuan"],
       "primaryAgentId": "agent-yixuan",
       "condition": "固定轴投入为耀嘉音1影、卢西娅2影、仪玄2影。",
       "opening": "耀嘉音先启动协奏，仪玄开术法终结「符法千重」，接「玄墨极阵」和后续普攻。",
@@ -2030,11 +1998,7 @@
     },
     {
       "playId": "sha256:1eb4ce6d49809f1389b2bb676a0a41eb41c820fe8ff18951ed96ba4a53cbae42",
-      "memberIds": [
-        "agent-lucia",
-        "agent-trigger",
-        "agent-yixuan"
-      ],
+      "memberIds": ["agent-lucia", "agent-trigger", "agent-yixuan"],
       "primaryAgentId": "agent-yixuan",
       "condition": "固定轴投入为卢西娅2影、「扳机」1影、仪玄2影。",
       "opening": "仪玄开「符法千重」，接「玄墨极阵」与后续普攻。卢西娅补到第五段普攻，扳机随后架枪命中。",
@@ -2056,11 +2020,7 @@
     },
     {
       "playId": "sha256:f695fcbaed47518a5a89fea34b69a9eb40f292b6b2915384a45e6701edd39ed8",
-      "memberIds": [
-        "agent-astra",
-        "agent-sigrid",
-        "agent-trigger"
-      ],
+      "memberIds": ["agent-astra", "agent-sigrid", "agent-trigger"],
       "primaryAgentId": "agent-sigrid",
       "condition": "固定轴投入为耀嘉音1影、希格莉德·德拉叙尔1影、「扳机」1影。",
       "opening": "耀嘉音先进入协奏，扳机架枪命中后，用快速支援交给希格莉德。",
@@ -2074,11 +2034,7 @@
     },
     {
       "playId": "sha256:c4a0115ba0e7246386bb16f0a9ff3d6e56f753ee5d68b8e03f781b0c41c8a854",
-      "memberIds": [
-        "agent-alice",
-        "agent-promeia",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-alice", "agent-promeia", "agent-yuzuha"],
       "primaryAgentId": "agent-promeia",
       "condition": "固定轴投入为爱丽丝1影、普罗米娅1影、柚叶2影。",
       "opening": "爱丽丝与柚叶各打到第五段普攻，爱丽丝有能量后用强化特殊技，随后换普罗米娅。",
@@ -2092,11 +2048,7 @@
     },
     {
       "playId": "sha256:0dae0afdb957fc69367463fda1d93f98bfb3f136b24f1b45bc6506065c10fd9a",
-      "memberIds": [
-        "agent-aria",
-        "agent-astra",
-        "agent-sunna"
-      ],
+      "memberIds": ["agent-aria", "agent-astra", "agent-sunna"],
       "primaryAgentId": "agent-aria",
       "condition": "固定轴投入为爱芮1影、耀嘉音1影、千夏1影。",
       "opening": "耀嘉音先进入协奏，爱芮与千夏依次补完普攻，千夏接「泡泡糖轰炸」和「特别拍照技巧」。",
@@ -2110,11 +2062,7 @@
     },
     {
       "playId": "sha256:0ee93b7f4ec6b17099746ce9ca0616b6dd1e957a7335d801712f031a1fe0a7e4",
-      "memberIds": [
-        "agent-phoenix",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-phoenix", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-phoenix",
       "condition": "固定轴投入为菲欧妮1影、薇薇安2影、柚叶2影。",
       "opening": "薇薇安先打四段普攻并进入浮游，柚叶补完普攻。薇薇安随后以「堇花悼亡」准备异放资源。",
@@ -2136,11 +2084,7 @@
     },
     {
       "playId": "sha256:0d7c50d773f389c9979e66af9c851c1612d5c3cc29968e4b5e8af0b2c71762dc",
-      "memberIds": [
-        "agent-aria",
-        "agent-astra",
-        "agent-nangong"
-      ],
+      "memberIds": ["agent-aria", "agent-astra", "agent-nangong"],
       "primaryAgentId": "agent-aria",
       "condition": "固定轴投入为爱芮1影、耀嘉音1影、南宫羽2影。",
       "opening": "耀嘉音起协奏，爱芮先补一套普攻。南宫羽打完三段普攻后以强化特殊技接手。",
@@ -2214,11 +2158,7 @@
     },
     {
       "playId": "sha256:f36f4041367e43bd2a24da61fdd321d83d6050ef92c64929ae4ff3e713871cde",
-      "memberIds": [
-        "agent-astra",
-        "agent-roxy",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-astra", "agent-roxy", "agent-severian"],
       "primaryAgentId": "agent-severian",
       "condition": "洛克茜与赛维里安同为风属性。失衡延长需要洛克茜自己的出招与状态成立。",
       "opening": "洛克茜有能量时用「小心风寒」启动自旋，退出接「敬请安息」。切耀嘉音开启协奏后交赛维里安。",
@@ -2243,11 +2183,7 @@
     },
     {
       "playId": "sha256:d4c53ccb136d368e1c5a350f9a3d4647f6a5b118d78af232bff8825221fa753d",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-nicole",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-dialyn", "agent-nicole", "agent-severian"],
       "primaryAgentId": "agent-severian",
       "opening": "琉音有能量时打强化特殊技积好评。妮可用强化特殊技布场，快速支援切赛维里安接强化特殊技。",
       "loop": "赛维里安以普攻、反击和「苍风影猎」占住前台。琉音推进失衡，妮可保留能量补第二轮减防。",
@@ -2267,11 +2203,7 @@
     },
     {
       "playId": "sha256:119e385cc57c1093838ca97d9b8e13a21a3446a1c5503dab46b4132869cf8606",
-      "memberIds": [
-        "agent-nicole",
-        "agent-norma",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-nicole", "agent-norma", "agent-severian"],
       "primaryAgentId": "agent-severian",
       "condition": "让赛维里安接诺姆向前一位发出的支援。妮可的减防按能量场实际命中维持。",
       "opening": "诺姆部署炮台后退场。妮可用强化特殊技触发快速支援，交赛维里安接强化特殊技与普攻。",
@@ -2296,11 +2228,7 @@
     },
     {
       "playId": "sha256:c040cfa0b07a8b9b924f9edf5d20ed0e04c984bc0ea225ae42779ebf4168d404",
-      "memberIds": [
-        "agent-astra",
-        "agent-lycaon",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-astra", "agent-lycaon", "agent-severian"],
       "primaryAgentId": "agent-severian",
       "opening": "耀嘉音开启协奏，莱卡恩先用能打中的蓄力普攻推进失衡，再交赛维里安以强化特殊技积累烁影。",
       "loop": "赛维里安用普攻和反击攒流息。敌人接近失衡时回莱卡恩，用蓄力普攻或可用的强化特殊技补足失衡。",
@@ -2324,11 +2252,7 @@
     },
     {
       "playId": "sha256:86d28a7f23520f0c409359aeba679f57fd81104c451e417bc3f88a3d66c3579a",
-      "memberIds": [
-        "agent-astra",
-        "agent-koleda",
-        "agent-severian"
-      ],
+      "memberIds": ["agent-astra", "agent-koleda", "agent-severian"],
       "primaryAgentId": "agent-severian",
       "condition": "珂蕾妲推进失衡的速度随能量和目标而变。按实际失衡进度留赛维里安的流息。",
       "opening": "耀嘉音起协奏。珂蕾妲有能量时，用普攻第二或第四段接强化特殊技「沸腾熔炉」；随后换赛维里安站场。",
@@ -2353,11 +2277,7 @@
     },
     {
       "playId": "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1",
-      "memberIds": [
-        "agent-velina",
-        "agent-vivian",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-velina", "agent-vivian", "agent-yuzuha"],
       "primaryAgentId": "agent-vivian",
       "condition": "固定轴采用维琳娜 1 影、薇薇安 2 影满潜、柚叶 2 影。",
       "opening": "薇薇安先用「裙裾浮游·悬落」把飞羽转成护羽，再由维琳娜普攻。柚叶首次强化特殊技命中后开启「狸之愿」。",
@@ -2441,6 +2361,54 @@
           {
             "label": "3.4 技能资料 · 赛维里安的流息",
             "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1631.json"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:7202efaa1bee8d1e2de80f4c100f8b3960eedc27a74e016200b13dba0a1ec52d",
+      "memberIds": ["agent-phoenix", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "薇薇安满潜，同队配装和出招沿用对照。",
+      "opening": "薇薇安先打四段普攻并进入浮游，柚叶补完普攻。薇薇安随后以「堇花悼亡」准备异放资源。",
+      "handoff": "交菲欧妮补普攻与燔焰。在目标已有异常时，用菲欧妮的火属性招式继续触发反应。",
+      "loop": "柚叶按持续时间续强特，薇薇安回场补异放资源。菲欧妮有能量时接「燎斩」「眩焰」「坠阳」。",
+      "burst": "菲欧妮等燔焰达出招条件再长按普攻，喧响够时用「万死重明」，随后按实际可用状态交接。",
+      "evidence": {
+        "axisSha256": "3f51d21556e47bd81f2a7dbb6620fc56b6d05f396e024da7bb163e4ecf6f1004",
+        "policySha256": "431251ff04ed62ade77049116ce59423a94117325d0e902ec660516dc0da2cb4"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "TapTap · 菲欧妮、薇薇安与柚叶",
+            "url": "https://www.taptap.cn/moment/862040246487876929?group_id=330333"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:e373cd84b7d436c632d2dc1b1a5b90e331fb572c8e0e4806848e63bcca0764a5",
+      "memberIds": ["agent-ju-fufu", "agent-lucia", "agent-yixuan"],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "橘福福满潜，沿用同队配装。后台按实际命中和威风安排虎釜震煞。",
+      "opening": "仪玄先放术法终结技「符法千重」，接「玄墨极阵」和「青溟震击」。橘福福从100威风起手，后台结算首轮虎釜。",
+      "handoff": "卢西娅补五段普攻，能量够再用强化特殊技开梦境。仪玄接回前台，打满三段强化特殊技，橘福福的后台攻击不会打断连段。",
+      "loop": "卢西娅按能量续梦境。仪玄用完整强化特殊技积累术法值，橘福福在后台推进失衡。该轴结算28次后台虎釜。",
+      "burst": "橘福福攒够100点威风，由后台虎威或高速旋转命中触发虎釜震煞。仪玄抓失衡窗口完成输出。",
+      "evidence": {
+        "axisSha256": "fa50683bf260bb7bdb50018f83606f5649164f5ce3656bd45653ba4461a39b85",
+        "policySha256": "319c2c38257ca51ec8bbe2171db30634fbcb69297528b2d64b9bc21a9dc9346b"
+      },
+      "reference": {
+        "sources": [
+          {
+            "label": "紫罗兰打烊啦 · 3.4 仪橘卢",
+            "url": "https://www.miyoushe.com/zzz/article/79941021"
+          },
+          {
+            "label": "青枫 · 3.4 橘福福潜能机制",
+            "url": "https://www.taptap.cn/moment/877439509677999228?group_id=330333"
           }
         ]
       }
