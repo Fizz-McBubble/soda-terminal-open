@@ -57,13 +57,18 @@ export function Workbench({
   const recommendedTeams = subject.graduation.teams.slice(0, 3)
   const [openingTeam, setOpeningTeam] = useState<string | null>(null)
   const [teamFeedback, setTeamFeedback] = useState<{ label: string; message: string } | null>(null)
-  const openTeam = async (label: string, memberIds: readonly [string, string, string]) => {
+  const openTeam = async (
+    label: string,
+    memberIds: readonly [string, string, string],
+    directionId?: string,
+  ) => {
     if (!onOpenRecommendedTeam || openingTeam) return
     const isCurrent = captureDirectionScope()
     setOpeningTeam(label)
     setTeamFeedback(null)
     try {
-      await onOpenRecommendedTeam(memberIds)
+      if (directionId) await onOpenRecommendedTeam(memberIds, directionId)
+      else await onOpenRecommendedTeam(memberIds)
     } catch (error) {
       if (isCurrent()) {
         setTeamFeedback({
@@ -154,12 +159,47 @@ export function Workbench({
               }
             />
           </div>
+          {subject.graduation.discs.teamDirections?.map((direction) => (
+            <details className="workbench-team-guidance" key={direction.id}>
+              <summary className="workbench-team-guidance__summary">
+                <span className="workbench-team-guidance__title">{direction.title}</span>
+                <span className="workbench-team-guidance__meta">{direction.team}</span>
+                <ChevronDown className="workbench-team-guidance__chevron" size={16} aria-hidden />
+              </summary>
+              <div className="workbench-team-guidance__body workbench-team-guidance__build">
+                <p>{direction.description}</p>
+                <strong>培养目标 {direction.target}</strong>
+                <p>{direction.note}</p>
+                {onOpenRecommendedTeam && direction.selectableDirectionId ? (
+                  <button
+                    className="workbench-team-guidance__action"
+                    type="button"
+                    disabled={openingTeam !== null}
+                    onClick={() =>
+                      void openTeam(
+                        direction.id,
+                        direction.memberIds,
+                        direction.selectableDirectionId,
+                      )
+                    }
+                  >
+                    {openingTeam === direction.id ? '正在读取队伍…' : '查看队伍配装'}
+                  </button>
+                ) : null}
+                {teamFeedback?.label === direction.id ? (
+                  <p role="status">{teamFeedback.message}</p>
+                ) : null}
+              </div>
+            </details>
+          ))}
           {recommendedTeams.length > 0 && (
             <details className="workbench-team-guidance">
               <summary className="workbench-team-guidance__summary">
                 <span className="workbench-team-guidance__title">配队建议</span>
                 <span className="workbench-team-guidance__meta">
-                  {recommendedTeams.length} 支参考配队
+                  {recommendedTeams.length === 3
+                    ? '推荐前 3'
+                    : `${recommendedTeams.length} 支参考队伍`}
                 </span>
                 <ChevronDown
                   className="workbench-team-guidance__chevron"

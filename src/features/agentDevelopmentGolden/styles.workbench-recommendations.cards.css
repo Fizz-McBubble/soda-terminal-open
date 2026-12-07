@@ -101,6 +101,14 @@
   overflow-wrap: anywhere;
 }
 
+.workbench-team-guidance__build {
+  padding-bottom: 12px;
+}
+
+.workbench-team-guidance__build strong {
+  margin-top: 8px;
+}
+
 .workbench-team-guidance__body strong {
   display: block;
   color: var(--soda-text, var(--ink));

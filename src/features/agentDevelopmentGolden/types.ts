@@ -209,6 +209,16 @@ export type GoldenWorkbenchData = {
     }>
     engineConditions?: readonly string[]
     discs: {
+      teamDirections?: readonly {
+        id: string
+        title: string
+        team: string
+        description: string
+        target: string
+        note: string
+        memberIds: readonly [string, string, string]
+        selectableDirectionId?: string
+      }[]
       /** Authority-provided reading only, separate from automatic set suggestions. */
       historicalReferences?: readonly string[]
       unavailableReason?: string
@@ -365,7 +375,10 @@ export type GoldenTop10Data = {
 }
 
 export type AgentDevelopmentGoldenProps = {
-  onOpenRecommendedTeam?: (memberIds: readonly [string, string, string]) => Promise<void>
+  onOpenRecommendedTeam?: (
+    memberIds: readonly [string, string, string],
+    buildDirectionId?: string,
+  ) => Promise<void>
   browseAccountId?: string
   initialView?: JourneyView
   scenario?: JourneyScenario

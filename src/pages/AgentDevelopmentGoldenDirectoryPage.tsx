@@ -201,7 +201,10 @@ export function AgentDevelopmentGoldenDirectoryPage() {
         const activePlanId = activePlans[agentId]
         const activePlan = activePlanId ? draftById.get(activePlanId) : undefined
         const decision = decisions.get(agentId)
-        const sourceDecision = projectionRun ? undefined : sourceDecisions.get(agentId)
+        const sourceDecision = sourceDecisions.get(agentId)
+        const cinemaLevels = decision?.cinemaLevels?.length
+          ? decision.cinemaLevels
+          : (sourceDecision?.cinemaLevels ?? null)
         const decisionStatus = staleDirectory
           ? 'stale'
           : (decision?.current.status ?? 'unsupported')
@@ -266,9 +269,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             cultivationPriority: decision?.authority?.cultivationPriority,
             confidence: decision?.authority?.confidence,
             nextTrainingSteps: training.nextTrainingSteps,
-            cinemaLevels: projectionRun
-              ? decision?.cinemaLevels
-              : (sourceDecision?.cinemaLevels ?? null),
+            cinemaLevels,
             equipmentProgress: projectDevelopmentDirectoryEquipmentProgress(record, discIndex),
             skillStatus,
             trainingContext: {
@@ -309,7 +310,6 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     rosterAgents,
     savedTeamAgentIds,
     sourceDecisions,
-    projectionRun,
     staleDirectory,
   ])
   const scaffoldDirectoryAgents = useMemo(

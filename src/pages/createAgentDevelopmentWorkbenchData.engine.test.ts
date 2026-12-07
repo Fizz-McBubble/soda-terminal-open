@@ -105,6 +105,28 @@ it('retains resolved copy facts only for an existing copy link', () => {
   })
 })
 
+it('keeps Sunbringer penetration visible with its own target and selects the exact guide when owned', () => {
+  const memberIds = ['agent-sunbringer', 'agent-robin', 'agent-rina'] as const
+  const activeRoster = {
+    ...roster,
+    agents: roster.agents.map((entry) => ({
+      ...entry,
+      owned: memberIds.some((id) => id === entry.agentId),
+    })),
+  }
+  const sunbringer = activeRoster.agents.find(({ agentId }) => agentId === memberIds[0])!
+  const guide = project(sunbringer, activeRoster).graduation
+  const penetration = guide.discs.teamDirections?.find(({ title }) => title === '穿透配装')
+  expect(penetration?.memberIds).toEqual(memberIds)
+  expect(penetration?.description).toContain('河豚电音2件')
+  expect(penetration?.description).toContain('5号位穿透率')
+  expect(penetration?.team).toBe('搭配知更鸟、丽娜')
+  expect(penetration?.target).toContain('124%')
+  expect(penetration?.note).toContain('1,800')
+  expect(penetration?.selectableDirectionId).toMatch(/sunbringer-robin-rina-penetration$/u)
+  expect(guide.panel[0]?.value).toContain('128%')
+})
+
 it('offers both valid Nangong source choices for each conflicting trio', () => {
   const memberSets = [
     ['agent-miyabi', 'agent-nangong', 'agent-yuzuha'],

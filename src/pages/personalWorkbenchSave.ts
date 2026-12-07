@@ -130,7 +130,7 @@ export function createPersonalWorkbenchActions(
       : undefined
   const openRecommendedTeam: NonNullable<
     AgentDevelopmentGoldenProps['onOpenRecommendedTeam']
-  > = async (memberIds) => {
+  > = async (memberIds, buildDirectionId) => {
     if (!personalClient) throw new Error('暂时无法读取该队伍。')
     const isCurrent = capturePageScope()
     const run =
@@ -157,7 +157,12 @@ export function createPersonalWorkbenchActions(
       !memberIds.every((id) => accepted.team?.agentIds.includes(id))
     )
       throw new Error('该阵容暂未纳入当前仓库配装。')
-    navigate(`/loadouts/team/${encodeURIComponent(accepted.candidateId)}?from=development`)
+    const params = new URLSearchParams({ from: 'development' })
+    if (buildDirectionId) {
+      params.set('buildAgent', agentId)
+      params.set('buildDirection', buildDirectionId)
+    }
+    navigate(`/loadouts/team/${encodeURIComponent(accepted.candidateId)}?${params}`)
   }
   return { savePersonalPlan, openRecommendedTeam }
 }

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Check, Layers, Minus } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Layers } from 'lucide-react'
 import { getAgentName } from '../application/publicRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
@@ -108,9 +108,9 @@ export function TeamLoadoutRowVariants({
         role="group"
         aria-label={`${family.title} · ${groupLabel}`}
       >
-        <span className="f5v-box-row-variants__label">
-          {family.coreAgentIds.length === 2 ? '可换第三位' : '完整搭配'}
-        </span>
+        {family.coreAgentIds.length !== 2 ? (
+          <span className="f5v-box-row-variants__label">完整搭配</span>
+        ) : null}
         <div className="f5v-box-row-variants__choices">
           {compact.map((variant) => choice(variant))}
           {remaining > 0 ? (
@@ -120,9 +120,14 @@ export function TeamLoadoutRowVariants({
               aria-expanded={expanded}
               aria-controls={optionsId}
               aria-label={expanded ? '收起替补' : `展开其余 ${remaining} 种搭配`}
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => setExpanded((open) => !open)}
             >
-              {expanded ? <Minus size={14} /> : `+${remaining}`}
+              {expanded ? '收起' : `展开 ${remaining} 种`}
+              {expanded ? (
+                <ChevronUp size={14} aria-hidden />
+              ) : (
+                <ChevronDown size={14} aria-hidden />
+              )}
             </button>
           ) : null}
         </div>

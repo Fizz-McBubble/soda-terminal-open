@@ -22,9 +22,17 @@ export function projectDevelopmentDirectorySourceTargets(record: RosterAgent) {
   )
   const value =
     field?.state === 'ready' && field.value && typeof field.value === 'object'
-      ? (field.value as { cinema?: { recommendedLevels?: unknown } })
+      ? (field.value as {
+          cinema?: { recommendedLevels?: unknown; notableLevels?: unknown; status?: unknown }
+        })
       : null
-  const levels = value?.cinema?.recommendedLevels
+  const cinema = value?.cinema
+  const levels =
+    cinema?.status === 'key_levels_only' && Array.isArray(cinema.notableLevels)
+      ? cinema.notableLevels.map((entry) =>
+          typeof entry === 'object' && entry ? entry.level : null,
+        )
+      : cinema?.recommendedLevels
   return {
     agentId,
     cinemaLevels: Array.isArray(levels)

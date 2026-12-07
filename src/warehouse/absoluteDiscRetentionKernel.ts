@@ -148,6 +148,23 @@ function action(
   return { kind, detail, stopWhen, targetLevel }
 }
 
+function unassessedDisc(discId: string, policyId: string, protectedDisc?: boolean) {
+  return {
+    discId,
+    qualityDisposition: 'review' as const,
+    recommendation: protectedDisc ? ('protected' as const) : ('review' as const),
+    evidence: [],
+    bestUseProfileId: null,
+    bestUseScore: null,
+    ownedUseAgentIds: [],
+    unownedUseAgentIds: [],
+    policyId,
+    sourceCoverage: 'partial' as const,
+    witnessProfileIds: [],
+    reviewedUseScope: '',
+  }
+}
+
 /** One entity, one complete use at a time. Ownership and protection never enter quality or investment. */
 export function assessDisc(
   disc: Disc,
@@ -182,17 +199,8 @@ function assessPreparedDisc(
 ): Decision {
   if (disc.rarity !== 'S') {
     return {
-      discId: disc.id,
-      qualityDisposition: 'review',
-      recommendation: annotation.protected ? 'protected' : 'review',
+      ...unassessedDisc(disc.id, policy.id, annotation.protected),
       reasons: ['rarity_outside_analysis_scope'],
-      evidence: [],
-      bestUseProfileId: null,
-      bestUseScore: null,
-      ownedUseAgentIds: [],
-      unownedUseAgentIds: [],
-      policyId: policy.id,
-      sourceCoverage: 'partial',
       reasonKind: 'missing_fact',
       nextAction: action(
         'keep',
@@ -200,8 +208,6 @@ function assessPreparedDisc(
         '不据此建议强化或清理。',
       ),
       blockedBy: [],
-      witnessProfileIds: [],
-      reviewedUseScope: '',
     }
   }
   const evidence: QualityEvidence[] = []
@@ -590,29 +596,27 @@ export function assessWarehouse(
   const prepareScoring = createRetentionProfileScorer(catalog.rules)
   const preparedCatalog = prepareCatalogContext(catalog)
   return discs.map((disc) => {
-    const decision = assessPreparedDisc(disc, catalog, policy, prepareScoring, preparedCatalog, {
-      protected: protectedIds.has(disc.id),
+    const protectedDisc = protectedIds.has(disc.id)
+    if (counts.get(disc.id) !== 1)
+      return {
+        ...unassessedDisc(disc.id, policy.id, protectedDisc),
+        reasonKind: 'invalid_record',
+        reasons: ['duplicate_physical_disc_identity'],
+        blockedBy: [
+          {
+            kind: 'record',
+            field: 'discId',
+            predicateId: 'record:discId',
+            detail: '实体盘 ID 重复，必须先核对记录。',
+            sourceIds: [],
+          },
+        ],
+        nextAction: action('complete_data', '先核对重复的实体盘 ID。', '记录修正前暂停清理。'),
+      } satisfies Decision
+    return assessPreparedDisc(disc, catalog, policy, prepareScoring, preparedCatalog, {
+      protected: protectedDisc,
       ownedSet,
       applicableEvidenceOnly: annotations.applicableEvidenceOnly,
     })
-    return counts.get(disc.id) === 1
-      ? decision
-      : ({
-          ...decision,
-          qualityDisposition: 'review',
-          recommendation: protectedIds.has(disc.id) ? 'protected' : 'review',
-          reasonKind: 'invalid_record',
-          reasons: ['duplicate_physical_disc_identity'],
-          blockedBy: [
-            {
-              kind: 'record',
-              field: 'discId',
-              predicateId: 'record:discId',
-              detail: '实体盘 ID 重复，必须先核对记录。',
-              sourceIds: [],
-            },
-          ],
-          nextAction: action('complete_data', '先核对重复的实体盘 ID。', '记录修正前暂停清理。'),
-        } satisfies Decision)
   })
 }

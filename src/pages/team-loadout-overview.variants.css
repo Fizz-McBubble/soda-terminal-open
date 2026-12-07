@@ -11,7 +11,7 @@
   --variant-width: 110px;
 }
 .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-  --variant-width: 150px;
+  --variant-width: 194px;
 }
 .f5v-box-team-overview .f5v-box-team-row-shell.has-variants > .f5v-box-team-row {
   grid-area: 1 / 1 / 2 / -1;
@@ -89,9 +89,15 @@
   background: var(--soda-accent);
 }
 .f5v-box-row-variants__more {
+  display: inline-flex;
+  gap: 4px;
+  padding-inline: 6px;
+  border-color: color-mix(in srgb, var(--soda-accent) 35%, var(--soda-line));
+  background: var(--soda-panel-2);
   font-size: 12px;
   font-weight: 650;
   color: var(--soda-accent);
+  white-space: nowrap;
 }
 .f5v-box-row-variants__expanded:not([hidden]) {
   grid-column: 1 / -1;
@@ -205,7 +211,7 @@
     --variant-width: 224px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 256px;
+    --variant-width: 300px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
     width: 71px;
@@ -244,7 +250,7 @@
     --variant-width: 253px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 284px;
+    --variant-width: 330px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
     width: 81px;

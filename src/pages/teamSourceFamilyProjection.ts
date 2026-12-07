@@ -104,12 +104,19 @@ const reviewedSlotOverrides = [
     familyId: 'core-severian-dialyn',
     coreAgentIds: ['agent-severian', 'agent-dialyn'],
     // 已发表的同核心三支打法，分别保留对应出招和配装。
-    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra'],
+    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra', 'agent-zhao', 'agent-roxy'],
   },
   {
     familyId: 'core-phoenix-velina',
     coreAgentIds: ['agent-phoenix', 'agent-velina'],
-    replacements: ['agent-remielle', 'agent-yuzuha'],
+    replacements: ['agent-remielle', 'agent-yuzuha', 'agent-nangong'],
+  },
+  {
+    familyId: 'core-promeia-yuzuha',
+    coreAgentIds: ['agent-promeia', 'agent-yuzuha'],
+    // Community guides compare the same ice driver and Yuzuha with these partners.
+    // https://www.icy-veins.com/zenless-zone-zero/promeia-teams
+    replacements: ['agent-nangong', 'agent-vivian', 'agent-velina'],
   },
   {
     familyId: 'core-sunbringer-robin',
@@ -140,6 +147,26 @@ const overrideByTrio = new Map(
         ] as const,
     ),
   ),
+)
+
+// Luminize plus Vortex is the shared core here. The third Anomaly agent can
+// drive the team without transferring their rotation, build, or rating.
+// Phoenix and Miyabi keep their own mechanics-led routes.
+// https://www.icy-veins.com/zenless-zone-zero/velina-teams
+const remielleVelinaCore = ['agent-remielle', 'agent-velina'] as const
+const remielleVelinaTrios = new Set(
+  [
+    'agent-alice',
+    'agent-aria',
+    'agent-burnice',
+    'agent-grace',
+    'agent-jane',
+    'agent-nangong',
+    'agent-piper',
+    'agent-promeia',
+    'agent-vivian',
+    'agent-yanagi',
+  ].map((driver) => keyOf([...remielleVelinaCore, driver])),
 )
 
 const establishedFamilies = current31TeamCoreAggregation.families.map((family) => ({
@@ -215,6 +242,13 @@ function pinnedFamily(memberIds: Trio): ReviewedCore & {
   const primary = preparedBoxDefaultPrimary(memberIds)
   const override = overrideByTrio.get(key)
   if (override && (!primary || override.coreAgentIds.includes(primary))) return override
+  if (remielleVelinaTrios.has(key) && preparedBoxDefaultSystem(memberIds) === 'attribute_anomaly') {
+    return {
+      status: 'aggregated',
+      familyId: 'core-remielle-velina-triple-anomaly',
+      coreAgentIds: remielleVelinaCore,
+    }
+  }
   const known = resolveCurrent31TeamFamily(memberIds)
   if (known.status === 'aggregated' && (!primary || known.coreAgentIds.includes(primary)))
     return known

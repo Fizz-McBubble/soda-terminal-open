@@ -9,13 +9,26 @@
 }
 .agent-identity {
   z-index: var(--z-overlay);
-  left: var(--space-lg);
+  left: auto;
+  right: var(--space-lg);
   top: 76px;
+  max-inline-size: calc(100% - 2 * var(--space-lg));
+  padding: 7px 10px;
+  border-radius: var(--soda-radius-control);
+  background: linear-gradient(112deg, rgb(250 249 252 / 52%), rgb(250 249 252 / 94%));
+  text-align: end;
+}
+.agent-identity__name-line {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--soda-space-2);
 }
 .agent-identity h1 {
   margin: var(--space-xs) 0 var(--space-2xs);
   font-size: 1.65rem;
   letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
 .agent-identity p {
   margin-bottom: var(--space-sm);

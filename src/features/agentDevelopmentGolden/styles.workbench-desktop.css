@@ -40,7 +40,7 @@
   }
 
   .workbench--single-page .agent-identity {
-    top: calc(76px + var(--agent-scene-offset));
+    top: var(--space-lg);
   }
 
   .workbench--single-page .agent-identity__name-line {

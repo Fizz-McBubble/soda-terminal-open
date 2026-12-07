@@ -4,8 +4,9 @@ import {
   absoluteDiscRetentionCatalog,
   absoluteDiscRetentionCoverage,
   absoluteDiscRetentionPolicy,
+  toAbsoluteRetentionDisc,
 } from './absoluteDiscRetentionCatalog'
-import { assessDisc, twoPieceApplicability } from './absoluteDiscRetentionKernel'
+import { assessDisc, assessWarehouse, twoPieceApplicability } from './absoluteDiscRetentionKernel'
 import { history, profileValid } from './absoluteDiscRetentionScoring'
 import { analyzeAccountWarehouse } from './discWarehouseAnalysis'
 import { warehouseClearAlternative, warehouseTestDisc } from './discWarehouseAnalysis.testFixtures'
@@ -26,6 +27,30 @@ const other = () =>
   })
 
 describe('production absolute-retention adapter', () => {
+  it('withholds scores and preserves protection when two records share one physical identity', () => {
+    const disc = toAbsoluteRetentionDisc(strong())
+    const rows = assessWarehouse(
+      [disc, disc],
+      absoluteDiscRetentionCatalog,
+      absoluteDiscRetentionPolicy,
+      {
+        protectedIds: [disc.id],
+      },
+    )
+    expect(rows).toHaveLength(2)
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        recommendation: 'protected',
+        qualityDisposition: 'review',
+        reasons: ['duplicate_physical_disc_identity'],
+        evidence: [],
+        bestUseProfileId: null,
+        bestUseScore: null,
+        witnessProfileIds: [],
+      })
+    }
+  })
+
   it('covers released agent identities with source-backed separate build profiles', () => {
     expect(absoluteDiscRetentionCoverage.releasedAgentCount).toBeGreaterThan(50)
     expect(absoluteDiscRetentionCoverage.profileCount).toBeGreaterThan(

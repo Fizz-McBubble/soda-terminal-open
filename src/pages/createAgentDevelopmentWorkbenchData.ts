@@ -31,6 +31,18 @@ import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWo
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
 import {
+  reviewedTeamDiscDirections,
+  sunbringerRinaPenetrationDirectionId,
+} from '../gameDataPacks/reviewedTeamDiscConditions'
+import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
+import {
+  getCandidateSetLabels,
+  getCandidateStatLabels,
+  getCandidateWEngineLabels,
+} from '../application/publicCandidateLabels'
+import { teamPlanBuildDirections } from './teamPlanBuildDirections'
+import { explicitGuideTeamDiscPrefix } from '../gameDataPacks/reviewedTeamDiscChoice'
+import {
   createAgentDevelopmentDecisionGuide,
   createAgentDevelopmentPanelFacts,
   createAgentDevelopmentWarehouseStatus,
@@ -221,6 +233,50 @@ export function createAgentDevelopmentWorkbenchData({
         : undefined
     return { ...team, ownedMemberIds }
   })
+  const teamDiscDirections = reviewedTeamDiscDirections.flatMap((direction) => {
+    if (
+      direction.agentId !== agentId ||
+      direction.id !== sunbringerRinaPenetrationDirectionId ||
+      direction.source.targetVersion !== currentVersionProjection.gameVersion
+    ) {
+      return []
+    }
+    return direction.exactMemberSets.map((memberIds) => {
+      const choice =
+        roster && memberIds.every((id) => ownedAgentIds.has(id))
+          ? teamPlanBuildDirections({ memberIds, roster }).find(
+              (option) =>
+                option.agentId === agentId &&
+                (option.directionId === direction.id ||
+                  option.directionId === explicitGuideTeamDiscPrefix + direction.id),
+            )
+          : undefined
+      const { pattern, primarySetIds, secondarySetIds } = direction.setPlan
+      const setNames = [
+        ...getCandidateSetLabels([...primarySetIds]).map(
+          (name) => `${name}${pattern === '2+2+2' ? 2 : 4}件`,
+        ),
+        ...getCandidateSetLabels([...secondarySetIds]).map((name) => `${name}2件`),
+      ]
+      const mainStats = Object.entries(direction.mainStats ?? {}).map(
+        ([slot, stats]) => `${slot}号位${getCandidateStatLabels(stats, '主词条').join(' / ')}`,
+      )
+      const engines = Object.entries(direction.wEngineIdsByAgentId ?? {}).map(
+        ([id, engineId]) => `${getAgentName(id)}携带${getCandidateWEngineLabels([engineId])[0]}`,
+      )
+      const teammateNames = memberIds.filter((id) => id !== agentId).map(getAgentName)
+      return {
+        id: `${direction.id}:${memberIds.join('|')}`,
+        memberIds,
+        title: '穿透配装',
+        team: `搭配${teammateNames.join('、')}`,
+        description: [...setNames, ...mainStats, ...engines].join(' · '),
+        target: '局外暴击率 124%（满核心技、精1蜃炎梦火、荆棘玫瑰4件）',
+        note: '挽昼初始防御力达到 1,800 时，荆棘玫瑰提供 16% 暴击率。丽娜一影并带专属音擎时优先比较这套，爆发前让丽娜的人偶留在场上。',
+        selectableDirectionId: choice?.directionId,
+      }
+    })
+  })
   const discSetConditions = equipment?.discSetConditions ?? []
   const presentedConditions = presentAgentDevelopmentGraduationConditions({
     panelConditions: [
@@ -308,6 +364,7 @@ export function createAgentDevelopmentWorkbenchData({
       engines: graduationEngines,
       engineConditions: presentedConditions.engineConditions,
       discs: {
+        teamDirections: teamDiscDirections,
         sets: graduationDiscSets,
         historicalReferences: historicalDiscReferences,
         directionNote: graduationDiscSets.length

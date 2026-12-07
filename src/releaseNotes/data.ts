@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261208-cultivation-team-disc',
+    date: '2026-12-08',
+    title: '挽昼穿透配装、推荐队伍与驱动盘分析优化',
+    scope: '代理人养成、队伍配装与驱动盘分析',
+    changes: [
+      '挽昼养成可展开「穿透配装」，查看知更鸟与丽娜队的驱动盘、音擎和培养目标，并进入对应队伍配装。挽昼与知更鸟图鉴补上关键影画，桌面养成将代理人信息移至立绘右上角。',
+      '推荐列表用「展开 N 种」显示可切换阵容。补齐同核心替位，保留菲欧妮和星见雅作为主输出的独立打法。每种阵容仍显示自己的评级和配装。',
+      '同一张驱动盘在仓库记录重复时，留存分析提示核对并暂停评分，已有保护标记继续生效。',
+    ],
+  },
+  {
     id: '20261207-box-visibility-disc-analysis',
     date: '2026-12-07',
     title: '更容易浏览推荐队伍和驱动盘',

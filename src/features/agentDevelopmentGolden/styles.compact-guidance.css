@@ -185,7 +185,7 @@
     opacity: 0.3;
   }
   .f5v-shell .workbench--single-page .agent-identity {
-    left: 12px;
+    top: 76px;
     right: 8px;
   }
   .f5v-shell .workbench--single-page .agent-identity h1 {
