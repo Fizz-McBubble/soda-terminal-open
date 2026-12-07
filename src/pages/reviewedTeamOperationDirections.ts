@@ -34,6 +34,35 @@ type TeamOperationInput = Pick<
 
 const entries: readonly TeamOperationInput[] = [
   {
+    memberIds: ['agent-lycaon', 'agent-miyabi', 'agent-soukaku'],
+    playId: 'sha256:c1830a2e6d6f4b1cc29ff4f4ec006b5bda747690003ebdb2becea4b4c5081067',
+    descriptions: [
+      '星见雅先施加烈霜。莱卡恩蓄力普攻推进失衡，苍角用展旗把攻击力加成交给星见雅。',
+      '失衡前分别控好普通冰和烈霜积蓄。用莱卡恩或苍角触发冰异常结算紊乱，再切星见雅攒满六点落霜，把满蓄普攻和终结技留给失衡窗口。',
+    ],
+    sources: [
+      { label: 'Prydwen · 星见雅冻队', url: 'https://www.prydwen.gg/zenless/characters/miyabi' },
+      {
+        label: 'Prydwen · 莱卡恩的冰队打法',
+        url: 'https://www.prydwen.gg/zenless/characters/lycaon',
+      },
+    ],
+  },
+  {
+    memberIds: ['agent-orphie-magus', 'agent-soldier-0-anby', 'agent-trigger'],
+    playId: 'sha256:dedea02f0fa12f4bdfae311a7f4f394999eaa1d1fe90cf97839c9875b433ab8a',
+    descriptions: [
+      '扳机先攒「绝意」，零号·安比贴身积累标记并推进失衡。失衡后接扳机连携，触发山大王四件套增益。',
+      '零号·安比至少有 60 点能量时，先用消耗标记的特殊技打满一组追击，再接终结。奥菲丝终结后用快速支援切回零号·安比，以强化特殊技续上追击。',
+    ],
+    sources: [
+      {
+        label: 'Prydwen · 零号·安比、扳机、奥菲丝出招',
+        url: 'https://www.prydwen.gg/zenless/characters/anby-demara-soldier-0',
+      },
+    ],
+  },
+  {
     memberIds: ['agent-koleda', 'agent-robin', 'agent-sunbringer'],
     playId: 'sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e',
     descriptions: [

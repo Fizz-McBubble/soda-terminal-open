@@ -3,10 +3,13 @@ import { getAgentName } from '../application/publicRosterNames'
 import { localizedAgentNames } from '../application/savedPlanDisplayName'
 import type { TeamExecution } from '../decision/teamExecutionProjection'
 import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'
-import { resolveCurrent31TeamFamily } from '../decision/current31TeamCoreAggregation'
 import { authorityConsumerRecommendations } from '../application/authorityConsumerRecommendations'
 import { currentReviewedTeamSourceSlotSiblings } from '../gameDataPacks/reviewedTeamSourceDirections'
 import { resolveTeamPresentationFamily } from './teamSourceFamilyProjection'
+import {
+  preparedBoxDefaultPrimary,
+  preparedBoxDefaultSystem,
+} from '../decision/preparedBoxFormationRanking'
 
 type TeamRecommendation = AccountDecisionSnapshot['teamEngine']['recommendations'][number]
 
@@ -191,18 +194,22 @@ export function decisionTeamAlternativeVariants(
   )
   const selectedMemberIds = selectedAuthority?.memberIds ?? selectedEngine?.memberIds
   if (!selectedMemberIds) return []
-  const authorityFamilyId = resolveCurrent31TeamFamily(selectedMemberIds).familyId
-  const sameAuthorityFamily = authorityConsumerRecommendations(decision.decisionAuthority).filter(
-    (candidate) => resolveCurrent31TeamFamily(candidate.memberIds).familyId === authorityFamilyId,
-  )
+  const familyId = resolveTeamPresentationFamily(selectedMemberIds).familyId
+  const primary = preparedBoxDefaultPrimary(selectedMemberIds)
+  const system = preparedBoxDefaultSystem(selectedMemberIds)
   const sourceSlotSiblingKeys = new Set(
     currentReviewedTeamSourceSlotSiblings(selectedMemberIds).map((memberIds) =>
       [...memberIds].toSorted().join('|'),
     ),
   )
-  const sameSourceSlotAuthority = authorityConsumerRecommendations(
-    decision.decisionAuthority,
-  ).filter((candidate) => sourceSlotSiblingKeys.has([...candidate.memberIds].toSorted().join('|')))
+  const authorityVariants = authorityConsumerRecommendations(decision.decisionAuthority).filter(
+    ({ memberIds }) =>
+      resolveTeamPresentationFamily(memberIds).familyId === familyId ||
+      (primary &&
+        preparedBoxDefaultPrimary(memberIds) === primary &&
+        preparedBoxDefaultSystem(memberIds) === system &&
+        sourceSlotSiblingKeys.has([...memberIds].toSorted().join('|'))),
+  )
   const sameEngineFamily = selectedEngine
     ? decision.teamEngine.recommendations.filter(
         (candidate) =>
@@ -212,8 +219,7 @@ export function decisionTeamAlternativeVariants(
   const seen = new Set<string>()
   const candidateIds = [
     candidateId,
-    ...sameAuthorityFamily.map((candidate) => candidate.candidateId),
-    ...sameSourceSlotAuthority.map((candidate) => candidate.candidateId),
+    ...authorityVariants.map((candidate) => candidate.candidateId),
     ...sameEngineFamily.map((candidate) => candidate.candidateId),
   ]
   return candidateIds

@@ -2,7 +2,10 @@ import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtility
 import {
   resolveBangbooTeamEvidenceLayer,
   reviewedBangbooTeamOutcomes,
+  reviewedBangbooTeamOutcome,
 } from '../decision/reviewedBangbooTeamOutcomes'
+import { preparedBoxDefaultSystem } from '../decision/preparedBoxFormationRanking'
+import teamComparisons from '../gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json'
 
 function formatSignedPercent(value: number) {
   if (Math.abs(value) < 0.05) return '0.0%'
@@ -16,21 +19,37 @@ function formatSignedRange(min: number, max: number) {
 }
 
 const PURPOSE_TYPICAL_REFERENCE_COPY: Record<BangbooUtilityPurpose, string> = {
-  attack_buff:
-    '同体系典型参考（攻击增益型）：已实算同类增益邦布全队收益稳定在约 +1.3%～+2.0% 且对出招轴敏感度低；本队未单独模拟，仅作体系参考。',
-  damage_bonus:
-    '同体系典型参考（增伤增益型）：全队增伤类邦布与出招时序弱耦合，收益随星级稳定放大；本队未单独模拟，仅作体系参考。',
-  bangboo_damage:
-    '同体系典型参考（直伤输出型）：在已实算直伤/阵营典型队中，邦布主动与连携直伤通常为整队贡献约 +1.5%～+4.5%，不干扰代理人循环；本队未单独模拟，仅作体系参考。',
-  daze: '同体系典型参考（辅助失衡型）：在已实算失衡典型队中，主要通过补充失衡值提前进入失衡窗口（正向典型区间约 +0.6%～+6.1%），具体表现受失衡轴对齐影响；本队未单独模拟。',
+  attack_buff: '同体系典型参考（攻击增益型）：队友能吃到攻击加成时优先考虑。',
+  damage_bonus: '同体系典型参考（增伤增益型）：优先让增伤覆盖主要爆发。',
+  bangboo_damage: '同体系典型参考（直伤输出型）：主要通过主动技与连携补伤。',
+  daze: '同体系典型参考（辅助失衡型）：可补充失衡值，留意爆发能否跟上提前的失衡窗口。',
   energy:
     '同体系典型参考（回能辅助型）：核心价值在于补充普通能量、缓解强化特殊技循环缺口（对命破/装甲等非普通能量主轴无效）；本队未单独模拟，收益取决于队伍实际能量缺口。',
-  sustain:
-    '同体系典型参考（生存支援型）：已实算寻宝布样本整队伤害与空位接近（-0.01%～0%），核心价值为护盾/治疗容错而非直接抬高输出；本队未单独模拟。',
+  sustain: '同体系典型参考（生存支援型）：主要提供护盾或治疗，提升容错。',
   utility_general:
     '同体系典型参考（通用功能型）：侧重功能性辅助与队伍条件适配，本队未单独双场模拟。',
   anomaly:
     '异常时序边界提示：异常积蓄类邦布高度依赖队伍异常占比与紊乱节奏，跨队波动大；本队未单独双场模拟前，仅按激活条件与技能基准参考，不套用其他队伍百分比。',
+}
+
+const measuredTeamsBySystem = new Map<string, Map<string, Array<{ min: number; max: number }>>>()
+for (const { members, options } of teamComparisons.entries) {
+  const memberIds = members.split('|')
+  const system = preparedBoxDefaultSystem(memberIds)
+  if (!system) continue
+  const byBangboo = measuredTeamsBySystem.get(system) ?? new Map()
+  for (const { bangbooId, stars } of options) {
+    const outcome = reviewedBangbooTeamOutcome(memberIds, bangbooId, stars)
+    if (!outcome) continue
+    const key = [bangbooId, stars].join('|')
+    const teams = byBangboo.get(key) ?? []
+    teams.push({
+      min: Math.min(...outcome.fields.map(({ min }) => min)),
+      max: Math.max(...outcome.fields.map(({ max }) => max)),
+    })
+    byBangboo.set(key, teams)
+  }
+  measuredTeamsBySystem.set(system, byBangboo)
 }
 
 export function reviewedBangbooTeamEvidenceDisplay(input: {
@@ -68,26 +87,24 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
   if (layer.kind === 'typical_diffusion') {
     const evidenceBadge = fallbackBasis ? `${fallbackBasis} · 同体系典型参考` : '同体系典型参考'
     const synergyPrefix = layer.synergyNote ? `${layer.synergyNote}。` : ''
-    if (layer.source === 'same_bangboo_archetype') {
-      return {
-        evidenceBadge,
-        lines: [
-          `${synergyPrefix}同体系典型参考（基于 ${layer.sampleTeams} 支同星级已实算典型队）：双场对照参考区间约 ${formatSignedRange(layer.minDelta, layer.maxDelta)}，属于稳定型邦布的体系参考，非本队单独模拟值${otherConditions(bangbooId)}。`,
-        ],
+    const system = memberIds && preparedBoxDefaultSystem(memberIds)
+    const teams = system && measuredTeamsBySystem.get(system)?.get([bangbooId, stars].join('|'))
+    if (teams && teams.length >= 2) {
+      const min = Math.min(...teams.map((team) => team.min))
+      const max = Math.max(...teams.map((team) => team.max))
+      if (max - min <= 8) {
+        return {
+          evidenceBadge,
+          lines: [
+            `${synergyPrefix}同体系典型参考（基于 ${teams.length} 支同星级已实算典型队）：约 ${formatSignedRange(min, max)}，供同体系选型参考。`,
+          ],
+        }
       }
     }
-    if (layer.primaryPurpose === 'bangboo_damage' && layer.analyticalRange) {
-      const { minPct, maxPct } = layer.analyticalRange
-      return {
-        evidenceBadge,
-        lines: [
-          `${synergyPrefix}同体系典型参考（直伤解析概算）：基于 60 级面板与已激活倍率，180 秒直伤贡献概算约 ${formatSignedRange(minPct, maxPct)}，不干扰代理人循环；非本队逐帧实算值。`,
-        ],
-      }
-    }
+    const purpose = layer.primaryPurpose ?? primaryPurpose
     return {
       evidenceBadge,
-      lines: [`${synergyPrefix}${PURPOSE_TYPICAL_REFERENCE_COPY[layer.primaryPurpose]}`],
+      lines: purpose ? [`${synergyPrefix}${PURPOSE_TYPICAL_REFERENCE_COPY[purpose]}`] : [],
     }
   }
 

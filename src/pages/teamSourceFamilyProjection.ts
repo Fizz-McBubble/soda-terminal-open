@@ -60,7 +60,7 @@ export function buildSourceFamilyProjection(
   }
   const memberships = new Map<string, string[]>()
   for (const [coreKey, proposal] of proposals) {
-    if (!establishedByCore.has(coreKey) && options.primaryForTrio) {
+    if (options.primaryForTrio) {
       const primaries = new Set<string>()
       for (const [key, members] of proposal.members) {
         const primary = options.primaryForTrio(members)
@@ -98,6 +98,17 @@ const reviewedSlotOverrides = [
     coreAgentIds: ['agent-ye-shunguang', 'agent-dialyn'],
     // 同一套叶瞬光和琉音配置下逐队复算过的同槽替换，见 M7 24-02-04。
     replacements: ['agent-zhao', 'agent-sunna', 'agent-astra'],
+  },
+  {
+    familyId: 'core-severian-dialyn',
+    coreAgentIds: ['agent-severian', 'agent-dialyn'],
+    // 已发表的同核心三支打法，分别保留对应出招和配装。
+    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra'],
+  },
+  {
+    familyId: 'core-phoenix-velina',
+    coreAgentIds: ['agent-phoenix', 'agent-velina'],
+    replacements: ['agent-remielle', 'agent-yuzuha'],
   },
   {
     familyId: 'core-sunbringer-robin',
@@ -190,15 +201,20 @@ const outputAgentIds = new Set<string>(
     )
     .map((agent) => agent[0]),
 )
-function pinnedFamily(memberIds: Trio) {
+function pinnedFamily(memberIds: Trio): ReviewedCore & {
+  status: 'aggregated' | 'exact_only'
+  label?: string
+} {
   const key = keyOf(memberIds)
+  const primary = preparedBoxDefaultPrimary(memberIds)
   const override = overrideByTrio.get(key)
-  if (override) return override
+  if (override && (!primary || override.coreAgentIds.includes(primary))) return override
   const known = resolveCurrent31TeamFamily(memberIds)
-  if (known.status === 'aggregated') return known
+  if (known.status === 'aggregated' && (!primary || known.coreAgentIds.includes(primary)))
+    return known
   const reviewed = agreeWithReviewedCore(memberIds)
-  if (reviewed) return { ...reviewed, status: 'aggregated' as const }
-  return known
+  if (reviewed) return { ...reviewed, status: 'aggregated' }
+  return { status: 'exact_only', familyId: 'exact:' + key, coreAgentIds: memberIds }
 }
 
 type RatedSlot = {
