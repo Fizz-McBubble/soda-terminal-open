@@ -289,6 +289,10 @@ export function TeamLoadoutOverview({
     () => new Map(orderedRecommendationItems.map((family, index) => [family.id, index + 1])),
     [orderedRecommendationItems],
   )
+  const recommendedTeamCount = orderedRecommendationItems.reduce(
+    (count, family) => count + family.variants.length,
+    0,
+  )
   const recommendedPageCount = Math.max(
     1,
     Math.ceil(orderedRecommendationItems.length / TEAM_RECOMMENDATION_PAGE_SIZE),
@@ -570,6 +574,8 @@ export function TeamLoadoutOverview({
                 onOutputSystemChange={updateOutputSystem}
                 recommendationOrdinalById={recommendationOrdinalById}
                 showRecommendationOrdinal={outputSystem !== 'all'}
+                recommendedTeamCount={recommendedTeamCount}
+                recommendedFamilyCount={orderedRecommendationItems.length}
                 recommendedPage={currentRecommendedPage}
                 recommendedPageCount={recommendedPageCount}
                 onRecommendedPageChange={setRecommendedPage}

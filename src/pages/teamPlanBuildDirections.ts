@@ -11,7 +11,10 @@ import {
   resolveReviewedTeamDiscDirections,
   reviewedTeamDiscDirections,
 } from '../gameDataPacks/reviewedTeamDiscConditions'
-import { getCandidateSetLabels } from '../application/publicCandidateLabels'
+import {
+  getCandidateSetLabels,
+  getCandidateWEngineLabels,
+} from '../application/publicCandidateLabels'
 
 const comparisonNotes: Readonly<Record<string, string>> = {
   'miyoushe-79904588-sunbringer-robin-rina-penetration':
@@ -30,6 +33,8 @@ export function teamPlanBuildDirections(
 ) {
   const { memberIds, ratedTeamPlayId } = input
   const reference = findReviewedTeamLoadoutReference(memberIds, ratedTeamPlayId ?? undefined)
+  const referenceEngines: Readonly<Record<string, string | undefined>> | undefined =
+    reference?.engines
   const conditions = targetTeamBuildDirectionConditions(input)
   return memberIds.flatMap((agentId) => {
     const name = getAgentName(agentId)
@@ -46,7 +51,10 @@ export function teamPlanBuildDirections(
       })
       const [match] = resolveReviewedTeamDiscDirections(agentId, resolved(direction.id))
       if (!match) return []
-      const different = pair && !reviewedRatingMatchesSetPlan(pair, match.setPlan)
+      const engines = Object.entries(match.wEngineIdsByAgentId ?? {})
+      const different =
+        (pair && !reviewedRatingMatchesSetPlan(pair, match.setPlan)) ||
+        engines.some(([id, engineId]) => referenceEngines?.[id] !== engineId)
       if (pair && !different && !direction.requiresExplicitSelection) return []
       const directionId = different ? explicitGuideTeamDiscPrefix + direction.id : direction.id
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
@@ -55,7 +63,15 @@ export function teamPlanBuildDirections(
         {
           agentId,
           directionId,
-          label: `${name} · 攻略配装 · ${getCandidateSetLabels([...match.setPlan.primarySetIds]).join(' / ')}`,
+          label: [
+            name,
+            '攻略配装',
+            getCandidateSetLabels([...match.setPlan.primarySetIds]).join(' / '),
+            ...engines.map(
+              ([id, engineId]) =>
+                `${getAgentName(id)}・${getCandidateWEngineLabels([engineId])[0]}`,
+            ),
+          ].join(' · '),
           note: comparisonNotes[direction.id] ?? match.boundary,
           different,
         },

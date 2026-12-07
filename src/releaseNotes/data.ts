@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261207-box-visibility-disc-analysis',
+    date: '2026-12-07',
+    title: '更容易浏览推荐队伍和驱动盘',
+    scope: '队伍配装与驱动盘分析',
+    changes: [
+      '同核心搭配标出固定成员和可换第三位。推荐页显示实际队数、分组数及页码，仅共享主输出的队伍各自成卡。工具栏与滚动条留出间距。',
+      '打法要点使用游戏中文技能名和段数。挽昼／知更鸟／洛克茜的赤翼夜曲攻略支持猩红渴望试配，可保存并重开。',
+      '驱动盘分析的列表、主词条筛选及同类对比统一使用 S 级盘。切换号位时会清除该号位无法使用的旧筛选条件。',
+    ],
+  },
+  {
     id: '20261207-cultivation-narrow-layout',
     date: '2026-12-07',
     title: '修复养成页手机宽度下的属性溢出',

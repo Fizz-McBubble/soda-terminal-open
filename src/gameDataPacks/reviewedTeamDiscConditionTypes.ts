@@ -33,6 +33,7 @@ export type ReviewedTeamDiscDirection = {
     | 'standard-direct-damage'
     | 'anomaly-damage'
   mainStats?: Partial<Record<'4' | '5' | '6', StatKey[]>>
+  wEngineIdsByAgentId?: Readonly<Record<string, string>>
   subStatWeights?: Partial<Record<StatKey, number>>
   subStatCandidates?: readonly StatKey[]
   targetPanelPolicy?: 'omit_base_reference'
@@ -76,6 +77,7 @@ export type AppliedReviewedTeamDiscDirection = Pick<
   | 'source'
   | 'boundary'
   | 'mainStats'
+  | 'wEngineIdsByAgentId'
   | 'subStatWeights'
   | 'subStatCandidates'
   | 'targetPanelPolicy'

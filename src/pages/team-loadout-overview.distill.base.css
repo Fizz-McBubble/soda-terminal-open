@@ -60,6 +60,12 @@
   font-size: var(--soda-type-control);
 }
 
+.f5v-box-team-recommendation-count {
+  margin: 0 0 8px;
+  color: var(--soda-text-2);
+  font-size: var(--soda-font-caption);
+}
+
 .f5v-box-team-recommendation-more {
   margin-top: 12px;
   min-height: 44px;

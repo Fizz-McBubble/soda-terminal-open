@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import * as decisionWorld from '../application/accountDecisionWorld'
 import { createEmptyRoster } from '../assault/catalog'
 import { sampleDiscs } from '../evaluation/fixtures'
+import type { DriveDisc } from '../domain/schemas'
 import { WarehouseDiscsPage } from './WarehouseDiscsPage'
 import { choosePlayerSelect } from '../testing/choosePlayerSelect'
 import { clearCatalogBrowseContexts } from '../components/assets/r6/useCatalogBrowseState'
@@ -76,6 +77,96 @@ describe('warehouse factual inventory before analysis', () => {
     const links = within(dialog).getAllByRole('link', { hidden: true })
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', '/loadouts/plans/saved-team')
+  })
+
+  it('uses only confirmed S discs for analysis filters and comparisons', async () => {
+    const source = input(0)
+    const original: DriveDisc = {
+      ...sampleDiscs.treasureCandidate,
+      id: 's-hp',
+      rarity: 'S',
+      mainStat: 'hp_percent',
+    }
+    const supported: DriveDisc[] = [
+      original,
+      { ...original, id: 's-peer', level: 12 },
+      {
+        ...sampleDiscs.potentialCandidate,
+        id: 's-physical',
+        rarity: 'S',
+      },
+    ]
+    const excluded: DriveDisc[] = [
+      { ...original, id: 'a-same', rarity: 'A', level: 9 },
+      { ...original, id: 'a-other-slot', rarity: 'A', slot: 5, level: 3 },
+      { ...sampleDiscs.treasureCandidate, id: 'b-crit', rarity: 'B', level: 6 },
+      { ...sampleDiscs.dismantleCandidate, id: 'unknown-def' },
+    ]
+    const liveInput = {
+      ...source,
+      warehouse: { ...source.warehouse, discs: [...supported, ...excluded] },
+    }
+    const before = JSON.stringify(liveInput)
+    const spy = vi.spyOn(decisionWorld, 'useAccountDecisionWorld').mockReturnValue({
+      status: 'loading',
+      run: null,
+      liveInput,
+      refresh: vi.fn(),
+    } as never)
+    const view = render(
+      <MemoryRouter>
+        <WarehouseDiscsPage />
+      </MemoryRouter>,
+    )
+    const mainStat = screen.getByRole('combobox', { name: '主词条' })
+    fireEvent.click(mainStat)
+    const options = within(screen.getByRole('listbox', { name: '主词条' })).getAllByRole(
+      'option',
+    ) as HTMLButtonElement[]
+    expect(options.map((option) => option.value)).toEqual(['', 'hp_percent', 'physical_dmg'])
+    fireEvent.click(options[1]!)
+    await choosePlayerSelect(screen.getByRole('combobox', { name: '号位' }), '5')
+    expect(mainStat).toHaveValue('')
+    expect(screen.getByText('驱动盘 · 1 张')).toBeInTheDocument()
+    await choosePlayerSelect(screen.getByRole('combobox', { name: '号位' }), '4')
+
+    const actions = supported.map((disc) => ({
+      disc,
+      action: 'keep',
+      recommendationState: 'current',
+      reasons: [],
+      statuses: [],
+      affectedAgentIds: [],
+      compatibleAgentIds: [],
+      usageAgentIds: [],
+      affectedPlans: [],
+      affectedTeams: [],
+      alternativeDiscIds: [],
+    }))
+    spy.mockReturnValue({
+      status: 'current',
+      liveInput,
+      refresh: vi.fn(),
+      run: {
+        input: liveInput,
+        warehouseActions: {
+          state: 'current',
+          actions,
+          counts: { keep: supported.length, enhance: 0, cleanup: 0 },
+        },
+      },
+    } as never)
+    view.rerender(
+      <MemoryRouter>
+        <WarehouseDiscsPage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('已分析 3 张驱动盘（S 级）')).toBeInTheDocument()
+    expect(screen.getByText(/另有 4 张非 S 级或品质未确认的记录已保留/)).toBeInTheDocument()
+    const comparable = screen.getByRole('list', { name: '可比较盘' })
+    expect(comparable.querySelector('[data-alternative-id="s-peer"]')).toBeInTheDocument()
+    expect(comparable.querySelector('[data-alternative-id="a-same"]')).not.toBeInTheDocument()
+    expect(JSON.stringify(liveInput)).toBe(before)
   })
 
   it('restores the account browse context after leaving, isolates other accounts and honors an explicit incoming disc', async () => {

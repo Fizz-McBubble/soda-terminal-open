@@ -4,6 +4,7 @@ import { isAdmittedBoxTeam } from '../decision/admittedTeamBangbooOptions'
 import { resolveTargetTeamFitEntry } from '../pages/teamTargetFitEntry'
 import type { AccountDecisionRun, CalculationQueryClient } from './calculationQueryContract'
 import { equipmentParameterSelection } from './equipmentParameterSelection'
+import { targetTeamBuildDirectionConditions } from './targetTeamEffectivePotentialConditions'
 
 export function resolvePlayerConfirmedTargetTeamQuery(
   query: Parameters<CalculationQueryClient['calculateTargetTeamWarehouseFit']>[0],
@@ -26,6 +27,11 @@ export function resolvePlayerConfirmedTargetTeamQuery(
     memberIds: input.memberIds,
     bangbooSelection,
     roster: run.input.warehouse.roster,
+    ...targetTeamBuildDirectionConditions({
+      memberIds: input.memberIds,
+      roster: run.input.warehouse.roster,
+      developmentTeamDirection: query.developmentTeamDirection,
+    }),
   })
   const equipmentParameters = equipmentParameterSelection({
     memberIds: input.memberIds,

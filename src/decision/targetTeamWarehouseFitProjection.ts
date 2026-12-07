@@ -51,6 +51,16 @@ export function projectTargetTeamWarehouseFit(
     bangbooSelection: input.bangbooSelection,
     roster: input.warehouse.roster,
     ratedPlayId: buildIntent.exactTeam.reviewedDiscPlay?.playId,
+    selectedDirectionIdByAgentId: buildIntent.exactTeam.selectedDirectionIdByAgentId,
+    agentStateById: Object.fromEntries(
+      memberIds.map((id) => [
+        id,
+        {
+          potentialImage: buildIntent.exactTeam.agentPotentialById[id],
+          mindscape: buildIntent.exactTeam.agentMindscapeById?.[id],
+        },
+      ]),
+    ),
   })
   const loadouts = plan.loadouts.map((loadout) => ({
     agentId: loadout.agentId,

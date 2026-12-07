@@ -308,7 +308,9 @@ let carryAnchoredFamilies: Map<string, { familyId: string; coreAgentIds: string[
  * claimed by a reviewed/source 2-agent core. Presentation grouping only — never
  * inherits ratings, bands, or Bangboo choices.
  */
-function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { familyId: string; coreAgentIds: string[] }>) {
+function indexCarryAnchoredFamilies(
+  existingSourceFamilies: Map<string, { familyId: string; coreAgentIds: string[] }>,
+) {
   const result = new Map<string, { familyId: string; coreAgentIds: string[] }>()
   type Entry = {
     key: string
@@ -322,7 +324,11 @@ function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { family
   for (const formation of listPreparedBoxDefaultFormations()) {
     const key = keyOf(formation.memberIds)
     const source = existingSourceFamilies.get(key)
-    if (source && source.coreAgentIds.length === 2 && source.coreAgentIds.includes(formation.primary)) {
+    if (
+      source &&
+      source.coreAgentIds.length === 2 &&
+      source.coreAgentIds.includes(formation.primary)
+    ) {
       const scopeKey = `${keyOf(source.coreAgentIds)}:${formation.primary}:${formation.system}`
       existingCoreByScope.set(scopeKey, source)
     }
@@ -338,7 +344,7 @@ function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { family
     buckets.set(bucketKey, list)
   }
 
-  for (const [bucketKey, entries] of buckets) {
+  for (const entries of buckets.values()) {
     if (entries.length < 2) {
       const only = entries[0]
       if (only) {
@@ -379,7 +385,7 @@ function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { family
       }
     }
 
-    // Phase 1: Greedy primary-carry + core-partner 2-agent cores so cards stay
+    // Greedy primary-carry + core-partner 2-agent cores so cards stay
     // compact 1-slot substitutions anchored on the primary carry's strongest duo.
     while (remaining.size >= 2) {
       const partnerStats = new Map<
@@ -421,17 +427,6 @@ function indexCarryAnchoredFamilies(existingSourceFamilies: Map<string, { family
       for (const key of chosen.keys) {
         result.set(key, { familyId, coreAgentIds })
         remaining.delete(key)
-      }
-    }
-
-    // Phase 2: Group any remaining multi-variant trios for the same (primary, system)
-    // under the primary carry core.
-    if (remaining.size >= 2) {
-      const accepted = [...remaining.values()]
-      const primary = accepted[0]!.primary
-      const familyId = `carry-core:${bucketKey}`
-      for (const entry of accepted) {
-        result.set(entry.key, { familyId, coreAgentIds: [primary] })
       }
     }
   }

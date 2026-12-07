@@ -54,7 +54,6 @@ export function WarehouseActionDrawer({
   onReturnToList?: () => void
   onSelectAlternative?: (id: string) => void
   onReturnToOriginal?: () => void
-  onShowSameKind?: () => void
   navigation?: { index: number; total: number; onPrevious: () => void; onNext: () => void }
   comparisonOrigin?: { item: WarehouseActionItem; disc: DriveDisc }
   comparisonFact?: DriveDisc

@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { communityTests } from './community-test-manifest.mjs'
+import { planCommunityTestShards } from './community-test-shards.mjs'
 import { runAlgorithmQualityTests } from './run-algorithm-quality-tests.mjs'
 import {
   resolveBuildStorage,
@@ -166,6 +167,12 @@ function runCommunityTests({ nodeOnly = false, shard } = {}) {
     if (projectionTests.status !== 0) process.exit(projectionTests.status ?? 1)
   }
   if (nodeOnly) process.exit(algorithmStatus)
+  const shardFiles = shard ? planCommunityTestShards()[Number(shard[0]) - 1] : null
+  if (shardFiles) {
+    if (shardFiles.length === 0) throw new Error(`Community shard ${shard} is empty`)
+    for (const file of shardFiles)
+      if (!existsSync(resolve(root, file))) throw new Error(`Missing community test file: ${file}`)
+  }
   const result = spawnSync(
     process.execPath,
     [
@@ -177,8 +184,7 @@ function runCommunityTests({ nodeOnly = false, shard } = {}) {
       'threads',
       '--maxWorkers',
       '1',
-      ...(shard ? ['--shard', shard] : []),
-      ...communityTests,
+      ...(shardFiles ? ['--isolate'] : [...communityTests]),
     ],
     {
       cwd: root,
@@ -186,6 +192,7 @@ function runCommunityTests({ nodeOnly = false, shard } = {}) {
         ...testEnvironment,
         VITE_SODA_PUBLIC_BUILD: 'false',
         VITE_SODA_COMMUNITY_BUILD: 'true',
+        SODA_COMMUNITY_VITEST_INCLUDE: shardFiles ? JSON.stringify(shardFiles) : '',
         SODA_DERIVED_ROOT: storage.derivedRoot,
       },
       stdio: 'inherit',

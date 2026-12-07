@@ -565,6 +565,9 @@ export function resolveReviewedTeamDiscDirections(
         source: direction.source,
         boundary: direction.boundary,
         mainStats: direction.mainStats,
+        ...(direction.wEngineIdsByAgentId && {
+          wEngineIdsByAgentId: direction.wEngineIdsByAgentId,
+        }),
         subStatWeights: direction.subStatWeights,
         subStatCandidates: direction.subStatCandidates,
         targetPanelPolicy: direction.targetPanelPolicy,

@@ -32,6 +32,12 @@ export function prepareLocalTargetTeamSolve({
   executionIdentity: Pick<Parameters<typeof compileTeamBuildIntent>[0], 'scenarioTags'>
   ratedPlayId?: string | null
 }) {
+  const directionConditions = targetTeamBuildDirectionConditions({
+    memberIds: candidate.memberIds,
+    roster: run.input.warehouse.roster,
+    potentialByAgentId: query.equipmentParameters?.potentialByAgentId,
+    developmentTeamDirection: query.developmentTeamDirection,
+  })
   // Resolve the same scheme defaults before solving; these are planning assumptions, not ownership.
   const schemeParameters =
     query.equipmentParameters ??
@@ -43,6 +49,7 @@ export function prepareLocalTargetTeamSolve({
         bangbooSelection: compatibleBangbooSelection,
         roster: run.input.warehouse.roster,
         ratedPlayId,
+        ...directionConditions,
       }),
     })
   // Use the same per-call potential assumptions as the numeric context. Keep
@@ -52,12 +59,6 @@ export function prepareLocalTargetTeamSolve({
     query.eventConditionDeclarationsByAgentId,
     candidate.memberIds,
   )
-  const directionConditions = targetTeamBuildDirectionConditions({
-    memberIds: candidate.memberIds,
-    roster: run.input.warehouse.roster,
-    potentialByAgentId: schemeParameters?.potentialByAgentId,
-    developmentTeamDirection: query.developmentTeamDirection,
-  })
   const panelInputsByAgent = candidatePanelInputsForScheme(
     run.input.warehouse.roster.agents,
     candidate.memberIds,

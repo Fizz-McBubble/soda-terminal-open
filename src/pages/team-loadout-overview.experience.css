@@ -24,6 +24,10 @@
     scrollbar-color: var(--soda-scrollbar-thumb, #7c6ba6) transparent;
   }
 
+  .f5v-box-team-overview .f5v-box-team-overview__workspace > .f5v-box-team-list {
+    padding-inline-end: 12px;
+  }
+
   .f5v-box-team-overview .f5v-box-team-preview {
     position: static;
   }

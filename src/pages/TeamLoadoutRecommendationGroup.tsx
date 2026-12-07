@@ -24,6 +24,8 @@ export const TeamGroup = memo(function TeamGroup({
   onDeleteSaved,
   recommendedQuery,
   onRecommendedQueryChange,
+  recommendedTeamCount,
+  recommendedFamilyCount,
   recommendedPage = 1,
   recommendedPageCount = 1,
   onRecommendedPageChange,
@@ -37,26 +39,28 @@ export const TeamGroup = memo(function TeamGroup({
   scopeActions,
   analysisActions,
 }: {
-  scopeActions?: ReactNode;
-  analysisActions?: ReactNode;
-  group: TeamLoadoutOverviewGroup;
-  selectedId: string;
-  activeVariants: Record<string, string>;
-  onSelect: (id: string) => void;
-  onVariantSelect?: (familyId: string, variantId: string) => void;
-  onDeleteSaved?: (item: TeamLoadoutOverviewItem) => void;
-  recommendedQuery?: string;
-  onRecommendedQueryChange?: (query: string) => void;
-  recommendedPage?: number;
-  recommendedPageCount?: number;
-  onRecommendedPageChange?: (page: number) => void;
-  onlyFavorites?: boolean;
-  onOnlyFavoritesChange?: (checked: boolean) => void;
-  outputSystem?: TeamOutputSystemFilter;
-  outputSystemOptions?: readonly TeamOutputSystemOption[];
-  onOutputSystemChange?: (value: TeamOutputSystemFilter) => void;
-  recommendationOrdinalById?: ReadonlyMap<string, number>;
-  showRecommendationOrdinal?: boolean;
+  scopeActions?: ReactNode
+  analysisActions?: ReactNode
+  group: TeamLoadoutOverviewGroup
+  selectedId: string
+  activeVariants: Record<string, string>
+  onSelect: (id: string) => void
+  onVariantSelect?: (familyId: string, variantId: string) => void
+  onDeleteSaved?: (item: TeamLoadoutOverviewItem) => void
+  recommendedQuery?: string
+  onRecommendedQueryChange?: (query: string) => void
+  recommendedTeamCount?: number
+  recommendedFamilyCount?: number
+  recommendedPage?: number
+  recommendedPageCount?: number
+  onRecommendedPageChange?: (page: number) => void
+  onlyFavorites?: boolean
+  onOnlyFavoritesChange?: (checked: boolean) => void
+  outputSystem?: TeamOutputSystemFilter
+  outputSystemOptions?: readonly TeamOutputSystemOption[]
+  onOutputSystemChange?: (value: TeamOutputSystemFilter) => void
+  recommendationOrdinalById?: ReadonlyMap<string, number>
+  showRecommendationOrdinal?: boolean
 }) {
   const isRecommended = group.kind === "recommended";
   const activeOutputSystemLabel =
@@ -81,10 +85,10 @@ export const TeamGroup = memo(function TeamGroup({
                 列出已拥有成员可组成的队伍，评级反映毕业配置（潜能角色默认按满潜）在 180
                 秒标准环境下的表现；实战可结合关卡增益与环境灵活选用。
               </p>
-              <p>评级从高到低为 {graduatedTeamRatingBands.join("、")}，同档内按同条件表现先后排列。</p>
               <p>
-                右侧可切换同核心替位并同步更新评级、邦布与打法；点「搭配装备」查看仓库配装。「暂无评级」表示暂缺可比结论。
+                评级从高到低为 {graduatedTeamRatingBands.join('、')}，同档内按同条件表现先后排列。
               </p>
+              <p>卡片标题标出固定成员。切换搭配会同步更新评级、邦布和打法。</p>
             </ExplanationPopover>
           ) : null}
         </div>
@@ -137,6 +141,17 @@ export const TeamGroup = memo(function TeamGroup({
         {isRecommended ? scopeActions : null}
         {isRecommended ? analysisActions : null}
       </div>
+      {isRecommended &&
+      recommendedTeamCount !== undefined &&
+      recommendedFamilyCount !== undefined ? (
+        <p className="f5v-box-team-recommendation-count" aria-live="polite">
+          {recommendedTeamCount} 支队伍
+          {recommendedFamilyCount !== recommendedTeamCount
+            ? ` · ${recommendedFamilyCount} 组搭配`
+            : ''}
+          {recommendedPageCount > 1 ? ` · 第 ${recommendedPage}/${recommendedPageCount} 页` : ''}
+        </p>
+      ) : null}
       <div role="list" aria-label={group.label}>
         {group.items.map((family) => (
           <div

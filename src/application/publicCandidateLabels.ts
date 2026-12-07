@@ -1,5 +1,6 @@
 import labels from './publicCandidateLabels.data.json'
 import { adoptedBuildIntentWEngineIds } from './publicBuildIntentWEngineAliases'
+import { publicAssetCatalog, publicAssetDiscSetById } from './publicAssetCatalog'
 
 export const publicStatOrder: readonly string[] = labels.statOrder
 
@@ -35,7 +36,9 @@ export function getCandidateWEngineLabels(ids: string[]) {
       (candidate) =>
         labels.wEngines[
           (adoptedBuildIntentWEngineIds[candidate] ?? candidate) as keyof typeof labels.wEngines
-        ] ?? Object.values(labels.wEngines).find((name) => name === candidate),
+        ] ??
+        publicAssetCatalog.wengines.find(({ stableId }) => stableId === candidate)?.playerName ??
+        Object.values(labels.wEngines).find((name) => name === candidate),
       '音擎',
     ),
   )
@@ -45,7 +48,9 @@ export function getCandidateSetLabels(ids: string[]) {
   return ids.map((id) =>
     presentCandidateValue(
       id,
-      (candidate) => labels.driveDiscSets[candidate as keyof typeof labels.driveDiscSets],
+      (candidate) =>
+        labels.driveDiscSets[candidate as keyof typeof labels.driveDiscSets] ??
+        publicAssetDiscSetById.get(candidate)?.playerName,
       '驱动盘套装',
     ),
   )

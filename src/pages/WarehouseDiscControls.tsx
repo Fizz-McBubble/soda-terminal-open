@@ -67,20 +67,23 @@ export function WarehouseActionSummary({
 export function WarehouseDiscControls({
   filters,
   updateFilters,
-  data,
-  availableMainStats,
+  discs,
   compatibleAgentIds,
   ownedAgentIds,
   projection,
 }: {
   filters: FilterState
   updateFilters: (updater: (current: FilterState) => FilterState) => void
-  data: { discs: DriveDisc[] }
-  availableMainStats: Set<DriveDisc['mainStat']>
+  discs: readonly DriveDisc[]
   compatibleAgentIds: string[]
   ownedAgentIds: Set<string>
   projection: WarehouseActionProjection | null
 }) {
+  const availableMainStats = new Set(
+    discs
+      .filter((disc) => !filters.slot || String(disc.slot) === filters.slot)
+      .map((disc) => disc.mainStat),
+  )
   return (
     <section className="warehouse-action-controls" aria-label="驱动盘建议与筛选">
       <form
@@ -96,13 +99,11 @@ export function WarehouseDiscControls({
             onChange={(value) => updateFilters((current) => ({ ...current, setId: value }))}
           >
             <option value="">全部套装</option>
-            {[...new Set([...setNames.keys(), ...data.discs.map((disc) => disc.setId)])].map(
-              (id) => (
-                <option key={id} value={id}>
-                  {readableSetName(id)}
-                </option>
-              ),
-            )}
+            {[...new Set([...setNames.keys(), ...discs.map((disc) => disc.setId)])].map((id) => (
+              <option key={id} value={id}>
+                {readableSetName(id)}
+              </option>
+            ))}
           </PlayerSelect>
         </label>
         <label>
@@ -114,7 +115,7 @@ export function WarehouseDiscControls({
               updateFilters((current) => ({
                 ...current,
                 slot: value,
-                mainStat: data.discs.some(
+                mainStat: discs.some(
                   (disc) =>
                     (!value || String(disc.slot) === value) && disc.mainStat === current.mainStat,
                 )
@@ -140,7 +141,7 @@ export function WarehouseDiscControls({
           >
             <option value="">全部主词条</option>
             {publicStatOrder
-              .filter((id) => availableMainStats.has(id as (typeof data.discs)[number]['mainStat']))
+              .filter((id) => availableMainStats.has(id as DriveDisc['mainStat']))
               .map((id) => (
                 <option key={id} value={id}>
                   {getPublicStatLabel(id)}

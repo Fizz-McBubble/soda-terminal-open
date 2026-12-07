@@ -103,8 +103,14 @@ export function TeamLoadoutRowVariants({
   }
   return (
     <>
-      <div className="f5v-box-row-variants" role="group" aria-label={`${family.title} · ${groupLabel}`}>
-        <span className="f5v-box-row-variants__label">{groupLabel}</span>
+      <div
+        className="f5v-box-row-variants"
+        role="group"
+        aria-label={`${family.title} · ${groupLabel}`}
+      >
+        <span className="f5v-box-row-variants__label">
+          {family.coreAgentIds.length === 2 ? '可换第三位' : '完整搭配'}
+        </span>
         <div className="f5v-box-row-variants__choices">
           {compact.map((variant) => choice(variant))}
           {remaining > 0 ? (

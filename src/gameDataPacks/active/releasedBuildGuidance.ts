@@ -181,11 +181,52 @@ const roxyBloodwingClaim = {
   secondarySetId: 'set-moonlight-lullaby',
 } as const
 
+const roxyBloodwingDirection: ReviewedTeamDiscDirection = {
+  id: 'miyoushe-79908448-roxy-robin-sunbringer-bloodwing',
+  agentId: 'agent-roxy',
+  exactMemberSets: [roxyBloodwingClaim.memberIds],
+  requiresExplicitSelection: true,
+  potentialMinimumByAgentId: {},
+  setPlan: {
+    pattern: '4+2',
+    primarySetIds: [roxyBloodwingClaim.primarySetId],
+    secondarySetIds: [roxyBloodwingClaim.secondarySetId],
+    purpose: 'conditional',
+    sourceText: '挽昼／知更鸟／洛克茜：赤翼夜曲4件，保留洛克茜已有的月光骑士颂2件备选。',
+  },
+  source: {
+    postId: roxyBloodwingClaim.postId,
+    url: roxyBloodwingClaim.url,
+    contentHash: stableContentHash(roxyBloodwingClaim),
+    hashBasis: 'reviewed_claim',
+    sourceVersion: '3.4',
+    authorVersion: '3.4',
+    targetVersion: '3.4',
+    localReviewVersion: '3.4',
+    localReviewedAt: '2026-12-04',
+    secondaryEvidence: [
+      {
+        url: gameData32BuildSources.roxyGuide!.url,
+        contentHash: gameData32BuildSources.roxyGuide!.contentHash,
+        sourceVersion: '3.2',
+        locator: '洛克茜既有配装的月光骑士颂2件参考。',
+      },
+    ],
+    locator: {
+      kind: 'structured_text_span',
+      text: '队伍搭配的单击破段：挽昼队比较击破位的赤翼夜曲4件。',
+    },
+  },
+  boundary:
+    '洛克茜暴击率达到50%后，以强化特殊技或连携技触发25秒的全队锐化增益。重复触发刷新持续时间，全队只生效一份。按挽昼的实际爆发窗口比较。',
+}
+
 const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
   {
     id: sunbringerRinaPenetrationDirectionId,
     agentId: 'agent-sunbringer',
     exactMemberSets: [sunbringerRinaPenetrationClaim.memberIds],
+    wEngineIdsByAgentId: { 'agent-rina': 'wengine-14121' },
     requiresExplicitSelection: true,
     potentialMinimumByAgentId: {},
     mainStats: {
@@ -229,44 +270,29 @@ const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
     boundary:
       '丽娜一影并装备专属音擎时优先比较这套。核对挽昼的荆棘玫瑰防御触发，以及丽娜人偶覆盖挽昼爆发的时机。',
   },
+  roxyBloodwingDirection,
   {
-    id: 'miyoushe-79908448-roxy-robin-sunbringer-bloodwing',
-    agentId: 'agent-roxy',
-    exactMemberSets: [roxyBloodwingClaim.memberIds],
-    requiresExplicitSelection: true,
-    potentialMinimumByAgentId: {},
-    setPlan: {
-      pattern: '4+2',
-      primarySetIds: [roxyBloodwingClaim.primarySetId],
-      secondarySetIds: [roxyBloodwingClaim.secondarySetId],
-      purpose: 'conditional',
-      sourceText: '挽昼／知更鸟／洛克茜：赤翼夜曲4件，保留洛克茜已有的月光骑士颂2件备选。',
-    },
+    ...roxyBloodwingDirection,
+    id: 'miyoushe-79944400-roxy-bloodwing-sunbringer-scarlet',
+    wEngineIdsByAgentId: { 'agent-sunbringer': 'wengine-14161' },
     source: {
-      postId: roxyBloodwingClaim.postId,
-      url: roxyBloodwingClaim.url,
-      contentHash: stableContentHash(roxyBloodwingClaim),
-      hashBasis: 'reviewed_claim',
-      sourceVersion: '3.4',
-      authorVersion: '3.4',
-      targetVersion: '3.4',
-      localReviewVersion: '3.4',
-      localReviewedAt: '2026-12-04',
+      ...roxyBloodwingDirection.source,
       secondaryEvidence: [
+        ...(roxyBloodwingDirection.source.secondaryEvidence ?? []),
         {
-          url: gameData32BuildSources.roxyGuide!.url,
-          contentHash: gameData32BuildSources.roxyGuide!.contentHash,
-          sourceVersion: '3.2',
-          locator: '洛克茜既有配装的月光骑士颂2件参考。',
+          url: 'https://www.miyoushe.com/zzz/article/79944400',
+          contentHash: stableContentHash({
+            postId: '79944400',
+            memberIds: roxyBloodwingClaim.memberIds,
+            comparisonWEngineId: 'wengine-14161',
+          }),
+          sourceVersion: '3.4',
+          locator: '音擎对比：以挽昼、洛克茜、知更鸟比较不同音擎，包含猩红渴望。',
         },
       ],
-      locator: {
-        kind: 'structured_text_span',
-        text: '队伍搭配的单击破段：挽昼队比较击破位的赤翼夜曲4件。',
-      },
     },
     boundary:
-      '洛克茜暴击率达到50%后，以强化特殊技或连携技触发25秒的全队锐化增益。重复触发刷新持续时间，全队只生效一份。按挽昼的实际爆发窗口比较。',
+      '赤翼夜曲由洛克茜触发。若挽昼没有蜃炎梦火，可用猩红渴望试配，按这套音擎重新比较仓库方案。',
   },
   {
     id: 'reviewed-34-trigger-robin-sunbringer-bloodwing',

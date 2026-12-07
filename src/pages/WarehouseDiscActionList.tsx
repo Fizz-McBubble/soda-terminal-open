@@ -21,10 +21,9 @@ export function WarehouseDiscActionList({
   firstVisible,
   windowed,
   selectedItem,
-  data,
+  discs,
   selectDisc,
   selectionNotice,
-  sameKindContext,
   initialFocusDiscId,
   onInitialFocusConsumed,
 }: {
@@ -36,10 +35,9 @@ export function WarehouseDiscActionList({
   firstVisible: number
   windowed: ReturnType<typeof projectWarehouseActionListJoin>['rows']
   selectedItem: WarehouseActionItem | null
-  data: { discs: DriveDisc[] }
+  discs: readonly DriveDisc[]
   selectDisc: (id: string) => void
   selectionNotice?: string
-  sameKindContext?: { label: string; onReturn: () => void }
   initialFocusDiscId?: string | null
   onInitialFocusConsumed?: () => void
 }) {
@@ -155,11 +153,6 @@ export function WarehouseDiscActionList({
       <div className="warehouse-action-list__header">
         <span className="warehouse-action-list__result">
           <span>驱动盘 · {actionList.rows.length} 张</span>
-          {sameKindContext ? (
-            <button className="text-action" type="button" onClick={sameKindContext.onReturn}>
-              返回原筛选
-            </button>
-          ) : null}
         </span>
         <span>词条</span>
         <span>使用情况</span>
@@ -216,7 +209,7 @@ export function WarehouseDiscActionList({
                     type="button"
                     tabIndex={rowIndex === tabStopIndex ? 0 : -1}
                     aria-pressed={selectedItem?.disc.id === item.disc.id}
-                    aria-label={`第 ${rowIndex + 1} / ${actionList.rows.length} 张，查看 ${readablePhysicalDiscLabel(disc, data.discs)}详情，${stale ? '旧结果待重新分析' : categoryLabel}`}
+                    aria-label={`第 ${rowIndex + 1} / ${actionList.rows.length} 张，查看 ${readablePhysicalDiscLabel(disc, discs)}详情，${stale ? '旧结果待重新分析' : categoryLabel}`}
                     aria-describedby={
                       rowIndex === tabStopIndex ? 'warehouse-action-list-keyboard-help' : undefined
                     }

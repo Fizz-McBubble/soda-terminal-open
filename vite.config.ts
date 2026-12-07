@@ -229,6 +229,8 @@ function workerSourcePlugins(): Plugin[] {
 ]
 }
 
+const communityTestFiles = process.env.SODA_COMMUNITY_VITEST_INCLUDE
+
 export default defineConfig({
   cacheDir: `${derivedStorageRoot}/vite/cache`,
   resolve: {
@@ -412,6 +414,7 @@ export default defineConfig({
     ),
   ],
   test: {
+    include: communityTestFiles ? (JSON.parse(communityTestFiles) as string[]) : undefined,
     exclude: [...configDefaults.exclude, 'src/performance/**'],
     environment: 'jsdom',
     fileParallelism: false,

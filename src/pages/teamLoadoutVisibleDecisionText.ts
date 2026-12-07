@@ -279,9 +279,22 @@ function isGenericWarehousePlaceholder(value: string) {
   )
 }
 
+// Match the source action identities found in the released BOX proofs. Chinese
+// names are checked against the current encyclopedia. Leave the source proof intact.
+const teamConditionActionNames = [
+  ['Basic Attack:Dancing Fans · 1st-Hit', '普攻「扇舞」第一段'],
+  ['Basic Attack:Sweet Melody · 1st-Hit', '普攻「甜心律动」第一段'],
+  ['Basic Attack:Sweeping Edge · 1st-Hit', '普攻「偏锋」第一段'],
+  ['Basic Attack:High-Pressure Spike · 1st-Hit', '普攻「高压射钉」第一段'],
+  ['Basic Attack:Dancing Blades · 1st-Hit', '普攻「跳步刃舞」第一段'],
+  ['Basic Attack:Kazahana · 1st-Hit', '普攻「风花」第一段'],
+  ['EX Special Attack:Lightning Bolt', '强化特殊技「苍雷斩」'],
+] as const
+
 function actionableDecisionText(raw: string, field: TeamVisibleDecisionField) {
   if (field === 'condition') {
-    const text = raw
+    const text = teamConditionActionNames
+      .reduce<string>((line, [source, label]) => line.replaceAll(source, label), raw)
       .replace(/^(.+?)潜能激发[。；;]?$/u, '$1需处于潜能激活状态。')
       .replace(/^套装触发与覆盖单独核对[。；;]?$/u, '先确认套装触发与效果覆盖。')
       .replace(/^(.+?)须在实际目标形成原异常[。；;]?$/u, '$1须在目标上实际形成原异常。')

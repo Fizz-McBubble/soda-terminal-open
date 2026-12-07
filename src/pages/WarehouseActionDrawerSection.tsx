@@ -23,7 +23,6 @@ export function WarehouseActionDrawerSection({
   onMoveSelection,
   onReturnToSelectedDisc,
   onSelectAlternative,
-  onShowSameKind,
   onReturnToOriginal,
   selectedItem,
   selectedDisc,
@@ -43,7 +42,6 @@ export function WarehouseActionDrawerSection({
   onMoveSelection: (offset: number) => void
   onReturnToSelectedDisc: () => void
   onSelectAlternative: (id: string) => void
-  onShowSameKind: () => void
   onReturnToOriginal: () => void
   selectedItem: ProjectionActionItem | null
   selectedDisc: WarehouseDisc | null
@@ -68,7 +66,6 @@ export function WarehouseActionDrawerSection({
         }
         onReturnToList={comparisonId ? undefined : onReturnToSelectedDisc}
         onSelectAlternative={onSelectAlternative}
-        onShowSameKind={onShowSameKind}
         onReturnToOriginal={comparisonId ? onReturnToOriginal : undefined}
         comparisonOrigin={
           comparisonId && !comparisonFact && selectedItem && selectedDisc

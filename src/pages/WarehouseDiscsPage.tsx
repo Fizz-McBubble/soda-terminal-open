@@ -54,6 +54,11 @@ function WarehouseDiscsWorkbench({
   const [searchParams] = useSearchParams()
   const warehouseRead = useWarehouseActions(decisionWorld)
   const browseKey = data?.account ? `warehouse:${data.account.id}` : undefined
+  const accountDiscs = data?.discs
+  const analysisDiscs = useMemo(
+    () => accountDiscs?.filter((disc) => disc.rarity === 'S') ?? [],
+    [accountDiscs],
+  )
   const [listElement, setListElement] = useState<HTMLElement | null>(null)
   const [narrowRows, setNarrowRows] = useState(
     () => window.matchMedia?.('(max-width: 760px)').matches ?? false,
@@ -75,8 +80,8 @@ function WarehouseDiscsWorkbench({
   }, [listElement])
   const rowHeight = narrowRows ? warehouseActionMobileRowHeight : warehouseActionRowHeight
   const projection = useMemo(
-    () => warehousePageActionProjection(decisionWorld, data?.discs, warehouseRead.projection),
-    [decisionWorld, data?.discs, warehouseRead.projection],
+    () => warehousePageActionProjection(decisionWorld, analysisDiscs, warehouseRead.projection),
+    [decisionWorld, analysisDiscs, warehouseRead.projection],
   )
   const alternativeRecommendations = useMemo(
     () => deriveAlternativeRecommendations(projection),
@@ -97,12 +102,6 @@ function WarehouseDiscsWorkbench({
     accountId: string
     discId: string
   } | null>(browseKey, 'comparison', null)
-  const [sameKindContext, setSameKindContext] = useCatalogBrowseState<{
-    accountId: string
-    filters: FilterState
-    scrollTop: number
-    selectedId: string
-  } | null>(browseKey, 'same-kind', null)
   const [scrollTop, setScrollTop] = useCatalogBrowseState(browseKey, 'scroll-top', 0)
   const [repairingApplicationData, setRepairingApplicationData] = useState(false)
   const [retryingRead, setRetryingRead] = useState(false)
@@ -124,7 +123,6 @@ function WarehouseDiscsWorkbench({
   const originalAlternativesScrollTop = useRef(0)
   const listFocusRequested = useRef(false)
   const alternativeFocusRequested = useRef<string | null>(null)
-  const pendingScrollTop = useRef<number | null>(null)
   const focusedPendingDiscIdRef = useRef<string | null>(null)
   const lastAccountIdRef = useRef(data?.account?.id)
   if (lastAccountIdRef.current !== data?.account?.id) {
@@ -171,11 +169,6 @@ function WarehouseDiscsWorkbench({
         return
       }
     }
-    if (pendingScrollTop.current !== null && listBodyRef.current) {
-      listBodyRef.current.scrollTop = pendingScrollTop.current
-      setScrollTop(pendingScrollTop.current)
-      pendingScrollTop.current = null
-    }
     if (detailRequested.current) {
       detailRequested.current = false
       workbenchRef.current
@@ -200,11 +193,11 @@ function WarehouseDiscsWorkbench({
   }, [filters, projection])
   const actionList = useMemo(
     () =>
-      projectWarehouseActionListJoin(visible, data?.discs ?? [], {
+      projectWarehouseActionListJoin(visible, analysisDiscs, {
         sortMode: filters.sort,
         ...defaultWarehouseActionListOrder,
       }),
-    [data?.discs, filters.sort, visible],
+    [analysisDiscs, filters.sort, visible],
   )
   const firstVisible = Math.min(
     Math.max(0, Math.floor(scrollTop / rowHeight) - 4),
@@ -230,24 +223,17 @@ function WarehouseDiscsWorkbench({
     actionList.rows.find((row) => row.item.disc.id === selectedId) ?? actionList.rows[0] ?? null
   const selectedItem = selectedRow?.item ?? null
   const selectedDisc = selectedRow?.disc ?? null
-  const comparisonId =
-    comparison &&
-    comparison.accountId === data?.account?.id &&
-    data?.discs.some((disc) => disc.id === comparison.discId)
-      ? comparison.discId
+  const comparedDisc =
+    comparison && comparison.accountId === data?.account?.id
+      ? (analysisDiscs.find((disc) => disc.id === comparison.discId) ?? null)
       : null
-  const detailItem = comparisonId
-    ? (projection?.actions.find((item) => item.disc.id === comparisonId) ?? selectedItem)
-    : selectedItem
-  const detailDisc = comparisonId
-    ? projection?.actions.some((item) => item.disc.id === comparisonId)
-      ? (data?.discs.find((disc) => disc.id === comparisonId) ?? null)
-      : selectedDisc
-    : selectedDisc
-  const comparisonFact =
-    comparisonId && !projection?.actions.some((item) => item.disc.id === comparisonId)
-      ? (data?.discs.find((disc) => disc.id === comparisonId) ?? null)
-      : null
+  const comparisonId = comparedDisc?.id ?? null
+  const comparedAction = comparedDisc
+    ? projection?.actions.find((item) => item.disc.id === comparedDisc.id)
+    : undefined
+  const detailItem = comparedAction ?? selectedItem
+  const detailDisc = comparedAction ? comparedDisc : selectedDisc
+  const comparisonFact = comparedAction ? null : comparedDisc
   const compatibleAgentIds = [
     ...new Set(projection?.actions.flatMap((item) => item.compatibleAgentIds) ?? []),
   ]
@@ -255,11 +241,6 @@ function WarehouseDiscsWorkbench({
     data?.roster.agents.filter((agent) => agent.owned).map((agent) => agent.agentId),
   )
   const selectedIndex = actionList.rows.findIndex((row) => row.disc.id === selectedDisc?.id)
-  const availableMainStats = new Set(
-    (data?.discs ?? [])
-      .filter((disc) => !filters.slot || String(disc.slot) === filters.slot)
-      .map((disc) => disc.mainStat),
-  )
   function moveSelection(offset: number) {
     const row = actionList.rows[selectedIndex + offset]
     if (!row) return
@@ -281,7 +262,6 @@ function WarehouseDiscsWorkbench({
     focusedPendingDiscIdRef.current = null
     setFilterState({ accountId, value: updater(filters) })
     setComparison(null)
-    setSameKindContext(null)
     setScrollTop(0)
     if (typeof listBodyRef.current?.scrollTo === 'function')
       listBodyRef.current.scrollTo({ top: 0 })
@@ -313,39 +293,6 @@ function WarehouseDiscsWorkbench({
   function returnToOriginal() {
     if (comparisonId) alternativeFocusRequested.current = comparisonId
     setComparison(null)
-    setNavigationRequest((request) => request + 1)
-  }
-  function showSameKind() {
-    if (!data?.account || !detailDisc || !selectedItem) return
-    setSameKindContext({
-      accountId: data.account.id,
-      filters,
-      scrollTop,
-      selectedId: selectedItem.disc.id,
-    })
-    setFilterState({
-      accountId: data.account.id,
-      value: {
-        ...initialFilters,
-        setId: detailDisc.setId,
-        slot: String(detailDisc.slot),
-        mainStat: detailDisc.mainStat,
-        sort: filters.sort === 'development' ? 'game' : filters.sort,
-      },
-    })
-    setComparison(null)
-    setScrollTop(0)
-    if (typeof listBodyRef.current?.scrollTo === 'function')
-      listBodyRef.current.scrollTo({ top: 0 })
-    else if (listBodyRef.current) listBodyRef.current.scrollTop = 0
-  }
-  function returnFromSameKind() {
-    if (!data?.account || sameKindContext?.accountId !== data.account.id) return
-    setFilterState({ accountId: data.account.id, value: sameKindContext.filters })
-    setSelection({ accountId: data.account.id, discId: sameKindContext.selectedId })
-    pendingScrollTop.current = sameKindContext.scrollTop
-    listFocusRequested.current = true
-    setSameKindContext(null)
     setNavigationRequest((request) => request + 1)
   }
   function returnToSelectedDisc() {
@@ -400,9 +347,8 @@ function WarehouseDiscsWorkbench({
   if (!data?.account || !data.roster) return <AccountRequiredState title="先创建或选择账户" />
   const latestInput = decisionWorld.liveInput ?? decisionWorld.run?.input
   const currentInput = latestInput?.warehouse.accountId === data.account.id ? latestInput : null
-  const sDiscs = data.discs.filter((disc) => disc.rarity === 'S')
-  const excludedDiscCount = data.discs.length - sDiscs.length
-  if (sDiscs.length === 0) return <WarehouseEmptyDiscsState excludedDiscCount={excludedDiscCount} />
+  const excludedDiscCount = data.discs.length - analysisDiscs.length
+  if (analysisDiscs.length === 0) return <WarehouseEmptyDiscsState excludedDiscCount={excludedDiscCount} />
   return (
     <div
       className="warehouse-workbench"
@@ -410,7 +356,7 @@ function WarehouseDiscsWorkbench({
       style={{ '--warehouse-row-height': `${rowHeight}px` } as CSSProperties}
     >
       <WarehouseWorkbenchHeader
-        discCount={sDiscs.length}
+        discCount={analysisDiscs.length}
         excludedDiscCount={excludedDiscCount}
         accountId={data.account.id}
         selectedDiscId={selectedDisc?.id ?? selectedId ?? null}
@@ -433,8 +379,7 @@ function WarehouseDiscsWorkbench({
       <WarehouseDiscControls
         filters={filters}
         updateFilters={updateFilters}
-        data={data}
-        availableMainStats={availableMainStats}
+        discs={analysisDiscs}
         compatibleAgentIds={compatibleAgentIds}
         ownedAgentIds={ownedAgentIds}
         projection={projection}
@@ -443,7 +388,7 @@ function WarehouseDiscsWorkbench({
         <WarehousePendingDiscList
           listRef={setListElement}
           key={`${data.account.id}:${filters.setId}:${filters.slot}:${filters.mainStat}:${filters.level}:${filters.sort}`}
-          discs={data.discs.filter((disc) => disc.rarity === 'S')}
+          discs={analysisDiscs}
           filters={filters}
           selectedId={selectedId}
           drafts={currentInput?.drafts}
@@ -469,16 +414,11 @@ function WarehouseDiscsWorkbench({
             firstVisible={firstVisible}
             windowed={windowed}
             selectedItem={selectedItem}
-            data={data}
+            discs={analysisDiscs}
             selectDisc={selectDisc}
             selectionNotice={
               selectedId && selectedRow && selectedRow.disc.id !== selectedId
                 ? '原选择已不在当前结果，已暂时定位到当前排序中的第一张。'
-                : undefined
-            }
-            sameKindContext={
-              sameKindContext?.accountId === data.account.id
-                ? { label: '正在浏览同类盘', onReturn: returnFromSameKind }
                 : undefined
             }
             initialFocusDiscId={focusedPendingDiscIdRef.current}
@@ -498,12 +438,11 @@ function WarehouseDiscsWorkbench({
             onMoveSelection={moveSelection}
             onReturnToSelectedDisc={returnToSelectedDisc}
             onSelectAlternative={showAlternative}
-            onShowSameKind={showSameKind}
             onReturnToOriginal={returnToOriginal}
             selectedItem={selectedItem}
             selectedDisc={selectedDisc}
             ownedAgentIds={ownedAgentIds}
-            discs={data.discs}
+            discs={analysisDiscs}
             alternativeRecommendations={alternativeRecommendations}
             onReanalyze={runAnalysis}
           />
