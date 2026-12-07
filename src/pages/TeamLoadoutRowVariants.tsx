@@ -22,6 +22,7 @@ export function TeamLoadoutRowVariants({
   const optionsId = useId()
   const variants = family.variants
   const active = variants.find((variant) => variant.id === activeVariantId) ?? variants[0]!
+  const groupLabel = family.coreAgentIds.length === 1 ? '搭配方案' : '替换成员'
   const compact = variants.slice(0, compactCount)
   if (!expanded && !compact.includes(active)) compact[compact.length - 1] = active
   const remaining = variants.length - compact.length
@@ -30,17 +31,16 @@ export function TeamLoadoutRowVariants({
     const additions = variant.agentIds.filter((id) => !active.agentIds.includes(id))
     const changedBangboo =
       !current && Boolean(variant.bangbooId && variant.bangbooId !== active.bangbooId)
-    const agentId =
-      additions[0] ??
-      (current ? variant.agentIds.find((id) => !family.coreAgentIds.includes(id)) : undefined)
-    const name = current ? '当前搭配' : additions.map(getAgentName).join('、') || '另一种搭配'
-    const displayName = additions.length
-      ? name
-      : agentId
-        ? getAgentName(agentId)
-        : changedBangboo
-          ? variant.bangbooLabel
-          : variant.title
+    const agentIds = current
+      ? variant.agentIds.filter((id) => !family.coreAgentIds.includes(id))
+      : additions
+    const agentNames = agentIds.map(getAgentName).join('、')
+    const name = current
+      ? agentIds.length > 1
+        ? `当前搭配，${agentNames}`
+        : '当前搭配'
+      : agentNames || '另一种搭配'
+    const displayName = agentNames || (changedBangboo ? variant.bangbooLabel : variant.title)
     const availability = variantAvailabilityLabel(variant.executionStatus) ?? '待配装'
     const rating = referenceSummary(variant)
     const label = [
@@ -62,16 +62,22 @@ export function TeamLoadoutRowVariants({
         title={`${variant.title} · ${label}`}
         onClick={() => onSelect(variant.id)}
       >
-        <span className="f5v-box-row-choice__portrait" aria-hidden="true">
-          {agentId ? (
-            <VisualEntityImage
-              className="f5v-box-team-portrait"
-              entityType="agent"
-              entityId={agentId}
-              name={getAgentName(agentId)}
-              slotId="agent.square-avatar"
-              consumer="box.team-overview"
-            />
+        <span
+          className={`f5v-box-row-choice__portrait${agentIds.length === 2 ? ' has-pair' : ''}`}
+          aria-hidden="true"
+        >
+          {agentIds.length ? (
+            agentIds.map((agentId) => (
+              <VisualEntityImage
+                key={agentId}
+                className="f5v-box-team-portrait"
+                entityType="agent"
+                entityId={agentId}
+                name={getAgentName(agentId)}
+                slotId="agent.square-avatar"
+                consumer="box.team-overview"
+              />
+            ))
           ) : changedBangboo && variant.bangbooId ? (
             <VisualEntityImage
               className="f5v-box-team-portrait"
@@ -97,8 +103,8 @@ export function TeamLoadoutRowVariants({
   }
   return (
     <>
-      <div className="f5v-box-row-variants" role="group" aria-label={`${family.title} · 替换成员`}>
-        <span className="f5v-box-row-variants__label">替换成员</span>
+      <div className="f5v-box-row-variants" role="group" aria-label={`${family.title} · ${groupLabel}`}>
+        <span className="f5v-box-row-variants__label">{groupLabel}</span>
         <div className="f5v-box-row-variants__choices">
           {compact.map((variant) => choice(variant))}
           {remaining > 0 ? (

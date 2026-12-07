@@ -13,8 +13,6 @@ export type SolveMemberDisjointPortfolioOptions<T extends PortfolioCandidate> = 
   objective?: PortfolioOptimizationObjective
   /** Monotonic strength score per candidate (higher is better, e.g. 0-100 graduated score). */
   scoreOf?: (item: T) => number | null | undefined
-  /** Cap candidate pool for score-aware global search so interactive UI stays fast. */
-  candidatePoolLimit?: number
 }
 
 export function solveMemberDisjointPortfolio<T extends PortfolioCandidate>(
@@ -88,19 +86,11 @@ export function solveMemberDisjointPortfolio<T extends PortfolioCandidate>(
       const value = scoreOf(item)
       return typeof value === 'number' && Number.isFinite(value) ? value : 0
     })
-    const poolLimit =
-      Number.isSafeInteger(options.candidatePoolLimit) && (options.candidatePoolLimit ?? 0) >= requested
-        ? options.candidatePoolLimit!
-        : 90
-    // Keep the top-scored candidates plus all greedy picks so cardinality never regresses.
-    const rankedIndices = candidates
+    // Bound search work, not candidate eligibility: low-ranked trios may be
+    // the only ones that can complete the requested non-overlapping portfolio.
+    const pool = candidates
       .map((_, index) => index)
       .sort((left, right) => rawScores[right]! - rawScores[left]! || left - right)
-    const poolSet = new Set(rankedIndices.slice(0, poolLimit))
-    for (const idx of greedy) poolSet.add(idx)
-    const pool = [...poolSet].sort(
-      (left, right) => rawScores[right]! - rawScores[left]! || left - right,
-    )
     const poolMasks = pool.map((idx) => masks[idx]!)
     const poolScores = pool.map((idx) => rawScores[idx]!)
     const poolSuffixUnion: bigint[] = new Array(pool.length + 1).fill(0n)
@@ -148,7 +138,7 @@ export function solveMemberDisjointPortfolio<T extends PortfolioCandidate>(
       return lexEarlierOriginal(cand, inc)
     }
 
-    // Seed incumbent with score-sorted greedy so pruning kicks in immediately.
+    // Keep the better incumbent from caller order and score order.
     const poolGreedy: number[] = []
     let poolUsed = 0n
     for (let i = 0; i < pool.length && poolGreedy.length < requested; i++) {
@@ -156,8 +146,17 @@ export function solveMemberDisjointPortfolio<T extends PortfolioCandidate>(
       poolGreedy.push(i)
       poolUsed |= poolMasks[i]!
     }
-    let best = [...poolGreedy]
+    const greedySet = new Set(greedy)
+    const rankedGreedy = pool.flatMap((index, rank) => (greedySet.has(index) ? [rank] : []))
+    let best = rankedGreedy
     let bestMetrics = scoreTuple(best)
+    const poolGreedyMetrics = scoreTuple(poolGreedy)
+    if (
+      isBetter(poolGreedy, poolGreedyMetrics.min, poolGreedyMetrics.sum, best, bestMetrics.min, bestMetrics.sum)
+    ) {
+      best = poolGreedy
+      bestMetrics = poolGreedyMetrics
+    }
     let searchSteps = 0
     let exhausted = false
     const chosen: number[] = []
@@ -169,13 +168,11 @@ export function solveMemberDisjointPortfolio<T extends PortfolioCandidate>(
       curMin: number,
       curSum: number,
     ) {
-      if (chosen.length === target) {
-        if (isBetter(chosen, curMin, curSum, best, bestMetrics.min, bestMetrics.sum)) {
-          best = [...chosen]
-          bestMetrics = { count: chosen.length, min: curMin, sum: curSum }
-        }
-        return
+      if (isBetter(chosen, curMin, curSum, best, bestMetrics.min, bestMetrics.sum)) {
+        best = [...chosen]
+        bestMetrics = { count: chosen.length, min: curMin, sum: curSum }
       }
+      if (chosen.length === target) return
       const needed = target - chosen.length
       if (pool.length - start < needed) return
       const possible = Math.floor(popcount(poolSuffixUnion[start]! & ~occupied) / 3)

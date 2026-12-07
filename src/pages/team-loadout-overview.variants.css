@@ -72,6 +72,15 @@
   border-radius: inherit;
   object-fit: cover;
 }
+.f5v-box-row-choice__portrait.has-pair > :is(img, .visual-asset-fallback) {
+  grid-area: 1 / 1;
+  place-self: start;
+  width: 70%;
+  height: 70%;
+}
+.f5v-box-row-choice__portrait.has-pair > :is(img, .visual-asset-fallback):nth-child(2) {
+  place-self: end;
+}
 .f5v-box-row-choice__check {
   position: absolute;
   inset: auto -2px -2px auto;

@@ -4,6 +4,7 @@ export const teamMechanicExcludedConsumerSources = [
   '../decision/accountDecisionAuthority.ts',
   '../decision/accountTeamIndexReader.ts',
   '../decision/accountDecisionOrdering.ts',
+  '../decision/memberDisjointPortfolio.ts',
   '../decision/accountCultivationMarginalYield.ts',
   '../decision/teamRecommendationScore.ts',
   '../decision/defaultTeamRecommendationSelection.ts',
