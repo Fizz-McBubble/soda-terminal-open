@@ -20,6 +20,12 @@ export const namedPolicies: Readonly<
   'agent-seth:main-alt-0:short_fight': [['b087233c'], 'atk_percent', attackSlot],
   'agent-astra:base-0:fnv1a-210f': [['29936f38', '80cc6333'], 'atk_percent', attackSlot],
   'agent-astra:base-1:fnv1a-77cc': [['29936f38', '80cc6333'], 'atk_percent', attackSlot],
+  // The Evelyn/Nicole set swap retains Astra's reviewed attack goal and weights.
+  'agent-astra:reviewed-reviewed-34-astra-for-evelyn-nicole-on-field': [
+    ['96c8c0c3', '644eb8ff'],
+    'atk_percent',
+    attackSlot,
+  ],
   'agent-zhao:base-0:fnv1a-6f7e': [['242f10da'], 'hp_percent', healthSlots],
   'agent-zhao:base-1:fnv1a-f0e4': [['242f10da'], 'hp_percent', healthSlots],
   'agent-zhao:base-2:fnv1a-bb99': [['242f10da'], 'hp_percent', healthSlots],
