@@ -30,10 +30,7 @@ import { resolveWEngine } from '../decision/wEngineResolver'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
-import {
-  reviewedTeamDiscDirections,
-  sunbringerRinaPenetrationDirectionId,
-} from '../gameDataPacks/reviewedTeamDiscConditions'
+import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import {
   getCandidateSetLabels,
@@ -234,9 +231,10 @@ export function createAgentDevelopmentWorkbenchData({
     return { ...team, ownedMemberIds }
   })
   const teamDiscDirections = reviewedTeamDiscDirections.flatMap((direction) => {
+    const development = direction.development
     if (
       direction.agentId !== agentId ||
-      direction.id !== sunbringerRinaPenetrationDirectionId ||
+      !development ||
       direction.source.targetVersion !== currentVersionProjection.gameVersion
     ) {
       return []
@@ -268,11 +266,11 @@ export function createAgentDevelopmentWorkbenchData({
       return {
         id: `${direction.id}:${memberIds.join('|')}`,
         memberIds,
-        title: '穿透配装',
+        title: development.title,
         team: `搭配${teammateNames.join('、')}`,
         description: [...setNames, ...mainStats, ...engines].join(' · '),
-        target: '局外暴击率 124%（满核心技、精1蜃炎梦火、荆棘玫瑰4件）',
-        note: '挽昼初始防御力达到 1,800 时，荆棘玫瑰提供 16% 暴击率。丽娜一影并带专属音擎时优先比较这套，爆发前让丽娜的人偶留在场上。',
+        target: development.target,
+        note: development.note ?? direction.boundary,
         selectableDirectionId: choice?.directionId,
       }
     })

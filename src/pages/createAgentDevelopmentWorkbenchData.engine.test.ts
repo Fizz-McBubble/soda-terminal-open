@@ -127,6 +127,83 @@ it('keeps Sunbringer penetration visible with its own target and selects the exa
   expect(guide.panel[0]?.value).toContain('128%')
 })
 
+it('shows the Zhu Yuan station build with a target and lets a one-cinema roster select it', () => {
+  const members = ['agent-zhu-yuan', 'agent-astra', 'agent-nicole']
+  for (const mindscape of [0, 1]) {
+    const agents = roster.agents.map((entry) => ({
+      ...entry,
+      owned: members.includes(entry.agentId),
+      mindscape: entry.agentId === 'agent-zhu-yuan' ? mindscape : entry.mindscape,
+    }))
+    const zhu = agents.find(({ agentId }) => agentId === 'agent-zhu-yuan')!
+    const direction = project(zhu, { ...roster, agents }).graduation.discs.teamDirections?.[0]
+    expect(direction).toMatchObject({
+      title: '一影站场配装',
+      team: '搭配耀嘉音、妮可',
+      target: expect.stringContaining('60%–70%'),
+    })
+    if (mindscape === 1) {
+      expect(direction?.selectableDirectionId).toMatch(/zhu-yuan-m1-on-field$/u)
+      const context = targetTeamBuildDirectionConditions({
+        memberIds: members,
+        roster: { ...roster, agents },
+        developmentTeamDirection: {
+          agentId: zhu.agentId,
+          directionId: direction!.selectableDirectionId!,
+        },
+      })
+      const fit = getCandidateWarehouseConstraintForTeam(zhu.agentId, {
+        ...context,
+        memberIds: members,
+      })
+      expect(fit?.setPlans?.[0]).toMatchObject({ primarySetIds: ['set-the-sky-ablaze'] })
+      expect(fit?.mainStats['6']).toEqual(['atk_percent'])
+    } else {
+      expect(direction?.selectableDirectionId).toBeUndefined()
+    }
+  }
+})
+
+it('links Astra’s complementary set to Evelyn’s selected double-support build', () => {
+  const memberIds = ['agent-evelyn', 'agent-astra', 'agent-nicole']
+  const agents = roster.agents.map((entry) => ({
+    ...entry,
+    owned: memberIds.includes(entry.agentId),
+  }))
+  const activeRoster = { ...roster, agents }
+  const evelyn = agents.find(({ agentId }) => agentId === 'agent-evelyn')!
+  const direction = project(evelyn, activeRoster).graduation.discs.teamDirections?.[0]
+  expect(direction).toMatchObject({
+    title: '双支援站场配装',
+    target: expect.stringContaining('55%–75%'),
+    selectableDirectionId: expect.stringMatching(/evelyn-astra-nicole-on-field$/u),
+  })
+  const plain = targetTeamBuildDirectionConditions({ memberIds, roster: activeRoster })
+  const picked = targetTeamBuildDirectionConditions({
+    memberIds,
+    roster: activeRoster,
+    developmentTeamDirection: {
+      agentId: evelyn.agentId,
+      directionId: direction!.selectableDirectionId!,
+    },
+  })
+  expect(
+    getCandidateWarehouseConstraintForTeam('agent-astra', { ...plain, memberIds })
+      ?.reviewedTeamDirectionId,
+  ).toBeUndefined()
+  expect(
+    getCandidateWarehouseConstraintForTeam('agent-astra', { ...picked, memberIds })?.setPlans?.[0],
+  ).toMatchObject({
+    primarySetIds: ['set-moonlight-lullaby'],
+  })
+  expect(
+    getCandidateWarehouseConstraintForTeam(evelyn.agentId, { ...picked, memberIds })?.setPlans?.[0],
+  ).toMatchObject({
+    primarySetIds: ['set-astral-voice'],
+    secondarySetIds: ['set-inferno-metal'],
+  })
+})
+
 it('offers both valid Nangong source choices for each conflicting trio', () => {
   const memberSets = [
     ['agent-miyabi', 'agent-nangong', 'agent-yuzuha'],

@@ -3181,6 +3181,64 @@
         { "agentId": "agent-yixuan", "four": "set-yunkui-tales", "two": "set-woodpecker-electro" }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:723cd4796169b91d935cd271cb863643df4beb3cf206987f358989c7d406af53",
+      "members": "agent-norma|agent-sigrid|agent-yuzuha",
+      "evidence": "2321d17a676a48f8bbaf31c703554cd9a05293ed06d823866d995918fa5208b9",
+      "fixedEquipmentSha256": "826069b79741d2e9aee356e29c6631e87189cd94eaa4fad42e262b39a95cffff",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-sigrid": "wengine-14159",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-norma",
+          "four": "set-king-of-the-summit",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-sigrid",
+          "four": "set-hormone-punk",
+          "two": "set-puffer-electro"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:257e70c9849345a1505e541cf0b94b91a20aeafe243393732478c99b0262a6f2",
+      "members": "agent-roxy|agent-sigrid|agent-yuzuha",
+      "evidence": "2f535d355b8bf81f807bddb9c53dd727c6d00c446ff2fd956191a60ef218bf16",
+      "fixedEquipmentSha256": "93d759d90f898086344ad6cae301bc1be3f335a55f97f14f4f719f4edbe15c1e",
+      "engines": {
+        "agent-roxy": "wengine-14162",
+        "agent-sigrid": "wengine-14159",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-roxy",
+          "four": "set-king-of-the-summit",
+          "two": "set-moonlight-lullaby"
+        },
+        {
+          "agentId": "agent-sigrid",
+          "four": "set-hormone-punk",
+          "two": "set-puffer-electro"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }

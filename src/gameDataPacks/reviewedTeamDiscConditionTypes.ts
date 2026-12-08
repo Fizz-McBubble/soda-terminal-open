@@ -38,6 +38,8 @@ export type ReviewedTeamDiscDirection = {
   subStatCandidates?: readonly StatKey[]
   targetPanelPolicy?: 'omit_base_reference'
   mindscapeRangeByAgentId?: Readonly<Record<string, { minimum: number; maximum: number }>>
+  requiredGuideByAgentId?: Readonly<Record<string, string>>
+  development?: Readonly<{ title: string; target: string; note?: string }>
   requiresExplicitSelection?: boolean
   /** A named, limited numerical goal for this exact source branch. */
   objective?: 'declared_luminize_static_volley32'

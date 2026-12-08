@@ -508,6 +508,13 @@ export function resolveReviewedTeamDiscDirections(
     if (sourceDirectionId && sourceDirectionId !== direction.id) return []
     if (direction.requiresExplicitSelection && sourceDirectionId !== direction.id) return []
     if (
+      Object.entries(direction.requiredGuideByAgentId ?? {}).some(([id, guideId]) => {
+        const selected = context.selectedDirectionIdByAgentId?.[id]
+        return selected !== guideId && selected !== explicitGuideTeamDiscPrefix + guideId
+      })
+    )
+      return []
+    if (
       Object.entries(direction.mindscapeRangeByAgentId ?? {}).some(([id, range]) => {
         const value = observedMindscapes[id]
         return value == null || value < range.minimum || value > range.maximum

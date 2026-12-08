@@ -221,10 +221,29 @@ const roxyBloodwingDirection: ReviewedTeamDiscDirection = {
     '洛克茜暴击率达到50%后，以强化特殊技或连携技触发25秒的全队锐化增益。重复触发刷新持续时间，全队只生效一份。按挽昼的实际爆发窗口比较。',
 }
 
+const zhuYuanOnField = {
+  members: ['agent-zhu-yuan', 'agent-astra', 'agent-nicole'],
+  sets: ['set-the-sky-ablaze', 'set-woodpecker-electro'],
+  engine: 'wengine-14124',
+  guide: 'https://www.icy-veins.com/zenless-zone-zero/zhu-yuan-guide-best-builds',
+} as const
+const evelynDoubleSupport = {
+  id: 'reviewed-34-evelyn-astra-nicole-on-field',
+  members: ['agent-evelyn', 'agent-astra', 'agent-nicole'],
+  sets: ['set-astral-voice', 'set-inferno-metal'],
+  engine: 'wengine-14132',
+  guide: 'https://www.prydwen.gg/zenless/characters/evelyn',
+} as const
+
 const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
   {
     id: sunbringerRinaPenetrationDirectionId,
     agentId: 'agent-sunbringer',
+    development: {
+      title: '穿透配装',
+      target: '局外暴击率 124%（满核心技、精1蜃炎梦火、荆棘玫瑰4件）',
+      note: '挽昼初始防御力达到 1,800 时，荆棘玫瑰提供 16% 暴击率。丽娜一影并带专属音擎时优先比较这套，爆发前让丽娜的人偶留在场上。',
+    },
     exactMemberSets: [sunbringerRinaPenetrationClaim.memberIds],
     wEngineIdsByAgentId: { 'agent-rina': 'wengine-14121' },
     requiresExplicitSelection: true,
@@ -269,6 +288,120 @@ const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
     },
     boundary:
       '丽娜一影并装备专属音擎时优先比较这套。核对挽昼的荆棘玫瑰防御触发，以及丽娜人偶覆盖挽昼爆发的时机。',
+  },
+  {
+    id: 'reviewed-34-zhu-yuan-m1-on-field',
+    agentId: 'agent-zhu-yuan',
+    exactMemberSets: [zhuYuanOnField.members],
+    requiresExplicitSelection: true,
+    mindscapeRangeByAgentId: { 'agent-zhu-yuan': { minimum: 1, maximum: 6 } },
+    potentialMinimumByAgentId: {},
+    development: {
+      title: '一影站场配装',
+      target:
+        '局外暴击率 60%–70%、暴击伤害 160%–180%、攻击力约 3,000。妮可六影光场覆盖稳定时，可按局外暴击率 55%配装。',
+    },
+    mainStats: {
+      '4': ['crit_dmg', 'crit_rate'],
+      '5': ['atk_percent', 'ether_dmg'],
+      '6': ['atk_percent'],
+    },
+    wEngineIdsByAgentId: { 'agent-zhu-yuan': zhuYuanOnField.engine },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [zhuYuanOnField.sets[0]],
+      secondarySetIds: [zhuYuanOnField.sets[1]],
+      sourceText: '一影朱鸢搭配耀嘉音、妮可的站场参考。',
+    },
+    source: {
+      postId: 'icy-veins-zhu-yuan-field-m1',
+      url: zhuYuanOnField.guide,
+      contentHash: stableContentHash(zhuYuanOnField),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: null,
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-08',
+      locator: {
+        kind: 'structured_text_span',
+        text: '一影快速装填可支持失衡外的站场输出。驱动盘、音擎、主词条及暴击目标见同篇配装章节。',
+      },
+    },
+    boundary:
+      '朱鸢需至少一影。用耀嘉音和妮可的快速支援交还站场，让强化霰弹持续输出。额外能力的临时 30% 暴击率由强化特殊技、连携或终结技启动，妮可六影暴击也随光场命中生效。',
+  },
+  {
+    id: evelynDoubleSupport.id,
+    agentId: 'agent-evelyn',
+    exactMemberSets: [evelynDoubleSupport.members],
+    requiresExplicitSelection: true,
+    potentialMinimumByAgentId: {},
+    development: {
+      title: '双支援站场配装',
+      target:
+        '局外暴击率至少 55%、建议 55%–75%，暴击伤害 160%–200%、攻击力 2,600–3,400。缠锁后暴击率达到 80%可吃满连携与终结的额外倍率条件。',
+    },
+    mainStats: {
+      '4': ['atk_percent', 'crit_dmg', 'crit_rate'],
+      '5': ['fire_dmg', 'pen_ratio'],
+      '6': ['atk_percent'],
+    },
+    wEngineIdsByAgentId: { 'agent-evelyn': evelynDoubleSupport.engine },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [evelynDoubleSupport.sets[0]],
+      secondarySetIds: [evelynDoubleSupport.sets[1]],
+      sourceText: '伊芙琳搭配耀嘉音、妮可，利用快速支援续静听嘉音。',
+    },
+    source: {
+      postId: 'prydwen-evelyn-astral-voice',
+      url: evelynDoubleSupport.guide,
+      contentHash: stableContentHash(evelynDoubleSupport),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: null,
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-08',
+      locator: {
+        kind: 'structured_text_span',
+        text: '静听嘉音与耀嘉音月光骑士颂可同时使用；培养目标按缠锁的 25% 暴击率拆分局内、局外。',
+      },
+    },
+    boundary:
+      '耀嘉音换月光骑士颂四件，用快速支援给伊芙琳续静听嘉音。妮可在连携与终结前补光场，队内只装备一套静听嘉音四件。',
+  },
+  {
+    id: 'reviewed-34-astra-for-evelyn-nicole-on-field',
+    agentId: 'agent-astra',
+    exactMemberSets: [evelynDoubleSupport.members],
+    requiredGuideByAgentId: { 'agent-evelyn': evelynDoubleSupport.id },
+    potentialMinimumByAgentId: {},
+    mainStats: { '4': ['atk_percent'], '5': ['atk_percent'], '6': ['energy_regen', 'atk_percent'] },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: ['set-moonlight-lullaby'],
+      secondarySetIds: ['set-astral-voice'],
+      sourceText: '伊芙琳选双支援站场、承担静听嘉音四件后，耀嘉音改用月光骑士颂。',
+    },
+    source: {
+      postId: 'icy-veins-astra-moonlight-lullaby',
+      url: 'https://www.icy-veins.com/zenless-zone-zero/astra-yao-guide-best-builds',
+      contentHash: stableContentHash({
+        members: evelynDoubleSupport.members,
+        four: 'set-moonlight-lullaby',
+        two: 'set-astral-voice',
+      }),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: null,
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-08',
+      locator: {
+        kind: 'structured_text_span',
+        text: '队友承担静听嘉音时，耀嘉音可用月光骑士颂四件、静听嘉音两件，六号位回能或攻击。',
+      },
+    },
+    boundary: '只随伊芙琳的双支援站场配装启用。耀嘉音先保证核心技需要的初始攻击，再补回能。',
   },
   roxyBloodwingDirection,
   {

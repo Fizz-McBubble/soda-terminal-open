@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261208-sigrid-specialized-builds',
+    date: '2026-12-08',
+    title: '希格莉德替位校准与两套站场配装',
+    scope: '队伍配装与代理人养成',
+    changes: [
+      '希格莉德／诺姆／柚叶按一影精一对照调整为 A+ 86，希格莉德／洛克茜／柚叶调整为 A 78。同投入两场均由千夏领跑，洛克茜队的耀嘉音也领先柚叶。',
+      '朱鸢新增「一影站场配装」，伊芙琳新增「双支援站场配装」。养成页可查看音擎、驱动盘和培养目标，再带着所选方案进入队伍试配并保存。',
+    ],
+  },
+  {
     id: '20261208-sunbringer-matched-ratings',
     date: '2026-12-08',
     title: '校准挽昼与赛维里安的四支替换队',

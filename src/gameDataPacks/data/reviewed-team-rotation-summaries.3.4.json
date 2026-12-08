@@ -2627,6 +2627,42 @@
         "policySha256": "a04bd799511b2cf926b849f138ea22baef0a1f9688c4aac7ea1db37d4b5caf9d",
         "reportSha256": "875bfc39a70c5fb80cb3d47de425b5c4a47534f71ff5d1c3b118afbca2f48625"
       }
+    },
+    {
+      "playId": "sha256:723cd4796169b91d935cd271cb863643df4beb3cf206987f358989c7d406af53",
+      "memberIds": [
+        "agent-norma",
+        "agent-sigrid",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-sigrid",
+      "condition": "三人一影、精一专武。同投入双场中，千夏领先柚叶。若千夏缺席，可按防御环境比较耀嘉音与丽娜。",
+      "opening": "诺姆和柚叶先普攻攒资源。诺姆打强化特殊技后，柚叶用「小心蛀牙」挂狸之愿，希格莉德进场。",
+      "loop": "希格莉德普攻四段接强化普攻，以强化特殊技维持长枪架势并推进强化普攻段数。柚叶以强化特殊技或终结技续狸之愿。",
+      "burst": "诺姆补失衡和火力，进失衡后按喧响接连携与终结。希格莉德继续用强化普攻收尾。",
+      "evidence": {
+        "axisSha256": "d3167f75225f653fc928b5ff5b4b74cd5ecfca09c069c4a1f21d6fd5269beb13",
+        "policySha256": "986026e6756254a868d8a661c1f5c6b24ff34bc099b72ac9aa9280cfa1bb199b",
+        "reportSha256": "5dcd8f7fbe9a52dd2ebc5a5435e068a22db1fcd033fbac1e2cf02135d484bafe"
+      }
+    },
+    {
+      "playId": "sha256:257e70c9849345a1505e541cf0b94b91a20aeafe243393732478c99b0262a6f2",
+      "memberIds": [
+        "agent-roxy",
+        "agent-sigrid",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-sigrid",
+      "condition": "三人一影、精一专武。同投入双场中，千夏和耀嘉音均领先柚叶。柚叶可用作替位。",
+      "opening": "洛克茜和柚叶先普攻攒资源。洛克茜打强化特殊技后，柚叶用「小心蛀牙」挂狸之愿，希格莉德进场。",
+      "loop": "希格莉德普攻四段接强化普攻，以强化特殊技维持长枪架势并推进强化普攻段数。柚叶以强化特殊技或终结技续狸之愿。",
+      "burst": "洛克茜用长按强化特殊技补失衡。希格莉德在失衡内优先结算强化普攻、连携和终结。",
+      "evidence": {
+        "axisSha256": "7629d897247fac541f4cfe38369ce0cf9b216348aa9aae20c8d7f25f29c03b43",
+        "policySha256": "746cf99d600a8b8c88745774d644ee200a0a4339a759e27e852c4123a48d64ec",
+        "reportSha256": "289883f4aea23b37fcd65e673a5fe05ea09138e7dd6559249c60fdcb7587f1fd"
+      }
     }
   ]
 }
