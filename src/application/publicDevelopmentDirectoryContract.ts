@@ -46,5 +46,7 @@ export type DevelopmentDirectoryProjection = {
   runId: string
   accountId: string
   inputFingerprint: string
+  /** The browser's directory reads skill and cinema targets using its scoped facts request. */
+  sourceTargetsDeferred?: true
   decisions: DevelopmentDirectoryDecision[]
 }

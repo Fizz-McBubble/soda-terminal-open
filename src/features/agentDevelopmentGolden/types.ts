@@ -417,6 +417,8 @@ export type AgentDevelopmentGoldenProps = {
     parameters?: import('../../decision/developmentValueBenchmark').DevelopmentComparisonParameters,
     declarations?: import('../../calculation/reviewedEventConditionDeclarations32').ReviewedEventConditionDeclarations32,
   ) => void | Promise<void>
+  /** Aborts an in-flight read-only warehouse candidate solve on the workbench. */
+  onCancelWarehouseAnalysis?: () => void
   /** Replaces a prior frozen candidate snapshot with a fresh bounded, read-only solve. */
   onReanalyzeWarehouse?: () => void | Promise<void>
   comparisonScenarioControl?: import('react').ReactNode

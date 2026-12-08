@@ -11,11 +11,10 @@ import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
-import { matchesAgentAttributeFilter } from '../../application/publicAssetIdentityLabels'
 import {
+  attributeIcons,
   developmentDirectoryAttribute,
   getDirectoryProgress,
-  getVisibleAttributeFilterOptions,
   specialtyIcons,
 } from './agentDevelopmentOverviewHelpers'
 import './styles.overview-scroll.css'
@@ -138,7 +137,9 @@ export function AgentDevelopmentOverview({
       // would contradict the explicit missing-target state above the grid.
       (filter === 'recommendations' || Boolean(agent.plan)) &&
       (rarity === 'all' || agent.rarity === rarity) &&
-      matchesAgentAttributeFilter(developmentDirectoryAttribute(agent), attribute) &&
+      (attribute === 'all' ||
+        developmentDirectoryAttribute(agent) === attribute ||
+        (attribute === 'ice' && developmentDirectoryAttribute(agent) === 'frost')) &&
       (specialty === 'all' || agent.specialty === specialty),
   )
   const selectedAgent =
@@ -223,7 +224,10 @@ export function AgentDevelopmentOverview({
                 value={attribute}
                 options={[
                   { value: 'all', label: '全部' },
-                  ...getVisibleAttributeFilterOptions(ordered),
+                  ...Object.entries(attributeIcons).map(([value, entry]) => ({
+                    value,
+                    label: entry.label,
+                  })),
                 ]}
                 onChange={setAttribute}
               />
