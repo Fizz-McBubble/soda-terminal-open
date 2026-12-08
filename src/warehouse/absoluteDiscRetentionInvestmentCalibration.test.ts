@@ -35,6 +35,7 @@ const retainedNamedPolicies = {
   'agent-lucia:base-0:fnv1a-782d': [['340ac385'], 'hp_percent', healthSlots],
   'agent-sunna:base-0:fnv1a-e37e': [['735d8a2c', '5868c485'], 'atk_percent', attackSlot],
 } as const
+const astraEvelynNicolePolicyId = 'agent-astra:reviewed-reviewed-34-astra-for-evelyn-nicole-on-field'
 const equivalentNamedAliases = {
   'agent-seth:base-3:fnv1a-cd1e': 'agent-seth:base-0:fnv1a-bd3c',
   'agent-zhao:base-2:fnv1a-bb99': 'agent-zhao:base-0:fnv1a-6f7e',
@@ -269,9 +270,14 @@ describe('approved named single-core investment calibration', () => {
     expect(result.witnessProfileIds).toEqual([profile.id])
     expect(result.blockedBy).toEqual([])
   })
-  it('retains the 18 policies and three historical aliases and rejects changed 3.3 branch evidence', () => {
+  it('retains the approved policies and aliases, including Astra’s team build, and rejects changed 3.3 evidence', () => {
     expect(Object.keys(retainedNamedPolicies)).toHaveLength(18)
-    expect(Object.keys(namedPolicies)).toHaveLength(21)
+    expect(Object.keys(namedPolicies)).toHaveLength(22)
+    expect(namedPolicies[astraEvelynNicolePolicyId]).toEqual([
+      ['96c8c0c3', '644eb8ff'],
+      'atk_percent',
+      attackSlot,
+    ])
     expect(
       Object.fromEntries(
         Object.entries(namedPolicies).filter(([id]) => Object.hasOwn(retainedNamedPolicies, id)),
@@ -281,7 +287,7 @@ describe('approved named single-core investment calibration', () => {
       Object.keys(namedPolicies)
         .filter((id) => !Object.hasOwn(retainedNamedPolicies, id))
         .sort(),
-    ).toEqual(Object.keys(equivalentNamedAliases).sort())
+    ).toEqual([...Object.keys(equivalentNamedAliases), astraEvelynNicolePolicyId].sort())
     // These eight 3.2 identities had their core and source evidence changed in 3.3.
     const changedBranches: Record<string, string> = {
       'agent-seth:base-0:fnv1a-bd3c': 'agent-seth:base-0:fnv1a-bfbf',

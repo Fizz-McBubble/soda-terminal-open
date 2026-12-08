@@ -227,6 +227,7 @@ describe('investment policy respects legal substat capacity', () => {
     const blockedAttackSlots = {
       'agent-astra:base-0:fnv1a-210f': [1, 3, 4, 5, 6],
       'agent-astra:base-1:fnv1a-77cc': [1, 3, 4, 5, 6],
+      'agent-astra:reviewed-reviewed-34-astra-for-evelyn-nicole-on-field': [1, 3, 4, 5, 6],
       'agent-pan-yinhu:base-0:fnv1a-12c5': [1, 2, 3, 4, 5, 6],
       'agent-pan-yinhu:base-1:fnv1a-2fd4': [1, 2, 3, 4, 5, 6],
       'agent-pan-yinhu:base-2:fnv1a-631b': [1, 2, 3, 4, 5, 6],
@@ -338,7 +339,7 @@ describe('investment policy respects legal substat capacity', () => {
       '5/hp_percent',
       '6/hp_percent',
     ])
-    expect(affected).toBe(120)
-    expect(calibrated).toBe(33)
+    expect(affected).toBe(126)
+    expect(calibrated).toBe(34)
   })
 })
