@@ -11,10 +11,11 @@ import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
+import { matchesAgentAttributeFilter } from '../../application/publicAssetIdentityLabels'
 import {
-  attributeIcons,
   developmentDirectoryAttribute,
   getDirectoryProgress,
+  getVisibleAttributeFilterOptions,
   specialtyIcons,
 } from './agentDevelopmentOverviewHelpers'
 import './styles.overview-scroll.css'
@@ -137,15 +138,17 @@ export function AgentDevelopmentOverview({
       // would contradict the explicit missing-target state above the grid.
       (filter === 'recommendations' || Boolean(agent.plan)) &&
       (rarity === 'all' || agent.rarity === rarity) &&
-      (attribute === 'all' ||
-        developmentDirectoryAttribute(agent) === attribute ||
-        (attribute === 'ice' && developmentDirectoryAttribute(agent) === 'frost')) &&
+      matchesAgentAttributeFilter(developmentDirectoryAttribute(agent), attribute) &&
       (specialty === 'all' || agent.specialty === specialty),
   )
   const selectedAgent =
     filtered.find((agent) => agent.agentId === selectedAgentId) ?? filtered[0] ?? null
   const selectedProgress = selectedAgent ? getDirectoryProgress(selectedAgent) : null
   const skillProgress = selectedAgent ? getSkillProgress(selectedAgent) : ''
+  const cinema = selectedAgent?.skillStatus === 'stale' ? null : selectedAgent?.cinema
+  const currentMindscape = selectedAgent?.mindscape ?? 0
+  const nextKeyCinema = cinema?.key.find(({ level }) => level > currentMindscape)
+  const nextCinema = nextKeyCinema ?? cinema?.optional.find(({ level }) => level > currentMindscape)
   useStateTransitionMotion({
     scope: detailRef,
     stateKey: selectedAgent?.agentId ?? 'none',
@@ -220,10 +223,7 @@ export function AgentDevelopmentOverview({
                 value={attribute}
                 options={[
                   { value: 'all', label: '全部' },
-                  ...Object.entries(attributeIcons).map(([value, entry]) => ({
-                    value,
-                    label: entry.label,
-                  })),
+                  ...getVisibleAttributeFilterOptions(ordered),
                 ]}
                 onChange={setAttribute}
               />
@@ -382,17 +382,50 @@ export function AgentDevelopmentOverview({
               </section>
               <section className="next-cinema" aria-label="影画参考">
                 <strong>影画参考</strong>
-                {selectedAgent.skillStatus !== 'stale' && selectedAgent.cinemaLevels?.length ? (
+                {cinema ? (
                   <>
-                    <p>
-                      关键影画：{selectedAgent.cinemaLevels.map((level) => `${level}影`).join('、')}
-                    </p>
-                    <small>
-                      当前 {selectedAgent.mindscape}影；
-                      {selectedAgent.cinemaLevels.some((level) => level > selectedAgent.mindscape)
-                        ? '可根据队伍需要和资源考虑后续影画。'
-                        : '已解锁所列影画。'}
-                    </small>
+                    {cinema.key.length > 0 ? (
+                      <p>关键影画 · {cinema.key.map(({ level }) => `${level}影`).join('、')}</p>
+                    ) : null}
+                    {cinema.optional.length > 0 ? (
+                      <p>
+                        可选提升 · {cinema.optional.map(({ level }) => `${level}影`).join('、')}
+                      </p>
+                    ) : null}
+                    {nextCinema ? (
+                      <>
+                        <p>
+                          当前 {currentMindscape}影 · {nextKeyCinema ? '下一关键' : '下一可选'}{' '}
+                          {nextCinema.level}影
+                        </p>
+                        {nextCinema.effect ? <small>{nextCinema.effect}</small> : null}
+                      </>
+                    ) : (
+                      <p>
+                        当前 {currentMindscape}影 ·{' '}
+                        {currentMindscape === 6 ? '影画已全部解锁' : '已达到所列影画目标'}
+                      </p>
+                    )}
+                    {cinema.investment.length > 0 ? (
+                      <details>
+                        <summary>影画与专武投入顺序</summary>
+                        <small>每组数字分别表示影画等级和专武精炼，0 表示未持有专武。</small>
+                        {cinema.investment.map((order) => (
+                          <p key={`${order.sourceUrl}:${order.condition ?? ''}`}>
+                            {order.condition ? (
+                              <span>
+                                {order.condition}
+                                <br />
+                              </span>
+                            ) : null}
+                            {order.steps.join(' → ')}{' '}
+                            <a href={order.sourceUrl} target="_blank" rel="noreferrer">
+                              来源
+                            </a>
+                          </p>
+                        ))}
+                      </details>
+                    ) : null}
                   </>
                 ) : (
                   <p>

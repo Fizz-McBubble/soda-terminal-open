@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, useNavigate } from 'react-router-dom'
 import { AppLoadingState, WorkbenchEmptyState } from '../components/AppEntryState'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
+import { useF5AccountSummary } from '../components/f5AccountSummaryContext'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
 import { saveDevelopmentPriorityAgentIds } from '../accounts/developmentPlanning'
 import {
@@ -12,8 +13,6 @@ import { AgentDevelopmentDirectoryShell } from '../features/agentDevelopmentGold
 import type { AgentSummary } from '../features/agentDevelopmentGolden/types'
 import { AgentDevelopmentReadError } from './AgentDevelopmentReadError'
 import { useDevelopmentDirectoryFacts } from './useDevelopmentDirectoryFacts'
-import { contentHash } from '../application/contentHash'
-import { rosterFingerprintFacts } from '../application/publicRosterFingerprintFacts'
 import { SavedOverviewDeleteDialog } from './SavedOverviewDeleteDialog'
 import { projectAgentDevelopmentCatalogJoin } from './agentDevelopmentCatalogJoin'
 import { projectDirectoryScaffold } from './directoryScaffoldProjection'
@@ -27,6 +26,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
   const navigate = useNavigate()
   const decisionWorld = useAccountDecisionWorld()
   const directoryScaffold = useDevelopmentDirectoryScaffold()
+  const accountSummary = useF5AccountSummary()
   const facts = useDevelopmentDirectoryFacts()
   const projectionRun =
     decisionWorld.status === 'current' || (decisionWorld.status === 'stale' && !facts.enabled)
@@ -102,12 +102,9 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     : decisionWorld.status === 'loading' || (facts.enabled && facts.loading)
       ? undefined
       : null
-  const directoryProjection = projectionRun?.developmentDirectory
-  const readSourceTargets = !projectionRun || directoryProjection?.sourceTargetsDeferred
   const advicePending =
-    facts.enabled && readSourceTargets
-      ? !facts.value && !facts.noOwnedAgents
-      : decisionWorld.status === 'loading'
+    facts.enabled && !projectionRun ? !facts.value : decisionWorld.status === 'loading'
+  const directoryProjection = projectionRun?.developmentDirectory
   const scaffold = directoryScaffold?.status === 'ready' ? directoryScaffold : null
   const scaffoldRosterAgents = scaffold?.roster.agents
   const rosterAgents = data?.roster.agents
@@ -139,36 +136,16 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     () => new Set(catalogJoin.eligibleOwnedAgentIds),
     [catalogJoin.eligibleOwnedAgentIds],
   )
-  const sourceDecisions = useMemo(
-    () => new Map((facts.value?.decisions ?? []).map((entry) => [entry.agentId, entry] as const)),
-    [facts.value],
-  )
-  const sourceTargetsMatchRun = useMemo(() => {
-    if (
-      !directoryProjection?.sourceTargetsDeferred ||
-      !projectionRun ||
-      !facts.input ||
-      !facts.value
-    )
-      return false
-    return (
-      facts.value.accountId === directoryProjection.accountId &&
-      contentHash(rosterFingerprintFacts(facts.input.warehouse.roster)) ===
-        contentHash(rosterFingerprintFacts(projectionRun.input.warehouse.roster))
-    )
-  }, [directoryProjection, projectionRun, facts.input, facts.value])
   const decisions = useMemo(
     () =>
       new Map(
-        (directoryProjection?.decisions ?? []).map(
-          (entry) =>
-            [
-              entry.agentId,
-              sourceTargetsMatchRun ? { ...entry, ...sourceDecisions.get(entry.agentId) } : entry,
-            ] as const,
-        ),
+        (directoryProjection?.decisions ?? []).map((entry) => [entry.agentId, entry] as const),
       ),
-    [directoryProjection, sourceDecisions, sourceTargetsMatchRun],
+    [directoryProjection],
+  )
+  const sourceDecisions = useMemo(
+    () => new Map((facts.value?.decisions ?? []).map((entry) => [entry.agentId, entry] as const)),
+    [facts.value],
   )
   const rosterById = useMemo(
     () => new Map((rosterAgents ?? []).map((agent) => [agent.agentId, agent] as const)),
@@ -202,9 +179,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
         const activePlan = activePlanId ? draftById.get(activePlanId) : undefined
         const decision = decisions.get(agentId)
         const sourceDecision = sourceDecisions.get(agentId)
-        const cinemaLevels = decision?.cinemaLevels?.length
-          ? decision.cinemaLevels
-          : (sourceDecision?.cinemaLevels ?? null)
+        const cinema = decision?.cinema ?? sourceDecision?.cinema ?? null
         const decisionStatus = staleDirectory
           ? 'stale'
           : (decision?.current.status ?? 'unsupported')
@@ -269,7 +244,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             cultivationPriority: decision?.authority?.cultivationPriority,
             confidence: decision?.authority?.confidence,
             nextTrainingSteps: training.nextTrainingSteps,
-            cinemaLevels,
+            cinema,
             equipmentProgress: projectDevelopmentDirectoryEquipmentProgress(record, discIndex),
             skillStatus,
             trainingContext: {
@@ -325,9 +300,12 @@ export function AgentDevelopmentGoldenDirectoryPage() {
 
   if (decisionWorld.status === 'error' && !facts.enabled)
     return <AgentDevelopmentReadError message={decisionWorld.message} />
-  if (facts.enabled && facts.error && readSourceTargets)
+  if (facts.enabled && facts.error && !projectionRun)
     return <AgentDevelopmentReadError message="当前养成资料暂未读取完整。" onRetry={facts.retry} />
-  if (facts.enabled && facts.noAccount && !currentInput)
+  if (
+    !currentInput &&
+    (facts.noAccount || (accountSummary?.status === 'ready' && !accountSummary.accountId))
+  )
     return <AccountRequiredState title="先创建或选择账户" />
   if (data === undefined && directoryScaffold?.status === 'failed')
     return (
@@ -343,15 +321,14 @@ export function AgentDevelopmentGoldenDirectoryPage() {
   if (data === null) {
     return <AccountRequiredState title="先创建或选择账户" />
   }
-  if (!advicePending && !projectionRun && !facts.value && !facts.noOwnedAgents)
+  if (!advicePending && !projectionRun && !facts.value)
     return <p role="status">养成建议暂不可用。</p>
   if (
     projectionRun &&
     (directoryProjection?.contract !== 'soda-development-directory/v1' ||
       directoryProjection.runId !== projectionRun.runId ||
       directoryProjection.accountId !== data?.accountId ||
-      directoryProjection.inputFingerprint !== projectionRun.inputFingerprint ||
-      (directoryProjection.sourceTargetsDeferred && facts.value && !sourceTargetsMatchRun))
+      directoryProjection.inputFingerprint !== projectionRun.inputFingerprint)
   )
     return <p role="status">养成建议需要重新分析，请刷新页面后重试。</p>
 

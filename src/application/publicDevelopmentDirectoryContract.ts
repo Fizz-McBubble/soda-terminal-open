@@ -1,5 +1,13 @@
 import type { SkillNextLevelDisplay } from '../decision/skillInvestmentProjection'
 
+export type DevelopmentCinemaMilestone = { level: number; effect?: string }
+
+export type DevelopmentCinemaGuidance = {
+  key: DevelopmentCinemaMilestone[]
+  optional: DevelopmentCinemaMilestone[]
+  investment: { condition?: string; steps: string[]; sourceUrl: string }[]
+}
+
 export type DevelopmentDirectoryDecision = {
   agentId: string
   current: {
@@ -12,8 +20,7 @@ export type DevelopmentDirectoryDecision = {
     cultivationPriority: string
     confidence: string
   } | null
-  /** Source-backed key levels, not an account-specific pull order. */
-  cinemaLevels?: number[] | null
+  cinema?: DevelopmentCinemaGuidance | null
   skillPriorityGroups?: string[][]
   skills: Array<{
     key: 'basic' | 'dodge' | 'assist' | 'special' | 'chain' | 'core'
@@ -39,7 +46,5 @@ export type DevelopmentDirectoryProjection = {
   runId: string
   accountId: string
   inputFingerprint: string
-  /** The browser's directory reads skill and cinema targets using its scoped facts request. */
-  sourceTargetsDeferred?: true
   decisions: DevelopmentDirectoryDecision[]
 }

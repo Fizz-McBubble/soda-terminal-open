@@ -1,3 +1,5 @@
+import type { DevelopmentCinemaGuidance } from '../../application/publicDevelopmentDirectoryContract'
+
 export type JourneyView = 'overview' | 'workbench' | 'top10'
 export type JourneyScenario =
   | 'current'
@@ -33,7 +35,7 @@ export type AgentSummary = {
   cultivationPriority?: string
   confidence?: string
   nextTrainingSteps?: string[]
-  cinemaLevels?: number[] | null
+  cinema?: DevelopmentCinemaGuidance | null
   equipmentProgress?: { engine: string; discs: string }
   skillStatus?: AgentSkillTrainingStatus
   trainingContext?: {
@@ -415,8 +417,6 @@ export type AgentDevelopmentGoldenProps = {
     parameters?: import('../../decision/developmentValueBenchmark').DevelopmentComparisonParameters,
     declarations?: import('../../calculation/reviewedEventConditionDeclarations32').ReviewedEventConditionDeclarations32,
   ) => void | Promise<void>
-  /** Aborts an in-flight read-only warehouse candidate solve on the workbench. */
-  onCancelWarehouseAnalysis?: () => void
   /** Replaces a prior frozen candidate snapshot with a fresh bounded, read-only solve. */
   onReanalyzeWarehouse?: () => void | Promise<void>
   comparisonScenarioControl?: import('react').ReactNode

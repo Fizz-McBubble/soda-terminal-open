@@ -37,7 +37,7 @@ export function projectDirectoryScaffold(
           guideNote: '角色基础资料已读取；技能、影画与装备正在核对。',
           reliableTarget: false,
           nextTrainingSteps: [],
-          cinemaLevels: null,
+          cinema: null,
           equipmentProgress: { engine: '正在核对', discs: '正在核对' },
           skillStatus: 'pending',
         },

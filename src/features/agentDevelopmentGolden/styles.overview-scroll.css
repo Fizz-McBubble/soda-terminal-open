@@ -244,6 +244,12 @@
 .f5v-shell .next-cinema small {
   color: var(--muted);
 }
+.f5v-shell .next-cinema details {
+  margin-top: 8px;
+}
+.f5v-shell .next-cinema summary {
+  cursor: pointer;
+}
 .f5v-shell .overview .delete-agent-plan {
   position: absolute;
   top: 20px;

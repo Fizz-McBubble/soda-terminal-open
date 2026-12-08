@@ -5,6 +5,57 @@ import {
   getCurrentBuildAuthorityProfile,
   getCurrentPotentialSkillReference,
 } from '../gameDataPacks/currentBuildAuthority'
+import { getReviewedCinemaGuidance } from '../gameDataPacks/active/reviewedCinemaGuidance'
+import { getRemielleSkillGuidanceCandidate } from '../gameDataPacks/remielleGuidanceCandidate'
+import type { DevelopmentCinemaGuidance } from './publicDevelopmentDirectoryContract'
+
+type CinemaSource = {
+  recommendedLevels?: number[]
+  notableLevels?: { level: number; direction?: string }[]
+  pullOrder?: string[] | null
+  status?: string
+}
+
+function projectCinema(agentId: string): DevelopmentCinemaGuidance | null {
+  const field = getCurrentBuildAuthorityProfile(agentId)?.guidance.fields.find(
+    (item) => item.fieldId === 'progression.skill_core_cinema',
+  )
+  const value = field?.state === 'ready' ? (field.value as { cinema?: CinemaSource } | null) : null
+  const source = value?.cinema
+  if (!source) return null
+
+  const review = getReviewedCinemaGuidance(agentId)
+  const key = new Set(review?.key ?? source.recommendedLevels ?? [])
+  const notes = new Map(source.notableLevels?.map(({ level, direction }) => [level, direction]))
+  const levels = [...new Set([...key, ...(source.recommendedLevels ?? []), ...notes.keys()])]
+    .filter((level) => Number.isInteger(level) && level >= 1 && level <= 6)
+    .sort((a, b) => a - b)
+  const milestones = levels.map((level) => {
+    const effect = review?.effects?.[level] ?? notes.get(level)
+    return effect ? { level, effect } : { level }
+  })
+  const sourceUrl =
+    agentId === 'agent-remielle' &&
+    field?.sourceRefs.some((ref) => ref.id.endsWith('cinema-pull-order'))
+      ? getRemielleSkillGuidanceCandidate(agentId)?.explicitTargets.source.url
+      : undefined
+  const investment =
+    review?.investment?.map(({ condition, steps, sourceUrl }) => ({
+      condition,
+      steps: [...steps],
+      sourceUrl,
+    })) ??
+    (source.status === 'author_stated' && source.pullOrder?.length && sourceUrl
+      ? [{ steps: [...source.pullOrder], sourceUrl }]
+      : [])
+
+  if (!milestones.length && !investment.length) return null
+  return {
+    key: milestones.filter(({ level }) => key.has(level)),
+    optional: milestones.filter(({ level }) => !key.has(level)),
+    investment,
+  }
+}
 
 /** Source-backed per-agent targets; no account decision authority is implied. */
 export function projectDevelopmentDirectorySourceTargets(record: RosterAgent) {
@@ -17,29 +68,9 @@ export function projectDevelopmentDirectorySourceTargets(record: RosterAgent) {
     potentialReference: getCurrentPotentialSkillReference(agentId),
     priorityGroups: guidance.priorityGroups,
   })
-  const field = getCurrentBuildAuthorityProfile(agentId)?.guidance.fields.find(
-    (item) => item.fieldId === 'progression.skill_core_cinema',
-  )
-  const value =
-    field?.state === 'ready' && field.value && typeof field.value === 'object'
-      ? (field.value as {
-          cinema?: { recommendedLevels?: unknown; notableLevels?: unknown; status?: unknown }
-        })
-      : null
-  const cinema = value?.cinema
-  const levels =
-    cinema?.status === 'key_levels_only' && Array.isArray(cinema.notableLevels)
-      ? cinema.notableLevels.map((entry) =>
-          typeof entry === 'object' && entry ? entry.level : null,
-        )
-      : cinema?.recommendedLevels
   return {
     agentId,
-    cinemaLevels: Array.isArray(levels)
-      ? levels.filter(
-          (level): level is number => Number.isInteger(level) && level >= 1 && level <= 6,
-        )
-      : null,
+    cinema: projectCinema(agentId),
     skillPriorityGroups: skillTargets.priorityGroups,
     skills: skillTargets.skills.map(
       ({
