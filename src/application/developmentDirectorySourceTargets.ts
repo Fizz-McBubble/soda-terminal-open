@@ -27,7 +27,14 @@ function projectCinema(agentId: string): DevelopmentCinemaGuidance | null {
   const review = getReviewedCinemaGuidance(agentId)
   const key = new Set(review?.key ?? source.recommendedLevels ?? [])
   const notes = new Map(source.notableLevels?.map(({ level, direction }) => [level, direction]))
-  const levels = [...new Set([...key, ...(source.recommendedLevels ?? []), ...notes.keys()])]
+  const levels = [
+    ...new Set([
+      ...key,
+      ...(review?.optional ?? []),
+      ...(source.recommendedLevels ?? []),
+      ...notes.keys(),
+    ]),
+  ]
     .filter((level) => Number.isInteger(level) && level >= 1 && level <= 6)
     .sort((a, b) => a - b)
   const milestones = levels.map((level) => {

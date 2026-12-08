@@ -1,6 +1,7 @@
 // Community investment advice is kept separate from combat and BOX inputs.
 type Review = {
   key?: readonly number[]
+  optional?: readonly number[]
   effects?: Readonly<Record<number, string>>
   investment?: readonly { condition: string; steps: readonly string[]; sourceUrl: string }[]
 }
@@ -8,9 +9,12 @@ type Review = {
 const reviews: Readonly<Partial<Record<string, Review>>> = {
   'agent-sunbringer': {
     key: [1, 2],
+    optional: [4, 6],
     effects: {
       1: '入场获得120点愿火，可以直接聚锋。',
       2: '让更多锐伤积累烬痕，聚锋后额外回复200点喧响。',
+      4: '进场获得1000点喧响，首次聚锋后强化下一次指定招式的烬痕积攒。',
+      6: '「此愿，重塑万象」触发烬灭后，追加不耗旗令的强化特殊技，再结算一次烬灭。',
     },
     investment: [
       {
@@ -96,6 +100,18 @@ const reviews: Readonly<Partial<Record<string, Review>>> = {
       2: '延长巡空枪势，出枪式和敛枪式获得穿透率。',
       6: '敛枪式追加冰伤，解除失衡期破阵的触发次数限制。',
     },
+    investment: [
+      {
+        condition: '缺少高收益替代音擎，先补伤害',
+        steps: ['0+0', '0+1', '1+1'],
+        sourceUrl: 'https://www.kocpc.com.tw/archives/667031',
+      },
+      {
+        condition: '更需要敛枪式循环容错，先补影画',
+        steps: ['0+0', '1+0', '1+1'],
+        sourceUrl: 'https://www.kocpc.com.tw/archives/667031',
+      },
+    ],
   },
   'agent-zhu-yuan': {
     effects: { 1: '连携或终结获得快速装填，打光强化霰弹后立即补弹。' },
