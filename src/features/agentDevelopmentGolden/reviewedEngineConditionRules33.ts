@@ -13,6 +13,64 @@ export type ReviewedEngineConditionRule = {
 export const reviewedEngineConditionRules33: Readonly<
   Record<string, readonly ReviewedEngineConditionRule[]>
 > = {
+  'agent-severian': [
+    {
+      sourceText:
+        '4/2是套装标记，表示4件/2件效果；4/5/6号位主词条建议需符合各盘位可用属性，不代表实际装备位置。',
+      disposition: 'redundant',
+    },
+    {
+      sourceText: '培养参考按M1、Lv60、基础技能11、核心7、S音擎P1，A级队友按A6；非账户实测。',
+      disposition: 'internal',
+    },
+    {
+      sourceText: '追加能力暴击率超过80%的暴击伤害转化至多按超出15%计（95%封顶），需激活治安铁腕。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText:
+        'M1普通攻击、冲刺攻击、闪避反击与支援攻击无视目标12%风属性抗性；流息获取按招式触发，不默认全程满层。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText:
+        'M2苍风影猎与终结技无视防御及强化特殊技后普攻增伤单列，不能据此判断抽取的精确收益或全队输出。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText:
+        '追加能力要求其他支援、击破或同阵营队友；三名成员和邦布尚未确认时，不默认满足队伍条件。',
+      disposition: 'elsewhere',
+    },
+  ],
+  'agent-phoenix': [
+    {
+      sourceText:
+        '4/2是套装标记，表示4件/2件效果；4/5/6号位主词条建议需符合各盘位可用属性，不代表实际装备位置。',
+      disposition: 'redundant',
+    },
+    {
+      sourceText: '培养参考按M1、Lv60、基础技能11、核心7、S音擎P1，A级队友按A6；非账户实测。',
+      disposition: 'internal',
+    },
+    {
+      sourceText: '初始异常掌控255门槛仅在对应静态装备分支满足；瞬时增益不计入初始掌控。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText: 'M1队伍异常暴伤需目标处于灼蚀；自身燔焰效率需燃烧攻击造成伤害，不默认全程覆盖。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText: 'M2自身对灼蚀目标增伤及自身灼烧延长单列，不能据此判断抽取的精确收益或全队输出。',
+      disposition: 'elsewhere',
+    },
+    {
+      sourceText:
+        '追加能力要求其他异常或同阵营队友；三名成员和邦布尚未确认时，不默认满足队伍条件。',
+      disposition: 'elsewhere',
+    },
+  ],
   'agent-roxy': [
     {
       sourceText:

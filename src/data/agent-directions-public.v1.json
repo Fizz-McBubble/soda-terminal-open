@@ -4435,7 +4435,7 @@
             "6": ["6号位：防御力百分比"]
           },
           "subStats": ["副词条：暴击率、防御力百分比、暴击伤害"],
-          "skillPriority": ["核心技、特殊技、连携技与终结技", "普通攻击、支援技", "闪避"],
+          "skillPriority": ["核心技、特殊技、连携技与终结技、普通攻击", "支援技", "闪避"],
           "coreTarget": 1,
           "teammates": [
             "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。",
@@ -4446,7 +4446,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-3c45f360",
+        "contentHash": "fnv1a-17efef94",
         "sources": [
           {
             "label": "nanoka-3.4-fairy-recommend:1601",
@@ -4532,7 +4532,7 @@
             "6": ["6号位：hp_percent"]
           },
           "subStats": ["副词条：hp_percent、hp_flat、暴击率"],
-          "skillPriority": ["核心技、特殊技", "支援技、连携技与终结技", "普通攻击、闪避"],
+          "skillPriority": ["核心技", "特殊技、连携技与终结技", "支援技", "普通攻击、闪避"],
           "coreTarget": 1,
           "teammates": [
             "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。",
@@ -4544,7 +4544,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-21cad06e",
+        "contentHash": "fnv1a-a63774aa",
         "sources": [
           {
             "label": "nanoka-3.4-fairy-recommend:1661",
