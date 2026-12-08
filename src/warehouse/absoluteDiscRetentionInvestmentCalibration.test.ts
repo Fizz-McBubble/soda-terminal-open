@@ -14,7 +14,7 @@ import { enrichRetentionEvidence } from './absoluteDiscRetentionStages'
 
 const attackSlot = { '2': 'atk_flat' }
 const healthSlots = { '1': 'hp_flat', '2': 'atk_flat', '3': 'def_flat' }
-// Retain the exact approved submap while admitting only the three reviewed aliases.
+// Preserve the reviewed policy map while verifying later additions separately.
 const retainedNamedPolicies = {
   'agent-soukaku:base-0:fnv1a-788b': [['e4603840', '7d17142d'], 'atk_percent', attackSlot],
   'agent-soukaku:base-1:fnv1a-f9a2': [['e4603840', '7d17142d'], 'atk_percent', attackSlot],
@@ -384,7 +384,7 @@ describe('approved named single-core investment calibration', () => {
     const unchanged = Object.entries(namedPolicies).filter(
       ([id]) => !Object.hasOwn(changedBranches, id),
     )
-    expect(unchanged).toHaveLength(13)
+    expect(unchanged).toHaveLength(14)
     expect(calibratedCurrentIds).toEqual(unchanged.map(([id]) => id).sort())
     for (const [profileId, [, expectedCoreStat, slotMap]] of unchanged) {
       const p = catalog.profiles.find((row) => row.id === profileId)
