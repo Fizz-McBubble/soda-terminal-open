@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-cab65b0c",
+  "catalog": "fnv1a-958aa315",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "ce095be7e2bf4f31480d2aab9d464e4e64a8d8e1d09e800f46a43a20890bed41",
-    "current31-team-intrinsic-index.v1.json": "3fc77f105b0c9ac3b7e62c346d172673b96d4b2ae099431bf8f9411e30de688a",
+    "generic-team-ranking.v1.json": "2214cfa84234b9f122cad4fb1fbf07e7a97b34a35bbf9a2e5563b39d5de2428b",
+    "current31-team-intrinsic-index.v1.json": "778caf1bf4457c8f65cfc2b6489130e3249b7ac037b83ea8cd4e435375f495a0",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",

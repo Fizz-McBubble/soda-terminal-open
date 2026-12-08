@@ -2663,6 +2663,78 @@
         "policySha256": "746cf99d600a8b8c88745774d644ee200a0a4339a759e27e852c4123a48d64ec",
         "reportSha256": "289883f4aea23b37fcd65e673a5fe05ea09138e7dd6559249c60fdcb7587f1fd"
       }
+    },
+    {
+      "playId": "sha256:217727e78a4911dc7558c6410b4d61827db7f139ac2deeefe491813ecc3c7d7a",
+      "memberIds": [
+        "agent-norma",
+        "agent-pyrois",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-pyrois",
+      "condition": "佩洛伊斯二影、诺姆和柚叶一影，三位均用精一专武。同投入下，千夏双场都领先柚叶。千夏缺席可用柚叶替位。",
+      "opening": "先用诺姆垫失衡，柚叶积攒能量后用强化特殊技「小心蛀牙」上狸之愿，再让佩洛伊斯攒日珥。",
+      "loop": "佩洛伊斯用普攻与强化特殊技积攒日珥、推进终结。诺姆为快速支援升格连携，柚叶在爆发前续狸之愿。",
+      "burst": "击破后让佩洛伊斯优先接连携与第三段普攻，把终结技留在失衡内。",
+      "evidence": {
+        "axisSha256": "a4d882f58fa040e83eaf5fac043b8783a9980c43dac0756df132922f7c7d9983",
+        "policySha256": "994597d327b736fcc201f09bc80c6134efef562cb201168794f10011c43e6484",
+        "reportSha256": "d4d9800c0cd0a27a4695519e26f6447e1b52adfb83c58e3ba88229475afb78e2"
+      }
+    },
+    {
+      "playId": "sha256:b6cf52b2ef0ab420a6c102f46e7398353b0a6be4d1798f70525609be3ec97451",
+      "memberIds": [
+        "agent-norma",
+        "agent-yuzuha",
+        "agent-zhu-yuan"
+      ],
+      "primaryAgentId": "agent-zhu-yuan",
+      "condition": "三位一影、精一专武。同投入双场内柚叶略领先千夏，也领先耀嘉音。该结果适用于诺姆同配装下的排轴。",
+      "opening": "先用诺姆积累失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，朱鸢用普攻和快速支援攒强化霰弹。",
+      "loop": "朱鸢穿插强化特殊技补强化霰弹。失衡前用柚叶刷新狸之愿，诺姆补最后一段失衡。",
+      "burst": "朱鸢在失衡内集中打强化霰弹和终结。用一影快速装填衔接，随后补弹并进入下一轮。",
+      "evidence": {
+        "axisSha256": "525e6da4840af71476e7bebcfc95dccc933b8147da084c5c4562f8c70b1dc5c4",
+        "policySha256": "767b9e95c0f33997493e6293a3abb81576a728134dc6999a1fe4916f8cf66e2b",
+        "reportSha256": "8cdb5bfe1f17d5444aea1f57bd14162f9afa898a969ca891ac1c3b33af8468bd"
+      }
+    },
+    {
+      "playId": "sha256:a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e",
+      "memberIds": [
+        "agent-norma",
+        "agent-sunbringer",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼零影、诺姆与柚叶一影，均精一专武。诺姆同配装时丽娜两场领先，高防场差距更明显；耀嘉音也略高于柚叶。",
+      "opening": "诺姆先补失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，再切挽昼站场。",
+      "loop": "挽昼穿插两形态普攻积累意志力。意志力到 120 再接「聚刃」，把后续衔接留给对应的形态状态。",
+      "burst": "诺姆补失衡。挽昼在窗口中按已亮起的强化特殊技和足够喧响的终结技爆发，柚叶用强化特殊技或终结技续狸之愿。",
+      "evidence": {
+        "axisSha256": "43d27dfa6e714420486ae81a94b9324cd9b2f77e1fc33f580cd4a5fa73865df2",
+        "policySha256": "1194f95f784c8a81f17ee112530bbafdaaaa8e894d35862d30577c3284fe481a",
+        "reportSha256": "1e4ecb6dea2fd7e518ad83b4fc5c73a5cc6b833c6ce623c2fedd583a88cfa706"
+      }
+    },
+    {
+      "playId": "sha256:72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e",
+      "memberIds": [
+        "agent-dialyn",
+        "agent-sunbringer",
+        "agent-yuzuha"
+      ],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼零影、琉音二影、柚叶一影，均精一专武。千夏同投入两场均领先柚叶。",
+      "opening": "琉音先补资源和失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，交挽昼站场。",
+      "loop": "在琉音和挽昼喧响不足时先补普攻，避免提前挤掉下一次终结。柚叶按强化特殊技或终结技续狸之愿。",
+      "burst": "琉音推进失衡和「送客」，挽昼保留变形后的强化特殊技，喧响足够时再接终结。",
+      "evidence": {
+        "axisSha256": "11c80c88a5955fb75832e87873fbe4973e3a577c07f15c1fc6518449771c5f16",
+        "policySha256": "5d1d8a49621a344b2b8b6d13a8f5944ceb7f073b2b44173623063b4aa243e185",
+        "reportSha256": "9a7c4988e796ac9806cd01ac5a6ee89614a54c99f0c4a2b87f86519c42245609"
+      }
     }
   ]
 }

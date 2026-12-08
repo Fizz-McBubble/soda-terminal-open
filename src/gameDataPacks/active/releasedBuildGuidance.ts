@@ -234,6 +234,13 @@ const evelynDoubleSupport = {
   engine: 'wengine-14132',
   guide: 'https://www.prydwen.gg/zenless/characters/evelyn',
 } as const
+const cissiaSoloCarry = {
+  id: 'reviewed-34-cissia-m2-solo-carry',
+  members: ['agent-cissia', 'agent-dialyn', 'agent-astra'],
+  sets: ['set-dawns-bloom', 'set-moonlight-lullaby', 'set-woodpecker-electro'],
+  engine: 'wengine-14152',
+  guide: 'https://www.qbnews.tw/slug-url-zenless-zone-zero-xisifu-build-guide/',
+} as const
 
 const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
   {
@@ -402,6 +409,61 @@ const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
       },
     },
     boundary: '只随伊芙琳的双支援站场配装启用。耀嘉音先保证核心技需要的初始攻击，再补回能。',
+  },
+  {
+    id: cissiaSoloCarry.id,
+    agentId: 'agent-cissia',
+    exactMemberSets: [cissiaSoloCarry.members],
+    requiresExplicitSelection: true,
+    mindscapeRangeByAgentId: { 'agent-cissia': { minimum: 2, maximum: 6 } },
+    potentialMinimumByAgentId: {},
+    development: {
+      title: '二影主输出配装',
+      target: '精1专武下局外暴击率 50%–57%、暴击伤害 110% 以上、攻击力约 2,500–2,700。',
+      note: '优先保证失衡内能施放强化特殊技。局外能量自动回复 3.68 可吃满核心技的无视防御。能量循环稳定时，可比较啄木鸟电音两件。',
+    },
+    mainStats: {
+      '4': ['crit_rate', 'crit_dmg'],
+      '5': ['electric_dmg', 'atk_percent'],
+      '6': ['energy_regen'],
+    },
+    wEngineIdsByAgentId: { 'agent-cissia': cissiaSoloCarry.engine },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [cissiaSoloCarry.sets[0]],
+      secondarySetIds: [cissiaSoloCarry.sets[1], cissiaSoloCarry.sets[2]],
+      sourceText: '希希芙搭配琉音、耀嘉音，失衡期集中打蛇吻。',
+    },
+    source: {
+      postId: 'qbnews-cissia-dialyn-astra-solo-carry',
+      url: cissiaSoloCarry.guide,
+      contentHash: stableContentHash(cissiaSoloCarry),
+      hashBasis: 'reviewed_claim',
+      sourceVersion: null,
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-08',
+      secondaryEvidence: [
+        {
+          url: 'https://www.prydwen.gg/zenless/characters/cissia',
+          contentHash: stableContentHash({ energyRegen: 3.68, preCombatCrit: [50, 57] }),
+          sourceVersion: '2.7',
+          locator: '核心技说明与毕业属性章节。回能门槛和暴击目标按 3.4 机制核对。',
+        },
+        {
+          url: 'https://news.17173.com/content/04182026/100819493.shtml',
+          contentHash: stableContentHash(cissiaSoloCarry.members),
+          sourceVersion: '2.7',
+          locator: '配队玩法中希希芙、琉音、耀嘉音的主输出打法。',
+        },
+      ],
+      locator: {
+        kind: 'structured_text_span',
+        text: '阵容与邦布搭配的希希芙单输出队，以及回能满足时的拂晓生花、啄木鸟电音组合。',
+      },
+    },
+    boundary:
+      '二影以上用琉音制造并延长失衡，让耀嘉音快速支援交还站场。希希芙留足能量和蛇影，连携或终结命中失衡敌人补毒素后，集中施放蛇吻。',
   },
   roxyBloodwingDirection,
   {

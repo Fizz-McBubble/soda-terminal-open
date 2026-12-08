@@ -164,6 +164,46 @@ it('shows the Zhu Yuan station build with a target and lets a one-cinema roster 
   }
 })
 
+it('limits the Cissia solo carry choice to the reviewed two-cinema lineup', () => {
+  const memberIds = ['agent-cissia', 'agent-dialyn', 'agent-astra']
+  const agents = roster.agents.map((entry) => ({
+    ...entry,
+    owned: memberIds.includes(entry.agentId),
+    mindscape: entry.agentId === 'agent-cissia' ? 2 : entry.mindscape,
+  }))
+  const cissia = agents.find(({ agentId }) => agentId === 'agent-cissia')!
+  const activeRoster = { ...roster, agents }
+  const direction = project(cissia, activeRoster).graduation.discs.teamDirections?.find(
+    ({ title }) => title === '二影主输出配装',
+  )
+  expect(direction).toMatchObject({
+    team: '搭配琉音、耀嘉音',
+    target: expect.stringContaining('50%–57%'),
+    selectableDirectionId: expect.stringMatching(/cissia-m2-solo-carry$/u),
+  })
+  const context = targetTeamBuildDirectionConditions({
+    memberIds,
+    roster: activeRoster,
+    developmentTeamDirection: {
+      agentId: cissia.agentId,
+      directionId: direction!.selectableDirectionId!,
+    },
+  })
+  const fit = getCandidateWarehouseConstraintForTeam(cissia.agentId, { ...context, memberIds })
+  expect(fit?.setPlans?.[0]).toMatchObject({ primarySetIds: ['set-dawns-bloom'] })
+  expect(fit?.mainStats['6']).toEqual(['energy_regen'])
+  const lowerCinema = agents.map((agent) =>
+    agent.agentId === cissia.agentId ? { ...agent, mindscape: 1 } : agent,
+  )
+  expect(
+    project(
+      { ...cissia, mindscape: 1 },
+      { ...roster, agents: lowerCinema },
+    ).graduation.discs.teamDirections?.find(({ title }) => title === '二影主输出配装')
+      ?.selectableDirectionId,
+  ).toBeUndefined()
+})
+
 it('links Astra’s complementary set to Evelyn’s selected double-support build', () => {
   const memberIds = ['agent-evelyn', 'agent-astra', 'agent-nicole']
   const agents = roster.agents.map((entry) => ({

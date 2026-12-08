@@ -3239,6 +3239,122 @@
         }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:217727e78a4911dc7558c6410b4d61827db7f139ac2deeefe491813ecc3c7d7a",
+      "members": "agent-norma|agent-pyrois|agent-yuzuha",
+      "evidence": "57b8c1ac57d127dc422ae41616a2b4c16c66d2cd6b4eee8b43610104887b761c",
+      "fixedEquipmentSha256": "994597d327b736fcc201f09bc80c6134efef562cb201168794f10011c43e6484",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-pyrois": "wengine-14155",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-norma",
+          "four": "set-king-of-the-summit",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-pyrois",
+          "four": "set-the-sky-ablaze",
+          "two": "set-branch-blade-song"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:b6cf52b2ef0ab420a6c102f46e7398353b0a6be4d1798f70525609be3ec97451",
+      "members": "agent-norma|agent-yuzuha|agent-zhu-yuan",
+      "evidence": "cc3f73efab4b592b56f56448db8beeea68fb628e85dfb45299ce6a3fe89ad8e1",
+      "fixedEquipmentSha256": "767b9e95c0f33997493e6293a3abb81576a728134dc6999a1fe4916f8cf66e2b",
+      "engines": {
+        "agent-norma": "wengine-14157",
+        "agent-yuzuha": "wengine-14141",
+        "agent-zhu-yuan": "wengine-14146"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-norma",
+          "four": "set-king-of-the-summit",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        },
+        {
+          "agentId": "agent-zhu-yuan",
+          "four": "set-chaotic-metal",
+          "two": "set-woodpecker-electro"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e",
+      "members": "agent-norma|agent-sunbringer|agent-yuzuha",
+      "evidence": "cd3f5006ac6112f20f0bff801a76cc264a330fcc911010ebdcfecf4889da2afa",
+      "fixedEquipmentSha256": "c5b415b5774a467326738d10fd7b00e6ad226d7a0d3774bda8589d29041841dd",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-norma": "wengine-14157",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-sunbringer",
+          "four": "set-34300",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-norma",
+          "four": "set-king-of-the-summit",
+          "two": "set-swing-jazz"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e",
+      "members": "agent-dialyn|agent-sunbringer|agent-yuzuha",
+      "evidence": "d55de37911d5bc34fd51f2239d715612284d92fe80bda18068834d2dac8e11d8",
+      "fixedEquipmentSha256": "29ef876fa1d540421115885d875d8af158e69da2886f0eff76a457d731f2de79",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-dialyn": "wengine-14148",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-sunbringer",
+          "four": "set-34300",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-dialyn",
+          "four": "set-king-of-the-summit",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }
