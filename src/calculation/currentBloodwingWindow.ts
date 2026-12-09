@@ -40,7 +40,8 @@ export function bindBloodwingWindows(
     )
     const castCritRate = wearer.finalStats.crit_ + cast.combatCritRateDelta
     if (!equipped || !Number.isFinite(castCritRate) || castCritRate < 0.5) continue
-    const { requiresBloodwingWindow: _, ...bucket } = equipped
+    const bucket = { ...equipped }
+    delete bucket.requiresBloodwingWindow
     windows.push({
       start: cast.atSeconds,
       bucket: { ...bucket, sourceRefs: [...bucket.sourceRefs, ...occurrence.sourceRefs] },

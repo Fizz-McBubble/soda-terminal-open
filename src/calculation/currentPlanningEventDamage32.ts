@@ -480,17 +480,15 @@ export function calculateCurrentPlanningEventDamage32(input: CurrentPlanningEven
             modifiers.vulnerability +
             (verdict?.vulnerability ?? 0),
           defenseReduction: modifiers.defenseReduction,
-          defenseIgnore:
-            isDamageFormula32Version(input.baseline.gameVersion) || semantics.family === 'sharp'
-              ? modifiers.defenseIgnore
-              : 0,
+          defenseIgnore: isDamageFormula32Version(input.baseline.gameVersion)
+            ? modifiers.defenseIgnore
+            : 0,
           penetrationRatio: stats.pen_ + modifiers.penetrationRatio,
           penetrationFlat: stats.pen ?? 0,
-          enemyDefense:
-            source32 || semantics.family === 'sharp'
-              ? input.baseline.enemy.defense
-              : input.baseline.enemy.defense *
-                (1 - Math.min(1, Math.max(0, modifiers.defenseIgnore))),
+          enemyDefense: isDamageFormula32Version(input.baseline.gameVersion)
+            ? input.baseline.enemy.defense
+            : input.baseline.enemy.defense *
+              (1 - Math.min(1, Math.max(0, modifiers.defenseIgnore))),
           resistance: isDamageFormula32Version(input.baseline.gameVersion)
             ? input.baseline.enemy.resistance
             : resistance,

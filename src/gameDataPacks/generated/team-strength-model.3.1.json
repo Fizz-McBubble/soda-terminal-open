@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-bfa0768e",
+  "mechanicDataFingerprint": "fnv1a-417df2ae",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "d91b9e074fa38163c546f0de245c4bfdc7e33281ee0ed521d7b38ebe51e533ac",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "54a027e713b57eaa386e9193764deba37cc4b29d48e24da610376aaa199c114d",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "d1bc8d09d3075158b964f384406d0c6178e25055e3cc9b91d5ffa494301f19bc",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -714,7 +714,7 @@
     "src/data/gameData.ts": "f3db28768e5fcbbb57f11056e9bbef89eb7faccbd29313f7b4f218779094287c",
     "src/data/drive-disc-data.v1.json": "92dd1729a6aea3b77bdaa36eeeda76302736551effda3bf73e34b1f936b0e310",
     "src/calculation/current31ReferenceCombatBuilds.ts": "c019749cd507898d36807f988046aeb87139215a16649a9ce5068a75770a432c",
-    "src/calculation/currentPlanningEventDamage32.ts": "78844a55e0732730fd94427f20f3be3f44a6e09c87401de816e98989cd544d10",
+    "src/calculation/currentPlanningEventDamage32.ts": "c7b04a169dab323f161532ad3fdbea0b6df4d85f97c4910e673655da570a3fc4",
     "src/calculation/currentPlanningPotentialModifierBucket32.ts": "e2cb6d70efdac8abb4c68f73cfd9f76f37cd6e16630b633cd8ad5373b8116334",
     "src/calculation/sourceBoundYuzuhaFlavorMatch32.ts": "b8f962e7342541e7c4321bdbe10c8de152a28342443433cde33e649af87d604f",
     "src/calculation/currentPlanningHarumasaEventWindow32.ts": "576c7c358f05de6e482bf183a79a20a6f1f884ff6fe102138e284e44692a2749",
