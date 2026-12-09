@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { deriveBuildReleaseIdentity } from '../../scripts/build-release-identity.mjs'
+import { verifySourceManifest } from '../../scripts/source-manifest.mjs'
 import { cp, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -231,6 +234,41 @@ export async function inspectDist(
     scope: 'browser_bundle_file_closure_and_reference_audit_not_runtime_acceptance',
   }
 }
+async function browserBuildSource() {
+  const root = resolve(here, '../..')
+  const sourceCommit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+  }).trim()
+  if (!/^[a-f0-9]{40}$/u.test(sourceCommit)) throw new Error('browser_build_source_commit_invalid')
+  const { sourceReleaseId } = await verifySourceManifest(root)
+  return {
+    sourceCommit,
+    sourceReleaseId,
+    sourceManifestSha256: hash(await readFile(resolve(root, 'SOURCE-MANIFEST.json'))),
+  }
+}
+
+function browserBuildReceipt(report, source) {
+  return {
+    schema: 'soda.browser-build/v1',
+    ...source,
+    releaseId: report.releaseId,
+    inventorySha256: report.inventorySha256,
+    fileCount: report.fileCount,
+  }
+}
+
+export function assertBrowserBuildReceipt(receipt, report, source, usageStatistics) {
+  for (const [key, value] of Object.entries(browserBuildReceipt(report, source))) {
+    if (receipt?.[key] !== value) throw new Error(`browser_build_receipt_mismatch:${key}`)
+  }
+  const identity = deriveBuildReleaseIdentity({
+    sourceReleaseId: source.sourceReleaseId,
+    usageStatistics,
+  })
+  if (report.releaseId !== identity.releaseId) throw new Error('browser_build_usage_mode_mismatch')
+}
+
 export async function prepare({
   dist,
   out,
@@ -241,6 +279,7 @@ export async function prepare({
   scanFeedback = false,
   scanFeedbackNamespaceId,
   customDomain,
+  buildReceipt,
 }) {
   if (!dist || !out) throw new Error('dist_and_out_required')
   if (origin === 'https://app.sodaterminal.workers.dev') throw new Error('public_origin_retired')
@@ -275,6 +314,9 @@ export async function prepare({
     allowScannerTemplate: true,
     allowAssetQuickReadInstaller: true,
   })
+  const attestation = buildReceipt ? JSON.parse(await readFile(buildReceipt, 'utf8')) : null
+  if (buildReceipt)
+    assertBrowserBuildReceipt(attestation, report, await browserBuildSource(), usageStatistics)
   if (report.files.some((file) => file.path === 'downloads/Soda-Scanner-Bootstrap.cmd'))
     validatePublicOrigin(origin)
   const config = JSON.parse(await readFile(resolve(here, 'wrangler.template.json'), 'utf8'))
@@ -343,6 +385,7 @@ export async function prepare({
     const packagedReport = {
       ...upload,
       sourceInventorySha256: report.inventorySha256,
+      ...(buildReceipt && { browserBuild: attestation }),
       staticHeadersSha256: hash(staticHeaders),
       assetQuickReadInstallerProxy: {
         path: assetQuickReadInstallerPath,
@@ -432,9 +475,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         continue
       }
       if (
-        !['--dist', '--out', '--account-id', '--name', '--origin', '--custom-domain'].includes(
-          args[i],
-        ) ||
+        ![
+          '--dist',
+          '--out',
+          '--account-id',
+          '--name',
+          '--origin',
+          '--custom-domain',
+          '--record-build-receipt',
+          '--build-receipt',
+        ].includes(args[i]) ||
         !args[i + 1] ||
         args[i + 1].startsWith('--')
       )
@@ -446,9 +496,34 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
           ? 'accountId'
           : args[i] === '--custom-domain'
             ? 'customDomain'
-            : args[i].slice(2)
+            : args[i] === '--record-build-receipt'
+              ? 'recordBuildReceipt'
+              : args[i] === '--build-receipt'
+                ? 'buildReceipt'
+                : args[i].slice(2)
       options[key] = args[i + 1]
       i += 2
+    }
+    if (options.recordBuildReceipt) {
+      if (!options.dist || options.out || options.buildReceipt)
+        throw new Error('record_build_receipt_requires_only_dist_and_output_receipt')
+      const inspection = await inspectDist(options.dist, {
+        allowScannerTemplate: true,
+        allowAssetQuickReadInstaller: true,
+      })
+      const source = await browserBuildSource()
+      const receipt = browserBuildReceipt(inspection, source)
+      assertBrowserBuildReceipt(
+        receipt,
+        inspection,
+        source,
+        inspection.releaseId.endsWith('-usage'),
+      )
+      await writeFile(options.recordBuildReceipt, JSON.stringify(receipt, null, 2) + '\n', {
+        flag: 'wx',
+      })
+      console.log(JSON.stringify(receipt))
+      process.exit(0)
     }
     const report = await prepare(options)
     console.log(

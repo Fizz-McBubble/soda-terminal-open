@@ -112,7 +112,24 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Build public source
         if: needs.preflight.outputs.retained-run == ''
+        env:
+          SODA_COMMUNITY_DIST: ${{ runner.temp }}/soda-release/browser
+          VITE_SODA_USAGE_STATISTICS: ${{ startsWith(github.ref, 'refs/heads/codex/release/') && 'enabled' || 'disabled' }}
         run: pnpm build
+      - name: Record release build identity
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/release/')
+        run: |
+          node deploy/cloudflare/prepare.mjs \
+            --dist "$RUNNER_TEMP/soda-release/browser" \
+            --record-build-receipt "$RUNNER_TEMP/soda-release/build-receipt.json"
+      - name: Retain release browser bundle
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/release/')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: browser-release-${{ github.sha }}
+          path: ${{ runner.temp }}/soda-release
+          if-no-files-found: error
+          retention-days: 7
       - name: Validated runtime ${{ steps.runtime.outputs.identity }}
         if: needs.preflight.outputs.retained-run == ''
         run: 'true'

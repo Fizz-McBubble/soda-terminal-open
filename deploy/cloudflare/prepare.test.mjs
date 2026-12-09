@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import test from 'node:test'
-import { prepare } from './prepare.mjs'
+import { assertBrowserBuildReceipt, prepare } from './prepare.mjs'
 import { assetQuickReadInstallerRelease } from './asset-quick-read-release.mjs'
 import { assetQuickReadInstallerReleasePath } from './asset-quick-read-installer.mjs'
 
@@ -492,4 +492,38 @@ test('CLI --scan-feedback and --scan-feedback-namespace-id flags configure candi
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+test('binds a reused browser bundle to the current source, flavor and inventory', () => {
+  const source = {
+    sourceCommit: 'd'.repeat(40),
+    sourceManifestSha256: 'e'.repeat(64),
+    sourceReleaseId: 'soda-open-0123456789abcdef',
+  }
+  const report = {
+    releaseId: 'soda-open-0123456789abcdef-usage',
+    inventorySha256: 'f'.repeat(64),
+    fileCount: 100,
+  }
+  const receipt = { schema: 'soda.browser-build/v1', ...source, ...report }
+  assert.doesNotThrow(() => assertBrowserBuildReceipt(receipt, report, source, true))
+  assert.throws(
+    () =>
+      assertBrowserBuildReceipt(
+        receipt,
+        { ...report, inventorySha256: '0'.repeat(64) },
+        source,
+        true,
+      ),
+    /browser_build_receipt_mismatch:inventorySha256/,
+  )
+  assert.throws(
+    () =>
+      assertBrowserBuildReceipt(receipt, report, { ...source, sourceCommit: 'c'.repeat(40) }, true),
+    /browser_build_receipt_mismatch:sourceCommit/,
+  )
+  assert.throws(
+    () => assertBrowserBuildReceipt(receipt, report, source, false),
+    /browser_build_usage_mode_mismatch/,
+  )
 })
