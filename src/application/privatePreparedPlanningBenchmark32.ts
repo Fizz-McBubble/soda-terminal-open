@@ -270,6 +270,7 @@ export function analyzePreparedPlanningBenchmark32Candidate(
         ...(occurrence.snapshotAtSeconds === undefined
           ? {}
           : { snapshotAtSeconds: occurrence.snapshotAtSeconds }),
+        ...(occurrence.bloodwingCast ? { bloodwingCast: occurrence.bloodwingCast } : {}),
         referencesByAgentId,
         commonAnomalyObservations:
           occurrence.windswept === 'unobserved'
@@ -428,17 +429,28 @@ export function analyzePreparedPlanningBenchmark32Candidate(
   }))
   payload.includedEffectKeys = [
     ...new Set(
-      [...result.effectBuckets, ...result.equipmentModifierBuckets].map((row) => row.effectKey),
+      [...result.effectBuckets, ...result.equipmentModifierBuckets]
+        .filter((row) => !row.requiresBloodwingWindow)
+        .map((row) => row.effectKey),
     ),
   ]
   payload.excludedEffects.push(
     ...result.sourceEffectExclusions,
-    ...discEffects.exclusions.map((row) => ({
-      effectKey: `disc:${row.agentId}:${row.setId}`,
-      reason: row.reason,
-      fields: row.fields,
-      sourceRefs: row.sourceRefs,
-    })),
+    ...discEffects.exclusions
+      .filter(
+        (row) =>
+          row.setId !== 'set-34400' ||
+          !row.fields.includes('BloodwingNocturne:teamSharpnessBuffActive') ||
+          !validated.occurrences.some(
+            (occurrence) => occurrence.ownerAgentId === row.agentId && occurrence.bloodwingCast,
+          ),
+      )
+      .map((row) => ({
+        effectKey: `disc:${row.agentId}:${row.setId}`,
+        reason: row.reason,
+        fields: row.fields,
+        sourceRefs: row.sourceRefs,
+      })),
     ...[...prepared.projections.entries()].flatMap(([ownerAgentId, row]) =>
       row.blockedReferences
         .filter((ref) => {

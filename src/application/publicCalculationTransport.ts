@@ -74,6 +74,7 @@ export function projectPublicCalculationResult(
                   eventId: event.eventId,
                   skillLevel: event.skillLevel,
                   requiresWindsweptObservation: event.requiresWindsweptObservation,
+                  ...(event.bloodwingCastEligible ? { bloodwingCastEligible: true as const } : {}),
                   sourceRefs: [...event.sourceRefs],
                   conditions: event.conditions.map((condition) => ({
                     providerAgentId: condition.providerAgentId,

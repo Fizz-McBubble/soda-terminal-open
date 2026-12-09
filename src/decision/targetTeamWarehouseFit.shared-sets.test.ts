@@ -162,6 +162,16 @@ describe('team set alternatives and shared four-piece effects', () => {
     }
   })
 
+  it('counts Bloodwing shared fit once and retains the other wearer’s personal fit', () => {
+    const row = (agentId: string): CandidateTeamSetScoreLoadout => ({
+      agentId,
+      setCounts: { 'set-34400': 4 },
+      totalScore: 200,
+    })
+    expect(candidateTeamSetScore([row('agent-roxy'), row('agent-lycaon')])).toBe(382)
+    expect(candidateTeamSetScore([row('agent-roxy'), row('agent-sunbringer')])).toBe(400)
+  })
+
   it('preserves different same-name effect groups when Astral and Moonlight coexist', () => {
     const row = (agentId: string, setId: string): CandidateTeamSetScoreLoadout => ({
       agentId,

@@ -20,6 +20,7 @@ export type PlanningEventOccurrenceState32 = {
   durationSeconds?: number
   rateState?: 'constant_over_interval'
   snapshotAtSeconds?: number
+  bloodwingCast?: { atSeconds: number; combatCritRateDelta: number }
   referencesByAgentId: Readonly<Record<string, Readonly<Record<string, string | number | boolean>>>>
   commonAnomalyObservations: readonly CommonAnomalyEventObservation32[]
   potentialEvent?: PotentialApplicationEvent

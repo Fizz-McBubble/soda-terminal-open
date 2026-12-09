@@ -192,6 +192,16 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
         const match = /^eq:own.char.(attribute|specialty):(.+)$/.exec(flag)
         if (match) flags[flag] = identity[match[1] as 'attribute' | 'specialty'] === match[2]
       }
+      if (setId === 'set-34300') flags['MonumentOfTheStar:fireSharpnessAttack'] = true
+      if (setId === 'set-34400') {
+        flags['BloodwingNocturne:teamSharpnessBuffActive'] = identity.specialty === 'stun'
+        if (identity.specialty === 'stun')
+          exclude(
+            'unobserved_condition',
+            ['BloodwingNocturne:teamSharpnessBuffActive'],
+            'team.combat.sharp_dmg_',
+          )
+      }
       const functional = input.preparedFunctionalByAgentId?.[member.agentId]
       const permittedFlag =
         source.upstreamKey === 'FeatheredFate'
@@ -299,15 +309,26 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
         )
       for (const [index, effect] of result.effects.entries()) {
         const stat = String(effect.stat)
-        const attribute = /^combat.dmg_.(fire|electric|ice|ether|physical)$/.exec(stat)?.[1] ?? null
-        const application = attribute ? 'damage_bonus' : directStats[stat]
+        const fireSharp = setId === 'set-34300' && stat === 'combat.defIgn_'
+        const bloodwing = setId === 'set-34400' && stat === 'combat.sharp_dmg_'
+        if (bloodwing && !flags['BloodwingNocturne:teamSharpnessBuffActive']) continue
+        const attribute = fireSharp
+          ? 'fire'
+          : (/^combat.dmg_.(fire|electric|ice|ether|physical)$/.exec(stat)?.[1] ?? null)
+        const application = fireSharp
+          ? 'defense_ignore'
+          : bloodwing
+            ? 'sharp_damage_bonus'
+            : attribute
+              ? 'damage_bonus'
+              : directStats[stat]
         if (!application) {
           exclude('outside_direct_damage_domain', [stat], `${effect.target}.${stat}`)
           continue
         }
         if (
           effect.kind !== 'modifier' ||
-          effect.target !== 'own' ||
+          (bloodwing ? effect.target !== 'team' : effect.target !== 'own') ||
           typeof effect.value !== 'number' ||
           !Number.isFinite(effect.value) ||
           (effect.action && !actions[String(effect.action)])
@@ -319,7 +340,9 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
           bucketId: `disc:${member.agentId}:${setId}:${index}`,
           effectKey: `disc:${setId}:four-piece:${index}`,
           providerAgentId: member.agentId,
-          recipientAgentIds: [member.agentId],
+          recipientAgentIds: bloodwing ? input.members.map((row) => row.agentId) : [member.agentId],
+          ...(fireSharp || bloodwing ? { formulaFamily: 'sharp_damage' as const } : {}),
+          ...(bloodwing ? { requiresBloodwingWindow: true as const } : {}),
           receiverPath: `${effect.target}.${stat}`,
           damageType: null,
           action: effect.action ? actions[String(effect.action)]! : null,

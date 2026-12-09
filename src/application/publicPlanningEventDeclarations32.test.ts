@@ -380,3 +380,20 @@ describe('public planning event declarations 3.2', () => {
     )
   })
 })
+
+it('round-trips Bloodwing cast timing and percentage points for a trusted cast event', () => {
+  const { metadata, input } = fixture()
+  const occurrence = input.occurrences[0]!
+  occurrence.atSeconds = 3
+  occurrence.bloodwingCast = { atSeconds: 2, combatCritRateDelta: 0.12 }
+  expect(gaps(input, metadata)).toContain('invalid_bloodwing_cast:first')
+  metadata.events[0]!.bloodwingCastEligible = true
+  metadata.sourceFingerprint = planningEventDeclarationsMetadataFingerprint32(metadata)
+  input.sourceFingerprint = metadata.sourceFingerprint
+  const draft = restoreStandardReferenceEventDraft32(metadata, input)
+  expect(draft[0]).toMatchObject({ bloodwingCastAt: '2', bloodwingCritDelta: '12' })
+  const restored = compileStandardReferenceEventDraft32(metadata, draft, true)
+  expect(restored.occurrences[0]?.bloodwingCast).toEqual(occurrence.bloodwingCast)
+  occurrence.bloodwingCast.atSeconds = 4
+  expect(gaps(input, metadata)).toContain('invalid_bloodwing_cast:first')
+})

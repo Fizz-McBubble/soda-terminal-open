@@ -43,7 +43,7 @@ export const activeDriveDiscOverlayItems: readonly ActiveDriveDiscOverlayItem[] 
       status: 'wrap_or_adapt' as const,
       path: 'https://static.nanoka.cc/zzz/3.4/zh/equipment/34300.json',
       sha256: '31C45C0A52D03130F4A6850F9697E9F27A441D8989B4C7CB85B820B8708A7ED2',
-      todoMarkers: Object.freeze(['fire_sharp_def_ignore_20_pending_combat_engine']),
+      todoMarkers: Object.freeze([]),
     }),
   },
   {
@@ -61,14 +61,18 @@ export const activeDriveDiscOverlayItems: readonly ActiveDriveDiscOverlayItem[] 
       status: 'wrap_or_adapt' as const,
       path: 'https://static.nanoka.cc/zzz/3.4/zh/equipment/34400.json',
       sha256: 'BF12D0B3A985421FC43FFED57FC8243B4115F22D1B5761E2B31DD9FC58279106',
-      todoMarkers: Object.freeze(['stun_crit50_team_sharp_dmg_8_pending_combat_engine']),
+      todoMarkers: Object.freeze([]),
     }),
   },
 ])
 
 export const activeDiscImportSetIdentities: DriveDiscImportSetIdentity[] =
   activeDriveDiscOverlayItems
-    .filter((set) => currentGameDataSelection.gameVersion.localeCompare(set.version, 'en', { numeric: true }) >= 0)
+    .filter(
+      (set) =>
+        currentGameDataSelection.gameVersion.localeCompare(set.version, 'en', { numeric: true }) >=
+        0,
+    )
     .map((set) => ({
       id: set.stableId,
       name: set.playerName,

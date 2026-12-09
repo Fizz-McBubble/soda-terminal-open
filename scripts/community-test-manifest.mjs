@@ -21,6 +21,7 @@ export const incremental32CommunityTests = Object.freeze([
   'src/features/agentDevelopmentGolden/top10Labels.test.ts',
   'src/calculation/reviewedPreparedBenchmark32.test.ts',
   'src/decision/preparedTrioBenchmark32.test.ts',
+  'src/calculation/currentBloodwingWindow.test.ts',
   'src/calculation/sharpDamageCore.test.ts',
   'src/calculation/currentPlanningSheerForce32.test.ts',
   'src/calculation/currentSourceBoundSheerForce32.test.ts',

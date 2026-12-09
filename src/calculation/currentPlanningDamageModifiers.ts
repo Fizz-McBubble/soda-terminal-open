@@ -9,6 +9,9 @@ export type SourceBackedPlanningEffectBucket = {
   /** A reviewed occurrence adapter can bind a bucket to one real source event
    * without inventing an upstream eventModifierRefs entry. */
   boundEventId?: string
+  formulaFamily?: 'sharp_damage'
+  /** Equipped Bloodwing party effect. A timed consumer must first prove activation. */
+  requiresBloodwingWindow?: true
   providerAgentId: string
   recipientAgentIds: string[]
   receiverPath: string | null
@@ -388,7 +391,14 @@ export function addModifier(
 export function matchesEventScope(
   bucket: Pick<
     SourceBackedPlanningEffectBucket,
-    'applicationScope' | 'effectId' | 'attribute' | 'damageType' | 'action' | 'boundEventId'
+    | 'applicationScope'
+    | 'effectId'
+    | 'attribute'
+    | 'damageType'
+    | 'action'
+    | 'boundEventId'
+    | 'formulaFamily'
+    | 'requiresBloodwingWindow'
   >,
   event: {
     eventId?: string
@@ -397,9 +407,12 @@ export function matchesEventScope(
     damageType?: string
     damageTypes?: readonly string[]
     eventModifierRefs?: readonly string[]
+    formulaFamily?: string
   },
   memberAttribute: string,
 ) {
+  if (bucket.requiresBloodwingWindow) return false
+  if (bucket.formulaFamily && bucket.formulaFamily !== event.formulaFamily) return false
   if (bucket.boundEventId !== undefined && bucket.boundEventId !== event.eventId) return false
   if (
     bucket.applicationScope === 'event_only' &&

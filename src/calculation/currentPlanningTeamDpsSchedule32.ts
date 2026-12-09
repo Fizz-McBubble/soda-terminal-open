@@ -1,3 +1,4 @@
+import { bindBloodwingWindows } from './currentBloodwingWindow'
 import { stableContentHash } from '../gameDataPacks/types'
 import { planningEffectResolutionIdentity32 } from './currentPlanningEffectResolutionIdentity32'
 import {
@@ -59,6 +60,8 @@ export function evaluatePlanningTeamDpsSchedule32(
     targetId: input.baseline.enemy.id,
   })
   if (triggerWindow.status !== 'supported') return triggerWindow
+  const bloodwing = bindBloodwingWindows(input, schedule)
+  if (bloodwing.status !== 'supported') return bloodwing
   const slices: Array<{
     occurrence: PlanningEventSchedule32['occurrences'][number]
     result: Extract<ReturnType<typeof evaluatePlanningTeamDpsSlice>, { status: 'supported' }>
@@ -126,7 +129,9 @@ export function evaluatePlanningTeamDpsSchedule32(
       commonAnomalyEvents: { [key]: occurrence.commonAnomalyObservations },
       potentialEvents: occurrence.potentialEvent ? { [key]: occurrence.potentialEvent } : undefined,
       equipmentModifierBuckets:
-        occurrence.equipmentModifierBuckets ?? input.equipmentModifierBuckets,
+        bloodwing.byOccurrence.get(occurrence.occurrenceId) ??
+        occurrence.equipmentModifierBuckets ??
+        input.equipmentModifierBuckets,
     })
     if (result.status !== 'supported')
       return {

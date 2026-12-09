@@ -293,6 +293,23 @@ export function preparePlanningBenchmark32(input: PlanningBenchmarkBinding32) {
           ? { quantityUnit: 'seconds' as const }
           : {}),
         requiresWindsweptObservation: hasWind,
+        ...(contract.identity.specialty === 'stun' &&
+        /^(EXSpecialAttack|ChainAttack)/.test(event.actionId) &&
+        (equippedDriveDiscs.some(
+          (disc) =>
+            disc.providerAgentId === member.agentId &&
+            disc.setId === 'set-34400' &&
+            disc.pieces >= 4,
+        ) ||
+          input.equipmentConditionAlternatives32?.some(
+            (option) =>
+              option.providerAgentId === member.agentId &&
+              option.discProfiles.some((profile) =>
+                profile.some((disc) => disc.setId === 'set-34400' && disc.pieces >= 4),
+              ),
+          ))
+          ? { bloodwingCastEligible: true as const }
+          : {}),
         sourceRefs: [
           `${contract.source.repository}@${contract.source.commit}`,
           `${contract.source.formulaPath}#sha256=${contract.source.formulaSha256}`,

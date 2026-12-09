@@ -33,6 +33,8 @@ export function candidateTeamSetScore(loadouts: readonly CandidateTeamSetScoreLo
         source.requiredSpecialty === null ||
         getCurrentAgentEventContract(loadout.agentId)?.identity.specialty ===
           source.requiredSpecialty
+      // Bloodwing also has wearer-only effects, including for non-Stun wearers.
+      if (!qualified && 'retainsPersonalBonus' in source) continue
       if (!qualified || applied.has(setId))
         score -= candidateSetFitPoints.fourPiece - candidateSetFitPoints.twoPiece
       if (qualified) applied.add(setId)

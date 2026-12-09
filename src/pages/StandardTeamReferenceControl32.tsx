@@ -223,6 +223,8 @@ function StandardReferenceForm({
                         conditions: {},
                         duration: '',
                         snapshot: '',
+                        bloodwingCastAt: '',
+                        bloodwingCritDelta: '',
                         constant: false,
                         windswept: '',
                       })
@@ -357,6 +359,33 @@ function StandardReferenceForm({
                         </label>
                       )
                     })}
+                    {event.bloodwingCastEligible ? (
+                      <>
+                        <label>
+                          <span>赤翼夜曲施放时间（秒，可选）</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={row.bloodwingCastAt ?? ''}
+                            onChange={(event) =>
+                              update(row.id, { bloodwingCastAt: event.target.value })
+                            }
+                          />
+                        </label>
+                        <label>
+                          <span>施放时比面板多出的暴击率（百分点）</span>
+                          <input
+                            type="number"
+                            step="any"
+                            value={row.bloodwingCritDelta ?? ''}
+                            onChange={(event) =>
+                              update(row.id, { bloodwingCritDelta: event.target.value })
+                            }
+                          />
+                        </label>
+                      </>
+                    ) : null}
                     <label>
                       <span>历史快照时间（秒，可选）</span>
                       <input

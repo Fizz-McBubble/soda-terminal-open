@@ -40,6 +40,7 @@ export type PlanningEventDeclarationsMetadata32 = {
     /** Explicit source coefficient unit; omitted historical rows are per use. */
     quantityUnit?: 'seconds'
     requiresWindsweptObservation: boolean
+    bloodwingCastEligible?: true
     sourceRefs: string[]
     conditions: PlanningEventConditionDefinition32[]
   }>
@@ -62,6 +63,8 @@ export type PlanningEventOccurrence32 = {
   sourceRefs: string[]
   anomalyLifecycleByAgentId?: Record<string, PublicPlanningAnomalyLifecycle32>
   targetEffectStatesByAgentId32?: Record<string, ReviewedTargetEffectState32>
+  /** A verified cast corresponding to this hit. The delta is measured against the current wearer's panel. */
+  bloodwingCast?: { atSeconds: number; combatCritRateDelta: number }
 }
 export type PlanningEventDeclarationsInput32 = {
   contract: typeof planningEventDeclarations32Contract
@@ -115,6 +118,7 @@ const metadataSchema = z
             skillLevel: finite.int().min(1).max(16),
             quantityUnit: z.literal('seconds').optional(),
             requiresWindsweptObservation: z.boolean(),
+            bloodwingCastEligible: z.literal(true).optional(),
             sourceRefs: refs,
             conditions: z.array(conditionDefinition),
           })
@@ -144,6 +148,10 @@ const inputSchema = z
               z.object({ providerAgentId: text, referenceKey: text, value: scalar }).strict(),
             ),
             windswept: z.enum(['active', 'inactive', 'unobserved']),
+            bloodwingCast: z
+              .object({ atSeconds: finite.nonnegative(), combatCritRateDelta: finite })
+              .strict()
+              .optional(),
             sourceRefs: refs,
             anomalyLifecycleByAgentId: z
               .record(text, publicPlanningAnomalyLifecycleSchema32)
@@ -301,6 +309,11 @@ export function validatePlanningEventDeclarations32(
     if (!trustedMetadata.memberIds.includes(occurrence.ownerAgentId))
       gaps.push(`unknown_occurrence_owner:${id}`)
     if (!event) gaps.push(`unknown_occurrence_event:${id}`)
+    if (
+      occurrence.bloodwingCast &&
+      (!event?.bloodwingCastEligible || occurrence.bloodwingCast.atSeconds > occurrence.atSeconds)
+    )
+      gaps.push(`invalid_bloodwing_cast:${id}`)
     if (occurrence.atSeconds >= trustedMetadata.declaredDurationSeconds)
       gaps.push(`invalid_occurrence_time:${id}`)
     if (event?.quantityUnit === 'seconds') {

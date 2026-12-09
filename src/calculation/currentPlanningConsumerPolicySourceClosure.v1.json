@@ -51,6 +51,7 @@
     "./functionalPlanningEffectScope32.ts",
     "./currentPlanningWEngineDependencies32.ts",
     "./currentCombatPlanningModifierTargets.ts",
+    "./currentBloodwingWindow.ts",
     "./currentDriveDiscPlanningEffects.ts",
     "./currentAgentDecisionMechanicContracts.ts",
     "./sharpTeamDecisionMechanics.ts",

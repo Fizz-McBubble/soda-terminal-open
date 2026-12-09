@@ -13,6 +13,8 @@ export type StandardReferenceEventDraft32 = {
   at: string
   duration: string
   snapshot: string
+  bloodwingCastAt?: string
+  bloodwingCritDelta?: string
   constant: boolean
   windswept: string
   conditions: Record<string, string>
@@ -61,6 +63,12 @@ export function restoreStandardReferenceEventDraft32(
       at: String(row.atSeconds),
       duration: row.durationSeconds === undefined ? '' : String(row.durationSeconds),
       snapshot: row.snapshotAtSeconds === undefined ? '' : String(row.snapshotAtSeconds),
+      ...(row.bloodwingCast
+        ? {
+            bloodwingCastAt: String(row.bloodwingCast.atSeconds),
+            bloodwingCritDelta: String(row.bloodwingCast.combatCritRateDelta * 100),
+          }
+        : {}),
       constant: row.rateState === 'constant_over_interval',
       windswept: row.windswept,
       ...(row.anomalyLifecycleByAgentId
@@ -150,6 +158,15 @@ export function compileStandardReferenceEventDraft32(
             }
           : {}),
         ...(row.snapshot.trim() ? { snapshotAtSeconds: number(row.snapshot, '快照时间') } : {}),
+        ...(event.bloodwingCastEligible &&
+        (row.bloodwingCastAt?.trim() || row.bloodwingCritDelta?.trim())
+          ? {
+              bloodwingCast: {
+                atSeconds: number(row.bloodwingCastAt ?? '', '赤翼夜曲施放时间'),
+                combatCritRateDelta: number(row.bloodwingCritDelta ?? '', '施放时额外暴击率') / 100,
+              },
+            }
+          : {}),
         windswept: event.requiresWindsweptObservation
           ? (row.windswept as 'active' | 'inactive')
           : 'inactive',
