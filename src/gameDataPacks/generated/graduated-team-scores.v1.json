@@ -6,10 +6,8 @@
     "id": "soda-team-rating/v1",
     "revision": "3.4-20261202.1"
   },
-  "algorithmSourceHash": "8fa9a35c2945daa7bf773fd530cbc51fcb2ca526d9fefe6dd221889881e74924",
-  "ratingSourceHash": "fb81316854eec4d24739056c83db707eecde8f1fc24a302032fd22807eabc436",
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-555f69fc",
+  "catalogHash": "fnv1a-780673f4",
   "standardIdentity": "185c1888c9664195ce65ad909b40b0c63045b1e28111d6b49c56161dd8cb1d7a",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -30864,5 +30862,7 @@
       "plays": 2029,
       "teams": 1360
     }
-  }
+  },
+  "algorithmSourceHash": "d1aa7915c2e86db6ee72508880711c2c0221dc8c69528b341a9f087d3816add4",
+  "ratingSourceHash": "d14f78a639310ba1f8a623eaa2fff655d901efd602f45ae2ff9fd91b3cab5ba1"
 }

@@ -80,7 +80,7 @@
 }
 
 .f5v-shell .home-scene::before {
-  content: 'SUNBRINGER // 3.3';
+  content: 'SUNBRINGER // 3.4';
   position: absolute;
   right: 32px;
   top: 16px;
@@ -166,10 +166,12 @@
     animation:
       soda-home-character-arrive 480ms var(--soda-ease-spring) both,
       soda-wanzhou-float 7.2s ease-in-out 520ms infinite;
+    animation-play-state: var(--signal-play-state, running);
   }
 
   .f5v-shell .home-primary-action::after {
     animation: soda-editorial-sheen 4.8s var(--soda-ease-out) 1.2s infinite;
+    animation-play-state: var(--signal-play-state, running);
   }
 
   .f5v-shell .home-primary-action:is(:hover, :focus-visible)::after {
@@ -348,12 +350,18 @@
 
 @container soda-viewport (max-width: 960px) {
   .f5v-shell .home-focus::before {
-    background: linear-gradient(155deg, #fafafc 0 53.85%, #181724 54.08% 100%);
+    background: linear-gradient(180deg, #fafafc 0%, #f3f2f9 100%);
   }
   .f5v-shell .soda-home--golden .home-scene {
     position: relative;
     inset: auto;
     height: 300px;
+    margin: 12px 16px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.032) 0 2px, transparent 2px 8px),
+      linear-gradient(135deg, #181724 0%, #242138 100%);
   }
   .f5v-shell .soda-home--golden .home-version-hero {
     position: relative;
@@ -362,5 +370,12 @@
     height: 300px;
     max-height: 300px;
     object-position: center bottom;
+  }
+  .f5v-shell .home-readiness {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    margin: 12px 16px 14px;
   }
 }

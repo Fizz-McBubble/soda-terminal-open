@@ -67,6 +67,8 @@ const routes: Readonly<Record<string, ObjectiveRoute>> = Object.freeze({
   'agent-roxy': 'daze',
   'agent-remielle': 'support',
   'agent-sigrid': 'direct',
+  'agent-sunbringer': 'direct',
+  'agent-robin': 'support',
 })
 
 export function personalDevelopmentObjectiveRoute32(agentId: string): ObjectiveRoute | null {

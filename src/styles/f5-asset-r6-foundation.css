@@ -314,7 +314,8 @@
   align-content: start;
   gap: 11px 10px;
   overflow: auto;
-  padding: 3px 6px 12px 2px;
+  padding: 8px 6px 12px 6px;
+  scroll-padding-block-start: 8px;
   scrollbar-width: thin;
 }
 .r6-golden .object-grid.agents {
@@ -329,7 +330,7 @@
   width: 100%;
 }
 .r6-golden .object-grid.discs {
-  grid-template-columns: repeat(auto-fill, 72px);
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   column-gap: 10px;
 }
 .r6-golden .object-card {

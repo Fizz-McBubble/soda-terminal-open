@@ -68,7 +68,7 @@
 .f5v-shell .scanner-workbench__file-tools {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   flex: 0 0 auto;
   gap: 8px;
   margin-left: auto;

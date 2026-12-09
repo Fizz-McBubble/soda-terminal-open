@@ -180,6 +180,7 @@
   margin: 0;
   font-size: 1.35rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .asset-quick-read__issues {

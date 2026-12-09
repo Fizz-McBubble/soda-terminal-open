@@ -190,8 +190,12 @@ export function playerRetentionCopy(
     quality_borderline: '当前词条在边界，先保留；没有明确目标时不继续强化。',
     conditional_use: '用途取决于队伍或配装条件，确认成立后再投入。',
     missing_fact: '先保留，暂不强化或清理。',
-    proven_low_ceiling: '后续强化潜力不足。',
-    low_investment_value: '当前词条不满足继续强化标准，建议停手。',
+    proven_low_ceiling:
+      discLevel >= 15 ? '已满级，有效副词条数偏低。' : '后续强化潜力不足。',
+    low_investment_value:
+      discLevel >= 15
+        ? '已满级，当前有效词条不满足保留标准。'
+        : '当前词条不满足继续强化标准，建议停手。',
     no_supported_use: '目前没有找到适合这张盘的角色、主词条与套装用途。',
     approved_rarity_cleanup: '这类低稀有度盘可作清理候选，无需继续强化。',
     invalid_record: '词条记录与强化规则不一致，请先核对或重新导入。',

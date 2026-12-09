@@ -118,6 +118,11 @@ export function sourcedFunctionalMains(
         `${currentDriveDiscFormulaCatalog.generatedFrom.repository}:${currentDriveDiscFormulaCatalog.generatedFrom.commit}:${set.gameId}:four-piece-crit-threshold`,
       )
   }
+  if (fourPieceIds.includes('set-34400') && !functionSources.has('crit_rate'))
+    functionSources.set(
+      'crit_rate',
+      `${currentDriveDiscFormulaCatalog.generatedFrom.commit}:34400:four-piece-stun-crit-threshold`,
+    )
   if (fourPieceIds.includes('set-34200'))
     functionSources.set(
       'def_percent',
@@ -137,7 +142,8 @@ export function sourcedFunctionalMains(
           : '主词用于提高护盾生成量；核对整套配装是否已达到护盾上限。'
         : mainOnly
           ? `满级 ${stat} 主词提供已验证的回复/积蓄功能；不宣称单盘保证整队循环。`
-          : stat === 'crit_rate' && fourPieceIds.includes('set-king-of-the-summit')
+          : stat === 'crit_rate' &&
+              (fourPieceIds.includes('set-king-of-the-summit') || fourPieceIds.includes('set-34400'))
             ? '核对完整配装中的暴击率达到 50%；一张暴击主词盘不保证四件套门槛。'
             : stat === 'def_percent' && fourPieceIds.includes('set-34200')
               ? '核对四件套的初始防御 1000 / 1800 门槛；战斗中防御增益不替代初始面板。'

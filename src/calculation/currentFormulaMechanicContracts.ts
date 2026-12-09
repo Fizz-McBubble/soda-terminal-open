@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import rawCatalog from '../gameDataPacks/generated/current-formula-mechanic-contract-catalog.v1.json'
+import { activeDriveDiscOverlayItems } from '../gameDataPacks/active/driveDiscOverlay'
 import { getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
 
 export const currentFormulaMechanicContractHash = rawCatalog.contentHash
@@ -76,14 +77,73 @@ if (
 )
   throw new Error('当前公式 Mechanic Contract 目录覆盖门未通过。')
 
+const overlayDriveDiscItems: typeof catalog.driveDiscItems = activeDriveDiscOverlayItems.map(
+  (entry) => {
+    const effects: FormulaEffect[] =
+      entry.stableId === 'set-34300'
+        ? [
+            {
+              kind: 'modifier_effect',
+              path: 'own.combat.crit_',
+              value: { kind: 'constant', value: 0.12 },
+            },
+            {
+              kind: 'modifier_effect',
+              path: 'own.combat.defIgn_',
+              value: {
+                kind: 'conditional',
+                predicate: { kind: 'flag', key: 'MonumentOfTheStar:fireSharpnessAttack' },
+                whenTrue: { kind: 'constant', value: 0.2 },
+                whenFalse: { kind: 'constant', value: 0 },
+              },
+            },
+          ]
+        : entry.stableId === 'set-34400'
+          ? [
+              {
+                kind: 'modifier_effect',
+                path: 'own.combat.crit_dmg_',
+                value: { kind: 'constant', value: 0.3 },
+              },
+              {
+                kind: 'modifier_effect',
+                path: 'own.combat.dazeInc_',
+                value: { kind: 'constant', value: 0.05 },
+              },
+              {
+                kind: 'modifier_effect',
+                path: 'team.combat.sharp_dmg_',
+                value: {
+                  kind: 'conditional',
+                  predicate: { kind: 'flag', key: 'BloodwingNocturne:teamSharpnessBuffActive' },
+                  whenTrue: { kind: 'constant', value: 0.08 },
+                  whenFalse: { kind: 'constant', value: 0 },
+                },
+              },
+            ]
+          : []
+    return {
+      stableId: entry.stableId,
+      upstreamKey: entry.upstreamKey,
+      source: {
+        path: entry.fourPieceFormula.path,
+        sha256: entry.fourPieceFormula.sha256,
+      },
+      effects,
+    }
+  },
+)
+
 const wengineByStableId = new Map(catalog.wengineItems.map((item) => [item.stableId, item]))
-const driveDiscByStableId = new Map(catalog.driveDiscItems.map((item) => [item.stableId, item]))
+const driveDiscByStableId = new Map(
+  [...catalog.driveDiscItems, ...overlayDriveDiscItems].map((item) => [item.stableId, item]),
+)
 
 export const currentFormulaWEngineContractIds = Object.freeze(
   catalog.wengineItems.map((item) => item.stableId),
 )
 export const currentFormulaDriveDiscFourPieceContractIds = Object.freeze(
-  catalog.driveDiscItems.map((item) => item.stableId),
+  [...catalog.driveDiscItems, ...overlayDriveDiscItems].map((item) => item.stableId),
 )
 
 const unsupported = (...blockers: string[]) => ({

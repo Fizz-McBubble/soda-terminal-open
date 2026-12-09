@@ -75,8 +75,18 @@ export function benchmarkConditionNote(
   return null
 }
 
+export function isSelfCandidateBaseline(benchmark: Benchmark | undefined) {
+  return Boolean(
+    benchmark?.status === 'unsupported' &&
+      benchmark.comparisonBasis?.baselineSource?.kind === 'candidate' &&
+      benchmark.candidate?.state === 'supported' &&
+      benchmark.baseline?.reasons?.includes('该方案是试算基线；自身不计算相对提升。'),
+  )
+}
+
 export function benchmarkLabel(benchmark: Benchmark | undefined, stale: boolean) {
   if (stale) return '需重新搭配'
+  if (isSelfCandidateBaseline(benchmark)) return '当前对比基线'
   if (!benchmark || benchmark.status !== 'supported') return '暂无同条件输出'
   if (benchmark.coverage.domain === 'prepared_anomaly_settlement') {
     const delta = benchmark.totalDamageDelta

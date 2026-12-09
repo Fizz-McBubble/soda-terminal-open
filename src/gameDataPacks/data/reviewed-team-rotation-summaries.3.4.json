@@ -2630,11 +2630,7 @@
     },
     {
       "playId": "sha256:723cd4796169b91d935cd271cb863643df4beb3cf206987f358989c7d406af53",
-      "memberIds": [
-        "agent-norma",
-        "agent-sigrid",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-norma", "agent-sigrid", "agent-yuzuha"],
       "primaryAgentId": "agent-sigrid",
       "condition": "三人一影、精一专武。同投入双场中，千夏领先柚叶。若千夏缺席，可按防御环境比较耀嘉音与丽娜。",
       "opening": "诺姆和柚叶先普攻攒资源。诺姆打强化特殊技后，柚叶用「小心蛀牙」挂狸之愿，希格莉德进场。",
@@ -2648,11 +2644,7 @@
     },
     {
       "playId": "sha256:257e70c9849345a1505e541cf0b94b91a20aeafe243393732478c99b0262a6f2",
-      "memberIds": [
-        "agent-roxy",
-        "agent-sigrid",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-roxy", "agent-sigrid", "agent-yuzuha"],
       "primaryAgentId": "agent-sigrid",
       "condition": "三人一影、精一专武。同投入双场中，千夏和耀嘉音均领先柚叶。柚叶可用作替位。",
       "opening": "洛克茜和柚叶先普攻攒资源。洛克茜打强化特殊技后，柚叶用「小心蛀牙」挂狸之愿，希格莉德进场。",
@@ -2666,11 +2658,7 @@
     },
     {
       "playId": "sha256:217727e78a4911dc7558c6410b4d61827db7f139ac2deeefe491813ecc3c7d7a",
-      "memberIds": [
-        "agent-norma",
-        "agent-pyrois",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-norma", "agent-pyrois", "agent-yuzuha"],
       "primaryAgentId": "agent-pyrois",
       "condition": "佩洛伊斯二影、诺姆和柚叶一影，三位均用精一专武。同投入下，千夏双场都领先柚叶。千夏缺席可用柚叶替位。",
       "opening": "先用诺姆垫失衡，柚叶积攒能量后用强化特殊技「小心蛀牙」上狸之愿，再让佩洛伊斯攒日珥。",
@@ -2684,11 +2672,7 @@
     },
     {
       "playId": "sha256:b6cf52b2ef0ab420a6c102f46e7398353b0a6be4d1798f70525609be3ec97451",
-      "memberIds": [
-        "agent-norma",
-        "agent-yuzuha",
-        "agent-zhu-yuan"
-      ],
+      "memberIds": ["agent-norma", "agent-yuzuha", "agent-zhu-yuan"],
       "primaryAgentId": "agent-zhu-yuan",
       "condition": "三位一影、精一专武。同投入双场内柚叶略领先千夏，也领先耀嘉音。该结果适用于诺姆同配装下的排轴。",
       "opening": "先用诺姆积累失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，朱鸢用普攻和快速支援攒强化霰弹。",
@@ -2702,11 +2686,7 @@
     },
     {
       "playId": "sha256:a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e",
-      "memberIds": [
-        "agent-norma",
-        "agent-sunbringer",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-norma", "agent-sunbringer", "agent-yuzuha"],
       "primaryAgentId": "agent-sunbringer",
       "condition": "挽昼零影、诺姆与柚叶一影，均精一专武。诺姆同配装时丽娜两场领先，高防场差距更明显；耀嘉音也略高于柚叶。",
       "opening": "诺姆先补失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，再切挽昼站场。",
@@ -2720,11 +2700,7 @@
     },
     {
       "playId": "sha256:72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e",
-      "memberIds": [
-        "agent-dialyn",
-        "agent-sunbringer",
-        "agent-yuzuha"
-      ],
+      "memberIds": ["agent-dialyn", "agent-sunbringer", "agent-yuzuha"],
       "primaryAgentId": "agent-sunbringer",
       "condition": "挽昼零影、琉音二影、柚叶一影，均精一专武。千夏同投入两场均领先柚叶。",
       "opening": "琉音先补资源和失衡，柚叶有能量后用强化特殊技「小心蛀牙」上狸之愿，交挽昼站场。",

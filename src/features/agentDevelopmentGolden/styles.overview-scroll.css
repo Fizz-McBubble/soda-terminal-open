@@ -48,9 +48,10 @@
     flex: 0 0 auto;
   }
   .f5v-shell .overview .agent-grid {
-    /* Reserve room for the tiles' 2px hover lift inside the scrollport. */
-    padding-block-start: 2px;
-    scroll-padding-block-start: 2px;
+    /* Reserve room for the tiles' selected outline, focus ring, and 2px hover lift inside the scrollport. */
+    padding-block-start: 6px;
+    padding-inline: 2px;
+    scroll-padding-block-start: 6px;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;

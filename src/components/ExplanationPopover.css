@@ -50,6 +50,7 @@
   opacity: 0;
   transition:
     opacity var(--soda-motion-fast) var(--soda-ease-out),
+    transform var(--soda-motion-fast) var(--soda-ease-out),
     display var(--soda-motion-fast) allow-discrete,
     overlay var(--soda-motion-fast) allow-discrete;
 }
@@ -57,10 +58,12 @@
   display: flex;
   flex-direction: column;
   opacity: 1;
+  transform: none;
 }
 @starting-style {
   .explanation-popover[popover]:popover-open {
     opacity: 0;
+    transform: translateY(-4px) scale(0.985);
   }
 }
 .explanation-popover[popover] .explanation-popover__header {

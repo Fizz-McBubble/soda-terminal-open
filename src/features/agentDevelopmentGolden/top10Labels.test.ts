@@ -51,6 +51,16 @@ describe('output model summary', () => {
     expect(benchmarkScopeNote(value)).toBeNull()
     expect(benchmarkLabel(value, false)).toBe('暂无同条件输出')
   })
+  it('labels candidate-1 self-baseline clearly instead of claiming no output', () => {
+    const value = {
+      ...comparison(false),
+      status: 'unsupported' as const,
+      comparisonBasis: { baselineSource: { kind: 'candidate' as const, referenceId: 'rank:1' } },
+      baseline: { state: 'unsupported' as const, reasons: ['该方案是试算基线；自身不计算相对提升。'] },
+      candidate: { state: 'supported' as const, reasons: [] },
+    } as unknown as Benchmark
+    expect(benchmarkLabel(value, false)).toBe('当前对比基线')
+  })
   it.each([
     ['ye_verdict_target_state_unknown32', '确认目标是否在帷幕内'],
     ['ye_verdict_replacement_value_unknown32', '确认裁决易伤上限或填写数值'],

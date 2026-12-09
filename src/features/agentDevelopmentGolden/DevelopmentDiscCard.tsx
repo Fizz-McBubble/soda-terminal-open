@@ -145,8 +145,13 @@ export function DevelopmentDiscCard({
           >
             <span>
               {sub.name}
-              {sub.hits > 0 ? <em title={`已强化 ${sub.hits} 次`}>+{sub.hits}</em> : null}
-            </span>
+              {sub.hits > 0 ? (
+                <>
+                  {' '}
+                  <em title={`已强化 ${sub.hits} 次`}>+{sub.hits}</em>
+                </>
+              ) : null}
+            </span>{' '}
             <b>{sub.value}</b>
           </li>
         ))}

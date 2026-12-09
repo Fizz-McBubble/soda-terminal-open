@@ -1,4 +1,5 @@
 import type { GoldenTop10Data } from './types'
+import { isSelfCandidateBaseline } from './top10Labels'
 
 type Benchmark = NonNullable<GoldenTop10Data['valueBenchmarks']>[number]
 
@@ -9,6 +10,7 @@ export function comparisonImpactTone(
   stale: boolean,
 ): ComparisonImpactTone {
   if (stale || benchmark?.status === 'stale') return 'stale'
+  if (isSelfCandidateBaseline(benchmark)) return 'even'
   if (!benchmark || benchmark.status !== 'supported') return 'unknown'
   const delta =
     benchmark.coverage.domain === 'prepared_anomaly_settlement' ||

@@ -1,3 +1,6 @@
+import { projectBangbooFixedUtilityCapacity } from '../calculation/currentBangbooFixedUtilityCapacity'
+import { definitionsByGameId } from '../calculation/currentBangbooMechanicDefinitions'
+import { getCurrentBangbooNumericData } from '../gameDataPacks/currentBangbooNumericCatalog'
 import type { BangbooUtilityPurpose } from '../calculation/currentBangbooUtilityProjectionTypes'
 import {
   resolveBangbooTeamEvidenceLayer,
@@ -19,12 +22,12 @@ function formatSignedRange(min: number, max: number) {
 }
 
 const PURPOSE_TYPICAL_REFERENCE_COPY: Record<BangbooUtilityPurpose, string> = {
-  attack_buff: '增益型参考：同类攻击增益邦布对整队提升稳定（约 +1.3%～+2.0%），对循环影响低。',
-  damage_bonus: '增益型参考：全队增伤收益稳定，随星级平滑提升。',
-  bangboo_damage: '直伤型参考：主动与连携直伤约贡献 +1.5%～+4.5%，不干扰代理人循环。',
+  attack_buff: '攻击增益可覆盖队友输出，选用时留意谁能获得增益、能否赶上爆发。',
+  damage_bonus: '增伤收益取决于受益队友及增益覆盖的招式。',
+  bangboo_damage: '主动与连携可补充直伤，实际贡献取决于命中次数和连携时机。',
   daze: '失衡型参考：可补充失衡值，提前进入失衡窗口（留意爆发节奏对齐）。',
   energy: '回能型参考：补充普通能量、缓解强化特殊技缺口（对非普通能量主轴无效）。',
-  sustain: '生存型参考：侧重护盾/治疗容错，对直接伤害提升极小。',
+  sustain: '生存型参考：侧重护盾或治疗，可按队伍的生存需要选用。',
   utility_general: '通用辅助参考：侧重功能性辅助与队伍条件适配。',
   anomaly: '异常型提示：收益随队伍异常占比与紊乱节奏波动较大，建议按实战手感微调。',
 }
@@ -69,10 +72,12 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
 
   if (layer.kind === 'exact') {
     return {
-      evidenceBadge: '实测对照',
+      evidenceBadge: '本队双场模拟',
       lines: [
         ...(layer.recommended
-          ? [`推荐参考（${layer.recommended.fitBoundary}）：${describeOutcome(layer.recommended.fields)}。`]
+          ? [
+              `推荐参考（${layer.recommended.fitBoundary}）：${describeOutcome(layer.recommended.fields)}。`,
+            ]
           : []),
         `双场对照（${layer.primary.fitBoundary}）：${describeOutcome(layer.primary.fields)}${otherConditions(bangbooId)}。`,
       ],
@@ -91,22 +96,29 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
         return {
           evidenceBadge,
           lines: [
-            `${synergyPrefix}同体系实测参考（${teams.length} 支同星级队）：约 ${formatSignedRange(min, max)}${otherConditions(bangbooId)}。`,
+            `${synergyPrefix}同体系模拟参考（${teams.length} 支同星级队）：约 ${formatSignedRange(min, max)}${otherConditions(bangbooId)}。`,
           ],
         }
       }
     }
-    if (
-      layer.source === 'purpose_archetype' &&
-      layer.primaryPurpose === 'bangboo_damage' &&
-      layer.analyticalRange
-    ) {
-      const { minPct, maxPct } = layer.analyticalRange
-      return {
-        evidenceBadge,
-        lines: [
-          `${synergyPrefix}60 级面板直伤贡献概算约 ${formatSignedRange(minPct, maxPct)}，不干扰代理人循环。`,
-        ],
+    if (memberIds && layer.primaryPurpose === 'bangboo_damage') {
+      const numeric = getCurrentBangbooNumericData(bangbooId)
+      const definition = numeric && definitionsByGameId[numeric.gameId]
+      const capacity =
+        definition &&
+        projectBangbooFixedUtilityCapacity(
+          { memberIds, bangbooId, stars, activationStatus: 'active' },
+          'bangboo_damage',
+          definition,
+        )
+      if (capacity && Number.isFinite(capacity.value) && capacity.value > 0) {
+        const damage = Math.round(capacity.value).toLocaleString('zh-CN')
+        return {
+          evidenceBadge: '单次招式参考',
+          lines: [
+            `${synergyPrefix}60 级邦布对标准单目标命中一次主动技和一次连携技，合计期望直伤约 ${damage}。整场贡献随命中次数和连携时机变化。`,
+          ],
+        }
       }
     }
     const purpose = layer.primaryPurpose ?? primaryPurpose

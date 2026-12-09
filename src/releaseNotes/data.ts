@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261209-bangboo-build-guidance',
+    date: '2026-12-09',
+    title: '邦布推荐依据、个人配装与导入诊断',
+    scope: '队伍配装、代理人养成与资产导入',
+    changes: [
+      '挽昼／知更鸟／丽娜可再次查看邦布双场模拟结果。其他队伍可区分本队模拟、同体系样本和单次招式直伤，判断是否适合自己的连携时机。',
+      '挽昼和知更鸟补齐个人配装目标。试算页标出当前对比基线，赤翼夜曲的仓库留盘判断计入暴击率门槛。',
+      '养成和代理人资产列表首行的选中框完整显示，窄屏下也能阅读画面扫描和资产快读的诊断信息。',
+    ],
+  },
+  {
     id: '20261208-sigrid-specialized-builds',
     date: '2026-12-08',
     title: '六支替位队评级校准与专门玩法配装',

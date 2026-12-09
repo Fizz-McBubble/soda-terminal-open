@@ -73,23 +73,24 @@
   :is(.status-banner--success, .sea-status-banner--success) {
   --feedback-ink: var(--soda-green);
   --feedback-wash: #f0f7f3;
-  background-image: linear-gradient(
-    110deg,
-    transparent 35%,
-    rgb(255 255 255 / 72%) 48%,
-    transparent 61%
-  );
-  background-size: 250% 100%;
-  background-position: 0 0;
-  animation: soda-feedback-settle 420ms var(--soda-ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root
+    .f5v-shell[data-slice-theme='bright-muted']
+    :is(.status-banner--success, .sea-status-banner--success) {
+    animation: soda-feedback-settle 280ms var(--soda-ease-out);
+  }
 }
 
 @keyframes soda-feedback-settle {
   from {
-    background-position: 100% 0;
+    opacity: 0.72;
+    transform: translate3d(0, -2px, 0);
   }
   to {
-    background-position: 0 0;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 

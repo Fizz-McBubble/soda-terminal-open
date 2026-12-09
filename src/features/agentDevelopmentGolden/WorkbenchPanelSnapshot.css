@@ -159,9 +159,9 @@
   display: grid;
   grid-area: auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 24px;
-  align-items: center;
-  gap: 4px 16px;
+  grid-auto-rows: minmax(24px, auto);
+  align-items: start;
+  gap: 6px 16px;
   min-width: 0;
 }
 .f5v-shell
@@ -172,17 +172,17 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   min-width: 0;
   margin: 0;
-  white-space: nowrap;
+  white-space: normal;
 }
 .f5v-shell .panel-snapshot--menu .panel-graduation-targets__item :is(small, b) {
   font-size: var(--soda-type-meta);
-  line-height: 22px;
-  white-space: nowrap;
-  overflow-wrap: normal;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .f5v-shell .panel-snapshot--menu .panel-graduation-targets__item > small {

@@ -4,6 +4,33 @@
  * surgical electric-violet accents, and condensed display numerals.
  */
 
+.f5v-shell::selection,
+.f5v-shell *::selection {
+  background: rgba(var(--soda-accent-rgb), 0.18);
+  color: var(--soda-ink-shell);
+}
+
+.f5v-shell :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.f5v-shell
+  :is(
+    .status-banner p,
+    .sea-status-banner p,
+    .workbench-empty-state p,
+    .explanation-popover__body p,
+    .f5-route-boundary p,
+    .scanner-diagnostic-feedback p
+  ) {
+  text-wrap: pretty;
+}
+
+.f5v-shell .f5v-page-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 22, 34, 0.22) transparent;
+}
+
 .f5v-shell[data-slice-theme='bright-muted'] {
   background:
     radial-gradient(
@@ -78,6 +105,16 @@
   color: #c8c0ef;
 }
 
+@media (min-width: 961px) {
+  .f5v-shell[data-slice-theme='bright-muted'] {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+}
+
+.f5v-shell .f5v-navigation__testing-row > a {
+  padding-right: 44px;
+}
+
 .f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger {
   color: #e9e6f6 !important;
 }
@@ -125,6 +162,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .f5v-shell .f5v-content > .f5v-topbar::after {
     animation: soda-topbar-beam 6.4s ease-in-out infinite;
+    animation-play-state: var(--signal-play-state, running);
   }
 }
 

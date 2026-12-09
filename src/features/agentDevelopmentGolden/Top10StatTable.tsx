@@ -71,7 +71,7 @@ function ComparisonStatTable({
                 <span role="columnheader">变化</span>
               </>
             ) : null}
-            <span role="columnheader">方案</span>
+            <span role="columnheader">{selectedRow?.label ?? '方案'}</span>
           </div>
           {stats
             .filter((_, index) => details || index % 2 === column)

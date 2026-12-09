@@ -39,7 +39,7 @@
 }
 .scanner-diagnostic-feedback__actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -53,7 +53,10 @@
 }
 .scanner-diagnostic-feedback__footer > .scanner-diagnostic-feedback__privacy {
   margin: 0;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .f5v-shell .scanner-diagnostic-feedback__actions > button {
   width: 100%;
@@ -144,9 +147,13 @@
   min-width: 0;
 }
 .scanner-diagnostic-feedback__receipt span {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(106 86 164 / 7%);
   overflow-wrap: anywhere;
   word-break: break-word;
-  font-family: monospace;
+  font-family: var(--soda-font-mono, monospace);
+  font-size: 12px;
   user-select: all;
 }
 .scanner-diagnostic-entry {
