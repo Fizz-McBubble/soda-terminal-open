@@ -414,7 +414,7 @@ export default defineConfig({
     ),
   ],
   test: {
-    include: communityTestFiles ? (JSON.parse(communityTestFiles) as string[]) : undefined,
+    ...(communityTestFiles ? { include: JSON.parse(communityTestFiles) as string[] } : {}),
     exclude: [...configDefaults.exclude, 'src/performance/**'],
     environment: 'jsdom',
     fileParallelism: false,
