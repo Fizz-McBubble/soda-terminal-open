@@ -554,7 +554,7 @@ describe('character panel local disclosures', () => {
           baseline: { ...baseline, finalStats: { ...baseline.finalStats, iceDamageBonus: 20 } },
           allStats: comparison.allStats.filter((stat) => stat.key !== 'maxEnergy'),
         }}
-        selectedRow={baseline}
+        selectedRow={{ ...baseline, rank: 1, label: '方案 1' }}
         baselineAvailable={false}
         baselineLabel="未记录当前六盘"
       />,
@@ -568,6 +568,6 @@ describe('character panel local disclosures', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent),
-    ).toEqual(['属性', '方案', '属性', '方案'])
+    ).toEqual(['属性', '方案 1', '属性', '方案 1'])
   })
 })

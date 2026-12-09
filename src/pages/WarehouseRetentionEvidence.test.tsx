@@ -657,7 +657,7 @@ describe('absolute retention evidence', () => {
         })}
       />,
     )
-    expect(screen.getByText(/后续强化潜力不足/)).toBeInTheDocument()
+    expect(screen.getByText(/已满级，有效副词条数偏低/)).toBeInTheDocument()
     expect(screen.getByText('42.0–50.0 分')).toBeInTheDocument()
     expect(screen.queryByText(/理论上界，也不自动证明/)).not.toBeInTheDocument()
   })
