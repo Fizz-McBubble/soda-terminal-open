@@ -15,6 +15,15 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261209-phaethons-melody',
+    date: '2026-12-09',
+    title: '法厄同之歌纳入配装比较',
+    scope: '驱动盘与动作比较',
+    changes: [
+      '队伍施放强化特殊技后，穿戴法厄同之歌四件套的角色获得 45 点异常精通，持续 8 秒。由队友施放且触发条件满足时，穿戴者另获得 25% 以太伤害加成。',
+    ],
+  },
+  {
     id: '20261209-drive-disc-conditions',
     date: '2026-12-09',
     title: '星之碑和赤翼夜曲纳入配装比较',

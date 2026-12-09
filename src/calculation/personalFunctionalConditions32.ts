@@ -11,6 +11,7 @@ export const personalFunctionalConditionsSchema32 = z
         'YesterdayCalls:offField': z.boolean().optional(),
         'FeatheredFate:entersOrActive': z.boolean().optional(),
         'PhaethonsMelody:squad_use_ex': z.boolean().optional(),
+        'PhaethonsMelody:not_char_use_ex': z.boolean().optional(),
         hunters_gait: z.boolean().optional(),
         tigers_roar: z.boolean().optional(),
       })
@@ -132,6 +133,15 @@ const fields: readonly Field[] = [
   {
     key: 'PhaethonsMelody:squad_use_ex',
     label: '法厄同四件：队伍强化特殊技精通增益生效',
+    kind: 'boolean',
+    discSetId: 'set-phaethons-melody',
+    sourceRefs: [
+      'PhaethonsMelody.ts#0E242F3B3620536FEF6CF8D90B01A084BFA96C74CAB27F3E15BDD173F9C3EA31',
+    ],
+  },
+  {
+    key: 'PhaethonsMelody:not_char_use_ex',
+    label: '法厄同四件：队友施放强化特殊技触发的以太增伤生效',
     kind: 'boolean',
     discSetId: 'set-phaethons-melody',
     sourceRefs: [

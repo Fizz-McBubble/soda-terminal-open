@@ -203,19 +203,27 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
           )
       }
       const functional = input.preparedFunctionalByAgentId?.[member.agentId]
-      const permittedFlag =
+      const permittedFlags =
         source.upstreamKey === 'FeatheredFate'
-          ? 'FeatheredFate:entersOrActive'
-          : source.upstreamKey === 'PhaethonsMelody'
-            ? 'PhaethonsMelody:squad_use_ex'
-            : null
-      if (functional && permittedFlag && Object.hasOwn(functional.flags, permittedFlag)) {
+          ? ['FeatheredFate:entersOrActive']
+          : setId === 'set-phaethons-melody'
+            ? ['PhaethonsMelody:squad_use_ex', 'PhaethonsMelody:not_char_use_ex']
+            : []
+      if (functional && permittedFlags.some((flag) => Object.hasOwn(functional.flags, flag))) {
         if (!functional.sourceRefs.length || functional.sourceRefs.some((ref) => !ref.trim())) {
           blockers.push(`驱动盘功能准备态缺少来源：${member.agentId}:${setId}`)
           continue
         }
-        flags[permittedFlag] = functional.flags[permittedFlag]!
+        for (const flag of permittedFlags) {
+          if (Object.hasOwn(functional.flags, flag)) flags[flag] = functional.flags[flag]!
+        }
         sourceRefs.push(...functional.sourceRefs)
+      }
+      const phaethonEx = flags['PhaethonsMelody:squad_use_ex']
+      const phaethonTeammateEx = flags['PhaethonsMelody:not_char_use_ex']
+      if (phaethonEx === false && phaethonTeammateEx === true) {
+        blockers.push(`法厄同之歌的队友施放条件冲突：${member.agentId}`)
+        continue
       }
       const whiteWaterPreparation = input.preparedWhiteWaterByAgentId?.[member.agentId]
       if (source.upstreamKey === 'WhiteWaterBallad' && whiteWaterPreparation) {
@@ -353,13 +361,10 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
         })
       }
       if (source.fourPieceFormula.todoMarkers.length) {
-        exclude('upstream_todo', source.fourPieceFormula.todoMarkers)
-        // The locked TODO remains unresolved. The adopted complete set text
-        // bounds its possible writes to AP and ether damage, never impact/HP.
         const description = driveDiscData?.driveDiscSets.find(
           (row) => row.id === setId,
         )?.fourPieceEffect
-        if (
+        const reviewedPhaethon =
           setId === 'set-phaethons-melody' &&
           source.fourPieceFormula.sha256 ===
             '0E242F3B3620536FEF6CF8D90B01A084BFA96C74CAB27F3E15BDD173F9C3EA31' &&
@@ -367,7 +372,13 @@ export function compileCurrentDriveDiscPlanningEffects(input: {
           source.fourPieceFormula.todoMarkers[0] === 'Add conditionals' &&
           description ===
             '队伍中任意角色发动强化特殊技时，装备者的异常精通提升45点，持续8秒；若发动者不是装备者本人，装备者造成的以太伤害提升25%。'
-        ) {
+        if (
+          reviewedPhaethon &&
+          (phaethonEx === false || (phaethonEx === true && phaethonTeammateEx !== undefined))
+        )
+          continue
+        exclude('upstream_todo', source.fourPieceFormula.todoMarkers)
+        if (reviewedPhaethon) {
           Object.assign(exclusions[exclusions.length - 1]!, {
             recipientAgentIds: [member.agentId],
             writeFields: ['combat.anomProf', 'combat.dmg_.ether'],

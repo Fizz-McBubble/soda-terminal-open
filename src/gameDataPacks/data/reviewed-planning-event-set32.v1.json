@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-1e9227b3",
+  "semanticIdentityHash": "fnv1a-1844197c",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "888a88fe99310d16316201dc5c9e5469f5887607e9063452b131f7b6e8b62e0e",
+              "implementation_sha256": "fc6789c7437b6955ad9be562de3c9d848eb9a9fcb1be0091fa46bfcb414027a5",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43529,7 +43529,7 @@
     "src/calculation/currentCommonAnomalyEffects32.ts": "294ffcab104eb04f63d2cb52a8b49ee18d7cdd1a806fae5a5f6e3578084b6326",
     "src/calculation/currentCommonAnomalySettlement32.ts": "87b1e4c1153626dfac7cd4c134bdfa73e9cf180ed90764b82a5ac1a907a0f67e",
     "src/calculation/currentCommonAnomalySettlementIdentity32.ts": "9e88ebe0b3f5550fe97b8f98b332a9f138bc046c0eca156d9554dcf1e1515953",
-    "src/calculation/currentDriveDiscPlanningEffects.ts": "7423113be849ba9f5913602ec7bbd01c884f5a50c7e6d7a9f9599992e9adc79b",
+    "src/calculation/currentDriveDiscPlanningEffects.ts": "58c7e6a96f4736764773812285056a73da2b78e52751486e52bd7206c53a9338",
     "src/calculation/currentFormulaMechanicContracts.ts": "94bc59ac9be40802643873c0722b8fd52e261a5daa774577cc2479eaf518a511",
     "src/calculation/currentInitialCritConversion32.ts": "54208a8969f0e4f1f8820c9ddd419e33b13e7801f555bd8aed672d154564863e",
     "src/calculation/currentNormalizedPlanningBaseline.ts": "7ea697ff1c5c9b4617dac44353e9a23ffb03459c217a98a0ba321bd79dd89310",
@@ -43576,7 +43576,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "d1bc8d09d3075158b964f384406d0c6178e25055e3cc9b91d5ffa494301f19bc",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "4d79956f7791ee8665a0565957055683ffbbd56a49d0765dd6205a7157a968ca",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -43864,7 +43864,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "3bab26fc2c9bf42816b52b6be3209cab7483db3a22252d99932836e527955505",
+      "baselineContentSha256": "5e401f74849b4db0ed8d0d9052e5750b986e5b35cc0332df5deb570b5e6f28d8",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -43876,64 +43876,16 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
-          "file": "src/application/privatePlanningBenchmarkBinding32.ts",
-          "before": "20aae4fb58402468facda78160ea8e0fc1a7ea9d68430b8154b6ea284796d981",
-          "after": "02e05e88c8d50af3d4ac56717ae14c47dd1598dda778e98bdedfa100d20991cb",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/application/privatePreparedPlanningBenchmark32.ts",
-          "before": "c751950cdf8e6baaa1f5c1c14621e4d7fbac91b49948cca8216567ad9f41f949",
-          "after": "f29d3d2fbbe9d12755c24b7ed57a4e4e1764a4ffd2e11f0d61aaec76dce6d2b6",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/application/publicPlanningEventDeclarations32.ts",
-          "before": "45575b4ab5414f56cc62680f8270ed2c95f94e547dbb30f87b324bf571c37621",
-          "after": "b81abaf4af408728f6bf1c88d59e415a14138a0ab01e51c300882f8f175b2c5f",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/calculation/currentBloodwingWindow.ts",
-          "before": null,
-          "after": "2abe9610e4c382fed6f2412da9818d7fda433a73d7935531de85603213349314",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
           "file": "src/calculation/currentDriveDiscPlanningEffects.ts",
-          "before": "359c57d83c9c0b99dbd7a3bace75d1915583cf06a5cd3f8a69dc882cdfb87e10",
-          "after": "7423113be849ba9f5913602ec7bbd01c884f5a50c7e6d7a9f9599992e9adc79b",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/calculation/currentPlanningDamageModifiers.ts",
-          "before": "fc25b88feaec28ddc6c227acfc0b7639ee7f6e5a72e9bb65c98b1bc223682023",
-          "after": "bf5f6af75f48bd76a658db4030cff57aef61d70d56901a9db2946eb93011464c",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/calculation/currentPlanningTeamDpsSchedule32.ts",
-          "before": "5fea2edcd66240262f9d108e25bf254fe552c2145f46a4e7ad0cf70b70b20583",
-          "after": "82c34017c3acef2eeb0c768a80330dbccd4011abff069042667c410ee221b68d",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
+          "before": "7423113be849ba9f5913602ec7bbd01c884f5a50c7e6d7a9f9599992e9adc79b",
+          "after": "58c7e6a96f4736764773812285056a73da2b78e52751486e52bd7206c53a9338",
+          "reason": "Fixed-event Phaethon condition and corresponding consumer identity. Verifies independent anchors against the released public evidence."
         },
         {
           "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "1475c78d9f9fb6f346ac821b5c47e667a28eff09c8c47ec082e123b54116a81f",
-          "after": "d1bc8d09d3075158b964f384406d0c6178e25055e3cc9b91d5ffa494301f19bc",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/calculation/planningEventOccurrenceState32.ts",
-          "before": "8e2f8c3c07cd5889334f8c5891807ae0378f8b7daa4b645ef6db085ad63d2366",
-          "after": "5fcba0015b86e8c59df87dcce033704bf4b4852c77f76c6259129ba66ec08815",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
-        },
-        {
-          "file": "src/gameDataPacks/active/driveDiscOverlay.ts",
-          "before": "a423be2be1ea7284f4a5df058d4980247ce42a0a3c90774cacdd0cd31d5d4611",
-          "after": "3d53bef444dd9bed4fb348b68b40673a79f42cb4ac415026c352b98cbe7e7f32",
-          "reason": "3.4 disc trigger, receiver and consumer identity changes with reviewed equivalent 3.2 numeric results. Compare directly against the live release inputs."
+          "before": "d1bc8d09d3075158b964f384406d0c6178e25055e3cc9b91d5ffa494301f19bc",
+          "after": "4d79956f7791ee8665a0565957055683ffbbd56a49d0765dd6205a7157a968ca",
+          "reason": "Fixed-event Phaethon condition and corresponding consumer identity. Verifies independent anchors against the released public evidence."
         }
       ]
     },
@@ -44179,5 +44131,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "5e401f74849b4db0ed8d0d9052e5750b986e5b35cc0332df5deb570b5e6f28d8"
+  "contentSha256": "89d86bc6ace58346d2fdca3721e31854dda3567ec1d3aae87673212dc5013e58"
 }

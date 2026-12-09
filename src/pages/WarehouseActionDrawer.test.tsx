@@ -53,6 +53,22 @@ describe('warehouse detail density and saved loadout labels', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })
+  it('keeps the Phaethon wearer and teammate trigger visible in the existing set details', () => {
+    const selected = { ...disc, setId: 'set-phaethons-melody' }
+    render(
+      <WarehouseActionDrawer
+        ownedAgentIds={new Set()}
+        item={action({ disc: selected })}
+        disc={selected}
+        discs={[selected]}
+        decisionLabel="继续观察"
+        relations={[]}
+      />,
+    )
+    const effect = screen.getByRole('region', { name: '套装效果' })
+    expect(effect).toHaveTextContent(/装备者的异常精通提升45点，持续8秒/)
+    expect(effect).toHaveTextContent(/发动者不是装备者本人.*装备者造成的以太伤害提升25%/)
+  })
   it('omits the duplicate usage section from the detail card', () => {
     render(
       <WarehouseActionDrawer
