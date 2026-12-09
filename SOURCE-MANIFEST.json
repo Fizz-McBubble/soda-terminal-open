@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "files": {
     ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
-    ".github/workflows/ci.yml": "cf82bf218b8d0f720d178c2e7fb2b05d0f7fe513654fd25acd50c0043fe59fd6",
+    ".github/workflows/ci.yml": "1d2cd3f7c85e8b14b4d0995ee88cac4eb393b3c19bd6358551b2fa3b3bd18c38",
     ".gitignore": "cd29b691d6bb69a1d0e50d3e54a71a202146d9f724ca3bf2494148c317ad30e0",
     "build/boxStartupIndexAliases.ts": "8796529f135876a9bf7f5f363d92286bc90bf4ae2061eb16fd05e906e3e20b13",
     "build/boxStartupNodeColumns.ts": "22b54222888ea9265cc194537d57ae6aa70496e075cd15084e6d3b709b780e6b",

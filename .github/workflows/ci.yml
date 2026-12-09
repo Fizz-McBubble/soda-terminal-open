@@ -130,6 +130,21 @@ jobs:
           path: ${{ runner.temp }}/soda-release
           if-no-files-found: error
           retention-days: 7
+      - name: Download the retained release bundle
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/release/')
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: browser-release-${{ github.sha }}
+          path: ${{ runner.temp }}/soda-release-reuse
+      - name: Verify staging from the retained bundle
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/codex/release/')
+        run: |
+          node deploy/cloudflare/prepare.mjs \
+            --dist "$RUNNER_TEMP/soda-release-reuse/browser" \
+            --out "$RUNNER_TEMP/soda-release-stage" \
+            --origin https://sodaterminal.com \
+            --usage-statistics \
+            --build-receipt "$RUNNER_TEMP/soda-release-reuse/build-receipt.json"
       - name: Validated runtime ${{ steps.runtime.outputs.identity }}
         if: needs.preflight.outputs.retained-run == ''
         run: 'true'
