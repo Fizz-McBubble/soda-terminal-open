@@ -1,6 +1,7 @@
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { visibleTeamAttributeRows } from './teamExecutionAttributeRows'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -260,5 +261,45 @@ export function TeamExecutionAttributeInspector({
         <p className="team-execution__attribute-unavailable">当前展示没有可复算的成员方案。</p>
       ) : null}
     </aside>
+  )
+}
+
+export function TeamExecutionViewToggle({
+  activeView,
+  activeKey,
+  expectedDiscCount,
+  onSelectMemberView,
+  onSelectTeamView,
+}: {
+  activeView: 'member' | 'team'
+  activeKey: string
+  expectedDiscCount: number
+  onSelectMemberView: () => void
+  onSelectTeamView: () => void
+}) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+  useSlidingIndicator({
+    containerRef,
+    indicatorRef,
+    activeSelector: 'button[aria-pressed="true"]',
+    activeKey,
+    axis: 'horizontal',
+  })
+  return (
+    <div
+      ref={containerRef}
+      className="team-execution__view-toggle"
+      role="group"
+      aria-label="完整配装视图"
+    >
+      <span ref={indicatorRef} className="soda-segment-indicator" aria-hidden="true" />
+      <button type="button" aria-pressed={activeView === 'member'} onClick={onSelectMemberView}>
+        当前角色
+      </button>
+      <button type="button" aria-pressed={activeView === 'team'} onClick={onSelectTeamView}>
+        全队驱动盘<span aria-hidden="true"> · {expectedDiscCount}槽</span>
+      </button>
+    </div>
   )
 }

@@ -15,12 +15,15 @@ import { incompleteTeamLoadoutMessage, isSpecificTeamDiscReason } from './teamEx
 import { createTeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { teamDiscCompletion } from '../domain/teamDiscCompletion'
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+import { resolveAgentElement } from '../application/agentElementAtmosphere'
+import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { substitutesForMember } from './teamExecutionWorkspaceSubstitutes'
 import {
   TeamExecutionAttributeInspector,
   TeamExecutionDiscCard,
   TeamExecutionLoadoutSummary,
+  TeamExecutionViewToggle,
   TeamMemberVisual,
   WEngineVisual,
   MissingTeamDiscsNotice,
@@ -55,6 +58,8 @@ export function TeamExecutionWorkspaceSurface({
   const [equipmentError, setEquipmentError] = useState('')
   const loadoutHeadingRef = useRef<HTMLHeadingElement>(null)
   const loadoutMotionScope = useRef<HTMLElement>(null)
+  const memberStripRef = useRef<HTMLDivElement>(null)
+  const memberIndicatorRef = useRef<HTMLSpanElement>(null)
   const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
   const pendingMemberFocus = useRef<string | null>(null)
   const headingId = useId()
@@ -145,6 +150,14 @@ export function TeamExecutionWorkspaceSurface({
     target: '.team-execution__workspace',
     enabled: !equipmentPending,
   })
+  useSlidingIndicator({
+    containerRef: memberStripRef,
+    indicatorRef: memberIndicatorRef,
+    activeSelector: 'button[role="tab"][aria-selected="true"]',
+    activeKey: selectedMember?.agentId ?? '',
+    axis: 'horizontal',
+    placement: 'bottom-edge',
+  })
   useLayoutEffect(() => {
     const memberId = pendingMemberFocus.current
     if (memberId && memberId === selectedMember?.agentId) {
@@ -161,7 +174,17 @@ export function TeamExecutionWorkspaceSurface({
       <section className="team-execution__loadout" ref={loadoutMotionScope}>
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
-            <div className="team-execution__member-strip" role="tablist" aria-label="选择队伍成员">
+            <div
+              ref={memberStripRef}
+              className="team-execution__member-strip"
+              role="tablist"
+              aria-label="选择队伍成员"
+            >
+              <span
+                ref={memberIndicatorRef}
+                className="team-execution__member-indicator"
+                aria-hidden="true"
+              />
               {view.members.map((member, position) => {
                 const substitutes = substitutesForMember(member, alternate)
                 const mindscape = resolveMemberMindscapeDisplay(
@@ -330,6 +353,10 @@ export function TeamExecutionWorkspaceSurface({
           {loadoutView === 'member' ? (
             <article
               className="team-execution__member-workspace"
+              data-agent-element={resolveAgentElement(
+                selectedMember.agentId,
+                selectedMember.agentName,
+              )}
               aria-label={`${selectedMember.agentName}配装`}
             >
               <header className="team-execution__loadout-heading">
@@ -396,14 +423,13 @@ export function TeamExecutionWorkspaceSurface({
                     </div>
                   )}
                 </div>
-                <div className="team-execution__view-toggle" role="group" aria-label="完整配装视图">
-                  <button type="button" aria-pressed onClick={() => setLoadoutView('member')}>
-                    当前角色
-                  </button>
-                  <button type="button" aria-pressed={false} onClick={() => setLoadoutView('team')}>
-                    全队驱动盘<span aria-hidden="true"> · {expectedDiscCount}槽</span>
-                  </button>
-                </div>
+                <TeamExecutionViewToggle
+                  activeView="member"
+                  activeKey={`${loadoutView}:${selectedMember.agentId}`}
+                  expectedDiscCount={expectedDiscCount}
+                  onSelectMemberView={() => setLoadoutView('member')}
+                  onSelectTeamView={() => setLoadoutView('team')}
+                />
               </header>
               {evidence && hasCompleteTeamLoadout ? (
                 <div className="team-execution__evidence">{evidence}</div>

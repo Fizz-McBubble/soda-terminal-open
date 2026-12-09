@@ -66,6 +66,8 @@ export function CatalogCard({
   return (
     <button
       className={`object-card${kind === 'agents' ? ' agent' : kind === 'wengines' ? ' wengine' : kind === 'bangboos' ? ' bangboo' : ''}`}
+      data-rarity={item.rarity ?? undefined}
+      data-agent-element={kind === 'agents' ? (item.attribute ?? undefined) : undefined}
       role="option"
       aria-selected={selected}
       aria-label={accessibleName}
@@ -159,6 +161,7 @@ export function DiscCard({
   return (
     <button
       className={`object-card disc${bulk ? ' is-bulk' : ''}`}
+      data-rarity={item.rarity ?? undefined}
       role="option"
       aria-selected={bulk ? undefined : selected}
       aria-checked={bulk ? checked : undefined}

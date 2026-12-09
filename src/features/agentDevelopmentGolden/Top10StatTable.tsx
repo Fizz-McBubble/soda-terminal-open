@@ -1,10 +1,12 @@
-import { useId } from 'react'
+import { useId, useMemo, useRef } from 'react'
 import {
   formatCharacterPanelValue,
   isCharacterPanelDetailRelevant,
 } from '../../application/characterPanelFields'
+import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import type { GoldenTop10Data, LoadoutRow } from './types'
-import { formatStat } from './top10Labels'
+import { benchmarkLabel, formatStat } from './top10Labels'
+import { comparisonImpactTone } from './comparisonImpactTone'
 import { staticPanelTargetDisplay } from '../../gameDataPacks/targetPanelSemantics'
 
 type Top10StatTableProps = {
@@ -27,6 +29,7 @@ function ComparisonStatTable({
   baselineLabel,
 }: Top10StatTableProps) {
   const tableId = useId()
+  const tableScopeRef = useRef<HTMLDivElement>(null)
   const known = (value: number | undefined): value is number =>
     value !== undefined && Number.isFinite(value)
   const visibleStats = data.allStats.filter(
@@ -38,6 +41,18 @@ function ComparisonStatTable({
         baselineAvailable ? data.baseline.finalStats[stat.key] : undefined,
       ),
   )
+  const statValues = useMemo(
+    () =>
+      Object.fromEntries(
+        visibleStats.map((stat) => [stat.key, selectedRow?.finalStats[stat.key] ?? 'none']),
+      ),
+    [visibleStats, selectedRow?.finalStats],
+  )
+  useChangedValueHighlight({
+    scope: tableScopeRef,
+    values: statValues,
+    enabled: Boolean(selectedRow),
+  })
   const valueText = (stat: GoldenTop10Data['allStats'][number], value: number | undefined) => {
     if (!known(value)) return '—'
     if (data.statPresentation !== 'static_panel') return formatStat(value, stat.unit)
@@ -56,6 +71,7 @@ function ComparisonStatTable({
     label: string = title,
   ) => (
     <div
+      ref={details ? undefined : tableScopeRef}
       id={details ? undefined : tableId}
       className={`comparison-stat-table${baselineAvailable ? '' : ' is-candidate-only'}`}
       role="table"
@@ -90,6 +106,7 @@ function ComparisonStatTable({
                 <div
                   role="row"
                   key={stat.key}
+                  data-motion-value-key={stat.key}
                   className={[
                     stat.highlight ? 'is-priority' : '',
                     delta !== undefined && delta !== 0 ? 'is-changed' : '',
@@ -106,7 +123,17 @@ function ComparisonStatTable({
                   {baselineAvailable ? (
                     <>
                       <span role="cell">{valueText(stat, current)}</span>
-                      <b role="cell" className="comparison-stat-delta">
+                      <b
+                        role="cell"
+                        className="comparison-stat-delta"
+                        data-delta-sign={
+                          delta === undefined || delta === 0
+                            ? 'zero'
+                            : delta > 0
+                              ? 'positive'
+                              : 'negative'
+                        }
+                      >
                         {deltaText(stat, delta)}
                       </b>
                     </>
@@ -142,5 +169,51 @@ function ComparisonStatTable({
       ) : null}
       {renderTable(visibleStats)}
     </section>
+  )
+}
+
+export function Top10ComparisonMetrics({
+  baselineDisplay,
+  selectedRow,
+  benchmark,
+  stale,
+  reanalyzing,
+}: {
+  baselineDisplay: string | null
+  selectedRow: LoadoutRow | undefined
+  benchmark: NonNullable<GoldenTop10Data['valueBenchmarks']>[number] | undefined
+  stale: boolean
+  reanalyzing: boolean
+}) {
+  const scope = useRef<HTMLDListElement>(null)
+  const rank = selectedRow?.rank ?? 0
+  const swaps = selectedRow?.swaps
+  const label = benchmarkLabel(benchmark, stale)
+  const values = useMemo(
+    () => ({ benchmark: `${rank}:${label}`, swaps: `${rank}:${swaps ?? 'none'}` }),
+    [rank, label, swaps],
+  )
+  useChangedValueHighlight({ scope, values, enabled: baselineDisplay !== null && !reanalyzing })
+  return (
+    <dl ref={scope}>
+      {baselineDisplay !== null ? (
+        <>
+          <div data-motion-value-key="benchmark">
+            <dt>相比{baselineDisplay}</dt>
+            <dd data-impact-tone={comparisonImpactTone(benchmark, stale)}>{label}</dd>
+          </div>
+          <div data-motion-value-key="swaps">
+            <dt>换盘</dt>
+            <dd>{swaps === null ? '—' : `${swaps ?? 0} 张`}</dd>
+          </div>
+        </>
+      ) : null}
+      {selectedRow?.conflict ? (
+        <div>
+          <dt>其他养成方案也在用</dt>
+          <dd>{selectedRow.conflict}</dd>
+        </div>
+      ) : null}
+    </dl>
   )
 }

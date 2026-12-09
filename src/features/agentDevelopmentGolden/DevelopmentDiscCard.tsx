@@ -1,6 +1,7 @@
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import type { DiscFact } from './types'
 import type { VisualAssetConsumer } from '../../assets/visualAssetSlots'
+import { computeDiscEffectiveFullness } from './targetProgressMeter'
 
 /** The same six-slot fact card in the workbench and comparison. */
 export function DevelopmentDiscCard({
@@ -158,11 +159,28 @@ export function DevelopmentDiscCard({
       </ul>
       {/\d/.test(disc.effective) || slotAction ? (
         <footer>
-          {/\d/.test(disc.effective) ? (
-            <span title="有效词条数（含初始词条与强化命中，与社区有效词条口径一致）">
-              有效副属性 {disc.effective}
-            </span>
-          ) : null}
+          {/\d/.test(disc.effective)
+            ? (() => {
+                const fullness = computeDiscEffectiveFullness(disc.effective)
+                return (
+                  <span
+                    className="development-disc-card__effective"
+                    title="有效词条数（含初始词条与强化命中，与社区有效词条口径一致）"
+                  >
+                    <span>有效副属性 {disc.effective}</span>
+                    {fullness ? (
+                      <span
+                        className="development-disc-card__fullness"
+                        data-fullness-tier={fullness.tier}
+                        aria-hidden="true"
+                      >
+                        <i style={{ width: `${fullness.fillPercent}%` }} />
+                      </span>
+                    ) : null}
+                  </span>
+                )
+              })()
+            : null}
           {slotAction ? (
             <strong className="development-disc-card__slot-action">{slotAction}</strong>
           ) : null}

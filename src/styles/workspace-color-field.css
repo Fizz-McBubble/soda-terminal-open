@@ -32,13 +32,23 @@
 .f5v-content {
   position: relative;
   isolation: isolate;
-  background:
+  background-color: var(--f5-paper);
+  background-image:
+    radial-gradient(circle, rgba(23, 22, 34, 0.065) 1px, transparent 1.25px),
     radial-gradient(
-      ellipse 60% 30% at var(--soda-field-x, 86%) 0%,
-      color-mix(in srgb, var(--soda-accent) 3%, var(--soda-surface)),
-      transparent 70%
+      ellipse 56% 42% at var(--soda-field-x, 84%) var(--soda-field-y, 8%),
+      color-mix(in srgb, var(--soda-accent) 4%, var(--soda-surface)),
+      transparent 62%
     ),
-    var(--f5-paper);
+    radial-gradient(
+      ellipse 48% 40% at 14% 96%,
+      color-mix(in srgb, var(--soda-shell) 44%, var(--soda-surface)),
+      transparent 60%
+    );
+  background-size:
+    22px 22px,
+    100% 100%,
+    100% 100%;
 }
 
 .f5v-workspace-color-field {

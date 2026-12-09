@@ -1,21 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
+import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { BackNavigation } from '../../components/BackNavigation'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
-import { Top10StatTable } from './Top10StatTable'
+import { Top10ComparisonMetrics, Top10StatTable } from './Top10StatTable'
 import { SetSummary, Top10CandidateNav } from './Top10CandidateNav'
 import { orderTop10Candidates } from './top10CandidateOrder'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data, JourneyScenario } from './types'
-import {
-  benchmarkConditionNote,
-  benchmarkLabel,
-  benchmarkOverallReason,
-  benchmarkScopeNote,
-} from './top10Labels'
-import { comparisonImpactTone } from './comparisonImpactTone'
+import { benchmarkConditionNote, benchmarkOverallReason, benchmarkScopeNote } from './top10Labels'
 
 function Top10Content({
   back,
@@ -61,6 +56,7 @@ function Top10Content({
   const reanalyzeGeneration = useRef(0)
   const [reanalyzing, setReanalyzing] = useState(false)
   const [reanalyzeMessage, setReanalyzeMessage] = useState<string | null>(null)
+  const agentElement = resolveAgentElement(undefined, data.agentName)
   const setSelected = (rank: number) => {
     reanalyzeGeneration.current += 1
     setReanalyzing(false)
@@ -92,7 +88,6 @@ function Top10Content({
     : benchmarkConditionNote(selectedBenchmark, data.comparisonConditions)
   const selectedSearch =
     data.candidateSearchByRank?.[selectedRow?.rank ?? 0] ?? data.candidateSearch
-  const selectedImpactTone = comparisonImpactTone(selectedBenchmark, Boolean(data.snapshot?.stale))
   const hasComparisonMethodDetails = Boolean(
     selectedRow &&
     selectedRow.rank > 0 &&
@@ -149,7 +144,7 @@ function Top10Content({
   useStateTransitionMotion({
     scope: resultRef,
     stateKey: `${selectedRow?.rank ?? 0}:${selectedRow?.discIds?.join('|') ?? ''}`,
-    includeScope: true,
+    target: '.comparison-disc-result',
     enabled: !reanalyzing,
     transition: 'result',
   })
@@ -293,7 +288,7 @@ function Top10Content({
   }
 
   return (
-    <section className="top10" aria-labelledby="top10-title">
+    <section className="top10" data-agent-element={agentElement} aria-labelledby="top10-title">
       <header className="page-heading compact comparison-heading">
         <div className="comparison-heading__identity">
           <BackNavigation label="返回养成" className="back-navigation--heading" onClick={back} />
@@ -347,7 +342,9 @@ function Top10Content({
           <header className="comparison-detail__summary comparison-detail__summary--inline">
             <div className="comparison-summary-intro">
               <h2 id="comparison-discs-title">{selectedRow?.label ?? '方案'} · 六盘明细</h2>
-              <span>{selectedRow?.sets ?? '未找到套装组合'}</span>
+              <span className="comparison-summary-intro__sets">
+                {selectedRow?.sets ? <SetSummary text={selectedRow.sets} /> : '未找到套装组合'}
+              </span>
               {selectedRow?.mainStatDifferences?.length ? (
                 <span className="comparison-main-stat-diff">
                   主词条：{selectedRow.mainStatDifferences.join('；')}
@@ -404,28 +401,13 @@ function Top10Content({
                 </ExplanationPopover>
               ) : null}
             </div>
-            <dl>
-              {baselineAvailable ? (
-                <>
-                  <div>
-                    <dt>相比{baselineDisplay}</dt>
-                    <dd data-impact-tone={selectedImpactTone}>
-                      {benchmarkLabel(selectedBenchmark, Boolean(data.snapshot?.stale))}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>换盘</dt>
-                    <dd>{selectedRow?.swaps === null ? '—' : `${selectedRow?.swaps ?? 0} 张`}</dd>
-                  </div>
-                </>
-              ) : null}
-              {selectedRow?.conflict ? (
-                <div>
-                  <dt>其他养成方案也在用</dt>
-                  <dd>{selectedRow.conflict}</dd>
-                </div>
-              ) : null}
-            </dl>
+            <Top10ComparisonMetrics
+              baselineDisplay={baselineAvailable ? baselineDisplay : null}
+              selectedRow={selectedRow}
+              benchmark={selectedBenchmark}
+              stale={Boolean(data.snapshot?.stale)}
+              reanalyzing={reanalyzing}
+            />
             {data.snapshot?.stale && !saving ? (
               <span className="comparison-status" role="status">
                 {data.snapshot.staleReason === 'session_unavailable'

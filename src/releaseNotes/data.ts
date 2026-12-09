@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261209-workspace-loading',
+    date: '2026-12-09',
+    title: '页面加载和配装浏览优化',
+    scope: '养成、配装与页面导航',
+    changes: [
+      '切换页面时保留当前内容，等待稍长会显示打开提示。页面打不开时可重新加载。',
+      '选择代理人后提前准备养成工作台。技能和 4+2 套装图标可完整查看。',
+    ],
+  },
+  {
     id: '20261209-phaethons-melody',
     date: '2026-12-09',
     title: '法厄同之歌纳入配装比较',

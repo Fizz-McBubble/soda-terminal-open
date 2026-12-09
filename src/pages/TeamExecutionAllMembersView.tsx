@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { resolveAgentElement } from '../application/agentElementAtmosphere'
 import type {
   TeamExecutionDiscPresentation,
   TeamExecutionPresentation,
@@ -6,6 +7,7 @@ import type {
 import {
   MissingTeamDiscsNotice,
   TeamExecutionDiscCard,
+  TeamExecutionViewToggle,
   TeamMemberVisual,
   WEngineVisual,
 } from './teamExecutionWorkspaceParts'
@@ -50,17 +52,19 @@ export function TeamExecutionAllMembersView({
           </h2>
           {hasCompleteTeamLoadout ? null : <p id={descriptionId}>{loadoutProgressLabel}</p>}
         </div>
-        <div className="team-execution__view-toggle" role="group" aria-label="完整配装视图">
-          <button type="button" aria-pressed={false} onClick={() => onSelectMemberView()}>
-            当前角色
-          </button>
-          <button type="button" aria-pressed onClick={onSelectTeamView}>
-            全队驱动盘<span aria-hidden="true"> · {expectedDiscCount}槽</span>
-          </button>
-        </div>
+        <TeamExecutionViewToggle
+          activeView="team"
+          activeKey="team"
+          expectedDiscCount={expectedDiscCount}
+          onSelectMemberView={() => onSelectMemberView()}
+          onSelectTeamView={onSelectTeamView}
+        />
       </header>
       {view.members.map((member) => (
-        <article key={member.agentId}>
+        <article
+          key={member.agentId}
+          data-agent-element={resolveAgentElement(member.agentId, member.agentName)}
+        >
           <header>
             <div className="team-execution__all-member-identity">
               <TeamMemberVisual

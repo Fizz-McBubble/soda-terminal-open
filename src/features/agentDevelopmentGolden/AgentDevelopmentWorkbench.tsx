@@ -10,6 +10,7 @@ import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData, JourneyScenario 
 import { DecisionLoadoutSection } from './DecisionLoadoutSection'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
+import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import {
   bangbooBaseSkillLevelForStars,
   bangbooReferenceLevel,
@@ -81,10 +82,12 @@ export function Workbench({
     }
   }
   const specialtyIcon = specialtyIconIds[subject.specialty]
+  const agentElement = resolveAgentElement(subject.agentId, subject.name)
   return (
     <section
       ref={workbenchRef}
       className="workbench workbench--single-page"
+      data-agent-element={agentElement}
       aria-labelledby="workbench-title"
     >
       <aside className="agent-scene">

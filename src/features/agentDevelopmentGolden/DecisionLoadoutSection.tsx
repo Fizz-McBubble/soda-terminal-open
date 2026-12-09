@@ -8,6 +8,8 @@ import {
 import { WarehouseMatchMessage } from '../../components/WarehouseMatchMessage'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
+import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
+import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
 import './DecisionLoadoutSection.css'
 import type {
@@ -103,6 +105,7 @@ function DecisionLoadoutSectionContent({
       .filter((disc) => disc.slot >= 1 && disc.slot <= 6)
       .map((disc) => [disc.slot, disc] as const),
   )
+  const activeSetCombo = summarizeActiveDiscSets(subject.discs)
 
   useStateTransitionMotion({
     scope: discResultsRef,
@@ -194,6 +197,31 @@ function DecisionLoadoutSectionContent({
           </h3>
           {loadoutStateLabel ? (
             <span className={`disc-loadout-state is-${loadoutState}`}>{loadoutStateLabel}</span>
+          ) : null}
+          {activeSetCombo.length > 0 ? (
+            <span className="disc-set-combo-strip" aria-label="已激活驱动盘套装">
+              {activeSetCombo.map((entry) => (
+                <span
+                  className={`disc-set-combo-pill is-${entry.count}pc`}
+                  key={`${entry.name}:${entry.count}`}
+                >
+                  {entry.entityId ? (
+                    <span className="disc-set-combo-pill__icon" aria-hidden="true">
+                      <VisualEntityImage
+                        entityType="drive_disc_set"
+                        entityId={entry.entityId}
+                        name={entry.name}
+                        slotId="drive-disc-set.icon"
+                        consumer="agent-development.workbench"
+                        compactFallback
+                      />
+                    </span>
+                  ) : null}
+                  <span>{entry.name}</span>
+                  <em>{entry.count}件</em>
+                </span>
+              ))}
+            </span>
           ) : null}
         </div>
 

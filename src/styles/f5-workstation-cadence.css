@@ -71,8 +71,28 @@
 }
 
 .f5v-shell .warehouse-analysis-running,
-.f5v-shell .optimizer-plan__transition-notice {
+.f5v-shell .optimizer-plan__transition-notice,
+.f5v-shell .f5v-box-analysis-entry--running {
   position: relative;
+  overflow: hidden;
+}
+
+.f5v-shell .warehouse-analysis-running::after,
+.f5v-shell .optimizer-plan__transition-notice::after,
+.f5v-shell .f5v-box-analysis-entry--running::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    rgba(var(--soda-accent-rgb), 0.09) 48%,
+    rgba(255, 255, 255, 0.34) 52%,
+    transparent 76%
+  );
+  opacity: 0;
+  transform: translate3d(-100%, 0, 0);
 }
 
 .f5v-shell .warehouse-analysis-running::before,
@@ -257,22 +277,44 @@
   .f5v-shell .f5v-box-team-row.is-selected::before,
   .f5v-shell .team-execution__disc-card:is(.is-expanded, .is-selected)::before,
   .f5v-shell .warehouse-action-row:is(.is-selected, [aria-pressed='true'])::before {
-    animation: soda-cadence-bar-lock 260ms var(--soda-ease-out);
+    animation: soda-cadence-bar-lock 280ms var(--soda-ease-spring);
   }
 
-  .r6-golden .object-card[aria-selected='true'],
-  .r6-golden .object-card[aria-checked='true'],
+  .r6-golden .object-card[aria-selected='true']::after,
+  .r6-golden .object-card[aria-checked='true']::after,
   .f5v-shell .f5v-box-team-variants button.is-selected,
   .f5v-shell .team-execution__view-toggle button[aria-pressed='true'],
   .f5v-shell .warehouse-action-summary__item.is-active,
   .f5v-shell .development-save-success {
-    animation: soda-cadence-settle 240ms var(--soda-ease-out);
+    animation: soda-cadence-settle 280ms var(--soda-ease-spring);
   }
 
   .f5v-shell .warehouse-analysis-running::before,
   .f5v-shell .optimizer-plan__transition-notice::before {
     animation: soda-cadence-busy-pulse 2.2s ease-in-out infinite;
     animation-play-state: var(--signal-play-state, running);
+  }
+
+  .f5v-shell .warehouse-analysis-running::after,
+  .f5v-shell .optimizer-plan__transition-notice::after,
+  .f5v-shell .f5v-box-analysis-entry--running::after {
+    animation: soda-cadence-busy-sweep 2.4s var(--soda-ease-out) infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+}
+
+@keyframes soda-cadence-busy-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
   }
 }
 

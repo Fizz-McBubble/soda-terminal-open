@@ -169,6 +169,12 @@
     animation-play-state: var(--signal-play-state, running);
   }
 
+  .f5v-shell .soda-home--golden .home-scene__orbit--one,
+  .f5v-shell .soda-home--golden .home-scene__orbit--two,
+  .f5v-shell .soda-home--golden .home-disc-object {
+    animation-play-state: var(--signal-play-state, running);
+  }
+
   .f5v-shell .home-primary-action::after {
     animation: soda-editorial-sheen 4.8s var(--soda-ease-out) 1.2s infinite;
     animation-play-state: var(--signal-play-state, running);
@@ -193,10 +199,16 @@
 
 .f5v-shell .home-next-action__context {
   height: 30px;
-  padding: 0 22px 0 14px;
+  padding: 0 24px 0 14px;
   background: var(--soda-ink-shell);
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.05) 0 3px,
+    transparent 3px 9px
+  );
   color: #ffffff;
   border-left: 4px solid var(--soda-accent);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   font-family: var(--soda-font-mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -214,6 +226,10 @@
   text-shadow: 2px 2px 0 rgba(20, 18, 32, 0.1);
 }
 
+.f5v-shell .focus-copy .home-next-signal {
+  max-width: min(336px, 100%);
+}
+
 /* Non-overlapping bottom cards with single-line labels & crisp disabled state */
 .f5v-shell .home-readiness {
   right: 22px;
@@ -222,15 +238,33 @@
   padding: 12px 15px;
   border: 1.5px solid rgba(20, 18, 32, 0.24);
   border-top: 4px solid var(--soda-ink-shell);
-  background: rgba(255, 255, 255, 0.95);
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.03) 0 3px,
+      transparent 3px 13px
+    ),
+    rgba(255, 255, 255, 0.96);
   box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
     3px 3px 0 rgba(20, 18, 32, 0.14),
     0 14px 32px rgba(20, 18, 32, 0.12);
+}
+
+.f5v-shell .home-readiness__heading b {
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  border-radius: 3px 0 3px 3px;
+  padding-right: 10px;
 }
 
 .f5v-shell .home-readiness dl {
   gap: 6px;
   margin: 10px 0 8px;
+}
+
+.f5v-shell .home-readiness dl > div + div {
+  padding-top: 5px;
+  border-top: 1px dashed rgba(23, 22, 34, 0.1);
 }
 
 .f5v-shell .home-readiness__heading b {
@@ -269,34 +303,88 @@
   border-color: rgba(23, 22, 34, 0.2);
 }
 
-/* Five-step journey strip with bold condensed display indices & tactile rim highlight */
+/* Five-step journey strip with bold condensed display indices & stationary hairline sweep */
 .f5v-shell .journey-list--five .journey-item {
+  position: relative;
+  overflow: hidden;
   border: 1.5px solid rgba(23, 22, 34, 0.12);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
+  transition:
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    background-color var(--soda-motion-fast) var(--soda-ease-out),
+    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
 }
 
-.f5v-shell .journey-list--five .journey-item:hover:not(.is-current) {
-  border-color: var(--soda-ink-shell);
-  background: #ffffff;
-  box-shadow: 2px 2px 0 rgba(var(--soda-accent-rgb), 0.3);
-  transform: translate(-1px, -2px);
+.f5v-shell .journey-list--five .journey-item::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--soda-ink-shell) 0 42%, var(--soda-accent) 42% 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 240ms var(--soda-ease-out),
+    opacity var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .f5v-shell .journey-list--five .journey-item:hover:not(.is-current) {
+    border-color: rgba(23, 22, 34, 0.34);
+    background: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.94),
+      2px 2px 0 rgba(var(--soda-accent-rgb), 0.26);
+    transform: none;
+  }
+
+  .f5v-shell .journey-list--five .journey-item:hover:not(.is-current)::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .f5v-shell .journey-list--five .journey-item:hover:not(.is-current) .home-journey__number {
+    background: rgba(var(--soda-accent-rgb), 0.14);
+    color: var(--soda-accent-deep);
+    transform: scale(1.06);
+  }
 }
 
 .f5v-shell .journey-list--five .journey-item.is-current {
   border: 1.5px solid var(--soda-ink-shell);
-  background: #ffffff;
-  box-shadow: 2px 2px 0 var(--soda-accent);
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.04) 0 4px,
+      transparent 4px 12px
+    ),
+    #ffffff;
+  box-shadow:
+    inset 4px 0 0 var(--soda-accent),
+    3px 3px 0 rgba(23, 22, 34, 0.16);
+}
+
+.f5v-shell .journey-list--five .journey-item.is-current::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .f5v-shell .home-journey__number {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 5px 0 5px 5px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
   background: #ecebf2;
   color: var(--soda-ink-shell);
   font-family: var(--soda-font-display);
   font-size: 0.92rem;
   font-weight: 900;
+  transition:
+    transform 240ms var(--soda-ease-spring),
+    background-color var(--soda-motion-fast) var(--soda-ease-out),
+    color var(--soda-motion-fast) var(--soda-ease-out);
 }
 
 .f5v-shell .home-journey__number > span {

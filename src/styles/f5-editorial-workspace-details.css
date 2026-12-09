@@ -1,0 +1,625 @@
+/* ============================================================================
+ * 7. 绝区零 (New Eridu / ZZZ) 美术语言融合层
+ *    Vinyl Record Grooves · Chamfered Serial Stamps · Pop-Ink Depth · Hatching
+ * ============================================================================ */
+
+/* 7.1 驱动盘黑胶唱片质感 (Concentric vinyl groove ring behind disc icon) */
+.f5v-shell .development-disc-card .development-disc-card__main .disc-visual {
+  padding: 2px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(23, 22, 34, 0.88) 0 1.5px,
+    rgba(52, 47, 78, 0.72) 1.5px 3px
+  );
+  box-shadow:
+    0 0 0 1.5px rgba(23, 22, 34, 0.2),
+    2px 2px 0 rgba(23, 22, 34, 0.14);
+}
+
+/* 7.2 驱动盘位切角编号印章 (1号位~6号位 ZZZ chamfered slot badge) */
+.f5v-shell .development-disc-card .development-disc-card__slot {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px 2px 7px;
+  font-family: var(--soda-font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: var(--soda-ink-shell);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  border-radius: 3px 0 3px 3px;
+}
+
+.f5v-shell .development-disc-card.is-changed .development-disc-card__slot {
+  background: var(--soda-accent);
+}
+
+.f5v-shell .development-disc-card.is-changed {
+  background-image:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.045) 0 4px,
+      transparent 4px 12px
+    ),
+    linear-gradient(180deg, rgba(var(--soda-accent-rgb), 0.03) 0%, #ffffff 36%) !important;
+}
+
+/* 7.3 4件套切角主徽章 + 硬边印刷投影 */
+.f5v-shell .disc-set-combo-pill.is-4pc {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    2px 2px 0 rgba(23, 22, 34, 0.14);
+}
+
+.f5v-shell .disc-set-combo-pill.is-4pc em,
+.f5v-shell .comparison-set-item[data-piece-count='4'] .comparison-set-item__count {
+  border-radius: 3px 0 3px 3px;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  padding: 1px 7px 1px 5px;
+}
+
+/* 7.4 方案比较排名切角序号块 + 选中磁带斜纹 */
+.f5v-shell .top10 .comparison-candidate__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  font-family: var(--soda-font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border-radius: 5px 0 5px 5px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  background: rgba(23, 22, 34, 0.08);
+  color: var(--soda-ink-shell);
+  transition:
+    background-color var(--soda-motion-fast) var(--soda-ease-out),
+    color var(--soda-motion-fast) var(--soda-ease-out),
+    transform 220ms var(--soda-ease-spring);
+}
+
+.f5v-shell .top10 .comparison-candidate.is-selected {
+  background-image:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.045) 0 4px,
+      transparent 4px 12px
+    ),
+    linear-gradient(96deg, rgba(var(--soda-accent-rgb), 0.07) 0%, #ffffff 55%) !important;
+  box-shadow:
+    inset 4px 0 0 var(--soda-accent),
+    2px 2px 0 rgba(23, 22, 34, 0.14) !important;
+}
+
+.f5v-shell .top10 .comparison-candidate.is-selected .comparison-candidate__rank {
+  background: var(--soda-ink-shell);
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .top10 .comparison-candidate:hover .comparison-candidate__rank {
+    transform: scale(1.06);
+  }
+}
+
+/* 7.5 队伍评级 S+/S 切角徽标 + 硬核潮流阴影 */
+.f5v-shell
+  .f5v-box-team-overview
+  :is(.f5v-box-team-reference, .f5v-box-team-preview__reference):is(
+    [data-rating-band='S+'],
+    [data-rating-band='S']
+  ) {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  border-radius: 6px 0 6px 6px !important;
+  padding-right: 12px;
+  font-family: var(--soda-font-display);
+  letter-spacing: 0.03em;
+}
+
+.f5v-shell
+  .f5v-box-team-overview
+  :is(.f5v-box-team-reference, .f5v-box-team-preview__reference)[data-rating-band='S+'] {
+  background-image: repeating-linear-gradient(
+    -48deg,
+    rgba(255, 255, 255, 0.22) 0 3px,
+    transparent 3px 9px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    2px 2px 0 rgba(23, 22, 34, 0.2);
+}
+
+/* 7.6 稀有度 S/A 徽章切角化，与资产页黑曜石香槟金/靛紫印章保持绝对统一 */
+.f5v-shell .ad-golden .rarity {
+  font-family: var(--soda-font-display);
+  font-weight: 800;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  border-radius: 4px 0 4px 4px;
+  box-shadow: 1.5px 1.5px 0 rgba(23, 22, 34, 0.22);
+}
+
+.f5v-shell .ad-golden .rarity.rarity--s {
+  background: rgba(23, 22, 34, 0.9) !important;
+  color: #e8cf8e !important;
+}
+
+.f5v-shell .ad-golden .rarity.rarity--a {
+  background: rgba(var(--soda-accent-rgb), 0.92) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+ * 8. 养成工作台深度硬件化精修 (打破平白表单感：区块标识·技能核芯·音擎球座·遥测面板)
+ * ============================================================================ */
+
+/* 8.1 战术区块标题标识条 (每个工作台子区块拥有明确竖向信号条与轻虚线分栏) */
+.f5v-shell .workbench--single-page .current-overview__state > header h2,
+.f5v-shell .workbench--single-page .panel-snapshot__heading h2,
+.f5v-shell .workbench--single-page .panel-graduation-targets__title h3,
+.f5v-shell .workbench--single-page .disc-guide__heading h3,
+.f5v-shell .workbench--single-page .disc-workbench-title h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.01em;
+}
+
+.f5v-shell .workbench--single-page .current-overview__state > header h2::before,
+.f5v-shell .workbench--single-page .panel-snapshot__heading h2::before,
+.f5v-shell .workbench--single-page .disc-guide__heading h3::before,
+.f5v-shell .workbench--single-page .disc-workbench-title h3::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 15px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--soda-accent) 0%, var(--soda-ink-shell) 100%);
+  flex-shrink: 0;
+}
+
+.f5v-shell .workbench--single-page .current-overview__state > header {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(23, 22, 34, 0.14);
+}
+
+.f5v-shell .workbench--single-page .current-level-fact {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 4px 0 4px 4px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  background: var(--soda-ink-shell);
+  color: #ffffff;
+  font-family: var(--soda-font-mono);
+  font-size: 0.78rem;
+}
+
+.f5v-shell .workbench--single-page .current-level-fact b {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* 8.2 技能核芯矩阵 (当前技能槽 + 切角高优先推荐芯片) */
+.f5v-shell .workbench--single-page .skill-comparison__current > div > span {
+  border: 1px solid rgba(23, 22, 34, 0.11);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #faf9fe 0%, #f1eff8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  padding: 5px 4px;
+  transition:
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__current > div > span:hover {
+  border-color: rgba(var(--soda-accent-rgb), 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 3px 8px rgba(23, 22, 34, 0.06);
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__current .skill-comparison__skill-label {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(var(--soda-accent-rgb), 0.22);
+  box-shadow: inset 0 1px 2px rgba(23, 22, 34, 0.08);
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__current > div > span > b {
+  font-family: var(--soda-font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--soda-ink-shell);
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__target .skill-comparison__advice-list > div,
+.f5v-shell .workbench--single-page .skill-comparison__target > div > span {
+  border: 1px solid rgba(23, 22, 34, 0.1);
+  border-radius: 8px;
+  background: #f8f7fb;
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__target .priority {
+  border: 1.5px solid rgba(var(--soda-accent-rgb), 0.52) !important;
+  border-radius: 6px 0 6px 6px !important;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.05) 0 3px,
+      transparent 3px 10px
+    ),
+    #ffffff !important;
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.11);
+}
+
+.f5v-shell .workbench--single-page .skill-comparison__target .priority b {
+  font-family: var(--soda-font-display);
+  color: var(--soda-accent-deep);
+}
+
+/* 8.3 音擎球座卡组 (W-Engine Amplifier Cards) */
+.f5v-shell .workbench--single-page .current-engine-plan__actual,
+.f5v-shell .workbench--single-page .current-engine-plan__options > li {
+  padding: 6px 9px;
+  border: 1px solid rgba(23, 22, 34, 0.11);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f7fc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    1.5px 1.5px 0 rgba(23, 22, 34, 0.05);
+  transition:
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell .workbench--single-page .current-engine-plan__actual {
+  border-color: rgba(var(--soda-accent-rgb), 0.3);
+  background: linear-gradient(135deg, rgba(var(--soda-accent-rgb), 0.05) 0%, #f8f7fc 100%);
+}
+
+.f5v-shell .workbench--single-page .current-engine-plan__options > li:hover {
+  border-color: rgba(var(--soda-accent-rgb), 0.36);
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.09);
+}
+
+.f5v-shell .workbench--single-page .current-engine-plan .recommendation-item-icon {
+  padding: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a3652 0%, #171622 72%);
+  box-shadow:
+    0 0 0 1.5px rgba(23, 22, 34, 0.2),
+    1.5px 1.5px 0 rgba(23, 22, 34, 0.14);
+}
+
+/* 8.4 当前面板空洞遥测格 (Structured Telemetry Cells) */
+.f5v-shell
+  .workbench--single-page
+  .panel-snapshot--menu
+  .stat-grid.panel-snapshot__main-grid
+  > div {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border-bottom: 1px dashed rgba(23, 22, 34, 0.08);
+  transition: background-color var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell
+  .workbench--single-page
+  .panel-snapshot--menu
+  .stat-grid.panel-snapshot__main-grid
+  > div:hover {
+  background: rgba(var(--soda-accent-rgb), 0.045);
+}
+
+.f5v-shell
+  .workbench--single-page
+  .panel-snapshot--menu
+  .stat-grid.panel-snapshot__main-grid
+  > div.focus {
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--soda-accent) 7%, #f7f6fc);
+  box-shadow: inset 3px 0 0 var(--soda-accent);
+}
+
+.f5v-shell
+  .workbench--single-page
+  .panel-snapshot--menu
+  .stat-grid.panel-snapshot__main-grid
+  > div.focus
+  dd {
+  color: var(--soda-ink-shell);
+}
+
+/* 8.5 驱动盘 4/5/6 号位主词条战术卡槽 + 套装建议卡 */
+.f5v-shell .workbench--single-page .loadout-main-stat-priority > div {
+  border: 1.5px solid rgba(23, 22, 34, 0.12) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(96deg, #faf9fe 0%, #ffffff 42%) !important;
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.05);
+}
+
+.f5v-shell .workbench--single-page .loadout-main-stat-priority > div > dt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 2px 10px 2px 8px;
+  border-radius: 4px 0 4px 4px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  background: var(--soda-ink-shell);
+  color: #ffffff !important;
+  font-family: var(--soda-font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.f5v-shell .workbench--single-page .disc-guide__primary-group,
+.f5v-shell .workbench--single-page .disc-guide__secondary-card {
+  border: 1px solid rgba(23, 22, 34, 0.11);
+  border-radius: 10px;
+  background: #fbfafe;
+}
+
+.f5v-shell .workbench--single-page .disc-guide .recommendation-item-icon {
+  padding: 2px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(23, 22, 34, 0.86) 0 1.5px,
+    rgba(56, 50, 82, 0.72) 1.5px 3px
+  );
+}
+
+/* 8.6 驱动盘卡深度精修 (+15 黑底等宽章 · LED 分段电平条 · 有效词条光点) */
+.f5v-shell .development-disc-card .development-disc-card__main-stat > em {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  margin-left: 3px;
+  border-radius: 3px;
+  background: var(--soda-ink-shell);
+  color: #ffffff;
+  font-style: normal;
+  font-family: var(--soda-font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.f5v-shell .development-disc-card__fullness > i {
+  mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+}
+
+.f5v-shell .development-disc-card.disc-card > ul > li.is-effective > span::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--soda-accent);
+  flex-shrink: 0;
+  margin-right: 1px;
+}
+
+/* ============================================================================
+ * 9. 我的资产 (/assets/*) 绝区零稀有度档位卡 + 深墨名牌 + 驱动盘黑胶槽
+ * ============================================================================ */
+
+/* 9.1 角色/音擎/邦布图鉴卡 — 严格统一黑曜石 + 靛紫调性，克制香槟金只落于 S 印章 */
+.f5v-shell .r6-golden .object-card {
+  border: 1.5px solid rgba(23, 22, 34, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    2px 2px 0 rgba(23, 22, 34, 0.05);
+}
+
+.f5v-shell .r6-golden .object-card[data-rarity='S'] {
+  border-color: rgba(23, 22, 34, 0.16) !important;
+}
+
+.f5v-shell .r6-golden .object-card[data-rarity='A'] {
+  border-color: rgba(var(--soda-accent-rgb), 0.2) !important;
+}
+
+.f5v-shell .r6-golden .object-card[data-agent-element] {
+  background-image: radial-gradient(
+    ellipse 80% 55% at 50% 16%,
+    color-mix(in srgb, var(--soda-element-tint) 6%, transparent),
+    transparent 70%
+  );
+}
+
+.f5v-shell .r6-golden .object-card .badge.left {
+  font-family: var(--soda-font-display);
+  font-weight: 800;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  border-radius: 3px 0 3px 3px !important;
+  box-shadow: 1px 1px 0 rgba(23, 22, 34, 0.22);
+}
+
+.f5v-shell .r6-golden .object-card[data-rarity='S'] .badge.left {
+  background: rgba(23, 22, 34, 0.88) !important;
+  color: #e8cf8e !important;
+}
+
+.f5v-shell .r6-golden .object-card[data-rarity='A'] .badge.left {
+  background: rgba(var(--soda-accent-rgb), 0.9) !important;
+  color: #ffffff !important;
+}
+
+/* 资产卡片内的白色官方属性/特性图标使用轻柔半透明暗墨圆底，保持清晰又不喧宾夺主 */
+.f5v-shell .r6-golden .object-card .icon-stack .official-icon {
+  padding: 2px;
+  border-radius: 50%;
+  background: rgba(23, 22, 34, 0.56);
+  box-shadow: 0 1px 3px rgba(23, 22, 34, 0.24);
+}
+
+.f5v-shell .r6-golden .object-card[aria-selected='true'] {
+  border-color: var(--soda-ink-shell) !important;
+  box-shadow:
+    0 0 0 1.5px var(--soda-accent),
+    3px 3px 0 rgba(23, 22, 34, 0.2) !important;
+}
+
+/* 9.2 资产驱动盘卡片黑胶底座与切角角标 */
+.f5v-shell .r6-golden .object-card.disc .object-image {
+  padding: 3px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(23, 22, 34, 0.88) 0 2px,
+    rgba(56, 51, 84, 0.72) 2px 4px
+  );
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.16);
+}
+
+.f5v-shell .r6-golden .object-card.disc .disc-slot {
+  font-family: var(--soda-font-mono);
+  font-weight: 800;
+  background: var(--soda-ink-shell);
+  color: #ffffff;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  border-radius: 3px 0 3px 3px;
+}
+
+.f5v-shell .r6-golden .object-card.disc .disc-level {
+  font-family: var(--soda-font-mono);
+  font-weight: 800;
+}
+
+.f5v-shell .r6-golden .object-card.disc .disc-protection {
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+ * 10. 队伍小队编组甲板 + 驱动盘仓库终端精修
+ * ============================================================================ */
+
+/* 10.1 队伍列表微网点 + 选中硬核印刷投影 */
+.f5v-shell .f5v-box-team-row {
+  background-image: radial-gradient(
+    circle,
+    rgba(23, 22, 34, 0.05) 1px,
+    transparent 1.25px
+  ) !important;
+  background-size: 14px 14px;
+}
+
+.f5v-shell .f5v-box-team-row.is-selected {
+  border-color: var(--soda-ink-shell) !important;
+  background-image:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.045) 0 4px,
+      transparent 4px 12px
+    ),
+    linear-gradient(96deg, rgba(var(--soda-accent-rgb), 0.07) 0%, #ffffff 58%) !important;
+  box-shadow:
+    inset 4px 0 0 var(--soda-accent),
+    3px 3px 0 rgba(23, 22, 34, 0.14) !important;
+}
+
+/* 10.2 队伍详情：队员战术卡 + 邦布/音擎硬件卡带 + 属性联动遥测行 */
+.f5v-shell .team-execution__member-slot > button[role='tab'] {
+  border: 1.5px solid rgba(23, 22, 34, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.05);
+}
+
+.f5v-shell .team-execution__member-slot > button[role='tab'][aria-selected='true'] {
+  border-color: var(--soda-ink-shell);
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(var(--soda-accent-rgb), 0.045) 0 3px,
+      transparent 3px 11px
+    ),
+    #ffffff;
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.14);
+}
+
+.f5v-shell .team-execution__scheme-control {
+  border: 1.5px solid rgba(23, 22, 34, 0.14) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f6fc 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    2px 2px 0 rgba(23, 22, 34, 0.08);
+}
+
+.f5v-shell .team-execution__scheme-image {
+  padding: 2px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, #34304a 0%, #171622 78%);
+}
+
+/* 10.3 驱动盘仓 KPI 磁带计数器 + 详情抽屉标题竖条 */
+.f5v-shell .warehouse-action-summary__item.is-active {
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.055) 0 4px,
+    transparent 4px 12px
+  ) !important;
+}
+
+.f5v-shell .warehouse-action-drawer__section-heading {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(23, 22, 34, 0.14);
+}
+
+.f5v-shell .warehouse-action-drawer__section-heading::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--soda-accent);
+  flex-shrink: 0;
+}
+
+.f5v-shell .warehouse-action-drawer__image {
+  padding: 3px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(23, 22, 34, 0.88) 0 2px,
+    rgba(56, 51, 84, 0.72) 2px 4px
+  );
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.16);
+}
+
+.f5v-shell .warehouse-action-drawer__main-stat,
+.f5v-shell .warehouse-action-drawer__substat {
+  border-radius: 7px;
+  border: 1px solid rgba(23, 22, 34, 0.08);
+  background: #faf9fd;
+  padding: 5px 8px;
+}
+
+.f5v-shell .warehouse-action-drawer__substat-enhancement {
+  font-family: var(--soda-font-mono);
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(var(--soda-accent-rgb), 0.14);
+  color: var(--soda-accent-deep);
+}

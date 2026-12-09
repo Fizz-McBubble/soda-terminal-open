@@ -129,32 +129,51 @@
     animation: soda-local-content-enter var(--soda-motion-overlay) var(--soda-ease-out);
   }
 
-  :root .f5v-shell dialog.soda-asset-dialog[open] {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition:
-      opacity var(--soda-motion-overlay) var(--soda-ease-out),
-      transform var(--soda-motion-overlay) var(--soda-ease-out),
-      display var(--soda-motion-overlay),
-      overlay var(--soda-motion-overlay);
+  :root .f5v-shell dialog {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--soda-motion-overlay);
+    transition-timing-function: var(--soda-ease-out);
     transition-behavior: allow-discrete;
   }
 
+  :root .f5v-shell dialog[open] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
   @starting-style {
-    :root .f5v-shell dialog.soda-asset-dialog[open] {
+    :root .f5v-shell dialog[open] {
       opacity: 0;
       transform: translate3d(0, 8px, 0) scale(0.985);
+    }
+  }
+
+  :root .f5v-shell dialog::backdrop {
+    background-color: rgba(15, 13, 26, 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: var(--soda-motion-overlay);
+    transition-timing-function: var(--soda-ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  :root .f5v-shell dialog[open]::backdrop {
+    background-color: rgba(15, 13, 26, 0.44);
+  }
+
+  @starting-style {
+    :root .f5v-shell dialog[open]::backdrop {
+      background-color: rgba(15, 13, 26, 0);
     }
   }
 
   :root .explanation-popover[popover] {
     opacity: 0;
     transform: translate3d(0, 5px, 0) scale(0.99);
-    transition:
-      opacity var(--soda-motion-fast) var(--soda-ease-out),
-      transform var(--soda-motion-fast) var(--soda-ease-out),
-      display var(--soda-motion-fast),
-      overlay var(--soda-motion-fast);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--soda-motion-fast);
+    transition-timing-function: var(--soda-ease-out);
     transition-behavior: allow-discrete;
   }
 
@@ -168,6 +187,10 @@
       opacity: 0;
       transform: translate3d(0, 5px, 0) scale(0.99);
     }
+  }
+
+  :root .f5v-shell .f5v-box-team-combat-evidence__chevron {
+    transition: transform var(--soda-motion-fast) var(--soda-ease-out);
   }
 }
 
@@ -224,6 +247,11 @@
   :root :is(.f5v-select-menu-popover, .explanation-popover, dialog, [popover]) * {
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  :root .f5v-shell dialog,
+  :root .explanation-popover[popover] {
+    transition-duration: 100ms;
   }
 
   :root

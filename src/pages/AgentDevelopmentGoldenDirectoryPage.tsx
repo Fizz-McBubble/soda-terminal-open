@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { preloadPlayerRoute } from '../routes/preloadPlayerRoute'
 import { AppLoadingState, WorkbenchEmptyState } from '../components/AppEntryState'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
@@ -424,6 +425,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
                 }
               : undefined
           }
+          onPrepareAgent={(agentId) => preloadPlayerRoute(`/development/${agentId}`)}
           openAgent={(agentId) => navigate(`/development/${agentId}`)}
           openSavedAgent={
             data

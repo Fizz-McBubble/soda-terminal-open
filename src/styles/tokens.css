@@ -48,6 +48,15 @@
   --soda-green: #226a52;
   --soda-amber: #8a5e10;
   --soda-coral: #b33853;
+  --soda-el-ether: #8b3dff;
+  --soda-el-ice: #0c8fd6;
+  --soda-el-frost: #2d5cf0;
+  --soda-el-fire: #dc541f;
+  --soda-el-blazeforge: #c92d34;
+  --soda-el-electric: #4e46e5;
+  --soda-el-physical: #b87c19;
+  --soda-el-wind: #0f8b81;
+  --soda-el-lumiflux: #c98312;
   --soda-radius-surface: 14px;
   --soda-radius-control: 9px;
   --soda-radius-tag: 5px;
@@ -60,7 +69,7 @@
   --soda-motion-overlay: 190ms;
   --soda-motion-emphasis: 360ms;
   --soda-motion-enter: 340ms;
-  --soda-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --soda-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --soda-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --soda-scrollbar-thumb: #312d45;
   --soda-scrollbar-thumb-hover: #5849a8;
@@ -84,4 +93,11 @@
   --radius-pill: 999px;
   --blur-glass: 16px;
   --soda-viewport-height: 100dvh;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Crisp subtle physical spring (~3.5% overshoot) for transforms/scales; never use on opacity. */
+    --soda-ease-spring: linear(0, 0.44 14%, 0.89 30%, 1.035 48%, 0.992 68%, 1.003 84%, 1);
+  }
 }

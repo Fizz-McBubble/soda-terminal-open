@@ -51,6 +51,13 @@
 
 .f5v-shell .f5v-brand-icon {
   filter: saturate(1.02) contrast(1.02);
+  transition: transform 260ms var(--soda-ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-brand:is(:hover, :focus-visible) .f5v-brand-icon {
+    transform: scale(1.06) rotate(-5deg);
+  }
 }
 
 .f5v-shell .f5v-brand > span:last-child strong {
@@ -70,11 +77,61 @@
   color: var(--soda-accent);
 }
 
+.f5v-shell .f5v-navigation {
+  position: relative;
+}
+
+.f5v-shell .f5v-nav-indicator {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 4px;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell .f5v-nav-indicator[data-indicator-visible='true'] {
+  opacity: 1;
+}
+
+.f5v-shell .f5v-nav-indicator::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #a799f2 0%, var(--soda-accent) 100%);
+  box-shadow: 0 0 8px rgba(var(--soda-accent-rgb), 0.45);
+}
+
+.f5v-shell
+  .f5v-navigation:has(> .f5v-nav-indicator[data-indicator-visible='true'])
+  a.is-current::before {
+  opacity: 0;
+}
+
 .f5v-shell .f5v-navigation a {
   border-radius: 10px;
   font-weight: 600;
   padding: 0 11px;
   gap: 7px;
+  transition:
+    background-color var(--soda-motion-fast) var(--soda-ease-out),
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    color var(--soda-motion-fast) var(--soda-ease-out),
+    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell .f5v-navigation a .f5v-navigation__icon {
+  transition:
+    transform 220ms var(--soda-ease-spring),
+    color var(--soda-motion-fast) var(--soda-ease-out);
 }
 
 .f5v-shell .f5v-navigation a > small {
@@ -128,6 +185,16 @@
   background-color: #ffffff;
   border-color: rgba(23, 22, 34, 0.22);
   color: var(--soda-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px rgba(23, 22, 34, 0.05);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-navigation a:not(.is-current):is(:hover, :focus-visible) .f5v-navigation__icon {
+    color: var(--soda-accent);
+    transform: translateX(2px) scale(1.06);
+  }
 }
 
 /* Carbon-obsidian structural topbar echoing official ZZZ navbar contrast */
@@ -201,7 +268,26 @@
   padding: 4px 16px;
   font-weight: 800;
   letter-spacing: 0.03em;
-  box-shadow: 2px 2px 0 rgba(var(--soda-accent-rgb), 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    2px 2px 0 rgba(var(--soda-accent-rgb), 0.38);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-topbar .f5v-location strong {
+    animation: soda-route-pill-in var(--soda-motion-route) var(--soda-ease-out);
+  }
+}
+
+@keyframes soda-route-pill-in {
+  from {
+    opacity: 0.72;
+    transform: translate3d(-4px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .f5v-shell .f5v-topbar .f5v-location strong::after {
@@ -255,14 +341,35 @@
 }
 
 .f5v-shell .f5v-topbar .f5v-account-strip > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--soda-font-mono);
-  background: var(--soda-accent);
+  background-color: var(--soda-accent);
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.08) 0 3px,
+    transparent 3px 9px
+  );
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 999px;
-  padding: 4px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 5px 0 5px 5px;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  padding: 4px 13px 4px 10px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    2px 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.f5v-shell .f5v-topbar .f5v-account-strip > b::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e2dcff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
 .f5v-shell .f5v-topbar .release-notes > .explanation__trigger {
@@ -287,9 +394,25 @@
 .f5v-shell .f5v-rail .sponsor-rail {
   padding: 10px;
   border: 1.5px solid rgba(23, 22, 34, 0.16);
+  border-top: 3px solid var(--soda-ink-shell);
   border-radius: 11px;
   background: #ffffff;
+  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.08);
+}
+
+/* ZZZ HDD Terminal status deck at the rail footer — strictly obsidian + Soda indigo-violet */
+.f5v-shell .f5v-rail .f5v-local-status {
+  padding: 9px 11px;
+  border: 1.5px solid rgba(23, 22, 34, 0.14);
+  border-top: 2.5px solid var(--soda-ink-shell);
+  border-radius: 10px;
+  background: #ffffff;
   box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.06);
+}
+
+.f5v-shell .f5v-rail .f5v-local-status > i {
+  background: var(--soda-accent);
+  box-shadow: 0 0 0 2.5px rgba(var(--soda-accent-rgb), 0.18);
 }
 
 @media (min-width: 1021px) and (min-height: 760px) {
@@ -342,7 +465,15 @@
   padding: 3px;
   border: 1.5px solid rgba(20, 18, 32, 0.16);
   border-radius: 8px;
-  transition: border-color var(--soda-motion-fast) var(--soda-ease-out);
+  transition:
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    transform 240ms var(--soda-ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-rail .sponsor-rail__qr:is(:hover, :focus-visible) .sponsor-qr {
+    transform: scale(1.04);
+  }
 }
 
 .f5v-shell .f5v-rail .sponsor-rail__qr:is(:hover, :focus-visible) .sponsor-qr {

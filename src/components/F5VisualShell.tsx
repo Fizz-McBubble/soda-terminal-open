@@ -11,6 +11,8 @@ import { Link } from 'react-router-dom'
 import { allNavigationItems, mobileNavigation, navigationGroups } from '../navigation'
 import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
+import { useSlidingIndicator } from '../motion/useSlidingIndicator'
+import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
 import { SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
@@ -113,6 +115,8 @@ function F5VisualShellContent({
   const shellRef = useRef<HTMLDivElement>(null)
   const pageFrameRef = useRef<HTMLElement>(null)
   const signalRef = useRef<HTMLSpanElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const navIndicatorRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const syncVisibility = () => {
       const state = document.hidden ? 'paused' : 'running'
@@ -145,6 +149,21 @@ function F5VisualShellContent({
     currentPath.startsWith('/development') ||
     currentPath === '/warehouse/discs'
   useDetailsDisclosureMotion({ scope: pageFrameRef })
+  useSlidingIndicator({
+    containerRef: navRef,
+    indicatorRef: navIndicatorRef,
+    activeSelector: 'a[aria-current="page"]',
+    activeKey: currentNavigation?.path ?? currentPath,
+    axis: 'vertical',
+    enabled: !narrowNavigation || sidebarOpen,
+  })
+  useStateTransitionMotion({
+    scope: pageFrameRef,
+    stateKey: currentPath,
+    includeScope: true,
+    enabled: !navigationPending,
+    transition: 'route',
+  })
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches('h1[tabindex="-1"]')) return
@@ -261,7 +280,8 @@ function F5VisualShellContent({
             <X aria-hidden="true" size={20} />
           </button>
         </div>
-        <nav className="f5v-navigation" aria-label="主导航">
+        <nav ref={navRef} className="f5v-navigation" aria-label="主导航">
+          <span ref={navIndicatorRef} className="f5v-nav-indicator" aria-hidden="true" />
           {navigationGroups.flatMap((group) =>
             group.items.map(({ label, path, icon: Icon }) => {
               const current = isPrimaryCurrent(path)
@@ -354,7 +374,7 @@ function F5VisualShellContent({
               ) : null}
               <strong>{currentTitle}</strong>
               {navigationPending ? (
-                <DelayedLoadingFeedback>
+                <DelayedLoadingFeedback delayMs={300}>
                   <small role="status">正在打开页面…</small>
                 </DelayedLoadingFeedback>
               ) : null}

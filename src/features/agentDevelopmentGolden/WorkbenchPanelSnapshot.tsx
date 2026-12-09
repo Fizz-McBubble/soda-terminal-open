@@ -7,6 +7,7 @@ import {
 import { DecisionConditions } from '../../components/DecisionConditions'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
+import { computeTargetBulletMeter } from './targetProgressMeter'
 import './WorkbenchPanelSnapshot.css'
 import { formatDevelopmentEntityText } from '../../application/publicRosterNames'
 
@@ -19,6 +20,13 @@ export function WorkbenchPanelSnapshot({
 }) {
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
+  const targetPresentation = workbenchTargetPresentation(subject)
+  const targetStatKeys = new Set(
+    targetPresentation.main.map((item) => item.key).filter((key): key is string => Boolean(key)),
+  )
+  const targetStatNames = new Set(
+    targetPresentation.main.map((item) => item.name.replace(/（.*?）|\(.*?\)/g, '').trim()),
+  )
   const available = subject.currentPanel.availability === 'available'
   const mainGridRef = useRef<HTMLDListElement>(null)
   const highlightedValues = useMemo(
@@ -49,16 +57,22 @@ export function WorkbenchPanelSnapshot({
       (subject.supportsPotential && subject.comparisonTarget.potential === null)),
   )
   const renderFacts = (items: typeof subject.panelFacts) =>
-    items.map((fact) => (
-      <div
-        className={fact.focus ? 'focus' : undefined}
-        data-motion-value-key={fact.key ?? fact.name}
-        key={fact.key ?? fact.name}
-      >
-        <dt>{fact.name}</dt>
-        <dd>{fact.value}</dd>
-      </div>
-    ))
+    items.map((fact) => {
+      const isFocused =
+        Boolean(fact.focus) ||
+        Boolean(fact.key && targetStatKeys.has(fact.key)) ||
+        targetStatNames.has(fact.name.replace(/（.*?）|\(.*?\)/g, '').trim())
+      return (
+        <div
+          className={isFocused ? 'focus' : undefined}
+          data-motion-value-key={fact.key ?? fact.name}
+          key={fact.key ?? fact.name}
+        >
+          <dt>{fact.name}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      )
+    })
   return (
     <section
       className="panel-snapshot panel-snapshot--menu current-overview__panel"
@@ -226,15 +240,55 @@ function WorkbenchGraduationTargets({
             {subject.graduation.panelDirection}
           </span>
         ) : null}
-        {main.map((fact) => (
-          <span className="panel-graduation-targets__item" key={fact.name}>
-            <small>
-              {fact.name}
-              {fact.semantic?.observation === 'in_combat' ? '（战斗内）' : ''}
-            </small>
-            <b>{displayValue(fact)}</b>
-          </span>
-        ))}
+        {main.map((fact) => {
+          const textValue = displayValue(fact)
+          const meter = computeTargetBulletMeter({
+            targetName: fact.name,
+            targetKey: fact.key,
+            targetValue: textValue,
+            observation: fact.semantic?.observation,
+            panelAvailable: subject.currentPanel.availability === 'available',
+            panelFacts: subject.panelFacts,
+          })
+          return (
+            <span
+              className={`panel-graduation-targets__item${meter ? ' has-meter' : ''}`}
+              data-meter-status={meter?.status}
+              key={fact.name}
+            >
+              <small>
+                {fact.name}
+                {fact.semantic?.observation === 'in_combat' ? '（战斗内）' : ''}
+              </small>
+              <b>{textValue}</b>
+              {meter ? (
+                <span
+                  className="panel-target-meter"
+                  data-meter-status={meter.status}
+                  aria-hidden="true"
+                >
+                  {meter.bandEndPercent !== undefined ? (
+                    <span
+                      className="panel-target-meter__band"
+                      style={{
+                        left: `${meter.targetTickPercent}%`,
+                        width: `${Math.max(4, meter.bandEndPercent - meter.targetTickPercent)}%`,
+                      }}
+                    />
+                  ) : null}
+                  <span
+                    className="panel-target-meter__fill"
+                    style={{ width: `${meter.fillPercent}%` }}
+                  />
+                  <span
+                    className="panel-target-meter__tick"
+                    style={{ left: `${meter.targetTickPercent}%` }}
+                  />
+                </span>
+              ) : null}
+            </span>
+          )
+        })}
       </div>
     </section>
   )

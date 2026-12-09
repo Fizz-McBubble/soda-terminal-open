@@ -162,13 +162,15 @@
   overflow: visible !important;
   contain: none !important;
   border: 1.5px solid rgba(20, 18, 32, 0.13) !important;
+  border-top: 3px solid var(--soda-ink-shell) !important;
   border-radius: 16px !important;
   background: #ffffff !important;
-  box-shadow: 0 4px 18px rgba(20, 18, 32, 0.05) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 18px rgba(20, 18, 32, 0.05) !important;
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    border-color 180ms var(--soda-ease-out),
+    box-shadow 180ms var(--soda-ease-out);
 }
 
 .f5v-shell .scanner-workbench__methods:not(.scanner-workbench__methods--active) {
@@ -219,6 +221,18 @@
   border-radius: 10px;
   background: rgba(var(--soda-accent-rgb), 0.08);
   color: var(--soda-accent);
+  transition:
+    transform 240ms var(--soda-ease-spring),
+    border-color var(--soda-motion-fast) var(--soda-ease-out),
+    background-color var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .scanner-workbench__method:hover .scanner-workbench__guide-mark {
+    border-color: rgba(var(--soda-accent-rgb), 0.48);
+    background: rgba(var(--soda-accent-rgb), 0.13);
+    transform: scale(1.06);
+  }
 }
 
 .f5v-shell .scanner-workbench__guide-mark::after {
@@ -299,10 +313,40 @@
 }
 
 .f5v-shell .scanner-workbench .scanner-method-steps .is-current .scanner-method-steps__number {
+  position: relative;
   border-color: var(--soda-accent) !important;
   background: var(--soda-accent) !important;
   color: #ffffff !important;
   box-shadow: 0 0 0 3px rgba(var(--soda-accent-rgb), 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell
+    .scanner-workbench
+    .scanner-method-steps
+    .is-current
+    .scanner-method-steps__number::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    border: 1.5px solid rgba(var(--soda-accent-rgb), 0.45);
+    pointer-events: none;
+    animation: soda-scanner-step-pulse 2.8s ease-out infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+}
+
+@keyframes soda-scanner-step-pulse {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
 }
 
 /* Keep each preparation step next to its own controls. */
@@ -461,4 +505,32 @@
   border: 1.5px solid rgba(20, 18, 32, 0.14);
   border-radius: 16px;
   background: #ffffff;
+}
+
+/* ZZZ Terminal Cartridge detailing for dual import tools */
+.f5v-shell .scanner-workbench__method,
+.f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
+  background-image:
+    repeating-linear-gradient(-52deg, rgba(23, 22, 34, 0.022) 0 4px, transparent 4px 14px),
+    linear-gradient(180deg, #fbfafe 0%, #ffffff 28%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    3px 3px 0 rgba(23, 22, 34, 0.1),
+    0 8px 22px rgba(20, 18, 32, 0.05) !important;
+}
+
+.f5v-shell .scanner-workbench__guide-mark {
+  border-radius: 7px 0 7px 7px;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  background: var(--soda-ink-shell);
+  color: #dcd5ff;
+  border-color: var(--soda-ink-shell);
+  box-shadow: 2px 2px 0 rgba(var(--soda-accent-rgb), 0.34);
+}
+
+.f5v-shell .scanner-workbench__metric {
+  font-family: var(--soda-font-mono);
+  border-radius: 4px 0 4px 4px !important;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  padding: 2px 11px 2px 8px !important;
 }

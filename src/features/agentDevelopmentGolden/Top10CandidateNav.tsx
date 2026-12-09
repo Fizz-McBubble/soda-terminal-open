@@ -1,5 +1,7 @@
 import { Fragment } from 'react'
 import type { DevelopmentCandidateRankingBasis } from '../../decision/developmentCandidateRanking'
+import { resolveDriveDiscSetByName } from '../../application/agentElementAtmosphere'
+import { VisualEntityImage } from '../../components/VisualEntityImage'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data } from './types'
 import type { CandidateNavigationGroup } from './top10CandidateOrder'
 import { benchmarkLabel, effectiveHitLabel } from './top10Labels'
@@ -27,11 +29,26 @@ export function SetSummary({ text }: { text: string }) {
   return (
     <span className="comparison-set-summary">
       {text.split(/\s+\+\s+/u).map((item, index) => {
-        const parts = /^(.*?)(\s*\d+件)$/u.exec(item)
+        const parts = /^(.*?)(\s*(\d+)件)$/u.exec(item)
+        const setName = (parts?.[1] ?? item).trim()
+        const pieceCount = parts?.[3]
+        const resolvedSet = resolveDriveDiscSetByName(setName)
         return (
           <Fragment key={`${index}:${item}`}>
             {index > 0 ? <span className="comparison-set-delimiter"> + </span> : null}
-            <span className="comparison-set-item">
+            <span className="comparison-set-item" data-piece-count={pieceCount}>
+              {resolvedSet ? (
+                <span className="comparison-set-item__icon" aria-hidden="true">
+                  <VisualEntityImage
+                    entityType="drive_disc_set"
+                    entityId={resolvedSet.entityId}
+                    name={resolvedSet.name}
+                    slotId="drive-disc-set.icon"
+                    consumer="agent-development.workbench"
+                    compactFallback
+                  />
+                </span>
+              ) : null}
               <span className="comparison-set-item__name">{parts?.[1] ?? item}</span>
               {parts ? <span className="comparison-set-item__count">{parts[2]}</span> : null}
             </span>

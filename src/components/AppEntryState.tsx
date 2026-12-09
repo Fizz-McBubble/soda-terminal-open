@@ -33,13 +33,15 @@ export function AppLoadingState({
   title,
   heading,
   compact = false,
+  delayMs,
 }: {
   title: string
   heading?: string
   compact?: boolean
+  delayMs?: number
 }) {
   return (
-    <DelayedLoadingFeedback>
+    <DelayedLoadingFeedback delayMs={delayMs}>
       <section
         className={compact ? 'panel' : 'app-loading-status'}
         role="status"
@@ -160,7 +162,7 @@ export function AppRouteLoading() {
   const atHome = useLocation().pathname === '/'
   return (
     <AppShell>
-      {atHome ? <HomeLoading title="正在打开首页" /> : <AppLoadingState title="正在打开页面" />}
+      {atHome ? <HomeLoading title="正在打开首页" /> : <AppLoadingState title="正在打开页面" delayMs={300} />}
     </AppShell>
   )
 }

@@ -7,7 +7,9 @@ import { Star } from 'lucide-react'
 import { preloadSelectedAgentAvatar } from '../../components/selectedAgentAvatarPreload'
 import { SelectMenu } from '../../components/assets/r6/SelectMenu'
 import { createLatestVisualSelection } from '../../assets/visualEntityImageSource'
+import { useSlidingIndicator } from '../../motion/useSlidingIndicator'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
+import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
@@ -49,6 +51,7 @@ export function AgentDevelopmentOverview({
   browseAccountId,
   openAgent,
   openSavedAgent,
+  onPrepareAgent,
   directoryAgents,
   onToggleFavorite,
   onDeleteAgentPlan,
@@ -56,6 +59,7 @@ export function AgentDevelopmentOverview({
   browseAccountId?: string
   openAgent: (agentId: string) => void
   openSavedAgent?: (agentId: string) => void
+  onPrepareAgent?: (agentId: string) => void
   directoryAgents: AgentSummary[]
   onToggleFavorite?: (agentId: string) => void | Promise<void>
   onDeleteAgentPlan?: (agentId: string) => void
@@ -116,8 +120,18 @@ export function AgentDevelopmentOverview({
     ),
   ).current
   const detailRef = useRef<HTMLElement>(null)
+  const modeGroupRef = useRef<HTMLDivElement>(null)
+  const modeIndicatorRef = useRef<HTMLSpanElement>(null)
+  useSlidingIndicator({
+    containerRef: modeGroupRef,
+    indicatorRef: modeIndicatorRef,
+    activeSelector: 'button[aria-pressed="true"]',
+    activeKey: filter,
+    axis: 'horizontal',
+  })
 
   const selectAgentDetail = async (agentId: string) => {
+    onPrepareAgent?.(agentId)
     if (agentId === selectedAgentId) return
     await detailSelection(
       {
@@ -187,7 +201,13 @@ export function AgentDevelopmentOverview({
                 onChange={(event) => setQuery(event.target.value)}
               />
             </label>
-            <div className="catalog-tools__modes" role="group" aria-label="角色范围">
+            <div
+              ref={modeGroupRef}
+              className="catalog-tools__modes"
+              role="group"
+              aria-label="角色范围"
+            >
+              <span ref={modeIndicatorRef} className="soda-segment-indicator" aria-hidden="true" />
               <button
                 type="button"
                 aria-pressed={filter === 'recommendations'}
@@ -337,7 +357,12 @@ export function AgentDevelopmentOverview({
           </ul>
         </section>
         {selectedAgent && selectedProgress ? (
-          <aside ref={detailRef} className="next-panel" aria-live="polite">
+          <aside
+            ref={detailRef}
+            className="next-panel"
+            data-agent-element={resolveAgentElement(selectedAgent.agentId, selectedAgent.name)}
+            aria-live="polite"
+          >
             {selectedAgent.plan && onDeleteAgentPlan ? (
               <button
                 className="delete-agent-plan"
