@@ -223,10 +223,33 @@ export function Workbench({
             />
           </div>
           {selectedBuild && (
-            <p className="workbench-team-guidance__build">
-              <strong>{[selectedBuild.team, ...selectedBuild.engines].join(' · ')}</strong>
-              {selectedBuild.note && <span>{selectedBuild.note}</span>}
-            </p>
+            <div className="workbench-team-guidance__build">
+              <p>
+                <strong>{[selectedBuild.team, ...selectedBuild.engines].join(' · ')}</strong>
+                {selectedBuild.note && <span>{selectedBuild.note}</span>}
+              </p>
+              {onOpenRecommendedTeam && selectedBuild.selectableDirectionId ? (
+                <button
+                  className="warehouse-action warehouse-action--primary button primary"
+                  type="button"
+                  disabled={openingTeam !== null}
+                  onClick={() =>
+                    void openTeam(
+                      selectedBuild.id,
+                      selectedBuild.memberIds,
+                      selectedBuild.selectableDirectionId,
+                    )
+                  }
+                >
+                  {openingTeam === selectedBuild.id ? '正在读取队伍…' : '按此方向搭配'}
+                </button>
+              ) : (
+                <small>满足适用条件后可搭配。</small>
+              )}
+              {teamFeedback?.label === selectedBuild.id && (
+                <small role="status">{teamFeedback.message}</small>
+              )}
+            </div>
           )}
           {recommendedTeams.length > 0 && (
             <details className="workbench-team-guidance">
@@ -305,39 +328,7 @@ export function Workbench({
         </section>
       </div>
 
-      {selectedBuild ? (
-        <section
-          className="disc-section disc-section--workbench"
-          aria-labelledby="workbench-discs-title"
-        >
-          <header className="disc-workbench-header">
-            <div className="disc-workbench-title">
-              <h3 id="workbench-discs-title">
-                驱动盘 <span>· {selectedBuild.title}</span>
-              </h3>
-            </div>
-            {onOpenRecommendedTeam && selectedBuild.selectableDirectionId ? (
-              <button
-                className="warehouse-action warehouse-action--primary button primary"
-                type="button"
-                disabled={openingTeam !== null}
-                onClick={() =>
-                  void openTeam(
-                    selectedBuild.id,
-                    selectedBuild.memberIds,
-                    selectedBuild.selectableDirectionId,
-                  )
-                }
-              >
-                {openingTeam === selectedBuild.id ? '正在读取队伍…' : '按此方向搭配'}
-              </button>
-            ) : (
-              <span>满足阵容与装备条件后可搭配。</span>
-            )}
-          </header>
-          {teamFeedback?.label === selectedBuild.id && <p role="status">{teamFeedback.message}</p>}
-        </section>
-      ) : (
+      {!selectedBuild && (
         <DecisionLoadoutSection
           subject={subject}
           scenario={scenario}

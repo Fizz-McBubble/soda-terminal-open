@@ -5,6 +5,7 @@ import { PlayerConfirmableBangbooSelector } from './PlayerConfirmableBangbooSele
 export function TeamPlanRecoveryStatus({
   readOnly,
   fitStatus,
+  fitFailure,
   canRecoverTargetFit,
   targetCandidateId,
   bangbooUnavailable,
@@ -16,6 +17,7 @@ export function TeamPlanRecoveryStatus({
 }: {
   readOnly: boolean
   fitStatus: 'idle' | 'running' | 'error'
+  fitFailure?: string | null
   canRecoverTargetFit: boolean
   targetCandidateId: string | null
   bangbooUnavailable: boolean
@@ -46,7 +48,7 @@ export function TeamPlanRecoveryStatus({
         {readOnly
           ? '请返回队伍建议，重新选择这支队伍。'
           : fitStatus === 'error'
-            ? '配装生成失败，请重试。'
+            ? (fitFailure ?? '配装生成失败，请重试。')
             : canRecoverTargetFit
               ? '正在恢复这支队伍的配装，请稍候。'
               : !targetCandidateId

@@ -1,5 +1,7 @@
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
 import { getAgentName } from '../application/publicRosterNames'
+import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
+import { candidateLoadoutMatchesSetPlan } from '../optimizer/candidateWarehouseAlternativeRanking'
 import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
 import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
 import {
@@ -56,7 +58,7 @@ export function teamPlanBuildDirections(
         (pair && !reviewedRatingMatchesSetPlan(pair, match.setPlan)) ||
         engines.some(([id, engineId]) => referenceEngines?.[id] !== engineId)
       if (pair && !different && !direction.requiresExplicitSelection) return []
-      const directionId = different ? explicitGuideTeamDiscPrefix + direction.id : direction.id
+      const directionId = explicitGuideTeamDiscPrefix + direction.id
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
       if (constraint?.reviewedTeamDirectionId !== directionId) return []
       return [
@@ -90,4 +92,27 @@ export function teamPlanBuildDirections(
         : []
     return [...rated, ...guides]
   })
+}
+
+export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryResult) {
+  const selection = fit.developmentTeamDirection
+  if (!selection) return null
+  const sourceId = selection.directionId.startsWith(explicitGuideTeamDiscPrefix)
+    ? selection.directionId.slice(explicitGuideTeamDiscPrefix.length)
+    : selection.directionId
+  const source = reviewedTeamDiscDirections.find(
+    (entry) => entry.id === sourceId && entry.agentId === selection.agentId,
+  )
+  if (!source) return null
+  const loadout = fit.warehousePlan.loadouts.find((entry) => entry.agentId === selection.agentId)
+  if (
+    candidateLoadoutMatchesSetPlan(loadout, source.setPlan) &&
+    Object.entries(source.mainStats ?? {}).every(([slot, stats]) =>
+      loadout?.discs.some(
+        ({ disc }) => disc.slot === Number(slot) && stats.includes(disc.mainStat),
+      ),
+    )
+  )
+    return null
+  return `${getAgentName(selection.agentId)}暂无符合所选套装与主词条的六张盘，请切换配装或补充对应驱动盘。`
 }

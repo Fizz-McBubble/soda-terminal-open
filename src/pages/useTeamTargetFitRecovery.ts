@@ -3,6 +3,7 @@ import type { TargetTeamWarehouseFitQueryResult } from '../application/calculati
 import type { useTargetTeamWarehouseFitCalculation } from '../application/accountDecisionWorldHooks'
 import { currentTeamAnalysisSession, setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { standardReferenceContinuation32 } from './standardReferenceContinuation32'
+import { playerErrorMessage } from '../application/playerErrorMessage'
 
 export function useTeamTargetFitRecovery({
   analysisRunId,
@@ -17,6 +18,7 @@ export function useTeamTargetFitRecovery({
   targetFitRequestGenerationRef,
   setTargetFitState,
   setFitStatus,
+  setFitFailure,
 }: {
   analysisRunId?: string
   calculateTargetTeamWarehouseFit: ReturnType<typeof useTargetTeamWarehouseFitCalculation>
@@ -35,6 +37,7 @@ export function useTeamTargetFitRecovery({
     }>
   >
   setFitStatus: Dispatch<SetStateAction<'idle' | 'running' | 'error'>>
+  setFitFailure: Dispatch<SetStateAction<string | null>>
 }) {
   useEffect(() => {
     if (!canRecoverTargetFit || !analysisRunId || !targetCandidateId) return
@@ -51,6 +54,7 @@ export function useTeamTargetFitRecovery({
       )
         return
       setFitStatus('running')
+      setFitFailure(null)
       void calculateTargetTeamWarehouseFit(
         analysisRunId,
         targetCandidateId,
@@ -86,13 +90,15 @@ export function useTeamTargetFitRecovery({
           setTargetFitState({ runId: analysisRunId, fit })
           setFitStatus('idle')
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (
             active &&
             !controller.signal.aborted &&
             generation === targetFitRequestGenerationRef.current
-          )
+          ) {
+            setFitFailure(playerErrorMessage(error, '配装生成失败，请重试。'))
             setFitStatus('error')
+          }
         })
     })
     return () => {
@@ -113,5 +119,6 @@ export function useTeamTargetFitRecovery({
     targetFitRequestGenerationRef,
     setTargetFitState,
     setFitStatus,
+    setFitFailure,
   ])
 }

@@ -11,7 +11,10 @@ import {
 } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { TeamPlanBuildSelector } from "./TeamPlanHeader";
-import { teamPlanBuildDirections } from "./teamPlanBuildDirections";
+import {
+  teamPlanBuildDirectionFailure,
+  teamPlanBuildDirections,
+} from "./teamPlanBuildDirections";
 import { getAgentName } from "../application/publicRosterNames";
 import { TeamDecisionAuthorityDetail } from "./TeamDecisionAuthorityDetail";
 import { InvalidPlan } from "./InvalidPlan";
@@ -38,6 +41,7 @@ import { planningScenarioSelection32 } from "../application/publicPlanningScenar
 import type { TeamPlanProps } from "./teamPlanProps";
 import { teamRatingLabelTitle } from "./teamRatingPresentation";
 import { standardReferenceContinuation32 } from "./standardReferenceContinuation32";
+import { playerErrorMessage } from "../application/playerErrorMessage";
 
 export function TeamPlan({
   warehouse,
@@ -157,6 +161,7 @@ export function TeamPlan({
   const [fitStatus, setFitStatus] = useState<"idle" | "running" | "error">(
     "idle",
   );
+  const [fitFailure, setFitFailure] = useState<string | null>(null);
   const [recoveryAttempt, setRecoveryAttempt] = useState(0);
   const [switchingAlternativeId, setSwitchingAlternativeId] = useState<
     string | null
@@ -204,11 +209,15 @@ export function TeamPlan({
         ? retainedTargetTeamFit
         : undefined;
   const fitDirection = fitForCandidate?.developmentTeamDirection;
-  const currentTargetTeamFit =
+  const selectedFit =
     fitDirection?.agentId === developmentTeamDirection?.agentId &&
     fitDirection?.directionId === developmentTeamDirection?.directionId
       ? fitForCandidate
       : undefined;
+  const directionFailure = selectedFit
+    ? teamPlanBuildDirectionFailure(selectedFit)
+    : null;
+  const currentTargetTeamFit = directionFailure ? undefined : selectedFit;
   const scenarioSelection =
     currentTargetTeamFit?.scenarioSelection ??
     planningScenarioSelection32("normalized-comparison");
@@ -242,6 +251,7 @@ export function TeamPlan({
   const canRecoverTargetFit =
     Boolean(team && analysisRunId && targetCandidateId) &&
     !currentTargetTeamFit &&
+    !directionFailure &&
     !readOnly &&
     !needsBangbooChoice &&
     !bangbooUnavailable;
@@ -260,6 +270,7 @@ export function TeamPlan({
       if (activeTargetFitRouteIdentity.current !== targetFitRouteIdentity)
         return;
       setFitStatus("idle");
+      setFitFailure(null);
       setEquipmentParametersRequireRefresh(false);
       setSwitchingAlternativeId(null);
       setAlternativeError(null);
@@ -286,6 +297,7 @@ export function TeamPlan({
     targetFitRequestGenerationRef: targetFitRequestGeneration,
     setTargetFitState,
     setFitStatus,
+    setFitFailure,
   });
   const selectAlternative = useTeamAlternativeSelection({
     accountId: warehouse.accountId,
@@ -393,6 +405,7 @@ export function TeamPlan({
     const isCurrentPage = capturePageScope();
     const requestGeneration = ++targetFitRequestGeneration.current;
     setFitStatus("running");
+    setFitFailure(null);
     try {
       const fit = await calculationClient.calculateTargetTeamWarehouseFit({
         contractVersion: calculationQueryContractVersion,
@@ -422,7 +435,7 @@ export function TeamPlan({
       finishUsage(fit.status === "ready" ? "success" : "incomplete");
       setTargetTeamFit(fit);
       setFitStatus("idle");
-    } catch {
+    } catch (error) {
       if (
         !isCurrentPage() ||
         requestGeneration !== targetFitRequestGeneration.current
@@ -431,6 +444,7 @@ export function TeamPlan({
         return;
       }
       finishUsage("failure");
+      setFitFailure(playerErrorMessage(error, "配装生成失败，请重试。"));
       setFitStatus("error");
     } finally {
       explicitFitPending.current = false;
@@ -501,8 +515,9 @@ export function TeamPlan({
         />
         <TeamPlanRecoveryStatus
           readOnly={readOnly}
-          fitStatus={fitStatus}
-          canRecoverTargetFit={canRecoverTargetFit}
+          fitStatus={directionFailure ? "error" : fitStatus}
+          fitFailure={directionFailure ?? fitFailure}
+          canRecoverTargetFit={canRecoverTargetFit || Boolean(directionFailure)}
           targetCandidateId={targetCandidateId}
           bangbooUnavailable={bangbooUnavailable}
           needsBangbooChoice={needsBangbooChoice}
@@ -512,6 +527,8 @@ export function TeamPlan({
             void confirmPlayerBangbooAndCalculate(selection)
           }
           onRetry={() => {
+            if (directionFailure)
+              setTargetFitState({ runId: analysisRunId, fit: undefined });
             setFitStatus("idle");
             setRecoveryAttempt((current) => current + 1);
           }}

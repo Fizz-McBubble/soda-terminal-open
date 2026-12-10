@@ -109,10 +109,28 @@
 }
 
 .workbench-team-guidance__build {
-  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
   color: var(--soda-text-3);
   font-size: var(--soda-type-meta);
   line-height: 1.6;
+}
+
+.workbench-team-guidance__build p {
+  flex: 1 1 26rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.workbench-team-guidance__build button {
+  flex: none;
+}
+
+.workbench-team-guidance__build [role='status'] {
+  flex-basis: 100%;
 }
 
 .workbench-team-guidance__build strong {
