@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 
 const workflow = ".github/workflows/ci.yml";
 const runtimePrefix = "Validated runtime ";
+const runtimeIdentity = /^(?:[a-zA-Z0-9._-]+\/){4}[a-zA-Z0-9._-]+$/u;
 const checks = new Map([
   [
     "preflight",
@@ -24,10 +25,12 @@ export function selectReusablePublicRun({
   repository,
   commit,
   runId,
+  jobName,
   runtime,
   readJobs,
 }) {
-  if (!runtime) return Promise.resolve(null);
+  if (!checks.has(jobName) || !runtimeIdentity.test(runtime ?? ""))
+    return Promise.resolve(null);
   return findCompletedRun();
 
   async function findCompletedRun() {
@@ -55,6 +58,15 @@ export function selectReusablePublicRun({
       if (
         jobs.every((job) => {
           const expected = checks.get(job.name);
+          const markers =
+            job.steps?.filter((step) => step.name.startsWith(runtimePrefix)) ??
+            [];
+          const identity =
+            markers.length === 1 &&
+            markers[0].status === "completed" &&
+            markers[0].conclusion === "success"
+              ? markers[0].name.slice(runtimePrefix.length)
+              : "";
           return (
             expected &&
             job.head_sha === commit &&
@@ -62,7 +74,9 @@ export function selectReusablePublicRun({
             job.run_attempt === run.run_attempt &&
             job.status === "completed" &&
             job.conclusion === "success" &&
-            [...expected, runtimePrefix + runtime].every((name) =>
+            runtimeIdentity.test(identity) &&
+            (job.name !== jobName || identity === runtime) &&
+            expected.every((name) =>
               job.steps?.some(
                 (step) =>
                   step.name === name &&
@@ -94,7 +108,7 @@ export function publicCiRuntime(env = process.env, version = process.version) {
     : "";
 }
 
-async function priorProof(env) {
+async function priorProof(env, jobName) {
   const repository = env.GITHUB_REPOSITORY;
   const commit = env.GITHUB_SHA;
   const runId = Number(env.GITHUB_RUN_ID);
@@ -138,6 +152,7 @@ async function priorProof(env) {
     repository,
     commit,
     runId,
+    jobName,
     runtime,
     async readJobs(id, attempt) {
       const { jobs } = await read(
@@ -148,7 +163,7 @@ async function priorProof(env) {
   });
 }
 
-async function main(mode, env) {
+async function main(mode, env, jobName) {
   if (mode === "--runtime") {
     appendFileSync(
       env.GITHUB_OUTPUT,
@@ -159,7 +174,7 @@ async function main(mode, env) {
   if (mode !== "--reuse") throw new Error("Use --runtime or --reuse");
   let accepted;
   try {
-    accepted = await priorProof(env);
+    accepted = await priorProof(env, jobName);
   } catch {
     // Reuse is optional. Continue with the original checks if provenance cannot be resolved.
     console.log("Retained public CI proof unavailable. Running public checks.");
@@ -179,4 +194,4 @@ if (
   process.argv[1] &&
   pathToFileURL(resolve(process.argv[1])).href === import.meta.url
 )
-  await main(process.argv[2], process.env);
+  await main(process.argv[2], process.env, process.argv[3]);

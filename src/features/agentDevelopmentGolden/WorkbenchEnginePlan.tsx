@@ -6,8 +6,10 @@ import './WorkbenchEnginePlan.css'
 
 export function WorkbenchEnginePlan({
   subject,
+  conditional,
 }: {
   subject: Pick<GoldenWorkbenchData, 'agentId' | 'engine' | 'graduation'>
+  conditional?: { engine?: { entityId: string; name: string } }
 }) {
   const { current, visibleRecommendations, advice } = workbenchEnginePresentation(subject)
   const explanationKey = `${subject.agentId}:${current.id}:${current.level}:${current.refinement}`
@@ -28,26 +30,28 @@ export function WorkbenchEnginePlan({
     <section className="current-engine-plan" aria-label="当前音擎与推荐">
       <header className="current-engine-plan__heading">
         <small>当前音擎</small>
-        <div>
-          <small>推荐音擎</small>
-          {advice.length ? (
-            <ExplanationPopover
-              key={explanationKey}
-              className="current-engine-plan__notes"
-              label="选择说明"
-              title="音擎选择说明"
-            >
-              {advice.map((group) => (
-                <section className="engine-choice-note" key={group.engineId}>
-                  <strong>{group.name}</strong>
-                  {group.lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </section>
-              ))}
-            </ExplanationPopover>
-          ) : null}
-        </div>
+        {(!conditional || conditional.engine) && (
+          <div>
+            <small>{conditional ? '此配装音擎' : '推荐音擎'}</small>
+            {!conditional && advice.length ? (
+              <ExplanationPopover
+                key={explanationKey}
+                className="current-engine-plan__notes"
+                label="选择说明"
+                title="音擎选择说明"
+              >
+                {advice.map((group) => (
+                  <section className="engine-choice-note" key={group.engineId}>
+                    <strong>{group.name}</strong>
+                    {group.lines.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </section>
+                ))}
+              </ExplanationPopover>
+            ) : null}
+          </div>
+        )}
       </header>
       <div className="current-engine-plan__strip">
         <div className="current-engine-plan__actual">
@@ -57,15 +61,28 @@ export function WorkbenchEnginePlan({
             {current.parameters}
           </small>
         </div>
-        <ol className="current-engine-plan__options" aria-label="推荐音擎">
-          {visibleRecommendations.map((engine) => (
-            <li key={engine.visual?.entityId ?? `${engine.tier}:${engine.name}`}>
-              {icon(engine.visual)}
-              <small>{engine.isCurrent ? `当前 · ${engine.tierLabel}` : engine.tierLabel}</small>
-              <b title={engine.name}>{engine.name}</b>
+        {conditional?.engine ? (
+          <ol className="current-engine-plan__options" aria-label="此配装音擎">
+            <li>
+              {icon(conditional.engine)}
+              <b title={conditional.engine.name}>{conditional.engine.name}</b>
             </li>
-          ))}
-        </ol>
+          </ol>
+        ) : (
+          !conditional && (
+            <ol className="current-engine-plan__options" aria-label="推荐音擎">
+              {visibleRecommendations.map((engine) => (
+                <li key={engine.visual?.entityId ?? `${engine.tier}:${engine.name}`}>
+                  {icon(engine.visual)}
+                  <small>
+                    {engine.isCurrent ? `当前 · ${engine.tierLabel}` : engine.tierLabel}
+                  </small>
+                  <b title={engine.name}>{engine.name}</b>
+                </li>
+              ))}
+            </ol>
+          )
+        )}
       </div>
     </section>
   )

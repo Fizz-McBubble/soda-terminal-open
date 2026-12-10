@@ -68,7 +68,7 @@ export function Workbench({
     buildSelection?.scope === buildScope
       ? buildDirections.find((direction) => direction.id === buildSelection.id)
       : undefined
-  const recommendedTeams = subject.graduation.teams.slice(0, 3)
+  const recommendedTeams = selectedBuild ? [] : subject.graduation.teams.slice(0, 3)
   const buildGuideRef = useRef<HTMLElement>(null)
   useStateTransitionMotion({
     scope: buildGuideRef,
@@ -153,11 +153,16 @@ export function Workbench({
           subject={subject}
           onEditCurrent={onEditCurrent}
           currentUpdate={currentUpdate}
-          comparisonConditions={workbenchComparisonConditions}
+          comparisonConditions={selectedBuild ? undefined : workbenchComparisonConditions}
           conditionalTarget={selectedBuild}
         />
 
-        <section ref={buildGuideRef} className="loadout-recommendations" aria-label="配装建议">
+        <section
+          ref={buildGuideRef}
+          className="loadout-recommendations"
+          data-conditional-build={selectedBuild ? '' : undefined}
+          aria-label="配装建议"
+        >
           {scenario === 'incomplete' && (
             <div className="scenario-note" role="status">
               <b>还没有可靠的培养目标</b>
@@ -179,6 +184,7 @@ export function Workbench({
                       type="button"
                       aria-pressed={!selectedBuild}
                       aria-controls={buildGuideId}
+                      disabled={openingTeam !== null}
                       onClick={() => {
                         if (selectedBuild) setBuildSelection({ scope: buildScope, id: null })
                       }}
@@ -191,6 +197,7 @@ export function Workbench({
                         key={direction.id}
                         aria-pressed={selectedBuild?.id === direction.id}
                         aria-controls={buildGuideId}
+                        disabled={openingTeam !== null}
                         onClick={() => setBuildSelection({ scope: buildScope, id: direction.id })}
                       >
                         {direction.title}
@@ -216,29 +223,10 @@ export function Workbench({
             />
           </div>
           {selectedBuild && (
-            <div className="workbench-team-guidance__body workbench-team-guidance__build">
+            <p className="workbench-team-guidance__build">
               <strong>{[selectedBuild.team, ...selectedBuild.engines].join(' · ')}</strong>
-              <p>{selectedBuild.note}</p>
-              {onOpenRecommendedTeam && selectedBuild.selectableDirectionId ? (
-                <button
-                  className="workbench-team-guidance__action"
-                  type="button"
-                  disabled={openingTeam !== null}
-                  onClick={() =>
-                    void openTeam(
-                      selectedBuild.id,
-                      selectedBuild.memberIds,
-                      selectedBuild.selectableDirectionId,
-                    )
-                  }
-                >
-                  {openingTeam === selectedBuild.id ? '正在读取队伍…' : '查看队伍配装'}
-                </button>
-              ) : null}
-              {teamFeedback?.label === selectedBuild.id ? (
-                <p role="status">{teamFeedback.message}</p>
-              ) : null}
-            </div>
+              {selectedBuild.note && <span>{selectedBuild.note}</span>}
+            </p>
           )}
           {recommendedTeams.length > 0 && (
             <details className="workbench-team-guidance">
@@ -317,15 +305,49 @@ export function Workbench({
         </section>
       </div>
 
-      <DecisionLoadoutSection
-        subject={subject}
-        scenario={scenario}
-        toTop10={toTop10}
-        onContinueOptimization={onContinueOptimization}
-        onSavePlan={onSavePlan}
-        onAnalyzeWarehouse={onAnalyzeWarehouse}
+      {selectedBuild ? (
+        <section
+          className="disc-section disc-section--workbench"
+          aria-labelledby="workbench-discs-title"
+        >
+          <header className="disc-workbench-header">
+            <div className="disc-workbench-title">
+              <h3 id="workbench-discs-title">
+                驱动盘 <span>· {selectedBuild.title}</span>
+              </h3>
+            </div>
+            {onOpenRecommendedTeam && selectedBuild.selectableDirectionId ? (
+              <button
+                className="warehouse-action warehouse-action--primary button primary"
+                type="button"
+                disabled={openingTeam !== null}
+                onClick={() =>
+                  void openTeam(
+                    selectedBuild.id,
+                    selectedBuild.memberIds,
+                    selectedBuild.selectableDirectionId,
+                  )
+                }
+              >
+                {openingTeam === selectedBuild.id ? '正在读取队伍…' : '按此方向搭配'}
+              </button>
+            ) : (
+              <span>满足阵容与装备条件后可搭配。</span>
+            )}
+          </header>
+          {teamFeedback?.label === selectedBuild.id && <p role="status">{teamFeedback.message}</p>}
+        </section>
+      ) : (
+        <DecisionLoadoutSection
+          subject={subject}
+          scenario={scenario}
+          toTop10={toTop10}
+          onContinueOptimization={onContinueOptimization}
+          onSavePlan={onSavePlan}
+          onAnalyzeWarehouse={onAnalyzeWarehouse}
           onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
-      />
+        />
+      )}
     </section>
   )
 }

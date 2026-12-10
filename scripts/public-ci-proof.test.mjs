@@ -52,6 +52,7 @@ const accept = (runs, list, options) =>
     repository,
     commit,
     runId: 11,
+    jobName: "preflight",
     runtime,
     async readJobs(id, attempt) {
       assert.deepEqual([id, attempt], [10, 2]);
@@ -76,7 +77,7 @@ test("does not reuse runs from a fork, PR, different SHA or workflow or current 
     assert.equal(await accept([{ ...trusted, ...changes }], jobs), null);
 });
 
-test("requires each check and its exact hosted runtime on the same completed attempt", async () => {
+test("requires all original checks and matching runtime for the job being reused", async () => {
   for (const list of [
     jobs.slice(1),
     [jobs[0], ...jobs.slice(0, 4)],
@@ -104,5 +105,46 @@ test("requires each check and its exact hosted runtime on the same completed att
       "v22.23.5",
     ),
     runtime,
+  );
+});
+
+test("a mixed runner rollout invalidates only the jobs whose own runtime changed", async () => {
+  const updatedRuntime = runtime.replace("20261203.1", "20261207.1");
+  const mixed = jobs.map((job) =>
+    job.name === "tests (2/3)"
+      ? {
+          ...job,
+          steps: job.steps.map((step) => ({
+            ...step,
+            name: step.name.replace(runtime, updatedRuntime),
+          })),
+        }
+      : job,
+  );
+  assert.deepEqual(await accept([trusted], mixed, { jobName: "preflight" }), {
+    id: 10,
+    attempt: 2,
+  });
+  assert.deepEqual(await accept([trusted], mixed, { jobName: "verify" }), {
+    id: 10,
+    attempt: 2,
+  });
+  assert.equal(
+    await accept([trusted], mixed, { jobName: "tests (2/3)" }),
+    null,
+  );
+  assert.deepEqual(
+    await accept([trusted], mixed, {
+      jobName: "tests (2/3)",
+      runtime: updatedRuntime,
+    }),
+    {
+      id: 10,
+      attempt: 2,
+    },
+  );
+  assert.equal(
+    await accept([trusted], mixed, { jobName: "tests (4/3)" }),
+    null,
   );
 });

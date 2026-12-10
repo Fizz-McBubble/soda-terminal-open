@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261210-conditional-build-matching',
+    date: '2026-12-10',
+    title: '条件配装与仓库搭配对齐',
+    scope: '代理人养成、队伍配装',
+    changes: [
+      '穿透等条件配装会按所选阵容和套装去搭配，六张驱动盘、比较与保存均沿该队伍方案。',
+      '套装和适用条件更紧凑，条件配装音擎与当前音擎分开显示。',
+    ],
+  },
+  {
     id: '20261210-build-direction-layout',
     date: '2026-12-10',
     title: '配装方向切换和页面布局优化',

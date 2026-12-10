@@ -218,6 +218,7 @@ export type GoldenWorkbenchData = {
         sets: GoldenWorkbenchData['graduation']['discs']['sets']
         mainStats: GoldenWorkbenchData['graduation']['discs']['mainStats']
         engines: readonly string[]
+        ownEngine?: { entityId: string; name: string }
         target: string
         note: string
         memberIds: readonly [string, string, string]

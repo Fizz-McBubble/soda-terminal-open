@@ -109,8 +109,27 @@
 }
 
 .workbench-team-guidance__build {
-  margin-top: 8px;
-  max-inline-size: 78ch;
+  margin: 8px 0 0;
+  color: var(--soda-text-3);
+  font-size: var(--soda-type-meta);
+  line-height: 1.6;
+}
+
+.workbench-team-guidance__build strong {
+  margin-inline-end: 10px;
+  color: var(--soda-text);
+}
+
+@container disc-workspace (min-width: 620px) {
+  [data-conditional-build] .disc-guide__primary-group {
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+  }
+
+  [data-conditional-build] .disc-guide__group-condition {
+    grid-column: 1 / -1;
+  }
 }
 
 .workbench-team-guidance__body strong {

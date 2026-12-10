@@ -20,6 +20,7 @@ export function WorkbenchPanelSnapshot({
   comparisonConditions?: ReactNode
   conditionalTarget?: { title: string; target: string }
 }) {
+  const showPanel = !conditionalTarget || subject.discSource === '当前已装备'
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
   const targetPresentation = workbenchTargetPresentation(subject)
@@ -81,60 +82,64 @@ export function WorkbenchPanelSnapshot({
   return (
     <section
       className="panel-snapshot panel-snapshot--menu current-overview__panel"
-      aria-labelledby="panel-snapshot-title"
+      aria-labelledby={showPanel ? 'panel-snapshot-title' : 'panel-target-title'}
       tabIndex={0}
       aria-busy={refreshState === 'updating'}
     >
-      <header className="panel-snapshot__heading">
-        <div>
-          <h2 id="panel-snapshot-title">
-            {subject.mode === 'saved' || subject.discSource === '当前方案'
-              ? '方案面板'
-              : subject.discSource === '仓库候选'
-                ? '配装预览面板'
-                : '当前面板'}
-          </h2>
-        </div>
-        <ExplanationPopover
-          key={contextKey}
-          className="panel-snapshot__complete"
-          label="完整属性"
-          title="完整属性"
-          closeLabel="关闭完整属性"
-          disabled={!available}
-        >
-          <dl className="panel-snapshot__full-grid">{renderFacts(facts.full)}</dl>
-        </ExplanationPopover>
-      </header>
-      <div className="panel-snapshot__body">
-        <dl className="stat-grid panel-snapshot__main-grid" ref={mainGridRef}>
-          {renderFacts(facts.main)}
-        </dl>
-        <div className="panel-snapshot__status-slot">
-          {refreshState ? (
-            <span
-              className="panel-snapshot__refresh-status"
-              role={refreshState === 'failed' ? 'alert' : 'status'}
+      {showPanel && (
+        <>
+          <header className="panel-snapshot__heading">
+            <div>
+              <h2 id="panel-snapshot-title">
+                {subject.mode === 'saved' || subject.discSource === '当前方案'
+                  ? '方案面板'
+                  : subject.discSource === '仓库候选'
+                    ? '配装预览面板'
+                    : '当前面板'}
+              </h2>
+            </div>
+            <ExplanationPopover
+              key={contextKey}
+              className="panel-snapshot__complete"
+              label="完整属性"
+              title="完整属性"
+              closeLabel="关闭完整属性"
+              disabled={!available}
             >
-              {refreshState === 'failed'
-                ? available
-                  ? '当前面板未更新，已保留上次结果，可重试。'
-                  : '当前面板暂未更新，可重试。'
-                : subject.currentPanel.summary}
-            </span>
-          ) : !available ? (
-            <span className="panel-snapshot__unavailable" title={subject.currentPanel.summary}>
-              {subject.currentPanel.summary ===
-              '关联完整6张驱动盘后可查看面板；上方等级、技能和音擎仍为当前记录。'
-                ? '关联完整6张驱动盘后可查看面板。'
-                : subject.currentPanel.summary}
-            </span>
-          ) : usesInheritedConditions &&
-            (subject.mode === 'saved' || subject.discSource === '当前方案') ? (
-            <small className="panel-snapshot__context">未记录条件按当前状态预览</small>
-          ) : null}
-        </div>
-      </div>
+              <dl className="panel-snapshot__full-grid">{renderFacts(facts.full)}</dl>
+            </ExplanationPopover>
+          </header>
+          <div className="panel-snapshot__body">
+            <dl className="stat-grid panel-snapshot__main-grid" ref={mainGridRef}>
+              {renderFacts(facts.main)}
+            </dl>
+            <div className="panel-snapshot__status-slot">
+              {refreshState ? (
+                <span
+                  className="panel-snapshot__refresh-status"
+                  role={refreshState === 'failed' ? 'alert' : 'status'}
+                >
+                  {refreshState === 'failed'
+                    ? available
+                      ? '当前面板未更新，已保留上次结果，可重试。'
+                      : '当前面板暂未更新，可重试。'
+                    : subject.currentPanel.summary}
+                </span>
+              ) : !available ? (
+                <span className="panel-snapshot__unavailable" title={subject.currentPanel.summary}>
+                  {subject.currentPanel.summary ===
+                  '关联完整6张驱动盘后可查看面板；上方等级、技能和音擎仍为当前记录。'
+                    ? '关联完整6张驱动盘后可查看面板。'
+                    : subject.currentPanel.summary}
+                </span>
+              ) : usesInheritedConditions &&
+                (subject.mode === 'saved' || subject.discSource === '当前方案') ? (
+                <small className="panel-snapshot__context">未记录条件按当前状态预览</small>
+              ) : null}
+            </div>
+          </div>
+        </>
+      )}
       {conditionalTarget ? (
         <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
           <header className="panel-graduation-targets__heading">

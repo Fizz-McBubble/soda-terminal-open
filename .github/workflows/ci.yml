@@ -11,8 +11,6 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    outputs:
-      retained-run: ${{ steps.reuse.outputs.run-id }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24 action runtime
         with:
@@ -28,7 +26,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/public-ci-proof.mjs --reuse
+        run: node scripts/public-ci-proof.mjs --reuse preflight
       - name: Install check dependencies
         if: steps.reuse.outputs.run-id == ''
         run: |
@@ -49,7 +47,6 @@ jobs:
 
   tests:
     needs: preflight
-    if: needs.preflight.outputs.retained-run == ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -66,11 +63,21 @@ jobs:
           package-manager-cache: false
       - id: runtime
         run: node scripts/public-ci-proof.mjs --runtime
+      - name: Check prior successful run
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/public-ci-proof.mjs --reuse "tests (${{ matrix.shard }})"
       - run: corepack enable
+        if: steps.reuse.outputs.run-id == ''
       - run: pnpm install --frozen-lockfile
+        if: steps.reuse.outputs.run-id == ''
       - name: Run Vitest shard
+        if: steps.reuse.outputs.run-id == ''
         run: node scripts/test-community.mjs --vitest-shard ${{ matrix.shard }}
       - name: Validated runtime ${{ steps.runtime.outputs.identity }}
+        if: steps.reuse.outputs.run-id == ''
         run: 'true'
 
   verify:
@@ -82,36 +89,30 @@ jobs:
         env:
           PREFLIGHT_RESULT: ${{ needs.preflight.result }}
           TEST_RESULT: ${{ needs.tests.result }}
-          RETAINED_RUN: ${{ needs.preflight.outputs.retained-run }}
         run: |
-          if [[ "$PREFLIGHT_RESULT" != success ]]; then
-            exit 1
-          fi
-          if [[ -n "$RETAINED_RUN" ]]; then
-            [[ "$RETAINED_RUN" =~ ^[0-9]+$ && "$TEST_RESULT" == skipped ]]
-            printf 'Retained public checks from %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RETAINED_RUN" >> "$GITHUB_STEP_SUMMARY"
-          else
-            [[ "$TEST_RESULT" == success ]]
-          fi
+          [[ "$PREFLIGHT_RESULT" == success && "$TEST_RESULT" == success ]]
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        if: needs.preflight.outputs.retained-run == ''
         with:
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        if: needs.preflight.outputs.retained-run == ''
         with:
           node-version: '22.23.5'
           package-manager-cache: false
       - id: runtime
-        if: needs.preflight.outputs.retained-run == ''
         run: node scripts/public-ci-proof.mjs --runtime
+      - name: Check prior successful run
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/public-ci-proof.mjs --reuse "verify"
       - name: Install build dependencies
-        if: needs.preflight.outputs.retained-run == ''
+        if: steps.reuse.outputs.run-id == ''
         run: |
           corepack enable
           pnpm install --frozen-lockfile
       - name: Build public source
-        if: needs.preflight.outputs.retained-run == ''
+        if: steps.reuse.outputs.run-id == ''
         env:
           SODA_COMMUNITY_DIST: ${{ runner.temp }}/soda-release/browser
           VITE_SODA_USAGE_STATISTICS: ${{ startsWith(github.ref, 'refs/heads/codex/release/') && 'enabled' || 'disabled' }}
@@ -161,5 +162,5 @@ jobs:
             --usage-statistics \
             --build-receipt "$RUNNER_TEMP/soda-release-reuse/build-receipt.json"
       - name: Validated runtime ${{ steps.runtime.outputs.identity }}
-        if: needs.preflight.outputs.retained-run == ''
+        if: steps.reuse.outputs.run-id == ''
         run: 'true'

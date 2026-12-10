@@ -253,9 +253,15 @@ export function createAgentDevelopmentWorkbenchData({
         slot: `${slot}号位`,
         value: getCandidateStatLabels(stats, '主词条').join(' / '),
       }))
-      const engines = Object.entries(direction.wEngineIdsByAgentId ?? {}).map(
-        ([id, engineId]) => `${getAgentName(id)}携带${getCandidateWEngineLabels([engineId])[0]}`,
-      )
+      const ownEngineId = direction.wEngineIdsByAgentId?.[agentId]
+      const ownEngine = ownEngineId
+        ? { entityId: ownEngineId, name: getCandidateWEngineLabels([ownEngineId])[0] }
+        : undefined
+      const engines = Object.entries(direction.wEngineIdsByAgentId ?? {})
+        .filter(([id]) => id !== agentId)
+        .map(
+          ([id, engineId]) => `${getAgentName(id)}携带${getCandidateWEngineLabels([engineId])[0]}`,
+        )
       const teammateNames = memberIds.filter((id) => id !== agentId).map(getAgentName)
       return {
         id: `${direction.id}:${memberIds.join('|')}`,
@@ -265,6 +271,7 @@ export function createAgentDevelopmentWorkbenchData({
         sets,
         mainStats,
         engines,
+        ownEngine,
         target: development.target,
         note: development.note ?? direction.boundary,
         selectableDirectionId: choice?.directionId,
