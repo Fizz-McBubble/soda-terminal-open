@@ -46,7 +46,6 @@ jobs:
         run: 'true'
 
   tests:
-    needs: preflight
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

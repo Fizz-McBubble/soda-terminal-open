@@ -49,6 +49,9 @@ export function selectReusablePublicRun({
         run.conclusion !== "success"
       )
         continue;
+      // Release candidates enable usage statistics. Main verifies the ordinary public build.
+      if (jobName === "verify" && run.head_branch?.startsWith("codex/release/"))
+        continue;
       const jobs = await readJobs(run.id, run.run_attempt);
       if (
         jobs.length !== checks.size ||

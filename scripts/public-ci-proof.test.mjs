@@ -148,3 +148,9 @@ test("a mixed runner rollout invalidates only the jobs whose own runtime changed
     null,
   );
 });
+
+test("a release-mode build cannot satisfy the ordinary main build, while its test evidence is reusable", async () => {
+  const release = { ...trusted, head_branch: "codex/release/comparison-candidate" };
+  assert.equal(await accept([release], jobs, { jobName: "verify" }), null);
+  assert.deepEqual(await accept([release], jobs, { jobName: "tests (1/3)" }), { id: 10, attempt: 2 });
+});
