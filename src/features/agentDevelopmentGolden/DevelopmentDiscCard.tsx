@@ -17,15 +17,29 @@ export function DevelopmentDiscCard({
   slotAction?: string
   showGrade?: boolean
   consumer?: VisualAssetConsumer
-  conflictContext?: 'development' | 'equipment_or_plan'
+  conflictContext?: 'development' | 'equipment_or_plan' | 'comparison'
 }) {
   const subs = [...disc.subs]
   while (subs.length < 4) subs.push({ name: '未录入', value: '—', hits: 0 })
   const users = disc.conflicts ?? []
-  const usageLabel = (name: string, usage?: NonNullable<DiscFact['conflicts']>[number]['usage']) =>
-    conflictContext === 'equipment_or_plan'
+  const usageLabel = (
+    name: string,
+    usage?: NonNullable<DiscFact['conflicts']>[number]['usage'],
+  ) => {
+    if (conflictContext === 'comparison') {
+      if (usage === 'current_equipment') return `当前装备：${name}`
+      if (usage === 'equipment_and_plan') return `当前装备：${name}（也用于其养成方案）`
+    }
+    return conflictContext === 'equipment_or_plan'
       ? `与${name}的${usage === 'current_equipment' ? '当前装备' : usage === 'saved_plan' ? '保存方案' : usage === 'equipment_and_plan' ? '当前装备及保存方案' : '装备或保存方案'}共用`
       : `已用于${name}的养成方案`
+  }
+  const visibleCount = conflictContext === 'comparison' ? 1 : 2
+  const remainingUsers = users.slice(visibleCount)
+  const remainingUsage =
+    conflictContext === 'development'
+      ? `还用于${remainingUsers.map(({ name }) => name).join('、')}的养成方案`
+      : remainingUsers.map(({ name, usage }) => usageLabel(name, usage)).join('；')
   const mainLabel = disc.main.replace(/百分比$/, '').replace(/属性伤害$/, '伤害')
   const statusClass = changed === true ? 'is-changed' : changed === false ? 'is-retained' : ''
   return (
@@ -53,10 +67,16 @@ export function DevelopmentDiscCard({
                   ? '需替换'
                   : '沿用'}
           </b>
-          {users.slice(0, 2).map((user) => (
+          {users.slice(0, visibleCount).map((user) => (
             <span
               className="development-disc-card__user"
               key={user.agentId}
+              data-current-equipment={
+                conflictContext === 'comparison' &&
+                (user.usage === 'current_equipment' || user.usage === 'equipment_and_plan')
+                  ? true
+                  : undefined
+              }
               tabIndex={0}
               role="img"
               aria-label={usageLabel(user.name, user.usage)}
@@ -73,40 +93,16 @@ export function DevelopmentDiscCard({
               </span>
             </span>
           ))}
-          {users.length > 2 ? (
+          {remainingUsers.length ? (
             <span
               className="development-disc-card__user"
               tabIndex={0}
               role="img"
-              aria-label={
-                conflictContext === 'equipment_or_plan'
-                  ? users
-                      .slice(2)
-                      .map((user) => usageLabel(user.name, user.usage))
-                      .join('；')
-                  : `还用于${users
-                      .slice(2)
-                      .map((user) => user.name)
-                      .join('、')}的养成方案`
-              }
+              aria-label={remainingUsage}
             >
-              +{users.length - 2}
+              +{remainingUsers.length}
               <span className="development-disc-card__tooltip" aria-hidden="true">
-                {conflictContext === 'equipment_or_plan' ? (
-                  users
-                    .slice(2)
-                    .map((user) => usageLabel(user.name, user.usage))
-                    .join('；')
-                ) : (
-                  <>
-                    还用于
-                    {users
-                      .slice(2)
-                      .map((user) => user.name)
-                      .join('、')}
-                    的养成方案
-                  </>
-                )}
+                {remainingUsage}
               </span>
             </span>
           ) : null}

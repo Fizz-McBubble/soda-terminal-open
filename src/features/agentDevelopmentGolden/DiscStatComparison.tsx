@@ -69,7 +69,7 @@ export function DiscStatComparisonDisclosure(props: {
         className="disc-comparison-layer"
         onToggle={(event) => setOpen(event.newState === 'open')}
       >
-        <DevelopmentDiscCard disc={props.before} />
+        <DevelopmentDiscCard disc={props.before} conflictContext="comparison" />
       </div>
     </span>
   )

@@ -4,6 +4,7 @@ import { publicAssetDiscSetById } from '../application/publicAssetCatalog'
 import { getCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
 import type { DriveDisc, StatKey } from '../domain/schemas'
 import { publicScannerSetIdentities } from '../application/publicScannerCatalog'
+import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 
 /**
  * Player-facing driver-disc facts with no private rules, weights or warehouse analysis. The desktop
@@ -73,6 +74,14 @@ export function resolveDriveDiscSetLabel(setId: string, adoptedName?: string | n
 
 export function displayDriveDiscSet(setId: string) {
   return resolveDriveDiscSetLabel(setId, publicAssetDiscSetById.get(setId)?.playerName)
+}
+
+export function displayDriveDiscFourPieceEffect(setId: string, fallback = '') {
+  if (setId !== 'set-phaethons-melody' || currentGameDataSelection.gameVersion !== '3.4')
+    return fallback
+  // The production skill config shares a duration parameter. The released
+  // tooltip and independent buff timers establish the effective eight seconds.
+  return '队伍中任意角色发动强化特殊技时，装备者获得45点异常精通，持续8秒。其他队友发动时，装备者还获得25%以太伤害加成，持续8秒。两项增益各自刷新。'
 }
 
 export function discMainStatLabel(disc: DriveDisc) {

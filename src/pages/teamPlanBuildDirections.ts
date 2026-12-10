@@ -20,7 +20,7 @@ import {
 
 const comparisonNotes: Readonly<Record<string, string>> = {
   'miyoushe-79904588-sunbringer-robin-rina-penetration':
-    '同副词条投入，按180秒战斗倒计时模拟。低防御场星之碑略优，高防御场穿透套略优。',
+    '同副词条投入、180秒战斗倒计时。穿透套相比星之碑，低防御场伤害低约0.5%，高防御场高约2.3%。',
   'miyoushe-79908448-roxy-robin-sunbringer-bloodwing':
     '同副词条投入和出招顺序，按180秒战斗倒计时模拟。两场赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
 }

@@ -1,4 +1,5 @@
 import type { DriveDisc } from '../domain/schemas'
+import type { DiscFact } from '../features/agentDevelopmentGolden/types'
 import type { DevelopmentCandidateAlternativesQueryResult } from '../application/calculationQueryContract'
 import { getAgentName } from '../application/publicRosterNames'
 import { presentDiscFactFromChoice } from './discFactPresentation'
@@ -25,8 +26,25 @@ export function projectAgentLoadoutComparisonDiscs(input: {
   currentPlanDiscs: readonly DriveDisc[]
   alternatives: DevelopmentCandidateAlternativesQueryResult['candidates']
   conflicts: ReadonlyMap<string, string[]>
+  roster: readonly { agentId: string; equippedDiscIds?: readonly string[] | null }[]
 }) {
-  const { agentId, baseline, savedBaselineDiscs, currentPlanDiscs, alternatives, conflicts } = input
+  const {
+    agentId,
+    baseline,
+    savedBaselineDiscs,
+    currentPlanDiscs,
+    alternatives,
+    conflicts,
+    roster,
+  } = input
+  const equippedByDisc = new Map<string, Set<string>>()
+  for (const agent of roster) {
+    for (const discId of agent.equippedDiscIds ?? []) {
+      const owners = equippedByDisc.get(discId) ?? new Set<string>()
+      owners.add(agent.agentId)
+      equippedByDisc.set(discId, owners)
+    }
+  }
   const allDiscIds = [
     ...new Set([
       ...baseline.map((disc) => disc.id),
@@ -51,6 +69,18 @@ export function projectAgentLoadoutComparisonDiscs(input: {
       alternatives
         .flatMap((plan) => plan.loadouts[0]?.discs ?? [])
         .find((item) => item.disc.id === id) ?? null
+    const equipped = equippedByDisc.get(id) ?? new Set<string>()
+    const saved = new Set(conflicts.get(id))
+    const users = [...new Set([...equipped, ...saved])].map<
+      NonNullable<DiscFact['conflicts']>[number]
+    >((ownerId) => {
+      const usage = equipped.has(ownerId)
+        ? saved.has(ownerId)
+          ? 'equipment_and_plan'
+          : 'current_equipment'
+        : 'saved_plan'
+      return { agentId: ownerId, name: getAgentName(ownerId), usage }
+    })
     return [
       {
         ...presentDiscFactFromChoice({
@@ -60,10 +90,7 @@ export function projectAgentLoadoutComparisonDiscs(input: {
           set,
           mainValue: displayDiscMainValue(disc),
         }),
-        conflicts: (conflicts.get(id) ?? []).map((ownerId) => ({
-          agentId: ownerId,
-          name: getAgentName(ownerId),
-        })),
+        conflicts: users,
       },
     ]
   })

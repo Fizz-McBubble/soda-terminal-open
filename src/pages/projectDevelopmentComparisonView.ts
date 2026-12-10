@@ -207,6 +207,7 @@ export function projectDevelopmentComparisonView(input: {
     currentPlanDiscs,
     alternatives,
     conflicts,
+    roster: warehouse.roster?.agents ?? [],
   }).map((disc) => ({
     ...disc,
     // A shared ID can occur under different directions; an old candidate choice

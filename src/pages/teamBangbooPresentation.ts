@@ -32,6 +32,20 @@ const PURPOSE_TYPICAL_REFERENCE_COPY: Record<BangbooUtilityPurpose, string> = {
   anomaly: '异常型提示：收益随队伍异常占比与紊乱节奏波动较大，建议按实战手感微调。',
 }
 
+// This countdown replay is bound to the same current review and fixed loadout.
+const roxyCountdownReview = teamComparisons.entries.find(
+  ({ members, evidence, fixedComparisonScoreEvidence }) =>
+    members === 'agent-robin|agent-roxy|agent-sunbringer' &&
+    evidence === '5712bed5ea4dc87d151c389cfb2216f2f797281df3f282f38dafb81b37a2e7ee' &&
+    fixedComparisonScoreEvidence ===
+      'e8a9a47f3bf2bb7b739e24452612da021e1ab32d0a65332bf9fadce6dcd3f2fe',
+)
+const roxyCountdownOutcomes = new Map([
+  ['bangboo-sleepwalkerboo|1', { min: 6.8268, max: 6.8483 }],
+  ['bangboo-pom-pom|5', { min: 4.4011, max: 4.4247 }],
+  ['bangboo-sumoboo|5', { min: 2.2199, max: 5.8325 }],
+])
+
 const measuredTeamsBySystem = new Map<string, Map<string, Array<{ min: number; max: number }>>>()
 for (const { members, options } of teamComparisons.entries) {
   const memberIds = members.split('|')
@@ -71,6 +85,20 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
   const baseLabel = fallbackBasis || '机制匹配'
 
   if (layer.kind === 'exact') {
+    const countdown =
+      memberIds && [...memberIds].sort().join('|') === roxyCountdownReview?.members
+        ? roxyCountdownOutcomes.get(`${bangbooId}|${stars}`)
+        : undefined
+    if (countdown) {
+      const phaseNote =
+        bangbooId === 'bangboo-sumoboo' ? '。首次主动命中时机合适时可超过「帕姆」' : ''
+      return {
+        evidenceBadge: '本队双场模拟',
+        lines: [
+          `固定配装和出招，按180秒战斗倒计时模拟，${describeOutcome([countdown])}${phaseNote}。`,
+        ],
+      }
+    }
     return {
       evidenceBadge: '本队双场模拟',
       lines: [

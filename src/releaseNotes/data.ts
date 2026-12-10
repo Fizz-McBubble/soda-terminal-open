@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261210-comparison-disc-owners',
+    date: '2026-12-10',
+    title: '方案比较显示驱动盘装备人',
+    scope: '代理人养成、队伍配装与驱动盘说明',
+    changes: [
+      '比较配装时，盘卡显示当前装备人的头像。悬停或聚焦可查看姓名，其他养成方案的引用通过数量标记查看。',
+      '补充法厄同之歌四件套的说明。异常精通和队友触发的以太增伤均持续 8 秒，各自刷新。',
+      '挽昼、知更鸟、洛克茜队的邦布说明采用 180 秒战斗倒计时模拟，可查看梦游布、「帕姆」和扑击布在两场的表现。',
+    ],
+  },
+  {
     id: '20261210-conditional-build-matching',
     date: '2026-12-10',
     title: '条件配装与仓库搭配对齐',

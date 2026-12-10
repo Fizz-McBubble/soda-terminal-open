@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { WarehouseActionItem } from '../application/warehouseActionProjection'
-import { displayDiscMainValue } from './publicDiscFacts'
+import { displayDiscMainValue, displayDriveDiscFourPieceEffect } from './publicDiscFacts'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { EffectDescription } from '../components/EffectDescription'
@@ -160,7 +160,7 @@ export function WarehouseActionDrawer({
   const setInfo = getCurrentDriveDiscRecommendation(disc.setId)
   const setEffects = [
     ['两件', setInfo?.twoPieceEffect],
-    ['四件', setInfo?.fourPieceEffect],
+    ['四件', displayDriveDiscFourPieceEffect(disc.setId, setInfo?.fourPieceEffect)],
   ].filter((entry): entry is [string, string] =>
     Boolean(entry[1] && !/待补齐|待核对/.test(entry[1])),
   )

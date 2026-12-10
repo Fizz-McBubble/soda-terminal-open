@@ -19,7 +19,7 @@ export function ComparisonDiscResult({
         changed === null ? 'unavailable' : changed ? 'changed' : 'retained'
       }
     >
-      <DevelopmentDiscCard disc={disc} changed={changed} />
+      <DevelopmentDiscCard disc={disc} changed={changed} conflictContext="comparison" />
       {changed ? (
         <DiscStatComparisonDisclosure
           before={baseline!}
