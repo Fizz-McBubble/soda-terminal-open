@@ -110,6 +110,40 @@ export function AgentDevelopmentWorkbenchView({
         ? editingPresentation?.presentation
         : null) ??
     workbenchData
+  const builds = displayedWorkbenchData.graduation.discs.teamDirections ?? []
+  const activeDirection = displayedWorkbenchData.activeDirection
+  const search = new URLSearchParams(location.search)
+  const requestedBuild = search.get('build')
+  const captureRecommendedTeamScope = usePageOperationScope(
+    JSON.stringify([accountId, agentId, requestedPlanId, requestedBuild]),
+  )
+  const selectedBuild = builds.find((build) =>
+    requestedBuild
+      ? build.id === requestedBuild
+      : build.directionId === activeDirection?.directionId &&
+        Boolean(activeDirection?.team?.memberIds.every((id) => build.memberIds.includes(id))),
+  )
+  const withSelectedBuild = (path: string) => {
+    if (!selectedBuild) return path
+    const [pathname, query] = path.split('?')
+    const params = new URLSearchParams(query)
+    params.set('build', selectedBuild.id)
+    return `${pathname}?${params}`
+  }
+  const cancelWarehouseAnalysis = () => {
+    candidateQueryAbort.current?.abort()
+    candidateQueryAbort.current = null
+    setWarehouseRefresh(null)
+  }
+  const selectBuild = (buildId: string | null) => {
+    cancelWarehouseAnalysis()
+    const params = new URLSearchParams({ candidate: '0' })
+    if (buildId) params.set('build', buildId)
+    navigate(`/development/${agentId}?${params}`, {
+      replace: true,
+      state: { preserveWorkbenchPosition: true },
+    })
+  }
   const navigateForView = (view: 'overview' | 'workbench' | 'top10') => {
     if (view === 'overview') {
       navigate('/development')
@@ -117,16 +151,20 @@ export function AgentDevelopmentWorkbenchView({
     }
     if (view === 'workbench') {
       navigate(
-        requestedPlanId
-          ? `/development/${agentId}?plan=${encodeURIComponent(requestedPlanId)}`
-          : `/development/${agentId}?candidate=${workbenchData.selectedCandidateRank}`,
+        withSelectedBuild(
+          requestedPlanId
+            ? `/development/${agentId}?plan=${encodeURIComponent(requestedPlanId)}`
+            : `/development/${agentId}?candidate=${workbenchData.selectedCandidateRank}`,
+        ),
       )
       return
     }
     navigate(
-      requestedPlanId
-        ? `/development/${agentId}/loadouts`
-        : `/development/${agentId}/loadouts?candidate=${workbenchData.selectedCandidateRank}`,
+      withSelectedBuild(
+        requestedPlanId
+          ? `/development/${agentId}/loadouts`
+          : `/development/${agentId}/loadouts?candidate=${workbenchData.selectedCandidateRank}`,
+      ),
     )
   }
   const refreshSavedCurrentRecord = createDevelopmentCurrentRecordRefresh({
@@ -181,6 +219,7 @@ export function AgentDevelopmentWorkbenchView({
     setSaveRefresh,
     setAnalysisVersion,
     capturePageScope,
+    captureRecommendedTeamScope,
     navigate,
   })
   const analyzeWarehouse: AgentDevelopmentGoldenProps['onAnalyzeWarehouse'] =
@@ -191,6 +230,15 @@ export function AgentDevelopmentWorkbenchView({
           requestedParameters,
           requestedDeclarations,
         ) => {
+          if (selectedBuild && !selectedBuild.selection)
+            throw new Error('需要先满足此路线的阵容与养成条件。')
+          const routeParameters = selectedBuild
+            ? {
+                ...requestedParameters,
+                independentDirection: selectedBuild.selection,
+              }
+            : (requestedParameters ??
+              (search.get('candidate') === '0' ? { independentDirection: undefined } : undefined))
           const comparisonRouteReady =
             intent === 'compare'
               ? import('./AgentLoadoutComparisonPage').catch(() => null)
@@ -221,7 +269,7 @@ export function AgentDevelopmentWorkbenchView({
               agentId,
               requestedPlanId,
               selectedRank: selectedCandidateRank,
-              requestedParameters,
+              requestedParameters: routeParameters,
               requestedDeclarations,
               mode: intent,
               signal: candidateController.signal,
@@ -239,15 +287,19 @@ export function AgentDevelopmentWorkbenchView({
               ) {
                 search.set('candidate', '1')
                 navigate(
-                  { pathname: location.pathname, search: search.toString(), hash: location.hash },
-                  { replace: true },
+                  {
+                    pathname: location.pathname,
+                    search: search.toString(),
+                    hash: location.hash,
+                  },
+                  { replace: true, state: { preserveWorkbenchPosition: true } },
                 )
               }
               return
             }
             published = await runDecisionWorldWorkbenchAnalysis({
               intent,
-              requestedParameters,
+              requestedParameters: routeParameters,
               requestedDeclarations,
               accountId,
               agentId,
@@ -265,10 +317,12 @@ export function AgentDevelopmentWorkbenchView({
               setLastRouteProjection,
               setAnalysisVersion,
               locationSearch: location.search,
+              locationHash: location.hash,
+              selectedBuildId: selectedBuild?.id,
               navigate,
             })
           } catch (error) {
-            if (isCurrentPage()) throw error
+            if (isCurrentPage() && !candidateController.signal.aborted) throw error
           } finally {
             // A refreshed run can still be waiting for its default route. Keep
             // the same-input view available after failure so the error stays local.
@@ -292,12 +346,6 @@ export function AgentDevelopmentWorkbenchView({
             }
           }
         }
-  const cancelWarehouseAnalysis = () => {
-    if (!candidateQueryAbort.current) return
-    candidateQueryAbort.current.abort()
-    candidateQueryAbort.current = null
-    setWarehouseRefresh(null)
-  }
   const comparisonContext = personalCapture?.result ?? candidateSnapshot
   const conditionPlan = requestedPlanId
     ? (personalCapture?.input.drafts ?? decisionWorld.run?.input.drafts ?? []).find(
@@ -319,6 +367,7 @@ export function AgentDevelopmentWorkbenchView({
   const engineIds = [
     currentAgent?.wEngineDetails.id,
     displayedWorkbenchData.comparisonTarget?.wEngine?.engineId,
+    selectedBuild?.ownEngine?.entityId,
   ]
   const conditionsAvailable = hasDevelopmentComparisonConditions(agentId, engineIds)
   return (
@@ -339,7 +388,9 @@ export function AgentDevelopmentWorkbenchView({
                 setEditingCurrent(true)
               }
         }
-        onContinueOptimization={() => navigate(`/development/${agentId}?candidate=0`)}
+        onContinueOptimization={() =>
+          navigate(withSelectedBuild(`/development/${agentId}?candidate=0`))
+        }
         initialView="workbench"
         onNavigate={navigateForView}
         scenario={
@@ -386,6 +437,8 @@ export function AgentDevelopmentWorkbenchView({
         }
         onAnalyzeWarehouse={analyzeWarehouse}
         onCancelWarehouseAnalysis={cancelWarehouseAnalysis}
+        selectedBuildId={selectedBuild?.id ?? null}
+        onSelectBuild={selectBuild}
         onOpenRecommendedTeam={openRecommendedTeam}
         workbenchComparisonConditions={
           conditionsAvailable ? (

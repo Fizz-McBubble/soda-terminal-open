@@ -2,6 +2,7 @@ import { VisualEntityImage } from '../../VisualEntityImage'
 import { CatalogReferencePanel } from './CatalogReference'
 import { getAgentName, getAgentSpecialtyLabel } from '../../../application/publicRosterNames'
 import { Identity } from './EditorShared'
+import { DiscEquippedAvatar } from './Cards'
 import type { AssetGoldenProps, CatalogItem, DiscItem } from './types'
 
 export function WEngineEditor({ props, item }: { props: AssetGoldenProps; item: CatalogItem }) {
@@ -59,11 +60,12 @@ export function BangbooEditor({ item }: { props: AssetGoldenProps; item: Catalog
 export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }) {
   return (
     <>
-      <div className="asset-editor-heading">
+      <div className="asset-editor-heading asset-editor-heading--disc">
         {Identity(
           item.set,
           `${item.rarity ? `${item.rarity}级` : '品质未确认'} · ${item.slot}号位 · +${item.level}`,
         )}
+        {item.equippedAgent && <DiscEquippedAvatar agent={item.equippedAgent} />}
       </div>
       {item.rarity !== 'S' && <p>此盘记录已保留，不纳入配装和驱动盘分析。</p>}
       <CatalogReferencePanel item={item.set} />

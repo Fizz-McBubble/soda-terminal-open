@@ -12,7 +12,7 @@ import { allNavigationItems, mobileNavigation, navigationGroups } from '../navig
 import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
-import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
+import { useRouteContentMotion } from '../motion/useRouteContentMotion'
 import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
 import { SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
@@ -157,13 +157,7 @@ function F5VisualShellContent({
     axis: 'vertical',
     enabled: !narrowNavigation || sidebarOpen,
   })
-  useStateTransitionMotion({
-    scope: pageFrameRef,
-    stateKey: currentPath,
-    includeScope: true,
-    enabled: !navigationPending,
-    transition: 'route',
-  })
+  useRouteContentMotion(pageFrameRef, currentPath, navigationPending)
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches('h1[tabindex="-1"]')) return
@@ -310,12 +304,8 @@ function F5VisualShellContent({
           )}
         </nav>
         <SponsorRail />
-        <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
-          帮助与隐私
-        </Link>
-        <div className="f5v-local-status" aria-live="polite">
-          <i aria-hidden="true" />
-          <span>
+        <div className="f5v-local-status">
+          <span aria-live="polite">
             <strong>
               {systemStatus === 'error'
                 ? '暂时无法读取资料'
@@ -333,6 +323,13 @@ function F5VisualShellContent({
                     : '资料只在本机处理'}
             </small>
           </span>
+          <Link
+            className="f5v-help-link"
+            to="/system/help"
+            onClick={closeSidebar}
+          >
+            帮助与隐私
+          </Link>
         </div>
       </aside>
 
@@ -431,6 +428,7 @@ function F5VisualShellContent({
             onKeyDown={scrollScannerFromInitialHeading}
             onPointerOverCapture={(event) => preloadPlayerRouteIntent(event.target)}
             onFocusCapture={(event) => preloadPlayerRouteIntent(event.target)}
+            onPointerDownCapture={(event) => preloadPlayerRouteIntent(event.target)}
           >
             {children}
           </main>

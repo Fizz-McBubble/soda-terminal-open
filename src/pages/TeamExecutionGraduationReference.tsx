@@ -11,8 +11,9 @@ export function TeamExecutionGraduationReference({
   panel: TeamExecutionAttributePanel;
   identity: string;
 }) {
-  const targets = panel.rows.filter((row) => row.targetStatus !== "missing");
-  if (!targets.length && !panel.source.target.conditions?.length) return null;
+  const targets = panel.rows.filter((row) => row.targetStatus !== 'missing')
+  const detailedTargets = targets.filter((row) => !row.targetInline)
+  if (!targets.length && !panel.source.target.conditions?.length) return null
   const notes = playerConditionLines(
     targets.length
       ? [panel.copy.target]
@@ -22,6 +23,7 @@ export function TeamExecutionGraduationReference({
     <ExplanationPopover
       key={identity}
       label="毕业推荐"
+      variant="button"
       title="毕业推荐适用条件"
       className="team-execution__graduation-reference"
     >
@@ -30,9 +32,9 @@ export function TeamExecutionGraduationReference({
           <EffectDescription text={text} />
         </p>
       ))}
-      {targets.length ? (
+      {detailedTargets.length ? (
         <dl className="team-execution__graduation-targets">
-          {targets.map((row) => (
+          {detailedTargets.map((row) => (
             <div key={row.key ?? row.label}>
               <dt>{row.label}</dt>
               <dd>

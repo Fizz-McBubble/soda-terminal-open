@@ -135,6 +135,28 @@ export function CatalogCard({
   )
 }
 
+export function DiscEquippedAvatar({
+  agent,
+  compact = false,
+}: {
+  agent: NonNullable<DiscItem['equippedAgent']>
+  compact?: boolean
+}) {
+  return (
+    <span className="disc-equipped-avatar" title={`当前装备：${agent.name}`}>
+      <VisualEntityImage
+        entityType="agent"
+        entityId={agent.id}
+        name={agent.name}
+        {...(compact
+          ? { variant: 'square_avatar' }
+          : { slotId: 'agent.square-avatar', consumer: 'assets.editor' })}
+        compactFallback
+      />
+    </span>
+  )
+}
+
 export function DiscCard({
   item,
   selected,
@@ -152,12 +174,12 @@ export function DiscCard({
   onFocus?: () => void
   onSelect: () => void
 }) {
-  const protectionLabels = item.protections
-    .filter((value) => value !== 'locked' && value !== 'favorite')
-    .map(
-      (value) =>
-        ({ locked: '锁定', favorite: '收藏', equipped: '装备中', planned: '已保存方案' })[value],
-    )
+  const equipped = item.protections.includes('equipped')
+  const planned = item.protections.includes('planned')
+  const protectionLabels = [
+    ...(item.equippedAgent ? [`当前装备：${item.equippedAgent.name}`] : equipped ? ['装备中'] : []),
+    ...(planned ? ['已保存方案'] : []),
+  ]
   return (
     <button
       className={`object-card disc${bulk ? ' is-bulk' : ''}`}
@@ -194,10 +216,11 @@ export function DiscCard({
       <span className="disc-fact disc-level" aria-hidden="true">
         +{item.level}
       </span>
-      {protectionLabels.length ? (
-        <span className="disc-protection" aria-hidden="true" title={protectionLabels.join(' · ')}>
-          {protectionLabels.slice(0, 2).join(' · ')}
-          {protectionLabels.length > 2 ? ` +${protectionLabels.length - 2}` : ''}
+      {item.equippedAgent && !bulk ? (
+        <DiscEquippedAvatar agent={item.equippedAgent} compact />
+      ) : planned && !equipped ? (
+        <span className="disc-protection" aria-hidden="true" title="已保存方案">
+          已保存方案
         </span>
       ) : null}
     </button>

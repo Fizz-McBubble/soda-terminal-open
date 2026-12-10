@@ -42,6 +42,8 @@ export async function runDecisionWorldWorkbenchAnalysis({
   setLastRouteProjection,
   setAnalysisVersion,
   locationSearch,
+  locationHash,
+  selectedBuildId,
   navigate,
 }: {
   intent: WarehouseAnalysisIntent
@@ -63,6 +65,8 @@ export async function runDecisionWorldWorkbenchAnalysis({
   setLastRouteProjection: Props['setLastRouteProjection']
   setAnalysisVersion: Props['setAnalysisVersion']
   locationSearch: string
+  locationHash: string
+  selectedBuildId?: string
   navigate: NavigateFunction
 }): Promise<boolean> {
   const currentRun =
@@ -210,9 +214,18 @@ export async function runDecisionWorldWorkbenchAnalysis({
     value: projection,
   })
   setAnalysisVersion((version) => version + 1)
-  if (new URLSearchParams(locationSearch).get('candidate') === '0')
-    navigate(`/development/${agentId}?candidate=${index + 1}`, {
-      replace: true,
-    })
+  const search = new URLSearchParams(locationSearch)
+  if (search.get('candidate') === '0') {
+    search.set('candidate', String(index + 1))
+    if (selectedBuildId) search.set('build', selectedBuildId)
+    navigate(
+      {
+        pathname: `/development/${agentId}`,
+        search: search.toString(),
+        hash: locationHash,
+      },
+      { replace: true, state: { preserveWorkbenchPosition: true } },
+    )
+  }
   return true
 }

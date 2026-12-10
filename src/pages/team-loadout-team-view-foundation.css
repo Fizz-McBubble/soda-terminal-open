@@ -348,6 +348,13 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
 }
 
+.team-execution__attribute-label .team-execution__attribute-target {
+  display: block;
+  color: var(--soda-text-3);
+  font-size: var(--soda-type-meta);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 .team-execution__graduation-reference > .explanation-popover[popover] {
   width: min(38rem, calc(100vw - 24px));
   max-height: min(32rem, calc(100dvh - 24px));

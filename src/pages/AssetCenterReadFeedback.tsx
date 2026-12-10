@@ -33,7 +33,12 @@ export function AssetCenterReadFeedback({
     )
   if (reads.assets.pending || reads.accounts.pending)
     return (
-      <section className="asset-center-loading" role="status" aria-live="polite">
+      <section
+        className="asset-center-loading"
+        data-route-content-loading={reads.assets.data ? undefined : true}
+        role="status"
+        aria-live="polite"
+      >
         正在读取当前账户资料…
       </section>
     )

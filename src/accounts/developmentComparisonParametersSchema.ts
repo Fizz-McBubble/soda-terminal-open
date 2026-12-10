@@ -1,5 +1,23 @@
 import { z } from 'zod'
 
+const recordedProgress = z.number().int().min(0).max(6).nullable()
+export const developmentDirectionSelectionSchema = z
+  .object({
+    directionId: z.string().trim().min(1),
+    conditionState: z.enum(['met', 'not_met', 'unknown']),
+    team: z
+      .object({
+        memberIds: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+        mindscapeById: z.record(z.string(), recordedProgress),
+        potentialById: z.record(z.string(), recordedProgress),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+
+export type DevelopmentDirectionSelection = z.infer<typeof developmentDirectionSelectionSchema>
+
 /** The existing personal comparison snapshot; old snapshots need no new fields. */
 export const developmentComparisonParametersSchema = z.object({
   wEngine: z
@@ -11,13 +29,7 @@ export const developmentComparisonParametersSchema = z.object({
     })
     .optional(),
   potential: z.number().int().min(0).max(6).optional(),
-  independentDirection: z
-    .object({
-      directionId: z.string().trim().min(1),
-      conditionState: z.enum(['met', 'not_met', 'unknown']),
-    })
-    .strict()
-    .optional(),
+  independentDirection: developmentDirectionSelectionSchema.optional(),
 })
 
 /** Validate each explicit scenario while preserving the rank keys for the solver's range check. */

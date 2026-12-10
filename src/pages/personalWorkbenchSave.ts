@@ -29,6 +29,7 @@ export function createPersonalWorkbenchActions(
   > & {
     personalClient: CalculationQueryClient | null
     capturePageScope: () => () => boolean
+    captureRecommendedTeamScope: () => () => boolean
     navigate: ReturnType<typeof useNavigate>
   },
 ) {
@@ -45,6 +46,7 @@ export function createPersonalWorkbenchActions(
     setSaveRefresh,
     setAnalysisVersion,
     capturePageScope,
+    captureRecommendedTeamScope,
     navigate,
   } = options
   const savePersonalPlan =
@@ -132,7 +134,7 @@ export function createPersonalWorkbenchActions(
     AgentDevelopmentGoldenProps['onOpenRecommendedTeam']
   > = async (memberIds, buildDirectionId) => {
     if (!personalClient) throw new Error('暂时无法读取该队伍。')
-    const isCurrent = capturePageScope()
+    const isCurrent = captureRecommendedTeamScope()
     const run =
       decisionWorld.status === 'current' ? decisionWorld.run : await decisionWorld.refresh()
     if (!isCurrent()) return

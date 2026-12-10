@@ -5,6 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAssetBackupHandoff } from './useAssetBackupHandoff'
 import { publicAssetCatalog, publicAssetDiscSetById } from '../application/publicAssetCatalog'
 import { publicAssetStatLabel } from '../application/publicAssetStatLabels'
+import { getAgentName } from '../application/publicRosterNames'
 import { isN2AcceptanceRecoveryAvailable } from '../accounts/acceptanceAccountRecoveryEntry'
 import {
   createAccountBackup,
@@ -69,7 +70,10 @@ function activeTab(value?: string): AssetTab {
 
 const catalog = publicAssetCatalog
 
-function asDiscItem(disc: DriveDisc, relations: { equipped: boolean; planned: boolean }): DiscItem {
+function asDiscItem(
+  disc: DriveDisc,
+  relations: { equipped: boolean; equippedAgent?: DiscItem['equippedAgent']; planned: boolean },
+): DiscItem {
   return {
     stableId: disc.id,
     rarity: disc.rarity,
@@ -101,6 +105,7 @@ function asDiscItem(disc: DriveDisc, relations: { equipped: boolean; planned: bo
     locked: disc.locked,
     favorite: disc.favorite,
     tags: disc.tags,
+    equippedAgent: relations.equippedAgent,
     protections: [
       ...(relations.equipped ? (['equipped'] as const) : []),
       ...(relations.planned ? (['planned'] as const) : []),
@@ -162,17 +167,28 @@ export function AssetCenterPage() {
       lastSelectedAgentId: null,
     } as const)
   const discs = useMemo(() => {
-    const equippedIds = new Set(
-      propsData.roster.agents.flatMap((agent) => agent.equippedDiscIds ?? []),
-    )
+    const equippedByDisc = new Map<string, Set<string>>()
+    for (const agent of propsData.roster.agents) {
+      for (const id of agent.equippedDiscIds ?? []) {
+        const owners = equippedByDisc.get(id) ?? new Set<string>()
+        owners.add(agent.agentId)
+        equippedByDisc.set(id, owners)
+      }
+    }
     const plannedIds = new Set(
       propsData.planningDrafts.flatMap(
         (draft) => resolvePlanningDiscReferences(draft).referenceIds,
       ),
     )
-    return propsData.discs.map((disc) =>
-      asDiscItem(disc, { equipped: equippedIds.has(disc.id), planned: plannedIds.has(disc.id) }),
-    )
+    return propsData.discs.map((disc) => {
+      const owners = equippedByDisc.get(disc.id)
+      const ownerId = owners?.size === 1 ? owners.values().next().value : undefined
+      return asDiscItem(disc, {
+        equipped: Boolean(owners?.size),
+        equippedAgent: ownerId ? { id: ownerId, name: getAgentName(ownerId) } : undefined,
+        planned: plannedIds.has(disc.id),
+      })
+    })
   }, [propsData.discs, propsData.planningDrafts, propsData.roster])
 
   const setMessage = useCallback((text: string, transient = false) => {

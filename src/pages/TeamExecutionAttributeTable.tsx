@@ -59,7 +59,7 @@ export function TeamExecutionAttributeTable({
             data-matched={isMatched ? 'true' : undefined}
             data-selected={isSelected ? 'true' : undefined}
           >
-            <strong role="cell">
+            <strong role="cell" className="team-execution__attribute-label">
               {isInteractive ? (
                 <button
                   type="button"
@@ -77,6 +77,9 @@ export function TeamExecutionAttributeTable({
                 </button>
               ) : (
                 row.label
+              )}
+              {row.targetInline && (
+                <small className="team-execution__attribute-target">参考 {row.targetInline}</small>
               )}
             </strong>
             {showAccount ? (

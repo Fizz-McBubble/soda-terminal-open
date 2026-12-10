@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { vi } from 'vitest'
 import { createEmptyRoster } from '../assault/catalog'
 import type { AgentDevelopmentWorkbenchView } from './AgentDevelopmentWorkbenchView'
+import { workbench } from '../features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.testFixture'
 type Props = ComponentProps<typeof AgentDevelopmentWorkbenchView>
 
 export function createWorkbenchViewProps(
@@ -12,7 +13,7 @@ export function createWorkbenchViewProps(
     accountId: 'isolated-a',
     agentName: '比利',
     roster: createEmptyRoster('2026-10-04T00:00:00.000Z'),
-    workbenchData: { discs: [] } as unknown as Props['workbenchData'],
+    workbenchData: { ...workbench, discs: [] },
     savingThisAgent: false,
     editingThisAgent: false,
     candidateSnapshotStale: false,

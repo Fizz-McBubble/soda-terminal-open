@@ -511,6 +511,33 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.r6-golden .disc-equipped-avatar {
+  display: block;
+  width: 24px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--soda-surface);
+  border-radius: var(--soda-radius-control);
+  background: var(--soda-surface-raised);
+}
+.r6-golden .disc-equipped-avatar > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r6-golden .disc > .disc-equipped-avatar {
+  position: absolute;
+  z-index: 3;
+  bottom: 5px;
+  left: 5px;
+}
+.r6-golden .asset-editor-heading.asset-editor-heading--disc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.r6-golden .asset-editor-heading--disc > .disc-equipped-avatar {
+  width: 42px;
+}
 .r6-golden .disc-select {
   position: absolute;
   z-index: 4;

@@ -33,6 +33,7 @@ export function WorkbenchCurrentOverview({
   conditionalTarget?: {
     title: string
     target: string
+    note?: string
     ownEngine?: { entityId: string; name: string }
   }
 }) {

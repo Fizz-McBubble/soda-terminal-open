@@ -24,6 +24,8 @@ export function AgentDevelopmentGolden({
   onSelectCandidatePlan,
   onAnalyzeWarehouse,
   onCancelWarehouseAnalysis,
+  selectedBuildId,
+  onSelectBuild,
   onOpenRecommendedTeam,
   onReanalyzeWarehouse,
   comparisonScenarioControl,
@@ -73,6 +75,8 @@ export function AgentDevelopmentGolden({
       onSavePlan={onSavePlan}
       onAnalyzeWarehouse={onAnalyzeWarehouse}
       onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
+      selectedBuildId={selectedBuildId}
+      onSelectBuild={onSelectBuild}
       onOpenRecommendedTeam={onOpenRecommendedTeam}
     />
   ) : (

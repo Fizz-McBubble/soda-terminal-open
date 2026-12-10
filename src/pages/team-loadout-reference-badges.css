@@ -179,20 +179,6 @@
   }
 }
 
-/* Formed Team Reference: Always-visible summary + Single-layer rules disclosure */
-
-.f5v-shell .team-execution__graduation-reference {
-  margin-top: 10px;
-  padding: 10px 12px;
-  background: var(--soda-panel, #fcfbff);
-  border: 1px solid var(--soda-line, rgba(75, 69, 99, 0.14));
-  border-radius: var(--soda-radius-control, 8px);
-  color: var(--soda-text, #201b2d);
-  font-size: 12.5px;
-  line-height: 1.55;
-  box-sizing: border-box;
-}
-
 .f5v-shell .team-execution__reference-header {
   margin-bottom: 6px;
 }

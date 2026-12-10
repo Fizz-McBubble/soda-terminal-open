@@ -256,16 +256,6 @@
   white-space: nowrap;
 }
 
-.f5v-rail .f5v-local-status {
-  margin-top: 0;
-}
-
-@media (min-width: 961px) {
-  .f5v-rail .f5v-help-link {
-    margin-top: auto;
-  }
-}
-
 @media (min-width: 961px) and (max-height: 700px) {
   .sponsor-rail__qr .sponsor-qr {
     width: 62px;

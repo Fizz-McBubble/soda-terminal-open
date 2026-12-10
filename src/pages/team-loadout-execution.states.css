@@ -1,7 +1,6 @@
 .team-execution__member-slot > button[role='tab'].is-selected {
   color: var(--soda-text);
-  background-color: color-mix(in srgb, var(--soda-accent) 12%, var(--soda-surface));
-  background-image: linear-gradient(115deg, transparent 68%, rgb(112 90 158 / 8%) 68%);
+  background-color: color-mix(in srgb, var(--soda-accent) 7%, var(--soda-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soda-accent) 60%, var(--soda-line));
 }
 
@@ -24,9 +23,8 @@
 }
 
 .team-execution__top-rail {
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
   align-content: start;
-  gap: 12px;
+  row-gap: 8px;
 }
 
 .team-execution__formation {
@@ -36,8 +34,21 @@
   gap: 8px;
 }
 
-.team-execution__top-rail > .team-execution__bangboo {
-  align-self: start;
+@container soda-viewport (min-width: 1201px) {
+  .team-execution__top-rail > .team-execution__formation {
+    display: contents;
+  }
+
+  .team-execution__top-rail .team-execution__deployment {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .team-execution__top-rail > .team-execution__bangboo {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+  }
 }
 
 .team-execution__disc-card.team-execution__shared-disc {

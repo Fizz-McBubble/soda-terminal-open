@@ -93,7 +93,9 @@
   line-height: 1.5;
 }
 
-.f5v-shell .workbench--single-page :is(h2, .disc-workbench-title h3) {
+.f5v-shell
+  .workbench--single-page
+  :is(h2, .disc-workbench-title h3, .disc-guide__heading h3, .workbench-team-guidance__title) {
   font-size: var(--soda-type-section);
   font-weight: 700;
   line-height: 1.4;

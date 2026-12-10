@@ -25,6 +25,13 @@ export function projectDevelopmentParameterizedCandidates({
     candidates: [...baseProjection.candidates],
   }
   const candidateSearchByRank: Record<number, DevelopmentCandidateSearch> = {}
+  // Rank one seeds the requested search even when the warehouse yields no result.
+  if (
+    initialDirectionParameters &&
+    !projection.candidates.length &&
+    Object.keys(explicit).length === 1
+  )
+    return { projection, candidateSearchByRank, effectiveParametersByRank: {} }
   if (
     Object.keys(explicit).some(
       (rank) =>

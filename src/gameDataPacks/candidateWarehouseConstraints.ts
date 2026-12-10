@@ -29,9 +29,11 @@ import {
 } from './candidateSetPlans'
 import {
   resolveReviewedTeamDiscDirections,
+  reviewedTeamDiscDirections,
   type AppliedReviewedTeamDiscDirection,
   type ReviewedTeamDiscConditionContext,
 } from './reviewedTeamDiscConditions'
+import { explicitGuideTeamDiscPrefix } from './reviewedTeamDiscChoice'
 import { asStrings, candidateStatKeys, candidateSubStatWeights } from './candidateStatParsing'
 import { getReviewedAdditionalDiscPlans } from './reviewedAdditionalDiscDirections'
 import { getReviewedMainStatAlternatives } from './reviewedMainStatAlternatives'
@@ -292,10 +294,10 @@ export function getCandidateWarehouseConstraint(agentId: string) {
   return result
 }
 
-/** Applies only the explicitly resolved single-slot intent; other slots and branches remain intact. */
+/** Resolves an explicit personal main-stat or reviewed team-conditioned direction. */
 export function getCandidateWarehouseConstraintForIndependentDirection(
   agentId: string,
-  input: { directionId: string; conditionState: 'met' | 'not_met' | 'unknown' },
+  input: import('../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection,
 ): CandidateWarehouseConstraint | undefined {
   if (
     currentGameDataSelection.gameVersion !== '3.3' &&
@@ -303,6 +305,30 @@ export function getCandidateWarehouseConstraintForIndependentDirection(
   )
     return undefined
   const releasedAgentId = resolveCurrentReleasedIdentity(agentId)
+  if (input.team) {
+    const { memberIds, mindscapeById, potentialById } = input.team
+    if (input.conditionState !== 'met' || !memberIds.includes(releasedAgentId)) return undefined
+    const source = reviewedTeamDiscDirections.find(
+      (row) =>
+        row.agentId === releasedAgentId &&
+        row.development &&
+        row.source.targetVersion === currentGameDataSelection.gameVersion &&
+        explicitGuideTeamDiscPrefix + row.id === input.directionId &&
+        row.exactMemberSets.some((members) => members.every((id) => memberIds.includes(id))),
+    )
+    if (!source) return undefined
+    const constraint = getCandidateWarehouseConstraintForTeam(releasedAgentId, {
+      memberIds,
+      selectedDirectionIdByAgentId: { [releasedAgentId]: input.directionId },
+      agentStateById: Object.fromEntries(
+        memberIds.map((id) => [
+          id,
+          { mindscape: mindscapeById[id], potentialImage: potentialById[id] },
+        ]),
+      ),
+    })
+    return constraint?.reviewedTeamDirectionId === input.directionId ? constraint : undefined
+  }
   const direction = resolveReviewedCurrentIndependentDirection33(releasedAgentId, input)
   const base = getCandidateWarehouseConstraint(releasedAgentId)
   if (!direction || !base) return undefined

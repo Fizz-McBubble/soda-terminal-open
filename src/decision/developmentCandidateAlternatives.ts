@@ -1,5 +1,6 @@
 import { refineDevelopmentCandidates } from './developmentCandidateRefinement'
 import { developmentCandidateEventObjective32 } from './developmentCandidateEventObjective32'
+import { candidateLoadoutMatchesSetPlan } from '../optimizer/candidateWarehouseAlternativeRanking'
 import type { DevelopmentSearchDiagnostics } from './developmentSearchDiagnostics'
 import type { DynamicObjectiveSearchStatus } from '../optimizer/dynamicObjectiveSearch'
 import {
@@ -81,6 +82,19 @@ export function projectDevelopmentCandidateAlternatives(
   evaluator: DevelopmentValueBenchmarkEvaluator = createDevelopmentValueBenchmarkEvaluator(),
 ): DevelopmentCandidateAlternativesProjection {
   const agent = input.warehouse.roster.agents.find((item) => item.agentId === agentId)
+  const route = parameters?.independentDirection?.team
+  if (
+    route &&
+    !route.memberIds.every((id) => {
+      const member = input.warehouse.roster.agents.find((row) => row.agentId === id)
+      return (
+        member?.owned &&
+        (member.mindscape ?? null) === route.mindscapeById[id] &&
+        (member.potentialImage ?? null) === route.potentialById[id]
+      )
+    })
+  )
+    throw new Error('这套配装的阵容或养成条件已变化，请返回代理人养成重新选择。')
   const panelInput = candidatePanelInputForAgent(
     agent && parameters
       ? {
@@ -162,10 +176,25 @@ export function projectDevelopmentCandidateAlternatives(
     parameters,
   })
   candidates = dynamic.candidates
+  if (route) {
+    const guide = buildIntent.recommendations[0]?.constraint
+    candidates = candidates.filter((candidate) => {
+      const loadout = candidate.loadouts[0]
+      return (
+        loadout?.discs.length === 6 &&
+        guide?.setPlans?.some((plan) => candidateLoadoutMatchesSetPlan(loadout, plan)) &&
+        loadout.discs.every(({ disc }) => {
+          if (disc.slot !== 4 && disc.slot !== 5 && disc.slot !== 6) return true
+          const allowed = guide.mainStats[disc.slot]
+          return !allowed?.length || allowed.includes(disc.mainStat)
+        })
+      )
+    })
+  }
   const preparedSearch =
     'preparedAnomalySearch' in dynamic ? dynamic.preparedAnomalySearch : undefined
   const preparedCandidateRanking =
-    'preparedCandidateRanking' in dynamic ? dynamic.preparedCandidateRanking : undefined
+    !route && 'preparedCandidateRanking' in dynamic ? dynamic.preparedCandidateRanking : undefined
   const rankingSource = preparedSearch
     ? ('prepared_anomaly_settlement' as const)
     : dynamic.rankingApplied
@@ -221,7 +250,11 @@ export function projectDevelopmentCandidateAlternatives(
       baseline: [],
       candidates: [],
       buildIntent,
-      gaps: diagnostic.gaps.length ? diagnostic.gaps : ['仓库中暂未找到符合建议的完整六盘配装。'],
+      gaps: route
+        ? ['仓库暂时凑不齐此路线要求的六张驱动盘，请核对套装与主词条。']
+        : diagnostic.gaps.length
+          ? diagnostic.gaps
+          : ['仓库中暂未找到符合建议的完整六盘配装。'],
     }
   }
   return {

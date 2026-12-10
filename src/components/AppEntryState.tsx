@@ -41,17 +41,20 @@ export function AppLoadingState({
   delayMs?: number
 }) {
   return (
-    <DelayedLoadingFeedback delayMs={delayMs}>
-      <section
-        className={compact ? 'panel' : 'app-loading-status'}
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        {heading ? <h1>{heading}</h1> : null}
-        <p>{title}</p>
-      </section>
-    </DelayedLoadingFeedback>
+    <>
+      <span hidden data-route-content-loading />
+      <DelayedLoadingFeedback delayMs={delayMs}>
+        <section
+          className={compact ? 'panel' : 'app-loading-status'}
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          {heading ? <h1>{heading}</h1> : null}
+          <p>{title}</p>
+        </section>
+      </DelayedLoadingFeedback>
+    </>
   )
 }
 

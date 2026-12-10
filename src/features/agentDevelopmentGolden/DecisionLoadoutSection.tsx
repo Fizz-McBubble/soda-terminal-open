@@ -249,6 +249,18 @@ function DecisionLoadoutSectionContent({
           )}
         </div>
 
+        {warehouseActionState === 'running' && (
+          <div className="decision-loadout-result__progress">
+            <span role="status">正在从仓库搭配六张驱动盘…</span>
+            <button
+              className="button button--quiet"
+              type="button"
+              onClick={cancelWarehouseAnalysis}
+            >
+              取消搭配
+            </button>
+          </div>
+        )}
         <div className="disc-workbench-actions decision-loadout-result__actions">
           {isSavedView && (
             <button
@@ -331,20 +343,9 @@ function DecisionLoadoutSectionContent({
       </header>
 
       <div className="decision-loadout-result__feedback" aria-live="polite">
-        {warehouseActionState === 'running' ? (
-          <div className="warehouse-analysis-running" role="status">
-            <span>正在从仓库搭配六张驱动盘…</span>
-            <button
-              className="button button--quiet"
-              type="button"
-              onClick={cancelWarehouseAnalysis}
-            >
-              取消搭配
-            </button>
-          </div>
-        ) : warehouseActionState === 'cancelled' ? (
+        {warehouseActionState === 'cancelled' ? (
           <span role="status">已取消搭配，已保留当前配装。</span>
-        ) : warehouseActionError ? (
+        ) : warehouseActionState === 'running' ? null : warehouseActionError ? (
           <div className="warehouse-match-feedback" role="status">
             <WarehouseMatchMessage feedback={warehouseActionError} />
             {routed ? (

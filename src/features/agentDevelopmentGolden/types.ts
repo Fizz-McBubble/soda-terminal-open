@@ -222,7 +222,10 @@ export type GoldenWorkbenchData = {
         target: string
         note: string
         memberIds: readonly [string, string, string]
+        directionId?: string
         selectableDirectionId?: string
+        selection?: import('../../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection
+        teamAdvice?: GoldenWorkbenchData['graduation']['teams'][number]
       }[]
       /** Authority-provided reading only, separate from automatic set suggestions. */
       historicalReferences?: readonly string[]
@@ -322,6 +325,7 @@ export type GoldenWorkbenchData = {
   mode?: 'current' | 'saved'
   /** Saved target facts stay separate from the current account state above. */
   comparisonTarget?: import('../../application/publicDevelopmentWorkbenchRoute').DevelopmentComparisonTarget
+  activeDirection?: import('../../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection
   discSource: '当前方案' | '当前已装备' | '仓库候选' | '未关联实体盘'
   discs: DiscFact[]
 }
@@ -422,6 +426,8 @@ export type AgentDevelopmentGoldenProps = {
   ) => void | Promise<void>
   /** Aborts an in-flight read-only warehouse candidate solve on the workbench. */
   onCancelWarehouseAnalysis?: () => void
+  selectedBuildId?: string | null
+  onSelectBuild?: (buildId: string | null) => void
   /** Replaces a prior frozen candidate snapshot with a fresh bounded, read-only solve. */
   onReanalyzeWarehouse?: () => void | Promise<void>
   comparisonScenarioControl?: import('react').ReactNode

@@ -15,6 +15,17 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261210-development-route-workbench',
+    date: '2026-12-10',
+    title: '切换养成路线可继续搭配和保存',
+    scope: '代理人养成、队伍配装与界面',
+    changes: [
+      '切换养成路线后仍可查看当前面板、推荐音擎和配队建议，也可按路线生成六盘、比较和保存。',
+      '资产里的驱动盘会用头像标出当前装备角色，盘卡和详情都能看见。',
+      '调整驱动盘卡片间距、页面切换和侧栏的帮助与隐私入口。',
+    ],
+  },
+  {
     id: '20261210-comparison-disc-owners',
     date: '2026-12-10',
     title: '方案比较显示驱动盘装备人',

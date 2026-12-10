@@ -1,3 +1,4 @@
+import type { DevelopmentDirectionSelection } from '../accounts/developmentComparisonParametersSchema'
 import type { AccountOptimizerOptions } from '../optimizer/optimizeAccountBuilds'
 import { candidatePanelObjectiveVersion } from '../optimizer/optimizeBuild'
 import { computeBuildIntentFingerprint } from '../application/publicBuildIntentFingerprint'
@@ -36,10 +37,7 @@ type BuildIntentConstraints = {
 
 export type BuildIntentRecommendation = CandidateWarehouseRecommendation
 
-export type IndependentDirectionSelection = {
-  directionId: string
-  conditionState: 'met' | 'not_met' | 'unknown'
-}
+export type IndependentDirectionSelection = DevelopmentDirectionSelection
 
 export type AgentIndependentBuildIntent = {
   contract: typeof buildIntentContract
@@ -186,7 +184,7 @@ export function compileAgentBuildIntent(input: {
     resourcePolicy: 'advisory',
     agentIds: [input.agentId],
     ...(input.independentDirection
-      ? { independentDirection: { ...input.independentDirection } }
+      ? { independentDirection: structuredClone(input.independentDirection) }
       : {}),
     recommendations: selectedConstraint
       ? [

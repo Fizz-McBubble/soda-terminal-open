@@ -420,18 +420,14 @@
   box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.06);
 }
 
-.f5v-shell .f5v-rail .f5v-local-status > i {
-  background: var(--soda-accent);
-  box-shadow: 0 0 0 2.5px rgba(var(--soda-accent-rgb), 0.18);
-}
-
 @media (min-width: 1021px) and (min-height: 760px) {
   .f5v-shell .f5v-rail .sponsor-rail {
     margin-top: clamp(91px, calc(100dvh - 688px), 135px);
   }
 }
 
-.f5v-shell .f5v-rail .sponsor-rail__channels button {
+.f5v-shell .f5v-rail .sponsor-rail__channels button,
+.f5v-shell .f5v-rail .f5v-help-link {
   min-height: 24px;
   border: 1px solid rgba(23, 22, 34, 0.16);
   border-radius: 6px;
@@ -441,7 +437,8 @@
   color: var(--soda-text-2);
 }
 
-.f5v-shell .f5v-rail .sponsor-rail__channels button:not(.is-selected):is(:hover, :focus-visible) {
+.f5v-shell .f5v-rail .sponsor-rail__channels button:not(.is-selected):is(:hover, :focus-visible),
+.f5v-shell .f5v-rail .f5v-help-link:is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.45);
   background: var(--soda-surface-raised);
   color: var(--soda-ink-shell);

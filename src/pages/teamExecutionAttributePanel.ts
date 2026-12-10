@@ -44,6 +44,7 @@ export type TeamExecutionAttributeRow = {
   contribution: string
   /** A quantitative target when the current profile actually contains one. */
   target: string
+  targetInline?: string
   outOfCombatStatus: TeamExecutionAttributeCurrentStatus
   currentStatus: TeamExecutionAttributeCurrentStatus
   targetStatus: TeamExecutionAttributeTargetStatus
@@ -353,6 +354,10 @@ export function createTeamExecutionAttributePanel(input: {
       current: currentValue === undefined ? '—' : (fact?.current ?? '—'),
       contribution: fact?.contribution ?? '无可证副词条',
       target: fact?.target ?? '—',
+      targetInline:
+        target !== null && panel.status === 'ok' && fact?.targetEvidence !== 'missing'
+          ? fact?.target
+          : undefined,
       outOfCombatStatus: outOfCombatValue === undefined ? 'missing' : outOfCombatStatus,
       currentStatus: currentValue === undefined ? 'missing' : currentStatus,
       targetStatus: !fact || fact.targetEvidence === 'missing' ? 'missing' : targetStatus,

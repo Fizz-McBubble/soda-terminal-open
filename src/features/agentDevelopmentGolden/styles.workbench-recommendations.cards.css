@@ -108,36 +108,6 @@
   overflow-wrap: anywhere;
 }
 
-.workbench-team-guidance__build {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-top: 8px;
-  color: var(--soda-text-3);
-  font-size: var(--soda-type-meta);
-  line-height: 1.6;
-}
-
-.workbench-team-guidance__build p {
-  flex: 1 1 26rem;
-  min-width: 0;
-  margin: 0;
-}
-
-.workbench-team-guidance__build button {
-  flex: none;
-}
-
-.workbench-team-guidance__build [role='status'] {
-  flex-basis: 100%;
-}
-
-.workbench-team-guidance__build strong {
-  margin-inline-end: 10px;
-  color: var(--soda-text);
-}
-
 @container disc-workspace (min-width: 620px) {
   [data-conditional-build] .disc-guide__primary-group {
     grid-template-columns: max-content minmax(0, 1fr);

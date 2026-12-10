@@ -29,6 +29,7 @@ export type DiscItem = {
   locked: boolean
   favorite: boolean
   tags: string[]
+  equippedAgent?: { id: string; name: string }
   protections: Array<'locked' | 'favorite' | 'equipped' | 'planned'>
   revision: string
 }

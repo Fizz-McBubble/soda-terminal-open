@@ -276,14 +276,17 @@ export function AgentLoadoutComparisonPage() {
             navigate('/development')
             return
           }
-          navigate(
+          const next = new URLSearchParams()
+          if (
             (selectedCandidateRank === -1 || (selectedCandidateRank === 0 && !baselineComplete)) &&
-              currentPlan
-              ? `/development/${agentId}?plan=${encodeURIComponent(currentPlan.id)}`
-              : selectedCandidateRank === undefined
-                ? `/development/${agentId}`
-                : `/development/${agentId}?candidate=${selectedCandidateRank}`,
+            currentPlan
           )
+            next.set('plan', currentPlan.id)
+          else if (selectedCandidateRank !== undefined)
+            next.set('candidate', String(selectedCandidateRank))
+          const build = params.get('build')
+          if (build) next.set('build', build)
+          navigate(`/development/${agentId}${next.size ? `?${next}` : ''}`)
         }}
         onSavePlan={
           personal.enabled && personal.capture?.result.mode !== 'compare' ? undefined : persist

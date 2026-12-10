@@ -5,6 +5,7 @@ import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 import type { DevelopmentWorkbenchEquipmentDecision } from '../application/publicDevelopmentWorkbenchPresentation'
 import type { DevelopmentWorkbenchRoutePresentation } from '../application/publicDevelopmentWorkbenchRoute'
 import type { DevelopmentWorkbenchFactsPresentation } from '../application/publicDevelopmentWorkbenchFacts'
+import { readSavedAgentComparisonContext } from '../application/readSavedAgentComparisonContext'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
 import { graduationConditionPresentation } from '../features/agentDevelopmentGolden/graduationConditionPresentation'
 import { workbenchPanelConditionPresentation } from '../features/agentDevelopmentGolden/workbenchPanelConditions'
@@ -274,7 +275,39 @@ export function createAgentDevelopmentWorkbenchData({
         ownEngine,
         target: development.target,
         note: development.note ?? direction.boundary,
+        directionId: explicitGuideTeamDiscPrefix + direction.id,
         selectableDirectionId: choice?.directionId,
+        selection: choice
+          ? {
+              directionId: choice.directionId,
+              conditionState: 'met' as const,
+              team: {
+                memberIds: [...memberIds] as [string, string, string],
+                mindscapeById: Object.fromEntries(
+                  memberIds.map((id) => [
+                    id,
+                    roster?.agents.find((member) => member.agentId === id)?.mindscape ?? null,
+                  ]),
+                ),
+                potentialById: Object.fromEntries(
+                  memberIds.map((id) => [
+                    id,
+                    roster?.agents.find((member) => member.agentId === id)?.potentialImage ?? null,
+                  ]),
+                ),
+              },
+            }
+          : undefined,
+        teamAdvice: {
+          label: direction.id,
+          members: memberIds.map(getAgentName).join(' · '),
+          ownedMemberIds: choice ? memberIds : undefined,
+          visuals: memberIds.map((id) => ({
+            entityType: 'agent' as const,
+            entityId: id,
+            name: getAgentName(id),
+          })),
+        },
       }
     })
   })
@@ -425,6 +458,11 @@ export function createAgentDevelopmentWorkbenchData({
       : [],
     mode: requestedPlanId ? 'saved' : 'current',
     comparisonTarget: routeProjection?.comparisonTarget,
+    activeDirection:
+      currentCandidateSnapshot?.buildIntent?.independentDirection ??
+      (savedAgentBuild &&
+        readSavedAgentComparisonContext(savedAgentBuild, agentId).comparisonParameters
+          ?.independentDirection),
     discSource: visibleDiscSource,
     discs: visibleDiscs,
   }

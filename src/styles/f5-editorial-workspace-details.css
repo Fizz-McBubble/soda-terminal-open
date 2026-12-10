@@ -175,18 +175,6 @@
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
 }
 
-.f5v-shell .development-disc-card.disc-card > ul > li.is-effective > span::before {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  transform: rotate(45deg);
-  background: var(--soda-accent);
-  flex-shrink: 0;
-  margin-right: 1px;
-}
-
 /* ============================================================================
  * 9. 我的资产 (/assets/*) 绝区零稀有度档位卡 + 深墨名牌 + 驱动盘黑胶槽
  * ============================================================================ */
@@ -246,18 +234,7 @@
   box-shadow: 0 0 0 1px var(--soda-accent) !important;
 }
 
-/* 9.2 资产驱动盘卡片黑胶底座与切角角标 */
-.f5v-shell .r6-golden .object-card.disc .object-image {
-  padding: 3px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at 50% 50%,
-    rgba(23, 22, 34, 0.88) 0 2px,
-    rgba(56, 51, 84, 0.72) 2px 4px
-  );
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.16);
-}
-
+/* 9.2 资产驱动盘卡片角标 */
 .f5v-shell .r6-golden .object-card.disc .disc-slot {
   font-family: var(--soda-font-mono);
   font-weight: 800;
