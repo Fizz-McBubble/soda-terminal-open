@@ -90,7 +90,6 @@ export function scoreCurrent31ExhaustiveAccountCandidates(input: {
   for (const candidate of formationProjection.candidates) {
     const assignment = bestDistinctAssignment(candidate.memberIds, alternatives)
     const candidateWord = hashWord(candidate.candidateId)
-    const composition = projectCurrentBangbooComposition(candidate.memberIds)
     // The no-Bangboo option is itself a real candidate evaluation. It is
     // counted even when account assets cannot bind it, but only successful
     // evaluations contribute to the ranked DPS list.
@@ -122,61 +121,62 @@ export function scoreCurrent31ExhaustiveAccountCandidates(input: {
       members: assignment.map((item) => item.runtimeMember),
       eventUsages: assignment.flatMap((item) => item.eventUsages),
     })
-    const sourceTeamEquipment = sourceSelection.sourcePackets.length
-      ? projectTargetTeamWEngineModifiers({
-          memberIds: candidate.memberIds,
-          members: assignment.map((item) => item.runtimeMember),
-          parameters: {
-            wEngines: assignment.map((item) => ({
-              agentId: item.agentId,
-              engineId: item.wEngineId,
-              refinement: item.progression.refinement,
-              level: item.progression.engineLevel,
-            })),
-          },
-          runtimeByAgentId: Object.fromEntries(
-            assignment.map((item) => {
-              const declared = input.engineRuntimeByCopyId?.[item.wEngineCopyId]
-              return [
-                item.agentId,
-                {
-                  ...declared,
-                  flags: {
-                    ...sourceSelection.runtimeByAgentId[item.agentId]?.flags,
-                    ...declared?.flags,
+    const sourceTeamEquipment =
+      sourceSelection.status === 'supported' && sourceSelection.sourcePackets.length
+        ? projectTargetTeamWEngineModifiers({
+            memberIds: candidate.memberIds,
+            members: assignment.map((item) => item.runtimeMember),
+            parameters: {
+              wEngines: assignment.map((item) => ({
+                agentId: item.agentId,
+                engineId: item.wEngineId,
+                refinement: item.progression.refinement,
+                level: item.progression.engineLevel,
+              })),
+            },
+            runtimeByAgentId: Object.fromEntries(
+              assignment.map((item) => {
+                const declared = input.engineRuntimeByCopyId?.[item.wEngineCopyId]
+                return [
+                  item.agentId,
+                  {
+                    ...declared,
+                    flags: {
+                      ...sourceSelection.runtimeByAgentId[item.agentId]?.flags,
+                      ...declared?.flags,
+                    },
                   },
-                },
-              ]
-            }),
-          ),
-        })
-      : null
-    const teamDamage = evaluateSourceBackedPlanningTeamDps({
-      memberIds: candidate.memberIds,
-      members: assignment.map((item) => item.runtimeMember),
-      eventUsages: sourceSelection.eventUsages,
-      baseline: currentNormalizedPlanningBaseline,
-      equipmentModifierBuckets: sourceTeamEquipment
-        ? [
-            ...assignment.flatMap((item) =>
-              item.equipmentModifierBuckets.filter(
-                (bucket) => !bucket.effectKey.startsWith('wengine:'),
-              ),
+                ]
+              }),
             ),
-            ...sourceTeamEquipment.directRuntime.buckets,
-          ]
-        : assignment.flatMap((item) => item.equipmentModifierBuckets),
-      baselineReferencesByAgentId: {
-        ...sourceSelection.referencesByAgentId,
-        ...input.baselineReferencesByAgentId,
-      },
-      potentialEvents: input.potentialEvents,
-    })
-    if (
-      sourceSelection.status !== 'supported' ||
-      (sourceTeamEquipment && sourceTeamEquipment.status !== 'supported') ||
-      teamDamage.status === 'unsupported'
-    ) {
+          })
+        : null
+    const teamDamage =
+      sourceSelection.status === 'supported' &&
+      (!sourceTeamEquipment || sourceTeamEquipment.status === 'supported')
+        ? evaluateSourceBackedPlanningTeamDps({
+            memberIds: candidate.memberIds,
+            members: assignment.map((item) => item.runtimeMember),
+            eventUsages: sourceSelection.eventUsages,
+            baseline: currentNormalizedPlanningBaseline,
+            equipmentModifierBuckets: sourceTeamEquipment
+              ? [
+                  ...assignment.flatMap((item) =>
+                    item.equipmentModifierBuckets.filter(
+                      (bucket) => !bucket.effectKey.startsWith('wengine:'),
+                    ),
+                  ),
+                  ...sourceTeamEquipment.directRuntime.buckets,
+                ]
+              : assignment.flatMap((item) => item.equipmentModifierBuckets),
+            baselineReferencesByAgentId: {
+              ...sourceSelection.referencesByAgentId,
+              ...input.baselineReferencesByAgentId,
+            },
+            potentialEvents: input.potentialEvents,
+          })
+        : null
+    if (!teamDamage || teamDamage.status === 'unsupported') {
       candidateEvaluationFingerprintWord = absorbFingerprintWord(
         candidateEvaluationFingerprintWord,
         2,
@@ -210,6 +210,7 @@ export function scoreCurrent31ExhaustiveAccountCandidates(input: {
       candidateEvaluationFingerprintWord,
       3,
     )
+    const composition = projectCurrentBangbooComposition(candidate.memberIds)
     let formationBangbooEvaluationFingerprintWord = FNV_OFFSET
     const bangbooDamageById = new Map<string, number | null>(
       bangbooAudits.map((audit) => [audit.bangbooId, null]),
@@ -320,20 +321,19 @@ export function scoreCurrent31ExhaustiveAccountCandidates(input: {
     rankedFormations: scored.map((candidate, index) => ({ rank: index + 1, ...candidate })),
     authorityFormations: formationProjection.candidates.map((candidate) => {
       const benchmark = scoredByCandidateId.get(candidate.candidateId)
+      if (benchmark) return { ...benchmark, rank: rankByCandidateId.get(candidate.candidateId)! }
       const defaultBangbooId = resolveCurrent31VariantBangbooRecommendation(candidate.memberIds)
-      return benchmark
-        ? { ...benchmark, rank: rankByCandidateId.get(candidate.candidateId)! }
-        : {
-            ...candidate,
-            rank: null,
-            wEngineBindings: [],
-            bestBangbooId: defaultBangbooId,
-            bangbooRecommendationStatus: defaultBangbooId
-              ? ('selected' as const)
-              : ('no_authoritative_recommendation' as const),
-            rawDamageLeaderBangbooId: null,
-            planningDps: null,
-          }
+      return {
+        ...candidate,
+        rank: null,
+        wEngineBindings: [],
+        bestBangbooId: defaultBangbooId,
+        bangbooRecommendationStatus: defaultBangbooId
+          ? ('selected' as const)
+          : ('no_authoritative_recommendation' as const),
+        rawDamageLeaderBangbooId: null,
+        planningDps: null,
+      }
     }),
     coverage: {
       ownedAgentCount: ownedAgentIds.length,

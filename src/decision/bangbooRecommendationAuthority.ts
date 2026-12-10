@@ -113,8 +113,6 @@ export function selectAuthoritativeBangbooRecommendation(input: {
       ),
     }
 
-  const producedTags = new Set(agents.flatMap((agent) => agent.produces))
-  const context: TeamContext = { agents, producedTags, agentStateById: {} }
   const memberSet = new Set(input.memberIds)
   const applicableKernels = input.kernels.filter((kernel) => appliesToFormation(kernel, memberSet))
   const ruleById = indexedBangbooRules(input.bangbooRules)
@@ -123,31 +121,35 @@ export function selectAuthoritativeBangbooRecommendation(input: {
     familyMatch: number
     scenarioMatch: number
   }> = []
-  for (const candidate of input.damageCandidates) {
-    const rule = ruleById.get(candidate.bangbooId)
-    if (
-      !rule ||
-      rule.releaseState !== 'released' ||
-      rule.activation.status !== 'modeled' ||
-      !evaluateTeamPredicate(rule.activation.predicate, context) ||
-      rule.suitability.status !== 'modeled'
-    )
-      continue
-    const suitability = rule.suitability
-    const familyMatch = applicableKernels.some((kernel) =>
-      suitability.familyIds.includes(kernel.familyId),
-    )
-      ? 1
-      : 0
-    const scenarioMatch = Math.max(
-      0,
-      ...applicableKernels.map(
-        (kernel) =>
-          suitability.scenarioTags.filter((tag) => kernel.scenarioTags.includes(tag)).length,
-      ),
-    )
-    if (familyMatch === 0 && scenarioMatch === 0) continue
-    eligible.push({ candidate, familyMatch, scenarioMatch })
+  if (applicableKernels.length) {
+    const producedTags = new Set(agents.flatMap((agent) => agent.produces))
+    const context: TeamContext = { agents, producedTags, agentStateById: {} }
+    for (const candidate of input.damageCandidates) {
+      const rule = ruleById.get(candidate.bangbooId)
+      if (
+        !rule ||
+        rule.releaseState !== 'released' ||
+        rule.activation.status !== 'modeled' ||
+        !evaluateTeamPredicate(rule.activation.predicate, context) ||
+        rule.suitability.status !== 'modeled'
+      )
+        continue
+      const suitability = rule.suitability
+      const familyMatch = applicableKernels.some((kernel) =>
+        suitability.familyIds.includes(kernel.familyId),
+      )
+        ? 1
+        : 0
+      const scenarioMatch = Math.max(
+        0,
+        ...applicableKernels.map(
+          (kernel) =>
+            suitability.scenarioTags.filter((tag) => kernel.scenarioTags.includes(tag)).length,
+        ),
+      )
+      if (familyMatch === 0 && scenarioMatch === 0) continue
+      eligible.push({ candidate, familyMatch, scenarioMatch })
+    }
   }
   eligible.sort(
     (left, right) =>
