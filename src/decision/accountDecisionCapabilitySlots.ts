@@ -79,7 +79,7 @@ export function projectAccountDecisionCapabilitySlots(
     current_data: slot(
       snapshot,
       'current_data',
-      '3.1 当前资料',
+      '当前资料',
       claimState(snapshot.claims.data),
       snapshot.claims.data.summary,
       snapshot.claims.data.blockers,

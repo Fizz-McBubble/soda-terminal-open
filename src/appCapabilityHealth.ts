@@ -35,7 +35,7 @@ export function createAppCapabilityHealth(input: RuntimeHealthInput) {
     currentScopeManifest.coverage.releasedScope === currentScopeManifest.coverage.directoryTotal &&
     currentScopeManifest.coverage.byDomain.agent === currentBuildAuthority.coverage.total
   const currentScope = currentScopeReady
-    ? layer('ready', '3.1 Phase II 当前目录与稳定身份可用。')
+    ? layer('ready', `${currentScopeManifest.gameVersion} 资料目录与稳定身份可用。`)
     : layer('partial', '当前目录仍有未发布或未映射对象。', ['current_scope_incomplete'])
 
   const buildGuidance =
@@ -43,7 +43,7 @@ export function createAppCapabilityHealth(input: RuntimeHealthInput) {
       ? layer('ready', '全部当前代理人的构筑指导字段完整。')
       : layer(
           'partial',
-          `${currentBuildAuthority.coverage.guidancePartial} 个当前代理人仍有字段级构筑缺口；${currentBuildAuthority.coverage.guidanceFieldsReady} 项可用字段中 ${currentBuildAuthority.coverage.guidanceFieldsDirectCurrent} 项直接来自 3.2，${currentBuildAuthority.coverage.guidanceFieldsContinuityReviewed} 项为锁定 3.1→3.2 连续性复审，${currentBuildAuthority.coverage.guidanceFieldsIncomplete} 项未完成。`,
+          `${currentBuildAuthority.coverage.guidancePartial} 个当前代理人仍有构筑字段待补。${currentBuildAuthority.coverage.guidanceFieldsReady} 项可用字段中，${currentBuildAuthority.coverage.guidanceFieldsDirectCurrent} 项来自现行版本来源，${currentBuildAuthority.coverage.guidanceFieldsContinuityReviewed} 项经跨版本复核。另有 ${currentBuildAuthority.coverage.guidanceFieldsIncomplete} 项未完成。`,
           ['build_guidance_partial'],
         )
 

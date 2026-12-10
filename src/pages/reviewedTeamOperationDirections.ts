@@ -174,7 +174,7 @@ const entries: readonly TeamOperationInput[] = [
     ],
     sources: [
       {
-        label: '社区实战 · 同阵容危局 3.3',
+        label: '3.3 历史实战 · 同阵容危局',
         url: 'https://www.youtube.com/watch?v=H3Bj36vi_94&t=540s',
       },
       releasedSkill(1571, '3.4 技能资料 · 诺姆的炮台与额外连携'),
@@ -192,7 +192,7 @@ const entries: readonly TeamOperationInput[] = [
     ],
     sources: [
       {
-        label: '社区实战 · 同阵容双击破 3.3',
+        label: '3.3 历史实战 · 同阵容双击破',
         url: 'https://www.youtube.com/watch?v=C4l81bIYUC4&t=739s',
       },
       releasedSkill(1481, '3.4 技能资料 · 琉音的升级连携'),
