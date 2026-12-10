@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { currentDriveDiscRecommendationCatalog } from '../../../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import { EffectDescription } from '../../EffectDescription'
-import { displayDriveDiscFourPieceEffect } from '../../../pages/publicDiscFacts'
+import { discFourPieceText } from '../../../pages/publicDiscFacts'
 import { WEngineReferencePanel } from './WEngineReference'
 import { AgentReferencePanel } from './AgentReference'
 import { BangbooReferencePanel } from './BangbooReference'
@@ -19,7 +19,7 @@ function driveDiscReference(item: CatalogItem): CatalogReference | null {
         title: '套装效果',
         facts: [
           { label: '2件套', value: set.twoPieceEffect },
-          { label: '4件套', value: displayDriveDiscFourPieceEffect(set.id, set.fourPieceEffect) },
+          { label: '4件套', value: discFourPieceText(set.id, set.fourPieceEffect) },
         ],
       }
     : null

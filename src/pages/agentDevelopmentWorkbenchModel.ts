@@ -16,11 +16,7 @@ import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-score
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
 import { authorityConsumerRecommendations } from '../application/authorityConsumerRecommendations'
 import { presentDiscFactFromChoice } from './discFactPresentation'
-import {
-  displayDiscMainValue,
-  displayDriveDiscFourPieceEffect,
-  displayDriveDiscSet,
-} from './publicDiscFacts'
+import { discFourPieceText, displayDiscMainValue, displayDriveDiscSet } from './publicDiscFacts'
 import { createAgentDevelopmentPanelProjection } from './agentDevelopmentPanelProjection'
 import { developmentPanelSummary } from './agentDevelopmentPublicDisplay'
 import type { DriveDisc } from '../domain/schemas'
@@ -458,7 +454,7 @@ function discSetRecommendation(setId: string) {
     entityId: set?.id ?? currentVisualSet?.stableId ?? '',
     name: set?.name ?? displayDriveDiscSet(setId),
     twoPieceEffect: set?.twoPieceEffect ?? '',
-    fourPieceEffect: displayDriveDiscFourPieceEffect(setId, set?.fourPieceEffect),
+    fourPieceEffect: discFourPieceText(setId, set?.fourPieceEffect),
   }
 }
 
