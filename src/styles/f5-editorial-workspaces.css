@@ -285,7 +285,6 @@
 .f5v-shell .ad-golden .overview .agent-catalog,
 .f5v-shell .ad-golden .overview .next-panel,
 .f5v-shell .ad-golden .workbench--single-page .current-overview,
-.f5v-shell .ad-golden .workbench--single-page .disc-guide,
 .f5v-shell .ad-golden .workbench--single-page .decision-loadout-result,
 .f5v-shell .ad-golden .top10 .comparison-candidates,
 .f5v-shell .ad-golden .top10 .comparison-detail {
@@ -630,29 +629,6 @@
   scroll-padding-block-start: 6px;
 }
 
-.f5v-shell .warehouse-action-row {
-  border: 1.5px solid rgba(23, 22, 34, 0.1) !important;
-  border-radius: 12px !important;
-  background: #ffffff !important;
-  color: var(--soda-ink-shell);
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    box-shadow 140ms ease;
-}
-
-.f5v-shell .warehouse-action-row:hover {
-  border-color: rgba(var(--soda-accent-rgb), 0.36) !important;
-  box-shadow: 0 4px 12px rgba(23, 22, 34, 0.06);
-}
-
-.f5v-shell .warehouse-action-row:is(.is-selected, [aria-selected='true'], [aria-current='true']) {
-  border-color: var(--soda-ink-shell) !important;
-  background: color-mix(in srgb, var(--soda-accent) 6%, #ffffff) !important;
-  color: var(--soda-ink-shell) !important;
-  box-shadow: inset 4px 0 0 var(--soda-accent) !important;
-}
-
 .f5v-shell .warehouse-action-drawer {
   border: 1.5px solid rgba(23, 22, 34, 0.14) !important;
   border-top: 3px solid var(--soda-ink-shell) !important;
@@ -731,66 +707,6 @@
       transparent 70%
     );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
-/* ZZZ New Eridu comic halftone micro-dot texture behind the agent hero scene (cool ink/indigo) */
-.f5v-shell .workbench--single-page[data-agent-element] .agent-scene::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image: radial-gradient(circle, rgba(23, 22, 34, 0.18) 1px, transparent 1.35px);
-  background-size: 9px 9px;
-  opacity: 0.22;
-  mask-image: radial-gradient(ellipse 75% 55% at 78% 20%, #000 0%, transparent 72%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 78% 20%, #000 0%, transparent 72%);
-}
-
-/* ZZZ cassette-tech diagonal trim strictly in Soda obsidian + indigo-violet */
-.f5v-shell .workbench--single-page[data-agent-element] .agent-scene::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 4px;
-  pointer-events: none;
-  z-index: 2;
-  background: repeating-linear-gradient(
-    -52deg,
-    var(--soda-ink-shell) 0 6px,
-    rgba(var(--soda-accent-rgb), 0.34) 6px 11px
-  );
-  opacity: 0.82;
-}
-
-.f5v-shell .workbench--single-page[data-agent-element] .agent-identity__trait-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 3px;
-  flex-shrink: 0;
-  vertical-align: middle;
-  background: var(--soda-ink-shell);
-  box-shadow:
-    0 0 0 1.5px rgba(var(--soda-accent-rgb), 0.45),
-    1.5px 1.5px 0 rgba(23, 22, 34, 0.2);
-  border-radius: 999px;
-}
-
-.f5v-shell .workbench--single-page[data-agent-element] .agent-identity__trait-icon > img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.f5v-shell .workbench--single-page[data-agent-element] .agent-identity > p {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(23, 22, 34, 0.14);
-  box-shadow: 0 2px 8px rgba(23, 22, 34, 0.08);
 }
 
 .f5v-shell .ad-golden .overview .next-panel[data-agent-element] {

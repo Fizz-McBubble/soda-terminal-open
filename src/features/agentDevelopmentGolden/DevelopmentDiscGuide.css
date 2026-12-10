@@ -10,7 +10,7 @@
   gap: 8px;
   min-width: 0;
   height: auto;
-  padding: 12px;
+  padding: 0;
   box-sizing: border-box;
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__heading {
@@ -23,6 +23,8 @@
   margin: 0;
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__heading h3 {
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid var(--soda-accent);
   margin: 0;
   color: var(--soda-text);
   font-size: var(--soda-type-section);
@@ -32,6 +34,32 @@
   display: flex;
   align-items: center;
   margin-inline-start: auto;
+}
+.f5v-shell .workbench--single-page .disc-guide__build-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--soda-line);
+}
+.f5v-shell .workbench--single-page .disc-guide__build-choices > button {
+  padding: 4px 4px 6px;
+  min-height: 36px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--soda-text-2);
+  cursor: pointer;
+  transition:
+    color var(--soda-motion-fast) var(--soda-ease-out),
+    border-color var(--soda-motion-fast) var(--soda-ease-out);
+}
+.f5v-shell .workbench--single-page .disc-guide__build-choices > button[aria-pressed='true'] {
+  border-bottom-color: var(--soda-accent);
+  color: var(--soda-accent-ink);
+  font-weight: 700;
+}
+.f5v-shell .workbench--single-page .disc-guide__build-choices > button:is(:hover, :focus-visible) {
+  color: var(--soda-accent-ink);
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__choices {
   grid-column: 1;
@@ -106,10 +134,8 @@
   display: grid;
   gap: 8px;
   min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--soda-line);
-  border-radius: var(--soda-radius-control);
-  background: color-mix(in srgb, var(--soda-surface-raised) 54%, transparent);
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--soda-line);
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__primary-heading {
   display: grid;
@@ -142,6 +168,7 @@
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__primary-heading > div {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
 }
@@ -178,10 +205,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--soda-line);
-  border-radius: var(--soda-radius-control);
-  background: var(--soda-surface);
+  padding: 4px 0;
 }
 .f5v-shell .workbench--single-page .disc-guide .recommendation-item-icon {
   width: 28px;
@@ -238,15 +262,12 @@
 }
 .f5v-shell .workbench--single-page .loadout-main-stat-priority > div {
   display: grid;
-  grid-template-columns: 3em minmax(0, 1fr) auto;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--soda-line);
-  border-radius: var(--soda-radius-control);
-  background: var(--soda-surface-raised);
+  padding-block: 4px;
 }
 .f5v-shell .workbench--single-page .loadout-main-stat-priority dt {
   color: var(--soda-text-3);
@@ -265,7 +286,7 @@
   line-height: 1.5;
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__main-stat {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .f5v-shell .workbench--single-page .disc-guide .explanation__trigger {
   white-space: nowrap;

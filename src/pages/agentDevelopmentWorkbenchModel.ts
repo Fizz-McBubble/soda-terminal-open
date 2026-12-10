@@ -401,15 +401,17 @@ function graduationTeamDirections(
     ]),
   )
   const version = currentVersionProjection.gameVersion
-  const operationDirections = reviewedTeamOperationDirections.filter(
-    (row) => row.gameVersion === version,
-  )
   const reviewed = [
     ...reviewedReleasedTeamDirections(version),
-    ...operationDirections.map((row) => ({
-      memberIds: row.memberIds,
-      conditions: row.descriptions,
-    })),
+    ...reviewedTeamOperationDirections
+      .filter((row) => row.gameVersion === version)
+      .map((row) => ({
+        memberIds: row.memberIds,
+        conditions: row.workbenchCaution
+          ? [row.workbenchSummary, row.workbenchCaution]
+          : [row.workbenchSummary],
+        replacesWorkbenchConditions: true,
+      })),
   ]
   let added = 0
   for (const team of reviewed) {
@@ -419,7 +421,10 @@ function graduationTeamDirections(
     const index = existing.get(key)
     if (index !== undefined) {
       const previous = teams[index]!
-      const conditions = [...new Set([...(previous.conditions ?? []), ...team.conditions])]
+      const conditions =
+        'replacesWorkbenchConditions' in team
+          ? team.conditions
+          : [...new Set([...(previous.conditions ?? []), ...team.conditions])]
       teams[index] = { ...previous, conditions }
       continue
     }

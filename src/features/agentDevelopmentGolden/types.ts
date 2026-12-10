@@ -215,7 +215,9 @@ export type GoldenWorkbenchData = {
         id: string
         title: string
         team: string
-        description: string
+        sets: GoldenWorkbenchData['graduation']['discs']['sets']
+        mainStats: GoldenWorkbenchData['graduation']['discs']['mainStats']
+        engines: readonly string[]
         target: string
         note: string
         memberIds: readonly [string, string, string]

@@ -372,6 +372,16 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
+@media (601px <= width <= 960px) {
+  .f5v-shell .f5v-topbar-leading {
+    min-inline-size: min(11rem, 30vw);
+  }
+
+  .f5v-shell .f5v-topbar-tools {
+    flex-shrink: 1;
+  }
+}
+
 .f5v-shell .f5v-topbar .release-notes > .explanation__trigger {
   min-height: 30px;
   color: #f0eef9 !important;

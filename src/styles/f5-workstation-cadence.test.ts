@@ -137,7 +137,9 @@ describe('F5 musical workstation polish and style boundary', () => {
     const detailCss = readStyle('f5-editorial-workspace-details.css')
     expect(detailCss).toContain('repeating-radial-gradient')
     expect(detailCss).toContain('clip-path: polygon(0 0, calc(100% - 6px) 0')
-    expect(detailCss).toContain('.skill-comparison__target .priority')
+    expect(
+      readStyle('../features/agentDevelopmentGolden/WorkbenchCurrentOverview.css'),
+    ).toContain('.skill-comparison__target > div > span.priority')
     expect(detailCss).toContain(".r6-golden .object-card[data-rarity='S']")
     expect(detailCss).toContain('.warehouse-action-drawer__section-heading::before')
   })

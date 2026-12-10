@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
 import { DevelopmentDiscGuide } from './DevelopmentDiscGuide'
@@ -9,6 +9,7 @@ import { specialtyIconIds } from './agentDevelopmentWorkbenchPresentation'
 import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData, JourneyScenario } from './types'
 import { DecisionLoadoutSection } from './DecisionLoadoutSection'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
+import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import {
@@ -54,8 +55,28 @@ export function Workbench({
     if (owner) owner.scrollTop = 0
   }, [data.agentId])
   const subject = data
-  const captureDirectionScope = usePageOperationScope(subject.panelScopeKey ?? subject.agentId)
+  const buildScope = subject.panelScopeKey ?? subject.agentId
+  const captureDirectionScope = usePageOperationScope(buildScope)
+  const buildGuideId = useId()
+  const [buildSelection, setBuildSelection] = useState<{
+    scope: string
+    id: string | null
+  } | null>(null)
+  const baseGuide = subject.graduation.discs
+  const buildDirections = baseGuide.teamDirections ?? []
+  const selectedBuild =
+    buildSelection?.scope === buildScope
+      ? buildDirections.find((direction) => direction.id === buildSelection.id)
+      : undefined
   const recommendedTeams = subject.graduation.teams.slice(0, 3)
+  const buildGuideRef = useRef<HTMLElement>(null)
+  useStateTransitionMotion({
+    scope: buildGuideRef,
+    stateKey: selectedBuild?.id ?? 'general',
+    target: '.loadout-main-stat-priority, .disc-guide__groups, .workbench-team-guidance__build',
+    enabled: buildSelection?.scope === buildScope && buildDirections.length > 0,
+    transition: 'route',
+  })
   const [openingTeam, setOpeningTeam] = useState<string | null>(null)
   const [teamFeedback, setTeamFeedback] = useState<{ label: string; message: string } | null>(null)
   const openTeam = async (
@@ -133,21 +154,53 @@ export function Workbench({
           onEditCurrent={onEditCurrent}
           currentUpdate={currentUpdate}
           comparisonConditions={workbenchComparisonConditions}
+          conditionalTarget={selectedBuild}
         />
 
-        <section className="loadout-recommendations" aria-label="配装建议">
+        <section ref={buildGuideRef} className="loadout-recommendations" aria-label="配装建议">
           {scenario === 'incomplete' && (
             <div className="scenario-note" role="status">
               <b>还没有可靠的培养目标</b>
               <span>当前属性仍可查看；暂时无法给出可靠的培养目标。</span>
             </div>
           )}
-          <div className="loadout-recommendation-grid" data-motion-scheme-content>
+          <div id={buildGuideId} className="loadout-recommendation-grid" data-motion-scheme-content>
             <DevelopmentDiscGuide
-              key={subject.agentId}
-              guide={subject.graduation.discs}
+              key={buildScope}
+              guide={
+                selectedBuild
+                  ? { sets: selectedBuild.sets, mainStats: selectedBuild.mainStats, subStats: '' }
+                  : baseGuide
+              }
+              buildChoices={
+                buildDirections.length ? (
+                  <div className="disc-guide__build-choices" role="group" aria-label="配装方向">
+                    <button
+                      type="button"
+                      aria-pressed={!selectedBuild}
+                      aria-controls={buildGuideId}
+                      onClick={() => {
+                        if (selectedBuild) setBuildSelection({ scope: buildScope, id: null })
+                      }}
+                    >
+                      普适配装
+                    </button>
+                    {buildDirections.map((direction) => (
+                      <button
+                        type="button"
+                        key={direction.id}
+                        aria-pressed={selectedBuild?.id === direction.id}
+                        aria-controls={buildGuideId}
+                        onClick={() => setBuildSelection({ scope: buildScope, id: direction.id })}
+                      >
+                        {direction.title}
+                      </button>
+                    ))}
+                  </div>
+                ) : undefined
+              }
               onSelectDirection={
-                onAnalyzeWarehouse
+                onAnalyzeWarehouse && !selectedBuild
                   ? async (directionId) => {
                       const isCurrent = captureDirectionScope()
                       await onAnalyzeWarehouse('compare', {
@@ -162,39 +215,31 @@ export function Workbench({
               }
             />
           </div>
-          {subject.graduation.discs.teamDirections?.map((direction) => (
-            <details className="workbench-team-guidance" key={direction.id}>
-              <summary className="workbench-team-guidance__summary">
-                <span className="workbench-team-guidance__title">{direction.title}</span>
-                <span className="workbench-team-guidance__meta">{direction.team}</span>
-                <ChevronDown className="workbench-team-guidance__chevron" size={16} aria-hidden />
-              </summary>
-              <div className="workbench-team-guidance__body workbench-team-guidance__build">
-                <p>{direction.description}</p>
-                <strong>培养目标 {direction.target}</strong>
-                <p>{direction.note}</p>
-                {onOpenRecommendedTeam && direction.selectableDirectionId ? (
-                  <button
-                    className="workbench-team-guidance__action"
-                    type="button"
-                    disabled={openingTeam !== null}
-                    onClick={() =>
-                      void openTeam(
-                        direction.id,
-                        direction.memberIds,
-                        direction.selectableDirectionId,
-                      )
-                    }
-                  >
-                    {openingTeam === direction.id ? '正在读取队伍…' : '查看队伍配装'}
-                  </button>
-                ) : null}
-                {teamFeedback?.label === direction.id ? (
-                  <p role="status">{teamFeedback.message}</p>
-                ) : null}
-              </div>
-            </details>
-          ))}
+          {selectedBuild && (
+            <div className="workbench-team-guidance__body workbench-team-guidance__build">
+              <strong>{[selectedBuild.team, ...selectedBuild.engines].join(' · ')}</strong>
+              <p>{selectedBuild.note}</p>
+              {onOpenRecommendedTeam && selectedBuild.selectableDirectionId ? (
+                <button
+                  className="workbench-team-guidance__action"
+                  type="button"
+                  disabled={openingTeam !== null}
+                  onClick={() =>
+                    void openTeam(
+                      selectedBuild.id,
+                      selectedBuild.memberIds,
+                      selectedBuild.selectableDirectionId,
+                    )
+                  }
+                >
+                  {openingTeam === selectedBuild.id ? '正在读取队伍…' : '查看队伍配装'}
+                </button>
+              ) : null}
+              {teamFeedback?.label === selectedBuild.id ? (
+                <p role="status">{teamFeedback.message}</p>
+              ) : null}
+            </div>
+          )}
           {recommendedTeams.length > 0 && (
             <details className="workbench-team-guidance">
               <summary className="workbench-team-guidance__summary">
@@ -244,7 +289,9 @@ export function Workbench({
                           </p>
                         ) : null}
                         {team.note && <p>{team.note}</p>}
-                        {team.conditions?.length ? <p>{team.conditions.join(' ')}</p> : null}
+                        {team.conditions?.map((condition) => (
+                          <p key={condition}>{condition}</p>
+                        ))}
                         {team.ownedMemberIds && onOpenRecommendedTeam ? (
                           <button
                             className="workbench-team-guidance__action"
@@ -277,7 +324,7 @@ export function Workbench({
         onContinueOptimization={onContinueOptimization}
         onSavePlan={onSavePlan}
         onAnalyzeWarehouse={onAnalyzeWarehouse}
-        onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
+          onCancelWarehouseAnalysis={onCancelWarehouseAnalysis}
       />
     </section>
   )

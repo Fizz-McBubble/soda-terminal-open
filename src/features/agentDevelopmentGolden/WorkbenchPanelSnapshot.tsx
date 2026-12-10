@@ -14,9 +14,11 @@ import { formatDevelopmentEntityText } from '../../application/publicRosterNames
 export function WorkbenchPanelSnapshot({
   subject,
   comparisonConditions,
+  conditionalTarget,
 }: {
   subject: GoldenWorkbenchData
   comparisonConditions?: ReactNode
+  conditionalTarget?: { title: string; target: string }
 }) {
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
@@ -59,9 +61,12 @@ export function WorkbenchPanelSnapshot({
   const renderFacts = (items: typeof subject.panelFacts) =>
     items.map((fact) => {
       const isFocused =
-        Boolean(fact.focus) ||
-        Boolean(fact.key && targetStatKeys.has(fact.key)) ||
-        targetStatNames.has(fact.name.replace(/（.*?）|\(.*?\)/g, '').trim())
+        available &&
+        !conditionalTarget &&
+        fact.value !== '—' &&
+        (Boolean(fact.focus) ||
+          Boolean(fact.key && targetStatKeys.has(fact.key)) ||
+          targetStatNames.has(fact.name.replace(/（.*?）|\(.*?\)/g, '').trim()))
       return (
         <div
           className={isFocused ? 'focus' : undefined}
@@ -130,11 +135,23 @@ export function WorkbenchPanelSnapshot({
           ) : null}
         </div>
       </div>
-      <WorkbenchGraduationTargets
-        subject={subject}
-        contextKey={contextKey}
-        comparisonConditions={comparisonConditions}
-      />
+      {conditionalTarget ? (
+        <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
+          <header className="panel-graduation-targets__heading">
+            <div className="panel-graduation-targets__title">
+              <h3 id="panel-target-title">培养目标</h3>
+              <small className="panel-graduation-targets__kind">{conditionalTarget.title}</small>
+            </div>
+          </header>
+          <div className="panel-graduation-targets__direction">{conditionalTarget.target}</div>
+        </section>
+      ) : (
+        <WorkbenchGraduationTargets
+          subject={subject}
+          contextKey={contextKey}
+          comparisonConditions={comparisonConditions}
+        />
+      )}
     </section>
   )
 }

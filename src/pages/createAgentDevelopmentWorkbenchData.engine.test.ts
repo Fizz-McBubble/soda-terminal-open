@@ -118,8 +118,8 @@ it('keeps Sunbringer penetration visible with its own target and selects the exa
   const guide = project(sunbringer, activeRoster).graduation
   const penetration = guide.discs.teamDirections?.find(({ title }) => title === '穿透配装')
   expect(penetration?.memberIds).toEqual(memberIds)
-  expect(penetration?.description).toContain('河豚电音2件')
-  expect(penetration?.description).toContain('5号位穿透率')
+  expect(penetration?.sets[0]).toMatchObject({ twoPiece: { name: '河豚电音' } })
+  expect(penetration?.mainStats).toContainEqual({ slot: '5号位', value: '穿透率' })
   expect(penetration?.team).toBe('搭配知更鸟、丽娜')
   expect(penetration?.target).toContain('124%')
   expect(penetration?.note).toContain('1,800')

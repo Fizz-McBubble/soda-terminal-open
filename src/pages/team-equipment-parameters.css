@@ -7,14 +7,19 @@
 }
 
 .team-execution__scheme-control--bangboo {
-  grid-template-columns: 44px minmax(0, 1fr) 76px;
+  grid-template-columns: 44px minmax(0, 1fr) 68px;
   width: 100%;
+}
+
+.team-execution__scheme-control--bangboo .team-execution__scheme-image {
+  width: 44px;
+  height: 44px;
 }
 
 .team-execution__header-engine {
   margin-left: auto;
   flex: 0 1 340px;
-  min-width: 290px;
+  min-width: min(290px, 100%);
 }
 
 .team-execution__scheme-control--wengine {
@@ -323,10 +328,6 @@
 }
 
 @media (max-width: 640px) {
-  .team-execution__scheme-control {
-    grid-template-columns: 52px minmax(0, 1fr) 76px;
-  }
-
   .team-execution__scheme-control--confirmation {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -30,16 +30,22 @@
 }
 
 .workbench-team-guidance {
+  container: workbench-guidance / inline-size;
   margin-top: 8px;
-  padding: 0 12px;
   border-top: 1px solid var(--soda-line, rgba(93, 79, 130, 0.13));
 }
 
+.workbench-team-guidance + .workbench-team-guidance {
+  margin-top: 0;
+}
+
 .workbench-team-guidance__summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(54%) auto;
   align-items: center;
   gap: 8px;
   min-height: 42px;
+  padding-block: 5px;
   list-style: none;
   color: var(--soda-text, var(--ink));
   cursor: pointer;
@@ -63,9 +69,10 @@
 }
 
 .workbench-team-guidance__meta {
-  margin-inline-start: auto;
   color: var(--soda-text-3, var(--muted));
   font-size: var(--soda-type-meta, 12px);
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 .workbench-team-guidance__chevron {
@@ -79,21 +86,21 @@
 }
 
 .workbench-team-guidance .loadout-team-options {
-  display: grid;
-  gap: 8px;
-  margin: 4px 0 12px;
+  display: block;
+  margin: 0 0 4px;
   padding: 0;
   list-style: none;
 }
 
-.workbench-team-guidance__item {
-  display: flex;
-  align-items: flex-start;
+.workbench-team-guidance .loadout-team-options > .workbench-team-guidance__item {
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--soda-line, rgba(93, 79, 130, 0.13));
-  border-radius: var(--soda-radius-control, 8px);
-  background: color-mix(in srgb, var(--soda-surface-raised, #f8f6fc) 54%, transparent);
+  padding: 10px 0;
+}
+
+.workbench-team-guidance__item + .workbench-team-guidance__item {
+  border-top: 1px solid var(--soda-line);
 }
 
 .workbench-team-guidance__body {
@@ -102,11 +109,8 @@
 }
 
 .workbench-team-guidance__build {
-  padding-bottom: 12px;
-}
-
-.workbench-team-guidance__build strong {
   margin-top: 8px;
+  max-inline-size: 78ch;
 }
 
 .workbench-team-guidance__body strong {
@@ -121,6 +125,13 @@
   color: var(--soda-text-3, var(--muted));
   font-size: var(--soda-type-meta, 12px);
   line-height: 1.5;
+}
+
+@container workbench-guidance (max-width: 420px) {
+  .workbench-team-guidance .loadout-team-options > .workbench-team-guidance__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
 }
 
 .workbench-team-guidance__action {

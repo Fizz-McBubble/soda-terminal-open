@@ -151,231 +151,8 @@
 }
 
 /* ============================================================================
- * 8. 养成工作台深度硬件化精修 (打破平白表单感：区块标识·技能核芯·音擎球座·遥测面板)
+ * 8. 养成工作台驱动盘信息
  * ============================================================================ */
-
-/* 8.1 战术区块标题标识条 (每个工作台子区块拥有明确竖向信号条与轻虚线分栏) */
-.f5v-shell .workbench--single-page .current-overview__state > header h2,
-.f5v-shell .workbench--single-page .panel-snapshot__heading h2,
-.f5v-shell .workbench--single-page .panel-graduation-targets__title h3,
-.f5v-shell .workbench--single-page .disc-guide__heading h3,
-.f5v-shell .workbench--single-page .disc-workbench-title h3 {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  letter-spacing: -0.01em;
-}
-
-.f5v-shell .workbench--single-page .current-overview__state > header h2::before,
-.f5v-shell .workbench--single-page .panel-snapshot__heading h2::before,
-.f5v-shell .workbench--single-page .disc-guide__heading h3::before,
-.f5v-shell .workbench--single-page .disc-workbench-title h3::before {
-  content: '';
-  display: inline-block;
-  width: 4px;
-  height: 15px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--soda-accent) 0%, var(--soda-ink-shell) 100%);
-  flex-shrink: 0;
-}
-
-.f5v-shell .workbench--single-page .current-overview__state > header {
-  padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(23, 22, 34, 0.14);
-}
-
-.f5v-shell .workbench--single-page .current-level-fact {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 4px 0 4px 4px;
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
-  background: var(--soda-ink-shell);
-  color: #ffffff;
-  font-family: var(--soda-font-mono);
-  font-size: 0.78rem;
-}
-
-.f5v-shell .workbench--single-page .current-level-fact b {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-/* 8.2 技能核芯矩阵 (当前技能槽 + 切角高优先推荐芯片) */
-.f5v-shell .workbench--single-page .skill-comparison__current > div > span {
-  border: 1px solid rgba(23, 22, 34, 0.11);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #faf9fe 0%, #f1eff8 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  padding: 5px 4px;
-  transition:
-    border-color var(--soda-motion-fast) var(--soda-ease-out),
-    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__current > div > span:hover {
-  border-color: rgba(var(--soda-accent-rgb), 0.36);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 3px 8px rgba(23, 22, 34, 0.06);
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__current .skill-comparison__skill-label {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 1px solid rgba(var(--soda-accent-rgb), 0.22);
-  box-shadow: inset 0 1px 2px rgba(23, 22, 34, 0.08);
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__current > div > span > b {
-  font-family: var(--soda-font-display);
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--soda-ink-shell);
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__target .skill-comparison__advice-list > div,
-.f5v-shell .workbench--single-page .skill-comparison__target > div > span {
-  border: 1px solid rgba(23, 22, 34, 0.1);
-  border-radius: 8px;
-  background: #f8f7fb;
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__target .priority {
-  border: 1.5px solid rgba(var(--soda-accent-rgb), 0.52) !important;
-  border-radius: 6px 0 6px 6px !important;
-  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
-  background:
-    repeating-linear-gradient(
-      -52deg,
-      rgba(var(--soda-accent-rgb), 0.05) 0 3px,
-      transparent 3px 10px
-    ),
-    #ffffff !important;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.11);
-}
-
-.f5v-shell .workbench--single-page .skill-comparison__target .priority b {
-  font-family: var(--soda-font-display);
-  color: var(--soda-accent-deep);
-}
-
-/* 8.3 音擎球座卡组 (W-Engine Amplifier Cards) */
-.f5v-shell .workbench--single-page .current-engine-plan__actual,
-.f5v-shell .workbench--single-page .current-engine-plan__options > li {
-  padding: 6px 9px;
-  border: 1px solid rgba(23, 22, 34, 0.11);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f7fc 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    1.5px 1.5px 0 rgba(23, 22, 34, 0.05);
-  transition:
-    border-color var(--soda-motion-fast) var(--soda-ease-out),
-    box-shadow var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell .workbench--single-page .current-engine-plan__actual {
-  border-color: rgba(var(--soda-accent-rgb), 0.3);
-  background: linear-gradient(135deg, rgba(var(--soda-accent-rgb), 0.05) 0%, #f8f7fc 100%);
-}
-
-.f5v-shell .workbench--single-page .current-engine-plan__options > li:hover {
-  border-color: rgba(var(--soda-accent-rgb), 0.36);
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.09);
-}
-
-.f5v-shell .workbench--single-page .current-engine-plan .recommendation-item-icon {
-  padding: 2px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a3652 0%, #171622 72%);
-  box-shadow:
-    0 0 0 1.5px rgba(23, 22, 34, 0.2),
-    1.5px 1.5px 0 rgba(23, 22, 34, 0.14);
-}
-
-/* 8.4 当前面板空洞遥测格 (Structured Telemetry Cells) */
-.f5v-shell
-  .workbench--single-page
-  .panel-snapshot--menu
-  .stat-grid.panel-snapshot__main-grid
-  > div {
-  padding: 2px 8px;
-  border-radius: 6px;
-  border-bottom: 1px dashed rgba(23, 22, 34, 0.08);
-  transition: background-color var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell
-  .workbench--single-page
-  .panel-snapshot--menu
-  .stat-grid.panel-snapshot__main-grid
-  > div:hover {
-  background: rgba(var(--soda-accent-rgb), 0.045);
-}
-
-.f5v-shell
-  .workbench--single-page
-  .panel-snapshot--menu
-  .stat-grid.panel-snapshot__main-grid
-  > div.focus {
-  border-bottom-color: transparent;
-  background: color-mix(in srgb, var(--soda-accent) 7%, #f7f6fc);
-  box-shadow: inset 3px 0 0 var(--soda-accent);
-}
-
-.f5v-shell
-  .workbench--single-page
-  .panel-snapshot--menu
-  .stat-grid.panel-snapshot__main-grid
-  > div.focus
-  dd {
-  color: var(--soda-ink-shell);
-}
-
-/* 8.5 驱动盘 4/5/6 号位主词条战术卡槽 + 套装建议卡 */
-.f5v-shell .workbench--single-page .loadout-main-stat-priority > div {
-  border: 1.5px solid rgba(23, 22, 34, 0.12) !important;
-  border-radius: 10px !important;
-  background: linear-gradient(96deg, #faf9fe 0%, #ffffff 42%) !important;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.05);
-}
-
-.f5v-shell .workbench--single-page .loadout-main-stat-priority > div > dt {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 52px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  padding: 2px 10px 2px 8px;
-  border-radius: 4px 0 4px 4px;
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
-  background: var(--soda-ink-shell);
-  color: #ffffff !important;
-  font-family: var(--soda-font-mono);
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-
-.f5v-shell .workbench--single-page .disc-guide__primary-group,
-.f5v-shell .workbench--single-page .disc-guide__secondary-card {
-  border: 1px solid rgba(23, 22, 34, 0.11);
-  border-radius: 10px;
-  background: #fbfafe;
-}
-
-.f5v-shell .workbench--single-page .disc-guide .recommendation-item-icon {
-  padding: 2px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at 50% 50%,
-    rgba(23, 22, 34, 0.86) 0 1.5px,
-    rgba(56, 50, 82, 0.72) 1.5px 3px
-  );
-}
 
 /* 8.6 驱动盘卡深度精修 (+15 黑底等宽章 · LED 分段电平条 · 有效词条光点) */
 .f5v-shell .development-disc-card .development-disc-card__main-stat > em {
@@ -465,10 +242,8 @@
 }
 
 .f5v-shell .r6-golden .object-card[aria-selected='true'] {
-  border-color: var(--soda-ink-shell) !important;
-  box-shadow:
-    0 0 0 1.5px var(--soda-accent),
-    3px 3px 0 rgba(23, 22, 34, 0.2) !important;
+  border-color: var(--soda-accent) !important;
+  box-shadow: 0 0 0 1px var(--soda-accent) !important;
 }
 
 /* 9.2 资产驱动盘卡片黑胶底座与切角角标 */
@@ -508,7 +283,7 @@
  * 10. 队伍小队编组甲板 + 驱动盘仓库终端精修
  * ============================================================================ */
 
-/* 10.1 队伍列表微网点 + 选中硬核印刷投影 */
+/* Selected team rows keep the accent stripe and light texture. */
 .f5v-shell .f5v-box-team-row {
   background-image: radial-gradient(
     circle,
@@ -519,7 +294,7 @@
 }
 
 .f5v-shell .f5v-box-team-row.is-selected {
-  border-color: var(--soda-ink-shell) !important;
+  border-color: var(--soda-accent) !important;
   background-image:
     repeating-linear-gradient(
       -52deg,
@@ -527,44 +302,7 @@
       transparent 4px 12px
     ),
     linear-gradient(96deg, rgba(var(--soda-accent-rgb), 0.07) 0%, #ffffff 58%) !important;
-  box-shadow:
-    inset 4px 0 0 var(--soda-accent),
-    3px 3px 0 rgba(23, 22, 34, 0.14) !important;
-}
-
-/* 10.2 队伍详情：队员战术卡 + 邦布/音擎硬件卡带 + 属性联动遥测行 */
-.f5v-shell .team-execution__member-slot > button[role='tab'] {
-  border: 1.5px solid rgba(23, 22, 34, 0.12);
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.05);
-}
-
-.f5v-shell .team-execution__member-slot > button[role='tab'][aria-selected='true'] {
-  border-color: var(--soda-ink-shell);
-  background:
-    repeating-linear-gradient(
-      -52deg,
-      rgba(var(--soda-accent-rgb), 0.045) 0 3px,
-      transparent 3px 11px
-    ),
-    #ffffff;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.14);
-}
-
-.f5v-shell .team-execution__scheme-control {
-  border: 1.5px solid rgba(23, 22, 34, 0.14) !important;
-  border-radius: 12px !important;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f6fc 100%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    2px 2px 0 rgba(23, 22, 34, 0.08);
-}
-
-.f5v-shell .team-execution__scheme-image {
-  padding: 2px;
-  border-radius: 10px;
-  background: radial-gradient(circle at 35% 30%, #34304a 0%, #171622 78%);
+  box-shadow: inset 3px 0 0 var(--soda-accent) !important;
 }
 
 /* 10.3 驱动盘仓 KPI 磁带计数器 + 详情抽屉标题竖条 */

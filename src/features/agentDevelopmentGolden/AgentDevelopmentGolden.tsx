@@ -42,7 +42,7 @@ export function AgentDevelopmentGolden({
     scope: routeRef,
     stateKey: routeIdentity,
     includeScope: true,
-    animateOnMount: true,
+    enabled: !onNavigate,
     transition: 'route',
   })
   const missingData = (view === 'workbench' && !workbench) || (view === 'top10' && !top10Data)

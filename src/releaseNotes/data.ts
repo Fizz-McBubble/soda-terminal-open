@@ -15,6 +15,16 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261210-build-direction-layout',
+    date: '2026-12-10',
+    title: '配装方向切换和页面布局优化',
+    scope: '代理人养成、队伍配装与驱动盘分析',
+    changes: [
+      '养成页可原位切换普适配装和有队伍条件的配装，同步查看套装、主词条和培养目标。',
+      '配队建议更容易对照，驱动盘列表更紧凑，窄屏也能完整查看资料版本。',
+    ],
+  },
+  {
     id: '20261209-workspace-loading',
     date: '2026-12-09',
     title: '页面加载和配装浏览优化',

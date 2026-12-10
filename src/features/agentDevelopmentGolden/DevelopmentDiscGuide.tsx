@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { EffectDescription } from '../../components/EffectDescription'
@@ -223,9 +223,11 @@ const isCompositeOption = (option: DiscOption) => !option.fourPiece && option.pi
 export function DevelopmentDiscGuide({
   guide,
   onSelectDirection,
+  buildChoices,
 }: {
   guide: DiscGuide
   onSelectDirection?: (directionId: string) => void | Promise<void>
+  buildChoices?: ReactNode
 }) {
   const choiceId = useId()
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
@@ -319,9 +321,7 @@ export function DevelopmentDiscGuide({
         : ''
     const detailNotes = [uniqueExplanation, priorityExplanation].filter(Boolean)
     const inlineNote =
-      detailNotes.length === 1 &&
-      detailNotes[0]!.length <= 24 &&
-      !/[；;]/u.test(detailNotes[0]!)
+      detailNotes.length === 1 && detailNotes[0]!.length <= 24 && !/[；;]/u.test(detailNotes[0]!)
         ? detailNotes[0]!
         : ''
     const popoverNotes = inlineNote ? [] : detailNotes
@@ -531,6 +531,7 @@ export function DevelopmentDiscGuide({
           ) : null}
         </div>
       </header>
+      {buildChoices}
       {guide.unavailableReason && <p role="status">{guide.unavailableReason}</p>}
       {choices.length > 1 ? (
         <div className="disc-guide__choices" role="group" aria-label="主套选择">

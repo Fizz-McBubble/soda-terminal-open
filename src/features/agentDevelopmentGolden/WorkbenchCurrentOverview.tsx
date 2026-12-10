@@ -24,11 +24,13 @@ export function WorkbenchCurrentOverview({
   onEditCurrent,
   currentUpdate,
   comparisonConditions,
+  conditionalTarget,
 }: {
   subject: GoldenWorkbenchData
   onEditCurrent?: () => void
   currentUpdate?: AgentDevelopmentGoldenProps['currentUpdate']
   comparisonConditions?: AgentDevelopmentGoldenProps['workbenchComparisonConditions']
+  conditionalTarget?: { title: string; target: string }
 }) {
   const skillInkFilterId = useId()
   const skillTargetPresentation = selectDevelopmentSkillTargets({
@@ -144,7 +146,11 @@ export function WorkbenchCurrentOverview({
           <WorkbenchEnginePlan subject={subject} />
         </div>
       </section>
-      <WorkbenchPanelSnapshot subject={subject} comparisonConditions={comparisonConditions} />
+      <WorkbenchPanelSnapshot
+        subject={subject}
+        comparisonConditions={comparisonConditions}
+        conditionalTarget={conditionalTarget}
+      />
     </section>
   )
 }

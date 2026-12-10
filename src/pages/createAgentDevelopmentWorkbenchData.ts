@@ -33,7 +33,6 @@ import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
 import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import {
-  getCandidateSetLabels,
   getCandidateStatLabels,
   getCandidateWEngineLabels,
 } from '../application/publicCandidateLabels'
@@ -249,16 +248,11 @@ export function createAgentDevelopmentWorkbenchData({
                   option.directionId === explicitGuideTeamDiscPrefix + direction.id),
             )
           : undefined
-      const { pattern, primarySetIds, secondarySetIds } = direction.setPlan
-      const setNames = [
-        ...getCandidateSetLabels([...primarySetIds]).map(
-          (name) => `${name}${pattern === '2+2+2' ? 2 : 4}件`,
-        ),
-        ...getCandidateSetLabels([...secondarySetIds]).map((name) => `${name}2件`),
-      ]
-      const mainStats = Object.entries(direction.mainStats ?? {}).map(
-        ([slot, stats]) => `${slot}号位${getCandidateStatLabels(stats, '主词条').join(' / ')}`,
-      )
+      const sets = candidateDiscRecommendations([direction.setPlan])
+      const mainStats = Object.entries(direction.mainStats ?? {}).map(([slot, stats]) => ({
+        slot: `${slot}号位`,
+        value: getCandidateStatLabels(stats, '主词条').join(' / '),
+      }))
       const engines = Object.entries(direction.wEngineIdsByAgentId ?? {}).map(
         ([id, engineId]) => `${getAgentName(id)}携带${getCandidateWEngineLabels([engineId])[0]}`,
       )
@@ -268,7 +262,9 @@ export function createAgentDevelopmentWorkbenchData({
         memberIds,
         title: development.title,
         team: `搭配${teammateNames.join('、')}`,
-        description: [...setNames, ...mainStats, ...engines].join(' · '),
+        sets,
+        mainStats,
+        engines,
         target: development.target,
         note: development.note ?? direction.boundary,
         selectableDirectionId: choice?.directionId,

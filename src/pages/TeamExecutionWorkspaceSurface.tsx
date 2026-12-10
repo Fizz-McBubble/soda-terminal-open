@@ -149,6 +149,7 @@ export function TeamExecutionWorkspaceSurface({
     stateKey: `${loadoutView}:${selectedMember?.agentId ?? 'empty'}:${selectedMember?.discFacts.map((disc) => disc.id).join('|') ?? ''}`,
     target: '.team-execution__workspace',
     enabled: !equipmentPending,
+    transition: 'result',
   })
   useSlidingIndicator({
     containerRef: memberStripRef,

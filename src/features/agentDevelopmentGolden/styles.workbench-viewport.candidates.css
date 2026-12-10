@@ -87,11 +87,6 @@
     gap: 12px;
     align-self: start;
   }
-  .f5v-shell .workbench--single-page .loadout-recommendations {
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
   .f5v-shell .workbench--single-page .agent-scene {
     min-height: 0;
   }
