@@ -1755,7 +1755,7 @@
     "src/gameDataPacks/types.ts": "332ec5e317a5fed3f53549c42d9434e0a8a7524119a07b85c1ddefc3f8a8148b",
     "src/gameDataPacks/yeShunguangSkillGuidance32.ts": "02125ec54a43d1cae9db07ff76363dd9d428a598e7360e0b29e50bda3602f244",
     "src/i18n/data/entity-names.en.json": "f5986352cdd32a18a1d8111b4ab021ea5c93c9c58c7ee5fd5582284e4eae2008",
-    "src/i18n/entityDictionary.ts": "92516f5ca727a6cf549125a9e48aaa74d13c9049644471cca2655b75202abac7",
+    "src/i18n/entityDictionary.ts": "ae9d17980227add75e273c18d60d94e17f0d9e6b3eee976a42d279353551965c",
     "src/i18n/index.ts": "08055abcfb31c27b3e5bc93469951f1fee7459029cf67a3133a761c5daad4cf7",
     "src/i18n/locale.ts": "1d845fe5a56fcec282b110c7f2fc4e5094fcd985f948310327fd85fb2eed15c1",
     "src/i18n/localizedRosterNames.ts": "245f41fc076440a35b0b273907d0e892060f7d65818fa40f46a74c4da8b297e0",

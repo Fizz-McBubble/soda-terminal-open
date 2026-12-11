@@ -56,7 +56,7 @@ const zhSpecialtyLabels: Readonly<Record<string, string>> = {
   support: '支援',
   defense: '防护',
   rupture: '命破',
-  armorer: '筑甲',
+  armorer: '锋御',
 }
 
 const enAgents: Readonly<Record<string, string>> = entityNamesEn.agents
