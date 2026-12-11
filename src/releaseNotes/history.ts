@@ -214,7 +214,7 @@ export const releaseHistory = [
           "画面扫描和资产快读统一了准备、结果和操作区的布局，结果与操作按钮都在各自的工具卡内。"
         ]
       }
-    ]
+    ],
     english: {
       title: "Resume your last Quick Read and use the same layout for both import tools",
       summary: "Resume Last Read opens the import preview when the previous result can be verified automatically.",
@@ -307,7 +307,7 @@ export const releaseHistory = [
       "资产备份说明列明养成、驱动盘、鉴定和已保存方案。盘库说明补充同类盘、强化候选以及装备者和关联方案的查看方式。",
       "画面扫描完成后，存在识别或校验问题时会说明原因，仍可返回、导出或查看诊断。",
       "资产快读重开后恢复原导入范围，两种导入的说明列出各自支持的驱动盘等级和撤销条件。"
-    ]
+    ],
     english: {
       title: "Swap same-core teammates in the recommendation card",
       scope: "Team Builds, My Assets, Agent Builds, Drive Disc Analysis, and Scan & Import",

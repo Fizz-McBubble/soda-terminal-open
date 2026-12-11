@@ -356,7 +356,7 @@ export const octoberReleases = [
       "资产快读 1.0.10 可从 1.0.9 直接升级。",
       "常用下载源不可用时，尝试同版本备用安装包，验证完整性后再安装。",
       "诊断页支持区分备用源的成功和失败，仍需玩家核对后主动发送；取消或下载失败保留已有版本和读取结果。"
-    ]
+    ],
     english: {
       title: "Installer fallback download and old-version upgrade repair",
       scope: "Quick Read installer and diagnostics",
