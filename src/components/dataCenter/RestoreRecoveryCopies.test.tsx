@@ -185,6 +185,9 @@ describe('RestoreRecoveryCopies damaged records', () => {
       sourceId,
       recoveryKey,
       contentHash(value),
+      undefined,
+      undefined,
+      'zh-CN',
     )
     expect(getAccountBackupFilename).toHaveBeenCalledWith(copyId)
     expect(downloadJson).toHaveBeenCalledExactlyOnceWith(downloaded, 'before-import.json')

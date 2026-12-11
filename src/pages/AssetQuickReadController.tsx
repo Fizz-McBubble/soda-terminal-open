@@ -8,7 +8,7 @@ import {
   type AssetDiagnosticReport,
 } from '../assetQuickRead/diagnostics'
 import { readAssetDiagnostic, saveAssetDiagnostic } from '../assetQuickRead/feedback'
-import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
+import { createQuickReadAuxiliaryViews } from './AssetQuickReadController.auxiliaryViews'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
@@ -30,7 +30,6 @@ import {
 } from '../assetQuickRead/accountImport'
 import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
 import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
-import { AssetQuickReadRecovery } from './AssetQuickReadRecovery'
 import { AssetQuickReadPendingResult } from './AssetQuickReadPendingResult'
 import { usePendingAssetResult } from './usePendingAssetResult'
 import { savePendingAssetResult, clearPendingAssetResult } from '../assetQuickRead/pendingResult'
@@ -602,110 +601,42 @@ function AccountBoundQuickRead({
       }
     }
   }
-  const filePicker = (
-    <input
-      ref={fileInput}
-      hidden
-      type="file"
-      accept=".json,application/json"
-      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读候选文件'}
-      onChange={(event) => {
-        const file = event.target.files?.[0]
-        event.target.value = ''
-        if (file) void inspectFile(file)
-      }}
-    />
-  )
-  const showFailureDiagnostic =
-    state === 'error' ||
-    Boolean(error) ||
-    (state === 'received' && Boolean(review?.issue || (review && !review.candidate.importable)))
   const currentStatusDiagnostic = useMemo(
     () => assetQuickReadStatusDiagnostic(state, job, toolVersion),
     [state, job, toolVersion],
   )
-  const diagnosticFeedback = (status: { message: string; role: 'alert' | 'status' }) => (
-    <AssetQuickReadFeedback
-      report={showFailureDiagnostic ? diagnostic : workbench ? currentStatusDiagnostic : null}
-      workspaceMessage={status.message}
-      workspaceMessageRole={status.role}
-      inline={Boolean(workbench)}
-    />
-  )
-  const taskExtras = (status: { message: string; role: 'alert' | 'status' }) => (
-    <>
-      {!workbench && (
-        <AssetQuickReadFeedback
-          report={showFailureDiagnostic ? diagnostic : null}
-          workspaceMessage={status.message}
-          workspaceMessageRole={status.role}
-        />
-      )}
-      {state === 'error' && active(job) && (
-        <div className="asset-quick-read__recovery">
-          <p>
-            {isEn
-              ? 'The tool may still be waiting after a connection failure. Stop this read before reconnecting.'
-              : '连接失败时工具可能仍在等待；先尝试停止本次资产快读，再重新连接。'}
-          </p>
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={() => void stop().catch(() => undefined)}
-          >
-            {isEn ? 'Try to stop this read' : '尝试停止本次资产快读'}
-          </button>
-        </div>
-      )}
-      {targetAccountId && !accountReady && !active(job) && (
-        <div className="asset-quick-read__recovery">
-          <p>
-            {isEn
-              ? `Set “${targetAccountName}” as the target account before reading or confirming the result.`
-              : `先将“${targetAccountName}”设为当前接收账户，再开始资产快读或确认结果。`}
-          </p>
-          <button
-            type="button"
-            className="button button--quiet"
-            disabled={blocked || busy}
-            onClick={() => void selectTarget()}
-          >
-            {selecting
-              ? isEn
-                ? 'Switching…'
-                : '切换中…'
-              : isEn
-                ? 'Use selected account'
-                : '使用所选接收账户'}
-          </button>
-        </div>
-      )}
-    </>
-  )
-  const recovery =
-    recoveryNotice && !recoveryBusy && (!workbench || state === 'completed' || state === 'idle') ? (
-      <AssetQuickReadRecovery
-        key={`${targetAccountId}:${recoveryKey}`}
-        mode={workbench ? 'current' : 'legacy'}
-        restoreLabel={state === 'completed' ? '撤销本次导入' : '撤销上次导入'}
-        notice={recoveryNotice}
-        targetAccountName={targetAccountName}
-        hasRecovery={Boolean(recoveryKey)}
-        disabled={blocked || busy || !accountReady || !recoveryAvailable}
-        armed={restoreArmed}
-        restoring={restoring}
-        failureMessage={restoreFailure}
-        onArm={() => {
-          setRestoreFailure('')
-          setRestoreArmed(true)
-        }}
-        onCancel={() => {
-          setRestoreFailure('')
-          setRestoreArmed(false)
-        }}
-        onRestore={restore}
-      />
-    ) : null
+  const { filePicker, diagnosticFeedback, taskExtras, recovery } = createQuickReadAuxiliaryViews({
+    isEn,
+    fileInput,
+    inspectFile,
+    state,
+    error,
+    review,
+    workbench: Boolean(workbench),
+    diagnostic,
+    currentStatusDiagnostic,
+    activeJob: active(job),
+    stop,
+    targetAccountId,
+    targetAccountName,
+    accountReady,
+    blocked: Boolean(blocked),
+    busy,
+    selectTarget,
+    selecting,
+    recoveryNotice,
+    recoveryBusy,
+    recoveryKey,
+    recoveryAvailable,
+    restoreArmed,
+    restoring,
+    restoreFailure,
+    onRestoreToggle: (armed) => {
+      setRestoreFailure('')
+      setRestoreArmed(armed)
+    },
+    restore,
+  })
   const preview = useMemo(() => (review ? previewOf(review, locale) : undefined), [review, locale])
   const entry = (
     <AssetQuickReadEntry

@@ -105,7 +105,9 @@ export function TeamLoadoutDecisionSummary({
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
   const rotationText =
     locale === 'en' && rotation
-      ? (reviewedCurrentRotationEnglish(rotation) ?? reviewedInheritedRotationEnglish(rotation) ?? rotation)
+      ? (reviewedCurrentRotationEnglish(rotation) ??
+        reviewedInheritedRotationEnglish(rotation) ??
+        rotation)
       : rotation
   const recommended = preparedTeamDeployment(item.agentIds, playId)
   const direction = getReviewedTeamOperationDirection(

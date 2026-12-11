@@ -21,6 +21,13 @@ it('keeps a compact visible trigger label distinct from its accessible name', ()
 })
 
 it('renders every dated changelog entry in the selected language', () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
   setAppLocale('en', { persist: false })
   const { unmount } = render(<ReleaseNotes />)
   try {

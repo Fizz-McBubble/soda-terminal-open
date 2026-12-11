@@ -10,7 +10,6 @@ import {
   equipmentParameterSelection,
   wEngineOptions,
 } from '../application/equipmentParameterSelection'
-import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import {
   isTeamDeploymentOrder,
   type TeamDeploymentOrder,
@@ -18,10 +17,11 @@ import {
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { useI18n } from '../i18n'
 import { getAgentName } from '../i18n/localizedRosterNames'
-import { resolveBangbooName, resolveWEngineName } from '../i18n/entityDictionary'
+import { resolveWEngineName } from '../i18n/entityDictionary'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
 import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { PublicTeamAttributeInspector } from './PublicTeamAttributeInspector'
+import { PublicTeamExecutionBangbooControl } from './PublicTeamExecutionBangbooControl'
 import type { TeamExecutionWorkspaceAlternate } from './TeamExecutionWorkspaceSurface'
 import { substitutesForMember } from './teamExecutionWorkspaceSubstitutes'
 import { TeamExecutionDiscCard } from './teamExecutionDiscCard'
@@ -94,8 +94,6 @@ export function PublicTeamExecutionPanel({
         effectiveParameters: targetTeamFit.effectiveEquipmentParameters,
       })
     : null
-  const bangbooOptions = targetTeamFit?.equipmentRecommendations.bangboo.options ?? []
-  const selectedBangboo = bangbooOptions.find((option) => option.bangbooId === selection?.bangbooId)
   const fittedOrder = targetTeamFit?.targetExecution.deploymentOrder
   const explicitOrder = isTeamDeploymentOrder(deploymentOrder, memberIds)
     ? deploymentOrder
@@ -258,58 +256,12 @@ export function PublicTeamExecutionPanel({
               ) : null}
             </div>
           </div>
-          <div className="team-execution__bangboo" aria-label={copy('邦布设置')}>
-            {selection && bangbooOptions.length ? (
-              <div className="team-execution__scheme-control team-execution__scheme-control--bangboo">
-                <label>
-                  <span>{copy('邦布')}</span>
-                  <PlayerSelect
-                    aria-label={copy('方案邦布')}
-                    value={selection.bangbooId}
-                    disabled={readOnly || pending || !onConfirmEquipmentParameters}
-                    onChange={(value) => {
-                      const option = bangbooOptions.find((item) => item.bangbooId === value)
-                      void apply({
-                        ...selection,
-                        bangbooId: value,
-                        bangbooStars: option?.defaultStars ?? selection.bangbooStars,
-                      })
-                    }}
-                  >
-                    {bangbooOptions.map((option) => (
-                      <option key={option.bangbooId} value={option.bangbooId}>
-                        {resolveBangbooName(option.bangbooId, option.name)}
-                      </option>
-                    ))}
-                  </PlayerSelect>
-                </label>
-                <label>
-                  <span>{copy('星级')}</span>
-                  <PlayerSelect
-                    aria-label={copy('方案邦布星级')}
-                    value={selection.bangbooStars}
-                    disabled={readOnly || pending || !onConfirmEquipmentParameters}
-                    onChange={(value) => void apply({ ...selection, bangbooStars: Number(value) })}
-                  >
-                    {[1, 2, 3, 4, 5].map((stars) => (
-                      <option key={stars} value={stars}>
-                        {stars} {copy('星')}
-                      </option>
-                    ))}
-                  </PlayerSelect>
-                </label>
-              </div>
-            ) : (
-              <p>
-                {copy('邦布：')}
-                {selectedBangboo
-                  ? resolveBangbooName(selectedBangboo.bangbooId, selectedBangboo.name)
-                  : targetTeamFit?.targetExecution.bangbooId
-                    ? playerFacingBangbooLabel(targetTeamFit.targetExecution.bangbooId)
-                    : copy('未记录')}
-              </p>
-            )}
-          </div>
+          <PublicTeamExecutionBangbooControl
+            targetTeamFit={targetTeamFit}
+            selection={selection}
+            disabled={readOnly || pending || !onConfirmEquipmentParameters}
+            apply={apply}
+          />
         </div>
         <div
           className="team-execution__workspace"

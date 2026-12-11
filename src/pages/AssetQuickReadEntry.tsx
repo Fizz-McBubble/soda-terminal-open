@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { AlertTriangle, CheckCircle2, Folder, Plug, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Folder, Plug, ShieldCheck } from 'lucide-react'
 import './AssetQuickReadEntry.css'
 import { focusScannerWorkspaceTarget } from './scannerWorkbenchNavigation'
 import { AssetQuickReadDirectoryGuide } from './AssetQuickReadGuide'
@@ -8,7 +8,7 @@ import {
   AssetQuickReadProgress,
   AssetQuickReadScope,
 } from './AssetQuickReadIntroduction'
-import { AssetCaptureRiskDetails } from './AssetCaptureMethodsNotice'
+import { AssetQuickReadDisclosure } from './AssetQuickReadEntry.disclosure'
 import { useI18n } from '../i18n'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
@@ -793,177 +793,42 @@ export function AssetQuickReadEntry({
     </>
   )
   const disclosure = (
-    <div
+    <AssetQuickReadDisclosure
       key="quick-read-actions"
-      className={disclosureOpen || renderParts ? 'asset-quick-read__disclosure' : undefined}
-      id={disclosureId}
-    >
-      {!renderParts && !disclosureOpen && (
-        <div className="asset-quick-read__actions">
-          {beginButton}
-          {onContinueScanning && (
-            <button className="button button--quiet" type="button" onClick={onContinueScanning}>
-              {isEn ? 'Use Screen Scan' : '改用画面扫描'}
-            </button>
-          )}
-        </div>
-      )}
-      {disclosureOpen && !renderParts && (
-        <div>
-          <h3>
-            <AlertTriangle aria-hidden="true" size={20} />
-            {isEn ? 'Before you read' : '读取前确认'}
-          </h3>
-          {riskNoticeHref ? (
-            <>
-              <p>
-                {isEn
-                  ? 'Quick Read requires administrator access and a network driver. Review the result and confirm import to update the account.'
-                  : '读取需管理员权限和网络驱动；数据先供检查，确认导入后才更新账户。'}
-              </p>
-              <AssetCaptureRiskDetails label={isEn ? 'Full risk disclosure' : '完整风险说明'} />
-            </>
-          ) : (
-            <>
-              <p>
-                {isEn
-                  ? 'Quick Read is an unofficial experimental feature. HoYoverse has not provided written authorization or endorsed this method.'
-                  : '这是非官方实验功能，未取得米哈游对该读取方式的书面授权，也不代表官方认可或推荐。'}
-              </p>
-              <p>
-                <strong>
-                  {isEn
-                    ? 'Reading network data from a normal login may conflict with game rules and can lead to service restrictions or an account ban. The likelihood is unknown.'
-                    : '读取正常登录产生的网络数据可能与游戏规则冲突，存在服务受限或账号封禁风险。处罚概率未知，不能保证账号安全。'}
-                </strong>
-                {isEn
-                  ? 'The absence of public ban reports does not establish account safety.'
-                  : '缺少公开封号报告也不能证明安全。'}
-              </p>
-              <p>
-                {isEn
-                  ? 'Quick Read needs administrator access, a local network driver and an online configuration check. It reads copies of network data. It does not change game files, inject into the game or modify or replay game traffic.'
-                  : '资产快读需要管理员权限和本地网络驱动；配置查询需要联网。采集只接收网络数据副本，不修改游戏文件、不注入游戏进程，不修改或重放游戏通信。'}
-              </p>
-              <p>
-                {isEn
-                  ? 'The result stays on your device. Quick Read does not upload snapshots, credentials, raw traffic or keys, or equip, upgrade or dismantle items. Review the target account, counts and contents before confirming an import into Soda.'
-                  : '资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入\n                Soda 账户；后续须先核对目标账户、数量和内容，再由你另行确认导入。'}
-              </p>
-              <p>
-                {isEn
-                  ? 'Unobserved Potential keeps its saved value. Quick Read does not collect in-game stat panels. Game updates or parsing errors can cause missing or incorrect results.'
-                  : '未读到的潜能保留原值，游戏面板不采集。游戏更新或解析问题可能导致读取失败、缺失或错误。'}
-              </p>
-              <p>
-                {isEn
-                  ? 'You can stop a read. Configuration requests already sent cannot be recalled. Saved results remain on your device, and closing the tool leaves the network driver installed.'
-                  : '采集可停止，但已发出的配置请求不能撤回；已保存的本地结果不会自动删除，退出工具不等于卸载网络驱动。'}
-              </p>
-              <p>
-                {isEn
-                  ? 'This disclosure explains the scope and risks. It grants no official permission or guarantee of account safety. Statutory developer responsibilities still apply.'
-                  : '本声明仅用于告知边界与风险，不构成官方许可或账号安全保证，也不排除开发者依法应承担、不能免除的责任。'}
-              </p>
-            </>
-          )}
-          <label className="asset-quick-read__confirmation">
-            <input
-              type="checkbox"
-              checked={acknowledged}
-              disabled={preparationBlocked || !available}
-              onChange={(event) =>
-                setAcknowledgedAccount(event.target.checked ? riskAccountKey : null)
-              }
-            />
-            <span>
-              {isEn
-                ? 'I have read the risks and choose to start this Quick Read.'
-                : '我已阅读上述风险，自主选择开始本次资产快读'}
-            </span>
-          </label>
-          {!renderParts && (
-            <div className="asset-quick-read__actions">
-              <button
-                className="button button--primary"
-                type="button"
-                disabled={!available || !acknowledged || preparationBlocked}
-                onClick={() => void start()}
-              >
-                {isEn ? 'Start this read' : '开始本次资产快读'}
-              </button>
-              <button className="button button--quiet" type="button" onClick={closeDisclosure}>
-                {isEn ? 'Close risk disclosure' : '关闭风险告知'}
-              </button>
-              {onContinueScanning && (
-                <button
-                  className="button button--quiet"
-                  type="button"
-                  onClick={() => {
-                    closeDisclosure()
-                    onContinueScanning()
-                  }}
-                >
-                  {isEn ? 'Use Screen Scan or Manual Entry' : '改用画面扫描或手动录入'}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-      {renderParts && (
-        <>
-          <div className="asset-quick-read__actions">
-            {capability !== 'ready' ? (
-              connectionButton
-            ) : targetMissing ? (
-              <a className="button button--primary" href="#scanner-target">
-                选择目标账户
-              </a>
-            ) : (
-              <button
-                ref={startTriggerRef}
-                className="button button--primary"
-                type="button"
-                disabled={!available || preparationBlocked}
-                onClick={() => void start()}
-              >
-                {t('quickRead.actions.start')}
-              </button>
-            )}
-            {!stageActive && installer}
-            {!stageActive && !resumeAvailable && preparationRecovery}
-            {diagnostic}
-            {stageActive && onPrepareAgain && (
-              <button
-                className="button button--quiet"
-                type="button"
-                disabled={actionBlocked}
-                onClick={() => {
-                  setDisclosureOpen(false)
-                  setAcknowledgedAccount(null)
-                  void runAction('restart', onPrepareAgain)
-                }}
-              >
-                {isEn ? 'Back' : '返回'}
-              </button>
-            )}
-            {onContinueScanning && (
-              <button
-                className="button button--quiet"
-                type="button"
-                onClick={() => {
-                  closeDisclosure()
-                  onContinueScanning()
-                }}
-              >
-                {isEn ? 'Use Screen Scan or Manual Entry' : '改用画面扫描或手动录入'}
-              </button>
-            )}
-          </div>
-        </>
-      )}
-    </div>
+      isEn={isEn}
+      renderParts={Boolean(renderParts)}
+      disclosureOpen={disclosureOpen}
+      disclosureId={disclosureId}
+      beginButton={beginButton}
+      onContinueScanning={onContinueScanning}
+      riskNoticeHref={riskNoticeHref}
+      acknowledged={acknowledged}
+      preparationBlocked={preparationBlocked}
+      available={available}
+      onAcknowledge={(checked) => setAcknowledgedAccount(checked ? riskAccountKey : null)}
+      onStart={() => void start()}
+      closeDisclosure={closeDisclosure}
+      capability={capability}
+      targetMissing={targetMissing}
+      connectionButton={connectionButton}
+      startTriggerRef={startTriggerRef}
+      startLabel={t('quickRead.actions.start')}
+      stageActive={stageActive}
+      installer={installer}
+      resumeAvailable={Boolean(resumeAvailable)}
+      preparationRecovery={preparationRecovery}
+      diagnostic={diagnostic}
+      onPrepareAgain={
+        onPrepareAgain
+          ? () => {
+              setDisclosureOpen(false)
+              setAcknowledgedAccount(null)
+              void runAction('restart', onPrepareAgain)
+            }
+          : undefined
+      }
+      actionBlocked={actionBlocked}
+    />
   )
   const stopLabel = isEn
     ? stopPending

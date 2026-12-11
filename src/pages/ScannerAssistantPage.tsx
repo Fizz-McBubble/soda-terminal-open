@@ -38,6 +38,7 @@ import { ScannerWorkbenchNavigation } from './ScannerWorkbenchGuides'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { ScannerImportHistory, ScannerUndoImportAction } from './ScannerImportHistory'
+import { ScannerFileReview } from './ScannerAssistantPage.fileReview'
 import { focusScannerWorkspaceTarget, navigateScannerWorkspace } from './scannerWorkbenchNavigation'
 import { ScannerHandoffSection } from './ScannerHandoffSection'
 import { ScannerCompletedSummary } from './ScannerCompletedSummary'
@@ -588,50 +589,22 @@ function HydratedScannerAssistantPage({
       ) : null}
 
       {taskSource === 'scan-file' && !inlineImportOpen && !showImportComplete && (
-        <section
-          className="scanner-workbench__file-check"
-          aria-label={isEn ? 'Scan result file review' : '扫描结果文件检查'}
-        >
-          <h2>
-            {filePending
-              ? isEn
-                ? 'Checking local file'
-                : '正在识别本机文件'
-              : assessment.canHandOff
-                ? isEn
-                  ? 'Scan result file is ready'
-                  : '扫描结果文件已就绪'
-                : isEn
-                  ? 'Review local file'
-                  : '检查本机文件'}
-          </h2>
-          {selectedJson && <p>{selectedJson.name}</p>}
-          <p role={handoffState.status === 'error' ? 'alert' : 'status'}>
-            {handoffState.status === 'error' ? handoffState.message : assessment.message}
-          </p>
-          {selectedJson && (
-            <button
-              className="button button--primary"
-              type="button"
-              disabled={!targetReady || scannerBusy}
-              onClick={() => void handOffFallbackJson()}
-            >
-              {isEn ? 'Review and import' : '继续检查并导入'}
-            </button>
-          )}
-          <button
-            className="button button--quiet"
-            type="button"
-            disabled={scannerBusy}
-            onClick={() => {
-              setSelectedJson(null)
-              setHandoffState({ status: 'idle' })
-              setTaskSource('scanner')
-            }}
-          >
-            {isEn ? 'Close file review' : '关闭文件检查'}
-          </button>
-        </section>
+        <ScannerFileReview
+          isEn={isEn}
+          filePending={filePending}
+          canHandOff={assessment.canHandOff}
+          fileName={selectedJson?.name}
+          messageRole={handoffState.status === 'error' ? 'alert' : 'status'}
+          message={handoffState.status === 'error' ? handoffState.message : assessment.message}
+          targetReady={targetReady}
+          scannerBusy={scannerBusy}
+          onReview={() => void handOffFallbackJson()}
+          onClose={() => {
+            setSelectedJson(null)
+            setHandoffState({ status: 'idle' })
+            setTaskSource('scanner')
+          }}
+        />
       )}
     </>
   )
