@@ -70,7 +70,16 @@
       "memberIds": ["agent-rina", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
       "condition": "挽昼与知更鸟0影，丽娜1影满潜，三人精1专武。挽昼带荆棘玫瑰4件、河豚电音2件，五号位穿透率。",
-      "opening": "知更鸟开终结后，丽娜连用两次普通特殊技派出人偶，挽昼接强化特殊技进场。",
+      "opening": "知更鸟先开终结技，切丽娜时自动触发特殊技转入幕后。丽娜用两次普通特殊技派出人偶，再切挽昼接强化特殊技。",
+      "handoff": "按推荐站位，知更鸟触发快速支援时可直接交给挽昼。",
+      "deployment": {
+        "order": ["agent-robin", "agent-sunbringer", "agent-rina"],
+        "openerAgentId": "agent-robin",
+        "source": {
+          "label": "双辅队危局实战",
+          "url": "https://www.reddit.com/r/SunbringerMains/comments/1yb5ci3/early_sunbringer_da_run_with_robinrina/"
+        }
+      },
       "loop": "挽昼用招架支援和支援突击推进失衡，丽娜补人偶覆盖挽昼的爆发。",
       "burst": "本次180秒轮转有2次自然失衡。挽昼按愿火和喧响储备交分段终结。",
       "evidence": {
@@ -109,7 +118,15 @@
       "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4",
       "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
-      "opening": "挽昼放在诺姆前一位。诺姆用「嗯呢弹幕」起手，接四段「工程保险」攒膛温。",
+      "opening": "诺姆先用「嗯呢弹幕」，接四段「工程保险」攒膛温。按推荐站位，挽昼在诺姆的前一位，知更鸟的快速支援也能接给挽昼。",
+      "deployment": {
+        "order": ["agent-norma", "agent-robin", "agent-sunbringer"],
+        "openerAgentId": "agent-norma",
+        "source": {
+          "label": "诺姆队站位对照",
+          "url": "https://www.reddit.com/r/SunbringerMains/comments/1yb27mx/how_do_i_play_her_in_this_team/"
+        }
+      },
       "handoff": "预热膛温达到 80% 时，让「帽子把戏」命中，接挽昼的连携「以挽昼之名」。知更鸟随后开「星辰协奏曲」，用「万籁与我同歌」转入后台。",
       "loop": "挽昼用「焚夜·曦生」接「斩棘」。遇到可招架的重击，接支援突击。诺姆再度上场时捡回礼帽，结算暂存的膛温。",
       "burst": "进失衡后用 3,000 喧响开「此行，共赴前路」，按提示接连携。愿火满 120 时用「执旌·聚锋」，取得愿核再开「此愿，重塑万象」。这套轴在第一、第三次失衡各打出两次连携和两段终结。",
@@ -2710,6 +2727,166 @@
         "axisSha256": "11c80c88a5955fb75832e87873fbe4973e3a577c07f15c1fc6518449771c5f16",
         "policySha256": "5d1d8a49621a344b2b8b6d13a8f5944ceb7f073b2b44173623063b4aa243e185",
         "reportSha256": "9a7c4988e796ac9806cd01ac5a6ee89614a54c99f0c4a2b87f86519c42245609"
+      }
+    },
+    {
+      "playId": "sha256:5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba",
+      "memberIds": ["agent-astra", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考，开局知更鸟喧响为3000。招架与连携按敌人提示执行。",
+      "opening": "知更鸟先放终结技，接普通特殊技，随后交给耀嘉音。",
+      "handoff": "耀嘉音开启协奏后，切挽昼打强化特殊技，衔接一轮普攻。重招架成功时接当前形态的支援突击。",
+      "loop": "两名支援按各自增益窗口回场续技。挽昼用两形态普攻和强化特殊技循环。愿火达到120且未持有链齿、旗令、愿核时，长按普攻打「执旌·聚锋」。",
+      "burst": "自然失衡出现连携提示时，接「以挽昼之名」。喧响满3000时放「此行，共赴前路」，获得愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "d56c3196ecd39a7c3155e65245c175e4e7072647140444cf3beb5ee66f83c176",
+        "replaySha256": "37d881fc4ceec2974b7938f74c8dfed974f4a1a9d46ceebeff05114b694f7275",
+        "settlementSha256": "0c742035ea3a06abfd6e42e27f4a39b8e439816127fa7c048936660b750012bf",
+        "policySha256": "7603e3719fee22b6365d9b4888c6133ab42b8b70aed49a93667fc2ea752515f8"
+      }
+    },
+    {
+      "playId": "sha256:4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0",
+      "memberIds": ["agent-norma", "agent-rina", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、诺姆1影、丽娜1影满潜，三人精1专属音擎。",
+      "opening": "诺姆先点一次普攻，丽娜用普通特殊技放人偶，然后切挽昼进场。",
+      "handoff": "挽昼用强化特殊技接普攻。遇到可重招架的提示时招架，并接当前形态的支援突击。",
+      "loop": "丽娜回场补人偶。诺姆用强化特殊技推进失衡，丽娜可接强化特殊技续人偶，再把前台交给挽昼。",
+      "burst": "自然失衡时按提示接挽昼或诺姆的连携。挽昼喧响满3000用「此行，共赴前路」，获得愿核后用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "bbcf36d0d5bcf46c3f1acf613653b94a1e76dcf0f42cac6410c3813c91ee125a",
+        "replaySha256": "519c5bb13bd1fe19039cf912f8a120a687ec016e099965408043c1d1c5ceedc8",
+        "settlementSha256": "ca3a286ece2026d82867dcee5598edf62a1e86575a7fd7d91deee138fb7ef26c",
+        "policySha256": "1d5339e5578c18d42709b648b5e31df6a56dabdb340318f13d96731cb56451a6"
+      }
+    },
+    {
+      "playId": "sha256:2f08f20ae6503355ef985c74f397597eb51a20fbc920dc34476fa9726e164e37",
+      "memberIds": ["agent-astra", "agent-norma", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影，诺姆与耀嘉音1影，三人精1专属音擎。",
+      "opening": "诺姆先用普攻第一段，耀嘉音用普通特殊技进入协奏，再切挽昼打强化特殊技。",
+      "handoff": "挽昼接一轮普攻。遇到可重招架的提示时招架，再接当前形态的支援突击。",
+      "loop": "诺姆回场用强化特殊技推进失衡，耀嘉音按窗口续协奏，空档交给挽昼继续普攻和强化特殊技。",
+      "burst": "首轮失衡中，挽昼放「此行，共赴前路」，见连携提示接「筑万众之梦」。保留愿核至下一轮进攻，使用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "73ec7a7ff73337b9f4c9d7dbb4ddcda65216fecd713327594271a0d362a6d87c",
+        "replaySha256": "00ae646527c52e325cc242fb4c8824ca4eb4da9476c21e4e4dc52d14d198c5fa",
+        "settlementSha256": "60a0b4526ea49d4016753cc896f6ba5f8326c3228e8bd33f519876bf9639c24c",
+        "policySha256": "c1aaca789b5b36545dcba184a32e99f52332182a28fa14a226dc81e3c32c4621"
+      }
+    },
+    {
+      "playId": "sha256:356a76f576a5ce2068b20826884881c882cc2bdf94ff8662d4870cd4f1f94bc6",
+      "memberIds": ["agent-ju-fufu", "agent-sunbringer", "agent-sunna"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、橘福福2影满潜、千夏1影，三人精1专属音擎。",
+      "opening": "橘福福先打一段普攻，千夏用普通特殊技，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "橘福福回场用强化特殊技推进失衡。千夏回场时连用两段强化特殊技，结束后交回挽昼。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼的连携「筑万众之梦」。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "d9e17b73e5b7e8a3cd466133948b86f802eacbe49b311578179bf228ba563e72",
+        "replaySha256": "5e43ac26fa9a69ce8494dbfd0ad542e200da67d4c6c8ce45f1ddb64eea310923",
+        "settlementSha256": "9e3e4eaf2c00cec9335a3b808243ed9277748354a371a105fbe1ecae9145ce4b",
+        "policySha256": "ed57b3cdaf37d70647e9899b5ffe9230200886820f93388b0a5cf369f781e56c"
+      }
+    },
+    {
+      "playId": "sha256:8d53470d82cfa5b8ab1a3b692d8bf16d519d20b66745066729f08d156f2960d2",
+      "memberIds": ["agent-astra", "agent-ju-fufu", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、橘福福2影满潜、耀嘉音1影，三人精1专属音擎。",
+      "opening": "橘福福先打一段普攻，耀嘉音用普通特殊技进入协奏，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "橘福福回场以强化特殊技推进失衡，耀嘉音用特殊技续协奏，再交回挽昼。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼当前形态的连携。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "19fe77e686d1f26f844e58b764e7f584473eaa7608bc4a61bbee7df7e9538c9c",
+        "replaySha256": "22c19af0b36ce25d38b7d9623018106d630959a5461a6a5126e2cd5de71ecd74",
+        "settlementSha256": "affc0a7a3deac4cc53292a04348a57ffca77ced3a304d8a91a83d92a96dc52c0",
+        "policySha256": "cf586e0d188610f0529b7f6a203a5dbf0102a6584d72c58f58b03aec2a9ae009"
+      }
+    },
+    {
+      "playId": "sha256:def305d080c42b28a01f643388ff45c7ebbd24ae1953992bce96798ffc2b6fc0",
+      "memberIds": ["agent-astra", "agent-dialyn", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、琉音2影、耀嘉音1影，三人精1专属音擎。",
+      "opening": "琉音先打一段普攻，耀嘉音用普通特殊技进入协奏，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "琉音回场接连用强化特殊技推进失衡，耀嘉音回场时以特殊技续协奏。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼的连携「筑万众之梦」。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "3b0bf2899d32cbb3051d387d8a9034d515b2b7d95662e4cd17540032c1802d78",
+        "replaySha256": "da491989387145b4e26076fc9f3fcc92736766ec08a30ef5eda6bfaf6fbbc3b4",
+        "settlementSha256": "62b605740574e6ab805d47ad553bbc0e16ee47846b222411d3c65dbded11a090",
+        "policySha256": "a5cb86c50e9edcbab8f9a9d52782ee51baa65701ab2bd752e61bfc87d948196f"
+      }
+    },
+    {
+      "playId": "sha256:2903c663fa8b2f9014d674c2d82bf456b17e6bb77c33d83d9a87fd82fe6d4939",
+      "memberIds": ["agent-norma", "agent-sunbringer", "agent-sunna"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、诺姆1影、千夏1影，三人精1专属音擎。",
+      "opening": "诺姆先打一段普攻，千夏用普通特殊技，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "诺姆回场使用强化特殊技推进失衡，千夏连用两段强化特殊技，再由挽昼继续打普攻和强化特殊技。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼的连携「筑万众之梦」。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "4b633f4cf636ac791e67a63b8b5360e1f65e974c3bb5de0cecc80e4c5b17a658",
+        "replaySha256": "9e7e072ddf66c9abbf6b678502b8a56bbd7f075e33a0d415573e00ee65dcfb7c",
+        "settlementSha256": "f1313302cc57210b599049ce156eb65c16fa8fa802b26d05c4cf65c09fdde431",
+        "policySha256": "c3428e1f5e885a6c8e3afe3a2c4857bcefe8a29dd596f75e3dbce45263111c9a"
+      }
+    },
+    {
+      "playId": "sha256:bb4d86fd76702cc6317d7320abfe1f67742a7939bb3bb51890f41536149fdab3",
+      "memberIds": ["agent-lycaon", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、莱卡恩1影满潜、知更鸟0影，三人精1专属音擎。",
+      "opening": "知更鸟先放终结技并接普通特殊技，莱卡恩上场打两段普攻，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "莱卡恩回场用满蓄强化特殊技推进失衡。知更鸟按资源用入场技和普通特殊技维持后台支援，再交回挽昼。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼的连携「筑万众之梦」。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "0a27c7ec73ff9b838fbe319a98acd46e81cdc2cdb124cb4db703ed10e0d855ba",
+        "replaySha256": "23df1f33ec01e8d8927c813ec4026abf571040723b5f71196fd33da9c8866d42",
+        "settlementSha256": "f907561b680c02c0b555ce35e4a9367f1289db50bc1aa49beea842eac771fab5",
+        "policySha256": "030e9f5218cc7193af60611121a3879cfab4f17a05d7dc14b2a701371ab9623b"
+      }
+    },
+    {
+      "playId": "sha256:3546d968427f5dcd5205c5688f7a0ebfd49b39e4e92bb20d012dc62570e90d45",
+      "memberIds": ["agent-robin", "agent-sunbringer", "agent-sunna"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、千夏1影、知更鸟0影，三人精1专属音擎。",
+      "opening": "知更鸟先放终结技并接普通特殊技，千夏上场用普通特殊技，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "知更鸟按资源接入场技与普通特殊技，千夏回场时连用两段强化特殊技，挽昼接回主场。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼当前形态的连携。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "13ae65ced1f4bfbe3408494e367ccbd23e255b25499c0eaddc7631b79606d534",
+        "replaySha256": "3619b008df432449eefe655c0a658b835ffb4ff7b5c1041269a7c3023e074597",
+        "settlementSha256": "6f498381352f889eb95ff32451e3d86a3d8f910209d4024a6437d64ecd895a2c",
+        "policySha256": "79182efd3faa14965cd3def8216fc7aa436761be6169741154c1e0c95aacedb1"
+      }
+    },
+    {
+      "playId": "sha256:4f8f516f8559f43d159dc2a78fe35e0f246c2046f7101e238e581aa7b1d59ee9",
+      "memberIds": ["agent-dialyn", "agent-sunbringer", "agent-sunna"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "固定轴参考。挽昼0影、琉音2影、千夏1影，三人精1专属音擎。",
+      "opening": "琉音先打一段普攻，千夏用普通特殊技，再切挽昼用强化特殊技。",
+      "handoff": "挽昼强化特殊技后接普攻。遇到重招架提示时用挽昼招架，随后接当前形态的支援突击。",
+      "loop": "琉音回场连用强化特殊技推进失衡，千夏回场接两段强化特殊技，再交回挽昼。挽昼在其余时间用普攻和强化特殊技推进输出。",
+      "burst": "自然失衡出现连携提示后，接挽昼的连携「筑万众之梦」。挽昼喧响足够时使用「此行，共赴前路」，有愿核后再用「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "f5513b2016f83a57fd4efaee2566e2dfb12f3eb3fc376569d39686c1eb86ebe4",
+        "replaySha256": "756e2864efe61f88d0ee4e34a09d650c58dcf3dfd68115cad2ff837b26f58c5d",
+        "settlementSha256": "440406377835620e73409a4cc919ad24ea27ffface456847149e71e414a36d7c",
+        "policySha256": "200cd4aecb298aa31a8321b932aae72babef788a989f98ebcede05d5715e65eb"
       }
     }
   ]

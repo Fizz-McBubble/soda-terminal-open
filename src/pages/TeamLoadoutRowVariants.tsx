@@ -1,8 +1,11 @@
 import { useId, useState } from 'react'
 import { Check, ChevronDown, ChevronUp, Layers } from 'lucide-react'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
+import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { VisualEntityImage } from '../components/VisualEntityImage'
+import { useI18n } from '../i18n'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
+import { localizedTeamFamilyTitle, localizedTeamItemTitle } from './teamLoadoutI18n'
 import { referenceSummary, variantAvailabilityLabel } from './teamRatingPresentation'
 
 const compactCount = 3
@@ -18,6 +21,7 @@ export function TeamLoadoutRowVariants({
   selected: boolean
   onSelect: (variantId: string) => void
 }) {
+  const { locale, t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const optionsId = useId()
   const variants = family.variants
@@ -26,31 +30,37 @@ export function TeamLoadoutRowVariants({
   const compact = variants.slice(0, compactCount)
   if (!expanded && !compact.includes(active)) compact[compact.length - 1] = active
   const remaining = variants.length - compact.length
+  const familyTitle = localizedTeamFamilyTitle(family, active)
+  const sep = locale === 'en' ? ', ' : '、'
   function choice(variant: TeamLoadoutOverviewItem, full = false) {
     const current = variant.id === active.id
     const additions = variant.agentIds.filter((id) => !active.agentIds.includes(id))
     const changedBangboo =
       !current && Boolean(variant.bangbooId && variant.bangbooId !== active.bangbooId)
+    const bangbooName = variant.bangbooId
+      ? playerFacingBangbooLabel(variant.bangbooId)
+      : variant.bangbooLabel
     const agentIds = current
       ? variant.agentIds.filter((id) => !family.coreAgentIds.includes(id))
       : additions
-    const agentNames = agentIds.map(getAgentName).join('、')
+    const agentNames = agentIds.map(getAgentName).join(sep)
     const name = current
       ? agentIds.length > 1
-        ? `当前搭配，${agentNames}`
-        : '当前搭配'
-      : agentNames || '另一种搭配'
-    const displayName = agentNames || (changedBangboo ? variant.bangbooLabel : variant.title)
+        ? `${t('teams.variants.currentChoice')}${locale === 'en' ? ', ' : '，'}${agentNames}`
+        : t('teams.variants.currentChoice')
+      : agentNames || t('teams.variants.otherChoice')
+    const displayName =
+      agentNames || (changedBangboo ? bangbooName : localizedTeamItemTitle(variant))
     const availability = variantAvailabilityLabel(variant.executionStatus) ?? '待配装'
     const rating = referenceSummary(variant)
     const label = [
       availability,
       name,
       rating,
-      changedBangboo ? `邦布：${variant.bangbooLabel}` : null,
+      changedBangboo ? t('teams.variants.bangbooPrefix', { label: bangbooName ?? '' }) : null,
     ]
       .filter(Boolean)
-      .join('，')
+      .join(locale === 'en' ? ', ' : '，')
     return (
       <button
         type="button"
@@ -59,7 +69,7 @@ export function TeamLoadoutRowVariants({
         className="f5v-box-row-choice"
         aria-pressed={selected && current}
         aria-label={label}
-        title={`${variant.title} · ${label}`}
+        title={`${localizedTeamItemTitle(variant)} · ${label}`}
         onClick={() => onSelect(variant.id)}
       >
         <span
@@ -83,7 +93,7 @@ export function TeamLoadoutRowVariants({
               className="f5v-box-team-portrait"
               entityType="bangboo"
               entityId={variant.bangbooId}
-              name={variant.bangbooLabel ?? '邦布'}
+              name={bangbooName ?? t('assets.tabs.bangboos')}
               slotId="bangboo.team-icon"
               consumer="box.team-overview"
             />
@@ -96,7 +106,9 @@ export function TeamLoadoutRowVariants({
         </span>
         <span className="f5v-box-row-choice__text">
           <strong>{displayName}</strong>
-          <small>{full ? `${availability} · ${rating}` : rating.replace(/^评级\s*/u, '')}</small>
+          <small>
+            {full ? `${availability} · ${rating}` : rating.replace(/^(?:评级|Tier)\s*/u, '')}
+          </small>
         </span>
       </button>
     )
@@ -106,7 +118,7 @@ export function TeamLoadoutRowVariants({
       <div
         className="f5v-box-row-variants"
         role="group"
-        aria-label={`${family.title} · ${groupLabel}`}
+        aria-label={`${familyTitle} · ${groupLabel}`}
       >
         {family.coreAgentIds.length !== 2 ? (
           <span className="f5v-box-row-variants__label">完整搭配</span>
@@ -119,7 +131,11 @@ export function TeamLoadoutRowVariants({
               className="f5v-box-row-variants__more"
               aria-expanded={expanded}
               aria-controls={optionsId}
-              aria-label={expanded ? '收起替补' : `展开其余 ${remaining} 种搭配`}
+              aria-label={
+                expanded
+                  ? t('teams.variants.collapse')
+                  : t('teams.variants.expandMore', { count: remaining })
+              }
               onClick={() => setExpanded((open) => !open)}
             >
               {expanded ? '收起' : `展开 ${remaining} 种`}

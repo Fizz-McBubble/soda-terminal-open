@@ -3,7 +3,7 @@ import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { SavedTeamGraduationCompletion } from '../decision/savedTeamGraduationCompletion'
 import type { GraduationMetricCompletion } from '../decision/graduationPanelTargets'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import {
   attachSavedTeamDiscCompletion,
   hasSavedTeamDiscAllocation,

@@ -15,6 +15,7 @@ import { resolvePlanningDiscReferences } from '../accounts/planningDiscReference
 import { warehousePlanReferences } from '../application/warehousePlanReferences'
 import { WarehouseSavedUsagePopover } from './WarehouseActionDrawerDetails'
 import { savedUsageReferences } from './WarehouseActionDrawerDetails.helpers'
+import { useI18n } from '../i18n'
 
 /** Account facts only. No action item or provisional retention decision is created. */
 export function WarehousePendingDiscList({
@@ -42,6 +43,7 @@ export function WarehousePendingDiscList({
   initialScrollTop?: number
   onScrollTop?: (value: number) => void
 }) {
+  const { t } = useI18n()
   const [scrollTop, setScrollTop] = useState(initialScrollTop)
   const initialPosition = useRef(initialScrollTop)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -138,10 +140,11 @@ export function WarehousePendingDiscList({
       <section
         ref={listRef}
         className="warehouse-action-list warehouse-pending-list"
-        aria-label="当前账户驱动盘事实列表"
+        aria-label={t('warehouse.pending.listAria')}
       >
         <div className="warehouse-pending-list__heading">
-          驱动盘 · {rows.length} 张 <span>品质与用途建议待分析</span>
+          {t('warehouse.list.countHeading', { count: rows.length })}{' '}
+          <span>{t('warehouse.pending.subtitle')}</span>
         </div>
         <div
           className="warehouse-action-list__body"
@@ -165,7 +168,12 @@ export function WarehousePendingDiscList({
                     tabIndex={tabStop === first + offset ? 0 : -1}
                     type="button"
                     aria-pressed={selected?.id === disc.id}
-                    aria-label={`第 ${first + offset + 1} / ${rows.length} 张，查看 ${readableSetName(disc.setId)} ${disc.slot} 号位详情，建议待分析`}
+                    aria-label={t('warehouse.pending.rowAria', {
+                      index: first + offset + 1,
+                      total: rows.length,
+                      set: readableSetName(disc.setId),
+                      slot: disc.slot,
+                    })}
                     onFocus={() => {
                       setActiveIndex(first + offset)
                       onFocusDisc?.(disc.id)
@@ -176,20 +184,20 @@ export function WarehousePendingDiscList({
                     <span>
                       <strong>{readableSetName(disc.setId)}</strong>
                       <small>
-                        {disc.slot} 号位 · +{disc.level}
+                        {t('warehouse.list.slotAndLevel', { slot: disc.slot, level: disc.level })}
                       </small>
                     </span>
                     <span>
                       <strong>{statLabel(disc.mainStat)}</strong>
                       <small>{substatLines(disc).join(' · ')}</small>
                     </span>
-                    <em>待分析</em>
+                    <em>{t('warehouse.action.pending')}</em>
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="warehouse-action-list__empty">当前筛选下没有驱动盘。</div>
+            <div className="warehouse-action-list__empty">{t('warehouse.list.emptyFiltered')}</div>
           )}
         </div>
       </section>
@@ -197,10 +205,16 @@ export function WarehousePendingDiscList({
         {selected ? (
           <>
             <h2 id="warehouse-action-drawer-title" tabIndex={-1}>
-              {readableSetName(selected.setId)} · {selected.slot} 号位
+              {t('warehouse.pending.drawerTitle', {
+                set: readableSetName(selected.setId),
+                slot: selected.slot,
+              })}
             </h2>
             <p>
-              强化等级 +{selected.level} · {statLabel(selected.mainStat)}
+              {t('warehouse.pending.drawerMeta', {
+                level: selected.level,
+                stat: statLabel(selected.mainStat),
+              })}
             </p>
             <ul>
               {substatLines(selected).map((line, index) => (
@@ -208,10 +222,10 @@ export function WarehousePendingDiscList({
               ))}
             </ul>
             <WarehouseSavedUsagePopover references={savedUses} />
-            <p>品质、用途及保留建议待分析。当前显示账户记录。</p>
+            <p>{t('warehouse.pending.drawerNote')}</p>
           </>
         ) : (
-          <p>当前筛选下没有可查看的驱动盘。</p>
+          <p>{t('warehouse.pending.empty')}</p>
         )}
       </aside>
     </div>

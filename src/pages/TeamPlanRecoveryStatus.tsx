@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { useI18n } from '../i18n'
 import { PlayerConfirmableBangbooSelector } from './PlayerConfirmableBangbooSelector'
 
 /** Recovery and player-confirmed Bangboo controls for an unavailable exact fit. */
@@ -27,37 +28,38 @@ export function TeamPlanRecoveryStatus({
   onConfirm: ComponentProps<typeof PlayerConfirmableBangbooSelector>['onConfirm']
   onRetry: () => void
 }) {
+  const { t } = useI18n()
   return (
-    <section className="panel status-card" aria-label="队伍建议详情">
+    <section className="panel status-card" aria-label={t('teamRecovery.aria')}>
       <h2>
         {readOnly
-          ? '暂不能生成配装'
+          ? t('teamRecovery.titleReadOnly')
           : fitStatus === 'error'
-            ? '配装生成失败'
+            ? t('teamRecovery.titleError')
             : canRecoverTargetFit
-              ? '正在生成队伍配装'
+              ? t('teamRecovery.titleRunning')
               : !targetCandidateId
-                ? '暂不能为这队配装'
+                ? t('teamRecovery.titleNoCandidate')
                 : bangbooUnavailable
-                  ? '暂未找到可用邦布'
+                  ? t('teamRecovery.titleNoBangboo')
                   : needsBangbooChoice
-                    ? '确认邦布后生成配装'
-                    : '暂不能打开这份配装'}
+                    ? t('teamRecovery.titleNeedBangboo')
+                    : t('teamRecovery.titleUnavailable')}
       </h2>
       <p role={fitStatus === 'error' && !readOnly ? 'alert' : undefined}>
         {readOnly
-          ? '请返回队伍建议，重新选择这支队伍。'
+          ? t('teamRecovery.descReadOnly')
           : fitStatus === 'error'
-            ? (fitFailure ?? '配装生成失败，请重试。')
+            ? (fitFailure ?? t('teamRecovery.descError'))
             : canRecoverTargetFit
-              ? '正在恢复这支队伍的配装，请稍候。'
+              ? t('teamRecovery.descRunning')
               : !targetCandidateId
-                ? '当前没有足够的配装依据，请返回选择其他队伍。'
+                ? t('teamRecovery.descNoCandidate')
                 : bangbooUnavailable
-                  ? '当前没有可确认的邦布搭配，请返回选择其他队伍。'
+                  ? t('teamRecovery.descNoBangboo')
                   : needsBangbooChoice
-                    ? '选择要搭配的邦布，再匹配驱动盘。'
-                    : '请返回队伍建议，重新选择这支队伍。'}
+                    ? t('teamRecovery.descNeedBangboo')
+                    : t('teamRecovery.descReadOnly')}
       </p>
       {needsBangbooChoice && !readOnly ? (
         <PlayerConfirmableBangbooSelector
@@ -69,7 +71,7 @@ export function TeamPlanRecoveryStatus({
       ) : null}
       {canRecoverTargetFit && fitStatus === 'error' ? (
         <button className="button button--secondary" type="button" onClick={onRetry}>
-          重试生成
+          {t('teamRecovery.retry')}
         </button>
       ) : null}
     </section>

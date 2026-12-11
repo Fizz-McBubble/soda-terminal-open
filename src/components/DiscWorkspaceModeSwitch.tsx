@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { preloadPlayerRoute } from '../routes/preloadPlayerRoute'
 
 export function DiscWorkspaceModeSwitch({
@@ -7,8 +8,9 @@ export function DiscWorkspaceModeSwitch({
   mode: 'inventory' | 'analysis'
   onNavigate: (path: '/assets/discs' | '/warehouse/discs') => void
 }) {
+  const { t } = useI18n()
   return (
-    <nav className="disc-workspace-switch" aria-label="驱动盘工作模式">
+    <nav className="disc-workspace-switch" aria-label={t('assets.discMode.aria')}>
       <button
         type="button"
         aria-current={mode === 'inventory' ? 'page' : undefined}
@@ -16,7 +18,7 @@ export function DiscWorkspaceModeSwitch({
         onFocus={() => preloadPlayerRoute('/assets/discs')}
         onClick={() => onNavigate('/assets/discs')}
       >
-        驱动盘库存
+        {t('assets.discMode.inventory')}
       </button>
       <button
         type="button"
@@ -25,7 +27,7 @@ export function DiscWorkspaceModeSwitch({
         onFocus={() => preloadPlayerRoute('/warehouse/discs')}
         onClick={() => onNavigate('/warehouse/discs')}
       >
-        留存分析
+        {t('assets.discMode.analysis')}
       </button>
     </nav>
   )

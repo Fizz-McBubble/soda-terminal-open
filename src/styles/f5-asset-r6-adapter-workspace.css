@@ -7,16 +7,13 @@
 }
 
 .r6-golden .r6-message {
-  position: absolute;
-  inset: 10px 24px auto auto;
-  z-index: 5;
-  max-width: 420px;
-  margin: 0;
+  margin: 0 0 10px;
   padding: 8px 12px;
   border-radius: var(--soda-radius-control);
   background: #f0ecfb;
   color: #473b69;
   box-shadow: 0 6px 20px rgb(54 43 84 / 12%);
+  overflow-wrap: anywhere;
 }
 
 .f5v-shell .asset-center-loading {
@@ -445,6 +442,8 @@
 .r6-golden .asset-editor-content {
   display: flex;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   flex-direction: column;
 }

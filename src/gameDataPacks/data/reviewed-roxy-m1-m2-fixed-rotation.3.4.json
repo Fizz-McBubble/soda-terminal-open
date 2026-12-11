@@ -1,0 +1,26 @@
+{
+  "gameVersion": "3.4",
+  "packageVersion": "3.4.0-current.1",
+  "phase": "phase_i",
+  "agentId": "agent-roxy",
+  "fromMindscape": 1,
+  "toMindscape": 2,
+  "agents": ["agent-claret", "agent-roxy", "agent-robin"],
+  "durationSeconds": 180,
+  "resistance": 0.2,
+  "fixedActionCount": 141,
+  "firstStun": [75.73466666666668, 73.64966666666668],
+  "sourceHash": "0b1bf1885d6ceab062d60ea48819d52743693083e675b74ac0c1a8090f5432c7",
+  "scenes": [
+    {
+      "defense": 700,
+      "teamDpsDelta": 25584.47179583808,
+      "teamDpsIncreaseRatio": [0.050896025672267274, 0.05089691928010538]
+    },
+    {
+      "defense": 1000,
+      "teamDpsDelta": 21780.675322637708,
+      "teamDpsIncreaseRatio": [0.050904021808311745, 0.05090491594736923]
+    }
+  ]
+}

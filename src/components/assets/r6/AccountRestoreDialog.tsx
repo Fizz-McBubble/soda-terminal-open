@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useI18n } from '../../../i18n'
 import type { BackupPreview } from './types'
 import { AccountRestorePreview } from './AccountRestorePreview'
 
@@ -27,6 +28,7 @@ export function AccountRestoreDialog({
   onPreviewChange: (preview: BackupPreview | null) => void
   onConfirmRestore: () => void
 }) {
+  const { t } = useI18n()
   return (
     <dialog
       className="soda-asset-dialog"
@@ -44,13 +46,13 @@ export function AccountRestoreDialog({
       <form>
         <header>
           <div>
-            <small>恢复确认</small>
-            <h2 id="restore-title">用所选备份恢复账户？</h2>
+            <small>{t('account.restore.dialogKicker')}</small>
+            <h2 id="restore-title">{t('account.restore.dialogTitle')}</h2>
           </div>
           <button
             type="button"
             className="icon-button"
-            aria-label="关闭"
+            aria-label={t('common.close')}
             disabled={restoring}
             onClick={onClose}
           >
@@ -73,14 +75,14 @@ export function AccountRestoreDialog({
             disabled={restoring}
             onClick={onClose}
           >
-            取消
+            {t('common.cancel')}
           </button>
           <button type="button" className="danger" disabled={restoring} onClick={onConfirmRestore}>
             {restoring
-              ? '正在恢复…'
+              ? t('account.restore.restoring')
               : preview?.identity === 'same_name_different_id'
-                ? '作为独立账户恢复'
-                : '恢复这份备份'}
+                ? t('account.restore.confirmIndependent')
+                : t('account.restore.confirmReplace')}
           </button>
         </footer>
       </form>

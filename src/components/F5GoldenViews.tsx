@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { SponsorSupport } from './SponsorSupport'
 import { HomeHeroScene } from './HomeHeroScene'
@@ -59,9 +60,12 @@ export function F5HomeGoldenView({
   assetTools,
   journey,
 }: F5HomeGoldenViewProps) {
+  const { t } = useI18n()
   const signalState = nextSignal.alert ? 'alert' : nextSignal.busy ? 'busy' : 'idle'
   const heroFocusRef = useRef<HTMLElement>(null)
   usePointerSpotlight(heroFocusRef)
+  const agentCountLabel = t('home.readiness.agentCount', { count: readiness.agentCount })
+  const discCountLabel = t('home.readiness.discCount', { count: readiness.discCount })
 
   return (
     <div className="soda-home soda-home--golden">
@@ -73,7 +77,7 @@ export function F5HomeGoldenView({
       >
         <div className="focus-copy">
           <div className="home-next-action__context">
-            <span>当前阶段</span>
+            <span>{t('home.view.currentStage')}</span>
             <strong>{statusLabel}</strong>
           </div>
           <h1
@@ -101,7 +105,7 @@ export function F5HomeGoldenView({
           {!nextSignal.hidden ? (
             <div
               className={`home-next-signal is-${signalState}`}
-              aria-label="接下来"
+              aria-label={t('home.view.nextAria')}
               role={
                 nextSignal.alert
                   ? 'alert'
@@ -111,7 +115,11 @@ export function F5HomeGoldenView({
               }
               aria-busy={nextSignal.busy || undefined}
             >
-              <span>{nextSignal.alert || nextSignal.busy ? '当前状态' : '其他入口'}</span>
+              <span>
+                {nextSignal.alert || nextSignal.busy
+                  ? t('home.view.signalStatus')
+                  : t('home.view.signalOther')}
+              </span>
               <div>
                 <strong>{nextSignal.label}</strong>{' '}
                 {nextSignal.action ? (
@@ -137,23 +145,23 @@ export function F5HomeGoldenView({
           aria-labelledby="home-local-status-title"
         >
           <div className="home-readiness__heading">
-            <strong id="home-local-status-title">本地资料</strong>
+            <strong id="home-local-status-title">{t('home.readiness.heading')}</strong>
             {readiness.stateLabel ? (
               <b title={readiness.stateTitle}>{readiness.stateLabel}</b>
             ) : null}
           </div>
           <dl className="case-rows">
             <div>
-              <dt>当前账户</dt>
+              <dt>{t('home.readiness.accountLabel')}</dt>
               <dd title={readiness.accountName}>{readiness.accountName}</dd>
             </div>
             <div>
-              <dt>已拥有代理人</dt>
-              <dd title={`${readiness.agentCount} 名`}>{readiness.agentCount} 名</dd>
+              <dt>{t('home.readiness.ownedAgentsLabel')}</dt>
+              <dd title={agentCountLabel}>{agentCountLabel}</dd>
             </div>
             <div>
-              <dt>已记录驱动盘</dt>
-              <dd title={`${readiness.discCount} 张`}>{readiness.discCount} 张</dd>
+              <dt>{t('home.readiness.recordedDiscsLabel')}</dt>
+              <dd title={discCountLabel}>{discCountLabel}</dd>
             </div>
           </dl>
           <div className="home-catalog-cache" title={readiness.assetLabel}>
@@ -180,7 +188,7 @@ export function F5HomeGoldenView({
                 aria-controls="home-asset-dialog"
                 onClick={onManageImages}
               >
-                管理图片
+                {t('home.assets.manageButton')}
               </button>
             </div>
           </div>
@@ -192,7 +200,7 @@ export function F5HomeGoldenView({
       <section className="home-journey" aria-labelledby="journey-title">
         <header className="home-section-heading">
           <div>
-            <h2 id="journey-title">使用旅程</h2>
+            <h2 id="journey-title">{t('home.view.journeyTitle')}</h2>
           </div>
         </header>
         <ol className="journey-list--five">

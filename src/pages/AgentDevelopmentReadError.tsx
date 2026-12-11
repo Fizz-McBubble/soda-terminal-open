@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { playerErrorMessage } from '../application/playerErrorMessage'
+import { useI18n } from '../i18n'
 import '../components/AppEntryState.css'
 
 export function AgentDevelopmentReadError({
@@ -9,15 +10,16 @@ export function AgentDevelopmentReadError({
   message: string
   onRetry?: () => void
 }) {
+  const { t } = useI18n()
   return (
     <section className="panel" role="alert">
-      <h1>暂时无法读取养成资料</h1>
-      <p>{playerErrorMessage(message, '当前养成资料未能载入。')}</p>
-      <p>{onRetry ? '请重试更新。' : '请重新加载后再试。'}</p>
+      <h1>{t('devError.title')}</h1>
+      <p>{playerErrorMessage(message, t('devError.fallback'))}</p>
+      <p>{onRetry ? t('devError.retryHint') : t('devError.reloadHint')}</p>
       <div className="app-recovery-actions">
         {onRetry ? (
           <button className="button button--primary" type="button" onClick={onRetry}>
-            重试更新
+            {t('devError.retryUpdate')}
           </button>
         ) : null}
         <button
@@ -25,10 +27,10 @@ export function AgentDevelopmentReadError({
           type="button"
           onClick={() => window.location.reload()}
         >
-          重新加载
+          {t('devError.reload')}
         </button>
         <Link className="button" to="/development">
-          返回养成
+          {t('devError.backToDev')}
         </Link>
       </div>
     </section>

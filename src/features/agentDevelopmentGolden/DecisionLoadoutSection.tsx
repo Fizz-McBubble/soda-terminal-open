@@ -11,6 +11,7 @@ import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
+import { getAppLocale, translate, useI18n } from '../../i18n'
 import './DecisionLoadoutSection.css'
 import type {
   AgentDevelopmentGoldenProps,
@@ -24,6 +25,7 @@ const sixDiscSlots = [1, 2, 3, 4, 5, 6] as const
 type LoadoutState = 'saved' | 'candidate' | 'plan' | 'actual' | 'empty'
 
 function loadoutPresentation(subject: GoldenWorkbenchData) {
+  const locale = getAppLocale()
   const state: LoadoutState =
     subject.mode === 'saved'
       ? 'saved'
@@ -34,7 +36,12 @@ function loadoutPresentation(subject: GoldenWorkbenchData) {
           : subject.discs.length
             ? 'actual'
             : 'empty'
-  const label = state === 'saved' ? '已保存方案' : state === 'plan' ? '当前方案' : null
+  const label =
+    state === 'saved'
+      ? translate('dev.loadout.stateSaved', undefined, locale)
+      : state === 'plan'
+        ? translate('dev.loadout.statePlan', undefined, locale)
+        : null
   return { state, label }
 }
 
@@ -68,6 +75,7 @@ function DecisionLoadoutSectionContent({
   onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
   onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
 }) {
+  const { t } = useI18n()
   const routed = useInRouterContext()
   const [savedPlanKey, setSavedPlanKey] = useState<string | null>(null)
   const [savingPlanScope, setSavingPlanScope] = useState<string | null>(null)
@@ -165,15 +173,15 @@ function DecisionLoadoutSectionContent({
         planKey,
         message:
           result && result.refreshPending
-            ? '方案已保存，但匹配结果暂未更新，请稍后重新匹配。'
-            : '已保存到 Soda；游戏内装备未改动。',
+            ? t('dev.loadout.savedRefreshPending')
+            : t('dev.loadout.savedSuccess'),
         savedPlanId: result ? result.savedPlanId : undefined,
       })
     } catch (error) {
       if (!isCurrentAction()) return
       setSavePlanError({
         scope: planKey,
-        message: playerErrorMessage(error, '保存失败，请稍后重试。'),
+        message: playerErrorMessage(error, t('dev.loadout.saveFailed')),
       })
     } finally {
       if (isCurrentAction()) setSavingPlanScope(null)
@@ -189,10 +197,10 @@ function DecisionLoadoutSectionContent({
       <header className="disc-workbench-header decision-loadout-result__header">
         <div className="disc-workbench-title decision-loadout-result__title">
           <h3 id="workbench-discs-title">
-            {isSavedView ? '已保存配装' : '驱动盘'}{' '}
+            {isSavedView ? t('dev.loadout.savedTitle') : t('dev.loadout.discsTitle')}{' '}
             <span>
-              · {loadoutState === 'actual' ? '当前装备 · ' : ''}
-              {subject.discs.length} / 6{isSavedView ? ' 张驱动盘' : ''}
+              · {loadoutState === 'actual' ? t('dev.loadout.equippedPrefix') : ''}
+              {subject.discs.length} / 6{isSavedView ? t('dev.loadout.savedDiscUnit') : ''}
             </span>
           </h3>
           {loadoutStateLabel ? (
@@ -225,25 +233,27 @@ function DecisionLoadoutSectionContent({
           ) : null}
         </div>
 
-        <div className="disc-workbench-metrics" aria-label="方案指标">
+        <div className="disc-workbench-metrics" aria-label={t('dev.loadout.metricsAria')}>
           <span className="disc-metric">
-            <small>配装评分</small>
+            <small>{t('dev.loadout.scoreLabel')}</small>
             <strong>{subject.warehouseAnalysis.totalScore ?? '—'}</strong>
           </span>
           {subject.warehouseAnalysis.effectiveEnhancements !== undefined &&
           subject.warehouseAnalysis.effectiveLines !== undefined ? (
             <span className="disc-metric">
-              <small>有效副属性</small>
+              <small>{t('dev.loadout.effectiveSubstats')}</small>
               <strong>
-                {subject.warehouseAnalysis.effectiveEnhancements +
-                  subject.warehouseAnalysis.effectiveLines}{' '}
-                次命中
+                {t('dev.loadout.hitsCount', {
+                  count:
+                    subject.warehouseAnalysis.effectiveEnhancements +
+                    subject.warehouseAnalysis.effectiveLines,
+                })}
               </strong>
             </span>
           ) : null}
           {subject.warehouseAnalysis.replacementCount !== undefined && (
             <span className="disc-metric">
-              <small>替换数量</small>
+              <small>{t('dev.loadout.swapsLabel')}</small>
               <strong>{`${subject.warehouseAnalysis.replacementCount} / 6`}</strong>
             </span>
           )}
@@ -269,7 +279,7 @@ function DecisionLoadoutSectionContent({
               onClick={onContinueOptimization}
               disabled={!onContinueOptimization}
             >
-              继续优化配装
+              {t('dev.loadout.continueOpt')}
             </button>
           )}
           <button
@@ -286,10 +296,10 @@ function DecisionLoadoutSectionContent({
             }}
           >
             {canCompare || isSavedView
-              ? '比较其他配装'
+              ? t('dev.loadout.compareOthers')
               : subject.warehouseAnalysis.status === 'idle'
-                ? '从仓库搭配并比较'
-                : '重新搭配并比较'}
+                ? t('dev.loadout.matchAndCompare')
+                : t('dev.loadout.rematchAndCompare')}
           </button>
           {canCompare ? (
             <div className="warehouse-actions">
@@ -299,7 +309,9 @@ function DecisionLoadoutSectionContent({
                 disabled={savingPlan || warehouseActionState === 'running'}
                 onClick={() => void runWarehouseAnalysis('generate')}
               >
-                {warehouseActionState === 'running' ? '搭配中…' : '重新搭配'}
+                {warehouseActionState === 'running'
+                  ? t('dev.loadout.matchingShort')
+                  : t('dev.loadout.rematch')}
               </button>
             </div>
           ) : null}
@@ -311,10 +323,10 @@ function DecisionLoadoutSectionContent({
               onClick={() => void runWarehouseAnalysis('generate')}
             >
               {warehouseActionState === 'running'
-                ? '正在搭配…'
+                ? t('dev.loadout.matchingLong')
                 : subject.warehouseAnalysis.status === 'idle'
-                  ? '仅生成搭配'
-                  : '重新从仓库搭配'}
+                  ? t('dev.loadout.generateOnly')
+                  : t('dev.loadout.rematchFromWarehouse')}
             </button>
           ) : null}
           {!isSavedView && (onSavePlan || !canCompare || savingPlan) ? (
@@ -327,16 +339,16 @@ function DecisionLoadoutSectionContent({
               onClick={savePlan}
             >
               {savingPlan
-                ? '正在保存…'
+                ? t('dev.loadout.saving')
                 : !canCompare
-                  ? '暂无可保存方案'
+                  ? t('dev.loadout.noneToSave')
                   : scenario === 'save-recovery'
-                    ? '继续保存配装'
+                    ? t('dev.loadout.continueSave')
                     : scenario === 'stale'
-                      ? '刷新并重算'
+                      ? t('dev.loadout.refreshRecalc')
                       : planSaved
-                        ? '这套配装已保存'
-                        : '保存配装'}
+                        ? t('dev.loadout.alreadySaved')
+                        : t('dev.loadout.saveAction')}
             </button>
           ) : null}
         </div>
@@ -350,11 +362,11 @@ function DecisionLoadoutSectionContent({
             <WarehouseMatchMessage feedback={warehouseActionError} />
             {routed ? (
               <Link className="button button--quiet" to="/assets/discs">
-                查看仓库
+                {t('dev.loadout.viewWarehouse')}
               </Link>
             ) : (
               <a className="button button--quiet" href="/assets/discs">
-                查看仓库
+                {t('dev.loadout.viewWarehouse')}
               </a>
             )}
           </div>
@@ -376,20 +388,24 @@ function DecisionLoadoutSectionContent({
                 <Link
                   to={`/development/${subject.agentId}?plan=${encodeURIComponent(savePlanNotice.savedPlanId)}`}
                 >
-                  查看已保存方案
+                  {t('dev.loadout.viewSavedPlan')}
                 </Link>
               </>
             ) : null}
           </span>
         ) : null}
         {!isSavedView && subject.candidateDifferences?.length ? (
-          <p className="disc-main-stat-differences" role="status" aria-label="与推荐主词条的差异">
+          <p
+            className="disc-main-stat-differences"
+            role="status"
+            aria-label={t('dev.loadout.mainStatDiffAria')}
+          >
             {subject.candidateDifferences.join('；')}
           </p>
         ) : null}
         {scenario === 'empty-discs' && discsBySlot.size < 6 ? (
           <span className="empty-discs" role="status">
-            当前已记录 {discsBySlot.size} / 6 张驱动盘；补齐盘位后可比较完整方案。
+            {t('dev.loadout.emptyDiscsHint', { count: discsBySlot.size })}
           </span>
         ) : null}
       </div>
@@ -410,17 +426,17 @@ function DecisionLoadoutSectionContent({
               data-slot={slot}
               data-result-layer={slot}
               key={slot}
-              aria-label={`${slot}号位，未记录驱动盘`}
+              aria-label={t('dev.loadout.emptySlotAria', { slot })}
             >
               <header>
-                <span>{slot}号位</span>
-                <small>未记录</small>
+                <span>{t('assets.card.slotFull', { slot })}</span>
+                <small>{t('dev.panel.unrecorded')}</small>
               </header>
               <div aria-hidden="true">
                 <span className="development-disc-empty-slot__mark">+</span>
               </div>
-              <strong>未记录装备</strong>
-              <p>{slot}号盘属性待记录</p>
+              <strong>{t('dev.loadout.emptySlotTitle')}</strong>
+              <p>{t('dev.loadout.emptySlotDesc', { slot })}</p>
             </article>
           )
         })}

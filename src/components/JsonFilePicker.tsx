@@ -1,5 +1,6 @@
 import { useRef, type Ref } from 'react'
 import { FileUp } from 'lucide-react'
+import { useI18n } from '../i18n'
 import './json-file-picker.css'
 
 export function JsonFilePicker({
@@ -7,7 +8,7 @@ export function JsonFilePicker({
   disabled = false,
   checking = false,
   buttonRef,
-  inputLabel = '选择本机文件（JSON）',
+  inputLabel,
 }: {
   onFile: (file: File) => void | Promise<void>
   disabled?: boolean
@@ -15,7 +16,9 @@ export function JsonFilePicker({
   buttonRef?: Ref<HTMLButtonElement>
   inputLabel?: string
 }) {
+  const { t } = useI18n()
   const inputRef = useRef<HTMLInputElement>(null)
+  const resolvedInputLabel = inputLabel ?? t('ui.jsonPicker.inputLabel')
   return (
     <>
       <button
@@ -23,22 +26,18 @@ export function JsonFilePicker({
         type="button"
         className="button soda-json-file-picker"
         disabled={disabled}
-        title={
-          checking
-            ? '正在检查，可重新选择一个 JSON 文件'
-            : '点击选择或直接拖入一个 JSON 文件；检查后再确认写入账户'
-        }
+        title={checking ? t('ui.jsonPicker.titleChecking') : t('ui.jsonPicker.titleIdle')}
         onClick={() => inputRef.current?.click()}
       >
         <FileUp size={18} aria-hidden="true" />
-        {checking ? '正在检查…' : '选择或拖入 JSON'}
+        {checking ? t('ui.jsonPicker.checking') : t('ui.jsonPicker.choose')}
       </button>
       <input
         ref={inputRef}
         hidden
         type="file"
         accept=".json,application/json"
-        aria-label={inputLabel}
+        aria-label={resolvedInputLabel}
         disabled={disabled}
         onChange={(event) => {
           const file = event.target.files?.[0]

@@ -3,7 +3,7 @@ import type {
   FormedTeamReference as Reference,
   TeamMemberCultivationFacts,
 } from '../application/publicFormedTeamReference'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import './team-loadout-reference-badges.css'
 

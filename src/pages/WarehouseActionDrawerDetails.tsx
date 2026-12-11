@@ -1,5 +1,6 @@
 import { Link, useInRouterContext } from 'react-router-dom'
 import type { DriveDisc } from '../domain/schemas'
+import { useI18n } from '../i18n'
 import { displayDiscMainValue } from './publicDiscFacts'
 import { formatRecordedDiscSubStat } from './discStatPresentation'
 import { readableAgentName, readableSetName, statLabel } from './warehouseFactLabels'
@@ -13,6 +14,7 @@ export function DiscAttributeComparison({
   original: DriveDisc
   candidate: DriveDisc
 }) {
+  const { t } = useI18n()
   const substatKeys = [
     ...new Set([
       ...original.subStats.map((item) => item.stat),
@@ -24,21 +26,25 @@ export function DiscAttributeComparison({
     return value ? formatRecordedDiscSubStat(value.stat, value.value, value.upgrades) : '—'
   }
   return (
-    <div className="warehouse-disc-comparison" role="region" aria-label="原盘与可比较盘属性比较">
-      <h4>属性差异</h4>
+    <div
+      className="warehouse-disc-comparison"
+      role="region"
+      aria-label={t('warehouse.compare.regionAria')}
+    >
+      <h4>{t('warehouse.compare.heading')}</h4>
       <div className="warehouse-disc-comparison__grid" role="table">
         <div className="warehouse-disc-comparison__row warehouse-disc-comparison__head" role="row">
-          <span role="columnheader">属性</span>
-          <strong role="columnheader">原盘</strong>
-          <strong role="columnheader">可比较盘</strong>
+          <span role="columnheader">{t('warehouse.compare.colAttr')}</span>
+          <strong role="columnheader">{t('warehouse.compare.colOriginal')}</strong>
+          <strong role="columnheader">{t('warehouse.compare.colCandidate')}</strong>
         </div>
         <ComparisonRow
-          label="身份"
-          original={`${readableSetName(original.setId)} · ${original.slot}号位 · +${original.level}`}
-          candidate={`${readableSetName(candidate.setId)} · ${candidate.slot}号位 · +${candidate.level}`}
+          label={t('warehouse.compare.rowIdentity')}
+          original={`${readableSetName(original.setId)} · ${t('assets.card.slotFull', { slot: original.slot })} · +${original.level}`}
+          candidate={`${readableSetName(candidate.setId)} · ${t('assets.card.slotFull', { slot: candidate.slot })} · +${candidate.level}`}
         />
         <ComparisonRow
-          label="主词条"
+          label={t('warehouse.drawer.mainStat')}
           original={`${statLabel(original.mainStat)} ${displayDiscMainValue(original)}`}
           candidate={`${statLabel(candidate.mainStat)} ${displayDiscMainValue(candidate)}`}
         />
@@ -64,14 +70,15 @@ function ComparisonRow({
   original: string
   candidate: string
 }) {
+  const { t } = useI18n()
   const incomplete = original === '—' || candidate === '—'
   const change =
     original === '—' && candidate === '—'
-      ? '均未记录'
+      ? t('warehouse.compare.bothMissing')
       : incomplete
-        ? '单侧未记录'
+        ? t('warehouse.compare.oneMissing')
         : original !== candidate
-          ? '有差异'
+          ? t('warehouse.compare.changed')
           : null
   return (
     <div
@@ -90,10 +97,18 @@ function ComparisonRow({
 }
 
 export function WarehouseSavedUsagePopover({ references }: { references: SavedUsageReference[] }) {
+  const { locale, t } = useI18n()
   const routed = useInRouterContext()
   if (references.length === 0) return null
+  const separator = locale === 'en' ? ', ' : '、'
+  const priorityLabel = (tier: string) => {
+    if (tier === 'ready_now') return t('warehouse.compare.priorityReady')
+    if (tier === 'short_upgrade') return t('warehouse.compare.priorityShort')
+    if (tier === 'strategic_build') return t('warehouse.compare.priorityStrategic')
+    return t('warehouse.compare.priorityPending')
+  }
   return (
-    <ExplanationPopover label={`${references.length} 个关联方案`}>
+    <ExplanationPopover label={t('warehouse.drawer.savedUsesLabel', { count: references.length })}>
       <ul>
         {references.map(({ plan, team }) => {
           const name = displayedSavedLoadoutName(plan.name)
@@ -108,9 +123,13 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
                   name
                 )}
               </strong>
-              {plan.active ? ' · 当前方案' : !name.includes('已保存配装') ? ' · 已保存配装' : ''}
-              {members?.length ? ` · ${members.map(readableAgentName).join('、')}` : ''}
-              {authority ? ` · ${cultivationPriorityLabel(authority.cultivationPriority)}` : ''}
+              {plan.active
+                ? t('warehouse.compare.activePlan')
+                : !name.includes('已保存配装')
+                  ? t('warehouse.compare.savedLoadout')
+                  : ''}
+              {members?.length ? ` · ${members.map(readableAgentName).join(separator)}` : ''}
+              {authority ? ` · ${priorityLabel(authority.cultivationPriority)}` : ''}
             </li>
           )
         })}
@@ -121,11 +140,4 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
 
 function displayedSavedLoadoutName(name: string) {
   return name.replace(/方案\s*B(?=$|[\s·（(：:—-])/giu, '已保存配装')
-}
-
-function cultivationPriorityLabel(tier: string) {
-  if (tier === 'ready_now') return '现在可用'
-  if (tier === 'short_upgrade') return '短期补强'
-  if (tier === 'strategic_build') return '需较多培养'
-  return '培养建议待确认'
 }

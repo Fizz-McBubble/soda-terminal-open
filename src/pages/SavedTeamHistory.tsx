@@ -1,6 +1,6 @@
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { CoreWarehouse } from '../accounts/coreFlow'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { currentWEngineDirectory } from '../assault/planningCatalog'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { VisualEntityImage } from '../components/VisualEntityImage'

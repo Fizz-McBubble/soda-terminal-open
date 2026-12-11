@@ -6,6 +6,7 @@ import {
   submitAssetFeedback,
 } from '../assetQuickRead/feedback'
 import { DiagnosticEntry, DiagnosticPopover } from './DiagnosticFeedbackPresentation'
+import { useI18n } from '../i18n'
 import { assetQuickReadConnectionGuidance } from './assetQuickReadControllerContract'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import './scanner-guide.css'
@@ -24,6 +25,8 @@ export function AssetQuickReadFeedback({
   previous?: boolean
   inline?: boolean
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const safe = sanitizeAssetDiagnostic(report)
   const key = safe ? JSON.stringify(safe) : ''
   const current = useRef(key)
@@ -211,7 +214,15 @@ export function AssetQuickReadFeedback({
   }
   return (
     <DiagnosticEntry
-      title={previous ? '上次资产快读诊断' : '资产快读诊断'}
+      title={
+        isEn
+          ? previous
+            ? 'Last Quick Read Diagnostics'
+            : 'Quick Read Diagnostics'
+          : previous
+            ? '上次资产快读诊断'
+            : '资产快读诊断'
+      }
       inline={inline}
       status={
         workspaceMessage ||

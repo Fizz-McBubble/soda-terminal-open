@@ -1,5 +1,6 @@
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
+import { useI18n } from '../../i18n'
 import { workbenchEnginePresentation } from './workbenchEnginePresentation'
 import type { GoldenWorkbenchData } from './types'
 import './WorkbenchEnginePlan.css'
@@ -11,6 +12,7 @@ export function WorkbenchEnginePlan({
   subject: Pick<GoldenWorkbenchData, 'agentId' | 'engine' | 'graduation'>
   conditional?: { engine?: { entityId: string; name: string } }
 }) {
+  const { t } = useI18n()
   const { current, visibleRecommendations, advice } = workbenchEnginePresentation(subject)
   const explanationKey = `${subject.agentId}:${current.id}:${current.level}:${current.refinement}`
   const icon = (visual: { entityId: string; name: string } | undefined) =>
@@ -27,17 +29,17 @@ export function WorkbenchEnginePlan({
       <span className="engine__fallback" aria-hidden="true" />
     )
   return (
-    <section className="current-engine-plan" aria-label="当前音擎与推荐">
+    <section className="current-engine-plan" aria-label={t('dev.engine.sectionAria')}>
       <header className="current-engine-plan__heading">
-        <small>当前音擎</small>
+        <small>{t('dev.engine.currentHeading')}</small>
         <div>
-          <small>{conditional?.engine ? '此配装音擎' : '推荐音擎'}</small>
+          <small>{conditional?.engine ? '此配装音擎' : t('dev.engine.recommendedHeading')}</small>
           {advice.length ? (
             <ExplanationPopover
               key={explanationKey}
               className="current-engine-plan__notes"
-              label="选择说明"
-              title="音擎选择说明"
+              label={t('dev.engine.notesLabel')}
+              title={t('dev.engine.notesTitle')}
             >
               {advice.map((group) => (
                 <section className="engine-choice-note" key={group.engineId}>

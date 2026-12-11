@@ -1,4 +1,4 @@
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolver'
 import type { AccountDiscChoice } from '../optimizer/optimizeAccountBuilds'

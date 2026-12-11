@@ -4,6 +4,7 @@ import {
   isCharacterPanelDetailRelevant,
 } from '../../application/characterPanelFields'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
+import { resolveDisplayStatLabel, useI18n } from '../../i18n'
 import type { GoldenTop10Data, LoadoutRow } from './types'
 import { benchmarkLabel, formatStat } from './top10Labels'
 import { comparisonImpactTone } from './comparisonImpactTone'
@@ -28,6 +29,7 @@ function ComparisonStatTable({
   baselineAvailable,
   baselineLabel,
 }: Top10StatTableProps) {
+  const { locale, t } = useI18n()
   const tableId = useId()
   const tableScopeRef = useRef<HTMLDivElement>(null)
   const known = (value: number | undefined): value is number =>
@@ -58,7 +60,10 @@ function ComparisonStatTable({
     if (data.statPresentation !== 'static_panel') return formatStat(value, stat.unit)
     return formatCharacterPanelValue(stat, value)
   }
-  const title = data.statPresentation === 'static_panel' ? '属性对比' : '副词条合计'
+  const title =
+    data.statPresentation === 'static_panel'
+      ? t('compare.stats.staticTitle')
+      : t('compare.stats.substatTitle')
   const deltaText = (stat: GoldenTop10Data['allStats'][number], delta: number | undefined) => {
     if (delta === undefined) return '—'
     if (data.statPresentation !== 'static_panel') return formatStat(delta, stat.unit, true)
@@ -80,14 +85,14 @@ function ComparisonStatTable({
       {(details ? [0] : [0, 1]).map((column) => (
         <div role="rowgroup" key={column}>
           <div role="row" className="comparison-stat-table__head">
-            <span role="columnheader">属性</span>
+            <span role="columnheader">{t('compare.stats.colStat')}</span>
             {baselineAvailable ? (
               <>
                 <span role="columnheader">{baselineLabel}</span>
-                <span role="columnheader">变化</span>
+                <span role="columnheader">{t('compare.stats.colDelta')}</span>
               </>
             ) : null}
-            <span role="columnheader">{selectedRow?.label ?? '方案'}</span>
+            <span role="columnheader">{selectedRow?.label ?? t('compare.stats.colPlan')}</span>
           </div>
           {stats
             .filter((_, index) => details || index % 2 === column)
@@ -102,6 +107,8 @@ function ComparisonStatTable({
                     : candidate - current
                   : undefined
               const target = staticPanelTargetDisplay(stat.target)?.trim()
+              const statLabel =
+                locale === 'en' ? resolveDisplayStatLabel(stat.label, { locale }) : stat.label
               return (
                 <div
                   role="row"
@@ -114,10 +121,12 @@ function ComparisonStatTable({
                     .filter(Boolean)
                     .join(' ')}
                 >
-                  <strong role="cell" aria-label={stat.label}>
-                    {stat.label}
+                  <strong role="cell" aria-label={statLabel}>
+                    {statLabel}
                     {data.statPresentation !== 'disc_contribution' && target ? (
-                      <small className="comparison-priority-label">培养目标 {target}</small>
+                      <small className="comparison-priority-label">
+                        {t('compare.stats.targetPrefix', { target })}
+                      </small>
                     ) : null}
                   </strong>
                   {baselineAvailable ? (
@@ -158,7 +167,7 @@ function ComparisonStatTable({
         <header>
           <div>
             <h2 id="comparison-stats-title">{title}</h2>
-            <p>六张驱动盘的副词条合计，不含主词条和套装效果。</p>
+            <p>{t('compare.stats.substatDesc')}</p>
           </div>
         </header>
       ) : null}

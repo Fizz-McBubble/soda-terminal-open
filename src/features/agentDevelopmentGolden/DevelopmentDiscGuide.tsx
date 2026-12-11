@@ -5,70 +5,12 @@ import { EffectDescription } from '../../components/EffectDescription'
 import { playerConditionLines } from '../../application/playerDecisionPresentation'
 import { currentDriveDiscRecommendationCatalog } from '../../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import { DevelopmentDiscMainStats } from './DevelopmentDiscMainStats'
+import { discTextReplacements } from './developmentDiscGuideText'
+import { getAppLocale, translate, useEntityLocalization, useI18n } from '../../i18n'
 import type { GoldenWorkbenchData } from './types'
 import './DevelopmentDiscGuide.css'
 
 type DiscGuide = GoldenWorkbenchData['graduation']['discs']
-const discTextReplacements: readonly [string, string][] = [
-  [
-    '最大核心的回能转换上限可从技能静态系数推导为初始回能 3.12；其他核心等级不能沿用该上限。',
-    '核心7级时，初始能量自动回复达到3.12可吃满冲击力转换；其他核心等级所需回能不同。',
-  ],
-  [
-    '最大核心的团队暴伤 / 锐暴转换在百分之百暴击率达到上限；不是所有核心等级通用的毕业面板。',
-    '核心7级时，暴击率达到100%可吃满团队暴伤与锐暴转换；其他核心等级按对应上限培养。',
-  ],
-  [
-    '回能与暴击率先满足真实机制，不能因击破特性直接套用冲击力六号位的通用模板。',
-    '6号位选择能量自动回复，优先满足核心所需的回能与暴击率。',
-  ],
-  ['泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。', ''],
-  ['没有精确来源三人及邦布时不补默认队伍', ''],
-  [
-    'M2自身对灼蚀目标增伤及自身灼烧延长单列，不推算精确抽取收益或全队DPS',
-    'M2自身对灼蚀目标增伤并延长自身灼烧',
-  ],
-  ['丽娜队的来源建议', '丽娜队可选'],
-  ['来源列出的条件化替代', '可选副套'],
-  ['适用于丽娜队，减防队需重新比较', '丽娜队适用；减防队可比较穿透率和其他副套'],
-  ['来源明确列出的各 2 件替代', '可选副套'],
-  ['保留已采用3.1两件套候选，当前来源另明确河豚2件方向', '可选河豚电音2件'],
-  ['当前来源在琉音队列为终结技方向', '与琉音同队时，可利用终结技后的攻击增益'],
-  ['来源强化普攻连段前施放EX', '普攻连段前发动强化特殊技'],
-  [
-    '炎狱重金属2件是原文限定副词条优秀时的备选；尚未完成同面板比较，只保留来源参考，自动匹配保留折枝剑歌或啄木鸟电音副套',
-    '炎狱重金属2件副词条优秀时可选',
-  ],
-  [
-    '自动匹配仍沿用已收录的2+2+2散搭候选；其他已归档配装与操作条件在历史参考中展示。可用不代表当前毕业或唯一优选，同面板收益及当前优先级仍待核验。',
-    '',
-  ],
-  [
-    '其他已归档配装已补为历史参考：激素4/河豚4及其明确副套、啄木鸟4+折枝2、另一套2+2+2。未完成同面板与相同输出窗口比较，不据来源列序判当前收益排名。',
-    '',
-  ],
-  [
-    '比较时应保持同一音擎、主副词条预算及队伍，分别核对入场、终结技与失衡窗口，不能假设全程增益。',
-    '',
-  ],
-  ['耀嘉音、妮可循环下可考虑，不能按满层常驻比较', '耀嘉音、妮可循环下可考虑'],
-  ['当前未核验该条件，只保留来源参考，自动匹配沿用自由蓝调4件方向', ''],
-  ['不把原文举例视为角色具备施加灼烧的证明', ''],
-  ['来源首选支援方向', '支援方向'],
-  ['来源首选，', ''],
-  ['3.2来源的直伤方向', '直伤方向'],
-  [
-    '需要支援队员或被击飞后的快速支援叠层与传递，效果未确认常驻',
-    '需要支援队员或被击飞后的快速支援叠层与传递',
-  ],
-  ['来源强化特殊技场景，连携也可触发，覆盖未知不默认常驻', '强化特殊技或连携技可触发'],
-  ['补异常精通，按完整面板和副词条取舍', '补异常精通'],
-  ['补攻击，按完整面板和副词条取舍', '补攻击'],
-  ['按队伍和词条比较', ''],
-  ['仅作配装参考', ''],
-  ['同队实装', '推荐搭配'],
-  ['历史攻略参考', '可选方向'],
-]
 const playerGuideText = (value: string) => {
   let text = value
   for (const [source, replacement] of discTextReplacements)
@@ -195,13 +137,23 @@ const sourcePriority = (option: DiscOption) =>
 const secondaryOrder = (option: DiscOption) => option.twoPiecePriority?.order ?? Infinity
 
 function optionPriorityLabel(set: DiscOption) {
-  if (set.recommendationPurpose === 'transition') return '过渡参考'
-  if (set.recommendationPurpose === 'conditional') return '条件搭配'
-  if (set.recommendationPurpose === 'historical') return '历史参考'
+  const locale = getAppLocale()
+  if (set.recommendationPurpose === 'transition')
+    return translate('dev.discGuide.priorityTransition', undefined, locale)
+  if (set.recommendationPurpose === 'conditional')
+    return translate('dev.discGuide.priorityConditional', undefined, locale)
+  if (set.recommendationPurpose === 'historical')
+    return translate('dev.discGuide.priorityHistorical', undefined, locale)
   if (set.recommendationExplicitlyRanked)
-    return set.recommendationPriority === 0 ? '首选搭配' : '备选搭配'
+    return translate(
+      set.recommendationPriority === 0
+        ? 'dev.discGuide.priorityPrimary'
+        : 'dev.discGuide.priorityAlt',
+      undefined,
+      locale,
+    )
   return /达标|不足|先核对|来源条件|软参考/u.test(set.twoPiecePriority?.label ?? '')
-    ? '按面板选'
+    ? translate('dev.discGuide.priorityByStats', undefined, locale)
     : ''
 }
 
@@ -229,6 +181,8 @@ export function DevelopmentDiscGuide({
   onSelectDirection?: (directionId: string) => void | Promise<void>
   buildChoices?: ReactNode
 }) {
+  const { t } = useI18n()
+  const { driveDiscSetName } = useEntityLocalization()
   const choiceId = useId()
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
   const directionNote = playerDirectionNote(guide.directionNote)
@@ -265,9 +219,13 @@ export function DevelopmentDiscGuide({
   const choices = [
     ...groups.map((group) => ({
       key: group.key,
-      label: `${group.primary.name} 4件套`,
+      label: t('dev.discGuide.fourPiece', {
+        name: driveDiscSetName(group.primary.entityId, group.primary.name),
+      }),
     })),
-    ...(compositeOptions.length ? [{ key: 'composite', label: '2+2+2 三套搭配' }] : []),
+    ...(compositeOptions.length
+      ? [{ key: 'composite', label: t('dev.discGuide.compositeLabel') }]
+      : []),
   ]
   const activeGroup = choices.find((choice) => choice.key === selectedGroup)?.key ?? choices[0]?.key
   const activePrimary = groups.find((group) => group.key === activeGroup)
@@ -325,6 +283,8 @@ export function DevelopmentDiscGuide({
         ? detailNotes[0]!
         : ''
     const popoverNotes = inlineNote ? [] : detailNotes
+    const fourName = driveDiscSetName(set.fourPiece.entityId, set.fourPiece.name)
+    const twoName = driveDiscSetName(set.twoPiece.entityId, set.twoPiece.name)
     return (
       <li
         className="disc-guide__secondary-card"
@@ -343,11 +303,11 @@ export function DevelopmentDiscGuide({
           className="recommendation-item-icon"
           entityType="drive_disc_set"
           entityId={set.twoPiece.entityId}
-          name={set.twoPiece.name}
+          name={twoName}
         />
         <div className="disc-guide__secondary-copy">
           <div className="disc-guide__secondary-heading">
-            <b>{set.twoPiece.name} 2件套</b>
+            <b>{t('dev.discGuide.twoPiece', { name: twoName })}</b>
             {priorityLabel ? <small className="disc-priority">{priorityLabel}</small> : null}
             {condition ? <span className="disc-guide__condition">{condition}</span> : null}
           </div>
@@ -364,8 +324,8 @@ export function DevelopmentDiscGuide({
         </div>
         {popoverNotes.length > 0 ? (
           <ExplanationPopover
-            label="搭配说明"
-            title={`${set.fourPiece.name} 4件 + ${set.twoPiece.name} 2件`}
+            label={t('dev.discGuide.notesLabel')}
+            title={t('dev.discGuide.pairTitle', { four: fourName, two: twoName })}
           >
             {popoverNotes.map((note) => (
               <p key={note}>
@@ -400,8 +360,9 @@ export function DevelopmentDiscGuide({
         option.recommendationPurpose !== 'conditional' &&
         option.recommendationPurpose !== 'transition',
     )
-      ? '首选主套'
-      : '主套'
+      ? t('dev.discGuide.primaryBest')
+      : t('dev.discGuide.primaryDefault')
+    const primaryName = driveDiscSetName(group.primary.entityId, group.primary.name)
     return (
       <section className="disc-guide__primary-group" data-primary-set={group.key} key={group.key}>
         <header className="disc-guide__primary-heading">
@@ -409,21 +370,21 @@ export function DevelopmentDiscGuide({
             className="recommendation-item-icon"
             entityType="drive_disc_set"
             entityId={group.primary.entityId}
-            name={group.primary.name}
+            name={primaryName}
           />
           <div>
             <small>{heading}</small>
-            <strong>{group.primary.name} 4件套</strong>
+            <strong>{t('dev.discGuide.fourPiece', { name: primaryName })}</strong>
           </div>
           {group.primary.effect || commonExplanation ? (
             <ExplanationPopover
-              label="主套说明"
-              title={`${group.primary.name} 4件套说明`}
+              label={t('dev.discGuide.primaryInfoLabel')}
+              title={t('dev.discGuide.primaryInfoTitle', { name: primaryName })}
               align="start"
             >
               {group.primary.effect ? (
                 <section>
-                  <strong>4件套效果与触发条件</strong>
+                  <strong>{t('dev.discGuide.fourPieceEffectHeading')}</strong>
                   <p>
                     <EffectDescription text={group.primary.effect} />
                   </p>
@@ -431,7 +392,7 @@ export function DevelopmentDiscGuide({
               ) : null}
               {commonExplanation ? (
                 <section>
-                  <strong>搭配要点</strong>
+                  <strong>{t('dev.discGuide.pairingPointsHeading')}</strong>
                   <p>
                     <EffectDescription text={commonExplanation} />
                   </p>
@@ -471,36 +432,41 @@ export function DevelopmentDiscGuide({
         set.recommendationPurpose === 'conditional' ? (
           <div className="disc-guide__secondary-heading">
             {set.recommendationPurpose === 'conditional' ? (
-              <small className="disc-priority">条件搭配</small>
+              <small className="disc-priority">{t('dev.discGuide.priorityConditional')}</small>
             ) : null}
-            {set.pieces.length > 3 && compositeOptions.length > 1 ? <span>任选3套</span> : null}
+            {set.pieces.length > 3 && compositeOptions.length > 1 ? (
+              <span>{t('dev.discGuide.pickThree')}</span>
+            ) : null}
             {condition ? <span className="disc-guide__condition">{condition}</span> : null}
           </div>
         ) : null}
         <ul className="disc-guide__secondary-list disc-guide__composite-list">
-          {set.pieces.map((piece) => (
-            <li className="disc-guide__secondary-card" key={effectKey(piece)}>
-              <VisualEntityImage
-                className="recommendation-item-icon"
-                entityType="drive_disc_set"
-                entityId={piece.entityId}
-                name={piece.name}
-              />
-              <div className="disc-guide__secondary-copy">
-                <div className="disc-guide__secondary-heading">
-                  <b>{piece.name} 2件套</b>
+          {set.pieces.map((piece) => {
+            const pieceName = driveDiscSetName(piece.entityId, piece.name)
+            return (
+              <li className="disc-guide__secondary-card" key={effectKey(piece)}>
+                <VisualEntityImage
+                  className="recommendation-item-icon"
+                  entityType="drive_disc_set"
+                  entityId={piece.entityId}
+                  name={pieceName}
+                />
+                <div className="disc-guide__secondary-copy">
+                  <div className="disc-guide__secondary-heading">
+                    <b>{t('dev.discGuide.twoPiece', { name: pieceName })}</b>
+                  </div>
+                  {piece.effect ? (
+                    <p className="disc-guide__secondary-effect">
+                      <EffectDescription text={piece.effect} />
+                    </p>
+                  ) : null}
                 </div>
-                {piece.effect ? (
-                  <p className="disc-guide__secondary-effect">
-                    <EffectDescription text={piece.effect} />
-                  </p>
-                ) : null}
-              </div>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
         {explanation ? (
-          <ExplanationPopover label="搭配说明">
+          <ExplanationPopover label={t('dev.discGuide.notesLabel')}>
             <p>
               <EffectDescription text={explanation} />
             </p>
@@ -512,13 +478,16 @@ export function DevelopmentDiscGuide({
   return (
     <article className="loadout-recommendation-card loadout-recommendation-card--discs disc-guide">
       <header className="disc-guide__heading">
-        <h3>驱动盘建议</h3>
+        <h3>{t('dev.discGuide.heading')}</h3>
         <div className="disc-guide__actions">
           {directionNote || otherConfigurationAlternatives.length ? (
-            <ExplanationPopover label="搭配说明" title="驱动盘搭配与主词条说明">
+            <ExplanationPopover
+              label={t('dev.discGuide.notesLabel')}
+              title={t('dev.discGuide.notesTitle')}
+            >
               {otherConfigurationAlternatives.map((alternative) => (
                 <section key={alternative.sourceId} data-main-stat-source={alternative.sourceId}>
-                  <strong>其他配置 · {alternative.label}</strong>
+                  <strong>{t('dev.discGuide.otherConfig', { label: alternative.label })}</strong>
                   <p>{playerGuideText(alternative.condition)}</p>
                 </section>
               ))}
@@ -534,7 +503,11 @@ export function DevelopmentDiscGuide({
       {buildChoices}
       {guide.unavailableReason && <p role="status">{guide.unavailableReason}</p>}
       {choices.length > 1 ? (
-        <div className="disc-guide__choices" role="group" aria-label="主套选择">
+        <div
+          className="disc-guide__choices"
+          role="group"
+          aria-label={t('dev.discGuide.primaryChoicesAria')}
+        >
           {choices.map((choice, index) => (
             <button
               type="button"
@@ -571,9 +544,9 @@ export function DevelopmentDiscGuide({
             <section className="disc-guide__primary-group disc-guide__primary-group--composite">
               <header className="disc-guide__primary-heading">
                 <div>
-                  <strong>2+2+2 三套搭配</strong>
+                  <strong>{t('dev.discGuide.compositeLabel')}</strong>
                   {compositeOptions.length === 1 && compositeOptions[0]!.pieces.length > 3 ? (
-                    <small>任选3套</small>
+                    <small>{t('dev.discGuide.pickThree')}</small>
                   ) : null}
                 </div>
               </header>

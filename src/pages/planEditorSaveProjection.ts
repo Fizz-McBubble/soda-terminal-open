@@ -4,7 +4,7 @@ import type { AccountPlanningDraft } from '../accounts/types'
 import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolver'
 import type { TeamAnalysisResult } from './teamAnalysisSession'
 import { currentTeamAnalysisSession } from './teamAnalysisSession'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { targetTeamEquipmentParametersFingerprint } from '../application/publicTargetTeamEquipmentFingerprint'
 
 export function planEditorSaveBlockReason({

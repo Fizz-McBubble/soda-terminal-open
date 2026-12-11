@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import type { DevelopmentCandidateRankingBasis } from '../../decision/developmentCandidateRanking'
 import { resolveDriveDiscSetByName } from '../../application/agentElementAtmosphere'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
+import { useEntityLocalization, useI18n } from '../../i18n'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data } from './types'
 import type { CandidateNavigationGroup } from './top10CandidateOrder'
 import { benchmarkLabel, effectiveHitLabel } from './top10Labels'
@@ -9,23 +10,28 @@ import { comparisonImpactTone } from './comparisonImpactTone'
 
 type CandidateRow = GoldenTop10Data['candidates'][number]
 
-function groupHeading(basis: DevelopmentCandidateRankingBasis) {
-  switch (basis.kind) {
-    case 'fixed_event_output':
-      return '固定动作输出从高到低'
-    case 'prepared_anomaly_output':
-      return '单次异常伤害从高到低'
-    case 'panel_target':
-      return '按面板目标排序'
-    case 'functional_capacity':
-      return `按${basis.unit}排序`
-    default:
-      return '同条件方案'
+function useGroupHeading() {
+  const { t } = useI18n()
+  return (basis: DevelopmentCandidateRankingBasis) => {
+    switch (basis.kind) {
+      case 'fixed_event_output':
+        return t('compare.nav.group.fixedEvent')
+      case 'prepared_anomaly_output':
+        return t('compare.nav.group.anomaly')
+      case 'panel_target':
+        return t('compare.nav.group.panelTarget')
+      case 'functional_capacity':
+        return t('compare.nav.group.capacity', { unit: basis.unit })
+      default:
+        return t('compare.nav.group.sameCondition')
+    }
   }
 }
 
 /** Keep each set/count together while allowing breaks between set items. */
 export function SetSummary({ text }: { text: string }) {
+  const { locale } = useI18n()
+  const { driveDiscSetName } = useEntityLocalization()
   return (
     <span className="comparison-set-summary">
       {text.split(/\s+\+\s+/u).map((item, index) => {
@@ -33,6 +39,8 @@ export function SetSummary({ text }: { text: string }) {
         const setName = (parts?.[1] ?? item).trim()
         const pieceCount = parts?.[3]
         const resolvedSet = resolveDriveDiscSetByName(setName)
+        const countLabel = parts ? (locale === 'en' ? ` ${parts[3]}-Pc` : parts[2]) : null
+        const displayName = resolvedSet ? driveDiscSetName(resolvedSet.entityId, setName) : setName
         return (
           <Fragment key={`${index}:${item}`}>
             {index > 0 ? <span className="comparison-set-delimiter"> + </span> : null}
@@ -49,8 +57,8 @@ export function SetSummary({ text }: { text: string }) {
                   />
                 </span>
               ) : null}
-              <span className="comparison-set-item__name">{parts?.[1] ?? item}</span>
-              {parts ? <span className="comparison-set-item__count">{parts[2]}</span> : null}
+              <span className="comparison-set-item__name">{displayName}</span>
+              {countLabel ? <span className="comparison-set-item__count">{countLabel}</span> : null}
             </span>
           </Fragment>
         )
@@ -86,6 +94,8 @@ export function Top10CandidateNav({
   onSelectCandidatePlan,
   setSelected,
 }: Top10CandidateNavProps) {
+  const { locale, t } = useI18n()
+  const groupHeading = useGroupHeading()
   const rankedGroups = candidateGroups.filter(({ ranking }) => ranking !== null).length
   const renderCandidate = (row: CandidateRow, group: CandidateNavigationGroup, index: number) => {
     if (conflictFreeOnly && row.conflict) return null
@@ -93,7 +103,10 @@ export function Top10CandidateNav({
     const benchmark = data.valueBenchmarks?.[row.rank - 1]
     const impactTone = comparisonImpactTone(benchmark, Boolean(data.snapshot?.stale))
     const groupRank = group.ranking ? index + 1 : null
-    const rankLabel = groupRank === null ? null : `组内 ${groupRank}/${group.rows.length}`
+    const rankLabel =
+      groupRank === null
+        ? null
+        : t('compare.nav.rankInGroup', { rank: groupRank, total: group.rows.length })
     const hasScore =
       !data.snapshot?.stale && row.fit.trim() !== '' && Number.isFinite(Number(row.fit))
     return (
@@ -123,38 +136,52 @@ export function Top10CandidateNav({
         {baselineAvailable ? (
           <span className="comparison-candidate__impact">
             <b data-impact-tone={impactTone}>
-              {benchmarkLabel(benchmark, Boolean(data.snapshot?.stale))}
+              {benchmarkLabel(benchmark, Boolean(data.snapshot?.stale), locale)}
             </b>
-            <small>{row.swaps === null ? '—' : `${row.swaps} 张替换`}</small>
+            <small>
+              {row.swaps === null ? '—' : t('compare.swapsReplaceCount', { count: row.swaps })}
+            </small>
           </span>
         ) : null}
         <span className="comparison-candidate__metrics">
           {/^\d+(?:\.\d+)?$/.test(row.effective) ? (
-            <small className="comparison-hit-count" aria-label={effectiveHitLabel(row.effective)}>
-              有效命中 {row.effective} 次
+            <small
+              className="comparison-hit-count"
+              aria-label={effectiveHitLabel(row.effective, locale)}
+            >
+              {t('compare.nav.effectiveHits', { value: row.effective })}
             </small>
           ) : null}
-          {hasScore ? <b>配装评分 {row.fit}</b> : null}
-          {row.conflict ? <small className="comparison-conflict-badge">有冲突</small> : null}
+          {hasScore ? <b>{t('compare.nav.fitScore', { score: row.fit })}</b> : null}
+          {row.conflict ? (
+            <small
+              className="comparison-conflict-badge"
+              title={locale === 'en' ? t('compare.nav.conflictBadgeDetail') : row.conflict}
+            >
+              {t('compare.nav.conflictBadge')}
+            </small>
+          ) : null}
         </span>
-        <em>{isSelected ? '已选' : '查看'}</em>
+        <em>{isSelected ? t('compare.nav.selected') : t('compare.nav.view')}</em>
       </button>
     )
   }
 
   return (
-    <nav className="comparison-candidates" aria-label="仓库方案比较" tabIndex={0}>
+    <nav className="comparison-candidates" aria-label={t('compare.nav.aria')} tabIndex={0}>
       <div className="comparison-candidates-heading">
         {!data.currentLoadout && !data.currentPlan ? (
           <div className="comparison-baseline">
             <span title={baselineLabel}>{baselineDisplay}</span>
             <strong>
-              <SetSummary text={baselineAvailable ? data.baseline.sets : '尚无比较基线'} />
+              <SetSummary
+                text={baselineAvailable ? data.baseline.sets : t('compare.baseline.none')}
+              />
             </strong>
             {!baselineAvailable ? (
-              <small>可先查看并保存生成方案。</small>
+              <small>{t('compare.nav.noBaselineHint')}</small>
             ) : /^\d+(?:\.\d+)?$/.test(data.baseline.effective) ? (
-              <small>{effectiveHitLabel(data.baseline.effective)}</small>
+              <small>{effectiveHitLabel(data.baseline.effective, locale)}</small>
             ) : null}
           </div>
         ) : null}
@@ -168,11 +195,13 @@ export function Top10CandidateNav({
               onSelectCandidatePlan?.(0)
             }}
           >
-            <span title={baselineLabel}>比较基准 · {baselineDisplay}</span>
+            <span title={baselineLabel}>
+              {t('compare.nav.baselinePrefix', { baseline: baselineDisplay })}
+            </span>
             <strong>
               <SetSummary text={data.currentLoadout.sets} />
             </strong>
-            <small>无需换盘，可继续查看当前六盘。</small>
+            <small>{t('compare.nav.keepCurrentHint')}</small>
           </button>
         ) : null}
         {data.currentPlan ? (
@@ -185,13 +214,13 @@ export function Top10CandidateNav({
               onSelectCandidatePlan?.(data.currentPlan!.rank)
             }}
           >
-            <strong>已保存方案</strong>
+            <strong>{t('compare.savedPlan')}</strong>
             <span>
               <SetSummary text={data.currentPlan.sets} />
             </span>
             {/^\d+(?:\.\d+)?$/.test(data.currentPlan.effective) ? (
               <small className="comparison-hit-count">
-                {effectiveHitLabel(data.currentPlan.effective)}
+                {effectiveHitLabel(data.currentPlan.effective, locale)}
               </small>
             ) : null}
           </button>
@@ -200,6 +229,8 @@ export function Top10CandidateNav({
           <button
             type="button"
             aria-pressed={conflictFreeOnly}
+            title={t('compare.nav.conflictFilterDescription')}
+            aria-description={t('compare.nav.conflictFilterDescription')}
             onClick={() => {
               const next = !conflictFreeOnly
               setConflictFreeOnly(next)
@@ -214,24 +245,24 @@ export function Top10CandidateNav({
               }
             }}
           >
-            仅无冲突
+            {t('compare.nav.conflictFreeOnly')}
           </button>
         </div>
       </div>
       {rankedGroups > 1 ? (
-        <p className="comparison-ranking-note">按适用条件和功能要求分组。</p>
+        <p className="comparison-ranking-note">{t('compare.nav.groupedNote')}</p>
       ) : null}
       {conflictFreeOnly &&
       !candidateGroups.some(({ rows }) => rows.some((row) => !row.conflict)) ? (
         <p className="comparison-filter-empty" role="status">
-          当前候选中没有无冲突方案。
+          {t('compare.nav.noConflictFree')}
         </p>
       ) : null}
       {candidateGroups.map((group, index) => {
         if (conflictFreeOnly && group.rows.every((row) => row.conflict)) return null
         const heading = group.ranking
-          ? `${rankedGroups > 1 ? `第 ${index + 1} 组 · ` : ''}${groupHeading(group.ranking.basis)}`
-          : '其他搭配 · 暂无同条件排序'
+          ? `${rankedGroups > 1 ? t('compare.nav.groupPrefix', { index: index + 1 }) : ''}${groupHeading(group.ranking.basis)}`
+          : t('compare.nav.unrankedHeading')
         return (
           <section
             key={group.ranking?.groupId ?? 'unranked'}

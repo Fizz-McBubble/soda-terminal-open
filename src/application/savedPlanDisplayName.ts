@@ -1,5 +1,5 @@
 import type { AccountPlanningDraft } from '../accounts/types'
-import { getAgentName } from './publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 
 /** Localize known member aliases only; preserve the user's remaining title and stored record. */
 export function localizedAgentNames(text: string, memberIds: readonly string[]) {

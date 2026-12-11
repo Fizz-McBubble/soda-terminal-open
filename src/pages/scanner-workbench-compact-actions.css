@@ -1,0 +1,33 @@
+.f5v-shell .scanner-workbench .scanner-prepare--compact .scanner-prepare__actions,
+.f5v-shell .scanner-workbench .asset-quick-read__actions {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.f5v-shell
+  .scanner-workbench
+  .scanner-prepare--compact
+  .scanner-prepare__actions
+  > :is(button, a.scanner-web__primary-action),
+.f5v-shell .scanner-workbench .asset-quick-read__actions > .button {
+  box-sizing: border-box;
+  width: 168px;
+  min-width: 0;
+  min-height: var(--soda-control-height, 42px);
+  max-width: 100%;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+html[lang='en']
+  .f5v-shell
+  .scanner-workbench
+  .scanner-prepare--compact
+  .scanner-prepare__actions
+  > :is(button, a.scanner-web__primary-action),
+html[lang='en'] .f5v-shell .scanner-workbench .asset-quick-read__actions > .button {
+  width: auto;
+  padding: 0 12px;
+}

@@ -1,7 +1,7 @@
 import type { DriveDisc } from '../domain/schemas'
 import type { DiscFact } from '../features/agentDevelopmentGolden/types'
 import type { DevelopmentCandidateAlternativesQueryResult } from '../application/calculationQueryContract'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { presentDiscFactFromChoice } from './discFactPresentation'
 import { displayDiscMainValue, displayDriveDiscSet } from './publicDiscFacts'
 

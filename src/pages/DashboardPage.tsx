@@ -17,6 +17,7 @@ import { HomeAssetDialog } from './HomeAssetDialog'
 import { F5HomeGoldenView } from '../components/F5GoldenViews'
 import { database } from '../db/databaseCore'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
+import { useI18n } from '../i18n'
 import {
   deriveDashboardHeadline,
   deriveDashboardJourney,
@@ -26,6 +27,7 @@ import {
 } from './dashboardPresentation'
 
 export function DashboardPage() {
+  const { locale, t } = useI18n()
   const decisionWorld = useAccountDecisionWorld()
   const accountInput = decisionWorld.liveInput
   const home = accountInput
@@ -56,10 +58,10 @@ export function DashboardPage() {
       return {
         status: 'error',
         accountId,
-        message: '暂时无法核对待导入结果。',
+        message: t('home.staging.readFailed'),
       }
     }
-  }, [accountInput?.warehouse.accountId, pendingStagingRetry])
+  }, [accountInput?.warehouse.accountId, pendingStagingRetry, locale])
   const currentAccountId = accountInput?.warehouse.accountId
   const pendingStagingStatus =
     !currentAccountId || pendingStagingRead?.accountId !== currentAccountId
@@ -110,7 +112,7 @@ export function DashboardPage() {
       await removeOfficialCatalogImages()
       setAssetCacheStatus(getOfficialCatalogInstallStatus())
     } catch {
-      setAssetManagementError('部分图片未能删除，请重试。')
+      setAssetManagementError(t('home.assets.removeError'))
     } finally {
       setDiscArtUrls([])
       setRemovingImages(false)
@@ -138,17 +140,12 @@ export function DashboardPage() {
   }, [assetCacheStatus.kind])
 
   if (home === undefined)
-    return (
-      <HomeLoading
-        title="正在读取本地账户"
-        description="正在读取角色、装备和已保存方案，请稍候。"
-      />
-    )
+    return <HomeLoading title={t('home.loading.title')} description={t('home.loading.desc')} />
 
   if (decisionWorld.status === 'error' && !home.account)
     return (
       <section className="panel status-card is-warning" role="alert">
-        <h1>暂时无法继续当前分析</h1>
+        <h1>{t('home.error.title')}</h1>
         <p>{decisionWorld.message}</p>
         {decisionWorld.canRepairApplicationData ? (
           <button
@@ -162,7 +159,7 @@ export function DashboardPage() {
                 .finally(() => setRetryingAccountRead(false))
             }}
           >
-            {retryingAccountRead ? '正在恢复…' : '恢复应用自带资料'}
+            {retryingAccountRead ? t('home.error.repairing') : t('home.error.repairAction')}
           </button>
         ) : (
           <button
@@ -174,7 +171,7 @@ export function DashboardPage() {
               void decisionWorld.refresh().finally(() => setRetryingAccountRead(false))
             }}
           >
-            {retryingAccountRead ? '正在重新读取…' : '重新读取本地资料'}
+            {retryingAccountRead ? t('home.error.reloading') : t('home.error.reloadAction')}
           </button>
         )}
       </section>
@@ -192,6 +189,7 @@ export function DashboardPage() {
     ownedAgents,
     savedTeamPlans,
     decisionWorld,
+    locale,
   })
 
   const journey = deriveDashboardJourney({
@@ -200,36 +198,37 @@ export function DashboardPage() {
     savedTeamPlans,
     nextActionPath: nextAction.path,
     decisionWorldStatus: decisionWorld.status,
+    locale,
   })
   const localStatus = !home.account
-    ? '尚未选择本地账户'
+    ? t('home.status.noAccount')
     : !home.discs.length
       ? pendingStagingStatus === 'loading'
-        ? '正在读取扫描结果'
+        ? t('home.status.stagingLoading')
         : pendingStagingStatus === 'error'
-          ? '扫描结果暂时无法读取'
+          ? t('home.status.stagingError')
           : pendingStagingStatus === 'pending'
-            ? '扫描结果等待确认'
-            : '等待首次扫描'
+            ? t('home.status.stagingPending')
+            : t('home.status.awaitingFirstScan')
       : decisionWorld.status === 'stale'
-        ? '配装建议待更新'
-        : '本地资料可以继续使用'
+        ? t('home.status.stale')
+        : t('home.status.usable')
   const homeStageLabel = !home.account
-    ? '首次使用'
+    ? t('home.stage.firstUse')
     : decisionWorld.calculation
-      ? '资料已记录'
+      ? t('home.stage.recorded')
       : pendingStagingStatus === 'loading'
-        ? '正在读取扫描结果'
+        ? t('home.stage.stagingLoading')
         : pendingStagingStatus === 'error'
-          ? '扫描结果待重试'
+          ? t('home.stage.stagingError')
           : pendingStagingStatus === 'pending'
-            ? '扫描结果待确认'
+            ? t('home.stage.stagingPending')
             : decisionWorld.status === 'stale'
-              ? '资料待刷新'
+              ? t('home.stage.stale')
               : savedTeamPlans.length
-                ? '方案可继续'
-                : '账户可用'
-  const headline = deriveDashboardHeadline(nextAction.title)
+                ? t('home.stage.planContinuable')
+                : t('home.stage.accountReady')
+  const headline = deriveDashboardHeadline(nextAction.title, locale)
   const retryAnalysis = () => {
     if (retryingAccountRead) return
     setRetryingAccountRead(true)
@@ -249,32 +248,36 @@ export function DashboardPage() {
     savedTeamPlansLength: savedTeamPlans.length,
     retryAnalysis,
     setPendingStagingRetry,
+    locale,
   })
   const assetCacheLabel =
     assetManagementError ??
     (assetCacheStatus.kind === 'loading'
-      ? `图鉴图片 ${assetCacheStatus.completed}/${assetCacheStatus.total}`
+      ? t('home.assets.loading', {
+          completed: assetCacheStatus.completed,
+          total: assetCacheStatus.total,
+        })
       : assetCacheStatus.kind === 'ready'
-        ? '图鉴图片已就绪'
+        ? t('home.assets.ready')
         : assetCacheStatus.kind === 'idle'
-          ? '图鉴图片待补齐'
+          ? t('home.assets.idle')
           : assetCacheStatus.kind === 'partial'
-            ? `图鉴图片还差 ${assetCacheStatus.failed} 张`
-            : '图鉴图片加载失败')
+            ? t('home.assets.partial', { failed: assetCacheStatus.failed })
+            : t('home.assets.error'))
   const assetCacheDetail =
     assetCacheStatus.kind === 'error' || assetCacheStatus.kind === 'partial'
-      ? '已有图片继续显示；可稍后补齐。'
+      ? t('home.assets.detailRetry')
       : assetCacheStatus.kind === 'loading'
-        ? '正在准备资产与配装页面的展示图片。'
-        : '资产与配装页面会使用这些图片。'
+        ? t('home.assets.detailLoading')
+        : t('home.assets.detailDefault')
   const assetDownloadLabel =
     assetCacheStatus.kind === 'loading'
-      ? '正在更新图片…'
+      ? t('home.assets.actionLoading')
       : assetCacheStatus.kind === 'ready'
-        ? '检查图片更新'
+        ? t('home.assets.actionCheckUpdate')
         : assetCacheStatus.kind === 'idle'
-          ? '重新加载图片'
-          : '补齐图片'
+          ? t('home.assets.actionReload')
+          : t('home.assets.actionFill')
   return (
     <>
       <F5HomeGoldenView
@@ -287,13 +290,13 @@ export function DashboardPage() {
         recoveryAction={
           home.account
             ? undefined
-            : { label: '恢复已有备份', route: '/assets/account#restore-backup' }
+            : { label: t('home.recovery.restoreBackup'), route: '/assets/account#restore-backup' }
         }
         discArtUrls={discArtUrls}
         readiness={{
-          stateLabel: home.account ? '本机账户' : '',
+          stateLabel: home.account ? t('home.readiness.stateLabel') : '',
           stateTitle: localStatus,
-          accountName: home.account?.displayName ?? '尚未选择',
+          accountName: home.account?.displayName ?? t('home.readiness.accountEmpty'),
           agentCount: ownedAgents.length,
           discCount: home.discs.length,
           assetLabel: assetCacheLabel,
@@ -302,7 +305,7 @@ export function DashboardPage() {
         assetAction={{
           label:
             assetCacheStatus.kind === 'ready' && !assetManagementError
-              ? '图片已更新'
+              ? t('home.assets.actionUpdated')
               : assetDownloadLabel,
           disabled:
             assetOperationPending || (assetCacheStatus.kind === 'ready' && !assetManagementError),

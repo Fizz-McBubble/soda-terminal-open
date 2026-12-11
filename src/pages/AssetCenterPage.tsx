@@ -10,11 +10,9 @@ import { isN2AcceptanceRecoveryAvailable } from '../accounts/acceptanceAccountRe
 import {
   createAccountBackup,
   getAccountBackupFilename,
-  getIndependentRestoreDisplayName,
   preflightAccountBackupAgainstDatabase,
   restoreAccountBackup,
   restoreAccountBackupIndependently,
-  type AccountBackup,
 } from '../accounts/backup'
 import {
   deleteAccount,
@@ -38,6 +36,7 @@ import type {
   TypedAssetSave,
 } from '../components/assets/r6/types'
 import { database } from '../db/databaseCore'
+import { getAppLocale, translate } from '../i18n'
 import type { DriveDisc } from '../domain/schemas'
 import { normalizeDiscTags } from '../domain/discTags'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -45,12 +44,9 @@ import { lastSelectedAgentPreference } from './assetCenterData'
 import { usesAssetRosterSummary } from '../application/decisionRoutePolicy'
 import { useAssetCenterData } from './useAssetCenterData'
 import { AssetCenterReadFeedback } from './AssetCenterReadFeedback'
-import {
-  useBackupRestoreRefresh,
-  backupRestoreRefreshFailure,
-  backupRestoreRefreshAccountChanged,
-  backupRestoreRefreshSuccess,
-} from './useBackupRestoreRefresh'
+import { inspectBackup } from './assetCenterBackupInspection'
+import { BackupInspectionError } from '../accounts/backupValidationMessage'
+import { useBackupRestoreRefresh } from './useBackupRestoreRefresh'
 
 const lastFullBackupPreference = 'data-center-last-full-backup-v1'
 const loadAcceptanceRecovery =
@@ -340,44 +336,16 @@ export function AssetCenterPage() {
     const account = propsData.account
     if (!account) throw new Error('请先选择本机账户。')
     await requireCurrentAccount(account.id)
-    let backup: AccountBackup
-    try {
-      backup = await createAccountBackup(account.id)
-    } catch (error) {
-      setMessage(playerErrorMessage(error, '账户备份生成未完成，请重试。'))
-      throw error
-    }
+    const backup = await createAccountBackup(account.id)
     downloadJson(backup, getAccountBackupFilename(account.id))
     await saveAccountPreference(account.id, lastFullBackupPreference, backup.exportedAt)
-    setMessage('已开始下载账户备份，请检查浏览器下载列表。')
-  }
-
-  async function inspectBackup(file: File): Promise<BackupPreview> {
-    const input = JSON.parse(await file.text()) as unknown
-    const preflight = await preflightAccountBackupAgainstDatabase(input)
-    if (!preflight.success || !preflight.backup)
-      throw new Error(preflight.errors[0] ?? '备份预检失败。')
-    const backup: AccountBackup = preflight.backup
-    return {
-      fileName: file.name,
-      accountName: backup.account.displayName,
-      exportedAt: backup.exportedAt,
-      scope: `${backup.counts.roster ? '代理人/音擎/邦布' : '无养成资料'} · ${backup.counts.driveDiscs} 张驱动盘 · ${backup.counts.discEvaluations} 条评价 · ${backup.counts.scanBatches} 个扫描批次 / ${backup.counts.scanItems} 条暂存 · ${backup.counts.optimizationResults} 个配装结果 · ${backup.counts.planningDrafts} 份规划草稿 · ${backup.counts.preferences} 项偏好`,
-      payload: input,
-      identity: preflight.identity,
-      archived: backup.account.status === 'archived',
-      replacementNotice: preflight.conflicts.join(' '),
-      restoreDisplayName: getIndependentRestoreDisplayName(backup.account.displayName),
-    }
   }
 
   async function restore(preview: BackupPreview, beforeCommit?: () => void) {
     queueRestoreRefresh(null)
     const fresh = await preflightAccountBackupAgainstDatabase(preview.payload)
     if (!fresh.success || fresh.identity !== preview.identity)
-      throw new Error(
-        '账户身份已变化，请重新选择备份、核对恢复目标后再次确认。本地账户数据未改动。',
-      )
+      throw new BackupInspectionError(translate('account.restore.refreshIdentityChanged'))
     let restoredAccountId = fresh.backup!.account.id
     if (preview.identity === 'same_name_different_id') {
       const result = await restoreAccountBackupIndependently(
@@ -388,15 +356,15 @@ export function AssetCenterPage() {
       )
       restoredAccountId = result.account.id
     } else await restoreAccountBackup(preview.payload, undefined, beforeCommit, preview.identity)
-    setMessage('备份已恢复，正在读取当前账户资料。')
+    setMessage(translate('account.restore.refreshPending'))
     try {
       const account = await getActiveAccount()
       if (account && (preview.archived || account.id === restoredAccountId))
         queueRestoreRefresh({ accountId: account.id })
-      else if (account) setMessage(backupRestoreRefreshAccountChanged)
-      else setMessage(backupRestoreRefreshSuccess)
+      else if (account) setMessage(translate('account.restore.refreshAccountChanged'))
+      else setMessage(translate('account.restore.refreshComplete'))
     } catch {
-      setMessage(backupRestoreRefreshFailure)
+      setMessage(translate('account.restore.refreshFailed'))
     }
     setRevision((value) => value + 1)
   }
@@ -463,7 +431,10 @@ export function AssetCenterPage() {
       <div hidden={!currentData} inert={reads.blocked}>
         <AssetMaintenanceGolden
           accountId={propsData.account?.id ?? 'no-account'}
-          accountName={propsData.account?.displayName ?? '尚未选择账户'}
+          accountName={
+            propsData.account?.displayName ??
+            (getAppLocale() === 'en' ? 'No account selected' : '尚未选择账户')
+          }
           accountUpdatedAt={propsData.account?.updatedAt ?? new Date(0).toISOString()}
           accountOptions={accountOptions ?? []}
           catalog={catalog}
@@ -481,7 +452,7 @@ export function AssetCenterPage() {
               defaultAgentSelection(propsData.roster, propsData.lastSelectedAgentId) ??
               undefined,
             wengines: searchParams.get('selected') ?? undefined,
-          bangboos: searchParams.get('selected') ?? undefined,
+            bangboos: searchParams.get('selected') ?? undefined,
           }}
           message={message.text}
           onNavigate={(tab) => navigate(tab === 'account' ? '/assets/account' : `/assets/${tab}`)}

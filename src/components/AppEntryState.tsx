@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useAppHealth } from '../appHealthContext'
+import { useI18n } from '../i18n'
 import { AppShell } from './AppShell'
 import { HomeLoading } from './HomeHeroScene'
 import { useLocation } from 'react-router-dom'
@@ -69,6 +70,7 @@ function EntryError({
   hasPrimaryAction?: boolean
   children?: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <main className="app-entry-state" role="alert">
       <span>SODA TERMINAL</span>
@@ -80,10 +82,10 @@ function EntryError({
           className={hasPrimaryAction ? 'button' : 'button button--primary'}
           onClick={() => window.location.reload()}
         >
-          重新加载
+          {t('ui.entry.reload')}
         </button>
         <a className="button" href="/">
-          返回首页
+          {t('ui.entry.backHome')}
         </a>
       </div>
     </main>
@@ -98,6 +100,7 @@ export function AppInitializationGate({
   children: ReactNode
   loadingFallback?: ReactNode
 }) {
+  const { t } = useI18n()
   const {
     databaseStatus,
     retryDatabaseInitialization,
@@ -116,7 +119,7 @@ export function AppInitializationGate({
     try {
       await repairApplicationData()
     } catch {
-      setRepairError('恢复未完成。请重试；此操作不会清除账户、驱动盘或已保存方案。')
+      setRepairError(t('ui.entry.repairError'))
     } finally {
       setRepairing(false)
     }
@@ -124,8 +127,8 @@ export function AppInitializationGate({
   if (databaseStatus === 'error')
     return (
       <EntryError
-        title="本地档案库未能安全打开"
-        description="请重新加载页面。若仍无法打开，请保留当前浏览器数据，勿清除或重置账户，并重试打开或联系支持恢复。"
+        title={t('ui.entry.dbErrorTitle')}
+        description={t('ui.entry.dbErrorDesc')}
         hasPrimaryAction={Boolean(retryDatabaseInitialization)}
       >
         {retryDatabaseInitialization ? (
@@ -134,7 +137,7 @@ export function AppInitializationGate({
             type="button"
             onClick={retryDatabaseInitialization}
           >
-            重试打开档案库
+            {t('ui.entry.retryDb')}
           </button>
         ) : null}
       </EntryError>
@@ -142,34 +145,42 @@ export function AppInitializationGate({
   if (dataStatus === 'error')
     return (
       <EntryError
-        title="游戏数据未能安全加载"
-        description="请重新加载页面后再试。"
+        title={t('ui.entry.dataErrorTitle')}
+        description={t('ui.entry.dataErrorDesc')}
         hasPrimaryAction={Boolean(canRepairApplicationData && repairApplicationData)}
       >
         {canRepairApplicationData && repairApplicationData ? (
           <button className="button button--primary" onClick={repair} disabled={repairing}>
             {repairing
-              ? '正在恢复应用自带资料…'
-              : `恢复应用自带 ${currentVersion.gameVersion} 资料`}
+              ? t('ui.entry.repairingData')
+              : t('ui.entry.repairData', { version: currentVersion.gameVersion })}
           </button>
         ) : null}
         {repairError ? <p role="alert">{repairError}</p> : null}
       </EntryError>
     )
   if (databaseStatus !== 'ready')
-    return loadingFallback ?? <AppLoadingState title="正在读取本地资料" />
+    return loadingFallback ?? <AppLoadingState title={t('ui.entry.readingLocal')} />
   return children
 }
 
 export function AppRouteLoading() {
+  const { locale, t } = useI18n()
   const atHome = useLocation().pathname === '/'
   return (
     <AppShell>
-      {atHome ? <HomeLoading title="正在打开首页" /> : <AppLoadingState title="正在打开页面" delayMs={300} />}
+      {atHome ? (
+        <HomeLoading title={locale === 'en' ? 'Opening Home' : '正在打开首页'} />
+      ) : (
+        <AppLoadingState title={t('ui.entry.openingPage')} delayMs={300} />
+      )}
     </AppShell>
   )
 }
 
 export function AppRouteError() {
-  return <EntryError title="页面暂时无法打开" description="请重新加载页面，或返回首页后再试。" />
+  const { t } = useI18n()
+  return (
+    <EntryError title={t('ui.entry.routeErrorTitle')} description={t('ui.entry.routeErrorDesc')} />
+  )
 }

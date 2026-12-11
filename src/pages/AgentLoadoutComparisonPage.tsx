@@ -13,6 +13,7 @@ import { readPersonalDevelopmentCapture } from './personalDevelopmentSessionStor
 
 import type { ReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
 import { AppLoadingState } from '../components/AppEntryState'
+import { useI18n } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BackNavigation } from '../components/BackNavigation'
@@ -37,6 +38,7 @@ import {
 } from '../application/publicPlanningScenarioContract'
 
 export function AgentLoadoutComparisonPage() {
+  const { locale, t } = useI18n()
   const { agentId = '' } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -67,7 +69,7 @@ export function AgentLoadoutComparisonPage() {
       : decisionWorld.run?.input.warehouse.accountId
   const capturePageScope = usePageOperationScope(JSON.stringify([pageAccountId, agentId]))
   if (personal.enabled ? personal.loading : decisionWorld.status === 'loading')
-    return <AppLoadingState title="正在读取账户配装…" compact />
+    return <AppLoadingState title={t('compare.page.loading')} compact />
   if (
     personal.enabled
       ? !!personal.error
@@ -79,11 +81,13 @@ export function AgentLoadoutComparisonPage() {
         : decisionWorld.status === 'error'
           ? decisionWorld.message
           : undefined,
-      '当前账户资料暂未读取完整，请重试或返回养成页。',
+      locale === 'en'
+        ? 'Account data could not be fully loaded. Try again or return to Agent Development.'
+        : '当前账户资料暂未读取完整，请重试或返回养成页。',
     )
     return (
       <section className="panel" role="alert">
-        <h1>无法打开方案比较</h1>
+        <h1>{t('compare.page.unableTitle')}</h1>
         <p>{errorMessage}</p>
         <div className="app-recovery-actions">
           <button
@@ -94,7 +98,7 @@ export function AgentLoadoutComparisonPage() {
               else void decisionWorld.refresh()
             }}
           >
-            重试读取
+            {locale === 'en' ? 'Retry loading' : '重试读取'}
           </button>
           <BackNavigation to="/development" />
         </div>
@@ -110,16 +114,20 @@ export function AgentLoadoutComparisonPage() {
     : decisionWorld.status === 'stale'
       ? decisionWorld.liveInput?.warehouse
       : decisionWorld.run?.input.warehouse
-  if (!warehouse) return <AppLoadingState title="正在读取当前账户配装…" compact />
+  if (!warehouse) return <AppLoadingState title={t('compare.page.loadingCurrent')} compact />
   const agent = warehouse.roster.agents.find((item) => item.agentId === agentId)
   if (!warehouse.accountId || !agent?.owned)
     return (
       <section className="panel">
-        <h1>无法打开方案比较</h1>
+        <h1>{t('compare.page.unableTitle')}</h1>
         <p>
           {!warehouse.accountId
-            ? '请先创建或选择本机账户后再比较方案。'
-            : '只能比较当前账户中已拥有代理人的驱动盘方案。'}
+            ? locale === 'en'
+              ? 'Create or select a local account before comparing loadouts.'
+              : '请先创建或选择本机账户后再比较方案。'
+            : locale === 'en'
+              ? 'You can compare Drive Disc loadouts for Agents owned by the current account.'
+              : '只能比较当前账户中已拥有代理人的驱动盘方案。'}
         </p>
         <BackNavigation to="/development" />
       </section>
@@ -131,10 +139,10 @@ export function AgentLoadoutComparisonPage() {
   if (!candidateSnapshot || candidateSnapshot.status !== 'ready' || !candidateSnapshot.presentation)
     return (
       <section className="panel">
-        <h1>本次匹配记录不可用</h1>
-        <p>请回到养成页重新搭配驱动盘，再比较搭配。</p>
+        <h1>{t('compare.page.unavailableTitle')}</h1>
+        <p>{t('compare.page.unavailableDesc')}</p>
         <Link className="button button--primary" to={`/development/${agentId}`}>
-          返回养成，重新搭配
+          {t('compare.page.backRematch')}
         </Link>
       </section>
     )
@@ -146,7 +154,7 @@ export function AgentLoadoutComparisonPage() {
   const currentInput = personal.enabled
     ? personal.input
     : (decisionWorld.liveInput ?? decisionWorld.run?.input)
-  if (!currentInput) return <AppLoadingState title="正在读取当前账户配装…" compact />
+  if (!currentInput) return <AppLoadingState title={t('compare.page.loadingCurrent')} compact />
   const {
     top10,
     alternatives,
@@ -294,26 +302,30 @@ export function AgentLoadoutComparisonPage() {
         comparisonScenarioControl={
           personal.comparing ? (
             <>
-              <span role="status">正在补充属性与收益对比…</span>
+              <span role="status">{t('compare.page.comparingStatus')}</span>
               <button
                 type="button"
                 className="button button--quiet"
                 onClick={personal.cancelComparison}
               >
-                取消比较
+                {t('compare.page.cancelCompare')}
               </button>
             </>
           ) : personal.comparisonError || personal.comparisonCancelled ? (
             <>
               <span role={personal.comparisonError ? 'alert' : 'status'}>
-                {personal.comparisonError ? '比较未完成，已生成方案保留。' : '已取消比较。'}
+                {personal.comparisonError
+                  ? t('compare.page.compareError')
+                  : t('compare.page.compareCancelled')}
               </span>
               <button
                 type="button"
                 className="button button--quiet"
                 onClick={personal.retryComparison}
               >
-                {personal.comparisonError ? '重试比较' : '继续比较'}
+                {personal.comparisonError
+                  ? t('compare.page.retryCompare')
+                  : t('compare.page.continueCompare')}
               </button>
             </>
           ) : null

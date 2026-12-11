@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import { resolveAgentElement } from '../application/agentElementAtmosphere'
+import { useI18n } from '../i18n'
 import type {
   TeamExecutionDiscPresentation,
   TeamExecutionPresentation,
@@ -43,12 +44,13 @@ export function TeamExecutionAllMembersView({
   onSelectMemberView,
   onSelectTeamView,
 }: TeamExecutionAllMembersViewProps) {
+  const { t } = useI18n()
   return (
-    <div className="team-execution__all-members" aria-label="全队驱动盘配装">
+    <div className="team-execution__all-members" aria-label={t('teamExec.allMembersAria')}>
       <header className="team-execution__loadout-heading">
         <div>
           <h2 ref={loadoutHeadingRef} id={headingId} tabIndex={-1}>
-            全队配装
+            {t('teamExec.allMembersTitle')}
           </h2>
           {hasCompleteTeamLoadout ? null : <p id={descriptionId}>{loadoutProgressLabel}</p>}
         </div>
@@ -87,11 +89,11 @@ export function TeamExecutionAllMembersView({
               type="button"
               onClick={() => onSelectMemberView(member.agentId)}
             >
-              查看角色配装
+              {t('teamExec.viewMemberLoadout')}
             </button>
           </header>
           {member.discFacts.length > 0 ? (
-            <ol aria-label={`${member.agentName}的六张驱动盘`}>
+            <ol aria-label={t('teamExec.memberDiscsAria', { name: member.agentName })}>
               {member.discFacts.map((disc) => (
                 <TeamExecutionDiscCard
                   condensed

@@ -1,4 +1,11 @@
 import type { DriveDisc } from '../domain/schemas'
+import {
+  getAppLocale,
+  resolveAgentName,
+  resolveDisplayStatLabel,
+  resolveDriveDiscSetName,
+} from '../i18n'
+import { readableWarehouseReasonEn } from './warehouseFactLabelsEn'
 
 /**
  * Player-facing warehouse labels have exactly one implementation of the composite rules; each build
@@ -13,7 +20,26 @@ export type WarehouseFactLabelSources = {
 }
 
 export function createWarehouseFactLabels(sources: WarehouseFactLabelSources) {
-  const { setNames, readableSetName, statLabel, readableAgentName } = sources
+  const { setNames } = sources
+  function readableSetName(setId: string) {
+    const zh = sources.readableSetName(setId)
+    if (getAppLocale() === 'zh-CN') return zh
+    if (zh === '未识别套装') return 'Unknown Set'
+    if (zh === '资料待补齐') return 'Pending Data'
+    return resolveDriveDiscSetName(setId, zh, 'en')
+  }
+  function statLabel(value: string) {
+    const zh = sources.statLabel(value)
+    if (getAppLocale() === 'zh-CN') return zh
+    if (zh === '资料待补齐') return 'Pending Data'
+    return resolveDisplayStatLabel(zh, { statKey: value, locale: 'en' })
+  }
+  function readableAgentName(agentId: string) {
+    const zh = sources.readableAgentName(agentId)
+    if (getAppLocale() === 'zh-CN') return zh
+    if (zh === '资料待补齐') return 'Pending Data'
+    return resolveAgentName(agentId, zh, 'en')
+  }
   function readablePhysicalDiscLabel(disc: DriveDisc, discs: readonly DriveDisc[]) {
     const peers = discs
       .filter(
@@ -26,6 +52,9 @@ export function createWarehouseFactLabels(sources: WarehouseFactLabelSources) {
         0,
         peers.findIndex((item) => item.id === disc.id),
       ) + 1
+    if (getAppLocale() === 'en') {
+      return `${readableSetName(disc.setId)} · Slot ${disc.slot} · ${statLabel(disc.mainStat)} · +${disc.level} (Same-kind #${ordinal})`
+    }
     return `${readableSetName(disc.setId)} · ${disc.slot}号位 · ${statLabel(disc.mainStat)} · +${disc.level}（同类第${ordinal}张）`
   }
   return {
@@ -137,6 +166,7 @@ const knownWarehouseReasons: Readonly<Record<string, string>> = {
 // Translate only known producer sentences; never echo opaque producer or source text.
 export function readableWarehouseReason(reason: string) {
   const normalized = reason.trim()
+  if (getAppLocale() === 'en') return readableWarehouseReasonEn(normalized)
   const actualProtection = [
     ['已收藏，按明确保留意图保护。', '已标记保留'],
     ['已收藏，按你的保留选择保护。', '已标记保留'],

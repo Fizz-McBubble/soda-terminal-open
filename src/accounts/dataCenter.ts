@@ -1,6 +1,13 @@
 import type { SodaDatabase } from '../db/database'
 import { database } from '../db/database'
 import { preflightDriveDiscImport, type DriveDiscImportPreflight } from '../domain/discImport'
+import { zodDriveDiscAdapterId } from '../domain/zodImportAdapter'
+import {
+  mergeZodRosterIntoAccountRoster,
+  preflightZodAccountRoster,
+  type ZodRosterMergeStats,
+  type ZodRosterPreflight,
+} from '../domain/zodRosterImportAdapter'
 import {
   reassessSavedScanImportItem,
   scanImportStagingBatchSchema,
@@ -45,7 +52,11 @@ type BaseRecognition = {
 
 export type DataCenterFileRecognition = BaseRecognition &
   (
-    | { kind: 'scan_data'; scanPreflight: DriveDiscImportPreflight }
+    | {
+        kind: 'scan_data'
+        scanPreflight: DriveDiscImportPreflight
+        zodRoster?: ZodRosterPreflight
+      }
     | { kind: 'scan_staging'; staging: ScanImportStagingBatch }
     | { kind: 'account_backup'; backupPreflight: AccountBackupPreflight }
     | {
@@ -168,9 +179,24 @@ export async function recognizeDataCenterFile(
     existingDiscs,
   })
   if (scanPreflight.sourceAdapter !== 'unknown') {
+    const zodRoster =
+      scanPreflight.sourceAdapter === zodDriveDiscAdapterId
+        ? (preflightZodAccountRoster(input) ?? undefined)
+        : undefined
+    const errors = [
+      ...scanPreflight.items.flatMap((item) => item.issues.map((issue) => issue.message)),
+      ...(zodRoster?.issues ?? []),
+    ]
+    const risks = ['盘面完全相同的不同实体可能被指纹识别为重复；请在确认前核对数量。']
+    if (zodRoster?.unmatchedCharacters.length) {
+      risks.push(`未匹配代理人（已跳过）：${zodRoster.unmatchedCharacters.join(', ')}`)
+    }
+    if (zodRoster?.unmatchedWEngines.length) {
+      risks.push(`未匹配音擎（已跳过）：${zodRoster.unmatchedWEngines.join(', ')}`)
+    }
     return {
       kind: 'scan_data',
-      label: '扫描数据',
+      label: zodRoster?.hasRosterData ? 'ZOD 账户数据' : '扫描数据',
       targetAccountId: context.accountId,
       targetAccountName: context.accountName,
       counts: {
@@ -178,14 +204,15 @@ export async function recognizeDataCenterFile(
         add: scanPreflight.summary.ready,
         skip: scanPreflight.summary.skipped,
         confirm: 0,
-        failed: scanPreflight.summary.failed,
+        failed: scanPreflight.summary.failed + (zodRoster?.issues.length ?? 0),
       },
       preservesOriginal: true,
       replacementScope: null,
-      errors: scanPreflight.items.flatMap((item) => item.issues.map((issue) => issue.message)),
-      risks: ['盘面完全相同的不同实体可能被指纹识别为重复；请在确认前核对数量。'],
+      errors,
+      risks,
       input,
       scanPreflight,
+      ...(zodRoster ? { zodRoster } : {}),
     }
   }
 
@@ -209,21 +236,27 @@ export async function importDriveDiscsToAccount(
   context: ScanDataImportContext,
   db: SodaDatabase = database,
   beforeCommit?: () => void,
-) {
+): Promise<DriveDiscImportPreflight & { zodRosterStats?: ZodRosterMergeStats }> {
   accountIdSchema.parse(accountId)
-  if (!(await db.accounts.get(accountId))) throw new Error('目标账号不存在。')
-  return db.transaction('rw', db.accountDriveDiscs, async () => {
+  return db.transaction('rw', [db.accounts, db.accountDriveDiscs, db.accountRosters], async () => {
+    if (!(await db.accounts.get(accountId))) throw new Error('目标账号不存在。')
+    const existingDiscs = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
     const preflight = preflightDriveDiscImport(input, {
       driveDiscSets: context.driveDiscSets,
       driveDiscRules: context.rules,
       gameDataVersion: context.gameDataVersion,
-      existingDiscs: await db.accountDriveDiscs.where('accountId').equals(accountId).toArray(),
+      existingDiscs,
       now: context.now,
     })
     // Revalidate at the write boundary too: UI preflight is not a transaction
     // contract and callers must not silently import the valid subset of a bad file.
     if (preflight.sourceAdapter === 'unknown' || preflight.summary.failed > 0) {
       throw new Error('文件仍有无法识别或校验失败的记录；请修正后重新预检，未写入任何驱动盘。')
+    }
+    const zodRoster =
+      preflight.sourceAdapter === zodDriveDiscAdapterId ? preflightZodAccountRoster(input) : null
+    if (zodRoster?.issues.length) {
+      throw new Error('ZOD 角色或音擎数据存在校验错误；请修正后重新预检，未写入账户。')
     }
     if (preflight.readyDiscs.length) {
       await db.accountDriveDiscs.bulkAdd(
@@ -236,8 +269,48 @@ export async function importDriveDiscsToAccount(
         })),
       )
     }
+    let zodRosterStats: ZodRosterMergeStats | undefined
+    if (zodRoster?.hasRosterData) {
+      const existingByFingerprint = new Map<string, string | null>()
+      for (const disc of existingDiscs) {
+        if (!disc.importFingerprint) continue
+        existingByFingerprint.set(
+          disc.importFingerprint,
+          existingByFingerprint.has(disc.importFingerprint) ? null : disc.id,
+        )
+      }
+      const incomingFingerprints = new Map<string, number>()
+      for (const { fingerprint } of preflight.items) {
+        if (fingerprint) {
+          incomingFingerprints.set(fingerprint, (incomingFingerprints.get(fingerprint) ?? 0) + 1)
+        }
+      }
+      const discIdByZodIndex = new Map<number, string>()
+      for (const item of preflight.items) {
+        if (item.fingerprint && incomingFingerprints.get(item.fingerprint) !== 1) continue
+        if (item.status === 'ready' && item.disc) {
+          discIdByZodIndex.set(item.index, item.disc.id)
+        } else if (item.status === 'skipped' && item.fingerprint) {
+          const existingId = existingByFingerprint.get(item.fingerprint)
+          if (existingId) discIdByZodIndex.set(item.index, existingId)
+        }
+      }
+      const existingRosterRow = await db.accountRosters.get(accountId)
+      const merged = mergeZodRosterIntoAccountRoster(existingRosterRow?.roster, zodRoster, {
+        syncedAt: context.now ?? new Date().toISOString(),
+        gameVersion: context.gameDataVersion,
+        discIdByZodIndex,
+      })
+      await db.accountRosters.put({
+        accountId,
+        roster: merged.roster,
+        updatedAt: merged.roster.updatedAt,
+        source: existingRosterRow?.source ?? 'manual',
+      })
+      zodRosterStats = merged.stats
+    }
     beforeCommit?.()
-    return preflight
+    return zodRosterStats ? { ...preflight, zodRosterStats } : preflight
   })
 }
 

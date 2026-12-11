@@ -129,6 +129,13 @@
   border-radius: 12px;
   background: rgba(103, 90, 144, 0.055);
 }
+html[lang='en'] .f5v-shell .help-privacy__action-card {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+html[lang='en'] .f5v-shell .help-privacy__action-card .help-privacy__actions {
+  justify-content: flex-start;
+}
 .f5v-shell .help-privacy__action-card > div:first-child {
   display: grid;
   gap: 5px;

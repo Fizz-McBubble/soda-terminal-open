@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
+import { useI18n } from '../../i18n'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { BackNavigation } from '../../components/BackNavigation'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
@@ -8,6 +9,7 @@ import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
 import { Top10ComparisonMetrics, Top10StatTable } from './Top10StatTable'
 import { SetSummary, Top10CandidateNav } from './Top10CandidateNav'
+import { Top10BaselineOnlyView, Top10EmptyView } from './Top10FallbackViews'
 import { orderTop10Candidates } from './top10CandidateOrder'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data, JourneyScenario } from './types'
 import { benchmarkConditionNote, benchmarkOverallReason, benchmarkScopeNote } from './top10Labels'
@@ -33,6 +35,7 @@ function Top10Content({
   comparisonEquipmentControl?: AgentDevelopmentGoldenProps['comparisonEquipmentControl']
   onComparisonDetailsOpen?: AgentDevelopmentGoldenProps['onComparisonDetailsOpen']
 }) {
+  const { locale, t } = useI18n()
   const candidateGroups = useMemo(() => orderTop10Candidates(data), [data])
   const preferredRank =
     data.selectedCandidateRank ??
@@ -129,17 +132,21 @@ function Top10Content({
     baselineAvailable && (data.baselineKind ? data.baselineKind === 'actual' : baselineDeclared)
   const baselineLabel =
     data.baselineLabel ??
-    (actualBaseline ? '当前装备' : baselineAvailable ? '比较方案' : '尚无比较基线')
+    (actualBaseline
+      ? t('compare.baseline.current')
+      : baselineAvailable
+        ? t('compare.baseline.plan')
+        : t('compare.baseline.none'))
   const baselineDisplay = !baselineAvailable
-    ? '尚无比较基线'
+    ? t('compare.baseline.none')
     : data.baselineKind === 'saved'
-      ? '已保存方案'
+      ? t('compare.baseline.saved')
       : data.baselineKind === 'candidate'
-        ? '方案 1'
+        ? t('compare.baseline.plan1')
         : actualBaseline
-          ? '当前装备'
+          ? t('compare.baseline.current')
           : baselineLabel.length > 18
-            ? '比较方案'
+            ? t('compare.baseline.plan')
             : baselineLabel
   useStateTransitionMotion({
     scope: resultRef,
@@ -152,18 +159,18 @@ function Top10Content({
     if (!onReanalyzeWarehouse || reanalyzing) return
     const generation = ++reanalyzeGeneration.current
     setReanalyzing(true)
-    setReanalyzeMessage('正在重新搭配当前仓库…')
+    setReanalyzeMessage(t('compare.rematchingMsg'))
     try {
       await onReanalyzeWarehouse()
       if (generation !== reanalyzeGeneration.current) return
-      setReanalyzeMessage('搭配完成，方案已刷新。')
+      setReanalyzeMessage(t('compare.rematchDoneMsg'))
     } catch (error) {
       if (generation !== reanalyzeGeneration.current) return
       if (error instanceof Error && error.name === 'AbortError') {
         setReanalyzeMessage(null)
         return
       }
-      setReanalyzeMessage(playerErrorMessage(error, '重新搭配失败，请稍后重试。'))
+      setReanalyzeMessage(playerErrorMessage(error, t('compare.rematchFailMsg')))
     } finally {
       if (generation === reanalyzeGeneration.current) setReanalyzing(false)
     }
@@ -171,119 +178,29 @@ function Top10Content({
 
   if (!data.candidates.length && !baselineAvailable) {
     return (
-      <section className="top10 top10-empty" aria-labelledby="top10-title">
-        <header className="page-heading compact comparison-heading">
-          <div className="comparison-heading__identity">
-            <BackNavigation label="返回养成" className="back-navigation--heading" onClick={back} />
-            <div className="comparison-heading__text">
-              <h1 id="top10-title">暂时没有匹配方案</h1>
-              <p>
-                {data.agentName}
-                暂时没有完整方案。未记录当前装备，可从仓库搭配方案。
-              </p>
-            </div>
-          </div>
-          <div className="comparison-heading__actions">
-            {comparisonScenarioControl}
-            {onReanalyzeWarehouse ? (
-              <button
-                className="comparison-reanalyze"
-                type="button"
-                disabled={reanalyzing}
-                onClick={() => void reanalyze()}
-              >
-                {reanalyzing ? '正在搭配…' : '从仓库搭配方案'}
-              </button>
-            ) : null}
-          </div>
-        </header>
-        {reanalyzeMessage ? (
-          <p className="comparison-feedback" role="status" aria-live="polite">
-            {reanalyzeMessage}
-          </p>
-        ) : null}
-      </section>
+      <Top10EmptyView
+        agentName={data.agentName}
+        comparisonScenarioControl={comparisonScenarioControl}
+        reanalyzing={reanalyzing}
+        reanalyzeMessage={reanalyzeMessage}
+        back={back}
+        onReanalyze={onReanalyzeWarehouse ? () => void reanalyze() : undefined}
+      />
     )
   }
 
   if (!data.candidates.length) {
     return (
-      <section className="top10 top10-baseline-only" aria-labelledby="top10-title">
-        <header className="page-heading compact comparison-heading">
-          <div className="comparison-heading__identity">
-            <BackNavigation label="返回养成" className="back-navigation--heading" onClick={back} />
-            <div className="comparison-heading__text">
-              <h1 id="top10-title">{baselineDisplay}</h1>
-              <p>这份方案已配齐 6 张驱动盘，暂时没有其他匹配方案。</p>
-            </div>
-          </div>
-          <div className="comparison-heading__actions">
-            {comparisonScenarioControl}
-            {onReanalyzeWarehouse ? (
-              <button
-                className="comparison-reanalyze"
-                type="button"
-                disabled={reanalyzing}
-                onClick={() => void reanalyze()}
-              >
-                {reanalyzing ? '正在搭配…' : '重新搭配'}
-              </button>
-            ) : null}
-          </div>
-        </header>
-
-        <div className="top10-layout comparison-workbench">
-          <aside className="comparison-candidates" aria-label={baselineDisplay}>
-            <div className="comparison-baseline">
-              <span>{baselineDisplay}</span>
-              <strong>
-                <SetSummary text={data.baseline.sets} />
-              </strong>
-              {/^(?:\d+)(?:\.\d+)?$/.test(data.baseline.effective) ? (
-                <small>{data.baseline.effective} 有效词条</small>
-              ) : null}
-            </div>
-            <p className="comparison-empty-candidates" role="status">
-              可重新搭配，查找其他搭配。
-            </p>
-          </aside>
-
-          <section className="comparison-detail" aria-label="方案明细">
-            <header className="comparison-detail__summary">
-              <div className="comparison-summary-intro">
-                <small>{baselineDisplay}</small>
-                <h2 id="comparison-discs-title">{data.baseline.label} · 六盘明细</h2>
-                <p>{data.baseline.sets}</p>
-              </div>
-              <dl>
-                <div>
-                  <dt>换盘</dt>
-                  <dd>{baselineDisplay}</dd>
-                </div>
-                <div>
-                  <dt>替换候选</dt>
-                  <dd>暂无</dd>
-                </div>
-              </dl>
-            </header>
-            {reanalyzeMessage ? (
-              <p className="comparison-feedback" role="status" aria-live="polite">
-                {reanalyzeMessage}
-              </p>
-            ) : null}
-            <section className="comparison-evidence" aria-labelledby="comparison-discs-title">
-              <header>
-                <strong>{baselineDiscs.length} / 6</strong>
-              </header>
-              <div className="comparison-disc-strip">
-                {baselineDiscs.map((disc) => (
-                  <ComparisonDiscResult key={disc.id} disc={disc} baselineLabel={baselineDisplay} />
-                ))}
-              </div>
-            </section>
-          </section>
-        </div>
-      </section>
+      <Top10BaselineOnlyView
+        baseline={data.baseline}
+        baselineDisplay={baselineDisplay}
+        baselineDiscs={baselineDiscs}
+        comparisonScenarioControl={comparisonScenarioControl}
+        reanalyzing={reanalyzing}
+        reanalyzeMessage={reanalyzeMessage}
+        back={back}
+        onReanalyze={onReanalyzeWarehouse ? () => void reanalyze() : undefined}
+      />
     )
   }
 
@@ -291,14 +208,16 @@ function Top10Content({
     <section className="top10" data-agent-element={agentElement} aria-labelledby="top10-title">
       <header className="page-heading compact comparison-heading">
         <div className="comparison-heading__identity">
-          <BackNavigation label="返回养成" className="back-navigation--heading" onClick={back} />
+          <BackNavigation
+            label={t('compare.backToDev')}
+            className="back-navigation--heading"
+            onClick={back}
+          />
           <div className="comparison-heading__text">
-            <h1 id="top10-title">方案比较</h1>
-            <p>比较驱动盘搭配和属性，选择适合的方案保存。</p>
+            <h1 id="top10-title">{t('compare.title')}</h1>
+            <p>{t('compare.subtitle')}</p>
             {!actualBaseline && !baselineAvailable ? (
-              <p className="comparison-heading__subnote">
-                尚无完整六盘比较基准，可先查看仓库方案。
-              </p>
+              <p className="comparison-heading__subnote">{t('compare.noBaselineSubnote')}</p>
             ) : null}
           </div>
         </div>
@@ -311,7 +230,7 @@ function Top10Content({
               disabled={reanalyzing}
               onClick={() => void reanalyze()}
             >
-              {reanalyzing ? '正在搭配…' : '重新搭配'}
+              {reanalyzing ? t('compare.matching') : t('compare.rematch')}
             </button>
           ) : null}
         </div>
@@ -336,18 +255,24 @@ function Top10Content({
           hidden={!selectedRow}
           ref={resultRef}
           className="comparison-detail"
-          aria-label="当前方案操作"
+          aria-label={t('compare.detailActionsAria')}
           tabIndex={0}
         >
           <header className="comparison-detail__summary comparison-detail__summary--inline">
             <div className="comparison-summary-intro">
-              <h2 id="comparison-discs-title">{selectedRow?.label ?? '方案'} · 六盘明细</h2>
+              <h2 id="comparison-discs-title">
+                {t('compare.sixDiscsHeading', {
+                  label: selectedRow?.label ?? t('compare.defaultPlanLabel'),
+                })}
+              </h2>
               <span className="comparison-summary-intro__sets">
                 {selectedRow?.sets ? <SetSummary text={selectedRow.sets} /> : '未找到套装组合'}
               </span>
               {selectedRow?.mainStatDifferences?.length ? (
                 <span className="comparison-main-stat-diff">
-                  主词条：{selectedRow.mainStatDifferences.join('；')}
+                  {t('compare.mainStatDiff', {
+                    items: selectedRow.mainStatDifferences.join(locale === 'en' ? '; ' : '；'),
+                  })}
                 </span>
               ) : null}
               {selectedConditionNote ? (
@@ -359,8 +284,8 @@ function Top10Content({
                       benchmarkOverallReason(selectedBenchmark)))) ? (
                 <span className="comparison-summary-intro__note">
                   {selectedSearch?.rankingMethod === 'prepared_anomaly_settlement'
-                    ? '同条件下先比较单次异常伤害；伤害相同时参考推荐套装。'
-                    : benchmarkScopeNote(selectedBenchmark)}
+                    ? t('compare.anomalyTieNote')
+                    : benchmarkScopeNote(selectedBenchmark, locale)}
                 </span>
               ) : null}
               {baselineAvailable &&
@@ -368,28 +293,28 @@ function Top10Content({
               selectedBenchmark?.status === 'supported' &&
               selectedBenchmark.comparisonBasis.changedDimensions.length > 1 ? (
                 <span className="comparison-summary-intro__note">
-                  输出对比同时计入
-                  {selectedBenchmark.comparisonBasis.changedDimensions
-                    .map((dimension) =>
-                      dimension === 'disc_loadout'
-                        ? '驱动盘'
-                        : dimension === 'w_engine'
-                          ? '音擎'
-                          : dimension === 'bangboo'
-                            ? '邦布'
-                            : dimension === 'potential'
-                              ? '潜能'
-                              : dimension,
-                    )
-                    .join('、')}
-                  的变化。
+                  {t('compare.multiDimNote', {
+                    dims: selectedBenchmark.comparisonBasis.changedDimensions
+                      .map((dimension) =>
+                        dimension === 'disc_loadout'
+                          ? t('compare.dim.discLoadout')
+                          : dimension === 'w_engine'
+                            ? t('compare.dim.wEngine')
+                            : dimension === 'bangboo'
+                              ? t('compare.dim.bangboo')
+                              : dimension === 'potential'
+                                ? t('compare.dim.potential')
+                                : dimension,
+                      )
+                      .join(locale === 'en' ? ', ' : '、'),
+                  })}
                 </span>
               ) : null}
               {hasComparisonMethodDetails ? (
                 <ExplanationPopover
                   key={selectedRow?.rank}
-                  label="方案设置"
-                  title="方案设置"
+                  label={t('compare.settings')}
+                  title={t('compare.settings')}
                   className="comparison-method-popover"
                   onOpenChange={(open) => {
                     if (open && selectedRow) onComparisonDetailsOpen?.(selectedRow.rank)
@@ -411,8 +336,8 @@ function Top10Content({
             {data.snapshot?.stale && !saving ? (
               <span className="comparison-status" role="status">
                 {data.snapshot.staleReason === 'session_unavailable'
-                  ? '本次搭配会话已结束，重新搭配后即可保存。'
-                  : '装备已更新，重新搭配后即可保存。'}
+                  ? t('compare.staleSession')
+                  : t('compare.staleEquipment')}
               </span>
             ) : null}
             <strong className="comparison-disc-count">{selectedDiscs?.length ?? 0} / 6</strong>
@@ -430,12 +355,12 @@ function Top10Content({
               onClick={save}
             >
               {saving
-                ? '正在保存…'
+                ? t('compare.saving')
                 : selectedRow?.rank === 0 && data.currentLoadout
-                  ? '保留当前装备'
+                  ? t('compare.keepCurrent')
                   : (selectedRow?.rank ?? 1) <= 0
-                    ? '已保存方案'
-                    : '保存为养成方案'}
+                    ? t('compare.savedPlan')
+                    : t('compare.saveAsDevPlan')}
             </button>
           </header>
 
@@ -454,7 +379,7 @@ function Top10Content({
             <p className="development-save-success" role="status" aria-live="polite">
               {saveMessage.message}
               {saveMessage.savedPlanUrl ? (
-                <a href={saveMessage.savedPlanUrl}>查看已保存方案</a>
+                <a href={saveMessage.savedPlanUrl}>{t('compare.viewSavedPlan')}</a>
               ) : null}
             </p>
           ) : null}

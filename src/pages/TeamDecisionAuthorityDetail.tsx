@@ -1,19 +1,20 @@
-import type {
-  AccountDecisionSnapshot,
-  TargetTeamWarehouseFitQueryResult,
-} from '../application/calculationQueryContract'
+import type { ReviewedFixedRotationComparison } from '../decision/reviewedClaretFixedRotationComparison'
+import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import { benchmarkLabel } from '../features/agentDevelopmentGolden/top10Labels'
+import { useI18n } from '../i18n'
 import './team-decision-summary.css'
 
 /** Essential result facts belong in the workspace, not a second explanation panel. */
 export function TeamDecisionAuthorityDetail({
   targetTeamFit,
   memberIds,
+  fixedRotationComparison,
 }: {
-  decision: AccountDecisionSnapshot
   memberIds: readonly string[]
   targetTeamFit?: TargetTeamWarehouseFitQueryResult
+  fixedRotationComparison?: ReviewedFixedRotationComparison
 }) {
+  const { locale } = useI18n()
   if (!targetTeamFit) return null
   const comparison = targetTeamFit.valueBenchmark
   const baselineModel = comparison?.baseline?.memberModelQualification32
@@ -21,6 +22,49 @@ export function TeamDecisionAuthorityDetail({
   const sameMembers =
     targetTeamFit.memberIds?.length === memberIds.length &&
     memberIds.every((id) => targetTeamFit.memberIds.includes(id))
+  if (fixedRotationComparison && sameMembers) {
+    const rotation = fixedRotationComparison
+    const en = locale === 'en'
+    const dps = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', { maximumFractionDigits: 2 })
+    const percent = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', {
+      style: 'percent',
+      maximumFractionDigits: 2,
+      signDisplay: 'exceptZero',
+    })
+    const signedDps = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', {
+      maximumFractionDigits: 2,
+      signDisplay: 'exceptZero',
+    })
+    return (
+      <div
+        className="team-decision-summary"
+        aria-label={en ? 'Loadout comparison summary' : '配装结果摘要'}
+      >
+        <p>
+          <strong>{en ? 'Claret fixed-rotation planning DPS' : '克拉蕾固定循环规划 DPS'}</strong>{' '}
+          {en
+            ? `${rotation.durationSeconds}s · ${rotation.resistance * 100}% RES · three agents`
+            : `${rotation.durationSeconds} 秒 · ${rotation.resistance * 100}% 抗性 · 仅三名代理人`}
+        </p>
+        <p>
+          {en
+            ? `Slot ${rotation.changedSlot} disc trial · move two CRIT DMG rolls to DEF%`
+            : `${rotation.changedSlot} 号盘单件试算 · 两档暴击伤害强化换为防御力百分比`}
+        </p>
+        {rotation.scenes.map(
+          ({ defense, currentDps, candidateDps, percent: delta, teamDpsDelta }) => (
+            <p key={defense}>
+              {en ? `${defense} DEF` : `${defense} 防御`} · {dps.format(currentDps)} →{' '}
+              {dps.format(candidateDps)}（{percent.format(delta / 100)}）
+              {en
+                ? ` · Team DPS change ${signedDps.format(teamDpsDelta)}`
+                : ` · 整队 DPS 变化 ${signedDps.format(teamDpsDelta)}`}
+            </p>
+          ),
+        )}
+      </div>
+    )
+  }
   const wEngines = targetTeamFit.accountBoundBenchmark.equipmentModifierProjection?.wEngines
   const qualifiedComparison =
     sameMembers &&

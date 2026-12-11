@@ -8,7 +8,7 @@ import {
 import type { useTargetTeamWarehouseFitCalculation } from '../application/accountDecisionWorldHooks'
 import type { TargetTeamStandardReferenceRequest32 } from '../application/targetTeamStandardReference32'
 import type { CurrentPlanningScenarioSelection32 } from '../application/publicPlanningScenarioContract'
-import { formatDevelopmentEntityText } from '../application/publicRosterNames'
+import { formatDevelopmentEntityText } from '../i18n/localizedRosterNames'
 import { standardReferenceContinuation32 } from './standardReferenceContinuation32'
 import { beginUsageOperation } from '../usageStatistics/client'
 

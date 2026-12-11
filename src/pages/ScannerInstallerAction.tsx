@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Download, X } from 'lucide-react'
+import { useI18n } from '../i18n'
 import {
   scannerDistributionManifest,
   type ScannerDistributionSnapshot,
@@ -36,6 +37,8 @@ export function ScannerInstallerAction({
   onAttentionChange?: (active: boolean) => void
   upgradeNotice?: string | null
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [state, setState] = useState<DownloadState>('idle')
   const publishStatus = useContext(ScannerPreparationStatus)
   const [bytes, setBytes] = useState(0)
@@ -286,12 +289,20 @@ export function ScannerInstallerAction({
             {pending
               ? progressText
               : complete
-                ? '重新下载'
+                ? isEn
+                  ? 'Redownload'
+                  : '重新下载'
                 : update
-                  ? '更新画面扫描'
+                  ? isEn
+                    ? 'Update'
+                    : '更新画面扫描'
                   : repair
-                    ? '修复画面扫描'
-                    : '下载画面扫描'}
+                    ? isEn
+                      ? 'Repair'
+                      : '修复画面扫描'
+                    : isEn
+                      ? 'Download'
+                      : '下载画面扫描'}
           </span>
           {!pending ? (
             <small className="scanner-installer__version" aria-hidden="true">

@@ -24,6 +24,8 @@ import {
   localPrivateNonPlanningComponents,
 } from '../application/publicSavedTeamSolutionFingerprint'
 import { targetTeamEquipmentParametersFingerprint } from '../application/publicTargetTeamEquipmentFingerprint'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { acceptTeamExecutionPresentation } from './teamLoadoutPresentationDto'
 import { TeamDecisionAuthorityDetail } from './TeamDecisionAuthorityDetail'
 import { PublicAgentPlanDetails } from './PublicAgentPlanDetails'
@@ -112,6 +114,18 @@ export function PlanEditor(props: PlanEditorProps) {
     !restoredExecutionIsFresh,
   )
   const executionReadOnly = readOnly || !team || historicalExecution || Boolean(restored)
+  const deploymentPlayId =
+    props.ratedTeamPlayId ?? (restored ? (savedTeamRatedPlayId(restored) ?? undefined) : undefined)
+  const executionMemberIds =
+    targetTeamFit?.memberIds ?? restored?.selection.agentIds ?? team?.agentIds ?? []
+  const recordedOrder =
+    restored?.teamExecutionSnapshot?.deploymentOrder ?? restored?.selection.agentIds
+  const fittedOrder = targetTeamFit?.targetExecution.deploymentOrder
+  const deploymentOrder = isTeamDeploymentOrder(recordedOrder, executionMemberIds)
+    ? recordedOrder
+    : isTeamDeploymentOrder(fittedOrder, executionMemberIds)
+      ? fittedOrder
+      : preparedTeamDeployment(executionMemberIds, deploymentPlayId)?.order
   const teamSubstitutes =
     kind === 'team' && team && !historicalExecution
       ? withTeamExecutionSubstituteActions(team, alternativeTeams, onSelectAlternative)
@@ -254,7 +268,7 @@ export function PlanEditor(props: PlanEditorProps) {
       }
       const teamExecutionSnapshot =
         kind === 'team' && targetTeamFit
-          ? targetTeamFit.targetExecution
+          ? { ...targetTeamFit.targetExecution, deploymentOrder }
           : draft.teamExecutionSnapshot
       const next = await persistPlanEditorDraft({
         accountId: warehouse.accountId!,
@@ -371,6 +385,8 @@ export function PlanEditor(props: PlanEditorProps) {
           alternate={teamSubstitutes}
           warehouse={warehouse}
           targetTeamFit={historicalExecution ? undefined : targetTeamFit}
+          deploymentOrder={deploymentOrder}
+          playId={deploymentPlayId}
           onConfirmEquipmentParameters={
             executionReadOnly ? undefined : props.onConfirmEquipmentParameters
           }
@@ -379,9 +395,13 @@ export function PlanEditor(props: PlanEditorProps) {
           evidence={
             decision && team ? (
               <TeamDecisionAuthorityDetail
-                decision={decision}
                 memberIds={team.agentIds}
                 targetTeamFit={targetTeamFit}
+                fixedRotationComparison={
+                  executionReadOnly || equipmentParametersRequireRefresh
+                    ? undefined
+                    : acceptedExecution.fixedRotationComparison
+                }
               />
             ) : undefined
           }

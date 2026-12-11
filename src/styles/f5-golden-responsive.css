@@ -8,7 +8,7 @@
   }
 }
 
-@container soda-viewport (min-width: 961px) and (max-width: 1180px) {
+@container soda-viewport (min-width: 961px) and (max-width: 1060px) {
   .f5v-shell .journey-list--five {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

@@ -155,16 +155,21 @@ it('returns a partial native scan to preparation without importing or restarting
   expect(screen.getByRole('combobox', { name: '目标账户' })).toBeEnabled()
 })
 
-it('presents one account area, both acquisition methods and exactly one file input without an initial task', async () => {
+it('presents one account file picker and a separate collapsed ZOD import without starting a task', async () => {
   const result = await showPage()
   expect(screen.getAllByRole('region', { name: '本次操作目标账户' })).toHaveLength(1)
+  const target = screen.getByRole('region', { name: '本次操作目标账户' })
   expect(screen.getAllByRole('combobox', { name: '目标账户' })).toHaveLength(1)
   const acquisition = screen.getByRole('region', { name: '获取资产' })
   expect(within(acquisition).getByRole('heading', { name: '画面扫描' })).toBeInTheDocument()
   expect(within(acquisition).getByRole('heading', { name: '资产快读' })).toBeInTheDocument()
   expect(within(acquisition).queryByText('测试版', { exact: true })).not.toBeInTheDocument()
   expect(acquisition).not.toHaveTextContent('Beta')
-  expect(result.container.querySelectorAll('input[type="file"]')).toHaveLength(1)
+  expect(within(target).getByLabelText('选择本机文件（JSON）')).toHaveAttribute('type', 'file')
+  const zodDetails = screen.getByText('导入 Zenless Optimizer（ZOD）JSON').closest('details')
+  expect(zodDetails).not.toHaveAttribute('open')
+  expect(zodDetails).toContainElement(screen.getByLabelText('ZOD JSON'))
+  expect(result.container.querySelectorAll('input[type="file"]')).toHaveLength(2)
   expect(screen.queryByRole('region', { name: '本次任务' })).not.toBeInTheDocument()
   expect(result.container.querySelector('.scanner-journey-cards')).toBeNull()
   assertFocusedWorkspace('idle')

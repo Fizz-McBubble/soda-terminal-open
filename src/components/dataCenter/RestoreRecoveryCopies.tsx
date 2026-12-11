@@ -1,5 +1,6 @@
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useI18n } from '../../i18n'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   createAccountBackup,
@@ -64,6 +65,7 @@ function recoveryFilenameSuffix(key: string) {
 }
 
 export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
+  const { t } = useI18n()
   const [message, setMessage] = useState('')
   const [downloaded, setDownloaded] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -264,7 +266,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             dialogRef.current?.showModal?.()
           }}
         >
-          恢复前备份（{copies.length}）
+          {t('recovery.button', { count: copies.length })}
         </button>
       )}
       <dialog
@@ -281,30 +283,26 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
         }}
       >
         <header>
-          <h2 id={titleId}>恢复前备份</h2>
+          <h2 id={titleId}>{t('recovery.title')}</h2>
           <button
             type="button"
             className="button button--quiet quiet"
             disabled={busy}
             onClick={close}
           >
-            关闭
+            {t('common.close')}
           </button>
         </header>
-        <p>下载并保管文件后，可移除本机副本。</p>
+        <p>{t('recovery.subtitle')}</p>
         {damagedCopies.length > 0 && (
           <p role="alert">
-            其中 {damagedCopies.length} 份记录已损坏，不能用于恢复，但仍占用配额。仅可无损 JSON
-            导出的损坏记录可按原记录指纹移除。
+            {t('recovery.damagedAlert', { count: damagedCopies.length })}
             {unexportableCopies.length > 0 &&
-              ` 另有 ${unexportableCopies.length} 份包含非 JSON 安全值，不会提供有损下载完成标记或移除操作。`}
+              t('recovery.unexportableNote', { count: unexportableCopies.length })}
           </p>
         )}
         {quotaReached && (
-          <p role="status">
-            恢复前副本已达 {restoreRecoveryLimit}{' '}
-            份上限。系统不会自动清理；请下载保管后明确移除，当前账户和其他副本不会被改动。
-          </p>
+          <p role="status">{t('recovery.quotaNotice', { limit: restoreRecoveryLimit })}</p>
         )}
         {copies.map((copy) => (
           <div
@@ -313,8 +311,9 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             key={copy.key}
           >
             <p>
-              {copy.kind === 'restore-damaged' && '损坏记录 · '}
-              {copy.scope} · {copy.date ? new Date(copy.date).toLocaleString() : '创建时间无法读取'}
+              {copy.kind === 'restore-damaged' && t('recovery.damagedPrefix')}
+              {copy.scope} ·{' '}
+              {copy.date ? new Date(copy.date).toLocaleString() : t('recovery.unknownDate')}
             </p>
             {copy.issue && (
               <p>
@@ -332,9 +331,9 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             >
               {copy.exportable
                 ? copy.kind === 'restore-damaged'
-                  ? '下载原始记录'
-                  : '下载备份'
-                : '无法安全导出'}
+                  ? t('recovery.downloadRaw')
+                  : t('recovery.downloadBackup')
+                : t('recovery.cannotExport')}
             </button>
             {copy.kind === 'quick-read' && accountId && (
               <button
@@ -343,7 +342,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
                 disabled={busy}
                 onClick={() => void downloadBeforeQuickRead(copy)}
               >
-                导出导入前资产
+                {t('recovery.exportBeforeQuickRead')}
               </button>
             )}
             <button
@@ -356,9 +355,9 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             >
               {copy.exportable
                 ? copy.kind === 'restore-damaged'
-                  ? '移除损坏记录'
-                  : '移除本机副本'
-                : '无法安全移除'}
+                  ? t('recovery.removeDamaged')
+                  : t('recovery.removeLocalCopy')
+                : t('recovery.cannotRemove')}
             </button>
           </div>
         ))}
@@ -380,8 +379,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
           <header>
             <h2 id={confirmTitleId}>
               {confirmTarget.kind === 'restore-damaged'
-                ? `确认已妥善保管“${confirmTarget.scope}”的损坏原始记录？`
-                : `确认已妥善保管“${confirmTarget.scope}”的恢复副本？`}
+                ? t('recovery.confirmDamagedTitle', { scope: confirmTarget.scope })
+                : t('recovery.confirmCopyTitle', { scope: confirmTarget.scope })}
             </h2>
             <button
               type="button"
@@ -389,13 +388,17 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
               disabled={busy}
               onClick={cancelRemoval}
             >
-              关闭
+              {t('common.close')}
             </button>
           </header>
           <p id={confirmDescId}>
             {confirmTarget.kind === 'restore-damaged'
-              ? '确认后仅移除此条损坏记录，当前账户、活动账户指针和其他恢复副本保持不变。'
-              : `副本创建于 ${confirmTarget.date ? new Date(confirmTarget.date).toLocaleString() : '未知时间'}。确认后仅移除此本机副本，账户资产保持不变；后续恢复须使用下载文件。`}
+              ? t('recovery.confirmDamagedDesc')
+              : t('recovery.confirmCopyDesc', {
+                  date: confirmTarget.date
+                    ? new Date(confirmTarget.date).toLocaleString()
+                    : t('common.unknown'),
+                })}
           </p>
           {confirmationError ? <p role="alert">{confirmationError}</p> : null}
           <div className="restore-recovery__confirm-actions">
@@ -406,7 +409,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
               disabled={busy}
               onClick={cancelRemoval}
             >
-              取消
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -414,7 +417,9 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
               disabled={busy}
               onClick={() => void confirmAndRemove()}
             >
-              {confirmTarget.kind === 'restore-damaged' ? '确认移除损坏记录' : '确认移除本机副本'}
+              {confirmTarget.kind === 'restore-damaged'
+                ? t('recovery.confirmRemoveDamaged')
+                : t('recovery.confirmRemoveCopy')}
             </button>
           </div>
         </dialog>

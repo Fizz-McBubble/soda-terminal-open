@@ -1,0 +1,75 @@
+{
+  "gameVersion": "3.4",
+  "agents": {
+    "agent-robin": {
+      "name": "知更鸟",
+      "reviewedForVersion": "3.4",
+      "reviewedAt": "2026-12-11",
+      "displayEngineIds": ["wengine-14166", "wengine-13007", "wengine-14107"],
+      "reviewedOptions": [
+        {
+          "id": "wengine-14166",
+          "name": "星韵流彩",
+          "category": "signature",
+          "condition": "生命值词条有助于接近知更鸟的初始生命值目标，音擎增益适合以锐化伤害为主的队伍。",
+          "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
+          "sourceRefinements": [1, 5]
+        },
+        {
+          "id": "wengine-13007",
+          "name": "正版变身器",
+          "category": "budget",
+          "condition": "更容易获得的防护备选。用生命值词条弥补初始生命值缺口；知更鸟常在后台，受击后的失衡增益不宜按常驻计算。",
+          "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
+          "sourceRefinements": [5]
+        },
+        {
+          "id": "wengine-14107",
+          "name": "奔袭獠牙",
+          "category": "conditional",
+          "condition": "若已有该音擎，队伍有击破角色且需要提早打进失衡时可以尝试。音擎没有生命值词条，换装后要复核知更鸟的初始生命值。",
+          "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
+          "sourceRefinements": [1]
+        }
+      ]
+    },
+    "agent-severian": {
+      "name": "赛维里安",
+      "reviewedForVersion": "3.4",
+      "reviewedAt": "2026-12-11",
+      "displayEngineIds": ["wengine-14163", "wengine-14146", "wengine-14155"],
+      "reviewedOptions": [
+        {
+          "id": "wengine-14163",
+          "name": "禁罪囚笼",
+          "category": "signature",
+          "condition": "常驻暴击率有助于提高额外能力提供的攻击力增益；普通攻击命中敌人后，获得攻击力提升与风属性抗性无视。",
+          "sourceRefs": ["https://www.prydwen.gg/zenless/characters/severian#build"],
+          "sourceRefinements": [1, 5]
+        },
+        {
+          "id": "wengine-14146",
+          "name": "机巧心种",
+          "category": "conditional",
+          "condition": "若已有机巧心种，暴击率词条适合赛维里安；普通攻击与终结技可受益于无视防御。换装后可用驱动盘补足暴击率。",
+          "sourceRefs": [
+            "https://www.prydwen.gg/zenless/characters/severian#build",
+            "https://mobalytics.gg/zzz/builds/severian-build"
+          ],
+          "sourceRefinements": [1]
+        },
+        {
+          "id": "wengine-14155",
+          "name": "日冕遗蜕",
+          "category": "conditional",
+          "condition": "此前活动已取得时可作替代，主要利用常驻暴击率和攻击力。以太抗性无视不提高赛维里安的风属性伤害，换装后需额外核对暴击率缺口。",
+          "sourceRefs": [
+            "https://www.prydwen.gg/zenless/characters/severian#build",
+            "https://mobalytics.gg/zzz/builds/severian-build"
+          ],
+          "sourceRefinements": [1]
+        }
+      ]
+    }
+  }
+}

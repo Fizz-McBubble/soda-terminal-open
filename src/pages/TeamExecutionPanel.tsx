@@ -26,6 +26,7 @@ export {
  */
 function TeamExecutionPanelState({
   execution,
+  playId,
   warehouse,
   allocation = [],
   alternate,
@@ -39,6 +40,7 @@ function TeamExecutionPanelState({
   savedSnapshot = false,
 }: {
   execution: TeamExecution
+  playId?: string
   warehouse: CoreWarehouse
   allocation?: readonly AccountLoadout[]
   alternate?: TeamExecutionWorkspaceAlternate
@@ -60,12 +62,10 @@ function TeamExecutionPanelState({
     <TeamExecutionWorkspaceSurface
       bangbooId={execution.bangbooId}
       warehouse={currentWarehouse}
-      view={presentTeamExecution(
-        execution,
-        currentWarehouse,
-        presentationAllocation,
-        savedSnapshot ? { savedSnapshot: true } : undefined,
-      )}
+      view={presentTeamExecution(execution, currentWarehouse, presentationAllocation, {
+        savedSnapshot,
+        playId,
+      })}
       alternate={alternate}
       targetTeamFit={targetTeamFit}
       savedPotentialByAgentId={savedPotentialByAgentId}
@@ -74,6 +74,7 @@ function TeamExecutionPanelState({
       onDeploymentOrderChange={onDeploymentOrderChange}
       evidence={evidence}
       execution={execution}
+      playId={playId}
       readOnly={readOnly}
       onRosterChange={
         readOnly
@@ -86,6 +87,7 @@ function TeamExecutionPanelState({
 
 export function TeamExecutionPanel({
   execution,
+  playId,
   warehouse,
   allocation = [],
   alternate,
@@ -99,6 +101,7 @@ export function TeamExecutionPanel({
   savedSnapshot,
 }: {
   execution: TeamExecution
+  playId?: string
   warehouse: CoreWarehouse
   allocation?: readonly AccountLoadout[]
   alternate?: TeamExecutionWorkspaceAlternate
@@ -115,6 +118,7 @@ export function TeamExecutionPanel({
     <TeamExecutionPanelState
       key={`${warehouse.accountId ?? 'legacy'}:${warehouse.roster.updatedAt}`}
       execution={execution}
+      playId={playId}
       warehouse={warehouse}
       allocation={allocation}
       alternate={alternate}

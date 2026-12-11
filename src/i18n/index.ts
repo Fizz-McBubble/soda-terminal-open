@@ -1,0 +1,41 @@
+export {
+  DEFAULT_LOCALE,
+  LOCALE_STORAGE_KEY,
+  SUPPORTED_LOCALES,
+  detectInitialLocale,
+  getAppLocale,
+  normalizeLocale,
+  resetAppLocaleForTest,
+  setAppLocale,
+  subscribeAppLocale,
+  syncDocumentLocale,
+  type AppLocale,
+} from './locale'
+export {
+  formatLocaleDate,
+  formatLocaleNumber,
+  formatLocalePercent,
+  translate,
+  useAppLocale,
+  useI18n,
+  type TranslationParams,
+} from './translate'
+export type { MessageKey } from './messages.zh-CN'
+export {
+  entityDictionaryCoverage,
+  entityDictionarySourceProjectionId,
+  resolveAgentName,
+  resolveAttributeLabel,
+  resolveBangbooName,
+  resolveDriveDiscSetName,
+  resolveDisplayStatLabel,
+  resolveEntityName,
+  resolveFactionLabel,
+  resolveSpecialAttributeLabel,
+  resolveSpecialtyLabel,
+  resolveStatLabel,
+  resolveWEngineName,
+  useEntityLocalization,
+  type LocalizableEntityDomain,
+  type StatLabelPair,
+} from './entityDictionary'

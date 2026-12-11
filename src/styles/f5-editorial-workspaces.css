@@ -1014,39 +1014,7 @@
   background: linear-gradient(90deg, #aba1d6 0%, #8679bf 100%);
 }
 
-/* 6.5 共享滑动指示器 (队伍成员条 + 分段切换器) */
-.f5v-shell .team-execution__member-strip {
-  position: relative;
-}
-
-.f5v-shell .team-execution__member-indicator {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 3px;
-  width: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--soda-accent) 0%, #8675db 100%);
-  box-shadow: 0 0 8px rgba(var(--soda-accent-rgb), 0.32);
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell .team-execution__member-indicator[data-indicator-visible='true'] {
-  opacity: 1;
-}
-
-.f5v-shell
-  .team-execution__member-strip:has(
-    > .team-execution__member-indicator[data-indicator-visible='true']
-  )
-  .team-execution__member-slot
-  > button[role='tab'][aria-selected='true']::after {
-  opacity: 0;
-}
-
+/* 6.5 分段切换器的滑动指示器 */
 .f5v-shell .catalog-tools__modes,
 .f5v-shell .team-execution__view-toggle {
   position: relative;

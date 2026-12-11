@@ -5,6 +5,10 @@
   min-width: 0;
 }
 
+html[lang='en'] .f5v-shell .overview {
+  --development-identity-fallback-symbol: '◇';
+}
+
 .f5v-shell .overview .agent-tile-link {
   transition:
     transform var(--soda-motion-fast) var(--soda-ease-spring),
@@ -81,7 +85,7 @@
   .agent-identity-icons
   > .visual-asset-fallback::before,
 .f5v-shell .overview .agent-avatar .agent-identity-icons > .visual-asset-fallback::before {
-  content: '属';
+  content: var(--development-identity-fallback-symbol, '属');
   color: #fff;
   font-size: 0.58rem;
   font-weight: 800;

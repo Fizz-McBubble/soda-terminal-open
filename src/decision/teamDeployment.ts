@@ -10,6 +10,7 @@ import {
   isTeamDeploymentOrder,
   type TeamDeploymentOrder,
 } from '../application/publicTeamDeploymentOrder'
+import { reviewedTeamOpening } from '../application/reviewedTeamOpening'
 
 export { isTeamDeploymentOrder }
 export type { TeamDeploymentOrder }
@@ -63,12 +64,28 @@ export function recommendTeamDeployment(input: {
       openingReason: null,
       handoffReasons: [],
     }
-  if (input.evidence === undefined) evidenceIndex ??= createReviewedTeamDeploymentEvidenceIndex()
-  const evidence = input.evidence === undefined ? evidenceIndex!.lookup(original) : input.evidence
   const mechanics =
     input.mechanics === undefined
       ? currentTeamDeploymentMechanicEvidence(original)
       : input.mechanics
+  const matchedEdges = (order: TeamDeploymentOrder) =>
+    (mechanics?.ringEdges ?? []).filter(
+      (edge) => order[(order.indexOf(edge.fromAgentId) + 1) % 3] === edge.toAgentId,
+    )
+  const reviewed = input.evidence === undefined ? reviewedTeamOpening(original) : null
+  if (reviewed) {
+    const { order } = reviewed
+    return {
+      orderedMemberIds: order,
+      starterAgentId: order[0],
+      status: 'recommended',
+      equivalentOrders: [order],
+      openingReason: null,
+      handoffReasons: [...new Set(matchedEdges(order).map((edge) => edge.reason))],
+    }
+  }
+  if (input.evidence === undefined) evidenceIndex ??= createReviewedTeamDeploymentEvidenceIndex()
+  const evidence = input.evidence === undefined ? evidenceIndex!.lookup(original) : input.evidence
   const rules =
     evidence && isTeamDeploymentOrder(evidence.memberIds, original) ? evidence.rules : []
   if (!rules.length && !mechanics?.agents.length)
@@ -102,10 +119,6 @@ export function recommendTeamDeployment(input: {
     ).length
   const bestCurrent = Math.max(...compatible.map((order) => matches(order, false)))
   const currentPreferred = compatible.filter((order) => matches(order, false) === bestCurrent)
-  const matchedEdges = (order: TeamDeploymentOrder) =>
-    (mechanics?.ringEdges ?? []).filter(
-      (edge) => order[(order.indexOf(edge.fromAgentId) + 1) % 3] === edge.toAgentId,
-    )
   // Multiple possible receivers from one skill are alternatives, not extra votes.
   const edgeCount = (order: TeamDeploymentOrder) =>
     new Set(matchedEdges(order).map((edge) => edge.triggerAgentId)).size

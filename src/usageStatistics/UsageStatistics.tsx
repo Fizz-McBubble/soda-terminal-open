@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useI18n } from '../i18n'
 import {
   setUsageStatisticsAllowed,
   usageStatistics,
@@ -26,6 +27,7 @@ export function UsageStatistics() {
 }
 
 export function UsageStatisticsPreference() {
+  const { t } = useI18n()
   const [enabled, setEnabled] = useState(usageStatistics.allowed)
   useEffect(() => {
     const refresh = () => setEnabled(usageStatistics.allowed())
@@ -39,7 +41,7 @@ export function UsageStatisticsPreference() {
   if (!usageStatistics.configured()) return null
   return (
     <div className="help-privacy__usage">
-      <p>匿名使用统计发送至 Cloudflare，仅含页面类别、操作结果与耗时，不含账户、资产或方案内容。</p>
+      <p>{t('help.usage.desc')}</p>
       <label>
         <input
           type="checkbox"
@@ -47,9 +49,9 @@ export function UsageStatisticsPreference() {
           disabled={usageStatistics.privacyBlocked()}
           onChange={(event) => setUsageStatisticsAllowed(event.target.checked)}
         />
-        允许匿名使用统计
+        {t('help.usage.allow')}
       </label>
-      {usageStatistics.privacyBlocked() && <p>已遵循浏览器的禁止跟踪设置。</p>}
+      {usageStatistics.privacyBlocked() && <p>{t('help.usage.privacyBlocked')}</p>}
     </div>
   )
 }

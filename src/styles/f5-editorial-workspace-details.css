@@ -3,9 +3,12 @@
  *    Vinyl Record Grooves · Chamfered Serial Stamps · Pop-Ink Depth · Hatching
  * ============================================================================ */
 
-/* 7.1 驱动盘黑胶唱片质感 (Concentric vinyl groove ring behind disc icon) */
+/* 7.1 盘套图保留原内边距，黑胶纹理用于缺图占位 */
 .f5v-shell .development-disc-card .development-disc-card__main .disc-visual {
   padding: 2px;
+}
+
+.f5v-shell .development-disc-card .development-disc-card__main .disc-visual.visual-asset-fallback {
   border-radius: 50%;
   background: repeating-radial-gradient(
     circle at 50% 50%,

@@ -1,4 +1,6 @@
 import type { AccountPlanningDraft } from '../accounts/types'
+import { resolveSkillInvestmentMaterialBudget } from '../calculation/skillInvestmentMaterialBudget'
+import { resolveSkillInvestmentMindscapeBonus } from '../decision/skillInvestmentProjection'
 import type { AccountRoster, RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
@@ -14,7 +16,7 @@ import {
   getAgentName,
   getAgentSpecialtyLabel,
   formatDevelopmentEntityText,
-} from '../application/publicRosterNames'
+} from '../i18n/localizedRosterNames'
 import {
   developmentPanelSummary as currentPanelSummary,
   developmentRecordedDiscFacts,
@@ -383,7 +385,16 @@ export function createAgentDevelopmentWorkbenchData({
       .length,
     selectedCandidateRank: selectedCandidateIndex + 1,
     graduation: {
-      skills: recommendationSkills,
+      skills: recommendationSkills.map((skill) => ({
+        ...skill,
+        materialBudget: resolveSkillInvestmentMaterialBudget({
+          agentId: agent.agentId,
+          skill: skill.key,
+          currentLevel: agent.skillLevels[skill.key],
+          targetLevel: skill.targetLevel,
+          effectiveLevelBonus: resolveSkillInvestmentMindscapeBonus(agent.mindscape),
+        }),
+      })),
       potentialSkillReference: equipment?.potentialSkillReference ?? undefined,
       skillPriority: primarySkills,
       skillPriorityGroups: skillPriorityGroups.map((group) =>

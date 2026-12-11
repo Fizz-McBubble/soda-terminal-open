@@ -18,6 +18,7 @@ export type TeamRotationSummarySource = {
     condition?: string
     opening: string
     handoff?: string
+    deployment?: { order: readonly string[]; openerAgentId: string; source: RotationGuideSource }
     loop: string
     burst: string
     evidence?: { axisSha256: string; policySha256: string }

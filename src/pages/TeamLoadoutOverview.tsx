@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { getAgentName } from '../application/publicRosterNames'
+import { projectLiveTeamFavorites } from './teamLoadoutI18n'
 import { TeamCompletionCandidates, TeamPreview } from './TeamLoadoutOverviewParts'
 import type {
   TeamLoadoutOverviewGroup,
@@ -35,6 +35,7 @@ import {
 } from './teamOutputSystemFilter'
 
 import { TEAM_RECOMMENDATION_PAGE_SIZE } from './TeamLoadoutPagination'
+import { useI18n } from '../i18n'
 
 export type TeamLoadoutOverviewUiState = {
   selectedId: string | null
@@ -96,12 +97,13 @@ export function TeamLoadoutOverview({
   onUiStateChange,
   bangbooStarsById,
 }: TeamLoadoutOverviewProps) {
+  const { locale, t } = useI18n()
   const recommendationsBlocked = Boolean(recommendationBlock)
   const blockedReason = useMemo(
     () =>
       normalizeVisibleDecisionLines(recommendationBlock?.reasons, 'answer').join('；') ||
-      '队伍推荐资料暂不可用，请稍后重新分析。',
-    [recommendationBlock],
+      t('teams.blockedFallback'),
+    [recommendationBlock, t],
   )
   const { answer, contextNote } = useMemo(() => {
     return {
@@ -115,32 +117,11 @@ export function TeamLoadoutOverview({
         : null,
     }
   }, [sourceAnswer, sourceContextNote])
-  // Favorites are a live display preference, not a reason to rerun the equipment solver.
-  const groups = useMemo(() => {
-    // A blocked authority cannot endorse fallback directions; saved plans remain accessible.
-    const availableGroups = recommendationsBlocked
-      ? analysisGroups.filter((group) => group.kind === 'saved')
-      : analysisGroups
-    return favoriteAgentIds
-      ? availableGroups.map((group) => ({
-          ...group,
-          items: group.items.map((family) => ({
-            ...family,
-            variants: family.variants.map((item) => {
-              const matches = item.agentIds.filter((id) => favoriteAgentIds.includes(id))
-              return {
-                ...item,
-                favoriteMatchCount: matches.length,
-                favoriteLabel: matches.length
-                  ? `包含收藏：${matches.map(getAgentName).join('、')}`
-                  : null,
-                favoriteReason: null,
-              }
-            }),
-          })),
-        }))
-      : availableGroups
-  }, [analysisGroups, favoriteAgentIds, recommendationsBlocked])
+  const groups = useMemo(
+    () =>
+      projectLiveTeamFavorites(analysisGroups, favoriteAgentIds, locale, recommendationsBlocked),
+    [analysisGroups, favoriteAgentIds, locale, recommendationsBlocked],
+  )
   const motionScope = useRef<HTMLElement>(null)
   const previewRequested = useRef(false)
   const [previewRequest, setPreviewRequest] = useState(0)
@@ -261,13 +242,12 @@ export function TeamLoadoutOverview({
       favoriteFilteredItems.flatMap((family) => matchRecommendedVariants(family, recommendedQuery)),
     [favoriteFilteredItems, recommendedQuery],
   )
-  const outputSystemOptions = useMemo(
-    () =>
-      teamOutputSystemOptionsForFamilies(
-        visibleRecommendationFamilies(recommendedSourceFamilies, false),
-      ),
-    [recommendedSourceFamilies],
-  )
+  const outputSystemOptions = useMemo(() => {
+    void locale
+    return teamOutputSystemOptionsForFamilies(
+      visibleRecommendationFamilies(recommendedSourceFamilies, false),
+    )
+  }, [locale, recommendedSourceFamilies])
   const visibleRecommendationItems = useMemo(
     () =>
       visibleRecommendationFamilies(
@@ -440,50 +420,52 @@ export function TeamLoadoutOverview({
         <div
           className="f5v-box-team-run-state"
           role="status"
-          aria-label={recommendationsBlocked ? '队伍建议暂时不可用' : '账户数据已更新'}
+          aria-label={
+            recommendationsBlocked ? t('teams.runStateBlockedAria') : t('teams.runStateStaleAria')
+          }
         >
           <button
             type="button"
             onClick={onReanalyze}
             title={
               recommendationsBlocked
-                ? '重新读取当前资料并分析队伍'
-                : '账户数据已更新，当前结果需要重新分析'
+                ? t('teams.reanalyzeTitleBlocked')
+                : t('teams.reanalyzeTitleStale')
             }
           >
-            重新分析当前队伍
+            {t('teams.reanalyzeButton')}
           </button>
         </div>
       ) : null,
-    [analysisStale, onReanalyze, recommendationsBlocked],
+    [analysisStale, onReanalyze, recommendationsBlocked, t],
   )
 
   if (!families.length && !completionOnlyGroups.length) {
     const blocker = answer.blockers.find((text) => text !== answer.summary)
-    const summary = coverage.available ? answer.summary : '资料待补齐。'
+    const summary = coverage.available ? answer.summary : t('teams.emptyPendingData')
     const description = [
       ...new Set(
         [
           ...(recommendationsBlocked ? [blockedReason] : [summary, blocker]),
           contextNote,
-          analysisStale ? '结果已过期。' : null,
+          analysisStale ? t('teams.emptyStaleSuffix') : null,
         ].filter((text): text is string => Boolean(text)),
       ),
     ].join(' ')
     return (
       <WorkbenchEmptyState
-        title={recommendationsBlocked ? '队伍建议暂时不可用' : '当前没有可展示的队伍建议'}
+        title={recommendationsBlocked ? t('teams.emptyBlockedTitle') : t('teams.emptyTitle')}
         description={description}
         action={
           <>
             {onEmptyAction && !recommendationsBlocked ? (
               <button className="button button--primary" type="button" onClick={onEmptyAction}>
-                前往代理人资产
+                {t('teams.emptyGoAssets')}
               </button>
             ) : null}
             {(analysisStale || recommendationsBlocked) && onReanalyze ? (
               <button className="button" type="button" onClick={onReanalyze}>
-                重新分析当前队伍
+                {t('teams.reanalyzeButton')}
               </button>
             ) : null}
           </>
@@ -497,7 +479,7 @@ export function TeamLoadoutOverview({
   return (
     <section className="f5v-box-team-overview" ref={motionScope}>
       <h1 className="f5v-box-team-page-title" tabIndex={-1}>
-        当前队伍建议
+        {t('teams.pageTitle')}
       </h1>
       {!hasRecommendedTeams && families.length ? (
         <div className="f5v-box-team-overview__scope-actions">
@@ -522,11 +504,11 @@ export function TeamLoadoutOverview({
       {selected && restrictedByHardConstraints && !recommendationsBlocked ? (
         <section className="f5v-box-team-restricted-directions">
           <div>
-            <h2>仍可参考的培养方向</h2>
-            <p>调整当前固定条件后，可尝试以下搭配。</p>
+            <h2>{t('teams.restrictedTitle')}</h2>
+            <p>{t('teams.restrictedDesc')}</p>
           </div>
           <div className="f5v-box-team-overview__workspace">
-            <div className="f5v-box-team-list" aria-label="当前固定条件下的队伍方向">
+            <div className="f5v-box-team-list" aria-label={t('teams.restrictedListAria')}>
               {groups
                 .filter((group) => group.kind === 'development' || group.kind === 'saved')
                 .map((group) => (
@@ -546,13 +528,13 @@ export function TeamLoadoutOverview({
         </section>
       ) : families.length ? (
         <div className="f5v-box-team-overview__workspace">
-          <div className="f5v-box-team-list" aria-label="当前账户队伍方向">
+          <div className="f5v-box-team-list" aria-label={t('teams.listAria')}>
             <button
               className="button button--quiet f5v-box-team-mobile-navigation"
               type="button"
               onClick={showPreview}
             >
-              查看所选队伍
+              {t('teams.viewSelected')}
             </button>
             {visibleGroups.map((group) => (
               <TeamGroup
@@ -586,10 +568,12 @@ export function TeamLoadoutOverview({
         </div>
       ) : completionOnlyGroups.length ? (
         <section className="f5v-box-team-completion-only" role="status">
-          <h2>当前可补齐的队伍成员</h2>
+          <h2>{t('teams.completionOnlyTitle')}</h2>
           <p>
-            暂时没有可推荐的队伍。可以先查看缺少的成员
-            {analysisStale && onReanalyze ? '；请先重新分析。' : '。'}
+            {t('teams.completionOnlyDesc')}
+            {analysisStale && onReanalyze
+              ? t('teams.completionOnlyStale')
+              : t('teams.completionOnlyPeriod')}
           </p>
           {completionOnlyGroups.map((group) => (
             <TeamCompletionCandidates
@@ -600,7 +584,7 @@ export function TeamLoadoutOverview({
           <div className="f5v-box-team-completion-only__actions">
             {onEmptyAction ? (
               <button className="f5v-box-team-primary" type="button" onClick={onEmptyAction}>
-                前往代理人资产
+                {t('teams.emptyGoAssets')}
               </button>
             ) : null}
             {analysisActions}

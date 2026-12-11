@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useI18n } from '../../../i18n'
 import { SelectMenu, type SelectMenuOption } from './SelectMenu'
 import type { CatalogKind } from './types'
 
@@ -33,36 +34,47 @@ export function CatalogWorkspaceFilterBar({
   secondaryFilterOptions: SelectMenuOption[]
   onSecondaryFilterChange: (secondary: string) => void
 }) {
+  const { t } = useI18n()
   return (
     <div
-      aria-label={`筛选${kindLabel}`}
+      aria-label={t('assets.filter.aria', { kind: kindLabel })}
       className={`filterbar${kind === 'discs' ? ' filterbar--discs' : kind === 'agents' ? ' filterbar--agents' : ''}`}
       role="group"
     >
       <input
         ref={searchRef}
-        aria-label="搜索名称"
-        placeholder={kind === 'agents' ? '搜索名称、英文或俗称（如 狼叔 / Miyabi）' : '搜索名称'}
+        aria-label={t('assets.filter.searchAria')}
+        placeholder={
+          kind === 'agents'
+            ? t('assets.filter.searchAgentsPlaceholder')
+            : t('assets.filter.searchDefaultPlaceholder')
+        }
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
       />
       {kind !== 'bangboos' ? (
         <SelectMenu
-          label={kind === 'discs' || kind === 'wengines' ? '使用状态' : '拥有状态'}
+          label={
+            kind === 'discs' || kind === 'wengines'
+              ? t('assets.filter.statusUsageLabel')
+              : t('assets.filter.statusOwnedLabel')
+          }
           value={statusFilter}
           options={statusOptions}
           onChange={onStatusFilterChange}
         />
       ) : null}
       <SelectMenu
-        label={kind === 'discs' ? '套装' : '稀有度'}
+        label={kind === 'discs' ? t('assets.filter.setLabel') : t('assets.filter.rarityLabel')}
         value={primaryFilter}
         options={primaryFilterOptions}
         onChange={onPrimaryFilterChange}
       />
       {kind !== 'bangboos' && (
         <SelectMenu
-          label={kind === 'discs' ? '号位' : '特性'}
+          label={
+            kind === 'discs' ? t('assets.filter.slotLabel') : t('assets.filter.specialtyLabel')
+          }
           value={secondaryFilter}
           options={secondaryFilterOptions}
           onChange={onSecondaryFilterChange}

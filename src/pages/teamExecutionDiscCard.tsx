@@ -2,20 +2,16 @@ import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { DevelopmentDiscCard } from '../features/agentDevelopmentGolden/DevelopmentDiscCard'
+import {
+  resolveAgentName,
+  resolveDisplayStatLabel,
+  resolveDriveDiscSetName,
+  useI18n,
+} from '../i18n'
 import '../features/agentDevelopmentGolden/development-disc-card.css'
 import type { TeamExecutionDiscPresentation } from './teamExecutionPresentation'
 import { formatTeamExecutionNumberText } from './teamExecutionPlayerText'
 import './team-execution-disc-card.interaction.css'
-
-function discStateLabel(state: TeamExecutionDiscPresentation['state']) {
-  return state === 'keep'
-    ? '保持'
-    : state === 'borrow'
-      ? '借用'
-      : state === 'recorded'
-        ? '方案用盘'
-        : '替换当前装备'
-}
 
 export function TeamExecutionDiscCard({
   disc,
@@ -32,8 +28,17 @@ export function TeamExecutionDiscCard({
   onSelect?: () => void
   onDeselect?: () => void
 }) {
+  const { locale, t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
+  const statusLabel =
+    disc.state === 'keep'
+      ? t('teamExec.discState.keep')
+      : disc.state === 'borrow'
+        ? t('teamExec.discState.borrow')
+        : disc.state === 'recorded'
+          ? t('teamExec.discState.recorded')
+          : t('teamExec.discState.change')
   const mainValue = formatTeamExecutionNumberText(disc.mainValue)
   const displayedDisc = {
     ...disc,
@@ -45,11 +50,16 @@ export function TeamExecutionDiscCard({
       value: formatTeamExecutionNumberText(sub.value),
     })),
   }
+  const localizedSet =
+    locale === 'en' && disc.visual?.entityId
+      ? resolveDriveDiscSetName(disc.visual.entityId, disc.set, locale)
+      : disc.set
+  const localizedMain = locale === 'en' ? resolveDisplayStatLabel(disc.main, { locale }) : disc.main
   if (!condensed) {
     const isInteractive = Boolean(onSelect)
     return (
       <li
-        aria-label={`${disc.slot}号位 · ${discStateLabel(disc.state)}`}
+        aria-label={t('teamExec.discAria', { slot: disc.slot, state: statusLabel })}
         className={`team-execution__disc-card team-execution__shared-disc is-${disc.state}${
           selected ? ' is-selected' : ''
         }${highlighted ? ' is-stat-matched' : ''}`}
@@ -83,22 +93,28 @@ export function TeamExecutionDiscCard({
       >
         <DevelopmentDiscCard
           disc={displayedDisc}
-          slotAction={
-            disc.state === 'borrow' || disc.state === 'change'
-              ? discStateLabel(disc.state)
-              : undefined
-          }
+          slotAction={disc.state === 'borrow' || disc.state === 'change' ? statusLabel : undefined}
           conflictContext="equipment_or_plan"
           consumer="box.team-workspace"
         />
       </li>
     )
   }
-  const statusLabel = discStateLabel(disc.state)
+  const borrowedFrom =
+    disc.state === 'borrow'
+      ? disc.conflicts?.find(
+          ({ usage }) => usage === 'current_equipment' || usage === 'equipment_and_plan',
+        )
+      : undefined
+  const borrowedLabel = borrowedFrom
+    ? t('teamExec.discBorrowedFrom', {
+        name: resolveAgentName(borrowedFrom.agentId, borrowedFrom.name, locale),
+      })
+    : undefined
   const summarySubstat = displayedDisc.subs[0]
   return (
     <li
-      aria-label={`${disc.slot}号位 · ${discStateLabel(disc.state)}`}
+      aria-label={t('teamExec.discAria', { slot: disc.slot, state: statusLabel })}
       className={`team-execution__disc-card is-${disc.state} is-expandable${
         expanded ? ' is-expanded' : ''
       }${selected ? ' is-selected' : ''}${highlighted ? ' is-stat-matched' : ''}`}
@@ -110,7 +126,12 @@ export function TeamExecutionDiscCard({
         aria-controls={detailId}
         aria-expanded={expanded}
         aria-pressed={selected}
-        aria-label={`${expanded ? '收起' : '展开'}${disc.slot}号位驱动盘：${disc.set}`}
+        aria-label={t('teamExec.discToggleAria', {
+          action: expanded ? t('teamExec.discToggleCollapse') : t('teamExec.discToggleExpand'),
+          slot: disc.slot,
+          set: localizedSet,
+        })}
+        aria-description={borrowedLabel}
         className="team-execution__disc-toggle"
         onClick={() => {
           setExpanded((current) => !current)
@@ -126,22 +147,20 @@ export function TeamExecutionDiscCard({
         type="button"
       >
         <span className="team-execution__disc-summary-heading">
-          <span>
-            {disc.slot}号位 · +{disc.level}
-          </span>
+          <span>{t('teamExec.discSlotLevel', { slot: disc.slot, level: disc.level })}</span>
           <span className="team-execution__disc-summary-meta">
             {(disc.grade !== '未评定' || disc.score !== undefined) && (
               <b>
                 {disc.score === undefined
                   ? disc.grade
                   : disc.grade === '未评定'
-                    ? `评分 ${formatTeamExecutionNumberText(disc.score)}`
+                    ? t('teamExec.discScore', { score: formatTeamExecutionNumberText(disc.score) })
                     : `${disc.grade} · ${formatTeamExecutionNumberText(disc.score)}`}
               </b>
             )}
             <span className="team-execution__disc-state">{statusLabel}</span>
             <span aria-hidden="true" className="team-execution__disc-summary-action">
-              {expanded ? '收起' : '详情'}
+              {expanded ? t('teamExec.discToggleCollapse') : t('teamExec.discDetails')}
               <ChevronDown aria-hidden="true" size={13} />
             </span>
           </span>
@@ -152,26 +171,33 @@ export function TeamExecutionDiscCard({
               className="team-execution__disc-summary-visual"
               entityId={disc.visual.entityId}
               entityType={disc.visual.entityType}
-              name={disc.visual.name}
+              name={localizedSet}
               slotId="drive-disc-set.icon"
               consumer="box.team-workspace"
             />
           ) : null}
-          <span className="team-execution__disc-summary-set">{disc.set}</span>
-          <strong>{disc.main}</strong>
+          <span className="team-execution__disc-summary-set">{localizedSet}</span>
+          <strong>{localizedMain}</strong>
           <b>{mainValue}</b>
         </span>
         <span className="team-execution__disc-substats-summary">
           {summarySubstat
-            ? `${summarySubstat.name} ${summarySubstat.value} · 另 ${Math.max(
-                0,
-                displayedDisc.subs.length - 1,
-              )} 条`
-            : '暂无副词条'}
+            ? t('teamExec.discMoreSubs', {
+                name:
+                  locale === 'en'
+                    ? resolveDisplayStatLabel(summarySubstat.name, { locale })
+                    : summarySubstat.name,
+                value: summarySubstat.value,
+                count: Math.max(0, displayedDisc.subs.length - 1),
+              })
+            : t('teamExec.discNoSubs')}
         </span>
+        {borrowedLabel ? (
+          <span className="team-execution__disc-substats-summary">{borrowedLabel}</span>
+        ) : null}
       </button>
       <div
-        aria-label={`${disc.slot}号位完整驱动盘`}
+        aria-label={t('teamExec.discFullAria', { slot: disc.slot })}
         className="team-execution__disc-detail"
         hidden={!expanded}
         id={detailId}
@@ -186,8 +212,8 @@ export function TeamExecutionDiscCard({
             <div className="team-execution__disc-detail-state">
               <span>{statusLabel}</span>
               {/\d/.test(displayedDisc.effective) ? (
-                <span title="有效词条数（含初始词条与强化命中，与社区有效词条口径一致）">
-                  有效副属性 {displayedDisc.effective}
+                <span title={t('discCard.effectiveSubsTitle')}>
+                  {t('discCard.effectiveSubs', { value: displayedDisc.effective })}
                 </span>
               ) : null}
             </div>

@@ -5,7 +5,7 @@ import type {
   TargetTeamStandardReferenceResult32,
 } from '../application/targetTeamStandardReference32'
 import { planningEventDisplayLabel32 } from '../application/planningEventDisplay32'
-import { getAgentName, formatDevelopmentEntityText } from '../application/publicRosterNames'
+import { getAgentName, formatDevelopmentEntityText } from '../i18n/localizedRosterNames'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { PlanningDialog } from './TeamSolverWorkspaceParts'
 import {

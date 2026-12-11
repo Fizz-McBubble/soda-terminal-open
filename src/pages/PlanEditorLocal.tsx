@@ -16,8 +16,11 @@ import { contentHash } from '../application/contentHash'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import { TeamExecutionPanel } from './TeamExecutionPanel'
 import { TeamDecisionAuthorityDetail } from './TeamDecisionAuthorityDetail'
+import { acceptTeamExecutionPresentation } from './teamLoadoutPresentationDto'
 import { presentTeamExecution } from './teamExecutionPresentation'
 import { targetTeamEquipmentParametersFingerprint } from '../application/publicTargetTeamEquipmentFingerprint'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { SavedTeamHistory } from './SavedTeamHistory'
 import { PlanningProfileContext } from './planningProfile'
 import { decisionTeamWarehousePlan } from './planningDraftProjection'
@@ -99,10 +102,18 @@ export function PlanEditor(props: PlanEditorProps) {
     return () => window.clearTimeout(timer)
   }, [kind, profileIds])
   const candidate = draft.comparisonCapability === 'direction'
-  const teamExecution =
+  const deploymentPlayId =
+    props.ratedTeamPlayId ?? (restored ? (savedTeamRatedPlayId(restored) ?? undefined) : undefined)
+  const currentExecution =
     kind === 'team'
       ? (targetTeamFit?.targetExecution ?? restored?.teamExecutionSnapshot ?? team?.execution)
       : undefined
+  const recordedOrder =
+    restored?.teamExecutionSnapshot?.deploymentOrder ?? restored?.selection.agentIds
+  const teamExecution =
+    currentExecution && isTeamDeploymentOrder(recordedOrder, currentExecution.memberIds)
+      ? { ...currentExecution, deploymentOrder: recordedOrder }
+      : currentExecution
   const historicalExecution = Boolean(
     kind === 'team' &&
     restored?.teamExecutionSnapshot &&
@@ -110,6 +121,20 @@ export function PlanEditor(props: PlanEditorProps) {
     !restoredExecutionIsFresh,
   )
   const executionReadOnly = readOnly || !team || historicalExecution || Boolean(restored)
+  const fixedRotationComparison =
+    !executionReadOnly &&
+    !equipmentParametersRequireRefresh &&
+    analysisRunId &&
+    decision &&
+    targetTeamFit?.teamExecutionPresentation
+      ? acceptTeamExecutionPresentation(targetTeamFit.teamExecutionPresentation, {
+          runId: analysisRunId,
+          accountId: warehouse.accountId ?? '',
+          inputFingerprint: decision.fingerprint.inputHash,
+          candidateId: targetTeamFit.candidateId,
+          memberIds: targetTeamFit.memberIds,
+        })?.fixedRotationComparison
+      : undefined
   const savedPlanState = restored
     ? equipmentParametersRequireRefresh
       ? 'refreshing'
@@ -122,6 +147,7 @@ export function PlanEditor(props: PlanEditorProps) {
         teamExecution,
         warehouse,
         targetTeamFit ? decision?.allocation.global : [],
+        { playId: deploymentPlayId },
       )
     : null
   const update = (key: keyof typeof draft.manualOverrides, value: string) => {
@@ -204,10 +230,13 @@ export function PlanEditor(props: PlanEditorProps) {
         kind === 'team' && targetTeamFit
           ? {
               ...targetTeamFit.targetExecution,
-              deploymentOrder: recommendTeamDeployment({
-                memberIds: targetTeamFit.memberIds,
-                customOrder: targetTeamFit.targetExecution.deploymentOrder,
-              }).orderedMemberIds,
+              deploymentOrder: isTeamDeploymentOrder(
+                teamExecution?.deploymentOrder,
+                targetTeamFit.memberIds,
+              )
+                ? teamExecution.deploymentOrder
+                : (preparedTeamDeployment(targetTeamFit.memberIds, deploymentPlayId)?.order ??
+                  recommendTeamDeployment({ memberIds: targetTeamFit.memberIds }).orderedMemberIds),
             }
           : draft.teamExecutionSnapshot
       const next = await persistPlanEditorDraft({
@@ -320,6 +349,7 @@ export function PlanEditor(props: PlanEditorProps) {
           <TeamExecutionPanel
             key={restored?.id ?? props.ratedTeamPlayId ?? team?.agentIds.join(':')}
             execution={teamExecution}
+            playId={deploymentPlayId}
             warehouse={warehouse}
             allocation={targetTeamFit ? decision?.allocation.global : []}
             savedPotentialByAgentId={restored?.teamEquipmentParameters?.potentialByAgentId}
@@ -340,9 +370,9 @@ export function PlanEditor(props: PlanEditorProps) {
             evidence={
               decision && team && !historicalExecution ? (
                 <TeamDecisionAuthorityDetail
-                  decision={decision}
                   memberIds={team.agentIds}
                   targetTeamFit={targetTeamFit}
+                  fixedRotationComparison={fixedRotationComparison}
                 />
               ) : undefined
             }

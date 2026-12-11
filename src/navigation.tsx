@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { Archive, House, ScanLine, ShieldCheck, Sparkles, Users } from 'lucide-react'
+import { translate, type AppLocale } from './i18n'
 
 export type NavigationItem = {
   label: string
@@ -18,64 +19,87 @@ export type RouteMeta = {
   backLabel?: string
 }
 
-export const navigationGroups: NavigationGroup[] = [
-  {
-    label: '',
-    items: [
-      { label: '首页', path: '/', icon: House, description: '账号准备与下一步', available: true },
-      {
-        label: '扫描与导入',
-        path: '/system/scanner',
-        icon: ScanLine,
-        description: '扫描游戏中的驱动盘并更新仓库',
-        available: true,
-      },
-      {
-        label: '我的资产',
-        path: '/assets',
-        icon: ShieldCheck,
-        description: '账户、备份与四类资产',
-        available: true,
-      },
-      {
-        label: '代理人养成',
-        path: '/development',
-        icon: Sparkles,
-        description: '当前状态、目标与差距',
-        available: true,
-      },
-      {
-        label: '队伍配装',
-        path: '/loadouts/team',
-        icon: Users,
-        description: '选择队伍并搭配驱动盘',
-        available: true,
-      },
-      {
-        label: '驱动盘分析',
-        path: '/warehouse/discs',
-        icon: Archive,
-        description: '筛选值得保留和可考虑清理的驱动盘',
-        available: true,
-      },
-    ],
-  },
-]
+export function getNavigationGroups(locale: AppLocale = 'zh-CN'): NavigationGroup[] {
+  const t = (key: Parameters<typeof translate>[0]) => translate(key, undefined, locale)
+  return [
+    {
+      label: '',
+      items: [
+        {
+          label: t('nav.home.label'),
+          path: '/',
+          icon: House,
+          description: t('nav.home.description'),
+          available: true,
+        },
+        {
+          label: t('nav.scanner.label'),
+          path: '/system/scanner',
+          icon: ScanLine,
+          description: t('nav.scanner.description'),
+          available: true,
+        },
+        {
+          label: t('nav.assets.label'),
+          path: '/assets',
+          icon: ShieldCheck,
+          description: t('nav.assets.description'),
+          available: true,
+        },
+        {
+          label: t('nav.development.label'),
+          path: '/development',
+          icon: Sparkles,
+          description: t('nav.development.description'),
+          available: true,
+        },
+        {
+          label: t('nav.team.label'),
+          path: '/loadouts/team',
+          icon: Users,
+          description: t('nav.team.description'),
+          available: true,
+        },
+        {
+          label: t('nav.warehouse.label'),
+          path: '/warehouse/discs',
+          icon: Archive,
+          description: t('nav.warehouse.description'),
+          available: true,
+        },
+      ],
+    },
+  ]
+}
 
-export const quickActions = [
-  { label: '扫描与导入', path: '/system/scanner', icon: ScanLine, tone: 'cyan' },
-  { label: '驱动盘分析', path: '/warehouse/discs', icon: Archive, tone: 'orange' },
-] as const
+export function getQuickActions(locale: AppLocale = 'zh-CN') {
+  const t = (key: Parameters<typeof translate>[0]) => translate(key, undefined, locale)
+  return [
+    { label: t('nav.quickAction.scanner'), path: '/system/scanner', icon: ScanLine, tone: 'cyan' },
+    {
+      label: t('nav.quickAction.warehouse'),
+      path: '/warehouse/discs',
+      icon: Archive,
+      tone: 'orange',
+    },
+  ] as const
+}
 
-export const mobileNavigation = [
-  { label: '首页', path: '/', icon: House },
-  { label: '扫描', path: '/system/scanner', icon: ScanLine },
-  { label: '资产', path: '/assets', icon: ShieldCheck },
-  { label: '养成', path: '/development', icon: Sparkles },
-  { label: '队伍', path: '/loadouts/team', icon: Users },
-  { label: '驱动盘', path: '/warehouse/discs', icon: Archive },
-] as const
+export function getMobileNavigation(locale: AppLocale = 'zh-CN') {
+  const t = (key: Parameters<typeof translate>[0]) => translate(key, undefined, locale)
+  return [
+    { label: t('nav.home.mobile'), path: '/', icon: House },
+    { label: t('nav.scanner.mobile'), path: '/system/scanner', icon: ScanLine },
+    { label: t('nav.assets.mobile'), path: '/assets', icon: ShieldCheck },
+    { label: t('nav.development.mobile'), path: '/development', icon: Sparkles },
+    { label: t('nav.team.mobile'), path: '/loadouts/team', icon: Users },
+    { label: t('nav.warehouse.mobile'), path: '/warehouse/discs', icon: Archive },
+  ] as const
+}
 
+export const navigationGroups: NavigationGroup[] = getNavigationGroups('zh-CN')
+export const quickActions = getQuickActions('zh-CN')
+export const mobileNavigation = getMobileNavigation('zh-CN')
 export const allNavigationItems = navigationGroups.flatMap((group) => group.items)
 
 export function isPrimaryNavigationCurrent(path: string, pathname: string) {
@@ -98,7 +122,8 @@ export function isPrimaryNavigationCurrent(path: string, pathname: string) {
   return pathname === path || pathname.startsWith(`${path}/`)
 }
 
-export function getRouteMeta(pathname: string): RouteMeta {
+export function getRouteMeta(pathname: string, locale: AppLocale = 'zh-CN'): RouteMeta {
+  const t = (key: Parameters<typeof translate>[0]) => translate(key, undefined, locale)
   if (pathname === '/loadouts' || pathname.startsWith('/loadouts/')) {
     const isSavedPlan = pathname.startsWith('/loadouts/plans/')
     const isTeam =
@@ -106,140 +131,176 @@ export function getRouteMeta(pathname: string): RouteMeta {
     const isAgent = pathname === '/loadouts/agent' || pathname.startsWith('/loadouts/agent/')
     const isPortfolio = pathname === '/loadouts/team/portfolio'
     const isResult = isSavedPlan || /\/(team|agent)\/[^/]+$/.test(pathname)
-    const scopeLabel = isTeam ? '队伍' : isAgent ? '角色' : '方案'
     const selectionPath = isAgent ? '/loadouts/agent' : '/loadouts/team'
+    const loadoutLabel = isTeam
+      ? t('route.title.teamLoadout')
+      : isAgent
+        ? t('route.title.agentLoadout')
+        : t('route.title.planLoadout')
+    const planLabel = isTeam
+      ? t('route.title.teamPlan')
+      : isAgent
+        ? t('route.title.agentPlan')
+        : t('route.title.planResult')
+    const backScopeLabel = isTeam
+      ? t('route.back.teamLoadout')
+      : isAgent
+        ? t('route.back.agentLoadout')
+        : t('route.back.planLoadout')
     return {
-      title: isTeam ? '队伍配装' : isResult ? `${scopeLabel}方案` : `${scopeLabel}配装`,
-      group: '配装旅程',
+      title: isTeam ? t('route.title.teamLoadout') : isResult ? planLabel : loadoutLabel,
+      group: t('route.group.loadouts'),
       breadcrumbs: [
-        { label: `${scopeLabel}配装`, path: selectionPath },
+        { label: loadoutLabel, path: selectionPath },
         ...(isResult
           ? [
               {
-                label: isSavedPlan ? '已保存方案' : isPortfolio ? '队伍配装' : '方案',
+                label: isSavedPlan
+                  ? t('route.title.savedPlan')
+                  : isPortfolio
+                    ? t('route.title.teamLoadout')
+                    : t('route.title.planResult'),
               },
             ]
           : []),
       ],
       backTo: isResult ? selectionPath : '/',
-      backLabel: isResult ? `返回${scopeLabel}配装` : '返回首页',
+      backLabel: isResult ? backScopeLabel : t('route.back.home'),
     }
   }
   if (pathname === '/warehouse/discs') {
     return {
-      title: '驱动盘分析',
-      group: '全仓决策',
-      breadcrumbs: [{ label: '驱动盘分析' }],
+      title: t('route.title.warehouse'),
+      group: t('route.group.warehouse'),
+      breadcrumbs: [{ label: t('route.title.warehouse') }],
       backTo: '/',
-      backLabel: '返回首页',
+      backLabel: t('route.back.home'),
     }
   }
   if (import.meta.env.DEV && pathname === '/system/data/audit') {
     return {
-      title: '只读账户审计',
-      breadcrumbs: [{ label: '本地系统' }, { label: '只读账户审计' }],
+      title: t('route.title.readonlyAudit'),
+      breadcrumbs: [
+        { label: t('route.group.localSystem') },
+        { label: t('route.title.readonlyAudit') },
+      ],
       backTo: '/system/data',
-      backLabel: '返回数据中心',
+      backLabel: t('route.back.dataCenter'),
     }
   }
   if (pathname === '/') {
-    return { title: '首页', breadcrumbs: [{ label: '首页' }] }
+    return { title: t('route.title.home'), breadcrumbs: [{ label: t('route.title.home') }] }
   }
   if (pathname === '/development' || pathname.startsWith('/development/')) {
     const isWorkbench = /^\/development\/[^/]+$/.test(pathname)
     const isComparison = /^\/development\/[^/]+\/loadouts$/.test(pathname)
     const agentId = pathname.split('/')[2]
     return {
-      title: '代理人养成',
-      group: '养成旅程',
+      title: t('route.title.development'),
+      group: t('route.group.development'),
       breadcrumbs: [
-        { label: '代理人养成', path: '/development' },
+        { label: t('route.title.development'), path: '/development' },
         ...(isWorkbench || isComparison
-          ? [{ label: '养成工作台', path: `/development/${agentId}` }]
+          ? [{ label: t('route.title.developmentWorkbench'), path: `/development/${agentId}` }]
           : []),
-        ...(isComparison ? [{ label: '方案比较' }] : []),
+        ...(isComparison ? [{ label: t('route.title.loadoutCompare') }] : []),
       ],
       backTo: isComparison ? `/development/${agentId}` : isWorkbench ? '/development' : undefined,
     }
   }
   if (pathname === '/agents' || pathname.startsWith('/agents/'))
     return {
-      title: '代理人养成',
-      group: '主任务',
-      breadcrumbs: [{ label: '代理人养成' }],
-      backTo: pathname === '/agents' ? '/development' : '/development',
-      backLabel: '返回代理人目录',
+      title: t('route.title.development'),
+      group: t('route.group.primaryTask'),
+      breadcrumbs: [{ label: t('route.title.development') }],
+      backTo: '/development',
+      backLabel: t('route.back.agentDirectory'),
     }
   if (pathname === '/assets' || /^\/assets\/(agents|wengines|bangboos|discs)$/.test(pathname)) {
     return {
-      title: '我的资产',
-      group: '本地档案',
-      breadcrumbs: [{ label: '我的资产' }],
+      title: t('route.title.assets'),
+      group: t('route.group.localArchive'),
+      breadcrumbs: [{ label: t('route.title.assets') }],
       backTo: '/',
-      backLabel: '返回首页',
+      backLabel: t('route.back.home'),
     }
   }
   if (pathname === '/assets/account') {
     return {
-      title: '账户与备份',
-      group: '我的资产',
-      breadcrumbs: [{ label: '我的资产', path: '/assets' }, { label: '账户与备份' }],
+      title: t('route.title.accountBackup'),
+      group: t('route.group.assets'),
+      breadcrumbs: [
+        { label: t('route.title.assets'), path: '/assets' },
+        { label: t('route.title.accountBackup') },
+      ],
       backTo: '/assets',
-      backLabel: '返回我的资产',
+      backLabel: t('route.back.assets'),
     }
   }
   if (pathname === '/workbench/disc-analysis') {
     return {
-      title: '驱动盘鉴定',
-      group: '数据与工具',
-      breadcrumbs: [{ label: '数据与工具', path: '/system/data' }, { label: '驱动盘补录' }],
+      title: t('route.title.discAppraisal'),
+      group: t('route.group.dataAndTools'),
+      breadcrumbs: [
+        { label: t('route.group.dataAndTools'), path: '/system/data' },
+        { label: t('route.title.discBackfill') },
+      ],
       backTo: '/',
-      backLabel: '返回总览',
+      backLabel: t('route.back.overview'),
     }
   }
   if (pathname === '/system/data/import-discs') {
     return {
-      title: '导入驱动盘',
-      group: '扫描与导入',
-      breadcrumbs: [{ label: '扫描与导入', path: '/system/scanner' }, { label: '导入驱动盘' }],
+      title: t('route.title.importDiscs'),
+      group: t('route.group.scanner'),
+      breadcrumbs: [
+        { label: t('route.title.scanner'), path: '/system/scanner' },
+        { label: t('route.title.importDiscs') },
+      ],
       backTo: '/system/scanner',
-      backLabel: '返回扫描与导入',
+      backLabel: t('route.back.scanner'),
     }
   }
   if (pathname === '/system/scanner') {
     return {
-      title: '扫描与导入',
-      group: '本地流程',
-      breadcrumbs: [{ label: '扫描与导入' }],
+      title: t('route.title.scanner'),
+      group: t('route.group.localFlow'),
+      breadcrumbs: [{ label: t('route.title.scanner') }],
       backTo: '/',
-      backLabel: '返回首页',
+      backLabel: t('route.back.home'),
     }
   }
   if (pathname === '/system/help') {
     return {
-      title: '帮助与隐私',
-      group: '使用说明',
-      breadcrumbs: [{ label: '帮助与隐私' }],
+      title: t('route.title.help'),
+      group: t('route.group.help'),
+      breadcrumbs: [{ label: t('route.title.help') }],
       backTo: '/',
-      backLabel: '返回首页',
+      backLabel: t('route.back.home'),
     }
   }
   if (pathname === '/knowledge/build') {
     return {
-      title: '养成建议',
-      group: '低频上下文',
-      breadcrumbs: [{ label: '低频上下文', path: '/system/data' }, { label: '养成建议' }],
+      title: t('route.title.buildAdvice'),
+      group: t('route.group.lowFreqContext'),
+      breadcrumbs: [
+        { label: t('route.group.lowFreqContext'), path: '/system/data' },
+        { label: t('route.title.buildAdvice') },
+      ],
       backTo: '/assets/agents',
-      backLabel: '返回代理人资产',
+      backLabel: t('route.back.agentAssets'),
     }
   }
   if (pathname === '/knowledge/data')
     return {
-      title: '版本与资料',
-      group: '低频上下文',
-      breadcrumbs: [{ label: '低频上下文', path: '/system/data' }, { label: '版本与资料' }],
+      title: t('route.title.versionData'),
+      group: t('route.group.lowFreqContext'),
+      breadcrumbs: [
+        { label: t('route.group.lowFreqContext'), path: '/system/data' },
+        { label: t('route.title.versionData') },
+      ],
       backTo: '/',
-      backLabel: '返回首页',
+      backLabel: t('route.back.home'),
     }
   if (
     pathname === '/optimizer' ||
@@ -253,72 +314,71 @@ export function getRouteMeta(pathname: string): RouteMeta {
       /^\/optimizer\/(team|agent)\//.test(pathname) ||
       pathname === '/optimizer/compare' ||
       pathname.startsWith('/optimizer/plans/')
+    const loadoutLabel = isTeam ? t('route.title.teamLoadout') : t('route.title.agentLoadout')
+    const planLabel = isTeam ? t('route.title.teamPlan') : t('route.title.agentPlan')
     return {
-      title: isOptimizerRoot
-        ? '队伍配装'
-        : isResult
-          ? `${isTeam ? '队伍' : '角色'}方案`
-          : `${isTeam ? '队伍' : '角色'}配装`,
-      group: '主任务',
+      title: isOptimizerRoot ? t('route.title.teamLoadout') : isResult ? planLabel : loadoutLabel,
+      group: t('route.group.primaryTask'),
       breadcrumbs: [
-        { label: '配装', path: '/optimizer/team' },
-        {
-          label: `${isTeam ? '队伍' : '角色'}配装`,
-          path: `/optimizer/${isTeam ? 'team' : 'agent'}`,
-        },
+        { label: t('route.title.loadoutShort'), path: '/optimizer/team' },
+        { label: loadoutLabel, path: `/optimizer/${isTeam ? 'team' : 'agent'}` },
         {
           label:
             pathname === '/optimizer/compare'
-              ? '方案比较'
+              ? t('route.title.loadoutCompare')
               : pathname.startsWith('/optimizer/plans/')
-                ? '已保存方案'
+                ? t('route.title.savedPlan')
                 : isResult
-                  ? '方案'
-                  : '选择对象',
+                  ? t('route.title.planResult')
+                  : t('route.title.selectTarget'),
         },
       ],
       backTo: isResult ? `/optimizer/${isTeam ? 'team' : 'agent'}` : '/optimizer/team',
-      backLabel: isResult ? '返回选择' : '返回队伍配装',
+      backLabel: isResult ? t('route.back.selection') : t('route.back.teamLoadout'),
     }
   }
   if (pathname.startsWith('/assets/discs/')) {
     const isEditing = pathname.endsWith('/edit')
     return {
-      title: isEditing ? '编辑驱动盘档案' : '已归档驱动盘',
-      group: '我的资产',
+      title: isEditing ? t('route.title.editDiscArchive') : t('route.title.archivedDisc'),
+      group: t('route.group.assets'),
       breadcrumbs: [
-        { label: '我的资产', path: '/assets' },
-        { label: '驱动盘', path: '/assets/discs' },
-        { label: isEditing ? '编辑档案' : '已归档详情' },
+        { label: t('route.title.assets'), path: '/assets' },
+        { label: t('route.title.discsShort'), path: '/assets/discs' },
+        { label: isEditing ? t('route.title.editArchive') : t('route.title.archivedDetail') },
       ],
       backTo: '/assets/discs',
-      backLabel: '返回驱动盘仓库',
+      backLabel: t('route.back.discWarehouse'),
     }
   }
   if (pathname.startsWith('/assault/results/')) {
     return {
-      title: '队伍方案结果',
-      group: '队伍配装',
-      breadcrumbs: [{ label: '队伍配装', path: '/loadouts/team' }, { label: '方案结果' }],
+      title: t('route.title.teamPlanResult'),
+      group: t('route.group.teamLoadout'),
+      breadcrumbs: [
+        { label: t('route.title.teamLoadout'), path: '/loadouts/team' },
+        { label: t('route.title.planResultShort') },
+      ],
       backTo: '/loadouts/team',
-      backLabel: '返回队伍配装',
+      backLabel: t('route.back.teamLoadout'),
     }
   }
-  const item = allNavigationItems.find((candidate) => candidate.path === pathname)
+  const localizedGroups = getNavigationGroups(locale)
+  const item = localizedGroups.flatMap((group) => group.items).find((c) => c.path === pathname)
   if (item) {
-    const group = navigationGroups.find((candidate) => candidate.items.includes(item))?.label
+    const group = localizedGroups.find((candidate) => candidate.items.includes(item))?.label
     return {
       title: item.label,
       group,
-      breadcrumbs: [{ label: group ?? '功能' }, { label: item.label }],
+      breadcrumbs: [{ label: group ?? t('route.group.feature') }, { label: item.label }],
       backTo: '/',
-      backLabel: '返回总览',
+      backLabel: t('route.back.overview'),
     }
   }
   return {
-    title: '页面不存在',
-    breadcrumbs: [{ label: '页面不存在' }],
+    title: t('route.title.notFound'),
+    breadcrumbs: [{ label: t('route.title.notFound') }],
     backTo: '/',
-    backLabel: '返回总览',
+    backLabel: t('route.back.overview'),
   }
 }

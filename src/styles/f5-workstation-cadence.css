@@ -145,27 +145,6 @@
   touch-action: manipulation;
 }
 
-.f5v-shell .team-execution__member-slot > button[role='tab'] {
-  position: relative;
-}
-
-.f5v-shell .team-execution__member-slot > button[role='tab']::after {
-  content: '';
-  position: absolute;
-  inset: auto 14px 2px 14px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--soda-accent);
-  opacity: 0;
-  transform: scaleX(0.35);
-  pointer-events: none;
-}
-
-.f5v-shell .team-execution__member-slot > button[role='tab'][aria-selected='true']::after {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
 .f5v-shell .team-execution__member-slot > button[role='tab']:focus-visible,
 .f5v-shell .team-execution__view-toggle button:focus-visible {
   outline: 2px solid var(--soda-focus);
@@ -267,8 +246,7 @@
 
 /* --- Musical cadence one-shot confirmations & honest in-flight rhythm (motion-safe only) --- */
 @media (prefers-reduced-motion: no-preference) {
-  .r6-golden .asset-tabs button.active::after,
-  .f5v-shell .team-execution__member-slot > button[role='tab'][aria-selected='true']::after {
+  .r6-golden .asset-tabs button.active::after {
     animation: soda-cadence-underline-lock 260ms var(--soda-ease-out);
   }
 

@@ -1,4 +1,13 @@
-import { lazy, Suspense, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { loadCoreWarehouse } from '../accounts/coreWarehouse'
@@ -9,6 +18,7 @@ import {
 import { useF5AccountSummary } from '../components/f5AccountSummaryContext'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
 import { AppLoadingState } from '../components/AppEntryState'
+import { useI18n } from '../i18n'
 import { LegacyOptimizerRouteRedirect, LegacyResultRedirect } from './OptimizerFlowSupport'
 import {
   canRestoreCurrentTeamAnalysisSession,
@@ -44,28 +54,30 @@ const SavedPlan = lazy(() =>
 )
 
 export function OptimizerFlowPage() {
+  const { t } = useI18n()
   const location = useLocation()
   if (location.pathname.startsWith('/optimizer')) return <LegacyOptimizerRouteRedirect />
   if (location.pathname.startsWith('/loadouts/plans/'))
     return (
-      <Suspense fallback={<AppLoadingState title="正在读取已保存方案" />}>
+      <Suspense fallback={<AppLoadingState title={t('flow.loadingSaved')} />}>
         <SavedPlan />
       </Suspense>
     )
   if (location.pathname === '/loadouts/team')
     return (
-      <Suspense fallback={<AppLoadingState title="正在打开队伍分析" />}>
+      <Suspense fallback={<AppLoadingState title={t('flow.openingTeam')} />}>
         <TeamPicker />
       </Suspense>
     )
   return (
-    <Suspense fallback={<AppLoadingState title="正在打开页面" />}>
+    <Suspense fallback={<AppLoadingState title={t('flow.openingPage')} />}>
       <OptimizerFlowWorkspace />
     </Suspense>
   )
 }
 
 function OptimizerFlowWorkspace() {
+  const { t } = useI18n()
   const location = useLocation()
   const accountSummary = useF5AccountSummary()
   const decisionWorld = useAccountDecisionWorld()
@@ -90,10 +102,8 @@ function OptimizerFlowWorkspace() {
     storedSession.result.warehouse.accountId === accountSummary.accountId
       ? storedSession
       : null
-  const canRestoreCurrentRun = canRestoreCurrentTeamAnalysisSession(
-    accountSummary,
-    currentDecisionWorld,
-  )
+  const canRestoreCurrentRun =
+    isTeamDetail && canRestoreCurrentTeamAnalysisSession(accountSummary, currentDecisionWorld)
   const memoryCanRebind = Boolean(
     sessionFromMemory &&
     canRestoreCurrentRun &&
@@ -136,59 +146,106 @@ function OptimizerFlowWorkspace() {
     (!sessionFromMemory || memoryCanRebind) &&
     !eagerRestoredSession &&
     canRestoreCurrentRun &&
-    currentDecisionWorld
-      ? [
+    currentDecisionWorld &&
+    calculationClient
+      ? JSON.stringify([
           accountSummary?.accountId,
           accountSummary?.appSessionId,
           currentDecisionWorld.run.runId,
           currentDecisionWorld.liveFingerprint,
           teamKey,
-        ].join(':')
+          recoverTeamKey,
+        ])
       : null
   const [asyncRecovery, setAsyncRecovery] = useState<{
     key: string
+    client: typeof calculationClient
     session: LastCompleteAnalysis | null
+    failed?: true
   }>()
+  const pendingRecovery = useRef(
+    new Map<
+      string,
+      {
+        client: typeof calculationClient
+        promise: ReturnType<typeof loadCurrentTeamOverviewFromQuery>
+      }
+    >(),
+  )
+  const finishedRecovery =
+    asyncRecovery && asyncRecovery.key === recoveryKey && asyncRecovery.client === calculationClient
+      ? asyncRecovery
+      : undefined
+  const requestRecoveryOverview = useEffectEvent(
+    () =>
+      currentDecisionWorld &&
+      loadCurrentTeamOverviewFromQuery(currentDecisionWorld.run, calculationClient),
+  )
+  const finishRecovery = useEffectEvent(
+    (
+      key: string,
+      client: typeof calculationClient,
+      overviewModel: Awaited<ReturnType<typeof loadCurrentTeamOverviewFromQuery>>,
+    ) => {
+      if (
+        key !== recoveryKey ||
+        client !== calculationClient ||
+        !currentDecisionWorld ||
+        !accountSummary
+      )
+        return
+      if (!overviewModel) {
+        setAsyncRecovery({ key, client, session: null, failed: true })
+        return
+      }
+      const restored =
+        sessionFromMemory && accountSummary.accountId
+          ? reconcileEquivalentTeamAnalysis(
+              sessionFromMemory,
+              { accountId: accountSummary.accountId, appSessionId: accountSummary.appSessionId },
+              currentDecisionWorld,
+              overviewModel,
+            )
+          : restoreCurrentTeamAnalysisSession(
+              accountSummary,
+              currentDecisionWorld,
+              recoverTeamKey,
+              overviewModel,
+            )
+      setAsyncRecovery({ key, client, session: restored })
+    },
+  )
+  const recoveryFinished = Boolean(finishedRecovery)
   useEffect(() => {
-    if (!recoveryKey || !currentDecisionWorld || !accountSummary) return
+    if (!recoveryKey || recoveryFinished) return
+    const requests = pendingRecovery.current
+    let request = requests.get(recoveryKey)
+    if (!request || request.client !== calculationClient) {
+      const promise = requestRecoveryOverview()
+      if (!promise) return
+      const submitted = { client: calculationClient, promise }
+      requests.set(recoveryKey, submitted)
+      const release = () => {
+        if (requests.get(recoveryKey) === submitted) requests.delete(recoveryKey)
+      }
+      void promise.then(release, release)
+      request = submitted
+    }
     let active = true
-    void loadCurrentTeamOverviewFromQuery(currentDecisionWorld.run, calculationClient)
+    void request.promise
       .then((overviewModel) => {
-        if (!active) return
-        const restored =
-          sessionFromMemory && overviewModel && accountSummary.accountId
-            ? reconcileEquivalentTeamAnalysis(
-                sessionFromMemory,
-                { accountId: accountSummary.accountId, appSessionId: accountSummary.appSessionId },
-                currentDecisionWorld,
-                overviewModel,
-              )
-            : restoreCurrentTeamAnalysisSession(
-                accountSummary,
-                currentDecisionWorld,
-                recoverTeamKey,
-                overviewModel,
-              )
-        setAsyncRecovery({ key: recoveryKey, session: restored })
+        if (active) finishRecovery(recoveryKey, calculationClient, overviewModel)
       })
       .catch(() => {
-        if (active) setAsyncRecovery({ key: recoveryKey, session: null })
+        if (active) finishRecovery(recoveryKey, calculationClient, null)
       })
     return () => {
       active = false
     }
-  }, [
-    accountSummary,
-    calculationClient,
-    currentDecisionWorld,
-    recoveryKey,
-    sessionFromMemory,
-    recoverTeamKey,
-    teamKey,
-  ])
-  const asyncRestoredSession = asyncRecovery?.key === recoveryKey ? asyncRecovery.session : null
+  }, [calculationClient, recoveryFinished, recoveryKey])
+  const asyncRestoredSession = finishedRecovery?.session ?? null
   const session = eagerRestoredSession ?? asyncRestoredSession ?? sessionFromMemory
-  const restorationPending = Boolean(recoveryKey) && asyncRecovery?.key !== recoveryKey
+  const restorationPending = Boolean(recoveryKey) && !recoveryFinished
   useEffect(() => {
     const restored = eagerRestoredSession ?? asyncRestoredSession
     if (
@@ -205,26 +262,37 @@ function OptimizerFlowWorkspace() {
   )
     return (
       <section className="panel result-empty" aria-live="polite">
-        <h1>正在读取当前账户</h1>
+        <h1>{t('flow.readingAccount')}</h1>
       </section>
     )
   if (isTeamDetail && restorationPending && !sessionFromMemory)
     return (
       <section className="panel result-empty" aria-live="polite">
-        <h1>正在恢复当前队伍建议</h1>
+        <h1>{t('flow.restoringTeam')}</h1>
       </section>
     )
   if (isTeamDetail && !session)
     return (
       <section className="f5v-box-analysis-entry f5v-box-analysis-entry--exception" role="status">
-        <h1>{canRestoreCurrentRun ? '当前方案不在本次分析中' : '本次分析已结束'}</h1>
-        <p>
-          {canRestoreCurrentRun
-            ? '当前分析仍可恢复，请返回当前队伍建议选择方案。'
-            : '未保存的结果不会保留。请返回队伍配装并重新分析当前队伍。'}
-        </p>
+        <h1>
+          {finishedRecovery?.failed
+            ? t('teamRecovery.titleUnavailable')
+            : canRestoreCurrentRun
+              ? t('flow.notInRunTitle')
+              : t('flow.endedTitle')}
+        </h1>
+        <p>{canRestoreCurrentRun ? t('flow.notInRunDesc') : t('flow.endedDesc')}</p>
+        {finishedRecovery?.failed ? (
+          <button
+            className="f5v-box-analysis-entry__action"
+            type="button"
+            onClick={() => setAsyncRecovery(undefined)}
+          >
+            {t('common.retry')}
+          </button>
+        ) : null}
         <Link className="f5v-box-analysis-entry__action" to="/loadouts/team">
-          {canRestoreCurrentRun ? '返回当前队伍建议' : '返回队伍配装'}
+          {canRestoreCurrentRun ? t('flow.backCurrentTeam') : t('flow.backTeamLoadout')}
         </Link>
       </section>
     )
@@ -232,10 +300,10 @@ function OptimizerFlowWorkspace() {
   if (!warehouse)
     return (
       <section className="panel result-empty" aria-live="polite">
-        <h1>正在读取当前账户</h1>
+        <h1>{t('flow.readingAccount')}</h1>
       </section>
     )
-  if (!warehouse.accountId) return <AccountRequiredState title="先创建或选择账户" />
+  if (!warehouse.accountId) return <AccountRequiredState />
   if (location.pathname === '/loadouts/agent') return <AgentPicker warehouse={warehouse} />
   if (location.pathname.includes('/result')) return <LegacyResultRedirect />
   return location.pathname.startsWith('/loadouts/team/') ? (

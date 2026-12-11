@@ -15,6 +15,7 @@ import {
 } from './warehouseRetentionCopy'
 import { RetentionScoreDetails, RetentionSourceDetails } from './WarehouseRetentionDetails'
 import { WarehouseRetentionUse } from './WarehouseRetentionUse'
+import { getAppLocale, translate, useI18n } from '../i18n'
 
 type Use = WarehouseAbsoluteRetentionEvidence['leadingUses'][number]
 const useStateOrder: Record<NonNullable<Use['useState']>, number> = {
@@ -25,10 +26,13 @@ const useStateOrder: Record<NonNullable<Use['useState']>, number> = {
 }
 
 function retentionUseCount(uses: Use[]) {
+  const locale = getAppLocale()
   const pending = uses.filter((use) => use.useState === 'missing_fact').length
-  if (pending === uses.length) return `${pending} 个待核对用途`
-  if (pending > 0) return `${uses.length} 个用途，其中 ${pending} 个待核对`
-  return `${uses.length} 个推荐用途`
+  if (pending === uses.length)
+    return translate('warehouse.retention.pendingUsesAll', { count: pending }, locale)
+  if (pending > 0)
+    return translate('warehouse.retention.pendingUsesSome', { total: uses.length, pending }, locale)
+  return translate('warehouse.retention.recommendedUses', { count: uses.length }, locale)
 }
 
 function retentionUseLabel(use: Use) {
@@ -70,6 +74,7 @@ function RetentionAgentDialog({
   trigger: HTMLElement | null
   onClose: () => void
 }) {
+  const { t } = useI18n()
   const panelRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -184,7 +189,7 @@ function RetentionAgentDialog({
         id={id}
         ref={panelRef}
         role="dialog"
-        aria-label={`${agentName}的词条匹配`}
+        aria-label={t('warehouse.retention.dialogAria', { agent: agentName })}
         className="warehouse-retention__agent-popover"
       >
         <header className="warehouse-retention__agent-popover-header">
@@ -193,12 +198,12 @@ function RetentionAgentDialog({
             {agentUses.length > 1 ? <span>{retentionUseCount(agentUses)}</span> : null}
           </div>
           <button ref={closeRef} className="button button--quiet" type="button" onClick={onClose}>
-            关闭
+            {t('warehouse.retention.close')}
           </button>
         </header>
         {agentUses.length > 1 ? (
           <label className="warehouse-retention__branch-select">
-            <span>推荐用途</span>
+            <span>{t('warehouse.retention.recommendedUseLabel')}</span>
             <select
               value={selected.profileId}
               onChange={(event) => setSelectedProfileId(event.currentTarget.value)}
@@ -213,13 +218,13 @@ function RetentionAgentDialog({
           </label>
         ) : null}
         <div className="warehouse-action-drawer__section-heading">
-          <h3>词条匹配</h3>
+          <h3>{t('warehouse.retention.statMatchHeading')}</h3>
         </div>
         <RetentionScoreDetails evidence={evidence} use={selected} />
         <WarehouseRetentionUse use={selected} disc={disc} discLevel={discLevel} />
         {blockers.length ? (
           <details className="warehouse-retention__details">
-            <summary>查看本用途条件</summary>
+            <summary>{t('warehouse.retention.viewConditions')}</summary>
             <RetentionSourceDetails evidence={evidence} blockers={blockers} use={selected} />
           </details>
         ) : null}
@@ -247,6 +252,7 @@ export function WarehouseRetentionEvidence({
   showSecondaryReason?: boolean
   showRoles?: boolean
 }) {
+  const { t } = useI18n()
   const dialogId = useId()
   const [openAgentTrigger, setOpenAgentTrigger] = useState<HTMLElement | null>(null)
   const [openAgentId, setOpenAgentId] = useState<string | null>(null)
@@ -284,21 +290,25 @@ export function WarehouseRetentionEvidence({
   return (
     <section
       className="warehouse-retention warehouse-action-drawer__section"
-      aria-label={showRoles ? '适用角色' : '当前建议'}
+      aria-label={
+        showRoles ? t('warehouse.drawer.compatFitLabel') : t('warehouse.guidance.currentLabel')
+      }
     >
       {showRecommendation ? (
         <>
           <p role="status" className="warehouse-retention__action">
-            <span>当前建议 · </span>
+            <span>{t('warehouse.retention.currentPrefix')}</span>
             <strong>{copy.title}</strong>
           </p>
           <p className="warehouse-retention__reason">{copy.explanation}</p>
           {copy.stop ? <p className="warehouse-retention__stop">{copy.stop}</p> : null}
         </>
       ) : null}
-      {showSecondaryReason && copy.explanation !== '这张盘正在装备。' ? (
+      {showSecondaryReason &&
+      copy.explanation !== '这张盘正在装备。' &&
+      copy.explanation !== 'This disc is currently equipped.' ? (
         <details className="warehouse-retention__details">
-          <summary>查看词条分析说明</summary>
+          <summary>{t('warehouse.retention.viewAnalysisDetails')}</summary>
           <p>{copy.explanation}</p>
         </details>
       ) : null}
@@ -311,17 +321,22 @@ export function WarehouseRetentionEvidence({
       {showRoles ? (
         <div className="warehouse-retention__uses">
           <div className="warehouse-action-drawer__section-heading">
-            <h3>适用角色</h3>
-            <span>{agentIds.length} 名角色</span>
+            <h3>{t('warehouse.drawer.compatFitLabel')}</h3>
+            <span>{t('warehouse.retention.agentCount', { count: agentIds.length })}</span>
           </div>
           {agentIds.length ? (
-            <ul className="warehouse-retention__agent-grid" aria-label="适用角色">
+            <ul
+              className="warehouse-retention__agent-grid"
+              aria-label={t('warehouse.drawer.compatFitLabel')}
+            >
               {agentIds.map((agentId) => {
                 const agentUses = rankedUses.filter((use) => use.agentId === agentId)
                 const open = openAgentId === agentId
                 const owned = ownedAgentIds.has(agentId)
                 const pending = agentUses.every((use) => use.useState === 'missing_fact')
-                const ownership = owned ? '已拥有' : '未拥有'
+                const ownership = owned
+                  ? t('warehouse.retention.owned')
+                  : t('warehouse.retention.unowned')
                 return (
                   <li key={agentId}>
                     <button
@@ -330,7 +345,10 @@ export function WarehouseRetentionEvidence({
                       aria-haspopup="dialog"
                       aria-expanded={open}
                       aria-controls={dialogId}
-                      aria-label={`查看${readableAgentName(agentId)}的词条匹配，${retentionUseCount(agentUses)}`}
+                      aria-label={t('warehouse.retention.openAgentAria', {
+                        agent: readableAgentName(agentId),
+                        uses: retentionUseCount(agentUses),
+                      })}
                       onClick={(event) => {
                         setOpenAgentTrigger(event.currentTarget)
                         setOpenAgentId((current) => (current === agentId ? null : agentId))
@@ -351,7 +369,7 @@ export function WarehouseRetentionEvidence({
                         className="warehouse-retention__role-state"
                         data-state={pending ? 'pending' : owned ? 'owned' : 'reserve'}
                       >
-                        {pending ? `${ownership} · 用途待核对` : ownership}
+                        {pending ? t('warehouse.retention.pendingRole', { ownership }) : ownership}
                       </span>
                     </button>
                   </li>
@@ -359,7 +377,7 @@ export function WarehouseRetentionEvidence({
               })}
             </ul>
           ) : (
-            <p>暂无适用角色</p>
+            <p>{t('warehouse.retention.noFitAgents')}</p>
           )}
         </div>
       ) : null}

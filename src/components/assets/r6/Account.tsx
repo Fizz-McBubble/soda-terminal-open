@@ -1,4 +1,6 @@
 import { playerErrorMessage } from '../../../application/playerErrorMessage'
+import { BackupInspectionError } from '../../../accounts/backupValidationMessage'
+import { useI18n } from '../../../i18n'
 import './asset-dialog.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { detectLocalDataFileKind } from '../../../application/localDataFile'
@@ -12,6 +14,7 @@ import { AccountDeleteDialog, AccountRenameDialog } from './AccountWorkspaceDial
 import { AccountRestoreDialog } from './AccountRestoreDialog'
 
 export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
+  const { t } = useI18n()
   const backupSectionRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const locateBackup = () => {
@@ -57,7 +60,9 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
   const [backupOperation, setBackupOperation] = useState<{
     accountId: string
     status: 'idle' | 'exporting' | 'success'
+    error?: string
   }>({ accountId: props.accountId, status: 'idle' })
+  const [switchError, setSwitchError] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const hasAccount = props.accountId !== 'no-account'
   const ownedAgents = props.roster.agents.filter((item) => item.owned).length
@@ -92,9 +97,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           return
         }
         if (kind === 'asset-snapshot') {
-          setOperationError(
-            '这是资产快读结果，请到“扫描与导入”页面使用“选择或拖入 JSON”继续。账户资料未被修改。',
-          )
+          setOperationError(t('account.error.assetSnapshot'))
           return
         }
       }
@@ -105,7 +108,11 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     } catch (error) {
       if (generation !== inspectionGeneration.current) return
       setPreview(null)
-      setOperationError(playerErrorMessage(error, '无法检查这份备份。'))
+      setOperationError(
+        error instanceof BackupInspectionError
+          ? error.message
+          : playerErrorMessage(error, t('account.error.inspectBackup')),
+      )
     } finally {
       if (generation === inspectionGeneration.current) setInspecting(false)
     }
@@ -167,7 +174,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     if (!renameTarget || renamePendingRef.current) return
     const displayName = renameValue.trim()
     if (!displayName) {
-      setRenameError('账户名称不能为空。')
+      setRenameError(t('account.error.renameEmpty'))
       return
     }
     renamePendingRef.current = true
@@ -178,7 +185,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
       renamePendingRef.current = false
       closeRenameDialog()
     } catch (error) {
-      setRenameError(playerErrorMessage(error, '无法重命名账户，请重试。'))
+      setRenameError(playerErrorMessage(error, t('account.error.renameFailed')))
     } finally {
       renamePendingRef.current = false
       setRenaming(false)
@@ -187,65 +194,69 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
   return (
     <>
       <section className="account-overview account-flow">
-        {operationError && !preview ? (
-          <p className="r6-message" role="alert">
-            {operationError}
-          </p>
-        ) : null}
         <header className="account-source">
           <div>
-            <span className="kicker">当前账户</span>
+            <span className="kicker">{t('account.header.kicker')}</span>
             <h1>{props.accountName}</h1>
           </div>
           {hasAccount ? (
             <dl>
               <div>
-                <dt>资料来源</dt>
-                <dd>本机账户</dd>
+                <dt>{t('account.header.sourceLabel')}</dt>
+                <dd>{t('account.header.sourceLocal')}</dd>
               </div>
             </dl>
           ) : (
-            <p>先建立本机账户，再记录代理人。音擎与邦布可先浏览图鉴。</p>
+            <p>{t('account.header.noAccountHint')}</p>
           )}
         </header>
-        <aside className="account-sidebar" aria-label="本机账户">
+        <aside className="account-sidebar" aria-label={t('account.sidebar.aria')}>
           {props.accountOptions.length ? (
             <section className="account-switcher" aria-labelledby="account-switcher-title">
-              <h2 id="account-switcher-title">切换当前账户</h2>
+              <h2 id="account-switcher-title">{t('account.switcher.title')}</h2>
               <SelectMenu
-                label="当前查看账户"
+                label={t('account.switcher.label')}
                 value={props.accountId}
                 options={props.accountOptions.map((account) => ({
                   value: account.id,
                   label: account.displayName,
                 }))}
                 onChange={(accountId) => {
-                  setOperationError(null)
+                  setSwitchError(null)
                   void Promise.resolve(props.onSelectAccount(accountId)).catch((error) =>
-                    setOperationError(playerErrorMessage(error, '无法切换当前账户。')),
+                    setSwitchError(playerErrorMessage(error, t('account.error.switchFailed'))),
                   )
                 }}
               />
+              {switchError ? (
+                <p className="r6-message" role="alert">
+                  {switchError}
+                </p>
+              ) : null}
             </section>
           ) : null}
           <section className="account-management" aria-labelledby="account-management-title">
             <header className="account-management__header">
-              <h2 id="account-management-title">账户管理</h2>
+              <h2 id="account-management-title">{t('account.management.title')}</h2>
               <button
                 className="primary"
                 type="button"
                 onClick={() => props.onPrimaryNavigate('/system/scanner')}
               >
-                新建账户
+                {t('account.management.create')}
               </button>
             </header>
             {props.accountOptions.length ? (
-              <ul className="account-management-list" aria-label="本机账户列表">
+              <ul className="account-management-list" aria-label={t('account.management.listAria')}>
                 {props.accountOptions.map((account) => (
                   <li key={account.id}>
                     <span>
                       <strong>{account.displayName}</strong>
-                      <small>{account.id === props.accountId ? '当前账户' : '本机账户'}</small>
+                      <small>
+                        {account.id === props.accountId
+                          ? t('account.management.currentBadge')
+                          : t('account.management.localBadge')}
+                      </small>
                     </span>
                     <div className="account-management-actions">
                       <button
@@ -261,21 +272,21 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                           } else setRenameDialogOpen(true)
                         }}
                       >
-                        重命名
+                        {t('account.management.rename')}
                       </button>
                       <button
                         className="danger"
                         type="button"
                         onClick={(event) => openDeleteDialog(account, event.currentTarget)}
                       >
-                        删除账户
+                        {t('account.management.delete')}
                       </button>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="account-empty-note">当前没有本机账户。</p>
+              <p className="account-empty-note">{t('account.management.empty')}</p>
             )}
           </section>
         </aside>
@@ -283,16 +294,16 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           {hasAccount ? (
             <section className="account-range" aria-labelledby="range-title">
               <div>
-                <h2 id="range-title">账户记录概览</h2>
+                <h2 id="range-title">{t('account.range.title')}</h2>
               </div>
               <dl className="range-facts">
                 <div>
-                  <dt>已拥有代理人</dt>
-                  <dd>{ownedAgents} 名</dd>
+                  <dt>{t('account.range.ownedAgents')}</dt>
+                  <dd>{t('account.range.ownedAgentsCount', { count: ownedAgents })}</dd>
                 </div>
                 <div>
-                  <dt>已记录驱动盘</dt>
-                  <dd>{props.discs.length} 张</dd>
+                  <dt>{t('account.range.recordedDiscs')}</dt>
+                  <dd>{t('account.range.recordedDiscsCount', { count: props.discs.length })}</dd>
                 </div>
               </dl>
             </section>
@@ -300,11 +311,9 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           {hasAccount ? (
             <section className="backup-create">
               <div>
-                <span className="kicker">创建备份</span>
-                <h2>保存当前资料</h2>
-                <p>
-                  将当前账户的养成资料、驱动盘、鉴定和已保存方案一起导出。恢复时先核对备份里的账户。
-                </p>
+                <span className="kicker">{t('account.backup.kicker')}</span>
+                <h2>{t('account.backup.title')}</h2>
+                <p>{t('account.backup.desc')}</p>
               </div>
               <button
                 className="primary"
@@ -312,7 +321,6 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                 disabled={backupState === 'exporting'}
                 onClick={() => {
                   const exportingAccountId = props.accountId
-                  setOperationError(null)
                   setBackupOperation({ accountId: exportingAccountId, status: 'exporting' })
                   void props
                     .onCreateBackup()
@@ -326,18 +334,28 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                     .catch((error) => {
                       setBackupOperation((current) =>
                         current.accountId === exportingAccountId
-                          ? { accountId: exportingAccountId, status: 'idle' }
+                          ? {
+                              accountId: exportingAccountId,
+                              status: 'idle',
+                              error: playerErrorMessage(error, t('account.error.exportFailed')),
+                            }
                           : current,
                       )
-                      setOperationError(playerErrorMessage(error, '无法导出当前账户备份。'))
                     })
                 }}
               >
-                {backupState === 'exporting' ? '正在准备备份…' : '导出备份文件'}
+                {backupState === 'exporting'
+                  ? t('account.backup.exporting')
+                  : t('account.backup.export')}
               </button>
               {backupState === 'success' ? (
                 <p className="account-action-feedback" role="status">
-                  备份文件已生成，请检查浏览器下载列表。
+                  {t('account.backup.success')}
+                </p>
+              ) : null}
+              {backupOperation.accountId === props.accountId && backupOperation.error ? (
+                <p className="r6-message" role="alert">
+                  {backupOperation.error}
                 </p>
               ) : null}
             </section>
@@ -346,15 +364,15 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
             className="backup-history"
             id="restore-backup"
             ref={backupSectionRef}
-            aria-label="选择或拖入本机备份"
+            aria-label={t('account.restore.dropAria')}
             disabled={restoring || Boolean(preview)}
             onFile={choose}
             onRejected={setOperationError}
           >
             <header>
               <div>
-                <span className="kicker">恢复资料</span>
-                <h2>选择本机备份</h2>
+                <span className="kicker">{t('account.restore.kicker')}</span>
+                <h2>{t('account.restore.title')}</h2>
               </div>
               <RestoreRecoveryCopies accountId={hasAccount ? props.accountId : undefined} />
             </header>
@@ -364,23 +382,25 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
               checking={inspecting}
               onFile={choose}
             />
+            {operationError && !preview ? (
+              <p className="r6-message" role="alert">
+                {operationError}
+              </p>
+            ) : null}
           </JsonFileDropTarget>
           {props.onRestoreAcceptanceAccount ? (
             <section className="acceptance-recovery" aria-labelledby="acceptance-recovery-title">
               <div>
-                <span className="kicker">产品验收</span>
-                <h2 id="acceptance-recovery-title">恢复隔离的完整验收账户</h2>
-                <p>
-                  显式重建 57 名代理人、当前音擎目录、41 名邦布与 400
-                  张测试驱动盘；不会覆盖其他账户或已保存方案。
-                </p>
+                <span className="kicker">{t('account.acceptance.kicker')}</span>
+                <h2 id="acceptance-recovery-title">{t('account.acceptance.title')}</h2>
+                <p>{t('account.acceptance.desc')}</p>
               </div>
               <button
                 className="primary"
                 type="button"
                 onClick={() => void props.onRestoreAcceptanceAccount?.()}
               >
-                恢复 N2 验收账户
+                {t('account.acceptance.button')}
               </button>
             </section>
           ) : null}
@@ -417,14 +437,20 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           const generation = inspectionGeneration.current
           const beforeCommit = () => {
             if (generation !== inspectionGeneration.current)
-              throw new Error('本次恢复已失效，请重新选择备份。')
+              throw new Error(t('account.error.restoreStale'))
           }
           setOperationError(null)
           setRestoring(true)
           void props
             .onRestore(preview, beforeCommit)
             .then(closeRestoreDialog)
-            .catch((error) => setOperationError(playerErrorMessage(error, '无法恢复这份备份。')))
+            .catch((error) =>
+              setOperationError(
+                error instanceof BackupInspectionError
+                  ? error.message
+                  : playerErrorMessage(error, t('account.error.restoreFailed')),
+              ),
+            )
             .finally(() => {
               restorePendingRef.current = false
               setRestoring(false)
@@ -446,10 +472,10 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
             .onDeleteAccount(deleteTarget.id)
             .then((deleted) => {
               if (deleted) closeDeleteDialog()
-              else setDeleteError('删除失败，请重试。')
+              else setDeleteError(t('account.error.deleteRetry'))
             })
             .catch((error) =>
-              setDeleteError(playerErrorMessage(error, '删除失败，账户资料保持不变。')),
+              setDeleteError(playerErrorMessage(error, t('account.error.deleteUnchanged'))),
             )
             .finally(() => setDeleting(false))
         }}

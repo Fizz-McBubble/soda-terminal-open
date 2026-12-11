@@ -30,6 +30,7 @@ import { assetQuickReadSupportsGameVersion } from '../assetQuickRead/distributio
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetCaptureMethodsNotice, AssetCaptureRiskNotice } from './AssetCaptureMethodsNotice'
 import { ScannerTargetAccountPicker } from './ScannerTargetAccountPicker'
+import { ScannerNewAccountForm } from './ScannerNewAccountForm'
 import { ScannerTargetAccountSummary } from './ScannerTargetAccountSummary'
 import { PrepareChecklist } from './ScannerPrepareChecklist'
 import { ScannerGuide } from './ScannerGuide'
@@ -40,7 +41,7 @@ import { ScannerImportHistory, ScannerUndoImportAction } from './ScannerImportHi
 import { focusScannerWorkspaceTarget, navigateScannerWorkspace } from './scannerWorkbenchNavigation'
 import { ScannerHandoffSection } from './ScannerHandoffSection'
 import { ScannerCompletedSummary } from './ScannerCompletedSummary'
-import { ScannerFallbackJsonSection } from './ScannerFallbackJsonSection'
+import { ScannerZodImport } from './ScannerZodImport'
 import { ScannerPrepareSection } from './ScannerPrepareSection'
 import { createPrepareChecks } from './scannerPrepareChecks'
 import { ScannerScanningSection } from './ScannerScanningSection'
@@ -55,6 +56,7 @@ import {
 import { useScannerDataFileHandoff } from '../scanner/useScannerDataFileHandoff'
 import { setPublicScannerActiveAccount } from '../accounts/publicScannerAccountCreation'
 import { database } from '../db/databaseCore'
+import { useI18n } from '../i18n'
 import './scanner-workbench.css'
 import './scanner-workbench-interaction.css'
 import './scanner-workbench-alignment.css'
@@ -79,6 +81,7 @@ function HydratedScannerAssistantPage({
   accountState: ScannerAccounts
   refreshAccounts: () => void
 }) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { snapshot: runtimeSnapshot, commands } = useScannerAssistantRuntime()
   const [assessment, setAssessment] = useState(() => assessScannerAssistantInput({ kind: 'empty' }))
@@ -375,23 +378,6 @@ function HydratedScannerAssistantPage({
     ].includes(snapshot.state) ||
       restartingAfterCompletedResult ||
       preparingNewScan)
-  const fallbackJson =
-    !showImportComplete &&
-    !inlineImportOpen &&
-    !['scanning', 'paused', 'checking', 'awaiting_elevation'].includes(snapshot.state) &&
-    (snapshot.state !== 'completed' ||
-      preparingNewScan ||
-      restartingAfterCompletedResult ||
-      handoffState.status === 'error') ? (
-      <ScannerFallbackJsonSection
-        selectedJson={selectedJson}
-        assessment={assessment}
-        targetReady={targetReady}
-        busy={handoffState.status === 'working'}
-        onInspectJson={(file) => void inspectJson(file)}
-        onHandOffFallbackJson={() => void handOffFallbackJson()}
-      />
-    ) : null
   const visualState =
     snapshot.state === 'connection_failed'
       ? 'connection_failed'
@@ -467,7 +453,7 @@ function HydratedScannerAssistantPage({
     <>
       <ScannerPrepareSection
         showPreparation={showPreparation}
-        fallbackJson={fallbackJson}
+        fallbackJson={null}
         taskOnly
         showImportComplete={showImportComplete}
         importedThisVisit={importedThisVisit}
@@ -685,38 +671,15 @@ function HydratedScannerAssistantPage({
             </button>
           ) : undefined
         const newAccountForm = (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (accountLocked || creatingAccountRef.current) return
-              creatingAccountRef.current = true
-              setCreatingAccount(true)
-              void createTargetAccount().finally(() => {
-                creatingAccountRef.current = false
-                setCreatingAccount(false)
-              })
-            }}
-          >
-            <label>
-              新账户名称
-              <input
-                className="scanner-input"
-                aria-label="新账户名称"
-                maxLength={40}
-                disabled={accountLocked || creatingAccount}
-                placeholder="例如：我的主账号"
-                value={newAccountName}
-                onChange={(event) => setNewAccountName(event.target.value)}
-              />
-            </label>
-            <button
-              className="button button--quiet"
-              type="submit"
-              disabled={accountLocked || creatingAccount || !newAccountName.trim()}
-            >
-              {creatingAccount ? '正在创建账户' : '创建并选用'}
-            </button>
-          </form>
+          <ScannerNewAccountForm
+            accountLocked={accountLocked}
+            creatingAccount={creatingAccount}
+            creatingAccountRef={creatingAccountRef}
+            newAccountName={newAccountName}
+            setCreatingAccount={setCreatingAccount}
+            setNewAccountName={setNewAccountName}
+            createTargetAccount={createTargetAccount}
+          />
         )
         const fileLocked =
           scannerBusy ||
@@ -741,11 +704,11 @@ function HydratedScannerAssistantPage({
                   id="scanner-target"
                   tabIndex={-1}
                   className="scanner-workbench__target"
-                  aria-label="本次操作目标账户"
+                  aria-label={t('scanner.workbench.targetAria')}
                 >
                   <div className="scanner-workbench__account">
                     <ScannerTargetAccountPicker
-                      label="目标账户"
+                      label={t('scanner.workbench.targetLabel')}
                       showCount={false}
                       disabled={accountLocked}
                       accounts={accountState.accounts.map((account) => ({
@@ -791,10 +754,18 @@ function HydratedScannerAssistantPage({
                       }
                       onClick={() => setHistoryMode('list')}
                     >
-                      导入记录
+                      {t('scanner.workbench.importHistory')}
                     </button>
                   </div>
                 </section>
+                {selectedAccount && (
+                  <ScannerZodImport
+                    key={selectedAccount.id}
+                    account={selectedAccount}
+                    disabled={fileLocked || accountLocked}
+                    onImported={refreshAccounts}
+                  />
+                )}
                 {selectedAccount && historyMode && (
                   <ScannerImportHistory
                     key={selectedAccount.id + historyMode}
@@ -824,7 +795,7 @@ function HydratedScannerAssistantPage({
                 <section
                   id="scanner-acquisition"
                   className="scanner-workbench__acquisition"
-                  aria-label="获取资产"
+                  aria-label={t('scanner.workbench.acquisitionAria')}
                 >
                   <div
                     className={`scanner-workbench__methods${methodActive ? ' scanner-workbench__methods--active' : ''}`}
@@ -850,11 +821,11 @@ function HydratedScannerAssistantPage({
                               />
                             ) : null}
                           </span>
-                          画面扫描
+                          {t('scanner.methods.scanTitle')}
                         </h3>
                         <ScannerGuide />
                       </header>
-                      <p className="scanner-workbench__scope">S 级驱动盘 · 无需重新登录</p>
+                      <p className="scanner-workbench__scope">{t('scanner.workbench.ocrScope')}</p>
                       <ScannerMethodSteps
                         method="扫描"
                         currentStep={
@@ -888,8 +859,8 @@ function HydratedScannerAssistantPage({
                                 snapshot.state === 'connection_failed'
                                   ? stateCopy.title
                                   : snapshot.readiness.helperConnected
-                                    ? '画面扫描已连接'
-                                    : '画面扫描未连接'
+                                    ? t('scanner.workbench.ocrConnected')
+                                    : t('scanner.workbench.ocrDisconnected')
                               }
                               body={getScannerPreparationBody(
                                 snapshot,

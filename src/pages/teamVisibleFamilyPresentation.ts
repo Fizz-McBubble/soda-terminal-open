@@ -1,5 +1,6 @@
 import { matchesAgentSearchQuery } from '../application/agentSearchAliases'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
+import { resolveAgentName } from '../i18n'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { orderRankedTeamItems, orderTeamRecommendations } from './teamRecommendationOrdering'
 
@@ -55,6 +56,11 @@ export function orderVisibleFamilies(
   )
 }
 
+function matchesAgentByLocale(agentId: string, normalizedQuery: string) {
+  if (matchesAgentSearchQuery(agentId, getAgentName(agentId), normalizedQuery)) return true
+  return resolveAgentName(agentId, '', 'en').toLocaleLowerCase().includes(normalizedQuery)
+}
+
 function matchesRecommendedTeam(family: TeamLoadoutOverviewFamily, query: string) {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   if (!normalizedQuery) return true
@@ -63,9 +69,7 @@ function matchesRecommendedTeam(family: TeamLoadoutOverviewFamily, query: string
     ...family.coreAgentIds,
     ...family.variants.flatMap((variant) => variant.agentIds),
   ])
-  return [...agentIds].some((agentId) =>
-    matchesAgentSearchQuery(agentId, getAgentName(agentId), normalizedQuery),
-  )
+  return [...agentIds].some((agentId) => matchesAgentByLocale(agentId, normalizedQuery))
 }
 
 export function matchRecommendedVariants(family: TeamLoadoutOverviewFamily, queryText: string) {
@@ -75,9 +79,7 @@ export function matchRecommendedVariants(family: TeamLoadoutOverviewFamily, quer
   const matchingVariants = family.variants.filter(
     (variant) =>
       variant.title.toLocaleLowerCase().includes(query) ||
-      variant.agentIds.some((agentId) =>
-        matchesAgentSearchQuery(agentId, getAgentName(agentId), query),
-      ),
+      variant.agentIds.some((agentId) => matchesAgentByLocale(agentId, query)),
   )
   // A family-name search keeps all alternatives; a member search opens the
   // matching trio, rather than an unrelated remembered alternative.

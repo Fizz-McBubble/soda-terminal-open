@@ -1,17 +1,23 @@
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n'
 
 export function InvalidPlan({ back, label }: { back: string; label: string }) {
-  const savedPlan = label === '方案'
+  const { locale, t } = useI18n()
+  const savedPlan = label === '方案' || label === 'plan'
+  const displayLabel =
+    locale === 'en' ? (label === '队伍' ? 'Team' : label === '代理人' ? 'Agent' : label) : label
   return (
     <section className="panel result-empty" role="alert">
-      <h1>{savedPlan ? '这份已保存方案不可用' : '需要先选择配装对象'}</h1>
+      <h1>{savedPlan ? t('ui.invalidPlan.savedTitle') : t('ui.invalidPlan.targetTitle')}</h1>
       <p>
         {savedPlan
-          ? '请回到配装页，从当前账户的已保存方案中重新选择。'
-          : `当前链接缺少可用的已拥有${label}，已保留当前账户范围。`}
+          ? t('ui.invalidPlan.savedDesc')
+          : t('ui.invalidPlan.targetDesc', { label: displayLabel })}
       </p>
       <Link className="primary-action" to={back}>
-        {savedPlan ? '返回配装' : `返回选择${label}`}
+        {savedPlan
+          ? t('ui.invalidPlan.backSaved')
+          : t('ui.invalidPlan.backTarget', { label: displayLabel })}
       </Link>
     </section>
   )

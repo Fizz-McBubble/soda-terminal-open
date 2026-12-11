@@ -6,13 +6,14 @@ import {
 } from '../../../application/publicAssetAgentProgression'
 import { CatalogReferencePanel } from './CatalogReference'
 import { resolveRosterPotentialImage } from '../../../accounts/rosterFacts'
-import { getAgentSpecialtyLabel } from '../../../application/publicRosterNames'
+import { getAgentSpecialtyLabel } from '../../../i18n/localizedRosterNames'
 import { Field, Identity, Save } from './EditorShared'
 import { SelectMenu } from './SelectMenu'
 import { WEngineAssignmentField } from './WEngineAssignmentField'
 import { useDraft } from './state'
 import { legalAscensionsForLevel } from '../../../gameDataPacks/panel/wEngineGrowth'
 import { hasObservedAgentField } from '../../../accounts/observedAgentFacts'
+import { useEntityLocalization, useI18n } from '../../../i18n'
 import type { AgentDraft, AssetGoldenProps, CatalogItem } from './types'
 import './AgentEditor.css'
 
@@ -27,6 +28,8 @@ export function AgentEditor({
   purpose?: 'assets' | 'current'
   onCancel?: () => void
 }) {
+  const { locale, t } = useI18n()
+  const { specialtyLabel } = useEntityLocalization()
   const source = props.roster.agents.find((x) => x.agentId === item.stableId)!
   const [view, setView] = useState<'edit' | 'reference'>('edit')
   const revision = JSON.stringify({ source })
@@ -53,19 +56,18 @@ export function AgentEditor({
   const potentialImage = draft.potentialImage
   const skillMax = (field: 'basic' | 'dodge' | 'assist' | 'special' | 'chain') =>
     getAgentSkillMaxFor(field, draft.mindscape)
+  const resolvedSpecialty =
+    locale === 'en' ? specialtyLabel(item.specialty) : getAgentSpecialtyLabel(item.specialty)
+  const agentMeta = `${t('assets.card.rarityRank', { rarity: item.rarity ?? '' })} · ${resolvedSpecialty}`
   if (props.accountId === 'no-account') {
     return (
       <div className="agent-editor" data-purpose={purpose}>
         <div className="agent-editor__content">
           <div className="asset-editor-heading">
-            {Identity(
-              item,
-              `${item.rarity ?? ''}级 · ${getAgentSpecialtyLabel(item.specialty)}`,
-              '图鉴预览',
-            )}
+            {Identity(item, agentMeta, t('assets.editor.scopeCatalogPreview'))}
           </div>
           <CatalogReferencePanel item={item} />
-          <p className="selection-context">创建本机账户后可记录拥有情况与养成进度。</p>
+          <p className="selection-context">{t('assets.editor.agentNoAccountHint')}</p>
         </div>
       </div>
     )
@@ -73,9 +75,7 @@ export function AgentEditor({
   return (
     <div className="agent-editor" data-purpose={purpose}>
       <div className="agent-editor__content">
-        <div className="asset-editor-heading">
-          {Identity(item, `${item.rarity ?? ''}级 · ${getAgentSpecialtyLabel(item.specialty)}`)}
-        </div>
+        <div className="asset-editor-heading">{Identity(item, agentMeta)}</div>
         {view === 'edit' ? (
           <>
             {dirty || (item.rarity === 'A' && draft.owned) ? (
@@ -85,30 +85,28 @@ export function AgentEditor({
                 role="status"
                 aria-live="polite"
               >
-                {dirty ? <span>有未保存的修改</span> : null}
+                {dirty ? <span>{t('assets.editor.agentDirty')}</span> : null}
                 {item.rarity === 'A' && draft.owned ? (
-                  <small>
-                    A 级已拥有代理人默认账户基线为 M6、技能 15、核心 7；快读或手动记录优先。
-                  </small>
+                  <small>{t('assets.editor.agentARankBaseline')}</small>
                 ) : null}
               </p>
             ) : null}
             {stale && (
               <p className="draft-stale" role="alert">
-                账户资料已更新；请刷新后重新确认再保存。
+                {t('assets.editor.agentStale')}
               </p>
             )}
             <section className="editor-section agent-editor-progress">
-              <h3>养成进度</h3>
+              <h3>{t('assets.editor.agentProgressHeading')}</h3>
               <div className={`fields${showPotentialImage ? '' : ' three'}`}>
                 <label className="field">
-                  <span>拥有状态</span>
+                  <span>{t('assets.editor.agentOwnedLabel')}</span>
                   <SelectMenu
-                    label="拥有状态"
+                    label={t('assets.editor.agentOwnedLabel')}
                     value={draft.owned ? 'yes' : 'no'}
                     options={[
-                      { value: 'yes', label: '已拥有' },
-                      { value: 'no', label: '未拥有' },
+                      { value: 'yes', label: t('assets.filter.owned') },
+                      { value: 'no', label: t('assets.filter.unowned') },
                     ]}
                     onChange={(value) => {
                       const owned = value === 'yes'
@@ -171,7 +169,7 @@ export function AgentEditor({
                   />
                 </label>
                 <Field
-                  label="等级"
+                  label={t('assets.editor.agentLevelLabel')}
                   value={draft.level}
                   min={1}
                   max={60}
@@ -190,9 +188,9 @@ export function AgentEditor({
                   }}
                 />
                 <label className="field">
-                  <span>影画</span>
+                  <span>{t('assets.editor.agentMindscapeLabel')}</span>
                   <SelectMenu
-                    label="影画"
+                    label={t('assets.editor.agentMindscapeLabel')}
                     value={String(draft.mindscape)}
                     options={Array.from({ length: 7 }, (_, index) => ({
                       value: String(index),
@@ -217,13 +215,13 @@ export function AgentEditor({
                 </label>
                 {showPotentialImage && (
                   <label className="field">
-                    <span>潜能影像</span>
+                    <span>{t('assets.editor.agentPotentialLabel')}</span>
                     <SelectMenu
-                      label="潜能影像"
+                      label={t('assets.editor.agentPotentialLabel')}
                       value={potentialImage == null ? 'unknown' : String(potentialImage)}
                       options={[
-                        { value: 'unknown', label: '未知' },
-                        { value: '0', label: '未开启（0）' },
+                        { value: 'unknown', label: t('assets.editor.agentPotentialUnknown') },
+                        { value: '0', label: t('assets.editor.agentPotentialZero') },
                         ...Array.from({ length: 6 }, (_, index) => ({
                           value: String(index + 1),
                           label: String(index + 1),
@@ -242,10 +240,10 @@ export function AgentEditor({
               </div>
             </section>
             <section className="editor-section agent-editor-skills">
-              <h3>技能与核心</h3>
+              <h3>{t('assets.editor.agentSkillsHeading')}</h3>
               <div className="fields three">
                 <Field
-                  label="普攻"
+                  label={t('assets.editor.skillBasic')}
                   value={draft.skillLevels.basic ?? 1}
                   min={1}
                   max={skillMax('basic')}
@@ -258,7 +256,7 @@ export function AgentEditor({
                   }
                 />
                 <Field
-                  label="闪避"
+                  label={t('assets.editor.skillDodge')}
                   value={draft.skillLevels.dodge ?? 1}
                   min={1}
                   max={skillMax('dodge')}
@@ -271,7 +269,7 @@ export function AgentEditor({
                   }
                 />
                 <Field
-                  label="支援技"
+                  label={t('assets.editor.skillAssist')}
                   value={draft.skillLevels.assist ?? 1}
                   min={1}
                   max={skillMax('assist')}
@@ -284,7 +282,7 @@ export function AgentEditor({
                   }
                 />
                 <Field
-                  label="特殊技"
+                  label={t('assets.editor.skillSpecial')}
                   value={draft.skillLevels.special ?? 1}
                   min={1}
                   max={skillMax('special')}
@@ -297,7 +295,7 @@ export function AgentEditor({
                   }
                 />
                 <Field
-                  label="连携技"
+                  label={t('assets.editor.skillChain')}
                   value={draft.skillLevels.chain ?? 1}
                   min={1}
                   max={skillMax('chain')}
@@ -310,7 +308,7 @@ export function AgentEditor({
                   }
                 />
                 <Field
-                  label="核心技"
+                  label={t('assets.editor.skillCore')}
                   value={draft.skillLevels.core ?? 1}
                   min={1}
                   max={7}
@@ -325,7 +323,7 @@ export function AgentEditor({
               </div>
             </section>
             <section className="editor-section">
-              <h3>音擎</h3>
+              <h3>{t('assets.editor.agentWEngineHeading')}</h3>
               <div className="relation">
                 <WEngineAssignmentField
                   agent={item}
@@ -353,22 +351,22 @@ export function AgentEditor({
             onClick={() => setView(view === 'edit' ? 'reference' : 'edit')}
           >
             {view === 'reference'
-              ? '返回录入'
+              ? t('assets.editor.agentBackToEdit')
               : purpose === 'current'
-                ? '查看技能与潜能'
-                : '查看图鉴资料'}
+                ? t('assets.editor.agentViewSkillsAndPotential')
+                : t('assets.editor.agentViewReference')}
           </button>
         )}
         <div className="agent-editor__save-actions">
           {onCancel && (
             <button className="button" type="button" onClick={onCancel}>
-              取消编辑
+              {t('assets.editor.agentCancelEdit')}
             </button>
           )}
           <div hidden={view !== 'edit'}>
             <Save
               disabled={view !== 'edit'}
-              label="保存代理人资料"
+              label={t('assets.editor.agentSave')}
               onSave={async () => {
                 const savedRevision = await props.onSave({
                   kind: 'agents',

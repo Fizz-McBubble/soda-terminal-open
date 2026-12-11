@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { getEffectiveZoom } from '../../components/floatingLayerGeometry'
+import { useI18n } from '../../i18n'
 import type { DiscFact } from './types'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
 
@@ -8,6 +9,7 @@ export function DiscStatComparisonDisclosure(props: {
   after: DiscFact
   baselineLabel: string
 }) {
+  const { t } = useI18n()
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -56,16 +58,19 @@ export function DiscStatComparisonDisclosure(props: {
         popoverTarget={id}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`对比${props.after.slot}号位原盘`}
+        aria-label={t('discCard.compareOriginalAria', { slot: props.after.slot })}
       >
-        {open ? '收起原盘' : '对比原盘'}
+        {open ? t('discCard.collapseOriginal') : t('discCard.compareOriginal')}
       </button>
       <div
         id={id}
         ref={panel}
         popover="auto"
         role="dialog"
-        aria-label={`${props.baselineLabel} · ${props.after.slot}号位`}
+        aria-label={t('discCard.compareOriginalDialogAria', {
+          baseline: props.baselineLabel,
+          slot: props.after.slot,
+        })}
         className="disc-comparison-layer"
         onToggle={(event) => setOpen(event.newState === 'open')}
       >

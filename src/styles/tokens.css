@@ -16,8 +16,8 @@
   --soda-accent-soft-tint: #efedf7;
   --button-primary-background: var(--soda-accent);
   --soda-font-ui:
-    'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC',
-    'Noto Sans CJK SC', sans-serif;
+    'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
   --soda-font-display:
     'Bahnschrift', 'DIN Condensed', 'Arial Narrow', 'Impact', 'Segoe UI Variable Display',
     'Microsoft YaHei UI', sans-serif;

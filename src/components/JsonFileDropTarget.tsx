@@ -1,4 +1,5 @@
 import { useRef, useState, type ComponentPropsWithRef, type DragEvent } from 'react'
+import { useI18n } from '../i18n'
 
 type Props = Omit<
   ComponentPropsWithRef<'section'>,
@@ -11,6 +12,7 @@ type Props = Omit<
 
 /** A drop only selects a local file; the existing review still owns any account write. */
 export function JsonFileDropTarget({ disabled = false, onFile, onRejected, ...props }: Props) {
+  const { t } = useI18n()
   const depth = useRef(0)
   const [dragging, setDragging] = useState(false)
   const hasFiles = (event: DragEvent<HTMLElement>) =>
@@ -43,12 +45,12 @@ export function JsonFileDropTarget({ disabled = false, onFile, onRejected, ...pr
         if (disabled) return
         const files = Array.from(event.dataTransfer.files)
         if (files.length !== 1) {
-          onRejected('请一次拖入一个 JSON 文件。')
+          onRejected(t('ui.jsonDrop.singleFileOnly'))
           return
         }
         const file = files[0]
         if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
-          onRejected('请选择 JSON 文件；拖入后会先检查，不会直接写入账户。')
+          onRejected(t('ui.jsonDrop.jsonOnly'))
           return
         }
         void onFile(file)

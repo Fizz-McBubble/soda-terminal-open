@@ -1,6 +1,7 @@
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
+import { selectedTeamPlayId } from './teamRotationSummaryPresentation'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewModel'
 import { resolveMemberMindscapeDisplay } from './teamMemberMindscapePresentation'
 import { TeamLoadoutMindscapeBadge } from './TeamLoadoutMindscapeBadge'
@@ -15,6 +16,7 @@ export function TeamLoadoutEntityPortraits({
     TeamLoadoutOverviewItem,
     | 'agentIds'
     | 'deploymentOrder'
+    | 'playDirection'
     | 'formedTeamReference'
     | 'currentMemberCultivation'
     | 'bangbooId'
@@ -26,7 +28,12 @@ export function TeamLoadoutEntityPortraits({
 }) {
   const agents =
     orderedAgentIds ??
-    orderTeamMembersForDisplay(item.agentIds, (id) => id, item.deploymentOrder).slice(0, 3)
+    orderTeamMembersForDisplay(
+      item.agentIds,
+      (id) => id,
+      item.deploymentOrder,
+      selectedTeamPlayId(item),
+    ).slice(0, 3)
 
   return (
     <span className={`f5v-box-team-portraits${large ? ' is-large' : ''}`}>

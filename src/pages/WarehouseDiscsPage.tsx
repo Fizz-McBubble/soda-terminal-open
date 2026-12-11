@@ -26,6 +26,7 @@ import { WarehouseWorkbenchHeader } from './WarehouseWorkbenchHeader'
 import '../components/AppEntryState.css'
 import { useCatalogBrowseState } from '../components/assets/r6/useCatalogBrowseState'
 import { warehousePageActionProjection } from './warehousePageActionProjection'
+import { useI18n } from '../i18n'
 
 function warehousePageData(decisionWorld: ReturnType<typeof useAccountDecisionWorld>) {
   if (decisionWorld.liveInput !== undefined) return decisionWorld.liveInput?.warehouse ?? null
@@ -51,6 +52,7 @@ function WarehouseDiscsWorkbench({
   decisionWorld: ReturnType<typeof useAccountDecisionWorld>
   data: ReturnType<typeof warehousePageData>
 }) {
+  const { locale, t } = useI18n()
   const [searchParams] = useSearchParams()
   const warehouseRead = useWarehouseActions(decisionWorld)
   const browseKey = data?.account ? `warehouse:${data.account.id}` : undefined
@@ -83,10 +85,10 @@ function WarehouseDiscsWorkbench({
     () => warehousePageActionProjection(decisionWorld, analysisDiscs, warehouseRead.projection),
     [decisionWorld, analysisDiscs, warehouseRead.projection],
   )
-  const alternativeRecommendations = useMemo(
-    () => deriveAlternativeRecommendations(projection),
-    [projection],
-  )
+  const alternativeRecommendations = useMemo(() => {
+    void locale
+    return deriveAlternativeRecommendations(projection)
+  }, [locale, projection])
   const [filterState, setFilterState] = useCatalogBrowseState<{
     accountId: string | null
     value: FilterState
@@ -318,7 +320,7 @@ function WarehouseDiscsWorkbench({
     try {
       await decisionWorld.refresh()
     } catch {
-      setReadRetryError('驱动盘读取未完成，请重试。')
+      setReadRetryError(t('warehouse.retryError'))
     } finally {
       setRetryingRead(false)
     }
@@ -344,7 +346,8 @@ function WarehouseDiscsWorkbench({
         onRetryWarehouseRead={() => void retryWarehouseRead()}
       />
     )
-  if (!data?.account || !data.roster) return <AccountRequiredState title="先创建或选择账户" />
+  if (!data?.account || !data.roster)
+    return <AccountRequiredState title={t('accountRequired.title')} />
   const latestInput = decisionWorld.liveInput ?? decisionWorld.run?.input
   const currentInput = latestInput?.warehouse.accountId === data.account.id ? latestInput : null
   const excludedDiscCount = data.discs.length - analysisDiscs.length
@@ -418,7 +421,7 @@ function WarehouseDiscsWorkbench({
             selectDisc={selectDisc}
             selectionNotice={
               selectedId && selectedRow && selectedRow.disc.id !== selectedId
-                ? '原选择已不在当前结果，已暂时定位到当前排序中的第一张。'
+                ? t('warehouse.selectionNotice')
                 : undefined
             }
             initialFocusDiscId={focusedPendingDiscIdRef.current}

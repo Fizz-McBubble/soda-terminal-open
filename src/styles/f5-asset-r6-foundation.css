@@ -264,6 +264,9 @@
   padding-bottom: 10px;
   border: 0;
 }
+html[lang='en'] .r6-golden .filterbar {
+  grid-template-columns: minmax(150px, 1fr) auto auto;
+}
 .r6-golden .filterbar input,
 .r6-golden .filterbar select,
 .r6-golden .field input,
@@ -324,6 +327,10 @@
 .r6-golden .object-grid.wengines,
 .r6-golden .object-grid.bangboos {
   grid-template-columns: repeat(auto-fill, 84px);
+}
+html[lang='en'] .r6-golden .object-grid.wengines,
+html[lang='en'] .r6-golden .object-grid.bangboos {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }
 .r6-golden .object-grid.wengines > .object-card,
 .r6-golden .object-grid.bangboos > .object-card {
@@ -586,6 +593,7 @@
 .r6-golden .editor {
   padding: 16px 17px;
   display: flex;
+  overflow-x: hidden;
   flex-direction: column;
   overflow: auto;
 }

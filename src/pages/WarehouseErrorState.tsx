@@ -1,5 +1,6 @@
 import { Archive } from 'lucide-react'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
+import { useI18n } from '../i18n'
 
 export function WarehouseErrorState({
   decisionWorld,
@@ -16,21 +17,24 @@ export function WarehouseErrorState({
   onRepairApplicationData: () => void
   onRetryWarehouseRead: () => void
 }) {
+  const { t } = useI18n()
   return (
     <section className="warehouse-empty" aria-live="polite">
       <Archive size={28} />
-      <h1>驱动盘分析</h1>
+      <h1>{t('warehouse.title')}</h1>
       <p>{decisionWorld.message}</p>
       {decisionWorld.canRepairApplicationData ? (
         <div className="warehouse-empty__actions app-recovery-actions">
-          <p>仅修复应用资料，不修改账户资产。</p>
+          <p>{t('warehouse.error.repairHint')}</p>
           <button
             className="button button--primary"
             type="button"
             disabled={repairingApplicationData}
             onClick={onRepairApplicationData}
           >
-            {repairingApplicationData ? '正在恢复…' : '恢复应用自带资料'}
+            {repairingApplicationData
+              ? t('warehouse.error.repairing')
+              : t('warehouse.error.repairAction')}
           </button>
         </div>
       ) : (
@@ -41,7 +45,7 @@ export function WarehouseErrorState({
             disabled={retryingRead}
             onClick={onRetryWarehouseRead}
           >
-            {retryingRead ? '正在重新读取…' : '重新读取仓库'}
+            {retryingRead ? t('warehouse.error.retrying') : t('warehouse.error.retryAction')}
           </button>
           {readRetryError ? <p role="alert">{readRetryError}</p> : null}
         </div>

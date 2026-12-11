@@ -1,49 +1,26 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { Download, ExternalLink, Heart, Sparkles, X } from 'lucide-react'
+import { useI18n } from '../i18n'
+import {
+  cnSponsorAmounts,
+  cnSponsorChannels,
+  cnSponsorQrImages,
+  cnSupporterPassUrl,
+  resolveGlobalSponsorConfig,
+  type CnSponsorAmount,
+  type CnSponsorChannel,
+  type GlobalSponsorTier,
+} from './sponsorConfig'
 import './SponsorSupport.css'
 
-type Channel = 'alipay' | 'wechat'
-type Amount = 'free' | '5' | '10' | '20' | '50' | '100'
-
-const channels: Record<Channel, { label: string }> = {
-  alipay: { label: '支付宝' },
-  wechat: { label: '微信' },
-}
-
-const qrImages: Record<Channel, Record<Amount, string>> = {
-  alipay: {
-    free: '/sponsor/alipay-qr.png',
-    '5': '/sponsor/alipay-5-qr.png',
-    '10': '/sponsor/alipay-10-qr.png',
-    '20': '/sponsor/alipay-20-qr.png',
-    '50': '/sponsor/alipay-50-qr.png',
-    '100': '/sponsor/alipay-100-qr.png',
-  },
-  wechat: {
-    free: '/sponsor/wechat-qr.png',
-    '5': '/sponsor/wechat-5-qr.png',
-    '10': '/sponsor/wechat-10-qr.png',
-    '20': '/sponsor/wechat-20-qr.png',
-    '50': '/sponsor/wechat-50-qr.png',
-    '100': '/sponsor/wechat-100-qr.png',
-  },
-}
-
-const amounts: { value: Amount; label: string }[] = [
-  { value: 'free', label: '随心支持' },
-  { value: '5', label: '¥5 来罐汽水' },
-  { value: '10', label: '¥10 邦布充能' },
-  { value: '20', label: '¥20 六分街夜宵' },
-  { value: '50', label: '¥50 终端续航' },
-  { value: '100', label: '¥100 长线补给' },
-]
-
 type SponsorState = {
-  channel: Channel
-  amount: Amount
-  setChannel: (channel: Channel) => void
-  setAmount: (amount: Amount) => void
-  openDialog: (channel: Channel, opener: HTMLElement) => void
+  channel: CnSponsorChannel
+  amount: CnSponsorAmount
+  patreonUrl: string | null
+  globalTiers: readonly GlobalSponsorTier[]
+  setChannel: (channel: CnSponsorChannel) => void
+  setAmount: (amount: CnSponsorAmount) => void
+  openDialog: (channel: CnSponsorChannel, opener: HTMLElement) => void
 }
 
 const SponsorContext = createContext<SponsorState | null>(null)
@@ -54,17 +31,35 @@ function useSponsor() {
   return state
 }
 
-function qrImage(channel: Channel, amount: Amount) {
-  return qrImages[channel][amount]
+function supporterPassUrlForAmount(amount: CnSponsorAmount, english = false): string {
+  const tier = amount === '100' ? 'obsidian' : amount === '20' || amount === '50' ? 'soda' : 'paper'
+  return `${cnSupporterPassUrl}?tier=${tier}${english ? '&lang=en' : ''}`
 }
 
-function amountHint(amount: Amount, channel: Channel) {
-  if (amount === 'free') return `${channels[channel].label} · 随心支持，金额你决定`
-  const label = amounts.find((option) => option.value === amount)?.label
-  return `${channels[channel].label} · ${label}`
+const englishAmountLabels: Record<CnSponsorAmount, string> = {
+  free: 'Any amount',
+  '5': '¥5',
+  '10': '¥10',
+  '20': '¥20',
+  '50': '¥50',
+  '100': '¥100',
 }
 
-function QrImage({ channel, amount }: { channel: Channel; amount: Amount }) {
+const paymentLabel = (channel: CnSponsorChannel, english: boolean) =>
+  english ? (channel === 'alipay' ? 'Alipay' : 'WeChat Pay') : cnSponsorChannels[channel].label
+
+function qrImage(channel: CnSponsorChannel, amount: CnSponsorAmount) {
+  return cnSponsorQrImages[channel][amount]
+}
+
+function amountHint(amount: CnSponsorAmount, channel: CnSponsorChannel, english: boolean) {
+  if (english) return `${paymentLabel(channel, true)} · ${englishAmountLabels[amount]}`
+  if (amount === 'free') return `${cnSponsorChannels[channel].label} · 随心支持，金额你决定`
+  const label = cnSponsorAmounts.find((option) => option.value === amount)?.label
+  return `${cnSponsorChannels[channel].label} · ${label}`
+}
+
+function QrImage({ channel, amount }: { channel: CnSponsorChannel; amount: CnSponsorAmount }) {
   return (
     <span className="sponsor-qr" aria-hidden="true">
       <img
@@ -80,13 +75,14 @@ function QrImage({ channel, amount }: { channel: Channel; amount: Amount }) {
 
 function Amounts({ compact = false }: { compact?: boolean }) {
   const { amount, setAmount } = useSponsor()
+  const { locale, t } = useI18n()
   return (
     <div
       className={`sponsor-amounts ${compact ? 'is-compact' : ''}`}
       role="group"
-      aria-label="收款金额"
+      aria-label={t('sponsor.dialog.amountAria')}
     >
-      {amounts.map((option) => (
+      {cnSponsorAmounts.map((option) => (
         <button
           key={option.value}
           type="button"
@@ -94,41 +90,67 @@ function Amounts({ compact = false }: { compact?: boolean }) {
           aria-pressed={amount === option.value}
           onClick={() => setAmount(option.value)}
         >
-          {compact && option.value !== 'free' ? `¥${option.value}` : option.label}
+          {compact && option.value !== 'free'
+            ? `¥${option.value}`
+            : locale === 'en'
+              ? englishAmountLabels[option.value]
+              : option.label}
         </button>
       ))}
     </div>
   )
 }
 
-export function SponsorProvider({ children }: { children: ReactNode }) {
-  const [channel, setChannel] = useState<Channel>('alipay')
-  const [amount, updateAmount] = useState<Amount>('free')
+export function SponsorProvider({
+  children,
+  globalPatreonUrl,
+}: {
+  children: ReactNode
+  globalPatreonUrl?: string | null
+}) {
+  const { locale, t } = useI18n()
+  const [channel, setChannel] = useState<CnSponsorChannel>('alipay')
+  const [amount, updateAmount] = useState<CnSponsorAmount>('free')
   const [expanded, setExpanded] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLElement>(null)
+  const globalConfig = resolveGlobalSponsorConfig(globalPatreonUrl)
 
   useEffect(() => {
     if (expanded && !dialog.current?.open) dialog.current?.showModal()
   }, [expanded])
 
-  const openDialog = (nextChannel: Channel, trigger: HTMLElement) => {
+  const openDialog = (nextChannel: CnSponsorChannel, trigger: HTMLElement) => {
     opener.current = trigger
     setChannel(nextChannel)
     setExpanded(true)
   }
 
-  const setAmount = (nextAmount: Amount) => {
+  const setAmount = (nextAmount: CnSponsorAmount) => {
     updateAmount(nextAmount)
   }
 
+  const english = locale === 'en'
+  const dialogTitle = english ? t('sponsor.dialog.titleCnFallback') : t('sponsor.dialog.title')
+  const passUrl = supporterPassUrlForAmount(amount, english)
+
   return (
-    <SponsorContext.Provider value={{ channel, amount, setChannel, setAmount, openDialog }}>
+    <SponsorContext.Provider
+      value={{
+        channel,
+        amount,
+        patreonUrl: globalConfig.patreonUrl,
+        globalTiers: globalConfig.tiers,
+        setChannel,
+        setAmount,
+        openDialog,
+      }}
+    >
       {children}
       <dialog
         className="sponsor-dialog"
         ref={dialog}
-        aria-label="支持 Soda Terminal"
+        aria-label={dialogTitle}
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current?.close()
         }}
@@ -138,13 +160,17 @@ export function SponsorProvider({ children }: { children: ReactNode }) {
         }}
       >
         <header>
-          <strong>支持 Soda Terminal</strong>
-          <button type="button" aria-label="关闭收款码" onClick={() => dialog.current?.close()}>
+          <strong>{dialogTitle}</strong>
+          <button
+            type="button"
+            aria-label={t('sponsor.dialog.closeAria')}
+            onClick={() => dialog.current?.close()}
+          >
             <X size={20} aria-hidden="true" />
           </button>
         </header>
-        <div className="sponsor-dialog__channel" aria-label="收款渠道">
-          {(Object.keys(channels) as Channel[]).map((option) => (
+        <div className="sponsor-dialog__channel" aria-label={t('sponsor.dialog.channelAria')}>
+          {(Object.keys(cnSponsorChannels) as CnSponsorChannel[]).map((option) => (
             <button
               key={option}
               type="button"
@@ -152,48 +178,149 @@ export function SponsorProvider({ children }: { children: ReactNode }) {
               aria-pressed={channel === option}
               onClick={() => setChannel(option)}
             >
-              {channels[option].label}
+              {paymentLabel(option, english)}
             </button>
           ))}
         </div>
         <Amounts compact />
         <QrImage channel={channel} amount={amount} />
-        <p role="status">{amountHint(amount, channel)}</p>
-        <small>自愿应援 · 所有功能免费</small>
+        <p role="status">{amountHint(amount, channel, english)}</p>
+        <small>{t('sponsor.dialog.note')}</small>
+        <div className="sponsor-dialog__keepsake">
+          <a
+            className="sponsor-dialog__pass-open"
+            href={passUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Sparkles size={13} aria-hidden="true" />
+            <span>{t('sponsor.dialog.passCta')}</span>
+          </a>
+          <a
+            className="sponsor-dialog__pass-download"
+            href={`${passUrl}#btn-save-sealed`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Download size={12} aria-hidden="true" />
+            <span>{t('sponsor.dialog.passDownload')}</span>
+          </a>
+        </div>
       </dialog>
     </SponsorContext.Provider>
   )
 }
 
 export function SponsorSupport() {
-  const { amount, openDialog } = useSponsor()
+  const { locale, t } = useI18n()
+  const { amount, patreonUrl, globalTiers, openDialog } = useSponsor()
+
+  if (locale === 'en') {
+    return (
+      <section
+        className="sponsor-support sponsor-support--home sponsor-support--global"
+        aria-label={t('sponsor.region.homeAria')}
+      >
+        <div className="sponsor-support__heading">
+          <strong>{t('sponsor.global.title')}</strong>
+          <span>{t('sponsor.global.subtitle')}</span>
+        </div>
+        <div className="sponsor-global__body">
+          <ul className="sponsor-global__tiers" aria-label={t('sponsor.dialog.amountAria')}>
+            {globalTiers.map((tier) => (
+              <li key={tier.id}>
+                <b>{tier.price}</b>
+                <span>{tier.label}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="sponsor-global__actions">
+            {patreonUrl ? (
+              <a
+                className="sponsor-global__cta"
+                href={patreonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Heart size={14} aria-hidden="true" />
+                <span>{t('sponsor.global.ctaPatreon')}</span>
+                <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            ) : (
+              <span className="sponsor-global__status" role="status">
+                {t('sponsor.global.comingSoonBadge')}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="sponsor-global__footer">
+          {!patreonUrl ? <p>{t('sponsor.global.comingSoonHint')}</p> : <span />}
+          <button
+            type="button"
+            className="sponsor-cross-link"
+            onClick={(event) => openDialog('alipay', event.currentTarget)}
+          >
+            {t('sponsor.global.cnFallbackLink')}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   return (
-    <section className="sponsor-support sponsor-support--home" aria-label="自愿支持">
+    <section
+      className="sponsor-support sponsor-support--home"
+      aria-label={t('sponsor.region.homeAria')}
+    >
       <div className="sponsor-support__heading">
-        <strong>支持 Soda 持续维护</strong>
-        <span>自愿应援 · 所有功能免费</span>
+        <strong>{t('sponsor.home.title')}</strong>
+        <span>{t('sponsor.home.subtitle')}</span>
       </div>
       <div className="sponsor-support__body">
         <div className="sponsor-support__amounts">
           <Amounts />
           <p role="status">
             {amount === 'free'
-              ? '随心支持 · 金额你决定'
-              : `${amounts.find((option) => option.value === amount)?.label} · 支付宝或微信都能用`}
+              ? t('sponsor.home.freeHint')
+              : t('sponsor.home.fixedHint', {
+                  label: cnSponsorAmounts.find((option) => option.value === amount)?.label ?? '',
+                })}
           </p>
+          <div className="sponsor-cross-links">
+            <a
+              className="sponsor-cross-link sponsor-cross-link--inline"
+              href={supporterPassUrlForAmount(amount)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Sparkles size={11} aria-hidden="true" />
+              <span>{t('sponsor.home.passLink')}</span>
+            </a>
+            {patreonUrl ? (
+              <a
+                className="sponsor-cross-link sponsor-cross-link--inline"
+                href={patreonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{t('sponsor.home.overseasLink')}</span>
+                <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
         </div>
-        <div className="sponsor-support__cards" aria-label="收款渠道">
-          {(Object.keys(channels) as Channel[]).map((channel) => (
+        <div className="sponsor-support__cards" aria-label={t('sponsor.dialog.channelAria')}>
+          {(Object.keys(cnSponsorChannels) as CnSponsorChannel[]).map((channel) => (
             <button
               className="sponsor-support__card"
               key={channel}
               type="button"
               onClick={(event) => openDialog(channel, event.currentTarget)}
-              aria-label={`放大${channels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
+              aria-label={`放大${cnSponsorChannels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
             >
               <QrImage channel={channel} amount={amount} />
               <span>
-                {channels[channel].label}
+                {cnSponsorChannels[channel].label}
                 {amount !== 'free' ? ` ¥${amount}` : ''}
               </span>
             </button>
@@ -205,11 +332,54 @@ export function SponsorSupport() {
 }
 
 export function SponsorRail() {
-  const { channel, setChannel, amount, openDialog } = useSponsor()
+  const { locale, t } = useI18n()
+  const { channel, setChannel, amount, patreonUrl, openDialog } = useSponsor()
+
+  if (locale === 'en') {
+    return (
+      <section
+        className="sponsor-rail sponsor-rail--global"
+        aria-label={t('sponsor.region.railAria')}
+      >
+        <div className="sponsor-rail__global-head">
+          <strong>{t('sponsor.rail.title')}</strong>
+          <small>{t('sponsor.rail.subtitle')}</small>
+        </div>
+        {patreonUrl ? (
+          <a
+            className="sponsor-rail__patreon"
+            href={patreonUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Heart size={13} aria-hidden="true" />
+            <span>{t('sponsor.global.ctaPatreonShort')}</span>
+            <ExternalLink size={12} aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="sponsor-rail__soon" role="status">
+            {t('sponsor.global.comingSoonBadge')}
+          </span>
+        )}
+        <button
+          type="button"
+          className="sponsor-cross-link"
+          onClick={(event) => openDialog('alipay', event.currentTarget)}
+        >
+          {t('sponsor.global.cnFallbackShort')}
+        </button>
+      </section>
+    )
+  }
+
   return (
-    <section className="sponsor-rail" aria-label="支持 Soda">
-      <div className="sponsor-rail__channels" role="group" aria-label="收款渠道">
-        {(Object.keys(channels) as Channel[]).map((option) => (
+    <section className="sponsor-rail" aria-label={t('sponsor.region.railAria')}>
+      <div
+        className="sponsor-rail__channels"
+        role="group"
+        aria-label={t('sponsor.dialog.channelAria')}
+      >
+        {(Object.keys(cnSponsorChannels) as CnSponsorChannel[]).map((option) => (
           <button
             key={option}
             type="button"
@@ -217,7 +387,7 @@ export function SponsorRail() {
             aria-pressed={channel === option}
             onClick={() => setChannel(option)}
           >
-            {channels[option].label}
+            {cnSponsorChannels[option].label}
           </button>
         ))}
       </div>
@@ -225,11 +395,12 @@ export function SponsorRail() {
         className="sponsor-rail__qr"
         type="button"
         onClick={(event) => openDialog(channel, event.currentTarget)}
-        aria-label={`放大${channels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
+        aria-label={`放大${cnSponsorChannels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
       >
         <QrImage channel={channel} amount={amount} />
         <small>
-          {amount === 'free' ? '随心支持' : `${channels[channel].label} ¥${amount}`} · 点击放大
+          {amount === 'free' ? '随心支持' : `${cnSponsorChannels[channel].label} ¥${amount}`} ·
+          点击放大
         </small>
       </button>
     </section>

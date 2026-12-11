@@ -3,7 +3,7 @@ import {
   bangbooCatalog,
   formatDevelopmentEntityText,
   getAgentSpecialtyLabel,
-} from '../application/publicRosterNames'
+} from '../i18n/localizedRosterNames'
 import wEngineCatalog from '../assault/data/wEngineCatalog.3.0.json'
 import { currentAssetProjection } from '../gameDataPacks/currentAssetProjection'
 import { getCurrentDriveDiscRecommendation } from '../gameDataPacks/currentDriveDiscRecommendationCatalog'

@@ -2,6 +2,8 @@ import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirections'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { playerConditionLines } from '../application/playerDecisionPresentation'
+import { playerFacingAgentLabel } from '../application/playerFacingLabels'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
 import {
@@ -9,6 +11,8 @@ import {
   selectedTeamPlayId,
   type TeamRotationSummarySource,
 } from './teamRotationSummaryPresentation'
+import { useI18n } from '../i18n'
+import { reviewedSunbringerRotationEnglish } from './reviewedSunbringerRotationEnglish'
 
 function isGenericPotentialCycleClause(clause: string) {
   const compact = clause.replace(/\s+/gu, '')
@@ -92,29 +96,58 @@ export function TeamLoadoutDecisionSummary({
   rotationSummaries?: TeamRotationSummarySource
   mainstayReplacement?: boolean
 }) {
+  const { locale, t } = useI18n()
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
   const playId = selectedTeamPlayId(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
+  const englishRotation =
+    locale === 'en' && rotation ? reviewedSunbringerRotationEnglish[rotation.playId] : undefined
+  const rotationText =
+    englishRotation && englishRotation.axisSha256 === rotation?.evidence?.axisSha256
+      ? englishRotation
+      : rotation
+  const recommended = preparedTeamDeployment(item.agentIds, playId)
   const direction = getReviewedTeamOperationDirection(
     item.agentIds,
     playId,
     currentVersionProjection.gameVersion,
   )
+
+  const stepOpening = t('teams.summary.stepOpening')
+  const stepHandoff = t('teams.summary.stepHandoff')
+  const stepBurst = t('teams.summary.stepBurst')
+  const stepLoop = t('teams.summary.stepLoop')
+  const inferredOpener =
+    !rotation && !direction?.descriptions.length ? recommended?.openerAgentId : null
   const steps = uniqueOperationSteps(
-    rotation
+    rotationText
       ? [
-          { label: '开场', text: rotation.opening },
-          { label: '交接', text: rotation.handoff ?? '' },
-          { label: '爆发', text: rotation.burst },
-          { label: '循环', text: rotation.loop },
+          { label: stepOpening, text: rotationText.opening },
+          { label: stepHandoff, text: rotationText.handoff ?? '' },
+          { label: stepBurst, text: rotationText.burst },
+          { label: stepLoop, text: rotationText.loop },
         ]
-      : (direction?.descriptions ?? []).map((text) => ({ text })),
+      : inferredOpener
+        ? [
+            {
+              label: t('teams.summary.inferredOpening'),
+              text: t('teams.summary.inferredStart', {
+                agent: playerFacingAgentLabel(inferredOpener),
+              }),
+            },
+          ]
+        : (direction?.descriptions ?? []).map((text) => ({ text })),
   )
-  const sourceLinks = rotation ? (rotation.reference?.sources ?? []) : (direction?.sources ?? [])
+  const sourceLinks = rotation
+    ? [
+        ...(rotation.reference?.sources ?? []),
+        ...(rotation.deployment ? [rotation.deployment.source] : []),
+      ]
+    : (direction?.sources ?? [])
   const actionKeys = steps.map(({ text }) => contentKey(text))
   const conditionLines = playerConditionLines(
     visibleConditions(
-      [...(rotation?.condition ? [rotation.condition] : []), ...conditions],
+      [...(rotationText?.condition ? [rotationText.condition] : []), ...conditions],
       actionKeys,
     ),
   )
@@ -138,14 +171,18 @@ export function TeamLoadoutDecisionSummary({
   const distinctReason = roles
     .reduce((text, role) => text.replace(role.purpose, ''), reason)
     .replace(/[。；;，、\s]/gu, '')
+  const stepGap = locale === 'en' ? ' ' : '\u3000'
   return (
-    <section className="f5v-box-team-decision-summary" aria-label="所选搭配建议与条件">
+    <section className="f5v-box-team-decision-summary" aria-label={t('teams.summary.aria')}>
       {distinctReason && reason !== '先查看这队的配装与使用条件。' ? (
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
       {allSteps.length || conditionLines.length ? (
-        <section className="f5v-box-team-rotation-summary" aria-label="打法要点">
-          <h3>打法要点</h3>
+        <section
+          className="f5v-box-team-rotation-summary"
+          aria-label={t('teams.summary.rotationHeading')}
+        >
+          <h3>{t('teams.summary.rotationHeading')}</h3>
           {conditionLines.length ? (
             <ul>
               {conditionLines.map(({ source, text }) => (
@@ -158,7 +195,7 @@ export function TeamLoadoutDecisionSummary({
               {label && (
                 <strong>
                   {label}
-                  {'\u3000'}
+                  {stepGap}
                 </strong>
               )}
               {text}

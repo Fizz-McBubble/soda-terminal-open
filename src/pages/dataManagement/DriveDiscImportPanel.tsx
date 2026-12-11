@@ -1,6 +1,8 @@
 import { ShieldAlert, Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { DriveDiscImportPreflight } from '../../domain/discImport'
+import { zodDriveDiscAdapterId } from '../../domain/zodImportAdapter'
+import { useI18n } from '../../i18n'
 
 export function DriveDiscImportPanel({
   discImportPreflight,
@@ -15,21 +17,26 @@ export function DriveDiscImportPanel({
   onInspectFile: (file: File | undefined) => void
   onConfirmDiscImport: () => void
 }) {
+  const { t } = useI18n()
+  const isZodSource = discImportPreflight?.sourceAdapter === zodDriveDiscAdapterId
   return (
     <article className="panel">
       <div className="panel__header">
         <div>
-          <span className="eyebrow">导入</span>
-          <h2>导入驱动盘仓库</h2>
+          <span className="eyebrow">{t('import.discs.eyebrow')}</span>
+          <h2>{t('import.discs.title')}</h2>
         </div>
       </div>
       <p>
-        支持 Soda Terminal 标准导入 JSON 和 ZZZ-Scanner 风格
-        <code>scan_data.json</code>。导入前只做预检，不会立即写入仓库。
+        {t('import.discs.descPrefix')}
+        <code>ZOD</code>
+        {t('import.discs.descMiddle')}
+        <code>scan_data.json</code>
+        {t('import.discs.descSuffix')}
       </p>
       <label className="file-picker">
         <Upload size={20} />
-        <span>选择驱动盘 JSON</span>
+        <span>{t('import.discs.selectButton')}</span>
         <input
           accept="application/json,.json"
           type="file"
@@ -46,42 +53,46 @@ export function DriveDiscImportPanel({
         >
           <h3>
             {discImportResult
-              ? '导入完成'
+              ? t('import.discs.statusDone')
               : discImportPreflight.summary.ready > 0
-                ? '预检通过，尚未写入'
-                : '预检未通过'}
+                ? t('import.discs.statusReady')
+                : t('import.discs.statusFailed')}
           </h3>
           <p>
-            来源 {discImportPreflight.sourceAdapter} · 批次 {discImportPreflight.batchId}
+            {t('import.discs.meta', {
+              adapter: discImportPreflight.sourceAdapter,
+              batchId: discImportPreflight.batchId,
+            })}
           </p>
+          {isZodSource ? <p className="muted-note">{t('import.discs.zodNotice')}</p> : null}
           {!discImportResult && discImportPreflight.summary.failed > 0 && (
-            <p className="muted-note">预检阶段不会写入仓库；当前失败不会改变原仓库。</p>
+            <p className="muted-note">{t('import.discs.failedNote')}</p>
           )}
           <dl className="count-comparison">
             <div>
-              <dt>项目</dt>
-              <dd>数量</dd>
+              <dt>{t('import.discs.colItem')}</dt>
+              <dd>{t('import.discs.colCount')}</dd>
             </div>
             <div>
-              <dt>总数</dt>
+              <dt>{t('import.discs.countTotal')}</dt>
               <dd>{discImportPreflight.summary.total}</dd>
             </div>
             <div>
-              <dt>可导入</dt>
+              <dt>{t('import.discs.countReady')}</dt>
               <dd>{discImportPreflight.summary.ready}</dd>
             </div>
             <div>
-              <dt>重复跳过</dt>
+              <dt>{t('import.discs.countSkipped')}</dt>
               <dd>{discImportPreflight.summary.skipped}</dd>
             </div>
             <div>
-              <dt>失败</dt>
+              <dt>{t('import.discs.countFailed')}</dt>
               <dd>{discImportPreflight.summary.failed}</dd>
             </div>
           </dl>
           <p className="danger-note">
             <ShieldAlert size={17} />
-            去重基于盘面指纹；完全同盘面但实际不同实体的驱动盘可能会被视为重复。
+            {t('import.discs.dedupeNote')}
           </p>
           {discImportPreflight.items.some((item) => item.issues.length > 0) && (
             <ul className="preflight-errors">
@@ -90,7 +101,10 @@ export function DriveDiscImportPanel({
                 .slice(0, 4)
                 .map((item) => (
                   <li key={`${item.index}-${item.status}`}>
-                    第 {item.index + 1} 条：{item.issues[0]?.message}
+                    {t('import.discs.issueItem', {
+                      index: item.index + 1,
+                      message: item.issues[0]?.message ?? '',
+                    })}
                   </li>
                 ))}
             </ul>
@@ -102,7 +116,9 @@ export function DriveDiscImportPanel({
               type="button"
               onClick={onConfirmDiscImport}
             >
-              {importingDiscs ? '正在导入…' : '确认导入可用驱动盘'}
+              {importingDiscs
+                ? t('import.discs.confirmImporting')
+                : t('import.discs.confirmButton')}
             </button>
           )}
           {discImportResult && (
@@ -110,7 +126,7 @@ export function DriveDiscImportPanel({
               className="button button--primary"
               to={`/assets/discs?importBatch=${encodeURIComponent(discImportResult.batchId)}`}
             >
-              去仓库查看本次导入
+              {t('import.discs.viewImported')}
             </Link>
           )}
         </div>

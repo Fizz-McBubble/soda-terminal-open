@@ -10,8 +10,13 @@ import {
   wEngineOptions,
 } from '../application/equipmentParameterSelection'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
-import { getAgentName } from '../application/publicRosterNames'
-import type { TeamDeploymentOrder } from '../decision/teamDeployment'
+import {
+  isTeamDeploymentOrder,
+  type TeamDeploymentOrder,
+} from '../application/publicTeamDeploymentOrder'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
+import { useI18n } from '../i18n'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
 import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { PublicTeamAttributeInspector } from './PublicTeamAttributeInspector'
@@ -35,6 +40,7 @@ export function PublicTeamExecutionPanel({
   onConfirmEquipmentParameters,
   onDeploymentOrderChange,
   deploymentOrder,
+  playId,
   readOnly = false,
   evidence,
 }: {
@@ -46,9 +52,11 @@ export function PublicTeamExecutionPanel({
   onConfirmEquipmentParameters?: (selection: TargetTeamEquipmentParameterSelection) => Promise<void>
   onDeploymentOrderChange?: (order: TeamDeploymentOrder | undefined) => void
   deploymentOrder?: TeamDeploymentOrder
+  playId?: string
   readOnly?: boolean
   evidence?: ReactNode
 }) {
+  const { t } = useI18n()
   const headingId = useId()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [showWholeTeam, setShowWholeTeam] = useState(false)
@@ -73,11 +81,8 @@ export function PublicTeamExecutionPanel({
     warehouse.roster,
   )
   const expectedDiscCount = 18
-  const completion = teamDiscCompletion(
-    targetTeamFit?.memberIds ?? view.members.map((member) => member.agentId),
-    view.members,
-    warehouse.discs,
-  )
+  const memberIds = targetTeamFit?.memberIds ?? view.members.map((member) => member.agentId)
+  const completion = teamDiscCompletion(memberIds, view.members, warehouse.discs)
   const actualDiscCount = completion.matchedSlots
   const selection = targetTeamFit
     ? equipmentParameterSelection({
@@ -88,10 +93,14 @@ export function PublicTeamExecutionPanel({
     : null
   const bangbooOptions = targetTeamFit?.equipmentRecommendations.bangboo.options ?? []
   const selectedBangboo = bangbooOptions.find((option) => option.bangbooId === selection?.bangbooId)
+  const fittedOrder = targetTeamFit?.targetExecution.deploymentOrder
+  const explicitOrder = isTeamDeploymentOrder(deploymentOrder, memberIds)
+    ? deploymentOrder
+    : isTeamDeploymentOrder(fittedOrder, memberIds)
+      ? fittedOrder
+      : undefined
   const currentOrder =
-    deploymentOrder ??
-    targetTeamFit?.targetExecution.deploymentOrder ??
-    view.members.map((member) => member.agentId)
+    explicitOrder ?? preparedTeamDeployment(memberIds, playId)?.order ?? memberIds
   const orderedMembers = [
     ...new Set(currentOrder),
     ...view.members.map((member) => member.agentId),
@@ -213,10 +222,12 @@ export function PublicTeamExecutionPanel({
                 )
               })}
             </div>
-            <div className="team-execution__deployment" aria-label="队伍站位">
-              <span>当前站位 · {orderedNames.join(' → ')}</span>
+            <div className="team-execution__deployment" aria-label={t('teamDeploy.aria')}>
+              <span>
+                {t('teamDeploy.current')} · {orderedNames.join(' → ')}
+              </span>
               {onDeploymentOrderChange && !readOnly && currentOrder.length === 3 ? (
-                <div role="group" aria-label="调整站位">
+                <div role="group" aria-label={t('teamDeploy.controlsAria')}>
                   <button
                     type="button"
                     disabled={pending}
@@ -224,7 +235,7 @@ export function PublicTeamExecutionPanel({
                       onDeploymentOrderChange([currentOrder[1], currentOrder[2], currentOrder[0]])
                     }
                   >
-                    轮换首发
+                    {t('teamDeploy.rotateLead')}
                   </button>
                   <button
                     type="button"
@@ -233,7 +244,7 @@ export function PublicTeamExecutionPanel({
                       onDeploymentOrderChange([currentOrder[0], currentOrder[2], currentOrder[1]])
                     }
                   >
-                    交换2、3号位
+                    {t('teamDeploy.swap23')}
                   </button>
                 </div>
               ) : null}

@@ -1,5 +1,6 @@
 import type { DataCenterFileRecognition } from '../../accounts/dataCenter'
 import type { AccountBackup } from '../../accounts/backup'
+import type { AppLocale } from '../../i18n'
 
 export const lastFullBackupPreference = 'data-center-last-full-backup-v1'
 
@@ -116,16 +117,37 @@ export function recognitionPhase(recognition: DataCenterFileRecognition): FilePh
   return 'ready'
 }
 
-export function primaryActionLabel(recognition: DataCenterFileRecognition) {
+export function primaryActionLabel(
+  recognition: DataCenterFileRecognition,
+  locale: AppLocale = 'zh-CN',
+) {
+  const isEn = locale === 'en'
   if (recognition.kind === 'scan_staging' && recognition.counts.confirm > 0)
-    return `确认 ${recognition.counts.confirm} 条问题`
-  if (recognition.kind === 'scan_data') return `导入 ${recognition.counts.add} 张驱动盘`
-  if (recognition.kind === 'scan_staging') return `导入 ${recognition.counts.add} 张驱动盘`
+    return isEn
+      ? `Review ${recognition.counts.confirm} items`
+      : `确认 ${recognition.counts.confirm} 条问题`
+  if (recognition.kind === 'scan_data') {
+    if (recognition.zodRoster?.hasRosterData) {
+      const agents = recognition.zodRoster.agents.length
+      const engines = recognition.zodRoster.wEngines.length
+      const discs = recognition.counts.add
+      return isEn
+        ? `Import ZOD (${agents} Agents · ${engines} W-Engines · ${discs} Discs)`
+        : `导入 ZOD（${agents} 代理人 · ${engines} 音擎 · ${discs} 驱动盘）`
+    }
+    return isEn
+      ? `Import ${recognition.counts.add} Drive Discs`
+      : `导入 ${recognition.counts.add} 张驱动盘`
+  }
+  if (recognition.kind === 'scan_staging')
+    return isEn
+      ? `Import ${recognition.counts.add} Drive Discs`
+      : `导入 ${recognition.counts.add} 张驱动盘`
   if (
     recognition.kind === 'account_backup' ||
     recognition.kind === 'vault_backup' ||
     recognition.kind === 'legacy_backup'
   )
-    return '确认以备份完整替换本地数据'
-  return '重新选择文件'
+    return isEn ? 'Confirm full backup replacement' : '确认以备份完整替换本地数据'
+  return isEn ? 'Select another file' : '重新选择文件'
 }

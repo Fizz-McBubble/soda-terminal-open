@@ -173,6 +173,13 @@
   -webkit-line-clamp: 2;
 }
 
+html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  font-size: 0.72rem;
+}
+
 .r6-golden .icon-stack > .visual-asset-fallback::before,
 .r6-golden .icon-stack > .visual-asset-fallback::after {
   display: none;

@@ -6,6 +6,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewModel'
 import { TeamBangbooSuggestions } from './TeamBangbooSuggestions'
 import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
+import { selectedTeamPlayId } from './teamRotationSummaryPresentation'
 import { GraduationCompletionLabel } from './savedTeamGraduationPresentation'
 import { TeamLoadoutEntityPortraits } from './TeamLoadoutEntityPortraits'
 import { TeamLoadoutRowContent } from './TeamLoadoutRowContent'
@@ -22,6 +23,13 @@ import {
   presentTeamDecision,
   presentTeamPreparationError,
 } from './teamLoadoutVisibleDecisionText'
+import { useI18n } from '../i18n'
+import {
+  localizedTeamFamilyTitle,
+  localizedTeamItemTitle,
+  localizedTeamPrimaryLabel,
+  localizedTeamStateLabel,
+} from './teamLoadoutI18n'
 
 export {
   TeamSavedPlanList,
@@ -52,18 +60,25 @@ export function TeamRow({
   recommendationOrdinal?: number
   showRecommendationOrdinal?: boolean
 }) {
+  const { locale, t } = useI18n()
   const primary =
     family.variants.find((variant) => variant.id === activeVariantId) ?? family.variants[0]!
+  const title = localizedTeamFamilyTitle(family, primary)
   const stateLabel =
     primary === family.variants[0]
-      ? family.stateLabel
+      ? localizedTeamStateLabel(family.stateLabel)
       : family.variants.length > 1
-        ? `${primary.stateLabel} · ${family.variants.length} 种搭配`
-        : primary.stateLabel
+        ? t('teams.row.variantsCount', {
+            state: localizedTeamStateLabel(primary.stateLabel),
+            count: family.variants.length,
+          })
+        : localizedTeamStateLabel(primary.stateLabel)
   const reason = presentationReason(family)
   const systemLabel = [
     teamOutputSystemLabel(primary),
-    showRecommendationOrdinal && recommendationOrdinal ? `第 ${recommendationOrdinal} 队` : null,
+    showRecommendationOrdinal && recommendationOrdinal
+      ? t('teams.row.ordinal', { ordinal: recommendationOrdinal })
+      : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -72,7 +87,7 @@ export function TeamRow({
       className={`f5v-box-team-row${selected ? ' is-selected' : ''}`}
       type="button"
       aria-pressed={selected}
-      aria-label={[family.title, stateLabel, reason].filter(Boolean).join('，')}
+      aria-label={[title, stateLabel, reason].filter(Boolean).join(locale === 'en' ? ', ' : '，')}
       onPointerEnter={() => preloadTeamLoadoutFamilyVisuals(family)}
       onFocus={() => preloadTeamLoadoutFamilyVisuals(family)}
       onClick={() => {
@@ -82,7 +97,7 @@ export function TeamRow({
     >
       <TeamLoadoutRowContent
         item={primary}
-        title={family.title}
+        title={title}
         rating={
           <small className="f5v-box-team-reference" title={ratingTitle(primary)}>
             {familyRatingLabel(family, primary)}
@@ -118,13 +133,19 @@ export function TeamDecisionCard({
   recommendationOrdinal?: number
   showRecommendationOrdinal?: boolean
 }) {
+  const { locale, t } = useI18n()
   const primary =
     family.variants.find((variant) => variant.id === activeVariantId) ?? family.variants[0]!
+  const title = localizedTeamFamilyTitle(family, primary)
   const reason = presentationReason(family)
-  const stateLabel = primary === family.variants[0] ? family.stateLabel : primary.stateLabel
+  const stateLabel = localizedTeamStateLabel(
+    primary === family.variants[0] ? family.stateLabel : primary.stateLabel,
+  )
   const systemLabel = [
     teamOutputSystemLabel(primary),
-    showRecommendationOrdinal && recommendationOrdinal ? `第 ${recommendationOrdinal} 队` : null,
+    showRecommendationOrdinal && recommendationOrdinal
+      ? t('teams.row.ordinal', { ordinal: recommendationOrdinal })
+      : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -133,7 +154,7 @@ export function TeamDecisionCard({
       className={`f5v-box-team-decision-card${selected ? ' is-selected' : ''}`}
       type="button"
       aria-pressed={selected}
-      aria-label={[family.title, stateLabel, reason].filter(Boolean).join('，')}
+      aria-label={[title, stateLabel, reason].filter(Boolean).join(locale === 'en' ? ', ' : '，')}
       onPointerEnter={() => preloadTeamLoadoutFamilyVisuals(family)}
       onFocus={() => preloadTeamLoadoutFamilyVisuals(family)}
       onClick={() => {
@@ -144,7 +165,7 @@ export function TeamDecisionCard({
       <TeamLoadoutEntityPortraits item={primary} />
       <span className="f5v-box-team-decision-card__copy">
         <span className="f5v-box-team-card__title-line">
-          <strong>{family.title}</strong>
+          <strong>{title}</strong>
           <small className="f5v-box-team-reference" title={ratingTitle(primary)}>
             {familyRatingLabel(family, primary)}
           </small>
@@ -188,8 +209,11 @@ export const TeamPreview = memo(function TeamPreview({
   analysisStale?: boolean
   bangbooStarsById?: Readonly<Record<string, 1 | 2 | 3 | 4 | 5>>
 }) {
+  const { t } = useI18n()
   const variants = family.variants
   const item = variants.find((variant) => variant.id === activeVariantId) ?? variants[0]!
+  const familyDisplayTitle = localizedTeamFamilyTitle(family, item)
+  const itemDisplayTitle = localizedTeamItemTitle(item)
   const [localBangboos, setLocalBangboos] = useState<Record<string, string>>({})
   const options = item.bangbooSuggestions ?? emptyBangbooSuggestions
   const hasSchemeParameters = item.kind === 'saved' || item.executionStatus != null
@@ -245,6 +269,7 @@ export const TeamPreview = memo(function TeamPreview({
     item.agentIds,
     (id) => id,
     item.deploymentOrder,
+    selectedTeamPlayId(item),
   ).slice(0, 3)
 
   const variantMotionRef = useRef<HTMLDivElement>(null)
@@ -272,7 +297,7 @@ export const TeamPreview = memo(function TeamPreview({
             type="button"
             onClick={onReturnToList}
           >
-            返回队伍列表
+            {t('teams.preview.returnList')}
           </button>
         ) : null}
         <header>
@@ -281,20 +306,28 @@ export const TeamPreview = memo(function TeamPreview({
               {ratingLabel(item)}
             </span>
             <h2 id="f5v-box-team-preview-title" tabIndex={-1}>
-              {item.kind === 'saved' ? family.title : item.title}
+              {item.kind === 'saved' ? familyDisplayTitle : itemDisplayTitle}
             </h2>
-            <span className={`f5v-box-team-state is-${item.kind}`}>{item.stateLabel}</span>
+            <span className={`f5v-box-team-state is-${item.kind}`}>
+              {localizedTeamStateLabel(item.stateLabel)}
+            </span>
             <span className="f5v-box-team-preview__system">
-              体系：{teamOutputSystemLabel(item)}
-              {recommendationOrdinal ? ` · 第 ${recommendationOrdinal} 队` : null}
+              {t('teams.preview.systemPrefix', { system: teamOutputSystemLabel(item) })}
+              {recommendationOrdinal
+                ? ` · ${t('teams.row.ordinal', { ordinal: recommendationOrdinal })}`
+                : null}
             </span>
           </div>
           {ratingNote ? <p className="f5v-box-team-preview__rating-note">{ratingNote}</p> : null}
-          {(item.kind !== 'saved' && family.title !== item.title) || item.favoriteLabel ? (
+          {(item.kind !== 'saved' && familyDisplayTitle !== itemDisplayTitle) ||
+          item.favoriteLabel ? (
             <div className="f5v-box-team-preview__context">
-              {item.kind !== 'saved' && family.title !== item.title ? (
+              {item.kind !== 'saved' && familyDisplayTitle !== itemDisplayTitle ? (
                 <span className="f5v-box-team-family-context">
-                  {family.title} · {variants.length} 种搭配
+                  {t('teams.preview.familyContext', {
+                    title: familyDisplayTitle,
+                    count: variants.length,
+                  })}
                 </span>
               ) : null}
               {item.favoriteLabel ? (
@@ -311,7 +344,7 @@ export const TeamPreview = memo(function TeamPreview({
             <GraduationCompletionLabel completion={item.graduationCompletion} />
           ) : null}
         </header>
-        <nav className="f5v-box-team-preview__actions" aria-label="所选队伍操作">
+        <nav className="f5v-box-team-preview__actions" aria-label={t('teams.preview.actionsAria')}>
           {preparationError?.itemId === item.id ? (
             <p className="f5v-box-team-preview__prepare-error" role="alert">
               {presentTeamPreparationError(preparationError.message, item.kind === 'saved')}
@@ -337,13 +370,13 @@ export const TeamPreview = memo(function TeamPreview({
             ) : null}
             {preparingItemId === item.id
               ? item.kind === 'saved'
-                ? '正在打开保存方案…'
-                : '正在搭配装备…'
+                ? t('teams.preview.openingSaved')
+                : t('teams.preview.buildingGear')
               : preparationError?.itemId === item.id
                 ? item.kind === 'saved'
-                  ? '重试打开方案'
-                  : '重试配装'
-                : item.primaryLabel}
+                  ? t('teams.preview.retrySaved')
+                  : t('teams.preview.retryGear')
+                : localizedTeamPrimaryLabel(item.primaryLabel)}
             {preparingItemId !== item.id && !analysisStale ? (
               <ArrowRight size={17} aria-hidden="true" />
             ) : null}

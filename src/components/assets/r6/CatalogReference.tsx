@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { useI18n } from '../../../i18n'
 import { CatalogReferencePublic } from './CatalogReferencePublic'
 import type { CatalogReferenceProps } from './types'
 
@@ -12,8 +13,11 @@ const ReferencePanel =
       )
 
 export function CatalogReferencePanel(props: CatalogReferenceProps) {
+  const { locale } = useI18n()
   return (
-    <Suspense fallback={<p role="status">正在读取图鉴…</p>}>
+    <Suspense
+      fallback={<p role="status">{locale === 'en' ? 'Loading catalog…' : '正在读取图鉴…'}</p>}
+    >
       <ReferencePanel {...props} />
     </Suspense>
   )

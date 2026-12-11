@@ -1,3 +1,5 @@
+import { useI18n } from '../i18n'
+
 export const TEAM_RECOMMENDATION_PAGE_SIZE = 10
 
 export function TeamLoadoutPagination({
@@ -11,6 +13,7 @@ export function TeamLoadoutPagination({
   pageCount: number
   onPageChange: (page: number) => void
 }) {
+  const { t } = useI18n()
   if (pageCount <= 1) return null
   const currentPage = Math.max(1, Math.min(page, pageCount))
   const changePage = (nextPage: number, source: HTMLButtonElement) => {
@@ -26,24 +29,24 @@ export function TeamLoadoutPagination({
         disabled={currentPage === 1}
         onClick={(event) => changePage(1, event.currentTarget)}
       >
-        首页
+        {t('teams.pagination.first')}
       </button>
       <button
         type="button"
         disabled={currentPage === 1}
         onClick={(event) => changePage(currentPage - 1, event.currentTarget)}
       >
-        上一页
+        {t('teams.pagination.prev')}
       </button>
       <span aria-live="polite">
-        第 {currentPage} / {pageCount} 页
+        {t('teams.pagination.status', { page: currentPage, pages: pageCount })}
       </span>
       <button
         type="button"
         disabled={currentPage === pageCount}
         onClick={(event) => changePage(currentPage + 1, event.currentTarget)}
       >
-        下一页
+        {t('teams.pagination.next')}
       </button>
     </nav>
   )

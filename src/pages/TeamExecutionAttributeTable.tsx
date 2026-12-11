@@ -1,5 +1,6 @@
 import type { TeamExecutionAttributeRow } from './teamExecutionAttributePanel'
 import { getStatKeysForAttributeKeyOrLabel, isRowMatched } from './teamLoadoutAttributeLinkage'
+import { resolveDisplayStatLabel, useI18n } from '../i18n'
 import './team-loadout-team-view-foundation.css'
 
 /** The same values and column semantics serve the summary and its local popover. */
@@ -26,6 +27,7 @@ export function TeamExecutionAttributeTable({
   onSelectRow?: (keyOrLabel: string) => void
   onDeselect?: () => void
 }) {
+  const { locale, t } = useI18n()
   return (
     <div
       className={`team-execution__attribute-table values-only${showAccount ? '' : ' without-account'}`}
@@ -33,7 +35,7 @@ export function TeamExecutionAttributeTable({
       aria-label={label}
     >
       <div className="team-execution__attribute-row is-heading" role="row">
-        <span role="columnheader">属性</span>
+        <span role="columnheader">{t('teamExec.colStat')}</span>
         {showAccount ? <span role="columnheader">{accountLabel}</span> : null}
         <span role="columnheader">{proposedLabel}</span>
       </div>
@@ -43,6 +45,8 @@ export function TeamExecutionAttributeTable({
           selectedKey && (row.key === selectedKey || row.label === selectedKey),
         )
         const rowKey = row.key ?? row.label
+        const rowLabel =
+          locale === 'en' ? resolveDisplayStatLabel(row.label, { locale }) : row.label
         const isInteractive = Boolean(
           onSelectRow && getStatKeysForAttributeKeyOrLabel(rowKey).length,
         )
@@ -73,10 +77,10 @@ export function TeamExecutionAttributeTable({
                     }
                   }}
                 >
-                  {row.label}
+                  {rowLabel}
                 </button>
               ) : (
-                row.label
+                rowLabel
               )}
               {row.targetInline && (
                 <small className="team-execution__attribute-target">参考 {row.targetInline}</small>

@@ -667,6 +667,6 @@ describe('comparison set summary wrapping', () => {
       expect(summary.querySelectorAll('.comparison-set-item')).toHaveLength(2)
       expect(summary.querySelectorAll('.comparison-set-summary')).toHaveLength(1)
     }
-    expect(screen.getByRole('button', { name: '仅无冲突' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: '仅无方案冲突' })).toBeEnabled()
   })
 })

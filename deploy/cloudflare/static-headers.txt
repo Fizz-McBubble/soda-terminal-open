@@ -17,5 +17,11 @@
 /assets/*.webp
   Cache-Control: public, max-age=86400, stale-while-revalidate=86400
 
-/sponsor/*
+/sponsor/*.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/sponsor/soda-terminal-holo-pass.html
+  Cache-Control: no-cache
+
+/sponsor/soda-terminal-holo-pass.js
+  Cache-Control: no-cache

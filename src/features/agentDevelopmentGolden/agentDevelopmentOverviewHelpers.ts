@@ -1,5 +1,6 @@
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { assetAttributeIcons } from '../../application/publicAssetIdentityLabels'
+import { getAppLocale, resolveAttributeLabel, resolveSpecialtyLabel } from '../../i18n'
 import type { AgentSummary } from './types'
 
 const directoryAttributes = new Map(
@@ -22,6 +23,22 @@ export const attributeIcons: Record<string, { id: string; label: string }> = {
   wind: { id: 'attribute-wind', label: '风属性' },
 }
 
+export function getAttributeFilterOptions() {
+  const en = getAppLocale() === 'en'
+  return Object.entries(attributeIcons).map(([value, entry]) => ({
+    value,
+    label: en ? resolveAttributeLabel(value, 'en') : entry.label,
+  }))
+}
+
+export function getSpecialtyFilterOptions() {
+  const en = getAppLocale() === 'en'
+  return Object.entries(specialtyIcons).map(([value, entry]) => ({
+    value,
+    label: en ? resolveSpecialtyLabel(value, 'en') : entry.label,
+  }))
+}
+
 export const specialtyIcons: Record<string, { id: string; label: string }> = {
   armorer: { id: 'specialty-armorer', label: '锋御特性' },
   anomaly: { id: 'specialty-anomaly', label: '异常特性' },
@@ -33,23 +50,30 @@ export const specialtyIcons: Record<string, { id: string; label: string }> = {
 }
 
 export function getDirectoryProgress(agent: AgentSummary) {
+  const en = getAppLocale() === 'en'
   let label = ''
   if (agent.status === '已有方案') {
-    label = '方案已保存'
+    label = en ? 'Plan Saved' : '方案已保存'
   } else if (agent.status === '培养中') {
-    label = '已收藏'
+    label = en ? 'Favorited' : '已收藏'
   }
 
-  let detail = agent.guideNote?.trim()
+  let detail = en ? '' : agent.guideNote?.trim()
   if (!detail) {
     if (agent.status === '已有方案') {
-      detail = '配装已保存，可继续调整。'
+      detail = en ? 'Loadout saved; ready to adjust anytime.' : '配装已保存，可继续调整。'
     } else if (agent.decisionAuthorityState === 'stale') {
-      detail = '账户资料已变化，请重新分析养成建议。'
+      detail = en
+        ? 'Account data changed; reanalyze build recommendations.'
+        : '账户资料已变化，请重新分析养成建议。'
     } else if (agent.decisionAuthorityState === 'unsupported') {
-      detail = '当前还没有包含该代理人的完整三人队伍建议。'
+      detail = en
+        ? 'No full 3-Agent squad recommendation available yet.'
+        : '当前还没有包含该代理人的完整三人队伍建议。'
     } else {
-      detail = '查看技能升级顺序、音擎选择和驱动盘搭配。'
+      detail = en
+        ? 'Inspect skill upgrade order, W-Engine picks, and Drive Disc sets.'
+        : '查看技能升级顺序、音擎选择和驱动盘搭配。'
     }
   }
 

@@ -1,5 +1,6 @@
 import { WarehouseCalculationStatus } from './WarehouseCalculationStatus'
 import type { AccountDecisionWorldContextValue } from '../application/accountDecisionWorldModel'
+import { useI18n } from '../i18n'
 
 export function WarehouseInitialReadState({
   decisionWorld,
@@ -8,13 +9,17 @@ export function WarehouseInitialReadState({
   decisionWorld: AccountDecisionWorldContextValue
   runAnalysis: () => Promise<unknown>
 }) {
+  const { t } = useI18n()
   return (
     <section className="warehouse-loading" role="status" aria-live="polite">
-      <h1>驱动盘分析</h1>
+      <h1>{t('warehouse.title')}</h1>
       <p>
         {decisionWorld.liveInput?.warehouse.accountId
-          ? `已读取 ${decisionWorld.liveInput.warehouse.discs.filter((disc) => disc.rarity === 'S').length} 张 S 级驱动盘，正在核对品质与用途。其他品质记录会保留。`
-          : '正在读取当前账户的驱动盘。'}
+          ? t('warehouse.loading.withAccount', {
+              count: decisionWorld.liveInput.warehouse.discs.filter((disc) => disc.rarity === 'S')
+                .length,
+            })
+          : t('warehouse.loading.readingAccount')}
       </p>
       <WarehouseCalculationStatus
         calculation={decisionWorld.calculation}
@@ -22,13 +27,13 @@ export function WarehouseInitialReadState({
       />
       {decisionWorld.calculationCancelled ? (
         <>
-          <p>分析已取消，可重新分析。</p>
+          <p>{t('warehouse.loading.cancelled')}</p>
           <button
             className="button button--primary"
             type="button"
             onClick={() => void runAnalysis()}
           >
-            重新分析
+            {t('warehouse.header.reanalyze')}
           </button>
         </>
       ) : null}

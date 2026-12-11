@@ -708,6 +708,7 @@ export type AccountBackupPreflight = {
   success: boolean
   backup?: AccountBackup
   errors: string[]
+  playerValidationMessage?: string
   conflicts: string[]
   risks: string[]
   identity?: AccountBackupIdentity

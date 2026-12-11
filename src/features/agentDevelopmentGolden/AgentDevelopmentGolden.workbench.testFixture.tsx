@@ -3,6 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AgentDevelopmentGolden } from './AgentDevelopmentGolden'
+import { compareValueBenchmarkSides } from '../../calculation/valueBenchmarkComparison'
+import { labels, side } from '../../calculation/valueBenchmarkTestFixtures'
 import type { GoldenTop10Data, GoldenWorkbenchData } from './types'
 
 const workbench: GoldenWorkbenchData = {
@@ -100,6 +102,37 @@ const unavailableTop10: GoldenTop10Data = {
   allStats: [],
   statPresentation: 'disc_contribution',
   baselineAvailability: 'unavailable',
+}
+
+export function comparisonBenchmarkFixture(
+  delta: number | null,
+  status: NonNullable<GoldenTop10Data['valueBenchmarks']>[number]['status'] = 'supported',
+): NonNullable<GoldenTop10Data['valueBenchmarks']>[number] {
+  return {
+    ...compareValueBenchmarkSides({
+      baseline: side(),
+      candidate: side(),
+      changedDimensions: [],
+      labels,
+    }),
+    status,
+    planningDpsDelta: delta,
+    planningDpsPercentDelta: delta,
+    totalDamageDelta: delta,
+    candidateDisposition: 'recommendation',
+    comparisonBasis: {
+      baselineLabel: '当前装备',
+      candidateLabel: '候选方案',
+      changedDimensions: ['disc_loadout'],
+      scenario: { baseline: '同场景', candidate: '同场景' },
+      support: {
+        baseline: 'supported',
+        candidate: 'supported',
+        comparison: 'supported',
+      },
+      rankingMethod: 'fixed_event_planning_dps_delta',
+    },
+  }
 }
 
 export {

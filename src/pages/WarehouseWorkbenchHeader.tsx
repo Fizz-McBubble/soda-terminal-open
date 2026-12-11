@@ -6,6 +6,7 @@ import type { WarehouseActionProjection } from '../application/warehouseActionCo
 import { DiscWorkspaceModeSwitch } from '../components/DiscWorkspaceModeSwitch'
 import { WarehouseActionSummary } from './WarehouseDiscControls'
 import type { FilterState } from './warehouseDiscPresentation'
+import { useI18n } from '../i18n'
 
 export function WarehouseWorkbenchHeader({
   discCount,
@@ -34,6 +35,7 @@ export function WarehouseWorkbenchHeader({
   cancelCalculation?: () => void
   runAnalysis: () => void
 }) {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const hasNotice =
     excludedDiscCount > 0 ||
@@ -44,27 +46,29 @@ export function WarehouseWorkbenchHeader({
       <div className="warehouse-workbench__heading">
         <div className="warehouse-workbench__title-copy">
           <div className="warehouse-workbench__title-line">
-            <h1>驱动盘分析</h1>
+            <h1>{t('warehouse.title')}</h1>
             <p>
               {projection?.state === 'current'
-                ? `已分析 ${projection.actions.length} 张驱动盘（S 级）`
+                ? t('warehouse.header.analyzedCount', { count: projection.actions.length })
                 : projection
-                  ? `${discCount} 张 S 级驱动盘`
-                  : `已读取 ${discCount} 张 S 级驱动盘，建议待分析`}
+                  ? t('warehouse.header.staleCount', { count: discCount })
+                  : t('warehouse.header.pendingCount', { count: discCount })}
             </p>
           </div>
           {hasNotice ? (
             <p className="warehouse-workbench__notice">
               {excludedDiscCount > 0 &&
-                `另有 ${excludedDiscCount} 张非 S 级或品质未确认的记录已保留，不纳入分析。`}
+                t('warehouse.header.excludedNotice', { count: excludedDiscCount })}
               {Boolean(projection?.referenceIssues?.savedPlanIds.length) && (
                 <Link to="/loadouts/team">
                   {' '}
-                  {projection?.referenceIssues?.savedPlanIds.length} 份队伍配装待核对
+                  {t('warehouse.header.savedPlansReview', {
+                    count: projection?.referenceIssues?.savedPlanIds.length ?? 0,
+                  })}
                 </Link>
               )}
               {projection?.referenceIssues?.equipmentNeedsReview && (
-                <Link to="/assets/agents"> 核对当前装备</Link>
+                <Link to="/assets/agents"> {t('warehouse.header.equipmentReview')}</Link>
               )}
             </p>
           ) : null}
@@ -88,7 +92,7 @@ export function WarehouseWorkbenchHeader({
           }
         />
         {calculationCancelled && !calculation ? (
-          <span role="status">分析已取消</span>
+          <span role="status">{t('warehouse.header.cancelled')}</span>
         ) : analysisIssue && !calculation ? (
           <span role="alert">{analysisIssue.message}</span>
         ) : null}
@@ -102,7 +106,7 @@ export function WarehouseWorkbenchHeader({
           disabled={Boolean(calculation)}
           onClick={runAnalysis}
         >
-          <RefreshCw size={17} /> 重新分析
+          <RefreshCw size={17} /> {t('warehouse.header.reanalyze')}
         </button>
       </div>
     </header>

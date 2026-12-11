@@ -1,5 +1,3 @@
-import { useId, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import type { WarehouseActionItem } from '../application/warehouseActionProjection'
 import { displayDiscMainValue, discFourPieceText } from './publicDiscFacts'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -8,7 +6,6 @@ import { EffectDescription } from '../components/EffectDescription'
 import type { DriveDisc } from '../domain/schemas'
 import {
   readableAgentName,
-  readablePhysicalDiscLabel,
   readableSetName,
   readableWarehouseReason,
   statLabel,
@@ -17,6 +14,7 @@ import { formatRecordedDiscStatValue } from './discStatPresentation'
 import { deriveSubStatHistory } from '../evaluation/subStatHistory'
 import { warehouseDevelopmentAction } from '../application/warehouseDevelopmentPresentation'
 import { DiscAttributeComparison, WarehouseSavedUsagePopover } from './WarehouseActionDrawerDetails'
+import { WarehouseActionDrawerAlternatives } from './WarehouseActionDrawerAlternatives'
 import { teamRatingSummary } from './teamLoadoutDecisionViewModel'
 import { savedUsageReferences } from './WarehouseActionDrawerDetails.helpers'
 import { selectWarehouseCleanupReason } from './warehouseActionListJoin'
@@ -24,10 +22,9 @@ import { WarehouseRetentionEvidence } from './WarehouseRetentionEvidence'
 import { WarehouseActionNextStep } from './WarehouseActionGuidance'
 import { needsWarehouseDecisionRecheck, playerFacingNextStep } from './warehouseActionGuidanceModel'
 import { decisionFreshnessPresentation } from '../application/playerDecisionPresentation'
-import { DevelopmentDiscCard } from '../features/agentDevelopmentGolden/DevelopmentDiscCard'
 import '../features/agentDevelopmentGolden/development-disc-card.css'
-import { presentDiscFactFromChoice } from './discFactPresentation'
 import { getCurrentDriveDiscRecommendation } from '../gameDataPacks/currentDriveDiscRecommendationCatalog'
+import { useI18n } from '../i18n'
 
 export function WarehouseActionDrawer({
   item,
@@ -60,6 +57,8 @@ export function WarehouseActionDrawer({
   ownedAgentIds: ReadonlySet<string>
   onReanalyze?: () => void
 }) {
+  const { locale, t } = useI18n()
+  const agentSeparator = locale === 'en' ? ', ' : '、'
   const stale = item.recommendationState === 'stale'
   const needsRecheck = needsWarehouseDecisionRecheck(item)
   const comparisonDisc = comparisonOrigin?.disc ?? disc
@@ -136,7 +135,9 @@ export function WarehouseActionDrawer({
       candidate.mainStat === disc.mainStat,
   ).length
   const retentionAgentIds = !stale && item.action === 'keep' ? (item.retentionAgentIds ?? []) : []
-  const compatibilityLabel = item.absoluteRetention ? '保留潜力' : '适用角色'
+  const compatibilityLabel = item.absoluteRetention
+    ? t('warehouse.drawer.compatRetentionLabel')
+    : t('warehouse.drawer.compatFitLabel')
   const retainedUsesCoverCompatibility =
     retentionAgentIds.length > 0 &&
     item.compatibleAgentIds.length > 0 &&
@@ -159,13 +160,11 @@ export function WarehouseActionDrawer({
   const subStatHistory = deriveSubStatHistory(disc)
   const setInfo = getCurrentDriveDiscRecommendation(disc.setId)
   const setEffects = [
-    ['两件', setInfo?.twoPieceEffect],
-    ['四件', discFourPieceText(disc.setId, setInfo?.fourPieceEffect)],
+    [t('warehouse.drawer.twoPiece'), setInfo?.twoPieceEffect],
+    [t('warehouse.drawer.fourPiece'), discFourPieceText(disc.setId, setInfo?.fourPieceEffect)],
   ].filter((entry): entry is [string, string] =>
     Boolean(entry[1] && !/待补齐|待核对/.test(entry[1])),
   )
-  const alternativesPanelPrefix = useId()
-  const [expandedAlternativeId, setExpandedAlternativeId] = useState<string | null>(null)
 
   return (
     <aside className="warehouse-action-drawer" aria-labelledby="warehouse-action-drawer-title">
@@ -173,7 +172,7 @@ export function WarehouseActionDrawer({
         <div className="warehouse-action-drawer__toolbar">
           {onReturnToOriginal ? (
             <button className="button button--quiet" type="button" onClick={onReturnToOriginal}>
-              返回原盘
+              {t('warehouse.drawer.returnOriginal')}
             </button>
           ) : null}
           {onReturnToList ? (
@@ -182,11 +181,11 @@ export function WarehouseActionDrawer({
               type="button"
               onClick={onReturnToList}
             >
-              返回驱动盘列表
+              {t('warehouse.drawer.returnList')}
             </button>
           ) : null}
           {navigation && navigation.total > 1 ? (
-            <nav className="warehouse-disc-stepper" aria-label="逐张查看驱动盘">
+            <nav className="warehouse-disc-stepper" aria-label={t('warehouse.drawer.stepperAria')}>
               <button
                 className="button button--quiet"
                 type="button"
@@ -194,7 +193,7 @@ export function WarehouseActionDrawer({
                 data-disc-step="previous"
                 onClick={navigation.onPrevious}
               >
-                上一张
+                {t('warehouse.drawer.previous')}
               </button>
               <span aria-live="polite">
                 {navigation.index + 1} / {navigation.total}
@@ -206,7 +205,7 @@ export function WarehouseActionDrawer({
                 data-disc-step="next"
                 onClick={navigation.onNext}
               >
-                下一张
+                {t('warehouse.drawer.next')}
               </button>
             </nav>
           ) : null}
@@ -222,13 +221,20 @@ export function WarehouseActionDrawer({
           />
           <div className="warehouse-action-drawer__heading">
             <h2 id="warehouse-action-drawer-title" tabIndex={-1}>
-              {readableSetName(disc.setId)} · {disc.slot} 号位
+              {t('warehouse.pending.drawerTitle', {
+                set: readableSetName(disc.setId),
+                slot: disc.slot,
+              })}
             </h2>
             <p>
               +{disc.level}
-              {sameKindCount > 1 ? ` · 同款共 ${sameKindCount} 张` : ''}
+              {sameKindCount > 1
+                ? t('warehouse.drawer.sameKindCount', { count: sameKindCount })
+                : ''}
               {!stale && (item.cleanupAssessment?.betterSameClassCount ?? 0) > 0
-                ? ` · 同类已有 ${item.cleanupAssessment?.betterSameClassCount} 张更优`
+                ? t('warehouse.drawer.betterSameClass', {
+                    count: item.cleanupAssessment?.betterSameClassCount ?? 0,
+                  })
                 : ''}
             </p>
           </div>
@@ -238,10 +244,10 @@ export function WarehouseActionDrawer({
         {setEffects.length ? (
           <section
             className="warehouse-action-drawer__section warehouse-action-drawer__set-effects"
-            aria-label="套装效果"
+            aria-label={t('warehouse.drawer.setEffects')}
           >
             <div className="warehouse-action-drawer__section-heading">
-              <h3>套装效果</h3>
+              <h3>{t('warehouse.drawer.setEffects')}</h3>
             </div>
             {setEffects.map(([label, effect]) => (
               <p key={label}>
@@ -253,15 +259,15 @@ export function WarehouseActionDrawer({
         ) : null}
         <section
           className="warehouse-action-drawer__section warehouse-action-drawer__key-facts"
-          aria-label="当前盘词条"
+          aria-label={t('warehouse.drawer.currentStatsAria')}
         >
           <div className="warehouse-action-drawer__section-heading">
-            <h3>盘面词条</h3>
+            <h3>{t('warehouse.drawer.statsHeading')}</h3>
             <span>+{disc.level}</span>
           </div>
           <dl className="warehouse-action-drawer__stats warehouse-action-drawer__main-stat-list">
             <div className="warehouse-action-drawer__main-stat">
-              <dt>主词条</dt>
+              <dt>{t('warehouse.drawer.mainStat')}</dt>
               <dd>
                 {statLabel(disc.mainStat)} · {displayDiscMainValue(disc)}
               </dd>
@@ -270,7 +276,7 @@ export function WarehouseActionDrawer({
           {disc.subStats.length ? (
             <dl
               className="warehouse-action-drawer__stats warehouse-action-drawer__substats"
-              aria-label="副词条"
+              aria-label={t('warehouse.drawer.substatsAria')}
             >
               {disc.subStats.map((substat) => (
                 <div className="warehouse-action-drawer__substat" key={substat.stat}>
@@ -281,7 +287,7 @@ export function WarehouseActionDrawer({
                     </span>
                     {subStatHistory.status === 'known' ? (
                       <span className="warehouse-action-drawer__substat-enhancement">
-                        强化 {substat.upgrades} 次
+                        {t('warehouse.drawer.substatUpgrades', { count: substat.upgrades })}
                       </span>
                     ) : null}
                   </dd>
@@ -289,7 +295,9 @@ export function WarehouseActionDrawer({
               ))}
             </dl>
           ) : (
-            <p className="warehouse-action-drawer__empty-substats">副词条未记录</p>
+            <p className="warehouse-action-drawer__empty-substats">
+              {t('warehouse.drawer.noSubstats')}
+            </p>
           )}
         </section>
         <div className="warehouse-action-drawer__decision-stack">
@@ -319,8 +327,12 @@ export function WarehouseActionDrawer({
                 (explanationReasons.length > 0 ||
                   (!stale && item.reviewBasis === 'no_current_fit' && !decisionReason)) ? (
                   <ExplanationPopover
-                    label="判断依据"
-                    title={stale ? '分析时的判断依据' : '判断依据'}
+                    label={t('warehouse.drawer.basisLabel')}
+                    title={
+                      stale
+                        ? t('warehouse.drawer.basisStaleTitle')
+                        : t('warehouse.drawer.basisLabel')
+                    }
                   >
                     {explanationReasons.length > 0 ? (
                       <ul>
@@ -336,17 +348,17 @@ export function WarehouseActionDrawer({
               </div>
               {!stale && item.reviewBasis === 'no_current_fit' && (
                 <p>
-                  当前角色与保存队伍未推荐这一组合。
+                  {t('warehouse.drawer.noCurrentFit')}
                   {sameKindCount === 1
-                    ? '这是同类唯一一张，处理后将没有这一组合。'
-                    : `同类还有 ${sameKindCount - 1} 张。`}
+                    ? t('warehouse.drawer.noCurrentFitUnique')
+                    : t('warehouse.drawer.noCurrentFitOthers', { count: sameKindCount - 1 })}
                 </p>
               )}
               {!stale && !item.absoluteRetention && item.developmentAdvice ? (
                 <div
                   className="warehouse-action-drawer__development"
                   role="group"
-                  aria-label="培养下一步"
+                  aria-label={t('warehouse.drawer.devGroupAria')}
                 >
                   {item.developmentAdvice.kind !== 'review_finished' ||
                   item.developmentAdvice.currentEffectiveRolls === null ? (
@@ -360,20 +372,34 @@ export function WarehouseActionDrawer({
                       <strong>{readableAgentName(item.developmentAdvice.effectiveAgentId)}</strong>
                       {' · '}
                       <strong className="warehouse-action-drawer__hits">
-                        {item.developmentAdvice.currentEffectiveRolls} 次有效命中
+                        {t('warehouse.drawer.effectiveHits', {
+                          count: item.developmentAdvice.currentEffectiveRolls,
+                        })}
                       </strong>
-                      （含初始）
+                      {t('warehouse.drawer.includingInitial')}
                       {item.developmentAdvice.remainingNodes !== null &&
                       item.developmentAdvice.remainingNodes > 0 ? (
                         <>
-                          还可强化 <strong>{item.developmentAdvice.remainingNodes} 次</strong>。
+                          {t('warehouse.drawer.remainingNodesPrefix')}
+                          <strong>
+                            {t('warehouse.drawer.remainingNodesCount', {
+                              count: item.developmentAdvice.remainingNodes,
+                            })}
+                          </strong>
+                          {t('warehouse.drawer.remainingNodesSuffix')}
                         </>
                       ) : null}
                     </p>
                   ) : item.developmentAdvice.remainingNodes !== null &&
                     item.developmentAdvice.remainingNodes > 0 ? (
                     <p>
-                      还可强化 <strong>{item.developmentAdvice.remainingNodes} 次</strong>。
+                      {t('warehouse.drawer.remainingNodesPrefix')}
+                      <strong>
+                        {t('warehouse.drawer.remainingNodesCount', {
+                          count: item.developmentAdvice.remainingNodes,
+                        })}
+                      </strong>
+                      {t('warehouse.drawer.remainingNodesSuffix')}
                     </p>
                   ) : null}
                 </div>
@@ -396,22 +422,28 @@ export function WarehouseActionDrawer({
           <section className="warehouse-action-drawer__section warehouse-action-drawer__usage-section">
             <WarehouseSavedUsagePopover references={savedUses} />
             {!item.usageAgentIds.length && item.affectedPlans.length && relations.length ? (
-              <p>方案已引用，未记录具体分配代理人。</p>
+              <p>{t('warehouse.drawer.planNoAgent')}</p>
             ) : null}
             {retentionAgentIds.length && !item.absoluteRetention ? (
-              <p aria-label="具体保留用途">
-                可能的保留用途：{retentionAgentIds.slice(0, 3).map(readableAgentName).join('、')}
-                {retentionAgentIds.length > 3 ? `等 ${retentionAgentIds.length} 位` : ''}。
-                {item.retentionBasis === 'other_agent_fit' ? '可作为尚未拥有角色的备选盘。' : null}
+              <p aria-label={t('warehouse.drawer.retentionUsesAria')}>
+                {t('warehouse.drawer.retentionUsesPrefix')}
+                {retentionAgentIds.slice(0, 3).map(readableAgentName).join(agentSeparator)}
+                {retentionAgentIds.length > 3
+                  ? t('warehouse.drawer.moreAgentsSuffix', { count: retentionAgentIds.length })
+                  : ''}
+                {locale === 'en' ? '.' : '。'}
+                {item.retentionBasis === 'other_agent_fit'
+                  ? ` ${t('warehouse.drawer.otherAgentReserve')}`
+                  : null}
               </p>
             ) : null}
             {item.affectedTeams.length ? (
               <div className="warehouse-action-drawer__team-impact">
-                <h4>队伍影响</h4>
+                <h4>{t('warehouse.drawer.teamImpact')}</h4>
                 <ul>
                   {item.affectedTeams.map((team) => (
                     <li key={team.planId ?? team.candidateId}>
-                      <span>{team.memberIds.map(readableAgentName).join('、')}</span>
+                      <span>{team.memberIds.map(readableAgentName).join(agentSeparator)}</span>
                       {team.decisionAuthority
                         ? ` · ${teamRatingSummary(team.decisionAuthority.teamRating)}`
                         : ''}
@@ -428,25 +460,31 @@ export function WarehouseActionDrawer({
           tabIndex={comparisonFact ? -1 : undefined}
         >
           <div className="warehouse-action-drawer__section-heading">
-            <h3>其他用途与比较</h3>
-            <ExplanationPopover label="用途说明">
-              <p>同类盘的套装、号位和主词条相同。列表还包含替换盘和强化后可比较的盘。</p>
+            <h3>{t('warehouse.drawer.comparisonHeading')}</h3>
+            <ExplanationPopover label={t('warehouse.drawer.usageHelpLabel')}>
+              <p>{t('warehouse.drawer.usageHelpIntro')}</p>
               {retentionAgentIds.length > 3 ? (
-                <p>保留用途：{retentionAgentIds.map(readableAgentName).join('、')}。</p>
+                <p>
+                  {t('warehouse.drawer.usageHelpRetention', {
+                    agents: retentionAgentIds.map(readableAgentName).join(agentSeparator),
+                  })}
+                </p>
               ) : null}
               {!item.absoluteRetention &&
               !retainedUsesCoverCompatibility &&
               item.compatibleAgentIds.length > 3 ? (
                 <p>
-                  {compatibilityLabel}：{item.compatibleAgentIds.map(readableAgentName).join('、')}
-                  。
+                  {t('warehouse.drawer.usageHelpCompatible', {
+                    label: compatibilityLabel,
+                    agents: item.compatibleAgentIds.map(readableAgentName).join(agentSeparator),
+                  })}
                 </p>
               ) : null}
               {alternatives.some((alternative) => developmentIds.has(alternative.id)) ? (
-                <p>“强化后比较”使用同一成长条件估算，最终以游戏内强化结果为准。</p>
+                <p>{t('warehouse.drawer.usageHelpUpgrade')}</p>
               ) : null}
               {!stale && item.retentionReview === 'low_effective_rolls' ? (
-                <p>已无可强化次数，需结合主词条、套装和实际用途复核。</p>
+                <p>{t('warehouse.drawer.usageHelpLowRolls')}</p>
               ) : null}
             </ExplanationPopover>
           </div>
@@ -459,150 +497,48 @@ export function WarehouseActionDrawer({
           ) : null}
           {!stale && item.retentionReview === 'low_effective_rolls' ? (
             <p role="status" className="warehouse-action-drawer__notice">
-              <strong>有效词条偏少，先核对主词条、套装和用途；仅优先复核，不构成清理依据。</strong>
+              <strong>{t('warehouse.drawer.lowRollsNotice')}</strong>
             </p>
           ) : null}
           {alternatives.length ? (
-            <div className="warehouse-action-drawer__comparison-picker">
-              <ul className="warehouse-alternatives" aria-label="可比较盘">
-                {alternatives.map((alternative) => {
-                  const physicalIdentity = readablePhysicalDiscLabel(alternative, discs)
-                  const recommendation =
-                    comparisonItem.recommendationState === 'stale'
-                      ? undefined
-                      : alternativeRecommendations?.get(alternative.id)
-                  const sameKind =
-                    alternative.setId === comparisonDisc.setId &&
-                    alternative.slot === comparisonDisc.slot &&
-                    alternative.mainStat === comparisonDisc.mainStat
-                  const displayOrdinal = sameKind
-                    ? displayedSameKindOrdinals.get(alternative.id)
-                    : undefined
-                  const identity =
-                    sameKind && displayOrdinal
-                      ? physicalIdentity.replace(/同类第\d+张/u, `同类第${displayOrdinal}张`)
-                      : physicalIdentity
-                  const ordinal = displayOrdinal ? `同类第${displayOrdinal}张` : undefined
-                  const expanded = expandedAlternativeId === alternative.id
-                  const panelId = `${alternativesPanelPrefix}-${alternative.id}`
-                  const content = (
-                    <>
-                      <span
-                        className={`warehouse-alternative__info${sameKind ? ' warehouse-alternative__info--same-kind' : ''}`}
-                      >
-                        <strong>
-                          {sameKind && ordinal
-                            ? ordinal
-                            : `${readableSetName(alternative.setId)} · ${alternative.slot}号位`}
-                        </strong>
-                        <span className="warehouse-alternative__meta">
-                          {!sameKind ? `${statLabel(alternative.mainStat)} · ` : ''}+
-                          {alternative.level}
-                          {!sameKind && ordinal ? ` · ${ordinal}` : ''}
-                          {replacementIds.has(alternative.id)
-                            ? ' · 已证可替代'
-                            : developmentIds.has(alternative.id)
-                              ? ' · 强化后比较'
-                              : ' · 同类比较'}
-                        </span>
-                        <span className="warehouse-alternative__feature">
-                          {alternative.subStats
-                            .slice(0, 2)
-                            .map(
-                              (substat) =>
-                                `${statLabel(substat.stat)} ${formatRecordedDiscStatValue(substat.stat, substat.value)}`,
-                            )
-                            .join(' · ')}
-                        </span>
-                      </span>
-                      {recommendation ? (
-                        <span
-                          className="warehouse-alternative__status"
-                          data-priority={recommendation.prioritize || undefined}
-                        >
-                          {recommendation.label}
-                        </span>
-                      ) : null}
-                    </>
-                  )
-                  return (
-                    <li key={alternative.id}>
-                      <div className="warehouse-alternative__item">
-                        <button
-                          className="warehouse-alternative__summary"
-                          type="button"
-                          aria-current={alternative.id === disc.id ? 'true' : undefined}
-                          aria-expanded={expanded}
-                          aria-controls={panelId}
-                          data-alternative-id={alternative.id}
-                          aria-label={`${expanded ? '收起' : '展开'}${identity}的驱动盘卡${recommendation ? `，${recommendation.label}` : ''}`}
-                          onClick={() =>
-                            setExpandedAlternativeId((current) =>
-                              current === alternative.id ? null : alternative.id,
-                            )
-                          }
-                        >
-                          {content}
-                          <ChevronDown
-                            className="warehouse-alternative__chevron"
-                            size={16}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
-                      {expanded ? (
-                        <div
-                          id={panelId}
-                          className="warehouse-alternative__card"
-                          aria-label={`${identity}驱动盘卡`}
-                        >
-                          <DevelopmentDiscCard
-                            disc={presentDiscFactFromChoice({
-                              agentId: 'warehouse-same-kind-comparison',
-                              choice: null,
-                              disc: alternative,
-                              set: readableSetName(alternative.setId),
-                              mainValue: displayDiscMainValue(alternative),
-                            })}
-                            changed={null}
-                            consumer="warehouse.action-list"
-                            conflictContext="equipment_or_plan"
-                          />
-                          {onSelectAlternative ? (
-                            <button
-                              className="button button--quiet"
-                              type="button"
-                              onClick={() => onSelectAlternative(alternative.id)}
-                            >
-                              对比这张盘
-                            </button>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
+            <WarehouseActionDrawerAlternatives
+              alternatives={alternatives}
+              disc={disc}
+              discs={discs}
+              comparisonDisc={comparisonDisc}
+              comparisonItem={comparisonItem}
+              displayedSameKindOrdinals={displayedSameKindOrdinals}
+              replacementIds={replacementIds}
+              developmentIds={developmentIds}
+              alternativeRecommendations={alternativeRecommendations}
+              onSelectAlternative={onSelectAlternative}
+            />
           ) : (
             <p>
               {missingAlternativeDiscIds.length
-                ? '替代盘资料不完整，暂时无法比对。'
+                ? t('warehouse.drawer.missingAltCannotCompare')
                 : comparisonOrigin
-                  ? '已显示这张盘与原盘的属性差异。'
-                  : '暂无其他同类盘可比较。'}
+                  ? t('warehouse.drawer.showingDiff')
+                  : t('warehouse.drawer.noOtherSameKind')}
             </p>
           )}
           {missingAlternativeDiscIds.length > 0 && (
-            <p>{missingAlternativeDiscIds.length} 张替代盘的仓库记录缺失，请更新仓库后重新分析。</p>
+            <p>
+              {t('warehouse.drawer.missingAltCount', { count: missingAlternativeDiscIds.length })}
+            </p>
           )}
           {!item.absoluteRetention &&
           !retainedUsesCoverCompatibility &&
           compatibleOnlyAgentIds.length ? (
             <p className="warehouse-action-drawer__other-uses">
-              {compatibleOnlyAgentIds.length
-                ? `${item.absoluteRetention ? '其他保留潜力' : '其他适用角色'}：${compatibleOnlyAgentIds.slice(0, 3).map(readableAgentName).join('、')}${compatibleOnlyAgentIds.length > 3 ? `等 ${compatibleOnlyAgentIds.length} 位` : ''}`
-                : `暂未确认${compatibilityLabel}。`}
+              {item.absoluteRetention
+                ? t('warehouse.drawer.otherRetentionPrefix')
+                : t('warehouse.drawer.otherFitPrefix')}
+              {locale === 'en' ? ': ' : '：'}
+              {compatibleOnlyAgentIds.slice(0, 3).map(readableAgentName).join(agentSeparator)}
+              {compatibleOnlyAgentIds.length > 3
+                ? t('warehouse.drawer.moreAgentsSuffix', { count: compatibleOnlyAgentIds.length })
+                : ''}
             </p>
           ) : null}
         </section>

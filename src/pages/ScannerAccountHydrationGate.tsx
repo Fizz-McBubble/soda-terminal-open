@@ -4,6 +4,7 @@ import { getPublicFormalImportActiveAccount } from '../application/publicFormalI
 import { PageHeader } from '../components/ui/PageHeader'
 import { database } from '../db/databaseCore'
 import { readEntryState } from '../application/entryReadState'
+import { useI18n } from '../i18n'
 
 async function loadScannerAccountState() {
   const activeAccount = await getPublicFormalImportActiveAccount(database)
@@ -29,6 +30,8 @@ export function ScannerAccountGate({
 }: {
   children: (accountState: ScannerAccounts, refreshAccounts: () => void) => ReactNode
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [accountRevision, setAccountRevision] = useState(0)
   const [lastAccountState, setLastAccountState] = useState<ScannerAccounts>()
   const hydrationFocused = useRef(false)
@@ -98,16 +101,20 @@ export function ScannerAccountGate({
             type="button"
             onClick={() => setAccountRevision((value) => value + 1)}
           >
-            重试读取
+            {isEn ? 'Retry' : '重试读取'}
           </button>
         </div>
       )}
       {!accountState && result?.status !== 'error' && (
-        <p role="status">正在核对本地账户，原任务保留。</p>
+        <p role="status">
+          {isEn
+            ? 'Checking local accounts; existing tasks stay intact.'
+            : '正在核对本地账户，原任务保留。'}
+        </p>
       )}
       <fieldset
         disabled={!accountState}
-        aria-label="扫描与导入操作"
+        aria-label={isEn ? 'Scan and import controls' : '扫描与导入操作'}
         style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}
       >
         {children(displayedAccountState, () => setAccountRevision((value) => value + 1))}

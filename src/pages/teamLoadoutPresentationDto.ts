@@ -1,5 +1,6 @@
 import type { TeamLoadoutOverviewModel } from './teamLoadoutOverviewTypes'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
+import type { ReviewedFixedRotationComparison } from '../decision/reviewedClaretFixedRotationComparison'
 
 export const teamLoadoutPresentationContract = 'soda-team-loadout-presentation/v1' as const
 
@@ -24,6 +25,7 @@ export type TeamExecutionPresentationDto = TeamPresentationIdentity & {
   candidateId: string
   memberIds: [string, string, string]
   view: TeamExecutionPresentation
+  fixedRotationComparison?: ReviewedFixedRotationComparison
   attributePanelsByAgent?: Record<
     string,
     import('./teamExecutionAttributePanel').TeamExecutionAttributePanel

@@ -1,16 +1,14 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { Archive } from 'lucide-react'
 import { VisualEntityImage } from '../components/VisualEntityImage'
-import {
-  warehouseActionLabels,
-  type WarehouseActionItem,
-} from '../application/warehouseActionContract'
+import type { WarehouseActionItem } from '../application/warehouseActionContract'
 import type { DriveDisc } from '../domain/schemas'
 import { warehouseDevelopmentAction } from '../application/warehouseDevelopmentPresentation'
+import { useI18n } from '../i18n'
 import { readablePhysicalDiscLabel, readableSetName, statLabel } from './warehouseFactLabels'
 import { projectWarehouseActionListJoin } from './warehouseActionListJoin'
 import { WarehouseUsedAgents } from './WarehouseUsedAgents'
-import { substatLines } from './warehouseDiscPresentation'
+import { substatLines, warehouseActionStrengthLabel } from './warehouseDiscPresentation'
 
 export function WarehouseDiscActionList({
   listRef,
@@ -41,6 +39,7 @@ export function WarehouseDiscActionList({
   initialFocusDiscId?: string | null
   onInitialFocusConsumed?: () => void
 }) {
+  const { t } = useI18n()
   const [activeIndex, setActiveIndex] = useState(() => {
     if (initialFocusDiscId) {
       const idx = actionList.rows.findIndex((r) => r.disc.id === initialFocusDiscId)
@@ -144,19 +143,19 @@ export function WarehouseDiscActionList({
     <section
       ref={listRef}
       className="warehouse-action-list"
-      aria-label="当前账户驱动盘行动列表"
+      aria-label={t('warehouse.list.aria')}
       aria-describedby="warehouse-action-list-keyboard-help"
     >
       <p className="visually-hidden" id="warehouse-action-list-keyboard-help">
-        在驱动盘列表中使用上下方向键逐张浏览，Home 和 End 跳转首尾，按 Enter 查看详情。
+        {t('warehouse.list.keyboardHelp')}
       </p>
       <div className="warehouse-action-list__header">
         <span className="warehouse-action-list__result">
-          <span>驱动盘 · {actionList.rows.length} 张</span>
+          <span>{t('warehouse.list.countHeading', { count: actionList.rows.length })}</span>
         </span>
-        <span>词条</span>
-        <span>使用情况</span>
-        <span>建议</span>
+        <span>{t('warehouse.list.colStats')}</span>
+        <span>{t('warehouse.list.colUsage')}</span>
+        <span>{t('warehouse.list.colAdvice')}</span>
       </div>
       {selectionNotice ? (
         <p className="warehouse-action-list__selection-notice" role="status">
@@ -165,8 +164,10 @@ export function WarehouseDiscActionList({
       ) : null}
       {actionList.missingRecords.length ? (
         <section className="warehouse-action-list__missing-records" role="status">
-          <strong>{actionList.missingRecords.length} 条旧分析已找不到对应驱动盘</strong>
-          <p>这些记录暂未列入列表，请重新分析以更新结果。</p>
+          <strong>
+            {t('warehouse.list.missingTitle', { count: actionList.missingRecords.length })}
+          </strong>
+          <p>{t('warehouse.list.missingBody')}</p>
         </section>
       ) : null}
       <div
@@ -195,8 +196,7 @@ export function WarehouseDiscActionList({
                       'selected_portfolio_reference',
                     ].includes(status),
                   )
-                const categoryLabel =
-                  item.action === 'cleanup' ? '清理候选' : warehouseActionLabels[item.action]
+                const categoryLabel = warehouseActionStrengthLabel(item)
                 const actionSummary =
                   item.action === 'enhance' && item.developmentAdvice
                     ? warehouseDevelopmentAction(item.developmentAdvice)
@@ -209,7 +209,12 @@ export function WarehouseDiscActionList({
                     type="button"
                     tabIndex={rowIndex === tabStopIndex ? 0 : -1}
                     aria-pressed={selectedItem?.disc.id === item.disc.id}
-                    aria-label={`第 ${rowIndex + 1} / ${actionList.rows.length} 张，查看 ${readablePhysicalDiscLabel(disc, discs)}详情，${stale ? '旧结果待重新分析' : categoryLabel}`}
+                    aria-label={t('warehouse.list.rowAria', {
+                      index: rowIndex + 1,
+                      total: actionList.rows.length,
+                      label: readablePhysicalDiscLabel(disc, discs),
+                      status: stale ? t('warehouse.list.rowStaleAria') : categoryLabel,
+                    })}
                     aria-describedby={
                       rowIndex === tabStopIndex ? 'warehouse-action-list-keyboard-help' : undefined
                     }
@@ -232,7 +237,10 @@ export function WarehouseDiscActionList({
                       <span>
                         <strong>{readableSetName(disc.setId)}</strong>
                         <small>
-                          {disc.slot} 号位 · +{disc.level}
+                          {t('warehouse.list.slotAndLevel', {
+                            slot: disc.slot,
+                            level: disc.level,
+                          })}
                         </small>
                       </span>
                     </span>
@@ -247,14 +255,18 @@ export function WarehouseDiscActionList({
                     <span className="warehouse-action-row__relations">
                       <WarehouseUsedAgents agentIds={item.usageAgentIds} maxVisible={2} />
                       {!item.usageAgentIds.length ? (
-                        <small>{referenced ? '方案引用' : '未记录使用'}</small>
+                        <small>
+                          {referenced
+                            ? t('warehouse.list.planReferenced')
+                            : t('warehouse.list.unrecordedUsage')}
+                        </small>
                       ) : null}
                     </span>
                     <span className="warehouse-action-row__advice">
                       <em
                         className={`warehouse-action-badge warehouse-action-badge--${item.action}`}
                       >
-                        {stale ? '旧结果待刷新' : categoryLabel}
+                        {stale ? t('warehouse.list.staleBadge') : categoryLabel}
                       </em>
                       {actionSummary && !stale ? (
                         <small title={actionSummary}>{actionSummary}</small>
@@ -268,7 +280,7 @@ export function WarehouseDiscActionList({
         ) : (
           <div className="warehouse-action-list__empty">
             <Archive size={26} />
-            <p>当前筛选下没有驱动盘。</p>
+            <p>{t('warehouse.list.emptyFiltered')}</p>
           </div>
         )}
       </div>

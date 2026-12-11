@@ -9,7 +9,7 @@ import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { computeTargetBulletMeter } from './targetProgressMeter'
 import './WorkbenchPanelSnapshot.css'
-import { formatDevelopmentEntityText } from '../../application/publicRosterNames'
+import { useEntityLocalization, useI18n } from '../../i18n'
 
 export function WorkbenchPanelSnapshot({
   subject,
@@ -20,6 +20,8 @@ export function WorkbenchPanelSnapshot({
   comparisonConditions?: ReactNode
   conditionalTarget?: { title: string; target: string; note?: string }
 }) {
+  const { t } = useI18n()
+  const { displayStatLabel } = useEntityLocalization()
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
   const targetPresentation = workbenchTargetPresentation(subject)
@@ -73,7 +75,7 @@ export function WorkbenchPanelSnapshot({
           data-motion-value-key={fact.key ?? fact.name}
           key={fact.key ?? fact.name}
         >
-          <dt>{fact.name}</dt>
+          <dt>{displayStatLabel(fact.name, { statKey: fact.key })}</dt>
           <dd>{fact.value}</dd>
         </div>
       )
@@ -89,18 +91,18 @@ export function WorkbenchPanelSnapshot({
         <div>
           <h2 id="panel-snapshot-title">
             {subject.mode === 'saved' || subject.discSource === '当前方案'
-              ? '方案面板'
+              ? t('dev.panel.savedTitle')
               : subject.discSource === '仓库候选'
-                ? '配装预览面板'
-                : '当前面板'}
+                ? t('dev.panel.previewTitle')
+                : t('dev.panel.currentTitle')}
           </h2>
         </div>
         <ExplanationPopover
           key={contextKey}
           className="panel-snapshot__complete"
-          label="完整属性"
-          title="完整属性"
-          closeLabel="关闭完整属性"
+          label={t('dev.panel.fullStats')}
+          title={t('dev.panel.fullStats')}
+          closeLabel={t('dev.panel.closeFullStats')}
           disabled={!available}
         >
           <dl className="panel-snapshot__full-grid">{renderFacts(facts.full)}</dl>
@@ -118,20 +120,20 @@ export function WorkbenchPanelSnapshot({
             >
               {refreshState === 'failed'
                 ? available
-                  ? '当前面板未更新，已保留上次结果，可重试。'
-                  : '当前面板暂未更新，可重试。'
+                  ? t('dev.panel.refreshFailedKeep')
+                  : t('dev.panel.refreshFailedEmpty')
                 : subject.currentPanel.summary}
             </span>
           ) : !available ? (
             <span className="panel-snapshot__unavailable" title={subject.currentPanel.summary}>
               {subject.currentPanel.summary ===
               '关联完整6张驱动盘后可查看面板；上方等级、技能和音擎仍为当前记录。'
-                ? '关联完整6张驱动盘后可查看面板。'
+                ? t('dev.panel.needSixDiscs')
                 : subject.currentPanel.summary}
             </span>
           ) : usesInheritedConditions &&
             (subject.mode === 'saved' || subject.discSource === '当前方案') ? (
-            <small className="panel-snapshot__context">未记录条件按当前状态预览</small>
+            <small className="panel-snapshot__context">{t('dev.panel.inheritedContext')}</small>
           ) : null}
         </div>
       </div>
@@ -171,6 +173,9 @@ function WorkbenchGraduationTargets({
   contextKey: string
   comparisonConditions?: ReactNode
 }) {
+  const { t } = useI18n()
+  const { displayStatLabel, wEngineName } = useEntityLocalization()
+  const targetEngine = subject.comparisonTarget?.wEngine
   const { main, reference, referenceOnly, optionalOnly } = workbenchTargetPresentation(subject)
   const hasPanelTargets = main.length > 0
   const conditions = subject.graduation.panelConditions ?? []
@@ -182,15 +187,15 @@ function WorkbenchGraduationTargets({
     <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
       <header className="panel-graduation-targets__heading">
         <div className="panel-graduation-targets__title">
-          <h3 id="panel-target-title">培养目标</h3>
+          <h3 id="panel-target-title">{t('dev.panel.targetsHeading')}</h3>
           <small className="panel-graduation-targets__kind">
             {optionalOnly
-              ? '可选参考'
+              ? t('dev.panel.kindOptional')
               : referenceOnly
-                ? '条件参考'
+                ? t('dev.panel.kindConditional')
                 : hasPanelTargets
-                  ? '配装参考'
-                  : '副词条方向'}
+                  ? t('dev.panel.kindReference')
+                  : t('dev.panel.kindSubstats')}
           </small>
         </div>
         {conditions.length ||
@@ -200,27 +205,38 @@ function WorkbenchGraduationTargets({
           <ExplanationPopover
             key={contextKey}
             className="panel-graduation-targets__conditions"
-            label="适用条件"
-            title="培养目标适用条件"
+            label={t('dev.panel.conditionsLabel')}
+            title={t('dev.panel.conditionsTitle')}
           >
             {subject.comparisonTarget ? (
               <section
                 className="panel-graduation-targets__comparison-context"
-                aria-label="方案培养条件"
+                aria-label={t('dev.panel.comparisonAria')}
               >
                 <h4>
                   {subject.comparisonTarget.source === 'candidate'
-                    ? '本次方案条件'
-                    : '已保存方案条件'}
+                    ? t('dev.panel.candidateConditions')
+                    : t('dev.panel.savedConditions')}
                 </h4>
                 <p>
-                  目标音擎：
-                  {subject.comparisonTarget.wEngine
-                    ? `${formatDevelopmentEntityText(subject.comparisonTarget.wEngine.name)} · 等级 ${subject.comparisonTarget.wEngine.level} · 突破${subject.comparisonTarget.wEngine.ascension == null ? '未记录' : ` ${subject.comparisonTarget.wEngine.ascension}`} · 精炼 ${subject.comparisonTarget.wEngine.refinement}`
-                    : '未记录'}
+                  {t('dev.panel.targetEngine')}
+                  {targetEngine
+                    ? t('dev.panel.targetEngineDetails', {
+                        name: wEngineName(targetEngine.engineId, targetEngine.name),
+                        level: targetEngine.level,
+                        ascension:
+                          targetEngine.ascension == null
+                            ? t('dev.panel.targetAscensionUnknown')
+                            : t('dev.panel.targetAscension', { stage: targetEngine.ascension }),
+                        refinement: targetEngine.refinement,
+                      })
+                    : t('dev.panel.unrecorded')}
                 </p>
                 {subject.supportsPotential || subject.comparisonTarget.potential !== null ? (
-                  <p>目标潜能：{subject.comparisonTarget.potential ?? '未记录'}</p>
+                  <p>
+                    {t('dev.panel.targetPotential')}
+                    {subject.comparisonTarget.potential ?? t('dev.panel.unrecorded')}
+                  </p>
                 ) : null}
               </section>
             ) : null}
@@ -234,13 +250,13 @@ function WorkbenchGraduationTargets({
                 {reference.map((fact) => (
                   <div key={fact.key ?? fact.name}>
                     <dt>
-                      {fact.name}
+                      {displayStatLabel(fact.name, { statKey: fact.key })}
                       {fact.semantic?.observation === 'in_combat' ? (
-                        <small>战斗内</small>
+                        <small>{t('dev.panel.tagInCombat')}</small>
                       ) : fact.semantic?.requirement === 'optional' ? (
-                        <small>可选</small>
+                        <small>{t('dev.panel.tagOptional')}</small>
                       ) : fact.semantic?.observation === 'reference' ? (
-                        <small>配装参考</small>
+                        <small>{t('dev.panel.tagReference')}</small>
                       ) : null}
                     </dt>
                     <dd>{displayValue(fact)}</dd>
@@ -251,7 +267,7 @@ function WorkbenchGraduationTargets({
             <DecisionConditions
               className="panel-graduation-targets__condition-list"
               conditions={actionConditions}
-              label="适用条件"
+              label={t('dev.panel.conditionsLabel')}
             />
             {comparisonConditions}
           </ExplanationPopover>
@@ -277,10 +293,10 @@ function WorkbenchGraduationTargets({
             <span
               className={`panel-graduation-targets__item${meter ? ' has-meter' : ''}`}
               data-meter-status={meter?.status}
-              key={fact.name}
+              key={displayStatLabel(fact.name, { statKey: fact.key })}
             >
               <small>
-                {fact.name}
+                {displayStatLabel(fact.name, { statKey: fact.key })}
                 {fact.semantic?.observation === 'in_combat' ? '（战斗内）' : ''}
               </small>
               <b>{textValue}</b>

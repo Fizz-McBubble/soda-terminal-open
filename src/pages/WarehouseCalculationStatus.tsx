@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AccountDecisionWorldContextValue } from '../application/accountDecisionWorldModel'
+import { useI18n } from '../i18n'
 
 export function WarehouseCalculationStatus({
   calculation,
@@ -8,6 +9,7 @@ export function WarehouseCalculationStatus({
   calculation?: AccountDecisionWorldContextValue['calculation']
   cancelCalculation?: () => void
 }) {
+  const { t } = useI18n()
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     if (!calculation) return
@@ -20,19 +22,19 @@ export function WarehouseCalculationStatus({
       ? null
       : Math.max(0, Math.floor((now - calculation.startedAt) / 1000))
   const phase = {
-    reading_account: '正在读取账户',
-    preparing_rules: '正在准备分析资料',
-    analyzing: '正在核对品质与用途',
+    reading_account: t('warehouse.calc.readingAccount'),
+    preparing_rules: t('warehouse.calc.preparingRules'),
+    analyzing: t('warehouse.calc.analyzing'),
   }[calculation.phase]
   return (
     <div className="warehouse-calculation-status">
       <span role="status" aria-live="polite">
         {phase}
-        {elapsed !== null ? ` · 已等待 ${elapsed} 秒` : ''}
+        {elapsed !== null ? t('warehouse.calc.elapsed', { seconds: elapsed }) : ''}
       </span>
       {cancelCalculation ? (
         <button className="button button--quiet" type="button" onClick={cancelCalculation}>
-          取消分析
+          {t('warehouse.calc.cancel')}
         </button>
       ) : null}
     </div>

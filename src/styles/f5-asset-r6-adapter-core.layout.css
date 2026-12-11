@@ -269,6 +269,11 @@
   max-height: 100%;
 }
 
+.r6-golden .editor,
+.r6-golden .asset-editor-content {
+  overflow-x: hidden;
+}
+
 .r6-golden :is(.object-grid, .editor, .account-overview) {
   -ms-overflow-style: none;
   scrollbar-width: none;

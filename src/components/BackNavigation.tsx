@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import type { MouseEventHandler } from 'react'
 import { Link, type To } from 'react-router-dom'
+import { useI18n } from '../i18n'
 
 type BackNavigationBase = {
   /** Omit the label to use the product-wide parent-route wording. */
@@ -21,16 +22,14 @@ type BackNavigationButtonProps = BackNavigationBase & {
 export type BackNavigationProps = BackNavigationLinkProps | BackNavigationButtonProps
 
 /** Shared player-facing control for returning to the immediate parent route or flow. */
-export function BackNavigation({
-  label = '返回上一级',
-  className,
-  ...action
-}: BackNavigationProps) {
+export function BackNavigation({ label, className, ...action }: BackNavigationProps) {
+  const { t } = useI18n()
+  const resolvedLabel = label ?? t('ui.back.default')
   const classes = ['back-navigation', className].filter(Boolean).join(' ')
   const content = (
     <>
       <ChevronLeft aria-hidden="true" size={16} />
-      <span>{label}</span>
+      <span>{resolvedLabel}</span>
     </>
   )
 

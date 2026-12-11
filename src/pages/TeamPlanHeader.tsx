@@ -1,28 +1,29 @@
-import { PlayerSelect } from "../components/PlayerSelect";
-import { ExplanationPopover } from "../components/ExplanationPopover";
-import type { teamPlanBuildDirections } from "./teamPlanBuildDirections";
-import type { RefObject } from "react";
-import type { TeamExecutionPresentation } from "./teamExecutionPresentation";
-import type { DecisionTeamViewModel } from "./teamLoadoutDecisionViewModel";
-import { TeamPlanHeaderIdentity } from "./TeamPlanHeaderIdentity";
+import { PlayerSelect } from '../components/PlayerSelect'
+import { ExplanationPopover } from '../components/ExplanationPopover'
+import type { teamPlanBuildDirections } from './teamPlanBuildDirections'
+import type { RefObject } from 'react'
+import { useI18n } from '../i18n'
+import type { TeamExecutionPresentation } from './teamExecutionPresentation'
+import type { DecisionTeamViewModel } from './teamLoadoutDecisionViewModel'
+import { TeamPlanHeaderIdentity } from './TeamPlanHeaderIdentity'
 
 type TeamPlanHeaderProps = {
-  buildSelectionControl?: import("react").ReactNode;
-  deleteAction?: import("react").ReactNode;
-  comparisonScenarioControl?: import("react").ReactNode;
-  standardReferenceControl?: import("react").ReactNode;
-  team: DecisionTeamViewModel;
-  executionPresentation: TeamExecutionPresentation | null;
-  headingRef: RefObject<HTMLHeadingElement | null>;
-  backButtonRef: RefObject<HTMLButtonElement | null>;
-  readOnly: boolean;
-  savedPlanState?: "saved" | "stale" | "refreshing";
-  usingRemainingBox?: boolean;
-  teamRatingLabel?: string;
-  onBack: () => void;
-  onReanalyze: () => void;
-  onSave: () => void;
-};
+  buildSelectionControl?: import('react').ReactNode
+  deleteAction?: import('react').ReactNode
+  comparisonScenarioControl?: import('react').ReactNode
+  standardReferenceControl?: import('react').ReactNode
+  team: DecisionTeamViewModel
+  executionPresentation: TeamExecutionPresentation | null
+  headingRef: RefObject<HTMLHeadingElement | null>
+  backButtonRef: RefObject<HTMLButtonElement | null>
+  readOnly: boolean
+  savedPlanState?: 'saved' | 'stale' | 'refreshing'
+  usingRemainingBox?: boolean
+  teamRatingLabel?: string
+  onBack: () => void
+  onReanalyze: () => void
+  onSave: () => void
+}
 
 /**
  * The routed team workspace owns this header so the accepted Golden surface
@@ -45,6 +46,7 @@ export function TeamPlanHeader({
   onReanalyze,
   onSave,
 }: TeamPlanHeaderProps) {
+  const { t } = useI18n()
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
@@ -59,47 +61,39 @@ export function TeamPlanHeader({
         {comparisonScenarioControl}
         {standardReferenceControl}
         {usingRemainingBox ? (
-          <span className="f5v-remaining-box-badge">另一支队伍</span>
+          <span className="f5v-remaining-box-badge">{t('planHeader.anotherTeam')}</span>
         ) : null}
-        {savedPlanState && savedPlanState !== "stale" ? (
+        {savedPlanState && savedPlanState !== 'stale' ? (
           <span className="optimizer-plan__stale-state">
-            {savedPlanState === "saved" ? "已保存配装" : "正在更新配装"}
+            {savedPlanState === 'saved'
+              ? t('planHeader.savedLoadout')
+              : t('planHeader.updatingLoadout')}
           </span>
         ) : null}
-        {executionPresentation &&
-        !savedPlanState &&
-        executionPresentation.status !== "adjust" ? (
-          <span
-            className={`optimizer-plan__execution-state is-${executionPresentation.status}`}
-          >
+        {executionPresentation && !savedPlanState && executionPresentation.status !== 'adjust' ? (
+          <span className={`optimizer-plan__execution-state is-${executionPresentation.status}`}>
             {executionPresentation.statusLabel}
           </span>
         ) : null}
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={onReanalyze}
-        >
-          重新搭配
+        <button className="button button--secondary" type="button" onClick={onReanalyze}>
+          {t('planHeader.rematch')}
         </button>
         <button
           className="primary-action"
           type="button"
-          aria-label="保存当前队伍方案"
+          aria-label={t('planHeader.saveCurrentAria')}
           disabled={readOnly}
           onClick={onSave}
         >
-          保存当前方案
+          {t('planHeader.saveCurrent')}
         </button>
         {deleteAction}
       </div>
     </header>
-  );
+  )
 }
 
-type TeamPlanBuildDirection = ReturnType<
-  typeof teamPlanBuildDirections
->[number];
+type TeamPlanBuildDirection = ReturnType<typeof teamPlanBuildDirections>[number]
 
 export function TeamPlanBuildSelector({
   buildDirections,
@@ -107,15 +101,15 @@ export function TeamPlanBuildSelector({
   disabled,
   onSelect,
 }: {
-  buildDirections: TeamPlanBuildDirection[];
-  selection?: Pick<TeamPlanBuildDirection, "agentId" | "directionId">;
-  disabled: boolean;
-  onSelect: (direction: TeamPlanBuildDirection | undefined) => void;
+  buildDirections: TeamPlanBuildDirection[]
+  selection?: Pick<TeamPlanBuildDirection, 'agentId' | 'directionId'>
+  disabled: boolean
+  onSelect: (direction: TeamPlanBuildDirection | undefined) => void
 }) {
   const activeDirection = buildDirections.find(
     ({ agentId, directionId }) =>
       selection?.agentId === agentId && selection.directionId === directionId,
-  );
+  )
   return buildDirections.length > 0 || selection ? (
     <>
       <PlayerSelect
@@ -124,11 +118,11 @@ export function TeamPlanBuildSelector({
           activeDirection
             ? String(buildDirections.indexOf(activeDirection))
             : selection
-              ? "previous"
-              : ""
+              ? 'previous'
+              : ''
         }
         onChange={(value) => {
-          onSelect(value === "" ? undefined : buildDirections[Number(value)]);
+          onSelect(value === '' ? undefined : buildDirections[Number(value)])
         }}
         disabled={disabled}
       >
@@ -139,7 +133,7 @@ export function TeamPlanBuildSelector({
           </option>
         ) : null}
         {buildDirections.map(({ agentId, directionId, label }, index) => (
-          <option key={agentId + ":" + directionId} value={index}>
+          <option key={agentId + ':' + directionId} value={index}>
             {label}
           </option>
         ))}
@@ -150,5 +144,5 @@ export function TeamPlanBuildSelector({
         </ExplanationPopover>
       ) : null}
     </>
-  ) : null;
+  ) : null
 }

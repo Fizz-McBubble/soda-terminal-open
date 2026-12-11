@@ -1,31 +1,37 @@
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { CatalogReferencePanel } from './CatalogReference'
-import { getAgentName, getAgentSpecialtyLabel } from '../../../application/publicRosterNames'
+import { getAgentName, getAgentSpecialtyLabel } from '../../../i18n/localizedRosterNames'
 import { Identity } from './EditorShared'
 import { DiscEquippedAvatar } from './Cards'
 import type { AssetGoldenProps, CatalogItem, DiscItem } from './types'
+import { useEntityLocalization, useI18n } from '../../../i18n'
 
 export function WEngineEditor({ props, item }: { props: AssetGoldenProps; item: CatalogItem }) {
+  const { locale, t } = useI18n()
+  const { agentName, specialtyLabel } = useEntityLocalization()
   const users = props.roster.agents.filter(
     (agent) =>
       props.accountId !== 'no-account' && agent.owned && agent.wEngineDetails.id === item.stableId,
   )
+  const resolvedSpecialty =
+    locale === 'en' ? specialtyLabel(item.specialty) : getAgentSpecialtyLabel(item.specialty)
   return (
     <>
       {Identity(
         item,
-        `${item.rarity ?? ''}级 · ${getAgentSpecialtyLabel(item.specialty)}`,
-        users.length ? '已使用' : '图鉴预览',
+        `${t('assets.card.rarityRank', { rarity: item.rarity ?? '' })} · ${resolvedSpecialty}`,
+        users.length ? t('assets.editor.scopeInUse') : t('assets.editor.scopeCatalogPreview'),
       )}
       <CatalogReferencePanel item={item} />
       {users.length > 0 && (
-        <section className="editor-section" aria-label="使用代理人">
-          <h3>使用代理人</h3>
+        <section className="editor-section" aria-label={t('assets.editor.wengineUsersAria')}>
+          <h3>{t('assets.editor.wengineUsersTitle')}</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {users.map((agent) => {
-              const name =
+              const zhName =
                 props.catalog.agents.find((entry) => entry.stableId === agent.agentId)
                   ?.playerName ?? getAgentName(agent.agentId)
+              const name = agentName(agent.agentId, zhName)
               return (
                 <span key={agent.agentId} title={name} className="engine-user-avatar">
                   <VisualEntityImage
@@ -46,11 +52,16 @@ export function WEngineEditor({ props, item }: { props: AssetGoldenProps; item: 
 }
 
 export function BangbooEditor({ item }: { props: AssetGoldenProps; item: CatalogItem }) {
+  const { t } = useI18n()
   return (
     <div className="bangboo-editor">
       <div className="bangboo-editor__content">
         <div className="asset-editor-heading">
-          {Identity(item, `${item.rarity ?? ''}级邦布`, '图鉴预览')}
+          {Identity(
+            item,
+            t('assets.editor.bangbooMeta', { rarity: item.rarity ?? '' }),
+            t('assets.editor.scopeCatalogPreview'),
+          )}
         </div>
         <CatalogReferencePanel item={item} additionalAbilityLevel={1} />
       </div>
@@ -58,22 +69,27 @@ export function BangbooEditor({ item }: { props: AssetGoldenProps; item: Catalog
   )
 }
 export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }) {
+  const { t } = useI18n()
+  const { displayStatLabel } = useEntityLocalization()
+  const hasEquipped = item.protections.includes('equipped')
+  const hasPlanned = item.protections.includes('planned')
   return (
     <>
       <div className="asset-editor-heading asset-editor-heading--disc">
         {Identity(
           item.set,
-          `${item.rarity ? `${item.rarity}级` : '品质未确认'} · ${item.slot}号位 · +${item.level}`,
+          `${item.rarity ? t('assets.card.rarityRank', { rarity: item.rarity }) : t('assets.card.rarityUnconfirmed')} · ${t('assets.card.slotFull', { slot: item.slot })} · +${item.level}`,
         )}
         {item.equippedAgent && <DiscEquippedAvatar agent={item.equippedAgent} />}
       </div>
-      {item.rarity !== 'S' && <p>此盘记录已保留，不纳入配装和驱动盘分析。</p>}
+      {item.rarity !== 'S' && <p>{t('assets.editor.discNonSNote')}</p>}
       <CatalogReferencePanel item={item.set} />
       <section className="editor-section disc-editor-stats">
-        <h3>词条</h3>
+        <h3>{t('assets.editor.discStatsTitle')}</h3>
         <div className="main-stat">
           <span>
-            主词条 · <strong>{item.mainStat}</strong>
+            {t('assets.editor.discMainStatPrefix')}
+            <strong>{displayStatLabel(item.mainStat, { statKey: item.mainStatKey })}</strong>
           </span>
           {item.mainValue && <strong>{item.mainValue}</strong>}
         </div>
@@ -81,7 +97,7 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
           {item.subStats.map((stat) => (
             <div key={stat.stat}>
               <dt>
-                <strong>{stat.stat}</strong>
+                <strong>{displayStatLabel(stat.stat)}</strong>
                 <em>+{stat.upgrades}</em>
               </dt>
               <dd>{stat.value}</dd>
@@ -90,13 +106,13 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
         </dl>
       </section>
       <section className="editor-section">
-        {item.protections.includes('equipped') || item.protections.includes('planned') ? (
+        {hasEquipped || hasPlanned ? (
           <p className="inventory-protection-note">
-            该盘已被{item.protections.includes('equipped') ? '当前装备' : ''}
-            {item.protections.includes('equipped') && item.protections.includes('planned')
-              ? '和'
-              : ''}
-            {item.protections.includes('planned') ? '已保存方案' : ''}引用，解除关系前不可删除。
+            {hasEquipped && hasPlanned
+              ? t('assets.editor.discProtectedBoth')
+              : hasEquipped
+                ? t('assets.editor.discProtectedEquipped')
+                : t('assets.editor.discProtectedPlanned')}
           </p>
         ) : null}
       </section>

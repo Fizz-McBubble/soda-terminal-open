@@ -1,6 +1,7 @@
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { SelectedAgentAvatar } from '../../SelectedAgentAvatar'
 import { useState } from 'react'
+import { getAppLocale, resolveEntityName, translate, useI18n } from '../../../i18n'
 import type { CatalogItem } from './types'
 
 export function Field({
@@ -44,13 +45,17 @@ export function Field({
   )
 }
 
-export function Identity(item: CatalogItem, meta: string, scopeLabel = '当前账户') {
+export function Identity(item: CatalogItem, meta: string, scopeLabel?: string) {
+  const locale = getAppLocale()
+  const displayName = resolveEntityName(item.entityType, item.stableId, item.playerName, locale)
+  const resolvedScope =
+    scopeLabel ?? translate('assets.editor.scopeCurrentAccount', undefined, locale)
   return (
     <header className={`identity identity--${item.entityType}`}>
       {item.entityType === 'agent' ? (
         <SelectedAgentAvatar
           agentId={item.stableId}
-          name={item.playerName}
+          name={displayName}
           consumer="assets.editor"
           className="identity-image"
         />
@@ -66,13 +71,13 @@ export function Identity(item: CatalogItem, meta: string, scopeLabel = '当前�
                 : undefined
           }
           consumer={item.entityType === 'drive_disc_set' ? undefined : 'assets.editor'}
-          name={item.playerName}
+          name={displayName}
           className="identity-image"
         />
       )}
       <div>
-        <small>{scopeLabel}</small>
-        <h2>{item.playerName}</h2>
+        <small>{resolvedScope}</small>
+        <h2>{displayName}</h2>
         <p>{meta}</p>
       </div>
     </header>
@@ -88,10 +93,11 @@ export function Save({
   onSave: () => void | Promise<void>
   disabled?: boolean
 }) {
+  const { t } = useI18n()
   const [saving, setSaving] = useState(false)
   return (
     <footer className="editor-action">
-      <small>只更新当前账户</small>
+      <small>{t('assets.editor.saveHint')}</small>
       <button
         className="primary"
         disabled={saving || disabled}

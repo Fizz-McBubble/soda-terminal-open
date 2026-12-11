@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CatalogCard, DiscCard } from './Cards'
 import { useReconciledSelection } from './state'
-import type { SelectMenuOption } from './SelectMenu'
 import { PlayerSelect } from '../../PlayerSelect'
 import type { AssetGoldenProps, CatalogItem, CatalogKind, DiscItem } from './types'
 import { preloadSelectedAgentAvatar } from '../../selectedAgentAvatarPreload'
@@ -13,24 +12,29 @@ import {
   useCatalogBrowseScroll,
   useCatalogBrowseSizing,
 } from './useCatalogBrowseState'
-import { matchesAgentSearchQuery } from '../../../application/agentSearchAliases'
 import { useCatalogPagination } from './useCatalogPagination'
 import { useStateTransitionMotion } from '../../../motion/useStateTransitionMotion'
 import type { DiscSortMode } from '../../../domain/discOrdering'
 import {
+  buildCatalogFilterOptions,
   discWorkspacePath,
   factsLabel,
+  getCatalogKindLabel,
   incomingDiscSelection,
   isOwned,
+  matchesCatalogSearch,
   specialtyLabel,
 } from './catalogWorkspaceHelpers'
 import { sortDiscs } from './catalogWorkspaceDiscOrder'
 import { CatalogWorkspaceFilterBar } from './CatalogWorkspaceFilterBar'
 import { CatalogWorkspaceEditorAside } from './CatalogWorkspaceEditorAside'
+import { useEntityLocalization, useI18n } from '../../../i18n'
 
 const columns: Record<CatalogKind, number> = { agents: 9, wengines: 10, bangboos: 10, discs: 10 }
 
 export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kind: CatalogKind }) {
+  const { locale, t } = useI18n()
+  const { entityName, driveDiscSetName, displayStatLabel } = useEntityLocalization()
   const browseKey = `assets:${props.accountId}:${kind}`
   const [discSortMode, setDiscSortMode] = useCatalogBrowseState<
     Exclude<DiscSortMode, 'development'>
@@ -102,53 +106,11 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
   useCatalogBrowseSizing(kind, splitRef, gridRef)
   useCatalogBrowseScroll(browseKey, gridRef)
   const deleteDialogRef = useRef<HTMLDialogElement>(null)
-  const primaryOptions = [
-    ...new Set(
-      rows.map((row) =>
-        kind === 'discs' ? (row as DiscItem).set.playerName : ((row as CatalogItem).rarity ?? ''),
-      ),
-    ),
-  ].filter(Boolean)
-  const secondaryOptions = [
-    ...new Set(
-      rows.map((row) =>
-        kind === 'discs' ? String((row as DiscItem).slot) : ((row as CatalogItem).specialty ?? ''),
-      ),
-    ),
-  ].filter(Boolean)
-  const statusOptions: SelectMenuOption[] =
-    kind === 'discs'
-      ? [
-          { value: 'all', label: '全部使用状态' },
-          { value: 'equipped', label: '当前装备' },
-          { value: 'planned', label: '已保存方案' },
-          { value: 'unprotected', label: '暂无使用记录' },
-        ]
-      : [
-          {
-            value: 'all',
-            label: kind === 'wengines' ? '全部使用状态' : '全部拥有状态',
-          },
-          { value: 'owned', label: kind === 'wengines' ? '当前使用' : '已拥有' },
-          {
-            value: 'unowned',
-            label: kind === 'wengines' ? '暂无使用记录' : '未拥有',
-          },
-        ]
-  const primaryFilterOptions: SelectMenuOption[] = [
-    { value: 'all', label: `全部${kind === 'discs' ? '套装' : '稀有度'}` },
-    ...primaryOptions.map((value) => ({ value, label: value })),
-  ]
-  const secondaryFilterOptions: SelectMenuOption[] = [
-    {
-      value: 'all',
-      label: `全部${kind === 'discs' ? '号位' : kind === 'bangboos' ? '类型' : '特性'}`,
-    },
-    ...secondaryOptions.map((value) => ({
-      value,
-      label: kind === 'discs' ? `${value}号位` : specialtyLabel(value),
-    })),
-  ]
+  const { statusOptions, primaryFilterOptions, secondaryFilterOptions } = buildCatalogFilterOptions(
+    kind,
+    rows,
+    locale,
+  )
   const normalizedQuery = query.trim().toLocaleLowerCase()
   const clearFilters = () => {
     setQuery('')
@@ -170,8 +132,6 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
   }
   const filtered = rows.filter((row) => {
     const item = row as CatalogItem | DiscItem
-    const name =
-      kind === 'discs' ? (item as DiscItem).set.playerName : (item as CatalogItem).playerName
     const statusMatches =
       statusFilter === 'all' ||
       (kind === 'discs'
@@ -189,20 +149,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
       secondaryFilter === 'all' ||
       secondaryFilter ===
         (kind === 'discs' ? String((item as DiscItem).slot) : (item as CatalogItem).specialty)
-    const queryMatches =
-      kind === 'agents'
-        ? matchesAgentSearchQuery((item as CatalogItem).stableId, name, normalizedQuery)
-        : (kind === 'discs'
-            ? [
-                name,
-                (item as DiscItem).mainStat,
-                String((item as DiscItem).slot),
-                ...(item as DiscItem).tags,
-              ].join(' ')
-            : name
-          )
-            .toLocaleLowerCase()
-            .includes(normalizedQuery)
+    const queryMatches = matchesCatalogSearch(kind, item, normalizedQuery)
     return queryMatches && statusMatches && primaryMatches && secondaryMatches
   })
   const selected = rows.find((row) => row.stableId === selectedId)
@@ -214,26 +161,27 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
     columns[kind],
     browseKey,
   )
-  const kindLabel = {
-    agents: '代理人',
-    wengines: '音擎',
-    bangboos: '邦布',
-    discs: '驱动盘',
-  }[kind]
+  const kindLabel = getCatalogKindLabel(kind, locale)
   const selectedLabel = selected
     ? kind === 'discs'
-      ? `${(selected as DiscItem).set.playerName} · ${(selected as DiscItem).slot}号位`
-      : (selected as CatalogItem).playerName
+      ? `${driveDiscSetName((selected as DiscItem).set.stableId, (selected as DiscItem).set.playerName)} · ${t('assets.card.slotFull', { slot: (selected as DiscItem).slot })}`
+      : entityName(
+          (selected as CatalogItem).entityType,
+          (selected as CatalogItem).stableId,
+          (selected as CatalogItem).playerName,
+        )
     : undefined
   const selectedMeta = selected
     ? kind === 'discs'
-      ? `${(selected as DiscItem).mainStat} · 强化${(selected as DiscItem).level}`
+      ? `${displayStatLabel((selected as DiscItem).mainStat, { statKey: (selected as DiscItem).mainStatKey })} · ${t('assets.card.levelLabel', { level: (selected as DiscItem).level })}`
       : [
-          (selected as CatalogItem).rarity ? `${(selected as CatalogItem).rarity}级` : null,
+          (selected as CatalogItem).rarity
+            ? t('assets.card.rarityRank', { rarity: (selected as CatalogItem).rarity! })
+            : null,
           kind === 'bangboos'
-            ? '邦布'
+            ? t('assets.tabs.bangboos')
             : (selected as CatalogItem).specialty
-              ? specialtyLabel((selected as CatalogItem).specialty!)
+              ? specialtyLabel((selected as CatalogItem).specialty!, locale)
               : null,
         ]
           .filter(Boolean)
@@ -265,17 +213,15 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
         <section className="catalog">
           <header className="section-head">
             <div>
-              <h1>
-                {{ agents: '代理人', wengines: '音擎', bangboos: '邦布', discs: '驱动盘' }[kind]}
-              </h1>
+              <h1>{kindLabel}</h1>
               <p>
                 {props.accountId === 'no-account' && kind === 'agents'
-                  ? '浏览图鉴；创建本机账户后可记录拥有情况与养成资料。'
+                  ? t('assets.workspace.desc.agentsNoAccount')
                   : {
-                      agents: '选择代理人，查看或修改等级、技能与当前装备。',
-                      wengines: '查看音擎使用情况；在代理人资料中更换装备。',
-                      bangboos: '查看邦布技能与适配条件。',
-                      discs: '查看驱动盘词条，按套装、号位或使用情况筛选。',
+                      agents: t('assets.workspace.desc.agents'),
+                      wengines: t('assets.workspace.desc.wengines'),
+                      bangboos: t('assets.workspace.desc.bangboos'),
+                      discs: t('assets.workspace.desc.discs'),
                     }[kind]}
               </p>
             </div>
@@ -283,15 +229,15 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
               {kind === 'discs' ? (
                 <>
                   <PlayerSelect
-                    aria-label="排序方式"
+                    aria-label={t('assets.workspace.sort.aria')}
                     value={discSortMode}
                     onChange={(value) =>
                       setDiscSortMode(value as Exclude<DiscSortMode, 'development'>)
                     }
                   >
-                    <option value="game">游戏顺序</option>
-                    <option value="catalog">套装号位</option>
-                    <option value="level">强化等级</option>
+                    <option value="game">{t('assets.workspace.sort.game')}</option>
+                    <option value="catalog">{t('assets.workspace.sort.catalog')}</option>
+                    <option value="level">{t('assets.workspace.sort.level')}</option>
                   </PlayerSelect>
                   <DiscWorkspaceModeSwitch
                     mode="inventory"
@@ -304,7 +250,11 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
               <strong
                 className="count"
                 role="status"
-                aria-label={`当前显示 ${filtered.length} 个${kindLabel}，共 ${rows.length} 个`}
+                aria-label={t('assets.workspace.countAria', {
+                  shown: filtered.length,
+                  kind: kindLabel,
+                  total: rows.length,
+                })}
               >
                 {filtered.length} / {rows.length}
               </strong>
@@ -331,7 +281,9 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
             ref={gridRef}
             className={`object-grid ${kind}${bulk ? ' bulk' : ''}`}
             role={filtered.length ? 'listbox' : undefined}
-            aria-label={filtered.length ? `${kindLabel}列表` : undefined}
+            aria-label={
+              filtered.length ? t('assets.workspace.listAria', { kind: kindLabel }) : undefined
+            }
             aria-multiselectable={(filtered.length > 0 && kind === 'discs' && bulk) || undefined}
             onKeyDown={pagination.move}
             onBlur={(event) => {
@@ -343,7 +295,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
               <div className="empty-state" role="status">
                 {rows.length ? (
                   <>
-                    <p>没有符合当前搜索或筛选条件的结果。</p>
+                    <p>{t('assets.workspace.emptyFiltered')}</p>
                     <button
                       type="button"
                       className="quiet"
@@ -352,31 +304,31 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                         searchRef.current?.focus()
                       }}
                     >
-                      清除筛选
+                      {t('assets.workspace.clearFilters')}
                     </button>
                   </>
                 ) : kind === 'discs' ? (
                   <>
-                    <p>还没有当前账户的驱动盘记录。</p>
+                    <p>{t('assets.workspace.emptyDiscs')}</p>
                     <div className="workbench-empty-state__actions app-recovery-actions">
                       <button
                         type="button"
                         className="button button--primary"
                         onClick={() => props.onPrimaryNavigate('/system/scanner')}
                       >
-                        扫描与导入
+                        {t('assets.workspace.emptyDiscsScan')}
                       </button>
                       <button
                         type="button"
                         className="button button--quiet"
                         onClick={() => props.onPrimaryNavigate('/assets/account#restore-backup')}
                       >
-                        恢复已有备份
+                        {t('assets.workspace.emptyDiscsRestore')}
                       </button>
                     </div>
                   </>
                 ) : (
-                  <p>当前账户没有可显示的记录。</p>
+                  <p>{t('assets.workspace.emptyGeneric')}</p>
                 )}
               </div>
             )}
@@ -411,7 +363,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                     kind={kind}
                     item={item}
                     selected={item.stableId === selectedId}
-                    facts={factsLabel(props, kind, item.stableId)}
+                    facts={factsLabel(props, kind, item.stableId, locale)}
                     tabIndex={item.stableId === pagination.tabStopId ? 0 : -1}
                     onFocus={() => pagination.setFocusedId(item.stableId)}
                     onSelect={() => selectCatalogItem(item)}
@@ -431,11 +383,13 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                       setSelectedDiscs(new Set())
                     }}
                   >
-                    {bulk ? '退出批量' : '批量删除驱动盘'}
+                    {bulk ? t('assets.workspace.bulkExit') : t('assets.workspace.bulkEnter')}
                   </button>
                   {bulk && (
                     <>
-                      <span>{currentSelectedDiscs.size} 张已选择</span>
+                      <span>
+                        {t('assets.workspace.bulkSelected', { count: currentSelectedDiscs.size })}
+                      </span>
                       <button
                         className="danger"
                         disabled={currentSelectedDiscs.size === 0}
@@ -448,7 +402,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                           openDeleteDialog()
                         }}
                       >
-                        删除所选驱动盘
+                        {t('assets.workspace.bulkDeleteConfirm')}
                       </button>
                     </>
                   )}

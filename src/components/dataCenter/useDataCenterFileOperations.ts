@@ -133,12 +133,15 @@ export function useDataCenterFileOperations({
           rules: discData.rules,
           gameDataVersion: discData.dataVersion,
         })
+        const rosterSummaryNote = result.zodRosterStats
+          ? `；合入代理人 ${result.zodRosterStats.agentsAdded + result.zodRosterStats.agentsUpdated} 位、音擎 ${result.zodRosterStats.wEnginesImported} 件、装备盘关联 ${result.zodRosterStats.equippedDiscsLinked} 张`
+          : ''
         setFileState((current) => ({
           ...current,
           phase: 'success',
           success: {
-            title: '扫描数据已导入',
-            detail: `新增 ${result.summary.ready} 张，重复跳过 ${result.summary.skipped} 张，失败 ${result.summary.failed} 张。`,
+            title: result.zodRosterStats ? 'ZOD 账户数据已导入' : '扫描数据已导入',
+            detail: `新增 ${result.summary.ready} 张驱动盘，重复跳过 ${result.summary.skipped} 张，失败 ${result.summary.failed} 张${rosterSummaryNote}。`,
             batchId: result.batchId,
           },
         }))

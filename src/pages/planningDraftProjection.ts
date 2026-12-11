@@ -1,5 +1,5 @@
 import type { PlanningDraftInput } from '../accounts/planningDrafts'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { localizedAgentNames } from '../application/savedPlanDisplayName'
 import type { AccountDecisionSnapshot } from '../application/calculationQueryContract'
 import {

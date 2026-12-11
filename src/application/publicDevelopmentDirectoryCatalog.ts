@@ -1,4 +1,4 @@
-import { agentCatalog } from './publicRosterNames'
+import { agentCatalog } from '../i18n/localizedRosterNames'
 import { publicAssetCatalog } from './publicAssetCatalog'
 
 const legacy = new Map<string, { name: string; specialty: string; attribute: string }>(

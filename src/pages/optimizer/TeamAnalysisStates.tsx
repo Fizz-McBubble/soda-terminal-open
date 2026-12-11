@@ -1,6 +1,7 @@
 import { AppLoadingState } from '../../components/AppEntryState'
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '../../i18n'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
 import { AccountRequiredState } from '../../components/ui/AccountRequiredState'
@@ -32,18 +33,25 @@ export function TeamAnalysisReady({
   savedPlanWarehouse: CoreWarehouse | undefined
   onOpenPlan: (planId: string) => void
 }) {
-  if (accountHydrating) return <AppLoadingState title="正在读取当前账户" />
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
+  if (accountHydrating)
+    return <AppLoadingState title={isEn ? 'Loading active account' : '正在读取当前账户'} />
   const readyDiscCount = accountSummary?.discCount ?? 0
   if (!accountSummary?.accountId || accountSummary.agentCount === 0)
     return !accountSummary?.accountId ? (
-      <AccountRequiredState title="先创建或选择账户" />
+      <AccountRequiredState />
     ) : (
       <WorkbenchEmptyState
-        title="先记录拥有的代理人"
-        description="队伍建议只会使用当前账户中明确标记为已拥有的代理人。"
+        title={isEn ? 'Record your owned Agents first' : '先记录拥有的代理人'}
+        description={
+          isEn
+            ? 'Team recommendations only use Agents marked as owned in your active account.'
+            : '队伍建议只会使用当前账户中明确标记为已拥有的代理人。'
+        }
         action={
           <Link className="button button--primary" to="/assets/agents">
-            前往代理人录入
+            {isEn ? 'Go to Agent Assets' : '前往代理人录入'}
           </Link>
         }
       />
@@ -51,11 +59,15 @@ export function TeamAnalysisReady({
   if (readyDiscCount === 0)
     return (
       <WorkbenchEmptyState
-        title="先导入驱动盘再分析队伍"
-        description="当前账户还没有驱动盘。先完成扫描或导入，才能用仓库中的驱动盘搭配装备。"
+        title={isEn ? 'Import Drive Discs before analyzing teams' : '先导入驱动盘再分析队伍'}
+        description={
+          isEn
+            ? 'Your active account has no Drive Discs yet. Scan or import discs first to optimize team loadouts.'
+            : '当前账户还没有驱动盘。先完成扫描或导入，才能用仓库中的驱动盘搭配装备。'
+        }
         action={
           <Link className="button button--primary" to="/system/scanner">
-            前往扫描与导入
+            {isEn ? 'Go to Scan & Import' : '前往扫描与导入'}
           </Link>
         }
       />
@@ -67,13 +79,15 @@ export function TeamAnalysisReady({
       <section className="f5v-box-analysis-entry f5v-box-analysis-entry--ready">
         <div className="f5v-box-analysis-entry__heading">
           <div>
-            <h1>分析当前账户的队伍</h1>
+            <h1>{isEn ? 'Analyze Teams for Active Account' : '分析当前账户的队伍'}</h1>
           </div>
           {remainingBoxSelector}
         </div>
         <div className="f5v-box-analysis-entry__content">
           <p className="f5v-box-analysis-entry__lead-copy">
-            从已拥有的角色中选择队伍，再搭配驱动盘。
+            {isEn
+              ? 'Choose squads from your owned Agents and optimize their Drive Discs.'
+              : '从已拥有的角色中选择队伍，再搭配驱动盘。'}
           </p>
           <div className="f5v-box-analysis-entry__action-block">
             <button
@@ -81,7 +95,7 @@ export function TeamAnalysisReady({
               type="button"
               onClick={onStartAnalysis}
             >
-              分析当前队伍
+              {isEn ? 'Analyze Teams' : '分析当前队伍'}
             </button>
           </div>
           <TeamSavedPlanList
@@ -105,31 +119,49 @@ export function TeamAnalysisRunning({
   analysisSnapshot: TeamAnalysisSnapshot | null
   onCancel: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const stageLabel = teamAnalysisStages[stage - 1]!
   return (
     <section className="f5v-box-analysis-entry f5v-box-analysis-entry--running">
       <div className="f5v-box-analysis-entry__heading">
-        <h1>正在分析当前队伍</h1>
+        <h1>{isEn ? 'Analyzing Teams' : '正在分析当前队伍'}</h1>
         <button className="button button--quiet" type="button" onClick={onCancel}>
-          取消分析
+          {isEn ? 'Cancel' : '取消分析'}
         </button>
       </div>
       <div className="f5v-box-analysis-entry__content">
         <p className="f5v-box-analysis-entry__status" role="status">
-          {stageLabel}，请稍候。
+          {isEn ? 'Analyzing roster and inventory, please wait…' : `${stageLabel}，请稍候。`}
         </p>
         <dl className="f5v-box-analysis-entry__snapshot">
           <div>
-            <dt>当前账户</dt>
-            <dd>{analysisSnapshot?.accountName ?? '正在读取'}</dd>
+            <dt>{isEn ? 'Active Account' : '当前账户'}</dt>
+            <dd>{analysisSnapshot?.accountName ?? (isEn ? 'Loading' : '正在读取')}</dd>
           </div>
           <div>
-            <dt>已拥有代理人</dt>
-            <dd>{analysisSnapshot ? `${analysisSnapshot.ownedAgentCount} 名` : '正在读取'}</dd>
+            <dt>{isEn ? 'Owned Agents' : '已拥有代理人'}</dt>
+            <dd>
+              {analysisSnapshot
+                ? isEn
+                  ? String(analysisSnapshot.ownedAgentCount)
+                  : `${analysisSnapshot.ownedAgentCount} 名`
+                : isEn
+                  ? 'Loading'
+                  : '正在读取'}
+            </dd>
           </div>
           <div>
-            <dt>驱动盘仓库</dt>
-            <dd>{analysisSnapshot ? `${analysisSnapshot.discCount} 张` : '正在读取'}</dd>
+            <dt>{isEn ? 'Drive Discs' : '驱动盘仓库'}</dt>
+            <dd>
+              {analysisSnapshot
+                ? isEn
+                  ? String(analysisSnapshot.discCount)
+                  : `${analysisSnapshot.discCount} 张`
+                : isEn
+                  ? 'Loading'
+                  : '正在读取'}
+            </dd>
           </div>
         </dl>
       </div>
@@ -150,21 +182,39 @@ export function TeamAnalysisUnable({
   exceptionHeadingRef: RefObject<HTMLHeadingElement | null>
   onResetReady: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const emptyWarehouse = reason === 'empty_warehouse'
+  const fallbackAccount = isEn ? 'Active Account' : '当前账户'
   return (
     <section
       className="f5v-box-analysis-entry f5v-box-analysis-entry--exception f5v-box-analysis-entry--unable"
       role="status"
     >
       <h1 ref={exceptionHeadingRef} tabIndex={-1}>
-        {emptyWarehouse ? '当前账户还没有可用的驱动盘' : '尚未选择账户'}
+        {emptyWarehouse
+          ? isEn
+            ? 'No usable Drive Discs in active account'
+            : '当前账户还没有可用的驱动盘'
+          : isEn
+            ? 'No account selected'
+            : '尚未选择账户'}
       </h1>
       <p>
         {emptyWarehouse ? (
-          <>
-            账户“{analysisSnapshot?.accountName ?? accountSummary?.name ?? '当前账户'}”
-            已就绪，但仓库中没有驱动盘。请先完成扫描与导入，再返回分析。
-          </>
+          isEn ? (
+            <>
+              Account "{analysisSnapshot?.accountName ?? accountSummary?.name ?? fallbackAccount}"
+              is ready, but its Drive Disc inventory is empty. Scan or import discs first.
+            </>
+          ) : (
+            <>
+              账户“{analysisSnapshot?.accountName ?? accountSummary?.name ?? '当前账户'}”
+              已就绪，但仓库中没有驱动盘。请先完成扫描与导入，再返回分析。
+            </>
+          )
+        ) : isEn ? (
+          'Select an account under My Assets → Accounts first.'
         ) : (
           '请先在“我的资产 → 账户与备份”选择账户。'
         )}
@@ -174,7 +224,13 @@ export function TeamAnalysisUnable({
           className="f5v-box-analysis-entry__action"
           to={emptyWarehouse ? '/system/scanner' : '/assets/account'}
         >
-          {emptyWarehouse ? '前往扫描与导入' : '前往账户与备份'}
+          {emptyWarehouse
+            ? isEn
+              ? 'Go to Scan & Import'
+              : '前往扫描与导入'
+            : isEn
+              ? 'Go to Accounts'
+              : '前往账户与备份'}
         </Link>
         {emptyWarehouse ? (
           <button
@@ -182,23 +238,26 @@ export function TeamAnalysisUnable({
             type="button"
             onClick={onResetReady}
           >
-            重新核对账户
+            {isEn ? 'Re-check Account' : '重新核对账户'}
           </button>
         ) : null}
       </div>
       {emptyWarehouse ? (
         <dl className="f5v-box-analysis-entry__state-meta">
           <div>
-            <dt>当前账户</dt>
-            <dd>{analysisSnapshot?.accountName ?? accountSummary?.name ?? '当前账户'}</dd>
+            <dt>{isEn ? 'Active Account' : '当前账户'}</dt>
+            <dd>{analysisSnapshot?.accountName ?? accountSummary?.name ?? fallbackAccount}</dd>
           </div>
           <div>
-            <dt>已拥有代理人</dt>
-            <dd>{analysisSnapshot?.ownedAgentCount ?? accountSummary?.agentCount ?? 0} 名</dd>
+            <dt>{isEn ? 'Owned Agents' : '已拥有代理人'}</dt>
+            <dd>
+              {analysisSnapshot?.ownedAgentCount ?? accountSummary?.agentCount ?? 0}
+              {isEn ? '' : ' 名'}
+            </dd>
           </div>
           <div>
-            <dt>驱动盘</dt>
-            <dd>0 张</dd>
+            <dt>{isEn ? 'Drive Discs' : '驱动盘'}</dt>
+            <dd>{isEn ? '0' : '0 张'}</dd>
           </div>
         </dl>
       ) : null}
@@ -219,18 +278,25 @@ export function TeamAnalysisError({
   lastCompleteAnalysis: LastCompleteAnalysis | null
   onRestoreLastComplete: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   return (
     <section
       className="f5v-box-analysis-entry f5v-box-analysis-entry--exception f5v-box-analysis-entry--error"
       role="alert"
     >
       <h1 ref={exceptionHeadingRef} tabIndex={-1}>
-        本次分析未完成
+        {isEn ? 'Analysis did not finish' : '本次分析未完成'}
       </h1>
-      <p>{message ?? '暂时无法完成分析，请重试。'}</p>
+      <p>
+        {message ??
+          (isEn
+            ? 'Unable to finish analysis right now. Please retry.'
+            : '暂时无法完成分析，请重试。')}
+      </p>
       <div className="f5v-box-analysis-entry__button-row">
         <button className="f5v-box-analysis-entry__action" type="button" onClick={onStartAnalysis}>
-          重新分析当前队伍
+          {isEn ? 'Analyze Again' : '重新分析当前队伍'}
         </button>
         {lastCompleteAnalysis ? (
           <button
@@ -238,7 +304,7 @@ export function TeamAnalysisError({
             type="button"
             onClick={onRestoreLastComplete}
           >
-            查看上次完整结果
+            {isEn ? 'View Last Result' : '查看上次完整结果'}
           </button>
         ) : null}
       </div>

@@ -1,11 +1,21 @@
 import { useState, type ReactNode, type RefObject } from 'react'
 import { AlertTriangle, Check, ChevronRight, LoaderCircle, ScanLine } from 'lucide-react'
 import { ExplanationPopover } from '../components/ExplanationPopover'
+import { useI18n } from '../i18n'
 import { type ScannerAssistantSnapshot } from '../scanner/runtime'
 import { createPrepareChecks } from './scannerPrepareChecks'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
 function ScannerWindowModeGuidance() {
+  const { locale } = useI18n()
+  if (locale === 'en') {
+    return (
+      <>
+        Use <strong>Windowed mode (not fullscreen)</strong> for Cloud ZZZ, or{' '}
+        <strong>1080p Windowed mode</strong> on local PC.
+      </>
+    )
+  }
   return (
     <>
       云绝建议使用<strong>窗口模式或大窗口模式（非全屏）</strong>，
@@ -55,6 +65,8 @@ export function PrepareChecklist({
   compact?: boolean
   blocked?: boolean
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [installerStatus, setInstallerStatus] = useState<PreparationStatus>({
     text: '',
     pending: false,
@@ -109,12 +121,19 @@ export function PrepareChecklist({
     : []
   const Heading = compact ? 'h4' : 'h2'
   const gateExplanation = startReady
-    ? '点击后会切换到游戏，检查画面和仓库是否就绪；检查通过后才开始扫描。'
+    ? isEn
+      ? 'Switches to the game and checks window readiness before starting the scan.'
+      : '点击后会切换到游戏，检查画面和仓库是否就绪；检查通过后才开始扫描。'
     : !targetReady
-      ? '请先选择本次扫描要更新的账户。'
+      ? isEn
+        ? 'Select or create a target account first.'
+        : '请先选择本次扫描要更新的账户。'
       : needsConnection
-        ? '画面扫描连接后即可检查并开始。'
-        : (snapshot.distribution?.message ?? '请检查扫描组件的安装状态。')
+        ? isEn
+          ? 'Connect Screen Scan to verify readiness and start.'
+          : '画面扫描连接后即可检查并开始。'
+        : (snapshot.distribution?.message ??
+          (isEn ? 'Check the scanner installation.' : '请检查扫描组件的安装状态。'))
   const showInstallerStatus =
     compact &&
     !requestInFlight &&
@@ -137,14 +156,25 @@ export function PrepareChecklist({
         data-prepare-gate={startReady ? 'ready' : 'blocked'}
       >
         {compact && !checking && observedFailures.length === 0 && (
-          <section className="scanner-prepare__requirements" aria-label="扫描前必需条件">
-            <h4>准备游戏</h4>
+          <section
+            className="scanner-prepare__requirements"
+            aria-label={isEn ? 'Pre-scan requirements' : '扫描前必需条件'}
+          >
+            <h4>{isEn ? 'Prepare the Game' : '准备游戏'}</h4>
             <ul>
-              <li>打开“驱动仓库”，清除筛选并关闭弹窗和侧栏。</li>
+              <li>
+                {isEn
+                  ? 'Open Drive Disc Storage, clear all filters, and close popups and sidebars.'
+                  : '打开“驱动仓库”，清除筛选并关闭弹窗和侧栏。'}
+              </li>
               <li>
                 <ScannerWindowModeGuidance />
               </li>
-              <li>保持游戏画面完整可见，扫描时暂不操作键鼠或切换窗口。</li>
+              <li>
+                {isEn
+                  ? 'Keep the game screen fully visible and avoid mouse/keyboard input while scanning.'
+                  : '保持游戏画面完整可见，扫描时暂不操作键鼠或切换窗口。'}
+              </li>
             </ul>
           </section>
         )}
@@ -208,7 +238,7 @@ export function PrepareChecklist({
                 href="#scanner-target"
               >
                 <ScanLine aria-hidden="true" size={19} />
-                选择目标账户
+                {isEn ? 'Select target account' : '选择目标账户'}
               </a>
             ) : (
               <button
@@ -217,7 +247,13 @@ export function PrepareChecklist({
                 disabled={blocked || requestInFlight || (!startReady && !needsConnection)}
                 aria-busy={actionPending}
                 aria-describedby="scanner-gate-explanation"
-                title={!targetReady && !needsConnection ? '请先创建或选择目标账户' : undefined}
+                title={
+                  !targetReady && !needsConnection
+                    ? isEn
+                      ? 'Select or create a target account first.'
+                      : '请先创建或选择目标账户'
+                    : undefined
+                }
                 onClick={() => {
                   const action = startReady
                     ? onStart
@@ -233,17 +269,31 @@ export function PrepareChecklist({
                 <ScanLine aria-hidden="true" size={19} />
                 {!startReady && needsConnection
                   ? actionPending
-                    ? '正在连接画面扫描'
+                    ? isEn
+                      ? 'Connecting…'
+                      : '正在连接画面扫描'
                     : unchecked
-                      ? '连接画面扫描'
-                      : '重新连接画面扫描'
+                      ? isEn
+                        ? 'Connect'
+                        : '连接画面扫描'
+                      : isEn
+                        ? 'Reconnect'
+                        : '重新连接画面扫描'
                   : snapshot.state === 'awaiting_elevation'
-                    ? '等待 Windows 权限确认'
+                    ? isEn
+                      ? 'Waiting for Admin Prompt'
+                      : '等待 Windows 权限确认'
                     : snapshot.state === 'checking'
-                      ? '正在检查'
+                      ? isEn
+                        ? 'Checking…'
+                        : '正在检查'
                       : snapshot.state === 'connection_failed'
-                        ? '重新扫描'
-                        : '开始扫描'}
+                        ? isEn
+                          ? 'Retry Scan'
+                          : '重新扫描'
+                        : isEn
+                          ? 'Start Scan'
+                          : '开始扫描'}
                 <ChevronRight aria-hidden="true" size={18} />
               </button>
             )}

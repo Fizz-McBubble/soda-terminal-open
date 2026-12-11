@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useI18n } from '../../../i18n'
 import { CATALOG_PAGE_SIZE } from './useCatalogPagination'
 
 export function CatalogPagination({
@@ -10,6 +11,7 @@ export function CatalogPagination({
   total: number
   actions?: ReactNode
 }) {
+  const { t } = useI18n()
   const hasPages = pagination.pages > 1
   if (!hasPages && !actions) return null
   const endActions = (
@@ -21,7 +23,7 @@ export function CatalogPagination({
           disabled={pagination.page === pagination.pages - 1}
           onClick={() => pagination.change(pagination.page + 1)}
         >
-          下一页
+          {t('assets.pagination.next')}
         </button>
       )}
     </div>
@@ -29,17 +31,22 @@ export function CatalogPagination({
   if (!hasPages)
     return <footer className="catalog-foot catalog-foot--actions-only">{endActions}</footer>
   return (
-    <nav className="catalog-foot" aria-label="目录分页">
+    <nav className="catalog-foot" aria-label={t('assets.pagination.aria')}>
       <button
         className="quiet"
         disabled={pagination.page === 0}
         onClick={() => pagination.change(pagination.page - 1)}
       >
-        上一页
+        {t('assets.pagination.prev')}
       </button>
       <span role="status">
-        第 {pagination.page + 1} / {pagination.pages} 页 · 显示 {pagination.start + 1}–
-        {Math.min(total, pagination.start + CATALOG_PAGE_SIZE)} / {total}
+        {t('assets.pagination.status', {
+          page: pagination.page + 1,
+          pages: pagination.pages,
+          start: pagination.start + 1,
+          end: Math.min(total, pagination.start + CATALOG_PAGE_SIZE),
+          total,
+        })}
       </span>
       {endActions}
     </nav>

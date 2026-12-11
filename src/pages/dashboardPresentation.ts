@@ -4,6 +4,7 @@ import { supportsPotentialImage } from '../assault/agentCapabilities'
 import { hasRecordedCurrentWEngine } from './dashboardCurrentWEngine'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { inspectSkillInvestments } from '../decision/accountSkillInvestmentSummary'
+import { translate, type AppLocale, type MessageKey } from '../i18n'
 
 export type PendingStagingRead =
   | { status: 'ready'; accountId: string | null; count: number }
@@ -39,6 +40,60 @@ export interface DashboardJourneyStep {
   icon: LucideIcon
   ready: boolean
   state: 'recovery' | 'current' | 'ready' | 'upcoming'
+}
+
+const sharedActionEnOverrides: Readonly<
+  Record<string, { title?: string; label?: string; description?: string }>
+> = {
+  更新配装建议: {
+    title: 'Refresh Loadout Advice',
+    label: 'Team Loadouts',
+    description: 'Re-run optimization with your latest Agents and Drive Discs.',
+  },
+  继续完成当前方案: {
+    title: 'Continue Current Plan',
+    label: 'Team Loadouts',
+    description: 'Resume your saved squad plan and refine equipped discs.',
+  },
+  重新生成队伍方案: {
+    title: 'Rebuild Team Plan',
+    label: 'Team Loadouts',
+    description: 'Regenerate a valid 18-disc squad plan for your current inventory.',
+  },
+  选择队伍并配装: {
+    title: 'Choose Squad & Equip',
+    label: 'Team Loadouts',
+    description: 'Pick a team and optimize 18 Drive Discs from your inventory.',
+  },
+}
+
+function localizeSharedAction(shared: NonNullable<DecisionWorld['nextAction']>, locale: AppLocale) {
+  if (locale === 'zh-CN') return shared
+  const matched = sharedActionEnOverrides[shared.title]
+  if (matched) {
+    return {
+      ...shared,
+      title: matched.title ?? shared.title,
+      label: matched.label ?? shared.label,
+      description: matched.description ?? shared.description,
+    }
+  }
+  const fallbackLabel =
+    shared.path === '/warehouse/discs'
+      ? translate('nav.warehouse.label', undefined, locale)
+      : translate('nav.team.label', undefined, locale)
+  return {
+    ...shared,
+    title:
+      shared.path === '/warehouse/discs'
+        ? translate('nav.warehouse.label', undefined, locale)
+        : translate('home.next.defaultTeam.title', undefined, locale),
+    label: fallbackLabel,
+    description:
+      shared.path === '/warehouse/discs'
+        ? translate('nav.warehouse.description', undefined, locale)
+        : translate('home.next.defaultTeam.desc', undefined, locale),
+  }
 }
 
 function hasSixResolvedDiscSlots(agent: DashboardAgent, discs: DashboardHomeData['discs']) {
@@ -84,6 +139,7 @@ export function deriveDashboardNextAction({
   ownedAgents,
   savedTeamPlans,
   decisionWorld,
+  locale = 'zh-CN',
 }: {
   home: DashboardHomeData | undefined
   pendingStagingStatus: 'loading' | 'error' | 'pending' | 'none'
@@ -92,95 +148,104 @@ export function deriveDashboardNextAction({
   ownedAgents: DashboardAgent[]
   savedTeamPlans: DashboardDraft[]
   decisionWorld: DecisionWorld
+  locale?: AppLocale
 }): DashboardNextAction {
+  const t = (key: MessageKey, params?: Record<string, string | number>) =>
+    translate(key, params, locale)
   if (!home?.account)
     return {
-      eyebrow: '从首次扫描开始',
-      title: '创建账户并扫描',
-      description: '先建立本机账户，再扫描游戏仓库。',
-      label: '前往扫描与导入',
+      eyebrow: t('home.next.noAccount.eyebrow'),
+      title: t('home.next.noAccount.title'),
+      description: t('home.next.noAccount.desc'),
+      label: t('home.next.noAccount.label'),
       path: '/system/scanner',
       icon: Database,
     }
   if (!home.discs.length && pendingStagingStatus === 'loading')
     return {
-      eyebrow: '正在读取扫描结果',
-      title: '等待扫描结果',
-      description: '读取完成后会显示可导入的驱动盘。',
-      label: '查看扫描与导入',
+      eyebrow: t('home.next.stagingLoading.eyebrow'),
+      title: t('home.next.stagingLoading.title'),
+      description: t('home.next.stagingLoading.desc'),
+      label: t('home.next.stagingLoading.label'),
       path: '/system/scanner',
       icon: ScanLine,
     }
   if (!home.discs.length && pendingStagingStatus === 'error')
     return {
-      eyebrow: '扫描结果暂时不可用',
-      title: '重新读取扫描结果',
-      description: `${pendingStagingRead?.status === 'error' ? pendingStagingRead.message : '读取失败。'} 可前往扫描页重试。`,
-      label: '查看扫描与导入',
+      eyebrow: t('home.next.stagingError.eyebrow'),
+      title: t('home.next.stagingError.title'),
+      description: t('home.next.stagingError.desc', {
+        message:
+          pendingStagingRead?.status === 'error'
+            ? pendingStagingRead.message
+            : t('home.next.stagingError.fallbackMessage'),
+      }),
+      label: t('home.next.stagingError.label'),
       path: '/system/scanner',
       icon: ScanLine,
     }
   if (!home.discs.length && pendingStagingStatus === 'pending' && pendingStagingCount)
     return {
-      eyebrow: '已有待确认数据',
-      title: '继续检查并导入',
-      description: `${pendingStagingCount} 份扫描结果等待确认。`,
-      label: '导入',
+      eyebrow: t('home.next.stagingPending.eyebrow'),
+      title: t('home.next.stagingPending.title'),
+      description: t('home.next.stagingPending.desc', { count: pendingStagingCount }),
+      label: t('home.next.stagingPending.label'),
       path: '/system/data/import-discs',
       icon: ScanLine,
     }
   if (!home.discs.length)
     return {
-      eyebrow: '还没有驱动盘记录',
-      title: '扫描或导入本地数据',
-      description: '把游戏中的驱动盘记录到当前账户，然后开始配装。',
-      label: '继续：扫描与导入',
+      eyebrow: t('home.next.noDiscs.eyebrow'),
+      title: t('home.next.noDiscs.title'),
+      description: t('home.next.noDiscs.desc'),
+      label: t('home.next.noDiscs.label'),
       path: '/system/scanner',
       icon: ScanLine,
     }
   if (!ownedAgents.length)
     return {
-      eyebrow: '驱动盘已记录',
-      title: '记录代理人资料',
-      description: '记录拥有的代理人，再为他们搭配驱动盘。',
-      label: '查看我的资产',
+      eyebrow: t('home.next.noAgents.eyebrow'),
+      title: t('home.next.noAgents.title'),
+      description: t('home.next.noAgents.desc'),
+      label: t('home.next.noAgents.label'),
       path: '/assets/agents',
       icon: Users,
     }
   // The recorded roster is enough to choose this step while analysis is still loading.
   if (ownedAgents.length < 3 && !savedTeamPlans.length)
     return {
-      eyebrow: '记录拥有的代理人',
-      title: '记录代理人资料',
-      description: '记录至少三名拥有的代理人，再选择队伍配装。',
-      label: '前往代理人资产',
+      eyebrow: t('home.next.fewAgents.eyebrow'),
+      title: t('home.next.fewAgents.title'),
+      description: t('home.next.fewAgents.desc'),
+      label: t('home.next.fewAgents.label'),
       path: '/assets/agents',
       icon: Users,
     }
-  const shared = decisionWorld.nextAction
-  if (!shared)
+  const rawShared = decisionWorld.nextAction
+  if (!rawShared)
     return {
-      eyebrow: '账户资料已就绪',
-      title: '选择队伍并配装',
-      description: '选择想使用的代理人，按当前仓库搭配装备。',
-      label: '前往队伍配装',
+      eyebrow: t('home.next.defaultTeam.eyebrow'),
+      title: t('home.next.defaultTeam.title'),
+      description: t('home.next.defaultTeam.desc'),
+      label: t('home.next.defaultTeam.label'),
       path: '/loadouts/team',
       icon: Users,
     }
+  const shared = localizeSharedAction(rawShared, locale)
   return {
     eyebrow:
       decisionWorld.status === 'stale'
-        ? '配装建议待更新'
+        ? t('home.next.shared.staleEyebrow')
         : decisionWorld.run?.decisionAuthority.status === 'ready'
-          ? '可按当前仓库搭配队伍'
-          : '选择队伍并配装',
+          ? t('home.next.shared.readyEyebrow')
+          : t('home.next.shared.defaultEyebrow'),
     ...shared,
     path:
       shared.path === '/loadouts/team' && decisionWorld.status === 'stale'
         ? '/loadouts/team?reanalyze=1'
         : shared.path,
     description: shared.description,
-    label: `继续：${shared.label}`,
+    label: t('home.next.shared.continuePrefix', { label: shared.label }),
     icon:
       decisionWorld.status === 'stale'
         ? RefreshCw
@@ -196,58 +261,64 @@ export function deriveDashboardJourney({
   savedTeamPlans,
   nextActionPath,
   decisionWorldStatus,
+  locale = 'zh-CN',
 }: {
   home: DashboardHomeData
   ownedAgents: DashboardAgent[]
   savedTeamPlans: DashboardDraft[]
   nextActionPath: string
   decisionWorldStatus: string
+  locale?: AppLocale
 }): DashboardJourneyStep[] {
+  const t = (key: MessageKey, params?: Record<string, string | number>) =>
+    translate(key, params, locale)
   const developmentGap = deriveDashboardDevelopmentGap(home, ownedAgents)
   const journeyCore = [
     {
-      label: '扫描与导入',
-      description: home.discs.length ? `已导入 ${home.discs.length} 张驱动盘` : '尚未建立仓库',
+      label: t('nav.scanner.label'),
+      description: home.discs.length
+        ? t('home.journey.scanner.hasDiscs', { count: home.discs.length })
+        : t('home.journey.scanner.empty'),
       path: '/system/scanner',
       icon: ScanLine,
       ready: Boolean(home?.discs.length),
     },
     {
-      label: '我的资产',
+      label: t('nav.assets.label'),
       description: home.account
         ? ownedAgents.length
-          ? `已记录 ${ownedAgents.length} 名代理人`
-          : '等待记录代理人'
-        : '尚未建立账户',
+          ? t('home.journey.assets.hasAgents', { count: ownedAgents.length })
+          : t('home.journey.assets.awaitingAgents')
+        : t('home.journey.assets.noAccount'),
       path: '/assets',
       icon: Database,
       ready: Boolean(home?.account && ownedAgents.length),
     },
     {
-      label: '代理人养成',
+      label: t('nav.development.label'),
       description: ownedAgents.length
         ? developmentGap
-          ? '继续完善养成'
-          : '当前养成已就绪'
-        : '等待记录代理人',
+          ? t('home.journey.development.hasGap')
+          : t('home.journey.development.ready')
+        : t('home.journey.development.awaitingAgents'),
       path: '/development',
       icon: Sparkles,
       ready: Boolean(ownedAgents.length && !developmentGap),
     },
     {
-      label: '队伍配装',
+      label: t('nav.team.label'),
       description: savedTeamPlans.length
-        ? `${savedTeamPlans.length} 份方案已保存`
-        : '等待形成可用方案',
+        ? t('home.journey.team.savedPlans', { count: savedTeamPlans.length })
+        : t('home.journey.team.awaitingPlans'),
       path: '/loadouts/team',
       icon: Users,
       ready: Boolean(savedTeamPlans?.length),
     },
     {
-      label: '驱动盘分析',
+      label: t('nav.warehouse.label'),
       description: savedTeamPlans.length
-        ? '查看驱动盘用途与保留建议'
-        : '查看驱动盘的适配与强化建议',
+        ? t('home.journey.warehouse.withPlans')
+        : t('home.journey.warehouse.default'),
       path: '/warehouse/discs',
       icon: ShieldCheck,
       ready: false,
@@ -273,33 +344,38 @@ export function deriveDashboardJourney({
   }))
 }
 
-export function deriveDashboardHeadline(title: string): [string, string] {
-  switch (title) {
-    case '创建账户并扫描':
-      return ['创建账户', '开始扫描']
-    case '继续完成当前方案':
-      return ['继续完成', '当前方案']
-    case '更新配装建议':
-      return ['更新', '配装建议']
-    case '建立或恢复账户':
-      return ['建立或恢复', '本地账户']
-    case '扫描或导入本地数据':
-      return ['扫描或导入', '本地资料']
-    case '继续检查并导入':
-      return ['继续检查', '确认导入']
-    case '等待扫描结果':
-      return ['等待读取', '扫描结果']
-    case '重新读取扫描结果':
-      return ['重新读取', '扫描结果']
-    case '记录代理人资料':
-      return ['记录代理人', '已有装备']
-    case '重新生成队伍方案':
-      return ['恢复队伍', '配装方案']
-    case '选择队伍并配装':
-      return ['选择队伍', '搭配装备']
-    default:
-      return ['查看当前', '队伍方案']
-  }
+const headlinePairs: Readonly<Record<string, readonly [string, string]>> = {
+  创建账户并扫描: ['创建账户', '开始扫描'],
+  继续完成当前方案: ['继续完成', '当前方案'],
+  更新配装建议: ['更新', '配装建议'],
+  建立或恢复账户: ['建立或恢复', '本地账户'],
+  扫描或导入本地数据: ['扫描或导入', '本地资料'],
+  继续检查并导入: ['继续检查', '确认导入'],
+  等待扫描结果: ['等待读取', '扫描结果'],
+  重新读取扫描结果: ['重新读取', '扫描结果'],
+  记录代理人资料: ['记录代理人', '已有装备'],
+  重新生成队伍方案: ['恢复队伍', '配装方案'],
+  选择队伍并配装: ['选择队伍', '搭配装备'],
+  'Create Account & Import': ['Create Account', 'Start Importing'],
+  'Continue Current Plan': ['Continue Your', 'Current Plan'],
+  'Refresh Loadout Advice': ['Refresh', 'Loadout Advice'],
+  'Scan or Import Local Data': ['Scan or Import', 'Local Data'],
+  'Review & Confirm Import': ['Review &', 'Confirm Import'],
+  'Waiting for Scan Results': ['Waiting for', 'Scan Results'],
+  'Reload Scan Results': ['Reload', 'Scan Results'],
+  'Record Your Agents': ['Record Your', 'Owned Agents'],
+  'Rebuild Team Plan': ['Rebuild', 'Squad Loadout'],
+  'Choose Squad & Equip': ['Choose Squad', 'Equip Discs'],
+  'Disc Analysis': ['Inspect Disc', 'Inventory'],
+}
+
+export function deriveDashboardHeadline(
+  title: string,
+  locale: AppLocale = 'zh-CN',
+): [string, string] {
+  const pair = headlinePairs[title]
+  if (pair) return [pair[0], pair[1]]
+  return locale === 'en' ? ['Review Current', 'Squad Plan'] : ['查看当前', '队伍方案']
 }
 
 export function deriveDashboardNextSignal({
@@ -312,6 +388,7 @@ export function deriveDashboardNextSignal({
   savedTeamPlansLength,
   retryAnalysis,
   setPendingStagingRetry,
+  locale = 'zh-CN',
 }: {
   hasAccount: boolean
   hasDiscs: boolean
@@ -322,21 +399,24 @@ export function deriveDashboardNextSignal({
   savedTeamPlansLength: number
   retryAnalysis: () => void
   setPendingStagingRetry: (updater: (value: number) => number) => void
+  locale?: AppLocale
 }) {
+  const t = (key: MessageKey, params?: Record<string, string | number>) =>
+    translate(key, params, locale)
   const ordinaryNextSignal =
     decisionWorld.status === 'stale'
       ? {
-          label: '配装建议待更新',
-          summary: '按当前角色和装备更新建议。',
+          label: t('home.signal.stale.label'),
+          summary: t('home.signal.stale.summary'),
         }
       : savedTeamPlansLength
         ? {
-            label: `${savedTeamPlansLength} 份队伍方案已保存`,
-            summary: '打开方案继续配装。',
+            label: t('home.signal.saved.label', { count: savedTeamPlansLength }),
+            summary: t('home.signal.saved.summary'),
           }
         : {
-            label: '使用旅程',
-            summary: '下方五个入口会保留当前状态，可直接进入已完成或正在处理的步骤。',
+            label: t('home.signal.default.label'),
+            summary: t('home.signal.default.summary'),
             hidden: true,
           }
 
@@ -344,42 +424,44 @@ export function deriveDashboardNextSignal({
     return {
       label:
         decisionWorld.calculation?.phase === 'reading_account'
-          ? '正在读取账户资料'
+          ? t('home.signal.calc.reading')
           : decisionWorld.calculation?.phase === 'preparing_rules'
-            ? '正在准备分析资料'
-            : '正在分析账户资料',
-      summary: '可先查看资产，分析完成后查看配装建议。',
+            ? t('home.signal.calc.preparing')
+            : t('home.signal.calc.analyzing'),
+      summary: t('home.signal.calc.summary'),
       busy: true,
       action: decisionWorld.cancelCalculation
-        ? { label: '停止分析', onClick: decisionWorld.cancelCalculation }
+        ? { label: t('home.signal.calc.stop'), onClick: decisionWorld.cancelCalculation }
         : undefined,
     }
   }
 
   if (hasAccount && decisionWorld.calculationCancelled && decisionWorld.status !== 'error') {
     return {
-      label: '分析已取消',
+      label: t('home.signal.cancelled.label'),
       summary: '',
-      action: { label: '重新分析', onClick: retryAnalysis },
+      action: { label: t('home.signal.cancelled.action'), onClick: retryAnalysis },
     }
   }
 
   if (hasAccount && decisionWorld.analysisIssue) {
     return {
-      label: '分析未完成',
+      label: t('home.signal.issue.label'),
       summary: decisionWorld.analysisIssue.message,
       alert: true,
-      action: { label: '重试分析', onClick: retryAnalysis },
+      action: { label: t('home.signal.issue.action'), onClick: retryAnalysis },
     }
   }
 
   if (hasAccount && decisionWorld.status === 'error') {
     return {
-      label: '当前分析未完成',
+      label: t('home.signal.error.label'),
       summary: decisionWorld.message,
       alert: true,
       action: {
-        label: decisionWorld.canRepairApplicationData ? '恢复应用资料' : '重新分析',
+        label: decisionWorld.canRepairApplicationData
+          ? t('home.signal.error.repair')
+          : t('home.signal.error.retry'),
         onClick: retryAnalysis,
       },
     }
@@ -387,22 +469,22 @@ export function deriveDashboardNextSignal({
 
   if (hasAccount && !hasDiscs && pendingStagingStatus === 'loading') {
     return {
-      label: '正在读取扫描结果',
-      summary: '读取完成后会显示可导入的驱动盘。',
+      label: t('home.signal.stagingLoading.label'),
+      summary: t('home.signal.stagingLoading.summary'),
       busy: true,
     }
   }
 
   if (hasAccount && !hasDiscs && pendingStagingStatus === 'error') {
     return {
-      label: '待导入数据读取失败',
+      label: t('home.signal.stagingError.label'),
       summary:
         pendingStagingRead?.status === 'error'
-          ? `${pendingStagingRead.message} 可前往扫描页重试。`
-          : '可前往扫描页重新读取。',
+          ? t('home.signal.stagingError.withMessage', { message: pendingStagingRead.message })
+          : t('home.signal.stagingError.fallback'),
       alert: true,
       action: {
-        label: '重试核对',
+        label: t('home.signal.stagingError.action'),
         onClick: () => setPendingStagingRetry((value) => value + 1),
       },
     }

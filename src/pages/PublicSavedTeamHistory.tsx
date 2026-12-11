@@ -2,8 +2,9 @@ import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { AccountPlanningDraft } from '../accounts/types'
 import { getCandidateWEngineLabels } from '../application/publicCandidateLabels'
 import { savedPlanDisplayName } from '../application/savedPlanDisplayName'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { SavedEquipmentNote } from './SavedEquipmentNote'
 import { PublicSavedDiscList } from './PublicSavedDiscList'
 
@@ -17,6 +18,10 @@ export function PublicSavedTeamHistory({
   warehouse: CoreWarehouse
   verifying?: boolean
 }) {
+  const savedOrder = plan.teamExecutionSnapshot?.deploymentOrder
+  const memberIds = isTeamDeploymentOrder(savedOrder, plan.selection.agentIds)
+    ? savedOrder
+    : plan.selection.agentIds
   const loadouts = (plan.candidateWarehouse?.loadouts ?? []).filter((loadout) =>
     plan.selection.agentIds.includes(loadout.agentId),
   )
@@ -45,7 +50,7 @@ export function PublicSavedTeamHistory({
           <p>邦布：{playerFacingBangbooLabel(plan.selection.bangbooId)}</p>
         ) : null}
       </header>
-      {plan.selection.agentIds.map((agentId) => {
+      {memberIds.map((agentId) => {
         const discIds = [
           ...new Set(
             loadouts.filter((item) => item.agentId === agentId).flatMap((item) => item.discIds),

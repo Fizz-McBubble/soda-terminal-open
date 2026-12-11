@@ -1,4 +1,5 @@
 import { VisualEntityImage } from '../../components/VisualEntityImage'
+import { useEntityLocalization, useI18n } from '../../i18n'
 import { AgentVisualSlot } from './agentVisualSlot'
 import {
   attributeIcons,
@@ -8,18 +9,24 @@ import {
 import type { AgentSummary } from './types'
 
 export function AgentIdentityIcons({ agent }: { agent: AgentSummary }) {
+  const { locale, t } = useI18n()
+  const { attributeLabel, specialtyLabel } = useEntityLocalization()
   const attributeKey = developmentDirectoryAttribute(agent)
   const attribute = attributeKey ? attributeIcons[attributeKey] : undefined
   const specialty = agent.specialty ? specialtyIcons[agent.specialty] : undefined
   if (!attribute && !specialty) return null
   return (
-    <span className="agent-identity-icons" aria-label="属性与特性">
+    <span className="agent-identity-icons" aria-label={t('assets.card.attributeAndSpecialtyAria')}>
       {attribute ? (
         <VisualEntityImage
           entityType="illustration"
           entityId={attribute.id}
           variant="icon"
-          name={attribute.label}
+          name={
+            locale === 'en' && attributeKey
+              ? t('assets.card.attributeSuffix', { label: attributeLabel(attributeKey) })
+              : attribute.label
+          }
           compactFallback
         />
       ) : null}
@@ -28,7 +35,11 @@ export function AgentIdentityIcons({ agent }: { agent: AgentSummary }) {
           entityType="illustration"
           entityId={specialty.id}
           variant="icon"
-          name={specialty.label}
+          name={
+            locale === 'en' && agent.specialty
+              ? t('assets.card.specialtySuffix', { label: specialtyLabel(agent.specialty) })
+              : specialty.label
+          }
           compactFallback
         />
       ) : null}
@@ -47,6 +58,8 @@ export function AgentAvatar({
   slot?: 'compact-agent' | 'recommendation-identity'
   includeIdentityIcons?: boolean
 }) {
+  const { agentName } = useEntityLocalization()
+  const displayName = agentName(agent.agentId, agent.name)
   return (
     <span
       className={`agent-avatar ${className}`.trim()}
@@ -54,8 +67,8 @@ export function AgentAvatar({
       data-asset-kind={agent.visual.kind}
       data-fallback={agent.visual.fallback}
     >
-      <span aria-hidden="true">{agent.name.slice(0, 1)}</span>
-      <AgentVisualSlot slot={slot} agentId={agent.agentId} name={agent.name} />
+      <span aria-hidden="true">{displayName.slice(0, 1)}</span>
+      <AgentVisualSlot slot={slot} agentId={agent.agentId} name={displayName} />
       {includeIdentityIcons ? <AgentIdentityIcons agent={agent} /> : null}
     </span>
   )

@@ -4,82 +4,12 @@ import {
   retentionDiscSetRelationship,
   type RetentionDiscSetRelationship,
 } from '../warehouse/warehouseRetentionGuidance'
+import { useEntityLocalization, useI18n } from '../i18n'
 import { discSubStatLabel } from './publicDiscFacts'
 import { playerCondition, readableDetail } from './warehouseRetentionCopy'
 
 type Use = WarehouseAbsoluteRetentionEvidence['leadingUses'][number]
 type SetPlan = NonNullable<Use['guidance']>['branchSetPlan']
-
-const stats = (keys: string[]) =>
-  keys.map((key) => discSubStatLabel(key as DriveDisc['mainStat'])).join('、')
-const setNames = (sets: Array<{ name: string | null }>) => {
-  const names = sets.flatMap((set) => (set.name ? [set.name] : []))
-  return names.join(' / ')
-}
-function setRoleCopy(
-  role: RetentionDiscSetRelationship,
-  plan: SetPlan | undefined,
-  setName: string,
-  fourPieceFit: Use['fourPieceFit'],
-): { title: string; detail: string } | null {
-  if (role === 'primary') {
-    return {
-      title:
-        plan?.pattern === '4+2' || plan?.pattern === '4+unconfirmed'
-          ? '可作为主套'
-          : '可作为二件套',
-      detail:
-        (plan?.pattern === '4+2' || plan?.pattern === '4+unconfirmed') &&
-        fourPieceFit !== 'incompatible'
-          ? `${setName}需搭配另外三张同套驱动盘。`
-          : `${setName}需搭配另一张同套驱动盘。`,
-    }
-  }
-  if (role === 'secondary') {
-    return {
-      title: '可作为副套',
-      detail: `${setName}需搭配另一张同套驱动盘。`,
-    }
-  }
-  if (role === 'potential') {
-    return {
-      title: '词条适合，套装需调整',
-      detail: `${setName}不在这套推荐搭配中。`,
-    }
-  }
-  if (role === 'conditional') {
-    return null
-  }
-  if (role === 'mismatch') {
-    return {
-      title: '套装不适合',
-      detail: '这张盘的套装不适合这套搭配。',
-    }
-  }
-  return null
-}
-
-function investmentReason(use: Use, discLevel: number) {
-  const { investment: value, guidance } = use
-  if (
-    !value ||
-    !guidance ||
-    value.qualified !== false ||
-    !value.remainingNodes ||
-    discLevel >= 15 ||
-    (use.functionalState && use.functionalState !== 'none')
-  )
-    return null
-  if (guidance.minimumLines !== null && value.meaningfulStats.length < guidance.minimumLines)
-    return `目前只有 ${value.meaningfulStats.length} 条重点副词条；这个号位通常要至少 ${guidance.minimumLines} 条才值得继续强化。`
-  if (guidance.minimumCoreLines !== null && value.coreStats.length < guidance.minimumCoreLines)
-    return '缺少这个用途需要的核心副词条，建议停手。'
-  if (value.potentialTarget !== null && use.possibleFinalScore.upper < value.potentialTarget)
-    return '即使剩余强化都命中有用词条，也达不到这一用途的保留要求。'
-  if (value.progressFloor !== null && use.currentScore < value.progressFloor)
-    return '已有强化命中有用词条的次数不足，建议停手。'
-  return null
-}
 
 export function WarehouseRetentionUse({
   use,
@@ -90,13 +20,93 @@ export function WarehouseRetentionUse({
   disc?: DriveDisc
   discLevel: number
 }) {
+  const { locale, t } = useI18n()
+  const { driveDiscSetName, displayStatLabel } = useEntityLocalization()
   const info = use.guidance
   if (!info) return null
-  const investment = investmentReason(use, discLevel)
+  const statJoiner = locale === 'en' ? ', ' : '、'
+  const stats = (keys: string[]) =>
+    keys
+      .map((key) => {
+        const zh = discSubStatLabel(key as DriveDisc['mainStat'])
+        return locale === 'en' ? displayStatLabel(zh, { statKey: key }) : zh
+      })
+      .join(statJoiner)
+  const setNames = (sets: Array<{ id?: string; name: string | null }>) =>
+    sets
+      .flatMap((set) => {
+        if (!set.name) return []
+        return [set.id ? driveDiscSetName(set.id, set.name) : set.name]
+      })
+      .join(' / ')
+  const setRoleCopy = (
+    role: RetentionDiscSetRelationship,
+    plan: SetPlan | undefined,
+    setName: string,
+    fourPieceFit: Use['fourPieceFit'],
+  ): { title: string; detail: string } | null => {
+    if (role === 'primary') {
+      const isPrimary4 = plan?.pattern === '4+2' || plan?.pattern === '4+unconfirmed'
+      return {
+        title: isPrimary4 ? t('warehouse.use.rolePrimary4') : t('warehouse.use.rolePrimary2'),
+        detail:
+          isPrimary4 && fourPieceFit !== 'incompatible'
+            ? t('warehouse.use.rolePrimary4Detail', { set: setName })
+            : t('warehouse.use.rolePrimary2Detail', { set: setName }),
+      }
+    }
+    if (role === 'secondary') {
+      return {
+        title: t('warehouse.use.roleSecondary'),
+        detail: t('warehouse.use.rolePrimary2Detail', { set: setName }),
+      }
+    }
+    if (role === 'potential') {
+      return {
+        title: t('warehouse.use.rolePotential'),
+        detail: t('warehouse.use.rolePotentialDetail', { set: setName }),
+      }
+    }
+    if (role === 'conditional') return null
+    if (role === 'mismatch') {
+      return {
+        title: t('warehouse.use.roleMismatch'),
+        detail: t('warehouse.use.roleMismatchDetail'),
+      }
+    }
+    return null
+  }
+  const investmentReason = () => {
+    const { investment: value, guidance } = use
+    if (
+      !value ||
+      !guidance ||
+      value.qualified !== false ||
+      !value.remainingNodes ||
+      discLevel >= 15 ||
+      (use.functionalState && use.functionalState !== 'none')
+    )
+      return null
+    if (guidance.minimumLines !== null && value.meaningfulStats.length < guidance.minimumLines)
+      return t('warehouse.use.investMinLines', {
+        actual: value.meaningfulStats.length,
+        min: guidance.minimumLines,
+      })
+    if (guidance.minimumCoreLines !== null && value.coreStats.length < guidance.minimumCoreLines)
+      return t('warehouse.use.investMissingCore')
+    if (value.potentialTarget !== null && use.possibleFinalScore.upper < value.potentialTarget)
+      return t('warehouse.use.investLowCeiling')
+    if (value.progressFloor !== null && use.currentScore < value.progressFloor)
+      return t('warehouse.use.investLowProgress')
+    return null
+  }
+  const investment = investmentReason()
   const branchSetPlan = info.branchSetPlan
   const setRole = retentionDiscSetRelationship(disc?.setId, use)
   const isPlanMember = setRole === 'primary' || setRole === 'secondary'
-  const setName = info.currentSet?.name ?? '这个套装'
+  const setName = info.currentSet?.name
+    ? driveDiscSetName(info.currentSet.id, info.currentSet.name)
+    : t('warehouse.use.defaultSetName')
   const roleCopy = setRoleCopy(setRole, branchSetPlan, setName, use.fourPieceFit)
   const conditions = [
     ...new Set(
@@ -108,32 +118,46 @@ export function WarehouseRetentionUse({
     ),
   ]
   return (
-    <div className="warehouse-retention__fit" aria-label="当前用途详情">
+    <div className="warehouse-retention__fit" aria-label={t('warehouse.use.aria')}>
       <p className="warehouse-retention__current-match">
-        <span>这盘与用途</span>
+        <span>{t('warehouse.use.matchHeading')}</span>
         <strong>
-          {info.matchedStats.length ? `${stats(info.matchedStats)}符合用途` : '暂无匹配副词条'}
+          {info.matchedStats.length
+            ? t('warehouse.use.matchedStats', { stats: stats(info.matchedStats) })
+            : t('warehouse.use.noMatchedStats')}
         </strong>
       </p>
       <dl className="warehouse-retention__facts">
         {roleCopy ? (
           <div>
-            <dt>套装搭配</dt>
+            <dt>{t('warehouse.use.setPairing')}</dt>
             <dd>
               <strong>{roleCopy.title}</strong>
               {!isPlanMember || !branchSetPlan ? <p>{roleCopy.detail}</p> : null}
               {isPlanMember && branchSetPlan ? (
                 <section className="warehouse-retention__set-plan">
-                  <h4>推荐套装</h4>
+                  <h4>{t('warehouse.use.recommendedSets')}</h4>
                   {branchSetPlan.pattern === '4+2' || branchSetPlan.pattern === '4+unconfirmed' ? (
                     <>
-                      <p>四件：{setNames(branchSetPlan.primarySets)}</p>
+                      <p>
+                        {t('warehouse.use.fourPieceLine', {
+                          sets: setNames(branchSetPlan.primarySets),
+                        })}
+                      </p>
                       {branchSetPlan.secondarySets.some((set) => set.name) ? (
-                        <p>二件：{setNames(branchSetPlan.secondarySets)}</p>
+                        <p>
+                          {t('warehouse.use.twoPieceLine', {
+                            sets: setNames(branchSetPlan.secondarySets),
+                          })}
+                        </p>
                       ) : null}
                     </>
                   ) : (
-                    <p>三套各二件：{setNames(branchSetPlan.primarySets)}</p>
+                    <p>
+                      {t('warehouse.use.threeTwoPieceLine', {
+                        sets: setNames(branchSetPlan.primarySets),
+                      })}
+                    </p>
                   )}
                 </section>
               ) : null}
@@ -142,7 +166,7 @@ export function WarehouseRetentionUse({
         ) : null}
         {conditions.length ? (
           <div>
-            <dt>使用条件</dt>
+            <dt>{t('warehouse.use.conditions')}</dt>
             <dd>
               <ul>
                 {conditions.map((detail) => (
@@ -153,19 +177,30 @@ export function WarehouseRetentionUse({
           </div>
         ) : null}
         <div>
-          <dt>词条要求</dt>
+          <dt>{t('warehouse.use.statRequirements')}</dt>
           <dd>
             {(disc && disc.slot <= 3) || info.mainStats.length ? (
               <p>
                 {disc && disc.slot <= 3
-                  ? `${disc.slot} 号位固定为${stats([disc.mainStat])}。`
-                  : `${disc ? `${disc.slot} 号位：` : ''}${stats(info.mainStats)}。`}
+                  ? t('warehouse.use.fixedMainStat', {
+                      slot: disc.slot,
+                      stat: stats([disc.mainStat]),
+                    })
+                  : disc
+                    ? t('warehouse.use.slotMainStats', {
+                        slot: disc.slot,
+                        stats: stats(info.mainStats),
+                      })
+                    : t('warehouse.use.mainStatsOnly', { stats: stats(info.mainStats) })}
               </p>
             ) : null}
             {info.subStats.length || use.functionalMain ? (
               <p>
-                {stats(info.subStats) || '以主词条功能为主'}
-                {info.minorStats.length ? `；次要参考：${stats(info.minorStats)}` : ''}。
+                {stats(info.subStats) || t('warehouse.use.mainFunctionFocus')}
+                {info.minorStats.length
+                  ? t('warehouse.use.minorStatsSuffix', { stats: stats(info.minorStats) })
+                  : ''}
+                {locale === 'en' ? '.' : '。'}
               </p>
             ) : null}
           </dd>
@@ -174,9 +209,7 @@ export function WarehouseRetentionUse({
       <div className="warehouse-retention__notes">
         {investment ? <p className="warehouse-retention__reason">{investment}</p> : null}
         {use.agentId === 'agent-claret' ? (
-          <p className="warehouse-retention__hint">
-            初始暴击伤害的 35% 转为初始暴击率，不直接提高锐暴伤害。
-          </p>
+          <p className="warehouse-retention__hint">{t('warehouse.use.claretHint')}</p>
         ) : null}
         {use.functionalState === 'ready' && use.functionDetail ? (
           <p>{readableDetail(use.functionDetail)}</p>

@@ -1,9 +1,12 @@
-import { getPlayerEntityName } from '../../application/publicRosterNames'
+import { getPlayerEntityName } from '../../i18n/localizedRosterNames'
 import { currentGameDataSelection } from '../../gameDataPacks/currentGameDataSelection'
+import currentAdvice from '../../gameDataPacks/data/reviewed-workbench-engine-guidance.3.4.json'
 import {
   getReviewedWorkbenchEngineGuidance33,
   reviewedWorkbenchEngineGuidanceVersion33,
+  type ReviewedWorkbenchEngineGuidance,
 } from '../../gameDataPacks/reviewedWorkbenchEngineGuidance33'
+import { getAppLocale, resolveWEngineName } from '../../i18n'
 import { engineConditionPresentation } from './engineConditionPresentation'
 import { reviewedEngineConditionRules33 } from './reviewedEngineConditionRules33'
 import type { GoldenWorkbenchData } from './types'
@@ -11,35 +14,61 @@ import type { GoldenWorkbenchData } from './types'
 type Input = Pick<GoldenWorkbenchData, 'agentId' | 'engine' | 'graduation'>
 export type EngineAdviceGroup = { engineId: string; name: string; lines: string[] }
 
+const currentAdviceByAgent = currentAdvice.agents as Readonly<
+  Partial<Record<string, ReviewedWorkbenchEngineGuidance>>
+>
+
 const knownInteger = (value: number | null | undefined, maximum: number, minimum = 1) =>
   value != null && Number.isInteger(value) && value >= minimum && value <= maximum ? value : null
 
 export function workbenchEnginePresentation(subject: Input) {
+  const en = getAppLocale() === 'en'
   const currentId = Object.hasOwn(subject.engine, 'currentId')
     ? subject.engine.currentId || null
     : subject.engine.visual?.entityId || null
-  const name = subject.engine.name || '未记录音擎'
-  const recorded = Boolean(currentId || (name !== '未记录音擎' && name !== '—'))
+  const rawName = subject.engine.name || (en ? 'Unrecorded W-Engine' : '未记录音擎')
+  const name = currentId ? resolveWEngineName(currentId, rawName) : rawName
+  const recorded = Boolean(
+    currentId || (rawName !== '未记录音擎' && rawName !== 'Unrecorded W-Engine' && rawName !== '—'),
+  )
   const level = recorded ? knownInteger(subject.engine.level, 60, 0) : null
   const refinement = recorded ? knownInteger(subject.engine.refinement, 5) : null
+  // The new options extend the qualitative workbench only. Solver and rating
+  // inputs continue to use their separately verified candidate domains.
+  const gameVersion = currentGameDataSelection.gameVersion
   const reviewedGuidance =
-    currentGameDataSelection.gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
-    currentGameDataSelection.gameVersion === '3.4'
+    (gameVersion === currentAdvice.gameVersion
+      ? currentAdviceByAgent[subject.agentId]
+      : undefined) ??
+    (gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
+    gameVersion === currentAdvice.gameVersion
       ? getReviewedWorkbenchEngineGuidance33(subject.agentId)
-      : undefined
+      : undefined)
   const selectedOptions = reviewedGuidance
     ? reviewedGuidance.displayEngineIds
         .map((id) => reviewedGuidance.reviewedOptions.find((option) => option.id === id))
         .filter((option) => option !== undefined)
     : undefined
   const engineOptions = selectedOptions
-    ? selectedOptions.map((option, index) => ({
-        tier: index === 0 ? ('推荐' as const) : ('替代' as const),
-        name: option.name,
-        bonus: '',
-        visual: { entityId: option.id, name: option.name },
-      }))
-    : subject.graduation.engines.slice(0, 3)
+    ? selectedOptions.map((option, index) => {
+        const displayName = resolveWEngineName(option.id, option.name)
+        return {
+          tier: index === 0 ? ('推荐' as const) : ('替代' as const),
+          name: displayName,
+          bonus: '',
+          visual: { entityId: option.id, name: displayName },
+        }
+      })
+    : subject.graduation.engines.slice(0, 3).map((engine) => {
+        const displayName = engine.visual?.entityId
+          ? resolveWEngineName(engine.visual.entityId, engine.name)
+          : engine.name
+        return {
+          ...engine,
+          name: displayName,
+          visual: engine.visual ? { ...engine.visual, name: displayName } : undefined,
+        }
+      })
   const recommendations = engineOptions.map((engine) => ({
     ...engine,
     // Account identity alone decides the marker. An upstream isCurrent flag or
@@ -47,14 +76,24 @@ export function workbenchEnginePresentation(subject: Input) {
     isCurrent: Boolean(currentId && engine.visual?.entityId === currentId),
     tierLabel:
       engine.tier === '推荐'
-        ? '推荐'
+        ? en
+          ? 'Recommended'
+          : '推荐'
         : engine.tier === '首选'
-          ? '首选'
+          ? en
+            ? 'Best'
+            : '首选'
           : ['替代', 'S级替代', 'A级下位替代'].includes(engine.tier)
-            ? '备选'
+            ? en
+              ? 'Alt'
+              : '备选'
             : engine.tier === '下位'
-              ? '下位'
-              : '备选',
+              ? en
+                ? 'Budget'
+                : '下位'
+              : en
+                ? 'Alt'
+                : '备选',
   }))
   const relevantIds = new Set([
     ...(currentId ? [currentId] : []),
@@ -63,7 +102,11 @@ export function workbenchEnginePresentation(subject: Input) {
   const groups = new Map<string, EngineAdviceGroup>()
   for (const option of reviewedGuidance?.reviewedOptions ?? []) {
     if (!relevantIds.has(option.id)) continue
-    groups.set(option.id, { engineId: option.id, name: option.name, lines: [option.condition] })
+    groups.set(option.id, {
+      engineId: option.id,
+      name: resolveWEngineName(option.id, option.name),
+      lines: [option.condition],
+    })
   }
   const rules =
     currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
@@ -107,9 +150,15 @@ export function workbenchEnginePresentation(subject: Input) {
       recorded,
       level,
       refinement,
-      parameters: recorded ? `Lv.${level ?? '—'} · 精${refinement ?? '—'}` : '',
+      parameters: recorded
+        ? en
+          ? `Lv.${level ?? '—'} · R${refinement ?? '—'}`
+          : `Lv.${level ?? '—'} · 精${refinement ?? '—'}`
+        : '',
       parameterLabel: recorded
-        ? `等级${level ?? '未记录'}，精炼${refinement ?? '未记录'}`
+        ? en
+          ? `Level ${level ?? 'unrecorded'}, Refinement ${refinement ?? 'unrecorded'}`
+          : `等级${level ?? '未记录'}，精炼${refinement ?? '未记录'}`
         : undefined,
     },
     visibleRecommendations: recommendations.slice(0, 3),

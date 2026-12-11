@@ -1,4 +1,4 @@
-import { formatDevelopmentEntityText, getPlayerEntityName } from '../application/publicRosterNames'
+import { formatDevelopmentEntityText, getPlayerEntityName } from '../i18n/localizedRosterNames'
 import { playerFacingAgentLabel, playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import { playerDecisionText } from './teamEquipmentParameterPresentation'

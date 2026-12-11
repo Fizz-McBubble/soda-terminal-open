@@ -1,5 +1,6 @@
 import type { WarehouseAbsoluteRetentionEvidence } from '../warehouse/discWarehouseEvidence'
 import type { RetentionBlocker } from '../warehouse/absoluteDiscRetentionContract'
+import { useI18n } from '../i18n'
 import { blockerText, score } from './warehouseRetentionCopy'
 
 type Use = WarehouseAbsoluteRetentionEvidence['leadingUses'][number]
@@ -11,36 +12,48 @@ export function RetentionScoreDetails({
   evidence: WarehouseAbsoluteRetentionEvidence
   use?: Use
 }) {
+  const { t } = useI18n()
   if (evidence.reasonKind === 'approved_rarity_cleanup' || !use) return null
   const fullyEnhanced = use.investment?.remainingNodes === 0
   const finalRangeKnown =
     Number.isFinite(use.possibleFinalScore.lower) && Number.isFinite(use.possibleFinalScore.upper)
   return (
-    <div className="warehouse-retention__score-facts" role="group" aria-label="词条匹配">
+    <div
+      className="warehouse-retention__score-facts"
+      role="group"
+      aria-label={t('warehouse.retention.statMatchHeading')}
+    >
       <dl className="warehouse-retention__scores">
         {Number.isFinite(use.currentScore) ? (
           <div>
-            <dt>当前</dt>
-            <dd>{score(use.currentScore)} 分</dd>
+            <dt>{t('warehouse.retention.scoreCurrent')}</dt>
+            <dd>{t('warehouse.retention.scorePoints', { score: score(use.currentScore) })}</dd>
           </div>
         ) : null}
         {fullyEnhanced ? (
           <div>
-            <dt className="sr-only">强化状态</dt>
-            <dd>已满级</dd>
+            <dt className="sr-only">{t('warehouse.retention.scoreStatus')}</dt>
+            <dd>{t('warehouse.retention.scoreMaxed')}</dd>
           </div>
         ) : finalRangeKnown ? (
           <div>
-            <dt>强化后可能范围</dt>
+            <dt>{t('warehouse.retention.scoreRange')}</dt>
             <dd>
-              {score(use.possibleFinalScore.lower)}–{score(use.possibleFinalScore.upper)} 分
+              {t('warehouse.retention.scoreRangeValue', {
+                low: score(use.possibleFinalScore.lower),
+                high: score(use.possibleFinalScore.upper),
+              })}
             </dd>
           </div>
         ) : null}
         {use.investment && !fullyEnhanced ? (
           <div>
-            <dt>还可强化</dt>
-            <dd>{use.investment.remainingNodes} 次</dd>
+            <dt>{t('warehouse.retention.scoreRemaining')}</dt>
+            <dd>
+              {t('warehouse.retention.scoreRemainingValue', {
+                count: use.investment.remainingNodes,
+              })}
+            </dd>
           </div>
         ) : null}
       </dl>
@@ -56,13 +69,14 @@ export function RetentionSourceDetails({
   blockers: RetentionBlocker[]
   use?: Use
 }) {
+  const { t } = useI18n()
   if (evidence.reasonKind === 'approved_rarity_cleanup' || !blockers.length) return null
   const conditions = [
     ...new Set(blockers.map(blockerText).filter((text): text is string => !!text)),
   ]
   if (!conditions.length) return null
   return (
-    <div role="group" aria-label="具体使用条件">
+    <div role="group" aria-label={t('warehouse.retention.conditionsAria')}>
       <ul>
         {conditions.map((condition) => (
           <li key={condition}>{condition}</li>

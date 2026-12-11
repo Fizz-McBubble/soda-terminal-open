@@ -18,6 +18,8 @@ export const teamMechanicExcludedConsumerSources = [
   '../decision/accountDecisionSnapshotProjection.ts',
   '../decision/accountDecisionStaticAuthority.ts',
   '../pages/privateTeamExecutionPresentationProducer.ts',
+  '../decision/reviewedClaretFixedRotationComparison.ts',
+  '../gameDataPacks/data/reviewed-claret-fixed-rotation-comparison.3.4.json',
   '../decision/boxRankingStaticIdentity.ts',
   '../decision/boxDirectEvaluation.ts',
   '../decision/boxGuidePreferenceFacts.ts',

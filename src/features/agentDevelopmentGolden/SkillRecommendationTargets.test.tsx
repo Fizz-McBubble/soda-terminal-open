@@ -1,9 +1,49 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { selectDevelopmentSkillTargets } from '../../application/developmentSkillTargetSelection'
 import { getProjectedBuildKnowledgeProfile } from '../../gameDataPacks/agentProfile'
 import { agentDevelopmentSkillRecommendations } from '../../pages/agentDevelopmentSkillRecommendations'
 import { SkillRecommendationTargets } from './SkillRecommendationTargets'
+import { setAppLocale } from '../../i18n'
+import { resolveSkillInvestmentMaterialBudget } from '../../calculation/skillInvestmentMaterialBudget'
+
+it('shows the total to the selected target next to the one-level cost', () => {
+  render(
+    <SkillRecommendationTargets
+      skills={[
+        {
+          key: 'core',
+          label: '核心技',
+          recommended: 'F',
+          priority: true,
+          targetLevel: 7,
+          nextLevel: { status: 'supported', tooltip: '消耗：丁尼 ×100,000' },
+          materialBudget: resolveSkillInvestmentMaterialBudget({
+            agentId: 'agent-sunbringer',
+            skill: 'core',
+            currentLevel: 5,
+            targetLevel: 7,
+            effectiveLevelBonus: null,
+          }),
+        },
+      ]}
+    />,
+  )
+  expect(screen.getByText(/消耗：丁尼 ×100,000/)).toBeInTheDocument()
+  expect(
+    screen.getByText('升至目标共需 丁尼 ×300,000、高维材料 ×45、周本材料 ×7'),
+  ).toBeInTheDocument()
+  try {
+    act(() => setAppLocale('en'))
+    expect(
+      screen.getByText(
+        'Total to reach target: Dennies ×300,000, Expert Challenge material ×45, Notorious Hunt material ×7',
+      ),
+    ).toBeInTheDocument()
+  } finally {
+    act(() => setAppLocale('zh-CN'))
+  }
+})
 
 it('keeps all six skill slots in game order without inventing missing targets', () => {
   const { rerender } = render(

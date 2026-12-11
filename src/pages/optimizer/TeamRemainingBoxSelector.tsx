@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { AccountPlanningDraft } from '../../accounts/types'
-import { getAgentName } from '../../application/publicRosterNames'
+import { getAgentName } from '../../i18n/localizedRosterNames'
 import { remainingBoxPlanReservation } from '../../application/remainingBox'
 import type { useAccountDecisionWorld } from '../../application/accountDecisionWorldHooks'
 

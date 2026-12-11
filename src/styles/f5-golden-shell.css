@@ -36,6 +36,14 @@
   color: var(--f5-ink);
 }
 
+html[lang='en'] .f5v-shell[data-slice-theme='bright-muted'] {
+  grid-template-columns: 218px minmax(0, 1fr);
+}
+
+html[lang='en'] .f5v-navigation a > .f5v-beta {
+  margin-left: auto;
+}
+
 @supports not (zoom: 1) {
   .f5v-shell[data-slice-theme='bright-muted'] {
     --soda-ui-scale: 1 !important;

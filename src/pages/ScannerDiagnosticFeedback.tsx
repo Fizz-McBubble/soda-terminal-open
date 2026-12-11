@@ -12,6 +12,7 @@ import {
   submitScanFeedback,
 } from '../scanner/scanFeedback'
 import { DiagnosticEntry, DiagnosticPopover } from './DiagnosticFeedbackPresentation'
+import { useI18n } from '../i18n'
 import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
 import { importReviewDiagnosticCategories } from '../scanner/importReviewDiagnostic'
 import './scanner-diagnostic-feedback.css'
@@ -43,6 +44,8 @@ export function ScannerDiagnosticFeedback({
   workspaceMessage?: string
   workspaceMessageRole?: 'alert' | 'status'
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [statusId] = useState(() => crypto.randomUUID())
   const safe = useMemo(() => {
     const active =
@@ -75,15 +78,19 @@ export function ScannerDiagnosticFeedback({
   if (!safe || !reportKey)
     return compact ? (
       <DiagnosticEntry
-        title="扫描诊断"
+        title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
         inline={inline}
-        status={workspaceMessage || '暂无扫描问题记录。'}
+        status={workspaceMessage || (isEn ? 'No scan issue recorded yet.' : '暂无扫描问题记录。')}
         statusRole={workspaceMessage ? workspaceMessageRole : undefined}
       >
         <DiagnosticPopover
-          title="扫描诊断"
-          problem="暂无扫描问题记录。"
-          nextAction="遇到问题时，可在此查看诊断并反馈。"
+          title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
+          problem={isEn ? 'No scan issue recorded yet.' : '暂无扫描问题记录。'}
+          nextAction={
+            isEn
+              ? 'If an issue occurs, inspect diagnostics and submit feedback here.'
+              : '遇到问题时，可在此查看诊断并反馈。'
+          }
         />
       </DiagnosticEntry>
     ) : null
@@ -202,12 +209,20 @@ export function ScannerDiagnosticFeedback({
   const details = (
     <DiagnosticPopover
       key={reportKey}
-      title="扫描诊断"
-      label={compact ? '查看诊断' : '查看诊断信息'}
+      title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
+      label={
+        isEn
+          ? compact
+            ? 'Diagnostics'
+            : 'View Diagnostics'
+          : compact
+            ? '查看诊断'
+            : '查看诊断信息'
+      }
       problem={guidance.problem}
       nextAction={guidance.nextAction}
       metadata={metadata}
-      metadataLabel="本次扫描概况"
+      metadataLabel={isEn ? 'Scan summary' : '本次扫描概况'}
       receiptId={currentState?.receivedReportId}
       previous={compact && !report && !isStatus}
       message={compact ? currentState?.message : undefined}
@@ -228,7 +243,7 @@ export function ScannerDiagnosticFeedback({
   )
   return compact ? (
     <DiagnosticEntry
-      title="扫描诊断"
+      title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
       inline={inline}
       statusRole={workspaceMessage ? workspaceMessageRole : undefined}
       status={

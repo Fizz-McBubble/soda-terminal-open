@@ -1,6 +1,7 @@
 import type { TeamExecutionWorkspaceSurfaceProps } from './teamExecutionWorkspaceTypes'
 import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n'
 import type { TargetTeamEquipmentParameterSelection } from '../application/calculationQueryContract'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { TeamDeploymentControl } from './TeamDeploymentControl'
@@ -16,7 +17,6 @@ import { createTeamExecutionAttributePanel } from './teamExecutionAttributePanel
 import { teamDiscCompletion } from '../domain/teamDiscCompletion'
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
 import { resolveAgentElement } from '../application/agentElementAtmosphere'
-import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { substitutesForMember } from './teamExecutionWorkspaceSubstitutes'
 import {
@@ -25,7 +25,7 @@ import {
   TeamExecutionLoadoutSummary,
   TeamExecutionViewToggle,
   TeamMemberVisual,
-  WEngineVisual,
+  TeamExecutionStaticWEngine,
   MissingTeamDiscsNotice,
 } from './teamExecutionWorkspaceParts'
 import { TeamExecutionAllMembersView } from './TeamExecutionAllMembersView'
@@ -43,6 +43,7 @@ export function TeamExecutionWorkspaceSurface({
   warehouse,
   alternate,
   execution,
+  playId,
   onRosterChange,
   targetTeamFit,
   savedPotentialByAgentId,
@@ -52,14 +53,13 @@ export function TeamExecutionWorkspaceSurface({
   evidence,
   readOnly = false,
 }: TeamExecutionWorkspaceSurfaceProps) {
+  const { locale, t } = useI18n()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [loadoutView, setLoadoutView] = useState<'member' | 'team'>('member')
   const [equipmentPending, setEquipmentPending] = useState(false)
   const [equipmentError, setEquipmentError] = useState('')
   const loadoutHeadingRef = useRef<HTMLHeadingElement>(null)
   const loadoutMotionScope = useRef<HTMLElement>(null)
-  const memberStripRef = useRef<HTMLDivElement>(null)
-  const memberIndicatorRef = useRef<HTMLSpanElement>(null)
   const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
   const pendingMemberFocus = useRef<string | null>(null)
   const headingId = useId()
@@ -87,8 +87,10 @@ export function TeamExecutionWorkspaceSurface({
   const selectedAccountAgent = warehouse.roster.agents.find(
     (agent) => agent.agentId === selectedMember?.agentId,
   )
-  const bangbooLabel = bangbooId ? playerFacingBangbooLabel(bangbooId) : '未记录'
-  const bangbooStarLabel = execution?.bangbooStar ? ` · ${execution.bangbooStar} 星` : ''
+  const bangbooLabel = bangbooId ? playerFacingBangbooLabel(bangbooId) : t('teamExec.notRecorded')
+  const bangbooStarLabel = execution?.bangbooStar
+    ? t('teamExec.starSuffix', { star: execution.bangbooStar })
+    : ''
   const expectedDiscCount = 18
   const completion = teamDiscCompletion(
     targetTeamFit?.memberIds ?? view.members.map((member) => member.agentId),
@@ -105,9 +107,9 @@ export function TeamExecutionWorkspaceSurface({
     ),
   ]
   const loadoutProgressLabel = hasCompleteTeamLoadout
-    ? `本次方案 ${displayedDiscCount}/${expectedDiscCount} 张已匹配驱动盘`
+    ? t('teamExec.progressComplete', { matched: displayedDiscCount, total: expectedDiscCount })
     : specificTeamDiscReasons.length
-      ? specificTeamDiscReasons.join('；')
+      ? specificTeamDiscReasons.join(locale === 'en' ? '; ' : '；')
       : incompleteTeamLoadoutMessage
   const schemeSelection = targetTeamFit
     ? equipmentParameterSelection({
@@ -151,14 +153,6 @@ export function TeamExecutionWorkspaceSurface({
     enabled: !equipmentPending,
     transition: 'result',
   })
-  useSlidingIndicator({
-    containerRef: memberStripRef,
-    indicatorRef: memberIndicatorRef,
-    activeSelector: 'button[role="tab"][aria-selected="true"]',
-    activeKey: selectedMember?.agentId ?? '',
-    axis: 'horizontal',
-    placement: 'bottom-edge',
-  })
   useLayoutEffect(() => {
     const memberId = pendingMemberFocus.current
     if (memberId && memberId === selectedMember?.agentId) {
@@ -176,16 +170,10 @@ export function TeamExecutionWorkspaceSurface({
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
             <div
-              ref={memberStripRef}
               className="team-execution__member-strip"
               role="tablist"
-              aria-label="选择队伍成员"
+              aria-label={t('teamExec.selectMemberAria')}
             >
-              <span
-                ref={memberIndicatorRef}
-                className="team-execution__member-indicator"
-                aria-hidden="true"
-              />
               {view.members.map((member, position) => {
                 const substitutes = substitutesForMember(member, alternate)
                 const mindscape = resolveMemberMindscapeDisplay(
@@ -250,7 +238,10 @@ export function TeamExecutionWorkspaceSurface({
                           </strong>
                           <TeamLoadoutMindscapeSuggestion display={mindscape} />
                           <span className="team-execution__member-status">
-                            {position + 1}号位 · {member.statusLabel}
+                            {t('teamExec.slotLabel', {
+                              pos: position + 1,
+                              status: member.statusLabel,
+                            })}
                           </span>
                         </span>
                       </span>
@@ -258,9 +249,9 @@ export function TeamExecutionWorkspaceSurface({
                     {substitutes.length ? (
                       <div
                         className="team-execution__replacement"
-                        aria-label={`${member.agentName}的替补`}
+                        aria-label={t('teamExec.substituteAria', { name: member.agentName })}
                       >
-                        <span>替补</span>
+                        <span>{t('teamExec.substituteLabel')}</span>
                         <div className="team-execution__replacement-list">
                           {substitutes.map((replacement) => {
                             const replacementTargetName =
@@ -269,7 +260,10 @@ export function TeamExecutionWorkspaceSurface({
                               alternate.replacedAgentName
                                 ? alternate.replacedAgentName
                                 : member.agentName
-                            const label = `用${replacement.agentName}替换${replacementTargetName}`
+                            const label = t('teamExec.replaceMember', {
+                              replacement: replacement.agentName,
+                              target: replacementTargetName,
+                            })
                             const avatar = (
                               <TeamMemberVisual
                                 agentId={replacement.agentId}
@@ -307,13 +301,14 @@ export function TeamExecutionWorkspaceSurface({
             <TeamDeploymentControl
               memberIds={view.members.map((member) => member.agentId)}
               customOrder={execution?.deploymentOrder}
+              playId={playId}
               disabled={readOnly || equipmentPending}
               onChange={onDeploymentOrderChange}
             />
           </div>
           <div
             className="team-execution__bangboo"
-            aria-label={`邦布：${bangbooLabel}${bangbooStarLabel}`}
+            aria-label={t('teamExec.bangbooAria', { label: bangbooLabel, star: bangbooStarLabel })}
           >
             {bangbooId && targetTeamFit && schemeSelection ? (
               <TeamSchemeBangbooControl
@@ -335,11 +330,13 @@ export function TeamExecutionWorkspaceSurface({
                   />
                 )}
                 <span className="team-execution__scheme-static-copy">
-                  <small>邦布</small>
+                  <small>{t('teamExec.bangbooLabel')}</small>
                   <strong>{bangbooLabel}</strong>
                 </span>
                 <span className="team-execution__scheme-static-meta">
-                  {bangbooId ? bangbooStarLabel.replace(/^ · /, '') || '星级未记录' : ''}
+                  {bangbooId
+                    ? bangbooStarLabel.replace(/^ · /, '') || t('teamExec.starUnrecorded')
+                    : ''}
                 </span>
               </div>
             )}
@@ -358,12 +355,12 @@ export function TeamExecutionWorkspaceSurface({
                 selectedMember.agentId,
                 selectedMember.agentName,
               )}
-              aria-label={`${selectedMember.agentName}配装`}
+              aria-label={t('teamExec.memberWorkspaceAria', { name: selectedMember.agentName })}
             >
               <header className="team-execution__loadout-heading">
                 <div>
                   <h2 ref={loadoutHeadingRef} id={headingId} tabIndex={-1}>
-                    {selectedMember.agentName}的方案配装
+                    {t('teamExec.memberLoadoutTitle', { name: selectedMember.agentName })}
                   </h2>
                   <div className="team-execution__heading-meta">
                     {hasCompleteTeamLoadout ? null : (
@@ -408,20 +405,7 @@ export function TeamExecutionWorkspaceSurface({
                       onChange={applyEquipmentEdit}
                     />
                   ) : (
-                    <div className="team-execution__scheme-control team-execution__scheme-control--wengine team-execution__scheme-control--static">
-                      <WEngineVisual
-                        className="team-execution__scheme-image"
-                        engineId={selectedMember.suggestedWEngineId}
-                        name={selectedMember.suggestedWEngineLabel}
-                      />
-                      <span
-                        className="team-execution__scheme-static-copy"
-                        aria-label={`${selectedMember.agentName}方案音擎`}
-                      >
-                        <small>音擎</small>
-                        <strong>{selectedMember.suggestedWEngineLabel}</strong>
-                      </span>
-                    </div>
+                    <TeamExecutionStaticWEngine member={selectedMember} />
                   )}
                 </div>
                 <TeamExecutionViewToggle
@@ -443,7 +427,7 @@ export function TeamExecutionWorkspaceSurface({
               {selectedMember.discFacts.length > 0 ? (
                 <ol
                   className="team-execution__disc-slots"
-                  aria-label={`${selectedMember.agentName}的六张驱动盘`}
+                  aria-label={t('teamExec.memberDiscsAria', { name: selectedMember.agentName })}
                 >
                   {selectedMember.discFacts.map((disc) => (
                     <TeamExecutionDiscCard

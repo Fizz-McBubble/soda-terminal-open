@@ -1,3 +1,5 @@
+import { playerFacingAgentLabel } from '../application/playerFacingLabels'
+import { useI18n } from '../i18n'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 
 /** Show only missing plan discs; shared or occupied equipment belongs to the impacts surface. */
@@ -8,6 +10,7 @@ export function TeamLoadoutPreviewEquipment({
   item: TeamLoadoutOverviewItem
   agentIds: readonly string[]
 }) {
+  const { locale, t } = useI18n()
   const members = item.memberEquipment
   if (!members) return null
   if (
@@ -25,7 +28,7 @@ export function TeamLoadoutPreviewEquipment({
       ? [
           {
             agentId: member.agentId,
-            agentName: member.agentName,
+            agentName: locale === 'en' ? playerFacingAgentLabel(member.agentId) : member.agentName,
             count: member.missingDiscIds.length,
           },
         ]
@@ -34,12 +37,17 @@ export function TeamLoadoutPreviewEquipment({
   if (!missing.length) return null
 
   return (
-    <section className="f5v-box-team-preview__gaps" aria-label="方案盘缺失">
-      <h3>方案盘缺失</h3>
+    <section
+      className="f5v-box-team-preview__gaps"
+      aria-label={t('teams.preview.missingDiscsHeading')}
+    >
+      <h3>{t('teams.preview.missingDiscsHeading')}</h3>
       <ul>
         {missing.map((member) => (
           <li key={member.agentId}>
-            <strong>{member.agentName}</strong>：缺 {member.count} 张方案盘
+            <strong>{member.agentName}</strong>
+            {locale === 'en' ? ': ' : '：'}
+            {t('teams.preview.missingDiscsCount', { count: member.count })}
           </li>
         ))}
       </ul>

@@ -436,23 +436,21 @@ export function createLocalTargetTeamFitQuery({
             bangbooSelection: compatibleBangbooSelection,
           }
         : { ...sourceCandidate, bangbooId: selectedBangbooId }
+      const ratedPlayId = savedReplay
+        ? savedReplay.plan.solutionContext?.ratedTeamPlayId
+        : authorityCandidate?.playDirection
+          ? canonicalTeamPlayIdentity(authorityCandidate.playDirection)
+          : undefined
       const { schemeParameters, eventConditionDeclarationsByAgentId, buildIntent } =
         prepareLocalTargetTeamSolve({
           query,
-          ratedPlayId: savedReplay
-            ? savedReplay.plan.solutionContext?.ratedTeamPlayId
-            : authorityCandidate?.playDirection
-              ? canonicalTeamPlayIdentity(authorityCandidate.playDirection)
-              : undefined,
+          ratedPlayId,
           run: savedReplay ? { ...run, input: { ...run.input, warehouse: solveWarehouse } } : run,
           candidate,
           compatibleBangbooSelection,
           selectedBangbooId,
           executionIdentity,
         })
-      // Team selection is the boundary where the independent standard may be
-      // prepared. Exact finite source goals can select immediately; every other
-      // team receives its issued metadata without guessed event counts.
       const standardInput = schemeParameters
         ? {
             input: {
@@ -639,7 +637,11 @@ export function createLocalTargetTeamFitQuery({
         ),
       })
       result.formedTeamReference = formedTeamCultivation(result.memberIds)
-      result.teamExecutionPresentation = projectPrivateTeamExecution(run, result)
+      result.teamExecutionPresentation = projectPrivateTeamExecution(
+        run,
+        result,
+        declaredEventGoal32 || savedReplay ? undefined : ratedPlayId,
+      )
       if (!savedReplay && standardInput) standardInputs.set(result, standardInput)
       completeLocalTargetTeamFit(teamFits, run.runId, result, savedReplay)
       return result

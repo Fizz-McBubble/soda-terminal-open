@@ -1,5 +1,5 @@
 import { getCandidateWEngineLabels } from '../application/publicCandidateLabels'
-import { getAgentName, getBangbooName } from '../application/publicRosterNames'
+import { getAgentName, getBangbooName } from '../i18n/localizedRosterNames'
 import type { TeamExecutionPortfolio } from '../decision/teamExecutionProjection'
 
 export const incompleteTeamLoadoutMessage =

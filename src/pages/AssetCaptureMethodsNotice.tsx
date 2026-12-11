@@ -1,43 +1,50 @@
 import { AlertTriangle, Database, ScanLine } from 'lucide-react'
 import { ExplanationPopover } from '../components/ExplanationPopover'
+import { useI18n } from '../i18n'
 import './AssetCaptureMethodsNotice.css'
 
-const officialTermsUrl =
+const officialTermsUrlCn =
   'https://fastcdn.mihoyo.com/static-resource-v2/2025/12/30/f91a0c8796a63ce69bb054d096371593_7574548664798296571.pdf'
+const officialTermsUrlGlobal = 'https://zzz.hoyoverse.com/en-us/company/terms'
 
 export function AssetCaptureRiskNotice() {
+  const { locale, t } = useI18n()
+  const termsUrl = locale === 'en' ? officialTermsUrlGlobal : officialTermsUrlCn
   return (
-    <aside id="scanner-risk-notice" className="asset-capture-risk" aria-label="非官方工具风险提示">
+    <aside
+      id="scanner-risk-notice"
+      className="asset-capture-risk"
+      aria-label={t('scanner.risk.aria')}
+    >
       <AlertTriangle size={20} aria-hidden="true" />
       <p>
-        <strong>账号风险</strong>两种方式均为非官方工具，存在账号处罚风险，无法保证账号安全。
+        <strong>{t('scanner.risk.title')}</strong>
+        {t('scanner.risk.summary')}
       </p>
       <div className="asset-capture-risk__actions">
         <AssetCaptureRiskDetails />
-        <a href={officialTermsUrl} target="_blank" rel="noopener noreferrer">
-          游戏协议
+        <a href={termsUrl} target="_blank" rel="noopener noreferrer">
+          {t('scanner.risk.terms')}
         </a>
       </div>
     </aside>
   )
 }
 
-export function AssetCaptureRiskDetails({ label = '风险说明' }: { label?: string }) {
+export function AssetCaptureRiskDetails({ label }: { label?: string }) {
+  const { t } = useI18n()
   return (
     <ExplanationPopover
-      label={label}
-      title="权限与数据说明"
+      label={label ?? t('scanner.risk.detailsLabel')}
+      title={t('scanner.risk.detailsTitle')}
       className="asset-capture-risk-details"
       align="end"
       variant="button"
     >
       <ul>
-        <li>两种方式均未取得官方书面授权，没有依据比较封号概率。</li>
-        <li>
-          启动均需管理员权限。资产快读另需 WinDivert
-          网络驱动，配置查询需联网；停止读取不会自动卸载驱动。
-        </li>
-        <li>资产在本机处理，不读取账号密码，不上传或保存原始流量、密钥。</li>
+        <li>{t('scanner.risk.item1')}</li>
+        <li>{t('scanner.risk.item2')}</li>
+        <li>{t('scanner.risk.item3')}</li>
       </ul>
     </ExplanationPopover>
   )
@@ -45,63 +52,80 @@ export function AssetCaptureRiskDetails({ label = '风险说明' }: { label?: st
 
 /** Only facts that help choose a method belong here; operational steps stay in its guide. */
 export function AssetCaptureMethodsNotice() {
+  const { t } = useI18n()
   return (
     <section
       id="scanner-capture-methods"
       className="asset-capture-methods"
-      aria-label="采集方式与风险说明"
+      aria-label={t('scanner.methods.aria')}
       tabIndex={-1}
     >
       <div className="asset-capture-methods__grid">
-        <article className="asset-capture-methods__card" aria-label="画面扫描说明">
+        <article
+          className="asset-capture-methods__card"
+          aria-label={t('scanner.methods.scanCardAria')}
+        >
           <h3>
             <ScanLine size={21} aria-hidden="true" />
-            画面扫描
+            {t('scanner.methods.scanTitle')}
           </h3>
-          <h4>读取范围</h4>
-          <p>S 级驱动盘。</p>
-          <h4>导入后</h4>
-          <p>
-            只更新所选账户已确认的 S 级驱动盘。A/B
-            级、品质未确认的盘，以及代理人养成和音擎记录都会保留。
-          </p>
-          <h4>使用条件与限制</h4>
+          <h4>{t('scanner.methods.scopeHeading')}</h4>
+          <p>{t('scanner.methods.scanScope')}</p>
+          <h4>{t('scanner.methods.afterHeading')}</h4>
+          <p>{t('scanner.methods.scanAfter')}</p>
+          <h4>{t('scanner.methods.limitsHeading')}</h4>
           <ul>
             <li>
-              支持本机游戏和<strong className="asset-capture-methods__advantage">云·绝区零</strong>
-              ，<strong className="asset-capture-methods__advantage">无需重新登录</strong>。
+              {t('scanner.methods.scanLimit1Prefix')}
+              <strong className="asset-capture-methods__advantage">
+                {t('scanner.methods.scanLimit1Cloud')}
+              </strong>
+              {t('scanner.methods.scanLimit1Mid')}
+              <strong className="asset-capture-methods__advantage">
+                {t('scanner.methods.scanLimit1NoRelogin')}
+              </strong>
+              {t('scanner.methods.scanLimit1Suffix')}
             </li>
-            <li>自动点击和翻页，需保持画面可见，期间不能同时操作游戏。</li>
-            <li>文字识别可能出错，结果可检查修正；盘越多，等待越久。</li>
+            <li>{t('scanner.methods.scanLimit2')}</li>
+            <li>{t('scanner.methods.scanLimit3')}</li>
           </ul>
         </article>
-        <article className="asset-capture-methods__card" aria-label="资产快读说明">
+        <article
+          className="asset-capture-methods__card"
+          aria-label={t('scanner.methods.quickCardAria')}
+        >
           <h3>
             <Database size={21} aria-hidden="true" />
-            资产快读
+            {t('scanner.methods.quickTitle')}
           </h3>
-          <h4>读取范围</h4>
+          <h4>{t('scanner.methods.scopeHeading')}</h4>
           <p>
-            驱动盘仓库、<strong className="asset-capture-methods__advantage">代理人养成</strong>
-            ，以及
-            <strong className="asset-capture-methods__advantage">当前装备的驱动盘和音擎</strong>。
+            {t('scanner.methods.quickScopePrefix')}
+            <strong className="asset-capture-methods__advantage">
+              {t('scanner.methods.quickScopeAgents')}
+            </strong>
+            {t('scanner.methods.quickScopeMid')}
+            <strong className="asset-capture-methods__advantage">
+              {t('scanner.methods.quickScopeEquipped')}
+            </strong>
+            {t('scanner.methods.quickScopeSuffix')}
           </p>
-          <h4>导入后</h4>
-          <p>
-            养成页会使用本次读到的养成和装备，可查看换装前后的面板。配装与分析使用 S 级盘，读到的
-            A/B 级盘也会保存在仓库。
-          </p>
-          <h4>使用条件与限制</h4>
+          <h4>{t('scanner.methods.afterHeading')}</h4>
+          <p>{t('scanner.methods.quickAfter')}</p>
+          <h4>{t('scanner.methods.limitsHeading')}</h4>
           <ul>
-            <li>仅支持本机游戏，需要重新登录。</li>
+            <li>{t('scanner.methods.quickLimit1')}</li>
             <li>
-              <strong className="asset-capture-methods__advantage">不操作鼠标</strong>，
               <strong className="asset-capture-methods__advantage">
-                无需逐个翻阅代理人和驱动盘
+                {t('scanner.methods.quickLimit2NoMouse')}
               </strong>
-              。
+              {t('scanner.methods.quickLimit2Mid')}
+              <strong className="asset-capture-methods__advantage">
+                {t('scanner.methods.quickLimit2NoFlip')}
+              </strong>
+              {t('scanner.methods.quickLimit2Suffix')}
             </li>
-            <li>未读到的潜能保留原值。</li>
+            <li>{t('scanner.methods.quickLimit3')}</li>
           </ul>
         </article>
       </div>

@@ -2,6 +2,7 @@ import { TeamExecutionGraduationReference } from './TeamExecutionGraduationRefer
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
 import { useRef, type ReactNode } from 'react'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
+import { useI18n } from '../i18n'
 import { visibleTeamAttributeRows } from './teamExecutionAttributeRows'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -22,9 +23,10 @@ export type TeamExecutionSelectedMember = ReturnType<
 >['members'][number]
 
 export function MissingTeamDiscsNotice({ count }: { count: number }) {
+  const { t } = useI18n()
   return count ? (
     <p className="team-execution__disc-missing" role="status">
-      有 {count} 张方案驱动盘当前不在仓库。
+      {t('teamExec.missingDiscs', { count })}
     </p>
   ) : null
 }
@@ -96,6 +98,7 @@ export function TeamExecutionLoadoutSummary({
   schemeDegradeReasons?: readonly string[]
   discRecommendation?: CandidateWarehouseConstraint | null
 }) {
+  const { locale, t } = useI18n()
   const hasCompleteTeamLoadout = view.members.every(
     (member) => member.discFacts.length === 6 && member.missingDiscIds.length === 0,
   )
@@ -119,7 +122,7 @@ export function TeamExecutionLoadoutSummary({
   return (
     <section
       className="team-execution__loadout-summary"
-      aria-label={`${selectedMember.agentName}配装摘要`}
+      aria-label={t('teamExec.loadoutSummaryAria', { name: selectedMember.agentName })}
     >
       {!hideEngine ? (
         <>
@@ -132,7 +135,9 @@ export function TeamExecutionLoadoutSummary({
                     engineId={selectedMember.suggestedWEngineId}
                     name={selectedMember.suggestedWEngineLabel}
                   />
-                  <span>音擎：{selectedMember.suggestedWEngineLabel}</span>
+                  <span>
+                    {t('teamExec.enginePrefix', { label: selectedMember.suggestedWEngineLabel })}
+                  </span>
                 </>
               )}
             </div>
@@ -142,7 +147,7 @@ export function TeamExecutionLoadoutSummary({
       <div className="team-execution__summary-followup">
         {notes.length ? (
           <p className="team-execution__scheme-note">
-            <span>{notes.join('；')}</span>
+            <span>{notes.join(locale === 'en' ? '; ' : '；')}</span>
           </p>
         ) : null}
       </div>
@@ -167,6 +172,7 @@ export function TeamExecutionAttributeInspector({
   onSelectAttribute?: (keyOrLabel: string) => void
   onDeselectAttribute?: () => void
 }) {
+  const { t } = useI18n()
   const hasCompleteSuggestedLoadout =
     selectedMember.discFacts.length === 6 && selectedMember.missingDiscIds.length === 0
   const availableRows =
@@ -180,19 +186,22 @@ export function TeamExecutionAttributeInspector({
             row.contribution !== '无可证副词条',
         )
   const rows = visibleTeamAttributeRows(availableRows)
-  const currentColumn = attributePanel?.source.current.status === 'exact' ? '方案后' : '六盘贡献'
+  const currentColumn =
+    attributePanel?.source.current.status === 'exact'
+      ? t('teamExec.colAfterPlan')
+      : t('teamExec.colDiscContrib')
   const showAccountColumn = rows.some((row) => row.outOfCombatStatus !== 'missing')
   const showTargetColumn = rows.some((row) => row.targetStatus !== 'missing')
   const outOfCombatColumn =
     attributePanel?.source.outOfCombat.status === 'exact'
-      ? '局外面板（账户）'
+      ? t('teamExec.colOutAccount')
       : attributePanel?.source.outOfCombat.status === 'baseline'
-        ? '局外面板（基线）'
+        ? t('teamExec.colOutBaseline')
         : attributePanel?.source.outOfCombat.wEngineId
-          ? '局外面板'
-          : '局外面板（缺音擎）'
+          ? t('teamExec.colOutPlain')
+          : t('teamExec.colOutNoEngine')
   return (
-    <aside className="team-execution__inspector" aria-label="角色详细属性">
+    <aside className="team-execution__inspector" aria-label={t('teamExec.inspectorAria')}>
       <header className="team-execution__attribute-heading">
         <TeamMemberVisual
           agentId={selectedMember.agentId}
@@ -200,8 +209,8 @@ export function TeamExecutionAttributeInspector({
           name={selectedMember.agentName}
         />
         <div>
-          <p className="team-execution__panel-kicker">所选成员</p>
-          <h3>角色详细属性</h3>
+          <p className="team-execution__panel-kicker">{t('teamExec.inspectorKicker')}</p>
+          <h3>{t('teamExec.inspectorTitle')}</h3>
         </div>
         <div className="team-execution__attribute-actions">
           {attributePanel ? (
@@ -222,13 +231,15 @@ export function TeamExecutionAttributeInspector({
           ) ? (
             <p>
               {attributePanel.source.outOfCombat.discIds.length < 6
-                ? `当前配装未记录完整六盘（${attributePanel.source.outOfCombat.discIds.length}/6），暂不能比较。`
+                ? t('teamExec.incompleteDiscsNote', {
+                    count: attributePanel.source.outOfCombat.discIds.length,
+                  })
                 : !attributePanel.source.outOfCombat.wEngineId
-                  ? '当前音擎未记录，暂不能比较。'
-                  : '当前面板暂时无法计算。'}
+                  ? t('teamExec.noEngineNote')
+                  : t('teamExec.panelUnavailable')}
             </p>
           ) : null}
-          {!showTargetColumn ? <p>暂无可量化的毕业推荐。</p> : null}
+          {!showTargetColumn ? <p>{t('teamExec.noTargetNote')}</p> : null}
           {hasCompleteSuggestedLoadout && attributePanel.source.current.status === 'missing' ? (
             <p>{attributePanel.copy.current}</p>
           ) : null}
@@ -246,7 +257,7 @@ export function TeamExecutionAttributeInspector({
           ) : null}
           <TeamExecutionAttributeTable
             rows={rows}
-            label={`${selectedMember.agentName}角色详细属性`}
+            label={t('teamExec.inspectorTableAria', { name: selectedMember.agentName })}
             accountLabel={outOfCombatColumn}
             proposedLabel={currentColumn}
             hasFinalPanel={attributePanel.source.current.status === 'exact'}
@@ -258,7 +269,7 @@ export function TeamExecutionAttributeInspector({
           />
         </>
       ) : !attributePanel ? (
-        <p className="team-execution__attribute-unavailable">当前展示没有可复算的成员方案。</p>
+        <p className="team-execution__attribute-unavailable">{t('teamExec.noMemberPlan')}</p>
       ) : null}
     </aside>
   )
@@ -300,6 +311,28 @@ export function TeamExecutionViewToggle({
       <button type="button" aria-pressed={activeView === 'team'} onClick={onSelectTeamView}>
         全队驱动盘<span aria-hidden="true"> · {expectedDiscCount}槽</span>
       </button>
+    </div>
+  )
+}
+
+export function TeamExecutionStaticWEngine({ member }: { member: TeamExecutionSelectedMember }) {
+  const { t } = useI18n()
+  return (
+    <div className="team-execution__scheme-control team-execution__scheme-control--wengine team-execution__scheme-control--static">
+      <WEngineVisual
+        className="team-execution__scheme-image"
+        engineId={member.suggestedWEngineId}
+        name={member.suggestedWEngineLabel}
+      />
+      <span
+        className="team-execution__scheme-static-copy"
+        aria-label={t('teamExec.memberEngineAria', {
+          name: member.agentName,
+        })}
+      >
+        <small>{t('teamExec.wEngineLabel')}</small>
+        <strong>{member.suggestedWEngineLabel}</strong>
+      </span>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import type { AccountDecisionSnapshot } from '../application/calculationQueryContract'
 import type { TeamLoadoutCapturedFit } from './teamLoadoutOverviewTypes'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { defaultSchemeBangbooId, teamRecommendationFamilyKey } from './teamLoadoutDecisionViewModel'
 import { visibleDecisionText } from './teamLoadoutVisibleDecisionText'

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import type { TeamLoadoutCompletionCandidate } from './teamLoadoutCompletionCandidates'
 import { TEAM_RECOMMENDATION_PAGE_SIZE, TeamLoadoutPagination } from './TeamLoadoutPagination'
 import { normalizeVisibleDecisionLines } from './teamLoadoutVisibleDecisionText'
+import { useI18n } from '../i18n'
 
 export function TeamCompletionCandidates({
   candidates,
@@ -28,6 +29,7 @@ function TeamCompletionCandidatesPage({
 }: {
   candidates: readonly TeamLoadoutCompletionCandidate[]
 }) {
+  const { locale, t } = useI18n()
   const [page, setPage] = useState(1)
   const pageCount = Math.ceil(candidates.length / TEAM_RECOMMENDATION_PAGE_SIZE)
   const currentPage = Math.min(page, pageCount)
@@ -35,14 +37,15 @@ function TeamCompletionCandidatesPage({
     (currentPage - 1) * TEAM_RECOMMENDATION_PAGE_SIZE,
     currentPage * TEAM_RECOMMENDATION_PAGE_SIZE,
   )
+  const sep = locale === 'en' ? ', ' : '、'
 
   return (
     <section className="f5v-box-team-completion" aria-labelledby="f5v-box-team-completion-title">
       <header>
         <h3 id="f5v-box-team-completion-title" tabIndex={-1}>
-          补强建议
+          {t('teams.completion.heading')}
         </h3>
-        <p>补齐一位角色，可解锁以下配队方向</p>
+        <p>{t('teams.completion.subtitle')}</p>
       </header>
       <ul>
         {visibleCandidates.map((candidate) => {
@@ -51,6 +54,14 @@ function TeamCompletionCandidatesPage({
             candidate.accountReferenceNotes,
             'condition',
           )
+          const ownedNames = candidate.ownedAgentIds.map(getAgentName).join(sep)
+          const ownedTooltip = t('teams.completion.ownedTooltip', { agents: ownedNames })
+          const candidateTitle =
+            locale === 'en'
+              ? [...candidate.ownedAgentIds, ...candidate.missingAgentIds.slice(0, 1)]
+                  .map(getAgentName)
+                  .join(' · ')
+              : candidate.label
           return (
             <li
               key={candidate.id}
@@ -72,21 +83,21 @@ function TeamCompletionCandidatesPage({
               </div>
               <div className="f5v-box-team-completion__copy">
                 <strong className="f5v-box-team-completion__candidate-label">
-                  {candidate.label}
+                  {candidateTitle}
                 </strong>
                 <div className="f5v-box-team-completion__summary">
                   <span
                     className="f5v-box-team-completion__owned"
-                    title={`已有：${candidate.ownedAgentIds.map(getAgentName).join('、')}`}
-                    aria-label={`已有：${candidate.ownedAgentIds.map(getAgentName).join('、')}`}
+                    title={ownedTooltip}
+                    aria-label={ownedTooltip}
                   >
-                    已有 {candidate.ownedAgentIds.length} 位
+                    {t('teams.completion.ownedCount', { count: candidate.ownedAgentIds.length })}
                   </span>
                   <CompletionMemberRow
-                    label="还缺"
+                    label={t('teams.completion.missingLabel')}
                     note={
                       candidate.missingRole !== 'core' && candidate.missingAgentIds.length > 1
-                        ? '任选一位'
+                        ? t('teams.completion.anyOne')
                         : undefined
                     }
                     agentIds={candidate.missingAgentIds}
@@ -94,8 +105,8 @@ function TeamCompletionCandidatesPage({
                   />
                   {conditions.length || accountReferenceNotes.length ? (
                     <ExplanationPopover
-                      label="适用条件"
-                      title="补强方向的适用条件"
+                      label={t('teams.completion.conditionsLabel')}
+                      title={t('teams.completion.conditionsTitle')}
                       className="f5v-box-completion-condition"
                     >
                       {accountReferenceNotes.map((note) => (
@@ -117,7 +128,7 @@ function TeamCompletionCandidatesPage({
         })}
       </ul>
       <TeamLoadoutPagination
-        label="补强建议分页（底部）"
+        label={t('teams.completion.paginationAria')}
         page={currentPage}
         pageCount={pageCount}
         onPageChange={setPage}

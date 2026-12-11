@@ -17,6 +17,7 @@ import {
   bangbooReferenceLevel,
   bangbooReferenceStars,
 } from '../../gameDataPacks/bangbooPlanningBaseline'
+import { useEntityLocalization, useI18n } from '../../i18n'
 
 const bangbooRarityById = new Map(
   publicAssetCatalog.bangboos.map(({ stableId, rarity }) => [stableId, rarity]),
@@ -53,6 +54,8 @@ export function Workbench({
   onSelectBuild?: (buildId: string | null) => void
   onOpenRecommendedTeam?: AgentDevelopmentGoldenProps['onOpenRecommendedTeam']
 }) {
+  const { locale, t } = useI18n()
+  const { agentName, bangbooName, specialtyLabel } = useEntityLocalization()
   const workbenchRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const owner = workbenchRef.current?.closest<HTMLElement>('[data-f5-scroll-owner]')
@@ -115,7 +118,7 @@ export function Workbench({
       if (isCurrent()) {
         setTeamFeedback({
           label,
-          message: error instanceof Error ? error.message : '队伍配装暂不可用。',
+          message: error instanceof Error ? error.message : t('dev.workbench.teamUnavailable'),
         })
       }
     } finally {
@@ -124,6 +127,9 @@ export function Workbench({
   }
   const specialtyIcon = specialtyIconIds[subject.specialty]
   const agentElement = resolveAgentElement(subject.agentId, subject.name)
+  const displayName = agentName(subject.agentId, subject.name)
+  const displaySpecialty =
+    locale === 'en' ? specialtyLabel(subject.specialty) : (specialtyIcon?.name ?? subject.specialty)
   return (
     <section
       ref={workbenchRef}
@@ -133,7 +139,7 @@ export function Workbench({
     >
       <aside className="agent-scene">
         <BackNavigation
-          label="返回养成"
+          label={t('dev.workbench.back')}
           className="back-navigation--overlay"
           onClick={toOverview}
           data-player-route="/development"
@@ -143,29 +149,34 @@ export function Workbench({
             <span className={`rarity rarity--${subject.rarity.toLowerCase()} large`}>
               {subject.rarity}
             </span>
-            <h1 id="workbench-title">{subject.name}</h1>
+            <h1 id="workbench-title">{displayName}</h1>
           </div>
           <p>
             {specialtyIcon ? (
-              <span className="agent-identity__trait-icon" title={specialtyIcon.name}>
+              <span className="agent-identity__trait-icon" title={displaySpecialty}>
                 <VisualEntityImage
                   entityType="illustration"
                   entityId={specialtyIcon.entityId}
                   variant="icon"
-                  name={specialtyIcon.name}
+                  name={displaySpecialty}
                 />
               </span>
             ) : (
-              subject.specialty
+              displaySpecialty
             )}{' '}
-            · {subject.mindscape} 影 · Lv.{subject.level} <small>/ 60</small>
+            ·{' '}
+            {t('dev.workbench.heroMeta', {
+              mindscape: subject.mindscape,
+              level: subject.level,
+            })}{' '}
+            <small>/ 60</small>
           </p>
         </div>
         <AgentVisualSlot
           className="agent-art"
           slot="hero-agent"
           agentId={subject.agentId}
-          name={subject.name}
+          name={displayName}
         />
       </aside>
       <div className="workbench-main">
@@ -181,12 +192,12 @@ export function Workbench({
           ref={buildGuideRef}
           className="loadout-recommendations"
           data-conditional-build={selectedBuild ? '' : undefined}
-          aria-label="配装建议"
+          aria-label={t('dev.workbench.recommendationsAria')}
         >
           {scenario === 'incomplete' && (
             <div className="scenario-note" role="status">
-              <b>还没有可靠的培养目标</b>
-              <span>当前属性仍可查看；暂时无法给出可靠的培养目标。</span>
+              <b>{t('dev.workbench.incompleteTitle')}</b>
+              <span>{t('dev.workbench.incompleteDesc')}</span>
             </div>
           )}
           <div id={buildGuideId} className="loadout-recommendation-grid" data-motion-scheme-content>
@@ -249,7 +260,9 @@ export function Workbench({
               open={Boolean(selectedBuild)}
             >
               <summary className="workbench-team-guidance__summary">
-                <span className="workbench-team-guidance__title">配队建议</span>
+                <span className="workbench-team-guidance__title">
+                  {t('dev.workbench.teamGuidance')}
+                </span>
                 <span className="workbench-team-guidance__meta">
                   {recommendedTeams.length === 3
                     ? '推荐前 3'
@@ -284,17 +297,27 @@ export function Workbench({
                             entityId={visual.entityId}
                             slotId="agent.square-avatar"
                             consumer="agent-development.workbench"
-                            name={visual.name}
+                            name={agentName(visual.entityId, visual.name)}
                             className="recommendation-avatar"
                           />
                         ))}
                       </div>
                       <div className="workbench-team-guidance__body">
-                        <strong>{members}</strong>
+                        <strong>
+                          {locale === 'en' && agents.length
+                            ? agents
+                                .map((visual) => agentName(visual.entityId, visual.name))
+                                .join(' · ')
+                            : members}
+                        </strong>
                         {bangboo && stars !== null ? (
                           <p>
-                            邦布参考 · {bangboo.name} · Lv.{bangbooReferenceLevel} · {stars}星 ·
-                            技能 Lv.{bangbooBaseSkillLevelForStars(stars)}
+                            {t('dev.workbench.bangbooRef', {
+                              name: bangbooName(bangboo.entityId, bangboo.name),
+                              level: bangbooReferenceLevel,
+                              stars,
+                              skillLevel: bangbooBaseSkillLevelForStars(stars) ?? 1,
+                            })}
                           </p>
                         ) : null}
                         {selectedBuild?.engines.length ? (

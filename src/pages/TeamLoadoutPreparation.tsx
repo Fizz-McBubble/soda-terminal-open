@@ -2,13 +2,14 @@ import type { AccountPlanningDraft } from '../accounts/types'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { SavedPlanGraduationLabel } from './savedTeamGraduationPresentation'
 import { currentSavedTeamRatingLabel } from './savedTeamRatingPresentation'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { savedPlanDisplayName } from '../application/savedPlanDisplayName'
 import { TeamLoadoutRowContent } from './TeamLoadoutRowContent'
 import { currentTeamCultivation } from '../application/formedCultivationGaps'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
+import { useI18n } from '../i18n'
 
 export { TeamConstraintResetPanel } from './TeamConstraintResetPanel'
 
@@ -35,6 +36,7 @@ export function TeamSavedPlanList({
   /** Saved rows from the identity-checked current Query, if online analysis was allowed. */
   publicItems?: readonly TeamLoadoutOverviewItem[]
 }) {
+  const { locale, t } = useI18n()
   if (!plans.length) return null
 
   return (
@@ -43,13 +45,13 @@ export function TeamSavedPlanList({
       aria-labelledby="saved-team-plans-title"
     >
       <header>
-        <h2 id="saved-team-plans-title">已保存方案</h2>
-        <p>选择方案查看配装。</p>
+        <h2 id="saved-team-plans-title">{t('teams.saved.heading')}</h2>
+        <p>{t('teams.saved.subtitle')}</p>
       </header>
       <div
         className="f5v-box-team-overview f5v-box-analysis-entry__saved-plan-list"
         role="list"
-        aria-label="已保存方案"
+        aria-label={t('teams.saved.heading')}
       >
         {plans.map((plan) => {
           const portfolio = plan.teamPortfolioSnapshot
@@ -72,17 +74,27 @@ export function TeamSavedPlanList({
                 .map((execution) =>
                   execution.bangbooId
                     ? playerFacingBangbooLabel(execution.bangbooId)
-                    : '邦布未记录',
+                    : t('teams.saved.bangbooUnrecorded'),
                 )
                 .join(' · ')
             : null
-          const savedDiscs = new Set(plan.candidateWarehouse?.loadouts
-            .filter((member) => plan.selection.agentIds.includes(member.agentId))
-            .flatMap((member) => member.discIds))
-          const discSummary = savedDiscs.size ? `已保存 ${savedDiscs.size} 张不同驱动盘` : null
+          const savedDiscs = new Set(
+            plan.candidateWarehouse?.loadouts
+              .filter((member) => plan.selection.agentIds.includes(member.agentId))
+              .flatMap((member) => member.discIds),
+          )
+          const discSummary = savedDiscs.size
+            ? t('teams.saved.savedDiscs', { count: savedDiscs.size })
+            : null
           const summary = portfolio
-            ? `${portfolio.requestedTeamCount} 队 · ${memberNames} · ${bangbooSummary} · ${portfolio.uniquePhysicalDiscIds.length}/${portfolio.requestedTeamCount * 18} 张驱动盘`
-            : memberNames || '成员未记录'
+            ? t('teams.saved.portfolioSummary', {
+                teams: portfolio.requestedTeamCount,
+                members: memberNames,
+                bangboos: bangbooSummary ?? '',
+                discs: portfolio.uniquePhysicalDiscIds.length,
+                total: portfolio.requestedTeamCount * 18,
+              })
+            : memberNames || t('teams.saved.membersUnrecorded')
           const rating = currentSavedTeamRatingLabel({
             plan: plan as AccountPlanningDraft,
             publicItem: publicItems?.find((item) => item.id === `saved:${plan.id}`),
@@ -111,7 +123,14 @@ export function TeamSavedPlanList({
               <button
                 className="f5v-box-team-row"
                 type="button"
-                aria-label={`${savedPlanDisplayName(plan)}，${summary}${!portfolio && bangbooId ? `，${playerFacingBangbooLabel(bangbooId)}` : ''}，打开已保存方案`}
+                aria-label={t('teams.saved.openAria', {
+                  title: savedPlanDisplayName(plan),
+                  summary,
+                  bangboo:
+                    !portfolio && bangbooId
+                      ? `${locale === 'en' ? ', ' : '，'}${playerFacingBangbooLabel(bangbooId)}`
+                      : '',
+                })}
                 data-player-route={`/loadouts/plans/${encodeURIComponent(plan.id)}`}
                 onClick={() => onOpen(plan.id)}
               >
@@ -131,7 +150,11 @@ export function TeamSavedPlanList({
                             ?.graduationCompletion
                         }
                       />
-                      {portfolio ? <small>{summary}</small> : discSummary ? <small>{discSummary}</small> : null}
+                      {portfolio ? (
+                        <small>{summary}</small>
+                      ) : discSummary ? (
+                        <small>{discSummary}</small>
+                      ) : null}
                     </>
                   }
                 />

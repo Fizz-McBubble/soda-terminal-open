@@ -1,4 +1,5 @@
-import { formatDevelopmentEntityText } from './publicRosterNames'
+import { getAppLocale } from '../i18n'
+import { formatDevelopmentEntityText } from '../i18n/localizedRosterNames'
 
 /** Presentation vocabulary only. These labels never confer eligibility, precision or freshness. */
 export const decisionSectionLabels = {
@@ -15,19 +16,26 @@ export const decisionSectionLabels = {
 } as const
 
 export function decisionFreshnessPresentation(state: 'current' | 'stale' | 'historical') {
+  const en = getAppLocale() === 'en'
   if (state === 'stale')
-    return {
-      label: '建议待更新',
-      detail: '按当前角色和装备更新建议。',
-      action: '重新分析',
-    }
+    return en
+      ? {
+          label: 'Outdated — Reanalyze',
+          detail: 'Refresh recommendations for your current Agents and gear.',
+          action: 'Reanalyze',
+        }
+      : {
+          label: '建议待更新',
+          detail: '按当前角色和装备更新建议。',
+          action: '重新分析',
+        }
   if (state === 'historical')
     return {
-      label: decisionSectionLabels.history,
+      label: en ? 'Saved Snapshot' : decisionSectionLabels.history,
       detail: '',
       action: '',
     }
-  return { label: '本次分析结果', detail: '', action: '' }
+  return { label: en ? 'Current Analysis' : '本次分析结果', detail: '', action: '' }
 }
 
 // Translate adopted explanation clauses, never discard a condition containing unfamiliar text.

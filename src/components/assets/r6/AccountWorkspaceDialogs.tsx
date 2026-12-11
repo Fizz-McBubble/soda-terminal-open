@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useI18n } from '../../../i18n'
 
 export function AccountRenameDialog({
   dialogRef,
@@ -21,6 +22,7 @@ export function AccountRenameDialog({
   onChangeValue: (val: string) => void
   onSave: () => void
 }) {
+  const { t } = useI18n()
   return (
     <dialog
       className="soda-asset-dialog account-rename-dialog"
@@ -41,19 +43,19 @@ export function AccountRenameDialog({
         }}
       >
         <header>
-          <h2 id="rename-account-title">重命名账户</h2>
+          <h2 id="rename-account-title">{t('account.rename.title')}</h2>
           <button
             type="button"
             className="icon-button"
-            aria-label="关闭"
+            aria-label={t('common.close')}
             disabled={renaming}
             onClick={onClose}
           >
             ×
           </button>
         </header>
-        <p id="rename-account-guidance">只更改本机显示名称，不改变账户 ID 或账户资料。</p>
-        <label htmlFor="rename-account-name">账户名称</label>
+        <p id="rename-account-guidance">{t('account.rename.guidance')}</p>
+        <label htmlFor="rename-account-name">{t('account.rename.nameLabel')}</label>
         <input
           id="rename-account-name"
           autoFocus
@@ -71,10 +73,10 @@ export function AccountRenameDialog({
         ) : null}
         <footer>
           <button type="button" className="quiet" disabled={renaming} onClick={onClose}>
-            取消
+            {t('common.cancel')}
           </button>
           <button type="submit" className="primary" disabled={renaming}>
-            {renaming ? '正在保存…' : '保存'}
+            {renaming ? t('account.rename.saving') : t('common.save')}
           </button>
         </footer>
       </form>
@@ -99,6 +101,7 @@ export function AccountDeleteDialog({
   onClose: () => void
   onConfirmDelete: () => void
 }) {
+  const { t } = useI18n()
   return (
     <dialog
       className="soda-asset-dialog"
@@ -114,23 +117,23 @@ export function AccountDeleteDialog({
       <form>
         <header>
           <div>
-            <small>永久删除</small>
-            <h2 id="delete-account-title">删除“{deleteTarget?.displayName}”？</h2>
+            <small>{t('account.delete.kicker')}</small>
+            <h2 id="delete-account-title">
+              {t('account.delete.title', { name: deleteTarget?.displayName ?? '' })}
+            </h2>
           </div>
           <button
             type="button"
             className="icon-button"
-            aria-label="关闭"
+            aria-label={t('common.close')}
             disabled={deleting}
             onClick={onClose}
           >
             ×
           </button>
         </header>
-        <p id="delete-account-consequence">
-          该账户的代理人、音擎、邦布、驱动盘、扫描记录、偏好与已保存方案都会永久删除。
-        </p>
-        <p id="delete-account-recovery">页面内不能撤销；只有此前导出的备份可以恢复。</p>
+        <p id="delete-account-consequence">{t('account.delete.consequence')}</p>
+        <p id="delete-account-recovery">{t('account.delete.recovery')}</p>
         {error ? (
           <p className="account-dialog-error" role="alert">
             {error}
@@ -138,7 +141,7 @@ export function AccountDeleteDialog({
         ) : null}
         <footer>
           <button autoFocus type="button" className="quiet" disabled={deleting} onClick={onClose}>
-            取消
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -146,7 +149,7 @@ export function AccountDeleteDialog({
             disabled={deleting || !deleteTarget}
             onClick={onConfirmDelete}
           >
-            {deleting ? '正在删除…' : '永久删除账户'}
+            {deleting ? t('account.delete.deleting') : t('account.delete.confirm')}
           </button>
         </footer>
       </form>

@@ -1,42 +1,41 @@
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { ToolBlockGuidance } from '../components/ToolBlockGuidance'
+import { useI18n } from '../i18n'
 import './scanner-guide.css'
 
 export { ToolBlockGuidance }
 
 export function ScannerGuide() {
+  const { t } = useI18n()
   return (
     <ExplanationPopover
-      label="画面扫描指南"
-      closeLabel="关闭画面扫描指南"
+      label={t('scanner.guide.label')}
+      closeLabel={t('scanner.guide.close')}
       className="scanner-guide"
       align="end"
       variant="button"
     >
       <dl>
         <div>
-          <dt>准备游戏</dt>
-          <dd>打开驱动仓库，清除筛选并关闭弹窗和侧栏，保持游戏画面完整可见。</dd>
+          <dt>{t('scanner.guide.prepareTitle')}</dt>
+          <dd>{t('scanner.guide.prepareBody')}</dd>
         </div>
         <div>
-          <dt>开始与停止</dt>
-          <dd>连接后点击“开始扫描”读取 S 级盘；点击“停止本次扫描”可中止，本次结果不会导入。</dd>
+          <dt>{t('scanner.guide.startTitle')}</dt>
+          <dd>{t('scanner.guide.startBody')}</dd>
         </div>
         <div>
-          <dt>检查与导入</dt>
+          <dt>{t('scanner.guide.importTitle')}</dt>
+          <dd>{t('scanner.guide.importBody')}</dd>
+        </div>
+        <div>
+          <dt>{t('scanner.guide.cantStartTitle')}</dt>
+          <dd>{t('scanner.guide.cantStartBody')}</dd>
+        </div>
+        <div>
+          <dt>{t('scanner.guide.blockedTitle')}</dt>
           <dd>
-            核对目标账户与数量，有待校准项时先修正再确认导入；仅替换已确认的 S 级盘。本地 JSON
-            可直接拖入或选择打开。
-          </dd>
-        </div>
-        <div>
-          <dt>无法开始</dt>
-          <dd>按页面提示处理窗口或权限问题，再重试。仍无法解决时，可在失败提示中反馈问题。</dd>
-        </div>
-        <div>
-          <dt>下载或启动受阻</dt>
-          <dd>
-            <ToolBlockGuidance tool="scanner" title="下载、拦截或连接失败怎么处理" />
+            <ToolBlockGuidance tool="scanner" title={t('scanner.guide.blockedSub')} />
           </dd>
         </div>
       </dl>
@@ -45,11 +44,12 @@ export function ScannerGuide() {
 }
 
 export function ScannerBlockGuide() {
+  const { t } = useI18n()
   return (
     <ExplanationPopover
-      label="下载或启动受阻"
-      title="画面扫描下载与启动故障排查"
-      closeLabel="关闭排查指南"
+      label={t('scanner.guide.blockedTitle')}
+      title={t('scanner.guide.blockTitle')}
+      closeLabel={t('scanner.guide.blockClose')}
       className="scanner-guide"
       align="end"
     >

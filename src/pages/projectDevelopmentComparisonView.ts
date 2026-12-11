@@ -6,7 +6,7 @@ import {
 } from './agentLoadoutComparisonDiscPresentation'
 import { staticPanelTargetDisplay } from '../gameDataPacks/targetPanelSemantics'
 import { currentIndependentPlans, independentDiscConflicts } from './agentIndependentPlanReferences'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
 import { findDevelopmentComparisonPanel } from '../application/publicDevelopmentComparisonPanels'
 import { currentComparisonConditions } from '../gameDataPacks/severianPlayerConditions33'

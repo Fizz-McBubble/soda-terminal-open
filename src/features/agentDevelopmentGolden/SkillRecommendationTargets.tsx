@@ -7,6 +7,7 @@ import {
 import type { GoldenWorkbenchData } from './types'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { getAgentSkillMaxFor } from '../../accounts/agentProgressionRules'
+import { useI18n } from '../../i18n'
 import { workbenchSkillSlots } from './workbenchSkillSlots'
 
 type SkillTarget = GoldenWorkbenchData['graduation']['skills'][number]
@@ -32,6 +33,27 @@ const currentSkillLabels: Record<string, string> = {
 }
 
 type SkillProgress = 'achieved' | 'at-cap' | 'no-upgrade-unknown' | 'other'
+
+function materialBudgetDescription(skill: SkillTarget, i18n: ReturnType<typeof useI18n>) {
+  const budget = skill.materialBudget
+  if (!budget || budget.status === 'achieved') return null
+  const { locale, t, formatNumber } = i18n
+  if (budget.status === 'supported') {
+    const materials = budget.materials.map((item) => {
+      const key =
+        item.kind === 'attribute_chip' && [1, 2, 3].includes(item.grade)
+          ? (`chip${item.grade}` as 'chip1' | 'chip2' | 'chip3')
+          : item.kind === 'attribute_chip'
+            ? 'source_material'
+            : item.kind
+      return `${t(`dev.skills.budget.${key}`, { id: item.itemId })} ×${formatNumber(item.quantity)}`
+    })
+    return t('dev.skills.budget.total', {
+      materials: materials.join(locale === 'en' ? ', ' : '、'),
+    })
+  }
+  return t('dev.skills.budget.unavailable', { reason: t(`dev.skills.budget.${budget.reason}`) })
+}
 
 function playerSkillTargetDescription(skill: SkillTarget, progress: SkillProgress) {
   const value = presentationSkillTargetValue(skill)
@@ -78,6 +100,26 @@ export function SkillRecommendationTargets({
   priorityGroups?: string[][]
   mindscape?: number
 }) {
+  const i18n = useI18n()
+  const { locale, t } = i18n
+  const skillDisplayLabel = (skill: SkillTarget) => {
+    if (locale === 'zh-CN') return skill.label
+    const short = currentSkillLabels[skill.key ?? ''] ?? currentSkillLabels[skill.label]
+    return (
+      {
+        普: t('assets.editor.skillBasic'),
+        闪: t('assets.editor.skillDodge'),
+        支: t('assets.editor.skillAssist'),
+        特: t('assets.editor.skillSpecial'),
+        连: t('assets.editor.skillChain'),
+        核: t('assets.editor.skillCore'),
+      }[short ?? ''] ?? skill.label
+    )
+  }
+  const skillTargetValue = (skill: SkillTarget) => {
+    const val = presentationSkillTargetValue(skill)
+    return locale === 'en' && val === '待确认' ? 'TBD' : val
+  }
   const displaySkills: SkillTarget[] = workbenchSkillSlots.map(
     (slot) =>
       skills.find(
@@ -114,23 +156,23 @@ export function SkillRecommendationTargets({
     return 'other'
   }
   return (
-    <section className="skill-comparison__target" aria-label="技能推荐等级">
+    <section className="skill-comparison__target" aria-label={t('dev.skills.targetAria')}>
       <header className="skill-comparison__target-heading">
         <small className="skill-comparison__label" id="skill-target-title">
-          推荐等级
+          {t('dev.skills.targetHeading')}
         </small>
         <ExplanationPopover
           className="skill-comparison__advice"
-          label="培养建议"
-          title="技能培养建议"
+          label={t('dev.skills.adviceLabel')}
+          title={t('dev.skills.adviceTitle')}
         >
-          <p>高亮表示这项技能建议练到较高等级。想知道先练哪项，请看各技能的培养建议。</p>
+          <p>{t('dev.skills.adviceIntro')}</p>
           {displaySkills.some(
             (skill) => skill.targetType === 'soda_derived' && skill.targetLevel != null,
-          ) && <p>标为「培养参考」的等级按升级顺序估算，适合规划材料。</p>}
+          ) && <p>{t('dev.skills.adviceDerived')}</p>}
           {priorityGroups.length > 0 && (
             <p className="skill-comparison__priority-order">
-              <span>升级顺序：</span>
+              <span>{t('dev.skills.priorityOrder')}</span>
               {priorityGroups.map((group, index) => (
                 <span className="skill-comparison__priority-group" key={group.join('-')}>
                   {index > 0 ? <span aria-hidden="true">→</span> : null}
@@ -142,8 +184,13 @@ export function SkillRecommendationTargets({
           <dl className="skill-comparison__advice-list">
             {displaySkills.map((skill) => (
               <div key={skill.label}>
-                <dt>{skill.label}</dt>
-                <dd>{playerSkillTargetDescription(skill, skillProgress(skill))}</dd>
+                <dt>{skillDisplayLabel(skill)}</dt>
+                <dd>
+                  {playerSkillTargetDescription(skill, skillProgress(skill))}
+                  {skill.materialBudget && skill.materialBudget.status !== 'achieved' && (
+                    <div>{materialBudgetDescription(skill, i18n)}</div>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
@@ -156,9 +203,9 @@ export function SkillRecommendationTargets({
             key={skill.label}
             title={playerSkillTargetDescription(skill, skillProgress(skill))}
           >
-            <small>{skill.label}</small>
+            <small>{skillDisplayLabel(skill)}</small>
             <b title={playerSkillTargetDescription(skill, skillProgress(skill))}>
-              {presentationSkillTargetValue(skill)}
+              {skillTargetValue(skill)}
             </b>
           </span>
         ))}

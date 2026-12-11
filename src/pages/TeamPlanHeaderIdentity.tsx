@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { useI18n } from '../i18n'
 import { TeamRatingLine } from './TeamRatingLine'
 
 export function TeamPlanHeaderIdentity({
@@ -15,6 +16,7 @@ export function TeamPlanHeaderIdentity({
   teamRatingLabel?: string
   onBack: () => void
 }) {
+  const { locale } = useI18n()
   return (
     <div className="optimizer-plan__team-identity">
       <button
@@ -23,7 +25,8 @@ export function TeamPlanHeaderIdentity({
         type="button"
         onClick={onBack}
       >
-        <ArrowLeft size={16} aria-hidden="true" /> 返回选择队伍
+        <ArrowLeft size={16} aria-hidden="true" />{' '}
+        {locale === 'en' ? 'Back to Team Loadouts' : '返回选择队伍'}
       </button>
       <div className="optimizer-plan__team-title-line">
         <h1 ref={headingRef} tabIndex={-1}>

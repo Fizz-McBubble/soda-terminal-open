@@ -1,5 +1,6 @@
 import type { RefObject, ReactNode } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
+import { useI18n } from '../i18n'
 import { TeamPlanHeaderIdentity } from './TeamPlanHeaderIdentity'
 
 export function PlanEditorSavedTeamHeader({
@@ -23,6 +24,7 @@ export function PlanEditorSavedTeamHeader({
   onReviewSavedRating?: () => void
   standardReferenceControl?: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
@@ -36,10 +38,10 @@ export function PlanEditorSavedTeamHeader({
         {standardReferenceControl}
         {onReviewSavedRating ? (
           <button type="button" className="button button--secondary" onClick={onReviewSavedRating}>
-            读取当前评分
+            {t('planHeader.readCurrentRating')}
           </button>
         ) : (
-          <span className="optimizer-plan__stale-state">已保存配装</span>
+          <span className="optimizer-plan__stale-state">{t('planHeader.savedLoadout')}</span>
         )}
         {deleteAction}
       </div>

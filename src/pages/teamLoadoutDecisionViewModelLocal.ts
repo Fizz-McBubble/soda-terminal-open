@@ -1,5 +1,5 @@
 import type { AccountDecisionSnapshot } from '../application/calculationQueryContract'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { localizedAgentNames } from '../application/savedPlanDisplayName'
 import type { TeamExecution } from '../decision/teamExecutionProjection'
 import { current31TeamEngineD1Pack } from '../teamEngine/current31D1Pack'

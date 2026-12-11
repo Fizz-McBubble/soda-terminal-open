@@ -1,0 +1,631 @@
+{
+  "gameVersion": "3.4",
+  "packageId": "game-base-3.4.0-current",
+  "packageVersion": "3.4.0-current.1",
+  "teamSettlementSha256": "ef49cb45a829356e9373950ac1d0778c2f96db5bb10b9b4c6cdf93eb7239d5db",
+  "phase": "phase_i",
+  "playId": "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9",
+  "scope": "member",
+  "agentId": "agent-claret",
+  "proofSha256": "2328655c4db21d30896844ee94eaf17038d24a421375e48f079979fe85f136b2",
+  "axisSha256": "ae9a52116a7b352e37c2c3706390f265e3cf908363d37af3f3dd9e6659bcbaa1",
+  "durationSeconds": 180,
+  "resistance": 0.2,
+  "members": [
+    {
+      "agentId": "agent-claret",
+      "level": 60,
+      "mindscape": 1,
+      "baseSkillLevel": 11,
+      "coreLevel": 7,
+      "engineId": "wengine-14161",
+      "engineLevel": 60,
+      "refinement": 1
+    },
+    {
+      "agentId": "agent-robin",
+      "level": 60,
+      "mindscape": 0,
+      "baseSkillLevel": 11,
+      "coreLevel": 7,
+      "engineId": "wengine-14166",
+      "engineLevel": 60,
+      "refinement": 1
+    },
+    {
+      "agentId": "agent-roxy",
+      "level": 60,
+      "mindscape": 1,
+      "baseSkillLevel": 11,
+      "coreLevel": 7,
+      "engineId": "wengine-14162",
+      "engineLevel": 60,
+      "refinement": 1
+    }
+  ],
+  "baseline": [
+    {
+      "agentId": "agent-claret",
+      "discs": [
+        {
+          "slot": 1,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_flat",
+          "subStats": [
+            {
+              "stat": "atk_flat",
+              "upgrades": 1,
+              "value": 38
+            },
+            {
+              "stat": "atk_percent",
+              "upgrades": 1,
+              "value": 6
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "hp_percent",
+              "upgrades": 1,
+              "value": 6
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "atk_flat",
+          "subStats": [
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 0,
+              "value": 2.4
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 3,
+              "value": 19.2
+            },
+            {
+              "stat": "hp_flat",
+              "upgrades": 1,
+              "value": 224
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "def_flat",
+          "subStats": [
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 3,
+              "value": 9.6
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "crit_rate",
+          "subStats": [
+            {
+              "stat": "crit_dmg",
+              "upgrades": 4,
+              "value": 24
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "setId": "set-woodpecker-electro",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "pen_ratio",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 0,
+              "value": 9
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 4,
+              "value": 12
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 0,
+              "value": 4.8
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "setId": "set-woodpecker-electro",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "def_percent",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 0,
+              "value": 9
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 3,
+              "value": 9.6
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "agentId": "agent-robin",
+      "discs": [
+        {
+          "slot": 1,
+          "setId": "set-bunny-in-wonderland",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_flat",
+          "subStats": [
+            {
+              "stat": "atk_flat",
+              "upgrades": 1,
+              "value": 38
+            },
+            {
+              "stat": "atk_percent",
+              "upgrades": 1,
+              "value": 6
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "hp_percent",
+              "upgrades": 2,
+              "value": 9
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "setId": "set-bunny-in-wonderland",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "atk_flat",
+          "subStats": [
+            {
+              "stat": "crit_rate",
+              "upgrades": 1,
+              "value": 4.8
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "hp_flat",
+              "upgrades": 1,
+              "value": 224
+            },
+            {
+              "stat": "pen",
+              "upgrades": 1,
+              "value": 18
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "setId": "set-bunny-in-wonderland",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "def_flat",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 1,
+              "value": 18
+            },
+            {
+              "stat": "atk_flat",
+              "upgrades": 1,
+              "value": 38
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "hp_flat",
+              "upgrades": 1,
+              "value": 224
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "setId": "set-bunny-in-wonderland",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_percent",
+          "subStats": [
+            {
+              "stat": "atk_percent",
+              "upgrades": 1,
+              "value": 6
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 1,
+              "value": 30
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "pen",
+              "upgrades": 1,
+              "value": 18
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "setId": "set-yunkui-tales",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_percent",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 1,
+              "value": 18
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 1,
+              "value": 4.8
+            },
+            {
+              "stat": "hp_flat",
+              "upgrades": 1,
+              "value": 224
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "setId": "set-yunkui-tales",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_percent",
+          "subStats": [
+            {
+              "stat": "atk_flat",
+              "upgrades": 1,
+              "value": 38
+            },
+            {
+              "stat": "atk_percent",
+              "upgrades": 1,
+              "value": 6
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 1,
+              "value": 30
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "agentId": "agent-roxy",
+      "discs": [
+        {
+          "slot": 1,
+          "setId": "set-astral-voice",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "hp_flat",
+          "subStats": [
+            {
+              "stat": "atk_flat",
+              "upgrades": 0,
+              "value": 19
+            },
+            {
+              "stat": "atk_percent",
+              "upgrades": 3,
+              "value": 12
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "hp_percent",
+              "upgrades": 1,
+              "value": 6
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "setId": "set-astral-voice",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "atk_flat",
+          "subStats": [
+            {
+              "stat": "atk_percent",
+              "upgrades": 3,
+              "value": 12
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 0,
+              "value": 2.4
+            },
+            {
+              "stat": "def_percent",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "hp_flat",
+              "upgrades": 1,
+              "value": 224
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "setId": "set-astral-voice",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "def_flat",
+          "subStats": [
+            {
+              "stat": "atk_flat",
+              "upgrades": 0,
+              "value": 19
+            },
+            {
+              "stat": "atk_percent",
+              "upgrades": 0,
+              "value": 3
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 4,
+              "value": 12
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "setId": "set-astral-voice",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "crit_rate",
+          "subStats": [
+            {
+              "stat": "atk_percent",
+              "upgrades": 0,
+              "value": 3
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 4,
+              "value": 24
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "setId": "set-moonlight-lullaby",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "pen_ratio",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 0,
+              "value": 9
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 4,
+              "value": 12
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "setId": "set-moonlight-lullaby",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "energy_regen",
+          "subStats": [
+            {
+              "stat": "anomaly_proficiency",
+              "upgrades": 0,
+              "value": 9
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 2,
+              "value": 14.399999999999999
+            },
+            {
+              "stat": "crit_rate",
+              "upgrades": 2,
+              "value": 7.199999999999999
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "candidateReplacement": {
+    "agentId": "agent-claret",
+    "disc": {
+      "slot": 4,
+      "setId": "set-34200",
+      "rarity": "S",
+      "level": 15,
+      "mainStat": "crit_rate",
+      "subStats": [
+        {
+          "stat": "crit_dmg",
+          "upgrades": 2,
+          "value": 14.4
+        },
+        {
+          "stat": "def_flat",
+          "upgrades": 0,
+          "value": 15
+        },
+        {
+          "stat": "def_percent",
+          "upgrades": 2,
+          "value": 14.4
+        },
+        {
+          "stat": "pen",
+          "upgrades": 0,
+          "value": 9
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "defense": 700,
+      "currentDamage": 81530250.92244622,
+      "candidateDamage": 83393258.971896,
+      "teamDeltaDamage": 1863008.04944975
+    },
+    {
+      "defense": 1000,
+      "currentDamage": 69428104.30114552,
+      "candidateDamage": 71014572.09325528,
+      "teamDeltaDamage": 1586467.792109555
+    }
+  ]
+}

@@ -3,6 +3,12 @@ import {
   getAgentEncyclopedia,
   getAgentCatalogBaseStats,
 } from '../../../gameDataPacks/currentEncyclopedia'
+import {
+  resolveDisplayStatLabel,
+  resolveFactionLabel,
+  resolveSpecialAttributeLabel,
+  useI18n,
+} from '../../../i18n'
 import { CatalogStats } from './CatalogReferenceShared'
 import { AgentSkillReference } from './AgentSkillReference'
 import type { AgentReferenceProgress } from './types'
@@ -19,12 +25,24 @@ export function AgentReferencePanel({
   view?: 'full' | 'skills'
   progress?: AgentReferenceProgress
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const entry = getAgentEncyclopedia(stableId)
   if (!entry) return null
   const attributeLabel = getAssetAttributeLabel(attribute ?? entry.attribute)
-  const attributeText = [attributeLabel, entry.specialAttribute]
+  const specialLabel =
+    isEn && entry.specialAttribute
+      ? resolveSpecialAttributeLabel(entry.specialAttribute, locale)
+      : entry.specialAttribute
+  const attributeText = [attributeLabel, specialLabel]
     .filter((value, index, values) => value && values.indexOf(value) === index)
     .join(' · ')
+  const factionText =
+    isEn && entry.faction ? resolveFactionLabel(entry.faction, locale) : entry.faction
+  const baseStats = getAgentCatalogBaseStats(stableId).map((stat) => ({
+    ...stat,
+    label: isEn ? resolveDisplayStatLabel(stat.label, { locale }) : stat.label,
+  }))
   return (
     <div className="agent-reference catalog-detail-reader">
       <AgentSkillReference
@@ -34,34 +52,41 @@ export function AgentReferencePanel({
           view === 'full'
             ? () => (
                 <>
-                  <section className="editor-section" aria-label="代理人身份">
+                  <section
+                    className="editor-section"
+                    aria-label={isEn ? 'Agent Identity' : '代理人身份'}
+                  >
                     <dl className="agent-reference__identity">
                       {attributeText && (
                         <div>
-                          <dt>属性</dt>
+                          <dt>{isEn ? 'Attribute' : '属性'}</dt>
                           <dd>{attributeText}</dd>
                         </div>
                       )}
                       {entry.fullName && (
                         <div>
-                          <dt>全名</dt>
+                          <dt>{isEn ? 'Full Name' : '全名'}</dt>
                           <dd>{entry.fullName}</dd>
                         </div>
                       )}
-                      {entry.faction && (
+                      {factionText && (
                         <div>
-                          <dt>阵营</dt>
-                          <dd>{entry.faction}</dd>
+                          <dt>{isEn ? 'Faction' : '阵营'}</dt>
+                          <dd>{factionText}</dd>
                         </div>
                       )}
                     </dl>
                   </section>
                   <div className="agent-reference__base">
                     <CatalogStats
-                      title="基础属性 · 60级"
-                      label="代理人基础属性"
-                      stats={getAgentCatalogBaseStats(stableId)}
-                      note="未装备音擎、驱动盘，未计核心强化"
+                      title={isEn ? 'Base Stats · Lv.60' : '基础属性 · 60级'}
+                      label={isEn ? 'Agent base stats' : '代理人基础属性'}
+                      stats={baseStats}
+                      note={
+                        isEn
+                          ? 'Excludes W-Engine, Drive Discs, and Core Enhancement'
+                          : '未装备音擎、驱动盘，未计核心强化'
+                      }
                     />
                   </div>
                 </>

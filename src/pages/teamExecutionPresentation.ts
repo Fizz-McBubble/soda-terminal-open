@@ -1,4 +1,4 @@
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { currentWEngineDirectory } from '../assault/planningCatalog'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { projectSavedSnapshotExecution } from '../accounts/savedTeamPanelWarehouse'
@@ -14,6 +14,8 @@ import type { DiscFact } from '../features/agentDevelopmentGolden/types'
 import type { AccountLoadout } from '../optimizer/optimizeAccountBuilds'
 import { readablePhysicalDiscLabel } from './warehouseFactLabels'
 import { orderTeamMembers } from '../decision/teamDeployment'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { displayDriveDiscSet, presentDiscFactFromChoice } from './discFactPresentation'
 import type { DriveDisc } from '../domain/schemas'
 import { teamDiscCompletion } from '../domain/teamDiscCompletion'
@@ -214,6 +216,7 @@ function statusFor(execution: TeamExecution): TeamExecutionPlayerStatus {
 }
 
 export type PresentTeamExecutionOptions = {
+  playId?: string
   /** Reopen a saved snapshot against live roster equipment without reusing stale save-time actions. */
   savedSnapshot?: boolean
 }
@@ -418,11 +421,13 @@ export function presentTeamExecution(
     ? projectSavedSnapshotExecution(execution, warehouse)
     : execution
   const summary = presentTeamExecutionSummary(effectiveExecution, warehouse)
-  const members = orderTeamMembers(
-    effectiveExecution.members,
-    (member) => member.agentId,
-    effectiveExecution.deploymentOrder,
-  ).map((member) => memberPresentation(member, warehouse, allocation))
+  const memberIds = effectiveExecution.members.map((member) => member.agentId)
+  const order = isTeamDeploymentOrder(effectiveExecution.deploymentOrder, memberIds)
+    ? effectiveExecution.deploymentOrder
+    : preparedTeamDeployment(memberIds, options?.playId)?.order
+  const members = orderTeamMembers(effectiveExecution.members, (member) => member.agentId, order).map(
+    (member) => memberPresentation(member, warehouse, allocation),
+  )
   return {
     ...summary,
     scenarioLabel: effectiveExecution.scenario.tags

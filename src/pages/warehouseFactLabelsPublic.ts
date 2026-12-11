@@ -1,6 +1,6 @@
 import { publicAssetDiscSetById } from '../application/publicAssetCatalog'
 import { getPublicStatLabel } from '../application/publicCandidateLabels'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { displayDriveDiscSet } from './publicDiscFacts'
 import type { WarehouseFactLabelSources } from './warehouseFactLabelsShared'
 import { createWarehouseFactLabels } from './warehouseFactLabelsShared'

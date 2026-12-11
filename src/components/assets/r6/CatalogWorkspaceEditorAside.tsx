@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useI18n } from '../../../i18n'
 import { Editor } from './Editors'
 import type { AssetGoldenProps, CatalogItem, CatalogKind, DiscItem } from './types'
 
@@ -29,15 +30,20 @@ export function CatalogWorkspaceEditorAside({
   props: AssetGoldenProps
   kind: CatalogKind
 }) {
+  const { t } = useI18n()
   return (
-    <aside ref={editorRef} className="editor" aria-label={`${kindLabel}编辑区`}>
+    <aside
+      ref={editorRef}
+      className="editor"
+      aria-label={t('assets.aside.aria', { kind: kindLabel })}
+    >
       <div className="asset-editor-context" role="status" aria-live="polite" aria-atomic="true">
-        <span>当前选中</span>
-        <strong>{selectedLabel ?? '等待选择'}</strong>
+        <span>{t('assets.aside.selectedHeading')}</span>
+        <strong>{selectedLabel ?? t('assets.aside.waitingSelection')}</strong>
         {selectedMeta ? <small>{selectedMeta}</small> : null}
         {!selected && !selectedMeta ? (
           <small>
-            {totalRowCount ? '从目录选择一个对象后继续编辑。' : '当前账户暂无可选对象。'}
+            {totalRowCount ? t('assets.aside.selectHint') : t('assets.aside.emptyAccountHint')}
           </small>
         ) : null}
       </div>
@@ -48,10 +54,10 @@ export function CatalogWorkspaceEditorAside({
       >
         {selected && !isPagedVisible ? (
           <p className="selection-context" role="status">
-            仍在查看：{selectedLabel}
-            <span>{isFiltered ? '此对象不在当前页。' : '此对象不在当前筛选结果中。'}</span>
+            {t('assets.aside.stillViewing', { label: selectedLabel ?? '' })}
+            <span>{isFiltered ? t('assets.aside.notOnPage') : t('assets.aside.notInFilter')}</span>
             <button className="button button--quiet" type="button" onClick={onShowSelectedInList}>
-              在列表中显示
+              {t('assets.aside.showInList')}
             </button>
           </p>
         ) : null}
@@ -59,8 +65,8 @@ export function CatalogWorkspaceEditorAside({
           <Editor props={props} kind={kind} item={selected} />
         ) : (
           <section className="editor-section">
-            <h2>暂无可编辑对象</h2>
-            <p>扫描、导入或切换账户后，目录会自动更新。</p>
+            <h2>{t('assets.aside.noEditableTitle')}</h2>
+            <p>{t('assets.aside.noEditableDesc')}</p>
           </section>
         )}
       </div>

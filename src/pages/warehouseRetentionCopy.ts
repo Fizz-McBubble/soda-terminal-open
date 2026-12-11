@@ -1,4 +1,5 @@
 import { getPublicStatLabel } from '../application/publicCandidateLabels'
+import { getAppLocale } from '../i18n'
 import type {
   RetentionBlocker,
   RetentionReasonKind,
@@ -28,13 +29,15 @@ export function score(value: number) {
 
 export function branchLabel(profileId?: string) {
   if (!profileId) return null
+  const en = getAppLocale() === 'en'
   const branch = profileId.slice(profileId.indexOf(':') + 1)
-  if (branch.startsWith('base-')) return '常规构筑'
-  if (branch.startsWith('main-alt-')) return '替代主词构筑'
-  if (branch.startsWith('condition-')) return '条件构筑'
-  if (branch.startsWith('reviewed-') || branch.startsWith('team-')) return '队伍构筑'
-  if (branch === 'two-piece-only') return '两件套构筑'
-  return '相关构筑'
+  if (branch.startsWith('base-')) return en ? 'Standard Build' : '常规构筑'
+  if (branch.startsWith('main-alt-')) return en ? 'Alt Main Stat Build' : '替代主词构筑'
+  if (branch.startsWith('condition-')) return en ? 'Conditional Build' : '条件构筑'
+  if (branch.startsWith('reviewed-') || branch.startsWith('team-'))
+    return en ? 'Team Build' : '队伍构筑'
+  if (branch === 'two-piece-only') return en ? '2-Piece Build' : '两件套构筑'
+  return en ? 'Related Build' : '相关构筑'
 }
 
 export function readableField(field: string) {
@@ -142,16 +145,26 @@ export function blockerText(blocker: RetentionBlocker) {
 }
 
 function readableProtectionDetail(detail: string) {
+  const en = getAppLocale() === 'en'
   const marked = /已收藏，按(?:明确|你的)保留(?:意图|选择)保护。/u.test(detail)
-  const labels = [
-    ['当前正在装备。', '正在装备'],
-    ['已保存方案正在使用。', '已被保存方案使用'],
-    ['选定队伍正在使用。', '已被选定队伍使用'],
-  ]
+  const labels = (
+    en
+      ? [
+          ['当前正在装备。', 'currently equipped'],
+          ['已保存方案正在使用。', 'used in a saved plan'],
+          ['选定队伍正在使用。', 'used by a selected squad'],
+        ]
+      : [
+          ['当前正在装备。', '正在装备'],
+          ['已保存方案正在使用。', '已被保存方案使用'],
+          ['选定队伍正在使用。', '已被选定队伍使用'],
+        ]
+  )
     .filter(([marker]) => detail.includes(marker))
     .map(([, label]) => label)
-  if (marked && !labels.length) return '保留这张盘。'
-  if (labels.length) return `这张盘${labels.join('、')}。`
+  if (marked && !labels.length) return en ? 'Keep this disc.' : '保留这张盘。'
+  if (labels.length)
+    return en ? `This disc is ${labels.join(', ')}.` : `这张盘${labels.join('、')}。`
   return readableDetail(detail)
 }
 
@@ -159,6 +172,7 @@ export function playerRetentionCopy(
   evidence: WarehouseAbsoluteRetentionEvidence,
   discLevel: number,
 ) {
+  const en = getAppLocale() === 'en'
   const action = evidence.nextAction
   const reason = evidence.reasonKind
   const protectedKeep = action?.kind === 'keep' && action.stopWhen.startsWith('当前保护')
@@ -175,55 +189,100 @@ export function playerRetentionCopy(
     (blocker) => blocker.kind === 'policy' && blocker.field.startsWith('investment.capacity.'),
   )
   const trial = action?.kind === 'try_upgrade' && discLevel < 15 && action.targetLevel !== null
-  const titles = {
-    keep: '保留',
-    try_upgrade: trial ? `先强化到 +${action!.targetLevel}` : '已满级，核对结果',
-    review_quality: discLevel >= 15 ? '暂留，结合配装比较' : '暂留，先别急着强化',
-    check_condition: '先确认使用条件',
-    complete_data: '保留，暂不强化',
-    manual_cleanup: reason === 'approved_rarity_cleanup' ? '可清理' : '复核后可清理',
-  }
-  const explanations: Record<RetentionReasonKind, string> = {
-    quality_keep: '已有适合的用途，当前副词条达到保留标准。',
-    functional_ready: '主词条已能发挥所需功能，副词条普通也值得保留。',
-    try_next_upgrade: '强化后重新分析，不再推荐就停手。',
-    quality_borderline: '当前词条在边界，先保留；没有明确目标时不继续强化。',
-    conditional_use: '用途取决于队伍或配装条件，确认成立后再投入。',
-    missing_fact: '先保留，暂不强化或清理。',
-    proven_low_ceiling:
-      discLevel >= 15 ? '已满级，有效副词条数偏低。' : '后续强化潜力不足。',
-    low_investment_value:
-      discLevel >= 15
-        ? '已满级，当前有效词条不满足保留标准。'
-        : '当前词条不满足继续强化标准，建议停手。',
-    no_supported_use: '目前没有找到适合这张盘的角色、主词条与套装用途。',
-    approved_rarity_cleanup: '这类低稀有度盘可作清理候选，无需继续强化。',
-    invalid_record: '词条记录与强化规则不一致，请先核对或重新导入。',
-  }
+  const titles = en
+    ? {
+        keep: 'Keep',
+        try_upgrade: trial
+          ? `Test upgrade to +${action!.targetLevel}`
+          : 'Max level — review result',
+        review_quality: discLevel >= 15 ? 'Hold & compare with loadout' : 'Hold before upgrading',
+        check_condition: 'Confirm build conditions first',
+        complete_data: 'Keep — pause upgrades',
+        manual_cleanup:
+          reason === 'approved_rarity_cleanup' ? 'Safe to salvage' : 'Review to salvage',
+      }
+    : {
+        keep: '保留',
+        try_upgrade: trial ? `先强化到 +${action!.targetLevel}` : '已满级，核对结果',
+        review_quality: discLevel >= 15 ? '暂留，结合配装比较' : '暂留，先别急着强化',
+        check_condition: '先确认使用条件',
+        complete_data: '保留，暂不强化',
+        manual_cleanup: reason === 'approved_rarity_cleanup' ? '可清理' : '复核后可清理',
+      }
+  const explanations: Record<RetentionReasonKind, string> = en
+    ? {
+        quality_keep: 'Fits a target build and substats already meet the keep standard.',
+        functional_ready:
+          'Main stat fulfills a key utility role — worth keeping even with average substats.',
+        try_next_upgrade: 'Reanalyze after upgrading; stop if it no longer qualifies.',
+        quality_borderline:
+          'Borderline quality — keep for now, avoid upgrading without a clear target.',
+        conditional_use: 'Depends on team or build conditions; verify before investing.',
+        missing_fact: 'Hold for now — neither upgrade nor salvage yet.',
+        proven_low_ceiling: 'Remaining upgrade ceiling is too low.',
+        low_investment_value:
+          'Current substats do not justify further upgrades; consider stopping.',
+        no_supported_use: 'No verified build uses this Agent, main stat, and set combination.',
+        approved_rarity_cleanup:
+          'Low-rarity disc flagged as cleanup candidate; no need to upgrade.',
+        invalid_record: 'Substat record conflicts with upgrade rules; verify or re-import.',
+      }
+    : {
+        quality_keep: '已有适合的用途，当前副词条达到保留标准。',
+        functional_ready: '主词条已能发挥所需功能，副词条普通也值得保留。',
+        try_next_upgrade: '强化后重新分析，不再推荐就停手。',
+        quality_borderline: '当前词条在边界，先保留；没有明确目标时不继续强化。',
+        conditional_use: '用途取决于队伍或配装条件，确认成立后再投入。',
+        missing_fact: '先保留，暂不强化或清理。',
+        proven_low_ceiling: discLevel >= 15 ? '已满级，有效副词条数偏低。' : '后续强化潜力不足。',
+        low_investment_value:
+          discLevel >= 15
+            ? '已满级，当前有效词条不满足保留标准。'
+            : '当前词条不满足继续强化标准，建议停手。',
+        no_supported_use: '目前没有找到适合这张盘的角色、主词条与套装用途。',
+        approved_rarity_cleanup: '这类低稀有度盘可作清理候选，无需继续强化。',
+        invalid_record: '词条记录与强化规则不一致，请先核对或重新导入。',
+      }
   const stop = completeBuildKeep
     ? null
     : protectedKeep
-      ? '处理前请先确认是否仍在使用。'
+      ? en
+        ? 'Confirm whether it is still equipped before salvaging.'
+        : '处理前请先确认是否仍在使用。'
       : trial
         ? null
         : action?.kind === 'check_condition'
-          ? '条件未确认前，先别强化或清理。'
+          ? en
+            ? 'Do not upgrade or salvage until conditions are confirmed.'
+            : '条件未确认前，先别强化或清理。'
           : null
   return {
-    title: `下一步：${reason === 'invalid_record' ? '核对词条记录' : action ? titles[action.kind] : '暂留，核对盘记录'}`,
+    title: en
+      ? `Next Step: ${reason === 'invalid_record' ? 'Verify substat record' : action ? titles[action.kind] : 'Hold & verify record'}`
+      : `下一步：${reason === 'invalid_record' ? '核对词条记录' : action ? titles[action.kind] : '暂留，核对盘记录'}`,
     explanation: completeBuildKeep
       ? finiteLuminizeKeep
-        ? '当前方案中可提升辉映收益，留作备选。'
-        : '同槽替换能提升当前配装，留作备选。'
+        ? en
+          ? 'Improves Luminize value in your current plan; keep as backup.'
+          : '当前方案中可提升辉映收益，留作备选。'
+        : en
+          ? 'Same-slot swap improves your current loadout; keep as backup.'
+          : '同槽替换能提升当前配装，留作备选。'
       : protectedKeep
         ? readableProtectionDetail(action!.detail)
         : investmentPending
-          ? '先保留，暂不继续强化。'
+          ? en
+            ? 'Hold for now; pause further upgrades.'
+            : '先保留，暂不继续强化。'
           : uncalibrated
-            ? '先保留，暂不清理。'
+            ? en
+              ? 'Hold for now; do not salvage.'
+              : '先保留，暂不清理。'
             : reason
               ? explanations[reason]
-              : '暂时无法确认适合的用途，先保留现状。',
+              : en
+                ? 'Could not confirm a matching build yet; keep as-is.'
+                : '暂时无法确认适合的用途，先保留现状。',
     stop,
   }
 }

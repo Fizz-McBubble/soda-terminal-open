@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from 'react'
 import { playerErrorMessage } from '../../../application/playerErrorMessage'
+import { useI18n } from '../../../i18n'
 import type { AssetGoldenProps } from './types'
 import './asset-dialog.css'
 
@@ -20,11 +21,13 @@ export function DiscBulkDeleteDialog({
   onDelete: AssetGoldenProps['onDeleteDiscs']
   onDeleted: () => void
 }) {
+  const { t } = useI18n()
   const [deleting, setDeleting] = useState(false)
   const deletingRef = useRef(false)
   const [error, setError] = useState<{ pending: typeof pending; message: string } | null>(null)
   const [confirmation, setConfirmation] = useState({ pending, value: '' })
   const value = confirmation.pending === pending ? confirmation.value : ''
+  const confirmPhrase = t('assets.bulkDelete.confirmPhrase', { count: pending.length })
   return (
     <dialog
       className="soda-asset-dialog"
@@ -39,42 +42,41 @@ export function DiscBulkDeleteDialog({
       <form>
         <header>
           <div>
-            <small>删除确认</small>
-            <h2 id="bulk-delete-title">删除 {pending.length} 张驱动盘？</h2>
+            <small>{t('assets.bulkDelete.badge')}</small>
+            <h2 id="bulk-delete-title">
+              {t('assets.bulkDelete.title', { count: pending.length })}
+            </h2>
           </div>
           <button
             type="button"
             className="icon-button"
-            aria-label="关闭"
+            aria-label={t('assets.bulkDelete.closeAria')}
             disabled={deleting}
             onClick={onClose}
           >
             ×
           </button>
         </header>
-        <p>
-          将从当前账户移除这 {pending.length}{' '}
-          张驱动盘。关联鉴定记录会一并删除，当前装备和候选方案不再引用已删条目。
-        </p>
-        <p>页面内不能撤销；如需回退，请使用删除前导出的账户备份。</p>
+        <p>{t('assets.bulkDelete.body', { count: pending.length })}</p>
+        <p>{t('assets.bulkDelete.undoHint')}</p>
         <label className="field">
-          删除确认
+          {t('assets.bulkDelete.confirmLabel')}
           <input
-            aria-label="删除确认"
+            aria-label={t('assets.bulkDelete.confirmLabel')}
             value={value}
-            placeholder={`输入“删除 ${pending.length} 张”`}
+            placeholder={t('assets.bulkDelete.confirmPlaceholder', { phrase: confirmPhrase })}
             onChange={(event) => setConfirmation({ pending, value: event.target.value })}
           />
         </label>
         {error?.pending === pending ? <p role="alert">{error.message}</p> : null}
         <footer>
           <button type="button" className="quiet" disabled={deleting} onClick={onClose}>
-            取消
+            {t('assets.bulkDelete.cancel')}
           </button>
           <button
             type="button"
             className="danger"
-            disabled={deleting || value !== `删除 ${pending.length} 张`}
+            disabled={deleting || value !== confirmPhrase}
             onClick={async () => {
               if (deletingRef.current) return
               deletingRef.current = true
@@ -88,16 +90,19 @@ export function DiscBulkDeleteDialog({
                 if (deleted) {
                   onDeleted()
                   onClose()
-                } else setError({ pending, message: '删除失败，请重试。' })
+                } else setError({ pending, message: t('assets.bulkDelete.errorFallback') })
               } catch (cause) {
-                setError({ pending, message: playerErrorMessage(cause, '删除失败，请重试。') })
+                setError({
+                  pending,
+                  message: playerErrorMessage(cause, t('assets.bulkDelete.errorFallback')),
+                })
               } finally {
                 deletingRef.current = false
                 setDeleting(false)
               }
             }}
           >
-            确认删除 {pending.length} 张驱动盘
+            {t('assets.bulkDelete.confirmButton', { count: pending.length })}
           </button>
         </footer>
       </form>

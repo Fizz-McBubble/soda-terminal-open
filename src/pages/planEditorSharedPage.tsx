@@ -1,6 +1,7 @@
 import { PlanEditorSavedStateNotices } from './PlanEditorSavedStateNotices'
 import type { RefObject } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
+import { useI18n } from '../i18n'
 import { PlanEditorFooter } from './PlanEditorFooter'
 import { PlanEditorSavedTeamHeader } from './PlanEditorSavedTeamHeader'
 import type { PlanEditorProps } from './PlanEditorProps'
@@ -111,6 +112,7 @@ export function PlanEditorRoleHeader({
   onBack: () => void
   inlineMinHeight?: boolean
 }) {
+  const { t } = useI18n()
   return (
     <>
       <button
@@ -124,10 +126,10 @@ export function PlanEditorRoleHeader({
         }
         onClick={onBack}
       >
-        返回选择角色
+        {t('planHeader.backAgentPicker')}
       </button>
       <h1 ref={heading} tabIndex={-1}>
-        角色方案
+        {t('planHeader.agentPlan')}
       </h1>
     </>
   )

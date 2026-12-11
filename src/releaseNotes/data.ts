@@ -3,17 +3,45 @@ type ReleaseSection = {
   readonly changes: readonly string[];
 };
 
-export type ReleaseNote = {
-  readonly id: string;
-  readonly date: string;
+type ReleaseNoteContent = {
   readonly title: string;
 } & (
   | { readonly scope: string; readonly changes: readonly string[] }
   | { readonly summary: string; readonly sections: readonly ReleaseSection[] }
 );
 
+export type ReleaseNote = {
+  readonly id: string;
+  readonly date: string;
+  readonly english?: ReleaseNoteContent;
+} & ReleaseNoteContent;
+
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
+  {
+    id: '20261211-global-import-and-workspace',
+    date: '2026-12-11',
+    title: '国际服网页与导入、盘库和配装更新',
+    scope: '扫描与导入、我的资产、代理人养成、队伍配装、项目赞助',
+    changes: [
+      '网页支持简体中文和英文。国际服可在扫描与导入页预览 ZOD 文件，确认后导入本机账户。',
+      '备份导出后可继续切换资产页签。备份有损坏记录或账户冲突时，导入预检会指出原因。',
+      '桌面宽屏盘库每行显示 12 张。配装选中样式统一，正常驱动盘图标去掉底纹，切换配装时减少重复加载。',
+      '队伍站位随打法开场与所选玩法更新，补充七支挽昼队的参考轮转。技能培养建议可查看升到目标等级所需材料。',
+      '可从现有赞助入口查看本区的支持方式与支持者通行证。',
+    ],
+    english: {
+      title: 'Global web and import support, inventory and build updates',
+      scope: 'Import, inventory, agent development, team builds and sponsorship',
+      changes: [
+        'Switch the site between English and Simplified Chinese. Global players can preview a ZOD file on the import page and confirm the import into a local account.',
+        'Switch inventory tabs after exporting a backup. Import checks explain damaged records and account conflicts before you restore.',
+        'Wide desktop inventories show 12 drive discs per row. Build selections are consistent, disc art is clearer, and switching builds avoids duplicate loading.',
+        'Team slots follow the selected opening and playstyle. Seven more Sunbringer teams have reference rotations. Skill recommendations show the total materials needed for the target level.',
+        'Open the existing support panel to view regional sponsorship options and the Supporter Pass.',
+      ],
+    },
+  },
   {
     id: '20261210-development-route-workbench',
     date: '2026-12-10',

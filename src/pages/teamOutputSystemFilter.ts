@@ -1,7 +1,6 @@
-import {
-  teamPrimaryOutputKindLabels,
-  type TeamPrimaryOutputKind,
-} from '../domain/teamOutputKindPresentation'
+import { type TeamPrimaryOutputKind } from '../domain/teamOutputKindPresentation'
+import { getTeamPrimaryOutputKindLabel } from '../i18n/localizedRosterNames'
+import { getAppLocale } from '../i18n'
 import { teamOutputModuleLabel } from './teamOutputModulePresentation'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { orderVisibleFamilies, rebuildVisibleFamily } from './teamVisibleFamilyPresentation'
@@ -50,7 +49,8 @@ function systemForItem(item: TeamLoadoutOverviewItem): Exclude<TeamOutputSystemF
 }
 
 function labelForSystem(system: Exclude<TeamOutputSystemFilter, 'all'>) {
-  return system === 'unclassified' ? '未分类' : teamPrimaryOutputKindLabels[system]
+  if (system === 'unclassified') return getAppLocale() === 'en' ? 'Unclassified' : '未分类'
+  return getTeamPrimaryOutputKindLabel(system)
 }
 
 export function normalizeTeamOutputSystemFilter(
@@ -92,7 +92,11 @@ export function teamOutputSystemOptionsForFamilies(
       .length
   const unclassifiedCount = matchingFamilies('unclassified')
   return [
-    { value: 'all', label: '全部体系', count: families.length },
+    {
+      value: 'all',
+      label: getAppLocale() === 'en' ? 'All Archetypes' : '全部体系',
+      count: families.length,
+    },
     ...orderedSystems.map((system) => ({
       value: system,
       label: labelForSystem(system),

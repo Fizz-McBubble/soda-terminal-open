@@ -2,7 +2,7 @@ import type {
   FormedTeamReference,
   TeamMemberCultivationFacts,
 } from '../application/publicFormedTeamReference'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 
 export type MemberMindscapeStatus =
   | 'met'

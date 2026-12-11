@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getCurrentWEngineStaticData } from '../../../gameDataPacks/currentWEngineStaticCatalog'
 import { getReviewedWEngineDisplay } from '../../../gameDataPacks/reviewedWEngineDisplay32'
+import { resolveDisplayStatLabel, useI18n } from '../../../i18n'
 import { EffectDescription } from '../../EffectDescription'
 import { SelectMenu } from './SelectMenu'
 import { CatalogStats } from './CatalogReferenceShared'
@@ -19,6 +20,8 @@ const statNames = {
 }
 
 export function WEngineReferencePanel({ stableId }: { stableId: string }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [refinement, setRefinement] = useState('1')
   const item = getCurrentWEngineStaticData(stableId)
   const display = getReviewedWEngineDisplay(stableId)
@@ -27,29 +30,43 @@ export function WEngineReferencePanel({ stableId }: { stableId: string }) {
   const percent = stats.secondaryStatKey.endsWith('_')
   const secondary = Number((stats.level60SecondaryValue * (percent ? 100 : 1)).toFixed(2))
   const effect = display?.refinements.find((entry) => String(entry.refinement) === refinement)
+  const secondaryZh = statNames[stats.secondaryStatKey]
   return (
     <>
       <CatalogStats
-        title="基础属性 · 60级"
-        label="音擎图鉴属性"
+        title={isEn ? 'Base Stats · Lv.60' : '基础属性 · 60级'}
+        label={isEn ? 'W-Engine base stats' : '音擎图鉴属性'}
         stats={[
           {
-            label: stats.level60BaseStat.key === 'def' ? '基础防御力' : '基础攻击力',
+            label:
+              stats.level60BaseStat.key === 'def'
+                ? isEn
+                  ? 'Base DEF'
+                  : '基础防御力'
+                : isEn
+                  ? 'Base ATK'
+                  : '基础攻击力',
             value: String(stats.level60BaseStat.value),
           },
-          { label: statNames[stats.secondaryStatKey], value: `${secondary}${percent ? '%' : ''}` },
+          {
+            label: isEn ? resolveDisplayStatLabel(secondaryZh, { locale }) : secondaryZh,
+            value: `${secondary}${percent ? '%' : ''}`,
+          },
         ]}
       />
       {display && effect ? (
-        <section className="editor-section wengine-reference" aria-label="音擎装备效果">
+        <section
+          className="editor-section wengine-reference"
+          aria-label={isEn ? 'W-Engine Effect' : '音擎装备效果'}
+        >
           <div className="wengine-reference__heading">
-            <h3>装备效果</h3>
+            <h3>{isEn ? 'W-Engine Effect' : '装备效果'}</h3>
             <SelectMenu
-              label="查看音擎精炼效果"
+              label={isEn ? 'View W-Engine phase' : '查看音擎精炼效果'}
               value={refinement}
               options={[1, 2, 3, 4, 5].map((value) => ({
                 value: String(value),
-                label: `精炼 ${value}`,
+                label: isEn ? `Phase ${value}` : `精炼 ${value}`,
               }))}
               onChange={setRefinement}
             />

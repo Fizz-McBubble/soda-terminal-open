@@ -235,6 +235,11 @@
     aspect-ratio: 1;
   }
 
+  html[lang='en'] .f5v-shell .soda-home--golden .home-scene {
+    inset: 50% 36px auto auto;
+    width: min(540px, 46%);
+  }
+
   .f5v-shell .soda-home--golden .home-readiness {
     width: 248px;
     right: 16px;

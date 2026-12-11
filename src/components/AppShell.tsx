@@ -17,6 +17,7 @@ import {
 } from '../accounts/repository'
 import { database } from '../db/databaseCore'
 import { useAppHealth } from '../appHealthContext'
+import { syncDocumentLocale, useAppLocale } from '../i18n'
 import {
   getRouteMeta,
   isPrimaryNavigationCurrent,
@@ -48,7 +49,11 @@ export function AppShell({
   const location = useLocation()
   const { currentVersion, dataStatus, databaseStatus, retryDatabaseInitialization } = useAppHealth()
   const { sidebarOpen, toggleSidebar, closeSidebar } = useUiStore()
-  const routeMeta = getRouteMeta(location.pathname)
+  const locale = useAppLocale()
+  const routeMeta = getRouteMeta(location.pathname, locale)
+  useEffect(() => {
+    syncDocumentLocale(locale)
+  }, [locale])
   const [accountReadRevision, setAccountReadRevision] = useState(0)
   const accountRead = useLiveQuery(
     async () =>

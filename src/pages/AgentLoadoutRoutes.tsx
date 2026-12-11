@@ -1,10 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import type { CoreWarehouse } from '../accounts/coreFlow'
-import {
-  agentCatalog,
-  getAgentName,
-  getAgentSpecialtyLabel,
-} from '../application/publicRosterNames'
+import { agentCatalog, getAgentName, getAgentSpecialtyLabel } from '../i18n/localizedRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { sortOwnedAgentsForPicker } from './teamPickerPresentation'
 import { NoOwned } from './OptimizerFlowSupport'

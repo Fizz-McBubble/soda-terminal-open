@@ -1,3 +1,4 @@
+import { getAppLocale, type AppLocale } from '../../i18n'
 import type { GoldenTop10Data } from './types'
 
 export function formatStat(value: number, unit: '%' | '', signed = false) {
@@ -40,8 +41,20 @@ export function benchmarkModelScope(benchmark: Benchmark | undefined) {
   return baseline.scope
 }
 
-export function benchmarkScopeNote(benchmark: Benchmark | undefined) {
+export function benchmarkScopeNote(
+  benchmark: Benchmark | undefined,
+  locale: AppLocale = getAppLocale(),
+) {
   if (!benchmark || benchmark.status !== 'supported') return null
+  if (locale === 'en') {
+    if (benchmark.coverage.domain === 'prepared_anomaly_settlement')
+      return 'Compares single anomaly proc damage under equal conditions.'
+    if (benchmark.coverage.generalConclusion === 'limited')
+      return 'Compares approximate fixed-action output.'
+    return benchmarkModelScope(benchmark)
+      ? 'Compares action output over the same window.'
+      : 'Compares approximate representative action output.'
+  }
   if (benchmark.coverage.domain === 'prepared_anomaly_settlement')
     return '比较同条件下的单次异常伤害。'
   if (benchmark.coverage.generalConclusion === 'limited') return '比较固定动作的近似输出。'
@@ -84,46 +97,76 @@ export function isSelfCandidateBaseline(benchmark: Benchmark | undefined) {
   )
 }
 
-export function benchmarkLabel(benchmark: Benchmark | undefined, stale: boolean) {
-  if (stale) return '需重新搭配'
-  if (isSelfCandidateBaseline(benchmark)) return '当前对比基线'
-  if (!benchmark || benchmark.status !== 'supported') return '暂无同条件输出'
+export function benchmarkLabel(
+  benchmark: Benchmark | undefined,
+  stale: boolean,
+  locale: AppLocale = getAppLocale(),
+) {
+  const isEn = locale === 'en'
+  if (stale) return isEn ? 'Rematch needed' : '需重新搭配'
+  if (isSelfCandidateBaseline(benchmark))
+    return isEn ? 'Current comparison baseline' : '当前对比基线'
+  if (!benchmark || benchmark.status !== 'supported')
+    return isEn ? 'No comparable output' : '暂无同条件输出'
   if (benchmark.coverage.domain === 'prepared_anomaly_settlement') {
     const delta = benchmark.totalDamageDelta
     const percent = benchmark.totalDamagePercentDelta
-    if (delta === null) return '暂无单次异常结果'
-    if (delta === 0) return '单次异常比较持平'
+    if (delta === null) return isEn ? 'No anomaly result' : '暂无单次异常结果'
+    if (delta === 0) return isEn ? 'Anomaly dmg: even' : '单次异常比较持平'
     if (percent === null || Math.abs(percent) < 0.005)
-      return `单次异常比较 ${delta > 0 ? '+' : ''}${delta.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（无法换算百分比）`
-    return `单次异常比较 ${percent > 0 ? '+' : ''}${percent.toFixed(2)}%`
+      return isEn
+        ? `Anomaly ${delta > 0 ? '+' : ''}${delta.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+        : `单次异常比较 ${delta > 0 ? '+' : ''}${delta.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（无法换算百分比）`
+    return isEn
+      ? `Anomaly ${percent > 0 ? '+' : ''}${percent.toFixed(2)}%`
+      : `单次异常比较 ${percent > 0 ? '+' : ''}${percent.toFixed(2)}%`
   }
   const overallReason = benchmarkOverallReason(benchmark)
-  const outputLabel = benchmarkModelScope(benchmark) ? '同段输出' : '近似输出'
+  const outputLabel = benchmarkModelScope(benchmark)
+    ? isEn
+      ? 'Window output'
+      : '同段输出'
+    : isEn
+      ? 'Est. output'
+      : '近似输出'
   const singleAction =
     benchmark.comparisonBasis?.rankingMethod === 'fixed_single_action_damage_delta'
   const absoluteDelta = singleAction ? benchmark.totalDamageDelta : benchmark.planningDpsDelta
   const percentDelta = singleAction
     ? benchmark.totalDamagePercentDelta
     : benchmark.planningDpsPercentDelta
-  if (absoluteDelta === null) return '暂无同条件输出'
+  if (absoluteDelta === null) return isEn ? 'No comparable output' : '暂无同条件输出'
   if (percentDelta === null || (absoluteDelta !== 0 && Math.abs(percentDelta) < 0.005)) {
     return absoluteDelta === 0
-      ? `${outputLabel}持平`
-      : `${outputLabel} ${absoluteDelta > 0 ? '+' : ''}${absoluteDelta.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（无法换算百分比）`
+      ? isEn
+        ? `${outputLabel} even`
+        : `${outputLabel}持平`
+      : isEn
+        ? `${outputLabel} ${absoluteDelta > 0 ? '+' : ''}${absoluteDelta.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+        : `${outputLabel} ${absoluteDelta > 0 ? '+' : ''}${absoluteDelta.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（无法换算百分比）`
   }
   const value = percentDelta
   if (benchmark.coverage.domain === 'fixed_event_direct_damage' || overallReason) {
     return value === 0
-      ? `${outputLabel}持平`
+      ? isEn
+        ? `${outputLabel} even`
+        : `${outputLabel}持平`
       : `${outputLabel} ${value > 0 ? '+' : ''}${value.toFixed(2)}%`
   }
   if (benchmark.candidateDisposition === 'executable_alternative')
-    return `预计输出 ${value.toFixed(2)}%`
-  if (benchmark.candidateDisposition === 'equivalent') return '预计输出持平'
-  return `预计输出 ${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
+    return isEn ? `Est. output ${value.toFixed(2)}%` : `预计输出 ${value.toFixed(2)}%`
+  if (benchmark.candidateDisposition === 'equivalent')
+    return isEn ? 'Est. output even' : '预计输出持平'
+  return isEn
+    ? `Est. output ${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
+    : `预计输出 ${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }
 
-export function effectiveHitLabel(value: string) {
+export function effectiveHitLabel(value: string, locale: AppLocale = getAppLocale()) {
+  if (locale === 'en')
+    return /^\d+(?:\.\d+)?$/.test(value)
+      ? `${value} effective substat rolls`
+      : `Effective substats: ${value}`
   return /^\d+(?:\.\d+)?$/.test(value) ? `有效副属性 ${value} 次命中` : `有效副属性 ${value}`
 }
 

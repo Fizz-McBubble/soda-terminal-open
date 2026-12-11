@@ -1,3 +1,4 @@
+import { AgentCinemaReference } from './AgentCinemaReference'
 import { useEffect, useRef, useState } from 'react'
 import {
   useCatalogBrowseState,
@@ -14,11 +15,18 @@ import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
 import {
-  attributeIcons,
   developmentDirectoryAttribute,
   getDirectoryProgress,
-  specialtyIcons,
+  getAttributeFilterOptions,
+  getSpecialtyFilterOptions,
 } from './agentDevelopmentOverviewHelpers'
+import {
+  getAppLocale,
+  resolveAgentName,
+  translate,
+  useEntityLocalization,
+  useI18n,
+} from '../../i18n'
 import './styles.overview-scroll.css'
 
 function preloadRecommendationAvatar(agentId: string) {
@@ -26,24 +34,31 @@ function preloadRecommendationAvatar(agentId: string) {
 }
 
 function getSkillProgress(agent: AgentSummary) {
+  const locale = getAppLocale()
   const gaps = agent.nextTrainingSteps?.length ?? 0
   switch (agent.skillStatus) {
     case 'pending':
-      return '正在核对'
+      return translate('dev.skillProgress.pending', undefined, locale)
     case 'stale':
-      return '待重新分析'
+      return translate('dev.skillProgress.stale', undefined, locale)
     case 'unknown':
-      return gaps ? `${gaps} 项可提升，部分等级待补录` : '等级待补录'
+      return gaps
+        ? translate('dev.skillProgress.unknownWithGaps', { gaps }, locale)
+        : translate('dev.skillProgress.unknown', undefined, locale)
     case 'target-unknown':
-      return gaps ? `${gaps} 项可提升，部分目标待确认` : '部分目标待确认'
+      return gaps
+        ? translate('dev.skillProgress.targetUnknownWithGaps', { gaps }, locale)
+        : translate('dev.skillProgress.targetUnknown', undefined, locale)
     case 'complete':
-      return '已记录目标均达标'
+      return translate('dev.skillProgress.complete', undefined, locale)
     case 'has-gaps':
-      return `${gaps} 项可继续提升`
+      return translate('dev.skillProgress.hasGaps', { gaps }, locale)
     case 'no-target':
-      return '暂无可核对目标'
+      return translate('dev.skillProgress.noTarget', undefined, locale)
     default:
-      return gaps ? `${gaps} 项可继续提升` : '目标待确认'
+      return gaps
+        ? translate('dev.skillProgress.hasGaps', { gaps }, locale)
+        : translate('dev.skillProgress.fallback', undefined, locale)
   }
 }
 
@@ -64,6 +79,8 @@ export function AgentDevelopmentOverview({
   onToggleFavorite?: (agentId: string) => void | Promise<void>
   onDeleteAgentPlan?: (agentId: string) => void
 }) {
+  const { locale, t } = useI18n()
+  const { agentName } = useEntityLocalization()
   const browseKey = browseAccountId ? `development:${browseAccountId}` : undefined
   const gridRef = useRef<HTMLUListElement>(null)
   useCatalogBrowseScroll(browseKey, gridRef)
@@ -88,7 +105,7 @@ export function AgentDevelopmentOverview({
     try {
       await onToggleFavorite(agentId)
     } catch {
-      setFavoriteError('收藏未保存，请重试。')
+      setFavoriteError(t('dev.overview.favoriteError'))
     } finally {
       favoriteInFlight.current = false
       setFavoritePending(false)
@@ -143,9 +160,14 @@ export function AgentDevelopmentOverview({
       () => setSelectedAgentId(agentId),
     )
   }
+  const normalizedQuery = query.trim().toLocaleLowerCase()
   const filtered = ordered.filter(
     (agent) =>
-      matchesAgentSearchQuery(agent.agentId, agent.name, query) &&
+      (matchesAgentSearchQuery(agent.agentId, agent.name, query) ||
+        (normalizedQuery !== '' &&
+          resolveAgentName(agent.agentId, agent.name, 'en')
+            .toLocaleLowerCase()
+            .includes(normalizedQuery))) &&
       // "全部角色" is the complete current-account directory. Agents whose
       // direction still needs confirmation must remain visible; hiding them
       // would contradict the explicit missing-target state above the grid.
@@ -160,10 +182,6 @@ export function AgentDevelopmentOverview({
     filtered.find((agent) => agent.agentId === selectedAgentId) ?? filtered[0] ?? null
   const selectedProgress = selectedAgent ? getDirectoryProgress(selectedAgent) : null
   const skillProgress = selectedAgent ? getSkillProgress(selectedAgent) : ''
-  const cinema = selectedAgent?.skillStatus === 'stale' ? null : selectedAgent?.cinema
-  const currentMindscape = selectedAgent?.mindscape ?? 0
-  const nextKeyCinema = cinema?.key.find(({ level }) => level > currentMindscape)
-  const nextCinema = nextKeyCinema ?? cinema?.optional.find(({ level }) => level > currentMindscape)
   useStateTransitionMotion({
     scope: detailRef,
     stateKey: selectedAgent?.agentId ?? 'none',
@@ -175,28 +193,33 @@ export function AgentDevelopmentOverview({
   useEffect(() => {
     if (selectedAgentForPreloadId) preloadRecommendationAvatar(selectedAgentForPreloadId)
   }, [selectedAgentForPreloadId])
+  const selectedAgentDisplayName = selectedAgent
+    ? agentName(selectedAgent.agentId, selectedAgent.name)
+    : ''
   return (
     <section className="overview" aria-labelledby="overview-title">
       <header className="page-heading">
-        <h1 id="overview-title">选择代理人</h1>
-        <div className="overview-summary" aria-label="养成统计">
+        <h1 id="overview-title">{t('dev.overview.title')}</h1>
+        <div className="overview-summary" aria-label={t('dev.overview.statsAria')}>
           <span>
-            已收藏 <b>{ordered.filter((agent) => agent.favorite).length}</b>
+            {t('dev.overview.favoritedCount')}{' '}
+            <b>{ordered.filter((agent) => agent.favorite).length}</b>
           </span>
           <span>
-            已有方案 <b>{ordered.filter((agent) => agent.plan).length}</b>
+            {t('dev.overview.savedPlansCount')}{' '}
+            <b>{ordered.filter((agent) => agent.plan).length}</b>
           </span>
         </div>
       </header>
       <div className="overview-layout">
-        <section className="agent-catalog" aria-label="代理人目录">
+        <section className="agent-catalog" aria-label={t('dev.overview.catalogAria')}>
           <div className="catalog-tools">
             <label>
-              <span>搜索已拥有代理人</span>
+              <span>{t('dev.overview.searchLabel')}</span>
               <input
                 ref={searchInput}
-                aria-label="搜索已拥有代理人"
-                placeholder="输入名称、英文或俗称（如 大安比）"
+                aria-label={t('dev.overview.searchLabel')}
+                placeholder={t('dev.overview.searchPlaceholder')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -205,7 +228,7 @@ export function AgentDevelopmentOverview({
               ref={modeGroupRef}
               className="catalog-tools__modes"
               role="group"
-              aria-label="角色范围"
+              aria-label={t('dev.overview.scopeAria')}
             >
               <span ref={modeIndicatorRef} className="soda-segment-indicator" aria-hidden="true" />
               <button
@@ -213,75 +236,78 @@ export function AgentDevelopmentOverview({
                 aria-pressed={filter === 'recommendations'}
                 onClick={() => setFilter('recommendations')}
               >
-                全部角色
+                {t('dev.overview.scopeAll')}
               </button>
               <button
                 type="button"
                 aria-pressed={filter === 'plans'}
                 onClick={() => setFilter('plans')}
               >
-                已有方案
+                {t('dev.overview.scopePlans')}
               </button>
             </div>
 
             <label>
-              <span>稀有度</span>
+              <span>{t('dev.overview.rarityLabel')}</span>
               <SelectMenu
-                label="按稀有度筛选"
+                label={t('dev.overview.rarityAria')}
                 value={rarity}
                 options={[
-                  { value: 'all', label: '全部' },
-                  { value: 'S', label: 'S 级' },
-                  { value: 'A', label: 'A 级' },
+                  { value: 'all', label: t('dev.overview.filterAll') },
+                  { value: 'S', label: t('dev.overview.rarityS') },
+                  { value: 'A', label: t('dev.overview.rarityA') },
                 ]}
                 onChange={(value) => setRarity(value as typeof rarity)}
               />
             </label>
             <label>
-              <span>属性</span>
+              <span>{t('dev.overview.attributeLabel')}</span>
               <SelectMenu
-                label="按属性筛选"
+                label={t('dev.overview.attributeAria')}
                 value={attribute}
                 options={[
-                  { value: 'all', label: '全部' },
-                  ...Object.entries(attributeIcons).map(([value, entry]) => ({
-                    value,
-                    label: entry.label,
-                  })),
+                  { value: 'all', label: t('dev.overview.filterAll') },
+                  ...getAttributeFilterOptions(),
                 ]}
                 onChange={setAttribute}
               />
             </label>
             <label>
-              <span>特性</span>
+              <span>{t('dev.overview.specialtyLabel')}</span>
               <SelectMenu
-                label="按特性筛选"
+                label={t('dev.overview.specialtyAria')}
                 value={specialty}
                 options={[
-                  { value: 'all', label: '全部' },
-                  ...Object.entries(specialtyIcons).map(([value, entry]) => ({
-                    value,
-                    label: entry.label,
-                  })),
+                  { value: 'all', label: t('dev.overview.filterAll') },
+                  ...getSpecialtyFilterOptions(),
                 ]}
                 onChange={setSpecialty}
               />
             </label>
             {hasFilters && filtered.length ? (
               <button type="button" onClick={resetFilters}>
-                清除筛选
+                {t('dev.overview.clearFilters')}
               </button>
             ) : null}
           </div>
           {hasFilters && filtered.length > 0 ? (
             <p className="training-order-note" role="status">
-              找到 {filtered.length} / {ordered.length} 位代理人
+              {t('dev.overview.foundCount', {
+                shown: filtered.length,
+                total: ordered.length,
+              })}
             </p>
           ) : null}
           {favoriteError ? <p role="alert">{favoriteError}</p> : null}
 
-          <ul ref={gridRef} className="agent-grid" aria-label="代理人养成总览" tabIndex={0}>
+          <ul
+            ref={gridRef}
+            className="agent-grid"
+            aria-label={t('dev.overview.gridAria')}
+            tabIndex={0}
+          >
             {filtered.map((agent) => {
+              const displayName = agentName(agent.agentId, agent.name)
               const progress = getDirectoryProgress(agent)
               const isSelected = selectedAgent?.agentId === agent.agentId
               return (
@@ -289,10 +315,14 @@ export function AgentDevelopmentOverview({
                   <button
                     className="agent-favorite"
                     type="button"
-                    aria-label={`${agent.favorite ? '取消收藏' : '收藏'}${agent.name}`}
+                    aria-label={`${agent.favorite ? t('dev.overview.favoriteRemove') : t('dev.overview.favoriteAdd')}${displayName}`}
                     aria-pressed={agent.favorite}
                     disabled={!onToggleFavorite || favoritePending}
-                    title={agent.favorite ? '取消收藏' : '收藏'}
+                    title={
+                      agent.favorite
+                        ? t('dev.overview.favoriteRemove').trim()
+                        : t('dev.overview.favoriteAdd').trim()
+                    }
                     onClick={() => void toggleFavorite(agent.agentId)}
                   >
                     <Star
@@ -308,9 +338,9 @@ export function AgentDevelopmentOverview({
                     aria-current={isSelected ? 'true' : undefined}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-label={[agent.name, progress.label, progress.detail]
+                    aria-label={[displayName, progress.label, progress.detail]
                       .filter(Boolean)
-                      .join('，')}
+                      .join(locale === 'en' ? ', ' : '，')}
                     onPointerEnter={() => preloadRecommendationAvatar(agent.agentId)}
                     onFocus={() => preloadRecommendationAvatar(agent.agentId)}
                     onClick={() => {
@@ -323,12 +353,15 @@ export function AgentDevelopmentOverview({
                     </span>
                     <div className="agent-tile-copy">
                       <div>
-                        <strong title={agent.name}>{agent.name}</strong>
+                        <strong title={displayName}>{displayName}</strong>
                         {progress.label ? <span className="status">{progress.label}</span> : null}
                       </div>
 
                       <small>
-                        Lv.{agent.level} · {agent.mindscape}影
+                        {t('dev.overview.levelMindscape', {
+                          level: agent.level,
+                          mindscape: agent.mindscape,
+                        })}
                       </small>
                     </div>
                   </button>
@@ -339,17 +372,17 @@ export function AgentDevelopmentOverview({
               <li className="catalog-empty" role="status">
                 <strong>
                   {filter === 'plans' && !ordered.some((agent) => agent.plan)
-                    ? '还没有保存养成方案'
-                    : '没有符合当前筛选条件的代理人'}
+                    ? t('dev.overview.emptyPlansTitle')
+                    : t('dev.overview.emptyFilteredTitle')}
                 </strong>
                 <p>
                   {filter === 'plans' && !ordered.some((agent) => agent.plan)
-                    ? '选择一位代理人，搭配装备后即可保存方案。'
-                    : '试试其他名称，或清除筛选查看已拥有的代理人。'}
+                    ? t('dev.overview.emptyPlansDesc')
+                    : t('dev.overview.emptyFilteredDesc')}
                 </p>
                 {hasFilters ? (
                   <button type="button" onClick={resetFilters}>
-                    清除筛选，查看全部角色
+                    {t('dev.overview.clearFiltersAll')}
                   </button>
                 ) : null}
               </li>
@@ -369,7 +402,7 @@ export function AgentDevelopmentOverview({
                 type="button"
                 onClick={() => onDeleteAgentPlan(selectedAgent.agentId)}
               >
-                删除方案
+                {t('dev.overview.deletePlan')}
               </button>
             ) : null}
             <div className="next-agent">
@@ -380,92 +413,44 @@ export function AgentDevelopmentOverview({
                 includeIdentityIcons={false}
               />
               <div>
-                <small>已选代理人</small>
-                <h2>{selectedAgent.name}</h2>
+                <small>{t('dev.overview.selectedAgent')}</small>
+                <h2>{selectedAgentDisplayName}</h2>
                 <span>
-                  Lv.{selectedAgent.level} · {selectedAgent.mindscape}影
+                  {t('dev.overview.levelMindscape', {
+                    level: selectedAgent.level,
+                    mindscape: selectedAgent.mindscape,
+                  })}
                 </span>
               </div>
             </div>
             <div className="next-copy">
-              <section className="next-progress" aria-label="养成进度">
-                <strong>养成进度</strong>
+              <section className="next-progress" aria-label={t('dev.overview.progressHeading')}>
+                <strong>{t('dev.overview.progressHeading')}</strong>
                 <dl>
                   <div>
-                    <dt>角色等级</dt>
+                    <dt>{t('dev.overview.agentLevel')}</dt>
                     <dd>Lv.{selectedAgent.level}</dd>
                   </div>
                   <div>
-                    <dt>技能</dt>
+                    <dt>{t('dev.overview.skills')}</dt>
                     <dd>{skillProgress}</dd>
                   </div>
                   <div>
-                    <dt>音擎</dt>
-                    <dd>{selectedAgent.equipmentProgress?.engine ?? '待确认'}</dd>
+                    <dt>{t('dev.overview.wengine')}</dt>
+                    <dd>
+                      {selectedAgent.equipmentProgress?.engine ?? t('dev.overview.pendingConfirm')}
+                    </dd>
                   </div>
                   <div>
-                    <dt>驱动盘</dt>
-                    <dd>{selectedAgent.equipmentProgress?.discs ?? '装备记录待确认'}</dd>
+                    <dt>{t('dev.overview.discs')}</dt>
+                    <dd>
+                      {selectedAgent.equipmentProgress?.discs ??
+                        t('dev.overview.discPendingConfirm')}
+                    </dd>
                   </div>
                 </dl>
               </section>
-              <section className="next-cinema" aria-label="影画参考">
-                <strong>影画参考</strong>
-                {cinema ? (
-                  <>
-                    {cinema.key.length > 0 ? (
-                      <p>关键影画 · {cinema.key.map(({ level }) => `${level}影`).join('、')}</p>
-                    ) : null}
-                    {cinema.optional.length > 0 ? (
-                      <p>
-                        可选提升 · {cinema.optional.map(({ level }) => `${level}影`).join('、')}
-                      </p>
-                    ) : null}
-                    {nextCinema ? (
-                      <>
-                        <p>
-                          当前 {currentMindscape}影 · {nextKeyCinema ? '下一关键' : '下一可选'}{' '}
-                          {nextCinema.level}影
-                        </p>
-                        {nextCinema.effect ? <small>{nextCinema.effect}</small> : null}
-                      </>
-                    ) : (
-                      <p>
-                        当前 {currentMindscape}影 ·{' '}
-                        {currentMindscape === 6 ? '影画已全部解锁' : '已达到所列影画目标'}
-                      </p>
-                    )}
-                    {cinema.investment.length > 0 ? (
-                      <details>
-                        <summary>影画与专武投入顺序</summary>
-                        <small>每组数字分别表示影画等级和专武精炼，0 表示未持有专武。</small>
-                        {cinema.investment.map((order) => (
-                          <p key={`${order.sourceUrl}:${order.condition ?? ''}`}>
-                            {order.condition ? (
-                              <span>
-                                {order.condition}
-                                <br />
-                              </span>
-                            ) : null}
-                            {order.steps.join(' → ')}{' '}
-                            <a href={order.sourceUrl} target="_blank" rel="noreferrer">
-                              来源
-                            </a>
-                          </p>
-                        ))}
-                      </details>
-                    ) : null}
-                  </>
-                ) : (
-                  <p>
-                    {selectedAgent.skillStatus === 'pending'
-                      ? '影画建议更新中…'
-                      : selectedAgent.skillStatus === 'stale'
-                        ? '账户资料已变化，请重新分析。'
-                        : '暂无影画建议。'}
-                  </p>
-                )}
-              </section>
+              <AgentCinemaReference agent={selectedAgent} />
               <button
                 className="primary"
                 data-player-route={`/development/${selectedAgent.agentId}`}
@@ -476,7 +461,9 @@ export function AgentDevelopmentOverview({
                     : openAgent(selectedAgent.agentId)
                 }
               >
-                {selectedAgent.plan && openSavedAgent ? '查看配装' : '进入养成'}
+                {selectedAgent.plan && openSavedAgent
+                  ? t('dev.overview.viewLoadout')
+                  : t('dev.overview.openDevelopment')}
               </button>
             </div>
           </aside>

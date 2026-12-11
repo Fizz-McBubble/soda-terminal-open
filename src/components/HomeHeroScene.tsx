@@ -1,6 +1,8 @@
 import { homeHeroImage } from '../assets/homeHeroImage'
+import { useI18n } from '../i18n'
 
 export function HomeHeroScene() {
+  const { t } = useI18n()
   return (
     <figure className="home-scene" data-art-emphasis="cross-layer-large">
       <span className="home-scene__orbit home-scene__orbit--one" aria-hidden="true" />
@@ -13,7 +15,7 @@ export function HomeHeroScene() {
         fetchPriority="high"
         decoding="async"
         referrerPolicy="no-referrer"
-        alt="挽昼版本主视觉"
+        alt={t('home.view.heroAlt')}
         draggable="false"
       />
     </figure>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { preloadPlayerRoute } from '../routes/preloadPlayerRoute'
 import { AppLoadingState, WorkbenchEmptyState } from '../components/AppEntryState'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
+import { useI18n } from '../i18n'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
 import { saveDevelopmentPriorityAgentIds } from '../accounts/developmentPlanning'
 import {
@@ -25,6 +26,7 @@ import {
 } from './directoryEquipmentProgress'
 
 export function AgentDevelopmentGoldenDirectoryPage() {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const decisionWorld = useAccountDecisionWorld()
   const directoryScaffold = useDevelopmentDirectoryScaffold()
@@ -325,25 +327,30 @@ export function AgentDevelopmentGoldenDirectoryPage() {
   if (decisionWorld.status === 'error' && !facts.enabled)
     return <AgentDevelopmentReadError message={decisionWorld.message} />
   if (facts.enabled && facts.error && readSourceTargets)
-    return <AgentDevelopmentReadError message="当前养成资料暂未读取完整。" onRetry={facts.retry} />
-  if (facts.enabled && facts.noAccount && !currentInput)
-    return <AccountRequiredState title="先创建或选择账户" />
+    return <AgentDevelopmentReadError message={t('devDir.incompleteRead')} onRetry={facts.retry} />
+  if (facts.enabled && facts.noAccount && !currentInput) return <AccountRequiredState />
   if (data === undefined && directoryScaffold?.status === 'failed')
     return (
       <section className="panel" role="alert">
-        <h1>暂时无法读取代理人基础资料</h1>
+        <h1>{t('devDir.scaffoldError')}</h1>
         <button className="button" type="button" onClick={directoryScaffold.retry}>
-          重试
+          {t('common.retry')}
         </button>
       </section>
     )
   if (data === undefined && !usingScaffold)
-    return <AppLoadingState heading="代理人养成" title="正在读取当前账户…" compact />
+    return (
+      <AppLoadingState
+        heading={t('nav.development.label')}
+        title={t('devDir.loadingAccount')}
+        compact
+      />
+    )
   if (data === null) {
-    return <AccountRequiredState title="先创建或选择账户" />
+    return <AccountRequiredState />
   }
   if (!advicePending && !projectionRun && !facts.value && !facts.noOwnedAgents)
-    return <p role="status">养成建议暂不可用。</p>
+    return <p role="status">{t('devDir.adviceUnavailable')}</p>
   if (
     projectionRun &&
     (directoryProjection?.contract !== 'soda-development-directory/v1' ||
@@ -352,18 +359,24 @@ export function AgentDevelopmentGoldenDirectoryPage() {
       directoryProjection.inputFingerprint !== projectionRun.inputFingerprint ||
       (directoryProjection.sourceTargetsDeferred && facts.value && !sourceTargetsMatchRun))
   )
-    return <p role="status">养成建议需要重新分析，请刷新页面后重试。</p>
+    return <p role="status">{t('devDir.adviceStale')}</p>
 
   if (!directoryAgentsForDisplay.length && (!data || !catalogJoin.unmappedOwnedAgentIds.length)) {
     if (advicePending)
-      return <AppLoadingState heading="代理人养成" title="正在整理养成建议…" compact />
+      return (
+        <AppLoadingState
+          heading={t('nav.development.label')}
+          title={t('devDir.loadingAdvice')}
+          compact
+        />
+      )
     return (
       <WorkbenchEmptyState
-        title="还没有已拥有代理人"
-        description="请先在资产维护中记录代理人资产。"
+        title={t('devDir.emptyTitle')}
+        description={t('devDir.emptyDesc')}
         action={
           <Link className="button button--primary" to="/assets/agents">
-            前往代理人资产
+            {t('devDir.goAssets')}
           </Link>
         }
       />
@@ -374,7 +387,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     <div className="agent-development-directory">
       {staleRefreshKey && refreshFailureKey === staleRefreshKey ? (
         <section className="panel" role="alert">
-          <p>养成建议更新失败。</p>
+          <p>{t('devDir.refreshFailed')}</p>
           <button
             className="button"
             type="button"
@@ -389,7 +402,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
                 .catch(() => recordRefreshFailure(key, false))
             }}
           >
-            重试
+            {t('common.retry')}
           </button>
         </section>
       ) : null}
@@ -452,7 +465,10 @@ export function AgentDevelopmentGoldenDirectoryPage() {
                     : [...priorityAgentIds, agentId]
                   await saveDevelopmentPriorityAgentIds(data.accountId, next)
                   if (currentAccountId.current === data.accountId)
-                    setPriorityOverride({ accountId: data.accountId, ids: next })
+                    setPriorityOverride({
+                      accountId: data.accountId,
+                      ids: next,
+                    })
                 }
               : undefined
           }
@@ -460,14 +476,15 @@ export function AgentDevelopmentGoldenDirectoryPage() {
       ) : null}
       {data && catalogJoin.unmappedOwnedAgentIds.length ? (
         <section className="panel" aria-labelledby="unmapped-agent-records-title">
-          <h1 id="unmapped-agent-records-title">部分代理人资料暂不可用</h1>
+          <h1 id="unmapped-agent-records-title">{t('devDir.unmappedTitle')}</h1>
           <p>
-            已记录 {catalogJoin.unmappedOwnedAgentIds.length}{' '}
-            名已拥有代理人的资料暂时无法识别，可前往资产维护核对。
+            {t('devDir.unmappedDesc', {
+              count: catalogJoin.unmappedOwnedAgentIds.length,
+            })}
           </p>
           <details>
-            <summary>打开代理人识别诊断</summary>
-            <ul aria-label="暂未识别的代理人记录">
+            <summary>{t('devDir.unmappedSummary')}</summary>
+            <ul aria-label={t('devDir.unmappedListAria')}>
               {catalogJoin.unmappedOwnedAgentIds.map((agentId) => (
                 <li key={agentId}>
                   <code>{agentId}</code>
@@ -476,7 +493,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             </ul>
           </details>
           <Link className="button button--primary" to="/assets/agents">
-            前往资产维护核对
+            {t('devDir.unmappedAction')}
           </Link>
         </section>
       ) : null}

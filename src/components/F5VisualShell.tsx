@@ -8,12 +8,14 @@ import {
 } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { allNavigationItems, mobileNavigation, navigationGroups } from '../navigation'
+import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
+import { syncDocumentLocale, useI18n } from '../i18n'
 import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
 import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
+import { LocaleSwitcher } from './LocaleSwitcher'
 import { SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
 import { TestingBadge } from './TestingBadge'
@@ -112,6 +114,12 @@ function F5VisualShellContent({
   toggleSidebar,
   isPrimaryCurrent,
 }: F5VisualShellProps) {
+  const { locale, t } = useI18n()
+  useEffect(() => {
+    syncDocumentLocale(locale)
+  }, [locale])
+  const localizedGroups = getNavigationGroups(locale)
+  const localizedMobileNavigation = getMobileNavigation(locale)
   const shellRef = useRef<HTMLDivElement>(null)
   const pageFrameRef = useRef<HTMLElement>(null)
   const signalRef = useRef<HTMLSpanElement>(null)
@@ -223,7 +231,7 @@ function F5VisualShellContent({
         aria-hidden={narrowNavigation && !sidebarOpen ? true : undefined}
         role={navigationDialogOpen ? 'dialog' : undefined}
         aria-modal={navigationDialogOpen ? true : undefined}
-        aria-label={navigationDialogOpen ? '主导航' : undefined}
+        aria-label={navigationDialogOpen ? t('shell.primaryNavAria') : undefined}
         onKeyDown={(event) => {
           if (!navigationDialogOpen) return
           if (event.key === 'Escape') {
@@ -252,7 +260,12 @@ function F5VisualShellContent({
         }}
       >
         <div className="f5v-brand-row">
-          <Link className="f5v-brand" to="/" aria-label="Soda Terminal 首页" onClick={closeSidebar}>
+          <Link
+            className="f5v-brand"
+            to="/"
+            aria-label={t('shell.brandHomeAria')}
+            onClick={closeSidebar}
+          >
             <img
               className="f5v-brand-icon"
               src="/assets/soda-brand-icon.png"
@@ -269,14 +282,14 @@ function F5VisualShellContent({
             type="button"
             className="f5v-rail-close"
             onClick={dismissNavigation}
-            aria-label="关闭导航"
+            aria-label={t('shell.closeNavAria')}
           >
             <X aria-hidden="true" size={20} />
           </button>
         </div>
-        <nav ref={navRef} className="f5v-navigation" aria-label="主导航">
+        <nav ref={navRef} className="f5v-navigation" aria-label={t('shell.primaryNavAria')}>
           <span ref={navIndicatorRef} className="f5v-nav-indicator" aria-hidden="true" />
-          {navigationGroups.flatMap((group) =>
+          {localizedGroups.flatMap((group) =>
             group.items.map(({ label, path, icon: Icon }) => {
               const current = isPrimaryCurrent(path)
               const destination = path === '/assets' && account.hasAccount ? '/assets/agents' : path
@@ -308,27 +321,23 @@ function F5VisualShellContent({
           <span aria-live="polite">
             <strong>
               {systemStatus === 'error'
-                ? '暂时无法读取资料'
+                ? t('shell.status.errorTitle')
                 : publicBuild
-                  ? '账户与方案本地保存'
-                  : '本地模式'}
+                  ? t('shell.status.publicTitle')
+                  : t('shell.status.localTitle')}
             </strong>
             <small>
               {systemStatus === 'error'
-                ? '请检查本地档案与运行资料'
+                ? t('shell.status.errorDesc')
                 : systemStatus === 'loading'
-                  ? '正在读取本机资料'
+                  ? t('shell.status.loadingDesc')
                   : publicBuild
-                    ? '计算按需在线进行'
-                    : '资料只在本机处理'}
+                    ? t('shell.status.publicDesc')
+                    : t('shell.status.localDesc')}
             </small>
           </span>
-          <Link
-            className="f5v-help-link"
-            to="/system/help"
-            onClick={closeSidebar}
-          >
-            帮助与隐私
+          <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
+            {t('shell.helpAndPrivacy')}
           </Link>
         </div>
       </aside>
@@ -340,7 +349,7 @@ function F5VisualShellContent({
           onClick={dismissNavigation}
           tabIndex={-1}
           aria-hidden="true"
-          aria-label="关闭导航"
+          aria-label={t('shell.closeNavAria')}
         />
       ) : null}
 
@@ -352,14 +361,14 @@ function F5VisualShellContent({
             type="button"
             className="f5v-menu"
             onClick={toggleSidebar}
-            aria-label="打开导航"
+            aria-label={t('shell.openNavAria')}
             aria-expanded={navigationDialogOpen}
             aria-controls="primary-navigation-panel"
           >
             <Menu aria-hidden="true" size={21} />
           </button>
           <div className="f5v-topbar-leading">
-            <div className="f5v-location" aria-label="当前位置">
+            <div className="f5v-location" aria-label={t('shell.currentLocationAria')}>
               {LocationIcon ? (
                 <span
                   className="f5v-location__mark"
@@ -372,7 +381,7 @@ function F5VisualShellContent({
               <strong>{currentTitle}</strong>
               {navigationPending ? (
                 <DelayedLoadingFeedback delayMs={300}>
-                  <small role="status">正在打开页面…</small>
+                  <small role="status">{t('shell.openingPage')}</small>
                 </DelayedLoadingFeedback>
               ) : null}
             </div>
@@ -395,26 +404,30 @@ function F5VisualShellContent({
             </span>
           </div>
           <div className="f5v-topbar-tools">
+            <LocaleSwitcher />
             <ReleaseNotes key={currentPath} />
-            <div className="f5v-account-strip" aria-label="账号状态">
-              <strong>本地账户</strong>
+            <div className="f5v-account-strip" aria-label={t('shell.account.aria')}>
+              <strong>{t('shell.account.label')}</strong>
               <span>
                 {account.status === 'error'
-                  ? '暂无法读取'
+                  ? t('shell.account.error')
                   : account.status === 'loading'
-                    ? '读取中'
+                    ? t('shell.account.loading')
                     : account.hasAccount
                       ? account.name
-                      : '尚未创建账户'}
+                      : t('shell.account.empty')}
               </span>
               <span>
                 {account.status === 'error'
-                  ? '账户状态未知'
+                  ? t('shell.account.unknown')
                   : account.status === 'loading'
-                    ? '读取中'
-                    : `${account.agentCount} 名代理人 · ${account.discCount} 张驱动盘`}
+                    ? t('shell.account.loading')
+                    : t('shell.account.counts', {
+                        agentCount: account.agentCount,
+                        discCount: account.discCount,
+                      })}
               </span>
-              <b>资料版本 {currentVersion}</b>
+              <b>{t('shell.account.dataVersion', { version: currentVersion })}</b>
             </div>
           </div>
         </header>
@@ -433,8 +446,8 @@ function F5VisualShellContent({
             {children}
           </main>
         </div>
-        <nav className="f5v-mobile-navigation" aria-label="移动端主导航">
-          {mobileNavigation.map(({ icon: Icon, label, path }) => {
+        <nav className="f5v-mobile-navigation" aria-label={t('shell.mobileNavAria')}>
+          {localizedMobileNavigation.map(({ icon: Icon, label, path }) => {
             const current = isPrimaryCurrent(path)
             const destination = path === '/assets' && account.hasAccount ? '/assets/agents' : path
             return (

@@ -1,5 +1,5 @@
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { getAgentSpecialtyLabel } from '../assault/catalog'
 import { playerDiscRecipeCondition } from '../application/playerDecisionPresentation'
 import type { CandidateSetPlan } from '../gameDataPacks/candidateSetPlans'

@@ -1,5 +1,6 @@
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { displayableLocalAnalysis, localAnalysisRatingLabel } from './teamLocalAnalysisPresentation'
+import { getAppLocale } from '../i18n'
 import {
   formatGraduatedTeamScore,
   formatTeamRating,
@@ -28,13 +29,15 @@ export function visibleGraduatedScore(item: TeamLoadoutOverviewItem) {
 }
 
 export function referenceSummary(item: TeamLoadoutOverviewItem) {
-  if (item.mechanicValidity === 'invalid' || item.historicalReferenceOnly) return '暂无评级'
+  const en = getAppLocale() === 'en'
+  const unrated = en ? 'Unrated' : '暂无评级'
+  if (item.mechanicValidity === 'invalid' || item.historicalReferenceOnly) return unrated
   const graduated = visibleGraduatedScore(item)
   if (graduated) return formatGraduatedTeamScore(graduated)
   if (item.teamRatingBand === 'Experimental' || item.confidence === 'experimental') {
-    return item.sourceConfirmed ? '暂无评级' : '待验证'
+    return item.sourceConfirmed ? unrated : en ? 'Unverified' : '待验证'
   }
-  if (!item.teamRatingBand) return '暂无评级'
+  if (!item.teamRatingBand) return unrated
   const generic = item.teamSystemRanking?.genericOrder
   if (generic) {
     if (
@@ -45,7 +48,7 @@ export function referenceSummary(item: TeamLoadoutOverviewItem) {
       generic.band !== item.teamRatingBand ||
       generic.confidence !== item.confidence
     )
-      return '暂无评级'
+      return unrated
     if (generic.referenceInterval)
       return formatTeamRating(
         item.teamRatingBand,
@@ -68,11 +71,15 @@ export function ratingLabel(item: TeamLoadoutOverviewItem) {
 }
 
 export function ratingTitle(item: TeamLoadoutOverviewItem) {
+  const en = getAppLocale() === 'en'
+  const genericTitle = en ? 'Generic archetype tier reference' : genericTeamRatingScopeCopy.title
   const score = visibleGraduatedScore(item)
   if (score)
     return score.unconfirmedBuildAgentIds
-      ? genericTeamRatingScopeCopy.title
-      : '当前玩法的毕业配置评级'
+      ? genericTitle
+      : en
+        ? 'Graduated build rating for this playstyle'
+        : '当前玩法的毕业配置评级'
   if (
     item.mechanicValidity === 'invalid' ||
     item.historicalReferenceOnly ||
@@ -88,10 +95,12 @@ export function ratingTitle(item: TeamLoadoutOverviewItem) {
       item.mechanicValidity,
     )
   )
-    return genericTeamRatingScopeCopy.title
+    return genericTitle
   if (item.inferredStrength)
-    return '此搭配只有参考档位，选队时可结合敌人和关卡增益。'
-  if (item.teamRatingBand) return genericTeamRatingScopeCopy.title
+    return en
+      ? 'Reference tier only; consider enemies and stage buffs when choosing.'
+      : '此搭配只有参考档位，选队时可结合敌人和关卡增益。'
+  if (item.teamRatingBand) return genericTitle
   return undefined
 }
 
@@ -107,16 +116,17 @@ export function familyRatingLabel(
 }
 
 export function variantAvailabilityLabel(status: TeamLoadoutOverviewItem['executionStatus']) {
+  const en = getAppLocale() === 'en'
   switch (status) {
     case 'direct':
-      return '保持当前配装'
+      return en ? 'Keep Current' : '保持当前配装'
     case 'adjust':
-      return '需要调整'
+      return en ? 'Needs Adjustment' : '需要调整'
     case 'confirm':
-      return '待确认'
+      return en ? 'Confirm' : '待确认'
     case 'build':
-      return '还缺装备'
+      return en ? 'Missing Gear' : '还缺装备'
     case null:
-      return '待配装'
+      return en ? 'Needs Build' : '待配装'
   }
 }

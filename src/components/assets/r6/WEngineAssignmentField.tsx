@@ -1,5 +1,6 @@
-import { agentCatalog, getAgentSpecialtyLabel } from '../../../application/publicRosterNames'
+import { agentCatalog, getAgentSpecialtyLabel } from '../../../i18n/localizedRosterNames'
 import { legalAscensionsForLevel } from '../../../gameDataPacks/panel/wEngineGrowth'
+import { useEntityLocalization, useI18n } from '../../../i18n'
 import { SelectMenu, type SelectMenuOption } from './SelectMenu'
 import type { AgentWEngineDraft } from '../../../accounts/wEngineAssignment'
 import type { AccountRoster } from '../../../assault/types'
@@ -38,6 +39,10 @@ export function WEngineAssignmentField({
   draft: AgentWEngineDraft
   onChange: (next: AgentWEngineDraft) => void
 }) {
+  const { locale, t } = useI18n()
+  const { wEngineName, specialtyLabel } = useEntityLocalization()
+  const formatSpecialty = (specialty: string | null | undefined) =>
+    locale === 'en' ? specialtyLabel(specialty) : getAgentSpecialtyLabel(specialty)
   const engineById = new Map(catalog.map((engine) => [engine.stableId, engine]))
   const signatureId = signatureWEngineId(agent.stableId)
   const recordableEngines = [...catalog].sort((left, right) => {
@@ -52,42 +57,56 @@ export function WEngineAssignmentField({
     return category(left) - category(right) || catalog.indexOf(left) - catalog.indexOf(right)
   })
   const groupFor = (engine: CatalogItem) =>
-    engine.stableId === signatureId ? '专属音擎' : `${engine.rarity ?? '?'}级`
+    engine.stableId === signatureId
+      ? t('assets.editor.wengineSignatureGroup')
+      : t('assets.card.rarityRank', { rarity: engine.rarity ?? '?' })
   const defaultRefinement = (engine: CatalogItem) => (engine.rarity === 'S' ? 1 : 5)
   const options: SelectMenuOption[] = [
-    { value: '', label: '暂不选择' },
-    ...recordableEngines.map((engine) => ({
-      value: `${catalogWEngineOptionPrefix}${engine.stableId}`,
-      label: `${engine.playerName} · ${engine.rarity}级 · Lv 60 · 默认精${defaultRefinement(engine)}${
-        specialtyMatches(agent.specialty, engine.specialty)
-          ? ''
-          : ` · 特性不符（${getAgentSpecialtyLabel(engine.specialty)}）· 被动不生效`
-      }`,
-      group: groupFor(engine),
-      visual: {
-        entityId: engine.stableId,
-        name: engine.playerName,
-      },
-    })),
+    { value: '', label: t('assets.editor.wengineNoneOption') },
+    ...recordableEngines.map((engine) => {
+      const displayName = wEngineName(engine.stableId, engine.playerName)
+      return {
+        value: `${catalogWEngineOptionPrefix}${engine.stableId}`,
+        label: `${t('assets.editor.wengineOptionSummary', {
+          name: displayName,
+          rarity: engine.rarity ?? '',
+          refinement: defaultRefinement(engine),
+        })}${
+          specialtyMatches(agent.specialty, engine.specialty)
+            ? ''
+            : t('assets.editor.wengineMismatchOption', {
+                specialty: formatSpecialty(engine.specialty),
+              })
+        }`,
+        group: groupFor(engine),
+        visual: {
+          entityId: engine.stableId,
+          name: displayName,
+        },
+      }
+    }),
   ]
   const selected = draft.wEngineCatalogId
     ? `${catalogWEngineOptionPrefix}${draft.wEngineCatalogId}`
     : ''
   const selectedEngine = draft.wEngineCatalogId ? engineById.get(draft.wEngineCatalogId) : undefined
+  const selectedEngineName = selectedEngine
+    ? wEngineName(selectedEngine.stableId, selectedEngine.playerName)
+    : undefined
   const selectedSpecialtyMismatch = Boolean(
     selectedEngine && !specialtyMatches(agent.specialty, selectedEngine.specialty),
   )
   return (
     <div className="relation-row relation-row--engine wengine-assignment-field f5v-wengine-assignment">
       <label className="field wengine-assignment-field__selector">
-        <span>当前使用</span>
+        <span>{t('assets.editor.wengineCurrentLabel')}</span>
         <SelectMenu
-          label="当前音擎"
+          label={t('assets.editor.wengineSelectAria')}
           value={selected}
           selectedLabel={
-            selectedEngine
-              ? `${selectedEngine.playerName}${
-                  selectedSpecialtyMismatch ? ' · 特性不符 · 被动不生效' : ''
+            selectedEngineName
+              ? `${selectedEngineName}${
+                  selectedSpecialtyMismatch ? t('assets.editor.wengineMismatchShort') : ''
                 }`
               : undefined
           }
@@ -112,17 +131,18 @@ export function WEngineAssignmentField({
         />
         {selectedSpecialtyMismatch ? (
           <small>
-            {getAgentSpecialtyLabel(selectedEngine?.specialty)}
-            特性不符；可以记录实际装备，但该音擎被动不生效。
+            {t('assets.editor.wengineMismatchHint', {
+              specialty: formatSpecialty(selectedEngine?.specialty),
+            })}
           </small>
         ) : null}
       </label>
       {draft.wEngineCatalogId && (
         <div className="wengine-assignment-field__levels">
           <label className="field">
-            <span>音擎等级</span>
+            <span>{t('assets.editor.wengineLevel')}</span>
             <input
-              aria-label="音擎等级"
+              aria-label={t('assets.editor.wengineLevel')}
               type="number"
               min="0"
               max="60"
@@ -147,9 +167,9 @@ export function WEngineAssignmentField({
             />
           </label>
           <label className="field">
-            <span>精炼等级</span>
+            <span>{t('assets.editor.wengineRefinement')}</span>
             <input
-              aria-label="精炼等级"
+              aria-label={t('assets.editor.wengineRefinement')}
               type="number"
               min="1"
               max="5"

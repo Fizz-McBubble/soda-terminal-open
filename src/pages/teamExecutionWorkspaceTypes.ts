@@ -27,6 +27,7 @@ export type TeamExecutionWorkspaceAlternate = {
 
 export type TeamExecutionWorkspaceSurfaceProps = {
   view: ReturnType<typeof presentTeamExecution>
+  playId?: string
   bangbooId: string | null
   warehouse: CoreWarehouse
   alternate?: TeamExecutionWorkspaceAlternate

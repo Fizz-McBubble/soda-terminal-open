@@ -161,6 +161,7 @@ export type GoldenWorkbenchData = {
       exactTarget?: number | null
       minimumReference?: number | null
       nextLevel?: { status: string; tooltip: string } | null
+      materialBudget?: import('../../calculation/skillInvestmentMaterialBudget').SkillInvestmentMaterialBudget
       sodaDerived?: {
         band: string
         targetLevel: number

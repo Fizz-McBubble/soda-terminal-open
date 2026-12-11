@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
+import { useI18n } from '../i18n'
 import {
   assetQuickReadDownloadAvailable,
   assetQuickReadRelease,
@@ -41,6 +42,8 @@ export function AssetQuickReadInstallerAction({
   onBusyChange?: (busy: boolean) => void
   toolVersion?: string | null
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [state, setState] = useState<State>('idle')
   const publishStatus = useContext(ScannerPreparationStatus)
   const [bytes, setBytes] = useState(0)
@@ -260,10 +263,16 @@ export function AssetQuickReadInstallerAction({
           {pending
             ? progress
             : state === 'save_requested'
-              ? '重新下载'
+              ? isEn
+                ? 'Redownload'
+                : '重新下载'
               : upgradeNotice
-                ? '更新资产快读'
-                : '下载资产快读'}
+                ? isEn
+                  ? 'Update Tool'
+                  : '更新资产快读'
+                : isEn
+                  ? 'Download Tool'
+                  : '下载资产快读'}
           {!pending && available && (
             <small className="asset-quick-read-installer__version" aria-hidden="true">
               v{activeRelease.version}

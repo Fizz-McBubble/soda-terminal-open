@@ -2,6 +2,7 @@ import type { DriveDisc, DriveDiscDataManifest, DriveDiscSet, StatKey } from './
 import { driveDiscSchema, statKeySchema } from './schemas'
 import { mainSubStatConflictIndices } from './discStatValidity'
 import { matchesSSubStatValue } from './discScoringInput'
+import { isZodExportInput, normalizeZodDriveDiscs, zodDriveDiscAdapterId } from './zodImportAdapter'
 import {
   driveDiscImportFormat,
   driveDiscImportFormatVersion,
@@ -377,7 +378,17 @@ const scannerAdapter: DriveDiscImportAdapter = {
   },
 }
 
-const adapters = [standardAdapter, scannerAdapter]
+const zodAdapter: DriveDiscImportAdapter = {
+  id: zodDriveDiscAdapterId,
+  canParse(input) {
+    return isZodExportInput(input)
+  },
+  normalize(input) {
+    return normalizeZodDriveDiscs(input as Record<string, unknown>)
+  },
+}
+
+const adapters = [standardAdapter, zodAdapter, scannerAdapter]
 
 function getAdapter(input: unknown) {
   return adapters.find((adapter) => adapter.canParse(input))

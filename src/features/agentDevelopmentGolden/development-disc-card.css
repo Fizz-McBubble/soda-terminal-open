@@ -30,6 +30,15 @@
   gap: 4px;
   min-width: 0;
 }
+.development-disc-card__slot-label {
+  display: grid;
+  min-width: 0;
+}
+.development-disc-card__wearer {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
 .development-disc-card.disc-card .development-disc-card__corner > b {
   font-size: 12px;
   font-weight: 650;

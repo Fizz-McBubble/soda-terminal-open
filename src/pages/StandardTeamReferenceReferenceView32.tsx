@@ -1,5 +1,5 @@
 import type { TargetTeamStandardReferenceResult32 } from '../application/targetTeamStandardReference32'
-import { formatDevelopmentEntityText, getAgentName } from '../application/publicRosterNames'
+import { formatDevelopmentEntityText, getAgentName } from '../i18n/localizedRosterNames'
 import { publicAssetStatLabel } from '../application/publicAssetStatLabels'
 import { displayDriveDiscSet, formatDiscStatValue } from './discFactPresentation'
 

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import type { RefObject } from 'react'
+import { useI18n } from '../i18n'
 
 export function HomeAssetDialog({
   assetDialog,
@@ -22,6 +23,7 @@ export function HomeAssetDialog({
   isDownloading?: boolean
   cancelDownloadVisualAssets?: () => void
 }) {
+  const { t } = useI18n()
   return (
     <dialog
       id="home-asset-dialog"
@@ -35,11 +37,11 @@ export function HomeAssetDialog({
       }}
     >
       <header>
-        <h2 id="home-asset-dialog-title">图鉴图片</h2>
+        <h2 id="home-asset-dialog-title">{t('home.assets.dialogTitle')}</h2>
         <button
           type="button"
           className="button button--quiet home-asset-dialog__close"
-          aria-label="关闭图片管理"
+          aria-label={t('home.assets.dialogCloseAria')}
           disabled={assetOperationPending}
           onClick={() => assetDialog.current?.close()}
         >
@@ -47,7 +49,7 @@ export function HomeAssetDialog({
         </button>
       </header>
       <p role="status">{assetCacheLabel}</p>
-      <p id="home-asset-dialog-note">仅删除图片，不影响账户资料。</p>
+      <p id="home-asset-dialog-note">{t('home.assets.dialogNote')}</p>
       <footer>
         {isDownloading && cancelDownloadVisualAssets ? (
           <button
@@ -55,7 +57,7 @@ export function HomeAssetDialog({
             type="button"
             onClick={cancelDownloadVisualAssets}
           >
-            取消下载
+            {t('home.assets.dialogCancelDownload')}
           </button>
         ) : null}
         <button
@@ -64,7 +66,7 @@ export function HomeAssetDialog({
           disabled={assetOperationPending}
           onClick={() => void removeVisualAssets()}
         >
-          {removingImages ? '正在删除图片' : '删除本机图片'}
+          {removingImages ? t('home.assets.dialogRemoving') : t('home.assets.dialogRemove')}
         </button>
         <button
           className="home-primary-action"

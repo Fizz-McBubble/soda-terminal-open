@@ -1,5 +1,6 @@
 import './visual-entity-image.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n'
 import { type VisualAssetEntityType } from '../assets/visualAssets'
 import {
   resolveVisibleSessionVisualSource,
@@ -33,6 +34,7 @@ export function VisualEntityImage({
   consumer?: VisualAssetConsumer
   compactFallback?: boolean
 }) {
+  const { t } = useI18n()
   const [runtimeRevision, setRuntimeRevision] = useState(0)
   const { asset, slot, bundledSource } = resolveVisualEntityImageAsset({
     entityType,
@@ -166,12 +168,12 @@ export function VisualEntityImage({
   if (!source || failed) {
     const fallbackLabel =
       fallbackState === 'loading'
-        ? '图片加载中'
+        ? t('ui.visual.loading')
         : fallbackState === 'error'
-          ? '图片加载失败'
+          ? t('ui.visual.error')
           : fallbackState === 'cache-missing'
-            ? '图片未加载'
-            : '此图暂缺'
+            ? t('ui.visual.cacheMissing')
+            : t('ui.visual.sourceMissing')
     return (
       <span
         ref={setImageElement}
@@ -183,7 +185,7 @@ export function VisualEntityImage({
         data-visual-state={fallbackState}
         role="img"
         aria-busy={fallbackState === 'loading' || undefined}
-        aria-label={`${name}，${fallbackLabel}`}
+        aria-label={t('ui.visual.ariaLabel', { name, status: fallbackLabel })}
         title={`${name} · ${fallbackLabel}`}
         style={
           slot
@@ -210,7 +212,7 @@ export function VisualEntityImage({
       ref={setImageElement}
       decoding="async"
       key={`${assetKey ?? `missing:${entityType}:${entityId}`}:${runtimeRevision}:${cacheVersion ?? ''}`}
-      alt={`${name}图鉴图像`}
+      alt={t('ui.visual.alt', { name })}
       className={`visual-entity-image ${className ?? ''}`}
       data-visual-variant={asset?.variant}
       data-visual-slot={slot?.slotId}

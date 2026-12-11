@@ -9,11 +9,13 @@ import {
 import { presentTeamExecution } from './teamExecutionPresentation'
 import { createTeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+import { projectReviewedClaretFixedRotationComparison } from '../decision/reviewedClaretFixedRotationComparison'
 
 /** The exact target fit and captured warehouse are required for the 18-disc view. */
 export function projectPrivateTeamExecution(
   run: AccountDecisionRun,
   fit: TargetTeamWarehouseFitQueryResult,
+  ratedPlayId?: string,
 ): TeamExecutionPresentationDto {
   const warehouse = run.input.warehouse
   if (!warehouse.accountId) throw new Error('Team presentation requires an account.')
@@ -67,6 +69,11 @@ export function projectPrivateTeamExecution(
         '目标队伍已求解 18 张唯一驱动盘，但未能读取该方案的六盘记录；已停止返回不一致的结果。',
       )
   }
+  const fixedRotationComparison = projectReviewedClaretFixedRotationComparison(
+    warehouse,
+    fit,
+    ratedPlayId,
+  )
   return {
     contract: teamLoadoutPresentationContract,
     runId: run.runId,
@@ -76,5 +83,6 @@ export function projectPrivateTeamExecution(
     memberIds: [...fit.memberIds] as [string, string, string],
     view,
     attributePanelsByAgent,
+    ...(fixedRotationComparison ? { fixedRotationComparison } : {}),
   }
 }

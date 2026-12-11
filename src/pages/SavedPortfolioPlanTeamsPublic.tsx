@@ -1,6 +1,6 @@
 import { getCandidateWEngineLabels } from '../application/publicCandidateLabels'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { PublicSavedDiscList } from './PublicSavedDiscList'
 import {
   playerFacingExecutionBlocker,

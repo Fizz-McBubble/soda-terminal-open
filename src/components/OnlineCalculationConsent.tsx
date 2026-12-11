@@ -1,11 +1,13 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
-import { calculationProcessingDisclosures } from '../application/calculationProcessingDisclosure'
+import { getCalculationProcessingDisclosure } from '../application/calculationProcessingDisclosure'
+import { useI18n } from '../i18n'
 import './online-calculation-consent.css'
 
 export function OnlineCalculationConsent({ onAllow }: { onAllow: () => void }) {
-  const disclosure = calculationProcessingDisclosures.online
+  const { locale, t } = useI18n()
+  const disclosure = getCalculationProcessingDisclosure(true, locale)
   const navigate = useNavigate()
   const dialogRef = useRef<HTMLElement>(null)
   const previousActiveElement = useRef<HTMLElement | null>(null)
@@ -64,20 +66,20 @@ export function OnlineCalculationConsent({ onAllow }: { onAllow: () => void }) {
         className="online-calculation-consent"
         role="dialog"
         aria-modal="true"
-        aria-label="在线计算说明"
+        aria-label={t('consent.dialogAria')}
       >
         <div className="online-calculation-consent__body">
-          <strong>首次使用在线计算</strong>
+          <strong>{t('consent.title')}</strong>
           <p>{disclosure.processing}</p>
           <p>
             {disclosure.retention} {disclosure.storage}
           </p>
-          <Link to="/system/help#data">查看数据与隐私说明</Link>
+          <Link to="/system/help#data">{t('consent.privacyLink')}</Link>
         </div>
         <div className="online-calculation-consent__actions">
-          <Link to="/">暂不使用，返回首页</Link>
+          <Link to="/">{t('consent.decline')}</Link>
           <button className="button button--primary" type="button" onClick={onAllow}>
-            了解并开始在线计算
+            {t('consent.allow')}
           </button>
         </div>
       </section>

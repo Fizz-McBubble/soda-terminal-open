@@ -1,4 +1,4 @@
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import {
   explicitGuideTeamDiscPrefix,
   isExplicitTeamDiscChoice,

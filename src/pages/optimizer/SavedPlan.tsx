@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from 'react'
+import { useContext, useMemo, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
@@ -15,6 +15,7 @@ import { SavedPortfolioPlan } from '../savedPlanPresentation'
 import { useSavedPlanDeletion } from './useSavedPlanDeletion'
 import { useSavedPlanReplay } from './useSavedPlanReplay'
 import { SavedPlanAccountAnalysisStatus } from './SavedPlanAccountAnalysisStatus'
+import { savedPlanReplayQueryClient } from './savedPlanReplayQueryClient'
 
 export function SavedPlan({
   warehouse,
@@ -30,7 +31,8 @@ export function SavedPlan({
   readOnly?: boolean
 }) {
   const decisionWorld = useAccountDecisionWorld()
-  const calculationClient = useContext(CalculationQueryClientContext)
+  const client = useContext(CalculationQueryClientContext)
+  const calculationClient = useMemo(() => client && savedPlanReplayQueryClient(client), [client])
   const calculateTargetTeamWarehouseFit = useTargetTeamWarehouseFitCalculation()
   const resolveProfile = useContext(PlanningProfileContext)
   const navigate = useNavigate()

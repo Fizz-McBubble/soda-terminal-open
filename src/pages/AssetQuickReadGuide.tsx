@@ -1,14 +1,17 @@
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { ToolBlockGuidance } from '../components/ToolBlockGuidance'
+import { useI18n } from '../i18n'
 import './scanner-guide.css'
 
 export { ToolBlockGuidance }
 
 export function AssetQuickReadGuide() {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   return (
     <ExplanationPopover
-      label="资产快读指南"
-      closeLabel="关闭资产快读指南"
+      label={isEn ? 'Guide' : '资产快读指南'}
+      closeLabel={isEn ? 'Close Quick Read Guide' : '关闭资产快读指南'}
       className="scanner-guide asset-quick-read__guide-entry"
       align="end"
       variant="button"
@@ -16,9 +19,7 @@ export function AssetQuickReadGuide() {
       <dl>
         <div>
           <dt>首次使用</dt>
-          <dd>
-            支持 Windows 本机游戏：安装后返回本页连接并填写游戏目录（不确定可点“如何查找”）。
-          </dd>
+          <dd>支持 Windows 本机游戏：安装后返回本页连接并填写游戏目录（不确定可点“如何查找”）。</dd>
         </div>
         <div>
           <dt>读取顺序</dt>
@@ -60,11 +61,13 @@ export function AssetQuickReadBlockGuide() {
 }
 
 export function AssetQuickReadDirectoryGuide() {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   return (
     <ExplanationPopover
-      label="如何查找"
-      title="查找游戏安装目录"
-      closeLabel="关闭目录指引"
+      label={isEn ? 'How to find' : '如何查找'}
+      title={isEn ? 'Find Game Install Directory' : '查找游戏安装目录'}
+      closeLabel={isEn ? 'Close directory guide' : '关闭目录指引'}
       className="scanner-guide asset-quick-read__directory-guide"
       align="end"
     >

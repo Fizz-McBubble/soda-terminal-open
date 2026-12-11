@@ -1,5 +1,6 @@
 import { useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, X } from 'lucide-react'
+import { useI18n } from '../i18n'
 import { fitFloatingLayer, getEffectiveZoom } from './floatingLayerGeometry'
 import './ExplanationPopover.css'
 
@@ -12,7 +13,7 @@ export function ExplanationPopover({
   className = '',
   align = 'end',
   minimumVisibleHeight,
-  closeLabel = '关闭说明',
+  closeLabel,
   showIndicator = true,
   variant = 'text',
   onOpenChange,
@@ -33,6 +34,8 @@ export function ExplanationPopover({
   focusCloseOnOpen?: boolean
   disabled?: boolean
 }) {
+  const { t } = useI18n()
+  const resolvedCloseLabel = closeLabel ?? t('ui.popover.closeDefault')
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const close = useRef<HTMLButtonElement>(null)
@@ -148,7 +151,7 @@ export function ExplanationPopover({
             ref={close}
             popoverTarget={id}
             popoverTargetAction="hide"
-            aria-label={closeLabel}
+            aria-label={resolvedCloseLabel}
           >
             <X aria-hidden="true" size={16} strokeWidth={1.8} />
           </button>

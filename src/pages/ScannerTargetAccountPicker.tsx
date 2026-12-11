@@ -1,4 +1,5 @@
 import { PlayerSelect } from '../components/PlayerSelect'
+import { useI18n } from '../i18n'
 
 export type TargetAccountOption = {
   id: string
@@ -10,7 +11,7 @@ export function ScannerTargetAccountPicker({
   accounts,
   selectedAccountId,
   onSelect,
-  label = '本次扫描保存到',
+  label,
   disabled = false,
   showCount = true,
 }: {
@@ -21,25 +22,37 @@ export function ScannerTargetAccountPicker({
   disabled?: boolean
   showCount?: boolean
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
+  const resolvedLabel = label ?? (isEn ? 'Save scan to' : '本次扫描保存到')
   const selectedAccount = accounts.find((account) => account.id === selectedAccountId)
 
   return (
     <div className="scanner-account-picker">
-      <span className="scanner-account-picker__label">{label}</span>
+      <span className="scanner-account-picker__label">{resolvedLabel}</span>
       <PlayerSelect
         className="scanner-account-picker__control"
-        aria-label={label}
+        aria-label={resolvedLabel}
         disabled={disabled || accounts.length === 0}
         value={selectedAccount?.id ?? ''}
         onChange={onSelect}
       >
         {!selectedAccount && (
-          <option value="">{accounts.length ? '请选择账户' : '请先创建账户'}</option>
+          <option value="">
+            {accounts.length
+              ? isEn
+                ? 'Select account'
+                : '请选择账户'
+              : isEn
+                ? 'No account yet'
+                : '请先创建账户'}
+          </option>
         )}
         {accounts.map((account) => (
           <option key={account.id} value={account.id}>
             {account.displayName}
-            {showCount && ` · ${account.discCount} 张驱动盘`}
+            {showCount &&
+              (isEn ? ` · ${account.discCount} discs` : ` · ${account.discCount} 张驱动盘`)}
           </option>
         ))}
       </PlayerSelect>

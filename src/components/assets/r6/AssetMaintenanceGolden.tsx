@@ -23,12 +23,7 @@ export function AssetMaintenanceGolden(props: AssetGoldenProps) {
     props.onNavigate(next)
   }
   return (
-    <Shell props={props} activeTab={tab} onTab={navigate}>
-      {props.message && (
-        <p className="r6-message" role="status">
-          {props.message}
-        </p>
-      )}
+    <Shell props={props} activeTab={tab} onTab={navigate} message={props.message}>
       {tab === 'account' ? (
         <AccountWorkspace key={props.accountId} props={props} />
       ) : (

@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-8c6a591b",
+  "catalog": "fnv1a-be1144cd",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "88cb8e63fdd0b50220c4a9501b0d8d265272ad6f19bb5018032a85ba28c2beb9",
-    "current31-team-intrinsic-index.v1.json": "e5e673a4f6e15ba0674f1663809d5d16d9fcd773cf2958c9f754b8eab32bcb37",
+    "generic-team-ranking.v1.json": "26481a4920b7c1311844c127d77638a7c221dbb8b0083d24610bf3fc80da0499",
+    "current31-team-intrinsic-index.v1.json": "00f03cc47330b1e834f6d9948563e21b1c972ff8cf68b1516e9b605b15b70afd",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -17,7 +17,7 @@
     "community-completion-preparation.json": "f936fb9dc79085cf196dbad47c8baba1cb7d0ac67655ef5190b725ce0acc5d9c",
     "qualification-source-carry.json": "e71217a4d569f6714f6221787e670ac2b41caa05dbcf54adcc025c1c9cfecd51",
     "norma-team-rating-operation.json": "c00f3f5a876db9de5eb066b8361f75e6231e331cf350ed7f73005794924a2ce5",
-    "claret-roxy-team-rating-operation.json": "88b558cf3269cb7a65a74b0797ab11e18a7ff553fc1c988e7104128599ae3aa5",
+    "claret-roxy-team-rating-operation.json": "852432668875704d802b737b254c77f79c69178dea2e0cf03b27f105f608d614",
     "sharp-team-rating-operation.json": "e8c16c7d5d81fc78d2cb7f9bcff570eb18c624185dc866cd201013e84e126dc4",
     "potential-operation-747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba.json": "c37913a370d8aede64c278d850b93e9d95e387c304ea667fa4eb049361e02e93",
     "potential-operation-2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70.json": "e090694a6978889245a2096d37ffe0be5b6d2d3fa1415631a24afa382caeb593",

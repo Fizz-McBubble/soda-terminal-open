@@ -13,6 +13,7 @@ import {
   bangbooReferenceLevel,
 } from '../gameDataPacks/bangbooPlanningBaseline'
 import { EffectDescription } from '../components/EffectDescription'
+import { useI18n } from '../i18n'
 
 type BangbooOption = NonNullable<TeamLoadoutOverviewItem['bangbooSuggestions']>[number]
 
@@ -37,6 +38,7 @@ export function TeamBangbooSuggestions({
   onSelect?: (bangbooId: string) => void
   accountStarsById?: Readonly<Record<string, 1 | 2 | 3 | 4 | 5>>
 }) {
+  const { locale, t } = useI18n()
   const selectedFallback =
     selectedBangbooId && !options.some((option) => option.bangbooId === selectedBangbooId)
       ? (selectedOption ?? {
@@ -65,17 +67,19 @@ export function TeamBangbooSuggestions({
   }
   if (!visibleOptions.length) return null
   return (
-    <section className="f5v-box-team-bangboo-options" aria-label="可搭配邦布">
+    <section className="f5v-box-team-bangboo-options" aria-label={t('teams.bangboo.sectionAria')}>
       <div className="f5v-box-team-bangboo-header">
-        <h3>邦布推荐</h3>
+        <h3>{t('teams.bangboo.heading')}</h3>
       </div>
-      <ul className="f5v-box-team-bangboo-list" aria-label="邦布推荐">
+      <ul className="f5v-box-team-bangboo-list" aria-label={t('teams.bangboo.heading')}>
         {visibleOptions.map((option) => {
           const { bangbooId, defaultStars } = option
           const name =
-            bangbooId === selectedBangbooId && selectedBangbooLabel
-              ? selectedBangbooLabel
-              : playerFacingBangbooLabel(bangbooId)
+            locale === 'en'
+              ? playerFacingBangbooLabel(bangbooId)
+              : bangbooId === selectedBangbooId && selectedBangbooLabel
+                ? selectedBangbooLabel
+                : playerFacingBangbooLabel(bangbooId)
           const isSelected = bangbooId === selectedBangbooId
           const actualStars =
             isSelected && selectedBangbooStarLabel === '方案'
@@ -113,15 +117,17 @@ export function TeamBangbooSuggestions({
             ),
           ]
           const starText = actualStars
-            ? `${isSelected ? selectedBangbooStarLabel : '当前'}${actualStars}星`
+            ? isSelected && selectedBangbooStarLabel === '方案'
+              ? t('teams.bangboo.starPlan', { stars: actualStars })
+              : t('teams.bangboo.starCurrent', { stars: actualStars })
             : defaultStars
-              ? `推荐${defaultStars}星`
+              ? t('teams.bangboo.starRecommended', { stars: defaultStars })
               : null
           return (
             <li
               key={bangbooId}
               className={isSelected ? 'is-selected' : undefined}
-              aria-label={isSelected ? `${name}，已选中` : undefined}
+              aria-label={isSelected ? t('teams.bangboo.selectedAria', { name }) : undefined}
               title={display.fullReason || undefined}
               data-current-selection={isSelected ? 'true' : undefined}
             >
@@ -129,7 +135,7 @@ export function TeamBangbooSuggestions({
                 <button
                   className="f5v-box-team-bangboo-select"
                   type="button"
-                  aria-label={`选择${name}`}
+                  aria-label={t('teams.bangboo.selectAria', { name })}
                   aria-pressed={isSelected}
                   data-bangboo-id={bangbooId}
                   onClick={() => onSelect(bangbooId)}
@@ -165,7 +171,11 @@ export function TeamBangbooSuggestions({
                       display.statusBadge === '未激活' ? 'inactive' : 'unknown'
                     }`}
                   >
-                    {display.statusBadge}
+                    {locale === 'en' && display.statusBadge === '未激活'
+                      ? 'Inactive'
+                      : locale === 'en'
+                        ? 'Unverified'
+                        : display.statusBadge}
                   </span>
                 ) : null}
               </div>
@@ -174,19 +184,22 @@ export function TeamBangbooSuggestions({
               ) : null}
               {display.fullReason || details?.sourceUrl ? (
                 <ExplanationPopover
-                  label="适配说明"
-                  title={`${name} 适配说明`}
+                  label={t('teams.bangboo.fitInfoLabel')}
+                  title={t('teams.bangboo.fitInfoTitle', { name })}
                   className="f5v-box-team-bangboo-explanation"
                   variant="button"
                 >
-                  <p>推荐依据 · {evidence}。</p>
+                  <p>{t('teams.bangboo.basisLine', { evidence })}</p>
                   {comparison.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                   {baseSkillLevel !== null ? (
                     <p>
-                      比较基准 · Lv.{bangbooReferenceLevel} · {explanationStars}星 · 主动与连携 Lv.
-                      {baseSkillLevel}
+                      {t('teams.bangboo.benchmarkLine', {
+                        level: bangbooReferenceLevel,
+                        stars: explanationStars,
+                        skillLevel: baseSkillLevel,
+                      })}
                     </p>
                   ) : null}
                   {display.fullReason ? (
@@ -204,8 +217,11 @@ export function TeamBangbooSuggestions({
                       </p>
                       {matchingMembers.length ? (
                         <p>
-                          符合条件的队伍成员：
-                          {matchingMembers.map(playerFacingAgentLabel).join('、')}。
+                          {t('teams.bangboo.matchingMembers', {
+                            members: matchingMembers
+                              .map(playerFacingAgentLabel)
+                              .join(locale === 'en' ? ', ' : '、'),
+                          })}
                         </p>
                       ) : null}
                       {details.additionalAbility ? (

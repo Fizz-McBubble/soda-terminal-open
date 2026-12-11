@@ -64,6 +64,10 @@
   padding: 48px 0 0 48px;
 }
 
+html[lang='en'] .f5v-shell .focus-copy {
+  width: 42%;
+}
+
 .f5v-shell .home-next-action__context {
   display: inline-flex;
   align-items: center;
@@ -118,6 +122,10 @@
   color: var(--f5-muted);
   font-size: 1rem;
   line-height: 1.68;
+}
+
+html[lang='en'] .f5v-shell .home-focus__lead {
+  max-width: 23rem;
 }
 
 .f5v-shell .home-focus__actions {

@@ -1,7 +1,7 @@
 import { VisualEntityImage } from '../../VisualEntityImage'
-import { getAgentSpecialtyLabel } from '../../../application/publicRosterNames'
 import { preloadVisualEntityImage } from '../../../assets/visualEntityImageSource'
 import { assetAttributeIcons } from '../../../application/publicAssetIdentityLabels'
+import { useEntityLocalization, useI18n } from '../../../i18n'
 import type { CatalogItem, CatalogKind, DiscItem } from './types'
 
 function OfficialIcon({ id, name }: { id: string; name: string }) {
@@ -15,6 +15,16 @@ function OfficialIcon({ id, name }: { id: string; name: string }) {
       compactFallback
     />
   )
+}
+
+const specialtyIcons: Record<string, string> = {
+  armorer: 'specialty-armorer',
+  anomaly: 'specialty-anomaly',
+  damage: 'specialty-attack',
+  defense: 'specialty-defense',
+  rupture: 'specialty-rupture',
+  stun: 'specialty-stun',
+  support: 'specialty-support',
 }
 
 export function CatalogCard({
@@ -34,6 +44,9 @@ export function CatalogCard({
   onFocus?: () => void
   onSelect: () => void | Promise<void>
 }) {
+  const { locale, t } = useI18n()
+  const { entityName, attributeLabel, specialtyLabel } = useEntityLocalization()
+  const displayName = entityName(item.entityType, item.stableId, item.playerName)
   const preloadDetailAvatar = () => {
     if (kind !== 'agents') return
     void preloadVisualEntityImage({
@@ -44,25 +57,28 @@ export function CatalogCard({
     })
   }
   const attribute = item.attribute ? assetAttributeIcons[item.attribute] : undefined
-  const specialtyIcons: Record<string, string> = {
-    armorer: 'specialty-armorer',
-    anomaly: 'specialty-anomaly',
-    damage: 'specialty-attack',
-    defense: 'specialty-defense',
-    rupture: 'specialty-rupture',
-    stun: 'specialty-stun',
-    support: 'specialty-support',
-  }
+  const resolvedAttributeLabel = item.attribute
+    ? locale === 'en'
+      ? attributeLabel(item.attribute)
+      : (attribute?.label ?? attributeLabel(item.attribute))
+    : null
+  const resolvedSpecialtyLabel = item.specialty ? specialtyLabel(item.specialty) : null
+  const separator = locale === 'en' ? ', ' : '，'
   const accessibleName = [
-    item.playerName,
+    displayName,
     facts,
-    kind === 'agents' && attribute ? `${attribute.label}属性` : null,
-    (kind === 'agents' || kind === 'wengines') && item.specialty && specialtyIcons[item.specialty]
-      ? `${getAgentSpecialtyLabel(item.specialty)}特性`
+    kind === 'agents' && resolvedAttributeLabel
+      ? t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })
+      : null,
+    (kind === 'agents' || kind === 'wengines') &&
+    item.specialty &&
+    specialtyIcons[item.specialty] &&
+    resolvedSpecialtyLabel
+      ? t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })
       : null,
   ]
     .filter(Boolean)
-    .join('，')
+    .join(separator)
   return (
     <button
       className={`object-card${kind === 'agents' ? ' agent' : kind === 'wengines' ? ' wengine' : kind === 'bangboos' ? ' bangboo' : ''}`}
@@ -72,7 +88,7 @@ export function CatalogCard({
       aria-selected={selected}
       aria-label={accessibleName}
       tabIndex={tabIndex}
-      title={facts ? `${item.playerName} · ${facts}` : item.playerName}
+      title={facts ? `${displayName} · ${facts}` : displayName}
       onPointerEnter={preloadDetailAvatar}
       onFocus={() => {
         preloadDetailAvatar()
@@ -93,44 +109,50 @@ export function CatalogCard({
               : 'bangboo.catalog-card'
         }
         consumer="assets.catalog"
-        name={item.playerName}
+        name={displayName}
         className="object-image"
         compactFallback
       />
       {item.rarity ? <span className="badge left">{item.rarity}</span> : null}
       <span className="card-name" style={facts ? undefined : { bottom: 5 }}>
-        {item.playerName}
+        {displayName}
       </span>
       {facts ? <span className="card-state">{facts}</span> : null}
       {kind === 'agents' && (item.attribute || item.specialty) && (
-        <span className="icon-stack" aria-label="属性与特性">
-          {attribute?.id ? (
-            <OfficialIcon id={attribute.id} name={`${attribute.label}属性`} />
-          ) : attribute ? (
+        <span className="icon-stack" aria-label={t('assets.card.attributeAndSpecialtyAria')}>
+          {attribute?.id && resolvedAttributeLabel ? (
+            <OfficialIcon
+              id={attribute.id}
+              name={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
+            />
+          ) : resolvedAttributeLabel ? (
             <span
               className="official-icon"
-              aria-label={`${attribute.label}属性`}
+              aria-label={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
               style={{ fontSize: 10, width: 24, lineHeight: '18px', textAlign: 'center' }}
             >
-              {attribute.label}
+              {resolvedAttributeLabel}
             </span>
           ) : null}
-          {item.specialty && specialtyIcons[item.specialty] && (
+          {item.specialty && specialtyIcons[item.specialty] && resolvedSpecialtyLabel && (
             <OfficialIcon
               id={specialtyIcons[item.specialty]}
-              name={`${getAgentSpecialtyLabel(item.specialty)}特性`}
+              name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
             />
           )}
         </span>
       )}
-      {kind === 'wengines' && item.specialty && specialtyIcons[item.specialty] && (
-        <span className="icon-stack single" aria-label="适用特性">
-          <OfficialIcon
-            id={specialtyIcons[item.specialty]}
-            name={`${getAgentSpecialtyLabel(item.specialty)}特性`}
-          />
-        </span>
-      )}
+      {kind === 'wengines' &&
+        item.specialty &&
+        specialtyIcons[item.specialty] &&
+        resolvedSpecialtyLabel && (
+          <span className="icon-stack single" aria-label={t('assets.card.applicableSpecialtyAria')}>
+            <OfficialIcon
+              id={specialtyIcons[item.specialty]}
+              name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
+            />
+          </span>
+        )}
     </button>
   )
 }
@@ -174,12 +196,29 @@ export function DiscCard({
   onFocus?: () => void
   onSelect: () => void
 }) {
+  const { locale, t } = useI18n()
+  const { agentName, driveDiscSetName } = useEntityLocalization()
+  const setDisplayName = driveDiscSetName(item.set.stableId, item.set.playerName)
   const equipped = item.protections.includes('equipped')
   const planned = item.protections.includes('planned')
   const protectionLabels = [
-    ...(item.equippedAgent ? [`当前装备：${item.equippedAgent.name}`] : equipped ? ['装备中'] : []),
-    ...(planned ? ['已保存方案'] : []),
+    ...(item.equippedAgent
+      ? [
+          locale === 'en'
+            ? `Equipped by ${agentName(item.equippedAgent.id, item.equippedAgent.name)}`
+            : `当前装备：${item.equippedAgent.name}`,
+        ]
+      : equipped
+        ? [t('assets.card.protection.equipped')]
+        : []),
+    ...(planned ? [t('assets.card.protection.planned')] : []),
   ]
+  const rarityLabel = item.rarity
+    ? t('assets.card.rarityRank', { rarity: item.rarity })
+    : t('assets.card.rarityUnconfirmed')
+  const slotFull = t('assets.card.slotFull', { slot: item.slot })
+  const levelText = t('assets.card.levelLabel', { level: item.level })
+  const separator = locale === 'en' ? ', ' : '，'
   return (
     <button
       className={`object-card disc${bulk ? ' is-bulk' : ''}`}
@@ -188,8 +227,10 @@ export function DiscCard({
       aria-selected={bulk ? undefined : selected}
       aria-checked={bulk ? checked : undefined}
       tabIndex={tabIndex}
-      aria-label={`${item.set.playerName}，${item.rarity ? `${item.rarity}级` : '品质未确认'}，${item.slot}号位，强化${item.level}${protectionLabels.length ? `，${protectionLabels.join('，')}` : ''}`}
-      title={`${item.set.playerName} · ${item.rarity ? `${item.rarity}级` : '品质未确认'} · ${item.slot}号位 · 强化${item.level}`}
+      aria-label={[setDisplayName, rarityLabel, slotFull, levelText, ...protectionLabels].join(
+        separator,
+      )}
+      title={`${setDisplayName} · ${rarityLabel} · ${slotFull} · ${levelText}`}
       onFocus={onFocus}
       onClick={onSelect}
     >
@@ -201,17 +242,19 @@ export function DiscCard({
       <VisualEntityImage
         entityType="drive_disc_set"
         entityId={item.set.stableId}
-        name={item.set.playerName}
+        name={setDisplayName}
         className="object-image"
         slotId="drive-disc-set.icon"
         consumer="assets.catalog"
       />
 
       <span className="disc-fact disc-rarity" aria-hidden="true">
-        {item.rarity ? `${item.rarity}级` : '未知'}
+        {item.rarity
+          ? t('assets.card.rarityRank', { rarity: item.rarity })
+          : t('assets.card.rarityUnknown')}
       </span>
       <span className="disc-fact disc-slot" aria-hidden="true">
-        {item.slot}号
+        {t('assets.card.slotShort', { slot: item.slot })}
       </span>
       <span className="disc-fact disc-level" aria-hidden="true">
         +{item.level}

@@ -18,6 +18,12 @@
   overflow-anchor: none;
   contain: layout;
 }
+html[lang='en'] .f5v-shell .scanner-workbench__method,
+html[lang='en'] .f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
+  grid-template-rows: minmax(34px, auto) auto auto minmax(0, 1fr);
+  height: auto;
+  min-height: 460px;
+}
 .f5v-shell .scanner-workbench__method .scanner-diagnostic-entry--inline {
   position: absolute;
   right: 22px;

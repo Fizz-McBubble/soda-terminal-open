@@ -5,6 +5,7 @@ import severian from './skillInvestmentMaterials33.severian.json'
 import robin from '../gameDataPacks/data/skill-investment-materials.3.4.robin.json'
 import sunbringer from '../gameDataPacks/data/skill-investment-materials.3.4.sunbringer.json'
 import { currentAgentEventContracts } from './currentAgentMechanicContracts'
+import { resolveSkillInvestmentMaterialBudget } from './skillInvestmentMaterialBudget'
 import {
   resolveSkillInvestmentMaterials,
   skillInvestmentMaterialsIdentity,
@@ -154,4 +155,41 @@ describe('exact current-agent paid skill materials', () => {
         .status,
     ).toBe('unknown')
   })
+})
+it('totals the actual paid levels and keeps missing inputs distinct from zero cost', () => {
+  const core = {
+    agentId: 'agent-sunbringer',
+    skill: 'core',
+    currentLevel: 5,
+    targetLevel: 7,
+    effectiveLevelBonus: null,
+  } as const
+  const budget = resolveSkillInvestmentMaterialBudget(core)
+  expect(budget).toMatchObject({ status: 'supported' })
+  if (budget.status !== 'supported') return
+  expect(Object.fromEntries(budget.materials.map((item) => [item.itemId, item.quantity]))).toEqual({
+    '10': 300000,
+    '110012': 7,
+    '110517': 45,
+  })
+  expect(resolveSkillInvestmentMaterialBudget({ ...core, currentLevel: 7 })).toEqual({
+    status: 'achieved',
+  })
+  expect(resolveSkillInvestmentMaterialBudget({ ...core, currentLevel: null })).toEqual({
+    status: 'unknown',
+    reason: 'current',
+  })
+  const regular = { ...core, skill: 'special', currentLevel: 14, targetLevel: 16 } as const
+  expect(resolveSkillInvestmentMaterialBudget(regular)).toEqual({
+    status: 'unknown',
+    reason: 'mindscape',
+  })
+  expect(resolveSkillInvestmentMaterialBudget({ ...regular, effectiveLevelBonus: 4 })).toEqual(
+    resolveSkillInvestmentMaterialBudget({
+      ...regular,
+      currentLevel: 10,
+      targetLevel: 12,
+      effectiveLevelBonus: 0,
+    }),
+  )
 })

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useI18n } from '../../../i18n'
 import {
   getAgentCatalogCore,
   getAgentCatalogMindscapes,
@@ -19,18 +20,36 @@ export function AgentSkillReference({
   progress?: AgentReferenceProgress
   overview?: () => ReactNode
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [slot, setSlot] = useState('basic')
   const [viewLevels, setViewLevels] = useState<Record<string, number>>({})
   const [viewPotential, setViewPotential] = useState<number | null>(null)
   const potentialEffects = getAgentCatalogPotential(stableId)
   const mindscapes = getAgentCatalogMindscapes(stableId)
   const isSkill = !['mindscape', 'potential', 'overview'].includes(slot)
+  const skillSlotEnLabel: Record<string, string> = {
+    basic: 'Basic Attack',
+    dodge: 'Dodge',
+    assist: 'Assist',
+    special: 'Special Attack',
+    chain: 'Chain Attack',
+  }
   const skillOptions = [
-    ...getAgentCatalogSkillOptions(stableId),
-    { value: 'core', label: '核心技与额外能力' },
-    ...(mindscapes.length ? [{ value: 'mindscape', label: '影画效果' }] : []),
-    ...(potentialEffects.length ? [{ value: 'potential', label: '潜能效果' }] : []),
-    ...(overview ? [{ value: 'overview', label: '身份与基础属性' }] : []),
+    ...getAgentCatalogSkillOptions(stableId).map((opt) => ({
+      value: opt.value,
+      label: isEn ? (skillSlotEnLabel[opt.value] ?? opt.label) : opt.label,
+    })),
+    { value: 'core', label: isEn ? 'Core Skill & Additional Ability' : '核心技与额外能力' },
+    ...(mindscapes.length
+      ? [{ value: 'mindscape', label: isEn ? 'Mindscape Cinema' : '影画效果' }]
+      : []),
+    ...(potentialEffects.length
+      ? [{ value: 'potential', label: isEn ? 'Potential' : '潜能效果' }]
+      : []),
+    ...(overview
+      ? [{ value: 'overview', label: isEn ? 'Profile & Base Stats' : '身份与基础属性' }]
+      : []),
   ]
   const maximum =
     slot === 'mindscape'
@@ -59,13 +78,16 @@ export function AgentSkillReference({
             ? getAgentCatalogCore(stableId, level, potential)
             : (getAgentCatalogSkills(stableId, level, potential, slot)[0]?.effects ?? [])
   return (
-    <section className="editor-section agent-reference__skills" aria-label="代理人资料">
-      <h3>资料详情</h3>
+    <section
+      className="editor-section agent-reference__skills"
+      aria-label={isEn ? 'Agent Reference' : '代理人资料'}
+    >
+      <h3>{isEn ? 'Details' : '资料详情'}</h3>
       <div className="catalog-detail-reader__selectors">
         <label className="field">
-          <span>资料内容</span>
+          <span>{isEn ? 'Section' : '资料内容'}</span>
           <SelectMenu
-            label="查看代理人资料"
+            label={isEn ? 'Select Agent section' : '查看代理人资料'}
             value={slot}
             options={skillOptions}
             onChange={setSlot}
@@ -73,21 +95,29 @@ export function AgentSkillReference({
         </label>
         {slot !== 'overview' && (
           <label className="field">
-            <span>{isSkill ? '查看等级' : '查看阶段'}</span>
+            <span>{isSkill ? (isEn ? 'Level' : '查看等级') : isEn ? 'Tier' : '查看阶段'}</span>
             <SelectMenu
               label={
                 slot === 'mindscape'
-                  ? '查看影画阶段'
+                  ? isEn
+                    ? 'View Mindscape tier'
+                    : '查看影画阶段'
                   : slot === 'potential'
-                    ? '查看潜能阶段'
-                    : '查看代理人技能等级'
+                    ? isEn
+                      ? 'View Potential tier'
+                      : '查看潜能阶段'
+                    : isEn
+                      ? 'View Agent skill level'
+                      : '查看代理人技能等级'
               }
               value={String(level)}
               options={Array.from({ length: maximum }, (_, index) => ({
                 value: String(index + 1),
                 label: isSkill
                   ? `Lv.${index + 1}`
-                  : `${slot === 'mindscape' ? '影画' : '潜能'} ${index + 1}`,
+                  : isEn
+                    ? `${slot === 'mindscape' ? 'M' : 'P'}${index + 1}`
+                    : `${slot === 'mindscape' ? '影画' : '潜能'} ${index + 1}`,
               }))}
               onChange={(value) => setViewLevels({ ...viewLevels, [slot]: Number(value) })}
             />
@@ -95,13 +125,13 @@ export function AgentSkillReference({
         )}
         {isSkill && potentialEffects.length > 0 && (
           <label className="field">
-            <span>查看潜能</span>
+            <span>{isEn ? 'Potential' : '查看潜能'}</span>
             <SelectMenu
-              label="查看代理人潜能等级"
+              label={isEn ? 'View Agent potential level' : '查看代理人潜能等级'}
               value={String(potential)}
               options={Array.from({ length: 7 }, (_, index) => ({
                 value: String(index),
-                label: `潜能 ${index}`,
+                label: isEn ? `P${index}` : `潜能 ${index}`,
               }))}
               onChange={(value) => setViewPotential(Number(value))}
             />
@@ -115,7 +145,11 @@ export function AgentSkillReference({
           <div className="agent-reference__effects" data-skill-slot={slot} data-skill-level={level}>
             <CatalogEffects effects={effects} />
             {slot === 'core' && (
-              <p className="catalog-detail-reader__note">核心强化属性为所选等级的累计值。</p>
+              <p className="catalog-detail-reader__note">
+                {isEn
+                  ? 'Core Enhancement stats reflect cumulative totals at the selected level.'
+                  : '核心强化属性为所选等级的累计值。'}
+              </p>
             )}
           </div>
         </>

@@ -2,6 +2,7 @@ import { WarehouseActionDrawer } from './WarehouseActionDrawer'
 import { statusText, warehouseActionStrengthLabel } from './warehouseDiscPresentation'
 import type { displayWarehouseActionProjection } from '../application/warehouseActionContract'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
+import { useI18n } from '../i18n'
 
 type ProjectionActionItem = NonNullable<
   ReturnType<typeof displayWarehouseActionProjection>
@@ -50,6 +51,7 @@ export function WarehouseActionDrawerSection({
   alternativeRecommendations: Map<string, { label: string; prioritize: boolean }>
   onReanalyze: () => void
 }) {
+  const { t } = useI18n()
   if (detailItem && detailDisc) {
     return (
       <WarehouseActionDrawer
@@ -89,16 +91,16 @@ export function WarehouseActionDrawerSection({
     <aside className="warehouse-action-drawer warehouse-action-drawer--empty">
       {comparisonId ? (
         <>
-          <p role="status">替代盘记录或分析结果已不可用，请更新仓库后重新分析。</p>
+          <p role="status">{t('warehouse.drawer.unavailableComparison')}</p>
           <button className="button button--quiet" type="button" onClick={onReturnToOriginal}>
-            返回原盘
+            {t('warehouse.drawer.returnOriginal')}
           </button>
           <button className="button button--primary" type="button" onClick={onReanalyze}>
-            重新分析
+            {t('warehouse.header.reanalyze')}
           </button>
         </>
       ) : (
-        '当前筛选下没有可查看的驱动盘。'
+        t('warehouse.pending.empty')
       )}
     </aside>
   )

@@ -9,6 +9,8 @@ import {
 import { resolvePlanningDiscReferences } from './planningDiscReferences'
 import { validateTeamPortfolioPlanningDraft } from './teamPortfolioPlanning'
 import { getScopedId } from './types'
+import { getAppLocale } from '../i18n/locale'
+import { backupFieldLabel, backupValidationMessage } from './backupValidationMessage'
 
 export function duplicateIds(items: Array<{ scopedId: string }>) {
   const seen = new Set<string>()
@@ -36,30 +38,44 @@ export function getCounts(data: AccountBackup['data']): AccountBackup['counts'] 
 export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
   const parsed = accountBackupSchema.safeParse(input)
   if (!parsed.success) {
+    const message = backupValidationMessage(parsed.error.issues[0])
     return {
       success: false,
-      errors: [parsed.error.issues[0]?.message ?? '账号备份损坏或版本过新。'],
+      errors: [message],
+      playerValidationMessage: message,
       conflicts: [],
       risks: [],
     }
   }
   const backup = parsed.data
   const errors: string[] = []
+  let playerValidationMessage: string | undefined
+  function addPlayerValidationMessage(message: string) {
+    if (!errors.length) playerValidationMessage = message
+    errors.push(message)
+  }
+  const english = getAppLocale() === 'en'
   const accountId = backup.account.id
   const collections = [
-    ['驱动盘', backup.data.driveDiscs],
-    ['鉴定历史', backup.data.discEvaluations],
-    ['扫描批次', backup.data.scanBatches],
-    ['扫描条目', backup.data.scanItems],
-    ['配装结果', backup.data.optimizationResults],
-    ['偏好', backup.data.preferences],
-    ['已保存方案', backup.data.planningDrafts],
+    ['driveDiscs', backup.data.driveDiscs],
+    ['discEvaluations', backup.data.discEvaluations],
+    ['scanBatches', backup.data.scanBatches],
+    ['scanItems', backup.data.scanItems],
+    ['optimizationResults', backup.data.optimizationResults],
+    ['preferences', backup.data.preferences],
+    ['planningDrafts', backup.data.planningDrafts],
   ] as const
-  for (const [label, items] of collections) {
+  for (const [key, items] of collections) {
+    const label = backupFieldLabel(key, false)
     const duplicates = duplicateIds(items)
     if (duplicates.length) errors.push(`${label}包含重复记录，无法安全恢复。`)
-    const crossAccount = items.find((item) => item.accountId !== accountId)
-    if (crossAccount) errors.push(`${label}包含不属于该玩家账户的数据。`)
+    const crossAccountIndex = items.findIndex((item) => item.accountId !== accountId)
+    if (crossAccountIndex >= 0)
+      addPlayerValidationMessage(
+        english
+          ? `${backupFieldLabel(key, true)} #${crossAccountIndex + 1} belongs to a different account from this backup.`
+          : `${label}第 ${crossAccountIndex + 1} 项的账户归属与备份账户不一致。`,
+      )
     const logicalIds = items.map((item) => ('id' in item ? item.id : item.key))
     if (new Set(logicalIds).size !== logicalIds.length)
       errors.push(`${label}包含重复身份，无法安全恢复。`)
@@ -104,13 +120,21 @@ export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
     const validation = validateTeamPortfolioPlanningDraft(draft)
     if (!validation.valid) errors.push(`一份多队已保存方案无效：${validation.errors.join('；')}`)
   }
-  if (JSON.stringify(getCounts(backup.data)) !== JSON.stringify(backup.counts)) {
-    errors.push('账号备份声明数量与实际内容不一致。')
+  const actualCounts = getCounts(backup.data)
+  for (const [key, actual] of Object.entries(actualCounts)) {
+    const declared = backup.counts[key as keyof AccountBackup['counts']]
+    if (declared !== actual)
+      addPlayerValidationMessage(
+        english
+          ? `Declared counts / ${backupFieldLabel(key, true)} does not match the backup contents (declared ${declared}, found ${actual}).`
+          : `备份声明数量 / ${backupFieldLabel(key, false)}与实际内容不一致（声明 ${declared} 项，实际 ${actual} 项）。`,
+      )
   }
   return {
     success: errors.length === 0,
     backup: errors.length === 0 ? backup : undefined,
     errors,
+    playerValidationMessage,
     conflicts: [],
     risks: ['恢复会替换目标账号的作用域数据，但不会影响其他账号、旧单账号表或游戏数据包。'],
   }

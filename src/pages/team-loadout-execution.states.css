@@ -1,25 +1,11 @@
-.team-execution__member-slot > button[role='tab'].is-selected {
-  color: var(--soda-text);
-  background-color: color-mix(in srgb, var(--soda-accent) 7%, var(--soda-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soda-accent) 60%, var(--soda-line));
+.team-execution__member-slot > button[role='tab'][aria-selected='true'] {
+  box-shadow: inset 0 0 0 1px var(--soda-accent);
 }
 
-.team-execution__member-slot > button[role='tab']:not(.is-selected):is(:hover, :focus-visible) {
+.team-execution__member-slot
+  > button[role='tab']:not([aria-selected='true']):is(:hover, :focus-visible) {
   background-color: var(--soda-surface-raised);
   color: var(--soda-text);
-}
-
-.team-execution__member-slot > button[role='tab'].is-selected .team-execution__member-name {
-  color: var(--soda-accent-ink);
-}
-
-.team-execution__member-portrait {
-  transition: transform var(--soda-motion-fast) var(--soda-ease-out);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .team-execution__member-slot > button[aria-selected='true'] .team-execution__member-portrait {
-    transform: scale(1.06);
-  }
 }
 
 .team-execution__top-rail {

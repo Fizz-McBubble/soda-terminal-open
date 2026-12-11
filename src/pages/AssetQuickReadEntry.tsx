@@ -9,6 +9,7 @@ import {
   AssetQuickReadScope,
 } from './AssetQuickReadIntroduction'
 import { AssetCaptureRiskDetails } from './AssetCaptureMethodsNotice'
+import { getAppLocale } from '../i18n'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
@@ -292,15 +293,23 @@ export function AssetQuickReadEntry({
                   ? completionMessage?.split('。', 1)[0] || stateCopy.completed
                   : state === 'idle'
                     ? capability === 'ready'
-                      ? '资产快读已连接'
-                      : '资产快读未连接'
+                      ? getAppLocale() === 'en'
+                        ? 'Quick Read Connected'
+                        : '资产快读已连接'
+                      : getAppLocale() === 'en'
+                        ? 'Quick Read Disconnected'
+                        : '资产快读未连接'
                     : stateCopy[state])
   const status = (
     <>
       <div className="asset-quick-read__status" role="status" aria-live="polite" aria-atomic="true">
         {renderParts ? (
           <strong className="asset-quick-read__tool-status">
-            {showInstallerStatus ? '资产快读安装包' : compactStatus}
+            {showInstallerStatus
+              ? getAppLocale() === 'en'
+                ? 'Quick Read Installer'
+                : '资产快读安装包'
+              : compactStatus}
             {showInstallerStatus && (
               <span className="asset-quick-read__status-hint">{installerStatus.text}</span>
             )}
@@ -312,8 +321,12 @@ export function AssetQuickReadEntry({
               !actionError && (
                 <span className="asset-quick-read__status-hint">
                   {downloadAvailable
-                    ? '首次使用先安装，再连接。'
-                    : '已安装可连接；安装包暂不可下载。'}
+                    ? getAppLocale() === 'en'
+                      ? 'Install first, then connect. (Global players can also drop ZOD JSON above.)'
+                      : '首次使用先安装，再连接。'
+                    : getAppLocale() === 'en'
+                      ? 'Connect if installed; installer download unavailable.'
+                      : '已安装可连接；安装包暂不可下载。'}
                 </span>
               )}
           </strong>
@@ -373,10 +386,16 @@ export function AssetQuickReadEntry({
         }}
       >
         {pendingAction === 'connect'
-          ? '正在连接资产快读'
+          ? getAppLocale() === 'en'
+            ? 'Connecting…'
+            : '正在连接资产快读'
           : capability === 'ready'
-            ? '重新连接资产快读'
-            : '连接资产快读'}
+            ? getAppLocale() === 'en'
+              ? 'Reconnect Tool'
+              : '重新连接资产快读'
+            : getAppLocale() === 'en'
+              ? 'Connect Tool'
+              : '连接资产快读'}
       </button>
     </>
   )
@@ -388,13 +407,13 @@ export function AssetQuickReadEntry({
             {!renderParts && (
               <h3>
                 <Plug aria-hidden="true" size={20} />
-                连接资产快读
+                {getAppLocale() === 'en' ? 'Connect Asset Quick Read' : '连接资产快读'}
               </h3>
             )}
             <div className="asset-quick-read__directory-row">
               <label className="asset-quick-read__directory" htmlFor={directoryId}>
                 <Folder aria-hidden="true" size={17} />
-                游戏安装目录
+                {getAppLocale() === 'en' ? 'Game Install Directory' : '游戏安装目录'}
               </label>
               <AssetQuickReadDirectoryGuide />
             </div>
@@ -405,7 +424,11 @@ export function AssetQuickReadEntry({
               readOnly={!onDirectoryChange}
               disabled={preparationBlocked}
               maxLength={2048}
-              placeholder="粘贴从启动器找到的游戏目录路径"
+              placeholder={
+                getAppLocale() === 'en'
+                  ? 'Paste your ZenlessZoneZero Game folder path'
+                  : '粘贴从启动器找到的游戏目录路径'
+              }
               onChange={(event) => onDirectoryChange?.(event.target.value)}
             />
             {!renderParts && (
@@ -882,10 +905,18 @@ export function AssetQuickReadEntry({
                   ) : liveReadAvailable ? (
                     <>
                       <div className="asset-quick-read__game-preparation">
-                        <h4>准备游戏</h4>
+                        <h4>{getAppLocale() === 'en' ? 'Prepare the Game' : '准备游戏'}</h4>
                         <ul>
-                          <li>完成游戏更新及首次着色器编译，然后完全退出客户端。</li>
-                          <li>点击读取，等页面显示“已就绪”后再启动游戏并登录。</li>
+                          <li>
+                            {getAppLocale() === 'en'
+                              ? 'Finish game updates and shader compilation, then exit the game client completely.'
+                              : '完成游戏更新及首次着色器编译，然后完全退出客户端。'}
+                          </li>
+                          <li>
+                            {getAppLocale() === 'en'
+                              ? 'Start capture and wait for "Ready" before launching and logging into the game.'
+                              : '点击读取，等页面显示“已就绪”后再启动游戏并登录。'}
+                          </li>
                         </ul>
                       </div>
                       {preparationTools}

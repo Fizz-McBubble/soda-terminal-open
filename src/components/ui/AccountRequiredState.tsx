@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
+import { useI18n } from '../../i18n'
 import { WorkbenchEmptyState } from '../AppEntryState'
 
-export function AccountRequiredState({ title }: { title: string }) {
+export function AccountRequiredState({ title }: { title?: string }) {
+  const { t } = useI18n()
   return (
     <WorkbenchEmptyState
-      title={title}
-      description="从扫描页创建或选择账户，再完成扫描、检查和确认导入。"
+      title={title ?? t('accountRequired.title')}
+      description={t('accountRequired.description')}
       action={
         <Link className="button button--primary" to="/system/scanner">
-          前往扫描与导入
+          {t('accountRequired.action')}
         </Link>
       }
     />
