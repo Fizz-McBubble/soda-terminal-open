@@ -1,3 +1,9 @@
+import {
+  ScannerImportRecoveryError,
+  scannerImportRecoveryIssueMessage,
+  type ScannerImportRecoveryIssue,
+} from './scannerImportRecoveryIssue'
+
 import type {
   AccountDriveDisc,
   AccountRosterRecord,
@@ -46,6 +52,7 @@ export type ScannerImportRecoverySummary = {
   createdAt: string
   canRestore: boolean
   unavailableReason?: string
+  issue?: ScannerImportRecoveryIssue
 }
 
 function sortedDiscs(discs: AccountDriveDisc[]) {
@@ -137,7 +144,8 @@ export async function readScannerImportFacts(
 async function assertScannerImportScope(accountId: string, db: SodaDatabase) {
   accountIdSchema.parse(accountId)
   const account = await db.accounts.get(accountId)
-  if (!account || account.status !== 'active') throw new Error('扫描恢复目标账户已不存在或已归档。')
+  if (!account || account.status !== 'active')
+    throw new ScannerImportRecoveryError({ code: 'accountUnavailable' })
   await assertActiveAccountScope(accountId, db)
 }
 
@@ -207,15 +215,15 @@ async function scannerImportRecoveryUnavailableReason(
   accountId: string,
   recovery: ScannerImportRecovery,
   db: SodaDatabase,
-) {
-  if (recovery.restoredAt) return '这次扫描导入已恢复，恢复副本继续保留。'
+): Promise<ScannerImportRecoveryIssue | undefined> {
+  if (recovery.restoredAt) return { code: 'alreadyRestored' }
 
   const current = await readScannerImportFacts(accountId, db)
   const currentHash = scannerImportFactsHash(current)
   if (currentHash !== recovery.afterHash)
     return currentHash === recovery.beforeHash
-      ? '当前仓库已处于这次扫描导入前的状态，导入完成证明无法继续撤销。'
-      : '扫描导入后账户已有其他修改，恢复副本保留，不能直接覆盖。'
+      ? { code: 'alreadyAtPreviousInventory' }
+      : { code: 'assetsChanged' }
 
   const [batch, items] = await Promise.all([
     db.accountScanImportBatches
@@ -238,7 +246,7 @@ async function scannerImportRecoveryUnavailableReason(
         .sort()
         .at(-1) ?? '')
   )
-    return '该扫描批次的导入记录已变化，恢复副本保留，不能直接撤销。'
+    return { code: 'importHistoryChanged' }
 
   const previousById = new Map(recovery.before.discs.map((disc) => [disc.id, disc]))
   const affectedIds = new Set(
@@ -254,20 +262,18 @@ async function scannerImportRecoveryUnavailableReason(
   const equippedIds = new Set(
     current.roster?.roster.agents.flatMap((agent) => agent.equippedDiscIds ?? []) ?? [],
   )
-  if ([...affectedIds].some((id) => equippedIds.has(id)))
-    return '本次扫描导入的驱动盘已被代理人装备。请先调整当前装备，再尝试恢复；当前资产和恢复副本均保留。'
+  if ([...affectedIds].some((id) => equippedIds.has(id))) return { code: 'equippedDisc' }
 
   const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
   const affectedDrafts = drafts.filter((draft) =>
     resolvePlanningDiscReferences(draft).referenceIds.some((id) => affectedIds.has(id)),
   )
   if (affectedDrafts.length === 0) return
-  const names = affectedDrafts
-    .slice(0, 3)
-    .map((draft) => `“${draft.name.trim() || '未命名规划'}”`)
-    .join('、')
-  const remaining = affectedDrafts.length > 3 ? `等 ${affectedDrafts.length} 个规划` : ''
-  return `规划${names}${remaining}引用了本次恢复将移除或回滚属性的驱动盘。请先调整这些规划的用盘，再尝试恢复；当前资产、规划和恢复副本均保留。`
+  return {
+    code: 'planReferences',
+    names: affectedDrafts.slice(0, 3).map((draft) => draft.name.trim()),
+    total: affectedDrafts.length,
+  }
 }
 
 /** Discovery and validation are read-only; only restoreScannerImport may write. */
@@ -304,16 +310,12 @@ export function readLatestScannerImportRecovery(
         )[0]
       if (!saved) return null
       const recovery = saved.value as ScannerImportRecovery
-      const unavailableReason = await scannerImportRecoveryUnavailableReason(
-        accountId,
-        recovery,
-        db,
-      )
+      const issue = await scannerImportRecoveryUnavailableReason(accountId, recovery, db)
       return {
         recoveryKey: saved.key,
         createdAt: recovery.createdAt,
-        canRestore: unavailableReason === undefined,
-        ...(unavailableReason ? { unavailableReason } : {}),
+        canRestore: issue === undefined,
+        ...(issue ? { issue, unavailableReason: scannerImportRecoveryIssueMessage(issue) } : {}),
       }
     },
   )
@@ -325,9 +327,10 @@ export function restoreScannerImport(
   confirmation: 'undo_scanner_import',
   db: SodaDatabase = database,
 ): Promise<{ accountId: string; restoredDiscs: number }> {
-  if (confirmation !== 'undo_scanner_import') throw new Error('必须先明确确认撤销这次扫描导入。')
+  if (confirmation !== 'undo_scanner_import')
+    throw new ScannerImportRecoveryError({ code: 'confirmationRequired' })
   if (!scannerImportRecoveryKeyPattern.test(recoveryKey))
-    throw new Error('扫描导入恢复副本标识无效。')
+    throw new ScannerImportRecoveryError({ code: 'invalidRecovery' })
   return db.transaction(
     'rw',
     [
@@ -349,14 +352,10 @@ export function restoreScannerImport(
         stored.key !== recoveryKey ||
         !validScannerImportRecovery(stored.value, accountId)
       )
-        throw new Error('这次扫描导入的恢复副本不可用，未修改账户。')
+        throw new ScannerImportRecoveryError({ code: 'copyUnavailable' })
       const recovery = stored.value
-      const unavailableReason = await scannerImportRecoveryUnavailableReason(
-        accountId,
-        recovery,
-        db,
-      )
-      if (unavailableReason) throw new Error(unavailableReason)
+      const issue = await scannerImportRecoveryUnavailableReason(accountId, recovery, db)
+      if (issue) throw new ScannerImportRecoveryError(issue)
 
       const [batch, importedItems] = await Promise.all([
         db.accountScanImportBatches
@@ -368,11 +367,11 @@ export function restoreScannerImport(
           .equals([accountId, recovery.batchId])
           .toArray(),
       ])
-      if (!batch) throw new Error('扫描导入批次已不可用，未修改账户。')
+      if (!batch) throw new ScannerImportRecoveryError({ code: 'batchUnavailable' })
       const manifest = resolveScanBatchManifest(batch, importedItems, { allowLegacy343: true })
       const summary = summarizeScanImportItems(importedItems)
       if (summary.imported !== manifest.manifest.expectedTotal)
-        throw new Error('扫描导入批次完成证明不一致，未修改账户。')
+        throw new ScannerImportRecoveryError({ code: 'proofMismatch' })
 
       const restoredAt = new Date().toISOString()
       await db.accountDriveDiscs.where('accountId').equals(accountId).delete()
@@ -410,7 +409,7 @@ export function restoreScannerImport(
       if (
         scannerImportFactsHash(await readScannerImportFacts(accountId, db)) !== recovery.beforeHash
       )
-        throw new Error('扫描导入恢复守恒校验失败，事务已回滚。')
+        throw new ScannerImportRecoveryError({ code: 'rollbackFailedCheck' })
       await db.accountPreferences.put({
         ...stored,
         value: { ...recovery, restoredAt },

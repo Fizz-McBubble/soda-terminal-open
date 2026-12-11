@@ -259,6 +259,11 @@ export function registerAccountImportTransactionsCases5(fixture: AccountImportTr
       recoveryKey,
       contentHash(saved.value),
       db,
+      undefined,
+      'en',
+    )
+    expect(separate.account.displayName).toBe(
+      supported.account.displayName + ' (Before Quick Read)',
     )
     expect(await facts()).toEqual(before)
     expect(separate.account.id).not.toBe(accountId)

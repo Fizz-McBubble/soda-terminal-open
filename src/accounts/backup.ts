@@ -1,3 +1,4 @@
+import type { AppLocale } from '../i18n/locale'
 import { database, databaseSchemaVersion, type SodaDatabase } from '../db/databaseCore'
 import { pendingAssetResultKey, rescopePendingAssetResult } from '../assetQuickRead/pendingResult'
 import { assertScope, validRecovery } from '../assetQuickRead/accountImportRecoverySupport'
@@ -263,8 +264,11 @@ function rescopeBackupForIndependentRestore(
   }
 }
 
-export function getIndependentRestoreDisplayName(displayName: string) {
-  const suffix = '（恢复副本）'
+export function getIndependentRestoreDisplayName(displayName: string, locale: AppLocale = 'zh-CN') {
+  return addBackupNameSuffix(displayName, locale === 'en' ? ' (Restored copy)' : '（恢复副本）')
+}
+
+function addBackupNameSuffix(displayName: string, suffix: string) {
   const maxPrefixLength = accountDisplayNameMaxLength - suffix.length
   let prefix = ''
   for (const character of displayName.trim()) {
@@ -319,6 +323,7 @@ export async function createQuickReadBeforeBackup(
   expectedHash: string,
   db: SodaDatabase = database,
   now = new Date(),
+  locale: AppLocale = 'zh-CN',
 ): Promise<AccountBackup> {
   return db.transaction('r', accountTables(db), async () => {
     await assertScope(accountId, db)
@@ -360,7 +365,10 @@ export async function createQuickReadBeforeBackup(
       preferences: [],
       planningDrafts: [],
     }
-    const name = getIndependentRestoreDisplayName(account.displayName)
+    const displayName =
+      locale === 'en'
+        ? addBackupNameSuffix(account.displayName, ' (Before Quick Read)')
+        : getIndependentRestoreDisplayName(account.displayName).replace(/恢复副本）$/, '导入前）')
     const checked = preflightAccountBackup({
       format: accountBackupFormat,
       formatVersion: accountBackupFormatVersion,
@@ -369,7 +377,7 @@ export async function createQuickReadBeforeBackup(
       account: {
         ...account,
         id: copyId,
-        displayName: name.replace(/恢复副本）$/, '导入前）'),
+        displayName,
         createdAt: exportedAt,
         updatedAt: exportedAt,
         isDefault: false,

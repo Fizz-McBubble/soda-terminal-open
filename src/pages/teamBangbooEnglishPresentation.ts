@@ -118,7 +118,7 @@ const effectValueLabels = new Map([
   ['[一布之力]状态伤害提升', 'Boo-sted Power damage bonus'],
   ['伤害提升', 'Bangboo Active Skill damage bonus'],
   ['属性异常积蓄值提升', 'Bangboo Active Skill Anomaly Buildup bonus'],
-  ['指定代理人独立伤害加成', 'Independent damage bonus for the qualifying Agents'],
+  ['指定代理人独立伤害加成', 'Boo-sted Power damage bonus'],
   ['邦布主动伤害加成', 'Bangboo Active Skill damage bonus'],
   ['邦布主动异常积蓄加成', 'Bangboo Active Skill Anomaly Buildup bonus'],
 ])

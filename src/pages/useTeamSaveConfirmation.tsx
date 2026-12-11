@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useEffect, useRef, useState } from 'react'
 import { listAccountPlanningDrafts, getAccountPlanningDraft } from '../accounts/planningDrafts'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -28,6 +29,7 @@ export async function verifyTeamSaveChoice(
 }
 
 export function useTeamSaveConfirmation() {
+  const copy = useSecondarySurfaceCopy()
   const [target, setTarget] = useState<AccountPlanningDraft | null>(null)
   const resolve = useRef<((value: AccountPlanningDraft | null) => void) | null>(null)
   const capturePageScope = usePageOperationScope('team-save-confirmation')
@@ -62,16 +64,16 @@ export function useTeamSaveConfirmation() {
   }
   const dialog = target ? (
     <PlanningDialog
-      title="覆盖已保存队伍？"
-      description={`已有“${savedPlanDisplayName(target)}”，是否用当前配装覆盖？`}
+      title={copy('覆盖已保存队伍？')}
+      description={copy('已有“{0}”，是否用当前配装覆盖？', [savedPlanDisplayName(target)])}
       onCancel={() => finish(false)}
     >
       <div className="button-row">
         <button type="button" autoFocus onClick={() => finish(false)}>
-          取消
+          {copy('取消')}
         </button>
         <button type="button" className="primary-action" onClick={() => finish(true)}>
-          覆盖保存
+          {copy('覆盖保存')}
         </button>
       </div>
     </PlanningDialog>

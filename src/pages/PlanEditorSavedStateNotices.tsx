@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
 import { FormedTeamReference } from './FormedTeamReference'
 import type { FormedTeamReference as Reference } from '../application/publicFormedTeamReference'
@@ -21,6 +22,7 @@ export function PlanEditorSavedStateNotices({
   formedTeamReference?: Reference
   currentSavedDiscScore?: boolean
 }) {
+  const copy = useSecondarySurfaceCopy()
   return (
     <>
       <FormedTeamReference reference={formedTeamReference} saved />
@@ -29,16 +31,16 @@ export function PlanEditorSavedStateNotices({
         <section
           className="panel status-card"
           role="status"
-          aria-label={currentSavedDiscScore ? '原盘当前评分说明' : '已保存方案重新匹配'}
+          aria-label={currentSavedDiscScore ? copy('原盘当前评分说明') : copy('已保存方案重新匹配')}
         >
           <p>
             {currentSavedDiscScore
-              ? '已按最新资料重算原18张驱动盘，历史记录保持原样。'
+              ? copy('已按最新资料重算原18张驱动盘，历史记录保持原样。')
               : staleNotice}
           </p>
           {!currentSavedDiscScore ? (
             <button className="button button--secondary" type="button" onClick={reanalyze}>
-              重新匹配当前队伍
+              {copy('重新匹配当前队伍')}
             </button>
           ) : null}
         </section>

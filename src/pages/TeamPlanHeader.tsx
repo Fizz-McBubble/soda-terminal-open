@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import type { teamPlanBuildDirections } from './teamPlanBuildDirections'
@@ -47,6 +48,7 @@ export function TeamPlanHeader({
   onSave,
 }: TeamPlanHeaderProps) {
   const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
@@ -72,7 +74,7 @@ export function TeamPlanHeader({
         ) : null}
         {executionPresentation && !savedPlanState && executionPresentation.status !== 'adjust' ? (
           <span className={`optimizer-plan__execution-state is-${executionPresentation.status}`}>
-            {executionPresentation.statusLabel}
+            {copy(executionPresentation.statusLabel)}
           </span>
         ) : null}
         <button className="button button--secondary" type="button" onClick={onReanalyze}>
@@ -106,6 +108,7 @@ export function TeamPlanBuildSelector({
   disabled: boolean
   onSelect: (direction: TeamPlanBuildDirection | undefined) => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   const activeDirection = buildDirections.find(
     ({ agentId, directionId }) =>
       selection?.agentId === agentId && selection.directionId === directionId,
@@ -113,7 +116,7 @@ export function TeamPlanBuildSelector({
   return buildDirections.length > 0 || selection ? (
     <>
       <PlayerSelect
-        aria-label="队伍配装方案"
+        aria-label={copy('队伍配装方案')}
         value={
           activeDirection
             ? String(buildDirections.indexOf(activeDirection))
@@ -126,21 +129,21 @@ export function TeamPlanBuildSelector({
         }}
         disabled={disabled}
       >
-        <option value="">推荐配装</option>
+        <option value="">{copy('推荐配装')}</option>
         {!activeDirection && selection ? (
           <option value="previous" disabled>
-            当前配装
+            {copy('当前配装')}
           </option>
         ) : null}
         {buildDirections.map(({ agentId, directionId, label }, index) => (
           <option key={agentId + ':' + directionId} value={index}>
-            {label}
+            {copy(label)}
           </option>
         ))}
       </PlayerSelect>
       {activeDirection?.note ? (
-        <ExplanationPopover label="配装说明" title="配装说明">
-          <p>{activeDirection.note}</p>
+        <ExplanationPopover label={copy('配装说明')} title={copy('配装说明')}>
+          <p>{copy(activeDirection.note)}</p>
         </ExplanationPopover>
       ) : null}
     </>

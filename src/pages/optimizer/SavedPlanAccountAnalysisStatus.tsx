@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import type { AccountDecisionWorldContextValue } from '../../application/accountDecisionWorldModel'
 import { SavedPlanExecutionRefreshStatus } from '../teamExecutionWorkspaceParts'
 
@@ -7,24 +8,25 @@ export function SavedPlanAccountAnalysisStatus({
 }: {
   world: AccountDecisionWorldContextValue
 }) {
+  const copy = useSecondarySurfaceCopy()
   if (world.calculationCancelled) {
     return (
-      <section className="panel status-card" role="status" aria-label="已保存方案分析状态">
-        <p>本次分析已取消。</p>
+      <section className="panel status-card" role="status" aria-label={copy('已保存方案分析状态')}>
+        <p>{copy('本次分析已取消。')}</p>
       </section>
     )
   }
   if (world.run && !world.analysisIssue) return null
   if (world.run && world.analysisIssue) {
     return (
-      <section className="panel status-card" role="status" aria-label="已保存方案分析状态">
-        <p>{world.analysisIssue.message}</p>
+      <section className="panel status-card" role="status" aria-label={copy('已保存方案分析状态')}>
+        <p>{copy(world.analysisIssue.message)}</p>
         <button
           className="button button--secondary"
           type="button"
           onClick={() => void world.refresh()}
         >
-          重试分析
+          {copy('重试分析')}
         </button>
       </section>
     )
@@ -33,7 +35,7 @@ export function SavedPlanAccountAnalysisStatus({
   return (
     <SavedPlanExecutionRefreshStatus
       state={failed ? 'error' : 'loading'}
-      detail={world.status === 'error' ? world.message : undefined}
+      detail={world.status === 'error' ? copy(world.message) : undefined}
       onRetry={() =>
         void (world.status === 'error' && world.canRepairApplicationData
           ? world.repairApplicationData()

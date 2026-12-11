@@ -1,4 +1,4 @@
-import { playerErrorMessage } from '../../../application/playerErrorMessage'
+import { assetOperationErrorMessage } from '../../../application/assetOperationPresentation'
 import { BackupInspectionError } from '../../../accounts/backupValidationMessage'
 import { useI18n } from '../../../i18n'
 import './asset-dialog.css'
@@ -111,7 +111,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
       setOperationError(
         error instanceof BackupInspectionError
           ? error.message
-          : playerErrorMessage(error, t('account.error.inspectBackup')),
+          : assetOperationErrorMessage(error, t('account.error.inspectBackup')),
       )
     } finally {
       if (generation === inspectionGeneration.current) setInspecting(false)
@@ -185,7 +185,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
       renamePendingRef.current = false
       closeRenameDialog()
     } catch (error) {
-      setRenameError(playerErrorMessage(error, t('account.error.renameFailed')))
+      setRenameError(assetOperationErrorMessage(error, t('account.error.renameFailed')))
     } finally {
       renamePendingRef.current = false
       setRenaming(false)
@@ -224,7 +224,9 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                 onChange={(accountId) => {
                   setSwitchError(null)
                   void Promise.resolve(props.onSelectAccount(accountId)).catch((error) =>
-                    setSwitchError(playerErrorMessage(error, t('account.error.switchFailed'))),
+                    setSwitchError(
+                      assetOperationErrorMessage(error, t('account.error.switchFailed')),
+                    ),
                   )
                 }}
               />
@@ -337,7 +339,10 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                           ? {
                               accountId: exportingAccountId,
                               status: 'idle',
-                              error: playerErrorMessage(error, t('account.error.exportFailed')),
+                              error: assetOperationErrorMessage(
+                                error,
+                                t('account.error.exportFailed'),
+                              ),
                             }
                           : current,
                       )
@@ -437,7 +442,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           const generation = inspectionGeneration.current
           const beforeCommit = () => {
             if (generation !== inspectionGeneration.current)
-              throw new Error(t('account.error.restoreStale'))
+              throw new BackupInspectionError(t('account.error.restoreStale'))
           }
           setOperationError(null)
           setRestoring(true)
@@ -448,7 +453,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
               setOperationError(
                 error instanceof BackupInspectionError
                   ? error.message
-                  : playerErrorMessage(error, t('account.error.restoreFailed')),
+                  : assetOperationErrorMessage(error, t('account.error.restoreFailed')),
               ),
             )
             .finally(() => {
@@ -475,7 +480,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
               else setDeleteError(t('account.error.deleteRetry'))
             })
             .catch((error) =>
-              setDeleteError(playerErrorMessage(error, t('account.error.deleteUnchanged'))),
+              setDeleteError(assetOperationErrorMessage(error, t('account.error.deleteUnchanged'))),
             )
             .finally(() => setDeleting(false))
         }}

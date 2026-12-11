@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Navigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
@@ -28,6 +29,7 @@ const SavedPanel =
       )
 
 export function SavedPlanRoute() {
+  const copy = useSecondarySurfaceCopy()
   const { planId = '' } = useParams()
   const mode = useOutletContext<'local' | 'remote' | undefined>()
   const [params, setParams] = useSearchParams()
@@ -75,7 +77,7 @@ export function SavedPlanRoute() {
     void world.refresh()
   }, [needsReplay, identity, accountId, world])
   if (summary && !summary.hydrating && !accountId)
-    return <AccountRequiredState title="先创建或选择账户" />
+    return <AccountRequiredState title={copy('先创建或选择账户')} />
   if (
     !accountId ||
     summary?.hydrating ||
@@ -84,10 +86,10 @@ export function SavedPlanRoute() {
     result.planId !== planId ||
     result.accountId !== accountId
   )
-    return <AppLoadingState title="正在读取已保存方案" />
+    return <AppLoadingState title={copy('正在读取已保存方案')} />
   const { plan, warehouse } = result
   if (!plan || plan.accountId !== accountId)
-    return <InvalidPlan back="/loadouts/team" label="方案" />
+    return <InvalidPlan back="/loadouts/team" label={copy('方案')} />
   if (plan.kind === 'agent')
     return result.agentId ? (
       <Navigate
@@ -95,14 +97,14 @@ export function SavedPlanRoute() {
         to={`/development/${encodeURIComponent(result.agentId)}?plan=${encodeURIComponent(plan.id)}`}
       />
     ) : (
-      <InvalidPlan back="/development" label="方案" />
+      <InvalidPlan back="/development" label={copy('方案')} />
     )
-  if (warehouse?.accountId !== accountId) return <AppLoadingState title="正在读取已保存方案" />
+  if (warehouse?.accountId !== accountId) return <AppLoadingState title={copy('正在读取已保存方案')} />
   const pending =
     plan.kind === 'team' && !plan.teamPortfolioSnapshot ? (
       <PublicSavedTeamHistory plan={plan} warehouse={warehouse} verifying />
     ) : (
-      <AppLoadingState title="正在读取已保存方案" />
+      <AppLoadingState title={copy('正在读取已保存方案')} />
     )
   const run = world.run
   if (

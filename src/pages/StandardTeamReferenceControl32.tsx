@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useRef, useState } from 'react'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import type {
@@ -23,6 +24,31 @@ import {
 } from './standardReferenceEventDraft32'
 import './standard-team-reference.css'
 
+const validationMessages = [
+  [/^请选择第(\d+)个比较动作。$/u, '请选择第{0}个比较动作。'],
+  [/^请填写动作(\d+)的“(.+)”。$/u, '请填写动作{0}的“{1}”。'],
+  [/^请重新选择“(.+)”。$/u, '请重新选择“{0}”。'],
+  [/^请选择动作(\d+)的风蚀状态。$/u, '请选择动作{0}的风蚀状态。'],
+  [/^请确认动作(\d+)的区间内条件保持不变。$/u, '请确认动作{0}的区间内条件保持不变。'],
+  [/^动作(\d+)的发生时间$/u, '动作{0}的发生时间'],
+  [/^请填写(.+)。$/u, '请填写{0}。'],
+] as const
+
+function formatValidationMessage(
+  message: string,
+  copy: ReturnType<typeof useSecondarySurfaceCopy>,
+): string {
+  for (const [pattern, template] of validationMessages) {
+    const match = pattern.exec(message)
+    if (match)
+      return copy(
+        template,
+        match.slice(1).map((value) => formatValidationMessage(value, copy)),
+      )
+  }
+  return copy(message)
+}
+
 export function StandardTeamReferenceControl32({
   fit,
   disabled,
@@ -36,6 +62,7 @@ export function StandardTeamReferenceControl32({
   savedReference?: TargetTeamStandardReferenceResult32
   savedRequest?: TargetTeamStandardReferenceRequest32
 }) {
+  const copy = useSecondarySurfaceCopy()
   const [open, setOpen] = useState(false)
   const reference = savedReference ?? fit?.standardReference32
   return (
@@ -46,12 +73,14 @@ export function StandardTeamReferenceControl32({
         disabled={!reference || (disabled && !savedReference)}
         onClick={() => setOpen(true)}
       >
-        {savedReference ? '保存时的标准参考' : '高级比较'}
+        {savedReference ? copy('保存时的标准参考') : copy('高级比较')}
       </button>
       {open && reference ? (
         <PlanningDialog
-          title="高级配装比较"
-          description="自定义动作与条件，比较标准培养下的参考配装。日常配装可直接查看并保存当前方案。"
+          title={copy('高级配装比较')}
+          description={copy(
+            '自定义动作与条件，比较标准培养下的参考配装。日常配装可直接查看并保存当前方案。',
+          )}
           onCancel={() => setOpen(false)}
         >
           {savedReference ? (
@@ -59,19 +88,22 @@ export function StandardTeamReferenceControl32({
               <StandardReferenceCultivation32 result={savedReference} />
               <StandardReferenceRecipe32 result={savedReference} />
               {savedReference.status !== 'selected' ? (
-                <p>保存时尚未生成完整标准参考；账户配装记录保持独立。</p>
+                <p>{copy('保存时尚未生成完整标准参考；账户配装记录保持独立。')}</p>
               ) : null}
               <details>
-                <summary>保存时的比较动作与条件</summary>
+                <summary>{copy('保存时的比较动作与条件')}</summary>
                 {savedRequest?.stage === 'select' && savedRequest.declarations ? (
                   savedRequest.declarations.occurrences.map((row) => (
                     <div key={row.occurrenceId}>
                       <p>
                         {getAgentName(row.ownerAgentId)} ·{' '}
                         {planningEventDisplayLabel32(row.ownerAgentId, row.eventId) ??
-                          '保存的动作名称'}{' '}
-                        · {row.atSeconds}秒
-                        {row.durationSeconds === undefined ? '' : `，持续${row.durationSeconds}秒`}
+                          copy('保存的动作名称')}{' '}
+                        · {row.atSeconds}
+                        {copy('秒')}
+                        {row.durationSeconds === undefined
+                          ? ''
+                          : copy('，持续{0}秒', [row.durationSeconds])}
                       </p>
                       <ul>
                         {row.conditions.map((condition) => {
@@ -89,13 +121,15 @@ export function StandardTeamReferenceControl32({
                           return (
                             <li key={conditionDraftKey32(condition)}>
                               {getAgentName(condition.providerAgentId)} ·{' '}
-                              {def?.label ?? '保存的触发条件'}：
+                              {copy('{0}：', [copy(def?.label ?? '保存的触发条件')])}
                               {typeof condition.value === 'boolean'
                                 ? condition.value
-                                  ? '已生效'
-                                  : '未生效'
-                                : (def?.options?.find((option) => option.value === condition.value)
-                                    ?.label ?? String(condition.value))}
+                                  ? copy('已生效')
+                                  : copy('未生效')
+                                : copy(
+                                    def?.options?.find((option) => option.value === condition.value)
+                                      ?.label ?? String(condition.value),
+                                  )}
                             </li>
                           )
                         })}
@@ -103,12 +137,12 @@ export function StandardTeamReferenceControl32({
                     </div>
                   ))
                 ) : (
-                  <p>沿用保存时的固定参考目标。</p>
+                  <p>{copy('沿用保存时的固定参考目标。')}</p>
                 )}
               </details>
               <div className="button-row">
                 <button type="button" onClick={() => setOpen(false)}>
-                  返回配装
+                  {copy('返回配装')}
                 </button>
               </div>
             </div>
@@ -141,6 +175,7 @@ function StandardReferenceForm({
   onChange?: (request: TargetTeamStandardReferenceRequest32) => Promise<void>
   onClose: () => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   const metadata = result.metadata
   const existing = request?.stage === 'select' ? request.declarations : undefined
   const [rows, setRows] = useState<StandardReferenceEventDraft32[]>(() =>
@@ -176,9 +211,11 @@ function StandardReferenceForm({
       <StandardReferenceCultivation32 result={result} />
       {Object.entries(result.potentialByAgentId ?? {}).map(([id, value]) => (
         <label key={id}>
-          <span>{getAgentName(id)} · 标准潜能</span>
+          <span>
+            {getAgentName(id)} {[' ', copy('· 标准潜能'), ''].join('')}
+          </span>
           <PlayerSelect
-            aria-label={`${getAgentName(id)}标准潜能`}
+            aria-label={copy('{0}标准潜能', [getAgentName(id)])}
             value={String(value)}
             disabled={busy}
             onChange={(level) =>
@@ -188,34 +225,41 @@ function StandardReferenceForm({
               })
             }
           >
-            <option value="0">P0 · 未激活分支</option>
+            <option value="0">{copy('P0 · 未激活分支')}</option>
             {[1, 2, 3, 4, 5].map((level) => (
               <option key={level} value={level}>{`P${level}`}</option>
             ))}
-            <option value="6">P6 · 标准培养</option>
+            <option value="6">{copy('P6 · 标准培养')}</option>
           </PlayerSelect>
         </label>
       ))}
       {result.status === 'unsupported' ? (
         <p role="status">
-          当前参考暂不能生成：{result.gaps.map(formatDevelopmentEntityText).join('；')}
+          {copy('当前参考暂不能生成：')}
+          {result.gaps.map(formatDevelopmentEntityText).join('；')}
         </p>
       ) : null}
       {metadata ? (
         <>
           <p>
-            选择用于比较的动作，填写0至{metadata.declaredDurationSeconds}
-            秒内的发生时间与当时条件。动作名称沿用当前锁定资料；动作倍率对应的数据行号会保留，不推断命中次数。
+            {copy('选择用于比较的动作，填写0至')}
+            {metadata.declaredDurationSeconds}
+            {copy(
+              '秒内的发生时间与当时条件。动作名称沿用当前锁定资料；动作倍率对应的数据行号会保留，不推断命中次数。',
+            )}
           </p>
           {rows.map((row, index) => {
             const event = metadata.events.find((event) => eventDraftKey32(event) === row.eventKey)
             return (
               <fieldset key={row.id} disabled={busy} className="standard-reference-event">
-                <legend>动作 {index + 1}</legend>
+                <legend>
+                  {['', copy('动作'), ' '].join('')}
+                  {index + 1}
+                </legend>
                 <label>
-                  <span>比较动作</span>
+                  <span>{copy('比较动作')}</span>
                   <PlayerSelect
-                    aria-label={`动作${index + 1}名称`}
+                    aria-label={copy('动作{0}名称', [index + 1])}
                     value={row.eventKey}
                     onChange={(eventKey) =>
                       update(row.id, {
@@ -230,7 +274,7 @@ function StandardReferenceForm({
                       })
                     }
                   >
-                    <option value="">选择动作</option>
+                    <option value="">{copy('选择动作')}</option>
                     {metadata.memberIds.map((id) => (
                       <optgroup key={id} label={getAgentName(id)}>
                         {metadata.events
@@ -243,7 +287,7 @@ function StandardReferenceForm({
                                 value={eventDraftKey32(event)}
                                 disabled={!label}
                               >
-                                {label ?? '动作名称尚未匹配当前资料'}
+                                {label ?? copy('动作名称尚未匹配当前资料')}
                               </option>
                             )
                           })}
@@ -252,9 +296,9 @@ function StandardReferenceForm({
                   </PlayerSelect>
                 </label>
                 <label>
-                  <span>发生时间（秒）</span>
+                  <span>{copy('发生时间（秒）')}</span>
                   <input
-                    aria-label={`动作${index + 1}发生时间`}
+                    aria-label={copy('动作{0}发生时间', [index + 1])}
                     type="number"
                     min="0"
                     max={metadata.declaredDurationSeconds}
@@ -266,9 +310,9 @@ function StandardReferenceForm({
                 {event?.quantityUnit === 'seconds' ? (
                   <>
                     <label>
-                      <span>持续时间（秒）</span>
+                      <span>{copy('持续时间（秒）')}</span>
                       <input
-                        aria-label={`动作${index + 1}持续时间`}
+                        aria-label={copy('动作{0}持续时间', [index + 1])}
                         type="number"
                         min="0"
                         step="any"
@@ -282,46 +326,55 @@ function StandardReferenceForm({
                         checked={row.constant}
                         onChange={(event) => update(row.id, { constant: event.target.checked })}
                       />
-                      区间内条件保持不变
+                      {copy('区间内条件保持不变')}
                     </label>
                   </>
                 ) : null}
                 {event?.requiresWindsweptObservation ? (
                   <label>
-                    <span>风蚀状态</span>
+                    <span>{copy('风蚀状态')}</span>
                     <PlayerSelect
-                      aria-label={`动作${index + 1}风蚀状态`}
+                      aria-label={copy('动作{0}风蚀状态', [index + 1])}
                       value={row.windswept}
                       onChange={(windswept) => update(row.id, { windswept })}
                     >
-                      <option value="">选择状态</option>
-                      <option value="inactive">未触发风蚀</option>
-                      <option value="active">风蚀已生效</option>
+                      <option value="">{copy('选择状态')}</option>
+                      <option value="inactive">{copy('未触发风蚀')}</option>
+                      <option value="active">{copy('风蚀已生效')}</option>
                     </PlayerSelect>
                   </label>
                 ) : null}
                 {event ? (
                   <details>
-                    <summary>动作条件（{event.conditions.length}项）</summary>
+                    <summary>
+                      {copy('动作条件（')}
+                      {event.conditions.length}
+                      {copy('项）')}
+                    </summary>
                     <p>
-                      分别填写动作及候选音擎、盘套的状态；每套配装只应用实际装备的条件，空白不视为未触发或零层。
+                      {copy(
+                        '分别填写动作及候选音擎、盘套的状态；每套配装只应用实际装备的条件，空白不视为未触发或零层。',
+                      )}
                     </p>
                     {event.conditions.map((def) => {
                       const key = conditionDraftKey32(def)
-                      const label = `${getAgentName(def.providerAgentId)} · ${def.label}`
+                      const label = `${getAgentName(def.providerAgentId)} · ${copy(def.label)}`
                       if (
                         isRetainedObservationCondition32(row, def, existing) &&
                         !row.conditions[key]
                       )
                         return (
-                          <p key={key}>{label}：沿用已保存的观察；修改事件或时间后须重新核对。</p>
+                          <p key={key}>
+                            {label}
+                            {copy('：沿用已保存的观察；修改事件或时间后须重新核对。')}
+                          </p>
                         )
                       return (
                         <label key={key}>
                           <span>{label}</span>
                           {def.valueKind === 'number' ? (
                             <input
-                              aria-label={`动作${index + 1}：${label}`}
+                              aria-label={copy('动作{0}：{1}', [index + 1, label])}
                               type="number"
                               min={def.minimum}
                               max={def.maximum}
@@ -335,22 +388,22 @@ function StandardReferenceForm({
                             />
                           ) : (
                             <PlayerSelect
-                              aria-label={`动作${index + 1}：${label}`}
+                              aria-label={copy('动作{0}：{1}', [index + 1, label])}
                               value={row.conditions[key] ?? ''}
                               onChange={(value) =>
                                 update(row.id, { conditions: { ...row.conditions, [key]: value } })
                               }
                             >
-                              <option value="">选择状态</option>
+                              <option value="">{copy('选择状态')}</option>
                               {def.valueKind === 'boolean' ? (
                                 <>
-                                  <option value="false">未生效</option>
-                                  <option value="true">已生效</option>
+                                  <option value="false">{copy('未生效')}</option>
+                                  <option value="true">{copy('已生效')}</option>
                                 </>
                               ) : (
                                 def.options?.map((option, index) => (
                                   <option key={index} value={String(index)}>
-                                    {option.label}
+                                    {copy(option.label)}
                                   </option>
                                 ))
                               )}
@@ -362,7 +415,7 @@ function StandardReferenceForm({
                     {event.bloodwingCastEligible ? (
                       <>
                         <label>
-                          <span>赤翼夜曲施放时间（秒，可选）</span>
+                          <span>{copy('赤翼夜曲施放时间（秒，可选）')}</span>
                           <input
                             type="number"
                             min="0"
@@ -374,7 +427,7 @@ function StandardReferenceForm({
                           />
                         </label>
                         <label>
-                          <span>施放时比面板多出的暴击率（百分点）</span>
+                          <span>{copy('施放时比面板多出的暴击率（百分点）')}</span>
                           <input
                             type="number"
                             step="any"
@@ -387,9 +440,9 @@ function StandardReferenceForm({
                       </>
                     ) : null}
                     <label>
-                      <span>历史快照时间（秒，可选）</span>
+                      <span>{copy('历史快照时间（秒，可选）')}</span>
                       <input
-                        aria-label={`动作${index + 1}快照时间`}
+                        aria-label={copy('动作{0}快照时间', [index + 1])}
                         type="number"
                         min="0"
                         step="any"
@@ -408,7 +461,7 @@ function StandardReferenceForm({
                     setEdited(true)
                   }}
                 >
-                  移除此动作
+                  {copy('移除此动作')}
                 </button>
               </fieldset>
             )
@@ -428,7 +481,7 @@ function StandardReferenceForm({
               setEdited(true)
             }}
           >
-            添加比较动作
+            {copy('添加比较动作')}
           </button>
           <label className="standard-reference-check">
             <input
@@ -437,7 +490,7 @@ function StandardReferenceForm({
               checked={confirmed}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
-            我确认所列动作和条件用于本次有限比较
+            {copy('我确认所列动作和条件用于本次有限比较')}
           </label>
           <div className="button-row">
             <button
@@ -453,7 +506,7 @@ function StandardReferenceForm({
                     existing,
                   )
                   if (!result.preparedIdentity || !result.sourceBindingFingerprint)
-                    throw new Error('资料已变化，请重新读取标准参考。')
+                    throw new Error(copy('资料已变化，请重新读取标准参考。'))
                   void submit({
                     stage: 'select',
                     preparedIdentity: result.preparedIdentity,
@@ -466,21 +519,21 @@ function StandardReferenceForm({
                 }
               }}
             >
-              {busy ? '正在生成参考…' : '生成参考方案'}
+              {busy ? copy('正在生成参考…') : copy('生成参考方案')}
             </button>
             <button type="button" onClick={onClose}>
-              返回配装
+              {copy('返回配装')}
             </button>
           </div>
         </>
       ) : (
         <div className="button-row">
           <button type="button" onClick={onClose}>
-            返回配装
+            {copy('返回配装')}
           </button>
         </div>
       )}
-      {error ? <p role="alert">{error}</p> : null}
+      {error ? <p role="alert">{formatValidationMessage(error, copy)}</p> : null}
       <StandardReferenceRecipe32 result={result} edited={edited} />
     </div>
   )

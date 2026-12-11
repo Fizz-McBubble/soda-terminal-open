@@ -49,7 +49,8 @@ function Read-SodaRuntimeManifest {
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.25-local.20261027/soda-scanner-runtime-18-rc8-25-local-20261027-win-x64.zip',
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.26-local.20261027/soda-scanner-runtime-18-rc8-26-local-20261027-win-x64.zip',
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.27-local.20261128/soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip',
-        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip'
+        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip',
+        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.29-local.20261211/soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip'
     )
     $sameOrigin = $manifest.assetUrl -ceq ('/downloads/' + $manifest.assetName)
     $pinnedGitHub = ($manifest.assetUrl -ceq $pinnedAssets[0] -and
@@ -99,7 +100,10 @@ function Read-SodaRuntimeManifest {
         $manifest.releaseTag -ceq 'scanner-runtime-v18.0.0-rc.8.27-local.20261128') -or
         ($manifest.assetUrl -ceq $pinnedAssets[15] -and
         $manifest.assetName -ceq 'soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip' -and
-        $manifest.releaseTag -ceq 'scanner-runtime-v18.0.0-rc.8.28-local.20261202')
+        $manifest.releaseTag -ceq 'scanner-runtime-v18.0.0-rc.8.28-local.20261202') -or
+        ($manifest.assetUrl -ceq $pinnedAssets[16] -and
+        $manifest.assetName -ceq 'soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip' -and
+        $manifest.releaseTag -ceq 'scanner-runtime-v18.0.0-rc.8.29-local.20261211')
     if ($manifest.assetName -notmatch '^[a-zA-Z0-9._-]+\.zip$' -or
         -not ($sameOrigin -or $pinnedGitHub)) {
         throw 'release_manifest_asset_url_invalid'
@@ -129,7 +133,8 @@ function Assert-SodaRuntimeTrustedDownloadUri {
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.25-local.20261027/soda-scanner-runtime-18-rc8-25-local-20261027-win-x64.zip',
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.26-local.20261027/soda-scanner-runtime-18-rc8-26-local-20261027-win-x64.zip',
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.27-local.20261128/soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip',
-        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip'
+        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip',
+        'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.29-local.20261211/soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip'
     )
     if ($Uri.Scheme -cne 'https' -or -not $Uri.IsDefaultPort -or $Uri.UserInfo -ne '' -or
         $Uri.Fragment -ne '' -or
@@ -224,7 +229,8 @@ function Copy-SodaRuntimeAsset {
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.25-local.20261027/soda-scanner-runtime-18-rc8-25-local-20261027-win-x64.zip',
         'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.26-local.20261027/soda-scanner-runtime-18-rc8-26-local-20261027-win-x64.zip',
             'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.27-local.20261128/soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip',
-            'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip'
+            'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip',
+            'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.29-local.20261211/soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip'
         )
         $externalAsset = $pinnedAssets -ccontains $Manifest.assetUrl
         $assetUri = if ($externalAsset) { [System.Uri]::new($Manifest.assetUrl) } else { [System.Uri]::new($origin, $Manifest.assetUrl) }

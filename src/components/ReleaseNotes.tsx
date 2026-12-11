@@ -28,12 +28,9 @@ export function ReleaseNotes() {
     >
       {open && (
         <>
-          {locale === 'en' ? (
-            <p className="release-notes__date">{t('releaseNotes.enNotice')}</p>
-          ) : null}
           <ol className="release-notes__list">
             {releases.map((release: ReleaseNote, index) => {
-              const text = (locale === 'en' && release.english) || release
+              const text = locale === 'en' ? release.english : release
               return (
                 <li key={release.id} className="release-notes__entry">
                   <div className="release-notes__date">

@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { createTeamPlanFitActions } from './teamPlanFitActions'
 import { TeamPlanRecoveryStatus } from './TeamPlanRecoveryStatus'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
@@ -39,6 +40,7 @@ export function TeamPlan({
   targetTeamFits,
   readOnly = false,
 }: TeamPlanProps) {
+  const copy = useSecondarySurfaceCopy()
   const { teamKey = '' } = useParams()
   const navigate = useNavigate()
   const resolveProfile = useContext(PlanningProfileContext)
@@ -305,22 +307,22 @@ export function TeamPlan({
   if (!team)
     return routeStatus === 'loading' ? (
       <section className="panel result-empty" role="status">
-        <h1>正在读取队伍详情</h1>
+        <h1>{copy('正在读取队伍详情')}</h1>
       </section>
     ) : routeStatus === 'error' ? (
       <section className="panel result-empty" role="alert">
-        <h1>队伍详情暂不可用</h1>
-        <p>请返回当前队伍建议后重试；账户资产没有改变。</p>
+        <h1>{copy('队伍详情暂不可用')}</h1>
+        <p>{copy('请返回当前队伍建议后重试；账户资产没有改变。')}</p>
         <button
           className="button button--secondary"
           type="button"
           onClick={() => navigate('/loadouts/team')}
         >
-          返回当前队伍建议
+          {copy('返回当前队伍建议')}
         </button>
       </section>
     ) : (
-      <InvalidPlan back="/loadouts/team" label="队伍" />
+      <InvalidPlan back="/loadouts/team" label={copy('队伍')} />
     )
   const buildDirections = teamPlanBuildDirections({
     memberIds: team.agentIds,
@@ -420,20 +422,20 @@ export function TeamPlan({
               type="button"
               onClick={() => navigate('/loadouts/team')}
             >
-              ← 返回选择队伍
+              {copy('← 返回选择队伍')}
             </button>
             <h1>{team.title}</h1>
             {currentTeamAnalysisSession?.result.reservations &&
             currentTeamAnalysisSession.result.analysisRunId === analysisRunId ? (
-              <span className="f5v-remaining-box-badge">使用其他角色</span>
+              <span className="f5v-remaining-box-badge">{copy('使用其他角色')}</span>
             ) : null}
             <p>
               {team.agentIds.map(getAgentName).join(' · ')} ·{' '}
               {team.bangbooId
                 ? playerFacingBangbooLabel(team.bangbooId)
                 : automaticBangboo
-                  ? `${automaticBangboo.name}（推荐）`
-                  : '邦布待确认'}
+                  ? copy('{0}（推荐）', [playerFacingBangbooLabel(automaticBangboo.bangbooId)])
+                  : copy('邦布待确认')}
             </p>
             <p title={!ratingAnalysis && teamRatingLabel ? teamRatingLabelTitle() : undefined}>
               {ratingAnalysis ? (
@@ -453,7 +455,7 @@ export function TeamPlan({
         <PlanEditorTransitionNotice
           notice={switchingAlternativeId ? '正在搭配替换队伍…' : null}
           onCancel={switchingAlternativeId ? cancelAlternativeSwitch : undefined}
-          cancelLabel="取消切换"
+          cancelLabel={copy('取消切换')}
         />
         <TeamPlanRecoveryStatus
           readOnly={readOnly}
@@ -526,13 +528,15 @@ export function TeamPlan({
       onSelectAlternative={(candidateId) => void selectAlternative(candidateId)}
       transitionNotice={
         rematching
-          ? '正在重新搭配装备…'
+          ? copy('正在重新搭配装备…')
           : switchingAlternativeId
-            ? '正在搭配替换队伍…'
+            ? copy('正在搭配替换队伍…')
             : alternativeError
+              ? copy(alternativeError)
+              : undefined
       }
       onCancelTransition={switchingAlternativeId ? cancelAlternativeSwitch : undefined}
-      cancelTransitionLabel="取消切换"
+      cancelTransitionLabel={copy('取消切换')}
       equipmentParametersRequireRefresh={equipmentParametersRequireRefresh}
       onReanalyze={() => void rematchTeam()}
       onConfirmEquipmentParameters={fitActions.confirmEquipmentParameters}

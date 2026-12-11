@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { teamDiscCompletion } from '../domain/teamDiscCompletion'
@@ -17,6 +18,7 @@ import {
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { useI18n } from '../i18n'
 import { getAgentName } from '../i18n/localizedRosterNames'
+import { resolveBangbooName, resolveWEngineName } from '../i18n/entityDictionary'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
 import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { PublicTeamAttributeInspector } from './PublicTeamAttributeInspector'
@@ -56,7 +58,8 @@ export function PublicTeamExecutionPanel({
   readOnly?: boolean
   evidence?: ReactNode
 }) {
-  const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
+  const { locale, t } = useI18n()
   const headingId = useId()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [showWholeTeam, setShowWholeTeam] = useState(false)
@@ -139,11 +142,15 @@ export function PublicTeamExecutionPanel({
   const selectedEngine = selection?.wEngines.find((item) => item.agentId === selectedMember.agentId)
   const memberDiscCount = selectedMember.discFacts.length
   return (
-    <section className={`team-execution is-${view.status}`} aria-label="队伍配装">
+    <section className={`team-execution is-${view.status}`} aria-label={copy('队伍配装')}>
       <section className="team-execution__loadout">
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
-            <div className="team-execution__member-strip" role="tablist" aria-label="选择队伍成员">
+            <div
+              className="team-execution__member-strip"
+              role="tablist"
+              aria-label={copy('选择队伍成员')}
+            >
               {orderedMembers.map((member, index) => {
                 const mindscape = resolveMemberMindscapeDisplay(
                   member.agentId,
@@ -191,25 +198,26 @@ export function PublicTeamExecutionPanel({
                     >
                       <span className="team-execution__member-copy">
                         <strong>{member.agentName}</strong>
-                        <span>
-                          {index + 1}号位 · {member.statusLabel}
-                        </span>
+                        <span>{copy('{0}号位 · {1}', [index + 1, copy(member.statusLabel)])}</span>
                         <TeamLoadoutMindscapeSuggestion display={mindscape} />
                       </span>
                     </button>
                     {substitutesForMember(member, alternate).length ? (
                       <div
                         className="team-execution__replacement"
-                        aria-label={`${member.agentName}的替补`}
+                        aria-label={copy('{0}的替补', [member.agentName])}
                       >
-                        <span>替补</span>
+                        <span>{copy('替补')}</span>
                         <div className="team-execution__replacement-list">
                           {substitutesForMember(member, alternate).map((replacement) => (
                             <button
                               key={`${replacement.targetAgentId}:${replacement.agentId}`}
                               type="button"
                               disabled={!replacement.onSelect}
-                              aria-label={`用${replacement.agentName}替换${member.agentName}`}
+                              aria-label={copy('用{0}替换{1}', [
+                                replacement.agentName,
+                                member.agentName,
+                              ])}
                               onClick={replacement.onSelect}
                             >
                               {replacement.agentName}
@@ -250,13 +258,13 @@ export function PublicTeamExecutionPanel({
               ) : null}
             </div>
           </div>
-          <div className="team-execution__bangboo" aria-label="邦布设置">
+          <div className="team-execution__bangboo" aria-label={copy('邦布设置')}>
             {selection && bangbooOptions.length ? (
               <div className="team-execution__scheme-control team-execution__scheme-control--bangboo">
                 <label>
-                  <span>邦布</span>
+                  <span>{copy('邦布')}</span>
                   <PlayerSelect
-                    aria-label="方案邦布"
+                    aria-label={copy('方案邦布')}
                     value={selection.bangbooId}
                     disabled={readOnly || pending || !onConfirmEquipmentParameters}
                     onChange={(value) => {
@@ -270,22 +278,22 @@ export function PublicTeamExecutionPanel({
                   >
                     {bangbooOptions.map((option) => (
                       <option key={option.bangbooId} value={option.bangbooId}>
-                        {option.name}
+                        {resolveBangbooName(option.bangbooId, option.name)}
                       </option>
                     ))}
                   </PlayerSelect>
                 </label>
                 <label>
-                  <span>星级</span>
+                  <span>{copy('星级')}</span>
                   <PlayerSelect
-                    aria-label="方案邦布星级"
+                    aria-label={copy('方案邦布星级')}
                     value={selection.bangbooStars}
                     disabled={readOnly || pending || !onConfirmEquipmentParameters}
                     onChange={(value) => void apply({ ...selection, bangbooStars: Number(value) })}
                   >
                     {[1, 2, 3, 4, 5].map((stars) => (
                       <option key={stars} value={stars}>
-                        {stars} 星
+                        {stars} {copy('星')}
                       </option>
                     ))}
                   </PlayerSelect>
@@ -293,11 +301,12 @@ export function PublicTeamExecutionPanel({
               </div>
             ) : (
               <p>
-                邦布：
-                {selectedBangboo?.name ??
-                  (targetTeamFit?.targetExecution.bangbooId
+                {copy('邦布：')}
+                {selectedBangboo
+                  ? resolveBangbooName(selectedBangboo.bangbooId, selectedBangboo.name)
+                  : targetTeamFit?.targetExecution.bangbooId
                     ? playerFacingBangbooLabel(targetTeamFit.targetExecution.bangbooId)
-                    : '未记录')}
+                    : copy('未记录')}
               </p>
             )}
           </div>
@@ -311,11 +320,15 @@ export function PublicTeamExecutionPanel({
           <div className="team-execution__main">
             <header className="team-execution__loadout-heading">
               <div>
-                <h2>{showWholeTeam ? '全队配装' : `${selectedMember.agentName}的方案配装`}</h2>
+                <h2>
+                  {showWholeTeam
+                    ? copy('全队配装')
+                    : copy('{0}的方案配装', [selectedMember.agentName])}
+                </h2>
                 <p>
                   {completion.complete
-                    ? `本次方案 ${actualDiscCount}/${expectedDiscCount} 张已匹配驱动盘`
-                    : `已匹配 ${actualDiscCount}/${expectedDiscCount} 张驱动盘`}
+                    ? copy('本次方案 {0}/{1} 张已匹配驱动盘', [actualDiscCount, expectedDiscCount])
+                    : copy('已匹配 {0}/{1} 张驱动盘', [actualDiscCount, expectedDiscCount])}
                 </p>
               </div>
               {!showWholeTeam ? (
@@ -323,9 +336,9 @@ export function PublicTeamExecutionPanel({
                   {selection && engineRecommendation ? (
                     <div className="team-execution__scheme-control team-execution__scheme-control--wengine">
                       <label>
-                        <span>音擎</span>
+                        <span>{copy('音擎')}</span>
                         <PlayerSelect
-                          aria-label={`${selectedMember.agentName} 方案音擎`}
+                          aria-label={copy('{0} 方案音擎', [selectedMember.agentName])}
                           value={selectedEngine?.engineId ?? ''}
                           disabled={readOnly || pending || !onConfirmEquipmentParameters}
                           onChange={(value) => {
@@ -348,15 +361,15 @@ export function PublicTeamExecutionPanel({
                         >
                           {engineOptions.map((option) => (
                             <option key={option.engineId} value={option.engineId}>
-                              {option.name}
+                              {resolveWEngineName(option.engineId, option.name)}
                             </option>
                           ))}
                         </PlayerSelect>
                       </label>
                       <label>
-                        <span>精炼</span>
+                        <span>{copy('精炼')}</span>
                         <PlayerSelect
-                          aria-label={`${selectedMember.agentName} 方案音擎精炼`}
+                          aria-label={copy('{0} 方案音擎精炼', [selectedMember.agentName])}
                           value={selectedEngine?.refinement ?? 1}
                           disabled={readOnly || pending || !onConfirmEquipmentParameters}
                           onChange={(value) =>
@@ -379,50 +392,61 @@ export function PublicTeamExecutionPanel({
                       </label>
                     </div>
                   ) : (
-                    <p>音擎：{selectedMember.suggestedWEngineLabel}</p>
+                    <p>
+                      {copy('音擎：')}
+                      {selectedMember.suggestedWEngineLabel}
+                    </p>
                   )}
                 </div>
               ) : null}
-              <div className="team-execution__view-toggle" role="group" aria-label="完整配装视图">
+              <div
+                className="team-execution__view-toggle"
+                role="group"
+                aria-label={copy('完整配装视图')}
+              >
                 <button
                   type="button"
                   aria-pressed={!showWholeTeam}
                   onClick={() => setShowWholeTeam(false)}
                 >
-                  当前角色
+                  {copy('当前角色')}
                 </button>
                 <button
                   type="button"
                   aria-pressed={showWholeTeam}
                   onClick={() => setShowWholeTeam(true)}
                 >
-                  全队驱动盘
+                  {copy('全队驱动盘')}
                 </button>
               </div>
             </header>
             {error ? (
               <p role="alert" className="team-execution__scheme-error">
-                {error}
+                {copy(error)}
               </p>
             ) : null}
             {view.blockers.length ? (
               <p className="team-execution__scheme-note">
-                <strong>配装提示</strong>
-                <span>{view.blockers.join('；')}</span>
+                <strong>{copy('配装提示')}</strong>
+                <span>
+                  {view.blockers
+                    .map((blocker) => copy(blocker))
+                    .join(locale === 'en' ? ' · ' : '；')}
+                </span>
               </p>
             ) : null}
             {evidence && completion.complete ? (
               <div className="team-execution__evidence">{evidence}</div>
             ) : null}
             {showWholeTeam ? (
-              <div className="team-execution__all-members" aria-label="全队驱动盘配装">
+              <div className="team-execution__all-members" aria-label={copy('全队驱动盘配装')}>
                 {orderedMembers.map((member) => (
                   <article key={member.agentId}>
                     <header>
                       <h3>{member.agentName}</h3>
                       <span>{member.suggestedWEngineLabel}</span>
                     </header>
-                    <ol aria-label={`${member.agentName}的六张驱动盘`}>
+                    <ol aria-label={copy('{0}的六张驱动盘', [member.agentName])}>
                       {member.discFacts.map((disc) => (
                         <TeamExecutionDiscCard
                           key={disc.id}
@@ -437,7 +461,7 @@ export function PublicTeamExecutionPanel({
                     </ol>
                     {member.missingDiscIds.length ? (
                       <p role="status">
-                        有 {member.missingDiscIds.length} 张方案驱动盘当前不在仓库。
+                        {copy('有 {0} 张方案驱动盘当前不在仓库。', [member.missingDiscIds.length])}
                       </p>
                     ) : null}
                   </article>
@@ -446,11 +470,11 @@ export function PublicTeamExecutionPanel({
             ) : (
               <article
                 className="team-execution__member-workspace"
-                aria-label={`${selectedMember.agentName}配装`}
+                aria-label={copy('{0}配装', [selectedMember.agentName])}
               >
                 <ol
                   className="team-execution__disc-slots"
-                  aria-label={`${selectedMember.agentName}的六张驱动盘`}
+                  aria-label={copy('{0}的六张驱动盘', [selectedMember.agentName])}
                 >
                   {selectedMember.discFacts.map((disc) => (
                     <TeamExecutionDiscCard
@@ -465,11 +489,13 @@ export function PublicTeamExecutionPanel({
                 </ol>
                 {selectedMember.missingDiscIds.length ? (
                   <p role="status">
-                    有 {selectedMember.missingDiscIds.length} 张方案驱动盘当前不在仓库。
+                    {copy('有 {0} 张方案驱动盘当前不在仓库。', [
+                      selectedMember.missingDiscIds.length,
+                    ])}
                   </p>
                 ) : null}
                 {memberDiscCount === 0 && warehouse.discs.length === 0 ? (
-                  <p>当前仓库没有驱动盘记录。</p>
+                  <p>{copy('当前仓库没有驱动盘记录。')}</p>
                 ) : null}
               </article>
             )}

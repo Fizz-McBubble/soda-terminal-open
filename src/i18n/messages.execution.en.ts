@@ -118,7 +118,4 @@ export const executionMessagesEn: Record<ExecutionMessageKey, string> = {
     'Created on {date}. Confirming removes only this local copy; future restores will require your downloaded file.',
   'recovery.confirmRemoveDamaged': 'Confirm Remove Damaged Record',
   'recovery.confirmRemoveCopy': 'Confirm Remove Local Copy',
-
-  'releaseNotes.enNotice':
-    'Detailed release history is currently authored in Chinese; major international milestones are summarized in English.',
 }

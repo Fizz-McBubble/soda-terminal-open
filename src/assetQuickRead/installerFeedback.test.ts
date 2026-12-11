@@ -209,6 +209,7 @@ describe('installerFeedback sanitization and fragment consumption', () => {
       '1.2.2',
       '1.2.3',
       '1.2.4',
+      '1.2.5',
       '1.3.0',
     ]) {
       const report = { ...sampleReport, installerVersion }
@@ -225,7 +226,7 @@ describe('installerFeedback sanitization and fragment consumption', () => {
       ).toEqual(report)
     }
 
-    for (const invalidVersion of ['1.2.5', '1.3.1', '1.4.0', '2.0.0', '0.9.0', '1.0.0.0']) {
+    for (const invalidVersion of ['1.2.6', '1.3.1', '1.4.0', '2.0.0', '0.9.0', '1.0.0.0']) {
       expect(
         sanitizeInstallerFeedback({ ...sampleReport, installerVersion: invalidVersion }),
       ).toBeNull()

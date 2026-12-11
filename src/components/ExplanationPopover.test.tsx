@@ -1,6 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
+import { releases } from '../releaseNotes/data'
 import { ExplanationPopover } from './ExplanationPopover'
+import { ReleaseNotes } from './ReleaseNotes'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -15,6 +18,31 @@ it('keeps a compact visible trigger label distinct from its accessible name', ()
   )
   const trigger = screen.getByRole('button', { name: '队伍建议使用说明' })
   expect(trigger).toHaveTextContent('说明')
+})
+
+it('renders every dated changelog entry in the selected language', () => {
+  setAppLocale('en', { persist: false })
+  const { unmount } = render(<ReleaseNotes />)
+  try {
+    const panel = screen.getByRole('dialog', { hidden: true })
+    const toggle = new Event('toggle')
+    Object.defineProperty(toggle, 'newState', { value: 'open' })
+    fireEvent(panel, toggle)
+    const titles = () =>
+      within(panel)
+        .getAllByRole('heading', { level: 2, hidden: true })
+        .map((heading) => heading.textContent)
+    expect(titles()).toEqual(releases.map((note) => note.english.title))
+    expect(panel.textContent).not.toMatch(/\p{Script=Han}/u)
+    expect(Array.from(panel.querySelectorAll('time'), (time) => time.dateTime)).toEqual(
+      releases.map((note) => note.date),
+    )
+    act(() => setAppLocale('zh-CN', { persist: false }))
+    expect(titles()).toEqual(releases.map((note) => note.title))
+  } finally {
+    unmount()
+    resetAppLocaleForTest()
+  }
 })
 
 it('keeps the CSS height cap stable across repeated rounded scroll measurements', () => {

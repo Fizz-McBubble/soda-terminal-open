@@ -1,4 +1,5 @@
 import { LazySavedPlanDeleteDialog } from './LazySavedPlanDeleteDialog'
+import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
@@ -6,6 +7,7 @@ import { useAccountDecisionWorld } from '../../application/accountDecisionWorldH
 import { useF5AccountSummary } from '../../components/f5AccountSummaryContext'
 
 export function useSavedPlanDeletion(warehouse: CoreWarehouse, plan: AccountPlanningDraft) {
+  const copy = useSecondarySurfaceCopy()
   const decisionWorld = useAccountDecisionWorld()
   const accountSummary = useF5AccountSummary()
   const planId = plan.id
@@ -52,7 +54,7 @@ export function useSavedPlanDeletion(warehouse: CoreWarehouse, plan: AccountPlan
         setConfirmDelete(true)
       }}
     >
-      删除此方案
+      {copy('删除此方案')}
     </button>
   )
   const dialog = activeDelete ? (

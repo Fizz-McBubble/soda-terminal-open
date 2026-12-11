@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useState } from 'react'
 import { PlayerSelect } from '../components/PlayerSelect'
 import type { ReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
@@ -44,6 +45,7 @@ export function DevelopmentComparisonConditions({
   pending: boolean
   onApply: (next: ReviewedEventConditionDeclarations32) => void | Promise<void>
 }) {
+  const copy = useSecondarySurfaceCopy()
   const current = declarations?.[agentId]
   const original = selections(current)
   const [selected, setSelected] = useState(() => original)
@@ -123,19 +125,19 @@ export function DevelopmentComparisonConditions({
     }
   }
   return (
-    <div className="development-comparison-conditions" aria-label="本次比较条件">
+    <div className="development-comparison-conditions" aria-label={copy('本次比较条件')}>
       {visible.map((field) => (
         <label key={field}>
-          <span>{labels[field]}</span>
+          <span>{copy(labels[field])}</span>
           <PlayerSelect
-            aria-label={labels[field]}
+            aria-label={copy(labels[field])}
             value={selected[field]}
             disabled={pending || applying}
             onChange={(value) => setSelected((old) => ({ ...old, [field]: value as State }))}
           >
-            <option value="unknown">未知</option>
-            <option value="inactive">未发生</option>
-            <option value="active">已发生</option>
+            <option value="unknown">{copy('未知')}</option>
+            <option value="inactive">{copy('未发生')}</option>
+            <option value="active">{copy('已发生')}</option>
           </PlayerSelect>
         </label>
       ))}
@@ -143,27 +145,27 @@ export function DevelopmentComparisonConditions({
       selected.inside === 'active' &&
       selected.cap !== 'active' ? (
         <label>
-          <span>裁决易伤（%）</span>
+          <span>{copy('裁决易伤（%）')}</span>
           <input
             type="number"
             min="0"
             max="200"
             step="any"
-            aria-label="裁决易伤（%）"
+            aria-label={copy('裁决易伤（%）')}
             value={vulnerability}
             disabled={pending || applying}
             onChange={(event) => setVulnerability(event.target.value)}
           />
         </label>
       ) : null}
-      {error ? <p role="alert">{error}</p> : null}
+      {error ? <p role="alert">{copy(error)}</p> : null}
       <button
         type="button"
         className="button"
         disabled={pending || applying || !changed || !valid}
         onClick={() => void apply()}
       >
-        应用比较条件
+        {copy('应用比较条件')}
       </button>
     </div>
   )

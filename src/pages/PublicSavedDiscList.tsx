@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import {
   discMainStatLabel,
@@ -25,6 +26,7 @@ export function PublicSavedDiscList({
   /** Set when the list mixes saved identity with live warehouse attributes. */
   statNotice?: string
 }) {
+  const copy = useSecondarySurfaceCopy()
   const byId = new Map(warehouse.discs.map((disc) => [disc.id, disc]))
   const present = discIds.flatMap((id) => {
     const disc = byId.get(id)
@@ -37,16 +39,14 @@ export function PublicSavedDiscList({
           {present.map((disc) => (
             <li className="team-execution__disc-card is-recorded" key={disc.id}>
               <header>
-                <span>
-                  {disc.slot}号位 · +{disc.level}
-                </span>
+                <span>{copy('{0}号位 · +{1}', [disc.slot, disc.level])}</span>
               </header>
               <div className="team-execution__disc-main">
                 <small>{displayDriveDiscSet(disc.setId)}</small>
                 <strong>{discMainStatLabel(disc)}</strong>
                 <b>{displayDiscMainValue(disc)}</b>
               </div>
-              <ul className="team-execution__disc-substats" aria-label="副词条">
+              <ul className="team-execution__disc-substats" aria-label={copy('副词条')}>
                 {disc.subStats.map((sub, index) => (
                   <li key={`${sub.stat}:${index}`}>
                     <span>{discSubStatLabel(sub.stat)}</span>
@@ -64,7 +64,7 @@ export function PublicSavedDiscList({
       ) : null}
       {present.length !== discIds.length ? (
         <p className="team-execution__disc-missing" role="status">
-          有 {discIds.length - present.length} 张已保存的驱动盘当前不在仓库。
+          {copy('有 {0} 张已保存的驱动盘当前不在仓库。', [discIds.length - present.length])}
           {missingNotice ? ` ${missingNotice}` : null}
         </p>
       ) : null}

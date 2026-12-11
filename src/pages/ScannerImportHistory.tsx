@@ -5,6 +5,12 @@ import {
   readLatestScannerImportRecovery,
   restoreScannerImport,
 } from '../db/accountScanImportRecovery'
+import { useI18n } from '../i18n'
+import {
+  ScannerImportRecoveryError,
+  scannerImportRecoveryIssueMessage,
+} from '../db/scannerImportRecoveryIssue'
+import { scannerImportHistoryCopy } from './scannerImportHistoryCopy'
 import './scanner-import-history.css'
 
 export function ScannerUndoImportAction({
@@ -14,13 +20,15 @@ export function ScannerUndoImportAction({
   accountId: string
   onOpen: () => void
 }) {
+  const { locale } = useI18n()
+  const copy = scannerImportHistoryCopy(locale)
   const recovery = useLiveQuery(
     () => readLatestScannerImportRecovery(accountId).catch(() => null),
     [accountId],
   )
   return recovery ? (
     <button className="button button--quiet" type="button" onClick={onOpen}>
-      撤销本次导入
+      {copy.undoCurrent}
     </button>
   ) : null
 }
@@ -44,13 +52,16 @@ export function ScannerImportHistory({
   onClose: () => void
   onScannerRestored: () => void
 }) {
+  const { locale } = useI18n()
+  const copy = scannerImportHistoryCopy(locale)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const [confirming, setConfirming] = useState(confirmScanner)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [failure, setFailure] = useState(false)
+  const [result, setResult] = useState<
+    { kind: 'success' } | { kind: 'failure'; error: unknown } | null
+  >(null)
   const [retry, setRetry] = useState(0)
   const request = useRef({ generation: 0 })
   const loaded = useLiveQuery(async () => {
@@ -58,7 +69,7 @@ export function ScannerImportHistory({
     try {
       return { recovery: await readLatestScannerImportRecovery(accountId) }
     } catch {
-      return { recovery: null, error: '暂时无法读取扫描导入记录，请重试。' }
+      return { recovery: null, error: true }
     }
   }, [accountId, open, retry])
   const recovery = loaded?.recovery
@@ -86,18 +97,16 @@ export function ScannerImportHistory({
     if (busy || disabled || !recovery?.canRestore) return
     const identity = ++request.current.generation
     setBusy(true)
-    setMessage('')
+    setResult(null)
     try {
       await restoreScannerImport(accountId, recovery.recoveryKey, 'undo_scanner_import')
       if (identity !== request.current.generation) return
-      setFailure(false)
-      setMessage('已撤销这次扫描导入，盘库已恢复到导入前。')
+      setResult({ kind: 'success' })
       setConfirming(false)
       onScannerRestored()
     } catch (error) {
       if (identity !== request.current.generation) return
-      setFailure(true)
-      setMessage(playerErrorMessage(error, '撤销未完成，账户未修改，请重试。'))
+      setResult({ kind: 'failure', error })
     } finally {
       if (identity === request.current.generation) setBusy(false)
     }
@@ -114,7 +123,7 @@ export function ScannerImportHistory({
       }}
     >
       <header>
-        <h3 id={titleId}>{confirming ? '撤销这次扫描导入？' : '导入记录'}</h3>
+        <h3 id={titleId}>{confirming ? copy.undoTitle : copy.historyTitle}</h3>
         <button
           ref={cancelRef}
           className="button button--quiet"
@@ -122,46 +131,67 @@ export function ScannerImportHistory({
           onClick={onClose}
           type="button"
         >
-          关闭
+          {copy.close}
         </button>
       </header>
       <p className="scanner-import-history__target">
-        目标账户：<strong>{accountName}</strong>
+        {copy.target}
+        <strong>{accountName}</strong>
       </p>
-      {!confirming && <p>这里显示两种方式最近一次导入；撤销只在账户和引用仍满足安全条件时开放。</p>}
-      {message && <p role={failure ? 'alert' : 'status'}>{message}</p>}
-      <section aria-label="画面扫描导入记录">
-        <h4>画面扫描</h4>
+      {!confirming && <p>{copy.intro}</p>}
+      {result && (
+        <p role={result.kind === 'failure' ? 'alert' : 'status'}>
+          {result.kind === 'success'
+            ? copy.success
+            : result.error instanceof ScannerImportRecoveryError
+              ? scannerImportRecoveryIssueMessage(result.error.issue, locale)
+              : locale === 'en'
+                ? copy.failure
+                : playerErrorMessage(result.error, copy.failure)}
+        </p>
+      )}
+      <section aria-label={copy.scanHistory}>
+        <h4>{copy.screenScan}</h4>
         {loaded?.error ? (
           <>
-            <p role="alert">{loaded.error}</p>
+            <p role="alert">{copy.readFailed}</p>
             <button
               className="button button--quiet"
               type="button"
               onClick={() => setRetry(retry + 1)}
             >
-              重新读取记录
+              {copy.retry}
             </button>
           </>
         ) : recovery === undefined ? (
-          <p role="status">正在读取导入记录…</p>
+          <p role="status">{copy.loading}</p>
         ) : recovery ? (
           <>
-            <p>{new Date(recovery.createdAt).toLocaleString('zh-CN')}</p>
-            {recovery.unavailableReason && <p>{recovery.unavailableReason}</p>}
+            <p>{new Date(recovery.createdAt).toLocaleString(locale)}</p>
+            {!recovery.canRestore && (
+              <p>
+                {recovery.issue
+                  ? scannerImportRecoveryIssueMessage(recovery.issue, locale)
+                  : locale === 'en'
+                    ? copy.unclearReason
+                    : (recovery.unavailableReason ?? copy.unclearReason)}
+              </p>
+            )}
             {confirming ? (
               <>
-                <p>
-                  撤销后恢复到这次导入前的驱动盘仓库。不会重新扫描或改变代理人养成；后续资产或方案已发生关联变化时，将阻止撤销。
-                </p>
+                <p>{copy.confirm}</p>
                 <div className="scanner-import-history__actions">
                   <button
+                    autoFocus
                     className="button button--quiet"
                     type="button"
                     disabled={busy}
-                    onClick={() => setConfirming(false)}
+                    onClick={() => {
+                      setConfirming(false)
+                      cancelRef.current?.focus({ preventScroll: true })
+                    }}
                   >
-                    取消
+                    {copy.cancel}
                   </button>
                   <button
                     className="button button--primary"
@@ -169,7 +199,7 @@ export function ScannerImportHistory({
                     disabled={busy || disabled || !recovery.canRestore}
                     onClick={() => void undoScanner()}
                   >
-                    {busy ? '正在撤销…' : '确认撤销导入'}
+                    {busy ? copy.undoing : copy.confirmUndo}
                   </button>
                 </div>
               </>
@@ -180,18 +210,18 @@ export function ScannerImportHistory({
                 disabled={disabled || !recovery.canRestore}
                 onClick={() => setConfirming(true)}
               >
-                撤销上次扫描导入
+                {copy.undoLast}
               </button>
             )}
           </>
         ) : (
-          <p>暂无带完整恢复副本的扫描导入记录。</p>
+          <p>{copy.emptyScan}</p>
         )}
       </section>
       {!confirming && (
-        <section aria-label="资产快读导入记录">
-          <h4>资产快读</h4>
-          {quickHistory || <p>暂无可撤销的资产快读导入记录。</p>}
+        <section aria-label={copy.quickHistory}>
+          <h4>{copy.quickRead}</h4>
+          {quickHistory || <p>{copy.emptyQuick}</p>}
         </section>
       )}
     </dialog>

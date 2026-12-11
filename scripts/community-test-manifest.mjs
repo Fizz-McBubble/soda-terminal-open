@@ -199,6 +199,7 @@ export const communityTests = Object.freeze([
   'src/application/publicWarehouseActionTransport.test.ts',
   'src/application/publicDataProjection.test.ts',
   'src/application/playerErrorMessage.test.ts',
+  'src/application/assetOperationPresentation.test.ts',
   'src/application/warehouseMatchFeedback.test.ts',
   'src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.feedback.test.tsx',
   'src/assets/publicVisualAssets.test.ts',

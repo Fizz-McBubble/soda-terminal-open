@@ -1,4 +1,8 @@
 import { playerErrorMessage } from '../application/playerErrorMessage'
+import {
+  assetOperationErrorMessage,
+  assetPageCopy,
+} from '../application/assetOperationPresentation'
 import { displayDiscMainValue, formatDiscStatValue } from './publicDiscFacts'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -238,7 +242,7 @@ export function AssetCenterPage() {
           updatedAt: new Date().toISOString(),
         }
         await saveAccountDriveDisc(account.id, saved, database, payload.baseRevision)
-        setMessage('已保存到当前账户。', true)
+        setMessage(assetPageCopy.saved(), true)
         setRevision((value) => value + 1)
         return discRevision(saved)
       } else {
@@ -281,7 +285,7 @@ export function AssetCenterPage() {
           const savedAgent = savedRoster.agents.find((agent) => agent.agentId === payload.stableId)
           if (!savedAgent) throw new Error('代理人资料保存后未能重新读取。')
           const savedRevision = JSON.stringify({ source: savedAgent })
-          setMessage('已保存到当前账户。', true)
+          setMessage(assetPageCopy.saved(), true)
           setRevision((value) => value + 1)
           return savedRevision
         } else {
@@ -295,16 +299,16 @@ export function AssetCenterPage() {
             (bangboo) => bangboo.bangbooId === payload.stableId,
           )
           if (!savedBangboo) throw new Error('邦布资料保存后未能重新读取。')
-          setMessage('已保存到当前账户。', true)
+          setMessage(assetPageCopy.saved(), true)
           setRevision((value) => value + 1)
           return JSON.stringify(savedBangboo)
         }
       }
-      setMessage('已保存到当前账户。', true)
+      setMessage(assetPageCopy.saved(), true)
       setRevision((value) => value + 1)
       return undefined
     } catch (error) {
-      setMessage(playerErrorMessage(error, '保存失败。'))
+      setMessage(assetOperationErrorMessage(error, assetPageCopy.saveFailed()))
       return null
     }
   }
@@ -324,7 +328,7 @@ export function AssetCenterPage() {
       if (ids.some((id) => !byId.has(id) || discRevision(byId.get(id)!) !== baseRevisions[id]))
         throw new Error('批量选择中有驱动盘已更新或消失，请刷新后重新确认。')
       const result = await deleteAccountDriveDiscs(account.id, ids, database, baseRevisions)
-      setMessage(`已从当前账户删除 ${result.deletedCount} 张驱动盘，关联鉴定与配装引用已同步清理。`)
+      setMessage(assetPageCopy.discsDeleted(result.deletedCount))
       setRevision((value) => value + 1)
       return true
     } catch (error) {
@@ -374,7 +378,7 @@ export function AssetCenterPage() {
     clearIncomingBackup()
     queueRestoreRefresh(null)
     await setActiveAccount(accountId)
-    setMessage('已切换账户。')
+    setMessage(assetPageCopy.switched())
     setRevision((value) => value + 1)
   }
 
@@ -384,9 +388,7 @@ export function AssetCenterPage() {
       if (!account) throw new Error('账户已不存在，请刷新后重新确认。')
       const result = await deleteAccount(accountId)
       setMessage(
-        result.nextActiveAccountId
-          ? `已永久删除“${account.displayName}”，并切换到剩余账户。`
-          : `已永久删除“${account.displayName}”。本机当前没有账户。`,
+        assetPageCopy.accountDeleted(account.displayName, Boolean(result.nextActiveAccountId)),
       )
       setRevision((value) => value + 1)
       return true
@@ -404,7 +406,7 @@ export function AssetCenterPage() {
     const account = propsData.account
     if (!account) return
     void saveAccountPreference(account.id, lastSelectedAgentPreference, agentId).catch(() => {
-      setMessage('未能记住默认代理人；本次选择仍然有效。')
+      setMessage(assetPageCopy.defaultAgentFailed())
     })
   }
 

@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { AccountPlanningDraft } from '../accounts/types'
 import { getCandidateWEngineLabels } from '../application/publicCandidateLabels'
@@ -18,6 +19,7 @@ export function PublicSavedTeamHistory({
   warehouse: CoreWarehouse
   verifying?: boolean
 }) {
+  const copy = useSecondarySurfaceCopy()
   const savedOrder = plan.teamExecutionSnapshot?.deploymentOrder
   const memberIds = isTeamDeploymentOrder(savedOrder, plan.selection.agentIds)
     ? savedOrder
@@ -30,24 +32,27 @@ export function PublicSavedTeamHistory({
   return (
     <section
       className="team-execution is-build"
-      aria-label={verifying ? '已保存方案配装' : '历史保存方案配装'}
+      aria-label={verifying ? copy('已保存方案配装') : copy('历史保存方案配装')}
     >
       <header className="team-execution__header">
         {verifying ? (
           <>
             <h1>{savedPlanDisplayName(plan)}</h1>
-            <p role="status">已读取保存的配装，正在核对当前面板。</p>
+            <p role="status">{copy('已读取保存的配装，正在核对当前面板。')}</p>
           </>
         ) : (
           <>
-            <p className="team-execution__state">历史记录</p>
-            <h2>已保存的配装</h2>
-            <p>按当前仓库资料展示已保存的成员与驱动盘；未重新匹配。</p>
+            <p className="team-execution__state">{copy('历史记录')}</p>
+            <h2>{copy('已保存的配装')}</h2>
+            <p>{copy('按当前仓库资料展示已保存的成员与驱动盘；未重新匹配。')}</p>
           </>
         )}
         {verifying && <SavedEquipmentNote note={plan.candidateWarehouse?.panelObjectiveNote} />}
         {plan.selection.bangbooId ? (
-          <p>邦布：{playerFacingBangbooLabel(plan.selection.bangbooId)}</p>
+          <p>
+            {copy('邦布：')}
+            {playerFacingBangbooLabel(plan.selection.bangbooId)}
+          </p>
         ) : null}
       </header>
       {memberIds.map((agentId) => {
@@ -63,33 +68,35 @@ export function PublicSavedTeamHistory({
               <PublicSavedDiscList
                 discIds={discIds}
                 warehouse={warehouse}
-                label={`${getAgentName(agentId)}的已保存驱动盘`}
+                label={copy('{0}的已保存驱动盘', [getAgentName(agentId)])}
               />
             ) : (
-              <p className="team-execution__disc-missing">这份方案未记录该成员的驱动盘。</p>
+              <p className="team-execution__disc-missing">
+                {copy('这份方案未记录该成员的驱动盘。')}
+              </p>
             )}
           </article>
         )
       })}
       {unassignedRefs.length ? (
         <article className="team-execution__loadout">
-          <h3>未记录成员归属的已保存驱动盘</h3>
+          <h3>{copy('未记录成员归属的已保存驱动盘')}</h3>
           <PublicSavedDiscList
             discIds={unassignedRefs}
             warehouse={warehouse}
-            label="未记录成员归属的已保存驱动盘"
+            label={copy('未记录成员归属的已保存驱动盘')}
           />
         </article>
       ) : null}
       {plan.teamEquipmentParameters ? (
-        <section className="team-execution__loadout" aria-label="保存的方案音擎">
-          <h3>保存的方案音擎</h3>
+        <section className="team-execution__loadout" aria-label={copy('保存的方案音擎')}>
+          <h3>{copy('保存的方案音擎')}</h3>
           <ul>
             {plan.teamEquipmentParameters.wEngines.map((engine) => (
               <li key={engine.agentId}>
                 {getAgentName(engine.agentId)} ·{' '}
                 {getCandidateWEngineLabels([engine.engineId])[0] === '音擎资料待补齐'
-                  ? '音擎名称未知'
+                  ? copy('音擎名称未知')
                   : getCandidateWEngineLabels([engine.engineId])[0]}
                 {typeof engine.refinement === 'number' ? ` · P${engine.refinement}` : ''}
               </li>
@@ -99,7 +106,7 @@ export function PublicSavedTeamHistory({
       ) : null}
       {!plan.warehouseRefs.length && !loadouts.some((loadout) => loadout.discIds.length) ? (
         <p className="team-execution__disc-missing" role="status">
-          这份旧方案未记录具体驱动盘；仍可查看队伍成员，重新匹配后可补齐配装。
+          {copy('这份旧方案未记录具体驱动盘；仍可查看队伍成员，重新匹配后可补齐配装。')}
         </p>
       ) : null}
     </section>

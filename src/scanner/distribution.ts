@@ -42,7 +42,7 @@ export const scannerDistributionManifest = {
     packageUrl: runtimeReleaseManifest.assetUrl,
     packageSize: runtimeReleaseManifest.size,
     packageSha256: runtimeReleaseManifest.sha256,
-    installedSize: 159431591,
+    installedSize: 159444393,
     packaging:
       'self-contained ZZZ-Scanner.Next 1.0.49 Soda fork + direct PP-OCRv6/R4 + bundled Helper',
     orchestration: {

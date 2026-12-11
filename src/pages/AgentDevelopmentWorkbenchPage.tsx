@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { workbenchCandidateIsStale } from './workbenchCandidateFreshness'
 import { PersonalWorkbenchReadError } from './PersonalWorkbenchReadError'
 import { useWorkbenchAnalysisRefresh } from './useWorkbenchAnalysisRefresh'
@@ -46,6 +47,7 @@ import { useDevelopmentWorkbenchFacts } from './useDevelopmentWorkbenchFacts'
 import { isCurrentDevelopmentWorkbenchFacts } from '../application/publicDevelopmentWorkbenchFacts'
 
 export function AgentDevelopmentWorkbenchPage() {
+  const copy = useSecondarySurfaceCopy()
   const { agentId = '' } = useParams()
   const [searchParams] = useSearchParams()
   const decisionWorld = useAccountDecisionWorld()
@@ -225,17 +227,22 @@ export function AgentDevelopmentWorkbenchPage() {
       />
     )
   if (facts.enabled && !currentInput && facts.error)
-    return <AgentDevelopmentReadError message="当前养成资料暂未读取完整。" onRetry={facts.retry} />
+    return (
+      <AgentDevelopmentReadError
+        message={copy('当前养成资料暂未读取完整。')}
+        onRetry={facts.retry}
+      />
+    )
   if (facts.enabled && !currentInput && facts.noAccount)
-    return <AccountRequiredState title="先创建或选择账户" />
+    return <AccountRequiredState title={copy('先创建或选择账户')} />
   if (!currentInput) {
     if (decisionWorld.status === 'loading' || (facts.enabled && facts.loading))
-      return <AppLoadingState heading="代理人养成" title="正在读取当前账户…" compact />
-    return <AccountRequiredState title="先创建或选择账户" />
+      return <AppLoadingState heading={copy('代理人养成')} title={copy('正在读取当前账户…')} compact />
+    return <AccountRequiredState title={copy('先创建或选择账户')} />
   }
   const { account, roster, discs } = currentInput.warehouse
   if (!account)
-    return <AgentDevelopmentReadError message="暂时无法读取当前账户资料，请重新加载后再试。" />
+    return <AgentDevelopmentReadError message={copy('暂时无法读取当前账户资料，请重新加载后再试。')} />
   const editingThisAgent =
     editingCurrent &&
     editingPresentation?.accountId === account.id &&
@@ -252,8 +259,8 @@ export function AgentDevelopmentWorkbenchPage() {
   if (!agent || !catalog || !agent.owned)
     return (
       <section className="panel">
-        <h1>代理人养成</h1>
-        <p>只能打开当前账户中已拥有的代理人。</p>
+        <h1>{copy('代理人养成')}</h1>
+        <p>{copy('只能打开当前账户中已拥有的代理人。')}</p>
         <BackNavigation to="/development" />
       </section>
     )
@@ -386,7 +393,10 @@ export function AgentDevelopmentWorkbenchPage() {
   if (!equipment && !savePresentationThisAgent && !editingThisAgent && !match) {
     if (facts.enabled && facts.error)
       return (
-        <AgentDevelopmentReadError message="当前养成资料暂未读取完整。" onRetry={facts.retry} />
+        <AgentDevelopmentReadError
+          message={copy('当前养成资料暂未读取完整。')}
+          onRetry={facts.retry}
+        />
       )
     if (decisionWorld.analysisIssue && !facts.enabled)
       return (
@@ -400,7 +410,7 @@ export function AgentDevelopmentWorkbenchPage() {
     if (analysisRefresh?.phase === 'failed' || (decisionWorld.status === 'error' && !facts.enabled))
       return (
         <AgentDevelopmentReadError
-          message={analysisRefresh?.error ?? '当前养成资料暂未更新。'}
+          message={analysisRefresh?.error ?? copy('当前养成资料暂未更新。')}
           onRetry={
             analysisRefresh?.onRetry ??
             (() => {
@@ -412,7 +422,7 @@ export function AgentDevelopmentWorkbenchPage() {
     if (currentRun && (routeFailureKey === routeKey || routeRead?.key === routeKey))
       return (
         <AgentDevelopmentReadError
-          message="当前养成资料暂未读取完整。"
+          message={copy('当前养成资料暂未读取完整。')}
           onRetry={() => {
             setRouteFailureKey(null)
             setRouteRead(null)
@@ -420,7 +430,9 @@ export function AgentDevelopmentWorkbenchPage() {
           }}
         />
       )
-    return <AppLoadingState heading="代理人养成" title="正在整理当前养成资料…" compact />
+    return (
+      <AppLoadingState heading={copy('代理人养成')} title={copy('正在整理当前养成资料…')} compact />
+    )
   }
   if (personalRouteKey && personalRouteFailure === personalRouteKey)
     return (
@@ -449,7 +461,7 @@ export function AgentDevelopmentWorkbenchPage() {
   if (currentRun && !routeProjection && !match) {
     if (routeFailureKey === routeKey || routeRead?.key === routeKey)
       return <AgentDevelopmentRouteUnavailable failed={routeFailureKey === routeKey} />
-    return <AppLoadingState heading="代理人养成" title="正在整理当前养成资料…" compact />
+    return <AppLoadingState heading={copy('代理人养成')} title={copy('正在整理当前养成资料…')} compact />
   }
   if (
     decisionWorld.status === 'stale' &&
@@ -459,7 +471,13 @@ export function AgentDevelopmentWorkbenchPage() {
     !savePresentationThisAgent &&
     !editingThisAgent
   )
-    return <AppLoadingState heading="代理人养成" title="正在按最新账户资料恢复养成建议…" compact />
+    return (
+      <AppLoadingState
+        heading={copy('代理人养成')}
+        title={copy('正在按最新账户资料恢复养成建议…')}
+        compact
+      />
+    )
   const baseWorkbenchData = createAgentDevelopmentWorkbenchData({
     agentId,
     agent,

@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import { useState } from 'react'
 import { getActiveAccount, getAccountRoster } from '../accounts/repository'
@@ -22,6 +23,7 @@ export function AgentDevelopmentCurrentEditor({
   onCancel: () => void
   onSaved: (savedRoster: AccountRoster) => Promise<void>
 }) {
+  const copy = useSecondarySurfaceCopy()
   const [message, setMessage] = useState('')
   const item = publicAssetCatalog.agents.find((entry) => entry.stableId === agentId)
   if (!item) return null
@@ -91,13 +93,13 @@ export function AgentDevelopmentCurrentEditor({
   } satisfies Pick<AssetGoldenProps, 'accountId' | 'roster' | 'catalog' | 'onSave'>
   return (
     <PlanningDialog
-      title="编辑当前状态"
-      description="保存后同步更新我的资产中的代理人资料。"
+      title={copy('编辑当前状态')}
+      description={copy('保存后同步更新我的资产中的代理人资料。')}
       onCancel={onCancel}
     >
       <div className="r6-golden r6-golden--content-only agent-development-current-editor">
         <div className="editor">
-          {message && <p role="alert">{message}</p>}
+          {message && <p role="alert">{copy(message)}</p>}
           <AgentEditor props={editorProps} item={item} purpose="current" onCancel={onCancel} />
         </div>
       </div>

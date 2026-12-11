@@ -99,14 +99,15 @@ it('connects a newer reviewed Helper without downgrading against the historical 
   expect(() => requireCurrentScannerHelper('2.4.3')).not.toThrow()
   expect(() => requireCurrentScannerHelper('2.4.4')).not.toThrow()
   expect(() => requireCurrentScannerHelper('2.4.5')).not.toThrow()
-  expect(() => requireCurrentScannerHelper('2.4.6')).toThrow()
+  expect(() => requireCurrentScannerHelper('2.4.6')).not.toThrow()
+  expect(() => requireCurrentScannerHelper('2.4.7')).toThrow()
   expect(() => requireCurrentScannerHelper(null)).toThrow()
   expect(() => verifyScannerHelperIdentity({ ...identity, protocolVersion: 4 })).toThrow()
   expect(() => verifyScannerHelperIdentity({ ...identity, accountWriteEnabled: true })).toThrow()
 })
 
 it('admits published 2.3.20 and reviewed successor Helpers while requiring outdated ones to update', () => {
-  expect(scannerDistributionManifest.helper.version).toBe('2.4.5')
+  expect(scannerDistributionManifest.helper.version).toBe('2.4.6')
   minimumFixture.version = '2.3.20'
   for (const version of ['2.3.20', '2.3.21', '2.4.0', '2.4.1', '2.4.2', '2.4.3', '2.4.4']) {
     expect(() => requireCurrentScannerHelper(version)).not.toThrow()

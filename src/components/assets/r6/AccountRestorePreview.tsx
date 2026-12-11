@@ -10,7 +10,7 @@ export function AccountRestorePreview({
   restoring: boolean
   onChange: (preview: BackupPreview) => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   return (
     <>
       <p id="restore-summary">
@@ -20,7 +20,7 @@ export function AccountRestorePreview({
           <>
             {t('account.restore.replaceSummary', {
               accountName: preview.accountName,
-              exportedAt: new Date(preview.exportedAt).toLocaleString(),
+              exportedAt: new Date(preview.exportedAt).toLocaleString(locale),
             })}
             {preview.archived ? t('account.restore.archivedNotice') : null}
           </>

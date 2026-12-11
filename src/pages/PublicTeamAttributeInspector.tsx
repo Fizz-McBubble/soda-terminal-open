@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
 import { visibleTeamAttributeRows } from './teamExecutionAttributeRows'
@@ -23,11 +24,12 @@ export function PublicTeamAttributeInspector({
   onSelectAttribute?: (keyOrLabel: string) => void
   onDeselectAttribute?: () => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   if (!panel) {
     return (
-      <aside className="team-execution__inspector" aria-label="角色详细属性">
-        <h3>角色详细属性</h3>
-        <p role="status">属性资料尚未就绪，请重新匹配后查看。</p>
+      <aside className="team-execution__inspector" aria-label={copy('角色详细属性')}>
+        <h3>{copy('角色详细属性')}</h3>
+        <p role="status">{copy('属性资料尚未就绪，请重新匹配后查看。')}</p>
       </aside>
     )
   }
@@ -40,11 +42,11 @@ export function PublicTeamAttributeInspector({
         : '当前面板'
   const proposedLabel = panel.source.current.status === 'exact' ? '方案后' : '六盘贡献'
   return (
-    <aside className="team-execution__inspector" aria-label="角色详细属性">
+    <aside className="team-execution__inspector" aria-label={copy('角色详细属性')}>
       <header className="team-execution__attribute-heading">
         <div>
           <p className="team-execution__panel-kicker">{agentName}</p>
-          <h3>角色详细属性</h3>
+          <h3>{copy('角色详细属性')}</h3>
         </div>
         <div className="team-execution__attribute-actions">
           <TeamExecutionGraduationReference
@@ -58,15 +60,17 @@ export function PublicTeamAttributeInspector({
       ) : null}
       {panel.attackSupport ? (
         <p className="team-execution__attribute-notes">
-          入场攻击支援：
+          {copy('入场攻击支援：')}
           {panel.attackSupport.suggested.status === 'supported'
-            ? `全队 +${Math.round(panel.attackSupport.suggested.value!)} 攻击力（不计入初始面板）`
+            ? copy('全队 +{0} 攻击力（不计入初始面板）', [
+                Math.round(panel.attackSupport.suggested.value!),
+              ])
             : panel.attackSupport.suggested.reason}
         </p>
       ) : null}
       <TeamExecutionAttributeTable
         rows={rows}
-        label={`${agentName}角色详细属性`}
+        label={copy('{0}角色详细属性', [agentName])}
         accountLabel={accountLabel}
         proposedLabel={proposedLabel}
         hasFinalPanel={panel.source.current.status === 'exact'}
@@ -76,7 +80,7 @@ export function PublicTeamAttributeInspector({
         onDeselect={onDeselectAttribute}
       />
       {!panel.rows.some((row) => row.targetStatus !== 'missing') ? (
-        <p className="team-execution__attribute-notes">暂无可量化的毕业推荐。</p>
+        <p className="team-execution__attribute-notes">{copy('暂无可量化的毕业推荐。')}</p>
       ) : null}
     </aside>
   )

@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import { useI18n } from '../i18n'
 import { PlayerConfirmableBangbooSelector } from './PlayerConfirmableBangbooSelector'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 
 /** Recovery and player-confirmed Bangboo controls for an unavailable exact fit. */
 export function TeamPlanRecoveryStatus({
@@ -29,6 +30,7 @@ export function TeamPlanRecoveryStatus({
   onRetry: () => void
 }) {
   const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   return (
     <section className="panel status-card" aria-label={t('teamRecovery.aria')}>
       <h2>
@@ -50,7 +52,9 @@ export function TeamPlanRecoveryStatus({
         {readOnly
           ? t('teamRecovery.descReadOnly')
           : fitStatus === 'error'
-            ? (fitFailure ?? t('teamRecovery.descError'))
+            ? fitFailure
+              ? copy(fitFailure)
+              : t('teamRecovery.descError')
             : canRecoverTargetFit
               ? t('teamRecovery.descRunning')
               : !targetCandidateId

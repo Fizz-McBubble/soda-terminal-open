@@ -25,6 +25,7 @@ import { decisionFreshnessPresentation } from '../application/playerDecisionPres
 import '../features/agentDevelopmentGolden/development-disc-card.css'
 import { getCurrentDriveDiscRecommendation } from '../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import { useI18n } from '../i18n'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 
 export function WarehouseActionDrawer({
   item,
@@ -58,6 +59,7 @@ export function WarehouseActionDrawer({
   onReanalyze?: () => void
 }) {
   const { locale, t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   const agentSeparator = locale === 'en' ? ', ' : '、'
   const stale = item.recommendationState === 'stale'
   const needsRecheck = needsWarehouseDecisionRecheck(item)
@@ -252,7 +254,7 @@ export function WarehouseActionDrawer({
             {setEffects.map(([label, effect]) => (
               <p key={label}>
                 <strong>{label}</strong>
-                <EffectDescription text={effect} />
+                <EffectDescription text={copy(effect)} />
               </p>
             ))}
           </section>
@@ -269,7 +271,7 @@ export function WarehouseActionDrawer({
             <div className="warehouse-action-drawer__main-stat">
               <dt>{t('warehouse.drawer.mainStat')}</dt>
               <dd>
-                {statLabel(disc.mainStat)} · {displayDiscMainValue(disc)}
+                {statLabel(disc.mainStat)} · {copy(displayDiscMainValue(disc))}
               </dd>
             </div>
           </dl>
@@ -303,7 +305,7 @@ export function WarehouseActionDrawer({
         <div className="warehouse-action-drawer__decision-stack">
           <WarehouseActionNextStep
             item={item}
-            decisionLabel={decisionLabel}
+            decisionLabel={copy(decisionLabel)}
             discLevel={disc.level}
             onReanalyze={onReanalyze}
           />
@@ -320,7 +322,7 @@ export function WarehouseActionDrawer({
               <div className="warehouse-action-drawer__section-heading">
                 {!item.absoluteRetention || stale ? (
                   <p className="warehouse-action-drawer__action">
-                    {stale ? decisionFreshnessPresentation('stale').label : decisionLabel}
+                    {stale ? decisionFreshnessPresentation('stale').label : copy(decisionLabel)}
                   </p>
                 ) : null}
                 {!item.absoluteRetention &&

@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useState } from 'react'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import {
@@ -16,6 +17,7 @@ export function TeamConstraintResetPanel({
   teamCount: number
   blocked?: boolean
 }) {
+  const copy = useSecondarySurfaceCopy()
   const [message, setMessage] = useState('')
   const restore = async () => {
     if (!accountId) return
@@ -33,19 +35,21 @@ export function TeamConstraintResetPanel({
       role="status"
     >
       <div>
-        <h2>{blocked ? '当前固定条件无法同时满足' : '当前存在固定条件'}</h2>
+        <h2>{blocked ? copy('当前固定条件无法同时满足') : copy('当前存在固定条件')}</h2>
         {blocked ? (
-          <p>当前固定条件无法同时满足，暂时没有可直接执行的完整队伍。</p>
+          <p>{copy('当前固定条件无法同时满足，暂时没有可直接执行的完整队伍。')}</p>
         ) : (
           <p>
-            {activeCount} 项固定成员、邦布、队伍或方案条件，队伍数量为 {teamCount}。
+            {activeCount}{' '}
+            {[' ', copy('项固定成员、邦布、队伍或方案条件，队伍数量为'), ' '].join('')}
+            {teamCount}。
           </p>
         )}
       </div>
       <button type="button" onClick={restore}>
-        恢复默认推荐
+        {copy('恢复默认推荐')}
       </button>
-      {message ? <p>{message}</p> : null}
+      {message ? <p>{copy(message)}</p> : null}
     </section>
   )
 }

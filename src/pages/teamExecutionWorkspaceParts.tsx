@@ -1,4 +1,5 @@
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
 import { useRef, type ReactNode } from 'react'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
@@ -173,6 +174,7 @@ export function TeamExecutionAttributeInspector({
   onDeselectAttribute?: () => void
 }) {
   const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   const hasCompleteSuggestedLoadout =
     selectedMember.discFacts.length === 6 && selectedMember.missingDiscIds.length === 0
   const availableRows =
@@ -241,7 +243,7 @@ export function TeamExecutionAttributeInspector({
           ) : null}
           {!showTargetColumn ? <p>{t('teamExec.noTargetNote')}</p> : null}
           {hasCompleteSuggestedLoadout && attributePanel.source.current.status === 'missing' ? (
-            <p>{attributePanel.copy.current}</p>
+            <p>{copy(attributePanel.copy.current)}</p>
           ) : null}
         </div>
       ) : null}
@@ -249,10 +251,17 @@ export function TeamExecutionAttributeInspector({
         <>
           {attributePanel.attackSupport ? (
             <p className="team-execution__attribute-notes">
-              入场攻击支援：
+              {copy('入场攻击支援：')}
               {attributePanel.attackSupport.suggested.status === 'supported'
-                ? `全队 +${Math.round(attributePanel.attackSupport.suggested.value!)} 攻击力${attributePanel.attackSupport.delta !== null ? `（较当前${attributePanel.attackSupport.delta >= 0 ? '+' : ''}${Math.round(attributePanel.attackSupport.delta)}）` : ''}（不计入初始面板）`
-                : attributePanel.attackSupport.suggested.reason}
+                ? copy('全队 +{0} 攻击力{1}（不计入初始面板）', [
+                    Math.round(attributePanel.attackSupport.suggested.value!),
+                    attributePanel.attackSupport.delta !== null
+                      ? copy('（较当前{0}）', [
+                          `${attributePanel.attackSupport.delta >= 0 ? '+' : ''}${Math.round(attributePanel.attackSupport.delta)}`,
+                        ])
+                      : '',
+                  ])
+                : copy(attributePanel.attackSupport.suggested.reason)}
             </p>
           ) : null}
           <TeamExecutionAttributeTable
@@ -288,6 +297,7 @@ export function TeamExecutionViewToggle({
   onSelectMemberView: () => void
   onSelectTeamView: () => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   const containerRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLSpanElement>(null)
   useSlidingIndicator({
@@ -302,14 +312,15 @@ export function TeamExecutionViewToggle({
       ref={containerRef}
       className="team-execution__view-toggle"
       role="group"
-      aria-label="完整配装视图"
+      aria-label={copy('完整配装视图')}
     >
       <span ref={indicatorRef} className="soda-segment-indicator" aria-hidden="true" />
       <button type="button" aria-pressed={activeView === 'member'} onClick={onSelectMemberView}>
-        当前角色
+        {copy('当前角色')}
       </button>
       <button type="button" aria-pressed={activeView === 'team'} onClick={onSelectTeamView}>
-        全队驱动盘<span aria-hidden="true"> · {expectedDiscCount}槽</span>
+        {copy('全队驱动盘')}
+        <span aria-hidden="true"> · {copy('{0}槽', [expectedDiscCount])}</span>
       </button>
     </div>
   )

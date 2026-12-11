@@ -164,12 +164,18 @@ export function DiscEquippedAvatar({
   agent: NonNullable<DiscItem['equippedAgent']>
   compact?: boolean
 }) {
+  const { locale } = useI18n()
+  const { agentName } = useEntityLocalization()
+  const name = agentName(agent.id, agent.name)
   return (
-    <span className="disc-equipped-avatar" title={`当前装备：${agent.name}`}>
+    <span
+      className="disc-equipped-avatar"
+      title={locale === 'en' ? 'Equipped by ' + name : '当前装备：' + name}
+    >
       <VisualEntityImage
         entityType="agent"
         entityId={agent.id}
-        name={agent.name}
+        name={name}
         {...(compact
           ? { variant: 'square_avatar' }
           : { slotId: 'agent.square-avatar', consumer: 'assets.editor' })}
@@ -262,8 +268,12 @@ export function DiscCard({
       {item.equippedAgent && !bulk ? (
         <DiscEquippedAvatar agent={item.equippedAgent} compact />
       ) : planned && !equipped ? (
-        <span className="disc-protection" aria-hidden="true" title="已保存方案">
-          已保存方案
+        <span
+          className="disc-protection"
+          aria-hidden="true"
+          title={t('assets.card.protection.planned')}
+        >
+          {t('assets.card.protection.planned')}
         </span>
       ) : null}
     </button>

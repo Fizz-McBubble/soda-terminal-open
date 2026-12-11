@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { getCandidateWEngineLabels } from '../application/publicCandidateLabels'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { getAgentName } from '../i18n/localizedRosterNames'
@@ -13,20 +14,22 @@ import type { SavedPortfolioPlanTeamsProps } from './SavedPortfolioPlanTeamsProp
  * No score, rating or solver default is invented, and nothing is re-matched here.
  */
 export function SavedPortfolioPlanTeams({ plan, warehouse }: SavedPortfolioPlanTeamsProps) {
+  const copy = useSecondarySurfaceCopy()
   const snapshot = plan.teamPortfolioSnapshot
   if (!snapshot) return null
   const savedView = presentTeamExecutionPortfolio(snapshot)
   return (
     <>
       <header className="optimizer-portfolio__heading">
-        <h2>保存时的方案结论</h2>
+        <h2>{copy('保存时的方案结论')}</h2>
         <p>
-          历史状态：保存时{savedView.statusLabel}（{savedView.headline}）
+          {copy('历史状态：保存时')}
+          {savedView.statusLabel}（{savedView.headline}）
           {savedView.equipmentLine ? ` · ${savedView.equipmentLine}` : ''}
         </p>
       </header>
       <p className="panel optimizer-portfolio__why" role="status">
-        下方展示保存的驱动盘及当前仓库记录。
+        {copy('下方展示保存的驱动盘及当前仓库记录。')}
       </p>
       <div className="optimizer-portfolio__teams">
         {snapshot.executions.map((execution, index) => {
@@ -45,15 +48,20 @@ export function SavedPortfolioPlanTeams({ plan, warehouse }: SavedPortfolioPlanT
           return (
             <article className="panel" key={`${execution.memberIds.join('+')}:${index}`}>
               <p className="eyebrow">
-                第 {index + 1} 队 · 保存时 {savedIds.length} 张不同驱动盘
+                {['', copy('第'), ' '].join('')}
+                {index + 1} {[' ', copy('队 · 保存时'), ' '].join('')}
+                {savedIds.length} {copy('张不同驱动盘')}
               </p>
               <p>
                 {execution.memberIds.map(getAgentName).join(' · ')} ·{' '}
-                {execution.bangbooId ? playerFacingBangbooLabel(execution.bangbooId) : '邦布未记录'}
+                {execution.bangbooId
+                  ? playerFacingBangbooLabel(execution.bangbooId)
+                  : copy('邦布未记录')}
               </p>
               <p role="status">
-                当前仓库核对：{presentCount}/{savedIds.length} 张可找到
-                {missingCount ? ` · 缺少 ${missingCount} 张` : ' · 未发现缺盘'}
+                {copy('当前仓库核对：')}
+                {presentCount}/{savedIds.length} {copy('张可找到')}
+                {missingCount ? copy(' · 缺少 {0} 张', [missingCount]) : copy(' · 未发现缺盘')}
               </p>
               {execution.members.map((member) => {
                 const discIds = [...new Set(member.suggested.discIds)]
@@ -65,39 +73,43 @@ export function SavedPortfolioPlanTeams({ plan, warehouse }: SavedPortfolioPlanT
                     <h3>{getAgentName(member.agentId)}</h3>
                     {member.suggested.wEngine && engineLabel ? (
                       <p>
-                        方案音擎：{engineLabel === '音擎资料待补齐' ? '音擎名称未知' : engineLabel}
+                        {copy('方案音擎：')}
+                        {engineLabel === '音擎资料待补齐' ? copy('音擎名称未知') : engineLabel}
                         {typeof member.suggested.wEngine.refinement === 'number'
                           ? ` · P${member.suggested.wEngine.refinement}`
                           : ''}
                       </p>
                     ) : (
-                      <p>未记录音擎</p>
+                      <p>{copy('未记录音擎')}</p>
                     )}
                     {discIds.length ? (
                       <PublicSavedDiscList
                         discIds={discIds}
                         warehouse={warehouse}
-                        label={`${getAgentName(member.agentId)}的已保存驱动盘`}
+                        label={copy('{0}的已保存驱动盘', [getAgentName(member.agentId)])}
                       />
                     ) : (
-                      <p className="team-execution__disc-missing">未记录驱动盘</p>
+                      <p className="team-execution__disc-missing">{copy('未记录驱动盘')}</p>
                     )}
                   </section>
                 )
               })}
               {unattributedIds.length ? (
                 <section className="team-execution__loadout">
-                  <h3>未记录成员归属的已保存驱动盘</h3>
+                  <h3>{copy('未记录成员归属的已保存驱动盘')}</h3>
                   <PublicSavedDiscList
                     discIds={unattributedIds}
                     warehouse={warehouse}
-                    label="未记录成员归属的已保存驱动盘"
+                    label={copy('未记录成员归属的已保存驱动盘')}
                   />
                 </section>
               ) : null}
               {blockerLines.length ? (
                 <details className="team-execution__loadout">
-                  <summary>保存时的 {blockerLines.length} 项待补条件</summary>
+                  <summary>
+                    {['', copy('保存时的'), ' '].join('')}
+                    {blockerLines.length} {[' ', copy('项待补条件'), ''].join('')}
+                  </summary>
                   <ul>
                     {blockerLines.map((line) => (
                       <li key={line}>{line}</li>

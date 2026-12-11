@@ -1,4 +1,4 @@
-import { playerErrorMessage } from '../../application/playerErrorMessage'
+import { assetOperationErrorMessage } from '../../application/assetOperationPresentation'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -215,7 +215,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       )
     } catch (error) {
       setMessage(
-        playerErrorMessage(
+        assetOperationErrorMessage(
           error,
           isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
         ),
@@ -229,7 +229,14 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     if (!accountId || !copy.hash) return
     setBusy(true)
     try {
-      const backup = await createQuickReadBeforeBackup(accountId, copy.key, copy.hash)
+      const backup = await createQuickReadBeforeBackup(
+        accountId,
+        copy.key,
+        copy.hash,
+        undefined,
+        undefined,
+        locale,
+      )
       downloadJson(backup, getAccountBackupFilename(backup.account.id))
       setMessage(
         isEn
@@ -238,7 +245,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       )
     } catch (error) {
       setMessage(
-        playerErrorMessage(
+        assetOperationErrorMessage(
           error,
           isEn ? 'The pre-import assets could not be exported.' : '导入前资产导出失败。',
         ),
@@ -266,7 +273,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       setConfirmationError('')
     } catch (error) {
       setMessage(
-        playerErrorMessage(
+        assetOperationErrorMessage(
           error,
           isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
         ),
@@ -308,13 +315,13 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       cancelRemoval()
     } catch (error) {
       setConfirmationError(
-        playerErrorMessage(
+        assetOperationErrorMessage(
           error,
           isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
         ),
       )
       setMessage(
-        playerErrorMessage(
+        assetOperationErrorMessage(
           error,
           isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
         ),

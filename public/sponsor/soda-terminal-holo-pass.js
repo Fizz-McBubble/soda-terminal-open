@@ -13,7 +13,7 @@ const BARCODE = [
 const COPY = {
   zh: {
     pageTitle: '汽水终端 · 致谢闪卡',
-    subtitle: '选一张喜欢的卡面，留作纪念。',
+    subtitle: '绳匠，辛苦了。挑一张喜欢的卡，带回去吧。',
     ctrlHead: '署名与卡面',
     callsignLabel: '卡片上的名字',
     placeholder: '你的昵称',
@@ -47,22 +47,22 @@ const COPY = {
     info: '正面图和双面图可以分享。离线卡片保留翻面和闪光效果。',
     styles: {
       paper: {
-        greeting: '谢谢你的支持',
-        note: '谢谢你惦记汽水终端。这封小小的回信，送给屏幕另一端的你。',
+        greeting: '六分街来信',
+        note: '绳匠，六分街来信。谢谢你惦记汽水终端。下回路过，记得进来坐坐。',
       },
       soda: {
-        greeting: '这杯敬你',
-        note: '收到你的支持，我们很开心。隔着屏幕碰个杯，愿你今天也有件高兴的事。',
+        greeting: '收工，碰个杯',
+        note: '今天的委托到这儿。冰柜里给你留了瓶汽水，等你回来一起开。',
       },
       obsidian: {
-        greeting: '谢谢你一路相伴',
-        note: '谢谢你陪汽水终端走到今天。愿你往后的每一站，都有值得期待的事。',
+        greeting: '夜归的灯',
+        note: '新艾利都这么大，夜路也长。谢谢你陪我们走了这一程。街角的灯，还给你留着。',
       },
     },
   },
   en: {
     pageTitle: 'Soda Terminal · Thank-you cards',
-    subtitle: 'Choose a card to keep.',
+    subtitle: 'Good work out there, Proxy. Pick a card to take home.',
     ctrlHead: 'Your name and card',
     callsignLabel: 'Name on the card',
     placeholder: 'Your nickname',
@@ -92,20 +92,21 @@ const COPY = {
     preview: 'Unnumbered',
     sender: 'The Soda Terminal team',
     thanksLink: 'Read our thank-you note',
-    numberHelp: 'Soda Terminal issues one card number across both sites after payment is confirmed. For now, you can preview a card and save your name.',
+    numberHelp:
+      'Soda Terminal issues one card number across both sites after payment is confirmed. For now, you can preview a card and save your name.',
     info: 'Save one side or both as an image to share. The offline card keeps the flip and foil effects.',
     styles: {
       paper: {
-        greeting: 'Thank you',
-        note: 'Thank you for thinking of Soda Terminal. This little note is for you, on the other side of the screen.',
+        greeting: 'Sixth Street Mail',
+        note: 'A note from Sixth Street, Proxy. Thanks for thinking of Soda Terminal. Drop in next time you’re passing by.',
       },
       soda: {
-        greeting: 'Cheers to you',
-        note: 'Your support made us smile. Here’s a toast from our side of the screen. We hope something makes you smile today, too.',
+        greeting: 'Clock Out, Cheers',
+        note: 'That’s the last commission for today. There’s a soda in the fridge with your name on it. We’ll crack it open when you’re back.',
       },
       obsidian: {
-        greeting: 'Thanks for staying',
-        note: 'Thank you for being part of Soda Terminal’s story. We hope there’s something to look forward to at every stop ahead.',
+        greeting: 'A Light on the Corner',
+        note: 'New Eridu is a big city, and the nights are long. Thanks for walking this stretch with us. We’ll keep the corner light on.',
       },
     },
   },
@@ -349,11 +350,15 @@ function paperFaces(cs) {
     '<div><div class="mono" style="font-size:10px;letter-spacing:.12em;color:#64607a">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div class="mono" style="font-size:18px;font-weight:800;letter-spacing:.08em">' +
-    '<span class="pass-name">' + cs + '</span>' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
     '</div></div>' +
     '<div style="text-align:right"><div class="mono" style="font-size:10px;color:#64607a">' +
     (zh ? '纪念编号' : 'CARD NO.') +
-    '</div><div class="mono" style="font-size:12px;font-weight:700;color:#5849a8">'+ esc(serialCode()) +'</div></div>' +
+    '</div><div class="mono" style="font-size:12px;font-weight:700;color:#5849a8">' +
+    esc(serialCode()) +
+    '</div></div>' +
     '</div>' +
     '<div class="row">' +
     barcodeSvg('#171622') +
@@ -367,7 +372,9 @@ function paperFaces(cs) {
     '<div class="face-inner">' +
     '<div class="l-mid row mono" style="font-size:10px;font-weight:700;letter-spacing:.12em;color:#4d4a60"><span>' +
     (zh ? '汽水终端的回信' : 'A NOTE FROM SODA') +
-    '</span><span style="color:#5849a8">' + (zh ? '谨致谢意' : 'WITH THANKS') + '</span></div>' +
+    '</span><span style="color:#5849a8">' +
+    (zh ? '谨致谢意' : 'WITH THANKS') +
+    '</span></div>' +
     '<div style="margin:auto 0;padding-top:42px;display:flex;flex-direction:column;align-items:center;gap:14px;transform-style:preserve-3d">' +
     '<div style="position:relative;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d">' +
     '<div class="l-deco disc-paper">' +
@@ -387,7 +394,9 @@ function paperFaces(cs) {
     '<div class="row" style="align-items:flex-end"><div><div class="mono" style="font-size:9px;letter-spacing:.12em;color:#64607a">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div class="mono" style="font-size:15px;font-weight:900;letter-spacing:.08em">' +
-    '<span class="pass-name">' + cs + '</span>' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
     '</div></div><span class="mono" style="font-size:10px;color:#5849a8;font-weight:700">sodaterminal.com</span></div>' +
     '<div class="row">' +
     barcodeSvg('#171622') +
@@ -435,11 +444,15 @@ function sodaFaces(cs) {
     '<div><div class="mono" style="font-size:10px;letter-spacing:.12em;color:rgba(223,241,247,.75)">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div class="mono" style="font-size:17px;font-weight:800;letter-spacing:.08em;margin-top:2px">' +
-    '<span class="pass-name">' + cs + '</span>' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
     '</div></div>' +
     '<div style="text-align:right"><div class="mono" style="font-size:10px;color:rgba(223,241,247,.78)">' +
     (zh ? '纪念编号' : 'CARD NO.') +
-    '</div><div class="mono" style="font-size:12px;font-weight:700;color:#dff1f7;margin-top:2px">'+ esc(serialCode()) +'</div></div>' +
+    '</div><div class="mono" style="font-size:12px;font-weight:700;color:#dff1f7;margin-top:2px">' +
+    esc(serialCode()) +
+    '</div></div>' +
     '</div>' +
     '</div>'
   const back =
@@ -467,8 +480,12 @@ function sodaFaces(cs) {
     '<div class="l-top row mono" style="padding-top:12px;border-top:1px solid rgba(223,241,247,.3);align-items:flex-end"><div><div style="font-size:9px;color:rgba(223,241,247,.75);letter-spacing:.12em">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div style="font-size:15px;font-weight:800;letter-spacing:.08em">' +
-    '<span class="pass-name">' + cs + '</span>' +
-    '</div></div><div style="text-align:right"><div style="font-size:9px;color:rgba(223,241,247,.75)">'+ esc(serialCode()) +'</div><div style="font-size:10px;color:#dff1f7;font-weight:700">sodaterminal.com</div></div></div>' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
+    '</div></div><div style="text-align:right"><div style="font-size:9px;color:rgba(223,241,247,.75)">' +
+    esc(serialCode()) +
+    '</div><div style="font-size:10px;color:#dff1f7;font-weight:700">sodaterminal.com</div></div></div>' +
     '</div>'
   return { front, back }
 }
@@ -518,8 +535,12 @@ function obsidianFaces(cs) {
     '<div><div class="mono" style="font-size:10px;letter-spacing:.12em;color:rgba(229,199,123,.75)">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div class="mono" style="font-size:18px;font-weight:800;letter-spacing:.08em;color:#fff8e6;margin-top:2px">' +
-    '<span class="pass-name">' + cs + '</span>' +
-    '</div><div class="mono" style="font-size:10px;color:rgba(246,242,231,.6);margin-top:2px">'+ esc(serialCode()) +' · ' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
+    '</div><div class="mono" style="font-size:10px;color:rgba(246,242,231,.6);margin-top:2px">' +
+    esc(serialCode()) +
+    ' · ' +
     (zh ? '汽水终端' : 'SODA TERMINAL') +
     '</div></div>' +
     sealSvg(
@@ -558,8 +579,12 @@ function obsidianFaces(cs) {
     '<div class="l-top row mono" style="padding-top:10px;border-top:1px solid rgba(229,199,123,.3);align-items:flex-end"><div><div style="font-size:9px;color:rgba(229,199,123,.75);letter-spacing:.12em">' +
     (zh ? '赠予' : 'FOR') +
     '</div><div class="gold-text" style="font-size:15px;font-weight:800;letter-spacing:.08em">' +
-    '<span class="pass-name">' + cs + '</span>' +
-    '</div></div><div style="text-align:right"><div style="font-size:9px;color:rgba(229,199,123,.75)">'+ esc(serialCode()) +'</div><div style="font-size:10px;color:#f3d98b;font-weight:700">sodaterminal.com</div></div></div>' +
+    '<span class="pass-name">' +
+    cs +
+    '</span>' +
+    '</div></div><div style="text-align:right"><div style="font-size:9px;color:rgba(229,199,123,.75)">' +
+    esc(serialCode()) +
+    '</div><div style="font-size:10px;color:#f3d98b;font-weight:700">sodaterminal.com</div></div></div>' +
     '</div>'
   return { front, back }
 }
@@ -906,11 +931,7 @@ function drawFront(ctx, W, H, cs) {
   ctx.fillText(zh ? '汽水终端 · SODA TERMINAL' : 'SODA TERMINAL', 82, 126)
   ctx.fillStyle = ac
   ctx.font = 'bold 26px "Microsoft YaHei UI",Consolas,sans-serif'
-  ctx.fillText(
-    COPY[lang].tierLabels[activeTier],
-    82,
-    168,
-  )
+  ctx.fillText(COPY[lang].tierLabels[activeTier], 82, 168)
   if (logoImg.complete && logoImg.naturalWidth > 0) {
     if (activeTier === 'paper') ctx.drawImage(logoImg, 82, 230, 120, 120)
     else {
@@ -1082,7 +1103,8 @@ function drawBack(ctx, W, H, cs) {
   ctx.fillStyle = mu
   ctx.font = '25px "Microsoft YaHei UI",Segoe UI,sans-serif'
   const noteLines = canvasTextLines(ctx, COPY[lang].styles[activeTier].note, W - 164)
-  for (const [index, line] of noteLines.entries()) ctx.fillText(line, cx, 1148 + 33 * index, W - 164)
+  for (const [index, line] of noteLines.entries())
+    ctx.fillText(line, cx, 1148 + 33 * index, W - 164)
   ctx.textAlign = 'left'
   ctx.fillStyle = mu
   ctx.font = '24px "Microsoft YaHei UI",Consolas,sans-serif'

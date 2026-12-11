@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from 'react'
-import { playerErrorMessage } from '../../../application/playerErrorMessage'
+import { assetOperationErrorMessage } from '../../../application/assetOperationPresentation'
 import { useI18n } from '../../../i18n'
 import type { AssetGoldenProps } from './types'
 import './asset-dialog.css'
@@ -21,7 +21,8 @@ export function DiscBulkDeleteDialog({
   onDelete: AssetGoldenProps['onDeleteDiscs']
   onDeleted: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const singularEnglish = locale === 'en' && pending.length === 1
   const [deleting, setDeleting] = useState(false)
   const deletingRef = useRef(false)
   const [error, setError] = useState<{ pending: typeof pending; message: string } | null>(null)
@@ -44,7 +45,9 @@ export function DiscBulkDeleteDialog({
           <div>
             <small>{t('assets.bulkDelete.badge')}</small>
             <h2 id="bulk-delete-title">
-              {t('assets.bulkDelete.title', { count: pending.length })}
+              {singularEnglish
+                ? 'Delete 1 Drive Disc?'
+                : t('assets.bulkDelete.title', { count: pending.length })}
             </h2>
           </div>
           <button
@@ -57,7 +60,11 @@ export function DiscBulkDeleteDialog({
             ×
           </button>
         </header>
-        <p>{t('assets.bulkDelete.body', { count: pending.length })}</p>
+        <p>
+          {singularEnglish
+            ? 'This removes 1 Drive Disc and its appraisal notes from the active account and clears any loadout or plan references.'
+            : t('assets.bulkDelete.body', { count: pending.length })}
+        </p>
         <p>{t('assets.bulkDelete.undoHint')}</p>
         <label className="field">
           {t('assets.bulkDelete.confirmLabel')}
@@ -94,7 +101,7 @@ export function DiscBulkDeleteDialog({
               } catch (cause) {
                 setError({
                   pending,
-                  message: playerErrorMessage(cause, t('assets.bulkDelete.errorFallback')),
+                  message: assetOperationErrorMessage(cause, t('assets.bulkDelete.errorFallback')),
                 })
               } finally {
                 deletingRef.current = false

@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import type { Dispatch, SetStateAction } from 'react'
 import type { AccountPlanningDraft } from '../../accounts/types'
 import { getAgentName } from '../../i18n/localizedRosterNames'
@@ -25,18 +26,19 @@ export function TeamRemainingBoxSelector({
   analysisRunning: boolean
   remainingBoxError: string | null
 }) {
+  const copy = useSecondarySurfaceCopy()
   if (!savedTeamPlans || savedTeamPlans.length === 0) return null
 
   return (
     <details
       className="f5v-remaining-box"
-      aria-label="用其他角色配队"
+      aria-label={copy('用其他角色配队')}
       open={remainingBoxOpen}
       onToggle={(event) => setRemainingBoxOpen(event.currentTarget.open)}
     >
-      <summary>再组一队</summary>
+      <summary>{copy('再组一队')}</summary>
       <div className="f5v-remaining-box__content">
-        <p>推荐时排除勾选方案中的成员和驱动盘。</p>
+        <p>{copy('推荐时排除勾选方案中的成员和驱动盘。')}</p>
         <div className="f5v-remaining-box__plans">
           {savedTeamPlans.map((plan) => {
             let ready = false
@@ -63,7 +65,7 @@ export function TeamRemainingBoxSelector({
                   <strong>{plan.selection.agentIds.map(getAgentName).join(' · ')}</strong>
                 </span>
                 <span className={`f5v-remaining-box__readiness${ready ? '' : ' is-incomplete'}`}>
-                  {ready ? '18 张盘齐全' : '需核对配装'}
+                  {ready ? copy('18 张盘齐全') : copy('需核对配装')}
                 </span>
               </label>
             )
@@ -75,7 +77,7 @@ export function TeamRemainingBoxSelector({
           onClick={onStartRemainingBoxAnalysis}
           disabled={!reservedPlanIds.length || analysisRunning}
         >
-          推荐另一队
+          {copy('推荐另一队')}
         </button>
         {remainingBoxError ? <p role="alert">{remainingBoxError}</p> : null}
       </div>

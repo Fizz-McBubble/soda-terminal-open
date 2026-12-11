@@ -44,6 +44,9 @@ export async function inspectBackup(file: File): Promise<BackupPreview> {
           ? translate('account.restore.replaceTargetNotice')
           : ''
         : preflight.conflicts.join(' '),
-    restoreDisplayName: getIndependentRestoreDisplayName(backup.account.displayName),
+    restoreDisplayName: getIndependentRestoreDisplayName(
+      backup.account.displayName,
+      getAppLocale(),
+    ),
   }
 }

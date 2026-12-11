@@ -1,5 +1,7 @@
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
-import { getAgentName } from '../application/publicRosterNames'
+import { getAgentName } from '../i18n/localizedRosterNames'
+import { resolveDriveDiscSetName, resolveWEngineName } from '../i18n/entityDictionary'
+import { secondarySurfaceText } from './secondarySurfaceCopy'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import { candidateLoadoutMatchesSetPlan } from '../optimizer/candidateWarehouseAlternativeRanking'
 import { findReviewedTeamLoadoutReference } from '../gameDataPacks/currentReviewedTeamLoadoutReferences'
@@ -24,6 +26,10 @@ const comparisonNotes: Readonly<Record<string, string>> = {
   'miyoushe-79908448-roxy-robin-sunbringer-bloodwing':
     '同副词条投入和出招顺序，按180秒战斗倒计时模拟。两场赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
 }
+
+const displaySet = (id: string) => resolveDriveDiscSetName(id, getCandidateSetLabels([id])[0] ?? id)
+const displayEngine = (id: string) =>
+  resolveWEngineName(id, getCandidateWEngineLabels([id])[0] ?? id)
 
 export function teamPlanBuildDirections(
   input: Omit<
@@ -67,12 +73,9 @@ export function teamPlanBuildDirections(
           directionId,
           label: [
             name,
-            '攻略配装',
-            getCandidateSetLabels([...match.setPlan.primarySetIds]).join(' / '),
-            ...engines.map(
-              ([id, engineId]) =>
-                `${getAgentName(id)}・${getCandidateWEngineLabels([engineId])[0]}`,
-            ),
+            secondarySurfaceText('攻略配装'),
+            [...match.setPlan.primarySetIds].map(displaySet).join(' / '),
+            ...engines.map(([id, engineId]) => `${getAgentName(id)}・${displayEngine(engineId)}`),
           ].join(' · '),
           note: comparisonNotes[direction.id] ?? match.boundary,
           different,
@@ -85,7 +88,7 @@ export function teamPlanBuildDirections(
             {
               agentId,
               directionId: ratedTeamDiscDirectionId(reference),
-              label: `${name} · 评级实装 · ${getCandidateSetLabels([pair.four])[0]}`,
+              label: `${name} · ${secondarySurfaceText('评级实装')} · ${displaySet(pair.four)}`,
               note: undefined,
             },
           ]
@@ -114,5 +117,7 @@ export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryRe
     )
   )
     return null
-  return `${getAgentName(selection.agentId)}暂无符合所选套装与主词条的六张盘，请切换配装或补充对应驱动盘。`
+  return secondarySurfaceText('{0}暂无符合所选套装与主词条的六张盘，请切换配装或补充对应驱动盘。', [
+    getAgentName(selection.agentId),
+  ])
 }

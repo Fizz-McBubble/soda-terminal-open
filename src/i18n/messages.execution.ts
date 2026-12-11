@@ -114,9 +114,6 @@ export const executionMessagesZhCn = {
     '副本创建于 {date}。确认后仅移除此本机副本，账户资产保持不变；后续恢复须使用下载文件。',
   'recovery.confirmRemoveDamaged': '确认移除损坏记录',
   'recovery.confirmRemoveCopy': '确认移除本机副本',
-
-  'releaseNotes.enNotice':
-    'Detailed release history is currently authored in Chinese; English highlights for international updates appear below.',
 } as const
 
 export type ExecutionMessageKey = keyof typeof executionMessagesZhCn

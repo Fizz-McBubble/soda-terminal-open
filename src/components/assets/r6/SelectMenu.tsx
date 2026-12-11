@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useI18n } from '../../../i18n'
 import type { VisualAssetConsumer } from '../../../assets/visualAssetSlots'
 import { fitFloatingLayer, getEffectiveZoom } from '../../floatingLayerGeometry'
 
@@ -40,6 +41,7 @@ export function SelectMenu({
   id?: string
   role?: 'combobox'
 }) {
+  const { locale } = useI18n()
   const [open, setOpen] = useState(false)
   const [previousDisabled, setPreviousDisabled] = useState(disabled)
   if (previousDisabled !== disabled) {
@@ -285,7 +287,7 @@ export function SelectMenu({
               />
             </span>
           ) : null}
-          <span>{selectedLabel ?? current?.label ?? '请选择'}</span>
+          <span>{selectedLabel ?? current?.label ?? (locale === 'en' ? 'Select…' : '请选择')}</span>
         </span>
         <ChevronDown aria-hidden="true" size={15} strokeWidth={2.2} />
       </button>

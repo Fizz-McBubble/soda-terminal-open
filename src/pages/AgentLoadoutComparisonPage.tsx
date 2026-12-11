@@ -14,6 +14,7 @@ import { readPersonalDevelopmentCapture } from './personalDevelopmentSessionStor
 import type { ReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
 import { AppLoadingState } from '../components/AppEntryState'
 import { useI18n } from '../i18n'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BackNavigation } from '../components/BackNavigation'
@@ -39,6 +40,7 @@ import {
 
 export function AgentLoadoutComparisonPage() {
   const { locale, t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   const { agentId = '' } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -273,7 +275,7 @@ export function AgentLoadoutComparisonPage() {
     <>
       {comparisonError && (
         <p role="alert" className="planning-scenario-error">
-          {comparisonError}
+          {copy(comparisonError)}
         </p>
       )}
       <AgentDevelopmentGolden

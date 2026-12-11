@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { TeamExecutionAttributeRow } from './teamExecutionAttributePanel'
 import { getStatKeysForAttributeKeyOrLabel, isRowMatched } from './teamLoadoutAttributeLinkage'
 import { resolveDisplayStatLabel, useI18n } from '../i18n'
@@ -27,6 +28,7 @@ export function TeamExecutionAttributeTable({
   onSelectRow?: (keyOrLabel: string) => void
   onDeselect?: () => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   const { locale, t } = useI18n()
   return (
     <div
@@ -83,7 +85,10 @@ export function TeamExecutionAttributeTable({
                 rowLabel
               )}
               {row.targetInline && (
-                <small className="team-execution__attribute-target">参考 {row.targetInline}</small>
+                <small className="team-execution__attribute-target">
+                  {['', copy('参考'), ' '].join('')}
+                  {row.targetInline}
+                </small>
               )}
             </strong>
             {showAccount ? (

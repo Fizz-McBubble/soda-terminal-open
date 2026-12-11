@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import { useContext, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getActiveAccount } from '../../accounts/repository'
@@ -33,6 +34,7 @@ export function SavedPlanDeleteDialog({
   onClose: () => void
   isCurrent: () => boolean
 }) {
+  const copy = useSecondarySurfaceCopy()
   const navigate = useNavigate()
   const calculationClient = useContext(CalculationQueryClientContext)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -44,15 +46,17 @@ export function SavedPlanDeleteDialog({
 
   return (
     <PlanningDialog
-      title="删除已保存方案？"
-      description={`将删除 1 个已保存方案“${savedPlanDisplayName(plan)}”。不会影响资产、仓库或游戏数据。`}
+      title={copy('删除已保存方案？')}
+      description={copy('将删除 1 个已保存方案“{0}”。不会影响资产、仓库或游戏数据。', [
+        savedPlanDisplayName(plan),
+      ])}
       onCancel={cancel}
     >
-      {deleteError ? <p role="alert">{deleteError}</p> : null}
-      {deleting ? <p role="status">正在删除方案…</p> : null}
+      {deleteError ? <p role="alert">{copy(deleteError)}</p> : null}
+      {deleting ? <p role="status">{copy('正在删除方案…')}</p> : null}
       <div className="button-row">
         <button autoFocus disabled={deleting} onClick={cancel}>
-          取消
+          {copy('取消')}
         </button>
         <button
           type="button"
@@ -127,7 +131,7 @@ export function SavedPlanDeleteDialog({
                   retainTeamAnalysisAfterSavedPlanDeletion(
                     retained,
                     plan.id,
-                    `已删除“${savedPlanDisplayName(plan)}”；队伍建议暂未更新。`,
+                    copy('已删除“{0}”；队伍建议暂未更新。', [savedPlanDisplayName(plan)]),
                   ),
                 )
               }
@@ -135,7 +139,7 @@ export function SavedPlanDeleteDialog({
             if (await stillOnDeletedPlan()) navigate(`/loadouts/${plan.kind}`, { replace: true })
           }}
         >
-          确认删除
+          {copy('确认删除')}
         </button>
       </div>
     </PlanningDialog>

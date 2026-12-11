@@ -3,6 +3,7 @@ import type { NavigateFunction } from 'react-router-dom'
 import { usePageOperationScope } from '../components/usePageOperationScope'
 import { useI18n } from '../i18n'
 import { PlanningDialog } from './TeamSolverWorkspaceParts'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 
 export function PlanEditorFooter({
   deleteAction,
@@ -40,6 +41,11 @@ export function PlanEditorFooter({
   back: string
 }) {
   const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
+  const savedMessage = /^已保存“(.+)”，刷新后可以继续调整。$/u.exec(message)
+  const visibleMessage = savedMessage
+    ? copy('已保存“{0}”，刷新后可以继续调整。', [savedMessage[1]])
+    : copy(message)
   const leaveIntent = useRef(0)
   const captureLeaveScope = usePageOperationScope(scopeIdentity)
   return (
@@ -55,7 +61,9 @@ export function PlanEditorFooter({
           <span className="muted-note">{t('planFooter.saveHint')}</span>
         ) : null}
       </div>
-      {message ? <p role={message.startsWith('已保存') ? 'status' : 'alert'}>{message}</p> : null}
+      {message ? (
+        <p role={message.startsWith('已保存') ? 'status' : 'alert'}>{visibleMessage}</p>
+      ) : null}
       {confirmLeave ? (
         <PlanningDialog
           title={t('planFooter.unsavedTitle')}

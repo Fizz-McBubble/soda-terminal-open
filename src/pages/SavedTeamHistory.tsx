@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { getAgentName } from '../i18n/localizedRosterNames'
@@ -35,6 +36,7 @@ function HistoricalDiscList({
   warehouse: CoreWarehouse
   label: string
 }) {
+  const copy = useSecondarySurfaceCopy()
   const discsById = new Map(warehouse.discs.map((disc) => [disc.id, disc]))
   const present = discIds.flatMap((discId) => {
     const disc = discsById.get(discId)
@@ -52,7 +54,8 @@ function HistoricalDiscList({
       ) : null}
       {missingCount ? (
         <p className="team-execution__disc-missing" role="status">
-          有 {missingCount} 张已保存的驱动盘当前不在仓库。
+          {['', copy('有'), ' '].join('')}
+          {missingCount} {copy('张已保存的驱动盘当前不在仓库。')}
         </p>
       ) : null}
     </>
@@ -71,6 +74,7 @@ export function SavedTeamHistory({
   plan: AccountPlanningDraft
   warehouse: CoreWarehouse
 }) {
+  const copy = useSecondarySurfaceCopy()
   const allRefs = savedPlanHistoricalDiscRefs(plan)
   const loadouts = plan.candidateWarehouse?.loadouts ?? []
   const selectedLoadouts = loadouts.filter((loadout) =>
@@ -79,11 +83,11 @@ export function SavedTeamHistory({
   const assignedIds = new Set(selectedLoadouts.flatMap((loadout) => loadout.discIds))
   const unassignedRefs = allRefs.filter((discId) => !assignedIds.has(discId))
   return (
-    <section className="team-execution is-build" aria-label="历史保存方案配装">
+    <section className="team-execution is-build" aria-label={copy('历史保存方案配装')}>
       <header className="team-execution__header">
-        <p className="team-execution__state">历史记录</p>
-        <h2>已保存的配装</h2>
-        <p>按当前仓库资料展示已保存的成员与驱动盘；未重新匹配。</p>
+        <p className="team-execution__state">{copy('历史记录')}</p>
+        <h2>{copy('已保存的配装')}</h2>
+        <p>{copy('按当前仓库资料展示已保存的成员与驱动盘；未重新匹配。')}</p>
         {plan.selection.bangbooId ? (
           <p>
             <VisualEntityImage
@@ -94,7 +98,8 @@ export function SavedTeamHistory({
               name={playerFacingBangbooLabel(plan.selection.bangbooId)}
               slotId="bangboo.team-icon"
             />
-            邦布：{playerFacingBangbooLabel(plan.selection.bangbooId)}
+            {copy('邦布：')}
+            {playerFacingBangbooLabel(plan.selection.bangbooId)}
           </p>
         ) : null}
       </header>
@@ -112,34 +117,36 @@ export function SavedTeamHistory({
             {discIds.length ? (
               <HistoricalDiscList
                 discIds={discIds}
-                label={`${getAgentName(agentId)}的已保存驱动盘`}
+                label={copy('{0}的已保存驱动盘', [getAgentName(agentId)])}
                 warehouse={warehouse}
               />
             ) : (
-              <p className="team-execution__disc-missing">这份方案未记录该成员的驱动盘。</p>
+              <p className="team-execution__disc-missing">
+                {copy('这份方案未记录该成员的驱动盘。')}
+              </p>
             )}
           </article>
         )
       })}
       {unassignedRefs.length ? (
         <article className="team-execution__loadout">
-          <h3>未记录成员归属的已保存驱动盘</h3>
+          <h3>{copy('未记录成员归属的已保存驱动盘')}</h3>
           <HistoricalDiscList
             discIds={unassignedRefs}
-            label="未记录成员归属的已保存驱动盘"
+            label={copy('未记录成员归属的已保存驱动盘')}
             warehouse={warehouse}
           />
         </article>
       ) : null}
       {plan.teamEquipmentParameters ? (
-        <section className="team-execution__loadout" aria-label="保存的方案音擎">
-          <h3>保存的方案音擎</h3>
+        <section className="team-execution__loadout" aria-label={copy('保存的方案音擎')}>
+          <h3>{copy('保存的方案音擎')}</h3>
           <ul>
             {plan.teamEquipmentParameters.wEngines.map((engine) => (
               <li key={engine.agentId}>
                 {getAgentName(engine.agentId)} ·{' '}
                 {currentWEngineDirectory.find((item) => item.id === engine.engineId)?.name ??
-                  '音擎名称未知'}{' '}
+                  copy('音擎名称未知')}{' '}
                 {typeof engine.refinement === 'number' ? ` · P${engine.refinement}` : ''}
               </li>
             ))}
@@ -148,7 +155,7 @@ export function SavedTeamHistory({
       ) : null}
       {!allRefs.length ? (
         <p className="team-execution__disc-missing" role="status">
-          这份旧方案未记录具体驱动盘；仍可查看队伍成员，重新匹配后可补齐配装。
+          {copy('这份旧方案未记录具体驱动盘；仍可查看队伍成员，重新匹配后可补齐配装。')}
         </p>
       ) : null}
     </section>

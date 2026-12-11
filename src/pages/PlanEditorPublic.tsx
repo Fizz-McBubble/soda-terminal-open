@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { claimPlanEditorSaveFromProps } from './planEditorBenchmark32Save'
 import { finishPlanEditorSave } from './planEditorSessionRefresh'
 import { useF5AccountSummary } from '../components/f5AccountSummaryContext'
@@ -47,6 +48,7 @@ import type { PlanEditorProps } from './PlanEditorProps'
 
 /** The public page consumes calculation results but does not instantiate a local solver. */
 export function PlanEditor(props: PlanEditorProps) {
+  const copy = useSecondarySurfaceCopy()
   const {
     warehouse,
     kind,
@@ -412,15 +414,15 @@ export function PlanEditor(props: PlanEditorProps) {
       ) : null}
       {kind === 'team' && !acceptedExecution && !restored ? (
         <section className="panel status-card" role="status">
-          <p>本次配装展示尚未就绪，请重新匹配后查看和保存。</p>
+          <p>{copy('本次配装展示尚未就绪，请重新匹配后查看和保存。')}</p>
           <button className="button button--secondary" type="button" onClick={reanalyze}>
-            重新匹配
+            {copy('重新匹配')}
           </button>
         </section>
       ) : null}
       {kind === 'team' && alternativeTeams.length && onSelectAlternative ? (
-        <section className="panel" aria-label="其他队伍方案">
-          <h2>其他搭配</h2>
+        <section className="panel" aria-label={copy('其他队伍方案')}>
+          <h2>{copy('其他搭配')}</h2>
           <div className="button-row">
             {alternativeTeams
               .filter((candidate) => candidate.id !== team?.id)

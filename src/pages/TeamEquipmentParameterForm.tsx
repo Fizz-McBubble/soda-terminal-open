@@ -1,9 +1,13 @@
+import { secondarySurfaceText, useSecondarySurfaceCopy } from './secondarySurfaceCopy'
+import { resolveBangbooName, resolveWEngineName } from '../i18n/entityDictionary'
 import { PlayerSelect } from '../components/PlayerSelect'
 import type {
   TargetTeamEquipmentParameterSelection,
   TargetTeamWarehouseFitQueryResult,
 } from '../application/calculationQueryContract'
-import { currentBangbooDirectory, getAgentName } from '../assault/catalog'
+import { currentBangbooDirectory } from '../assault/catalog'
+import { getAgentName } from '../i18n/localizedRosterNames'
+import { getAppLocale } from '../i18n'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import './team-equipment-parameters.css'
 import { BangbooActivationDetails } from './BangbooActivationDetails'
@@ -12,6 +16,21 @@ import type { DevelopmentWEngineComparisonDto } from '../application/publicDevel
 import type { DevelopmentComparisonParameters } from '../decision/developmentValueBenchmark'
 // eslint-disable-next-line react-refresh/only-export-components
 export { equipmentParameterSelection } from '../application/equipmentParameterSelection'
+
+function comparisonEngineLabel(engineId: string, name: string, label: string | undefined) {
+  if (getAppLocale() !== 'en') return label ?? name
+  const [engine = name, ...sections] = (label ?? name).split(' · ')
+  const translateSegment = (segment: string) => {
+    const ascension = /^突破(\d+)$/u.exec(segment)
+    if (ascension) return secondarySurfaceText('突破{0}', [ascension[1]])
+    const refinement = /^P(\d+)$/u.exec(segment)
+    return refinement ? `R${refinement[1]}` : secondarySurfaceText(segment)
+  }
+  return [
+    resolveWEngineName(engineId, engine),
+    ...sections.map((section) => section.split(' / ').map(translateSegment).join(' / ')),
+  ].join(' · ')
+}
 
 type EquipmentRecommendations = TargetTeamWarehouseFitQueryResult['equipmentRecommendations']
 
@@ -44,6 +63,7 @@ export function TeamSchemeWEngineControl({
   onChange,
   comparison,
 }: WEngineControlProps) {
+  const copy = useSecondarySurfaceCopy()
   if (comparison) {
     const groups = [
       ...new Set(
@@ -58,47 +78,53 @@ export function TeamSchemeWEngineControl({
     return (
       <div className="team-execution__scheme-control team-execution__scheme-control--confirmation">
         <label>
-          <span>音擎</span>
+          <span>{copy('音擎')}</span>
           <PlayerSelect
-            aria-label={`${getAgentName(agentId)} 方案音擎`}
+            aria-label={copy('{0} 方案音擎', [getAgentName(agentId)])}
             disabled={pending || !comparison.entries.length}
             value={comparison.selectedOptionKey ?? (comparison.parameters ? '__adjusted__' : '')}
             onChange={comparison.onSelect}
           >
             <option value="" disabled>
-              {pending ? '正在计算音擎选项…' : '选择音擎参数'}
+              {pending ? copy('正在计算音擎选项…') : copy('选择音擎参数')}
             </option>
             {comparison.parameters && !comparison.selectedOptionKey ? (
               <option value="__adjusted__" disabled>
                 {comparison.entries.find(
                   (entry) => entry.engineId === comparison.parameters!.engineId,
                 )?.name ?? comparison.parameters.engineId}
-                {` · 方案参数 Lv.${comparison.parameters.level} / P${comparison.parameters.refinement}`}
+                {copy(' · 方案参数 Lv.{0} / P{1}', [
+                  comparison.parameters.level,
+                  comparison.parameters.refinement,
+                ])}
               </option>
             ) : null}
             {comparison.entries.map((entry) => (
               <option key={entry.optionKey} value={entry.optionKey} disabled={!entry.parameters}>
-                {entry.label ?? entry.name}
+                {comparisonEngineLabel(entry.engineId, entry.name, entry.label)}
                 {entry.rankWithinGroup !== null && entry.comparisonGroupId
-                  ? ` · 同条件${groups.indexOf(entry.comparisonGroupId) + 1}第${entry.rankWithinGroup}名`
-                  : ' · 暂无排序'}
+                  ? copy(' · 同条件{0}第{1}名', [
+                      groups.indexOf(entry.comparisonGroupId) + 1,
+                      entry.rankWithinGroup,
+                    ])
+                  : copy(' · 暂无排序')}
                 {entry.value !== null
-                  ? ` · ${Number(entry.value.toFixed(2))}${entry.metric === 'prepared_anomaly_damage' ? ' 单次异常伤害' : ' 规划输出/秒'}`
+                  ? ` · ${Number(entry.value.toFixed(2))}${entry.metric === 'prepared_anomaly_damage' ? copy(' 单次异常伤害') : copy(' 规划输出/秒')}`
                   : ''}
               </option>
             ))}
           </PlayerSelect>
         </label>
         <label>
-          <span>精炼</span>
+          <span>{copy('精炼')}</span>
           <PlayerSelect
-            aria-label={`${getAgentName(agentId)} 方案音擎精炼`}
+            aria-label={copy('{0} 方案音擎精炼', [getAgentName(agentId)])}
             disabled={pending || !comparison.parameters}
             value={comparison.parameters?.refinement ?? ''}
             onChange={(value) => comparison.onRefinement(Number(value))}
           >
             <option value="" disabled>
-              未选择
+              {copy('未选择')}
             </option>
             {[1, 2, 3, 4, 5].map((rank) => (
               <option key={rank} value={rank}>
@@ -113,7 +139,7 @@ export function TeamSchemeWEngineControl({
   }
   const recommendation = recommendations.wEngines.find((item) => item.agentId === agentId)
   if (!recommendation)
-    return <span className="team-execution__scheme-unavailable">暂无推荐音擎</span>
+    return <span className="team-execution__scheme-unavailable">{copy('暂无推荐音擎')}</span>
   const options = wEngineOptions(recommendation)
   const current = selection.wEngines.find((item) => item.agentId === agentId) ?? {
     agentId,
@@ -142,9 +168,9 @@ export function TeamSchemeWEngineControl({
         />
       ) : null}
       <label>
-        <span>音擎</span>
+        <span>{copy('音擎')}</span>
         <PlayerSelect
-          aria-label={`${getAgentName(agentId)} 方案音擎`}
+          aria-label={copy('{0} 方案音擎', [getAgentName(agentId)])}
           disabled={pending || !options.length}
           value={current.engineId}
           onChange={(value) => {
@@ -157,18 +183,18 @@ export function TeamSchemeWEngineControl({
             })
           }}
         >
-          {!options.length ? <option value="">暂无推荐音擎</option> : null}
+          {!options.length ? <option value="">{copy('暂无推荐音擎')}</option> : null}
           {options.map((item) => (
             <option key={item.engineId} value={item.engineId}>
-              {item.name}
+              {resolveWEngineName(item.engineId, item.name)}
             </option>
           ))}
         </PlayerSelect>
       </label>
       <label>
-        <span>精炼</span>
+        <span>{copy('精炼')}</span>
         <PlayerSelect
-          aria-label={`${getAgentName(agentId)} 方案音擎精炼`}
+          aria-label={copy('{0} 方案音擎精炼', [getAgentName(agentId)])}
           disabled={pending || !options.length}
           value={current.refinement}
           onChange={(value) => update({ refinement: Number(value) })}
@@ -195,6 +221,7 @@ export function TeamSchemeBangbooControl({
   pending: boolean
   onChange: (selection: TargetTeamEquipmentParameterSelection) => void
 }) {
+  const copy = useSecondarySurfaceCopy()
   const options = [
     ...recommendations.bangboo.options,
     ...currentBangbooDirectory
@@ -220,9 +247,9 @@ export function TeamSchemeBangbooControl({
         />
       ) : null}
       <label>
-        <span>邦布</span>
+        <span>{copy('邦布')}</span>
         <PlayerSelect
-          aria-label="方案邦布"
+          aria-label={copy('方案邦布')}
           disabled={pending || !options.length}
           value={selection.bangbooId}
           onChange={(value) => {
@@ -234,25 +261,25 @@ export function TeamSchemeBangbooControl({
             })
           }}
         >
-          {!options.length ? <option value="">暂无可选邦布</option> : null}
+          {!options.length ? <option value="">{copy('暂无可选邦布')}</option> : null}
           {options.map((item) => (
             <option key={item.bangbooId} value={item.bangbooId}>
-              {item.name}
+              {resolveBangbooName(item.bangbooId, item.name)}
             </option>
           ))}
         </PlayerSelect>
       </label>
       <label>
-        <span>星级</span>
+        <span>{copy('星级')}</span>
         <PlayerSelect
-          aria-label="方案邦布星级"
+          aria-label={copy('方案邦布星级')}
           disabled={pending || !options.length}
           value={selection.bangbooStars}
           onChange={(value) => onChange({ ...selection, bangbooStars: Number(value) })}
         >
           {[1, 2, 3, 4, 5].map((stars) => (
             <option key={stars} value={stars}>
-              {stars} 星
+              {stars} {copy('星')}
             </option>
           ))}
         </PlayerSelect>
