@@ -48,7 +48,7 @@ export function AssetQuickReadInstallerAction({
   const publishStatus = useContext(ScannerPreparationStatus)
   const [bytes, setBytes] = useState(0)
   const [transfer, setTransfer] = useState<InstallerTransferProgress | null>(null)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<'' | 'connection' | 'timeout'>('')
   const [resolvedRelease, setResolvedRelease] = useState<{
     source: AssetQuickReadRelease
     value: AssetQuickReadRelease
@@ -100,7 +100,7 @@ export function AssetQuickReadInstallerAction({
       try {
         await callback()
       } catch {
-        if (mounted.current) setNotice('资产快读连接未完成，请重试连接。')
+        if (mounted.current) setNotice('connection')
       } finally {
         connectPending.current = false
         if (mounted.current) setConnecting(false)
@@ -212,7 +212,7 @@ export function AssetQuickReadInstallerAction({
           installerDownloadFailureDetails(error)?.code === 'installer_download_timeout' ||
           (error instanceof DOMException && error.name === 'TimeoutError')
         )
-          setNotice(installerOutcomeMessage('error', true))
+          setNotice('timeout')
       }
     } finally {
       if (request.current === controller) request.current = null
@@ -220,24 +220,31 @@ export function AssetQuickReadInstallerAction({
   }
   const progress =
     state === 'saving'
-      ? '正在准备文件'
-      : `下载中 ${Math.min(100, Math.floor((bytes / (activeRelease.size ?? 1)) * 100))}%`
-  const timedOut =
-    notice === installerOutcomeMessage('error', true) ||
-    feedbackReport?.code === 'installer_download_timeout'
-  const outcomeText = notice || installerOutcomeMessage(state, timedOut)
+      ? isEn
+        ? 'Preparing the file'
+        : '正在准备文件'
+      : `${isEn ? 'Downloading' : '下载中'} ${Math.min(100, Math.floor((bytes / (activeRelease.size ?? 1)) * 100))}%`
+  const timedOut = notice === 'timeout' || feedbackReport?.code === 'installer_download_timeout'
+  const outcomeText =
+    notice === 'connection'
+      ? isEn
+        ? 'Quick Read could not connect. Try connecting again.'
+        : '资产快读连接未完成，请重试连接。'
+      : installerOutcomeMessage(state, timedOut, locale)
   const showOutcome = state === 'error' || state === 'cancelled' || Boolean(notice)
   const feedback = pending
     ? state === 'downloading' && transfer
-      ? installerTransferStatus(transfer)
+      ? installerTransferStatus(transfer, locale)
       : progress
     : showOutcome
       ? outcomeText
       : connected
-        ? upgradeNotice || ''
+        ? (upgradeNotice && isEn
+            ? 'A Quick Read update is available. Update the tool to continue.'
+            : upgradeNotice) || ''
         : outcomeText
   const feedbackHref = feedbackReport
-    ? `/installer-feedback#${encodeURIComponent(JSON.stringify(feedbackReport))}`
+    ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
   useEffect(() => {
     publishStatus?.({ text: feedback, pending })
@@ -253,8 +260,10 @@ export function AssetQuickReadInstallerAction({
           type="button"
           title={
             !available
-              ? '资产快读安装包尚未发布，当前不能下载。'
-              : `资产快读安装包 v${activeRelease.version}`
+              ? isEn
+                ? 'The Quick Read installer is currently unavailable.'
+                : '资产快读安装包尚未发布，当前不能下载。'
+              : `${isEn ? 'Quick Read installer' : '资产快读安装包'} v${activeRelease.version}`
           }
           disabled={!available || blocked || pending || connecting}
           onClick={() => void download()}
@@ -283,7 +292,7 @@ export function AssetQuickReadInstallerAction({
           <>
             <progress
               className="scanner-installer__progress"
-              aria-label="资产快读下载进度"
+              aria-label={isEn ? 'Quick Read download progress' : '资产快读下载进度'}
               aria-valuetext={`${progress} · ${feedback}`}
               value={bytes}
               max={activeRelease.size ?? 1}
@@ -292,7 +301,7 @@ export function AssetQuickReadInstallerAction({
               ref={cancelButton}
               className="scanner-installer__cancel"
               type="button"
-              aria-label="取消资产快读下载"
+              aria-label={isEn ? 'Cancel Quick Read download' : '取消资产快读下载'}
               onClick={() => {
                 restoreFocus.current = document.activeElement === cancelButton.current
                 request.current?.abort()
@@ -308,7 +317,7 @@ export function AssetQuickReadInstallerAction({
           {feedback}
           {feedbackHref ? (
             <a className="scanner-installer__fallback" href={feedbackHref}>
-              报告下载问题
+              {isEn ? 'Report download issue' : '报告下载问题'}
             </a>
           ) : null}
         </div>
@@ -316,7 +325,7 @@ export function AssetQuickReadInstallerAction({
       {feedbackHref && publishStatus ? (
         <div className="scanner-installer__feedback">
           <a className="scanner-installer__fallback" href={feedbackHref}>
-            报告下载问题
+            {isEn ? 'Report download issue' : '报告下载问题'}
           </a>
         </div>
       ) : null}

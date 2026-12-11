@@ -1,4 +1,7 @@
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
+import type { AppLocale } from '../i18n'
+import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
+import { englishScannerPlayerMessage } from './scannerAssistantEnglishCopy'
 
 export const discardedScannerResultHandleKey = 'soda.scanner.discardedResultHandle'
 export const completedScannerImportKey = 'soda.scanner.completedImport'
@@ -7,7 +10,35 @@ export function getScannerPreparationBody(
   snapshot: ScannerAssistantSnapshot,
   hasScannerTask: boolean,
   fallbackBody: string,
+  locale: AppLocale = 'zh-CN',
 ) {
+  if (locale === 'en') {
+    if (hasScannerTask && snapshot.state === 'connection_failed')
+      return 'The scan did not finish. See its status and recovery actions below.'
+    if (snapshot.error) return scannerSnapshotErrorGuidance(snapshot, locale).problem
+    if (!snapshot.readiness.helperConnected)
+      return 'First install Screen Scan, then connect it here.'
+    switch (snapshot.distribution?.state) {
+      case 'ready':
+        return 'Select Start Scan to check the game window and start reading Drive Discs.'
+      case 'update_available':
+        return 'A verified Screen Scan update is available.'
+      case 'repair_required':
+        return 'Repair Screen Scan and reconnect.'
+      case 'downloading':
+        return 'Downloading Screen Scan…'
+      case 'verifying':
+        return 'Verifying Screen Scan…'
+      case 'installing':
+        return 'Installing Screen Scan…'
+      case 'not_installed':
+        return 'Download and install Screen Scan to continue.'
+      case 'blocked':
+        return 'Screen Scan is not available at the moment.'
+      default:
+        return englishScannerPlayerMessage(fallbackBody)
+    }
+  }
   if (hasScannerTask && snapshot.state === 'connection_failed') {
     return '本次扫描未完成，处理情况与恢复操作见下方任务。'
   }
@@ -18,7 +49,31 @@ export function getScannerPreparationBody(
     : (snapshot.distribution?.message ?? fallbackBody)
 }
 
-export function playerResultMessage(message: string) {
+export function scannerSnapshotErrorGuidance(
+  snapshot: ScannerAssistantSnapshot,
+  locale: AppLocale,
+) {
+  const diagnostic = snapshot.diagnostics
+  const code =
+    [snapshot.error?.diagnosticCode, diagnostic?.code].find(
+      (candidate) =>
+        candidate && !['none', 'unknown', 'scanner_failure', 'scanner_exit'].includes(candidate),
+    ) ??
+    diagnostic?.code ??
+    snapshot.error?.diagnosticCode ??
+    (snapshot.readiness.helperConnected ? 'scanner_failure' : 'helper_unavailable')
+  return scannerDiagnosticGuidance(
+    {
+      code,
+      outcome: diagnostic?.outcome ?? 'failed',
+      evidence: diagnostic?.evidence ?? {},
+    },
+    locale,
+  )
+}
+
+export function playerResultMessage(message: string, locale: AppLocale = 'zh-CN') {
+  if (locale === 'en') return englishScannerPlayerMessage(message)
   if (message.includes('不完整的同源识别结果'))
     return '上次保存的扫描结果不完整。可以重新读取本次结果，账户仓库尚未更新。'
   if (message.includes('不完整扫描草稿包含已导入记录'))
@@ -64,82 +119,124 @@ export function getScannerStateCopy(
   snapshot: ScannerAssistantSnapshot,
   targetReady: boolean,
   prepareGateReady: boolean,
+  locale: AppLocale = 'zh-CN',
 ) {
+  const isEn = locale === 'en'
   switch (snapshot.state) {
     case 'connecting':
       return {
-        eyebrow: '正在连接',
-        title: '画面扫描正在准备',
-        body: '请保持画面扫描运行。连接完成后，选择账户并点击开始扫描。',
+        eyebrow: isEn ? 'Connecting' : '正在连接',
+        title: isEn ? 'Preparing Screen Scan' : '画面扫描正在准备',
+        body: isEn
+          ? 'Keep Screen Scan running. After it connects, select an account and choose Start Scan.'
+          : '请保持画面扫描运行。连接完成后，选择账户并点击开始扫描。',
       }
     case 'unchecked':
       return {
-        eyebrow: '等待画面扫描',
-        title: '连接画面扫描，选择账户后开始扫描',
+        eyebrow: isEn ? 'Waiting for Screen Scan' : '等待画面扫描',
+        title: isEn
+          ? 'Connect Screen Scan and select an account'
+          : '连接画面扫描，选择账户后开始扫描',
         body:
           window.location.protocol === 'https:'
-            ? '连接后选择账户，检查游戏并开始扫描。'
-            : '点击后会切换到游戏，并自动检查扫描准备情况。',
+            ? isEn
+              ? 'After connecting, select an account and check the game to start scanning.'
+              : '连接后选择账户，检查游戏并开始扫描。'
+            : isEn
+              ? 'Starting a scan switches to the game and runs readiness checks.'
+              : '点击后会切换到游戏，并自动检查扫描准备情况。',
       }
     case 'connection_failed':
       return snapshot.readiness.helperConnected
         ? {
-            eyebrow: '扫描恢复',
-            title: '本次扫描未完成',
-            body: `${snapshot.error?.userMessage ?? '本机扫描没有完成。'}${snapshot.progress?.processed ? ` 本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''} 请确认游戏已启动并显示完整驱动仓库，再重新切换到游戏。现有账户与上次结果不会被覆盖。`,
+            eyebrow: isEn ? 'Scan recovery' : '扫描恢复',
+            title: isEn ? 'The scan did not finish' : '本次扫描未完成',
+            body: isEn
+              ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${snapshot.progress?.processed ? ` Discs read: ${snapshot.progress.processed}. Partial results cannot replace a full inventory.` : ''} Open the full Drive Disc Storage list and bring the game to the foreground before retrying. Your current account and previous result are kept.`
+              : `${snapshot.error?.userMessage ?? '本机扫描没有完成。'}${snapshot.progress?.processed ? ` 本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''} 请确认游戏已启动并显示完整驱动仓库，再重新切换到游戏。现有账户与上次结果不会被覆盖。`,
           }
         : {
-            eyebrow: '连接恢复',
-            title: '画面扫描尚未连接',
-            body: `${snapshot.error?.userMessage ?? '画面扫描未就绪，可重新连接。'}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备；如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
+            eyebrow: isEn ? 'Connection recovery' : '连接恢复',
+            title: isEn ? 'Screen Scan has not connected' : '画面扫描尚未连接',
+            body: isEn
+              ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${window.location.protocol === 'https:' ? ' Allow local device access in your browser, then select Reconnect. If access was previously denied, change the permission in your browser settings.' : ''}`
+              : `${snapshot.error?.userMessage ?? '画面扫描未就绪，可重新连接。'}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备；如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
           }
     case 'ready':
       return {
         eyebrow: !targetReady
-          ? '等待选择账户'
+          ? isEn
+            ? 'Waiting for an account'
+            : '等待选择账户'
           : prepareGateReady
-            ? '准备检查已通过'
-            : '等待画面检查',
-        title: targetReady ? '切换到游戏，开始本地扫描' : '选择账户，再检查游戏',
+            ? isEn
+              ? 'Pre-scan checks passed'
+              : '准备检查已通过'
+            : isEn
+              ? 'Waiting for window checks'
+              : '等待画面检查',
+        title: targetReady
+          ? isEn
+            ? 'Switch to the game and start a local scan'
+            : '切换到游戏，开始本地扫描'
+          : isEn
+            ? 'Select an account, then check the game'
+            : '选择账户，再检查游戏',
         body: targetReady
-          ? '已选择要导入的本机账户。扫描只读取当前游戏画面，确认导入前仍会先让你检查结果。'
-          : '画面扫描已连接。选择要导入的本机账户后，再检查游戏并开始扫描。',
+          ? isEn
+            ? 'An account is selected. Screen Scan reads the current game screen; review the results before confirming the import.'
+            : '已选择要导入的本机账户。扫描只读取当前游戏画面，确认导入前仍会先让你检查结果。'
+          : isEn
+            ? 'Screen Scan is connected. Select the local account before checking the game and starting the scan.'
+            : '画面扫描已连接。选择要导入的本机账户后，再检查游戏并开始扫描。',
       }
     case 'checking':
       return {
-        eyebrow: '正在核验',
-        title: '画面扫描正在检查游戏与权限',
-        body: '正在检查游戏画面和所需权限；检查通过后会自动开始扫描。',
+        eyebrow: isEn ? 'Checking readiness' : '正在核验',
+        title: isEn ? 'Checking the game window and permissions' : '画面扫描正在检查游戏与权限',
+        body: isEn
+          ? 'Screen Scan checks the game window and permissions before scanning automatically.'
+          : '正在检查游戏画面和所需权限；检查通过后会自动开始扫描。',
       }
     case 'awaiting_elevation':
       return {
-        eyebrow: '等待 Windows 权限',
-        title: '请确认管理员权限提示',
-        body: 'Windows 可能要求管理员权限。请按系统提示确认；本次只会为扫描请求一次权限。',
+        eyebrow: isEn ? 'Waiting for Windows permission' : '等待 Windows 权限',
+        title: isEn ? 'Confirm the administrator prompt' : '请确认管理员权限提示',
+        body: isEn
+          ? 'Allow the Windows administrator prompt if it appears. This scan requests permission once.'
+          : 'Windows 可能要求管理员权限。请按系统提示确认；本次只会为扫描请求一次权限。',
       }
     case 'scanning':
       return {
-        eyebrow: '正在本机处理',
-        title: '正在读取游戏中的驱动盘',
-        body: '保持游戏窗口可见。扫描结果会先保存在本机，确认导入前不会改动账户。',
+        eyebrow: isEn ? 'Processing locally' : '正在本机处理',
+        title: isEn ? 'Reading Drive Discs from the game' : '正在读取游戏中的驱动盘',
+        body: isEn
+          ? 'Keep the game visible. Scan results are stored locally until you confirm the import.'
+          : '保持游戏窗口可见。扫描结果会先保存在本机，确认导入前不会改动账户。',
       }
     case 'paused':
       return {
-        eyebrow: '扫描已暂停',
-        title: '本次扫描已暂停',
-        body: snapshot.progress?.stageLabel || '扫描已暂停，可停止本次扫描后重新开始。',
+        eyebrow: isEn ? 'Scan paused' : '扫描已暂停',
+        title: isEn ? 'The scan is paused' : '本次扫描已暂停',
+        body: isEn
+          ? 'Stop the current scan to start again.'
+          : snapshot.progress?.stageLabel || '扫描已暂停，可停止本次扫描后重新开始。',
       }
     case 'completed':
       return {
-        eyebrow: '扫描已完成',
-        title: '结果已生成，先检查再导入',
-        body: '扫描结果已保存在本机。请核对数量与接收账户，再确认导入。',
+        eyebrow: isEn ? 'Scan complete' : '扫描已完成',
+        title: isEn ? 'Results ready for review' : '结果已生成，先检查再导入',
+        body: isEn
+          ? 'Scan results are saved locally. Check the count and receiving account before confirming the import.'
+          : '扫描结果已保存在本机。请核对数量与接收账户，再确认导入。',
       }
     default:
       return {
-        eyebrow: '正在检查游戏画面',
-        title: '画面扫描正在检查游戏画面',
-        body: '画面扫描会先检查游戏窗口、可见区域和所需权限；全部通过后才会开始。',
+        eyebrow: isEn ? 'Checking the game window' : '正在检查游戏画面',
+        title: isEn ? 'Screen Scan is checking the game window' : '画面扫描正在检查游戏画面',
+        body: isEn
+          ? 'Screen Scan checks the window, visibility, and permissions before it starts.'
+          : '画面扫描会先检查游戏窗口、可见区域和所需权限；全部通过后才会开始。',
       }
   }
 }
@@ -154,6 +251,7 @@ export function getScannerPresentedStateCopy({
   scanIdentityEvidenceValue,
   currentReceivingAccountName,
   stateCopy,
+  locale = 'zh-CN',
 }: {
   restartingAfterCompletedResult: boolean
   preparingNewScan: boolean
@@ -164,42 +262,62 @@ export function getScannerPresentedStateCopy({
   scanIdentityEvidenceValue: string
   currentReceivingAccountName: string
   stateCopy: { eyebrow: string; title: string; body: string }
+  locale?: AppLocale
 }) {
+  const isEn = locale === 'en'
   if (restartingAfterCompletedResult || preparingNewScan) {
     return {
-      eyebrow: '开始新的扫描',
-      title: selectedAccount ? '确认账户，然后开始本地扫描' : '创建账户，然后开始本地扫描',
+      eyebrow: isEn ? 'New scan' : '开始新的扫描',
+      title: selectedAccount
+        ? isEn
+          ? 'Confirm an account and start a local scan'
+          : '确认账户，然后开始本地扫描'
+        : isEn
+          ? 'Create an account and start a local scan'
+          : '创建账户，然后开始本地扫描',
       body: selectedAccount
-        ? '已导入的驱动盘会保留；新扫描结果需检查并确认后才会更新账户。'
-        : '已有账户中的驱动盘会保留。先创建要导入的本机账户；新扫描结果需检查并确认后才会更新账户。',
+        ? isEn
+          ? 'Imported Drive Discs are kept. Review and confirm new results to update the account.'
+          : '已导入的驱动盘会保留；新扫描结果需检查并确认后才会更新账户。'
+        : isEn
+          ? 'Existing Drive Discs are kept. Create a local account, then review and confirm the new results before updating it.'
+          : '已有账户中的驱动盘会保留。先创建要导入的本机账户；新扫描结果需检查并确认后才会更新账户。',
     }
   }
   if (completedImportCount !== null) {
     return {
-      eyebrow: '驱动盘已更新',
-      title: '驱动盘已进入当前账户',
-      body: `已更新 ${completedImportCount} 张驱动盘。现在可以继续配队或检查仓库建议。`,
+      eyebrow: isEn ? 'Drive Discs updated' : '驱动盘已更新',
+      title: isEn ? 'Drive Discs imported into the current account' : '驱动盘已进入当前账户',
+      body: isEn
+        ? `Drive Discs updated: ${completedImportCount}. You can continue building teams or reviewing inventory recommendations.`
+        : `已更新 ${completedImportCount} 张驱动盘。现在可以继续配队或检查仓库建议。`,
     }
   }
   if (snapshotState === 'completed' && !selectedAccount) {
     return {
-      eyebrow: '先确定导入账户',
-      title: '创建账户后检查本次结果',
-      body: '扫描结果已保存在本机。先创建要导入的本机账户，再检查结果；创建账户不会自动导入。',
+      eyebrow: isEn ? 'Choose a receiving account' : '先确定导入账户',
+      title: isEn ? 'Create an account to review the result' : '创建账户后检查本次结果',
+      body: isEn
+        ? 'Scan results are saved locally. Create a receiving account to review them. Creating an account does not import the result.'
+        : '扫描结果已保存在本机。先创建要导入的本机账户，再检查结果；创建账户不会自动导入。',
     }
   }
   if (visualState === 'review_required') {
     return {
-      eyebrow: '请确认导入账户',
-      title: '确认这份结果要导入哪个本机账户',
-      body: `本次扫描关联的账户是“${scanIdentityEvidenceValue}”，当前选择的是“${currentReceivingAccountName}”。请核对名称后继续；确认前不会导入。`,
+      eyebrow: isEn ? 'Confirm the receiving account' : '请确认导入账户',
+      title: isEn ? 'Choose the local account for this result' : '确认这份结果要导入哪个本机账户',
+      body: isEn
+        ? `The scan was linked to “${scanIdentityEvidenceValue}”, and “${currentReceivingAccountName}” is selected. Verify the accounts before confirming the import.`
+        : `本次扫描关联的账户是“${scanIdentityEvidenceValue}”，当前选择的是“${currentReceivingAccountName}”。请核对名称后继续；确认前不会导入。`,
     }
   }
   if (visualState === 'import_ready') {
     return {
-      eyebrow: '账户已确认',
-      title: '结果已就绪，请检查导入条件',
-      body: '导入账户已确认，下一步检查扫描结果是否完整。',
+      eyebrow: isEn ? 'Account confirmed' : '账户已确认',
+      title: isEn ? 'Results ready for import review' : '结果已就绪，请检查导入条件',
+      body: isEn
+        ? 'The receiving account is confirmed. Check that the scan result is complete.'
+        : '导入账户已确认，下一步检查扫描结果是否完整。',
     }
   }
   return stateCopy
@@ -251,7 +369,15 @@ export function scannerActionIssueCode(error: unknown, fallback: string) {
       : fallback
 }
 
-export function scannerActionErrorMessage(error: unknown) {
+export function scannerActionErrorMessage(error: unknown, locale: AppLocale = 'zh-CN') {
+  if (locale === 'en') {
+    const code = scannerActionIssueCode(error, 'helper_unavailable')
+    if (code !== 'helper_unavailable')
+      return scannerDiagnosticGuidance({ code, outcome: 'failed', evidence: {} }, locale).problem
+    return window.location.protocol === 'https:'
+      ? 'Could not connect to Screen Scan. Make sure it is running and allow this site to connect to local devices, then try again.'
+      : 'Could not connect to Screen Scan. Make sure it is running and try again.'
+  }
   return error instanceof Error && error.message.includes('扫描')
     ? error.message
     : window.location.protocol === 'https:'

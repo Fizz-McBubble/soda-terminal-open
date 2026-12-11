@@ -32,10 +32,19 @@ const inheritedRows = previous.rows
   .filter((row) => !replacements.has(row.playId))
   .map((row) => {
     const conditions = row.memberIds.map((id) => potentialConditions[id]).filter(Boolean)
-    return conditions.length ? { ...row, condition: `${conditions.join('、')}时适用。` } : row
+    const correction = update.parent.reviewedLoopCorrection
+    const currentRow =
+      row.playId === correction.playId &&
+      row.evidence.axisSha256 === correction.axisSha256 &&
+      row.loop === correction.originalLoop
+        ? { ...row, loop: correction.loop }
+        : row
+    return conditions.length
+      ? { ...currentRow, condition: `${conditions.join('、')}时适用。` }
+      : currentRow
   })
 
-const reviewed: TeamRotationSummarySource =
+export const reviewedTeamRotationSummaries: TeamRotationSummarySource =
   currentVersionProjection.gameVersion === update.gameVersion &&
   previous.gameVersion === update.parent.gameVersion
     ? { ...update, rows: [...inheritedRows, ...update.rows] }
@@ -71,7 +80,7 @@ function validGuideSource(source: RotationGuideSource) {
 /** A team's summary belongs only to the explicitly selected play. */
 export function presentTeamRotationSummary(
   item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
-  source: TeamRotationSummarySource = reviewed,
+  source: TeamRotationSummarySource = reviewedTeamRotationSummaries,
 ) {
   const play = item.playDirection
   if (

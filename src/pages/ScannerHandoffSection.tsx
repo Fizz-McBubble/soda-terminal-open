@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { useRef } from 'react'
+import { useI18n } from '../i18n'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import type { useScannerTargetBinding } from './useScannerTargetBinding'
 import { FormalDiscImportPage } from './FormalDiscImportPage'
@@ -70,6 +71,8 @@ export function ScannerHandoffSection({
   onRepairCompletedBatchAndRetry: () => void
   sharedTargetSelection?: boolean
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const discardTriggerRef = useRef<HTMLButtonElement>(null)
   // A completed transport state alone does not prove a complete, importable result.
   if (
@@ -77,12 +80,19 @@ export function ScannerHandoffSection({
     (!snapshot.summary || snapshot.summary.resultStatus === 'blocked_import')
   )
     return (
-      <section className="scanner-completed-review" aria-label="已完成扫描结果">
+      <section
+        className="scanner-completed-review"
+        aria-label={isEn ? 'Completed scan result' : '已完成扫描结果'}
+      >
         {snapshot.summary && resultSummary}
         <p role="alert">
           {snapshot.summary
-            ? '本次结果无法安全导入，请重新扫描。'
-            : '结果摘要缺失，无法确认可导入范围。原结果保留，当前不能导入。'}
+            ? isEn
+              ? 'This result cannot be imported safely. Run a new scan.'
+              : '本次结果无法安全导入，请重新扫描。'
+            : isEn
+              ? 'The result summary is missing. The saved result is retained, but there is not enough information to import it.'
+              : '结果摘要缺失，无法确认可导入范围。原结果保留，当前不能导入。'}
         </p>
         <div className="scanner-result-ready__actions">
           {onExportResult && (
@@ -92,7 +102,7 @@ export function ScannerHandoffSection({
               onClick={onExportResult}
               disabled={handoffState.status === 'working'}
             >
-              导出
+              {isEn ? 'Export' : '导出'}
             </button>
           )}
           <button
@@ -100,7 +110,13 @@ export function ScannerHandoffSection({
             className="button button--quiet"
             onClick={onReturnToTargetSelection}
           >
-            {snapshot.summary ? '返回准备步骤' : '放弃'}
+            {snapshot.summary
+              ? isEn
+                ? 'Back to preparation'
+                : '返回准备步骤'
+              : isEn
+                ? 'Discard'
+                : '放弃'}
           </button>
           {diagnosticFeedback}
         </div>
@@ -114,7 +130,7 @@ export function ScannerHandoffSection({
     <div className="scanner-web__handoff">
       {handoffState.status === 'error' && !inlineImportOpen && (
         <p className="danger-note" role="alert">
-          {playerResultMessage(handoffState.message)}
+          {playerResultMessage(handoffState.message, locale)}
         </p>
       )}
       {inlineImportOpen ? (
@@ -131,7 +147,7 @@ export function ScannerHandoffSection({
                   disabled={handoffState.status === 'working'}
                   onClick={onExportResult}
                 >
-                  导出
+                  {isEn ? 'Export' : '导出'}
                 </button>
               )}
               <button
@@ -139,7 +155,13 @@ export function ScannerHandoffSection({
                 type="button"
                 onClick={onReturnToTargetSelection}
               >
-                {sharedTargetSelection ? '放弃' : '返回准备，重新扫描'}
+                {sharedTargetSelection
+                  ? isEn
+                    ? 'Discard'
+                    : '放弃'
+                  : isEn
+                    ? 'Back to preparation and scan again'
+                    : '返回准备，重新扫描'}
               </button>
             </>
           }
@@ -148,16 +170,23 @@ export function ScannerHandoffSection({
           onError={onImportError}
         />
       ) : frozenTargetValidation.valid && resultEligibleForFormalReview ? (
-        <section className="scanner-result-ready" aria-label="扫描结果与下一步">
+        <section
+          className="scanner-result-ready"
+          aria-label={isEn ? 'Scan result and next steps' : '扫描结果与下一步'}
+        >
           <div className="scanner-result-ready__facts">
             <div className="scanner-completed-account">
-              <span>导入目标：</span>
+              <span>{isEn ? 'Import into: ' : '导入目标：'}</span>
               <strong title={frozenTargetValidation.binding.displayName}>
                 {frozenTargetValidation.binding.displayName}
               </strong>
             </div>
             {sharedTargetSelection && snapshot.summary && !snapshot.summary.needsReview ? (
-              <strong>{snapshot.summary.uniqueRecords} 张 S 级驱动盘</strong>
+              <strong>
+                {isEn
+                  ? `S-Rank Drive Discs: ${snapshot.summary.uniqueRecords}`
+                  : `${snapshot.summary.uniqueRecords} 张 S 级驱动盘`}
+              </strong>
             ) : (
               resultSummary
             )}
@@ -174,16 +203,28 @@ export function ScannerHandoffSection({
                   onClick={onHandOffResult}
                 >
                   {handoffState.status === 'working'
-                    ? '正在检查结果'
+                    ? isEn
+                      ? 'Checking the result'
+                      : '正在检查结果'
                     : snapshot.summary?.needsReview
-                      ? '检查需确认的记录'
+                      ? isEn
+                        ? 'Review flagged records'
+                        : '检查需确认的记录'
                       : sharedTargetSelection
-                        ? '重新检查'
-                        : '查看扫描结果'}
+                        ? isEn
+                          ? 'Check again'
+                          : '重新检查'
+                        : isEn
+                          ? 'View scan result'
+                          : '查看扫描结果'}
                   <ChevronRight aria-hidden="true" size={18} />
                 </button>
               ) : (
-                <p role="status">正在检查结果；尚未导入。</p>
+                <p role="status">
+                  {isEn
+                    ? 'Checking the result. No data has been imported.'
+                    : '正在检查结果；尚未导入。'}
+                </p>
               )}
               <button
                 className="button button--quiet"
@@ -191,14 +232,26 @@ export function ScannerHandoffSection({
                 onClick={onReturnToTargetSelection}
               >
                 {sharedTargetSelection
-                  ? '放弃'
+                  ? isEn
+                    ? 'Discard'
+                    : '放弃'
                   : handoffState.status === 'working'
-                    ? '取消读取并返回准备'
-                    : '放弃此结果并重新扫描'}
+                    ? isEn
+                      ? 'Cancel read and return to preparation'
+                      : '取消读取并返回准备'
+                    : isEn
+                      ? 'Discard this result and scan again'
+                      : '放弃此结果并重新扫描'}
               </button>
               {diagnosticFeedback}
             </div>
-            {!sharedTargetSelection && <p>确认导入前不会更新账户仓库。</p>}
+            {!sharedTargetSelection && (
+              <p>
+                {isEn
+                  ? 'Your inventory updates only after you confirm the import.'
+                  : '确认导入前不会更新账户仓库。'}
+              </p>
+            )}
           </div>
         </section>
       ) : completedBindingIssue ? (
@@ -211,16 +264,32 @@ export function ScannerHandoffSection({
             {completedBindingIssue.title}
           </h3>
           <p>{completedBindingIssue.message}</p>
-          <dl className="scanner-account-evidence" aria-label="账户归属比较" role="group">
+          <dl
+            className="scanner-account-evidence"
+            aria-label={isEn ? 'Compare receiving accounts' : '账户归属比较'}
+            role="group"
+          >
             <div>
-              <dt>扫描时选择的账户</dt>
-              <dd title={`${scanIdentityEvidence.source}：${scanIdentityEvidence.value}`}>
+              <dt>{isEn ? 'Account selected for the scan' : '扫描时选择的账户'}</dt>
+              <dd
+                title={
+                  isEn
+                    ? `Account selected for the scan: ${scanIdentityEvidence.value}`
+                    : `${scanIdentityEvidence.source}：${scanIdentityEvidence.value}`
+                }
+              >
                 <strong>{scanIdentityEvidence.value}</strong>
               </dd>
             </div>
             <div>
-              <dt>当前接收账户</dt>
-              <dd title={`账户选择器当前指向：${currentReceivingAccountName}`}>
+              <dt>{isEn ? 'Current receiving account' : '当前接收账户'}</dt>
+              <dd
+                title={
+                  isEn
+                    ? `Current receiving account: ${currentReceivingAccountName}`
+                    : `账户选择器当前指向：${currentReceivingAccountName}`
+                }
+              >
                 <strong>{currentReceivingAccountName}</strong>
               </dd>
             </div>
@@ -244,7 +313,13 @@ export function ScannerHandoffSection({
               disabled={!selectedAccount || handoffState.status === 'working'}
               onClick={onBindCompletedResult}
             >
-              {handoffState.status === 'working' ? '正在准备结果' : '用此账户检查结果'}
+              {handoffState.status === 'working'
+                ? isEn
+                  ? 'Preparing the result'
+                  : '正在准备结果'
+                : isEn
+                  ? 'Review result for this account'
+                  : '用此账户检查结果'}
               <ChevronRight aria-hidden="true" size={18} />
             </button>
             <button
@@ -253,21 +328,38 @@ export function ScannerHandoffSection({
               onClick={onReturnToTargetSelection}
             >
               {sharedTargetSelection
-                ? '放弃'
+                ? isEn
+                  ? 'Discard'
+                  : '放弃'
                 : handoffState.status === 'working'
-                  ? '取消读取并返回准备'
-                  : '放弃此结果并重新扫描'}
+                  ? isEn
+                    ? 'Cancel read and return to preparation'
+                    : '取消读取并返回准备'
+                  : isEn
+                    ? 'Discard this result and scan again'
+                    : '放弃此结果并重新扫描'}
             </button>
             {diagnosticFeedback}
           </div>
           <p className="scanner-target-review__footnote">
-            仅为已有扫描结果选择接收账户，不会重新扫描、启动游戏或改动账户仓库。
+            {isEn
+              ? 'Choose a receiving account for the saved result. This step only assigns the account and leaves the game and inventory untouched.'
+              : '仅为已有扫描结果选择接收账户，不会重新扫描、启动游戏或改动账户仓库。'}
           </p>
         </section>
       ) : (
-        <section className="scanner-completed-review" aria-label="已完成扫描结果">
+        <section
+          className="scanner-completed-review"
+          aria-label={isEn ? 'Completed scan result' : '已完成扫描结果'}
+        >
           {sharedTargetSelection ? (
-            !selectedAccount && <p>请先在页面顶部创建或选择目标账户，再继续检查。</p>
+            !selectedAccount && (
+              <p>
+                {isEn
+                  ? 'Create or select a receiving account at the top of the page before reviewing.'
+                  : '请先在页面顶部创建或选择目标账户，再继续检查。'}
+              </p>
+            )
           ) : accountState?.accounts.length ? (
             <ScannerTargetAccountPicker
               accounts={accountState.accounts.map((account) => ({
@@ -280,17 +372,23 @@ export function ScannerHandoffSection({
             />
           ) : (
             <div className="scanner-completed-account-setup">
-              <p>本次扫描结果尚未绑定账户。请先创建本机 Soda 账户，再继续检查。</p>
+              <p>
+                {isEn
+                  ? 'Create a local Soda account to review this result.'
+                  : '本次扫描结果尚未绑定账户。请先创建本机 Soda 账户，再继续检查。'}
+              </p>
               <div className="scanner-target-account__create">
                 <label>
-                  <span id="scanner-target-account-heading">新账户名称</span>
+                  <span id="scanner-target-account-heading">
+                    {isEn ? 'New account name' : '新账户名称'}
+                  </span>
                   <input
                     className="scanner-input"
-                    aria-label="新账户名称"
+                    aria-label={isEn ? 'New account name' : '新账户名称'}
                     maxLength={40}
                     value={newAccountName ?? ''}
                     onChange={(event) => onSetNewAccountName?.(event.target.value)}
-                    placeholder="例如：我的主账号"
+                    placeholder={isEn ? 'e.g. My main account' : '例如：我的主账号'}
                   />
                 </label>
                 <button
@@ -299,7 +397,7 @@ export function ScannerHandoffSection({
                   disabled={!newAccountName?.trim()}
                   onClick={onCreateTargetAccount}
                 >
-                  创建账户并继续检查
+                  {isEn ? 'Create account and continue review' : '创建账户并继续检查'}
                 </button>
               </div>
             </div>
@@ -312,7 +410,7 @@ export function ScannerHandoffSection({
               disabled={!selectedAccount || handoffState.status === 'working'}
               onClick={onBindCompletedResult}
             >
-              用此账户检查结果
+              {isEn ? 'Review result for this account' : '用此账户检查结果'}
               <ChevronRight aria-hidden="true" size={18} />
             </button>
             <button
@@ -321,10 +419,16 @@ export function ScannerHandoffSection({
               onClick={onReturnToTargetSelection}
             >
               {sharedTargetSelection
-                ? '放弃'
+                ? isEn
+                  ? 'Discard'
+                  : '放弃'
                 : handoffState.status === 'working'
-                  ? '取消读取并返回准备'
-                  : '放弃此结果并重新扫描'}
+                  ? isEn
+                    ? 'Cancel read and return to preparation'
+                    : '取消读取并返回准备'
+                  : isEn
+                    ? 'Discard this result and scan again'
+                    : '放弃此结果并重新扫描'}
             </button>
 
             {diagnosticFeedback}
@@ -333,7 +437,7 @@ export function ScannerHandoffSection({
       )}
       {handoffState.status === 'working' ? (
         <p role="status" aria-live="polite">
-          {playerResultMessage(handoffState.message)}
+          {playerResultMessage(handoffState.message, locale)}
         </p>
       ) : null}
       {(canReloadIncompleteDraft || canRepairImportedDraft) && (
@@ -346,7 +450,7 @@ export function ScannerHandoffSection({
                 type="button"
                 onClick={() => onSetDiscardDraftConfirmationOpen(true)}
               >
-                重新读取扫描结果
+                {isEn ? 'Read the scan result again' : '重新读取扫描结果'}
               </button>
               <ScannerDiscardDraftDialog
                 open={discardDraftConfirmationOpen}
@@ -354,7 +458,9 @@ export function ScannerHandoffSection({
                 targetDisplayName={
                   frozenTargetValidation.valid
                     ? frozenTargetValidation.binding.displayName
-                    : '当前账户'
+                    : isEn
+                      ? 'the current account'
+                      : '当前账户'
                 }
                 onCancel={() => onSetDiscardDraftConfirmationOpen(false)}
                 onConfirm={onDiscardIncompleteDraftAndRetry}
@@ -367,7 +473,7 @@ export function ScannerHandoffSection({
               type="button"
               onClick={onRepairCompletedBatchAndRetry}
             >
-              恢复结果状态并继续
+              {isEn ? 'Restore the result and continue' : '恢复结果状态并继续'}
             </button>
           ) : null}
         </div>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>汽水终端 Soda Terminal · 3D 镭射纪念通行证</title>
+    <title>汽水终端 · 致谢闪卡</title>
     <style>
       *,
       *::before,
@@ -113,7 +113,7 @@
       }
       .grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
         align-items: start;
       }
@@ -242,6 +242,10 @@
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
         transform-style: preserve-3d;
+      }
+      .card-face[aria-hidden='true'], .holo-card[aria-pressed='true'] .slab-back {
+        visibility: hidden;
+        pointer-events: none;
       }
       .card-back {
         transform: rotateY(180deg);
@@ -980,6 +984,262 @@
         font-size: 11px;
         font-weight: 700;
       }
+      .grid > *,
+      .panel,
+      .actions,
+      .card-stage {
+        min-width: 0;
+      }
+      .gift-face {
+        --card-accent: #66558a;
+        --card-muted: #534a62;
+        padding: 28px 30px;
+        color: #2d2738;
+        font-family: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+      }
+      .tier-soda .surface-clip .foil { opacity: calc((0.14 + var(--foil-opacity) * .23) * var(--foil-boost)); }
+      .tier-soda .gift-face {
+        --card-accent: #bdeeea;
+        --card-muted: #e8e2fa;
+        color: #fff9ff;
+      }
+      .tier-obsidian .gift-face {
+        --card-accent: #e3c68b;
+        --card-muted: #e0d6ca;
+        color: #fff2d4;
+      }
+      .gift-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .gift-center {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding-block: 8px;
+      }
+      .gift-art {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 132px;
+        height: 108px;
+        color: var(--card-accent);
+        margin-bottom: 24px;
+      }
+      .gift-envelope {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 102px;
+        height: 68px;
+        border: 1.5px solid currentColor;
+        border-radius: 3px;
+        background: #f8f4ed;
+        transform: rotate(-5deg);
+      }
+      .gift-envelope::before,
+      .gift-envelope::after {
+        content: '';
+        position: absolute;
+        top: 1px;
+        width: 59%;
+        border-top: 1.3px solid currentColor;
+      }
+      .gift-envelope::before {
+        left: 0;
+        transform: rotate(32deg);
+        transform-origin: left;
+      }
+      .gift-envelope::after {
+        right: 0;
+        transform: rotate(-32deg);
+        transform-origin: right;
+      }
+      .gift-envelope .logo-3d {
+        z-index: 1;
+        margin-top: 11px;
+      }
+      .gift-fizz,
+      .gift-starlight {
+        display: grid;
+        place-items: center;
+        width: 88px;
+        height: 88px;
+        position: relative;
+      }
+      .gift-fizz,
+      .gift-fizz i {
+        border: 1px solid currentColor;
+        border-radius: 50%;
+      }
+      .gift-fizz i {
+        position: absolute;
+        width: 19px;
+        height: 19px;
+      }
+      .gift-fizz i:nth-child(1) {
+        left: -20px;
+        bottom: 9px;
+      }
+      .gift-fizz i:nth-child(2) {
+        right: -11px;
+        top: -6px;
+      }
+      .gift-fizz i:nth-child(3) {
+        right: -19px;
+        bottom: 7px;
+        width: 9px;
+        height: 9px;
+      }
+      .gift-fizz i:nth-child(4) {
+        left: 8px;
+        top: -19px;
+        width: 12px;
+        height: 12px;
+      }
+      .gift-starlight > svg {
+        position: absolute;
+        width: 132px;
+        height: 132px;
+        opacity: 0.8;
+      }
+      .gift-title {
+        margin: 0;
+        font:
+          700 clamp(28px, 7.2vw, 35px)/1.24 'Segoe UI',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          sans-serif;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      .tier-paper .gift-title,
+      .tier-paper .gift-salutation strong {
+        font-family: 'Songti SC', 'SimSun', Georgia, serif;
+      }
+      .gift-recipient {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        margin: 19px 0 0;
+        min-width: 0;
+      }
+      .gift-recipient span,
+      .gift-salutation span {
+        color: var(--card-muted);
+        font-size: 13px;
+      }
+      .gift-recipient-name {
+        max-width: 100%;
+        font-size: 20px;
+        line-height: 1.38;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      .gift-message {
+        margin-block: auto;
+        display: grid;
+        justify-items: start;
+        gap: 15px;
+      }
+      .gift-salutation {
+        display: grid;
+        gap: 3px;
+        max-width: 100%;
+        margin: 0;
+      }
+      .gift-note {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.72;
+        text-align: start;
+        text-wrap: pretty;
+        line-break: strict;
+      }
+      .gift-stamp {
+        justify-self: end;
+        height: 44px;
+        color: var(--card-accent);
+      }
+      .gift-stamp svg {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      .gift-foot {
+        display: grid;
+        align-content: end;
+        gap: 4px;
+        padding-top: 13px;
+        border-top: 1px solid var(--card-accent);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+      .gift-number {
+        font-size: 11px;
+        color: var(--card-muted);
+        font-weight: 400;
+      }
+      .gift-number b {
+        font:
+          600 11px/1.4 Consolas,
+          monospace;
+      }
+      .gift-thanks-link {
+        display: block;
+        width: fit-content;
+        margin-top: 8px;
+        color: inherit;
+        text-underline-offset: 0.22em;
+      }
+      .holo-card:focus-visible,
+      .tier-pill:focus-visible,
+      .btn:focus-visible {
+        outline: 3px solid #806cd4;
+        outline-offset: 4px;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      html[lang='zh-CN'] :is(.hint, .field label, .meta-box, #ui-ctrl-head, #ui-mint-status) {
+        font-family: 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+        letter-spacing: normal !important;
+        line-height: 1.65;
+      }
+      #callsign-input {
+        min-width: 0;
+        font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+        text-transform: none;
+      }
+      @media (max-width: 430px) {
+        .gift-face {
+          padding: 22px 20px;
+        }
+        .stage-panel {
+          padding-inline: 12px;
+        }
+        .gift-note {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .holo-card,
+        .holo-card.is-flipping {
+          transition-duration: 0s;
+        }
+        .holo-card *,
+        .holo-card *::before,
+        .holo-card *::after {
+          animation: none !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -991,7 +1251,7 @@
             alt="Soda Terminal"
           />
           <div>
-            <h1 id="ui-title">Soda Terminal · 3D Holo Supporter Pass</h1>
+            <h1 id="ui-title">汽水终端 · 致谢闪卡</h1>
             <p id="ui-subtitle"></p>
           </div>
         </div>
@@ -1040,7 +1300,7 @@
                   class="mono"
                   type="text"
                   maxlength="16"
-                  placeholder="PROXY-01"
+                  placeholder="你的昵称"
                 />
                 <button
                   id="btn-mint"

@@ -1,4 +1,5 @@
 import { type RefObject } from 'react'
+import { useI18n } from '../i18n'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Check, CheckCircle2 } from 'lucide-react'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
@@ -76,17 +77,19 @@ export function ScannerPrepareSection({
   onStartBoundScan: () => void
   taskOnly?: boolean
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const newAccountControls = (
     <div className="scanner-target-account__create">
       <label>
-        <span id="scanner-target-account-heading">新账户名称</span>
+        <span id="scanner-target-account-heading">{isEn ? 'New account name' : '新账户名称'}</span>
         <input
           className="scanner-input"
-          aria-label="新账户名称"
+          aria-label={isEn ? 'New account name' : '新账户名称'}
           maxLength={40}
           value={newAccountName}
           onChange={(event) => onSetNewAccountName(event.target.value)}
-          placeholder="例如：我的主账号"
+          placeholder={isEn ? 'e.g. My main account' : '例如：我的主账号'}
         />
       </label>
       <button
@@ -96,8 +99,12 @@ export function ScannerPrepareSection({
         onClick={onCreateTargetAccount}
       >
         {snapshot.state === 'completed' && !restartingAfterCompletedResult
-          ? '创建账户并继续检查'
-          : '创建并用于本次扫描'}
+          ? isEn
+            ? 'Create account and continue review'
+            : '创建账户并继续检查'
+          : isEn
+            ? 'Create account for this scan'
+            : '创建并用于本次扫描'}
       </button>
     </div>
   )
@@ -105,33 +112,53 @@ export function ScannerPrepareSection({
   return (
     <>
       {showImportComplete ? (
-        <section className="scanner-import-complete" aria-label="已导入扫描结果">
+        <section
+          className="scanner-import-complete"
+          aria-label={isEn ? 'Imported scan result' : '已导入扫描结果'}
+        >
           <div className="scanner-task__completion" role="status" aria-live="polite">
             <CheckCircle2 aria-hidden="true" size={20} />
             <div>
               <h2 id="scanner-stage-heading" ref={stageHeadingRef} tabIndex={-1}>
                 {taskOnly
-                  ? '导入完成'
+                  ? isEn
+                    ? 'Import complete'
+                    : '导入完成'
                   : importedThisVisit
-                    ? '驱动盘已进入当前账户'
-                    : '上次导入已完成'}
+                    ? isEn
+                      ? 'Drive Discs imported into the current account'
+                      : '驱动盘已进入当前账户'
+                    : isEn
+                      ? 'Previous import complete'
+                      : '上次导入已完成'}
               </h2>
               <p className="scanner-task__completion-detail">
-                <strong>{completedImportCount} 张驱动盘</strong>已更新至
-                {selectedAccount?.displayName ? `“${selectedAccount.displayName}”` : '当前账户'}
+                {isEn ? (
+                  <>
+                    <strong>Drive Discs updated: {completedImportCount}</strong>
+                    {selectedAccount?.displayName
+                      ? ` in “${selectedAccount.displayName}”.`
+                      : ' in the current account.'}
+                  </>
+                ) : (
+                  <>
+                    <strong>{completedImportCount} 张驱动盘</strong>已更新至
+                    {selectedAccount?.displayName ? `“${selectedAccount.displayName}”` : '当前账户'}
+                  </>
+                )}
               </p>
             </div>
           </div>
           <div className="scanner-import-complete__next">
             <Link className="button button--primary scanner-web__primary-action" to="/assets/discs">
-              查看驱动盘
+              {isEn ? 'View Drive Discs' : '查看驱动盘'}
             </Link>
             <button
               className="button button--quiet"
               type="button"
               onClick={onReturnToTargetSelection}
             >
-              重新扫描
+              {isEn ? 'Scan again' : '重新扫描'}
             </button>
             {undoAction}
             {diagnosticFeedback}
@@ -140,7 +167,7 @@ export function ScannerPrepareSection({
       ) : null}
       {actionFeedback ? (
         <p className="scanner-task__feedback is-error" role="alert" aria-live="polite">
-          {actionFeedback}
+          {playerResultMessage(actionFeedback, locale)}
         </p>
       ) : null}
       {!showImportComplete &&
@@ -164,7 +191,7 @@ export function ScannerPrepareSection({
               disabled={actionPending}
               onClick={onReturnToTargetSelection}
             >
-              返回准备步骤
+              {isEn ? 'Back to preparation' : '返回准备步骤'}
             </button>
           ) : null}
         </div>
@@ -190,7 +217,7 @@ export function ScannerPrepareSection({
                 {accountDisclosure}
                 {accountMessage ? (
                   <p role={targetReady ? 'status' : 'alert'} aria-live="polite">
-                    {playerResultMessage(accountMessage)}
+                    {playerResultMessage(accountMessage, locale)}
                   </p>
                 ) : null}
               </>

@@ -12,7 +12,10 @@ import {
   type TeamRotationSummarySource,
 } from './teamRotationSummaryPresentation'
 import { useI18n } from '../i18n'
-import { reviewedSunbringerRotationEnglish } from './reviewedSunbringerRotationEnglish'
+import { reviewedCurrentRotationEnglish } from './reviewedCurrentRotationEnglish'
+import { reviewedInheritedRotationEnglish } from './reviewedInheritedRotationEnglish'
+import { localizedTeamGuideText } from './reviewedTeamGuideEnglish'
+import { localizedTeamDefaultReason } from './teamLoadoutI18n'
 
 function isGenericPotentialCycleClause(clause: string) {
   const compact = clause.replace(/\s+/gu, '')
@@ -100,17 +103,16 @@ export function TeamLoadoutDecisionSummary({
   const { reason, roles, conditions } = presentation ?? presentTeamDecision(item)
   const playId = selectedTeamPlayId(item)
   const rotation = presentTeamRotationSummary(item, rotationSummaries)
-  const englishRotation =
-    locale === 'en' && rotation ? reviewedSunbringerRotationEnglish[rotation.playId] : undefined
   const rotationText =
-    englishRotation && englishRotation.axisSha256 === rotation?.evidence?.axisSha256
-      ? englishRotation
+    locale === 'en' && rotation
+      ? (reviewedCurrentRotationEnglish(rotation) ?? reviewedInheritedRotationEnglish(rotation) ?? rotation)
       : rotation
   const recommended = preparedTeamDeployment(item.agentIds, playId)
   const direction = getReviewedTeamOperationDirection(
     item.agentIds,
     playId,
     currentVersionProjection.gameVersion,
+    locale,
   )
 
   const stepOpening = t('teams.summary.stepOpening')
@@ -174,7 +176,7 @@ export function TeamLoadoutDecisionSummary({
   const stepGap = locale === 'en' ? ' ' : '\u3000'
   return (
     <section className="f5v-box-team-decision-summary" aria-label={t('teams.summary.aria')}>
-      {distinctReason && reason !== '先查看这队的配装与使用条件。' ? (
+      {distinctReason && reason !== localizedTeamDefaultReason() ? (
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
       {allSteps.length || conditionLines.length ? (
@@ -207,7 +209,7 @@ export function TeamLoadoutDecisionSummary({
                 <span key={url}>
                   {index > 0 ? ' · ' : ''}
                   <a href={url} target="_blank" rel="noreferrer">
-                    {label}
+                    {localizedTeamGuideText(label, locale)}
                   </a>
                 </span>
               ))}

@@ -44,7 +44,7 @@ export function ScannerInstallerAction({
   const [bytes, setBytes] = useState(0)
   const [transfer, setTransfer] = useState<InstallerTransferProgress | null>(null)
   const [timedOut, setTimedOut] = useState(false)
-  const [connectionNotice, setConnectionNotice] = useState('')
+  const [connectionFailed, setConnectionFailed] = useState(false)
   const [release, setRelease] = useState<InstallerRelease | null>(null)
   const [feedbackReport, setFeedbackReport] = useState<ReturnType<
     typeof createInstallerDownloadFeedbackReport
@@ -71,13 +71,20 @@ export function ScannerInstallerAction({
   const complete = state === 'save_requested'
   const expectedSize = release?.size ?? scannerDistributionManifest.helper.size
   const installerVersion = release?.version ?? scannerDistributionManifest.helper.installerVersion
-  const versionDescription = `画面扫描安装包 v${installerVersion}`
+  const versionDescription = `${isEn ? 'Screen Scan installer' : '画面扫描安装包'} v${installerVersion}`
   useEffect(() => {
     onAttentionChange?.(state !== 'idle')
     return () => onAttentionChange?.(false)
   }, [onAttentionChange, state])
   const percent = Math.min(100, Math.floor((bytes / expectedSize) * 100))
-  const progressText = state === 'saving' ? '正在准备文件' : `下载中 ${percent}%`
+  const progressText =
+    state === 'saving'
+      ? isEn
+        ? 'Preparing the file'
+        : '正在准备文件'
+      : isEn
+        ? `Downloading ${percent}%`
+        : `下载中 ${percent}%`
   useEffect(() => {
     if (!pending && restoreDownloadFocus.current) {
       restoreDownloadFocus.current = false
@@ -95,11 +102,11 @@ export function ScannerInstallerAction({
     if (connectionBlocked || connectPending.current || !onConnect) return
     connectPending.current = true
     autoConnectAttempted.current = true
-    setConnectionNotice('')
+    setConnectionFailed(false)
     try {
       await onConnect()
     } catch {
-      if (mounted.current) setConnectionNotice('启动画面扫描后点击连接')
+      if (mounted.current) setConnectionFailed(true)
     } finally {
       connectPending.current = false
     }
@@ -158,7 +165,7 @@ export function ScannerInstallerAction({
     setBytes(0)
     setTransfer(null)
     setTimedOut(false)
-    setConnectionNotice('')
+    setConnectionFailed(false)
     setFeedbackReport(null)
     leftAfterDownload.current = false
     autoConnectAttempted.current = false
@@ -246,19 +253,27 @@ export function ScannerInstallerAction({
     }
   }
 
+  const updateMessage = update && (upgradeNotice || distribution.message.includes('有新版本'))
   const message =
-    connectionNotice ||
-    installerOutcomeMessage(state, timedOut) ||
-    upgradeNotice ||
-    (update && distribution.message.includes('有新版本') ? distribution.message : '')
+    (connectionFailed
+      ? isEn
+        ? 'Start Screen Scan, then select Connect.'
+        : '启动画面扫描后点击连接'
+      : '') ||
+    installerOutcomeMessage(state, timedOut, locale) ||
+    (updateMessage
+      ? isEn
+        ? 'A verified Screen Scan update is available.'
+        : upgradeNotice || distribution.message
+      : '')
   const hidden =
     scannerDistributionManifest.runtime.releaseState !== 'published' ||
     (distribution.state === 'ready' && !update && !pending)
   const transferText =
-    state === 'downloading' && transfer ? installerTransferStatus(transfer) : progressText
+    state === 'downloading' && transfer ? installerTransferStatus(transfer, locale) : progressText
   const preparationMessage = hidden ? '' : pending ? transferText : message
   const feedbackHref = feedbackReport
-    ? `/installer-feedback#${encodeURIComponent(JSON.stringify(feedbackReport))}`
+    ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
   useEffect(() => {
     publishStatus?.({ text: preparationMessage, pending })
@@ -314,7 +329,7 @@ export function ScannerInstallerAction({
           <>
             <progress
               className="scanner-installer__progress"
-              aria-label="画面扫描下载进度"
+              aria-label={isEn ? 'Screen Scan download progress' : '画面扫描下载进度'}
               aria-valuetext={`${progressText} · ${transferText}`}
               value={bytes}
               max={expectedSize}
@@ -323,8 +338,8 @@ export function ScannerInstallerAction({
               ref={cancelButton}
               className="scanner-installer__cancel"
               type="button"
-              aria-label="取消下载"
-              title="取消下载"
+              aria-label={isEn ? 'Cancel download' : '取消下载'}
+              title={isEn ? 'Cancel download' : '取消下载'}
               onClick={() => {
                 restoreDownloadFocus.current = document.activeElement === cancelButton.current
                 request.current?.abort()
@@ -340,14 +355,14 @@ export function ScannerInstallerAction({
           <span className="scanner-installer__notice">{preparationMessage}</span>
           {feedbackHref ? (
             <a className="scanner-installer__fallback" href={feedbackHref}>
-              报告下载问题
+              {isEn ? 'Report a download issue' : '报告下载问题'}
             </a>
           ) : null}
         </div>
       ) : feedbackHref ? (
         <div className="scanner-installer__feedback">
           <a className="scanner-installer__fallback" href={feedbackHref}>
-            报告下载问题
+            {isEn ? 'Report a download issue' : '报告下载问题'}
           </a>
         </div>
       ) : null}

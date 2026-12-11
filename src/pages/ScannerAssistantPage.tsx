@@ -81,7 +81,8 @@ function HydratedScannerAssistantPage({
   accountState: ScannerAccounts
   refreshAccounts: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const isEn = locale === 'en'
   const navigate = useNavigate()
   const { snapshot: runtimeSnapshot, commands } = useScannerAssistantRuntime()
   const [assessment, setAssessment] = useState(() => assessScannerAssistantInput({ kind: 'empty' }))
@@ -158,7 +159,7 @@ function HydratedScannerAssistantPage({
       await action()
     } catch (error) {
       setActionIssueCode(scannerActionIssueCode(error, issueCode))
-      setActionFeedback(scannerActionErrorMessage(error))
+      setActionFeedback(scannerActionErrorMessage(error, locale))
     }
   }
 
@@ -213,18 +214,21 @@ function HydratedScannerAssistantPage({
       exportResult,
       cancelResultRead: cancelScannerResultRead,
     },
-  } = useScannerTargetBinding({
-    account: { accountState, refreshAccounts, selectedAccount, newAccountName, selectedJson },
-    runtime: { snapshot, commands, runScannerAction, stageFocusRequestedRef },
-    update: {
-      setSelectedAccountId,
-      setNewAccountName,
-      setAccountMessage,
-      setCompletedImport,
-      setPreparingAnotherScan,
-      setInlineImportOpen,
+  } = useScannerTargetBinding(
+    {
+      account: { accountState, refreshAccounts, selectedAccount, newAccountName, selectedJson },
+      runtime: { snapshot, commands, runScannerAction, stageFocusRequestedRef },
+      update: {
+        setSelectedAccountId,
+        setNewAccountName,
+        setAccountMessage,
+        setCompletedImport,
+        setPreparingAnotherScan,
+        setInlineImportOpen,
+      },
     },
-  })
+    locale,
+  )
 
   const failureDiagnostic = useScannerFailureDiagnostic(
     snapshot,
@@ -293,10 +297,16 @@ function HydratedScannerAssistantPage({
       setTaskSource('scan-file')
       const message =
         error instanceof Error && error.message === 'file_too_large'
-          ? '文件超过 32 MiB，请选择有效的扫描结果文件（JSON）。'
+          ? isEn
+            ? 'This file exceeds 32 MiB. Choose a valid scan result JSON file.'
+            : '文件超过 32 MiB，请选择有效的扫描结果文件（JSON）。'
           : error instanceof Error && error.message === 'asset_snapshot_too_large'
-            ? '资产快读结果超过 16 MiB，请缩小或重新读取；账户资料未被修改。'
-            : '无法读取这份文件，请重新选择有效的扫描结果文件（JSON）。'
+            ? isEn
+              ? 'The Quick Read result exceeds 16 MiB. Choose a smaller result or run a new read. Your account is unchanged.'
+              : '资产快读结果超过 16 MiB，请缩小或重新读取；账户资料未被修改。'
+            : isEn
+              ? 'This file could not be read. Select a valid scan result JSON file.'
+              : '无法读取这份文件，请重新选择有效的扫描结果文件（JSON）。'
       setHandoffState({
         status: 'error',
         message,
@@ -311,8 +321,8 @@ function HydratedScannerAssistantPage({
   }
 
   const stateCopy = useMemo(
-    () => getScannerStateCopy(snapshot, targetReady, prepareGateReady),
-    [prepareGateReady, snapshot, targetReady],
+    () => getScannerStateCopy(snapshot, targetReady, prepareGateReady, locale),
+    [prepareGateReady, snapshot, targetReady, locale],
   )
 
   const resultEligibleForFormalReview =
@@ -390,7 +400,8 @@ function HydratedScannerAssistantPage({
               ? 'import_ready'
               : 'completed'
           : snapshot.state
-  const currentReceivingAccountName = selectedAccount?.displayName ?? '尚未选择接收账户'
+  const currentReceivingAccountName =
+    selectedAccount?.displayName ?? (isEn ? 'No target account selected' : '尚未选择接收账户')
   const accountDisclosure = selectedAccount ? (
     <ScannerTargetAccountSummary
       account={selectedAccount}
@@ -409,6 +420,7 @@ function HydratedScannerAssistantPage({
   const installer = renderInstaller()
 
   const presentedStateCopy = getScannerPresentedStateCopy({
+    locale,
     restartingAfterCompletedResult,
     preparingNewScan,
     selectedAccount: Boolean(selectedAccount),
@@ -576,13 +588,22 @@ function HydratedScannerAssistantPage({
       ) : null}
 
       {taskSource === 'scan-file' && !inlineImportOpen && !showImportComplete && (
-        <section className="scanner-workbench__file-check" aria-label="扫描结果文件检查">
+        <section
+          className="scanner-workbench__file-check"
+          aria-label={isEn ? 'Scan result file review' : '扫描结果文件检查'}
+        >
           <h2>
             {filePending
-              ? '正在识别本机文件'
+              ? isEn
+                ? 'Checking local file'
+                : '正在识别本机文件'
               : assessment.canHandOff
-                ? '扫描结果文件已就绪'
-                : '检查本机文件'}
+                ? isEn
+                  ? 'Scan result file is ready'
+                  : '扫描结果文件已就绪'
+                : isEn
+                  ? 'Review local file'
+                  : '检查本机文件'}
           </h2>
           {selectedJson && <p>{selectedJson.name}</p>}
           <p role={handoffState.status === 'error' ? 'alert' : 'status'}>
@@ -595,7 +616,7 @@ function HydratedScannerAssistantPage({
               disabled={!targetReady || scannerBusy}
               onClick={() => void handOffFallbackJson()}
             >
-              继续检查并导入
+              {isEn ? 'Review and import' : '继续检查并导入'}
             </button>
           )}
           <button
@@ -608,7 +629,7 @@ function HydratedScannerAssistantPage({
               setTaskSource('scanner')
             }}
           >
-            关闭文件检查
+            {isEn ? 'Close file review' : '关闭文件检查'}
           </button>
         </section>
       )}
@@ -644,8 +665,12 @@ function HydratedScannerAssistantPage({
         const workspaceMessage =
           (handoffState.status === 'error' ? '' : accountMessage) ||
           (actionFeedback && !failureDiagnostic ? actionFeedback : '') ||
-          (startPending && preparingNewScan ? '正在启动画面扫描…' : '') ||
-          (filePending && !activeTask ? '正在识别本机文件…' : '')
+          (startPending && preparingNewScan
+            ? isEn
+              ? 'Starting Screen Scan…'
+              : '正在启动画面扫描…'
+            : '') ||
+          (filePending && !activeTask ? (isEn ? 'Checking local file…' : '正在识别本机文件…') : '')
         const workspaceMessageRole = accountMessage || actionFeedback ? 'alert' : 'status'
         const scannerFeedback = (
           <ScannerDiagnosticFeedback
@@ -667,7 +692,13 @@ function HydratedScannerAssistantPage({
               type="button"
               onClick={() => setPreparingAnotherScan(false)}
             >
-              {completedImportCount === null ? '继续上次扫描' : '查看上次扫描'}
+              {completedImportCount === null
+                ? isEn
+                  ? 'Resume previous scan'
+                  : '继续上次扫描'
+                : isEn
+                  ? 'View previous scan'
+                  : '查看上次扫描'}
             </button>
           ) : undefined
         const newAccountForm = (
@@ -728,7 +759,11 @@ function HydratedScannerAssistantPage({
                             refreshAccounts()
                           })
                           .catch(() => {
-                            setAccountMessage('账户切换未完成，请重试。')
+                            setAccountMessage(
+                              isEn
+                                ? 'The account switch did not complete. Please retry.'
+                                : '账户切换未完成，请重试。',
+                            )
                           })
                           .finally(() => {
                             selectingAccountRef.current = false
@@ -843,7 +878,9 @@ function HydratedScannerAssistantPage({
                           <section
                             id="scanner-current-task"
                             className="scanner-workbench__method-task"
-                            aria-label="画面扫描操作与结果"
+                            aria-label={
+                              isEn ? 'Screen Scan actions and results' : '画面扫描操作与结果'
+                            }
                           >
                             {renderScannerTask(scannerFeedback)}
                           </section>
@@ -866,6 +903,7 @@ function HydratedScannerAssistantPage({
                                 snapshot,
                                 hasScannerTask,
                                 presentedStateCopy.body,
+                                locale,
                               )}
                               headingRef={stageHeadingRef}
                               targetReady={targetReady}
@@ -904,7 +942,9 @@ function HydratedScannerAssistantPage({
                         <section
                           id="scanner-current-task"
                           className="scanner-workbench__method-task"
-                          aria-label="资产快读操作与结果"
+                          aria-label={
+                            isEn ? 'Quick Read actions and results' : '资产快读操作与结果'
+                          }
                         >
                           {quick.task}
                         </section>

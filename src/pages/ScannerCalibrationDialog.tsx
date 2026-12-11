@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
+import { useI18n } from '../i18n'
 import type { LoadedFormalImportCurrent } from './formalDiscImportCurrent'
 import { ScannerManualCalibration } from './ScannerManualCalibration'
 
@@ -13,6 +14,8 @@ export function ScannerCalibrationDialog({
   triggerRef: RefObject<HTMLButtonElement | null>
   onClose: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const openedAsModal = useRef(false)
@@ -72,15 +75,15 @@ export function ScannerCalibrationDialog({
       }}
     >
       <header className="scanner-calibration-dialog__header">
-        <h3 id={titleId}>校准后确认导入</h3>
+        <h3 id={titleId}>{isEn ? 'Correct details and confirm import' : '校准后确认导入'}</h3>
         <button
           ref={closeButtonRef}
           className="button button--quiet scanner-calibration-dialog__close"
           type="button"
-          aria-label="关闭校准后确认导入"
+          aria-label={isEn ? 'Close import review' : '关闭校准后确认导入'}
           onClick={onClose}
         >
-          关闭
+          {isEn ? 'Close' : '关闭'}
         </button>
       </header>
       <div className="scanner-calibration-dialog__body">

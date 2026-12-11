@@ -1,47 +1,69 @@
 import { Clock3, LoaderCircle } from 'lucide-react'
+import { useI18n } from '../i18n'
+import { scannerStageLabel } from './scannerDiagnosticCopy'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import { getAverageScannerRate } from './scannerAssistantPresentation'
 
 export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapshot }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const processed = snapshot.progress?.processed ?? 0
   const total = snapshot.progress?.total
   const hasTotal = total != null && total > 0
   const progress = hasTotal ? Math.min(100, Math.round((processed / total) * 100)) : null
   const averageRate = getAverageScannerRate(snapshot)
+  const pendingTotal = isEn ? 'Total not yet known' : '总量待确认'
+  const currentStage = isEn
+    ? snapshot.state === 'paused'
+      ? 'Scan paused'
+      : scannerStageLabel(snapshot.diagnostics?.stage ?? 'capture')
+    : snapshot.progress?.stageLabel
 
   return (
     <div
       className="scanner-web__progress"
-      aria-label={progress == null ? '扫描进度，总量待确认' : `扫描进度 ${progress}%`}
+      aria-label={
+        isEn
+          ? `Scan progress: ${progress == null ? pendingTotal : `${progress}%`}`
+          : progress == null
+            ? '扫描进度，总量待确认'
+            : `扫描进度 ${progress}%`
+      }
     >
       <div className="scanner-web__progress-heading">
         <div>
-          <span>当前进度</span>
+          <span>{isEn ? 'Current progress' : '当前进度'}</span>
           <strong>
             {processed}
-            <small>{hasTotal ? ` / ${total}` : ' 张已处理'}</small>
+            <small>{hasTotal ? ` / ${total}` : isEn ? ' discs processed' : ' 张已处理'}</small>
           </strong>
         </div>
-        <b>{progress == null ? '总量待确认' : `${progress}%`}</b>
+        <b>{progress == null ? pendingTotal : `${progress}%`}</b>
       </div>
       <progress
         aria-label={
-          hasTotal ? `已处理 ${processed}，共 ${total}` : `已处理 ${processed}，总量待确认`
+          isEn
+            ? hasTotal
+              ? `${processed} of ${total} discs processed`
+              : `${processed} discs processed. Total not yet known.`
+            : hasTotal
+              ? `已处理 ${processed}，共 ${total}`
+              : `已处理 ${processed}，总量待确认`
         }
         max={hasTotal ? total : undefined}
         value={hasTotal ? processed : undefined}
       >
-        {progress == null ? '总量待确认' : `${progress}%`}
+        {progress == null ? pendingTotal : `${progress}%`}
       </progress>
       <div className="scanner-web__progress-meta">
         <span>
           <LoaderCircle aria-hidden="true" size={16} />
-          {snapshot.progress?.stageLabel}
+          {currentStage}
         </span>
         {averageRate == null ? null : (
           <span>
             <Clock3 aria-hidden="true" size={16} />
-            平均 {averageRate} 张/分钟
+            {isEn ? `Average: ${averageRate} discs/min` : `平均 ${averageRate} 张/分钟`}
           </span>
         )}
       </div>

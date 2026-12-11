@@ -33,7 +33,8 @@ export function AssetQuickReadFeedback({
   const pending = useRef<string | null>(null)
   const [state, setState] = useState<{
     key: string
-    message: string
+    notice?: 'sending' | 'received' | 'copied' | 'copyFailed' | 'downloadFailed'
+    failure?: unknown
     pending?: boolean
     receivedAt?: string
   } | null>(null)
@@ -47,13 +48,12 @@ export function AssetQuickReadFeedback({
   async function send() {
     if (!safe || pending.current === key || receivedAt) return
     pending.current = key
-    setState({ key, message: '正在发送…', pending: true })
+    setState({ key, notice: 'sending', pending: true })
     try {
       const ack = await submitAssetFeedback(safe)
-      if (current.current === key)
-        setState({ key, message: '已收到反馈。', receivedAt: ack.receivedAt })
+      if (current.current === key) setState({ key, notice: 'received', receivedAt: ack.receivedAt })
     } catch (error) {
-      if (current.current === key) setState({ key, message: assetFeedbackFailureMessage(error) })
+      if (current.current === key) setState({ key, failure: error })
     } finally {
       if (pending.current === key) pending.current = null
     }
@@ -61,10 +61,9 @@ export function AssetQuickReadFeedback({
   async function copy() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(safe, null, 2))
-      if (current.current === key) setState({ key, message: '已复制诊断。', receivedAt })
+      if (current.current === key) setState({ key, notice: 'copied', receivedAt })
     } catch {
-      if (current.current === key)
-        setState({ key, message: '复制未完成，可下载诊断。', receivedAt })
+      if (current.current === key) setState({ key, notice: 'copyFailed', receivedAt })
     }
   }
   function download() {
@@ -78,8 +77,7 @@ export function AssetQuickReadFeedback({
       anchor.download = `soda-asset-diagnostic-${safe!.reportId}.json`
       anchor.click()
     } catch {
-      if (current.current === key)
-        setState({ key, message: '下载未完成，可重试或复制诊断。', receivedAt })
+      if (current.current === key) setState({ key, notice: 'downloadFailed', receivedAt })
     } finally {
       if (url) {
         const objectUrl = url
@@ -89,158 +87,258 @@ export function AssetQuickReadFeedback({
   }
   const guidance: Record<string, { problem: string; nextAction: string }> = {
     connection: {
-      problem: '资产快读未能连接。',
-      nextAction: '确认工具已安装，并允许浏览器访问本机设备后重新连接。',
+      problem: isEn ? 'Quick Read could not connect.' : '资产快读未能连接。',
+      nextAction: isEn
+        ? 'Check that the tool is installed, allow local device access in your browser and reconnect.'
+        : '确认工具已安装，并允许浏览器访问本机设备后重新连接。',
     },
     permission: {
-      problem: '资产快读权限确认没有完成。',
-      nextAction: '重新连接或开始读取，留意本次 Windows 权限提示。',
+      problem: isEn ? 'Quick Read permission was not confirmed.' : '资产快读权限确认没有完成。',
+      nextAction: isEn
+        ? 'Reconnect or start a new read and check for the Windows permission prompt.'
+        : '重新连接或开始读取，留意本次 Windows 权限提示。',
     },
     startup: {
-      problem: '资产快读未能启动本次读取。',
-      nextAction: '本次失败原因尚未细分，可重试；仍失败时请发送诊断。',
+      problem: isEn ? 'Quick Read could not start this read.' : '资产快读未能启动本次读取。',
+      nextAction: isEn
+        ? 'The cause is unknown. Try again, then send the diagnostics if the problem persists.'
+        : '本次失败原因尚未细分，可重试；仍失败时请发送诊断。',
     },
     waiting: {
-      problem: '资产快读未收到完整数据。',
-      nextAction: '确认已完整启动游戏并登录；仍未收到数据时可重新读取。',
+      problem: isEn
+        ? 'Quick Read did not receive all the expected data.'
+        : '资产快读未收到完整数据。',
+      nextAction: isEn
+        ? 'Wait until the game has started and you have signed in. If the data still does not arrive, start a new read.'
+        : '确认已完整启动游戏并登录；仍未收到数据时可重新读取。',
     },
     result: {
-      problem: '资产快读结果未通过读取检查。',
-      nextAction: '重新读取或选择完整的结果文件；仍失败时可反馈。',
+      problem: isEn ? 'The Quick Read result failed validation.' : '资产快读结果未通过读取检查。',
+      nextAction: isEn
+        ? 'Run a new read or select a complete result file. If it fails again, send feedback.'
+        : '重新读取或选择完整的结果文件；仍失败时可反馈。',
     },
     import: {
-      problem: '资产快读结果未完成导入。',
-      nextAction: '检查当前接收账户和结果，再重新确认导入。',
+      problem: isEn ? 'The Quick Read import did not complete.' : '资产快读结果未完成导入。',
+      nextAction: isEn
+        ? 'Check the target account and the result, then confirm the import again.'
+        : '检查当前接收账户和结果，再重新确认导入。',
     },
   }
   const statusOnly = safe.outcome !== 'failed'
   const detailedFailureHint = statusOnly
     ? undefined
-    : assetFailureGuidance(safe.code, safe.evidence)
+    : assetFailureGuidance(safe.code, safe.evidence, locale)
   const hint = statusOnly
     ? {
         problem:
           safe.outcome === 'completed'
-            ? '本次导入已完成。'
+            ? isEn
+              ? 'Import complete.'
+              : '本次导入已完成。'
             : safe.evidence.jobState === 'capturing'
-              ? '正在等待读取结果。'
+              ? isEn
+                ? 'Waiting for the read result.'
+                : '正在等待读取结果。'
               : safe.evidence.jobState === 'received'
-                ? '读取结果已就绪。'
+                ? isEn
+                  ? 'The read result is ready.'
+                  : '读取结果已就绪。'
                 : safe.evidence.jobState === 'starting'
-                  ? '正在准备资产快读。'
-                  : '可查看当前状态并反馈。',
-        nextAction: '操作异常时可反馈当前状态。',
+                  ? isEn
+                    ? 'Preparing Quick Read.'
+                    : '正在准备资产快读。'
+                  : isEn
+                    ? 'You can review and report the current status.'
+                    : '可查看当前状态并反馈。',
+        nextAction: isEn
+          ? 'Report the current status if something looks wrong.'
+          : '操作异常时可反馈当前状态。',
       }
     : ((safe.code === 'import_recovery_limit_reached'
         ? {
-            problem: '资产快读恢复副本已达上限。',
-            nextAction: '在账户与备份中下载并保管旧副本，再确认移除本机副本后继续。',
+            problem: isEn
+              ? 'Quick Read recovery copies have reached the limit.'
+              : '资产快读恢复副本已达上限。',
+            nextAction: isEn
+              ? 'Open Account & Backup, download and keep an older recovery copy, then confirm removal of its local copy before continuing.'
+              : '在账户与备份中下载并保管旧副本，再确认移除本机副本后继续。',
           }
         : safe.code === 'import_snapshot_reused'
           ? {
-              problem: '这份读取结果已使用，或账户在恢复后已有修改。',
-              nextAction: '重新读取最新资产，再检查并确认导入。',
+              problem: isEn
+                ? 'This result was already imported, or the account changed after recovery.'
+                : '这份读取结果已使用，或账户在恢复后已有修改。',
+              nextAction: isEn
+                ? 'Run a new read, review the latest assets, then confirm the import.'
+                : '重新读取最新资产，再检查并确认导入。',
             }
-          : (assetQuickReadConnectionGuidance(safe.code, safe.evidence.connectionStage) ??
+          : (assetQuickReadConnectionGuidance(safe.code, safe.evidence.connectionStage, locale) ??
             detailedFailureHint ??
             guidance[safe.stage])) ?? {
-        problem: '资产快读未完成本次操作。',
-        nextAction: '检查工具准备状态后重试；仍失败时可反馈。',
+        problem: isEn
+          ? 'Quick Read could not complete this operation.'
+          : '资产快读未完成本次操作。',
+        nextAction: isEn
+          ? 'Check that the tool is ready and retry. Send feedback if the issue persists.'
+          : '检查工具准备状态后重试；仍失败时可反馈。',
       })
+  const title = isEn
+    ? previous
+      ? 'Last Quick Read Diagnostics'
+      : 'Quick Read Diagnostics'
+    : previous
+      ? '上次资产快读诊断'
+      : '资产快读诊断'
+  const prefix = previous ? (isEn ? 'Previous record: ' : '上次记录：') : ''
+  const notices = {
+    sending: isEn ? 'Sending…' : '正在发送…',
+    received: isEn ? 'Feedback received.' : '已收到反馈。',
+    copied: isEn ? 'Diagnostics copied.' : '已复制诊断。',
+    copyFailed: isEn
+      ? 'Copy failed. You can download the diagnostics.'
+      : '复制未完成，可下载诊断。',
+    downloadFailed: isEn
+      ? 'Download failed. Retry or copy the diagnostics.'
+      : '下载未完成，可重试或复制诊断。',
+  }
   const metadata: string[] = []
   if (safe.versions.bridge) metadata.push(`Bridge ${safe.versions.bridge}`)
   if (typeof safe.evidence.nativeErrorCode === 'number')
-    metadata.push(`系统错误码 ${safe.evidence.nativeErrorCode}`)
+    metadata.push(
+      isEn
+        ? `System error ${safe.evidence.nativeErrorCode}`
+        : `系统错误码 ${safe.evidence.nativeErrorCode}`,
+    )
   if (typeof safe.evidence.childExitCode === 'number')
-    metadata.push(`采集进程退出码 ${safe.evidence.childExitCode}`)
+    metadata.push(
+      isEn
+        ? `Process exit code ${safe.evidence.childExitCode}`
+        : `采集进程退出码 ${safe.evidence.childExitCode}`,
+    )
   if (typeof safe.evidence.remainingSeconds === 'number')
-    metadata.push(`剩余等待 ${safe.evidence.remainingSeconds} 秒`)
-  if (safe.counts.processed !== null) metadata.push(`已处理 ${safe.counts.processed}`)
+    metadata.push(
+      isEn
+        ? `Time remaining: ${safe.evidence.remainingSeconds} s`
+        : `剩余等待 ${safe.evidence.remainingSeconds} 秒`,
+    )
+  if (safe.counts.processed !== null)
+    metadata.push(isEn ? `Processed: ${safe.counts.processed}` : `已处理 ${safe.counts.processed}`)
   const uiStateLabels: Record<string, string> = {
-    idle: '未连接',
-    connecting: '连接中',
-    starting: '准备读取',
-    capturing: '等待游戏数据',
-    received: '结果已收到',
-    timed_out: '等待已结束',
-    stopped: '已停止',
-    error: '发生错误',
-    completed: '导入完成',
+    idle: isEn ? 'Disconnected' : '未连接',
+    connecting: isEn ? 'Connecting' : '连接中',
+    starting: isEn ? 'Preparing' : '准备读取',
+    capturing: isEn ? 'Waiting for game data' : '等待游戏数据',
+    received: isEn ? 'Result received' : '结果已收到',
+    timed_out: isEn ? 'Timed out' : '等待已结束',
+    stopped: isEn ? 'Stopped' : '已停止',
+    error: isEn ? 'Error' : '发生错误',
+    completed: isEn ? 'Import complete' : '导入完成',
   }
   const actionLabels: Record<string, string> = {
-    connect: '连接资产快读',
-    start: '开始读取',
-    inspect_file: '检查结果文件',
-    import: '确认导入',
-    status_feedback: '报告界面状态',
+    connect: isEn ? 'Connect Quick Read' : '连接资产快读',
+    start: isEn ? 'Start read' : '开始读取',
+    inspect_file: isEn ? 'Review result file' : '检查结果文件',
+    import: isEn ? 'Confirm import' : '确认导入',
+    status_feedback: isEn ? 'Report current status' : '报告界面状态',
   }
-  if (safe.evidence.uiState) metadata.push(`界面状态 ${uiStateLabels[safe.evidence.uiState]}`)
-  if (safe.evidence.lastAction) metadata.push(`最后操作 ${actionLabels[safe.evidence.lastAction]}`)
+  if (safe.evidence.uiState)
+    metadata.push(
+      isEn
+        ? `Interface state: ${uiStateLabels[safe.evidence.uiState]}`
+        : `界面状态 ${uiStateLabels[safe.evidence.uiState]}`,
+    )
+  if (safe.evidence.lastAction)
+    metadata.push(
+      isEn
+        ? `Last action: ${actionLabels[safe.evidence.lastAction]}`
+        : `最后操作 ${actionLabels[safe.evidence.lastAction]}`,
+    )
   if (safe.evidence.connectionStage) {
     const stages: Record<string, string> = {
-      health_probe: '本机服务探测',
-      protocol_launch: '启动本机服务',
-      connect_exchange: '建立连接',
+      health_probe: isEn ? 'Local service check' : '本机服务探测',
+      protocol_launch: isEn ? 'Local service launch' : '启动本机服务',
+      connect_exchange: isEn ? 'Connection setup' : '建立连接',
     }
-    metadata.push(`失败阶段 ${stages[safe.evidence.connectionStage]}`)
+    metadata.push(
+      isEn
+        ? `Failed stage: ${stages[safe.evidence.connectionStage]}`
+        : `失败阶段 ${stages[safe.evidence.connectionStage]}`,
+    )
   }
   if (typeof safe.evidence.healthProbeAttempts === 'number')
-    metadata.push(`健康检查 ${safe.evidence.healthProbeAttempts} 次`)
-  if (safe.evidence.candidateStatusReported === false) metadata.push('旧版工具未上报候选状态')
+    metadata.push(
+      isEn
+        ? `Health checks: ${safe.evidence.healthProbeAttempts}`
+        : `健康检查 ${safe.evidence.healthProbeAttempts} 次`,
+    )
+  if (safe.evidence.candidateStatusReported === false)
+    metadata.push(
+      isEn ? 'This tool version does not report result status.' : '旧版工具未上报候选状态',
+    )
   if (safe.evidence.candidateStatus) {
     const candidateStatuses: Record<string, string> = {
-      validation_failed: '校验未通过',
-      staged_for_field_review: '等待字段复核',
-      response_semantics_unverified: '响应语义未验证',
-      load_responses_observed: '已观察加载响应',
-      timed_out: '读取超时',
-      cancelled: '已取消',
-      unknown: '未识别',
+      validation_failed: isEn ? 'Validation failed' : '校验未通过',
+      staged_for_field_review: isEn ? 'Awaiting field review' : '等待字段复核',
+      response_semantics_unverified: isEn ? 'Response meaning unverified' : '响应语义未验证',
+      load_responses_observed: isEn ? 'Load responses observed' : '已观察加载响应',
+      timed_out: isEn ? 'Read timed out' : '读取超时',
+      cancelled: isEn ? 'Cancelled' : '已取消',
+      unknown: isEn ? 'Unknown' : '未识别',
     }
-    metadata.push(`候选状态 ${candidateStatuses[safe.evidence.candidateStatus]}`)
+    metadata.push(
+      isEn
+        ? `Result status: ${candidateStatuses[safe.evidence.candidateStatus]}`
+        : `候选状态 ${candidateStatuses[safe.evidence.candidateStatus]}`,
+    )
   }
   if (typeof safe.evidence.candidateIssueCount === 'number')
-    metadata.push(`校验问题 ${safe.evidence.candidateIssueCount} 项`)
+    metadata.push(
+      isEn
+        ? `Validation issues: ${safe.evidence.candidateIssueCount}`
+        : `校验问题 ${safe.evidence.candidateIssueCount} 项`,
+    )
   if (safe.evidence.captureOpenReason) {
     const reasons: Record<string, string> = {
-      file_not_found: '采集组件缺失',
-      access_denied: '权限不足',
-      sharing_violation: '采集组件正在被占用',
-      invalid_parameter: '采集参数无效',
-      system_resources_unavailable: '系统资源不可用',
-      other: '其他系统错误',
+      file_not_found: isEn ? 'Component missing' : '采集组件缺失',
+      access_denied: isEn ? 'Permission denied' : '权限不足',
+      sharing_violation: isEn ? 'Component in use' : '采集组件正在被占用',
+      invalid_parameter: isEn ? 'Invalid parameter' : '采集参数无效',
+      system_resources_unavailable: isEn ? 'System resources unavailable' : '系统资源不可用',
+      other: isEn ? 'Other system error' : '其他系统错误',
     }
-    metadata.push(`采集通道 ${reasons[safe.evidence.captureOpenReason]}`)
+    metadata.push(
+      isEn
+        ? `Capture channel: ${reasons[safe.evidence.captureOpenReason]}`
+        : `采集通道 ${reasons[safe.evidence.captureOpenReason]}`,
+    )
   }
   return (
     <DiagnosticEntry
-      title={
-        isEn
-          ? previous
-            ? 'Last Quick Read Diagnostics'
-            : 'Quick Read Diagnostics'
-          : previous
-            ? '上次资产快读诊断'
-            : '资产快读诊断'
-      }
+      title={title}
       inline={inline}
       status={
         workspaceMessage ||
-        (receivedAt ? '本次反馈已发送。' : `${previous ? '上次记录：' : ''}${hint.problem}`)
+        (receivedAt ? (isEn ? 'Feedback sent.' : '本次反馈已发送。') : `${prefix}${hint.problem}`)
       }
       statusRole={workspaceMessage ? workspaceMessageRole : undefined}
     >
       <DiagnosticPopover
         key={key}
-        title={previous ? '上次资产快读诊断' : '资产快读诊断'}
-        problem={
-          (!detailedFailureHint && workspaceMessage) ||
-          `${previous ? '上次记录：' : ''}${hint.problem}`
-        }
+        title={title}
+        problem={(!detailedFailureHint && workspaceMessage) || `${prefix}${hint.problem}`}
         nextAction={hint.nextAction}
         metadata={metadata}
         receiptId={receivedAt ? safe.reportId : undefined}
-        message={shown?.message ?? (receivedAt ? '已收到反馈。' : undefined)}
+        message={
+          shown && 'failure' in shown
+            ? assetFeedbackFailureMessage(shown.failure, locale)
+            : shown?.notice
+              ? notices[shown.notice]
+              : receivedAt
+                ? notices.received
+                : undefined
+        }
         actions={
           <>
             <button
@@ -250,12 +348,20 @@ export function AssetQuickReadFeedback({
               onClick={() => void send()}
             >
               {receivedAt
-                ? '已发送'
+                ? isEn
+                  ? 'Sent'
+                  : '已发送'
                 : shown?.pending
-                  ? '发送中…'
+                  ? isEn
+                    ? 'Sending…'
+                    : '发送中…'
                   : statusOnly
-                    ? '报告界面状态'
-                    : '发送反馈'}
+                    ? isEn
+                      ? 'Report current status'
+                      : '报告界面状态'
+                    : isEn
+                      ? 'Send feedback'
+                      : '发送反馈'}
             </button>
             <button
               type="button"
@@ -263,10 +369,10 @@ export function AssetQuickReadFeedback({
               disabled={Boolean(shown?.pending)}
               onClick={() => void copy()}
             >
-              复制诊断
+              {isEn ? 'Copy diagnostics' : '复制诊断'}
             </button>
             <button type="button" className="button button--quiet" onClick={download}>
-              下载诊断
+              {isEn ? 'Download diagnostics' : '下载诊断'}
             </button>
           </>
         }

@@ -1,3 +1,4 @@
+import { getAppLocale } from '../i18n/locale'
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
 import { assetFailureDiagnostic, type AssetDiagnosticAction } from '../assetQuickRead/diagnostics'
@@ -52,17 +53,26 @@ export function useAssetQuickReadPolling({
     const timer = setTimeout(() => {
       void (async () => {
         try {
+          const isEn = getAppLocale() === 'en'
           const latest = await client.status(currentJob.jobId)
           if (!valid()) return
           if (latest.jobId !== currentJob.jobId || latest.targetAccountId !== targetAccountId)
-            throw new Error('资产快读任务与当前接收账户不一致，未采用结果。')
+            throw new Error(
+              isEn
+                ? 'The read belongs to a different account. The result was not used.'
+                : '资产快读任务与当前接收账户不一致，未采用结果。',
+            )
           ownedJob.current = latest
           if (latest.state === 'received') {
             failureStage = 'result'
             const result = await client.result(latest.jobId)
             if (!valid()) return
             if (result.jobId !== latest.jobId || result.targetAccountId !== targetAccountId)
-              throw new Error('读取结果的账户或任务不一致，未采用结果。')
+              throw new Error(
+                isEn
+                  ? 'The result does not match the current account or read. It was not used.'
+                  : '读取结果的账户或任务不一致，未采用结果。',
+              )
             await inspect(result.snapshot, result.sha256, scope)
             if (valid()) setJob(latest)
           } else {
@@ -79,7 +89,9 @@ export function useAssetQuickReadPolling({
               setError(
                 assetCompatibilityMessage(latest.code) ??
                   assetFailureGuidance(latest.code, latest.diagnostics)?.problem ??
-                  '资产快读未完成本次读取，请核对游戏目录、管理员授权与准备状态后再试。',
+                  (isEn
+                    ? 'The read did not finish. Check the game directory, administrator permission and tool status before retrying.'
+                    : '资产快读未完成本次读取，请核对游戏目录、管理员授权与准备状态后再试。'),
               )
           }
         } catch (failure) {

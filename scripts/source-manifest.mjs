@@ -56,7 +56,7 @@ function safePath(path) {
     throw new Error('source_manifest_unsafe_path')
   if (
     path.startsWith('public/sponsor/') &&
-    !/^public\/sponsor\/(?:(?:alipay|wechat)(?:-(?:5|10|20|50|100))?-qr\.png|soda-terminal-holo-pass\.(?:html|js))$/u.test(
+    !/^public\/sponsor\/(?:(?:alipay|wechat)(?:-(?:5|10|20|50|100))?-qr\.png|(?:soda-terminal-holo-pass|thanks)\.(?:html|js))$/u.test(
       path,
     )
   )

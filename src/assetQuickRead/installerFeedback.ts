@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeLocale } from '../i18n/locale'
 import contract from '../scanner/scanFeedback.contract.json'
 import { withFeedbackTimeout } from '../scanner/feedbackRequest'
 
@@ -129,7 +130,7 @@ export function sanitizeInstallerFeedback(raw: unknown): InstallerFeedbackReport
  * Never outputs or retains the raw fragment.
  */
 export function consumeInstallerFeedbackFragment(
-  location: { hash: string; pathname: string } = window.location,
+  location: { hash: string; pathname: string; search?: string } = window.location,
   history: {
     replaceState: (data: unknown, unused: string, url?: string | URL | null) => void
   } = window.history,
@@ -139,7 +140,9 @@ export function consumeInstallerFeedbackFragment(
 
   // Immediately strip the hash from browser history / URL bar before any async work
   try {
-    history.replaceState(null, '', location.pathname)
+    const params = new URLSearchParams(location.search)
+    const locale = normalizeLocale(params.get('lang') ?? params.get('locale'))
+    history.replaceState(null, '', location.pathname + (locale ? '?lang=' + locale : ''))
   } catch {
     return null
   }

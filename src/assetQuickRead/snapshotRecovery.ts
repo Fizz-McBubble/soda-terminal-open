@@ -1,3 +1,4 @@
+import { getAppLocale } from '../i18n/locale'
 import { assetSnapshotSchema, pendingAssetSnapshotSchema } from './snapshotProtocolSchema'
 import { canonicalJson, sha256 } from '../application/contentHash'
 
@@ -71,15 +72,24 @@ export function prepareAssetSnapshotExport(raw: unknown) {
 }
 
 export function assetCompatibilityMessage(code?: string | null): string | null {
+  const isEn = getAppLocale() === 'en'
   switch (code) {
     case 'client_dispatch_version_rejected':
-      return '游戏客户端配置版本与当前资产快读适配不一致，请等待资产快读适配更新后再试；账户未修改。'
+      return isEn
+        ? 'Quick Read does not support this client configuration version yet. Retry after an update. Your account is unchanged.'
+        : '游戏客户端配置版本与当前资产快读适配不一致，请等待资产快读适配更新后再试；账户未修改。'
     case 'client_dispatch_seed_shape_rejected':
-      return '游戏客户端配置中的请求参数格式未通过检查，请发送诊断以便核对适配；账户未修改。'
+      return isEn
+        ? 'The client request format failed validation. Send the diagnostics so compatibility can be checked. Your account is unchanged.'
+        : '游戏客户端配置中的请求参数格式未通过检查，请发送诊断以便核对适配；账户未修改。'
     case 'client_dispatch_version_and_seed_shape_rejected':
-      return '游戏客户端配置版本和请求参数格式均未通过检查，请发送诊断以便核对适配；账户未修改。'
+      return isEn
+        ? 'The client configuration version and request format failed validation. Send the diagnostics for review. Your account is unchanged.'
+        : '游戏客户端配置版本和请求参数格式均未通过检查，请发送诊断以便核对适配；账户未修改。'
     case 'client_dispatch_version_or_seed_shape_rejected':
-      return '游戏客户端版本或配置与当前资产快读适配不一致，请等待资产快读适配更新后再试；账户未修改。'
+      return isEn
+        ? 'Quick Read does not support this client version or configuration yet. Retry after an update. Your account is unchanged.'
+        : '游戏客户端版本或配置与当前资产快读适配不一致，请等待资产快读适配更新后再试；账户未修改。'
     default:
       return null
   }

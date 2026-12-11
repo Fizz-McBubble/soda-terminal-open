@@ -19,6 +19,30 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261211-native-feedback-languages',
+    date: '2026-12-11',
+    title: '打法要点、诊断英文和支持者致谢',
+    scope: '配队建议、扫描与导入、账户恢复、养成、赞助',
+    changes: [
+      '安装反馈保留当前界面语言。失败时可查看下载阶段、重试等待和接收回执。',
+      '画面扫描和资产快读的诊断详情、结果检查、校准与恢复操作使用所选语言。复制和下载保留原诊断字段。',
+      '英文界面补齐损坏恢复副本、养成目标等级和失效方案的提示。',
+      '当版及沿用的打法要点可用英文阅读。克拉蕾、洛克茜与知更鸟的固定轮转已校正，叶瞬光、橘福福与照的说明已修正虎啸的暴击伤害效果。',
+      '中英文共用感谢页。三款致谢闪卡支持署名和双面导出，公开预览不发号，已有卡保留原编号。',
+    ],
+    english: {
+      title: 'English rotations, diagnostic feedback, and thank-you cards',
+      scope: 'Teams, Scan & Import, account recovery, Agent Builds, and support',
+      changes: [
+        'Installation feedback keeps your selected language and shows the download stage, retry timing and receipt.',
+        'Screen Scan and Quick Read diagnostics, result review, calibration and recovery now follow the selected language. Copied and downloaded diagnostics keep their original fields.',
+        'Damaged recovery copies, target skill levels and missing saved builds now have English explanations.',
+        'Read current and carried-forward rotations in English. The Claret, Roxy, and Robin rotation now follows its corrected timing. The Ye Shunguang, Ju Fufu, and Zhao notes describe the CRIT DMG buff from Tiger’s Roar.',
+        'Both languages share an acknowledgements page. Personalize and save three thank-you card designs. Public previews are unnumbered, and existing cards retain their numbers.',
+      ],
+    },
+  },
+  {
     id: '20261211-locale-and-support-layout',
     date: '2026-12-11',
     title: '首页默认语言与赞助排版调整',

@@ -4,6 +4,7 @@ import { PlayerSelect } from '../components/PlayerSelect'
 import { publicScannerSetIdentities } from '../application/publicScannerCatalog'
 import type { ScanImportItem } from '../domain/scanImportStaging'
 import type { StatKey } from '../domain/schemas'
+import { resolveDriveDiscSetName, resolveStatLabel, useI18n } from '../i18n'
 import { statOptions } from './dataManagementPresentation'
 import {
   calibrateSubStatValues,
@@ -21,11 +22,13 @@ export function ScannerCalibrationEditor({
   remaining: number
   onSave: (candidate: CalibrationCandidate) => Promise<void>
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [candidate, setCandidate] = useState(() => structuredClone(item.candidate))
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ action: 'review' | 'save'; detail?: string } | null>(null)
   const saving = useRef(false)
-  const messages = calibrationFieldMessages(item, calibrateSubStatValues(candidate))
+  const messages = calibrationFieldMessages(item, calibrateSubStatValues(candidate), locale)
   const rules = getCalibrationContext().rules
   const allowedMain = candidate.slot ? rules.mainStatsBySlot[String(candidate.slot)] : null
   const allowedSub = new Set(
@@ -36,7 +39,7 @@ export function ScannerCalibrationEditor({
     rules.mainStatBaseByRarity.S.some((rule) => rule.stat === stat && rule.unit === 'percent')
   const update = (patch: Partial<CalibrationCandidate>) => {
     setCandidate((current) => ({ ...current, ...patch }))
-    setError('')
+    setError(null)
   }
   const number = (value: string) => (value.trim() === '' ? null : Number(value))
   const flagged = (field: string) =>
@@ -44,16 +47,16 @@ export function ScannerCalibrationEditor({
   async function submit() {
     if (saving.current) return
     if (messages.length) {
-      setError('请先处理下方提示，再保存这张盘。')
+      setError({ action: 'review' })
       return
     }
     saving.current = true
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       await onSave(calibrateSubStatValues(candidate))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '保存失败，请重试。')
+      setError({ action: 'save', detail: cause instanceof Error ? cause.message : undefined })
     } finally {
       saving.current = false
       setBusy(false)
@@ -62,79 +65,81 @@ export function ScannerCalibrationEditor({
   return (
     <form
       className="scanner-calibration__form"
-      aria-label={`校准第 ${item.sequence} 张驱动盘`}
+      aria-label={isEn ? `Correct Drive Disc ${item.sequence}` : `校准第 ${item.sequence} 张驱动盘`}
       onSubmit={(event) => {
         event.preventDefault()
         void submit()
       }}
     >
       <fieldset disabled={busy}>
-        <legend className="visually-hidden">对照盘面填写驱动盘信息</legend>
+        <legend className="visually-hidden">
+          {isEn ? 'Enter the details shown on the Drive Disc' : '对照盘面填写驱动盘信息'}
+        </legend>
         <div className="scanner-calibration__identity">
           <div
             className="scanner-calibration__field scanner-calibration__field--wide"
             data-needs-review={flagged('setId')}
           >
-            <span id="calibration-set-label">套装名称</span>
+            <span id="calibration-set-label">{isEn ? 'Set name' : '套装名称'}</span>
             <PlayerSelect
               value={candidate.setId ?? ''}
-              aria-label="套装名称"
+              aria-label={isEn ? 'Set name' : '套装名称'}
               disabled={busy}
               onChange={(value) => {
                 const set = publicScannerSetIdentities.find((entry) => entry.id === value)
                 update({ setId: set?.id ?? null, setName: set?.name ?? null })
               }}
             >
-              <option value="">请选择套装</option>
+              <option value="">{isEn ? 'Choose a set' : '请选择套装'}</option>
               {publicScannerSetIdentities.map((set) => (
                 <option key={set.id} value={set.id}>
-                  {set.name}
+                  {resolveDriveDiscSetName(set.id, set.name, locale)}
                 </option>
               ))}
             </PlayerSelect>
           </div>
           <div className="scanner-calibration__basics">
             <div className="scanner-calibration__field" data-needs-review={flagged('slot')}>
-              <span>号位</span>
+              <span>{isEn ? 'Slot' : '号位'}</span>
               <PlayerSelect
                 value={candidate.slot ?? ''}
-                aria-label="号位"
+                aria-label={isEn ? 'Slot' : '号位'}
                 disabled={busy}
                 onChange={(value) =>
                   update({ slot: Number(value) as CalibrationCandidate['slot'] })
                 }
               >
                 <option value="" disabled>
-                  请选择
+                  {isEn ? 'Select…' : '请选择'}
                 </option>
                 {[1, 2, 3, 4, 5, 6].map((slot) => (
                   <option key={slot} value={slot}>
-                    {slot} 号位
+                    {isEn ? `Slot ${slot}` : `${slot} 号位`}
                   </option>
                 ))}
               </PlayerSelect>
             </div>
             <div className="scanner-calibration__field" data-needs-review={flagged('rarity')}>
-              <span>稀有度</span>
+              <span>{isEn ? 'Rank' : '稀有度'}</span>
               <PlayerSelect
                 value={candidate.rarity ?? ''}
-                aria-label="稀有度"
+                aria-label={isEn ? 'Rank' : '稀有度'}
                 disabled={busy}
                 onChange={(value) => update({ rarity: value as 'A' | 'S' })}
               >
                 <option value="" disabled>
-                  请选择
+                  {isEn ? 'Select…' : '请选择'}
                 </option>
-                <option value="S">S 级</option>
-                <option value="A">A 级</option>
+                <option value="S">{isEn ? 'S Rank' : 'S 级'}</option>
+                <option value="A">{isEn ? 'A Rank' : 'A 级'}</option>
               </PlayerSelect>
             </div>
             <label className="scanner-calibration__field" data-needs-review={flagged('level')}>
-              <span>强化等级</span>
+              <span>{isEn ? 'Enhancement level' : '强化等级'}</span>
               <input
                 className="scanner-input"
                 type="number"
-                aria-label="强化等级"
+                aria-label={isEn ? 'Enhancement level' : '强化等级'}
                 min="0"
                 max={candidate.rarity ? rules.maxLevelByRarity[candidate.rarity] : 15}
                 step="1"
@@ -145,15 +150,15 @@ export function ScannerCalibrationEditor({
           </div>
           <div className="scanner-calibration__stats">
             <div className="scanner-calibration__field" data-needs-review={flagged('mainStat')}>
-              <span>主词条</span>
+              <span>{isEn ? 'Main stat' : '主词条'}</span>
               <PlayerSelect
                 value={candidate.mainStat ?? ''}
-                aria-label="主词条"
+                aria-label={isEn ? 'Main stat' : '主词条'}
                 disabled={busy}
                 onChange={(value) => update({ mainStat: value as StatKey })}
               >
                 <option value="" disabled>
-                  请选择主词条
+                  {isEn ? 'Choose a main stat' : '请选择主词条'}
                 </option>
                 {statOptions
                   .filter(
@@ -164,7 +169,7 @@ export function ScannerCalibrationEditor({
                   )
                   .map((stat) => (
                     <option key={stat.value} value={stat.value}>
-                      {stat.label}
+                      {isEn ? resolveStatLabel(stat.value, { locale }) : stat.label}
                     </option>
                   ))}
               </PlayerSelect>
@@ -173,11 +178,14 @@ export function ScannerCalibrationEditor({
               className="scanner-calibration__field"
               data-needs-review={flagged('mainStatValue')}
             >
-              <span>主词条数值{percent(candidate.mainStat) ? '（%）' : ''}</span>
+              <span>
+                {isEn ? 'Main stat value' : '主词条数值'}
+                {percent(candidate.mainStat) ? (isEn ? ' (%)' : '（%）') : ''}
+              </span>
               <input
                 className="scanner-input"
                 type="number"
-                aria-label="主词条数值"
+                aria-label={isEn ? 'Main stat value' : '主词条数值'}
                 min="0"
                 step="any"
                 value={candidate.mainStatValue ?? ''}
@@ -188,8 +196,12 @@ export function ScannerCalibrationEditor({
         </div>
         <div className="scanner-calibration__substats">
           <div className="scanner-calibration__subheading">
-            <strong>副词条</strong>
-            <small>按盘面填写；百分比填数字，如 4.8</small>
+            <strong>{isEn ? 'Substats' : '副词条'}</strong>
+            <small>
+              {isEn
+                ? 'Use the disc as shown. Enter a number for percentages, such as 4.8.'
+                : '按盘面填写；百分比填数字，如 4.8'}
+            </small>
           </div>
           <div className="scanner-calibration__substat-grid">
             {candidate.subStats.map((row, index) => (
@@ -204,10 +216,12 @@ export function ScannerCalibrationEditor({
                   className="scanner-calibration__field"
                   data-needs-review={flagged(`subStats.${index}`)}
                 >
-                  <span className="visually-hidden">副词条 {index + 1}</span>
+                  <span className="visually-hidden">
+                    {isEn ? `Substat ${index + 1}` : `副词条 ${index + 1}`}
+                  </span>
                   <PlayerSelect
                     value={row.stat ?? ''}
-                    aria-label={`副词条 ${index + 1}`}
+                    aria-label={isEn ? `Substat ${index + 1}` : `副词条 ${index + 1}`}
                     disabled={busy}
                     onChange={(value) =>
                       update({
@@ -218,13 +232,13 @@ export function ScannerCalibrationEditor({
                     }
                   >
                     <option value="" disabled>
-                      请选择词条
+                      {isEn ? 'Choose a substat' : '请选择词条'}
                     </option>
                     {statOptions
                       .filter((stat) => allowedSub.has(stat.value) || row.stat === stat.value)
                       .map((stat) => (
                         <option key={stat.value} value={stat.value}>
-                          {stat.label}
+                          {isEn ? resolveStatLabel(stat.value, { locale }) : stat.label}
                         </option>
                       ))}
                   </PlayerSelect>
@@ -233,11 +247,14 @@ export function ScannerCalibrationEditor({
                   className="scanner-calibration__field"
                   data-needs-review={flagged(`subStats.${index}`)}
                 >
-                  <span className="visually-hidden">数值{percent(row.stat) ? '（%）' : ''}</span>
+                  <span className="visually-hidden">
+                    {isEn ? 'Value' : '数值'}
+                    {percent(row.stat) ? (isEn ? ' (%)' : '（%）') : ''}
+                  </span>
                   <input
                     className="scanner-input"
                     type="number"
-                    aria-label={`副词条 ${index + 1} 数值`}
+                    aria-label={isEn ? `Substat ${index + 1} value` : `副词条 ${index + 1} 数值`}
                     min="0"
                     step="any"
                     value={row.value ?? ''}
@@ -268,7 +285,7 @@ export function ScannerCalibrationEditor({
                 }
               >
                 <Plus size={15} aria-hidden="true" />
-                补充副词条
+                {isEn ? 'Add a substat' : '补充副词条'}
               </button>
             ) : null}
             {candidate.subStats.length > 3 && candidate.level !== null && candidate.level < 3 ? (
@@ -277,14 +294,17 @@ export function ScannerCalibrationEditor({
                 type="button"
                 onClick={() => update({ subStats: candidate.subStats.slice(0, -1) })}
               >
-                盘面只有三条副词条
+                {isEn ? 'The disc has only three substats' : '盘面只有三条副词条'}
               </button>
             ) : null}
           </div>
         </div>
       </fieldset>
       {messages.length ? (
-        <ul className="scanner-calibration__issues" aria-label="这张盘仍需处理的问题">
+        <ul
+          className="scanner-calibration__issues"
+          aria-label={isEn ? 'Issues to resolve for this disc' : '这张盘仍需处理的问题'}
+        >
           {messages.map((issue) => (
             <li key={`${issue.field}:${issue.code}`}>{issue.message}</li>
           ))}
@@ -292,7 +312,13 @@ export function ScannerCalibrationEditor({
       ) : null}
       {error ? (
         <p className="danger-note" role="alert">
-          {error}
+          {error.action === 'review'
+            ? isEn
+              ? 'Resolve the listed issues before saving this disc.'
+              : '请先处理下方提示，再保存这张盘。'
+            : isEn
+              ? 'Could not save the correction. Verify the fields and try again.'
+              : error.detail || '保存失败，请重试。'}
         </p>
       ) : null}
       <div className="scanner-calibration__save">
@@ -302,9 +328,23 @@ export function ScannerCalibrationEditor({
           disabled={busy || item.duplicate}
         >
           <Check size={17} aria-hidden="true" />
-          {busy ? '正在保存…' : remaining > 1 ? '保存并下一张' : '保存并检查'}
+          {busy
+            ? isEn
+              ? 'Saving…'
+              : '正在保存…'
+            : remaining > 1
+              ? isEn
+                ? 'Save and continue'
+                : '保存并下一张'
+              : isEn
+                ? 'Save and review'
+                : '保存并检查'}
         </button>
-        <small>保存校准只修改本次草稿。全部检查通过后，再确认更新仓库。</small>
+        <small>
+          {isEn
+            ? 'Saving edits updates the draft only. Confirm the import after all checks pass.'
+            : '保存校准只修改本次草稿。全部检查通过后，再确认更新仓库。'}
+        </small>
       </div>
     </form>
   )

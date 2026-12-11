@@ -4,6 +4,7 @@ import { ExplanationPopover } from '../components/ExplanationPopover'
 import { useI18n } from '../i18n'
 import { type ScannerAssistantSnapshot } from '../scanner/runtime'
 import { createPrepareChecks } from './scannerPrepareChecks'
+import { scannerSnapshotErrorGuidance } from './scannerAssistantStatePresentation'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
 function ScannerWindowModeGuidance() {
@@ -91,7 +92,7 @@ export function PrepareChecklist({
     )
       setInstallerStatus({ text: '', pending: false })
   }
-  const checks = createPrepareChecks(snapshot)
+  const checks = createPrepareChecks(snapshot, locale)
   const readyCount = checks.filter((check) => check.status === 'ready').length
   const checksReady = checks.every((check) => check.status === 'ready')
   const startReady =
@@ -142,9 +143,13 @@ export function PrepareChecklist({
     (needsConnection ||
       installerStatus.pending ||
       snapshot.distribution?.state === 'update_available')
+  const remedy =
+    isEn && snapshot.error
+      ? scannerSnapshotErrorGuidance(snapshot, locale).nextAction
+      : snapshot.error?.remedy
   const currentBody = compact
     ? snapshot.state === 'connection_failed'
-      ? snapshot.error?.remedy || body
+      ? remedy || body
       : gateExplanation
     : body
 
@@ -182,27 +187,31 @@ export function PrepareChecklist({
           {!compact && <span>{eyebrow}</span>}
           <div className={compact ? 'scanner-prepare__status-row' : undefined}>
             <Heading id={headingId} ref={headingRef} tabIndex={-1}>
-              {showInstallerStatus ? '画面扫描安装包' : title}
+              {showInstallerStatus ? (isEn ? 'Screen Scan installer' : '画面扫描安装包') : title}
             </Heading>
             {compact &&
               snapshot.prepare &&
               (observedFailures.length > 0 || snapshot.prepare.observedTotal != null) && (
                 <ExplanationPopover
                   className="scanner-prepare__observations"
-                  closeLabel="关闭实际准备检查结果"
-                  label="检查结果"
-                  title="实际准备检查结果"
+                  closeLabel={isEn ? 'Close pre-scan results' : '关闭实际准备检查结果'}
+                  label={isEn ? 'Check results' : '检查结果'}
+                  title={isEn ? 'Pre-scan check results' : '实际准备检查结果'}
                   variant="text"
                   showIndicator={false}
                 >
                   {snapshot.prepare?.geometry?.client && (
                     <p>
-                      检测画面：{snapshot.prepare.geometry.client.width} ×{' '}
+                      {isEn ? 'Game window: ' : '检测画面：'}
+                      {snapshot.prepare.geometry.client.width} ×{' '}
                       {snapshot.prepare.geometry.client.height}
                     </p>
                   )}
                   {snapshot.prepare?.observedTotal != null && (
-                    <p>检测仓库数量：{snapshot.prepare.observedTotal} / 3000</p>
+                    <p>
+                      {isEn ? 'Inventory count: ' : '检测仓库数量：'}
+                      {snapshot.prepare.observedTotal} / 3000
+                    </p>
                   )}
                 </ExplanationPopover>
               )}
@@ -215,13 +224,16 @@ export function PrepareChecklist({
           </p>
           {!compact &&
           snapshot.state === 'connection_failed' &&
-          snapshot.error?.remedy &&
-          !body.includes(snapshot.error.remedy) ? (
-            <p>{snapshot.error.remedy}</p>
+          remedy &&
+          !body.includes(remedy) ? (
+            <p>{remedy}</p>
           ) : null}
         </header>
         {compact && observedFailures.length > 0 && (
-          <ul className="scanner-prepare__blocking-reasons" aria-label="扫描前需处理的问题">
+          <ul
+            className="scanner-prepare__blocking-reasons"
+            aria-label={isEn ? 'Issues to resolve before scanning' : '扫描前需处理的问题'}
+          >
             {observedFailures.map((check) => (
               <li key={check.id}>{check.feedback}</li>
             ))}
@@ -308,7 +320,7 @@ export function PrepareChecklist({
                   disabled={blocked}
                   onClick={onRevoke}
                 >
-                  断开授权
+                  {isEn ? 'Revoke access' : '断开授权'}
                 </button>
               )}
             {resumeAction}
@@ -321,9 +333,12 @@ export function PrepareChecklist({
         ) : null}
 
         {!compact && (
-          <section className="scanner-prepare__details" aria-label="本机准备条件">
+          <section
+            className="scanner-prepare__details"
+            aria-label={isEn ? 'Local preparation' : '本机准备条件'}
+          >
             <div className="scanner-prepare__details-heading">
-              <h3>本机准备条件</h3>
+              <h3>{isEn ? 'Local preparation' : '本机准备条件'}</h3>
             </div>
             {accountDisclosure ? (
               <div className="scanner-prepare__account-disclosure">{accountDisclosure}</div>
@@ -334,43 +349,76 @@ export function PrepareChecklist({
             <div className="scanner-prepare__summary">
               <strong>
                 {waitingForPlayer && targetReady
-                  ? '点击后检查游戏是否就绪'
+                  ? isEn
+                    ? 'Check whether the game is ready'
+                    : '点击后检查游戏是否就绪'
                   : unchecked || needsConnection
-                    ? '先连接画面扫描'
+                    ? isEn
+                      ? 'Connect Screen Scan first'
+                      : '先连接画面扫描'
                     : checksReady && targetReady
-                      ? `${totalChecks} 项准备全部通过`
-                      : `${totalReady} / ${totalChecks} 项准备已通过`}
+                      ? isEn
+                        ? `All ${totalChecks} checks passed`
+                        : `${totalChecks} 项准备全部通过`
+                      : isEn
+                        ? `${totalReady} / ${totalChecks} checks passed`
+                        : `${totalReady} / ${totalChecks} 项准备已通过`}
               </strong>
               <b aria-live="polite">
                 {checksReady && targetReady
-                  ? '可以开始'
+                  ? isEn
+                    ? 'Ready'
+                    : '可以开始'
                   : startReady
-                    ? '点击后自动检查'
+                    ? isEn
+                      ? 'Checks run automatically when you start'
+                      : '点击后自动检查'
                     : checking
-                      ? '正在连接画面扫描'
+                      ? isEn
+                        ? 'Connecting to Screen Scan'
+                        : '正在连接画面扫描'
                       : unchecked
-                        ? '点击连接'
-                        : '暂不可开始'}
+                        ? isEn
+                          ? 'Select Connect'
+                          : '点击连接'
+                        : isEn
+                          ? 'Not ready yet'
+                          : '暂不可开始'}
               </b>
             </div>
             <div className="scanner-prepare__guide-card">
               <div className="scanner-prepare__guide-item">
-                <span className="scanner-prepare__guide-label">画面环境</span>
+                <span className="scanner-prepare__guide-label">
+                  {isEn ? 'Game window' : '画面环境'}
+                </span>
                 <p>
                   <ScannerWindowModeGuidance />
                 </p>
               </div>
               <div className="scanner-prepare__guide-item">
-                <span className="scanner-prepare__guide-label">扫描</span>
-                <p>Windows 本地版扫描 S 级驱动盘，跳过 A/B 级。</p>
+                <span className="scanner-prepare__guide-label">{isEn ? 'Scanning' : '扫描'}</span>
+                <p>
+                  {isEn
+                    ? 'Screen Scan reads S-Rank Drive Discs on the local Windows client and skips A and B-Rank discs.'
+                    : 'Windows 本地版扫描 S 级驱动盘，跳过 A/B 级。'}
+                </p>
               </div>
               <div className="scanner-prepare__guide-item">
-                <span className="scanner-prepare__guide-label">扫描期间</span>
-                <p>保持游戏画面完整可见；勿移动、缩放、切换窗口或操作游戏。</p>
+                <span className="scanner-prepare__guide-label">
+                  {isEn ? 'During the scan' : '扫描期间'}
+                </span>
+                <p>
+                  {isEn
+                    ? 'Keep the game fully visible. Leave the window in place and avoid interacting with the game during the scan.'
+                    : '保持游戏画面完整可见；勿移动、缩放、切换窗口或操作游戏。'}
+                </p>
               </div>
             </div>
 
-            <ol className="scanner-prepare__checks" aria-label="本机准备检查项">
+            <ol
+              className="scanner-prepare__checks"
+              aria-label={isEn ? 'Local preparation checklist' : '本机准备检查项'}
+            >
               {checks.map((check, index) => (
                 <li
                   className={`scanner-prepare__check is-${check.status}${index % 2 ? ' is-right-column' : ''}${index >= 2 ? ' is-lower-row' : ''}`}
@@ -401,7 +449,7 @@ export function PrepareChecklist({
                           disabled={blocked}
                           onClick={onRevoke}
                         >
-                          断开授权
+                          {isEn ? 'Revoke access' : '断开授权'}
                         </button>
                       </span>
                     ) : (

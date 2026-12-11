@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>致谢 · Soda Terminal</title>
+    <script src="./thanks.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html[lang='en'] [data-locale='zh'],
+      html[lang='zh-CN'] [data-locale='en'] {
+        display: none;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background: #f4f3f8;
+        color: #191825;
+        font:
+          1rem/1.75 'Segoe UI',
+          'Microsoft YaHei UI',
+          sans-serif;
+      }
+      header,
+      main {
+        width: min(44rem, calc(100% - 2rem));
+        margin-inline: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-block: 1.75rem clamp(2rem, 8vh, 5rem);
+      }
+      header a {
+        color: #4c408b;
+        font-size: 0.875rem;
+      }
+      .home {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: #252135;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .home img {
+        width: 2.1rem;
+        height: 2.1rem;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+      nav a {
+        padding-block: 0.4rem;
+        text-underline-offset: 0.25em;
+      }
+      nav a[aria-current='page'] {
+        color: #222030;
+        text-decoration: none;
+        font-weight: 650;
+      }
+      a:focus-visible {
+        outline: 2px solid #5849a8;
+        outline-offset: 4px;
+      }
+      main {
+        padding: clamp(1.5rem, 6vw, 3.75rem);
+        border: 1px solid #dad7e3;
+        border-top: 0.3rem solid #5849a8;
+        border-radius: 0.8rem;
+        background: #fff;
+      }
+      h1 {
+        margin: 0 0 1.4rem;
+        font-weight: 750;
+        line-height: 1.2;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        letter-spacing: -0.025em;
+      }
+      p {
+        margin: 0 0 1rem;
+        color: #474354;
+      }
+      .signature {
+        margin: 1.6rem 0 0;
+        color: #292539;
+        font-weight: 650;
+      }
+      aside {
+        margin-top: 2rem;
+        border-top: 1px solid #ddd9e5;
+        padding-top: 1.25rem;
+      }
+      aside h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+      }
+      aside p {
+        margin: 0;
+        font-size: 0.91rem;
+      }
+      @media (max-width: 26rem) {
+        header {
+          margin-top: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="home" href="/" data-home
+        ><img src="/assets/soda-brand-icon.png" alt="" width="34" height="34" />Soda Terminal</a
+      >
+      <nav aria-label="Language / 语言">
+        <a href="?lang=zh-CN" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="?lang=en" lang="en" hreflang="en">English</a>
+      </nav>
+    </header>
+    <main>
+      <article data-locale="zh" lang="zh-CN">
+        <h1>谢谢你支持汽水终端</h1>
+        <p>
+          无论你是送来一罐汽水，还是在 Patreon
+          留下一份支持，都谢谢你。这些支持让我们能继续跟进游戏版本、核对配装和轮转，也让第一次使用扫描工具的玩家少走一点弯路。
+        </p>
+        <p>
+          也谢谢发来错误截图、复现步骤和攻略原件的玩家。你们指出的每一个细节，都能帮助下一位遇到同样问题的人。
+        </p>
+        <p class="signature">汽水终端维护组</p>
+        <aside aria-labelledby="credit-zh">
+          <h2 id="credit-zh">关于署名</h2>
+          <p>中文站和英文站共用这一页。公开致谢只使用支持者同意展示的名字，付款资料保持私密。</p>
+        </aside>
+      </article>
+      <article data-locale="en" lang="en">
+        <h1>Thank you for supporting Soda Terminal</h1>
+        <p>
+          Whether you sent us the price of a soda or supported us on Patreon, thank you. You give us
+          time to keep up with game updates, check builds and rotations, and make the scanner easier
+          to use for the next player.
+        </p>
+        <p>
+          Thank you, too, to everyone who sent a screenshot, showed us how to reproduce a bug, or
+          tracked down an original guide. Those details help the next person who runs into the same
+          problem.
+        </p>
+        <p class="signature">The Soda Terminal maintainers</p>
+        <aside aria-labelledby="credit-en">
+          <h2 id="credit-en">About public acknowledgements</h2>
+          <p>
+            The Chinese and English sites share this page. We publish only the name a supporter has
+            agreed to share. Payment details stay private.
+          </p>
+        </aside>
+      </article>
+    </main>
+  </body>
+</html>

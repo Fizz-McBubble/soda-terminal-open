@@ -21,15 +21,29 @@ export type {
 } from './assetQuickReadEntryContract'
 
 type PendingAction = 'connect' | 'start' | 'import' | 'export' | 'inspect' | 'discard' | 'restart'
-const actionErrors: Record<PendingAction | 'stop', string> = {
-  connect: '未能连接资产快读。请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试。',
-  start: '启动请求未完成，请检查资产快读状态后重试。',
-  import: '导入请求未完成。请检查结果和目标账户，再次确认后重试。',
-  export: '导出请求未完成，请重试。',
-  inspect: '候选文件检查未完成，请重试。',
-  discard: '关闭结果检查未完成，请重试；账户未修改。',
-  restart: '未能返回读取准备，请重试；已导入的资产保留。',
-  stop: '停止请求未完成，请重试或检查资产快读状态。',
+function actionErrorCopy(isEn: boolean): Record<PendingAction | 'stop', string> {
+  return {
+    connect: isEn
+      ? 'Quick Read could not connect. Check that the tool is running, allow local device access in your browser and retry.'
+      : '未能连接资产快读。请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试。',
+    start: isEn
+      ? 'The read could not start. Check Quick Read and retry.'
+      : '启动请求未完成，请检查资产快读状态后重试。',
+    import: isEn
+      ? 'The import did not finish. Review the result and target account before confirming again.'
+      : '导入请求未完成。请检查结果和目标账户，再次确认后重试。',
+    export: isEn ? 'Export did not finish. Try again.' : '导出请求未完成，请重试。',
+    inspect: isEn ? 'The file check did not finish. Try again.' : '候选文件检查未完成，请重试。',
+    discard: isEn
+      ? 'The result review could not be closed. Try again. Your account is unchanged.'
+      : '关闭结果检查未完成，请重试；账户未修改。',
+    restart: isEn
+      ? 'Could not return to read preparation. Try again. Imported assets are still saved.'
+      : '未能返回读取准备，请重试；已导入的资产保留。',
+    stop: isEn
+      ? 'Quick Read could not stop. Check its status or try again.'
+      : '停止请求未完成，请重试或检查资产快读状态。',
+  }
 }
 
 function suppliedSeconds(value: number | undefined) {
@@ -175,6 +189,10 @@ export function AssetQuickReadEntry({
     Boolean(onImport)
   const elapsed = suppliedSeconds(elapsedSeconds)
   const remaining = suppliedSeconds(remainingSeconds)
+  const reviewIssueCount = preview?.issues.length ?? 0
+  const reviewTitle = isEn
+    ? `Import blocked · Items to review: ${reviewIssueCount}`
+    : `暂时不能导入 · ${reviewIssueCount} 项需核对`
   const resultSummary = (
     (renderParts ? preview?.compactSummary : undefined) ??
     preview?.validSummary ??
@@ -278,14 +296,17 @@ export function AssetQuickReadEntry({
           ? 'Starting Quick Read. Keep the game closed.'
           : '正在提交读取请求，请保持游戏退出。'
         : pendingAction === 'import'
-          ? '正在导入，请等待结果。'
+          ? isEn
+            ? 'Import in progress.'
+            : '正在导入，请等待结果。'
           : currentStep === 0 && installerStatus.text
             ? installerStatus.text
             : actionError
-              ? errorMessage || actionErrors[actionError]
+              ? errorMessage || actionErrorCopy(isEn)[actionError]
               : errorMessage ||
                 (state === 'completed'
-                  ? completionMessage?.split('。', 1)[0] || t('quickRead.state.completed')
+                  ? completionMessage?.split(isEn ? '. ' : '。', 1)[0] ||
+                    t('quickRead.state.completed')
                   : state === 'idle'
                     ? capability === 'ready'
                       ? isEn
@@ -332,27 +353,47 @@ export function AssetQuickReadEntry({
             '资产快读尚未接通，当前暂不可用。'
           )
         ) : renderParts && state === 'received' ? (
-          '已收到读取结果。'
+          isEn ? (
+            'Read result received.'
+          ) : (
+            '已收到读取结果。'
+          )
         ) : state === 'completed' ? (
           renderParts ? (
-            completionMessage?.split('。', 1)[0] || t('quickRead.state.completed')
+            completionMessage?.split(isEn ? '. ' : '。', 1)[0] || t('quickRead.state.completed')
           ) : (
             (completionMessage ?? t('quickRead.state.completed'))
           )
         ) : renderParts && state === 'idle' && capability === 'ready' ? (
-          '资产快读已连接，可准备本次资产快读。'
+          isEn ? (
+            'Quick Read is connected and ready for setup.'
+          ) : (
+            '资产快读已连接，可准备本次资产快读。'
+          )
         ) : (
           t(`quickRead.state.${state}`)
         )}
         {!renderParts && pendingAction === 'start' && state === 'idle' && (
-          <p>正在提交本次启动请求，请等待工具反馈。</p>
+          <p>
+            {isEn
+              ? 'Starting the read. Wait for the tool to respond.'
+              : '正在提交本次启动请求，请等待工具反馈。'}
+          </p>
         )}
         {!renderParts && pendingAction === 'connect' && (
-          <p>正在检查资产快读连接；本步骤不请求管理员权限。</p>
+          <p>
+            {isEn
+              ? 'Checking the connection. This step does not request administrator access.'
+              : '正在检查资产快读连接；本步骤不请求管理员权限。'}
+          </p>
         )}
-        {!renderParts && pendingAction === 'import' && <p>正在提交确认后的导入，请等待结果。</p>}
+        {!renderParts && pendingAction === 'import' && (
+          <p>{isEn ? 'Importing the confirmed result…' : '正在提交确认后的导入，请等待结果。'}</p>
+        )}
         {!renderParts && errorMessage && <p>{errorMessage}</p>}
-        {!renderParts && actionError && !errorMessage && <p>{actionErrors[actionError]}</p>}
+        {!renderParts && actionError && !errorMessage && (
+          <p>{actionErrorCopy(isEn)[actionError]}</p>
+        )}
       </div>
     </>
   )
@@ -432,7 +473,9 @@ export function AssetQuickReadEntry({
             />
             {!renderParts && (
               <p className="asset-quick-read__muted">
-                先单独运行资产快读。这里只填写游戏目录，不读取账号密码。连接仅探测工具；开始读取时才请求管理员权限。
+                {isEn
+                  ? 'Start Quick Read, then enter the game directory here. Connecting only checks for the tool. Administrator permission is requested when a read starts. No password is required.'
+                  : '先单独运行资产快读。这里只填写游戏目录，不读取账号密码。连接仅探测工具；开始读取时才请求管理员权限。'}
               </p>
             )}
             {!renderParts && (
@@ -448,14 +491,18 @@ export function AssetQuickReadEntry({
                         void runAction('inspect', onInspectFile)
                     }}
                   >
-                    检查资产快读 JSON 候选
+                    {isEn ? 'Review a Quick Read JSON file' : '检查资产快读 JSON 候选'}
                   </button>
                 )}
               </div>
             )}
             {!renderParts && (
               <p className="asset-quick-read__target">
-                导入目标：<strong>{targetAccountName || '请先在扫描准备区选择账户'}</strong>
+                {isEn ? 'Import to: ' : '导入目标：'}
+                <strong>
+                  {targetAccountName ||
+                    (isEn ? 'Select an account in scan preparation' : '请先在扫描准备区选择账户')}
+                </strong>
               </p>
             )}
           </div>
@@ -463,15 +510,29 @@ export function AssetQuickReadEntry({
             <div className="asset-quick-read__panel">
               <h3>
                 <ShieldCheck aria-hidden="true" size={20} />
-                资产快读准备指南
+                {isEn ? 'Prepare for Quick Read' : '资产快读准备指南'}
               </h3>
               <ol className="asset-quick-read__checklist">
-                <li>先完成游戏更新及首次着色器编译。</li>
-                <li>完全退出游戏客户端，再准备资产快读。</li>
-                <li>工具实际就绪后，才完整启动游戏并登录。</li>
+                <li>
+                  {isEn
+                    ? 'Finish the game update and initial shader compilation.'
+                    : '先完成游戏更新及首次着色器编译。'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Exit the game completely before preparing Quick Read.'
+                    : '完全退出游戏客户端，再准备资产快读。'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Once the tool is ready, launch the game and sign in.'
+                    : '工具实际就绪后，才完整启动游戏并登录。'}
+                </li>
               </ol>
               <p className="asset-quick-read__muted">
-                最长等待 180 秒；所需数据齐全后立即反馈。游戏面板仅用于开发校对，不采集或导入。
+                {isEn
+                  ? 'The read waits up to 180 seconds and reports when the required data arrives. In-game stat panels are excluded from capture and import.'
+                  : '最长等待 180 秒；所需数据齐全后立即反馈。游戏面板仅用于开发校对，不采集或导入。'}
               </p>
             </div>
           )}
@@ -493,7 +554,7 @@ export function AssetQuickReadEntry({
             void runAction('discard', onDiscard)
           }}
         >
-          放弃
+          {isEn ? 'Discard' : '放弃'}
         </button>
       )}
     </>
@@ -508,7 +569,7 @@ export function AssetQuickReadEntry({
           if (onExport && !busy) void runAction('export', onExport)
         }}
       >
-        {pendingAction === 'export' ? '导出中…' : '导出'}
+        {pendingAction === 'export' ? (isEn ? 'Exporting…' : '导出中…') : isEn ? 'Export' : '导出'}
       </button>
     </>
   )
@@ -516,42 +577,63 @@ export function AssetQuickReadEntry({
     <>
       {currentStep === 1 && (
         <div className="asset-quick-read__panel">
-          {!renderParts && <h3>读取登录数据</h3>}
+          {!renderParts && <h3>{isEn ? 'Reading login data' : '读取登录数据'}</h3>}
           {!renderParts && (
             <p>
               {state === 'capturing'
-                ? '请现在完整启动游戏并登录，收到所需数据后即可进入检查。'
-                : '请保持游戏退出，等待资产快读实际就绪。'}
+                ? isEn
+                  ? 'Launch the game and sign in. You can review the result when the required data arrives.'
+                  : '请现在完整启动游戏并登录，收到所需数据后即可进入检查。'
+                : isEn
+                  ? 'Keep the game closed until Quick Read is ready.'
+                  : '请保持游戏退出，等待资产快读实际就绪。'}
             </p>
           )}
           <div className="asset-quick-read__timing">
-            {elapsed !== undefined && <span>已等待 {elapsed} 秒</span>}
-            {remaining !== undefined && <span>剩余 {remaining} 秒</span>}
+            {elapsed !== undefined && (
+              <span>{isEn ? `Elapsed: ${elapsed} s` : `已等待 ${elapsed} 秒`}</span>
+            )}
+            {remaining !== undefined && (
+              <span>{isEn ? `Remaining: ${remaining} s` : `剩余 ${remaining} 秒`}</span>
+            )}
           </div>
           {elapsed === undefined && remaining === undefined && (
-            <p className="asset-quick-read__muted">等待时间由资产快读反馈，当前尚未提供。</p>
+            <p className="asset-quick-read__muted">
+              {isEn
+                ? 'Quick Read has not reported a wait time yet.'
+                : '等待时间由资产快读反馈，当前尚未提供。'}
+            </p>
           )}
         </div>
       )}
       {state === 'received' && (
         <div className="asset-quick-read__panel asset-quick-read__result-panel">
           <h3 ref={resultHeading} tabIndex={-1}>
-            本次读取结果
+            {isEn ? 'Read result' : '本次读取结果'}
           </h3>
           {resultSaveNotice && <p role="alert">{resultSaveNotice}</p>}
           {preview ? (
             <>
               <p className="asset-quick-read__target">
-                导入目标：<strong>{targetAccountName || '尚未选择目标账户'}</strong>
+                {isEn ? 'Import to: ' : '导入目标：'}
+                <strong>
+                  {targetAccountName || (isEn ? 'No target account selected' : '尚未选择目标账户')}
+                </strong>
               </p>
               <dl className="asset-quick-read__counts">
                 <div>
-                  <dt>代理人</dt>
-                  <dd>{preview.counts.agents} 位</dd>
+                  <dt>{isEn ? 'Agents' : '代理人'}</dt>
+                  <dd>
+                    {preview.counts.agents}
+                    {isEn ? '' : ' 位'}
+                  </dd>
                 </div>
                 <div>
-                  <dt>驱动盘总数</dt>
-                  <dd>{preview.counts.discs} 张</dd>
+                  <dt>{isEn ? 'Total Drive Discs' : '驱动盘总数'}</dt>
+                  <dd>
+                    {preview.counts.discs}
+                    {isEn ? '' : ' 张'}
+                  </dd>
                 </div>
               </dl>
               {resultSummary.length > 0 && (
@@ -566,9 +648,9 @@ export function AssetQuickReadEntry({
                 (renderParts ? (
                   <section
                     className="asset-quick-read__issues asset-quick-read__blocking-review"
-                    aria-label={`暂时不能导入，${preview.issues.length} 项需核对`}
+                    aria-label={isEn ? reviewTitle : `暂时不能导入，${reviewIssueCount} 项需核对`}
                   >
-                    <h4>暂时不能导入 · {preview.issues.length} 项需核对</h4>
+                    <h4>{reviewTitle}</h4>
                     <ul>
                       {(preview.issueSummary ?? preview.issues).map((issue, index) => (
                         <li key={index}>{issue}</li>
@@ -579,7 +661,7 @@ export function AssetQuickReadEntry({
                   <QuickReadDetail
                     compact={false}
                     className="asset-quick-read__issues"
-                    label={`暂时不能导入 · ${preview.issues.length} 项需核对`}
+                    label={reviewTitle}
                   >
                     <ul>
                       {preview.issues.map((issue, index) => (
@@ -590,7 +672,11 @@ export function AssetQuickReadEntry({
                 ))}
               {transactionNotice && importAvailable && <p>{transactionNotice}</p>}
               {!onImport && (
-                <p className="asset-quick-read__muted">当前导入尚未接通，可先核对结果。</p>
+                <p className="asset-quick-read__muted">
+                  {isEn
+                    ? 'Import is currently unavailable. You can review this result.'
+                    : '当前导入尚未接通，可先核对结果。'}
+                </p>
               )}
               <div className="asset-quick-read__actions">
                 <button
@@ -599,7 +685,13 @@ export function AssetQuickReadEntry({
                   disabled={!importAvailable || actionBlocked}
                   onClick={importResult}
                 >
-                  {pendingAction === 'import' ? '导入中…' : '导入'}
+                  {pendingAction === 'import'
+                    ? isEn
+                      ? 'Importing…'
+                      : '导入中…'
+                    : isEn
+                      ? 'Import'
+                      : '导入'}
                 </button>
                 {onVerifyOriginalFile && !importAvailable && (
                   <button
@@ -608,7 +700,7 @@ export function AssetQuickReadEntry({
                     disabled={actionBlocked}
                     onClick={onVerifyOriginalFile}
                   >
-                    核对原文件
+                    {isEn ? 'Check original file' : '核对原文件'}
                   </button>
                 )}
                 {exportButton}
@@ -618,7 +710,11 @@ export function AssetQuickReadEntry({
             </>
           ) : (
             <>
-              <p>等待资产快读提供可核对的结果预览。当前不能导入。</p>
+              <p>
+                {isEn
+                  ? 'Waiting for a result preview before import becomes available.'
+                  : '等待资产快读提供可核对的结果预览。当前不能导入。'}
+              </p>
               <div className="asset-quick-read__actions">
                 {discardButton}
                 {diagnostic}
@@ -632,7 +728,7 @@ export function AssetQuickReadEntry({
           <div className="asset-quick-read__complete-summary">
             <CheckCircle2 aria-hidden="true" size={25} />
             <div>
-              <h3>导入完成</h3>
+              <h3>{isEn ? 'Import complete' : '导入完成'}</h3>
               {status}
               <strong>{targetAccountName}</strong>
             </div>
@@ -645,7 +741,7 @@ export function AssetQuickReadEntry({
                 disabled={busy}
                 onClick={onViewAssets}
               >
-                查看我的资产
+                {isEn ? 'View my assets' : '查看我的资产'}
               </button>
             )}
             {onExport && exportButton}
@@ -661,7 +757,7 @@ export function AssetQuickReadEntry({
                   void runAction('restart', onPrepareAgain)
                 }}
               >
-                重新读取
+                {isEn ? 'Start a new read' : '重新读取'}
               </button>
             )}
             {completionActions}
@@ -686,7 +782,13 @@ export function AssetQuickReadEntry({
             setDisclosureOpen(true)
         }}
       >
-        {renderParts && capability === 'ready' ? '开始读取' : '准备资产快读'}
+        {renderParts && capability === 'ready'
+          ? isEn
+            ? 'Start read'
+            : '开始读取'
+          : isEn
+            ? 'Prepare Quick Read'
+            : '准备资产快读'}
       </button>
     </>
   )
@@ -701,7 +803,7 @@ export function AssetQuickReadEntry({
           {beginButton}
           {onContinueScanning && (
             <button className="button button--quiet" type="button" onClick={onContinueScanning}>
-              改用画面扫描
+              {isEn ? 'Use Screen Scan' : '改用画面扫描'}
             </button>
           )}
         </div>
@@ -710,39 +812,58 @@ export function AssetQuickReadEntry({
         <div>
           <h3>
             <AlertTriangle aria-hidden="true" size={20} />
-            读取前确认
+            {isEn ? 'Before you read' : '读取前确认'}
           </h3>
           {riskNoticeHref ? (
             <>
-              <p>读取需管理员权限和网络驱动；数据先供检查，确认导入后才更新账户。</p>
-              <AssetCaptureRiskDetails label="完整风险说明" />
+              <p>
+                {isEn
+                  ? 'Quick Read requires administrator access and a network driver. Review the result and confirm import to update the account.'
+                  : '读取需管理员权限和网络驱动；数据先供检查，确认导入后才更新账户。'}
+              </p>
+              <AssetCaptureRiskDetails label={isEn ? 'Full risk disclosure' : '完整风险说明'} />
             </>
           ) : (
             <>
               <p>
-                这是非官方实验功能，未取得米哈游对该读取方式的书面授权，也不代表官方认可或推荐。
+                {isEn
+                  ? 'Quick Read is an unofficial experimental feature. HoYoverse has not provided written authorization or endorsed this method.'
+                  : '这是非官方实验功能，未取得米哈游对该读取方式的书面授权，也不代表官方认可或推荐。'}
               </p>
               <p>
                 <strong>
-                  读取正常登录产生的网络数据可能与游戏规则冲突，存在服务受限或账号封禁风险。处罚概率未知，不能保证账号安全。
+                  {isEn
+                    ? 'Reading network data from a normal login may conflict with game rules and can lead to service restrictions or an account ban. The likelihood is unknown.'
+                    : '读取正常登录产生的网络数据可能与游戏规则冲突，存在服务受限或账号封禁风险。处罚概率未知，不能保证账号安全。'}
                 </strong>
-                缺少公开封号报告也不能证明安全。
+                {isEn
+                  ? 'The absence of public ban reports does not establish account safety.'
+                  : '缺少公开封号报告也不能证明安全。'}
               </p>
               <p>
-                资产快读需要管理员权限和本地网络驱动；配置查询需要联网。采集只接收网络数据副本，不修改游戏文件、不注入游戏进程，不修改或重放游戏通信。
+                {isEn
+                  ? 'Quick Read needs administrator access, a local network driver and an online configuration check. It reads copies of network data. It does not change game files, inject into the game or modify or replay game traffic.'
+                  : '资产快读需要管理员权限和本地网络驱动；配置查询需要联网。采集只接收网络数据副本，不修改游戏文件、不注入游戏进程，不修改或重放游戏通信。'}
               </p>
               <p>
-                资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入
-                Soda 账户；后续须先核对目标账户、数量和内容，再由你另行确认导入。
+                {isEn
+                  ? 'The result stays on your device. Quick Read does not upload snapshots, credentials, raw traffic or keys, or equip, upgrade or dismantle items. Review the target account, counts and contents before confirming an import into Soda.'
+                  : '资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入\n                Soda 账户；后续须先核对目标账户、数量和内容，再由你另行确认导入。'}
               </p>
               <p>
-                未读到的潜能保留原值，游戏面板不采集。游戏更新或解析问题可能导致读取失败、缺失或错误。
+                {isEn
+                  ? 'Unobserved Potential keeps its saved value. Quick Read does not collect in-game stat panels. Game updates or parsing errors can cause missing or incorrect results.'
+                  : '未读到的潜能保留原值，游戏面板不采集。游戏更新或解析问题可能导致读取失败、缺失或错误。'}
               </p>
               <p>
-                采集可停止，但已发出的配置请求不能撤回；已保存的本地结果不会自动删除，退出工具不等于卸载网络驱动。
+                {isEn
+                  ? 'You can stop a read. Configuration requests already sent cannot be recalled. Saved results remain on your device, and closing the tool leaves the network driver installed.'
+                  : '采集可停止，但已发出的配置请求不能撤回；已保存的本地结果不会自动删除，退出工具不等于卸载网络驱动。'}
               </p>
               <p>
-                本声明仅用于告知边界与风险，不构成官方许可或账号安全保证，也不排除开发者依法应承担、不能免除的责任。
+                {isEn
+                  ? 'This disclosure explains the scope and risks. It grants no official permission or guarantee of account safety. Statutory developer responsibilities still apply.'
+                  : '本声明仅用于告知边界与风险，不构成官方许可或账号安全保证，也不排除开发者依法应承担、不能免除的责任。'}
               </p>
             </>
           )}
@@ -755,7 +876,11 @@ export function AssetQuickReadEntry({
                 setAcknowledgedAccount(event.target.checked ? riskAccountKey : null)
               }
             />
-            <span>我已阅读上述风险，自主选择开始本次资产快读</span>
+            <span>
+              {isEn
+                ? 'I have read the risks and choose to start this Quick Read.'
+                : '我已阅读上述风险，自主选择开始本次资产快读'}
+            </span>
           </label>
           {!renderParts && (
             <div className="asset-quick-read__actions">
@@ -765,10 +890,10 @@ export function AssetQuickReadEntry({
                 disabled={!available || !acknowledged || preparationBlocked}
                 onClick={() => void start()}
               >
-                开始本次资产快读
+                {isEn ? 'Start this read' : '开始本次资产快读'}
               </button>
               <button className="button button--quiet" type="button" onClick={closeDisclosure}>
-                关闭风险告知
+                {isEn ? 'Close risk disclosure' : '关闭风险告知'}
               </button>
               {onContinueScanning && (
                 <button

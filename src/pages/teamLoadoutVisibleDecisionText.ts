@@ -10,6 +10,7 @@ import {
   type TeamPlayRoleKind,
 } from '../domain/finiteTeamPlayContract'
 import { resolveReviewedTeamOutputModule } from '../gameDataPacks/reviewedTeamOutputModuleEvidence'
+import { localizedTeamDecisionLine, localizedTeamDefaultReason } from './teamLoadoutI18n'
 
 export function visibleDecisionText(value: string) {
   return formatDevelopmentEntityText(value)
@@ -368,7 +369,7 @@ function actionableDecisionText(raw: string, field: TeamVisibleDecisionField) {
  * Shared presentation boundary for selected-team prose fields. Unknown raw IDs
  * are replaced in the player surface and retained verbatim in diagnostics.
  */
-export function normalizeVisibleDecisionLines(
+function sanitizeVisibleDecisionLines(
   values: string | readonly (string | null | undefined)[] | null | undefined,
   field: TeamVisibleDecisionField,
   diagnostics: TeamDecisionDiagnostic[] = [],
@@ -422,6 +423,17 @@ export function normalizeVisibleDecisionLines(
     (line) =>
       !/^进入队伍后匹配驱动盘[。.]?$/.test(line) && !(namedGap && line === '驱动盘尚未配齐。'),
   )
+}
+
+export function normalizeVisibleDecisionLines(
+  values: string | readonly (string | null | undefined)[] | null | undefined,
+  field: TeamVisibleDecisionField,
+  diagnostics: TeamDecisionDiagnostic[] = [],
+) {
+  const sanitized = sanitizeVisibleDecisionLines(values, field, diagnostics)
+  return field === 'reason' || field === 'condition'
+    ? sanitized.map((line) => localizedTeamDecisionLine(line, field))
+    : sanitized
 }
 
 function namedAgent(agentId: string, index: number, diagnostics: TeamDecisionDiagnostic[]) {
@@ -541,7 +553,7 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
   const lines = (
     values: string | readonly (string | null | undefined)[] | null | undefined,
     field: TeamDecisionField,
-  ) => normalizeVisibleDecisionLines(values, field, diagnostics)
+  ) => sanitizeVisibleDecisionLines(values, field, diagnostics)
   const play = item.playDirection
   const playMatches =
     item.agentIds.length === 3 &&
@@ -644,13 +656,17 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
       agentId,
       name,
       label: roleLabels[sourcedRole.role],
-      purpose,
+      purpose: localizedTeamDecisionLine(purpose, 'reason', item.agentIds),
     }
   })
   return {
-    reason: reasonLines[0] || '先查看这队的配装与使用条件。',
+    reason: reasonLines[0]
+      ? localizedTeamDecisionLine(reasonLines[0], 'reason', item.agentIds)
+      : localizedTeamDefaultReason(),
     roles,
-    conditions,
+    conditions: conditions.map((line) =>
+      localizedTeamDecisionLine(line, 'condition', item.agentIds),
+    ),
     gaps: lines(item.gaps, 'gap'),
     actions,
     tradeoffs: uniqueLines([

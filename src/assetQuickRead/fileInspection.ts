@@ -1,3 +1,4 @@
+import { getAppLocale } from '../i18n/locale'
 import { assetSnapshotMaxBytes } from '../application/localDataFile'
 import { readPendingAssetResult, savePendingAssetResult } from './pendingResult'
 import { convertAssetSnapshot } from './snapshotAdapter'
@@ -13,6 +14,7 @@ export async function inspectAssetQuickReadFile(
   isCurrent: () => boolean,
   pendingSnapshotSha256?: string,
 ): Promise<InspectedAssetFile | null> {
+  const isEn = getAppLocale() === 'en'
   let saved
   try {
     saved = await readPendingAssetResult(accountId)
@@ -20,7 +22,9 @@ export async function inspectAssetQuickReadFile(
     return {
       kind: 'blocked',
       refreshPending: true,
-      message: '暂时无法恢复上次结果，原记录保留。请重试核对后再打开文件。',
+      message: isEn
+        ? 'The previous result could not be restored. It is still saved. Retry the check before opening another file.'
+        : '暂时无法恢复上次结果，原记录保留。请重试核对后再打开文件。',
     }
   }
   if (!isCurrent()) return null
@@ -28,16 +32,25 @@ export async function inspectAssetQuickReadFile(
     return {
       kind: 'blocked',
       refreshPending: true,
-      message: '上次读取结果仍保留，请先继续检查并导入、导出或放弃，再打开其他文件。',
+      message: isEn
+        ? 'Review the previous result first. Import, export or discard it before opening a different file.'
+        : '上次读取结果仍保留，请先继续检查并导入、导出或放弃，再打开其他文件。',
     }
   const changedPending = {
     kind: 'blocked',
-    message: '本机待导入结果已变化。请重新打开本页核对。',
+    message: isEn
+      ? 'The pending result changed on this device. Reopen this page to review it.'
+      : '本机待导入结果已变化。请重新打开本页核对。',
   } as const
   if (pendingSnapshotSha256 && saved?.snapshotSha256 !== pendingSnapshotSha256)
     return changedPending
 
-  if (file.size > assetSnapshotMaxBytes) throw new Error('候选文件超过 16 MiB，未读取。')
+  if (file.size > assetSnapshotMaxBytes)
+    throw new Error(
+      isEn
+        ? 'The result file exceeds 16 MiB and could not be read.'
+        : '候选文件超过 16 MiB，未读取。',
+    )
   const bytes = await file.arrayBuffer()
   if (!isCurrent()) return null
   const raw: unknown = JSON.parse(new TextDecoder().decode(bytes))
@@ -48,7 +61,9 @@ export async function inspectAssetQuickReadFile(
     )
       return {
         kind: 'blocked',
-        message: '所选文件与上次读取结果不符或仍有待核对项。请选用当时导出的原文件。',
+        message: isEn
+          ? 'This file differs from the saved result or still has unresolved issues. Select the file originally exported from that read.'
+          : '所选文件与上次读取结果不符或仍有待核对项。请选用当时导出的原文件。',
       }
     const replaced = await savePendingAssetResult(
       accountId,

@@ -35,6 +35,10 @@ it('shows the total to the selected target next to the one-level cost', () => {
   ).toBeInTheDocument()
   try {
     act(() => setAppLocale('en'))
+    expect(screen.getByText('7', { selector: 'b' })).toHaveAttribute(
+      'title',
+      expect.stringMatching(/Upgrade priority.*Recommended target: Lv. 7/),
+    )
     expect(
       screen.getByText(
         'Total to reach target: Dennies ×300,000, Expert Challenge material ×45, Notorious Hunt material ×7',

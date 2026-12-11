@@ -14,6 +14,12 @@ import {
 import { DiagnosticEntry, DiagnosticPopover } from './DiagnosticFeedbackPresentation'
 import { useI18n } from '../i18n'
 import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
+import {
+  scannerDiagnosticCopy,
+  scannerReviewCount,
+  scannerStageLabel,
+} from './scannerDiagnosticCopy'
+import { playerResultMessage } from './scannerAssistantStatePresentation'
 import { importReviewDiagnosticCategories } from '../scanner/importReviewDiagnostic'
 import './scanner-diagnostic-feedback.css'
 import './scanner-guide.css'
@@ -23,7 +29,7 @@ type FeedbackState = {
   reportId: string
   reportKey: string
   pending?: boolean
-  message: string
+  message: 'received' | 'sending' | 'unavailable' | 'releaseChanged' | 'failed'
   receivedAt?: string
   receivedReportId?: string
 }
@@ -46,6 +52,8 @@ export function ScannerDiagnosticFeedback({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
+  const copyText = scannerDiagnosticCopy(locale)
+  const workspaceStatus = workspaceMessage && playerResultMessage(workspaceMessage, locale)
   const [statusId] = useState(() => crypto.randomUUID())
   const safe = useMemo(() => {
     const active =
@@ -69,7 +77,10 @@ export function ScannerDiagnosticFeedback({
   }, [report, compact, snapshot, statusId])
   const reportKey = safe ? JSON.stringify(safe) : null
   const [state, setState] = useState<FeedbackState | null>(null)
-  const [localMessage, setLocalMessage] = useState<{ reportKey: string; text: string } | null>(null)
+  const [localMessage, setLocalMessage] = useState<{
+    reportKey: string
+    text: 'copied' | 'copyError' | 'downloaded' | 'downloadError'
+  } | null>(null)
   const currentId = useRef<string | null>(null)
   const pendingId = useRef<string | null>(null)
   useLayoutEffect(() => {
@@ -78,19 +89,15 @@ export function ScannerDiagnosticFeedback({
   if (!safe || !reportKey)
     return compact ? (
       <DiagnosticEntry
-        title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
+        title={copyText.title}
         inline={inline}
-        status={workspaceMessage || (isEn ? 'No scan issue recorded yet.' : '暂无扫描问题记录。')}
+        status={workspaceStatus || copyText.empty}
         statusRole={workspaceMessage ? workspaceMessageRole : undefined}
       >
         <DiagnosticPopover
-          title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
-          problem={isEn ? 'No scan issue recorded yet.' : '暂无扫描问题记录。'}
-          nextAction={
-            isEn
-              ? 'If an issue occurs, inspect diagnostics and submit feedback here.'
-              : '遇到问题时，可在此查看诊断并反馈。'
-          }
+          title={copyText.title}
+          problem={copyText.empty}
+          nextAction={copyText.emptyAction}
         />
       </DiagnosticEntry>
     ) : null
@@ -102,7 +109,7 @@ export function ScannerDiagnosticFeedback({
         ? {
             reportId: safe.reportId,
             reportKey,
-            message: '反馈已收到，谢谢。',
+            message: 'received',
             receivedAt: savedReceipt.receivedAt,
             receivedReportId: savedReceipt.report.reportId,
           }
@@ -114,24 +121,23 @@ export function ScannerDiagnosticFeedback({
   const isStatus = safe.code === 'none'
   const guidance = isStatus
     ? {
-        problem:
-          snapshot?.state === 'scanning' ? '扫描进行中，暂无问题记录。' : '暂无扫描问题记录。',
-        nextAction: '若界面无反应，可反馈当前状态。',
+        problem: snapshot?.state === 'scanning' ? copyText.scanning : copyText.empty,
+        nextAction: copyText.statusAction,
       }
-    : scannerDiagnosticGuidance(safe)
+    : scannerDiagnosticGuidance(safe, locale)
 
   async function submit() {
     if (!safe || !reportKey || pendingId.current === reportKey || currentState?.receivedAt) return
     const reportId = safe.reportId
     pendingId.current = reportKey
-    setState({ reportId, reportKey, pending: true, message: '正在发送反馈…' })
+    setState({ reportId, reportKey, pending: true, message: 'sending' })
     try {
       const receipt = await submitScanFeedback(safe)
       if (currentId.current === reportKey)
         setState({
           reportId,
           reportKey,
-          message: '反馈已收到，谢谢。',
+          message: 'received',
           receivedAt: receipt.receivedAt,
           receivedReportId: receipt.reportId,
         })
@@ -142,10 +148,10 @@ export function ScannerDiagnosticFeedback({
           reportKey,
           message:
             error instanceof ScanFeedbackSubmissionError && error.reason === 'unavailable'
-              ? '反馈暂时无法发送，请稍后再试。'
+              ? 'unavailable'
               : error instanceof ScanFeedbackSubmissionError && error.reason === 'release_changed'
-                ? '这份反馈已更新，请重新尝试。'
-                : '反馈发送未完成，请重试。',
+                ? 'releaseChanged'
+                : 'failed',
         })
     } finally {
       if (pendingId.current === reportKey) pendingId.current = null
@@ -155,10 +161,9 @@ export function ScannerDiagnosticFeedback({
     if (!safe || !reportKey) return
     try {
       await navigator.clipboard.writeText(text)
-      if (currentId.current === reportKey) setLocalMessage({ reportKey, text: '诊断已复制。' })
+      if (currentId.current === reportKey) setLocalMessage({ reportKey, text: 'copied' })
     } catch {
-      if (currentId.current === reportKey)
-        setLocalMessage({ reportKey, text: '复制未完成，可下载诊断。' })
+      if (currentId.current === reportKey) setLocalMessage({ reportKey, text: 'copyError' })
     }
   }
   function download() {
@@ -170,9 +175,9 @@ export function ScannerDiagnosticFeedback({
       anchor.download = `soda-scan-diagnostic-${receivedReport.reportId}.json`
       anchor.click()
       URL.revokeObjectURL(url)
-      setLocalMessage({ reportKey, text: '已开始下载诊断。' })
+      setLocalMessage({ reportKey, text: 'downloaded' })
     } catch {
-      setLocalMessage({ reportKey, text: '下载未完成，可复制诊断或重试。' })
+      setLocalMessage({ reportKey, text: 'downloadError' })
     }
   }
   const sendAction = (
@@ -183,58 +188,59 @@ export function ScannerDiagnosticFeedback({
       onClick={() => void submit()}
     >
       {currentState?.pending
-        ? '发送中…'
+        ? copyText.sendPending
         : currentState?.receivedAt
-          ? '已反馈'
+          ? copyText.sent
           : isStatus
-            ? '反馈当前状态'
-            : '反馈此问题'}
+            ? copyText.sendStatus
+            : copyText.sendProblem}
     </button>
   )
   const metadata: string[] = []
+  if (isEn && !isStatus) metadata.push(`Stage: ${scannerStageLabel(safe.stage)}`)
   if (typeof safe.counts.reviewRequired === 'number' && safe.counts.reviewRequired > 0)
-    metadata.push(`需校准 ${safe.counts.reviewRequired} 张`)
+    metadata.push(
+      isEn
+        ? `Discs to review: ${safe.counts.reviewRequired}`
+        : `需校准 ${safe.counts.reviewRequired} 张`,
+    )
   if (safe.code === 'scan_import_review_required') {
     const categories = importReviewDiagnosticCategories(safe.counts)
-    for (const { label, count } of categories) metadata.push(`${label}：${count} 张`)
-    if (categories.length > 1) metadata.push('同一张盘可能需要核对多项，分类数量不相加。')
+    for (const category of categories) metadata.push(scannerReviewCount(locale, category))
+    if (categories.length > 1) metadata.push(copyText.overlap)
   }
-  if (safe.counts.processed !== null)
-    metadata.push(
-      `已处理 ${safe.counts.processed}${safe.counts.total !== null ? ` / ${safe.counts.total}` : ''} 张`,
-    )
-  else if (safe.counts.total !== null) metadata.push(`共 ${safe.counts.total} 张`)
-  if (safe.durationMs !== null) metadata.push(`耗时 ${(safe.durationMs / 1000).toFixed(1)} 秒`)
-  if (safe.versions.installer) metadata.push(`画面扫描 v${safe.versions.installer}`)
+  if (safe.counts.processed !== null) {
+    const count = `${safe.counts.processed}${safe.counts.total !== null ? ` / ${safe.counts.total}` : ''}`
+    metadata.push(isEn ? `Discs processed: ${count}` : `已处理 ${count} 张`)
+  } else if (safe.counts.total !== null)
+    metadata.push(isEn ? `Total discs: ${safe.counts.total}` : `共 ${safe.counts.total} 张`)
+  if (safe.durationMs !== null) {
+    const seconds = (safe.durationMs / 1000).toFixed(1)
+    metadata.push(isEn ? `Elapsed: ${seconds} s` : `耗时 ${seconds} 秒`)
+  }
+  if (safe.versions.installer)
+    metadata.push(`${isEn ? 'Screen Scan' : '画面扫描'} v${safe.versions.installer}`)
   const details = (
     <DiagnosticPopover
       key={reportKey}
-      title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
-      label={
-        isEn
-          ? compact
-            ? 'Diagnostics'
-            : 'View Diagnostics'
-          : compact
-            ? '查看诊断'
-            : '查看诊断信息'
-      }
+      title={copyText.title}
+      label={compact ? copyText.compact : copyText.full}
       problem={guidance.problem}
       nextAction={guidance.nextAction}
       metadata={metadata}
-      metadataLabel={isEn ? 'Scan summary' : '本次扫描概况'}
+      metadataLabel={copyText.summary}
       receiptId={currentState?.receivedReportId}
       previous={compact && !report && !isStatus}
-      message={compact ? currentState?.message : undefined}
-      localMessage={localMessage?.reportKey === reportKey ? localMessage.text : undefined}
+      message={compact && currentState ? copyText[currentState.message] : undefined}
+      localMessage={localMessage?.reportKey === reportKey ? copyText[localMessage.text] : undefined}
       actions={
         <>
           {compact ? sendAction : null}
           <button className="button button--quiet" type="button" onClick={() => void copy()}>
-            复制诊断
+            {copyText.copy}
           </button>
           <button className="button button--quiet" type="button" onClick={download}>
-            下载诊断
+            {copyText.download}
           </button>
           {compact ? secondaryAction : null}
         </>
@@ -243,29 +249,31 @@ export function ScannerDiagnosticFeedback({
   )
   return compact ? (
     <DiagnosticEntry
-      title={isEn ? 'Scanner Diagnostics' : '扫描诊断'}
+      title={copyText.title}
       inline={inline}
       statusRole={workspaceMessage ? workspaceMessageRole : undefined}
       status={
-        workspaceMessage ||
+        workspaceStatus ||
         (currentState?.receivedAt
-          ? '本次反馈已发送。'
+          ? copyText.sentStatus
           : compact && !report && !isStatus
-            ? `上次：${guidance.problem}`
+            ? isEn
+              ? `Previous: ${guidance.problem}`
+              : `上次：${guidance.problem}`
             : guidance.problem)
       }
     >
       {details}
     </DiagnosticEntry>
   ) : (
-    <section className="scanner-diagnostic-feedback" aria-label="扫描问题反馈">
+    <section className="scanner-diagnostic-feedback" aria-label={copyText.feedback}>
       <div className="scanner-diagnostic-feedback__main">
         {sendAction}
         {secondaryAction}
-        <p>仅在点击时发送，不含账户和驱动盘资料。</p>
+        <p>{copyText.privacy}</p>
         {details}
       </div>
-      {currentState?.message ? <p role="status">{currentState.message}</p> : null}
+      {currentState ? <p role="status">{copyText[currentState.message]}</p> : null}
     </section>
   )
 }

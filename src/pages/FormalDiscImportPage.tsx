@@ -1,6 +1,8 @@
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import { FormalImportSuccess } from './FormalImportSuccess'
 import {
+  FormalImportUnavailable,
+  FormalImportStatus,
   FormalImportFileDropzone,
   FormalImportHandoff,
   FormalImportConfirmationDialog,
@@ -9,7 +11,7 @@ import { loadFormalImportCurrent } from './formalDiscImportCurrent'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { flushSync } from 'react-dom'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { FormalDiscImportPageSuccess } from './FormalDiscImportPageSuccess'
 import './formal-disc-import.css'
 import {
@@ -359,44 +361,13 @@ export function FormalDiscImportPage({
       <Navigate replace to="/assets/discs" />
     )
 
-  if (current === undefined)
+  if (current == null || 'bindingError' in current)
     return (
-      <div className={embedded ? 'scanner-inline-import' : 'page-stack'}>
-        <p role="status">正在读取本机 Soda 账户…</p>
-      </div>
-    )
-  if (current === null)
-    return (
-      <div className={embedded ? 'scanner-inline-import' : 'page-stack data-center-page'}>
-        {!embedded ? (
-          <header className="workflow-header">
-            <h1 id="formal-import-heading">导入驱动盘</h1>
-          </header>
-        ) : null}
-        <p role="alert" className="danger-note">
-          请先创建或选择本机 Soda 账户；尚未读取或改动驱动盘资料。
-        </p>
-      </div>
-    )
-  if ('bindingError' in current)
-    return (
-      <div className={embedded ? 'scanner-inline-import' : 'page-stack data-center-page'}>
-        {!embedded ? (
-          <header className="workflow-header">
-            <h1 id="formal-import-heading">导入驱动盘</h1>
-          </header>
-        ) : null}
-        <p role="alert" className="danger-note">
-          {current.bindingError}
-        </p>
-        {embedded && secondaryAction ? (
-          secondaryAction
-        ) : (
-          <Link className="button button--primary" to="/system/scanner">
-            返回扫描页重新确认
-          </Link>
-        )}
-      </div>
+      <FormalImportUnavailable
+        embedded={embedded}
+        current={current}
+        secondaryAction={secondaryAction}
+      />
     )
 
   if (completedImportedTotal !== null)
@@ -431,10 +402,6 @@ export function FormalDiscImportPage({
   if (embedded && compact)
     return (
       <>
-        <p>
-          导入会替换此账户已确认的 S 级驱动盘；A/B
-          级及品质未确认的记录会保留。需要保留原资料时，请先导出备份。
-        </p>
         <FormalCompactImportResult
           accountName={current.account.displayName}
           baselineCount={current.binding.baselineDiscCount}
@@ -456,25 +423,12 @@ export function FormalDiscImportPage({
       className={embedded ? 'scanner-inline-import' : 'page-stack data-center-page'}
       aria-labelledby={embedded ? 'formal-source-heading' : 'formal-import-heading'}
     >
-      {!embedded ? (
-        <header className="workflow-header">
-          <h1 id="formal-import-heading">{current.batch ? '检查扫描结果' : '导入驱动盘'}</h1>
-          <p>
-            {current.batch
-              ? `账户“${current.account.displayName}” · 先确认识别结果与账户影响，再决定是否继续。`
-              : '仅处理所选本机 Soda 账户的驱动盘；检查不通过时不会更新仓库。'}
-          </p>
-        </header>
-      ) : null}
-      {state.message && (
-        <p
-          className={state.mode === 'error' ? 'danger-note' : 'safe-note'}
-          role={state.mode === 'error' ? 'alert' : 'status'}
-          aria-live="polite"
-        >
-          {state.message}
-        </p>
-      )}
+      <FormalImportStatus
+        current={current}
+        embedded={embedded}
+        message={state.message}
+        error={state.mode === 'error'}
+      />
       {!current.batch ? (
         <FormalImportFileDropzone
           current={current}

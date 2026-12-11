@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveDriveDiscSetName, useI18n } from '../i18n'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { publicScannerDriveDiscData } from '../application/publicScannerCatalog'
 import type { LoadedFormalImportCurrent } from './formalDiscImportCurrent'
@@ -8,6 +9,8 @@ import { saveScannerCalibration } from './scannerCalibrationSave'
 import './scanner-manual-calibration.css'
 
 export function ScannerManualCalibration({ current }: { current: LoadedFormalImportCurrent }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const remaining = current.items
     .filter((item) => item.state === 'needs_review' || item.state === 'invalid' || item.duplicate)
     .sort((left, right) => left.sequence - right.sequence)
@@ -15,29 +18,44 @@ export function ScannerManualCalibration({ current }: { current: LoadedFormalImp
   const [saving, setSaving] = useState(false)
   const item = remaining.find((entry) => entry.id === selectedId) ?? remaining[0]
   if (!item || !current.batch) return null
-  if (!publicScannerDriveDiscData) return <p role="alert">驱动盘规则暂不可用，请刷新页面后重试。</p>
+  if (!publicScannerDriveDiscData)
+    return (
+      <p role="alert">
+        {isEn
+          ? 'Drive Disc rules are unavailable. Refresh the page and try again.'
+          : '驱动盘规则暂不可用，请刷新页面后重试。'}
+      </p>
+    )
   const batch = current.batch
   return (
     <section className="scanner-calibration" aria-labelledby="scanner-calibration-heading">
       <header className="scanner-calibration__header">
         <div>
-          <h3 id="scanner-calibration-heading">手动校准</h3>
-          <p>对照盘面，补全或修正识别结果。</p>
+          <h3 id="scanner-calibration-heading">{isEn ? 'Manual correction' : '手动校准'}</h3>
+          <p>
+            {isEn
+              ? 'Compare with the disc in the game and correct the scan result.'
+              : '对照盘面，补全或修正识别结果。'}
+          </p>
         </div>
         <div className="scanner-calibration__queue">
-          <span>还需处理 {remaining.length} 张</span>
+          <span>
+            {isEn ? `Discs remaining: ${remaining.length}` : `还需处理 ${remaining.length} 张`}
+          </span>
           <PlayerSelect
             value={item.id}
-            aria-label="选择待校准驱动盘"
+            aria-label={isEn ? 'Choose a disc to correct' : '选择待校准驱动盘'}
             disabled={saving}
             onChange={setSelectedId}
           >
             {remaining.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                第 {entry.sequence} 张 ·{' '}
+                {isEn ? `Disc ${entry.sequence}` : `第 ${entry.sequence} 张`} ·{' '}
                 {entry.candidate.setName && entry.candidate.setId
-                  ? entry.candidate.setName
-                  : '套装待确认'}
+                  ? resolveDriveDiscSetName(entry.candidate.setId, entry.candidate.setName, locale)
+                  : isEn
+                    ? 'Set unverified'
+                    : '套装待确认'}
               </option>
             ))}
           </PlayerSelect>

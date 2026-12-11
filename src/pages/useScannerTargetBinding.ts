@@ -1,4 +1,5 @@
 import { playerErrorMessage } from '../application/playerErrorMessage'
+import type { AppLocale } from '../i18n'
 import { createFrozenScannerTargetIssue } from './scannerAssistantTargetIssue'
 import { downloadJson } from '../components/accountRecoveryHelpers'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -38,7 +39,10 @@ import {
 
 import type { ScannerTargetBindingOptions } from './scannerAssistantBindingOptions'
 
-export function useScannerTargetBinding({ account, runtime, update }: ScannerTargetBindingOptions) {
+export function useScannerTargetBinding(
+  { account, runtime, update }: ScannerTargetBindingOptions,
+  locale: AppLocale = 'zh-CN',
+) {
   const { accountState, refreshAccounts, selectedAccount, newAccountName, selectedJson } = account
   const { snapshot, commands, runScannerAction, stageFocusRequestedRef } = runtime
   const {
@@ -153,16 +157,23 @@ export function useScannerTargetBinding({ account, runtime, update }: ScannerTar
   }, [accountState, targetBinding])
 
   const frozenTargetIssue = useMemo(
-    () => createFrozenScannerTargetIssue(targetBinding, frozenTargetValidation, accountState),
-    [accountState, frozenTargetValidation, targetBinding],
+    () =>
+      createFrozenScannerTargetIssue(targetBinding, frozenTargetValidation, accountState, locale),
+    [accountState, frozenTargetValidation, locale, targetBinding],
   )
 
   const completedBindingIssue =
     targetBinding && !frozenTargetValidation.valid ? frozenTargetIssue : null
 
   const scanIdentityEvidence = targetBinding
-    ? { source: '既有扫描绑定', value: targetBinding.displayName }
-    : { source: '当前结果未提供', value: '未知' }
+    ? {
+        source: locale === 'en' ? 'Saved scan binding' : '既有扫描绑定',
+        value: targetBinding.displayName,
+      }
+    : {
+        source: locale === 'en' ? 'Missing from the current result' : '当前结果未提供',
+        value: locale === 'en' ? 'Unknown' : '未知',
+      }
 
   async function freezeSelectedTarget(assertCurrent: () => void = () => {}) {
     if (!selectedAccount) throw new Error('请先选择本次扫描要更新的账户。')

@@ -1,3 +1,6 @@
+import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
+import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
+import { getAppLocale, type AppLocale } from '../i18n/locale'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import type { ReactNode } from 'react'
 import type { AssetQuickReadBridgeClient, AssetBridgeJob } from '../assetQuickRead/bridgeClient'
@@ -37,41 +40,68 @@ export type AssetQuickReadControllerProps = {
   onTaskStart?: () => void
   client?: Bridge
 }
-export const assetQuickReadErrorMessage = (error: unknown) =>
-  playerErrorMessage(error, '无法读取这份结果，请重新读取或选择有效文件。')
-const connectionGuidance: Record<string, { problem: string; nextAction: string }> = {
+export function assetQuickReadErrorMessage(error: unknown) {
+  if (getAppLocale() !== 'en')
+    return playerErrorMessage(error, '无法读取这份结果，请重新读取或选择有效文件。')
+  if (error instanceof AssetQuickReadImportError) {
+    const hint = assetFailureGuidance(error.diagnosticCode, null, 'en')
+    if (hint) return [hint.problem, hint.nextAction].join(' ')
+    if (error.diagnosticCode === 'import_recovery_limit_reached')
+      return 'The recovery copy limit has been reached. Save an older copy in Account & Backup, then remove its local copy.'
+    if (error.diagnosticCode === 'import_snapshot_reused')
+      return 'This result has already been used. Read your latest assets and review them again.'
+    return 'Review the target account and the result before confirming import again.'
+  }
+  return 'The result could not be read. Run Quick Read again or select a valid result file.'
+}
+const connectionGuidance = (
+  isEn: boolean,
+): Record<string, { problem: string; nextAction: string }> => ({
   bridge_unavailable: {
-    problem: '未能连接资产快读。',
-    nextAction:
-      '请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试；仍失败时可查看诊断并反馈。',
+    problem: isEn ? 'Quick Read could not connect.' : '未能连接资产快读。',
+    nextAction: isEn
+      ? 'Check that the tool is running and allow local device access in your browser’s site permissions. Reconnect, or open Diagnostics if the issue persists.'
+      : '请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试；仍失败时可查看诊断并反馈。',
   },
   bridge_incompatible: {
-    problem: '资产快读版本不兼容。',
-    nextAction: '请更新资产快读后重新连接。',
+    problem: isEn ? 'This version of Quick Read is incompatible.' : '资产快读版本不兼容。',
+    nextAction: isEn ? 'Update Quick Read and reconnect.' : '请更新资产快读后重新连接。',
   },
   origin_not_allowed: {
-    problem: '资产快读尚未允许当前站点连接。',
-    nextAction: '请核对工具版本与当前页面地址后重新连接。',
+    problem: isEn
+      ? 'Quick Read has not authorized this site to connect.'
+      : '资产快读尚未允许当前站点连接。',
+    nextAction: isEn
+      ? 'Check the tool version and the site address, then reconnect.'
+      : '请核对工具版本与当前页面地址后重新连接。',
   },
   session_invalid: {
-    problem: '资产快读连接已失效。',
-    nextAction: '请重新连接资产快读。',
+    problem: isEn ? 'The Quick Read connection expired.' : '资产快读连接已失效。',
+    nextAction: isEn ? 'Reconnect to Quick Read.' : '请重新连接资产快读。',
   },
-}
-export function assetQuickReadConnectionGuidance(code: string, connectionStage?: string) {
+})
+export function assetQuickReadConnectionGuidance(
+  code: string,
+  connectionStage?: string,
+  locale: AppLocale = getAppLocale(),
+) {
+  const isEn = locale === 'en'
   if (code === 'bridge_unavailable' && connectionStage === 'protocol_launch') {
     return {
-      problem: '等待资产快读连接超时。',
-      nextAction: '请确认资产快读已运行，允许浏览器访问本机设备后重新连接。',
+      problem: isEn ? 'The connection to Quick Read timed out.' : '等待资产快读连接超时。',
+      nextAction: isEn
+        ? 'Check that Quick Read is running, allow local device access in your browser and reconnect.'
+        : '请确认资产快读已运行，允许浏览器访问本机设备后重新连接。',
     }
   }
-  return Object.hasOwn(connectionGuidance, code) ? connectionGuidance[code] : undefined
+  const entries = connectionGuidance(isEn)
+  return Object.hasOwn(entries, code) ? entries[code] : undefined
 }
 export function assetQuickReadConnectionMessage(code: string, connectionStage?: string) {
   const hint =
     assetQuickReadConnectionGuidance(code, connectionStage) ??
-    connectionGuidance.bridge_unavailable!
-  return hint.problem + hint.nextAction
+    connectionGuidance(getAppLocale() === 'en').bridge_unavailable!
+  return [hint.problem, hint.nextAction].join(getAppLocale() === 'en' ? ' ' : '')
 }
 /** Only finite diagnostic codes choose copy. Raw exceptions can contain private
  * paths, server responses or browser details and never become connection copy. */

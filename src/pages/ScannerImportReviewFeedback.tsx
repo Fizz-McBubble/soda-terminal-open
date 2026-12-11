@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
+import { useI18n } from '../i18n'
+import { scannerDiagnosticCopy, scannerReviewCount } from './scannerDiagnosticCopy'
 import {
   createImportReviewDiagnostic,
   summarizeImportReview,
@@ -22,6 +24,8 @@ export function ScannerImportReviewFeedback({
   snapshot?: ScannerAssistantSnapshot
   secondaryAction?: ReactNode
 }) {
+  const { locale } = useI18n()
+  const copy = scannerDiagnosticCopy(locale)
   const calibrationTriggerRef = useRef<HTMLButtonElement>(null)
   const [calibrationOpen, setCalibrationOpen] = useState(false)
   const { items, resultFileHandle } = current
@@ -46,14 +50,14 @@ export function ScannerImportReviewFeedback({
   return (
     <div className="scanner-inline-import scanner-import-review">
       <p className="scanner-import-review__summary" role="alert">
-        还有 {review.counts.reviewRequired} 张需要校准，完成后可确认导入。
+        {locale === 'en'
+          ? `Discs to correct: ${review.counts.reviewRequired}. Confirm the import after correcting them.`
+          : `还有 ${review.counts.reviewRequired} 张需要校准，完成后可确认导入。`}
       </p>
       {review.categories.length ? (
-        <ul className="scanner-import-review__reasons" aria-label="未通过检查的原因">
-          {review.categories.map(({ key, label, count }) => (
-            <li key={key}>
-              {label}：{count} 张
-            </li>
+        <ul className="scanner-import-review__reasons" aria-label={copy.reviewReasons}>
+          {review.categories.map((category) => (
+            <li key={category.key}>{scannerReviewCount(locale, category)}</li>
           ))}
         </ul>
       ) : null}
@@ -72,7 +76,7 @@ export function ScannerImportReviewFeedback({
           aria-expanded={calibrationOpen}
           onClick={() => setCalibrationOpen(true)}
         >
-          校准后确认导入
+          {copy.correctAndImport}
         </button>
         {secondaryAction}
         <ScannerDiagnosticFeedback report={report} compact inline />

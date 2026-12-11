@@ -1,6 +1,7 @@
 import { ImageOff, RotateCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ScanImportItem } from '../domain/scanImportStaging'
+import { useI18n } from '../i18n'
 import { requestScannerDetailEvidence } from '../scanner/detailEvidenceClient'
 
 export function ScannerCalibrationEvidence({
@@ -10,6 +11,8 @@ export function ScannerCalibrationEvidence({
   item: ScanImportItem
   resultFileHandle: string | null
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [attempt, setAttempt] = useState(0)
   const [image, setImage] = useState<{ key: string; src: string } | null>(null)
   const [failure, setFailure] = useState('')
@@ -43,18 +46,26 @@ export function ScannerCalibrationEvidence({
   const unavailable = !resultFileHandle || failure === key
   return (
     <figure className="scanner-calibration__evidence">
-      <figcaption>第 {item.sequence} 张 · 扫描时的盘面</figcaption>
+      <figcaption>
+        {isEn ? `Disc ${item.sequence} · Captured view` : `第 ${item.sequence} 张 · 扫描时的盘面`}
+      </figcaption>
       {image?.key === key && !unavailable ? (
         <img
           src={image.src}
-          alt={`第 ${item.sequence} 张驱动盘的扫描详情`}
+          alt={
+            isEn ? `Captured Drive Disc ${item.sequence}` : `第 ${item.sequence} 张驱动盘的扫描详情`
+          }
           onError={() => setFailure(key)}
         />
       ) : unavailable ? (
         <div className="scanner-calibration__image-empty" role="status">
           <ImageOff size={26} aria-hidden="true" />
-          <strong>暂时无法读取盘面</strong>
-          <p>可以回到游戏，对照这张盘填写。无法确认的内容请保留，重新扫描。</p>
+          <strong>{isEn ? 'Captured disc view unavailable' : '暂时无法读取盘面'}</strong>
+          <p>
+            {isEn
+              ? 'Use the disc in the game as a reference. Leave uncertain fields alone and scan again.'
+              : '可以回到游戏，对照这张盘填写。无法确认的内容请保留，重新扫描。'}
+          </p>
           {resultFileHandle ? (
             <button
               className="button button--quiet"
@@ -66,13 +77,13 @@ export function ScannerCalibrationEvidence({
               }}
             >
               <RotateCw size={15} aria-hidden="true" />
-              重新读取盘面
+              {isEn ? 'Reload captured view' : '重新读取盘面'}
             </button>
           ) : null}
         </div>
       ) : (
         <div className="scanner-calibration__image-empty" role="status">
-          正在读取本机盘面…
+          {isEn ? 'Loading the local capture…' : '正在读取本机盘面…'}
         </div>
       )}
     </figure>

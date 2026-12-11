@@ -1,3 +1,4 @@
+import type { AppLocale } from '../i18n'
 import { type ScannerAssistantSnapshot } from '../scanner/runtime'
 import { type PrepareCheck, type PrepareCheckStatus } from './scannerAssistantPresentation'
 
@@ -17,7 +18,11 @@ function checkStatus(
   return ready ? 'ready' : 'blocked'
 }
 
-export function createPrepareChecks(snapshot: ScannerAssistantSnapshot): PrepareCheck[] {
+export function createPrepareChecks(
+  snapshot: ScannerAssistantSnapshot,
+  locale: AppLocale = 'zh-CN',
+): PrepareCheck[] {
+  const isEn = locale === 'en'
   const errors = snapshot.prepare?.errors ?? []
   const clientWidth = snapshot.prepare?.geometry?.client?.width
   const clientHeight = snapshot.prepare?.geometry?.client?.height
@@ -57,68 +62,110 @@ export function createPrepareChecks(snapshot: ScannerAssistantSnapshot): Prepare
   const warehouseTaskReady =
     foregroundReady && clientReady && warehouseReady && warehouseCountReadable
   const warehouseTaskResult = !foregroundReady
-    ? '还没有找到可用的驱动仓库画面'
+    ? isEn
+      ? 'No usable Drive Disc Storage screen was detected'
+      : '还没有找到可用的驱动仓库画面'
     : !clientReady
       ? clientWidth && clientHeight
-        ? `当前画面为 ${clientWidth} × ${clientHeight}`
-        : '还没有读到游戏画面尺寸'
+        ? isEn
+          ? `Game window: ${clientWidth} × ${clientHeight}`
+          : `当前画面为 ${clientWidth} × ${clientHeight}`
+        : isEn
+          ? 'Game window size could not be read'
+          : '还没有读到游戏画面尺寸'
       : !warehouseReady
-        ? '当前没有显示驱动仓库完整列表'
+        ? isEn
+          ? 'The full Drive Disc Storage list is not visible'
+          : '当前没有显示驱动仓库完整列表'
         : !warehouseCountReadable
-          ? '还没有读到当前仓库数量'
-          : `驱动仓库已打开 · ${observedTotal} / 3000`
+          ? isEn
+            ? 'The inventory count could not be read'
+            : '还没有读到当前仓库数量'
+          : isEn
+            ? `Drive Disc Storage open · ${observedTotal} / 3000`
+            : `驱动仓库已打开 · ${observedTotal} / 3000`
 
   return [
     {
       id: 'warehouse-ready',
-      label: '启动绝区零',
+      label: isEn ? 'Open Zenless Zone Zero' : '启动绝区零',
       status: checkStatus(snapshot, warehouseTaskReady),
-      instruction: '打开“驱动仓库”完整列表',
+      instruction: isEn ? 'Open the full Drive Disc Storage list' : '打开“驱动仓库”完整列表',
       feedback: warehouseTaskResult,
     },
     {
       id: 'filters',
-      label: '清除筛选',
+      label: isEn ? 'Clear filters' : '清除筛选',
       status: checkStatus(snapshot, playerChecks?.filtersClear === true),
-      instruction: '让仓库显示全部驱动盘',
+      instruction: isEn ? 'Show all Drive Discs in storage' : '让仓库显示全部驱动盘',
       feedback:
         playerChecks?.filtersClear === true
-          ? '已确认没有筛选条件'
+          ? isEn
+            ? 'No filters detected'
+            : '已确认没有筛选条件'
           : playerChecks?.filtersClear === false
-            ? '仍有筛选条件'
-            : '还没有确认筛选是否清除',
+            ? isEn
+              ? 'Filters are still active'
+              : '仍有筛选条件'
+            : isEn
+              ? 'Filter status has not been verified'
+              : '还没有确认筛选是否清除',
     },
     {
       id: 'overlay',
-      label: '关闭遮挡',
+      label: isEn ? 'Clear obstructions' : '关闭遮挡',
       status: checkStatus(snapshot, playerChecks?.overlayClear === true),
-      instruction: '关闭弹窗、筛选面板和其他遮挡',
+      instruction: isEn
+        ? 'Close pop-ups, the filter panel, and anything blocking the list'
+        : '关闭弹窗、筛选面板和其他遮挡',
       feedback:
         playerChecks?.overlayClear === true
-          ? '已确认列表完整可见'
+          ? isEn
+            ? 'The full list is visible'
+            : '已确认列表完整可见'
           : playerChecks?.overlayClear === false
-            ? '还有弹窗或面板挡住列表'
-            : '还没有确认列表是否被遮挡',
+            ? isEn
+              ? 'A pop-up or panel is blocking the list'
+              : '还有弹窗或面板挡住列表'
+            : isEn
+              ? 'List visibility has not been verified'
+              : '还没有确认列表是否被遮挡',
     },
     {
       id: 'local-scanner',
-      label: '准备本机扫描',
+      label: isEn ? 'Prepare local Screen Scan' : '准备本机扫描',
       status: checkStatus(snapshot, snapshot.readiness.helperConnected && distributionReady, false),
       instruction: snapshot.readiness.helperConnected
         ? distributionReady
-          ? '画面扫描已连接'
+          ? isEn
+            ? 'Screen Scan connected'
+            : '画面扫描已连接'
           : snapshot.distribution?.state === 'update_available'
-            ? '请更新画面扫描后再扫描'
-            : '扫描组件未就绪，修复后重新连接'
-        : '画面扫描未就绪，可重新连接',
+            ? isEn
+              ? 'Update Screen Scan before scanning'
+              : '请更新画面扫描后再扫描'
+            : isEn
+              ? 'Repair Screen Scan and reconnect'
+              : '扫描组件未就绪，修复后重新连接'
+        : isEn
+          ? 'Screen Scan is not ready. Reconnect to continue'
+          : '画面扫描未就绪，可重新连接',
       feedback:
         snapshot.readiness.helperConnected && distributionReady
-          ? '扫描组件已准备好'
+          ? isEn
+            ? 'Scan components are ready'
+            : '扫描组件已准备好'
           : snapshot.readiness.helperConnected
             ? snapshot.distribution?.state === 'update_available'
-              ? '画面扫描需要更新'
-              : '扫描组件未通过检查'
-            : '尚未连接画面扫描',
+              ? isEn
+                ? 'Screen Scan requires an update'
+                : '画面扫描需要更新'
+              : isEn
+                ? 'Scan components did not pass the checks'
+                : '扫描组件未通过检查'
+            : isEn
+              ? 'Screen Scan has not connected'
+              : '尚未连接画面扫描',
     },
   ]
 }

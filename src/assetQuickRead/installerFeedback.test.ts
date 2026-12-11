@@ -440,3 +440,17 @@ it('preserves finite installer failure facts and rejects private or invented ext
   ).toBeNull()
   expect(sanitizeInstallerFeedback(sampleReport)?.failure).toBeUndefined()
 })
+it('keeps only a valid explicit language when stripping the installer report fragment', () => {
+  const replaceState = vi.fn()
+  expect(
+    consumeInstallerFeedbackFragment(
+      {
+        hash: '#invalid',
+        pathname: '/installer-feedback',
+        search: '?locale=en-US&unrelated=discarded',
+      },
+      { replaceState },
+    ),
+  ).toBeNull()
+  expect(replaceState).toHaveBeenCalledWith(null, '', '/installer-feedback?lang=en')
+})

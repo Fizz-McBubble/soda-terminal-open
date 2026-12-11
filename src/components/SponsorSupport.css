@@ -601,3 +601,15 @@
 .f5v-shell .sponsor-rail__global-actions :is(.sponsor-rail__patreon, .sponsor-global__secondary) {
   min-height: 32px;
 }
+
+.f5v-shell .sponsor-support__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--soda-space-2);
+}
+.f5v-shell .sponsor-support__byline a {
+  color: var(--soda-accent-deep);
+  font-size: var(--soda-type-meta);
+  text-underline-offset: 0.2em;
+}

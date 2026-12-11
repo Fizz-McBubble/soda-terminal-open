@@ -1,6 +1,21 @@
+import type { AppLocale } from '../i18n'
 import type { InstallerTransferProgress } from './installerDownload'
 
-export function installerOutcomeMessage(state: string, timedOut = false) {
+export function installerOutcomeMessage(
+  state: string,
+  timedOut = false,
+  locale: AppLocale = 'zh-CN',
+) {
+  if (locale === 'en') {
+    if (state === 'save_requested')
+      return 'Open the installer from your browser downloads, install the tool, then select Connect.'
+    if (state === 'cancelled') return 'Download cancelled. You can download the installer again.'
+    if (state === 'error')
+      return timedOut
+        ? 'The download timed out. Try downloading again.'
+        : 'The download did not finish. Try again.'
+    return ''
+  }
   if (state === 'save_requested') return '文件已准备，请在下载列表打开安装包，安装后点击连接。'
   if (state === 'cancelled') return '下载已取消，可重新下载。'
   if (state === 'error') return timedOut ? '下载超时，请重试下载。' : '下载未完成，请重试。'
@@ -17,15 +32,25 @@ function amount(bytes: number) {
 }
 
 /** Short feedback for the existing preparation status, never a second status card. */
-export function installerTransferStatus(progress: InstallerTransferProgress) {
+export function installerTransferStatus(
+  progress: InstallerTransferProgress,
+  locale: AppLocale = 'zh-CN',
+) {
+  const isEn = locale === 'en'
   if (progress.phase === 'retrying')
-    return `连接中断，正在${progress.bytes ? '续传' : '重试'}（${progress.retryAttempt}/3）`
+    return isEn
+      ? `Connection interrupted. ${progress.bytes ? 'Resuming' : 'Retrying'} (${progress.retryAttempt}/3)`
+      : `连接中断，正在${progress.bytes ? '续传' : '重试'}（${progress.retryAttempt}/3）`
   const received = `${amount(progress.bytes)} / ${amount(progress.total)}`
   const speed =
     progress.bytesPerSecond > 0
       ? `${amount(progress.bytesPerSecond)}/s`
       : progress.resumedBytes > 0
-        ? '继续下载中'
-        : '连接中'
-  return `${received} · ${speed}${progress.resumedBytes > 0 ? ' · 已续传' : ''}`
+        ? isEn
+          ? 'Resuming download'
+          : '继续下载中'
+        : isEn
+          ? 'Connecting'
+          : '连接中'
+  return `${received} · ${speed}${progress.resumedBytes > 0 ? (isEn ? ' · Resumed' : ' · 已续传') : ''}`
 }

@@ -1,3 +1,4 @@
+import { getAppLocale, type AppLocale } from '../i18n/locale'
 import contract from '../scanner/scanFeedback.contract.json'
 import { withFeedbackTimeout } from '../scanner/feedbackRequest'
 import { sanitizeAssetDiagnostic, type AssetDiagnosticReport } from './diagnostics'
@@ -24,27 +25,46 @@ export class AssetFeedbackSubmissionError extends Error {
   }
 }
 
-export function assetFeedbackFailureMessage(error: unknown) {
+export function assetFeedbackFailureMessage(error: unknown, locale: AppLocale = getAppLocale()) {
+  const isEn = locale === 'en'
   const failure = error instanceof AssetFeedbackSubmissionError ? error : null
   switch (failure?.code) {
     case 'rate-limited':
       return failure.retryAfterSeconds
-        ? `反馈提交过于频繁，请至少等待 ${failure.retryAfterSeconds} 秒后重试。诊断仍保留在本机。`
-        : '反馈提交过于频繁，请稍后重试。诊断仍保留在本机。'
+        ? isEn
+          ? `Too many reports. Wait at least ${failure.retryAfterSeconds} seconds before retrying. The diagnostics are saved locally.`
+          : `反馈提交过于频繁，请至少等待 ${failure.retryAfterSeconds} 秒后重试。诊断仍保留在本机。`
+        : isEn
+          ? 'Too many reports. Try again later. The diagnostics are saved locally.'
+          : '反馈提交过于频繁，请稍后重试。诊断仍保留在本机。'
     case 'unavailable':
-      return '反馈服务暂不可用，请复制或下载诊断保留，稍后再试。'
+      return isEn
+        ? 'The feedback service is unavailable. Copy or download the diagnostics and try again later.'
+        : '反馈服务暂不可用，请复制或下载诊断保留，稍后再试。'
     case 'rejected':
-      return '本次诊断未通过接收检查，请复制或下载保留，并通过问题与反馈入口说明提交问题。'
+      return isEn
+        ? 'The service rejected the report. Save a copy and use Issues & Feedback to report the submission problem.'
+        : '本次诊断未通过接收检查，请复制或下载保留，并通过问题与反馈入口说明提交问题。'
     case 'conflict':
-      return '反馈编号与已接收内容冲突，请保留诊断并通过问题与反馈入口说明，避免反复提交。'
+      return isEn
+        ? 'This report ID belongs to a different submission. Save the diagnostics and contact Issues & Feedback.'
+        : '反馈编号与已接收内容冲突，请保留诊断并通过问题与反馈入口说明，避免反复提交。'
     case 'invalid-receipt':
-      return '未取得有效回执，暂未确认送达；请保留诊断并稍后重试。'
+      return isEn
+        ? 'The service returned an invalid receipt. Delivery is unconfirmed. Save the diagnostics and retry later.'
+        : '未取得有效回执，暂未确认送达；请保留诊断并稍后重试。'
     case 'network':
-      return '网络连接中断，暂未确认送达；请检查网络后重试，诊断仍保留在本机。'
+      return isEn
+        ? 'The network connection was interrupted. Delivery is unconfirmed. Check your connection and retry. The diagnostics are saved locally.'
+        : '网络连接中断，暂未确认送达；请检查网络后重试，诊断仍保留在本机。'
     case 'timeout':
-      return '等待反馈回执超时，暂未确认送达；可稍后重试或复制诊断保留。'
+      return isEn
+        ? 'The service did not return a receipt in time. You can retry later or copy the diagnostics.'
+        : '等待反馈回执超时，暂未确认送达；可稍后重试或复制诊断保留。'
     default:
-      return '暂时无法确认反馈接收，请复制或下载诊断保留，稍后重试。'
+      return isEn
+        ? 'Delivery could not be confirmed. Copy or download the diagnostics and retry later.'
+        : '暂时无法确认反馈接收，请复制或下载诊断保留，稍后重试。'
   }
 }
 

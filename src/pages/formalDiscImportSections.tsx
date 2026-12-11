@@ -1,6 +1,104 @@
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n'
+import { playerResultMessage } from './scannerAssistantStatePresentation'
 import type { Dispatch, KeyboardEvent, ReactNode, RefObject, SetStateAction } from 'react'
 import type { LoadedFormalImportCurrent } from './formalDiscImportCurrent'
+
+export function FormalImportUnavailable({
+  embedded,
+  current,
+  secondaryAction,
+}: {
+  embedded: boolean
+  current: { bindingError?: string } | null | undefined
+  secondaryAction?: ReactNode
+}) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
+  if (current === undefined)
+    return (
+      <div className={embedded ? 'scanner-inline-import' : 'page-stack'}>
+        <p role="status">{isEn ? 'Loading the local Soda account…' : '正在读取本机 Soda 账户…'}</p>
+      </div>
+    )
+  return (
+    <div className={embedded ? 'scanner-inline-import' : 'page-stack data-center-page'}>
+      {!embedded ? (
+        <header className="workflow-header">
+          <h1 id="formal-import-heading">{isEn ? 'Import Drive Discs' : '导入驱动盘'}</h1>
+        </header>
+      ) : null}
+      <p role="alert" className="danger-note">
+        {current
+          ? isEn
+            ? playerResultMessage(current.bindingError ?? '', locale)
+            : current.bindingError
+          : isEn
+            ? 'Create or select a local Soda account before reading or changing Drive Discs.'
+            : '请先创建或选择本机 Soda 账户；尚未读取或改动驱动盘资料。'}
+      </p>
+      {current &&
+        (embedded && secondaryAction ? (
+          secondaryAction
+        ) : (
+          <Link className="button button--primary" to="/system/scanner">
+            {isEn ? 'Return to Scan & Import' : '返回扫描页重新确认'}
+          </Link>
+        ))}
+    </div>
+  )
+}
+
+export function FormalImportStatus({
+  current,
+  embedded,
+  message,
+  error,
+}: {
+  current: LoadedFormalImportCurrent
+  embedded: boolean
+  message: string
+  error: boolean
+}) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
+  return (
+    <>
+      {!embedded ? (
+        <header className="workflow-header">
+          <h1 id="formal-import-heading">
+            {current.batch
+              ? isEn
+                ? 'Review scan results'
+                : '检查扫描结果'
+              : isEn
+                ? 'Import Drive Discs'
+                : '导入驱动盘'}
+          </h1>
+          <p>
+            {current.batch
+              ? isEn
+                ? `Account “${current.account.displayName}”. Review the scan result and account impact before continuing.`
+                : `账户“${current.account.displayName}” · 先确认识别结果与账户影响，再决定是否继续。`
+              : isEn
+                ? 'This import applies to Drive Discs in the selected local Soda account and updates inventory only after the checks pass.'
+                : '仅处理所选本机 Soda 账户的驱动盘；检查不通过时不会更新仓库。'}
+          </p>
+        </header>
+      ) : null}
+      {message && (
+        <p
+          className={error ? 'danger-note' : 'safe-note'}
+          role={error ? 'alert' : 'status'}
+          aria-live="polite"
+        >
+          {isEn ? playerResultMessage(message, locale) : message}
+        </p>
+      )}
+    </>
+  )
+}
+
 export function FormalImportFileDropzone({
   current,
   dropActive,
@@ -16,12 +114,20 @@ export function FormalImportFileDropzone({
   busy: boolean
   chooseFile: (file: File | undefined) => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   return (
     <section className="panel" aria-labelledby="formal-source-heading">
-      <h2 id="formal-source-heading">选择识别结果</h2>
+      <h2 id="formal-source-heading">{isEn ? 'Choose a scan result' : '选择识别结果'}</h2>
       <p>
-        目标账户：{current.account.displayName}。替换前仓库：
-        {current.binding.baselineDiscCount} 张。
+        {isEn ? (
+          `Target account: ${current.account.displayName}. Current Drive Discs: ${current.binding.baselineDiscCount}.`
+        ) : (
+          <>
+            目标账户：{current.account.displayName}。替换前仓库：{current.binding.baselineDiscCount}{' '}
+            张。
+          </>
+        )}
       </p>
       <div
         className={`file-dropzone${dropActive ? ' file-dropzone--active' : ''}`}
@@ -47,9 +153,19 @@ export function FormalImportFileDropzone({
           chooseFile(event.dataTransfer.files?.[0])
         }}
       >
-        <strong>{dropActive ? '松开以载入 JSON' : '拖拽 JSON 到这里，或点击选择文件'}</strong>
+        <strong>
+          {dropActive
+            ? isEn
+              ? 'Release to load the JSON file'
+              : '松开以载入 JSON'
+            : isEn
+              ? 'Drop a JSON file or choose a file'
+              : '拖拽 JSON 到这里，或点击选择文件'}
+        </strong>
         <span id="formal-dropzone-note" aria-live="polite">
-          选择画面扫描导出的结果文件（.json）；载入后仍需检查并确认更新。
+          {isEn
+            ? 'Choose the JSON file exported by Screen Scan. Review the result before confirming the import.'
+            : '选择画面扫描导出的结果文件（.json）；载入后仍需检查并确认更新。'}
         </span>
         <input
           ref={fileInputRef}
@@ -85,6 +201,8 @@ export function FormalImportHandoff({
   onRunPreflight: () => void
   onOpenConfirmation: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const runPreflight = onRunPreflight,
     openConfirmation = onOpenConfirmation
   if (!current.batch) return null
@@ -93,48 +211,78 @@ export function FormalImportHandoff({
       <header className="formal-import-handoff__summary">
         <div className="formal-import-handoff__title">
           <h2 id="formal-source-heading">
-            {readyForPreflight ? '识别结果已通过' : '识别结果仍需处理'}
+            {readyForPreflight
+              ? isEn
+                ? 'Scan results passed the checks'
+                : '识别结果已通过'
+              : isEn
+                ? 'Scan results need review'
+                : '识别结果仍需处理'}
           </h2>
           <p>
             {readyForPreflight
-              ? `${current.summary.ready} 张驱动盘均已可靠识别，没有待处理或无效记录。`
-              : '当前结果还不能更新仓库；未通过的记录不会被跳过。'}
+              ? isEn
+                ? `Verified Drive Discs: ${current.summary.ready}. No pending or invalid records.`
+                : `${current.summary.ready} 张驱动盘均已可靠识别，没有待处理或无效记录。`
+              : isEn
+                ? 'Resolve the flagged records before updating the inventory. The import requires all records to pass.'
+                : '当前结果还不能更新仓库；未通过的记录不会被跳过。'}
           </p>
         </div>
-        <dl className="formal-import-handoff__metrics" aria-label="识别结果总览">
+        <dl
+          className="formal-import-handoff__metrics"
+          aria-label={isEn ? 'Scan result overview' : '识别结果总览'}
+        >
           <div>
-            <dt>本次识别</dt>
+            <dt>{isEn ? 'Scanned' : '本次识别'}</dt>
             <dd>{current.items.length}</dd>
           </div>
           <div>
-            <dt>已可靠识别</dt>
+            <dt>{isEn ? 'Verified' : '已可靠识别'}</dt>
             <dd>{current.summary.ready}</dd>
           </div>
           <div>
-            <dt>待处理</dt>
+            <dt>{isEn ? 'Needs review' : '待处理'}</dt>
             <dd>{current.summary.needsReview}</dd>
           </div>
           <div>
-            <dt>无效</dt>
+            <dt>{isEn ? 'Invalid' : '无效'}</dt>
             <dd>{current.summary.invalid}</dd>
           </div>
         </dl>
-        <div className="formal-import-handoff__impact" aria-label="账户影响">
-          <span>检查通过后的导入范围</span>
+        <div
+          className="formal-import-handoff__impact"
+          aria-label={isEn ? 'Account impact' : '账户影响'}
+        >
+          <span>{isEn ? 'Scope of confirmed import' : '检查通过后的导入范围'}</span>
           <strong>{current.account.displayName}</strong>
-          <b>{current.items.length} 张 S 级驱动盘待导入</b>
-          <small>只替换已确认的 S 级记录；A/B 级和品质未确认记录保留</small>
+          <b>
+            {isEn
+              ? `S-Rank Drive Discs ready for review: ${current.items.length}`
+              : `${current.items.length} 张 S 级驱动盘待导入`}
+          </b>
+          <small>
+            {isEn
+              ? 'Confirmed S-Rank records will be replaced. Other ranks and unknown ranks will be kept.'
+              : '只替换已确认的 S 级记录；A/B 级和品质未确认记录保留'}
+          </small>
         </div>
       </header>
       <div className="formal-import-handoff__action">
         <div>
-          <strong>尚未更新账户</strong>
+          <strong>{isEn ? 'Account has not been updated' : '尚未更新账户'}</strong>
           <p>
             {readyForConfirmation
-              ? '检查已通过。下一步会先打开最终确认，不会自动导入。'
+              ? isEn
+                ? 'The checks passed. Review the final confirmation to choose whether to import.'
+                : '检查已通过。下一步会先打开最终确认，不会自动导入。'
               : readyForPreflight
-                ? `下一步只重新检查这 ${current.items.length} 张记录；通过后仍需你最终确认。`
-                : '请先返回扫描页修正结果；当前账户仍保持原样。'}
+                ? isEn
+                  ? `The next step checks these ${current.items.length} records again. Confirm the import once they pass.`
+                  : `下一步只重新检查这 ${current.items.length} 张记录；通过后仍需你最终确认。`
+                : isEn
+                  ? 'Return to the scanner to correct the result. Your account inventory is still unchanged.'
+                  : '请先返回扫描页修正结果；当前账户仍保持原样。'}
           </p>
         </div>
         {readyForPreflight && current.batch.reviewState.preflight !== 'complete' && (
@@ -144,7 +292,7 @@ export function FormalImportHandoff({
             disabled={busy}
             onClick={() => void runPreflight()}
           >
-            重新检查并继续
+            {isEn ? 'Check again and continue' : '重新检查并继续'}
           </button>
         )}
         {readyForConfirmation && (
@@ -155,7 +303,13 @@ export function FormalImportHandoff({
             disabled={busy}
             onClick={() => void openConfirmation()}
           >
-            {embedded ? '确认导入驱动盘' : '查看更新确认'}
+            {embedded
+              ? isEn
+                ? 'Confirm Drive Disc import'
+                : '确认导入驱动盘'
+              : isEn
+                ? 'Review import confirmation'
+                : '查看更新确认'}
           </button>
         )}
         {!readyForPreflight &&
@@ -163,7 +317,7 @@ export function FormalImportHandoff({
             secondaryAction
           ) : (
             <Link className="button button--primary" to="/system/scanner">
-              返回扫描页处理
+              {isEn ? 'Return to Scan & Import' : '返回扫描页处理'}
             </Link>
           ))}
       </div>
@@ -189,6 +343,8 @@ export function FormalImportConfirmationDialog({
   onConfirm: () => void
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const closeConfirmation = onClose,
     confirmImport = onConfirm,
     containDialogFocus = onKeyDown
@@ -203,20 +359,24 @@ export function FormalImportConfirmationDialog({
         aria-labelledby="replace-discs-heading"
         onKeyDown={containDialogFocus}
       >
-        <h2 id="replace-discs-heading">更新“{current.account.displayName}”的 S 级驱动盘？</h2>
+        <h2 id="replace-discs-heading">
+          {isEn
+            ? `Update S-Rank Drive Discs in “${current.account.displayName}”?`
+            : `更新“${current.account.displayName}”的 S 级驱动盘？`}
+        </h2>
         <p>
-          当前已记录驱动盘：{current.binding.baselineDiscCount} 张（含其他品质）；本次扫描：
-          {current.items.length} 条；去重后：
-          {new Set(current.items.map((item) => item.sourceIdentity)).size}；可导入：
-          {current.summary.ready}。
+          {isEn
+            ? `Current Drive Discs across all ranks: ${current.binding.baselineDiscCount}. Scanned: ${current.items.length}. Unique results: ${new Set(current.items.map((item) => item.sourceIdentity)).size}. Ready to import: ${current.summary.ready}.`
+            : `当前已记录驱动盘：${current.binding.baselineDiscCount} 张（含其他品质）；本次扫描：${current.items.length} 条；去重后：${new Set(current.items.map((item) => item.sourceIdentity)).size}；可导入：${current.summary.ready}。`}
         </p>
-        <p className="danger-note">
-          确认后只替换该账户已确认的 S 级驱动盘；匹配到的旧盘会保留本地标记与方案引用，A/B
-          级和品质未确认记录保留。可随时在账户与备份中恢复。
+        <p className={'danger-note'}>
+          {isEn
+            ? 'Confirming replaces confirmed S-Rank Drive Discs in this account. Matching discs retain local marks and plan references. A, B, and unknown ranks are kept. Restore the previous result in Account & Backups.'
+            : '确认后只替换该账户已确认的 S 级驱动盘；匹配到的旧盘会保留本地标记与方案引用，A/B 级和品质未确认记录保留。可随时在账户与备份中恢复。'}
         </p>
         {error ? (
           <p className="danger-note" role="alert">
-            {error}
+            {isEn ? playerResultMessage(error, locale) : error}
           </p>
         ) : null}
         <div className="management-actions">
@@ -227,15 +387,25 @@ export function FormalImportConfirmationDialog({
             disabled={busy}
             onClick={closeConfirmation}
           >
-            取消
+            {isEn ? 'Cancel' : '取消'}
           </button>
           <button
-            className="button button--danger"
+            className={'button button--danger'}
             type="button"
             disabled={busy}
             onClick={() => void confirmImport()}
           >
-            {busy ? '正在更新仓库…' : error ? '重新检查' : '确认更新仓库'}
+            {busy
+              ? isEn
+                ? 'Updating the inventory…'
+                : '正在更新仓库…'
+              : error
+                ? isEn
+                  ? 'Check again'
+                  : '重新检查'
+                : isEn
+                  ? 'Confirm inventory update'
+                  : '确认更新仓库'}
           </button>
         </div>
       </section>

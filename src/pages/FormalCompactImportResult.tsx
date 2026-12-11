@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useI18n } from '../i18n'
+import { playerResultMessage } from './scannerAssistantStatePresentation'
 
 export function FormalCompactImportResult({
   accountName,
@@ -25,53 +27,74 @@ export function FormalCompactImportResult({
   onImport: () => void
   onRetry: () => void
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   return (
-    <section
-      className="scanner-inline-import scanner-dialog-import"
-      aria-label="扫描结果与导入"
-      aria-busy={busy}
-    >
-      <div className="scanner-dialog-import__impact">
-        <div>
-          <span>目标账户</span>
-          <strong>{accountName}</strong>
-        </div>
-        <b>{count} 张 S 级驱动盘</b>
-      </div>
+    <>
       <p>
-        当前账户已记录 {baselineCount} 张驱动盘。本次结果包含 {count} 张 S
-        级驱动盘；检查通过并确认后，只替换该账户已确认的 S 级记录，A/B
-        级和品质未确认记录保留。匹配到的旧盘会保留本地标记和方案引用，其他账户与代理人资料不变。
+        {isEn
+          ? 'Import replaces confirmed S-Rank Drive Discs in this account. Other ranks and discs with an unknown rank are kept. Export a backup if you want to keep the previous inventory.'
+          : '导入会替换此账户已确认的 S 级驱动盘；A/B 级及品质未确认的记录会保留。需要保留原资料时，请先导出备份。'}
       </p>
-      {error ? (
-        <p className="danger-note" role="alert">
-          {message}
+      <section
+        className="scanner-inline-import scanner-dialog-import"
+        aria-label={isEn ? 'Scan result and import' : '扫描结果与导入'}
+        aria-busy={busy}
+      >
+        <div className="scanner-dialog-import__impact">
+          <div>
+            <span>{isEn ? 'Target account' : '目标账户'}</span>
+            <strong>{accountName}</strong>
+          </div>
+          <b>{isEn ? `S-Rank Drive Discs: ${count}` : `${count} 张 S 级驱动盘`}</b>
+        </div>
+        <p>
+          {isEn
+            ? `Existing Drive Discs: ${baselineCount}. This result contains ${count} S-Rank discs. Confirming import replaces the account's confirmed S-Rank records and keeps A, B, and unknown ranks. Matching discs retain local marks and loadout references. Other accounts and agent data stay as they are.`
+            : `当前账户已记录 ${baselineCount} 张驱动盘。本次结果包含 ${count} 张 S 级驱动盘；检查通过并确认后，只替换该账户已确认的 S 级记录，A/B 级和品质未确认记录保留。匹配到的旧盘会保留本地标记和方案引用，其他账户与代理人资料不变。`}
         </p>
-      ) : !complete ? (
-        <p className="danger-note" role="alert">
-          扫描结果不完整，无法导入，请重新扫描。
-        </p>
-      ) : !ready ? (
-        <p role="status">正在检查结果；尚未导入。</p>
-      ) : null}
-      <div className="scanner-dialog-import__actions">
-        <button
-          className="button button--primary"
-          type="button"
-          disabled={!ready || busy}
-          onClick={onImport}
-        >
-          {busy && ready ? '正在导入' : '导入'}
-        </button>
-        {error && !ready ? (
-          <button className="button button--quiet" type="button" disabled={busy} onClick={onRetry}>
-            重新检查
-          </button>
+        {error ? (
+          <p className="danger-note" role="alert">
+            {isEn ? playerResultMessage(message, locale) : message}
+          </p>
+        ) : !complete ? (
+          <p className="danger-note" role="alert">
+            {isEn
+              ? 'This result is incomplete. Run a new scan before importing.'
+              : '扫描结果不完整，无法导入，请重新扫描。'}
+          </p>
+        ) : !ready ? (
+          <p role="status">
+            {isEn ? 'Checking the result. No data has been imported.' : '正在检查结果；尚未导入。'}
+          </p>
         ) : null}
-        <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0, display: 'contents' }}>
-          {secondaryAction}
-        </fieldset>
-      </div>
-    </section>
+        <div className="scanner-dialog-import__actions">
+          <button
+            className="button button--primary"
+            type="button"
+            disabled={!ready || busy}
+            onClick={onImport}
+          >
+            {busy && ready ? (isEn ? 'Importing…' : '正在导入') : isEn ? 'Import' : '导入'}
+          </button>
+          {error && !ready ? (
+            <button
+              className="button button--quiet"
+              type="button"
+              disabled={busy}
+              onClick={onRetry}
+            >
+              {isEn ? 'Check again' : '重新检查'}
+            </button>
+          ) : null}
+          <fieldset
+            disabled={busy}
+            style={{ border: 0, margin: 0, padding: 0, display: 'contents' }}
+          >
+            {secondaryAction}
+          </fieldset>
+        </div>
+      </section>
+    </>
   )
 }

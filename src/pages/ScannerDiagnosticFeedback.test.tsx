@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import { registerScannerDiagnosticReceiptCases } from './ScannerDiagnosticFeedback.testCases'
 import { registerScannerDiagnosticGuidanceCases } from './ScannerDiagnosticFeedback.guidance.testCases'
 import { sanitizeScanDiagnostic } from '../scanner/diagnostics'
@@ -58,6 +59,7 @@ it('allows explicit feedback before a failure is recognized and keeps the entry 
   expect(fetcher).not.toHaveBeenCalled()
 })
 afterEach(() => {
+  resetAppLocaleForTest()
   localStorage.clear()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -81,6 +83,38 @@ it('keeps compact empty and recorded diagnostics in the same two-layer footer', 
   fireEvent.click(screen.getByText('查看诊断'))
   expect(screen.getByRole('button', { name: '反馈此问题' })).toBeVisible()
 })
+it('localizes native scan diagnostics and keeps the copied report independent of the site language', async () => {
+  setAppLocale('en', { persist: false })
+  const report = {
+    ...makeReport(),
+    evidence: {
+      diagnosticSource: 'terminal_details',
+      acceptGateReason: 'waiting_for_panel_change',
+    },
+  }
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  const fetcher = vi.fn()
+  vi.stubGlobal('fetch', fetcher)
+  try {
+    const { container } = render(<ScannerDiagnosticFeedback report={report} compact />)
+    expect(screen.getByRole('region', { name: 'Scanner Diagnostics' })).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Diagnostics'))
+    expect(container).toHaveTextContent('Stage: Screen capture')
+    expect(container).toHaveTextContent('The expected Drive Disc panel change was not confirmed')
+    expect(container).toHaveTextContent('Discs processed: 4')
+    expect(container).not.toHaveTextContent(/\p{Script=Han}/u)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+    await waitFor(() => expect(screen.getByText('Diagnostics copied.')).toBeVisible())
+    expect(JSON.parse(writeText.mock.calls[0]![0])).toEqual(report)
+    expect(fetcher).not.toHaveBeenCalled()
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
 it('shows only the product version and keeps internal versions out of the summary', () => {
   const report = makeReport()
   const view = render(

@@ -223,7 +223,10 @@ export function SponsorSupport() {
       >
         <div className="sponsor-support__heading">
           <strong>{t('sponsor.global.title')}</strong>
-          <span>{t('sponsor.global.subtitle')}</span>
+          <div className="sponsor-support__byline">
+            <span>{t('sponsor.global.subtitle')}</span>
+            <a href="/sponsor/thanks.html?lang=en">{t('sponsor.home.thanks')}</a>
+          </div>
         </div>
         <div className="sponsor-global__body">
           <ul className="sponsor-global__tiers" aria-label={t('sponsor.dialog.amountAria')}>
@@ -274,7 +277,10 @@ export function SponsorSupport() {
     >
       <div className="sponsor-support__heading">
         <strong>{t('sponsor.home.title')}</strong>
-        <span>{t('sponsor.home.subtitle')}</span>
+        <div className="sponsor-support__byline">
+          <span>{t('sponsor.home.subtitle')}</span>
+          <a href="/sponsor/thanks.html?lang=zh-CN">{t('sponsor.home.thanks')}</a>
+        </div>
       </div>
       <div className="sponsor-support__body">
         <div className="sponsor-support__amounts">

@@ -11,6 +11,8 @@ import { getRemielleEquipmentField } from '../gameDataPacks/gameData31RemielleEq
 import { l3TeamRecommendationSeeds } from '../gameDataPacks/l3TeamRecommendationSeedProjection'
 import { reviewedReleasedTeamDirections } from '../gameDataPacks/active/releasedTeamGuidance'
 import { reviewedTeamOperationDirections } from './reviewedTeamOperationDirections'
+import { localizedTeamGuideText } from './reviewedTeamGuideEnglish'
+import { getAppLocale } from '../i18n/locale'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
@@ -407,9 +409,10 @@ function graduationTeamDirections(
       .filter((row) => row.gameVersion === version)
       .map((row) => ({
         memberIds: row.memberIds,
-        conditions: row.workbenchCaution
+        conditions: (row.workbenchCaution
           ? [row.workbenchSummary, row.workbenchCaution]
-          : [row.workbenchSummary],
+          : [row.workbenchSummary]
+        ).map((text) => localizedTeamGuideText(text, getAppLocale())),
         replacesWorkbenchConditions: true,
       })),
   ]

@@ -1,3 +1,6 @@
+import type { AppLocale } from '../i18n/locale'
+import { localizedTeamGuideText } from './reviewedTeamGuideEnglish'
+
 const gameVersion = '3.4'
 
 export type ReviewedTeamOperationDirection = {
@@ -213,11 +216,24 @@ export function getReviewedTeamOperationDirection(
   memberIds: readonly string[],
   playId: string | null,
   version: string,
+  locale: AppLocale = 'zh-CN',
 ): ReviewedTeamOperationDirection | undefined {
   if (!playId || version !== gameVersion || memberIds.length !== 3) return undefined
   const sorted = [...memberIds].sort()
-  return reviewedTeamOperationDirections.find(
+  const direction = reviewedTeamOperationDirections.find(
     (entry) =>
       entry.playId === playId && entry.memberIds.every((id, index) => id === sorted[index]),
   )
+  if (!direction || locale !== 'en') return direction
+  return {
+    ...direction,
+    workbenchSummary: localizedTeamGuideText(direction.workbenchSummary, locale),
+    workbenchCaution:
+      direction.workbenchCaution && localizedTeamGuideText(direction.workbenchCaution, locale),
+    descriptions: direction.descriptions.map((text) => localizedTeamGuideText(text, locale)),
+    sources: direction.sources.map((source) => ({
+      ...source,
+      label: localizedTeamGuideText(source.label, locale),
+    })),
+  }
 }

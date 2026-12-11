@@ -55,38 +55,68 @@ function materialBudgetDescription(skill: SkillTarget, i18n: ReturnType<typeof u
   return t('dev.skills.budget.unavailable', { reason: t(`dev.skills.budget.${budget.reason}`) })
 }
 
-function playerSkillTargetDescription(skill: SkillTarget, progress: SkillProgress) {
+function playerSkillTargetDescription(
+  skill: SkillTarget,
+  progress: SkillProgress,
+  locale: ReturnType<typeof useI18n>['locale'],
+) {
+  const isEn = locale === 'en'
   const value = presentationSkillTargetValue(skill)
   if (value === '待确认')
-    return ['当前条件下推荐等级待确认', presentationSkillNextLevelDetail(skill)]
+    return [
+      isEn
+        ? 'The recommended level is unconfirmed for these conditions'
+        : '当前条件下推荐等级待确认',
+      presentationSkillNextLevelDetail(skill, locale),
+    ]
       .filter(Boolean)
-      .join('；')
+      .join(isEn ? '. ' : '；')
   if (progress === 'achieved') {
     return skill.targetType === 'minimum_reference'
-      ? `当前已达到参考下限 ${value} 级`
+      ? isEn
+        ? `Minimum reference reached at Lv. ${value}`
+        : `当前已达到参考下限 ${value} 级`
       : skill.targetType === 'soda_derived'
-        ? `已达到培养参考 ${value} 级`
-        : `当前已达到推荐目标 ${value} 级`
+        ? isEn
+          ? `Build reference reached at Lv. ${value}`
+          : `已达到培养参考 ${value} 级`
+        : isEn
+          ? `Recommended target reached at Lv. ${value}`
+          : `当前已达到推荐目标 ${value} 级`
   }
-  if (progress === 'at-cap') return '已达到当前技能上限'
-  if (progress === 'no-upgrade-unknown') return '当前无法继续升级，请检查角色等级和技能记录'
+  if (progress === 'at-cap') return isEn ? 'Current skill cap reached' : '已达到当前技能上限'
+  if (progress === 'no-upgrade-unknown')
+    return isEn
+      ? 'Check the Agent and skill levels before upgrading further'
+      : '当前无法继续升级，请检查角色等级和技能记录'
   const target =
     skill.targetType === 'minimum_reference'
-      ? `参考等级 ${value} 级`
+      ? isEn
+        ? `Reference level: ${value}`
+        : `参考等级 ${value} 级`
       : skill.targetType === 'soda_derived'
-        ? `培养参考 ${value} 级`
-        : `建议练到 ${value} 级`
+        ? isEn
+          ? `Build reference: Lv. ${value}`
+          : `培养参考 ${value} 级`
+        : isEn
+          ? `Recommended target: Lv. ${value}`
+          : `建议练到 ${value} 级`
   const base = skill.baseTargetLevel ?? skill.sodaDerived?.baseTargetLevel
   const bonus = base != null && skill.targetLevel != null ? skill.targetLevel - base : 0
-  const basis = bonus > 0 ? `基础投入 ${base} 级，已计入影画赠级 ${bonus} 级` : null
+  const basis =
+    bonus > 0
+      ? isEn
+        ? `Base investment: Lv. ${base}. Includes ${bonus} levels from Mindscape Cinema`
+        : `基础投入 ${base} 级，已计入影画赠级 ${bonus} 级`
+      : null
   return [
-    presentationSkillPriorityLead(skill),
+    isEn && skill.priority ? 'Upgrade priority' : presentationSkillPriorityLead(skill),
     target,
     basis,
-    presentationSkillNextLevelDetail(skill),
+    presentationSkillNextLevelDetail(skill, locale),
   ]
     .filter(Boolean)
-    .join('；')
+    .join(isEn ? '. ' : '；')
 }
 
 export function SkillRecommendationTargets({
@@ -186,7 +216,7 @@ export function SkillRecommendationTargets({
               <div key={skill.label}>
                 <dt>{skillDisplayLabel(skill)}</dt>
                 <dd>
-                  {playerSkillTargetDescription(skill, skillProgress(skill))}
+                  {playerSkillTargetDescription(skill, skillProgress(skill), locale)}
                   {skill.materialBudget && skill.materialBudget.status !== 'achieved' && (
                     <div>{materialBudgetDescription(skill, i18n)}</div>
                   )}
@@ -201,10 +231,10 @@ export function SkillRecommendationTargets({
           <span
             className={presentationSkillIsHighInvestment(skill, mindscape) ? 'priority' : undefined}
             key={skill.label}
-            title={playerSkillTargetDescription(skill, skillProgress(skill))}
+            title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}
           >
             <small>{skillDisplayLabel(skill)}</small>
-            <b title={playerSkillTargetDescription(skill, skillProgress(skill))}>
+            <b title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}>
               {skillTargetValue(skill)}
             </b>
           </span>

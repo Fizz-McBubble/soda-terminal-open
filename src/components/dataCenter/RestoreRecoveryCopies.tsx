@@ -21,32 +21,42 @@ import { database } from '../../db/databaseCore'
 import { downloadJson } from './dataCenterTypes'
 import './restore-recovery.css'
 
-const damageReasonLabels: Record<RestoreRecoveryDamageReason, string> = {
-  record_invalid: '记录结构无法识别',
-  key_mismatch: '记录身份与存储键不一致',
-  scope_invalid: '副本范围缺失',
-  created_at_invalid: '创建时间无效',
-  backup_missing: '原始备份内容缺失',
-  backup_hash_mismatch: '原始备份内容校验失败',
-  record_not_json_safe: '备份文件无法完整保留这条记录',
+function damageReasonLabel(reason: RestoreRecoveryDamageReason, isEn: boolean) {
+  return {
+    record_invalid: isEn ? 'Unrecognized record structure' : '记录结构无法识别',
+    key_mismatch: isEn
+      ? 'Record identity does not match its storage key'
+      : '记录身份与存储键不一致',
+    scope_invalid: isEn ? 'Missing backup scope' : '副本范围缺失',
+    created_at_invalid: isEn ? 'Invalid creation date' : '创建时间无效',
+    backup_missing: isEn ? 'Original backup data is missing' : '原始备份内容缺失',
+    backup_hash_mismatch: isEn
+      ? 'Original backup data failed verification'
+      : '原始备份内容校验失败',
+    record_not_json_safe: isEn
+      ? 'The backup file cannot preserve the complete record'
+      : '备份文件无法完整保留这条记录',
+  }[reason]
 }
 
-const safetyIssueLabels: Record<RestoreRecoverySafetyIssue, string> = {
-  undefined_value: '未完整记录的内容',
-  non_finite_number: '无效数值',
-  negative_zero: '不受支持的数字格式',
-  bigint: '超出备份支持范围的数字',
-  unsupported_value: '不支持的值类型',
-  cycle: '循环引用',
-  sparse_array: '存在空缺的列表',
-  map: '不受支持的关联表格式',
-  set: '不受支持的集合格式',
-  blob: '无法直接保存的文件内容',
-  array_buffer: '无法直接保存的二进制内容',
-  typed_array: '不受支持的数字列表格式',
-  date: '未转换的日期',
-  regexp: '不受支持的匹配规则',
-  non_plain_object: '非普通对象',
+function safetyIssueLabel(issue: RestoreRecoverySafetyIssue, isEn: boolean) {
+  return {
+    undefined_value: isEn ? 'an undefined value' : '未完整记录的内容',
+    non_finite_number: isEn ? 'a non-finite number' : '无效数值',
+    negative_zero: isEn ? 'negative zero' : '不受支持的数字格式',
+    bigint: isEn ? 'an integer outside the supported range' : '超出备份支持范围的数字',
+    unsupported_value: isEn ? 'an unsupported value type' : '不支持的值类型',
+    cycle: isEn ? 'a circular reference' : '循环引用',
+    sparse_array: isEn ? 'a sparse array' : '存在空缺的列表',
+    map: isEn ? 'an unsupported map' : '不受支持的关联表格式',
+    set: isEn ? 'an unsupported set' : '不受支持的集合格式',
+    blob: isEn ? 'file data' : '无法直接保存的文件内容',
+    array_buffer: isEn ? 'binary data' : '无法直接保存的二进制内容',
+    typed_array: isEn ? 'an unsupported typed array' : '不受支持的数字列表格式',
+    date: isEn ? 'an unconverted date' : '未转换的日期',
+    regexp: isEn ? 'a regular expression' : '不受支持的匹配规则',
+    non_plain_object: isEn ? 'a non-plain object' : '非普通对象',
+  }[issue]
 }
 
 type RecoveryCopy = {
@@ -57,7 +67,8 @@ type RecoveryCopy = {
   backup: unknown
   kind: 'restore-valid' | 'restore-damaged' | 'quick-read'
   exportable: boolean
-  issue?: string
+  damageReason?: RestoreRecoveryDamageReason
+  safetyIssue?: RestoreRecoverySafetyIssue | null
 }
 
 function recoveryFilenameSuffix(key: string) {
@@ -65,7 +76,18 @@ function recoveryFilenameSuffix(key: string) {
 }
 
 export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const isEn = locale === 'en'
+  function displayScope(copy: RecoveryCopy) {
+    if (copy.kind === 'quick-read') return isEn ? 'Quick Read for this account' : '当前账户资产快读'
+    if (!copy.scope)
+      return isEn ? 'Pre-restore backup (scope unavailable)' : '范围无法读取的恢复前备份'
+    if (isEn && copy.scope === '全部账户保险库') return 'All-account vault'
+    if (isEn && copy.scope === '旧版单账号资料') return 'Legacy single-account data'
+    if (isEn && copy.scope.startsWith('账户“') && copy.scope.endsWith('”'))
+      return `Account “${copy.scope.slice(3, -1)}”`
+    return copy.scope
+  }
   const [message, setMessage] = useState('')
   const [downloaded, setDownloaded] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -97,14 +119,13 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             : {
                 key: entry.key,
                 date: entry.createdAt,
-                scope: entry.scope ?? '范围无法读取的恢复前备份',
+                scope: entry.scope ?? '',
                 hash: entry.recordHash,
                 backup: entry.rawValue,
                 kind: 'restore-damaged',
                 exportable: entry.exportable,
-                issue: entry.safetyIssue
-                  ? `检测到 ${safetyIssueLabels[entry.safetyIssue]}；该记录不能以 JSON 无损导出或保持原记录类型。`
-                  : damageReasonLabels[entry.reason],
+                damageReason: entry.reason,
+                safetyIssue: entry.safetyIssue,
               },
       )
       const quickReads: RecoveryCopy[] = accountId
@@ -113,7 +134,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             .map((row) => ({
               key: row.key,
               date: row.updatedAt,
-              scope: '当前账户资产快读',
+              scope: '',
               hash: contentHash(row.value),
               backup: row.value,
               kind: 'quick-read' as const,
@@ -161,12 +182,18 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     setBusy(true)
     try {
       if (!copy.exportable || copy.hash === null)
-        throw new Error('该记录无法以 JSON 无损导出，不会标记为已下载或允许移除。')
+        throw new Error(
+          isEn
+            ? 'A JSON export would lose data. This record cannot be marked as downloaded or removed.'
+            : '该记录无法以 JSON 无损导出，不会标记为已下载或允许移除。',
+        )
       if (copy.kind === 'quick-read' && accountId) {
         const backup = await createAccountBackup(accountId)
         const saved = backup.data.preferences.find((row) => row.key === copy.key)
         if (!saved || contentHash(saved.value) !== copy.hash)
-          throw new Error('恢复副本已变化，请重新下载。')
+          throw new Error(
+            isEn ? 'The recovery copy changed. Download it again.' : '恢复副本已变化，请重新下载。',
+          )
         downloadJson(backup, getAccountBackupFilename(accountId))
       } else
         downloadJson(
@@ -179,11 +206,20 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       setDownloaded((current) => ({ ...current, [copy.key]: downloadedHash }))
       setMessage(
         copy.kind === 'restore-damaged'
-          ? '已开始下载损坏记录的原始内容，请确认文件已妥善保管。'
-          : '已开始下载，请保管好文件。',
+          ? isEn
+            ? 'The original damaged record is downloading. Keep the file somewhere safe.'
+            : '已开始下载损坏记录的原始内容，请确认文件已妥善保管。'
+          : isEn
+            ? 'Download started. Keep the file somewhere safe.'
+            : '已开始下载，请保管好文件。',
       )
     } catch (error) {
-      setMessage(playerErrorMessage(error, '恢复副本操作失败。'))
+      setMessage(
+        playerErrorMessage(
+          error,
+          isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
+        ),
+      )
     } finally {
       setBusy(false)
     }
@@ -195,9 +231,18 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     try {
       const backup = await createQuickReadBeforeBackup(accountId, copy.key, copy.hash)
       downloadJson(backup, getAccountBackupFilename(backup.account.id))
-      setMessage('已开始下载导入前的驱动盘和养成。可在账户与备份中独立恢复这份文件。')
+      setMessage(
+        isEn
+          ? 'Downloading your pre-import Drive Discs and Agent progress. You can restore this file separately in Account & Backup.'
+          : '已开始下载导入前的驱动盘和养成。可在账户与备份中独立恢复这份文件。',
+      )
     } catch (error) {
-      setMessage(playerErrorMessage(error, '导入前资产导出失败。'))
+      setMessage(
+        playerErrorMessage(
+          error,
+          isEn ? 'The pre-import assets could not be exported.' : '导入前资产导出失败。',
+        ),
+      )
     } finally {
       setBusy(false)
     }
@@ -206,13 +251,26 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
   function requestRemoval(copy: (typeof copies)[number]) {
     try {
       if (!copy.exportable || copy.hash === null)
-        throw new Error('该记录无法以 JSON 无损导出，不能确认保管或移除。')
+        throw new Error(
+          isEn
+            ? 'A JSON export would lose data. The record must stay on this device.'
+            : '该记录无法以 JSON 无损导出，不能确认保管或移除。',
+        )
       if (downloaded[copy.key] !== copy.hash)
-        throw new Error('请先下载此副本并确认文件已妥善保管。')
+        throw new Error(
+          isEn
+            ? 'Download this copy and check that the file is safe first.'
+            : '请先下载此副本并确认文件已妥善保管。',
+        )
       setConfirmTarget(copy)
       setConfirmationError('')
     } catch (error) {
-      setMessage(playerErrorMessage(error, '恢复副本操作失败。'))
+      setMessage(
+        playerErrorMessage(
+          error,
+          isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
+        ),
+      )
     }
   }
 
@@ -240,13 +298,27 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
         await removeSavedRestoreRecovery(copy.key, copy.hash!, 'downloaded_and_keep_external_copy')
       setMessage(
         copy.kind === 'restore-damaged'
-          ? '已移除这条损坏记录，账户资料、活动账户与其他副本未改动。'
-          : '已移除本机副本，账户资料未改动。',
+          ? isEn
+            ? 'The damaged record was removed. Your account data, active account and other copies are unchanged.'
+            : '已移除这条损坏记录，账户资料、活动账户与其他副本未改动。'
+          : isEn
+            ? 'Local copy removed. Your account data is unchanged.'
+            : '已移除本机副本，账户资料未改动。',
       )
       cancelRemoval()
     } catch (error) {
-      setConfirmationError(playerErrorMessage(error, '恢复副本操作失败。'))
-      setMessage(playerErrorMessage(error, '恢复副本操作失败。'))
+      setConfirmationError(
+        playerErrorMessage(
+          error,
+          isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
+        ),
+      )
+      setMessage(
+        playerErrorMessage(
+          error,
+          isEn ? 'The recovery copy operation failed.' : '恢复副本操作失败。',
+        ),
+      )
     } finally {
       removalPending.current = false
       setBusy(false)
@@ -312,15 +384,24 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
           >
             <p>
               {copy.kind === 'restore-damaged' && t('recovery.damagedPrefix')}
-              {copy.scope} ·{' '}
-              {copy.date ? new Date(copy.date).toLocaleString() : t('recovery.unknownDate')}
+              {displayScope(copy)} ·{' '}
+              {copy.date ? new Date(copy.date).toLocaleString(locale) : t('recovery.unknownDate')}
             </p>
-            {copy.issue && (
+            {copy.damageReason && (
               <p>
-                {copy.issue}；
+                {copy.safetyIssue
+                  ? isEn
+                    ? `This record contains ${safetyIssueLabel(copy.safetyIssue, true)}. JSON cannot preserve its original data.`
+                    : `检测到 ${safetyIssueLabel(copy.safetyIssue, false)}；该记录不能以 JSON 无损导出或保持原记录类型。`
+                  : damageReasonLabel(copy.damageReason, isEn)}
+                {isEn ? ' ' : '；'}
                 {copy.exportable
-                  ? '可下载原始内容留档，不能用于恢复。'
-                  : '为保护原记录，不提供有损下载完成标记或移除。'}
+                  ? isEn
+                    ? 'The original content can be downloaded for reference. It cannot be restored.'
+                    : '可下载原始内容留档，不能用于恢复。'
+                  : isEn
+                    ? 'This record must stay on the device because exporting it would lose data.'
+                    : '为保护原记录，不提供有损下载完成标记或移除。'}
               </p>
             )}
             <button
@@ -379,8 +460,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
           <header>
             <h2 id={confirmTitleId}>
               {confirmTarget.kind === 'restore-damaged'
-                ? t('recovery.confirmDamagedTitle', { scope: confirmTarget.scope })
-                : t('recovery.confirmCopyTitle', { scope: confirmTarget.scope })}
+                ? t('recovery.confirmDamagedTitle', { scope: displayScope(confirmTarget) })
+                : t('recovery.confirmCopyTitle', { scope: displayScope(confirmTarget) })}
             </h2>
             <button
               type="button"
@@ -396,7 +477,7 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
               ? t('recovery.confirmDamagedDesc')
               : t('recovery.confirmCopyDesc', {
                   date: confirmTarget.date
-                    ? new Date(confirmTarget.date).toLocaleString()
+                    ? new Date(confirmTarget.date).toLocaleString(locale)
                     : t('common.unknown'),
                 })}
           </p>

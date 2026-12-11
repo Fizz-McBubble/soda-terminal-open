@@ -1,3 +1,4 @@
+import { useAppLocale } from '../i18n/translate'
 import { useAssetQuickReadPolling } from './useAssetQuickReadPolling'
 import { downloadAssetQuickReadSnapshot } from './assetQuickReadSnapshotDownload'
 import {
@@ -67,6 +68,8 @@ function AccountBoundQuickRead({
   riskNoticeHref,
   workbench,
 }: Props) {
+  const locale = useAppLocale()
+  const isEn = locale === 'en'
   const [client] = useState<Bridge>(() => suppliedClient ?? new AssetQuickReadBridgeClient())
   const [connected, setConnected] = useState(false)
   const [toolVersion, setToolVersion] = useState<string | undefined>()
@@ -173,18 +176,24 @@ function AccountBoundQuickRead({
         setRecoveryNotice(
           saved
             ? (saved.unavailableReason ??
-                `已保存 ${new Date(saved.createdAt).toLocaleString('zh-CN')} 的资产快读导入恢复副本。`)
+                (isEn
+                  ? `Quick Read recovery copy saved on ${new Date(saved.createdAt).toLocaleString(locale)}.`
+                  : `已保存 ${new Date(saved.createdAt).toLocaleString(locale)} 的资产快读导入恢复副本。`))
             : '',
         )
       })
       .catch(() => {
         if (!cancelled)
-          setRecoveryNotice('暂时无法读取资产快读恢复副本，请重新进入本页再试；账户未修改。')
+          setRecoveryNotice(
+            isEn
+              ? 'The recovery copy could not be read. Reopen this page to retry. Your account is unchanged.'
+              : '暂时无法读取资产快读恢复副本，请重新进入本页再试；账户未修改。',
+          )
       })
     return () => {
       cancelled = true
     }
-  }, [targetAccountId, accountReady, recoveryBusy, state, recoveryKey])
+  }, [targetAccountId, accountReady, recoveryBusy, state, recoveryKey, locale, isEn])
   async function inspect(
     raw: unknown,
     sha256: string,
@@ -214,7 +223,10 @@ function AccountBoundQuickRead({
         issue = message(failure)
         issueFailure = failure
       }
-    } else if (!targetAccountId) issue = '请先在页面顶部选择目标账户，再检查这份文件。'
+    } else if (!targetAccountId)
+      issue = isEn
+        ? 'Select a target account at the top of the page before reviewing this file.'
+        : '请先在页面顶部选择目标账户，再检查这份文件。'
     if (generation.current !== scope) return
     if (issue || !candidate.importable)
       recordFailure(
@@ -238,11 +250,19 @@ function AccountBoundQuickRead({
         const saved = await savePendingAssetResult(targetAccountId, raw, sha256)
         if (generation.current === scope)
           setPendingSaveNotice(
-            saved ? '' : '结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。',
+            saved
+              ? ''
+              : isEn
+                ? 'The result could not be saved locally. Export it before refreshing or you may need to run another read.'
+                : '结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。',
           )
       } catch {
         if (generation.current === scope)
-          setPendingSaveNotice('结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。')
+          setPendingSaveNotice(
+            isEn
+              ? 'The result could not be saved locally. Export it before refreshing or you may need to run another read.'
+              : '结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。',
+          )
       }
     }
   }
@@ -283,7 +303,12 @@ function AccountBoundQuickRead({
   }
   async function performStart() {
     if (pendingBlocksReplacement) return
-    if (!targetAccountId || !directory.trim()) throw new Error('请先选择账户并填写游戏安装目录。')
+    if (!targetAccountId || !directory.trim())
+      throw new Error(
+        isEn
+          ? 'Select an account and enter the game installation directory.'
+          : '请先选择账户并填写游戏安装目录。',
+      )
     const scope = ++generation.current
     onTaskStart?.()
     setError('')
@@ -302,7 +327,11 @@ function AccountBoundQuickRead({
         return
       }
       if (started.targetAccountId !== targetAccountId)
-        throw new Error('工具未绑定到所选账户，未开始本次读取。')
+        throw new Error(
+          isEn
+            ? 'The tool is not connected to the selected account. The read did not start.'
+            : '工具未绑定到所选账户，未开始本次读取。',
+        )
       ownedJob.current = started
       setJob(started)
       setState(started.state)
@@ -317,7 +346,9 @@ function AccountBoundQuickRead({
           setError(
             assetCompatibilityMessage(started.code) ??
               assetFailureGuidance(started.code, started.diagnostics)?.problem ??
-              '资产快读未完成本次读取，请核对准备状态后再试。',
+              (isEn
+                ? 'Quick Read could not finish this read. Check the tool status and retry.'
+                : '资产快读未完成本次读取，请核对准备状态后再试。'),
           )
       }
     } catch (failure) {
@@ -356,7 +387,8 @@ function AccountBoundQuickRead({
     const verifyingOriginal = canVerifyOriginal
     setPendingSaveNotice('')
     try {
-      if (!targetAccountId || !accountReady) throw new Error('请先选择当前接收账户。')
+      if (!targetAccountId || !accountReady)
+        throw new Error(isEn ? 'Select the target account first.' : '请先选择当前接收账户。')
       const result = await inspectAssetQuickReadFile(
         file,
         targetAccountId,
@@ -387,7 +419,11 @@ function AccountBoundQuickRead({
       if (scope === generation.current) {
         recordFailure('result', failure, null, 'inspect_file')
         const fileError =
-          failure instanceof SyntaxError ? '文件不是有效的 JSON，未读取。' : message(failure)
+          failure instanceof SyntaxError
+            ? isEn
+              ? 'This file is not valid JSON and could not be read.'
+              : '文件不是有效的 JSON，未读取。'
+            : message(failure)
         if (verifyingOriginal) setPendingSaveNotice(fileError)
         else {
           setError(fileError)
@@ -409,9 +445,15 @@ function AccountBoundQuickRead({
       if (scope !== generation.current) return
       setRecoveryKey(receipt.recoveryKey)
       setRecoveryAvailable(true)
-      setRecoveryNotice('本次导入前的恢复副本已保存在本机，重新进入本页仍可查看。')
+      setRecoveryNotice(
+        isEn
+          ? 'The pre-import recovery copy is saved on this device. You can reopen this page to view it.'
+          : '本次导入前的恢复副本已保存在本机，重新进入本页仍可查看。',
+      )
       setCompletion(
-        `已处理 ${receipt.observedAgents} 位代理人和 ${receipt.observedDiscs} 张驱动盘。账户盘库共 ${receipt.totalDiscs} 张；本次导入前的恢复副本已保存在本机。`,
+        isEn
+          ? `Processed ${receipt.observedAgents} Agents and ${receipt.observedDiscs} Drive Discs. Your account now has ${receipt.totalDiscs} discs. The pre-import recovery copy is saved locally.`
+          : `已处理 ${receipt.observedAgents} 位代理人和 ${receipt.observedDiscs} 张驱动盘。账户盘库共 ${receipt.totalDiscs} 张；本次导入前的恢复副本已保存在本机。`,
       )
       setState('completed')
       void clearPendingAssetResult(targetAccountId, review.candidate.snapshotSha256).catch(
@@ -446,10 +488,18 @@ function AccountBoundQuickRead({
     try {
       await restoreAssetQuickReadImport(targetAccountId, recoveryKey, 'restore_asset_quick_read')
       if (scope !== generation.current) return
-      setCompletion('已恢复到本次导入前，恢复副本继续保留。')
+      setCompletion(
+        isEn
+          ? 'Your pre-import data was restored. The recovery copy is still available.'
+          : '已恢复到本次导入前，恢复副本继续保留。',
+      )
       setRecoveryKey('')
       setRecoveryAvailable(false)
-      setRecoveryNotice('已恢复到这次资产快读导入前，恢复副本继续保留。')
+      setRecoveryNotice(
+        isEn
+          ? 'Your data from before the Quick Read import was restored. The recovery copy is still available.'
+          : '已恢复到这次资产快读导入前，恢复副本继续保留。',
+      )
       setRestoreArmed(false)
       onImported?.()
     } catch (failure) {
@@ -558,7 +608,7 @@ function AccountBoundQuickRead({
       hidden
       type="file"
       accept=".json,application/json"
-      aria-label="选择资产快读候选文件"
+      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读候选文件'}
       onChange={(event) => {
         const file = event.target.files?.[0]
         event.target.value = ''
@@ -593,26 +643,40 @@ function AccountBoundQuickRead({
       )}
       {state === 'error' && active(job) && (
         <div className="asset-quick-read__recovery">
-          <p>连接失败时工具可能仍在等待；先尝试停止本次资产快读，再重新连接。</p>
+          <p>
+            {isEn
+              ? 'The tool may still be waiting after a connection failure. Stop this read before reconnecting.'
+              : '连接失败时工具可能仍在等待；先尝试停止本次资产快读，再重新连接。'}
+          </p>
           <button
             type="button"
             className="button button--quiet"
             onClick={() => void stop().catch(() => undefined)}
           >
-            尝试停止本次资产快读
+            {isEn ? 'Try to stop this read' : '尝试停止本次资产快读'}
           </button>
         </div>
       )}
       {targetAccountId && !accountReady && !active(job) && (
         <div className="asset-quick-read__recovery">
-          <p>先将“{targetAccountName}”设为当前接收账户，再开始资产快读或确认结果。</p>
+          <p>
+            {isEn
+              ? `Set “${targetAccountName}” as the target account before reading or confirming the result.`
+              : `先将“${targetAccountName}”设为当前接收账户，再开始资产快读或确认结果。`}
+          </p>
           <button
             type="button"
             className="button button--quiet"
             disabled={blocked || busy}
             onClick={() => void selectTarget()}
           >
-            {selecting ? '切换中…' : '使用所选接收账户'}
+            {selecting
+              ? isEn
+                ? 'Switching…'
+                : '切换中…'
+              : isEn
+                ? 'Use selected account'
+                : '使用所选接收账户'}
           </button>
         </div>
       )}
@@ -642,6 +706,7 @@ function AccountBoundQuickRead({
         onRestore={restore}
       />
     ) : null
+  const preview = useMemo(() => (review ? previewOf(review, locale) : undefined), [review, locale])
   const entry = (
     <AssetQuickReadEntry
       targetRequired
@@ -693,7 +758,7 @@ function AccountBoundQuickRead({
       onStop={stop}
       onInspectFile={() => fileInput.current?.click()}
       onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
-      preview={review ? previewOf(review) : undefined}
+      preview={preview}
       canImport={accountReady && Boolean(review?.plan?.importable)}
       onImport={importResult}
       onDiscard={discardResult}
@@ -706,13 +771,21 @@ function AccountBoundQuickRead({
       }
       remainingSeconds={job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined}
       resultSaveNotice={pendingSaveNotice}
-      transactionNotice="导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。"
+      transactionNotice={
+        isEn
+          ? 'Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards.'
+          : '导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。'
+      }
       errorMessage={
         (workbench ? assetQuickReadConnectionStatus(error, diagnostic) : error) ||
         (connected && !targetAccountId
-          ? '请先在页面顶部选择目标账户。'
+          ? isEn
+            ? 'Select a target account at the top of the page.'
+            : '请先在页面顶部选择目标账户。'
           : connected && !directory.trim() && state === 'idle'
-            ? '请填写游戏安装目录后准备资产快读。'
+            ? isEn
+              ? 'Enter the game installation directory to prepare Quick Read.'
+              : '请填写游戏安装目录后准备资产快读。'
             : '')
       }
       completionMessage={completion}
@@ -735,7 +808,11 @@ function AccountBoundQuickRead({
                 await inspect(snapshot, saved.snapshotSha256, scope, 'start', false)
               }).catch(() => {
                 if (scope === generation.current)
-                  setError('上次结果暂时无法检查，原记录保留，请重试。')
+                  setError(
+                    isEn
+                      ? 'The previous result could not be checked. It is still saved. Please retry.'
+                      : '上次结果暂时无法检查，原记录保留，请重试。',
+                  )
               })
             }}
           />
@@ -753,7 +830,11 @@ function AccountBoundQuickRead({
                     <>
                       {parts.task ??
                         (operation === 'file' ? (
-                          <p role="status">正在检查本机资产快读文件，账户尚未修改。</p>
+                          <p role="status">
+                            {isEn
+                              ? 'Checking the local Quick Read file. Your account is unchanged.'
+                              : '正在检查本机资产快读文件，账户尚未修改。'}
+                          </p>
                         ) : null)}
                     </>
                   ) : null,

@@ -1,4 +1,6 @@
+import type { AppLocale } from '../i18n'
 import type { ScanDiagnosticReport } from '../scanner/diagnostics'
+import { englishScannerDiagnosticGuidance } from './scannerDiagnosticEnglishCopy'
 
 type Guidance = { problem: string; nextAction: string }
 const guidance: Record<string, Guidance> = {
@@ -226,7 +228,11 @@ const preflightGuidance: Record<string, Guidance> = {
       '检查游戏是否为简体中文，并在驱动仓库完整列表加载完成后重试；仍失败时请反馈此问题。',
   },
 }
-export function scannerDiagnosticGuidance(report: ScanDiagnosticReport): Guidance {
+export function scannerDiagnosticGuidance(
+  report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
+  locale: AppLocale = 'zh-CN',
+): Guidance {
+  if (locale === 'en') return englishScannerDiagnosticGuidance(report)
   if (report.code === 'visual_preflight_failed') {
     const state = report.evidence.preflightState
     if (typeof state === 'string' && preflightGuidance[state]) {

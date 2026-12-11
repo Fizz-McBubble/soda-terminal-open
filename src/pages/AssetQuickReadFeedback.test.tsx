@@ -1,3 +1,4 @@
+import { resetAppLocaleForTest, setAppLocale } from '../i18n/locale'
 import { act, fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
@@ -14,6 +15,7 @@ import { saveAssetDiagnostic } from '../assetQuickRead/feedback'
 beforeEach(() => localStorage.clear())
 afterEach(() => {
   cleanup()
+  resetAppLocaleForTest()
   vi.unstubAllGlobals()
 })
 it.each([
@@ -313,3 +315,40 @@ it.each([
     expect(fetcher).toHaveBeenCalledOnce()
   },
 )
+
+it('localizes a saved native failure and retry feedback while preserving the diagnostic contract', async () => {
+  const report = assetFailureDiagnostic(
+    'connection',
+    new AssetQuickReadUnavailableError('private local address', {
+      diagnostic: {
+        connectionStage: 'protocol_launch',
+        protocolLaunchAttempted: true,
+        healthProbeAttempts: 12,
+      },
+    }),
+    null,
+    undefined,
+    undefined,
+    'connect',
+    'connecting',
+  )
+  const original = JSON.stringify(report)
+  setAppLocale('en', { persist: false })
+  const fetcher = vi
+    .fn()
+    .mockResolvedValue(new Response(null, { status: 429, headers: { 'Retry-After': '15' } }))
+  vi.stubGlobal('fetch', fetcher)
+  render(<AssetQuickReadFeedback report={report} previous />)
+  fireEvent.click(screen.getByText('Diagnostics'))
+  expect(document.body).toHaveTextContent('The connection to Quick Read timed out.')
+  expect(document.body).toHaveTextContent('Failed stage: Local service launch')
+  expect(document.body).toHaveTextContent('Health checks: 12')
+  expect(document.body.textContent).not.toMatch(/\p{Script=Han}/u)
+  expect(fetcher).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
+  await waitFor(() => expect(document.body).toHaveTextContent('Wait at least 15 seconds'))
+  expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual(JSON.parse(original))
+  expect(document.body).not.toHaveTextContent('private local address')
+  act(() => setAppLocale('zh-CN', { persist: false }))
+  expect(document.body).toHaveTextContent('请至少等待 15 秒')
+})

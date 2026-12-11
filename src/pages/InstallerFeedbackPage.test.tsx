@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { InstallerFeedbackPage } from './InstallerFeedbackPage'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import type { InstallerFeedbackReport } from '../assetQuickRead/installerFeedback'
 import {
   consumeInstallerFeedbackFragment,
@@ -62,8 +63,90 @@ describe('InstallerFeedbackPage component', () => {
   })
 
   afterEach(() => {
+    resetAppLocaleForTest()
     global.fetch = originalFetch
     vi.restoreAllMocks()
+  })
+
+  it('localizes the standalone empty page and troubleshooting without sending data', () => {
+    setAppLocale('en', { persist: false })
+    const fetchMock = vi.fn()
+    global.fetch = fetchMock
+    const { container } = render(<InstallerFeedbackPage />)
+
+    expect(screen.getByRole('heading', { name: 'Installation feedback' })).toBeVisible()
+    expect(
+      screen.getByText('Open this page using the feedback action in the installer.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Send feedback' })).not.toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.title).toBe('Installation feedback | Soda Terminal')
+    expect(container.textContent).not.toMatch(/\p{Script=Han}/u)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('localizes browser download failure evidence and keeps copied diagnostic fields intact', async () => {
+    setAppLocale('en', { persist: false })
+    const report: InstallerFeedbackReport = {
+      ...mockReport,
+      tool: 'screen_scanner_installer',
+      installerVersion: '1.1.6',
+      stage: 'prepare',
+      code: 'installer_download_rate_limited',
+      download: {
+        phase: 'range',
+        expectedRelease: { size: 1000, sha256: 'a'.repeat(64) },
+        bytesReceived: 200,
+        attemptCount: 2,
+        waitReason: 'rate_limit',
+        httpStatus: 429,
+      },
+      attempts: [],
+    }
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('synthetic network failure'))
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          status: 'received',
+          reportId: report.reportId,
+          receivedAt: '2026-10-15T00:00:00Z',
+        }),
+      })
+    global.fetch = fetchMock
+    const { container } = render(<InstallerFeedbackPage initialReport={report} />)
+
+    expect(screen.getByRole('heading', { name: 'Screen Scan installation feedback' })).toBeVisible()
+    expect(screen.getByText('Too many installer download requests.')).toBeVisible()
+    expect(screen.getByText('Code: installer_download_rate_limited')).toBeVisible()
+    const details = screen.getByText('View browser download details').closest('details')!
+    expect(details).not.toHaveAttribute('open')
+    details.open = true
+    expect(screen.getByText('Download stage: Download file segments')).toBeVisible()
+    expect(screen.getByText('Received: 200 / 1,000 B')).toBeVisible()
+    expect(screen.getByText('HTTP 429')).toBeVisible()
+    expect(container.textContent).not.toMatch(/\p{Script=Han}/u)
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
+    expect(await screen.findByText('Feedback could not be sent. Please try again.')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Send feedback' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
+    expect(await screen.findByText('Feedback received', { exact: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sent' })).toBeDisabled()
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/_soda/scan-feedback',
+      expect.objectContaining({ credentials: 'omit' }),
+    )
+
+    expect(JSON.parse(fetchMock.mock.lastCall?.[1].body)).toEqual(report)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+    await waitFor(() => expect(screen.getByText('Diagnostics copied.')).toBeVisible())
+    expect(writeText).toHaveBeenCalledWith(JSON.stringify(report, null, 2))
   })
 
   it('renders safe fallback when no fragment or report is provided', () => {

@@ -1,3 +1,4 @@
+import { useAppLocale } from '../i18n/translate'
 import { useEffect, useId, useRef } from 'react'
 
 export function AssetQuickReadRecovery({
@@ -27,6 +28,12 @@ export function AssetQuickReadRecovery({
   onCancel: () => void
   onRestore: () => Promise<void>
 }) {
+  const isEn = useAppLocale() === 'en'
+  const label = isEn
+    ? restoreLabel === '撤销本次导入'
+      ? 'Undo this import'
+      : 'Undo previous import'
+    : restoreLabel
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
@@ -51,12 +58,12 @@ export function AssetQuickReadRecovery({
         ref={triggerRef}
         type="button"
         className="button button--quiet asset-quick-read__recovery-trigger"
-        aria-label={restoreLabel}
-        title={notice || restoreLabel}
+        aria-label={label}
+        title={notice || label}
         disabled={disabled}
         onClick={onArm}
       >
-        {restoreLabel}
+        {label}
       </button>
       {armed && (
         <dialog
@@ -83,16 +90,19 @@ export function AssetQuickReadRecovery({
             }
           }}
         >
-          <h3 id={titleId}>撤销这次资产快读导入？</h3>
+          <h3 id={titleId}>{isEn ? 'Undo this Quick Read import?' : '撤销这次资产快读导入？'}</h3>
           {notice && <p className="scanner-task__confirmation-notice">{notice}</p>}
           {targetAccountName && (
             <p className="scanner-task__confirmation-target">
-              目标账户：<strong>{targetAccountName}</strong>
+              {isEn ? 'Target account: ' : '目标账户：'}
+              <strong>{targetAccountName}</strong>
             </p>
           )}
           <p role={failureMessage ? 'alert' : undefined}>
             {failureMessage ||
-              '撤销后恢复到这次导入前的代理人和盘库。资产已有后续修改，或保存方案引用将移除或回滚的盘时，会停止撤销并保留原数据。'}
+              (isEn
+                ? 'Undo restores the Agent and Drive Disc data saved before the import. It stops if assets have changed or a saved build references a disc that would be removed or rolled back.'
+                : '撤销后恢复到这次导入前的代理人和盘库。资产已有后续修改，或保存方案引用将移除或回滚的盘时，会停止撤销并保留原数据。')}
           </p>
           <div className="scanner-task__confirmation-actions">
             <button
@@ -102,7 +112,7 @@ export function AssetQuickReadRecovery({
               disabled={restoring}
               onClick={onCancel}
             >
-              取消
+              {isEn ? 'Cancel' : '取消'}
             </button>
             <button
               type="button"
@@ -110,7 +120,13 @@ export function AssetQuickReadRecovery({
               disabled={disabled}
               onClick={() => void onRestore()}
             >
-              {restoring ? '正在撤销…' : '确认撤销导入'}
+              {restoring
+                ? isEn
+                  ? 'Undoing…'
+                  : '正在撤销…'
+                : isEn
+                  ? 'Confirm undo'
+                  : '确认撤销导入'}
             </button>
           </div>
         </dialog>

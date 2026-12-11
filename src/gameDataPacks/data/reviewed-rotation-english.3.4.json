@@ -1,0 +1,1787 @@
+{
+  "contract": "reviewed-rotation-english/3.4",
+  "rows": {
+    "sha256:dedea02f0fa12f4bdfae311a7f4f394999eaa1d1fe90cf97839c9875b433ab8a": {
+      "sourceSha256": "b6c31515712a97c7cb5cf8e575f5a67f725e1fd1042fba40e6c144fc8023c486",
+      "translation": {
+        "condition": "Soldier 0 - Anby is M2 with full Potential, Trigger is M1, and Orphie & Magus are M2. All use their signature W-Engines at Refinement 1.",
+        "opening": "Hold Trigger's Basic Attack to build Purge, then run through 1 Basic Attack string with Soldier 0 - Anby. At 100 Bottled Heat, use Heat Charge and Fiery Eruption with Orphie & Magus, then switch back to Soldier 0 - Anby.",
+        "handoff": "Landing Heat Charge grants Zeroed In to allies. At 60 Energy, hits from the active Agent can trigger Orphie & Magus's enhanced off-field Aftershock. Below 60 Energy, they trigger the standard Aftershock. The attacks share a 5-second cooldown.",
+        "burst": "Save Azure Flash, EX Special Attacks, and Ultimates for a damage window when the resources are available. Take Chain Attacks only when prompted so you do not interrupt the off-field follow-ups while building Daze.",
+        "loop": "Bring Trigger back when Purge is almost empty. Orphie & Magus rebuild Bottled Heat off-field. At 100, bring them back to refresh Zeroed In. At 60 Energy, use Soldier 0 - Anby's EX Special Attack, then use Azure Flash to spend White Thunder."
+      }
+    },
+    "sha256:c27bfedcab977b70bbf0b5fe784ad86de6e11c3e93d98a281d39ff8c19762818": {
+      "sourceSha256": "4b5d32627bd659a217e2ab94546a0dc643610e2d5b22e756a07c662103b567b6",
+      "translation": {
+        "condition": "Evelyn is M1, Ju Fufu is M2 with full Potential, and Lighter is M2. All 3 use Refinement 1 signature W-Engines.",
+        "opening": "Open with Ju Fufu's Basic Attack through the 4th hit. Follow with 4 hits of Lighter's Basic Attack and his EX Special Attack, then switch to Evelyn.",
+        "burst": "At 3 Burning Tether Points, use Evelyn's built-in Chain Attack. This 180-second rotation used 10 Burning Tether Chain Attacks and Stunned the enemy 3 times.",
+        "loop": "When Lighter's Morale is full, switch him in with a Quick Assist, then finish his enhanced Basic Attack string. Ju Fufu builds Might and triggers Suppressing Tiger Cauldron off-field. Keep using Evelyn's Basic and EX Special Attacks to build Burning Tether Points."
+      }
+    },
+    "sha256:5679135dde38287059c86ca9297a9de2920f2b24e64198546f67304ba74c860a": {
+      "sourceSha256": "d6207427f92b204aa3a1168e6e362383ae0f0862589d3fa27818b52a70cf827e",
+      "translation": {
+        "condition": "All 3 Agents are M2 and use Refinement 1 signature W-Engines. The rating uses Vivian with full Potential.",
+        "opening": "Use 4 hits of Vivian's Basic Attack into Fluttering Frock - Suspension, then follow with Yuzuha's Basic Attack. When Vivian has Energy, use her EX Special Attack and switch to Hoshimi Miyabi.",
+        "burst": "This 180-second rotation used 2 natural Chain Attacks and 6 Ultimates. Vivian's triggers include the extra feather projectiles from full Potential.",
+        "loop": "Refresh Vivian's feathers and have Yuzuha renew her buffs. At 6 Fallen Frost, use Hoshimi Miyabi's fully charged Shimotsuki. Alternate Frost and Ether Anomalies."
+      }
+    },
+    "sha256:cc2e0c79bf8f49f0fdfc46e7b236cfddf2f22efff18f163ce564174c3eab621e": {
+      "sourceSha256": "72729e80ac0adf54fba2ce7bd687726c3146ac0890b7147c9c9fba45de3592ad",
+      "translation": {
+        "condition": "Sunbringer and Robin are M0. Koleda is M2 with full Potential. All 3 use Refinement 1 signature W-Engines. Sunbringer uses Fire DMG in Slot 5.",
+        "opening": "Open with Robin's Ultimate, move her into Backstage Concerto, and switch to Koleda.",
+        "burst": "This 180-second rotation had 4 natural Stuns. During Stun, use Sunbringer's Chain Attacks and the stages of her Ultimate that her resources allow.",
+        "loop": "When Koleda has Energy, follow her EX Special Attack with the Furnace Fire-enhanced Basic Attack. Weave in parries with Sunbringer and build Wishfire."
+      }
+    },
+    "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c": {
+      "sourceSha256": "c94eaec11fcd00800434265cd2372ab2831db468f461ad246b040867c4b2c46c",
+      "translation": {
+        "condition": "Sunbringer and Robin are M0. Rina is M1 with full Potential. All 3 use Refinement 1 signature W-Engines. Sunbringer uses 4-piece Thorned Rose, 2-piece Puffer Electro, and Slot 5 PEN Ratio.",
+        "opening": "Start with Robin's Ultimate. Switching to Rina automatically triggers Robin's Special Attack and moves Robin off-field. Use Rina's standard Special Attack 2 times to send out her puppets, then switch to Sunbringer and use her EX Special Attack.",
+        "handoff": "In the recommended deployment order, Robin's Quick Assist can hand off directly to Sunbringer.",
+        "burst": "This 180-second rotation had 2 natural Stuns. Use the stages of Sunbringer's Ultimate according to the Wishfire and Decibels available.",
+        "loop": "Use Sunbringer's Defensive Assists and Assist Follow-Ups to build Daze. Refresh Rina's puppets to cover Sunbringer's burst."
+      }
+    },
+    "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9": {
+      "sourceSha256": "6553a5607a99671292f8e6b315e7e51ec297e7b46019c3cf8380b1b05af9b270",
+      "translation": {
+        "condition": "Sunbringer and Robin are M0, and Roxy is M1. All 3 use Refinement 1 signature W-Engines. Roxy uses 4-piece Bloodwing Nocturne and 2-piece Moonlight Lullaby.",
+        "opening": "Start with Robin's Ultimate and move her off-field. When Roxy has Energy, start her spin and use her follow-up attack as the spin ends.",
+        "burst": "This 180-second rotation had 2 natural Stuns. During Stun, use Sunbringer's Chain Attacks and the stages of her Ultimate that her resources allow.",
+        "loop": "Build Daze with Roxy, then put Sunbringer on-field to build Wishfire."
+      }
+    },
+    "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8": {
+      "sourceSha256": "a9de12288f841280da943f6dcd287aac8bca0c29440ada16b539493219e8610f",
+      "translation": {
+        "condition": "Sunbringer and Robin are M0, and Trigger is M1. All 3 use Refinement 1 signature W-Engines. Trigger uses 4-piece Bloodwing Nocturne and 2-piece Shockstar Disco. Sunbringer uses Fire DMG in Slot 5.",
+        "opening": "Start with Robin's Ultimate and move her off-field, then enter Trigger's sniper stance to build Purge.",
+        "burst": "This 180-second rotation had 3 natural Stuns. During Stun, use Sunbringer's Chain Attacks and the stages of her Ultimate that her resources allow.",
+        "loop": "Sunbringer's hits trigger Trigger's off-field shot. Bring Trigger back when Purge is nearly empty to replenish it."
+      }
+    },
+    "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4": {
+      "sourceSha256": "ad6ad28c61c61b3f79be5727f0a28d1c597893604ef2ca47b316f561aa1e7772",
+      "translation": {
+        "opening": "Open with Norma's En-Nah Barrage, then use all 4 hits of Engineering Insurance to build Barrel Heat. In the recommended order, Sunbringer is directly before Norma, and can also take Robin's Quick Assist.",
+        "handoff": "At 80% Preheated Chamber, land Hat Trick and follow with Sunbringer's Chain Attack, In the Name of Sunbringer. Then use Robin's Stellar Concerto followed by All Voices Sing With Me to move her off-field.",
+        "burst": "Once the enemy is Stunned, spend 3,000 Decibels on Face the Road Ahead, Together and take the Chain Attack when prompted. At 120 Wishfire, use Flagbearer - Gathering Blades to gain Wishcore, then use This Wish, Shall Reshape the World. In the 1st and 3rd Stun windows, the rotation uses 2 Chain Attacks and both stages of the Ultimate in each window.",
+        "loop": "Follow Sunbringer's Nightburn - Dawnrise with Thornbreak. When a heavy attack can be parried, take the Assist Follow-Up. When Norma returns, recover her Top Hat Companion to apply the stored Barrel Heat."
+      }
+    },
+    "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9": {
+      "sourceSha256": "75e071883dde319601ab5cafa0aaba1105543b4c53231cd26af17d5ff5b19cdb",
+      "translation": {
+        "condition": "Claret and Roxy are M1, Robin is M0, and all 3 use their signature W-Engines at Refinement 1. The fixed run uses 180 seconds of action time, 20% RES, and either 700 or 1,000 enemy DEF.",
+        "opening": "At 3,000 Decibels, use Robin's Stellar Concerto to give Claret 20 Sharpness, then use All Voices Sing With Me to send Robin off field.",
+        "handoff": "Hold Roxy's Don't Catch a Chill and follow with Kindly Rest in Peace while exiting Whirlwind. When the total of Eyes of the Storm and Wind Energy reaches at least 3, follow with Forgive Me for Not Seeing You Off. Switch to Claret and use Bloodbloom Oath - Secret Forging Techniques at 60 Sharpness to enter Crimson Inscription.",
+        "burst": "At about 72.8 seconds and 3,000 Decibels, use Claret's Bloodbloom Oath - Trial After Trial. Natural Stuns occur at about 75.7 and 151.1 seconds. During those windows, use the rising slash into Blood Burial Assault while Crimson Inscription is active. The run contains 19 charged attacks and 57 Maim triggers, with zero Chain Attacks.",
+        "loop": "While Crimson Inscription is active and the target has Gash, follow the rising hit of Bloodbloom Oath - Cleaving Gold and Iron with Bloodbloom Oath - Blood Burial Assault. When Crimson Inscription expires, build Sharpness with normal Basic Attacks before using the EX Special Attack again. Bring Roxy back for her held EX Special Attack when she has Energy. Once Robin has 120 Starglow, use Moment of Starglow followed by All Voices Sing With Me."
+      }
+    },
+    "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257": {
+      "sourceSha256": "c9b38e9ea2b2d63ba3fb56acf50c4086e208a2f4b95e59e3d267e0aa66792e78",
+      "translation": {
+        "opening": "At 3,000 Decibels, open with Robin's Stellar Concerto followed by All Voices Sing With Me. M2 Ju Fufu with full Potential starts at 60 Energy. Use all 4 hits of her Basic Attack, then the tiger pounce attack.",
+        "handoff": "Bring in Sunbringer to use Nightburn - Dawnrise into Thornbreak. If a heavy attack can be parried, use the Defensive Assist into the Assist Follow-Up.",
+        "burst": "In the 1st Stun window, spend 3,000 Decibels on Face the Road Ahead, Together, then use A Dream for All twice when prompted. Use Flagbearer - Gathering Blades to gain Wishcore, then use Nightburn - Eternal Darkness's Demise and the 2nd-stage Ultimate. Only use the 1st stage in the 2nd window. After it ends, gain Wishcore with Gathering Blades and save the 2nd-stage Ultimate for the 3rd window.",
+        "loop": "Ju Fufu keeps building Might off-field. At 100 Might, a hit from Hu Wei can trigger Suppressing Tiger Cauldron. When Sunbringer reaches 120 Wishfire, use Flagbearer - Gathering Blades again."
+      }
+    },
+    "sha256:747c4efa9716a026c22986da8ffb201ea47a49e30370bbd0243910ed8776dfba": {
+      "sourceSha256": "9caba3cee133e1c76a502ddb0e72c1ac47c9d0345c6bbd35b467cfad62bb8ed5",
+      "translation": {
+        "condition": "The rated build uses Evelyn M1, Ju Fufu M2 with Potential 0, and Norma M1. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Start with all 4 hits of Ju Fufu's Basic Attack, then switch to Norma for all 4 hits of Engineering Insurance to build Barrel Heat.",
+        "handoff": "Ju Fufu builds Might off-field. Bring her in for the tiger pounce attack when she has enough Energy. Use Norma's Top Hat Companion for off-field fire, then put Evelyn on-field.",
+        "burst": "Take a natural Chain Attack only after the enemy is Stunned and the prompt appears. Fit Evelyn's Burning Tether Chain Attacks and Ultimate into the overlap of Stun and Tiger's Roar.",
+        "loop": "Take Evelyn's Basic Attack through hit 5, then use her built-in Chain Attack when Burning Tether Points are full. Check the Top Hat Companion and Barrel Heat when Norma returns. Ju Fufu triggers Suppressing Tiger Cauldron off-field."
+      }
+    },
+    "sha256:2b771c41300913644778e2b89dcb44674eb7ac017e1360ac40f0767633b4fc70": {
+      "sourceSha256": "f7aa3801e5dc99d079729a8bd2cc510f9816d951c558542dd986a62a3ec38e0e",
+      "translation": {
+        "condition": "The rated build uses Evelyn M1, Ju Fufu M2 with full Potential, and Norma M1. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Start with all 4 hits of Ju Fufu's Basic Attack, then switch to Norma for all 4 hits of Engineering Insurance to build Barrel Heat.",
+        "handoff": "Ju Fufu builds Might off-field. Bring her in for the tiger pounce attack when she has enough Energy. Use Norma's Top Hat Companion for off-field fire, then put Evelyn on-field.",
+        "burst": "Take a natural Chain Attack only after the enemy is Stunned and the prompt appears. Fit Evelyn's Burning Tether Chain Attacks and Ultimate into the overlap of Stun and Tiger's Roar.",
+        "loop": "Take Evelyn's Basic Attack through hit 5, then use her built-in Chain Attack when Burning Tether Points are full. Check the Top Hat Companion and Barrel Heat when Norma returns. Ju Fufu triggers Suppressing Tiger Cauldron off-field."
+      }
+    },
+    "sha256:a9cd2b6f5157215ccfcb21358ee2f1242074e431bf01aa71baf781d539248d46": {
+      "sourceSha256": "4beb8cef9acb9d93e83de3e368ada893c0975adabd68a5d458cd35896ab8f34f",
+      "translation": {
+        "condition": "The rated build uses Promeia M1, Vivian M2 with Potential 0, and Yuzuha M2. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use 4 hits of Vivian's Basic Attack into Fluttering Frock - Plunge to prepare Guard Feathers. Switch to Yuzuha for a Basic Attack, then put Promeia on-field.",
+        "handoff": "Trigger Featherbloom in order with Vivian's Violet Requiem, Promeia's enhanced judgment, and Yuzuha's EX Special Attack.",
+        "burst": "Alternate Ice and Ether Anomalies to trigger Disorder. Use Promeia's Ultimate when Decibels permit. When Vivian has enough resources, use her Ultimate to keep the off-field damage going.",
+        "loop": "Keep building Anomaly with Promeia and refresh Yuzuha's buffs as needed. When Vivian has Guard Feathers, an EX Special Attack hit or an Anomaly applied by an ally can trigger Featherbloom."
+      }
+    },
+    "sha256:6cd75e9d1af2437dc225ffad18e40c91d3710a5ca7fe90792704650141da2355": {
+      "sourceSha256": "fc171eef217a77f8b16fa8b2b974325788cd0075ae6bade059e2db41f16ac634",
+      "translation": {
+        "condition": "The rated build uses Promeia M1, Vivian M2 with full Potential, and Yuzuha M2. All 3 use their signature W-Engines at Refinement 1. This rotation builds the Featherbloom effect to 3 stacks.",
+        "opening": "Use 4 hits of Vivian's Basic Attack into Fluttering Frock - Plunge to prepare Guard Feathers. Switch to Yuzuha for a Basic Attack, then put Promeia on-field.",
+        "handoff": "Trigger Featherbloom in order with Vivian's Violet Requiem, Promeia's enhanced judgment, and Yuzuha's EX Special Attack.",
+        "burst": "Alternate Ice and Ether Anomalies to trigger Disorder. Use Promeia's Ultimate when Decibels permit. When Vivian has enough resources, use her Ultimate to keep the off-field damage going.",
+        "loop": "Keep building Anomaly with Promeia and refresh Yuzuha's buffs as needed. When Vivian has Guard Feathers, an EX Special Attack hit or an Anomaly applied by an ally can trigger Featherbloom."
+      }
+    },
+    "sha256:4c37415b9e0d77393cc5d7e03cb9624fe59c7e15a4a251154b325d2f4c85f3df": {
+      "sourceSha256": "f1b98c83dc4d2969b87fde17f1dd4e7fcbf9e6143e076f0ee8a6a9b94a0fa026",
+      "translation": {
+        "condition": "Jane Doe M2 and Vivian M2 both have full Potential, and Yuzuha is M2. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use 4 hits of Vivian's Basic Attack into Fluttering Frock - Plunge to prepare Guard Feathers. Switch to Yuzuha and finish her Basic Attack string, then trigger Featherbloom with Vivian's Violet Requiem.",
+        "handoff": "Bring in Jane Doe and finish her Basic Attack string. Refill Guard Feathers with Vivian's Plunge, then refresh Yuzuha's buffs with her EX Special Attack before returning to Jane Doe.",
+        "burst": "Use Jane Doe's Ultimate and EX Special Attack to trigger Assault. Use Vivian's and Yuzuha's Ultimates when each has enough Decibels to set up the next Disorder.",
+        "loop": "Jane Doe applies Physical Anomaly on-field while Vivian builds Ether Anomaly with off-field Featherbloom. Use Vivian's Plunge and Yuzuha's EX Special Attack as Guard Feathers and Energy allow."
+      }
+    },
+    "sha256:e573565b76603aad0d8c54ea198b3d78de0c21e00443d832111a7677890e05fa": {
+      "sourceSha256": "6228b66bff7a1dfe9a17c4adcfdd47a473a84c44e99eb3448aec6f9f80e9ec77",
+      "translation": {
+        "condition": "The rated build uses Astra Yao M1, Evelyn M1, and Ju Fufu M2 with Potential 0. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use Astra Yao's Special Attack to begin her performance. Bring in Evelyn with her blade-strike Quick Assist, then finish all 5 hits of her Basic Attack.",
+        "handoff": "After Astra Yao's Ultimate, her next 2 Quick Assists become Chain Attacks. Evelyn takes the 1st and Ju Fufu takes the 2nd.",
+        "burst": "Take natural Chain Attacks when prompted after Stun. Fit Evelyn's Burning Tether Chain Attacks and Ultimate into both Astra Yao's buff and Ju Fufu's Tiger's Roar window.",
+        "loop": "Keep Evelyn on-field to build Burning Tether Points. Ju Fufu's off-field Hu Wei builds Daze. When Might and Energy are ready, bring her in for the tiger pounce attack and Suppressing Tiger Cauldron."
+      }
+    },
+    "sha256:1db0a649c4611c6e7bfa0b2d9a2de86cdc1031f4383e941627d38070b67d71a5": {
+      "sourceSha256": "b7ab432dfcf76aed478f2b23a0bbc697b4f12aa7adae54689d323bf5abe63ca1",
+      "translation": {
+        "condition": "The rated build uses Astra Yao M1, Evelyn M1, and Ju Fufu M2 with full Potential. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use Astra Yao's Special Attack to begin her performance. Bring in Evelyn with her blade-strike Quick Assist, then finish all 5 hits of her Basic Attack.",
+        "handoff": "After Astra Yao's Ultimate, her next 2 Quick Assists become Chain Attacks. Evelyn takes the 1st and Ju Fufu takes the 2nd.",
+        "burst": "Take natural Chain Attacks when prompted after Stun. Fit Evelyn's Burning Tether Chain Attacks and Ultimate into both Astra Yao's buff and Ju Fufu's Tiger's Roar window.",
+        "loop": "Keep Evelyn on-field to build Burning Tether Points. Ju Fufu's off-field Hu Wei builds Daze. When Might and Energy are ready, bring her in for the tiger pounce attack and Suppressing Tiger Cauldron."
+      }
+    },
+    "sha256:158c96e94ac44f3af6a444c4ffb4a7f688648346292c37c6dddadf5d2b737c81": {
+      "sourceSha256": "4c53c49732538fd342da2f23502d2399f204c9f24ce92ec42d0520bd3f6816a5",
+      "translation": {
+        "condition": "Norma is M1, Dialyn is M2, and Ju Fufu is M2 with full Potential. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use Dialyn's Basic Attack through hit 4, then switch to Norma for her EX Special Attack.",
+        "burst": "The rotation retrieved the Top Hat Companion 7 times, used 3 free Ultimates granted by Dialyn, and took 6 natural Chain Attacks.",
+        "loop": "Retrieve Norma's Top Hat Companion before starting the next cycle. Use Dialyn's free Ultimates when they actually trigger. Ju Fufu builds Daze off-field."
+      }
+    },
+    "sha256:86bed1dac20aa86690d0bf592f36f834e4a390bac9676f36ddadc3cb005275a6": {
+      "sourceSha256": "2bba8db1420847e712e877047510127d889bd26d1a0b2415eea44f593741b459",
+      "translation": {
+        "condition": "Severian is M1, Sunna is M1, and Ju Fufu is M2 with full Potential. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use Ju Fufu's Basic Attack through hit 4. Switch to Sunna for a Basic Attack, then let Severian take over damage.",
+        "burst": "Take Chain Attacks once the enemy is actually Stunned. This rotation had 3 Stuns and 7 natural Chain Attacks.",
+        "loop": "Time Sunna's EX Special Attack around her existing bubblegum state, save Severian's available EX Special Attacks, and let Ju Fufu keep building Daze off-field."
+      }
+    },
+    "sha256:7d78099db1b1c942df25d81ffe27efd1934ea4c98f72f1485033a9958acb6713": {
+      "sourceSha256": "fb704af84c64c18dc1db6d5462bd9ef231b4c62fe67c81b32be3fc2900520de6",
+      "translation": {
+        "condition": "Hoshimi Miyabi is M2, Remielle Dan is M2, and Velina is M1. All 3 use Refinement 1 signature W-Engines. Hoshimi Miyabi uses 4-piece Branch & Blade Song, 2-piece Polar Metal, Slot 4 Anomaly Proficiency, Slot 5 Ice DMG, and Slot 6 Anomaly Mastery. Of 48 substat rolls, 14 are CRIT Rate, 12 CRIT DMG, 6 ATK%, 4 Anomaly Proficiency, and 2 each for the others.",
+        "opening": "Set deployment order to Remielle Dan, Hoshimi Miyabi, and Velina. Remielle Dan opens with a Basic Attack at 60 Energy, and M2 Hoshimi Miyabi enters with 6 Fallen Frost.",
+        "burst": "The rotation used 7 fully charged attacks and 3 natural Chain Attacks across 2 Stuns.",
+        "loop": "Use a fully charged Shimotsuki once Hoshimi Miyabi has 6 Fallen Frost. Switch to her allies after the attack to continue applying Anomalies."
+      }
+    },
+    "sha256:922812385111718309fec2b6f41e6685a31cf485e69beb6987fef1e27b986307": {
+      "sourceSha256": "0dd6ea4c5ab355383153248d0ad58b4a80ad7f3fbd4991ebdd73ec8826d1e31d",
+      "translation": {
+        "condition": "Yixuan, Dialyn, and Lucia are all M2 and use Refinement 1 signature W-Engines. Yixuan uses 4-piece Yunkui Tales, 2-piece Woodpecker Electro, Slot 4 CRIT DMG, Slot 5 Ether DMG, and Slot 6 HP. Of 48 substat rolls, 14 are CRIT Rate, 14 CRIT DMG, 6 HP%, and 2 each for the others.",
+        "opening": "Yixuan uses Endless Talisman Suppression with 120 Technique Points, then follows Auric Array with Qingming Eruption. Briefly switch in Dialyn and Lucia for Basic Attacks, then use Lucia's EX Special Attack to start her dream state.",
+        "burst": "Over 180 seconds, Yixuan used 4 Ultimates paid with Technique Points, 4 from Dialyn's Chain Attack conversion, and 2 paid with her own Decibels. The enemy was Stunned 2 times.",
+        "loop": "Follow Yixuan's Ashen Ink Becomes Shadows with Cloud-Shaper to build Technique Points. Refresh Lucia's dream state. Have Dialyn use Rock, Scissors, and similar moves to build up Positive Reviews, so Yixuan can use her Ultimate in place of a Chain Attack."
+      }
+    },
+    "sha256:86f98c495468b57ada51a68e303ee920e43f4276d63798731d92bc3adb4cecbe": {
+      "sourceSha256": "8ae8056e2973703485a8163e1579de13fbfb2e50ec68d042ded7e07b728f2822",
+      "translation": {
+        "condition": "Use the same builds for Piper M6, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Piper, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 10 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:942b15fa6da8e743e3a59e552ff7b650f5991d0b212f874ae87bd19c1dd3ed52": {
+      "sourceSha256": "5413cf86774b91d2aba43559c94a72463720feed619b5599b0ada8e55ae69608",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e10c79c5abda564e7a90160654a6339d56a441c2bb34314681faecfa991828ed": {
+      "sourceSha256": "fde2e2f53b8a18438151706dfb07c487c9e22e57a81ba9b74b07136a4f40a1da",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Jane Doe M2 with full Potential, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:b8afab8e57c490dbcdbcbd9bf4bee535a2a151b5fffbb14176ea40b264a41783": {
+      "sourceSha256": "fbfa7fba570c6cbef58b00d0fd8f95aad7444b798fa5f04eb2bb3be006117f5b",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Seth M6.",
+        "opening": "Open with Seth, then switch to Remielle Dan and Seth in that order. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:6ea8664d4779e73372672753b4f080fe6b75c6fdeab6bf086ad9686b9a172f6a": {
+      "sourceSha256": "e78eab6a66b70dc503252f4990dde4eaf1c768366d9266fb898a8d89dea8bb8a",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Alice, then switch to Remielle Dan, Alice, Tsukishiro Yanagi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4a261316cc0cc89e973dc3d06d55d3a6e71431db34b97ae4398aa128f2f8f826": {
+      "sourceSha256": "43ed11084c31079db38a4de1dc4470f44776febfe20f847d7d554b44a53205ce",
+      "translation": {
+        "condition": "Use the same builds for Promeia M1, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4bc7fe96b56e47c48cb12166f7ce4c6fdbc1a63e2f79801412c06f87832d713e": {
+      "sourceSha256": "f47626ece488d233cda4a905020faec347c5793e921ea6d8984042243f49db75",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Piper M6, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Piper is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:52e4f01f430ae1cc4dd6765845bdfa92064ceddda922f6d73b3cd3c7d7455466": {
+      "sourceSha256": "299f33de4191e832f1774867f76e76889c8a3dd2c67a827be02dc1d544d47a03",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Piper M6, and Remielle Dan M2.",
+        "opening": "Open with Piper, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:1d44c0df0ae4541ba258f0869943eb5732f52eb4d9576f903564d15504f329af": {
+      "sourceSha256": "469f1294ec9b1d24d13d2c83ea03e5492336fc5792b20f4cef4de120f66b6ec8",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Nangong Yu, then switch to Vivian, Remielle Dan, Nangong Yu, Vivian, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:ab6661f4ff9f01aa9d822b87248c2543a9cc3d8a72a2096f6fb75f7fc6c7c903": {
+      "sourceSha256": "73fe1f67c6ff1c2b11518903d6932051b4b1c40331bce755b43c89123dc21d65",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:8d18ffd0c1a068ecbb922fd231ca981fb66b3337c1db4bf88a9c1a8f96596587": {
+      "sourceSha256": "de32d8da99c84b687962b3c9c04a74f098d6f9ed8ac60770fde755c1883248d6",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Phoenix, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 10 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:1c0125ca4f828c36a78811ee8e25386c62135ebd8bf29b996aa8d321c383713d": {
+      "sourceSha256": "534667fe08e1f99988e4a4ca08b0b82068488fed00826babc045cfe176e7bac9",
+      "translation": {
+        "condition": "Use the same builds for Anton M6, Remielle Dan M2, and Trigger M1.",
+        "opening": "Open with Remielle Dan, then switch to Trigger and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 5 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 3 times.",
+        "loop": "Anton is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:bf6c63879fac0fbca0cc3711b3b57d62f0ecf6e016628bea7db75ac30abd15a5": {
+      "sourceSha256": "c014e2959c21ace42e605228da1a60f274fba7f5cd70d10201c6766bb224a428",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4e2baa4100b2ee92905d026a4ece1c60234db9126519ced89779bcbd686366f8": {
+      "sourceSha256": "2804a80387b8bd38002362f3989eadf800735a949a63251db99d5d12a5ca749b",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Hoshimi Miyabi M2, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:48d31072d12b1da8a7e5d0f9a88554f9b916d6c41a2368209b4b6f32a4f1ea6f": {
+      "sourceSha256": "a2269607d09b998c0fbf87da4e0343f5c0993752501b64de43c96b756d81c1ad",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Hoshimi Miyabi M2, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:3bc9c2375b31649bbf4ddcefd7fd83a8b98850f15e96187c89a47aad76536e12": {
+      "sourceSha256": "d43180a8f7653fb1ee08fcf4b04186803bd4516f24df47553510558910eff887",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Velina M1, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian, Velina, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 10 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:9cebd0c9bef1fe5583942e8e653ec5e4a6f0117a02ecf8b633e114dbf79044a8": {
+      "sourceSha256": "56380d22bc3763d628be2748ee43b8b3a71420fc52e93d2e8e799399655cfbba",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Hoshimi Miyabi, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:dcc4f3e39b0b731dcc11a999012fc781d8196c22026c5b22781dd63fdcf73664": {
+      "sourceSha256": "5e89c3bbcb54ed50ce141e91d12d67837318dbb19227574858942005420591c9",
+      "translation": {
+        "condition": "Use the same builds for Dialyn M2, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Dialyn, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 3 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:cc57717c1a995613e8c9e1de55b6376ae3584336d8d883832ca01cbef7b50f18": {
+      "sourceSha256": "1f4bfcffdc8bdb26dda8fbfbd40bc5375639ffbe41d55294a5d8bdf721eee2aa",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Lucy M6, and Remielle Dan M2.",
+        "opening": "Open with Lucy, then switch to Remielle Dan, Lucy, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e161c079da945139a6be402b130983f8191efe5f9161dc6a397954d89f87a50d": {
+      "sourceSha256": "03cca58c416a014ccdab4f4136392ecf53d0927551f536c5e71720e474c89c80",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Alice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:812d5a896be4847d48049960a1c6842c03bf5f47f738827ad50bacf93bc1bf95": {
+      "sourceSha256": "747699f7d1ed605b23b62842222146c701e1019762de0ca40855782905fc08fe",
+      "translation": {
+        "condition": "Use the same builds for Qingyi M2, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Qingyi, then switch to Remielle Dan, Qingyi, Velina, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:48d3f2c126c0b6f4b9b0f27b374fc1cf4c5dc75a863245d5a541603a21fbd8b9": {
+      "sourceSha256": "f0476192e44a07c1e4105e6b5732582172f2a091b66c1035b5bda0bff57ff863",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Grace M2 with full Potential, and Remielle Dan M2.",
+        "opening": "Open with Grace, then switch to Remielle Dan, Grace, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:eb6c2d3c403267d350c474c3cc4849bb6a5335d87dfce23f4d19dce4c7d9ed95": {
+      "sourceSha256": "99a24f9da9490212772965e2d39413e9dd62555e2399859ca088f00e7f8b54a2",
+      "translation": {
+        "condition": "Use the same builds for Alice M2, Jane Doe M2 with full Potential, and Remielle Dan M2.",
+        "opening": "Open with Alice, then switch to Remielle Dan, Alice, Jane Doe, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:167ce573f1a71235739e350c5f98c615fbc71590268c62a3cfea63fba54d9827": {
+      "sourceSha256": "58d7a3110380baecfccbc41819b4ce55b510ab08e9414b1b7d0e0a98d9997e5d",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 7 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Grace is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5101ae7786cf53aabe1710c7e427fb5e4d909059b87ee457a64698898551b5c8": {
+      "sourceSha256": "4379f557f34d19cfa0a34f8e9c82ebf6314430a0e693dc3ece6c9c18e33a4ba7",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Grace, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 10 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Grace is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:59985ec254debcd77462c8a4dc945ef9c8ea1d56a155d25363fd06688a980954": {
+      "sourceSha256": "b254e787be91548c79e53574f7f15afec9510d87f28cdd4efb7a3be21ab3d8de",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Grace is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:de74c9894288289d3e7aac23ee987fb298463202846bab40962f11fc4b6726e9": {
+      "sourceSha256": "b5c760ece226f84caa9d74c61a3ae622e6ce0b7c883f9c0095fb89d7aa7dbc09",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:1d88e53261903ac6938897634aba6ed35c85716766df1afb9bd3096aec46a5eb": {
+      "sourceSha256": "b648991ffa801aa43a23116a713819e160016e8d52e8b574a7efd86eaf87a359",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Grace, then switch to Remielle Dan, Grace, Velina, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:f1e918a999918e39d66716010e09b3a94c721cee45e8b8e214b20eba8e2730d0": {
+      "sourceSha256": "0b5d9994ae260e1c94f95c8f80bb6dab0d538abb8f751c4f374776662a880a16",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:cf4b27433487d2536bffefa70f21f32d7534d31b0cb2bb6d6cb55e04fcd6f49c": {
+      "sourceSha256": "a94879a8057f53b044625c37df48db9f206e951a70ed5a38dae41a7d739378d2",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Qingyi M2, and Remielle Dan M2.",
+        "opening": "Open with Qingyi, then switch to Remielle Dan, Qingyi, Grace, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Grace is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:9ea982980ee9b49779e9fbf719337ff59d158ac966cfb51e32aba65b39384354": {
+      "sourceSha256": "aae59d940df3d609a7c8c360b887891b8bef7d8dc46e80e367c39d55e59167f7",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 7 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:0ab3b92ce8cb1dc5aaad6094cc84631a9f032856f67e31ad9d078b25b567584c": {
+      "sourceSha256": "86af9c93bd1df601370a691df8faed9897902e984b5a2fcf56822a187982dbf0",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Piper M6, and Remielle Dan M2.",
+        "opening": "Open with Piper, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Grace is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:6abce1d8ac29993c47846022cec16bc22f2b2c157495dea8ea03d3273d674c0f": {
+      "sourceSha256": "49e4addd0d883788038ae67b9eb3fab1ed5bf425f8a954772dca0da8caef20d9",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Alice, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Alice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:07552754b10a438cb36aebdfd1ec5ee28b027bff2b3b5d10b3a62cce667a6ae5": {
+      "sourceSha256": "117752e2d1d48fe544b796ed57145c69acc64089ee7a959fefca9d04c5b55658",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Alice, then switch to Vivian, Remielle Dan, Alice, Vivian, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e3901f757d43c24fc66e70d3dbe44acf93b281da1748bbb29294194feeae66a3": {
+      "sourceSha256": "8e774cbd08c4aa67deaa609d5ce62b96bdf181cebece81bd409a7d4bf35cb381",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5bfda7b6e79a135bc9ddbfa7fe63e36448f4807daa2fd8f60fa3980335267263": {
+      "sourceSha256": "a1b3bbcef2aa9011d93dcdefaad0d8433ea20e2f217ce05920a6d8697bf52423",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:cd4fd0d2b839769934581decdfbf11e4d4139f868ed8b7b10408376e00c70cd5": {
+      "sourceSha256": "30b5288c091041d913c828a9be736a7a1b608a4bd3b530358805aaeeebe739df",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Burnice, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 10 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:edd345494d7503c90a3d98687abf3bf9cb48f5ff94ddbb0ca68e55909e05cc56": {
+      "sourceSha256": "a86c40d67c22ce972cca129a185d6111bd812d7f40f3e13a7b276363ea41fe78",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Phoenix, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Alice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:82d9d28388dbd4919eb960e30cfa66bcae612f8125f21ed7391641004ea2f8c2": {
+      "sourceSha256": "90daa7e52c7f5f80d88865be33122675bf4f54af263efed75ee7681e148effc9",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Alice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:8ebcf2a2bfc3ae7aa978de2ba56d67d33951bc25621f66fbf1077cfff6e83be1": {
+      "sourceSha256": "3b188b1f20bbf48c40b31bfe266311ca3d4013e357a1738343613dc8baf02929",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Alice, then switch to Remielle Dan, Alice, Phoenix, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 13 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:a9b1d6804e68bc8f8043a71881fe1d3bf21fb57ee9d434f4e03cec08737991de": {
+      "sourceSha256": "8c4a65a210da3f0e84332a379534169317004eb91057ba6342bf1841be981ea6",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Velina M1, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:f58c0aa0885508cda6a44b273015caf42e10c0c1b69536864638e59423c7f144": {
+      "sourceSha256": "1aadde8a894c4d5935280dc53887cddcd73418559c99dca62324e0322ecd1768",
+      "translation": {
+        "condition": "Use the same builds for Grace M2 with full Potential, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Grace, then switch to Remielle Dan, Grace, Promeia, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5c19f7ddcf6bef91b279aeb413bd10321a4ff173f5ddeeb54b32f22eb2663994": {
+      "sourceSha256": "4eef0dc628e3ed01c13327dd91d4552d4a98cf0952c65ae0ca55081fac699cb2",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Burnice M2 with full Potential, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:0dc3fb19075f47f04b533f995cd6091281d59f89731e428dc1188eef089c026a": {
+      "sourceSha256": "cc44c48c3305439f32dc268b65b0a8209bc38d8044035d7def4d896b9c908366",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 6 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:b69973dbb8d353e22174f5d4b73dbf57c732e2efc4a545360920df03a4bd467c": {
+      "sourceSha256": "f8497dbfda39e564d697f24c31bebb476aedc978a4bd1650ffd9d3600ccf5fe5",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Vivian M2 with Potential inactive, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:0c16f99e5a604d1dda97e4488a52292a169d8f836152ce624654c5b8e137bef8": {
+      "sourceSha256": "83c948815bc8a1a25b720466cb2a67398cdeb8f9bca60f50bdc8cf1be24d3ff9",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Remielle Dan M2, and Vivian M2 with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e41eba41b3afc5222523af930383d1aaa193c8bfd912bc477e5d79d4628f7255": {
+      "sourceSha256": "7e493ee99121767dbf2c697041fedaf14fcfa0e198daf1a1ee0e6fc08c6e353b",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Aria M1, and Remielle Dan M2.",
+        "opening": "Open with Alice, then switch to Remielle Dan, Alice, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5bdb2ba9f69ec7b0209824a1dcd12134114b43634806c46a3beb913f71f04f2c": {
+      "sourceSha256": "ece4552a0659d2f601fb65c27ca67c51807d641e5b886991d817ae775bd24b97",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Vivian M2 with Potential inactive, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Vivian, Yuzuha, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:b57be14cb6d248ba7d4bda19cb5326b4ce7f61eadc812029cf6bcb94641d9d3d": {
+      "sourceSha256": "36763222d0723ecc2bb81294d72120ee65515d795854d2cda4c0ab7203facbac",
+      "translation": {
+        "condition": "Use the same builds for Alice M1, Burnice M2 with full Potential, and Remielle Dan M2.",
+        "opening": "Open with Burnice, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Alice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:28a86c8a592b204e4feae474001e1957c8f87073a86a95a67adf1823af81d7af": {
+      "sourceSha256": "1a98d9784d8933ccfb2211dda40a40880db34df4b02713f37ad790f1cfea8d44",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Qingyi M2, and Remielle Dan M2.",
+        "opening": "Open with Qingyi, then switch to Remielle Dan, Qingyi, Jane Doe, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 14 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:71c7a9b22125f98070baf9c47bbb2b7621d8813e7733d404e54c563918fcc250": {
+      "sourceSha256": "1ce253108a919d7b777d6fd1d7643e08a5ec83045f9c65a30bd7db87b40ecad7",
+      "translation": {
+        "condition": "Use the same builds for Burnice M2 with full Potential, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 3 times.",
+        "loop": "Burnice is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e06aeaebddb631d44604f79f945acc65656575c00ca742a02e5af4ae9e907a07": {
+      "sourceSha256": "28bde39e0fc4d14fec507ae814d0cc487cc6bc2711f390da31d8ed0a1f066694",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Aria, then switch to Remielle Dan, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:53924f5aacaf8429a3066435e0610a6459aed67d26e1a4b140eda425e04df36e": {
+      "sourceSha256": "8964e02188acea5d5b14c07bb54a155d4cf58c89ae17d9121a2efe24bf8255b2",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Velina M1, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:baf2517521b65f5b171152f84f35b661a46905c76295d470a9b29526d64379fe": {
+      "sourceSha256": "74fa7a4023224b26d49a812919fa74532de11dc3600a52fd4408a8b3d03dcff4",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Phoenix, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:f7ef3725264ff41943f50cfe7cf33eef9a0188fc99be51b58114480a591ffe0d": {
+      "sourceSha256": "eb8067d376599920cb9d200bbc20bb41c3a98d40f523c2a64ca8a833d6f77176",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:19ab7f7716dfaffbc613fb7349724b6d5b4bdb1087354d06a968b9ca131274be": {
+      "sourceSha256": "fecdf48f73a5276424f6252146d46d6937fc42aada653eb3b3fd735cabdead8b",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Tsukishiro Yanagi and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:973e49941c9e49998b2e91979f593b4439133a52e29a9e0fc9b2826f10640b40": {
+      "sourceSha256": "51094212c6d8cd38f705bc7f5240207a5558eacfa68457e74fa0c2dcd797bb8b",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Tsukishiro Yanagi and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:324acc1754d4e230e9fd28f162560f550617fc81eaba5ae2e811b30311998703": {
+      "sourceSha256": "d92980e65d266ab1d33960153d200af5a19325b88e70fc5ce9c5697fd7af3730",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Hoshimi Miyabi, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:71e1e2bd95f1a39943220d44e144c00b49b91da0abc5bab05bbc2b73fb636109": {
+      "sourceSha256": "c46427e916ee011d3276b187ee91775e19112a15ba135653b45a4129892612e0",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Promeia, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 15 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:008cb4643d45d81c35c21098387e80776afa2a787b9e19c7c5f5254ada59053e": {
+      "sourceSha256": "a345fd214e13289d6b39ab42227f21b22a662ce28deb3fde26b93a9652f603fe",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Phoenix, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:57ff14bd997de2b38368eac8576fc011b49fa4b84ce664778c903794172cd26c": {
+      "sourceSha256": "b065c46fb23a3a30f8492761899cdd6b1cdf65542dde6a326e60361f1ab90447",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Hoshimi Miyabi M2, and Remielle Dan M2.",
+        "opening": "Open with Hoshimi Miyabi, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:7d480c8062c8845915e0e133ecbe4edab54ab404673dcd23ce8d0d43e33771ce": {
+      "sourceSha256": "8e67543d7e942d410c70b8b874d584a9a9a7024c7332533cc32fd7327ffaa9a7",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:67a9be2c5b8d56f11f9670283e91f912dc4ecea1da204600ca52691aaac4e830": {
+      "sourceSha256": "ba76d3a3f9ecb2198cf51a9d53780320702fd20b54d92b46bf849589d7221804",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:174e584f6c924269e1d52811897b171f4add79bcf0b0e86c033a6daf128dfd01": {
+      "sourceSha256": "ee0fe2aac73957bb3ff2c494e203b49babe344eaebea7f92503803e1c41900cd",
+      "translation": {
+        "condition": "Use the same builds for Piper M6, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Piper is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:9897f6d7cb51e1dbbdd1301ccbd4ecaf99ce7a383337bdcc2ed7dd734d516f79": {
+      "sourceSha256": "f566766aeef74ba563815b1eab2a264c7fdd59b7767cf75e340095f6c8cedb7a",
+      "translation": {
+        "condition": "Use the same builds for Promeia M1, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Remielle Dan, then switch to Velina and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:374e3a20109d6b3326129850ddf7ab43eb8ad489067a5e51314dd2e7ea4d666c": {
+      "sourceSha256": "1863ebbd0d3410d455859976989f13132663e8d72e855f2d98f2370ee7a26d0a",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Phoenix, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:00759576f04d2219d0ca7ac10236030f1005a46ba19f7bd63c40e45f18ac1020": {
+      "sourceSha256": "d538a89f4533138ccc87882e609e13e86e88ac988b4ea25273428dd55c75404e",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Phoenix, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5ada4d74702efc1e36e504af7543d733667c5a7d33b9412f2a7a6a1b3c8a8112": {
+      "sourceSha256": "220f995f6db567beae3fa95ad6116bc1cd2e349cc4278e690136855c203f8c9e",
+      "translation": {
+        "condition": "Use the same builds for Piper M6, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Piper, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:5dee9a7f9bbfdfbcaed938aa6cf1b06a266502b06cc9713f231ab793c3147def": {
+      "sourceSha256": "1d4b994bc5f8cb1731f65006875610d8046f76f20546918c01a7cc43de071f9f",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Hoshimi Miyabi M2, and Remielle Dan M2.",
+        "opening": "Open with Aria, then switch to Remielle Dan, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:95d399135d6f142ee6255fcdeb21d6322556fa3e64710ee170b775d24a4bb524": {
+      "sourceSha256": "afbaffad7c060a99a9b8f20fa9ff4e1337a2ea8dfaf2fcd67bb30808b4e4280d",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Hoshimi Miyabi M2, and Remielle Dan M2.",
+        "opening": "Open with Aria, then switch to Remielle Dan, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:a4e7a9d5234bedae31be976ad5be3711f88409ac0c4cab482537d46b8e127256": {
+      "sourceSha256": "378ab989c81f504870f9957da14ce0d3646fd0e922d9514f62d611b7808cb58c",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e23337cc0153664af7250453951c360c9a97ad63fde6d2ac07d8e7d7bc52cc7a": {
+      "sourceSha256": "395d7cc1f582be52efb5b82a1890a87dcc0801a19ef63f4be107106e2c8e9e3d",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Velina M1, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4d6f3ecf88b50693bb1a074ff26ddf4db0bf35d763592e1fbb30630953fa5b36": {
+      "sourceSha256": "f8fae00d9a7c9773d521065ad9cc0b90f8f0bf8e1c8ae5c504ab6d1b6e7e7c59",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Velina M1, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Tsukishiro Yanagi and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:8210443c0b150aafdb6a8bd3159f9b61c8246905e0bb943a119fdb50b84de7b9": {
+      "sourceSha256": "d9770031ccfcfbc143e8c0335e843d13baa83c8a3b7e7fc613cc67026550e190",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Hoshimi Miyabi, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 7 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:eb51eb44d41e5c3201fccbe04be3dd1681627e6118ccba180b3be062a0eb5574": {
+      "sourceSha256": "5fa84651733b6999961847417ed43bf6eba9201ce8698375a7c2bc264a6502a9",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Jane Doe, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4fa8497c45671f67f60d79dc4c26d2a4b5a2b7f4743e832b41f723dd26e5ff2c": {
+      "sourceSha256": "0e5cef80076697ef46d63391160b00093102b60cf726db1c02e965492f4cff79",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Remielle Dan, then switch to Tsukishiro Yanagi and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:b2a67cda714ab0d388954431bf4131d12d539ad51821556f3f759cfa5416259d": {
+      "sourceSha256": "b1a4ed01cd5acf7bb8a67c004d888a27b687989918518c4090229c10459b7100",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4c807c24c00d983cecee598578f1d2edf766de33c6d01c8646e71c0f9f59d8b1": {
+      "sourceSha256": "d5fffaf2ac70842506ebe3cb371cbc52b3c76ca9e472671361ac008e926b9609",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Hoshimi Miyabi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:2de33dbcfab039612fb8aa33b4642058098e613f6f1eecc4d4629395d2ba7f9f": {
+      "sourceSha256": "85b4c8988e0dd3df080e717261e9c684e954bead86f30ceffa648b96166de745",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Hoshimi Miyabi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e8fa1c8602941e8442c8648053051aeffa2e46d2c212a680b197c6186477714a": {
+      "sourceSha256": "33eab2cf4f32aa6e523eb45ebca41d4cbf2bcd31356feb86de7e03a6935cade5",
+      "translation": {
+        "condition": "Use the same builds for Piper M6, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Piper is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:0ca2691da744cccc3d1c4ce43460084717c7222c93fa18744ab8cb542e96419b": {
+      "sourceSha256": "c000e2de728f8cc6e2ddfea7755534f7fb8d60c26aec084faea6008b04eb645b",
+      "translation": {
+        "condition": "Use the same builds for Promeia M1, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Promeia, then switch to Remielle Dan, Promeia, Tsukishiro Yanagi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 16 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:6d1e9e94f3cee498181b0f382b3676fbff6b99f5fd77ec72c3f7d140f0e189ea": {
+      "sourceSha256": "f87b5281feb8f06ee127fb24d635dcf22aa6ead83d9026b9448f2bbf9645472c",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Aria, then switch to Remielle Dan, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:bf4ca12c9706183137040196201ec7eb1a1a0e691aeaaa071b1faedbb5eaf472": {
+      "sourceSha256": "bad69885e06d3cd514a4fa720336f0e9c94485076c7eff7f4747343dff429c76",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Velina, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:3c574d678c2c8d3e47c6ca12fa289e801844725490fff3171e928a614ca13030": {
+      "sourceSha256": "3d8017bacb2b66432f2a15a947ba0c8799acfee61f4702b29ddfd441a03a46df",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:81191a99cba9423a6bdf02071b6b57f38acf9c5e5ec61d93eb74545624f42695": {
+      "sourceSha256": "adfee0452a40de3b9624cf7c389befca0a7f35ff46118989e140a87e7df6136d",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:e2f5071c4d75922746f081aa8455ba0c4177c70c889cddfc8860dc7c2af853b7": {
+      "sourceSha256": "f7d86f6a3a8da68d275598be11f9d0bcdfa1899c8909f823b0e822420d09855a",
+      "translation": {
+        "condition": "Use the same builds for Phoenix M1, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Promeia, then switch to Remielle Dan, Promeia, Phoenix, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 15 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:9dced54e1cf7dc59382cea5312615bbd76c3586d424d9f43221f8da6b353db0f": {
+      "sourceSha256": "6e1e8a43049c701a60e7d18fae4cfe189c7779d2525aaceba82ca20ae1c04a6a",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Aria, then switch to Remielle Dan, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:6155db5f08c9e4909836902b20b5c1e9f322355b14a90b2f32baa66560435e18": {
+      "sourceSha256": "6bae2b70c3038629669a1b8fa09120b1f99a075c0b12f9936bd6ce7c5ebd76ca",
+      "translation": {
+        "condition": "Use the same builds for Promeia M1, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:40cf129f916a3bedcffd39e964f59625ee344a3d67e0d7ea2c437844a20153e3": {
+      "sourceSha256": "5b2023e23c91c2dfbbdefdf6894174bb1640d77e197718b64c849d5452d3581d",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Remielle Dan M2, and Tsukishiro Yanagi M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Tsukishiro Yanagi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:8fd94020b29de8057b8d4b02ad290f917445be10b39c11f7aafb9cd17dd58c70": {
+      "sourceSha256": "567b14f32aa24be10e8b7f541f618dd3c49fec4b0b02e1b1095e09c4806279e2",
+      "translation": {
+        "condition": "Use the same builds for Remielle Dan M2, Tsukishiro Yanagi M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Tsukishiro Yanagi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:d686bd9ccb8911c033a4e346507087e0acd804244ce30f3e5c2563b6fbe38a07": {
+      "sourceSha256": "10a4666df7e6dfa39c1d106c5a6b455828773054145c8fc6d496978edaa62018",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Yuzuha and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 9 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:acb5f8096dae46c1bd694d7a81ee044b2311bb3210dbdf80778a9f0b7f0c62d0": {
+      "sourceSha256": "620fad41bdba7b9ec04c47edadbdbeb1a458847f46cc53097ad3cce05957372d",
+      "translation": {
+        "condition": "Use the same builds for Piper M6, Remielle Dan M2, and Velina M1.",
+        "opening": "Open with Piper, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Velina is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:c4db09a3226286f407cb70f8485ef9d8b535e903ebec7b18d1cb75ed530b3c8c": {
+      "sourceSha256": "dec2703f1b828c8b9f55a8f4070143101b60d1420c3191614a625a1dc6e7e355",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Promeia, then switch to Remielle Dan, Promeia, Hoshimi Miyabi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 15 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:ece45efcc633cb0f1a36532608dffe4a3176b025bae0ba90d5ebf7c58fa48d70": {
+      "sourceSha256": "abb8ac59eac1c96bb5350af2fa1efbad081a04301b3d38cae8e30e6d4867dc54",
+      "translation": {
+        "condition": "Use the same builds for Hoshimi Miyabi M2, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Promeia, then switch to Remielle Dan, Promeia, Hoshimi Miyabi, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 15 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:98632a5862f4fb84bb2a0fb586227c78b1c7b4911cfdf2a3b2d8c4aaf6b57d58": {
+      "sourceSha256": "d678a3d68043262e4287126f6f94cefa522b36353d3fcd99920575bdba246694",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Phoenix M1, and Remielle Dan M2.",
+        "opening": "Open with Phoenix, then switch to Remielle Dan. Remielle Dan first uses an EX Special Attack at about 8 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:67976447dda8573eec682bb4682f24d04dc73dca00e11cfbe3ee74544aa0c38f": {
+      "sourceSha256": "9864b370d5c19065e002323b91c4b265290fad1a69ec84d22698162e4a4d41c4",
+      "translation": {
+        "condition": "Use the same builds for Aria M1, Promeia M1, and Remielle Dan M2.",
+        "opening": "Open with Promeia, then switch to Remielle Dan, Promeia, Aria, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 16 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Aria is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:bce6fd60f5a7da8885e777de175420818717a6322ceed920f6a2ae6c0f478f61": {
+      "sourceSha256": "04be15b5f224ef36d2b8fdd469ec6429872095012ba7eb14b02e6362d40b6eca",
+      "translation": {
+        "condition": "Use the same builds for Jane Doe M2 with full Potential, Nangong Yu M2, and Remielle Dan M2.",
+        "opening": "Open with Nangong Yu, then switch to Remielle Dan, Nangong Yu, Jane Doe, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe is the main damage dealer. Switch to Remielle Dan at 60 Energy for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:2649a7c8ed17787ff9b05cf98e4473d4fa03df212601274e7043bf98f0a0cd88": {
+      "sourceSha256": "ffcdb25f57a87094417b6182b3cd83e90aefde5126779779f9930de89dca1890",
+      "translation": {
+        "condition": "Use the same builds for Nangong Yu M2, Remielle Dan M2, and Yuzuha M2.",
+        "opening": "Open with Nangong Yu, then switch to Yuzuha, Nangong Yu, Remielle Dan, Yuzuha, and Remielle Dan in that order. Remielle Dan first uses an EX Special Attack at about 18 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 7 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Remielle Dan is the main damage dealer. At 60 Energy, use an EX Special Attack. Build Energy again with Basic Attacks and assists after each use."
+      }
+    },
+    "sha256:75624beacc086416af43c13c637c2084117808b9d83f35ce86907741413ed59f": {
+      "sourceSha256": "c5bb6750c4e517de40fb86c18f74cb266b8471b3e5f1284dd90d4bba7493af69",
+      "translation": {
+        "condition": "Remielle Dan M2, Velina M1, and Vivian M2 at full Potential. Use the same gear as the comparison run for this team with Potential inactive.",
+        "opening": "Open with Remielle Dan, then switch to Vivian, Velina, and back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 10 seconds.",
+        "burst": "Teammates trigger Featherbloom, consuming Guard Feathers to maintain the buff and build it to 3 stacks. The enemy is Stunned 2 times within 180 seconds.",
+        "loop": "Vivian deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:ec5372ba00965ccfa140aa85b3123c6b3cdfc98cd949e0fc8409487156887262": {
+      "sourceSha256": "fedc63082a9f33ac603c5fe6c760fe1e6f6569fd1cc230fbc1f8d86a3ae60de1",
+      "translation": {
+        "condition": "Astra Yao M1, Nangong Yu M2, and Promeia M1. All 3 use their signature W-Engines at 1 star. Nangong Yu uses 4-piece Astral Voice and 2-piece Phaethon's Melody.",
+        "opening": "Astra Yao lands a Special Attack to open. Nangong Yu takes the Quick Assist to trigger Astral Voice, then hands the field to Promeia.",
+        "burst": "Astra Yao uses her Ultimate once she has enough Decibels. Promeia stays on field to finish dealing damage.",
+        "loop": "Promeia completes her Basic Attack sequence and uses an EX Special Attack when she has enough Energy. Switch to Nangong Yu as resources allow to build more Daze."
+      }
+    },
+    "sha256:26dea637573decc5d4853696b5108cec44d4e1a11c3c702cf80ada304e217de5": {
+      "sourceSha256": "cdc07c1fdac70464a422cc6887b84b0a7d657c272aca1d5d691734f8a0e5a9f7",
+      "translation": {
+        "condition": "Vivian is at full Potential. Reuse the gear and move sequence from the comparison run for this team.",
+        "opening": "Open with Astra Yao's Special Attack, take the Quick Assist with Vivian, then switch to Tsukishiro Yanagi for an EX Special Attack.",
+        "handoff": "Use Astra Yao's Special Attack to pass to Vivian through a Quick Assist, then switch to Tsukishiro Yanagi. Vivian leaves the field once she has replenished her Guard Feathers.",
+        "burst": "Once an Attribute Anomaly is active on the enemy, use Tsukishiro Yanagi's EX Special Attack or Ultimate to trigger Polarity Disorder and Vivian's off-field attacks.",
+        "loop": "Keep Tsukishiro Yanagi on field to build Electric Anomaly and switch stances after her Basic Attacks. Vivian leaves the field after replenishing her Guard Feathers, while Astra Yao keeps performing."
+      }
+    },
+    "sha256:aedb05772340c845b742a1cd51d704e28f1dd8700434b292a411a78c92722f88": {
+      "sourceSha256": "58b29d7eeb82765c4f24ed51aa4b5e60cfe273937e6b730095d37cf0087c6cee",
+      "translation": {
+        "condition": "Vivian is at full Potential. Reuse the gear and move sequence from the comparison run for this team.",
+        "opening": "Tsukishiro Yanagi opens with an EX Special Attack.",
+        "handoff": "Yuzuha follows with an EX Special Attack. Switch to Vivian for a Quick Assist into a special Basic Attack.",
+        "burst": "Tsukishiro Yanagi uses her Ultimate, then follows with a special Basic Attack.",
+        "loop": "Tsukishiro Yanagi follows a special Basic Attack with a Special Attack. Repeat this sequence in the loop."
+      }
+    },
+    "sha256:05af5eff13bc58eab54c617542ff4c2e1feaa324a1d51a0bcb62a79657944397": {
+      "sourceSha256": "8c5b62a134a30c76855d577f8ee918ec7a044455845f956ac6a0a7410ff8d224",
+      "translation": {
+        "condition": "Vivian is at full Potential. Reuse the gear and move sequence from the comparison run for this team.",
+        "opening": "Astra Yao starts her performance by opening with a Special Attack.",
+        "handoff": "Jane Doe follows with a Quick Assist into a Basic Attack.",
+        "burst": "Use Jane Doe's Ultimate, then bring in Vivian with a Quick Assist.",
+        "loop": "Jane Doe follows a Basic Attack with an EX Special Attack. Repeat this sequence in the loop."
+      }
+    },
+    "sha256:91175768e73f849729c2dd1a29d5dafba7530b96071922ab84131b58863e4cab": {
+      "sourceSha256": "5e57ffe59d45d7528ed6bccb9b020185aec067b0ab3a8d228148c55cdfb551fd",
+      "translation": {
+        "condition": "Reuse the gear for Phoenix M1, Remielle Dan M2, and Vivian M2 at full Potential.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Phoenix deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:0f374ecd080d2de566fe0a667645ee11274931261f6e3960f59243d3fd5e9ee1": {
+      "sourceSha256": "782d0d1f836e8ca3eadd1acdb345bdc52aff20a2893fdedf3b85ecd45a4c5a97",
+      "translation": {
+        "condition": "Reuse the gear for Remielle Dan M2, Vivian M2 at full Potential, and Yuzuha M2.",
+        "opening": "Open with Remielle Dan, then switch to Vivian, Yuzuha, and back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 11 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 5 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:578f19f43bad7b2219ed5f01829491d967c1ec4a8ad8fadac7ce97acc7bb4fa0": {
+      "sourceSha256": "af8aecc49c3cb9f80d7508ccaf306c1becfe80082035008c586d438978171ee4",
+      "translation": {
+        "condition": "Vivian is at full Potential. Reuse the gear and move sequence from the comparison run for this team.",
+        "opening": "Vivian opens with a Basic Attack. Switch to Trigger and start with a Basic Attack.",
+        "handoff": "Claret follows with an EX Special Attack into a Special Attack.",
+        "burst": "Use Trigger's Chain Attack, then switch to Claret for a Special Attack.",
+        "loop": "Claret follows a Basic Attack with a Special Attack. Repeat this sequence in the loop."
+      }
+    },
+    "sha256:6f263004b63248cdb3f15d8be3e2a4dbe48a8a0866a1864380bcfe8c3e382b42": {
+      "sourceSha256": "3c4d2b6539681f96e684d53ad823711b7b9f03d153a8fdd1a6a5a44c0ca8c06e",
+      "translation": {
+        "condition": "Reuse the gear for Nangong Yu M2, Remielle Dan M2, and Vivian M2 at full Potential.",
+        "opening": "Open with Nangong Yu, then switch to Vivian, Remielle Dan, Nangong Yu, Vivian, and Remielle Dan in that order. Remielle Dan uses the first EX Special Attack at about 12 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Vivian deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:33f06296fe3ef83d13f3a915eebaf850081b73f343eb59d93202e8981fb6039f": {
+      "sourceSha256": "cc549b72634e0384cf8b7f9d60543fa8431c8b4ed0b1423d13870724e41c79a8",
+      "translation": {
+        "condition": "Reuse the gear for Hoshimi Miyabi M2, Remielle Dan M2, and Vivian M2 at full Potential.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Hoshimi Miyabi deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:3b2fead2d1bbbe5a582d5c5a8e573476ffb1fc79f16fc7723c13c34d04e1763b": {
+      "sourceSha256": "a864541f24316ee1ecc60e110011f5cdabd3caddd93b66f513917e4a1b2eb508",
+      "translation": {
+        "condition": "Reuse the gear for Jane Doe M2 at full Potential, Remielle Dan M2, and Vivian M2 at full Potential.",
+        "opening": "Open with Remielle Dan, then switch to Vivian and back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "Over 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Jane Doe deals most of the damage. When Remielle Dan has 60 Energy, bring in Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:4a923808801dae6479edbb16ba96feedcae321305f283d9992a40eb624afd3ed": {
+      "sourceSha256": "be84d7ff5db162dc4a9edee042701ca6b54c62f6f40705ecdf3a777876f43a0f",
+      "translation": {
+        "condition": "Use the existing builds for M1 Alice, M2 Remielle Dan, and M2 Vivian with full Potential.",
+        "opening": "Open with Alice, then switch to Vivian, Remielle Dan, Alice, Vivian, and Remielle Dan in order. Remielle Dan uses the first EX Special Attack at about 14 seconds.",
+        "burst": "In 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Vivian deals the main damage. At 60 Energy, switch to Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:a5138aa2fa2a1b186614d427eb60dd9573236d9a724afc085a62f94c54edcadf": {
+      "sourceSha256": "a46504dc1cca82ee506e1f55fec55b128374df362ce7c7266b60e7f4c7fecabd",
+      "translation": {
+        "condition": "Use the existing builds for M1 Promeia, M2 Remielle Dan, and M2 Vivian with full Potential.",
+        "opening": "Open with Remielle Dan, switch to Vivian, then back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "In 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Promeia deals the main damage. At 60 Energy, switch to Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:a20cf6c6a59498b75a3ade18c956931298a0f38f77d2a31323958b5aba89b3ef": {
+      "sourceSha256": "b362f22020b64377764b2c2b60bdbfd06fb35de0852f0bf455f036bd8bfd15d8",
+      "translation": {
+        "condition": "Use the existing builds for M1 Aria, M2 Remielle Dan, and M2 Vivian with full Potential.",
+        "opening": "Open with Remielle Dan, switch to Vivian, then back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "In 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 2 times.",
+        "loop": "Aria deals the main damage. At 60 Energy, switch to Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:83fddefc5fe1100b34bab5e1a8570cd6e86086793ab8b5dfb664d6fd99246e80": {
+      "sourceSha256": "f6763364121e8a71bee2f2b280dcf0b03ca5b0f5fe80db0537cf276f389cd532",
+      "translation": {
+        "condition": "Use the existing builds for M2 Remielle Dan, M2 Vivian with full Potential, and M2 Tsukishiro Yanagi.",
+        "opening": "Open with Remielle Dan, switch to Vivian, then back to Remielle Dan. Remielle Dan uses the first EX Special Attack at about 6 seconds.",
+        "burst": "In 180 seconds, Remielle Dan uses 4 EX Special Attacks and the enemy is Stunned 1 time.",
+        "loop": "Yanagi deals the main damage. At 60 Energy, switch to Remielle Dan for an EX Special Attack, then hand off to a teammate."
+      }
+    },
+    "sha256:84f54f6f7fbc524bf18c25e041e778f5aa9ae4fdf7533af66d4b7ddc48146abc": {
+      "sourceSha256": "8c023cc681a694a63b433a10681930a5c1c3a499d5d9e4c9129f5564bf3f8ba2",
+      "translation": {
+        "condition": "Vivian has max Potential. Use the same equipment as the comparison without her Potential activated. Get Miyabi to 6 Fallen Frost before releasing her 3-stage charge.",
+        "opening": "Astra Yao opens with a Special Attack to start singing.",
+        "handoff": "Hoshimi Miyabi enters via Quick Assist, uses her 3-stage charged Basic Attack, then uses her EX Special Attack.",
+        "burst": "Vivian uses her Chain Attack, then switch to Miyabi for a Basic Attack.",
+        "loop": "Miyabi completes her Basic Attack string first. The 5th hit can restore Fallen Frost. Vivian uses Quick Assist or an EX Special Attack to replenish Guard Feathers, then leaves the field. Keep using Basic Attacks while Fallen Frost is short."
+      }
+    },
+    "sha256:eacc3d38a7d923c8f866cdfb1a38b064a101c3cdf7a60e613958626211cde7b8": {
+      "sourceSha256": "99b511cc9ceba600b1c02a5d77fb7feb4c9d971e87d24e0fb9dbdfd78c799375",
+      "translation": {
+        "condition": "Ju Fufu has max Potential. Use the same team's equipment. Time her off-field Tiger Cauldron strike around confirmed hits and her Might.",
+        "opening": "Ye Shunguang enters via Quick Assist and finishes her first sword-stance combo. Astra Yao starts performing. Ju Fufu uses Basic Attacks to build Might and triggers her Tiger Cauldron Chain Attack to activate her off-field Tiger's Roar buff.",
+        "handoff": "After Ju Fufu activates the full Tiger's Roar buff with her Tiger Cauldron, use Astra Yao's Quick Assist to return to Ye Shunguang and keep her on field for damage.",
+        "burst": "At 100 Might, Ju Fufu triggers her Tiger Cauldron strike when off-field Tiger's Roar or her high-speed spin hits. Ye Shunguang deals damage during the Stun window.",
+        "loop": "Alternate between building Ye Shunguang's sword resource in her normal form and bursting in her empowered form. Ju Fufu times her Tiger Cauldron around Might to build Daze and renew the buff. Astra Yao keeps performing off field."
+      }
+    },
+    "sha256:725bf352e86849ec182c4ab6f3c65104a55c4478f0928d6103af6c21dceaa5c8": {
+      "sourceSha256": "3c90a1ef77995434734af7721a11a304cc53f9126af3a109b6eb2fff5d97b3d7",
+      "translation": {
+        "condition": "Ju Fufu has max Potential. Use the same team's equipment. Time her off-field Tiger Cauldron strike around confirmed hits and her Might.",
+        "opening": "Ju Fufu opens with her Tiger Cauldron Chain Attack to activate her off-field Tiger's Roar buff. Use Quick Assist to switch to Ye Shunguang for her full first empowered sword-stance combo. Zhao then builds Energy with Basic Attacks and uses her EX Special Attack.",
+        "handoff": "Ju Fufu maintains Might off field and triggers her Tiger Cauldron when ready. As soon as Zhao refreshes her EX Special Attack buff, return to Ye Shunguang.",
+        "burst": "At 100 Might, Ju Fufu triggers her Tiger Cauldron strike when off-field Tiger's Roar or her high-speed spin hits. Ye Shunguang deals damage during the Stun window.",
+        "loop": "Ye Shunguang alternates between building her sword resource in her normal form and using combos in her empowered form. Ju Fufu maintains the team's CRIT Rate and CRIT DMG buffs and Daze through off-field Might and her Tiger Cauldron. Zhao refreshes her EX Special Attack at intervals."
+      }
+    },
+    "sha256:ea0d4b2148a05cd628c25d0db35849fd7cea5c646ee4ddbe5b6e926382c53d59": {
+      "sourceSha256": "f41a0c6fbd5a641129d5eeda8d81c13088efb25acfcd1d4225c074668fe46d0e",
+      "translation": {
+        "condition": "Ju Fufu has max Potential. Use the same team's equipment. Time her off-field Tiger Cauldron strike around confirmed hits and her Might.",
+        "opening": "Ju Fufu opens with her Tiger Cauldron Chain Attack to activate her off-field Tiger's Roar buff. Use Quick Assist to switch straight to Ye Shunguang for her full sword-stance Basic Attack, EX Special Attack, and empowered follow-up combo.",
+        "handoff": "After 1 round of Ye Shunguang's sword-stance burst, switch to Ju Fufu for a 4-hit Basic Attack to build Might and refresh Tiger's Roar. Sunna follows with Basic Attacks and both EX Special Attack stages. Return to Ye Shunguang quickly.",
+        "burst": "At 100 Might, Ju Fufu triggers her Tiger Cauldron strike when off-field Tiger's Roar or her high-speed spin hits. Ye Shunguang deals damage during the Stun window.",
+        "loop": "Ye Shunguang alternates sword-stance Basic Attacks and EX Special Attacks for direct damage. Ju Fufu maintains Might and builds Daze off field. Sunna keeps up the buff from both EX Special Attack stages."
+      }
+    },
+    "sha256:0688e1c5f6423ddc819bf374a40483ddb550326e5fe5f8b6e4a0dd43f2090c5d": {
+      "sourceSha256": "3ee1ef289fde1a4a9ff2615413a8f01e56b5e363fdc4029597f6c6f753c27f0a",
+      "translation": {
+        "condition": "M2 Hoshimi Miyabi can enter with full Fallen Frost and M1 Nangong Yu can enter with full beat resource. Build those resources first at lower Mindscapes. Judge how many fully charged attacks fit based on the Stun window.",
+        "opening": "Land the last hit of Yuzuha's EX Special Attack to apply the buff. Hand off to Miyabi to apply Frost Anomaly. Nangong Yu builds Daze with her EX Special Attack and charged attacks.",
+        "handoff": "Check which Anomaly is on the enemy before switching. After Nangong Yu enters and triggers Polarity Disorder, use Quick Assist to return to Miyabi for damage.",
+        "burst": "When the target is both affected by Anomaly and Stunned, use Nangong Yu's Polarity Disorder to restore Fallen Frost. At M2, Nangong Yu's Chain Attack heavy hit can trigger Polarity Disorder 1 extra time per Stun. At 6 Fallen Frost, Miyabi uses a full charge before using an Ultimate and EX Special Attack to fund the next one. With enough resources and Stun time, fit 3 fully charged attacks and 1 Ultimate.",
+        "loop": "Miyabi builds Fallen Frost with her EX Special Attack and other available moves. Refresh Yuzuha's buff when due and build Nangong Yu's beat resource before Stun."
+      }
+    },
+    "sha256:a1142c6c1f2bf35d9016e02bf5464fe5bc8297976cb506afa2e5a0db06f78169": {
+      "sourceSha256": "3f7fa9f62cbc4680b3309cfbe94a82bba1e2783dd04f3b61b3250fdcc1c6af01",
+      "translation": {
+        "condition": "All 3 agents are M2 with R1 signature W-Engines, and Ju Fufu has max Potential. Fixed 180-second rotation against 1 boss with an empty Bangboo slot.",
+        "opening": "Yixuan opens with her Technique Ultimate, follows with the ink formation and Qingming shockwave, and stays on field. Ju Fufu starts at 100 Might and lands her first off-field Tiger Cauldron strike.",
+        "handoff": "Lucia uses all 5 hits of her Basic Attack, then uses an EX Special Attack to activate her dream state once she has enough Energy. Yixuan takes over and uses all 3 stages of her EX Special Attack. Ju Fufu's off-field attacks do not interrupt the combo.",
+        "burst": "This fixed rotation has 3 Stuns at about 46.8, 93.3, and 158.9 seconds. Yixuan uses 4 Technique Ultimates and 3 Decibel Ultimates. 2 Technique Ultimates land during Stun.",
+        "loop": "Lucia refreshes her dream state as Energy allows. Yixuan builds Technique with her full EX Special Attack and Ju Fufu builds Daze from off field. This rotation lands 28 off-field Tiger Cauldron strikes."
+      }
+    },
+    "sha256:0c086bf50d0524fabcf752cea7d37bded9f569fc54ba802dc96805734b3fadea": {
+      "sourceSha256": "c06f6984958b9b378e098ebcb58111609a211a09b910949b49e3b8b924d6442c",
+      "translation": {
+        "condition": "Fixed rotation: M2 Dialyn, M1 Severian, M1 Sunna.",
+        "opening": "Dialyn completes her 4-hit Basic Attack. Sunna follows with her 4-hit Basic Attack, then uses her bubblegum bombardment and photography EX Special Attacks in that order.",
+        "handoff": "Severian uses an EX Special Attack, adds wind blades, then uses his held Basic Attack at full Flow. Switch to Dialyn to build Daze with Rock, Paper, Scissors.",
+        "burst": "When Dialyn has the resources to upgrade a Chain Attack, use her upgraded Chain Attack to hand off to Severian's Ultimate. If Severian already has enough Flow, use his full-Flow held Basic Attack first, then use the Ultimate to refill Flow.",
+        "loop": "While Dialyn builds Positive Reviews, Severian keeps the on-field rotation going with Basic Attacks and EX Special Attacks. Sunna uses both EX Special Attack stages when available and hands back to Severian."
+      }
+    },
+    "sha256:811a340612ce8cb7a44c8b277386cc82910244c978c0057d22fb8f03bac04973": {
+      "sourceSha256": "2f5ba3dc28e153aef70ff9d3f09b6327e42641ce6439bd5dde84b5e263ac1eb4",
+      "translation": {
+        "condition": "Fixed rotation: M1 Norma, M1 Severian, M1 Sunna.",
+        "opening": "Norma and Sunna each complete a Basic Attack string. Norma deploys her turret with her barrage and Sunna follows with both EX Special Attack stages.",
+        "handoff": "Severian takes over with his EX Special Attack and extra wind blades, followed by Azure Wind's Shadowhunt.",
+        "burst": "Hand off to Severian when Norma triggers an extra Chain Attack or puts the enemy into Stun. If the Chain Attack provides enough Flow, follow with Azure Wind's Shadowhunt, then use his Ultimate if he has enough Decibels.",
+        "loop": "Norma refreshes the turret when she has Energy. Sunna follows up with her bubblegum and photography attacks. Severian builds Flow with Basic Attacks and counters."
+      }
+    },
+    "sha256:c4b6355633962aeb21480bb1b921d262a6bb8e78994b5b70fe4749d5f545c909": {
+      "sourceSha256": "5b1bbcf221ca435fd38d25aca24aa798d926c4abc0b2f8b953afcfebad6d1715",
+      "translation": {
+        "condition": "Fixed rotation: M1 Astra Yao, M1 Severian, M1 Sunna.",
+        "opening": "Astra Yao starts with her singing Special Attack. Sunna uses her 4-hit Basic Attack and follows with both EX Special Attack stages.",
+        "handoff": "Hand off to Severian for EX Special Attack, extra wind blades, and his full-Flow held Basic Attack. Continue handing off whenever Quick Assist is available.",
+        "burst": "Take Chain Attack prompts with Severian. If both Flow and Decibels are sufficient, use his full-Flow held Basic Attack before his Ultimate.",
+        "loop": "Refresh Sunna's bubblegum buff on time and keep Astra Yao singing. Severian stays on field using his full Basic Attack string, EX Special Attack, and held Basic Attack."
+      }
+    },
+    "sha256:a5cc81b2da83a5ad6e90cacd18c4baf868dead36a8a8ccf36b39875bec20b86a": {
+      "sourceSha256": "9bd2a00970f1ac7f4de49826bba73497b8eaa2fc7bfd19ca3d0d7759ec2e96ae",
+      "translation": {
+        "condition": "Fixed rotation: M1 Severian, M1 Sunna, M1 Trigger.",
+        "opening": "Sunna starts with a full Basic Attack string. Trigger assumes her sniper stance, lands a hit, and leaves the field. Sunna then uses both EX Special Attack stages.",
+        "handoff": "Severian uses his EX Special Attack to replenish his follow-up resource, then takes over with his full-Flow held Basic Attack.",
+        "burst": "Save Sunna's buff and Severian's Flow for the Stun that Trigger sets up. Take Chain Attack prompts with Severian and use his Ultimate when he has enough Decibels.",
+        "loop": "Severian stays on field to trigger Trigger's off-field follow-ups. When her Purge runs low, bring her back to shoot. Sunna uses both EX Special Attack stages as resources allow."
+      }
+    },
+    "sha256:d4e34a55fb54d91bc9f850ef68e4921065ddada4ff8439390f4d0d2af8a7fec5": {
+      "sourceSha256": "8391bf19aa6914cf5bc02922656b7fd61bf2d37e0c63065fd7e8d02c3f9f00d5",
+      "translation": {
+        "condition": "Fixed rotation: M2 Dialyn, M1 Severian, M1 Zhao.",
+        "opening": "Dialyn uses her 4-hit Basic Attack and Zhao comes in to set up her frost support. Severian uses his EX Special Attack, wind blades, and full-Flow held Basic Attack.",
+        "handoff": "Dialyn uses available EX Special Attacks such as Rock and Scissors, then hands back to Severian to build Flow with Basic Attacks.",
+        "burst": "When Dialyn can upgrade her Chain Attack, use it to hand off to Severian's Ultimate. If Flow is already sufficient, use his full-Flow held Basic Attack first and refill it with the Ultimate.",
+        "loop": "Use Zhao's EX Special Attack when she can refresh her field so the main damage dealer keeps the buff. Dialyn saves Positive Reviews and Severian saves Flow."
+      }
+    },
+    "sha256:8aee20b8ec25485bce9b017f47acc7ada7782d3468c4024c852acbf4afc4d497": {
+      "sourceSha256": "63acd567fcd465914458b404e46b71d1d8349e61b77675284c7e9452c4fc3cc9",
+      "translation": {
+        "condition": "Fixed rotation: M1 Norma, M1 Severian, M1 Zhao.",
+        "opening": "Norma first completes all 4 stages of her Basic Attack. Zhao sets up her field, then Norma deploys her turret with her barrage.",
+        "handoff": "Severian follows with an EX Special Attack, wind blades, and his full-Flow held Basic Attack.",
+        "burst": "Switch back to Severian for the Stun Chain Attack or Norma's extra Chain Attack. If Flow is ready, use his held Basic Attack first, then his Decibel Ultimate.",
+        "loop": "Zhao refreshes her field with her EX Special Attack when it is due. Norma builds Daze from off field and comes back to replace the turret when it expires."
+      }
+    },
+    "sha256:9d8ea6aa9113b29794162e7e7550824b322b9d877dd38fdcb1bc6857515431be": {
+      "sourceSha256": "1f14f4d03d7343faefc95e8e6e7e608b46a37283e6ee49dcd6ecd3e86cf0ef69",
+      "translation": {
+        "condition": "Fixed rotation: M2 Burnice with full Potential, M1 Velina, M2 Yuzuha.",
+        "opening": "Velina uses her 5-hit Basic Attack, then Yuzuha does the same. Velina uses Wind Shear - Purifying Rise and Yuzuha follows with Cavity Alert.",
+        "handoff": "Continue into Velina's Wind Shear - Eye of the Storm when available. Bring Burnice in for her EX Special Attack spray to prepare Heat for her off-field Fire damage.",
+        "burst": "When the Anomaly setup is ready, cash it in with Velina's EX Special Attack and Ultimate. Burnice uses her spray and replenishes Heat, then hands back to Velina.",
+        "loop": "Refresh Yuzuha's buff using her EX Special Attack as it expires. Keep Burnice supplying Fire Anomaly. Velina checks the target's current Anomaly before using Wind attacks to trigger Vortex."
+      }
+    },
+    "sha256:80a3a531bfe8944c2a3531f690c2ce385809c4532d7b90b695b64f37a019f8e9": {
+      "sourceSha256": "fa8ead4a71b3fb054867a51dc2058284bc3cae91ec3c0b90f9fc0a37713a333d",
+      "translation": {
+        "condition": "Fixed rotation: M1 Astra Yao, M2 Lucia, M2 Yixuan.",
+        "opening": "Astra Yao starts performing. Yixuan uses her Technique Ultimate, then her ink formation and follow-up Basic Attacks.",
+        "handoff": "Lucia uses her 5-hit Basic Attack to build her dream resource. When she has enough Energy, use her dream-activating EX Special Attack and Quick Assist back to Yixuan.",
+        "burst": "Prioritize Yixuan's Technique Ultimate and EX Special Attack while the dream buff is active. Order them according to the 2 available resources and follow with the ink formation when she has enough ink.",
+        "loop": "Yixuan builds Technique with all 3 stages of her EX Special Attack. Lucia refreshes her dream state as resources allow. Astra Yao maintains the buff via Quick Assist."
+      }
+    },
+    "sha256:1eb4ce6d49809f1389b2bb676a0a41eb41c820fe8ff18951ed96ba4a53cbae42": {
+      "sourceSha256": "9e5f299bc0244e89834b9e120f9413c274b457a2c50a5af7c2afaae2d4e3c688",
+      "translation": {
+        "condition": "Fixed rotation: M2 Lucia, M1 Trigger, M2 Yixuan.",
+        "opening": "Yixuan opens with her Technique Ultimate, ink formation, and follow-up Basic Attacks. Lucia uses her 5-hit Basic Attack, then Trigger takes aim and lands a shot.",
+        "handoff": "After Trigger leaves, Yixuan uses her full EX Special Attack. Lucia uses her dream-activating EX Special Attack when she has enough Energy.",
+        "burst": "Save Yixuan's Technique and Decibels as Trigger nears Stun. Hand off to Yixuan once the enemy is Stunned and use both types of Ultimate according to her resources.",
+        "loop": "Bring Trigger in briefly to fire when her Purge runs low. Yixuan stays on field the rest of the time. Keep track of Lucia's dream buff."
+      }
+    },
+    "sha256:f695fcbaed47518a5a89fea34b69a9eb40f292b6b2915384a45e6701edd39ed8": {
+      "sourceSha256": "c1624049742a8ba60afa7c83b0269301d0717c8bcea405694e8b34a5671cdb67",
+      "translation": {
+        "condition": "Fixed rotation: M1 Astra Yao, M1 Sigrid de la Sur, M1 Trigger.",
+        "opening": "Astra Yao starts performing. Trigger takes aim and lands a shot, then hand off to Sigrid through Quick Assist.",
+        "handoff": "Sigrid completes her 4-hit Basic Attack and connects the EX Special Attack around the 2 stages of her lance stance.",
+        "burst": "During Stun, save a window for Sigrid's Chain Attack, EX Special Attack, and Ultimate. Choose the order based on her resources.",
+        "loop": "Trigger's off-field shots build Daze. Bring her back to snipe when her Purge is spent. Astra Yao keeps performing so Sigrid can continue her Basic Attacks and lance-stance follow-ups."
+      }
+    },
+    "sha256:c4a0115ba0e7246386bb16f0a9ff3d6e56f753ee5d68b8e03f781b0c41c8a854": {
+      "sourceSha256": "1b74e4b5e04b56483acf228e4b3bd93f1d132c9d175df8d04d57d1d2059dfa66",
+      "translation": {
+        "condition": "Fixed rotation: M1 Alice, M1 Promeia, M2 Yuzuha.",
+        "opening": "Alice and Yuzuha each use their 5-hit Basic Attack. Use Alice's EX Special Attack when she has enough Energy, then switch to Promeia.",
+        "handoff": "Promeia completes her Basic Attack string, then uses her EX Special Attack to prepare her execution. Trigger it once the target has the matching Anomaly mark.",
+        "burst": "In an Ice Anomaly window, use Promeia's EX Special Attack or Ultimate to complete the execution. Use Alice's held Basic Attack only when she has sufficient Sword Qi.",
+        "loop": "Refresh Yuzuha's EX Special Attack and build Physical Anomaly and Sword Qi with Alice. When Promeia has enough resources, return to her and consume the mark with her execution."
+      }
+    },
+    "sha256:0dae0afdb957fc69367463fda1d93f98bfb3f136b24f1b45bc6506065c10fd9a": {
+      "sourceSha256": "4c634158088e73ed2aad62e805e501cb8245ace3c002240e0397816682231a8e",
+      "translation": {
+        "condition": "This fixed rotation uses Aria M1, Astra Yao M1, and Sunna M1.",
+        "opening": "Astra Yao enters her performance first. Aria and Sunna each finish their Basic Attack string in order, then Sunna uses Bubblegum Barrage and Special Photography Technique.",
+        "handoff": "Aria follows with an EX Special Attack, then spends her available resources on consecutive accelerated stage-3 charges.",
+        "burst": "When the target already has an Anomaly and the support buffs are active, prioritize Aria's fully charged attacks. Use her Ultimate when she has enough Decibels, then continue charging.",
+        "loop": "Bring Sunna back in when she can refresh the buffs. Use Quick Assist to bring Aria back on field, alternating between building resources and charging."
+      }
+    },
+    "sha256:0ee93b7f4ec6b17099746ce9ca0616b6dd1e957a7335d801712f031a1fe0a7e4": {
+      "sourceSha256": "c1aa87254fe7c7dcbeb53ce6e6fb6eb52938e8fd45e158570bb0c26e30d538e3",
+      "translation": {
+        "condition": "This fixed rotation uses Phoenix M1, Vivian M2, and Yuzuha M2.",
+        "opening": "Vivian completes her 4-hit Basic Attack and enters her floating stance, then Yuzuha completes her Basic Attack string. Vivian then uses Violet Requiem to prepare Abloom resources.",
+        "handoff": "Switch to Phoenix for Basic Attacks and to build Pyre. Once the target is afflicted with an Anomaly, use Phoenix's Fire moves to keep triggering reactions.",
+        "burst": "Wait until Phoenix's flame resource meets the move requirements before holding Basic Attack. Use Perpetual Resurrection when she has enough Decibels, then switch based on the resources and states actually available.",
+        "loop": "Refresh Yuzuha's EX Special Attack as its effect expires, and bring Vivian back in to build Abloom resources. With enough Energy, Phoenix follows with Blazing Slash, Dazzling Flare, and Falling Sun in order."
+      }
+    },
+    "sha256:0d7c50d773f389c9979e66af9c851c1612d5c3cc29968e4b5e8af0b2c71762dc": {
+      "sourceSha256": "5aea08fd530cd805c5da24355e603b39c0b1a14ca6b45af076d00eaf729e451e",
+      "translation": {
+        "condition": "This fixed rotation uses Aria M1, Astra Yao M1, and Nangong Yu M2.",
+        "opening": "Astra Yao begins her performance and Aria finishes a Basic Attack string. Nangong Yu completes her 3-hit Basic Attack, then takes over with an EX Special Attack.",
+        "handoff": "After Nangong Yu builds Daze and triggers an Anomaly, Aria returns and alternates Basic Attacks, stage-3 charged attacks, and EX Special Attacks.",
+        "burst": "When the Anomaly and Stun windows overlap, let Nangong Yu's trigger resolve first, then follow with Aria's charged attack or Ultimate.",
+        "loop": "Keep Astra Yao's buff active. Bring Nangong Yu in when her resources allow, and spend Aria's accelerated charge resources on fully charged attacks."
+      }
+    },
+    "sha256:f3f92a4d0bda30d80e9b3d03806632f742ab56946cfdd9c7c8d87cd4ebc2502c": {
+      "sourceSha256": "a643f4f304898359d6e9a45264bda63343b668abe711894bdf75a08f9cb58761",
+      "translation": {
+        "condition": "This reconstructed rotation uses Astra Yao M1, Dialyn M2, and Severian M1.",
+        "opening": "Astra Yao enters Idyllic Cadenza with Windchimes & Oaths. Dialyn completes all 4 hits of her Basic Attack, then Severian uses Swiftwind Rupture, the follow-up wind blade, and the Shadowflash follow-up.",
+        "handoff": "Use Astra Yao's Quick Assists to switch between Dialyn and Severian. After Dialyn finishes Rock, Scissors, and Paper!, watch her Positive Reviews and Customer Complaint.",
+        "burst": "When a Customer Complaint is available and Positive Reviews reach 90, use Dialyn's Get Lost! to hand off to Severian's Annihilating Windstorm. On the first pass, follow the Ultimate's Flow refill with Azure Wind's Shadowhunt.",
+        "loop": "Build Severian's Flow with Basic Attacks and EX Special Attacks. At 100 Flow, hold Basic Attack for Azure Wind's Shadowhunt, then begin the next handoff."
+      }
+    },
+    "sha256:b5b143a154a31668c880ff62aae6ce40acc4d915c3df17361262ffba59277923": {
+      "sourceSha256": "f2acfd1e6aa78c53f52d261d044b307a50cdaab6c85d841503fdef4f3fdc1952",
+      "translation": {
+        "condition": "This reconstructed rotation uses Astra Yao, Norma, and Severian at M1, using the turret, Quick Assists, and regular Chain Attacks in Stun to switch.",
+        "opening": "Astra Yao starts her performance. Norma completes all 4 hits of Engineering Insurance, then deploys the turret with En-Nah Barrage. Switch to Severian for his EX Special Attack and follow-up wind blade.",
+        "handoff": "Norma returns through Quick Assist and uses En-Nah Barrage when she has the Energy. The turret builds Daze off field while Severian takes over on field.",
+        "burst": "After Astra Yao uses her Ultimate, follow with Severian's Annihilating Windstorm and Azure Wind's Shadowhunt. When the enemy is Stunned, switch to Severian for Coldblade Reap.",
+        "loop": "Build Severian's Flow with Basic Attacks and EX Special Attacks. At 100 Flow use Azure Wind's Shadowhunt first, then bring Norma back in based on the turret's state."
+      }
+    },
+    "sha256:f36f4041367e43bd2a24da61fdd321d83d6050ef92c64929ae4ff3e713871cde": {
+      "sourceSha256": "ba4bc0785a0b410b4117724305166f068a4c881a89f6d14c5aeacae302a3a9b9",
+      "translation": {
+        "condition": "Roxy and Severian are both Wind Agents. The Stun extension depends on Roxy meeting her own move and state requirements.",
+        "opening": "Once Roxy has Energy, use Don't Catch a Chill to enter Whirlwind, then follow with Kindly Rest in Peace as she exits. Switch to Astra Yao to start her performance, then hand off to Severian.",
+        "burst": "After Roxy extends the active Stun window, return to Severian. Spend his current Flow on Azure Wind's Shadowhunt, then use his Ultimate when he has enough Decibels to set up the next one.",
+        "loop": "Recover Flow with Severian's Basic Attacks, counters, and EX Special Attacks. Bring Roxy back to build Daze and use Astra Yao's Quick Assists to keep the buffs active."
+      }
+    },
+    "sha256:d4c53ccb136d368e1c5a350f9a3d4647f6a5b118d78af232bff8825221fa753d": {
+      "sourceSha256": "969549daaf3c66ef52ab8e39c1ed4188269a160eadf27111f55dd80c139db7f4",
+      "translation": {
+        "opening": "When Dialyn has Energy, use her EX Special Attacks to build Positive Reviews. Use Nicole's EX Special Attack to deploy her Energy Field, then Quick Assist to Severian for an EX Special Attack.",
+        "burst": "Refresh Nicole's Energy Field before Stun so Severian's long attacks benefit from DEF reduction. When Dialyn can use Get Lost!, hand off to Severian's Ultimate, then use Azure Wind's Shadowhunt if the time left in Stun allows.",
+        "loop": "Keep Severian on field with Basic Attacks, counters, and Azure Wind's Shadowhunt. Dialyn builds Daze and Nicole saves Energy for the second DEF reduction window."
+      }
+    },
+    "sha256:119e385cc57c1093838ca97d9b8e13a21a3446a1c5503dab46b4132869cf8606": {
+      "sourceSha256": "2cf82a94dcdcb84918085cc871ea4caca2b3ddf34d86e67a6d59cb8635abe4bb",
+      "translation": {
+        "condition": "Put Severian in the previous slot to receive Norma's backward assist. Keep Nicole's DEF reduction active by landing hits with her Energy Field.",
+        "opening": "Deploy Norma's turret and swap her out. Trigger Quick Assist with Nicole's EX Special Attack, then bring in Severian for his EX Special Attack and Basic Attacks.",
+        "burst": "Refresh Nicole's DEF reduction first. When Norma has enough Barrel Heat, use her top hat to grant an extra Chain Attack so Severian can refill Flow. Follow with held Basic Attack or Ultimate.",
+        "loop": "The turret builds Daze off field while Severian spends Flow on Azure Wind's Shadowhunt. Save Nicole's Energy to deploy another Energy Field for the next burst."
+      }
+    },
+    "sha256:c040cfa0b07a8b9b924f9edf5d20ed0e04c984bc0ea225ae42779ebf4168d404": {
+      "sourceSha256": "5f10ea92ccb34b8d316788b0137851de7d64e959c8688c4d09e20c32c55bcdef",
+      "translation": {
+        "opening": "Astra Yao starts her performance. Von Lycaon builds Daze with charged Basic Attacks that can connect. Then switch to Severian to gain Shadowflash with his EX Special Attack.",
+        "burst": "After Von Lycaon Stuns the enemy, switch to Severian and use Azure Wind's Shadowhunt as his Flow allows. Use his Ultimate when he has enough Decibels, and keep Astra Yao's buffs active through Quick Assist.",
+        "loop": "Accumulate Flow with Severian's Basic Attacks and counters. When the enemy is close to Stun, return to Von Lycaon and finish building Daze with charged Basic Attacks or an available EX Special Attack."
+      }
+    },
+    "sha256:86d28a7f23520f0c409359aeba679f57fd81104c451e417bc3f88a3d66c3579a": {
+      "sourceSha256": "7109b4411c24ac5169a307d7681550fc074fa0fa647fd088250722fd2bf5e895",
+      "translation": {
+        "condition": "Koleda's Daze buildup varies with Energy and the target. Save Severian's Flow according to the actual Daze progress.",
+        "opening": "Astra Yao starts her performance. When Koleda has enough Energy, follow the 2nd or 4th hit of her Basic Attack with EX Special Attack Boiling Furnace. Then switch to Severian for field time.",
+        "burst": "Have Koleda Stun the enemy, then bring Severian in with a Chain Attack or Quick Assist. Use Azure Wind's Shadowhunt when he has enough Flow, then the Ultimate if he has the Decibels.",
+        "loop": "Use Severian's EX Special Attacks to replenish Shadowflash and his Basic Attacks and counters to build Flow. Bring Koleda back to build Daze when she has Energy."
+      }
+    },
+    "sha256:9d1f005d5630518d96062d376602dfe60798f1a9fafd29564471e956af311bb1": {
+      "sourceSha256": "e084efad218f46144197b74231fdc21af70a686f90105998a5138770468075d2",
+      "translation": {
+        "condition": "This fixed rotation uses Velina M1, Vivian M2 with full Potential, and Yuzuha M2.",
+        "opening": "Vivian first uses Fluttering Frock - Plunge to convert Flight Feathers to Guard Feathers, then switch to Velina for Basic Attacks. Yuzuha activates Tanuki Wish when her first EX Special Attack connects.",
+        "handoff": "Velina's EX Special Attack builds Wind Anomaly and triggers Featherbloom while Vivian is off field.",
+        "burst": "Have Velina work toward Wind Anomaly and Disorder while the enemy is afflicted with an Anomaly. When Vivian has enough Decibels, use her Ultimate to build Ether Anomaly and replenish feathers, then swap her out.",
+        "loop": "Refresh Tanuki Wish with Yuzuha's EX Special Attack or Ultimate. Vivian returns with Violet Requiem and Fluttering Frock - Plunge to replenish Guard Feathers, then hands off to Velina."
+      }
+    },
+    "sha256:c9488ce827786b64941cb51a3e6cba66e44d4e771d3a13a345c6edff77712100": {
+      "sourceSha256": "458194c00d9db0e69041401da23c61b1011ce35937daf9282f7c9679f903c6c5",
+      "translation": {
+        "condition": "This fixed rotation uses Aria, Astra Yao, and Velina at M1 and switches via Quick Assist.",
+        "opening": "Astra Yao enters Idyllic Cadenza with Windchimes & Oaths. Aria finishes her 4-hit Basic Attack, then Velina follows with her 5-hit Basic Attack and Wind Shear - Purifying Rise.",
+        "handoff": "After Velina uses Wind Shear - Purifying Rise, use the Quick Assist prompt to bring Aria back, then replenish her Fandom Power with an EX Special Attack.",
+        "burst": "Use Aria's Ultimate when she has enough Decibels, then use consecutive enhanced Perfect Pitch attacks. Use Velina's Ultimate in between when her resources allow.",
+        "loop": "After Aria's 4-hit Basic Attack or her EX Special Attack, if 2 Fandom Power pickups are nearby, hold Basic Attack for her stage-3 Perfect Pitch. Bring Velina back to refresh Wind Shear - Purifying Rise."
+      }
+    },
+    "sha256:f902e68350c94e3a2867e42e89ba0d25c6ada044bf8fbfd9cb8e71028eae8ac9": {
+      "sourceSha256": "42dc965c322d5f5b386113267d68febd7a00f279caa9a6f46f59949434a484a1",
+      "translation": {
+        "condition": "Dialyn is M2, Severian and Yuzuha are M1, and all 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Dialyn completes her 4-hit Basic Attack. Yuzuha completes her 5-hit Basic Attack and follows with Cavity Alert. Bring in Severian for Swiftwind Rupture, then the follow-up wind blade and Shadowflash follow-up.",
+        "handoff": "Use Rock, Scissors, and Paper! with Dialyn between Severian's on-field turns. Land Yuzuha's EX Special Attack or Ultimate to refresh Tanuki Wish.",
+        "burst": "When Dialyn has a Customer Complaint and 90 Positive Reviews, land Get Lost! on an enemy whose Chain Attack window has yet to open, then select Severian for his Ultimate. On the first cycle, follow that Ultimate with Azure Wind's Shadowhunt. Then return to Yuzuha and refresh Tanuki Wish with Cavity Alert.",
+        "loop": "Use Azure Wind's Shadowhunt at 100 Flow, then continue with Severian's Basic Attacks and EX Special Attacks."
+      }
+    },
+    "sha256:7202efaa1bee8d1e2de80f4c100f8b3960eedc27a74e016200b13dba0a1ec52d": {
+      "sourceSha256": "d82a8024a8f9401882f93d30f44434c198397cb64e984bf7383d22c06582f830",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds and moves from the comparison run.",
+        "opening": "Vivian completes her 4-hit Basic Attack and enters her floating stance, then Yuzuha completes her Basic Attack string. Vivian then uses Violet Requiem to prepare Abloom resources.",
+        "handoff": "Switch to Phoenix for Basic Attacks and to build Pyre. Once the target is afflicted with an Anomaly, use Phoenix's Fire moves to keep triggering reactions.",
+        "burst": "Wait until Phoenix's flame resource meets the move requirements before holding Basic Attack. Use Perpetual Resurrection when she has enough Decibels, then switch based on the resources and states actually available.",
+        "loop": "Refresh Yuzuha's EX Special Attack as its effect expires, and bring Vivian back in to build Abloom resources. With enough Energy, Phoenix follows with Blazing Slash, Dazzling Flare, and Falling Sun in order."
+      }
+    },
+    "sha256:e373cd84b7d436c632d2dc1b1a5b90e331fb572c8e0e4806848e63bcca0764a5": {
+      "sourceSha256": "b111ed455bf9c28b098e9e4addccb4a2647b6e8a9cc4e3c74309402e6f6e3d05",
+      "translation": {
+        "condition": "Ju Fufu has full Potential. Use the same team's builds and time the off-field Suppressing Tiger Cauldron around landed hits and her Might.",
+        "opening": "Yixuan opens with Endless Talisman Suppression, then uses Auric Array and Qingming Eruption. Ju Fufu starts at 100 Might, letting the first Tiger Cauldron resolve off field.",
+        "handoff": "Lucia completes her 5-hit Basic Attack and uses an EX Special Attack to enter the dream state when she has enough Energy. Bring Yixuan back in for all 3 stages of her EX Special Attack. Ju Fufu's off-field attacks leave that string uninterrupted.",
+        "burst": "Once Ju Fufu reaches 100 Might, a hit from off-field Hu Wei or her high-speed spin triggers Suppressing Tiger Cauldron. Use Yixuan for damage during Stun.",
+        "loop": "Lucia refreshes her dream state when she has enough Energy. Build Yixuan's Technique Points with the complete EX Special Attack while Ju Fufu builds Daze off field. This rotation triggers Tiger Cauldron 28 times off field."
+      }
+    },
+    "sha256:c1830a2e6d6f4b1cc29ff4f4ec006b5bda747690003ebdb2becea4b4c5081067": {
+      "sourceSha256": "34f931a3cf978f8a64d0c7e33848d7bf86991218801e00dc5c4c4670047c62eb",
+      "translation": {
+        "opening": "Set the positions to Von Lycaon, Soukaku, then Hoshimi Miyabi. Von Lycaon starts with charged Basic Attacks to build Daze. When Soukaku has enough Energy, use her EX Special Attack followed by Fly the Flag.",
+        "handoff": "After Fly the Flag, bring in Hoshimi Miyabi via Quick Assist to transfer the ATK buff. The ATK buff doubles if Soukaku uses Fly the Flag with 3 Vortex stacks.",
+        "burst": "Apply Frost with Miyabi first. During Stun, apply Ice with Von Lycaon or Soukaku to trigger Disorder. At 6 Fallen Frost, use Miyabi's fully charged attack, then her Ultimate if she has enough Decibels.",
+        "loop": "Keep Hoshimi Miyabi on field to apply Frost. Von Lycaon and Soukaku build regular Ice Anomaly. Alternating Frost and Ice triggers Disorder."
+      }
+    },
+    "sha256:127595ed58126d0493b1c3f25a3175ef357d83b2016447b3d041a0b75424153a": {
+      "sourceSha256": "a3c2a2775ddbe141cf119241791c6dbc242d0f63c6d0bc059ed1d666b84596ca",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Resources and Chain Attack windows are sequenced for this rotation.",
+        "opening": "Start with a Basic Attack from Nangong Yu.",
+        "handoff": "Replenish Vivian's Guard Feathers, then return to Nangong Yu and Velina and use their EX Special Attacks according to available Energy.",
+        "burst": "Use the Stun windows that actually occur to trigger Disorder and additional damage.",
+        "loop": "When Energy is short, use each Agent's full Basic Attack string before using EX Special Attacks. Use Chain Attacks when Stun actually triggers them."
+      }
+    },
+    "sha256:fdaad4f3713d683c575a7fab7823f5194163fb71faf0c64c491a092c870bdacf": {
+      "sourceSha256": "658a86a9d7b2140e0107a2b5ca854d9d26aa11d7f8510805d72e723b5c8d6c14",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Vivian.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:20f7b9921e7f177bef5318d71ff27fbf80173ce6cc1f8c0da2f5f34521fca496": {
+      "sourceSha256": "2517847a84377559ec79e608b0bea2b72669f51df16fc41462b699b425c05ce6",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Trigger.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:5ddd3dbb8326954246fa4a564c5b7830713263e9a14554ae564ef9f817be4e52": {
+      "sourceSha256": "25f6717903e6dff1684ee38181d56bf06f4657ded3a219541298becc31c622db",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Velina.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:aae30a8b6aca0829ecbd27159baf985ad43a8aa50cd39afdf087c4b63b3d37c9": {
+      "sourceSha256": "1d59e511a244cf632972cba90cdc0683225eff243db38c88daf17c40d255d5c5",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Nangong Yu.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "When Miyabi is short on Fallen Frost, add Basic Attacks first. While Nangong Yu is below 40 Energy, use her 3-hit Basic Attack to bridge the gap."
+      }
+    },
+    "sha256:cd8bf9d6f55633866a3c4bf3b9bca37a2d02fd222f4f5f29a0a00c3c85a43565": {
+      "sourceSha256": "b0d73d22a96837372d5b07adf3b1f48e2ecb3fe3b7565b9b933accde8e42d3ca",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Nicole.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:7704aef6ad985fc90a091cc3343a256e077a0de0a1fadbf67a34990014a8a7da": {
+      "sourceSha256": "15f0df5a04f049cb994b888ce0bef84990addb1c3ad2fc9ff756198ef8b47275",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Asaba Harumasa's slashes require marks that have actually landed.",
+        "opening": "Start with a Basic Attack from Trigger.",
+        "handoff": "Refill Vivian's Guard Feathers before switching her out. Trigger assists from off field while Asaba Harumasa takes over.",
+        "burst": "Use Harumasa's follow-up slashes when the enemy has enough marks. If it needs more, land more of his arrows first.",
+        "loop": "Use Harumasa's 5th Basic Attack hit or EX Special Attack to deploy Electro Quivers. Hit with his arrows to trigger the quivers, then follow with slashes according to the marks on the target."
+      }
+    },
+    "sha256:4d0372e979337bc29ae7c4b98fa69271c808a4a56842c6dc86e50d9fd0094dd3": {
+      "sourceSha256": "fbd02defe32cc1232739d572f98ca3c574ccdad085a3e8fc259f1d2ed98579ab",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Jane Doe.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2": {
+      "sourceSha256": "829b99f1073db2a414c8780174c94636817d1372c869135e29b4d15a01317707",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Replenish Guard Feathers around Burnice's EX Special Attack.",
+        "opening": "Start with a Basic Attack from Promeia.",
+        "handoff": "Complete Promeia's Ice combo first. Refill Vivian's Guard Feathers before Burnice's EX Special Attack.",
+        "burst": "Use Promeia's EX Special Attack follow-up and resolve it based on the Ice and Fire Anomalies actually in effect.",
+        "loop": "Alternate moves to build Ice and Fire Anomalies. Vivian uses her floating follow-up to refresh Guard Feathers so Burnice's EX Special Attack follows with Guard Feathers active."
+      }
+    },
+    "sha256:11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581": {
+      "sourceSha256": "5a5b4e2f973ba40269e879259f260fbfcdfeec7b0bbcd8dd65b2322f0008edc9",
+      "translation": {
+        "condition": "Vivian has full Potential. Keep the same team's builds from the comparison. Stage 3 of Shimotsuki consumes 6 Fallen Frost.",
+        "opening": "Start with a Basic Attack from Soukaku.",
+        "handoff": "Replenish Vivian's Guard Feathers with her floating follow-up, then switch to Hoshimi Miyabi to build Frost Anomaly.",
+        "burst": "Once Anomaly and Disorder actually trigger, resolve the additional effects and complete all 3 stages of Miyabi's Shimotsuki charge.",
+        "loop": "If Miyabi is below 6 Fallen Frost, continue her Basic Attack to the 5th hit. Check Fallen Frost after it lands before using the stage-3 charge."
+      }
+    },
+    "sha256:ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f": {
+      "sourceSha256": "a0376742b4db20d952859f57ef44e85dc51cc72c20cb596162b211e1295937e7",
+      "translation": {
+        "condition": "Ju Fufu has full Potential. Keep the same team's builds from the comparison. Check the Stun window against Ju Fufu's actual initial ATK and landed hits in this team.",
+        "opening": "Open with Yixuan's Endless Talisman Suppression, then use Auric Array.",
+        "handoff": "After Ju Fufu switches out, Hu Wei builds Daze. Dialyn builds resources before handing back to Yixuan.",
+        "burst": "Use the Chain Attacks and Yixuan's damage in the earlier Stun window. Return to the regular loop when it ends.",
+        "loop": "Finish Yixuan's EX Special Attack follow-up. Ju Fufu triggers Suppressing Tiger Cauldron once her off-field attack hits and she has 100 Might."
+      }
+    },
+    "sha256:f210be9e06512e3211a365f953bf381dd156afd7091322867dc42bba205b1651": {
+      "sourceSha256": "a00eb082301190145c513df7b1af267eab57d4924c9b4b23d55458fd4bbc82f4",
+      "translation": {
+        "condition": "Sunbringer and Robin are M0, Yuzuha is M1, and all 3 use their signature W-Engines at Refinement 1. Yuzuha's Additional Ability is inactive in this team.",
+        "opening": "Use Robin's Ultimate and then her Special Attack. Switch to Yuzuha and land her EX Special Attack to grant Tanuki Wish to the squad, then switch to Sunbringer.",
+        "burst": "During Stun, sequence Sunbringer's Ultimate stages based on Wishfire and Decibels. Have Yuzuha take the Chain Attack in the natural Stun window.",
+        "loop": "Use Sunbringer's parries, EX Special Attacks, and Basic Attacks to advance the loop. Refresh Tanuki Wish with Yuzuha's EX Special Attack or Ultimate. Use her starting Energy from M1 for the opening."
+      }
+    },
+    "sha256:7f78471ff5d1b0e792adaaa2acf1cf3d6e07a519a94f59e33f6a58e76a5e003b": {
+      "sourceSha256": "c3390270dcf5062605345e5e590fba50912569c2c207614c881e5b1c06ecf8ad",
+      "translation": {
+        "condition": "All 3 are M1 and use their signature W-Engines at Refinement 1.",
+        "opening": "Build resources with Basic Attacks from Norma and Yuzuha. Use Norma's EX Special Attack, then Yuzuha's Cavity Alert to apply Tanuki Wish. Switch to Severian.",
+        "burst": "Have Severian take the Chain Attack in Stun. Use Azure Wind's Shadowhunt and his Ultimate according to his Flow and Decibels.",
+        "loop": "Build Severian's Flow with Swiftwind Rupture, the follow-up wind blade, and the Shadowflash follow-up. Norma builds Daze, and Yuzuha refreshes Tanuki Wish with her EX Special Attack or Ultimate."
+      }
+    },
+    "sha256:723cd4796169b91d935cd271cb863643df4beb3cf206987f358989c7d406af53": {
+      "sourceSha256": "764f60e0895196de4a146e8d83d8ce31a4033b5c8d0934c82caf0e64a5b1c00a",
+      "translation": {
+        "condition": "All 3 are M1 and use their signature W-Engines at Refinement 1. At equal investment in the 2 encounters, Sunna leads Yuzuha. If Sunna is unavailable, compare Astra Yao and Rina against the enemy's DEF.",
+        "opening": "Build resources with Basic Attacks from Norma and Yuzuha. Use Norma's EX Special Attack, then Yuzuha's Cavity Alert to apply Tanuki Wish. Bring in Sigrid de la Sur.",
+        "burst": "Norma contributes Daze and damage. Once the target is Stunned, use Chain Attacks and Ultimates according to Decibels. Finish with Sigrid's enhanced Basic Attacks.",
+        "loop": "Use the 4-hit Basic Attack into Sigrid's enhanced Basic Attacks. Use her EX Special Attack to maintain the lance stance and advance the enhanced string. Refresh Tanuki Wish with Yuzuha's EX Special Attack or Ultimate."
+      }
+    },
+    "sha256:257e70c9849345a1505e541cf0b94b91a20aeafe243393732478c99b0262a6f2": {
+      "sourceSha256": "839625f504e2b0e75cb52b04e6ca2a40911668eef993c2cc91c4ed7e6023eee0",
+      "translation": {
+        "condition": "All 3 are M1 and use their signature W-Engines at Refinement 1. At equal investment in the 2 encounters, Sunna and Astra Yao lead Yuzuha. Yuzuha can fill the slot.",
+        "opening": "Build resources with Basic Attacks from Roxy and Yuzuha. Use Roxy's EX Special Attack, then Yuzuha's Cavity Alert to apply Tanuki Wish. Bring in Sigrid de la Sur.",
+        "burst": "Hold Roxy's EX Special Attack to build Daze. During Stun prioritize Sigrid's enhanced Basic Attacks, Chain Attack, and Ultimate.",
+        "loop": "Use the 4-hit Basic Attack into Sigrid's enhanced Basic Attacks. Use her EX Special Attack to maintain the lance stance and advance the enhanced string. Refresh Tanuki Wish with Yuzuha's EX Special Attack or Ultimate."
+      }
+    },
+    "sha256:217727e78a4911dc7558c6410b4d61827db7f139ac2deeefe491813ecc3c7d7a": {
+      "sourceSha256": "7bd170cdd23923c74e6c0599aee9e302d1251d83b2cf1369cc7cbbb30d8e25d9",
+      "translation": {
+        "condition": "Pyrois is M2, Norma and Yuzuha are M1, and all 3 use their signature W-Engines at Refinement 1. At equal investment, Sunna leads Yuzuha in both encounters. Yuzuha can fill in if Sunna is unavailable.",
+        "opening": "Norma starts building Daze. After Yuzuha has enough Energy, use Cavity Alert to apply Tanuki Wish, then bring in Pyrois to build Solar Prominence.",
+        "burst": "After Stun, prioritize Pyrois's Chain Attack and the 3rd hit of his Basic Attack. Save his Ultimate for the Stun window.",
+        "loop": "Build Pyrois's prominence resource and advance toward his Ultimate with Basic Attacks and EX Special Attacks. Norma upgrades the Chain Attack for the Quick Assist handoff, and Yuzuha refreshes Tanuki Wish before the burst."
+      }
+    },
+    "sha256:b6cf52b2ef0ab420a6c102f46e7398353b0a6be4d1798f70525609be3ec97451": {
+      "sourceSha256": "1493d0835837defda00a68e08a55783cf0f46dc094efbb2133ae1f68b60daa78",
+      "translation": {
+        "condition": "All 3 are M1 and use their signature W-Engines at Refinement 1. At equal investment across the 2 encounters, Yuzuha slightly leads Sunna and also leads Astra Yao. This rotation comparison uses Norma with the same equipment.",
+        "opening": "Have Norma build Daze. When Yuzuha has Energy, use Cavity Alert to apply Tanuki Wish. Zhu Yuan uses Basic Attacks and Quick Assist to stock Enhanced Shotshells.",
+        "burst": "Concentrate Zhu Yuan's Enhanced Shotshells and Ultimate inside Stun. Use her M1 quick reload to continue, then restock and enter the next loop.",
+        "loop": "Use Zhu Yuan's EX Special Attack between shots to replenish Enhanced Shotshells. Refresh Tanuki Wish before Stun with Yuzuha, then have Norma finish building Daze."
+      }
+    },
+    "sha256:a3443e64252c4f7f0741d107ad17155e80f86760581cc46390e3fd1bf3f9902e": {
+      "sourceSha256": "5fcdd6e7c0d72402df7f315bb55fb3b88670c9d50e22d317ad05b061a63c535b",
+      "translation": {
+        "condition": "Sunbringer is M0, Norma and Yuzuha are M1, and all 3 use their signature W-Engines at Refinement 1. With the same Norma build, Rina leads in both encounters, with a larger lead against high DEF. Astra Yao also slightly leads Yuzuha.",
+        "opening": "Norma builds Daze. Once Yuzuha has Energy, use Cavity Alert to apply Tanuki Wish, then switch to Sunbringer on field.",
+        "burst": "Have Norma build Daze. During the window use Sunbringer's available EX Special Attacks and her Ultimate once she has enough Decibels. Refresh Tanuki Wish with Yuzuha's EX Special Attack or Ultimate.",
+        "loop": "Build Sunbringer's form resource with Basic Attacks in both forms. At 120, use Flagbearer - Gathering Blades and choose the follow-up for the form she is actually in."
+      }
+    },
+    "sha256:72b9d95e0b66d93dd11d44e665c5513d1dca0ecd5ef46dd46f979d369ca87f8e": {
+      "sourceSha256": "306dae7e48698a4b9f5af3da2cf1d993ba325527a46fec88e073dd424110bb68",
+      "translation": {
+        "condition": "Sunbringer is M0, Dialyn M2, and Yuzuha M1. All 3 use their signature W-Engines at Refinement 1. At equal investment, Sunna leads Yuzuha in both encounters.",
+        "opening": "Build Dialyn's resources and Daze first. Once Yuzuha has Energy, use Cavity Alert to apply Tanuki Wish, then put Sunbringer on field.",
+        "burst": "Have Dialyn build Daze and work toward Get Lost!. Save Sunbringer's transformed EX Special Attack, then follow with her Ultimate once she has enough Decibels.",
+        "loop": "When Dialyn and Sunbringer are short on Decibels, use Basic Attacks so the next Ultimate still fits. Use Yuzuha's EX Special Attack or Ultimate to refresh Tanuki Wish."
+      }
+    },
+    "sha256:5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba": {
+      "sourceSha256": "3a84554e6258287d137d77d8d6a2a74d2f18f8e9f117d83d6735eee88ff82b81",
+      "translation": {
+        "condition": "This is a fixed reference rotation. Robin starts with 3,000 Decibels. Follow enemy prompts for parries and Chain Attacks.",
+        "opening": "Use Robin's Ultimate first, then her regular Special Attack, and switch to Astra Yao.",
+        "handoff": "When Astra Yao starts her performance, switch to Sunbringer for an EX Special Attack and a Basic Attack string. After a successful heavy parry, follow with her Assist Follow-Up for the current form.",
+        "burst": "At a natural Stun Chain Attack prompt, use In the Name of Sunbringer. At 3,000 Decibels use Face the Road Ahead, Together, then use This Wish, Shall Reshape the World after obtaining a Wishcore.",
+        "loop": "Bring both supports back in to refresh their skills within their buff windows. Cycle Sunbringer's Basic Attacks and EX Special Attacks in both forms. At 120 Wishfire, with no Chain Teeth, Flag Order, or Wishcore held, hold Basic Attack for Flagbearer - Gathering Blades."
+      }
+    },
+    "sha256:4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0": {
+      "sourceSha256": "e4da28677225ed46ddfa0b13d772808f10805ce94231d4c76de2d1da06c6d78f",
+      "translation": {
+        "condition": "This is a fixed reference rotation. Sunbringer is M0, Norma M1, and Rina M1 with full Potential. All 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Norma taps Basic Attack once. Rina deploys her puppets with a regular Special Attack, then switch to Sunbringer.",
+        "handoff": "Use Sunbringer's EX Special Attack followed by Basic Attacks. Take a heavy parry when prompted, then use the current form's Assist Follow-Up.",
+        "burst": "During natural Stun, follow the prompt to use Sunbringer's or Norma's Chain Attack. At 3,000 Decibels use Sunbringer's Face the Road Ahead, Together. After gaining a Wishcore, use This Wish, Shall Reshape the World.",
+        "loop": "Bring Rina back to reapply the puppets. Norma builds Daze with her EX Special Attack. Rina can follow with her EX Special Attack to refresh the puppets, then hand the field back to Sunbringer."
+      }
+    },
+    "sha256:2f08f20ae6503355ef985c74f397597eb51a20fbc920dc34476fa9726e164e37": {
+      "sourceSha256": "2ac0eae7649df7e628b62bd801d55cedefd499964b7cf5b454f8255763772f22",
+      "translation": {
+        "condition": "This is a fixed reference rotation. Sunbringer is M0, Norma and Astra Yao are M1, and all 3 use their signature W-Engines at Refinement 1.",
+        "opening": "Use the 1st hit of Norma's Basic Attack, then have Astra Yao start her performance with a regular Special Attack. Switch to Sunbringer for an EX Special Attack.",
+        "handoff": "Play a full Sunbringer Basic Attack string. Take a heavy parry when prompted, then use her current form's Assist Follow-Up.",
+        "burst": "In the first Stun, use Sunbringer's Face the Road Ahead, Together. Follow with A Dream for All at the prompt. Save the Wishcore for the next attack cycle to use This Wish, Shall Reshape the World.",
+        "loop": "Bring Norma back to build Daze with her EX Special Attack. Refresh Astra Yao's performance within its window. Use Sunbringer's Basic Attacks and EX Special Attacks in the gaps."
+      }
+    },
+    "sha256:356a76f576a5ce2068b20826884881c882cc2bdf94ff8662d4870cd4f1f94bc6": {
+      "sourceSha256": "fae1ccbb38fd632f6ae72a2b8e0d11a6693aa440f3a5826ac63f042206dbebd8",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:8d53470d82cfa5b8ab1a3b692d8bf16d519d20b66745066729f08d156f2960d2": {
+      "sourceSha256": "4fddeb556b1470b1b3002dab44db9ba9ac7efb9f26b9606a2a2babaa01c5576e",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:def305d080c42b28a01f643388ff45c7ebbd24ae1953992bce96798ffc2b6fc0": {
+      "sourceSha256": "d35ea90d065eaef0e3a68402a21c6fa1753607f85ef1063c760244a631efa067",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:2903c663fa8b2f9014d674c2d82bf456b17e6bb77c33d83d9a87fd82fe6d4939": {
+      "sourceSha256": "46450b826dcf01b1f3b050b76f24ff055c1e5973c12734b4600284dbb041f80b",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:bb4d86fd76702cc6317d7320abfe1f67742a7939bb3bb51890f41536149fdab3": {
+      "sourceSha256": "7586ffb324d801c67abba21b6622bee773e29087b1c9f30019713ac7c4f77c27",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:3546d968427f5dcd5205c5688f7a0ebfd49b39e4e92bb20d012dc62570e90d45": {
+      "sourceSha256": "4427b51cc78314c6aa1440a84065afe8ee6c05ef2f7bce49cca0a836ac552d8b",
+      "reuseReviewedSunbringer": true
+    },
+    "sha256:4f8f516f8559f43d159dc2a78fe35e0f246c2046f7101e238e581aa7b1d59ee9": {
+      "sourceSha256": "a39e8c72625fda92303d6940e95265e0bfbbed555c6f88f6ca7a59f71ffe562e",
+      "reuseReviewedSunbringer": true
+    }
+  }
+}

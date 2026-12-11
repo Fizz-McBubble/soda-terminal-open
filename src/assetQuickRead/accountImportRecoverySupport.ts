@@ -1,3 +1,4 @@
+import { getAppLocale } from '../i18n/locale'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
 import type { AccountDriveDisc, AccountRosterRecord } from '../accounts/types'
 import { accountIdSchema, getScopedId } from '../accounts/types'
@@ -138,11 +139,16 @@ export async function recoveryUnavailableReason(
   current: AccountFacts,
   db: SodaDatabase,
 ): Promise<string | undefined> {
+  const isEn = getAppLocale() === 'en'
   const currentHash = factHash(current)
   if (recovery.restoredAt || currentHash !== recovery.afterHash)
     return recovery.restoredAt || currentHash === recovery.beforeHash
-      ? '这次资产快读导入已恢复，恢复副本继续保留。'
-      : '导入后账户已有其他修改，或旧备份缺少核对依据。请在账户与备份的恢复副本中导出导入前资产，再独立恢复。'
+      ? isEn
+        ? 'This Quick Read import has already been undone. The recovery copy is still available.'
+        : '这次资产快读导入已恢复，恢复副本继续保留。'
+      : isEn
+        ? 'Your account changed after import, or this older copy cannot be verified. Export the pre-import assets from Recovery Copies in Account & Backup, then restore them separately.'
+        : '导入后账户已有其他修改，或旧备份缺少核对依据。请在账户与备份的恢复副本中导出导入前资产，再独立恢复。'
 
   const previousById = new Map(recovery.before.discs.map((disc) => [disc.id, disc]))
   const affectedIds = new Set(
@@ -161,8 +167,10 @@ export async function recoveryUnavailableReason(
   if (affectedDrafts.length === 0) return
   const names = affectedDrafts
     .slice(0, 3)
-    .map((draft) => `“${draft.name.trim() || '未命名规划'}”`)
-    .join('、')
+    .map((draft) => `“${draft.name.trim() || (isEn ? 'Untitled plan' : '未命名规划')}”`)
+    .join(isEn ? ', ' : '、')
   const remaining = affectedDrafts.length > 3 ? `等 ${affectedDrafts.length} 个规划` : ''
+  if (isEn)
+    return `Saved plans ${names}${affectedDrafts.length > 3 ? ` (${affectedDrafts.length} plans in total)` : ''} reference discs that recovery would remove or roll back. Change the discs in those plans before retrying. Your assets, plans and recovery copy are still saved.`
   return `规划${names}${remaining}引用了本次恢复将移除或回滚属性的驱动盘。请先调整这些规划的用盘，再尝试恢复；当前资产、规划和恢复副本均保留。`
 }
