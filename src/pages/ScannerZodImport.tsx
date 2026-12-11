@@ -24,6 +24,7 @@ export function ScannerZodImport({
   const [preview, setPreview] = useState<ZodPreview | null>(null)
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
   const [pending, setPending] = useState(false)
+  const hasBlockingIssues = (preview?.counts.failed ?? 0) > 0
   const pendingRef = useRef(false)
   const data = publicScannerDriveDiscData
   const context = data && {
@@ -76,7 +77,7 @@ export function ScannerZodImport({
       !context ||
       !preview ||
       preview.targetAccountId !== account.id ||
-      preview.errors.length ||
+      hasBlockingIssues ||
       pendingRef.current
     )
       return
@@ -144,7 +145,7 @@ export function ScannerZodImport({
               ? `Discs to add: ${preview.counts.add} · Skip: ${preview.counts.skip} · Errors: ${preview.counts.failed} · Agents: ${preview.zodRoster?.agents.length ?? 0} · W-Engines: ${preview.zodRoster?.wEngines.length ?? 0}`
               : `新增驱动盘 ${preview.counts.add} 张 · 跳过 ${preview.counts.skip} 张 · 错误 ${preview.counts.failed} 项 · 代理人 ${preview.zodRoster?.agents.length ?? 0} 名 · 音擎 ${preview.zodRoster?.wEngines.length ?? 0} 件`}
           </p>
-          {preview.errors.length ? (
+          {hasBlockingIssues ? (
             <p role="alert">
               {english
                 ? 'Some records failed validation. Correct the export before importing.'
@@ -161,7 +162,7 @@ export function ScannerZodImport({
           <button
             className="button"
             type="button"
-            disabled={disabled || pending || Boolean(preview.errors.length)}
+            disabled={disabled || pending || hasBlockingIssues}
             onClick={() => void confirm()}
           >
             {english ? 'Confirm ZOD import' : '确认 ZOD 导入'}
