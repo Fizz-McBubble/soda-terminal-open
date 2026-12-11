@@ -13,7 +13,7 @@ import { useI18n } from '../i18n'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
-import type { AssetQuickReadEntryProps, AssetQuickReadState } from './assetQuickReadEntryContract'
+import type { AssetQuickReadEntryProps } from './assetQuickReadEntryContract'
 export type {
   AssetQuickReadEntryProps,
   AssetQuickReadPreview,
