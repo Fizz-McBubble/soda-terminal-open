@@ -462,5 +462,18 @@
   "赤翼夜曲施放时间": "Bloodwing Nocturne cast time",
   "施放时额外暴击率": "extra CRIT Rate at cast",
   "暂时无法读取当前账户资料，请重新加载后再试。": "The current account could not be loaded. Reload the page and try again.",
-  "取消切换": "Cancel switch"
+  "取消切换": "Cancel switch",
+  "这支替换队伍暂不能生成配装。": "Could not build this substitute team.",
+  "账户资料已更新，请重新分析后再配装。": "The account has changed. Analyze it again before building the team.",
+  "替换队伍配装失败，请重试；账户资产没有改变。": "Could not build the substitute team. Try again. Your account assets are unchanged.",
+  "当前账户资料暂时无法用于分析。": "The current account data is temporarily unavailable for analysis.",
+  "当前账户已变化，请重新选择队伍。": "The active account has changed. Choose your team again.",
+  "当前队伍分析暂时无法恢复，请返回队伍配装后重试。": "Could not resume this team analysis. Return to Team Builds and try again.",
+  "当前队伍已不在本次建议中，请重新选择队伍。": "This team is no longer in the current suggestions. Choose your team again.",
+  "当前账户资料已变化，请重新选择队伍。": "The account data has changed. Choose your team again.",
+  "这支队伍暂不能生成配装，请重新选择搭配。": "Could not build this team. Choose a different lineup.",
+  "账户资料已更新，请重新搭配后再使用方案。": "The account has changed. Build your team again to use this plan.",
+  "队伍展示结果缺失或已过期，请重新搭配。": "This team result is missing or out of date. Build the team again.",
+  "本次搭配已取消。": "The build was canceled.",
+  "重新搭配失败，请重试。": "Could not rebuild the team. Try again."
 }

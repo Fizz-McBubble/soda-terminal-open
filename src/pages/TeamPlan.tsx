@@ -453,7 +453,7 @@ export function TeamPlan({
           ) : null}
         </header>
         <PlanEditorTransitionNotice
-          notice={switchingAlternativeId ? '正在搭配替换队伍…' : null}
+          notice={switchingAlternativeId ? copy('正在搭配替换队伍…') : null}
           onCancel={switchingAlternativeId ? cancelAlternativeSwitch : undefined}
           cancelLabel={copy('取消切换')}
         />

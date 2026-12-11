@@ -410,7 +410,7 @@ export function AgentDevelopmentWorkbenchPage() {
     if (analysisRefresh?.phase === 'failed' || (decisionWorld.status === 'error' && !facts.enabled))
       return (
         <AgentDevelopmentReadError
-          message={analysisRefresh?.error ?? copy('当前养成资料暂未更新。')}
+          message={copy(analysisRefresh?.error ?? '当前养成资料暂未更新。')}
           onRetry={
             analysisRefresh?.onRetry ??
             (() => {
