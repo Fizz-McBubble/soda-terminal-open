@@ -1,0 +1,1130 @@
+{
+  "schema": "bangboo-english-player-text/v1",
+  "items": {
+    "bangboo-agent-gulliver": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54014.json",
+      "skills": {
+        "a": {
+          "name": "Emergency Operation",
+          "descriptions": {
+            "cb54fc9431339bb54ec1d76d2d3c8e4938f726c9b66a770cee52e1741766876a": "Fires 3 piercing shots forward for Electric damage and Electric Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Bangboo Assault Squad",
+          "descriptions": {
+            "5c1296a6ca66925c60b310813e2a63d08f66980e70a18e6855a153d81b20f8cd": "With at least 2 Section 6 Agents, Active Skill and Chain Attack hits deal 30% more damage to Shocked enemies. Against targets with another attribute's Anomaly, these hits build 60% more Anomaly.",
+            "6bfdd6f6fa74d3f6d4a744b5c2199c9cfb12c155f022cfc731a4e46e8f693912": "With at least 2 Section 6 Agents, Active Skill and Chain Attack hits deal 37% more damage to Shocked enemies. Against targets with another attribute's Anomaly, these hits build 75% more Anomaly.",
+            "83999391eeeecc372957e3ceb45610b44610ddcd60281f49973bdc7074793158": "With at least 2 Section 6 Agents, Active Skill and Chain Attack hits deal 45% more damage to Shocked enemies. Against targets with another attribute's Anomaly, these hits build 90% more Anomaly.",
+            "7d06930fa86b4f438d9d94bca39e047d2c0f4c56a42e1c43b5e55e48bdf3ad23": "With at least 2 Section 6 Agents, Active Skill and Chain Attack hits deal 52% more damage to Shocked enemies. Against targets with another attribute's Anomaly, these hits build 105% more Anomaly.",
+            "6e821310000ed0a5f4b4261e466d3240aa13a5d485873a6ae2798279ece44f7e": "With at least 2 Section 6 Agents, Active Skill and Chain Attack hits deal 60% more damage to Shocked enemies. Against targets with another attribute's Anomaly, these hits build 120% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Assault Time",
+          "descriptions": {
+            "e4b5975b47a4f86fe6099ecc4d381742b322211684edf062ec9cf470613fe3c8": "Fires 1 powerful piercing shot forward for Electric damage and heavy Electric Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-amillion": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54005.json",
+      "skills": {
+        "a": {
+          "name": "Portable Machine Gun - Debt-Clearer",
+          "descriptions": {
+            "dddef60ab17eab8e2162cff7c7d3b717fba7a82904e4537202a6f71af8dea598": "Sets up a machine gun and sustains heavy Physical fire."
+          }
+        },
+        "b": {
+          "name": "Street Code",
+          "descriptions": {
+            "d2c519893d38cce5bded63416a24bad2c7ef53bdd2585f87d79864ee1add5b12": "With at least 2 Cunning Hares Agents, the Chain Attack deals more damage as the enemy count falls, up to 45%.",
+            "a089c28906159b6cba6ba986e1572d6551fe44faef60aa3b822026e1dfc031e4": "With at least 2 Cunning Hares Agents, the Chain Attack deals more damage as the enemy count falls, up to 56%.",
+            "b2801fba796b40d95f64d79e18548f146a15e4678ab1c99d71a798f895434f2e": "With at least 2 Cunning Hares Agents, the Chain Attack deals more damage as the enemy count falls, up to 67%.",
+            "352ce58ef9742892022022714cb14119691edc383c838f839a40c7660f7ec19d": "With at least 2 Cunning Hares Agents, the Chain Attack deals more damage as the enemy count falls, up to 78%.",
+            "07f90433f662b08d9b6f269fba23dedcd1d78841bf6f6930dd60aec48314809e": "With at least 2 Cunning Hares Agents, the Chain Attack deals more damage as the enemy count falls, up to 90%."
+          }
+        },
+        "c": {
+          "name": "Portable Machine Gun - Gatling Debt-Clearer",
+          "descriptions": {
+            "6db3cd6c49b89302ca653d37d9216289264140cbdc2e5bdcd21db2179607a40f": "Suppresses the target with machine-gun fire and a finishing cannon shot, dealing heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-ariel": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54023.json",
+      "skills": {
+        "a": {
+          "name": "Searing Flash",
+          "descriptions": {
+            "43928f8019784290450f2b916556b625771060752ec39a939da2d22e324c0a24": "Blinks down from the air, hits and pulls a wide area, then creates a Prismatic Cross that deals Ether damage. Depending on how many enemies are pulled, Ariel gains 1, 2, or 3 distinct benefits at random: healing the Agent, restoring Energy, or stronger Prismatic Cross damage."
+          }
+        },
+        "b": {
+          "name": "Angel's Protection",
+          "descriptions": {
+            "a29d8d58b202da6b5d55608a567557141675e5e6a09d489c631938cf1c86c474": "With Remielle Dan in the squad, the Active Skill grants all its benefits and the Chain Attack deals 15% more damage.",
+            "5add3e9e555a05ff05f4bbc17877ecb0a8749796eb4c8d4e14b67634861b4615": "With Remielle Dan in the squad, the Active Skill grants all its benefits and the Chain Attack deals 18.8% more damage.",
+            "cc7e7df25618d3b6b23c8bdf6c398307597eacfc2129d8b1a752551b55533837": "With Remielle Dan in the squad, the Active Skill grants all its benefits and the Chain Attack deals 22.5% more damage.",
+            "30416a647c8394afad9b11ff55db201554d36f5a206b080179ed3c2210262363": "With Remielle Dan in the squad, the Active Skill grants all its benefits and the Chain Attack deals 26.3% more damage.",
+            "0b0219027c9b6a6aa510909dc8237e514b9cd1aa3c259db2d37455f079d68a54": "With Remielle Dan in the squad, the Active Skill grants all its benefits and the Chain Attack deals 30% more damage."
+          }
+        },
+        "c": {
+          "name": "Radiance",
+          "descriptions": {
+            "50a0d0eace33047ed7d54151c2003d1ff0e58ed380212b70ec3c69c1cae3609a": "Glides above the field and hurls a Dazzling Nebula at the target for heavy Ether damage."
+          }
+        }
+      }
+    },
+    "bangboo-avocaboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53008.json",
+      "skills": {
+        "a": {
+          "name": "Sweet and Juicy",
+          "descriptions": {
+            "82bb45a0231b53c8745478abd0138beda616b7064f1b3f2bf51d307945ffa4dc": "Shoots a juice pellet toward the active Agent. A missed pellet stays on the ground briefly. Contact restores the Agent's HP up to 15 times per battle."
+          }
+        },
+        "b": {
+          "name": "Replenishing Sugar Levels",
+          "descriptions": {
+            "5c3b4ef2aa0ae0d4fed84809d81bd4cd68056159f830cb52de7ca30c1c61a36f": "With a Support Agent, healing from the Active Skill rises by 20% and the battle limit increases by 3 triggers.",
+            "98a9360aea608784b40acbf429d7e3039b21fe46e7a378380ce4cf74d098b0db": "With a Support Agent, healing from the Active Skill rises by 25% and the battle limit increases by 3 triggers.",
+            "6af86666d4558e401a11deaa460c9f7ea2cd093985592dcd4f5ee6e9e9946f2a": "With a Support Agent, healing from the Active Skill rises by 30% and the battle limit increases by 3 triggers.",
+            "52495b8575b77af346e0a0b283285d81cfdc00e521bb485149c074cf7347e86c": "With a Support Agent, healing from the Active Skill rises by 35% and the battle limit increases by 3 triggers.",
+            "ab390c66da217409d8f481a13ca6b70125d73aa120d5c6d8e53823ee71a88580": "With a Support Agent, healing from the Active Skill rises by 40% and the battle limit increases by 3 triggers."
+          }
+        }
+      }
+    },
+    "bangboo-baddieboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53013.json",
+      "skills": {
+        "a": {
+          "name": "Rocket Barrage",
+          "descriptions": {
+            "b48b856f9d599b9ccd16f04dee22f0a9b701f0302f7abebe4ce220eaffad435a": "Attacks the target with rockets and Molotovs for Fire damage."
+          }
+        },
+        "b": {
+          "name": "Unusually Short Fuse",
+          "descriptions": {
+            "74db3c4e8cde86e27109687c548c14a9e7618a7204d17b6204aa074f6caf5c3b": "With an Anomaly Agent, the Chain Attack gains 20% damage and a further 15% against organic enemies.",
+            "d0e4901c696ede45bf28924ef06f639c3134c59e03ba88da12bf3eb687d4a1ba": "With an Anomaly Agent, the Chain Attack gains 25% damage and a further 19% against organic enemies.",
+            "3110e03c85ca595f29b8cd2b775b26e1858d9a7c55a289cca4b6a1a9a3018fde": "With an Anomaly Agent, the Chain Attack gains 30% damage and a further 23% against organic enemies.",
+            "d02b2d00b54c8d236a9d2fcb64ba7ccf8876d53df4aace8002dd3bac9409c2bf": "With an Anomaly Agent, the Chain Attack gains 35% damage and a further 27% against organic enemies.",
+            "3b5aba3cd6206d4a9bce476fbc68a082204692fead798aae4054fa09a909b646": "With an Anomaly Agent, the Chain Attack gains 40% damage and a further 30% against organic enemies."
+          }
+        },
+        "c": {
+          "name": "Rocket Blast!",
+          "descriptions": {
+            "bbbc8cb7300bf7d86f6fcdee6765030a98b5c575f3b11b41a37bd7818178f8df": "Leaps forward and fires rockets for area Fire damage."
+          }
+        }
+      }
+    },
+    "bangboo-bagboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53006.json",
+      "skills": {
+        "a": {
+          "name": "Closer, Closer...",
+          "descriptions": {
+            "dc1604f59c789ac942ad882eccb4807a85e7e3009a5a9d47e4285cb65354df38": "Repeatedly cuts enemies with two blades for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Swiftly Honed",
+          "descriptions": {
+            "fa62ad777c40127ba33719729a12cd6034df88cd3b7d7c4b2af74c8d5f7b1391": "With an Attack Agent, the Chain Attack deals 30% more damage.",
+            "eeff89afe18dea01f7cc0088e9fed3fc8b502481ebde47028f3a34a7de71ff96": "With an Attack Agent, the Chain Attack deals 37.5% more damage.",
+            "a036db86d712bdb84884bed9a3e9478b8cf43638a65ec561aaa0d12c6de86a87": "With an Attack Agent, the Chain Attack deals 45% more damage.",
+            "e0e819584cb6cda8d603a13b41acc4d75d2ba6c436e34d310816f6501221e27f": "With an Attack Agent, the Chain Attack deals 52.5% more damage.",
+            "4cbf7099a8a5741c1851c7afdc7559022b353494295085c961cc2a96db4554be": "With an Attack Agent, the Chain Attack deals 60% more damage."
+          }
+        },
+        "c": {
+          "name": "That's Close Enough!",
+          "descriptions": {
+            "0ad8e27a90f9f98268d9146cbd5fc22050a2e0357152cb63e52be7929a3b1afe": "Delivers repeated slashes for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-bangvolver": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54013.json",
+      "skills": {
+        "a": {
+          "name": "Revolver of Fortune",
+          "descriptions": {
+            "3b235b7bf93f27cf3873bb8a0bb0b60c91c6b7f0180c4c04d8b9a143049b5408": "Draws one random round. The powerful round deals heavy Physical damage and buildup, the regular round deals regular Physical damage and buildup, and the dud fires petals."
+          }
+        },
+        "b": {
+          "name": "Luck is Skill",
+          "descriptions": {
+            "0db982dde194d3b73da01ec97892e7e02d0fa894a2d5d2479dad0eedb84d3ed4": "With at least 2 Physical Agents, the Chain Attack builds 100% more Anomaly.",
+            "02e76eda4dc2f4ca7d6fb08992a4f808a20b6f30a41fac739264ae91df46b249": "With at least 2 Physical Agents, the Chain Attack builds 125% more Anomaly.",
+            "4db2f265b3b894c5354ae28d0065668cd1c154fb39fda110ad46a21fa885793f": "With at least 2 Physical Agents, the Chain Attack builds 150% more Anomaly.",
+            "fde6869344db5286d9920e4a68c98eb37226e23824e3003a082c9ef7334378d4": "With at least 2 Physical Agents, the Chain Attack builds 175% more Anomaly.",
+            "fd94503dc4145c678c75303578aee585ef86de9acaf82a2ec185f194e0a13137": "With at least 2 Physical Agents, the Chain Attack builds 200% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Lucky Trigger",
+          "descriptions": {
+            "f6e54d0f2fcb981e5ace2d90f18600e077e8d9298b6dda7ea8e014d4cfb70cc3": "Fires repeatedly at the target for Physical damage and heavy Physical Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-belion": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54017.json",
+      "skills": {
+        "a": {
+          "name": "Phoenix Ball Dance",
+          "descriptions": {
+            "528ef9e0ca4f64ea0ac679ba53e0c0b5b9ebc2f61efdfd600a264da53fb5cbb2": "Launches a stone ball that bounces between enemies and deals heavy Physical damage on each hit."
+          }
+        },
+        "b": {
+          "name": "Way of Clouds",
+          "descriptions": {
+            "244c679f2ce4ae8509fb288eee6daa7cbb47639a9a1103d44039e9a997d16f77": "With at least 2 Yunkui Summit Agents, Belion deals 25% more damage. Agent Ultimates reduce its Active Skill cooldown by 4 seconds, up to 2 times between uses of that skill.",
+            "5af85fe795fc660b7fa2bbae6b556b51dadbab0e753532e4c71133892b6d962d": "With at least 2 Yunkui Summit Agents, Belion deals 31% more damage. Agent Ultimates reduce its Active Skill cooldown by 4 seconds, up to 2 times between uses of that skill.",
+            "7a0fe8824a4ff73e30b65c7b4ab8502698e28fa8edde787c462ee309befb8413": "With at least 1 Yunkui Summit Agents, Belion deals 37% more damage. Agent Ultimates reduce its Active Skill cooldown by 4 seconds, up to 2 times between uses of that skill.",
+            "b096fcd36c7e10cd65faaf2fe89cab3409f58bcb0f72f2966c1208546c87ded2": "With at least 1 Yunkui Summit Agents, Belion deals 43% more damage. Agent Ultimates reduce its Active Skill cooldown by 4 seconds, up to 2 times between uses of that skill.",
+            "a3975431b9ef142f915d377e49d244c134e85ab9f2d7b76f4edc27d49161cb19": "With at least 1 Yunkui Summit Agents, Belion deals 50% more damage. Agent Ultimates reduce its Active Skill cooldown by 4 seconds, up to 2 times between uses of that skill."
+          }
+        },
+        "c": {
+          "name": "Silver Lion Crash",
+          "descriptions": {
+            "b95f9b0765525e9abf21ba904aa807ae2ca89582dee7b5ffc14113e5d82ed9de": "Spins into enemies ahead to deal heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-biggest-fan": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54010.json",
+      "skills": {
+        "a": {
+          "name": "I Stan My Angels",
+          "descriptions": {
+            "85509f6c36e78703feb4ff7399072f3430b4d627e41ad9d3f7fbc82ff9843fb4": "Cheers for the active Agent, continuously healing them based on Biggest Fan's Max HP."
+          }
+        },
+        "b": {
+          "name": "Fandom Power Unleashed",
+          "descriptions": {
+            "5c73885cebe4fd67e74816e01999266fa797fedf85bad507f5a0560f45350d5f": "With at least 2 Angels of Delusion Agents, the Active Skill adds 50 ATK to the whole squad for 30 seconds. The Chain Attack builds 15% more Anomaly.",
+            "b158d6be1177a6fa50c7dc4ad29baffada6770af682ed80ebe3e9cb317208a09": "With at least 2 Angels of Delusion Agents, the Active Skill adds 62 ATK to the whole squad for 30 seconds. The Chain Attack builds 18.8% more Anomaly.",
+            "2ca4d048629cb2d9848d1a87b7f0f97d28fcb0859c29e2d4ef2464f72371963f": "With at least 1 Angels of Delusion Agents, the Active Skill adds 75 ATK to the whole squad for 30 seconds. The Chain Attack builds 22.5% more Anomaly.",
+            "5825bf8cd280f2dfebd7603fa647f61dc90206a32e45781814fbda82adfe2f1f": "With at least 1 Angels of Delusion Agents, the Active Skill adds 87 ATK to the whole squad for 30 seconds. The Chain Attack builds 26% more Anomaly.",
+            "4fd406c94de9ea1ef1faaf8950fb5782919ab123ccab9b7457d33b1f5981a6cf": "With at least 1 Angels of Delusion Agents, the Active Skill adds 100 ATK to the whole squad for 30 seconds. The Chain Attack builds 30% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Grab the Merch!",
+          "descriptions": {
+            "53412cad850453fd3ebe8c28a1a694c2edb1842cc72a4a97b8fbc8a0c7890923": "Swings glow sticks forward for Ether damage and heavy Ether Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-bild-n-boolok": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53019.json",
+      "skills": {
+        "a": {
+          "name": "Block Hopscotch",
+          "descriptions": {
+            "95342a58638bfb2993562dfdd6f7149ae812dee6eaf8f23c17b24426700d6ad7": "Builds a block hammer around its staff. After four landed hits or three swings, it leaps into a slam that scatters spikes, dealing Physical damage to enemies that touch them."
+          }
+        },
+        "b": {
+          "name": "Red Light! Nobody Move!",
+          "descriptions": {
+            "b80daae51d59a240ab4d76902a1058e6abcf0f23856ca62860700c054ded3531": "With a Support Agent, the Active Skill creates 7 Block Spikes and deals 30% more damage.",
+            "5321cfb6a8d3e22302e375afc54752f898bc8e3029a5d1e5a810eed03185e238": "With a Support Agent, the Active Skill creates 7 Block Spikes and deals 37.5% more damage.",
+            "9cf59b34ec34d0d460e4814cb37fbea02bb08b2a3a03056daff57773ba438a8d": "With a Support Agent, the Active Skill creates 7 Block Spikes and deals 45% more damage.",
+            "48d74bbdf34300f999b72ef151bbbdbbfdb1889cc38c39f3efdee71686e88ea3": "With a Support Agent, the Active Skill creates 7 Block Spikes and deals 52.5% more damage.",
+            "1805b439f9bebef892edc361d7c5f2d20f86f11b2d3f885c2bacb730c7e5aa79": "With a Support Agent, the Active Skill creates 7 Block Spikes and deals 60% more damage."
+          }
+        },
+        "c": {
+          "name": "Castle Dodgeball",
+          "descriptions": {
+            "3dc70c933de794608e540187f2ecdbfa3aefbd27bb6ff48a43036c1aa41cd84e": "Launches blocks forward with a staff swing for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-birkblick": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54020.json",
+      "skills": {
+        "a": {
+          "name": "Montage Combo",
+          "descriptions": {
+            "c861532dd2195dec7723fde70c8d805e3342014dcc04873503866af655122331": "Deploys a floating cannon that fires up to 3 laser shots for Physical damage and heavy Daze."
+          }
+        },
+        "b": {
+          "name": "Observer Effect",
+          "descriptions": {
+            "b7715cf2c0c41b238dcb2fc9740d827169bc31e8be8382a70e3d610d8ee257db": "With at least 2 Krampus Compliance Authority Agents, Agent EX Special Attacks grant Birkblick 4% more Daze per stack, up to 3 stacks for 15 seconds. Reapplying refreshes the duration. At 3 stacks, its damage increases by 10%.",
+            "21a5972c718af73e1d264eaca5461715490059d959d0c3ba395d80172fd65360": "With at least 2 Krampus Compliance Authority Agents, Agent EX Special Attacks grant Birkblick 5% more Daze per stack, up to 3 stacks for 15 seconds. Reapplying refreshes the duration. At 3 stacks, its damage increases by 12.5%.",
+            "403359636ad4838965b98de0d349baf83646eba80433e2eb36dc50c09503b590": "With at least 1 Krampus Compliance Authority Agents, Agent EX Special Attacks grant Birkblick 6% more Daze per stack, up to 3 stacks for 15 seconds. Reapplying refreshes the duration. At 3 stacks, its damage increases by 15%.",
+            "edcd030646a05fce81172dbde0cff4b2d1703da9c62f5c5757f498083ee9ab3a": "With at least 1 Krampus Compliance Authority Agents, Agent EX Special Attacks grant Birkblick 7% more Daze per stack, up to 3 stacks for 15 seconds. Reapplying refreshes the duration. At 3 stacks, its damage increases by 17.5%.",
+            "53dff4f7b9b36aa442318d4e8ea659ab61969353209008f1832060757ae9c7d7": "With at least 1 Krampus Compliance Authority Agents, Agent EX Special Attacks grant Birkblick 8% more Daze per stack, up to 3 stacks for 15 seconds. Reapplying refreshes the duration. At 3 stacks, its damage increases by 20%."
+          }
+        },
+        "c": {
+          "name": "Battlefield Close-Up",
+          "descriptions": {
+            "04a45401673fd2bf04dd64aeec4856f940757d6c22ffe4f64ddc93ca56f041fe": "Fires a powerful beam at enemies ahead for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-boollseye": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53009.json",
+      "skills": {
+        "a": {
+          "name": "Straight in the Heart",
+          "descriptions": {
+            "2d3b1b210c21aeaefc879a3d651770f00ad4aed4cd3a73d7d7e955f07a098322": "Throws darts at the enemy for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Crossfire Missiles",
+          "descriptions": {
+            "fb1f3f74e081388998d0a30a75689b47494d5b3b5138753ccac6d50b1a23e83f": "With an Agent who uses Pierce attacks, the Chain Attack deals 30% more damage.",
+            "0953e11c94a90eb236abed9b3082c3ff224a144b28035c60fe625af64f53000a": "With an Agent who uses Pierce attacks, the Chain Attack deals 37.5% more damage.",
+            "630cb39464c16335a55f7d14dbff1a9d70739d99c88ace365a1d7a1ae6c5acd5": "With an Agent who uses Pierce attacks, the Chain Attack deals 45% more damage.",
+            "71d727552396b8e517799ce8b6167c7a959e98858904aace7cdad9a4d0b6460b": "With an Agent who uses Pierce attacks, the Chain Attack deals 52.5% more damage.",
+            "c499a933315fe9a548747f90fc165006375120175c6082ae7ca22e4383f37702": "With an Agent who uses Pierce attacks, the Chain Attack deals 60% more damage."
+          }
+        },
+        "c": {
+          "name": "Dart of Desperation",
+          "descriptions": {
+            "ea9c5be600dc4a9f1da5e185067688eb930e2a0a82fc2c1c7ee6130cb8d0b42f": "Slingshots into the target and repeatedly slashes for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-booltergeist": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53021.json",
+      "skills": {
+        "a": {
+          "name": "Cursed Spotlight",
+          "descriptions": {
+            "4250f1288399bf90f19affbcaa0a140cbb7b5eb47e63db469a80293d3b006af3": "Floats above the field and sweeps enemies with sustained laser fire for heavy Ether damage."
+          }
+        },
+        "b": {
+          "name": "Specialty Scare Actor",
+          "descriptions": {
+            "7bc0da93e2f208ed69b92cc9ed403672df739682ca192bf341af00ab87b7dc33": "With an Attack or Anomaly Agent, each Active Skill has a 60% chance to deal 40% more damage.",
+            "15a24b921f5178f938e78a26a1fa3e61c428d93365adbe5239fb914166521349": "With an Attack or Anomaly Agent, each Active Skill has a 60% chance to deal 50% more damage.",
+            "5fb5ce10ea01eb1853a8d7026ac7f125905d18881ac6383a3f84d278e88e9691": "With an Attack or Anomaly Agent, each Active Skill has a 60% chance to deal 60% more damage.",
+            "aff1f2735f4c24dd470be0e33df4dae4e42c10869c3992e83c626ec5813d0311": "With an Attack or Anomaly Agent, each Active Skill has a 60% chance to deal 70% more damage.",
+            "99c236ec61c7758833abcf4bd97f74de264ab9b7a1f1b119cefcab22d16ed5d6": "With an Attack or Anomaly Agent, each Active Skill has a 60% chance to deal 80% more damage."
+          }
+        },
+        "c": {
+          "name": "Mischief Maker on the Loose",
+          "descriptions": {
+            "0a7bbe27ca7510188f657f4f51b1afa52a1f55fc7e7c8b3d30f5d8255c830151": "Dives into the enemy and explodes for heavy Ether damage."
+          }
+        }
+      }
+    },
+    "bangboo-booressure": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53012.json",
+      "skills": {
+        "a": {
+          "name": "Ether Bubble",
+          "descriptions": {
+            "5df8d24dc5e37b7270119813545b9a7f32769c35d823f8e473c506d71accacb1": "Places Ether bubbles that restore Energy when touched by an Agent."
+          }
+        },
+        "b": {
+          "name": "Balanced Pressure",
+          "descriptions": {
+            "02882a1eefffb2874506936d7880d75a9aab4f788e72831a9b97fee647612a8e": "With a Support Agent, touching a bubble also gives off-field Agents 60% of the original Energy restoration.",
+            "46251dc57dc39374cf3ab7e98a15a0dc70b5b16cc3d83158c38695a3e1c4376f": "With a Support Agent, touching a bubble also gives off-field Agents 70% of the original Energy restoration.",
+            "84a1b245355e9994c368107a4fa4ce489575fc79da8532e97f891fd591ee6fba": "With a Support Agent, touching a bubble also gives off-field Agents 80% of the original Energy restoration.",
+            "4e8ef5414217e516b4f00e01cd33115a2144a279b8c867f329901a63a05d6c80": "With a Support Agent, touching a bubble also gives off-field Agents 90% of the original Energy restoration.",
+            "409ad0b18f070aa03240e0746e0010a958bb412482466784f52d71738ebedeef": "With a Support Agent, touching a bubble also gives off-field Agents 100% of the original Energy restoration."
+          }
+        }
+      }
+    },
+    "bangboo-brawlerboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53015.json",
+      "skills": {
+        "a": {
+          "name": "Falling Bangboo Asteroid Strike!",
+          "descriptions": {
+            "3b642d64518d0b38226ceda9527b39796d13f35bca0957e0843b03ee966550c3": "Charges into the air. A heavy hit from an Agent while Brawlerboo is airborne triggers Brawlerboo's diving attack for Fire damage."
+          }
+        },
+        "b": {
+          "name": "Opening Jab",
+          "descriptions": {
+            "6662badaa9ed07d8f5b44c575b2c95dbea0d7280de01b09e83c51f69693d35cd": "With an Attack or Anomaly Agent, Brawlerboo starts airborne and its first dive deals 120% more damage.",
+            "1302b699ab05a2fb025289950ea74d70472b66979ea2504b989c64e16e357439": "With an Attack or Anomaly Agent, Brawlerboo starts airborne and its first dive deals 150% more damage.",
+            "0eda5926da6e4dd67b6f87679eae55b7434b27cf35c02c434097bc2d0fb9aead": "With an Attack or Anomaly Agent, Brawlerboo starts airborne and its first dive deals 180% more damage.",
+            "cdbd2444e28e7d00867250e6c4dbb3fab31a3304a0af7f7e8f2897a5f4f800eb": "With an Attack or Anomaly Agent, Brawlerboo starts airborne and its first dive deals 210% more damage.",
+            "ba70bce9457ba82cba6f51ff0a786bbc4b0ed32cd8fc7b6cbecbbbb514e210f3": "With an Attack or Anomaly Agent, Brawlerboo starts airborne and its first dive deals 240% more damage."
+          }
+        },
+        "c": {
+          "name": "Scorching Wind Strike",
+          "descriptions": {
+            "642881fabf9ed011b8fce59935e311f73f62fc01b4710694928276aa1e8df7cb": "Leaps up and repeatedly strikes a wide area ahead for Fire damage."
+          }
+        }
+      }
+    },
+    "bangboo-butler": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54004.json",
+      "skills": {
+        "a": {
+          "name": "Tea Break",
+          "descriptions": {
+            "f77c31164186a71eb0dde23cc49e260ec4664db734d33f4c70d99bee3e7b84dd": "Prepares a snack that restores the recipient's Energy once delivered."
+          }
+        },
+        "b": {
+          "name": "Personal Butler",
+          "descriptions": {
+            "29933ed9719837aed410fe1c3b0b7799ebb7742c5655d580e0d1cbf2bae9105b": "With at least 2 Victoria Housekeeping Agents, the Active Skill restores 20% more Energy.",
+            "4cf32ff932b96c682908c553ae015450f0c726637cda2aebc1c053d3f01c3b55": "With at least 2 Victoria Housekeeping Agents, the Active Skill restores 25% more Energy.",
+            "daf8b01a9046c3cfcbd54a8b7b8246b8576e0fcdd01427e87ef9f8bc5e87f180": "With at least 2 Victoria Housekeeping Agents, the Active Skill restores 30% more Energy.",
+            "fdf4c6f0f80e67c95270267e818311b1aa4deeccd16d451e936b0742c21dc0d3": "With at least 2 Victoria Housekeeping Agents, the Active Skill restores 35% more Energy.",
+            "dae78153ab12ce9570df78eda809922244a9ba3c33b38032771d96cad620953e": "With at least 2 Victoria Housekeeping Agents, the Active Skill restores 40% more Energy."
+          }
+        },
+        "c": {
+          "name": "Afternoon Dessert",
+          "descriptions": {
+            "bacf96b7eb29517cf465b397c43a363f54b78cc0743a040146ca9aa802549223": "Attacks from range with a frying pan and pancakes for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-cryboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53007.json",
+      "skills": {
+        "a": {
+          "name": "Pull-Tab Bomb",
+          "descriptions": {
+            "3341dc6818e3baca09f6aa03e01007eb09bd6589c84f99e899e5b54d72f49091": "Throws a bomb for Fire damage and Fire Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Building Heat",
+          "descriptions": {
+            "9e1cc80a5845d79cfe414763a91a0e1501906b259ba9d135970bbc9d44496800": "With at least 2 Fire Agents, the Chain Attack builds 60% more Anomaly.",
+            "818d44b35d910e203ef23b965cc1f76bf80d85efa1ab336d8b252b467b29a9c9": "With at least 2 Fire Agents, the Chain Attack builds 75% more Anomaly.",
+            "49801ee84fe385aaa7dcf59755547b39e13706978c2bf7dfbc8c63482a225bf8": "With at least 2 Fire Agents, the Chain Attack builds 90% more Anomaly.",
+            "dd3a11436317815672c98456b70369e3c0f48a20e3ce1891869c38383f83c31b": "With at least 2 Fire Agents, the Chain Attack builds 105% more Anomaly.",
+            "0bae762cd749d8a2c805a57ec943200b4cf6ab51c7a8c67fb65118e1fb679893": "With at least 2 Fire Agents, the Chain Attack builds 120% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Shocking Gift",
+          "descriptions": {
+            "fbb04038c339b98991add83fa3fe0cdc089f57443fa2796ebfe0b44fc6306035": "Throws a bomb at the target for Fire damage and heavy Fire Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-devilboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54003.json",
+      "skills": {
+        "a": {
+          "name": "Kiss of Temptation",
+          "descriptions": {
+            "5c2579dbf8dea0c11bf572bed8505ca2dd474e76eca7fb01a04d8a760eb017c0": "Takes flight and fires homing shots for Ether damage and Ether Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Ether Activity Increase",
+          "descriptions": {
+            "e1278ec9d692211d236711532dfd48508a683fc1b7b7a8b412d50bfb6f281945": "With at least 2 Ether Agents, the Chain Attack builds 40% more Anomaly. Its follow-up mode lasts 5 seconds longer and can trigger 4 additional times.",
+            "930fd97a39237c4f01d8ba8517b56b1794892c74e4adb47bb0251cfdfbcebcac": "With at least 2 Ether Agents, the Chain Attack builds 50% more Anomaly. Its follow-up mode lasts 6 seconds longer and can trigger 5 additional times.",
+            "fb135a83cc990f2f87b94da06a0932fcf6cafa61ed528e172f8a9048d7390d2c": "With at least 2 Ether Agents, the Chain Attack builds 60% more Anomaly. Its follow-up mode lasts 7 seconds longer and can trigger 6 additional times.",
+            "4db4fda0270d92359972c8ab5f413cee8ab57bbec25d5551c52e4774284b3912": "With at least 2 Ether Agents, the Chain Attack builds 70% more Anomaly. Its follow-up mode lasts 8 seconds longer and can trigger 7 additional times.",
+            "13d1d7b09b8d29a45ca58ede50ca9b279172950fcb69aac32875e98d570360b7": "With at least 2 Ether Agents, the Chain Attack builds 80% more Anomaly. Its follow-up mode lasts 9 seconds longer and can trigger 8 additional times."
+          }
+        },
+        "c": {
+          "name": "Kiss of Confusion",
+          "descriptions": {
+            "f01aff60c7580208158912332312e0c0c0f04dbd6bed8613b6b3d1b27d935a5e": "Fires a laser, then fires homing shots alongside Agent attacks for Ether damage and buildup. The follow-up lasts up to 30 seconds or 10 triggers."
+          }
+        }
+      }
+    },
+    "bangboo-electroboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53010.json",
+      "skills": {
+        "a": {
+          "name": "Maximum Voltage!",
+          "descriptions": {
+            "2d076af94ac5bf26d0079b587a16ac67547e7a62d7ac88c714744bdd0b6b09e4": "Rushes the enemy and delivers repeated shocks for Electric damage and Electric Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Inductive Current",
+          "descriptions": {
+            "b22d52b78aee64548317e5fac2e835df87d29470e7d2884cbaecd17f41944a94": "With at least 2 Electric Agents, the Chain Attack builds 60% more Anomaly.",
+            "e4d45f07eacb6fd524f628e0322f662b2a09fc7502bd45801fb14b725226fba7": "With at least 2 Electric Agents, the Chain Attack builds 75% more Anomaly.",
+            "ef23f904a8fef27dbe497efa10871a7a42c2cd0e5f6f107d2b0aa25434be82c2": "With at least 2 Electric Agents, the Chain Attack builds 90% more Anomaly.",
+            "96adbc2d87c78398eb32e2847669c403ddaaee333f003fd249b6393a662ad562": "With at least 2 Electric Agents, the Chain Attack builds 105% more Anomaly.",
+            "49a3f83a34fe11a9c207fcc74e81999f6a712cb31c692e8f67d693e1b959c8ba": "With at least 2 Electric Agents, the Chain Attack builds 120% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Billion Volt Thunderbolt!",
+          "descriptions": {
+            "6ba135883e77a7d818f7dc131123e95b16146107d364aa5f17e400622d7734f6": "Repeatedly shocks the target for Electric damage and heavy Electric Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-excaliboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53016.json",
+      "skills": {
+        "a": {
+          "name": "Sacred Sword Unleashed",
+          "descriptions": {
+            "5ae967caa92dbbb6598ceac71ff818350781a010a09ac39f817f77962eb6fba7": "Tries to draw its sword. On a successful draw, the sword slash deals heavy Physical damage. On a failed draw, it uses a three-hit hammer strike for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Victor's Oath",
+          "descriptions": {
+            "6687b30912d1c5f280eb90f25232d71b624a74d62fe7b39a45b378d3ff81903a": "With a Rupture Agent, the Active Skill always draws the sword and deals 30% more damage.",
+            "c3cf6141d1e064a93826911ddb4c76dbe45ff9188913681064c3e2ca6464b570": "With a Rupture Agent, the Active Skill always draws the sword and deals 37.5% more damage.",
+            "0a43b7aa2ddffdcb121fc31796fd87745de0494ffbea1b74077153ad96469054": "With a Rupture Agent, the Active Skill always draws the sword and deals 45% more damage.",
+            "05c55fa6d44ab7d24568181a3887dc1ee4807c72375e1921bfc73b64a357b08d": "With a Rupture Agent, the Active Skill always draws the sword and deals 52.5% more damage.",
+            "fe3ee4d7d21d54ed70115a27c1f400c1411769fb4301823337b08dfbe4c4e53f": "With a Rupture Agent, the Active Skill always draws the sword and deals 60% more damage."
+          }
+        },
+        "c": {
+          "name": "King's Unstoppable Might",
+          "descriptions": {
+            "1f61f17706bf59c873dcc2fb310e6689423d4f6c38c603fc1d9dd20c97e488a8": "Slams enemies ahead with the sword for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-exploreboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53003.json",
+      "skills": {
+        "a": {
+          "name": "Modded Ether Detector",
+          "descriptions": {
+            "66351cbd63bd5e02d253e4dcad0ddbd19dc24aa2c4717e39bbf42df473cd8974": "Scans and digs near the squad, then randomly heals an Agent, grants a shield, or raises Energy Regen based on Exploreboo's stats."
+          }
+        },
+        "b": {
+          "name": "Ether Detection Specialist",
+          "descriptions": {
+            "77b55abda2a9ffb068730102cb8f1c1960064b1355c21e896aed8dcc03d5cfa1": "With a Support Agent, the Active Skill heals 20% more, shields for 20% more, or raises Energy Regen by an extra 0.04 points per second, depending on the roll.",
+            "e04716c326841d4719fc085eb29b0df24f2912893dd5fbccac0c3a5f2c113795": "With a Support Agent, the Active Skill heals 22.5% more, shields for 22.5% more, or raises Energy Regen by an extra 0.05 points per second, depending on the roll.",
+            "e94a53662b425c183790b59f30cd8760daf451b2cf326fa0152aa8fa77a489a9": "With a Support Agent, the Active Skill heals 25% more, shields for 25% more, or raises Energy Regen by an extra 0.06 points per second, depending on the roll.",
+            "c485e9d7bbfa5918daac4f7eecc01b2fe9f425061c0e5f3bb89fa3d4e276d074": "With a Support Agent, the Active Skill heals 27.5% more, shields for 27.5% more, or raises Energy Regen by an extra 0.07 points per second, depending on the roll.",
+            "1f1051ea069d2d9bced4389a9f047fbf028ca0368db20e65395408bac11ea010": "With a Support Agent, the Active Skill heals 30% more, shields for 30% more, or raises Energy Regen by an extra 0.08 points per second, depending on the roll."
+          }
+        }
+      }
+    },
+    "bangboo-knightboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53017.json",
+      "skills": {
+        "a": {
+          "name": "Knight, Charge Up!",
+          "descriptions": {
+            "0398ad41ea58319d112da478146b0989f2da4ea05cc0d8dac9f28641fd7bd8c9": "Bounces on its mount and drops 3 Knight's Stars. Contact restores the Agent's Energy."
+          }
+        },
+        "b": {
+          "name": "Knight's Chivalry",
+          "descriptions": {
+            "46a8a2b475d1b991495a4998967ad5a632f31193cbd6f173f0231425143f3e4a": "With a Support Agent, a Knight's Star grants the Agent 20 plus 1.2 times their level in ATK for 10 seconds.",
+            "220ac33804d55bc386fc85837b33c8ba0b95c8ff43ee1a00dd18adaf1e42afc5": "With a Support Agent, a Knight's Star grants the Agent 25 plus 1.4 times their level in ATK for 10 seconds.",
+            "cce1c2dddda7a5a7359e3446de50ce526e3eff1a794447332aedccd993d70922": "With a Support Agent, a Knight's Star grants the Agent 30 plus 1.6 times their level in ATK for 10 seconds.",
+            "a9c912ec085a1fb050f9d6fcee2ee26548a52fb72dd0264dbee9f013f0047c87": "With a Support Agent, a Knight's Star grants the Agent 35 plus 1.8 times their level in ATK for 10 seconds.",
+            "feb762820ebc65ba8108fd276a10a2a4890c6bce33fac61815e57973b8ad4fde": "With a Support Agent, a Knight's Star grants the Agent 40 plus 2 times their level in ATK for 10 seconds."
+          }
+        },
+        "c": {
+          "name": "Knight, Bouncing Charge!",
+          "descriptions": {
+            "d5319b67e055e7a2d967b6ad2971ec50dfa86d97c026b0aea7a7eb40db30fcd1": "Summons 3 mounts for up to 10 stomps, each dealing Ether damage to enemies in the area."
+          }
+        }
+      }
+    },
+    "bangboo-luckyboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53002.json",
+      "skills": {
+        "a": {
+          "name": "Lavish Spending",
+          "descriptions": {
+            "21554c1d9c87fa91d12803650cd59a9b1f9e1cb23cfe7a9c2d988899b7559bb6": "Throws a sustained barrage of coins for Physical damage and Physical Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Luck is a Component of Power",
+          "descriptions": {
+            "3da1388c89efe9d6909b85e1c7d54247c437620dfed7b63e9e3b921fbe44e1c1": "With at least 2 Physical Agents, the Active Skill builds 20% more Anomaly and strikes for 0.8 seconds longer.",
+            "149c4f0b33d5fa8fa350e3098a5c732bb54b3b2e37f3a7cae549c2a08cd7b9e0": "With at least 2 Physical Agents, the Active Skill builds 25% more Anomaly and strikes for 1 seconds longer.",
+            "19dcc45252437ce7bb1273b3147695224d5b78ed240bc81a903b281ad908e05a": "With at least 2 Physical Agents, the Active Skill builds 30% more Anomaly and strikes for 1.2 seconds longer.",
+            "7c3424efaae4d4ce098c82d48958f2679d3addeaf9fa95abdee24c4f6da9e1ba": "With at least 2 Physical Agents, the Active Skill builds 35% more Anomaly and strikes for 1.4 seconds longer.",
+            "8b35229b93be49985c59eac149e1ea9c4773c6640d723f2de04b732c99288e78": "With at least 2 Physical Agents, the Active Skill builds 40% more Anomaly and strikes for 1.6 seconds longer."
+          }
+        }
+      }
+    },
+    "bangboo-magnetiboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53011.json",
+      "skills": {
+        "a": {
+          "name": "Magnetic Lock-On",
+          "descriptions": {
+            "0163e21b0906b22f0e39362641da71dcf27dffbb7347b74709ce1a0e4c5af061": "Continuously pulls in nearby enemies and deals Physical damage to those hit."
+          }
+        },
+        "b": {
+          "name": "Magnetic Attraction",
+          "descriptions": {
+            "90d56adefcb1733a224edd0633522753d505ba2db9872b00b1f0dce8c9751f43": "With an Anomaly Agent, the Active Skill covers a wider area and deals 30% more damage.",
+            "f8f4bac169a1106d7b1715deeca45ffe7f10d6652542ca9c60e663f849ee215f": "With an Anomaly Agent, the Active Skill covers a wider area and deals 37.5% more damage.",
+            "3ff3af6e2c8df98310bc92a78cf5c915f9056a1095ad1ef572a3e6822cbbdf0b": "With an Anomaly Agent, the Active Skill covers a wider area and deals 45% more damage.",
+            "a1206f87748a1ab0008360f9cf4cdc0d8d915a1a6191272a87df50eeb4b7b492": "With an Anomaly Agent, the Active Skill covers a wider area and deals 52.5% more damage.",
+            "3d706c8c3c1bb03e9b52ef2f69ef53321360f27e4c2f9d02a824ae5a68065d9d": "With an Anomaly Agent, the Active Skill covers a wider area and deals 60% more damage."
+          }
+        }
+      }
+    },
+    "bangboo-mercury": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54019.json",
+      "skills": {
+        "a": {
+          "name": "Tactical Strategy I: Frontline Suppression",
+          "descriptions": {
+            "00992e0854ab3fcedc8638e21a603bb50891a0de6e1c4ee73a9e07f9ec5d911e": "Drives a vehicle and sweeps enemies with continuous flame for heavy Fire damage."
+          }
+        },
+        "b": {
+          "name": "Tactical Strategy II: Combat Synergy",
+          "descriptions": {
+            "4b861d135a123fb2cc6ae07248d21782684dd43ed9fcdfaf0a02a6d63fa08bd4": "With at least 2 Defense Force Agents, Agent Aftershock damage adds 22.5% damage to Mercury's next Active Skill per stack. It can gain one stack every 5 seconds, up to 2 stacks.",
+            "893550c5870c0f6f24f901a4812bdd4a3a5a801e99c5742a41cd94bb2a281d4d": "With at least 2 Defense Force Agents, Agent Aftershock damage adds 28.1% damage to Mercury's next Active Skill per stack. It can gain one stack every 5 seconds, up to 2 stacks.",
+            "d0e947f12c184dd02b72023803c453f101991179935336549f09eb4ba32346ed": "With at least 1 Defense Force Agents, Agent Aftershock damage adds 33.7% damage to Mercury's next Active Skill per stack. It can gain one stack every 5 seconds, up to 2 stacks.",
+            "a6c317113c8840770bdf9ab0c1c89297edda3320b5e959a176de24f5a74dbc17": "With at least 1 Defense Force Agents, Agent Aftershock damage adds 39.3% damage to Mercury's next Active Skill per stack. It can gain one stack every 5 seconds, up to 2 stacks.",
+            "f64ff6cc31407d4ce1d668359c3e061a436d340e9b054504d4750c56d2ae8809": "With at least 1 Defense Force Agents, Agent Aftershock damage adds 45% damage to Mercury's next Active Skill per stack. It can gain one stack every 5 seconds, up to 2 stacks."
+          }
+        },
+        "c": {
+          "name": "Tactical Strategy III: Explosive Ambush",
+          "descriptions": {
+            "4eacd986d635d0ef0d3c8ed1c2c2dbd18575a1d53415da4f3df409e5760c974e": "Launches itself from the vehicle as a shell that explodes on impact for heavy Fire damage."
+          }
+        }
+      }
+    },
+    "bangboo-miss-esme": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54018.json",
+      "skills": {
+        "a": {
+          "name": "Starbeam Transformation",
+          "descriptions": {
+            "2ffee8f097550bec6bbaf44e6d135a40df787e695686b24f44aec87160336d23": "Transforms, takes flight, and drops 3 random pickups. A Spectral Bubble restores HP and a Twinkling Star restores Energy on contact. A higher active Agent HP percentage makes stars more likely."
+          }
+        },
+        "b": {
+          "name": "Starshine Shift",
+          "descriptions": {
+            "539753e69e7cf3dacea2c6ae59745ef7fd98e2e54dc2274bb1e3f70d419a0872": "With at least 2 Spook Shack Agents, bubbles restore 20% more HP and stars restore 20% more Energy.",
+            "3dc3b3db5c13d2b0f063c696a9374e6c7235331a81973d75e7e521589e353ec9": "With at least 2 Spook Shack Agents, bubbles restore 25% more HP and stars restore 25% more Energy.",
+            "516350fc613b768be2c429288f2ab8e5fc47ce56208641534bbc6769a1b17c6f": "With at least 1 Spook Shack Agents, bubbles restore 30% more HP and stars restore 30% more Energy.",
+            "9870082c0731e086a1a57e12182c2c84757fd3b1dc4c21c9518916a1aa01c98a": "With at least 1 Spook Shack Agents, bubbles restore 35% more HP and stars restore 35% more Energy.",
+            "ceca527e01b5f248ae9b1e217b3ed29f51b4830d2adecd7c245d21d1efecf46d": "With at least 1 Spook Shack Agents, bubbles restore 40% more HP and stars restore 40% more Energy."
+          }
+        },
+        "c": {
+          "name": "Stellar Bomb",
+          "descriptions": {
+            "47af1c5539638379ea4ae595d6db8d15e3054a95e7ec47dff148b4a6b3524120": "Hurls a magic bomb for Physical damage and heavy Physical Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-officer-cui": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54012.json",
+      "skills": {
+        "a": {
+          "name": "Awoo! Woof Woof!",
+          "descriptions": {
+            "c61f5d78275a6f3616500798290eda507825819c8b72285d787ea3d193f144ff": "Bites enemies in front twice for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Provisional Security Canine",
+          "descriptions": {
+            "9d3e6c5e01233b217788aa11f8c894d625a69a001c7920bf0d941acee729c599": "With at least 2 Criminal Investigation Special Response Team Agents, the Active Skill has a 50% chance to add 1 bite, up to 3 consecutive triggers. The Chain Attack deals 35% more damage.",
+            "f86528c8f0fbd103e5d5a2a5a018d690e03f68d56e833ed2706f44a558101d71": "With at least 2 Criminal Investigation Special Response Team Agents, the Active Skill has a 50% chance to add 1 bite, up to 3 consecutive triggers. The Chain Attack deals 43% more damage.",
+            "9f0df213cf811c5784f315e913928cd4a695fd01fe923f17cbcd4fa817024604": "With at least 2 Criminal Investigation Special Response Team Agents, the Active Skill has a 50% chance to add 1 bite, up to 3 consecutive triggers. The Chain Attack deals 52% more damage.",
+            "d73b48e2e8b64f75871cd2dee622e1b10134e09214773829110e478693b848a6": "With at least 2 Criminal Investigation Special Response Team Agents, the Active Skill has a 50% chance to add 1 bite, up to 3 consecutive triggers. The Chain Attack deals 60% more damage.",
+            "ff050a538d07da5c02dd2a255df84409d3362e6ebedcec32fbcfa261d51879b7": "With at least 2 Criminal Investigation Special Response Team Agents, the Active Skill has a 50% chance to add 1 bite, up to 3 consecutive triggers. The Chain Attack deals 70% more damage."
+          }
+        },
+        "c": {
+          "name": "Woof Woof Woof Woof!",
+          "descriptions": {
+            "54ade788a9fce5324bd83c4c573f4a885024ce56d7abd8545b7f79c4d5897466": "Bites repeatedly in an area ahead for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-overtimeboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53014.json",
+      "skills": {
+        "a": {
+          "name": "Corporate Drone Max!",
+          "descriptions": {
+            "d5271006b617551f7655a6d60ee332fc1380695c5f81387adc116fd33dc356e7": "Pushes a computer desk into the target for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Keyboard Smasher",
+          "descriptions": {
+            "5e4dfcef91d1d5735782fcd8e3a14f6be663237ebe01f106762428a9b3c60e06": "With an Attack or Anomaly Agent, each Active Skill use raises its damage by 25%, up to 100%.",
+            "dfad37653e9d81e69c3ecff86c44025e9f7066bd44cff242e122a108e11727f6": "With an Attack or Anomaly Agent, each Active Skill use raises its damage by 29%, up to 116%.",
+            "917a9abd3adc5e5380015f519e88d7b18ad81974f6f7fcb948e45856e4de46d3": "With an Attack or Anomaly Agent, each Active Skill use raises its damage by 32%, up to 128%.",
+            "5a33f519abca039c14bf9760024fa98703928566582725829c1618be76d2dc82": "With an Attack or Anomaly Agent, each Active Skill use raises its damage by 36%, up to 144%.",
+            "94e1539c10ffeaaf6110a4846fd783e710dd58cfc8d711f1c72070009889d43a": "With an Attack or Anomaly Agent, each Active Skill use raises its damage by 40%, up to 160%."
+          }
+        }
+      }
+    },
+    "bangboo-paperboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53005.json",
+      "skills": {
+        "a": {
+          "name": "Decoy Paper Armor",
+          "descriptions": {
+            "ac8a299b1f285e52f649d783ebcca580181afc3c2804f81bc2f703a9608d106a": "Hides in a box and taunts enemies. Taking a hit or reaching the time limit detonates the disguise for area Physical damage."
+          }
+        },
+        "b": {
+          "name": "Cardboard Armor",
+          "descriptions": {
+            "3be0f6cd4c02c6418c54d31f47befe3bb423f9aa22a5687ef22c2cf85e0546cc": "With a Defense Agent, Chain Attack hits shield the squad. The shield grows with the number of enemies hit and caps at 15% of Paperboo's Max HP.",
+            "a709cd03394b569d7d92418a1e3269213dfd691ebe61adfade80ddff3337f7c6": "With a Defense Agent, Chain Attack hits shield the squad. The shield grows with the number of enemies hit and caps at 16.5% of Paperboo's Max HP.",
+            "5241c8feae4f0b0e11b9cad5e5cc04fcf2b308ffc2b4e882dedb3902e3f150ac": "With a Defense Agent, Chain Attack hits shield the squad. The shield grows with the number of enemies hit and caps at 18% of Paperboo's Max HP.",
+            "5f979dee256f6f4e6ff5ede2bf62401f433ab898a2728aa1e19c85f3bfed4fed": "With a Defense Agent, Chain Attack hits shield the squad. The shield grows with the number of enemies hit and caps at 19.5% of Paperboo's Max HP.",
+            "7c0bd5d80602e067ad98a700524cb5eae9ae19812a18444ace3234ea149324dc": "With a Defense Agent, Chain Attack hits shield the squad. The shield grows with the number of enemies hit and caps at 21% of Paperboo's Max HP."
+          }
+        },
+        "c": {
+          "name": "Paper Armor: Impact Mode",
+          "descriptions": {
+            "16775de933e22c40fd857f76d1c694f9217c73c1fc42777f2b84c67aeb04907c": "Jumps at the target in a box and explodes on landing for wide-area Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-penguinboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53001.json",
+      "skills": {
+        "a": {
+          "name": "Iceblade Dance",
+          "descriptions": {
+            "6750bf5790eaac291f60b77c222df644aa9f044d47712abfaed1540b5aa9208f": "Slices with ice blades for Ice damage and Ice Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Dry Ice Field",
+          "descriptions": {
+            "cf8dc179efa2b73aee671ca370ce118c58356e7a20c23cc661794b1e7fcabb46": "With at least 2 Ice Agents, the Chain Attack builds 60% more Anomaly.",
+            "0c4e15f15bad7ffbf4987d1f315b9d5cd6b50d92fb663d2c178a413114f9bbd2": "With at least 2 Ice Agents, the Chain Attack builds 75% more Anomaly.",
+            "42990ea129c8d3b0a32387729420daed1403bd6944bacc6a55381a2bc89a40f0": "With at least 2 Ice Agents, the Chain Attack builds 90% more Anomaly.",
+            "3062f053fe191fd214ac8bc55f3f48cf01674ca2ed4588e941cac1484a2ca17f": "With at least 2 Ice Agents, the Chain Attack builds 105% more Anomaly.",
+            "a21e7e59ceed15b8ce3ff53218d102c499662cb9967f91cc7f977e1e42cf6fc6": "With at least 2 Ice Agents, the Chain Attack builds 120% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Frozen Hurricane",
+          "descriptions": {
+            "78df14f44ea7511552361188beaf8c41a5c021acb5f5a0a9f6a35fa1609eb87c": "Delivers sustained slashes for Ice damage and heavy Ice Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-plugboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54008.json",
+      "skills": {
+        "a": {
+          "name": "Shock Sniper",
+          "descriptions": {
+            "175fc4ab9774f1481a58bc731c16ab39c6b517f8193ce0b355a35ade025242af": "Fires an electromagnetic cannon for Electric damage and Electric Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Electromancer",
+          "descriptions": {
+            "8aba0d91d046ff6965cf2ed58a6c0d81f18759005f0a3ce56e4d43c7b0df102d": "With at least 2 Electric Agents, the Chain Attack builds 100% more Anomaly.",
+            "51ac449d98b80ffc707f69ce815e9b8ade4a644c15da9f04cc7c33957542a899": "With at least 2 Electric Agents, the Chain Attack builds 125% more Anomaly.",
+            "936bac06ff4b7b65b7700b4d9bb560430a89f51a88796a6df330509cb1736200": "With at least 2 Electric Agents, the Chain Attack builds 150% more Anomaly.",
+            "34eb62c08a145b828dd5a65752eb955a2fd28d12dd3b67bf9aeded4def82c898": "With at least 2 Electric Agents, the Chain Attack builds 175% more Anomaly.",
+            "58366440dcfa73259dd9ede234bb1cd9c726abda7e747a7dc994e29266a9164f": "With at least 2 Electric Agents, the Chain Attack builds 200% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "High-Voltage Resistance",
+          "descriptions": {
+            "16dc05fd4aed7847c1c0fab573d3700b530bf1a86ba9fdee03268e97804b7c84": "Attacks a wide surrounding area for Electric damage and heavy Electric Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-red-moccus": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54011.json",
+      "skills": {
+        "a": {
+          "name": "Roaring Wheels",
+          "descriptions": {
+            "ddc711c6da2256ffec841dadaa6fa210ab724b8f937211f960c0b044e3f8dc10": "Drives a motorcycle to push the farthest enemy toward the Agent, dealing Physical damage."
+          }
+        },
+        "b": {
+          "name": "Drifting Technique",
+          "descriptions": {
+            "b8472e5cae452febf59fc1f1a755bcb1fbec3528e044a31a1e2f892e10ecd723": "With at least 2 Sons of Calydon Agents, the Active Skill deals 36% more damage. Defeating a target previously damaged by the skill cuts its cooldown by 4 seconds.",
+            "1bef9941a1461b4b09db714f4bee226db4f102669bffbb5056d61deab1cad472": "With at least 2 Sons of Calydon Agents, the Active Skill deals 45% more damage. Defeating a target previously damaged by the skill cuts its cooldown by 5 seconds.",
+            "1d726e46704a814700c73b7300c737f07f6b9a5bb6b9289b6d145690865b105d": "With at least 2 Sons of Calydon Agents, the Active Skill deals 54% more damage. Defeating a target previously damaged by the skill cuts its cooldown by 6 seconds.",
+            "caaa0ac9c5966c4275aacb5839ae4d7c8a1b10e9ab2e0cf02070cb4978165292": "With at least 2 Sons of Calydon Agents, the Active Skill deals 63% more damage. Defeating a target previously damaged by the skill cuts its cooldown by 7 seconds.",
+            "08a5f6215b6e3a442f223f1ffa9f297d306530656f866b4b2f1d92804ee14649": "With at least 2 Sons of Calydon Agents, the Active Skill deals 72% more damage. Defeating a target previously damaged by the skill cuts its cooldown by 8 seconds."
+          }
+        },
+        "c": {
+          "name": "Mad Charge",
+          "descriptions": {
+            "aff8cf4eee32114e1e24cbf20393bb7ae6dc2c2ad7cf17e4e78249c8b50ab18d": "Runs over enemies and causes an explosion for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-resonaboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54009.json",
+      "skills": {
+        "a": {
+          "name": "Mini-Black Hole",
+          "descriptions": {
+            "1434e7617c09b3a75265cf74f8fc9b1ec76be32749a7b7bf0f140eaaba51cdf8": "Creates a black hole that draws in enemies and deals Ether damage and Ether Anomaly Buildup on hit."
+          }
+        },
+        "b": {
+          "name": "Radiation Effect",
+          "descriptions": {
+            "a5a92131e46f93544d243cb27bc4ea54cf6d698ac813aa6cf7d49ecafb6ddc43": "With at least 2 Ether Agents, the Chain Attack builds 100% more Anomaly.",
+            "bc6319f6d8520ca643a10d18697bd899421736433de275c118c3be0d59104ad6": "With at least 2 Ether Agents, the Chain Attack builds 125% more Anomaly.",
+            "86efe1e95100829f196720ee9543cc8193810fe6482cc8cb1987e823cbe71f10": "With at least 2 Ether Agents, the Chain Attack builds 150% more Anomaly.",
+            "12ef572567c422a1ad4fb0843a5b6bf871c44a422f561b4b575d94027e355231": "With at least 2 Ether Agents, the Chain Attack builds 175% more Anomaly.",
+            "6ef18166a7e445971a9d6b594178f47b036073fdbe10fd02566e7a290f199303": "With at least 2 Ether Agents, the Chain Attack builds 200% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Primordial Black Hole",
+          "descriptions": {
+            "7aa88fe4308ea2cb4e2f4f2b3a48c1dcf403caa6379a00bf1df173b602e2b43e": "Throws an Ether bomb for Ether damage and heavy Ether Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-robin": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54016.json",
+      "skills": {
+        "a": {
+          "name": "The Curtain Falls",
+          "descriptions": {
+            "cb64d1d8bd8e7077cc2db946db815bc4cd865d5ec21c169d41cd3296f958c8fa": "Fires random cards. Hearts deal heavy Physical damage. Spades deal Physical damage and heavy Daze. Crowns deal Ether damage and heavy Ether Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Master of Disguise",
+          "descriptions": {
+            "fa0a6f3ad92d35e83f34aed8e4f80ca4017171314bcfe5a4ce916dffc32c99f7": "With at least 1 Mockingbird Agents, the active Agent's specialty can determine the Active Skill's card. Attack locks it to Hearts with 45% more damage, Stun to Spades with 27% more Daze, and Anomaly to Crowns with 90% more Anomaly Buildup.",
+            "9629d6b98e3e502b1dc32a77c614a9e83e4d33619f4fafe57770d5f16e5f2f7a": "With at least 1 Mockingbird Agents, the active Agent's specialty can determine the Active Skill's card. Attack locks it to Hearts with 56% more damage, Stun to Spades with 34% more Daze, and Anomaly to Crowns with 112.5% more Anomaly Buildup.",
+            "48513847efe87ca1780559ac5a295d531799768f401078ca716343ef93d553b1": "With at least 1 Mockingbird Agents, the active Agent's specialty can determine the Active Skill's card. Attack locks it to Hearts with 67% more damage, Stun to Spades with 40% more Daze, and Anomaly to Crowns with 135% more Anomaly Buildup.",
+            "cee632a8d2907eb6612e3a49e1f49cd2a686907745f5853d4012db52ad89652f": "With at least 1 Mockingbird Agents, the active Agent's specialty can determine the Active Skill's card. Attack locks it to Hearts with 78% more damage, Stun to Spades with 47% more Daze, and Anomaly to Crowns with 157.5% more Anomaly Buildup.",
+            "552cb6f9bb8571585e1580dee548bea78539c4755eccbcb7a81a54498a3d7e34": "With at least 1 Mockingbird Agents, the active Agent's specialty can determine the Active Skill's card. Attack locks it to Hearts with 90% more damage, Stun to Spades with 54% more Daze, and Anomaly to Crowns with 180% more Anomaly Buildup."
+          }
+        },
+        "c": {
+          "name": "Show Time!",
+          "descriptions": {
+            "52ef1edfb825d520f21cda5c4b6ca8e400fa09b7388ba80a378e25631121b7b5": "Throws a magic grenade forward for Ether damage and Ether Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-rocketboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54006.json",
+      "skills": {
+        "a": {
+          "name": "Boom!",
+          "descriptions": {
+            "6c277d06eab5c0964abc9cab2a5f7007df52aa710e33ed988cf0871837242dc2": "Rides a rocket into the target. A hit causes an area explosion for Fire damage and Fire Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Refueling",
+          "descriptions": {
+            "e4e72374c49cef361e234c4b03739935f0509c49280049ea6f687fab78f4339e": "With at least 2 Fire Agents, the Chain Attack builds 100% more Anomaly.",
+            "b7d08e9c4a1d7a4410d76c6b356b6c190a1ad98a4136fabf153a8408e2659bf5": "With at least 2 Fire Agents, the Chain Attack builds 125% more Anomaly.",
+            "33f9ca0e550690e54e4a8c66f6c23092c7a6a2764a5dcb18f577d1d55a769b3d": "With at least 2 Fire Agents, the Chain Attack builds 150% more Anomaly.",
+            "50260333645db5bebef52333b5f8d261fa1378e4a0b35ed3592d37a324e2bd6e": "With at least 2 Fire Agents, the Chain Attack builds 175% more Anomaly.",
+            "4ffcef856b7966671cfa40c763d0247d9511f9eb1c7e74a623d6d6d54d8e99e1": "With at least 2 Fire Agents, the Chain Attack builds 200% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Ka-Boom Express Shipping",
+          "descriptions": {
+            "a8227222eecaa3460b5bb2099b6ccf806e8ba50a5b60ced0e2b6b26fa585a48f": "Charges in on a rocket for a large explosion that deals Fire damage and heavy Fire Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-safety": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54002.json",
+      "skills": {
+        "a": {
+          "name": "Boring Burst",
+          "descriptions": {
+            "dcf317b8c9afc31ad09c6748b1a14b002dc15481d35bf3d98c0a8dd691b4ad0a": "Drives into the target and follows a hit with a drill for Physical damage."
+          }
+        },
+        "b": {
+          "name": "Drill Team Mobilization",
+          "descriptions": {
+            "189e256da81c6dea74a2317e9134ccb2ad7801a83e1d59d3251c98280c65ab48": "With at least 2 Belobog Heavy Industries Agents, the Chain Attack deals 20% more damage, with a further 20% against Burning or Shocked enemies.",
+            "bfbca9696d08c84766743b06da097f861286b94468c1a55b77f658a752b14a09": "With at least 2 Belobog Heavy Industries Agents, the Chain Attack deals 25% more damage, with a further 25% against Burning or Shocked enemies.",
+            "2d27b3e199d3861dd6ba52dcee9f383172806a370d81cb9c1bdc50558593373e": "With at least 2 Belobog Heavy Industries Agents, the Chain Attack deals 30% more damage, with a further 30% against Burning or Shocked enemies.",
+            "40c790930aa70d22606568e7aa347445f197b7d915e2e38238daa462373dc5ad": "With at least 2 Belobog Heavy Industries Agents, the Chain Attack deals 35% more damage, with a further 35% against Burning or Shocked enemies.",
+            "ada95580f0a483f4a25307fee228b303f77e726618af7b2fd4e543f3c45d30b7": "With at least 2 Belobog Heavy Industries Agents, the Chain Attack deals 40% more damage, with a further 40% against Burning or Shocked enemies."
+          }
+        },
+        "c": {
+          "name": "Demolition Drill",
+          "descriptions": {
+            "d4a8e7f3293ac3a3297bc1faf1a72e197c4565a5512c65bcafd289e91a1e7400": "Rams the target and follows with repeated drill hits for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-sharkboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54001.json",
+      "skills": {
+        "a": {
+          "name": "Drylands Shark Hunt",
+          "descriptions": {
+            "f0896520e71a3206fd1492355b7909dbefb31e0013ecea7427e6ac1ef2dc9eeb": "Places a homing trap that bites and calls in a torpedo when triggered, dealing Ice damage and Ice Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Cold Surge",
+          "descriptions": {
+            "186026f51f54cf1790f8b57020c8658af38a808abdfb9ec4fd97cf54fbff5b99": "With at least 2 Ice Agents, the Chain Attack builds 100% more Anomaly.",
+            "83302dec8aa4481315f2a17b3563fe6c0b6cb5fd5c3879eaf33b320e7c3ce7a2": "With at least 2 Ice Agents, the Chain Attack builds 125% more Anomaly.",
+            "ad8e30e5a157ad85331e7ecc6f86198a8213ad078f0362f19ac679a4679c5e3c": "With at least 2 Ice Agents, the Chain Attack builds 150% more Anomaly.",
+            "3aa17d4ce179ef287f7a3be97ebf493ce612c1290928ab911fa48637aff0a41a": "With at least 2 Ice Agents, the Chain Attack builds 175% more Anomaly.",
+            "b706dc020d8e953d6f97911d2ddd23461acdcb83c5d7590c356bcf92c05c1e00": "With at least 2 Ice Agents, the Chain Attack builds 200% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Relentless Pursuit",
+          "descriptions": {
+            "6b3e08bac9597ea14259895ec4890a8a838305b335b5888911274eaba164ddac": "Summons traps and jumps into the target, exploding on landing for Ice damage and heavy Ice Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-snap": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54015.json",
+      "skills": {
+        "a": {
+          "name": "Snap! Look at the Camera!",
+          "descriptions": {
+            "e3478fa3ba56f1ba1069ba4c7fe334a78a9aea8947af11b44e4bdaab4dcaa538": "Prepares 3 film rolls. An Agent's Dodge Counter, Quick Assist, or Assist Follow-Up spends 1 roll and grants that Agent Superstar, increasing damage for 10 seconds."
+          }
+        },
+        "b": {
+          "name": "Superstar Moment",
+          "descriptions": {
+            "44781f74c360b7a073cc841fa2c1a20b658221cdc1aa1155acb29d814811a1e0": "With at least 2 Stars of Lyra Agents, granting Superstar also heals the selected Agent for 4% of Snap's Max HP.",
+            "699d5b0b0ecfd5edb31238674c70730b7979cd45ad8d1d3366a1348919d8f114": "With at least 2 Stars of Lyra Agents, granting Superstar also heals the selected Agent for 5% of Snap's Max HP.",
+            "20e516fefe2f838ebfd890ebc53e1bcc7aade039cd508f6888a240636e4e5025": "With at least 2 Stars of Lyra Agents, granting Superstar also heals the selected Agent for 6% of Snap's Max HP.",
+            "729df2eab936b1bb5f4e7250fe9020d27defca10e9ec56bb768c530207404a27": "With at least 2 Stars of Lyra Agents, granting Superstar also heals the selected Agent for 7% of Snap's Max HP.",
+            "f1822a40f8c10a0602be2197eaacaba91b89d5e263a3c3771024b203ce3dc596": "With at least 2 Stars of Lyra Agents, granting Superstar also heals the selected Agent for 8% of Snap's Max HP."
+          }
+        },
+        "c": {
+          "name": "Snap! Don't Blink!",
+          "descriptions": {
+            "85fa9768415e9453846edd0e34860663500afbe4483a469830638d538bc7399d": "Flashes the target for Ether damage and Ether Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-sprout": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54021.json",
+      "skills": {
+        "a": {
+          "name": "Six-Star Flight",
+          "descriptions": {
+            "c133df023e5cdf690957a17a32c2c2194179755c1af6aabbbed6045e8add8ea7": "With no Sword on the field, summons six flying swords for Physical damage and buildup. If a Sword is already present, it rides the Sword into a charged combo for heavy Physical damage and buildup."
+          }
+        },
+        "b": {
+          "name": "Heartbound Bond",
+          "descriptions": {
+            "7b10253a3fdf265de19e4bb3062c2d20ef898d4603a36b6ecd986606587acb58": "With Ye Shunguang in the squad, Sprout deals 30% more damage. An Active Skill used during Ether Veil: Verdict creates 1 Sword.",
+            "6819cf1f995f0462fa2db38facb053174cf5c767553c1d3e932f5474e4315d93": "With Ye Shunguang in the squad, Sprout deals 37.5% more damage. An Active Skill used during Ether Veil: Verdict creates 1 Sword.",
+            "b6c6dab686da2afe491fa4b298f0e37497227221424d7460b4f1719f0d06635f": "With Ye Shunguang in the squad, Sprout deals 45% more damage. An Active Skill used during Ether Veil: Verdict creates 1 Sword.",
+            "7817966f9111e9fea8580609bffa096f998f0852b137ee85ff62729276f9130c": "With Ye Shunguang in the squad, Sprout deals 52.5% more damage. An Active Skill used during Ether Veil: Verdict creates 1 Sword.",
+            "d962331f84754385528dcf423213b9c19f180175c7076431bf9225c31a07f4aa": "With Ye Shunguang in the squad, Sprout deals 60% more damage. An Active Skill used during Ether Veil: Verdict creates 1 Sword."
+          }
+        },
+        "c": {
+          "name": "Sword of Unification",
+          "descriptions": {
+            "1dfdfa97c088cdf559f3e4eefa2783f64ebbfe3a2483f9e648d69ff1eb9ab533": "Summons a Sword of Unification that pierces ahead for heavy Physical damage and Physical Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-sumoboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/53004.json",
+      "skills": {
+        "a": {
+          "name": "Finishing Move - Rock Crusher",
+          "descriptions": {
+            "a527574614974670602afaaa9ebc2a11a48497e6650ca8c313bc7ac2b553278a": "Leaps and slams down to deal area Physical damage with strong interruption."
+          }
+        },
+        "b": {
+          "name": "Overpower All Odds",
+          "descriptions": {
+            "ae4e2c9f0c30e25d018e91e6055a4ac92c117c90a2f4fa5f1488876a605981b7": "With a Stun Agent, the Active Skill builds 18% more Daze against an enemy above 50% Daze.",
+            "8aa7b33bc4d9ad7d32cd86ff7964ad6990e69e03a758da5d2f4cb13b33db04bb": "With a Stun Agent, the Active Skill builds 22.5% more Daze against an enemy above 50% Daze.",
+            "e6b353817af8c477030b12796f5d69e453c44e1af76a95d712455d7777936a14": "With a Stun Agent, the Active Skill builds 27% more Daze against an enemy above 50% Daze.",
+            "4bc6a1e3d32cff97ce0421a445f8e3dec41402b6e260d0431807bf7f4274dd70": "With a Stun Agent, the Active Skill builds 31.5% more Daze against an enemy above 50% Daze.",
+            "f4c3a4e5599f952c1cb1c2e8989196295df963b7a3bef7348b6f274037759c04": "With a Stun Agent, the Active Skill builds 36% more Daze against an enemy above 50% Daze."
+          }
+        }
+      }
+    },
+    "bangboo-ultra-jake": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54022.json",
+      "skills": {
+        "a": {
+          "name": "Ultra Firepower Suppression",
+          "descriptions": {
+            "728a77c20c610ce446b7ee6704c8635b23b66aab960ac1be23e8273332afc937": "Takes flight and fires repeatedly for Fire damage and Fire Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Ultra Boost Module",
+          "descriptions": {
+            "c606163a6a64e20a955bcd0c8758ee887fd2d68e704c30a0a0c27a57dad2ad1d": "With at least 1 Roscaelifer Agents, a squad member's Vortex or Chain Attack restores 2 Energy to each Agent and raises Ultra Jake's Active Skill damage by 25% for 45 seconds. It can trigger at most 1 time every 30 seconds.",
+            "abed3bf7971650e61c109c954084c24b76751f910f71d5d629abebfa4024cf2d": "With at least 1 Roscaelifer Agents, a squad member's Vortex or Chain Attack restores 2.5 Energy to each Agent and raises Ultra Jake's Active Skill damage by 31% for 45 seconds. It can trigger at most 1 time every 30 seconds.",
+            "7b1ac419efb52821f9350b0a5e2d0d86c963c06b99ffe6a0f2cd9ce3f7eb020e": "With at least 1 Roscaelifer Agents, a squad member's Vortex or Chain Attack restores 3 Energy to each Agent and raises Ultra Jake's Active Skill damage by 37% for 45 seconds. It can trigger at most 1 time every 30 seconds.",
+            "be60844db73b8a1e2ceea6a1a0d7df0fc29e210b7eed6e4c569ad6aaace8dc4f": "With at least 1 Roscaelifer Agents, a squad member's Vortex or Chain Attack restores 3.5 Energy to each Agent and raises Ultra Jake's Active Skill damage by 43% for 45 seconds. It can trigger at most 1 time every 30 seconds.",
+            "52f7974ba035a1bfb135a18ae4b6282b8d0f05b24984c4195144790c9085a7bd": "With at least 1 Roscaelifer Agents, a squad member's Vortex or Chain Attack restores 4 Energy to each Agent and raises Ultra Jake's Active Skill damage by 50% for 45 seconds. It can trigger at most 1 time every 30 seconds."
+          }
+        },
+        "c": {
+          "name": "Super Ultra Cannon",
+          "descriptions": {
+            "a92ca6e6e9348a6b04e155b0447c96ad6ece69df0921096632a7a9ce7aeda6cf": "Fires a charged hand cannon ahead for heavy area Fire damage and Fire Anomaly Buildup."
+          }
+        }
+      }
+    },
+    "bangboo-sleepwalkerboo": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54024.json",
+      "skills": {
+        "a": {
+          "name": "Battlefront Vanguard",
+          "descriptions": {
+            "e53d47ee7c6a099e94e3eedfa84fe5bf69949b09cc9af89780792277548cd009": "Commands three Airspace Patrol Bangboo soldiers to strike and deal Physical damage.",
+            "787659cf7d3a9d4153ba4f90ad5f4df283af04440171fa5cd0b1d9e38312248a": "Commands three Airspace Patrol Bangboo soldiers to strike and deal Physical damage."
+          }
+        },
+        "b": {
+          "name": "Eternal Banner",
+          "descriptions": {
+            "afdd74277996f64961e347a278ba7b8d1f5d6c77b7ba495d9cc17c61329788e5": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power with an independent damage bonus. Its Active Skill gains a separate damage bonus.",
+            "e59a24031057aaa813d412bc6ff3a69e51c2e80807e4c7ca82de5e9bb062fc57": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power, independently raising her damage by 2.5%. Its Active Skill deals 30% more damage.",
+            "694e4930401081dfba5b36a52260628a227758fe140f9b4fdf7bbf93093cef7f": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power, independently raising her damage by 3%. Its Active Skill deals 37.5% more damage.",
+            "edd474b11a9bae0ed147c3383cae831bd13cd330a2e8b156a46cc77b3b98be94": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power, independently raising her damage by 3.5%. Its Active Skill deals 45% more damage.",
+            "f150af61dc4b97c9be9b319d45370c0e3a71e9df7b30735d303ab95e1dcaf8b0": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power, independently raising her damage by 4%. Its Active Skill deals 52.5% more damage.",
+            "49ec4136bca31901d4f2460c9ed07983e38e75ba7fddaeb4d767243436ddc69d": "With Sunbringer in the squad, Sleepwalkerboo grants her Boo-sted Power, independently raising her damage by 5%. Its Active Skill deals 60% more damage."
+          }
+        },
+        "c": {
+          "name": "Absolute Dominance",
+          "descriptions": {
+            "6ae6c6a83db9dc3e8c8ae857d0ac50d2db236df862be1ef95767b8a8064b3b82": "Uses its scepter to lead three Airspace Patrol Bangboo soldiers in a Chain Attack for heavy Physical damage.",
+            "3eaea4b209cce4720be9e709f6ac754c0e385f53c147b99bbddf8d5dd4f47b2e": "Uses its scepter to lead three Airspace Patrol Bangboo soldiers in a Chain Attack for heavy Physical damage."
+          }
+        }
+      }
+    },
+    "bangboo-pom-pom": {
+      "source": "https://static.nanoka.cc/zzz/3.4/en/bangboo/54025.json",
+      "skills": {
+        "a": {
+          "name": "Leave No Corner Untouched",
+          "descriptions": {
+            "572f81027728997d74590fb10d2b15bdd0e2632d2021e6bfeab6e674e86c825b": "Rushes the target and, on impact, explodes for area Physical damage and Physical Anomaly Buildup.",
+            "552dbb76343fdd836a65d399e54e5702f9a00fac666b68fe933cfb492d816e2c": "Rushes the target and, on impact, explodes for area Physical damage and Physical Anomaly Buildup."
+          }
+        },
+        "b": {
+          "name": "Master Analyst",
+          "descriptions": {
+            "1e2c0d8854e0a3f65ad2b8a14ad9ad12bb6e30bb35399268eff2c2db0f700b1e": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power with an independent damage bonus. Its Active Skill gains a separate Anomaly Buildup bonus.",
+            "9f1f040ecb6ef8c80dfdca0181a799ebdd176fbf2859c312a6017297c6b0a6b6": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power, independently raising their damage by 1%. Its Active Skill builds 40% more Anomaly.",
+            "ccee82a42154d7fb616a70775197a4ce978db61e193348a9747237c05f73d26b": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power, independently raising their damage by 1.2%. Its Active Skill builds 50% more Anomaly.",
+            "596e24282e47c1fdb0fea3d0351d6276ffb966ada1e402481864221f83264506": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power, independently raising their damage by 1.4%. Its Active Skill builds 60% more Anomaly.",
+            "42a33ec3514cc6123f237daa88a915380af13623355a24192a803b38190d731e": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power, independently raising their damage by 1.6%. Its Active Skill builds 70% more Anomaly.",
+            "e37cf126ea97f7cc559424f64778e8081ac84766b0b3744ce1ad382b8b89c3e1": "With Robin or Kafka in the squad, Pom-Pom gives the matching Agents Boo-sted Power, independently raising their damage by 2%. Its Active Skill builds 80% more Anomaly."
+          }
+        },
+        "c": {
+          "name": "Dust-Busting Barrage",
+          "descriptions": {
+            "9860194f191a5774d70e41457c20086c5410904661fdc99c88b51fd8bb2b8fa8": "Strikes repeatedly with a broom for Physical damage and Physical Anomaly Buildup.",
+            "45ffeb6e89506538e0bb2d39a5ce02cfc0fed95387483e85cd9e447b7085e147": "Strikes repeatedly with a broom for Physical damage and Physical Anomaly Buildup."
+          }
+        }
+      }
+    }
+  }
+}

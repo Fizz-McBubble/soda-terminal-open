@@ -1,7 +1,33 @@
-import { expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, expect, it } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
 import { BangbooConditionDetailsView } from './BangbooConditionDetailsView'
 import { describeBangbooConditions } from '../decision/bangbooConditionPresentation'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
+
+afterEach(() => resetAppLocaleForTest())
+
+it('shows both version 3.4 skill effects and exact star values in English', () => {
+  const condition = describeBangbooConditions({
+    memberIds: ['agent-robin', 'agent-roxy', 'agent-sunbringer'],
+    bangbooId: 'bangboo-sleepwalkerboo',
+    stars: 2,
+  })
+  setAppLocale('en', { persist: false })
+  const { container } = render(<BangbooConditionDetailsView condition={condition} />)
+  expect(
+    screen.getByRole('button', { name: 'Skills and activation requirements' }),
+  ).toBeInTheDocument()
+  expect(container.textContent).toContain('Requires Sunbringer.')
+  expect(container.textContent).toContain('Additional Ability · Eternal Banner')
+  expect(container.textContent).toContain('Boo-sted Power damage bonus 3%')
+  expect(container.textContent).toContain('Bangboo Active Skill damage bonus 37.5%')
+  expect(container.textContent).toContain('Active Skill · Lv.7 · Battlefront Vanguard')
+  expect(container.textContent).not.toMatch(/\p{Script=Han}/u)
+
+  act(() => setAppLocale('zh-CN', { persist: false }))
+  expect(container.textContent).toContain('额外能力 · 不坠旌旗')
+  expect(container.textContent).toContain('状态伤害提升 3%')
+})
 
 it('keeps the entire purpose inside the existing disclosure so selecting a longer purpose cannot grow the card', () => {
   const purpose = '1星可激活额外能力；提高邦布自身伤害。部分效果按概率触发。'

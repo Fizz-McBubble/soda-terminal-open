@@ -4,6 +4,7 @@ import { ExplanationPopover } from '../components/ExplanationPopover'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import {
   formatBangbooCardDisplay,
+  localizedBangbooDetails,
   reviewedBangbooTeamEvidenceDisplay,
 } from './teamBangbooPresentation'
 import { describeBangbooConditions } from '../decision/bangbooConditionPresentation'
@@ -87,16 +88,21 @@ export function TeamBangbooSuggestions({
               : (accountStarsById?.[bangbooId] ?? (isSelected ? selectedBangbooStars : undefined))
           const explanationStars = actualStars || defaultStars
           const baseSkillLevel = bangbooBaseSkillLevelForStars(explanationStars)
-          const details =
+          const rawDetails =
             memberIds && baseSkillLevel !== null
               ? describeBangbooConditions({ memberIds, bangbooId, stars: explanationStars })
               : null
-          const effectiveActivationStatus = details?.activationStatus ?? option.activationStatus
-          const display = formatBangbooCardDisplay({
-            ...option,
-            activationStatus: effectiveActivationStatus,
-            recommendationReason: details?.purposeSummary ?? option.recommendationReason,
-          })
+          const details = rawDetails && localizedBangbooDetails(rawDetails, locale)
+          const effectiveActivationStatus = rawDetails?.activationStatus ?? option.activationStatus
+          const display = formatBangbooCardDisplay(
+            {
+              ...option,
+              activationStatus: effectiveActivationStatus,
+              recommendationReason: rawDetails?.purposeSummary ?? option.recommendationReason,
+            },
+            locale,
+            memberIds,
+          )
           const basis = option.recommendationReason?.split('；', 1)[0] ?? ''
           const fallbackBasis = /^(资料推荐(?:、同队实战)?|同队实战|同队记录)$/.test(basis)
             ? basis
@@ -110,6 +116,7 @@ export function TeamBangbooSuggestions({
               primaryPurpose: option.primaryPurpose,
               fallbackBasis,
             },
+            locale,
           )
           const matchingMembers = [
             ...new Set(
@@ -209,12 +216,24 @@ export function TeamBangbooSuggestions({
                   ) : null}
                   {details?.sourceUrl ? (
                     <>
-                      <p>
-                        额外能力条件（按
-                        {actualStars ? (isSelected ? selectedBangbooStarLabel : '当前') : '推荐'}
-                        {explanationStars}星核对）：{details.requirementSummary}。
-                        {details.activationStatus === 'unknown' ? '' : details.progressSummary}
-                      </p>
+                      {locale === 'en' ? (
+                        <p>
+                          {actualStars
+                            ? isSelected && selectedBangbooStarLabel === '方案'
+                              ? 'Plan'
+                              : 'Owned'
+                            : 'Recommended'}{' '}
+                          {explanationStars}★. {details.requirementSummary}{' '}
+                          {details.progressSummary}
+                        </p>
+                      ) : (
+                        <p>
+                          额外能力条件（按
+                          {actualStars ? (isSelected ? selectedBangbooStarLabel : '当前') : '推荐'}
+                          {explanationStars}星核对）：{details.requirementSummary}。
+                          {details.activationStatus === 'unknown' ? '' : details.progressSummary}
+                        </p>
+                      )}
                       {matchingMembers.length ? (
                         <p>
                           {t('teams.bangboo.matchingMembers', {
@@ -226,18 +245,21 @@ export function TeamBangbooSuggestions({
                       ) : null}
                       {details.additionalAbility ? (
                         <p>
-                          额外能力 · {details.additionalAbility.name}：
+                          {locale === 'en' ? 'Additional Ability' : '额外能力'} ·{' '}
+                          {details.additionalAbility.name}
+                          {locale === 'en' ? '. ' : '：'}
                           <EffectDescription text={details.additionalAbility.description} />
                           {details.additionalAbility.description !==
                             details.additionalAbility.effectDescription &&
                           details.sourceVersion === '3.4'
-                            ? ` ${details.additionalAbility.effectDescription}。`
+                            ? ` ${details.additionalAbility.effectDescription}${locale === 'en' ? '' : '。'}`
                             : null}
                         </p>
                       ) : null}
                       {details.baseSkills.map((skill) => (
                         <p key={skill.kind}>
-                          {skill.label} · {skill.name}：
+                          {skill.label} · {skill.name}
+                          {locale === 'en' ? '. ' : '：'}
                           <EffectDescription text={skill.description} />
                         </p>
                       ))}

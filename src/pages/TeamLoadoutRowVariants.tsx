@@ -26,7 +26,9 @@ export function TeamLoadoutRowVariants({
   const optionsId = useId()
   const variants = family.variants
   const active = variants.find((variant) => variant.id === activeVariantId) ?? variants[0]!
-  const groupLabel = family.coreAgentIds.length === 1 ? '搭配方案' : '替换成员'
+  const groupLabel = t(
+    family.coreAgentIds.length === 1 ? 'teams.variants.groupLineups' : 'teams.variants.groupSwaps',
+  )
   const compact = variants.slice(0, compactCount)
   if (!expanded && !compact.includes(active)) compact[compact.length - 1] = active
   const remaining = variants.length - compact.length
@@ -51,7 +53,7 @@ export function TeamLoadoutRowVariants({
       : agentNames || t('teams.variants.otherChoice')
     const displayName =
       agentNames || (changedBangboo ? bangbooName : localizedTeamItemTitle(variant))
-    const availability = variantAvailabilityLabel(variant.executionStatus) ?? '待配装'
+    const availability = variantAvailabilityLabel(variant.executionStatus ?? null)
     const rating = referenceSummary(variant)
     const label = [
       availability,
@@ -121,7 +123,7 @@ export function TeamLoadoutRowVariants({
         aria-label={`${familyTitle} · ${groupLabel}`}
       >
         {family.coreAgentIds.length !== 2 ? (
-          <span className="f5v-box-row-variants__label">完整搭配</span>
+          <span className="f5v-box-row-variants__label">{t('teams.variants.fullLineups')}</span>
         ) : null}
         <div className="f5v-box-row-variants__choices">
           {compact.map((variant) => choice(variant))}
@@ -138,7 +140,9 @@ export function TeamLoadoutRowVariants({
               }
               onClick={() => setExpanded((open) => !open)}
             >
-              {expanded ? '收起' : `展开 ${remaining} 种`}
+              {expanded
+                ? t('teams.variants.collapseShort')
+                : t('teams.variants.expandShort', { count: remaining })}
               {expanded ? (
                 <ChevronUp size={14} aria-hidden />
               ) : (

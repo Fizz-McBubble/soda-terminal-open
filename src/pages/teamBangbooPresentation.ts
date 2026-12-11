@@ -9,6 +9,14 @@ import {
 } from '../decision/reviewedBangbooTeamOutcomes'
 import { preparedBoxDefaultSystem } from '../decision/preparedBoxFormationRanking'
 import teamComparisons from '../gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json'
+import type { AppLocale } from '../i18n'
+import {
+  localizedBangbooEvidenceBadge,
+  localizedBangbooEvidenceLine,
+  localizedBangbooReason,
+} from './teamBangbooEnglishPresentation'
+
+export { localizedBangbooDetails } from './teamBangbooEnglishPresentation'
 
 function formatSignedPercent(value: number) {
   if (Math.abs(value) < 0.05) return '0.0%'
@@ -66,7 +74,7 @@ for (const { members, options } of teamComparisons.entries) {
   measuredTeamsBySystem.set(system, byBangboo)
 }
 
-export function reviewedBangbooTeamEvidenceDisplay(input: {
+function reviewedBangbooTeamEvidenceText(input: {
   memberIds: readonly string[] | undefined
   bangbooId: string
   stars: number
@@ -174,6 +182,19 @@ export function reviewedBangbooTeamEvidenceDisplay(input: {
   }
 }
 
+export function reviewedBangbooTeamEvidenceDisplay(
+  input: Parameters<typeof reviewedBangbooTeamEvidenceText>[0],
+  locale: AppLocale = 'zh-CN',
+) {
+  const result = reviewedBangbooTeamEvidenceText(input)
+  return locale === 'en'
+    ? {
+        evidenceBadge: localizedBangbooEvidenceBadge(result.evidenceBadge),
+        lines: result.lines.map(localizedBangbooEvidenceLine),
+      }
+    : result
+}
+
 export function reviewedBangbooTeamComparison(
   memberIds: readonly string[] | undefined,
   bangbooId: string,
@@ -228,6 +249,17 @@ export const BANGBOO_PURPOSE_LABELS: Record<BangbooUtilityPurpose, string> = {
   utility_general: '提供通用辅助',
 }
 
+const englishPurposeLabels: Record<BangbooUtilityPurpose, string> = {
+  energy: 'Restores regular Energy',
+  daze: 'Builds Daze',
+  bangboo_damage: 'Increases Bangboo damage',
+  anomaly: 'Adds Anomaly Buildup',
+  damage_bonus: 'Grants a damage bonus',
+  attack_buff: 'Grants an ATK buff',
+  sustain: 'Supports survivability',
+  utility_general: 'Provides general utility',
+}
+
 export type BangbooCardDisplay = {
   shortPurpose: string
   statusBadge: '未激活' | '待核实' | null
@@ -273,14 +305,21 @@ function playerFacingBangbooReason(value: string) {
     .trim()
 }
 
-export function formatBangbooCardDisplay(option: {
-  primaryPurpose?: BangbooUtilityPurpose
-  activationStatus?: 'active' | 'inactive' | 'unknown'
-  recommendationReason?: string
-}): BangbooCardDisplay {
+export function formatBangbooCardDisplay(
+  option: {
+    primaryPurpose?: BangbooUtilityPurpose
+    activationStatus?: 'active' | 'inactive' | 'unknown'
+    recommendationReason?: string
+  },
+  locale: AppLocale = 'zh-CN',
+  memberIds: readonly string[] = [],
+): BangbooCardDisplay {
   const fullReason = playerFacingBangbooReason(option.recommendationReason ?? '')
+  const isEnglish = locale === 'en'
+  const purposeLabels = isEnglish ? englishPurposeLabels : BANGBOO_PURPOSE_LABELS
   const shortPurpose =
-    (option.primaryPurpose && BANGBOO_PURPOSE_LABELS[option.primaryPurpose]) || '查看适配说明'
+    (option.primaryPurpose && purposeLabels[option.primaryPurpose]) ||
+    (isEnglish ? 'View synergy' : '查看适配说明')
 
   let statusBadge: '未激活' | '待核实' | null = null
   if (option.activationStatus === 'inactive') {
@@ -292,6 +331,6 @@ export function formatBangbooCardDisplay(option: {
   return {
     shortPurpose,
     statusBadge,
-    fullReason,
+    fullReason: isEnglish ? localizedBangbooReason(fullReason, memberIds) : fullReason,
   }
 }
