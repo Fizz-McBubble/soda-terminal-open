@@ -196,189 +196,193 @@ export const releaseHistory = [
     },
   },
   {
-    id: '20261127-quick-read-verified-resume',
-    date: '2026-11-27',
-    title: '恢复上次快读结果，统一两种导入工具的操作区',
-    summary: '点击「继续上次读取」，能够自动核对的旧结果会直接打开导入预检。',
-    sections: [
+    "id": "20261127-quick-read-verified-resume",
+    "date": "2026-11-27",
+    "title": "恢复上次快读结果，统一两种导入工具的操作区",
+    "summary": "点击「继续上次读取」，能够自动核对的旧结果会直接打开导入预检。",
+    "sections": [
       {
-        title: '资产快读',
-        changes: [
-          '需要手动核对时，点「核对原文件」并选择同次读取导出的原始 JSON。重复盘和无法识别的资产会显示具体原因。',
-          '导入后可在「导入记录」查看是否仍可撤销。',
-        ],
+        "title": "资产快读",
+        "changes": [
+          "需要手动核对时，点「核对原文件」并选择同次读取导出的原始 JSON。重复盘和无法识别的资产会显示具体原因。",
+          "导入后可在「导入记录」查看是否仍可撤销，也可在「我的资产」导出账户备份。"
+        ]
       },
       {
-        title: '扫描与导入',
-        changes: [
-          '画面扫描和资产快读统一了准备、结果和操作区的布局，结果与操作按钮都在各自的工具卡内。',
-        ],
-      },
-    ],
+        "title": "扫描与导入",
+        "changes": [
+          "画面扫描和资产快读统一了准备、结果和操作区的布局，结果与操作按钮都在各自的工具卡内。"
+        ]
+      }
+    ]
     english: {
-      title: 'Resume your last Quick Read and use the same layout for both import tools',
-      summary:
-        'Resume Last Read opens the import preview when the previous result can be verified automatically.',
+      title: "Resume your last Quick Read and use the same layout for both import tools",
+      summary: "Resume Last Read opens the import preview when the previous result can be verified automatically.",
       sections: [
         {
-          title: 'Quick Read',
+          title: "Quick Read",
           changes: [
-            'For manual verification, choose Verify Original File and select the JSON exported from the same read. Duplicate discs and unrecognized assets show their reasons.',
-            'Import History shows whether the import can still be undone.',
-          ],
+            "For manual verification, choose Verify Original File and select the JSON exported from the same read. Duplicate discs and unrecognized assets show their reasons.",
+            "After importing, check Import History for undo availability. Export an account backup from My Assets."
+          ]
         },
         {
-          title: 'Scan & Import',
+          title: "Scan & Import",
           changes: [
-            'Screen Scan and Quick Read share a layout for preparation, results and actions. Each tool’s results and controls stay in its own card.',
-          ],
-        },
-      ],
+            "Screen Scan and Quick Read share a layout for preparation, results and actions. Each tool’s results and controls stay in its own card."
+          ]
+        }
+      ]
     },
   },
   {
-    id: '20261127-box-rotation-and-workspace',
-    date: '2026-11-27',
-    title: '校准队伍评级与手法，更新邦布、养成搜索和仓库',
-    summary: '3.3 下半队伍继续按统一毕业投入比较。换人后可查看新阵容的评级、手法和邦布。',
+    id: "20261127-box-rotation-and-workspace",
+    date: "2026-11-27",
+    title: "校准队伍评级与手法，更新邦布、养成搜索和仓库",
+    summary: "3.3 下半队伍继续按统一毕业投入比较。队伍详情、养成与仓库同步采用本轮复核结果。",
     sections: [
       {
-        title: '队伍配装与邦布',
+        title: "队伍配装与邦布",
         changes: [
-          '校准直伤、异常、命破和追加等体系的毕业轮转。A 档及以上打法补齐开场、交接、循环和爆发说明。',
-          '三只邦布推荐按实际阵容显示，换人后同步更新。',
+          "校准直伤、异常、命破和追加等体系的毕业轮转。评分基于同一套十八盘和两场固定条件，换人后会显示对应打法的评分和手法。",
+          "更新 A 档及以上的开场、交接、循环和爆发说明。三只邦布推荐按当前阵容重新生成，替换成员后随实际阵容切换。",
         ],
       },
       {
-        title: '资产、养成与驱动盘',
+        title: "资产、养成与驱动盘",
         changes: [
-          '资产、养成与 BOX 支持用常见别名和英文名搜索。星见雅在图鉴和养成显示烈霜，冰属性筛选仍能找到她。',
-          '纠正烛光诡计的稀有度，缩短大盘库查看分析结果的等待。',
+          "资产、养成与 BOX 支持用常见别名和英文名搜索。星见雅在图鉴和养成显示烈霜，冰属性筛选仍能找到她。",
+          "纠正烛光诡计的稀有度。仓库压缩计算结果的传输体积，保留逐盘建议与依据。",
         ],
       },
       {
-        title: '阅读与导入',
+        title: "阅读与导入",
         changes: [
-          '调整工作区配色和首页主图环形背景。画面扫描默认完整扫描，测速以本次扫描结果为准。',
-          '修复部分零级 A/B 驱动盘导致整批资产快读结果无法导入的问题。导入后可从我的资产导出完整账户备份。',
+          "调整工作区靛紫色、首页主图环形背景与日志按钮对比度，保留顶部波形位置。",
+          "画面扫描继续默认完整扫描，准备区去掉重复卡片和旧版固定测速。资产快读把游戏目录、连接状态和一键读取排在同一卡片内。",
+          "修复部分零级 A/B 驱动盘导致整批资产快读结果无法导入的问题。导入后可从我的资产导出完整账户备份。",
         ],
       },
     ],
     english: {
-      title: 'Revised team ratings and rotations, Bangboo, Agent search, and inventory',
-      summary:
-        'Second-half 3.3 teams still use the same endgame investment for comparison. Substituting an Agent shows the new lineup’s rating, rotation and Bangboo.',
+      title: "Revised team ratings and rotations, Bangboo, Agent search, and inventory",
+      summary: "Teams in the second half of 3.3 are compared at the same endgame investment. Team details, Agent Development, and the disc inventory use the reviewed results.",
       sections: [
         {
-          title: 'Team Builds and Bangboo',
+          title: "Team Builds and Bangboo",
           changes: [
-            'Calibrated endgame rotations for direct damage, Anomaly, Rupture and Aftershock. Playstyles rated A or higher show their opener, handoff, loop and burst.',
-            'The three Bangboo suggestions follow the actual lineup and update when you switch members.',
-          ],
+            "Recalibrated endgame rotations for direct damage, Anomaly, Rupture, and Aftershock teams. Ratings use the same eighteen discs and two fixed encounters. Replacing a teammate shows the rating and rotation for the new lineup.",
+            "Updated opening, handoff, loop, and burst guidance for A-tier and higher setups. The three Bangboo recommendations update when the lineup changes."
+          ]
         },
         {
-          title: 'Assets, Agent Builds, and Drive Discs',
+          title: "Assets, Agent Builds, and Drive Discs",
           changes: [
-            'Search My Assets, Agent Builds and BOX by common aliases and English names. Hoshimi Miyabi shows Frost in the catalog and Agent Builds and is still found by the Ice filter.',
-            'Corrected Candlelight Mischief’s rarity and reduced the wait to see results for large disc inventories.',
-          ],
+            "Search My Assets, Agent Builds and BOX by common aliases and English names. Hoshimi Miyabi shows Frost in the catalog and Agent Builds and is still found by the Ice filter.",
+            "Corrected Candlelight Mischief’s rarity. Inventory results use less bandwidth while retaining each disc’s recommendation and rationale."
+          ]
         },
         {
-          title: 'Interface and imports',
+          title: "Interface and imports",
           changes: [
-            'Adjusted workspace colors and the ring behind the Home illustration. Screen Scan defaults to a full scan and shows the rate measured on that run.',
-            'Fixed a bug that blocked imports containing certain Lv. 0 A- or B-rank discs. Export a full account backup from My Assets after importing.',
-          ],
-        },
-      ],
+            "Adjusted the workspace’s indigo palette, the home illustration’s ring background, and changelog button contrast. The header waveform stays in place.",
+            "Screen Scan still defaults to a full scan. The setup panel removes duplicate cards and the old fixed speed estimate. Asset Quick Read shows the game folder, connection status, and start button in one card.",
+            "Fixed a bug that blocked imports containing certain Lv. 0 A- or B-rank discs. Export a full account backup from My Assets after importing."
+          ]
+        }
+      ]
     },
   },
   {
-    id: '20261125-box-workbench-guidance',
-    date: '2026-11-25',
-    title: '同核心换人移到推荐卡右侧，更新各工作台说明',
-    scope: '队伍配装、资产、养成、驱动盘分析和扫描导入',
-    changes: [
-      '在推荐卡右侧直接换人，较多候选可在卡内展开。换人后同步查看对应评分、邦布、手法和搭配理由。',
-      '推荐说明区分毕业评分与账户实装，首次打开 BOX 和切回推荐榜的等待缩短。',
-      '保存方案可回看三名成员和原来分配的十八张盘。局外属性目标达成度会标明各成员计入的属性、适用条件和未计入的目标。',
-      '从侧栏切换资产、养成、配装和仓库时优先显示目标页，加载较慢时再提示。',
-      '技能说明区分建议投入等级与升级顺序。赛维里安的毕业参考按追加能力和专武实际精炼显示对应条件。',
-      '资产备份说明列明养成、驱动盘、鉴定和已保存方案。盘库说明补充同类盘、强化候选以及装备者和关联方案的查看方式。',
-      '画面扫描完成后，存在识别或校验问题时会说明原因，仍可返回、导出或查看诊断。',
-      '资产快读重开待处理结果时恢复原导入范围，两种导入的说明列出各自支持的驱动盘等级。',
-    ],
+    "id": "20261125-box-workbench-guidance",
+    "date": "2026-11-25",
+    "title": "同核心换人移到推荐卡右侧，更新各工作台说明",
+    "scope": "队伍配装、资产、养成、驱动盘分析和扫描导入",
+    "changes": [
+      "在推荐卡右侧直接换人，较多候选可在卡内展开。换人后同步查看对应评分、邦布、手法和搭配理由。",
+      "推荐说明区分毕业评分、参考档位与账户实装，首次打开 BOX 和切回推荐榜的等待缩短。",
+      "保存方案可回看三名成员和原来分配的十八张盘。局外属性目标达成度会标明各成员计入的属性、适用条件和未计入的目标。",
+      "从侧栏切换资产、养成、配装和仓库时优先显示目标页，加载较慢时再提示。",
+      "技能说明区分建议投入等级与升级顺序。赛维里安的毕业参考按追加能力和专武实际精炼显示对应条件。",
+      "资产备份说明列明养成、驱动盘、鉴定和已保存方案。盘库说明补充同类盘、强化候选以及装备者和关联方案的查看方式。",
+      "画面扫描完成后，存在识别或校验问题时会说明原因，仍可返回、导出或查看诊断。",
+      "资产快读重开后恢复原导入范围，两种导入的说明列出各自支持的驱动盘等级和撤销条件。"
+    ]
     english: {
-      title: 'Swap same-core teammates in the recommendation card',
-      scope: 'Team Builds, My Assets, Agent Builds, Drive Disc Analysis, and Scan & Import',
+      title: "Swap same-core teammates in the recommendation card",
+      scope: "Team Builds, My Assets, Agent Builds, Drive Disc Analysis, and Scan & Import",
       changes: [
-        'Swap teammates from the right of a recommendation card. Expand it for more choices. The rating, Bangboo, rotation and build rationale follow the selection.',
-        'Recommendation guidance distinguishes the endgame rating from the gear in your account. BOX opens and returns to recommendations faster.',
-        'Saved builds show the three members and their original 18 discs. Out-of-combat target completion explains included stats, conditions and excluded targets.',
-        'Sidebar navigation shows the destination first and displays a loading hint when needed.',
-        'Skill guidance separates target levels from upgrade order. Severian’s endgame reference reflects his Additional Ability and actual signature W-Engine refinement.',
-        'Backup guidance lists development, discs, appraisals and saved builds. The inventory guide explains comparable discs, upgrade candidates, current wearers and linked builds.',
-        'If Screen Scan finds an OCR or verification issue, it explains the reason. You can still return, export or view diagnostics.',
-        'Quick Read restores the original import scope when reopening a pending result. Each import tool explains which disc ranks it supports.',
-      ],
+        "Swap teammates from the right of a recommendation card. Expand it for more choices. The rating, Bangboo, rotation and build rationale follow the selection.",
+        "Recommendation notes distinguish endgame ratings, reference tiers, and the account’s equipped build. BOX opens faster, and returning to recommendations takes less time.",
+        "Saved builds show the three members and their original 18 discs. Out-of-combat target completion explains included stats, conditions and excluded targets.",
+        "Sidebar navigation shows the destination first and displays a loading hint when needed.",
+        "Skill guidance separates target levels from upgrade order. Severian’s endgame reference reflects his Additional Ability and actual signature W-Engine refinement.",
+        "Backup guidance lists development, discs, appraisals and saved builds. The inventory guide explains comparable discs, upgrade candidates, current wearers and linked builds.",
+        "If Screen Scan finds an OCR or verification issue, it explains the reason. You can still return, export or view diagnostics.",
+        "Reopening Asset Quick Read restores the original import scope. Both import guides list their supported Drive Disc ranks and undo conditions."
+      ]
     },
   },
   {
-    id: '20261125-box-and-workspace-review',
-    date: '2026-11-25',
-    title: '更新挽昼主图，重整扫描与导入工作台',
-    scope: '首页、扫描与导入、BOX、代理人养成和队伍配装',
+    id: "20261125-box-and-workspace-review",
+    date: "2026-11-25",
+    title: "更新挽昼主图，重整扫描与导入工作台",
+    scope: "首页、扫描与导入、BOX、代理人养成和队伍配装",
     changes: [
-      '首页换用挽昼透明主图。通过侧栏切页时，顶栏波形保持在同一位置。',
-      '画面扫描和资产快读采用新版工作台。目标账户、风险说明与导入入口独立成区，两套工具各自展示准备、连接、进度与结果。',
-      '队伍详情会按当前队友提示邦布的激活条件。',
-      '窄窗下，三名成员的配装页签和面板标题可换行，养成卡片为角色与装备名称留出更多空间。',
+      "首页换用挽昼透明主图并直接读取官源。通过侧栏切页时，顶栏波形保持在同一位置。",
+      "画面扫描和资产快读采用新版工作台。目标账户、风险说明与导入入口独立成区，两套工具各自展示准备、连接、进度与结果。",
+      "进入已准入队伍时直接读取三只邦布的参考建议，并按当前队友提示激活条件。",
+      "窄窗下，三名成员的配装页签和面板标题可换行，养成卡片为角色与装备名称留出更多空间。",
     ],
     english: {
-      title: 'New Sunbringer illustration and updated import workspaces',
-      scope: 'Home, Scan & Import, BOX, Agent Builds, and Team Builds',
+      title: "New Sunbringer illustration and updated import workspaces",
+      scope: "Home, Scan & Import, BOX, Agent Builds, and Team Builds",
       changes: [
-        'Home uses a transparent Sunbringer illustration. The waveform in the header stays in place when changing pages from the sidebar.',
-        'Screen Scan and Quick Read have separate areas for the destination account, risk information and the import action. Each tool shows its own preparation, connection, progress and results.',
-        'Team details display Bangboo activation requirements for the current squad.',
-        'On narrow screens, the three member tabs and panel titles can wrap. Agent cards leave more space for Agent and equipment names.',
-      ],
+        "The home page uses a transparent Sunbringer illustration from the official source. The header waveform stays in place when navigating through the sidebar.",
+        "Screen Scan and Quick Read have separate areas for the destination account, risk information and the import action. Each tool shows its own preparation, connection, progress and results.",
+        "Opening a reviewed team loads its three reference Bangboo recommendations and shows activation conditions for the selected lineup.",
+        "On narrow screens, the three member tabs and panel titles can wrap. Agent cards leave more space for Agent and equipment names."
+      ]
     },
   },
   {
-    id: '20261125-catalog-image-loading',
-    date: '2026-11-25',
-    title: '优先显示当前页面的图鉴图片',
-    scope: '我的资产、代理人养成、队伍配装和驱动盘分析',
+    id: "20261125-catalog-image-loading",
+    date: "2026-11-25",
+    title: "优先显示当前页面的图鉴图片",
+    scope: "我的资产、代理人养成、队伍配装和驱动盘分析",
     changes: [
-      '进入页面后优先显示当前可见的代理人、音擎、邦布和盘套图片，其余图鉴在后台补齐。',
-      '重复打开网页直接使用已有的图片。资料更新时只补新增、变更或缺失的图片，已缓存的图片也可离线查看。',
+      "进入页面时优先取回当前可见的代理人、音擎、邦布和盘套图片。每张图校验通过后立即显示，后台继续补齐常用图片和其余图鉴。",
+      "重复打开网页直接使用已有的图片。资料更新时只补新增、变更或缺失的图片，已缓存的图片也可离线查看。",
     ],
     english: {
-      title: 'Catalog images load first on the current page',
-      scope: 'My Assets, Agent Builds, Team Builds, and Drive Disc Analysis',
+      title: "Catalog images load first on the current page",
+      scope: "My Assets, Agent Builds, Team Builds, and Drive Disc Analysis",
       changes: [
-        'Visible Agents, W-Engines, Bangboo and disc set images load first. The remainder loads in the background.',
-        'Return visits reuse cached images. Data updates fetch only new, changed or missing images. Cached images remain available offline.',
-      ],
+        "The page prioritizes images for visible Agents, W-Engines, Bangboo, and Drive Disc sets. Each image appears after verification. Common images and the rest of the catalog load in the background.",
+        "Return visits reuse cached images. Data updates fetch only new, changed or missing images. Cached images remain available offline."
+      ]
     },
   },
   {
-    id: '20261124-reviewed-team-operations',
-    date: '2026-11-24',
-    title: '补充 A 档及以上队伍手法，优化 BOX 搜索与多队组合',
-    scope: 'BOX、队伍手法与配装',
+    id: "20261124-reviewed-team-operations",
+    date: "2026-11-24",
+    title: "补充 A 档及以上队伍手法，优化 BOX 搜索与多队组合",
+    scope: "BOX、队伍手法与配装",
     changes: [
-      '补充 223 种 A 档及以上打法的开场、交接、循环与爆发，覆盖不同打法的实际换人顺序、支援动作与核心招式。',
-      '搜索已准入队伍和生成多队组合时等待更短，多队组合会排除成员重复的搭配。',
+      "补充 223 种 A 档及以上打法的开场、交接、循环与爆发，覆盖不同打法的实际换人顺序、支援动作与核心招式。",
+      "A、A+、S、S+ 合计 329 种打法均有完整说明，原有手法可继续查看。整榜共 354 种已准入打法有四段手法。",
+      "搜索优先使用已准入队伍的数据。无匹配时直接给出结果，需要补充队伍时再加载完整索引。",
+      "多队组队提前排除成员重复的组合，减少反复检查同一队的装备。评分、配装条件和保存重开沿用原规则。",
     ],
     english: {
-      title: 'Play tips for tier A and above, plus faster BOX search and multi-team planning',
-      scope: 'BOX, team rotations, and Team Builds',
+      title: "Play tips for tier A and above, plus faster BOX search and multi-team planning",
+      scope: "BOX, team rotations, and Team Builds",
       changes: [
-        'Added opening, handoff, loop and burst guidance for 223 playstyles rated A or above, covering actual swap orders, Assists and key attacks.',
-        'Searching eligible teams and making multi-team combinations is faster. The combinations exclude lineups that share a member.',
-      ],
+        "Added opening, handoff, loop and burst guidance for 223 playstyles rated A or above, covering actual swap orders, Assists and key attacks.",
+        "All 329 A, A+, S, and S+ setups have complete guidance, including the previously available notes. The rankings contain 354 reviewed setups with all four rotation sections.",
+        "Search checks reviewed teams first and can show that nothing matches immediately. It loads the full index when additional teams are needed.",
+        "Multi-team planning filters out lineups with overlapping Agents before checking equipment, avoiding repeat fitting checks. Ratings, fitting requirements, and reopening saved plans follow the existing rules."
+      ]
     },
   },
   {
