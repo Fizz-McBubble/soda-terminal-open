@@ -176,11 +176,12 @@
 }
 @container soda-viewport (width > 1400px) {
   .r6-golden--content-only .split--disc-browse .object-grid.discs {
-    --disc-column-gap: 10px;
+    --disc-column-gap: 9px;
     column-gap: var(--disc-column-gap);
+    /* Leave room for subpixel rounding when all 12 desktop tracks fit. */
     grid-template-columns: repeat(
       auto-fill,
-      minmax(max(84px, calc((100% - 11 * var(--disc-column-gap)) / 12)), 1fr)
+      minmax(max(84px, calc((100% - 11 * var(--disc-column-gap) - 1px) / 12)), 1fr)
     );
   }
 }

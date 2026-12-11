@@ -14,8 +14,10 @@ export function preparedTeamDeployment(memberIds: readonly string[], playId?: st
   const row = rows[key]
   if (!row) return null
   const playOrder = playId ? playOrders[playId] : undefined
-  const slots = playOrder?.[0] === key ? playOrder.slice(1) : row.slice(0, 3)
+  const hasPlayOrder = playOrder?.[0] === key
+  const slots = hasPlayOrder ? playOrder.slice(1) : row.slice(0, 3)
   const order = slots.map((index) => members[Number(index)]!)
   if (!isTeamDeploymentOrder(order, memberIds)) return null
-  return { order, openerAgentId: members[Number(row[3])] ?? null, basis: row[4] as EvidenceBasis }
+  const openerAgentId = hasPlayOrder ? order[0] : (members[Number(row[3])] ?? null)
+  return { order, openerAgentId, basis: row[4] as EvidenceBasis }
 }
