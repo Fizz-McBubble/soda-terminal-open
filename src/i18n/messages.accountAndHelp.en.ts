@@ -151,6 +151,22 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.scanner.recentTitle': 'Recent Records',
   'help.scanner.recentNote': 'Destination: Cloudflare; sanitized diagnostics retained for 30 days.',
 
+  'help.toolBlock.officialDownload': 'Current official download for {tool} {version}',
+  'help.toolBlock.downloadUnavailable': '{tool} {version} is not available to download yet',
+  'help.toolBlock.browserWarningTitle':
+    'Chrome uncommon download or SmartScreen unrecognized app warning.',
+  'help.toolBlock.browserWarningBody':
+    'Check the download source, filename, and version. Browser and SmartScreen warnings differ from a security software detection. A warning alone cannot establish that a file is safe. If you are unsure, keep a screenshot and ask for a review through issue feedback.',
+  'help.toolBlock.securityDetectionTitle': 'Security software detection or quarantine.',
+  'help.toolBlock.securityDetectionBody':
+    'Check Protection History in Windows Security or your security software logs for the detection name and blocked file. Report the security software, detection name, and tool version. Leave the file in quarantine and keep protection enabled. Avoid excluding the entire folder.',
+  'help.toolBlock.installOrLaunchTitle': 'Installation or launch failed.',
+  'help.toolBlock.installOrLaunchBody':
+    'Check the failing stage in the installer details. If file verification or extraction failed, download the official installer again. For access denied errors, check folder permissions and whether another program is using the folder or file. Copy or download diagnostics from the installer feedback page. A launch failure alone does not identify an antivirus block.',
+  'help.toolBlock.connectionTitle': 'The tool is running but the website cannot connect.',
+  'help.toolBlock.connectionBody':
+    'Return to Prepare, confirm the tool is still running, and check the connection status and diagnostics. If you use a proxy, check whether local addresses are routed through it. A connection failure alone does not indicate quarantine. Report the diagnostics before reinstalling again or removing saved results.',
+
   'help.contact.heading': 'Issues & Feedback',
   'help.contact.eyebrow': 'Public Feedback',
   'help.contact.title': 'Describe what happened, what you did, and what you expected',

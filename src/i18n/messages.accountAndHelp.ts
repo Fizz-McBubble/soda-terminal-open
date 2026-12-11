@@ -137,6 +137,21 @@ export const accountAndHelpMessagesZhCn = {
   'help.scanner.recentTitle': '最近记录',
   'help.scanner.recentNote': '发送目标：Cloudflare；安全诊断保留 30 天。',
 
+  'help.toolBlock.officialDownload': '当前官方下载：{tool} {version}',
+  'help.toolBlock.downloadUnavailable': '{tool} {version} 尚未提供下载',
+  'help.toolBlock.browserWarningTitle': 'Chrome“不常被下载”或 SmartScreen“无法识别”：',
+  'help.toolBlock.browserWarningBody':
+    '先核对下载来源、文件名与版本。此类提示与安全软件检出不同；仅凭提示无法判断文件安全。仍有疑虑时，保留提示截图并通过问题反馈核查。',
+  'help.toolBlock.securityDetectionTitle': '安全软件检出或隔离：',
+  'help.toolBlock.securityDetectionBody':
+    '在 Windows 安全中心的“保护历史记录”或安全软件日志中，查看检测名称和被拦截文件。反馈软件名称、检测名称与工具版本；先保留隔离状态，不要直接关闭防护或添加整个目录为排除项。',
+  'help.toolBlock.installOrLaunchTitle': '安装或启动失败：',
+  'help.toolBlock.installOrLaunchBody':
+    '查看安装器详情中的失败阶段。完整性或解压错误可重新下载官方安装包；访问被拒绝需核对目录权限与占用。可在安装反馈页复制或下载诊断，不要仅凭“打不开”判断为杀毒拦截。',
+  'help.toolBlock.connectionTitle': '工具已启动但网页连接失败：',
+  'help.toolBlock.connectionBody':
+    '返回准备区查看连接状态和诊断，确认工具正在运行；若使用代理，可核对本地地址是否被代理。连接失败不等于文件被隔离，先反馈诊断，避免反复重装或删除读取结果。',
+
   'help.contact.heading': '问题与反馈',
   'help.contact.eyebrow': '公开反馈',
   'help.contact.title': '描述现象、你做了什么，以及希望得到的结果',

@@ -229,7 +229,7 @@ export function SponsorSupport() {
           <ul className="sponsor-global__tiers" aria-label={t('sponsor.dialog.amountAria')}>
             {globalTiers.map((tier) => (
               <li key={tier.id}>
-                <b>{tier.price}</b>
+                <span className="sponsor-global__price">{tier.price}</span>
                 <span>{tier.label}</span>
               </li>
             ))}
@@ -247,21 +247,21 @@ export function SponsorSupport() {
                 <ExternalLink size={13} aria-hidden="true" />
               </a>
             ) : (
-              <span className="sponsor-global__status" role="status">
-                {t('sponsor.global.comingSoonBadge')}
-              </span>
+              <div className="sponsor-global__availability">
+                <span className="sponsor-global__status" role="status">
+                  {t('sponsor.global.comingSoonBadge')}
+                </span>
+                <p>{t('sponsor.global.comingSoonHint')}</p>
+              </div>
             )}
+            <button
+              type="button"
+              className="sponsor-global__secondary"
+              onClick={(event) => openDialog('alipay', event.currentTarget)}
+            >
+              {t('sponsor.global.cnFallbackLink')}
+            </button>
           </div>
-        </div>
-        <div className="sponsor-global__footer">
-          {!patreonUrl ? <p>{t('sponsor.global.comingSoonHint')}</p> : <span />}
-          <button
-            type="button"
-            className="sponsor-cross-link"
-            onClick={(event) => openDialog('alipay', event.currentTarget)}
-          >
-            {t('sponsor.global.cnFallbackLink')}
-          </button>
         </div>
       </section>
     )
@@ -345,29 +345,31 @@ export function SponsorRail() {
           <strong>{t('sponsor.rail.title')}</strong>
           <small>{t('sponsor.rail.subtitle')}</small>
         </div>
-        {patreonUrl ? (
-          <a
-            className="sponsor-rail__patreon"
-            href={patreonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="sponsor-rail__global-actions">
+          {patreonUrl ? (
+            <a
+              className="sponsor-rail__patreon"
+              href={patreonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Heart size={13} aria-hidden="true" />
+              <span>{t('sponsor.global.ctaPatreonShort')}</span>
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="sponsor-rail__soon" role="status">
+              {t('sponsor.global.comingSoonBadge')}
+            </span>
+          )}
+          <button
+            type="button"
+            className="sponsor-global__secondary"
+            onClick={(event) => openDialog('alipay', event.currentTarget)}
           >
-            <Heart size={13} aria-hidden="true" />
-            <span>{t('sponsor.global.ctaPatreonShort')}</span>
-            <ExternalLink size={12} aria-hidden="true" />
-          </a>
-        ) : (
-          <span className="sponsor-rail__soon" role="status">
-            {t('sponsor.global.comingSoonBadge')}
-          </span>
-        )}
-        <button
-          type="button"
-          className="sponsor-cross-link"
-          onClick={(event) => openDialog('alipay', event.currentTarget)}
-        >
-          {t('sponsor.global.cnFallbackShort')}
-        </button>
+            {t('sponsor.global.cnFallbackShort')}
+          </button>
+        </div>
       </section>
     )
   }

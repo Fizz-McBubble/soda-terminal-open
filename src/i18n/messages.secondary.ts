@@ -225,6 +225,47 @@ export const secondaryMessagesZhCn = {
   'scanner.guide.blockedSub': '下载、拦截或连接失败怎么处理',
   'scanner.guide.blockTitle': '画面扫描下载与启动故障排查',
   'scanner.guide.blockClose': '关闭排查指南',
+  'quickRead.guide.label': '资产快读指南',
+  'quickRead.guide.close': '关闭资产快读指南',
+  'quickRead.guide.firstTitle': '首次使用',
+  'quickRead.guide.firstBody':
+    '安装后返回本页连接工具，并填写游戏安装目录。不确定位置时点“如何查找”。当前发行已验证国服 Windows 客户端。国际服可导入 ZOD JSON。',
+  'quickRead.guide.orderTitle': '读取顺序',
+  'quickRead.guide.orderBody':
+    '退出游戏后点“一键读取”并允许权限。看到“已就绪”再启动并登录游戏，等待读取完成。',
+  'quickRead.guide.importTitle': '读到数据以后',
+  'quickRead.guide.importBody':
+    '核对账户、驱动盘与装备变更后导入。可点“继续上次读取”查看保留结果，导入后可在“导入记录”查看是否仍可恢复。',
+  'quickRead.guide.waitTitle': '等待或重试',
+  'quickRead.guide.waitBody': '最长等待 3 分钟。失败时按页面提示重试，云·绝区零请使用画面扫描。',
+  'quickRead.guide.blockTitle': '资产快读下载与启动故障排查',
+  'quickRead.directory.label': '如何查找',
+  'quickRead.directory.title': '查找游戏安装目录',
+  'quickRead.directory.close': '关闭目录指引',
+  'quickRead.directory.step1':
+    '在米哈游启动器的《绝区零》页面，点击“开始游戏”右侧菜单，选择“游戏设置”。',
+  'quickRead.directory.step2': '找到“游戏目录”，点击“打开所在目录”。',
+  'quickRead.directory.step3': '在打开的资源管理器中点击地址栏，复制完整路径。',
+  'quickRead.directory.step4': '回到本页，把路径粘贴进“游戏安装目录”。',
+  'quickRead.directory.pathPrefix': '目录通常依次为',
+  'quickRead.directory.pathSuffix': '。以启动器显示的实际位置为准。',
+  'quickRead.directory.rootPrefix': '应选包含',
+  'quickRead.directory.rootAnd': '和',
+  'quickRead.directory.rootSuffix': '的游戏根目录，不要选择 Data 子文件夹或启动器目录。',
+  'quickRead.actions.start': '一键读取',
+  'quickRead.actions.resume': '继续上次读取',
+  'quickRead.state.idle': '本次资产快读尚未启动。',
+  'quickRead.state.starting':
+    '资产快读正在准备。请保持游戏客户端完全退出，等待工具就绪后再启动并登录。',
+  'quickRead.state.capturing':
+    '资产快读已就绪，请完整启动游戏并登录。最长等待 3 分钟；收到所需数据后立即反馈。',
+  'quickRead.state.received': '已收到数据，尚未导入当前账户。',
+  'quickRead.state.timed_out':
+    '本次等待已结束，未收到所需的完整数据。请检查游戏准备情况后再尝试，或改用画面扫描。',
+  'quickRead.state.stopped':
+    '本次资产快读已停止。已保存的本地结果不会自动删除，网络驱动也不会自动卸载。',
+  'quickRead.state.error': '本次资产快读未完成。请检查资产快读状态，或改用画面扫描。',
+  'quickRead.state.completed': '本次资产快读结果已导入。',
   'scanner.workbench.targetAria': '本次操作目标账户',
   'scanner.workbench.targetLabel': '目标账户',
   'scanner.workbench.newAccountLabel': '新账户名称',

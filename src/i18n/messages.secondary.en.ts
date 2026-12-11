@@ -248,6 +248,47 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
     'How to fix blocked downloads, antivirus prompts, or connection errors',
   'scanner.guide.blockTitle': 'Screen Scan Download & Launch Troubleshooting',
   'scanner.guide.blockClose': 'Close troubleshooting guide',
+  'quickRead.guide.label': 'Guide',
+  'quickRead.guide.close': 'Close Quick Read Guide',
+  'quickRead.guide.firstTitle': 'First-time Setup',
+  'quickRead.guide.firstBody':
+    'Install and connect the helper, then enter the Game Install Directory. Select “How to find” for help. The current release is verified for the mainland China Windows client. For the Global client, import a ZOD JSON file.',
+  'quickRead.guide.orderTitle': 'Start a Read',
+  'quickRead.guide.orderBody':
+    'Exit the game, select “Start Quick Read”, and allow the permission prompt. When you see “Ready”, launch the game, sign in, and wait for the read to finish.',
+  'quickRead.guide.importTitle': 'Review and Import',
+  'quickRead.guide.importBody':
+    'Check the target account, Drive Discs, and gear changes before importing. Select “Resume Previous Read” to reopen a saved result. After importing, check Import History for recovery options.',
+  'quickRead.guide.waitTitle': 'Wait or Retry',
+  'quickRead.guide.waitBody':
+    'Allow up to 3 minutes. If the read fails, follow the on-screen instructions to retry. Use Screen Scan for Cloud Zenless Zone Zero.',
+  'quickRead.guide.blockTitle': 'Troubleshoot Quick Read Downloads and Startup',
+  'quickRead.directory.label': 'How to find',
+  'quickRead.directory.title': 'Find Game Install Directory',
+  'quickRead.directory.close': 'Close directory guide',
+  'quickRead.directory.step1':
+    'In HoYoPlay, open the menu beside the launch button on the Zenless Zone Zero page and open the game settings.',
+  'quickRead.directory.step2': 'Find the game directory and open its location.',
+  'quickRead.directory.step3': 'In File Explorer, click the address bar and copy the full path.',
+  'quickRead.directory.step4': 'Return here and paste the path into Game Install Directory.',
+  'quickRead.directory.pathPrefix': 'A typical path is',
+  'quickRead.directory.pathSuffix': '. Use the location shown in your launcher.',
+  'quickRead.directory.rootPrefix': 'Choose the game folder containing',
+  'quickRead.directory.rootAnd': 'and',
+  'quickRead.directory.rootSuffix': '. The Data subfolder and the launcher folder are separate.',
+  'quickRead.actions.start': 'Start Quick Read',
+  'quickRead.actions.resume': 'Resume Previous Read',
+  'quickRead.state.idle': 'Quick Read has not started.',
+  'quickRead.state.starting': 'Preparing Quick Read. Keep the game closed until the tool is ready.',
+  'quickRead.state.capturing':
+    'Ready. Launch the game and sign in. Quick Read waits for up to 3 minutes.',
+  'quickRead.state.received': 'Assets received. Review them before importing into this account.',
+  'quickRead.state.timed_out':
+    'Quick Read did not receive all the required data in time. Check game preparation and try again, or use Screen Scan.',
+  'quickRead.state.stopped':
+    'Quick Read stopped. Your saved local results and network driver are kept.',
+  'quickRead.state.error': 'Quick Read could not finish. Check the tool status or use Screen Scan.',
+  'quickRead.state.completed': 'Quick Read results were imported.',
   'scanner.workbench.targetAria': 'Target account for this operation',
   'scanner.workbench.targetLabel': 'Account',
   'scanner.workbench.newAccountLabel': 'New',

@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import {
   AssetQuickReadGuide,
   AssetQuickReadBlockGuide,
@@ -8,6 +10,8 @@ import {
 import { assetQuickReadRelease } from '../assetQuickRead/distribution'
 
 describe('AssetQuickReadGuide component', () => {
+  afterEach(() => resetAppLocaleForTest())
+
   it('provides reading instructions and directory guide through shared popovers', () => {
     render(<AssetQuickReadGuide />)
     const trigger = screen.getByRole('button', { name: '资产快读指南' })
@@ -50,6 +54,34 @@ describe('AssetQuickReadGuide component', () => {
     // 5. Connection failure check
     expect(screen.getByText(/工具已启动但网页连接失败/)).toBeInTheDocument()
     expect(screen.getByText(/本地地址是否被代理/)).toBeInTheDocument()
+  })
+
+  it('localizes the English guide, directory instructions and expanded troubleshooting', async () => {
+    setAppLocale('en', { persist: false })
+    const user = userEvent.setup()
+    const { container } = render(
+      <>
+        <AssetQuickReadGuide />
+        <AssetQuickReadDirectoryGuide />
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'Guide' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'How to find' })).toBeInTheDocument()
+    expect(screen.getByText(/For the Global client, import a ZOD JSON file/)).toBeInTheDocument()
+    expect(screen.getByText(/Start Quick Read.*When you see/)).toBeInTheDocument()
+    expect(screen.getByText(/Resume Previous Read.*Import History/)).toBeInTheDocument()
+    expect(screen.getByText(/Allow up to 3 minutes/)).toBeInTheDocument()
+    expect(screen.getByText(/In File Explorer, click the address bar/)).toBeInTheDocument()
+    expect(screen.getByText('ZenlessZoneZero_Data')).toBeInTheDocument()
+
+    const details = container.querySelector('details')!
+    expect(details).not.toHaveAttribute('open')
+    await user.click(details.querySelector('summary')!)
+    expect(details).toHaveAttribute('open')
+    expect(details).toHaveTextContent(assetQuickReadRelease.version)
+    expect(details).toHaveTextContent(assetQuickReadRelease.fileName)
+    expect(details.querySelectorAll('li')).toHaveLength(4)
+    expect(container).not.toHaveTextContent(/\p{Script=Han}/u)
   })
 
   it('renders dedicated AssetQuickReadBlockGuide popover entry', () => {

@@ -9,7 +9,7 @@ import {
   AssetQuickReadScope,
 } from './AssetQuickReadIntroduction'
 import { AssetCaptureRiskDetails } from './AssetCaptureMethodsNotice'
-import { getAppLocale } from '../i18n'
+import { useI18n } from '../i18n'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
@@ -19,17 +19,6 @@ export type {
   AssetQuickReadPreview,
   AssetQuickReadState,
 } from './assetQuickReadEntryContract'
-
-const stateCopy: Record<AssetQuickReadState, string> = {
-  idle: '本次资产快读尚未启动。',
-  starting: '资产快读正在准备。请保持游戏客户端完全退出，等待工具就绪后再启动并登录。',
-  capturing: '资产快读已就绪，请完整启动游戏并登录。最长等待 3 分钟；收到所需数据后立即反馈。',
-  received: '已收到数据，尚未导入当前账户。',
-  timed_out: '本次等待已结束，未收到所需的完整数据。请检查游戏准备情况后再尝试，或改用画面扫描。',
-  stopped: '本次资产快读已停止。已保存的本地结果不会自动删除，网络驱动也不会自动卸载。',
-  error: '本次资产快读未完成。请检查资产快读状态，或改用画面扫描。',
-  completed: '本次资产快读结果已导入。',
-}
 
 type PendingAction = 'connect' | 'start' | 'import' | 'export' | 'inspect' | 'discard' | 'restart'
 const actionErrors: Record<PendingAction | 'stop', string> = {
@@ -116,6 +105,8 @@ export function AssetQuickReadEntry({
   workbenchExtras,
   pendingInspection = false,
 }: AssetQuickReadEntryProps) {
+  const { locale, t } = useI18n()
+  const isEn = locale === 'en'
   const headingId = useId()
   const disclosureId = useId()
   const directoryId = useId()
@@ -279,9 +270,13 @@ export function AssetQuickReadEntry({
   const showInstallerStatus = currentStep === 0 && Boolean(installerStatus.text) && !pendingAction
   const compactStatus =
     pendingAction === 'connect'
-      ? '正在检查资产快读连接。'
+      ? isEn
+        ? 'Checking the Quick Read connection.'
+        : '正在检查资产快读连接。'
       : pendingAction === 'start'
-        ? '正在提交读取请求，请保持游戏退出。'
+        ? isEn
+          ? 'Starting Quick Read. Keep the game closed.'
+          : '正在提交读取请求，请保持游戏退出。'
         : pendingAction === 'import'
           ? '正在导入，请等待结果。'
           : currentStep === 0 && installerStatus.text
@@ -290,23 +285,23 @@ export function AssetQuickReadEntry({
               ? errorMessage || actionErrors[actionError]
               : errorMessage ||
                 (state === 'completed'
-                  ? completionMessage?.split('。', 1)[0] || stateCopy.completed
+                  ? completionMessage?.split('。', 1)[0] || t('quickRead.state.completed')
                   : state === 'idle'
                     ? capability === 'ready'
-                      ? getAppLocale() === 'en'
+                      ? isEn
                         ? 'Quick Read Connected'
                         : '资产快读已连接'
-                      : getAppLocale() === 'en'
+                      : isEn
                         ? 'Quick Read Disconnected'
                         : '资产快读未连接'
-                    : stateCopy[state])
+                    : t(`quickRead.state.${state}`))
   const status = (
     <>
       <div className="asset-quick-read__status" role="status" aria-live="polite" aria-atomic="true">
         {renderParts ? (
           <strong className="asset-quick-read__tool-status">
             {showInstallerStatus
-              ? getAppLocale() === 'en'
+              ? isEn
                 ? 'Quick Read Installer'
                 : '资产快读安装包'
               : compactStatus}
@@ -321,29 +316,33 @@ export function AssetQuickReadEntry({
               !actionError && (
                 <span className="asset-quick-read__status-hint">
                   {downloadAvailable
-                    ? getAppLocale() === 'en'
+                    ? isEn
                       ? 'Install first, then connect. (Global players can also drop ZOD JSON above.)'
                       : '首次使用先安装，再连接。'
-                    : getAppLocale() === 'en'
-                      ? 'Connect if installed; installer download unavailable.'
+                    : isEn
+                      ? 'If the tool is installed, connect it here. The installer is currently unavailable.'
                       : '已安装可连接；安装包暂不可下载。'}
                 </span>
               )}
           </strong>
         ) : capability !== 'ready' && state === 'idle' ? (
-          '资产快读尚未接通，当前暂不可用。'
+          isEn ? (
+            'Connect the tool to use Quick Read.'
+          ) : (
+            '资产快读尚未接通，当前暂不可用。'
+          )
         ) : renderParts && state === 'received' ? (
           '已收到读取结果。'
         ) : state === 'completed' ? (
           renderParts ? (
-            completionMessage?.split('。', 1)[0] || stateCopy.completed
+            completionMessage?.split('。', 1)[0] || t('quickRead.state.completed')
           ) : (
-            (completionMessage ?? stateCopy.completed)
+            (completionMessage ?? t('quickRead.state.completed'))
           )
         ) : renderParts && state === 'idle' && capability === 'ready' ? (
           '资产快读已连接，可准备本次资产快读。'
         ) : (
-          stateCopy[state]
+          t(`quickRead.state.${state}`)
         )}
         {!renderParts && pendingAction === 'start' && state === 'idle' && (
           <p>正在提交本次启动请求，请等待工具反馈。</p>
@@ -386,14 +385,14 @@ export function AssetQuickReadEntry({
         }}
       >
         {pendingAction === 'connect'
-          ? getAppLocale() === 'en'
+          ? isEn
             ? 'Connecting…'
             : '正在连接资产快读'
           : capability === 'ready'
-            ? getAppLocale() === 'en'
+            ? isEn
               ? 'Reconnect Tool'
               : '重新连接资产快读'
-            : getAppLocale() === 'en'
+            : isEn
               ? 'Connect Tool'
               : '连接资产快读'}
       </button>
@@ -407,13 +406,13 @@ export function AssetQuickReadEntry({
             {!renderParts && (
               <h3>
                 <Plug aria-hidden="true" size={20} />
-                {getAppLocale() === 'en' ? 'Connect Asset Quick Read' : '连接资产快读'}
+                {isEn ? 'Connect Asset Quick Read' : '连接资产快读'}
               </h3>
             )}
             <div className="asset-quick-read__directory-row">
               <label className="asset-quick-read__directory" htmlFor={directoryId}>
                 <Folder aria-hidden="true" size={17} />
-                {getAppLocale() === 'en' ? 'Game Install Directory' : '游戏安装目录'}
+                {isEn ? 'Game Install Directory' : '游戏安装目录'}
               </label>
               <AssetQuickReadDirectoryGuide />
             </div>
@@ -425,7 +424,7 @@ export function AssetQuickReadEntry({
               disabled={preparationBlocked}
               maxLength={2048}
               placeholder={
-                getAppLocale() === 'en'
+                isEn
                   ? 'Paste your ZenlessZoneZero Game folder path'
                   : '粘贴从启动器找到的游戏目录路径'
               }
@@ -780,7 +779,7 @@ export function AssetQuickReadEntry({
                     onContinueScanning()
                   }}
                 >
-                  改用画面扫描或手动录入
+                  {isEn ? 'Use Screen Scan or Manual Entry' : '改用画面扫描或手动录入'}
                 </button>
               )}
             </div>
@@ -804,7 +803,7 @@ export function AssetQuickReadEntry({
                 disabled={!available || preparationBlocked}
                 onClick={() => void start()}
               >
-                一键读取
+                {t('quickRead.actions.start')}
               </button>
             )}
             {!stageActive && installer}
@@ -821,7 +820,7 @@ export function AssetQuickReadEntry({
                   void runAction('restart', onPrepareAgain)
                 }}
               >
-                返回
+                {isEn ? 'Back' : '返回'}
               </button>
             )}
             {onContinueScanning && (
@@ -833,7 +832,7 @@ export function AssetQuickReadEntry({
                   onContinueScanning()
                 }}
               >
-                改用画面扫描或手动录入
+                {isEn ? 'Use Screen Scan or Manual Entry' : '改用画面扫描或手动录入'}
               </button>
             )}
           </div>
@@ -841,6 +840,13 @@ export function AssetQuickReadEntry({
       )}
     </div>
   )
+  const stopLabel = isEn
+    ? stopPending
+      ? 'Stopping…'
+      : 'Stop Quick Read'
+    : stopPending
+      ? '正在停止…'
+      : '停止本次资产快读'
   const stopButton = (
     <>
       {captureBusy &&
@@ -853,7 +859,7 @@ export function AssetQuickReadEntry({
               disabled={stopPending}
               onClick={() => void stop()}
             >
-              {stopPending ? '正在停止…' : '停止本次资产快读'}
+              {stopLabel}
             </button>
             {diagnostic}
           </div>
@@ -864,7 +870,7 @@ export function AssetQuickReadEntry({
             disabled={stopPending}
             onClick={() => void stop()}
           >
-            {stopPending ? '正在停止…' : '停止本次资产快读'}
+            {stopLabel}
           </button>
         ))}
     </>
@@ -893,28 +899,36 @@ export function AssetQuickReadEntry({
                   {showSavedResult ? (
                     <>
                       <div className="asset-quick-read__resume-summary">
-                        <h4>上次读取尚未导入</h4>
-                        <p>结果已保存在本机，可以继续检查后导入，无需重新连接或读取。</p>
+                        <h4>{isEn ? 'Previous Read Is Ready to Review' : '上次读取尚未导入'}</h4>
+                        <p>
+                          {isEn
+                            ? 'The result is saved locally. Review it before importing. You can continue without reconnecting or reading again.'
+                            : '结果已保存在本机，可以继续检查后导入，无需重新连接或读取。'}
+                        </p>
                       </div>
                       <div className="asset-quick-read__actions asset-quick-read__resume-actions">
                         {preparationRecovery}
-                        <span>继续检查后可导入、导出或放弃；放弃前不会替换这份结果。</span>
+                        <span>
+                          {isEn
+                            ? 'Review the result to import, export, or discard it. A new read can replace this result after you discard it.'
+                            : '继续检查后可导入、导出或放弃；放弃前不会替换这份结果。'}
+                        </span>
                         {diagnostic}
                       </div>
                     </>
                   ) : liveReadAvailable ? (
                     <>
                       <div className="asset-quick-read__game-preparation">
-                        <h4>{getAppLocale() === 'en' ? 'Prepare the Game' : '准备游戏'}</h4>
+                        <h4>{isEn ? 'Prepare the Game' : '准备游戏'}</h4>
                         <ul>
                           <li>
-                            {getAppLocale() === 'en'
+                            {isEn
                               ? 'Finish game updates and shader compilation, then exit the game client completely.'
                               : '完成游戏更新及首次着色器编译，然后完全退出客户端。'}
                           </li>
                           <li>
-                            {getAppLocale() === 'en'
-                              ? 'Start capture and wait for "Ready" before launching and logging into the game.'
+                            {isEn
+                              ? `Select ${t('quickRead.actions.start')} and wait for Ready. Then launch the game and sign in.`
                               : '点击读取，等页面显示“已就绪”后再启动游戏并登录。'}
                           </li>
                         </ul>
@@ -934,7 +948,11 @@ export function AssetQuickReadEntry({
           task: stageActive ? (
             <div className="asset-quick-read__task">
               {pendingInspection ? (
-                <p role="status">正在检查本机资产快读文件，账户尚未修改。</p>
+                <p role="status">
+                  {isEn
+                    ? 'Checking the local Quick Read file. Your account is unchanged.'
+                    : '正在检查本机资产快读文件，账户尚未修改。'}
+                </p>
               ) : (
                 <>
                   {state !== 'completed' &&
@@ -953,13 +971,19 @@ export function AssetQuickReadEntry({
                         className="asset-quick-read__issues asset-quick-read__failure"
                         label={
                           state === 'stopped'
-                            ? '读取已停止'
+                            ? isEn
+                              ? 'Quick Read Stopped'
+                              : '读取已停止'
                             : state === 'timed_out'
-                              ? '等待已结束 · 未收到完整数据'
-                              : '读取未完成 · 可重试'
+                              ? isEn
+                                ? 'Timed Out Before All Data Arrived'
+                                : '等待已结束 · 未收到完整数据'
+                              : isEn
+                                ? 'Quick Read Incomplete. Try Again.'
+                                : '读取未完成 · 可重试'
                         }
                       >
-                        <p>{stateCopy[state]}</p>
+                        <p>{t(`quickRead.state.${state}`)}</p>
                         {typeof workbenchExtras === 'function' && <p>{compactStatus}</p>}
                       </QuickReadDetail>
                       <div className="asset-quick-read__retry">{disclosure}</div>

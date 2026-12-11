@@ -36,27 +36,11 @@ function readStoredLocale(): AppLocale | null {
   }
 }
 
-function readNavigatorLocale(): AppLocale | null {
-  if (typeof navigator === 'undefined') return null
-  const candidates =
-    Array.isArray(navigator.languages) && navigator.languages.length > 0
-      ? navigator.languages
-      : navigator.language
-        ? [navigator.language]
-        : []
-  for (const entry of candidates) {
-    const direct = normalizeLocale(entry)
-    if (direct) return direct
-    if (entry.trim()) return 'en'
-  }
-  return null
-}
-
 export function detectInitialLocale(): AppLocale {
   if (typeof window === 'undefined' || import.meta.env.MODE === 'test') {
     return DEFAULT_LOCALE
   }
-  return readQueryLocale() ?? readStoredLocale() ?? readNavigatorLocale() ?? DEFAULT_LOCALE
+  return readQueryLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE
 }
 
 const DOCUMENT_DESCRIPTIONS: Readonly<Record<AppLocale, string>> = {

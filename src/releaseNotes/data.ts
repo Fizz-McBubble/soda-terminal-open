@@ -19,6 +19,26 @@ export type ReleaseNote = {
 // Use the release date and describe what players can now do. Keep older entries in order.
 export const releases: readonly ReleaseNote[] = [
   {
+    id: '20261211-locale-and-support-layout',
+    date: '2026-12-11',
+    title: '首页默认语言与赞助排版调整',
+    scope: '语言、扫描与导入、项目赞助',
+    changes: [
+      '首次打开主网址时默认简体中文。手动切换语言后，刷新会保留选择。',
+      '补齐英文快读指南、安装目录、故障排查和继续读取文案。国际服仍可通过 ZOD JSON 导入。',
+      '调整首页和侧栏的赞助排版，Patreon 和国内支付入口更容易找到。',
+    ],
+    english: {
+      title: 'Default language, Quick Read help, and support layout',
+      scope: 'Language, Scan & Import, and sponsorship',
+      changes: [
+        'The site opens in Simplified Chinese on a first visit. Your language choice is remembered after you switch.',
+        'Quick Read instructions, directory help, troubleshooting, and resume messages are now available in English. Global players can import ZOD JSON files.',
+        'The home and sidebar support panels make Patreon and domestic payment options easier to find.',
+      ],
+    },
+  },
+  {
     id: '20261211-global-import-and-workspace',
     date: '2026-12-11',
     title: '国际服网页与导入、盘库和配装更新',
