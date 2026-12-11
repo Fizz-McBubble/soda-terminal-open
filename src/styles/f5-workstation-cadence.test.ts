@@ -84,13 +84,16 @@ describe('F5 musical workstation polish and style boundary', () => {
 
   it('covers tactile cadence and tabular numerals across all four workstation sections', () => {
     const cadenceCss = readStyle('f5-workstation-cadence.css')
+    const stateCss = readStyle('../pages/team-loadout-execution.states.css')
     expect(cadenceCss).toContain(".r6-golden .object-card[aria-selected='true']")
     expect(cadenceCss).toContain('.f5v-shell .agent-tile-link')
     expect(cadenceCss).toContain('.f5v-shell .top10 .comparison-candidate')
     expect(cadenceCss).toContain('.f5v-shell .f5v-box-team-row.is-selected::before')
-    expect(cadenceCss).toContain(
-      ".f5v-shell .team-execution__member-slot > button[role='tab'][aria-selected='true']::after",
+    expect(stateCss).toMatch(
+      /\.team-execution__member-slot > button\[role='tab'\]\[aria-selected='true'\]\s*\{\s*box-shadow: inset 0 0 0 1px var\(--soda-accent\);\s*\}/,
     )
+    expect(cadenceCss).toContain(".f5v-shell .team-execution__member-slot > button[role='tab']:focus-visible")
+    expect(cadenceCss).not.toMatch(/\.team-execution__member-slot\s*>\s*button\[role='tab'\](?:\[aria-selected='true'\])?::after/)
     expect(cadenceCss).toContain(
       '.f5v-shell .team-execution__disc-card:is(.is-expanded, .is-selected)::before',
     )
@@ -131,7 +134,7 @@ describe('F5 musical workstation polish and style boundary', () => {
     expect(workspacesCss).toContain('.panel-target-meter')
     expect(workspacesCss).toContain('.disc-set-combo-strip')
     expect(workspacesCss).toContain('.development-disc-card__fullness')
-    expect(workspacesCss).toContain('.team-execution__member-indicator')
+    expect(workspacesCss).not.toContain('.team-execution__member-indicator')
     expect(workspacesCss).toContain('.soda-segment-indicator')
     expect(workspacesCss).toContain(".comparison-stat-delta[data-delta-sign='positive']")
     const detailCss = readStyle('f5-editorial-workspace-details.css')
