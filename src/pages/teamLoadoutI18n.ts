@@ -1,3 +1,4 @@
+import { teamPresentationOrder } from './teamPresentationOrder'
 import { agentCatalog, getAgentName as sourceAgentName } from '../application/publicRosterNames'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { getAppLocale, translate, type AppLocale } from '../i18n'
@@ -313,26 +314,42 @@ export function localizedTeamRoleLabel(label: string | undefined): string | unde
   return roleLabelEnMap[label] ?? label
 }
 
-export function localizedTeamItemTitle(item: TeamLoadoutOverviewItem): string {
-  if (getAppLocale() === 'zh-CN') return item.title
-  if (item.kind === 'saved') return item.title
-  if (item.agentIds.length > 0) return item.agentIds.map(getAgentName).join(' · ')
-  return item.title
+export function localizedTeamItemTitle(
+  item: TeamLoadoutOverviewItem,
+  order?: readonly string[],
+): string {
+  if (item.kind === 'saved' || item.agentIds.length !== 3) return item.title
+  return localizedRosterTitle(item.title, order ?? teamPresentationOrder(item))
+}
+
+export function localizedRosterTitle(title: string, order: readonly string[]): string {
+  if (order.length !== 3) return title
+  // Preserve named recommendations. Only automatically composed three-name
+  // titles describe deployment. They must read left-to-right like the portraits.
+  if (getAppLocale() === 'zh-CN') {
+    // The middle dot inside a name such as 蕾米埃尔·丹 is not a separator.
+    const names = title.split(' · ')
+    if (names.length !== 3 || !order.every((id) => names.includes(sourceAgentName(id))))
+      return title
+  }
+  return order.map(getAgentName).join(' · ')
 }
 
 export function localizedTeamFamilyTitle(
   family: TeamLoadoutOverviewFamily,
   activeItem?: TeamLoadoutOverviewItem,
+  activeTitle?: string,
 ): string {
-  if (getAppLocale() === 'zh-CN') return family.title
   if (family.kind === 'saved') return family.title
   const coreIds = family.coreAgentIds
   if (family.variants.length > 1 && coreIds.length > 0 && coreIds.length < 3) {
-    return `${coreIds.map(getAgentName).join(' · ')} Core`
+    return getAppLocale() === 'zh-CN'
+      ? family.title
+      : `${coreIds.map(getAgentName).join(' · ')} Core`
   }
   const primary = activeItem ?? family.variants[0]
-  if (primary?.agentIds.length) return primary.agentIds.map(getAgentName).join(' · ')
-  return family.title
+  if (getAppLocale() === 'zh-CN' && family.title !== family.variants[0]?.title) return family.title
+  return primary ? (activeTitle ?? localizedTeamItemTitle(primary)) : family.title
 }
 
 /** Favorites are a live display preference. A blocked authority exposes saved plans only. */

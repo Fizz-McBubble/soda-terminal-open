@@ -9,6 +9,8 @@ import {
 } from '../testing/teamWarehouseMaterializer'
 
 export const optimizerFlowIntegrationTestTimeout = 30_000
+// In the 3.4 opener (…e27b986307), Yixuan opens before Dialyn and Lucia switch in.
+export const expectedYixuanOpening = '仪玄 · 琉音 · 卢西娅'
 
 /** Capture all three stores to verify that rematching never changes account assets or plans. */
 export async function readOptimizerTeamAccountState() {

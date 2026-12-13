@@ -1,12 +1,6 @@
+import { useBrowsePosition } from './useBrowsePosition'
 import { useLiveQuery } from 'dexie-react-hooks'
-import {
-  useEffect,
-  useInsertionEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useInsertionEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Archive, Menu, ShieldCheck, Users, X } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { BackNavigation } from './BackNavigation'
@@ -50,6 +44,7 @@ export function AppShell({
   const { currentVersion, dataStatus, databaseStatus, retryDatabaseInitialization } = useAppHealth()
   const { sidebarOpen, toggleSidebar, closeSidebar } = useUiStore()
   const locale = useAppLocale()
+  const isEn = locale === 'en'
   const routeMeta = getRouteMeta(location.pathname, locale)
   useEffect(() => {
     syncDocumentLocale(locale)
@@ -134,18 +129,10 @@ export function AppShell({
   const systemReady =
     dataStatus === 'ready' && databaseStatus === 'ready' && accountStatus !== 'error'
   const systemFailed = dataStatus === 'error' || accountStatus === 'error'
-  const browsePositions = useRef(new Map<string, { frame: number; content: number }>())
-  const browsePositionKey = [
-    '/development',
-    '/assets/agents',
-    '/assets/wengines',
-    '/assets/discs',
-  ].includes(location.pathname)
-    ? `${accountSummary?.accountId ?? 'no-account'}:${location.pathname}${location.search}`
-    : null
   const isF5Slice = getRouteStyleScope(location.pathname) === 'f5'
   const showOnlineCalculationCard =
     Boolean(onAllowOnlineCalculation) &&
+    accountSummary?.hasAccount === true &&
     /^\/(?:development|loadouts|warehouse|optimizer|workbench)(?:\/|$)/.test(location.pathname)
   const statusLabel = systemFailed
     ? '运行环境初始化异常'
@@ -181,58 +168,7 @@ export function AppShell({
     }
   }, [isF5Slice])
 
-  useLayoutEffect(() => {
-    // Saving updates the candidate query string without leaving the workbench.
-    if (location.state?.preserveWorkbenchPosition) return
-    const positions = browsePositions.current
-    const saved = browsePositionKey ? positions.get(browsePositionKey) : undefined
-    const scrollOwner = document.querySelector<HTMLElement>('[data-f5-scroll-owner]')
-    const pageContent = document.querySelector<HTMLElement>('.f5v-page-content')
-    const remember = () => {
-      if (browsePositionKey)
-        positions.set(browsePositionKey, {
-          frame: scrollOwner?.scrollTop ?? 0,
-          content: pageContent?.scrollTop ?? 0,
-        })
-    }
-    scrollOwner?.addEventListener('scroll', remember, { passive: true })
-    pageContent?.addEventListener('scroll', remember, { passive: true })
-    const frame = window.requestAnimationFrame(() => {
-      if (location.hash) {
-        // Only ordinary anchor fragments participate in route restoration. Tooling
-        // integrations may put parameter payloads in the fragment, which are not
-        // valid CSS selectors and must not break the rendered route.
-        const anchorId = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash
-        if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(anchorId)) {
-          document.getElementById(anchorId)?.scrollIntoView()
-        }
-        return
-      }
-      if (isF5Slice) {
-        if (typeof scrollOwner?.scrollTo === 'function')
-          scrollOwner.scrollTo({ top: saved?.frame ?? 0 })
-        else if (scrollOwner) scrollOwner.scrollTop = saved?.frame ?? 0
-        if (typeof pageContent?.scrollTo === 'function')
-          pageContent.scrollTo({ top: saved?.content ?? 0 })
-        else if (pageContent) pageContent.scrollTop = saved?.content ?? 0
-      }
-      if (!navigator.userAgent.includes('jsdom')) window.scrollTo({ top: 0, left: 0 })
-      document.documentElement.scrollTop = 0
-      document.body.scrollTop = 0
-    })
-    return () => {
-      window.cancelAnimationFrame(frame)
-      scrollOwner?.removeEventListener('scroll', remember)
-      pageContent?.removeEventListener('scroll', remember)
-    }
-  }, [
-    isF5Slice,
-    browsePositionKey,
-    location.hash,
-    location.pathname,
-    location.search,
-    location.state?.preserveWorkbenchPosition,
-  ])
+  useBrowsePosition(location, isF5Slice, accountSummary?.accountId)
 
   useInsertionEffect(() => {
     applyRouteStyleScope(location.pathname)
@@ -240,35 +176,35 @@ export function AppShell({
 
   useEffect(() => {
     if (location.state?.preserveWorkbenchPosition) return
-    const focusHeading = (force = false) => {
-      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return false
-      const heading = document.querySelector<HTMLElement>('main h1')
-      if (!heading) return false
+    const main = document.querySelector('main')
+    if (!main) return
+    const initialFocus = document.activeElement
+    const observer = new MutationObserver(focusHeading)
+    function focusHeading() {
+      const heading = main?.querySelector<HTMLElement>('h1')
+      if (!heading || heading.closest('[data-route-content-loading]')) return
+      // Once the destination is ready, inventory changes no longer need a focus check.
+      observer.disconnect()
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return
       const activeElement = document.activeElement
       const focusWasLost =
         activeElement === document.body ||
         activeElement === document.documentElement ||
         !activeElement?.isConnected
-      // A heading arriving after a read must not take focus from a control the
-      // player chose while waiting. Only the initial route handoff is forced.
-      if (!force && !focusWasLost) return false
+      // Focus the real page after hydration, never a temporary heading. Keep a chosen
+      // in-page control (including the asset navigation) or a newly focused rail item.
+      if (!focusWasLost && (activeElement !== initialFocus || activeElement?.closest('main')))
+        return
       heading.tabIndex = -1
       heading.focus({ preventScroll: true })
-      return true
     }
-    const main = document.querySelector('main')
-    const observer = main
-      ? new MutationObserver(() => {
-          focusHeading()
-        })
-      : undefined
-    observer?.observe(main!, { childList: true, subtree: true })
     const frame = window.requestAnimationFrame(() => {
-      focusHeading(true)
+      observer.observe(main, { childList: true, subtree: true })
+      focusHeading()
     })
     return () => {
       window.cancelAnimationFrame(frame)
-      observer?.disconnect()
+      observer.disconnect()
     }
   }, [location.pathname, location.search, location.state?.preserveWorkbenchPosition])
 
@@ -299,37 +235,65 @@ export function AppShell({
         >
           {databaseStatus === 'error' ? (
             <section className="database-error-banner" role="alert">
-              <strong>本地档案库未能安全打开</strong>
-              <span>数据库初始化或迁移失败。</span>
-              <p>现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。</p>
+              <strong>
+                {isEn ? 'Could not safely open local data' : '本地档案库未能安全打开'}
+              </strong>
+              <span>
+                {isEn ? 'Database setup or migration failed.' : '数据库初始化或迁移失败。'}
+              </span>
+              <p>
+                {isEn
+                  ? 'Your inventory will be preserved. Keep this browser’s data and retry or contact support for recovery.'
+                  : '现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。'}
+              </p>
               {retryDatabaseInitialization && (
                 <button type="button" onClick={retryDatabaseInitialization}>
-                  重试读取
+                  {isEn ? 'Retry' : '重试读取'}
                 </button>
               )}
             </section>
           ) : null}
           {databaseStatus === 'ready' && accountRead?.status === 'error' && (
             <section className="database-error-banner" role="alert">
-              <strong>{accountRead.message}</strong>
+              <strong>
+                {isEn
+                  ? 'Could not read local accounts. Your data is unchanged.'
+                  : accountRead.message}
+              </strong>
               <button type="button" onClick={() => setAccountReadRevision((value) => value + 1)}>
-                重试读取
+                {isEn ? 'Retry' : '重试读取'}
               </button>
-              <Link to="/assets/account">查看账户与备份</Link>
+              <Link to="/assets/account">{isEn ? 'Accounts & Backups' : '查看账户与备份'}</Link>
             </section>
           )}
           {dataStatus === 'error' ? (
             <section className="database-error-banner" role="alert">
-              <strong>游戏数据未能安全加载</strong>
-              <span>内置规则或数据文件未通过校验。</span>
-              <p>鉴定入口会保留页面说明，但请先修复数据文件后再生成新评价。</p>
+              <strong>{isEn ? 'Could not safely load game data' : '游戏数据未能安全加载'}</strong>
+              <span>
+                {isEn
+                  ? 'Some rules or data files failed verification.'
+                  : '内置规则或数据文件未通过校验。'}
+              </span>
+              <p>
+                {isEn
+                  ? 'You can still read the guide. Repair the data files before running a new evaluation.'
+                  : '鉴定入口会保留页面说明，但请先修复数据文件后再生成新评价。'}
+              </p>
             </section>
           ) : null}
           {accountSummary?.accountDiagnostic ? (
             <section className="database-error-banner" role="alert">
-              <strong>本地账户需要确认</strong>
-              <p>{accountSummary.accountDiagnostic.message}</p>
-              <Link to="/assets/account">查看账户与备份</Link>
+              <strong>{isEn ? 'Check your local account' : '本地账户需要确认'}</strong>
+              <p>
+                {!isEn
+                  ? accountSummary.accountDiagnostic.message
+                  : accountSummary.accountDiagnostic.kind === 'invalid-account-records'
+                    ? 'Older account IDs could not be read. Your accounts and assets are unchanged. Restore a valid backup or contact support.'
+                    : accountSummary.hasAccount
+                      ? 'The last selected account is unavailable. Showing the default account. Check My Assets. Your data and previous selection are unchanged.'
+                      : 'The last selected account is unavailable. Select an account in My Assets. Your data and previous selection are unchanged.'}
+              </p>
+              <Link to="/assets/account">{isEn ? 'Accounts & Backups' : '查看账户与备份'}</Link>
             </section>
           ) : null}
           {showOnlineCalculationCard && onAllowOnlineCalculation ? (
@@ -450,16 +414,32 @@ export function AppShell({
         >
           {databaseStatus === 'error' && (
             <section className="database-error-banner" role="alert">
-              <strong>本地档案库未能安全打开</strong>
-              <span>数据库初始化或迁移失败。</span>
-              <p>现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。</p>
+              <strong>
+                {isEn ? 'Could not safely open local data' : '本地档案库未能安全打开'}
+              </strong>
+              <span>
+                {isEn ? 'Database setup or migration failed.' : '数据库初始化或迁移失败。'}
+              </span>
+              <p>
+                {isEn
+                  ? 'Your inventory will be preserved. Keep this browser’s data and retry or contact support for recovery.'
+                  : '现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。'}
+              </p>
             </section>
           )}
           {dataStatus === 'error' && (
             <section className="database-error-banner" role="alert">
-              <strong>游戏数据未能安全加载</strong>
-              <span>内置规则或数据文件未通过校验。</span>
-              <p>鉴定入口会保留页面说明，但请先修复数据文件后再生成新评价。</p>
+              <strong>{isEn ? 'Could not safely load game data' : '游戏数据未能安全加载'}</strong>
+              <span>
+                {isEn
+                  ? 'Some rules or data files failed verification.'
+                  : '内置规则或数据文件未通过校验。'}
+              </span>
+              <p>
+                {isEn
+                  ? 'You can still read the guide. Repair the data files before running a new evaluation.'
+                  : '鉴定入口会保留页面说明，但请先修复数据文件后再生成新评价。'}
+              </p>
             </section>
           )}
           <main className="page-frame" id="main-content">

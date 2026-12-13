@@ -107,10 +107,10 @@
   font-size: var(--soda-type-meta);
   font-weight: 700;
   line-height: 1.35;
-  overflow: hidden;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 :is(.f5v-shell, .warehouse-retention) .warehouse-retention__agent .warehouse-retention__role-state {
@@ -503,4 +503,32 @@
   .f5v-shell .warehouse-retention__scores {
     grid-column: 1;
   }
+}
+
+.f5v-shell .warehouse-role-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.f5v-shell .warehouse-role-actions .button {
+  min-height: 34px;
+  flex: 1 1 auto;
+  text-decoration: none;
+}
+.f5v-shell .warehouse-action-drawer .warehouse-cleanup-review {
+  padding: 8px 10px;
+  border-radius: var(--soda-radius-sm, 8px);
+  background: var(--soda-surface-raised);
+  line-height: 1.55;
+}
+.f5v-shell .warehouse-cleanup-review strong {
+  color: var(--soda-accent-ink);
+  margin-inline-end: 4px;
+}
+
+.f5v-shell .warehouse-cleanup-family {
+  display: block;
+  margin-block-start: 4px;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,5 +1,5 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
-import { createTeamPlanFitActions } from './teamPlanFitActions'
+import { createTeamPlanFitActions, resolveTeamFitDeployment } from './teamPlanFitActions'
 import { TeamPlanRecoveryStatus } from './TeamPlanRecoveryStatus'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,7 +18,6 @@ import {
 import { PlanningProfileContext } from './planningProfile'
 import { currentTeamAnalysisSession } from './teamAnalysisSession'
 import { PlanEditor } from './PlanEditor'
-import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { useTeamRoutePresentation } from './useTeamRoutePresentation'
 import { useTeamAlternativeSelection } from './useTeamAlternativeSelection'
 import { useTeamTargetFitRecovery } from './useTeamTargetFitRecovery'
@@ -29,7 +28,9 @@ import { usePageOperationScope } from '../components/usePageOperationScope'
 import { beginUsageOperation } from '../usageStatistics/client'
 import { planningScenarioSelection32 } from '../application/publicPlanningScenarioContract'
 import type { TeamPlanProps } from './teamPlanProps'
-import { teamRatingLabelTitle } from './teamRatingPresentation'
+import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
+import { localizedRosterTitle } from './teamLoadoutI18n'
+import { localizedTeamRatingLabel, teamRatingLabelTitle } from './teamRatingPresentation'
 import { standardReferenceContinuation32 } from './standardReferenceContinuation32'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 
@@ -99,18 +100,7 @@ export function TeamPlan({
       targetFitState.fit?.candidateId === result.candidateId
         ? targetFitState.fit
         : retainedTargetTeamFit
-    const order = keepDeployment
-      ? previous?.targetExecution.deploymentOrder
-      : result.targetExecution.deploymentOrder
-    const fit = isTeamDeploymentOrder(order, result.memberIds)
-      ? {
-          ...result,
-          targetExecution: {
-            ...result.targetExecution,
-            deploymentOrder: [...order] as [string, string, string],
-          },
-        }
-      : result
+    const fit = resolveTeamFitDeployment(result, previous, keepDeployment)
     if (
       team &&
       !developmentTeamDirection &&
@@ -144,7 +134,7 @@ export function TeamPlan({
   const activeTargetFitRouteIdentity = useRef('')
   const ratingAnalysis = route?.ratingAnalysis ?? null
   const recommendationScore = route?.recommendationScore ?? undefined
-  const teamRatingLabel = route?.teamRatingLabel ?? ''
+  const teamRatingLabel = localizedTeamRatingLabel(route?.teamRatingLabel ?? '')
   const targetCandidateId = route?.targetCandidateId ?? null
   const targetFitRouteIdentity = JSON.stringify([
     analysisRunId,
@@ -408,11 +398,14 @@ export function TeamPlan({
   const resolvedTeam =
     currentTargetTeamFit?.buildIntent.exactTeam.bangbooId === undefined
       ? team
-      : {
-          ...team,
-          bangbooId: currentTargetTeamFit.buildIntent.exactTeam.bangbooId,
-        }
-  if (!currentTargetTeamFit)
+      : { ...team, bangbooId: currentTargetTeamFit.buildIntent.exactTeam.bangbooId }
+  if (!currentTargetTeamFit) {
+    const displayOrder = orderTeamMembersForDisplay(
+      team.agentIds,
+      (id) => id,
+      team.execution?.deploymentOrder,
+      route?.ratedTeamPlayId,
+    )
     return (
       <section className="optimizer-flow optimizer-plan">
         <header className="optimizer-plan__team-heading">
@@ -424,13 +417,13 @@ export function TeamPlan({
             >
               {copy('← 返回选择队伍')}
             </button>
-            <h1>{team.title}</h1>
+            <h1>{localizedRosterTitle(team.title, displayOrder)}</h1>
             {currentTeamAnalysisSession?.result.reservations &&
             currentTeamAnalysisSession.result.analysisRunId === analysisRunId ? (
               <span className="f5v-remaining-box-badge">{copy('使用其他角色')}</span>
             ) : null}
             <p>
-              {team.agentIds.map(getAgentName).join(' · ')} ·{' '}
+              {displayOrder.map(getAgentName).join(' · ')} ·{' '}
               {team.bangbooId
                 ? playerFacingBangbooLabel(team.bangbooId)
                 : automaticBangboo
@@ -476,6 +469,7 @@ export function TeamPlan({
         />
       </section>
     )
+  }
   const fitActions = createTeamPlanFitActions(() => ({
     analysisRunId,
     targetCandidateId,

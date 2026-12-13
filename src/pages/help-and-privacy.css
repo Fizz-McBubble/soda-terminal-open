@@ -116,8 +116,7 @@
   text-wrap: pretty;
 }
 .f5v-shell .help-privacy a:not(.button) {
-  color: var(--f5-primary, #675a90);
-  text-underline-offset: 3px;
+  padding: 2px 5px;
 }
 .f5v-shell .help-privacy__action-card {
   display: grid;
@@ -128,13 +127,6 @@
   border: 1px solid rgba(103, 90, 144, 0.18);
   border-radius: 12px;
   background: rgba(103, 90, 144, 0.055);
-}
-html[lang='en'] .f5v-shell .help-privacy__action-card {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-html[lang='en'] .f5v-shell .help-privacy__action-card .help-privacy__actions {
-  justify-content: flex-start;
 }
 .f5v-shell .help-privacy__action-card > div:first-child {
   display: grid;
@@ -327,10 +319,8 @@ html[lang='en'] .f5v-shell .help-privacy__action-card .help-privacy__actions {
 }
 .f5v-shell .help-privacy__diagnostic summary {
   cursor: pointer;
-  color: var(--f5-primary, #675a90);
   font-size: 0.875rem;
-  font-weight: 750;
-  text-underline-offset: 4px;
+  padding: 2px 5px;
 }
 .f5v-shell .help-privacy__diagnostic[open] summary {
   margin-bottom: 8px;

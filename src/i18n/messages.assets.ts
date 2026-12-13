@@ -79,7 +79,7 @@ export const assetsMessagesZhCn = {
   'assets.card.protection.favorite': '收藏',
   'assets.card.protection.equipped': '装备中',
   'assets.card.protection.planned': '已保存方案',
-  'assets.card.facts.agentOwned': '已拥有 · Lv {level} · 影{mindscape}',
+  'assets.card.facts.agentOwned': '已拥有 Lv{level} {mindscape}影',
   'assets.card.facts.wengineUsed': '{count} 人当前使用',
 
   'assets.aside.aria': '{kind}编辑区',
@@ -258,7 +258,7 @@ export const assetsMessagesEn: Record<AssetsMessageKey, string> = {
   'assets.card.protection.favorite': 'Favorite',
   'assets.card.protection.equipped': 'Equipped',
   'assets.card.protection.planned': 'Saved Plan',
-  'assets.card.facts.agentOwned': 'Owned · Lv {level} · M{mindscape}',
+  'assets.card.facts.agentOwned': 'Owned L{level} M{mindscape}',
   'assets.card.facts.wengineUsed': 'Used by {count}',
 
   'assets.aside.aria': '{kind} editor',

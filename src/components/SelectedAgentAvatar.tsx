@@ -29,7 +29,7 @@ export function SelectedAgentAvatar({
     let active = true
     const refresh = () => {
       if (!preferred) return
-      void resolveVisibleSessionVisualSource(preferred).then((source) => {
+      void resolveVisibleSessionVisualSource(preferred, () => active).then((source) => {
         if (active) setResolved({ key, available: Boolean(source) })
       })
     }

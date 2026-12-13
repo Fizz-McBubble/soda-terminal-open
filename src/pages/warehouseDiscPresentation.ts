@@ -12,13 +12,14 @@ import type { DiscSortMode } from '../domain/discOrdering'
 
 export type FilterState = {
   action: 'all' | WarehouseActionKind
+  cleanupGroup?: import('./warehouseCleanupReview').CleanupGroup
   setId: string
   slot: string
   mainStat: string
   fit: string
   level: string
   referenced: 'all' | 'yes' | 'no'
-  sort: DiscSortMode
+  sort: DiscSortMode | 'cleanup'
 }
 
 export const initialFilters: FilterState = {

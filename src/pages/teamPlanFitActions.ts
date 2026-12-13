@@ -1,3 +1,4 @@
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import type { RefObject } from 'react'
 import {
   calculationQueryContractVersion,
@@ -159,4 +160,23 @@ export function createTeamPlanFitActions(getOptions: () => TeamPlanFitActionOpti
     }
   }
   return { updateStandardReference, confirmEquipmentParameters }
+}
+
+export function resolveTeamFitDeployment(
+  result: TargetTeamWarehouseFitQueryResult,
+  previous: TargetTeamWarehouseFitQueryResult | undefined,
+  keepDeployment: boolean,
+) {
+  const order = keepDeployment
+    ? previous?.targetExecution.deploymentOrder
+    : result.targetExecution.deploymentOrder
+  return isTeamDeploymentOrder(order, result.memberIds)
+    ? {
+        ...result,
+        targetExecution: {
+          ...result.targetExecution,
+          deploymentOrder: [...order] as [string, string, string],
+        },
+      }
+    : result
 }

@@ -187,6 +187,46 @@ export function reviewedBangbooTeamEvidenceDisplay(
   locale: AppLocale = 'zh-CN',
 ) {
   const result = reviewedBangbooTeamEvidenceText(input)
+  // Same 180 s rotation on both defenses. A cast in the Veil or a spawned
+  // star is an opportunity, not a verified hit or pickup.
+  const { memberIds, activationStatus, bangbooId, stars } = input
+  if (
+    activationStatus === 'active' &&
+    memberIds?.length === 3 &&
+    reviewedBangbooTeamOutcome(memberIds, 'bangboo-biggest-fan', 3) &&
+    [...memberIds].sort().join('|') === 'agent-dialyn|agent-sunna|agent-ye-shunguang'
+  ) {
+    const en = locale === 'en'
+    if (bangbooId === 'bangboo-sprout' && stars === 1)
+      return {
+        evidenceBadge: en ? 'Ether Veil timing' : '帷幕时机',
+        lines: [
+          en
+            ? 'Try to line up Sprout’s Active Skill with Ye Shunguang’s Ether Veil for an extra sword. With a 28s cooldown, 1–5 casts fell inside the Veil in the 180s rotation, depending on the first cast. A sword must still hit. For a mobile target, Biggest Fan gives a steadier ATK buff.'
+            : '芽芽在叶瞬光的「以太帷幕·决裁」内发动主动技，会多生成一把剑。按28秒冷却推算，这套180秒轮转里，随首次发动时机不同，有1～5次落在帷幕内。落剑还要命中，目标频繁位移时可换阿饭稳定加攻。',
+        ],
+      }
+    if (bangbooId === 'bangboo-knightboo' && stars === 5)
+      return {
+        evidenceBadge: en ? 'Pick up the stars' : '拾取回能',
+        lines: [
+          en
+            ? 'Let the Agent who needs Energy collect the stars. At Lv. 60, each pickup restores 2 Energy to that Agent and grants 160 ATK for 10s. Collect all three for 6 Energy. Use Knightboo if those pickups enable another EX Special.'
+            : '让缺能量的角色去捡骑士之星。60级骑士布每枚为拾取者回复2点能量，并提升160点攻击力，持续10秒。三枚全捡可回复6点能量。差这几点就能开出下一次强化特殊技时再选它。',
+        ],
+      }
+    if (bangbooId === 'bangboo-biggest-fan' && stars === 3) {
+      const extra = en
+        ? 'At 3★, Sunna alone activates the team ATK buff. With the Chain Attack moved earlier, the team gained 1.12–1.13% over an empty slot.'
+        : '3星时只需千夏就能触发全队加攻。把连携提前的另一套轮转里，相比不带邦布，整队伤害提高1.12%～1.13%。'
+      return {
+        evidenceBadge: en
+          ? localizedBangbooEvidenceBadge(result.evidenceBadge)
+          : result.evidenceBadge,
+        lines: [...(en ? result.lines.map(localizedBangbooEvidenceLine) : result.lines), extra],
+      }
+    }
+  }
   return locale === 'en'
     ? {
         evidenceBadge: localizedBangbooEvidenceBadge(result.evidenceBadge),

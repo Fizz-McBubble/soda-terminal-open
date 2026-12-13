@@ -1,3 +1,7 @@
+import {
+  currentScopeManifest,
+  type CurrentScopeDomain,
+} from '../gameDataPacks/currentScopeManifest'
 import { current31TeamRatingCoverage } from './current31TeamRatingCoverage'
 import { currentBuildAuthority } from '../gameDataPacks/currentBuildAuthority'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
@@ -33,6 +37,11 @@ export type FrontendCapabilityDataValidationRow = {
   evidenceRefs: readonly string[]
   primaryGap: string
 }
+
+const releasedCount = (domain: CurrentScopeDomain) =>
+  currentScopeManifest.entries.filter(
+    (entry) => entry.domain === domain && entry.releaseState === 'released',
+  ).length
 
 const unreviewedEvidence = {
   sourceAndAccountAuthority: 'unknown',
@@ -96,7 +105,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/components/assets/r6/AssetMaintenanceGolden.test.tsx',
     ],
     primaryGap:
-      '历史32代理人/492盘/5份方案的恢复与兼容证据保留；当前只读回放为33代理人/452盘/11份方案，不能沿用旧分母。历史集中导出核对账户、养成、偏好和旧方案逐字段守恒；当前输入未写入。真实异常恢复页面仍缺。',
+      '历史32代理人/492盘/5份方案的恢复与兼容证据保留；后续历史样本为33代理人/452盘/11份方案。历史集中导出核对账户、养成、偏好和旧方案逐字段守恒；当前输入未写入。真实异常恢复页面仍缺。',
   }),
   capability({
     capabilityId: 'scanner_capture',
@@ -123,7 +132,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'scripts/scanner-native-wiring.test.mjs',
     ],
     primaryGap:
-      '历史实机扫描492张完整成功，failed=0、partial=false；当前账户只读回放为452盘，不把旧扫描数当当前仓库分母。既有停止恢复与任务隔离证据保留；本轮没有重新扫描，真实Helper旅程和异常恢复不能由组件测试代替。',
+      '历史实机扫描492张完整成功，failed=0、partial=false；另一次只读回放样本为452盘，两个样本分开统计。既有停止恢复与任务隔离证据保留；本轮没有重新扫描，真实Helper旅程和异常恢复不能由组件测试代替。',
   }),
   capability({
     capabilityId: 'scan_review_and_import',
@@ -152,7 +161,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/pages/FormalDiscImportPage.test.tsx',
     ],
     primaryGap:
-      '历史492条扫描结果的正式导入与字段守恒证据保留；当前账户只读回放为452盘，本轮没有再次导入。一次确认、完成刷新、18盘及仓库消费、新方案保存和重启回读的历史证据有效；真实账户异常恢复页面仍缺，隔离事务/失败回滚证据不冒充真实故障。',
+      '历史492条扫描结果的正式导入与字段守恒证据保留；另一次历史回放的452盘仅读取，未重新导入。一次确认、完成刷新、18盘及仓库消费、新方案保存和重启回读的历史证据有效；真实账户异常恢复页面仍缺，隔离事务/失败回滚证据不冒充真实故障。',
   }),
   capability({
     capabilityId: 'agent_asset_maintenance',
@@ -199,7 +208,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/pages/AssetCenterPage.r6-adapter.test.tsx',
     ],
     primaryGap:
-      '历史492盘导入与18盘引用一致证据保留；当前只读仓库为452盘，最终页面投影118保留/67观察/267清理复核，不能沿用旧r3.18统计。并发事务证据来自隔离测试，不在真实账户制造删除竞争；真实手动编辑后异常恢复仍未覆盖。',
+      '历史492盘导入与18盘引用一致证据保留；历史452盘样本曾显示118保留/67观察/267清理复核。现行分组以本次仓库分析为准。并发事务证据来自隔离测试，不在真实账户制造删除竞争；真实手动编辑后异常恢复仍未覆盖。',
   }),
   capability({
     capabilityId: 'catalog_and_media',
@@ -223,8 +232,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/validation/catalogAndMediaIntegration.test.ts',
       'tests/n1c-visual-regression.spec.ts',
     ],
-    primaryGap:
-      '95音擎/41邦布与计算目录同源，图形校验后本地缓存无运行时热链。真实删除并重新下载、58代理人图片解码恢复、素材源不可用下服务重启及新页面读取四类图片通过；缓存删除不改账户。不是Windows重启或整机断网；最终视觉接受仍待用户，图包导入导出已退出玩家验收任务。',
+    primaryGap: `当前${currentScopeManifest.gameVersion}已实装目录含${releasedCount('agent')}名代理人、${releasedCount('wengine')}种音擎和${releasedCount('bangboo')}种邦布。历史素材样本为95种音擎、41种邦布和58名代理人，已验证本地下载、解码恢复及源不可用时读取缓存。历史回放未覆盖整机断网或系统重启。最终视觉接受待用户核对。`,
   }),
   capability({
     capabilityId: 'agent_progression_and_skill',
@@ -278,7 +286,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/validation/n4RealWarehouseOracle.test.ts',
     ],
     primaryGap:
-      '当前具名备份的452张实体盘在生产Query中给出10个合法六盘候选；0张已记录实装不阻断方案查看、面板和显式保存。隔离账户以当前实体方案保存后，旧快照失效、重查按具名保存方案比较且历史方案与资产不变。真实实装六盘相对变化分支无输入，保持未验证；旧492盘模板分和旧混合音擎Delta不作为当前证据。',
+      '历史具名备份中的452张实体盘在生产Query中给出10个合法六盘候选；0张已记录实装不阻断方案查看、面板和显式保存。隔离账户以当前实体方案保存后，旧快照失效、重查按具名保存方案比较且历史方案与资产不变。真实实装六盘相对变化分支无输入，保持未验证；旧492盘模板分和旧混合音擎Delta不作为当前证据。',
   }),
   capability({
     capabilityId: 'box_team_bangboo_recommendation',
@@ -323,7 +331,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       "soda-source-ref:6e1e0c46db8a2235195049f4bad499f0",
     ],
     primaryGap:
-      '当前备份经生产Query得到1支队伍、3名已拥有成员、18张互异且均属当前账户仓库的实体盘，各成员1–6槽完整；历史新增单队方案保存、刷新及重开证据继续有效。有界求解不代表真实大仓全局最优，历史多队方案兼容不授权恢复多队UI。',
+      '历史备份经生产Query得到1支队伍、3名已拥有成员、18张互异且均属当前账户仓库的实体盘，各成员1–6槽完整；历史新增单队方案保存、刷新及重开证据继续有效。有界求解不代表真实大仓全局最优，历史多队方案兼容不授权恢复多队UI。',
   }),
   capability({
     capabilityId: 'value_benchmark',
@@ -353,7 +361,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/validation/currentN4CapabilityValidationMatrix.ts',
     ],
     primaryGap:
-      'F05固定上下文与计算指纹继续约束双侧。当前账户0张已记录实装；原Query以具名保存方案六盘按当前资产重算，对10个候选给出10项计算范围内可比较数值，未声称相对游戏实装提升。方案间及缺第二方案、缺音擎、部分实装均有独立反例；覆盖不足只保留固定事件差值，不推整体优劣。真实实装相对变化与外部误差仍未验证，不能称实战伤害优势。',
+      'F05固定上下文与计算指纹继续约束双侧。历史样本中0张已记录实装；原Query以具名保存方案六盘按当前资产重算，对10个候选给出10项计算范围内可比较数值，未声称相对游戏实装提升。方案间及缺第二方案、缺音擎、部分实装均有独立反例；覆盖不足只保留固定事件差值，不推整体优劣。真实实装相对变化与外部误差仍未验证，不能称实战伤害优势。',
   }),
   capability({
     capabilityId: 'disc_analysis_and_cleanup_review',
@@ -371,7 +379,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       'src/warehouse/discWarehouseRealInput.test.ts',
     ],
     primaryGap:
-      '当前452盘只读生产Query的最终页面投影为118保留/67观察/267清理复核；逐盘核对当前仓库实装与保存引用保护、替代存活、同时需求和清理理由。唯一不在现仓的引用属历史单人方案且盘在扫描归档。独立15组42张隔离反例仍只证明有界安全；总体误清/漏筛/过度保留率未获独立估计，清理只供人工复核，不自动删除。',
+      '历史452盘只读样本按当时的仓库规则得到118保留/67观察/267清理复核；逐盘核对当前仓库实装与保存引用保护、替代存活、同时需求和清理理由。唯一不在现仓的引用属历史单人方案且盘在扫描归档。独立15组42张隔离反例仍只证明有界安全；总体误清/漏筛/过度保留率未获独立估计，清理只供人工复核，不自动删除。',
   }),
   capability({
     capabilityId: 'version_update_quarantine_rollback',
@@ -421,7 +429,7 @@ export const currentN4FrontendCapabilityDataValidationRows = Object.freeze([
       "soda-source-ref:50347eb92e044be6e2b1c9f0bc56054b",
     ],
     primaryGap:
-      '当前备份33代理人/452盘/11方案的隔离回放完成首次Query与5次热刷新，旧句柄均拒绝且当前句柄可用；隔离恢复完整分区守恒及故障事务原子回退通过。比较证据政策变化后的旧快照禁存与重新匹配可存已有隔离页面回归；有限样本耗时不外推长期P95或真实生产故障恢复。',
+      '历史备份33代理人/452盘/11方案的隔离回放完成首次Query与5次热刷新，旧句柄均拒绝且当前句柄可用；隔离恢复完整分区守恒及故障事务原子回退通过。比较证据政策变化后的旧快照禁存与重新匹配可存已有隔离页面回归；有限样本耗时不外推长期P95或真实生产故障恢复。',
   }),
 ] as const satisfies readonly FrontendCapabilityDataValidationRow[])
 

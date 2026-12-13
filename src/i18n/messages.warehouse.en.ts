@@ -73,6 +73,38 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.filters.sortGame': 'In-Game Order',
   'warehouse.filters.sortCatalog': 'Set & Partition',
   'warehouse.filters.sortLevel': 'Enhancement Level',
+  'warehouse.review.group': 'Review Group',
+  'warehouse.review.priority': 'Review Priority',
+  'warehouse.review.flex': 'Stat Pair',
+  'warehouse.review.similar': 'Look-alike',
+  'warehouse.review.similarWhy':
+    'One copy with identical stats is not a candidate. If you cannot tell them apart in game, keep both.',
+  'warehouse.review.flexWhy': 'A different build may use this pairing.',
+  'warehouse.review.crit': 'Check this double CRIT roll before dismantling.',
+  'warehouse.review.anomaly': 'Check the ATK% and Anomaly Proficiency pairing before dismantling.',
+  'warehouse.review.critHits':
+    'CRIT Rate and CRIT DMG gained {count} total upgrades. Check your CRIT builds first.',
+  'warehouse.review.anomalyHits':
+    'ATK% and Anomaly Proficiency gained {count} total upgrades. Check your Anomaly builds first.',
+  'warehouse.review.fourth': 'The fourth substat is hidden. It unlocks at +3.',
+  'warehouse.review.family':
+    'Same S-Rank set, slot and main stat · {total} in stock · {remaining} after all candidates are cleared',
+  'warehouse.review.all': 'All Candidates',
+  'warehouse.review.first': 'Review First',
+  'warehouse.review.growth': 'Upgrade Potential',
+  'warehouse.review.last': 'Last of a Kind',
+  'warehouse.review.firstWhy': 'Match the set, slot and stats in game first.',
+  'warehouse.review.growthWhy': 'Compare it with other discs for this slot before dismantling.',
+  'warehouse.review.lastWhy':
+    'Clearing this group leaves no copies. Consider keeping one for a future build.',
+  'warehouse.review.build': 'Build {agent}',
+  'warehouse.review.back': 'Back to Disc',
+  'warehouse.review.agentOrigin': 'Teams for {agent}',
+  'warehouse.review.discOrigin': 'Teams that may use this disc',
+  'warehouse.review.planOrigin': 'Opened from a saved loadout',
+  'warehouse.review.reserved': 'Agents and discs from {count} saved loadouts are reserved',
+  'warehouse.review.allAgents': 'Use All Agents',
+  'warehouse.review.teams': 'Related Teams',
   'warehouse.filters.sortDevelopment': 'Upgrade Priority',
   'warehouse.filters.fit': 'Matching Agent',
   'warehouse.filters.allAgents': 'All Agents',
@@ -274,6 +306,9 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.use.investLowCeiling':
     'Even if all remaining rolls hit useful stats, it cannot reach the keep line for this build.',
   'warehouse.use.investLowProgress': 'Too few useful rolls so far; consider stopping here.',
+  'warehouse.use.shield': 'This main stat improves shield size. Check uptime with the full team.',
+  'warehouse.use.utility':
+    'At max level, {stat} helps the rotation. Check timing on the full team.',
   'warehouse.use.claretHint':
     '35% of base CRIT DMG converts into base CRIT Rate and does not directly boost Rupture CRIT DMG.',
 }

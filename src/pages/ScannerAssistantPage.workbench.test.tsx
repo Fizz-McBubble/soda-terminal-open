@@ -1,15 +1,19 @@
+import { deferred } from '../testing/deferred'
 import {
   showPage,
+  selectWorkbenchFile,
+  seedWorkbenchAccounts,
   assertFocusedWorkspace,
   facts,
   quickFile,
   prepareQuick,
   assertWorkbenchAccountChoiceWithoutRead,
 } from './scannerWorkbenchTestHelpers'
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { connectingSnapshot } from '../scanner/runtimeSnapshots'
+import { ScannerProgress } from './ScannerProgress'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { webcrypto } from 'node:crypto'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
-import { createAccount, setActiveAccount } from '../accounts/repository'
 import { saveAccountPlanningDraft } from '../accounts/planningDrafts'
 import { database } from '../db/database'
 import { createScannerRuntimeSnapshot } from './scannerAssistantTestFixture'
@@ -21,6 +25,7 @@ import {
 import {
   syntheticWorkbenchQuickSnapshot,
   syntheticWorkbenchBridgeJob,
+  syntheticWorkbenchResult,
 } from './ScannerAssistantPage.workbench.syntheticfixture'
 import { initialDistributionSnapshot } from '../scanner/distribution'
 import { choosePlayerSelect } from '../testing/choosePlayerSelect'
@@ -77,22 +82,13 @@ beforeEach(async () => {
   vi.clearAllMocks()
   vi.stubGlobal('crypto', webcrypto)
   await resetScannerPageTestDatabase()
-  await createAccount('合成主账户', database, { id: accountId })
-  await createAccount('合成备用账户', database, {
-    id: 'account-workbench-other',
-  })
-  await setActiveAccount(accountId, database)
+  await seedWorkbenchAccounts(accountId)
   runtimeState.snapshot = createScannerRuntimeSnapshot('ready')
   bridge.connect.mockResolvedValue({})
   bridge.start.mockResolvedValue(job)
   bridge.status.mockResolvedValue(job)
   bridge.cancel.mockResolvedValue({ ...job, state: 'stopped' })
-  bridge.result.mockResolvedValue({
-    jobId: job.jobId,
-    targetAccountId: accountId,
-    snapshot: syntheticWorkbenchQuickSnapshot(),
-    sha256: 'a'.repeat(64),
-  })
+  bridge.result.mockResolvedValue(syntheticWorkbenchResult(job))
 })
 afterEach(async () => {
   await cleanupScannerPageTestDatabase()
@@ -224,10 +220,7 @@ it('opens saved quick-read files even when the live reader does not support the 
 })
 
 it('keeps a shared file handoff while the initial pending-result live query is still loading', async () => {
-  let finishRead!: (value: null) => void
-  const initialRead = new Promise<null>((resolve) => {
-    finishRead = resolve
-  })
+  const { promise: initialRead, resolve: finishRead } = deferred<null>()
   const read = vi
     .spyOn(pendingResults, 'readPendingAssetResult')
     .mockImplementationOnce(() => initialRead)
@@ -559,4 +552,17 @@ it('keeps a production recovery blocker in its modal and preserves real persiste
   fireEvent.click(within(dialog).getByRole('button', { name: '取消' }))
   expect(screen.queryByRole('dialog', { name: '撤销这次资产快读导入？' })).not.toBeInTheDocument()
   expect(screen.queryByText(/合成恢复保护方案/)).not.toBeInTheDocument()
+})
+
+it('keeps the last disc outstanding until the actual count arrives', () => {
+  const snapshot = { ...connectingSnapshot, state: 'paused' as const }
+  const progress = { processed: 549, total: 550, stageLabel: '读取中', etaSeconds: null }
+  const { rerender } = render(<ScannerProgress snapshot={{ ...snapshot, progress }} />)
+  expect(screen.getByText('99%', { selector: 'b' })).toBeVisible()
+  expect(screen.getByText('扫描已暂停')).toBeVisible()
+  expect(screen.getByRole('progressbar')).toHaveAttribute('value', '549')
+  rerender(
+    <ScannerProgress snapshot={{ ...snapshot, progress: { ...progress, processed: 550 } }} />,
+  )
+  expect(screen.getByText('100%', { selector: 'b' })).toBeVisible()
 })

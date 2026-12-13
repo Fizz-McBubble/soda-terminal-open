@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FileText, CheckCircle2, AlertCircle } from 'lucide-react'
 import {
+  consumeInstallerFeedbackFragment,
   readInstallerReceipt,
   readLastInstallerReceipt,
   submitInstallerFeedback,
@@ -19,15 +20,57 @@ type StatusMessage = keyof typeof installerFeedbackCopy
 
 export function InstallerFeedbackPage({
   initialReport = null,
+  restoreLastReceipt = true,
 }: {
   initialReport?: InstallerFeedbackReport | null
+  restoreLastReceipt?: boolean
+}) {
+  const [current, setCurrent] = useState({ report: initialReport, restoreLastReceipt, revision: 0 })
+  useEffect(() => {
+    function consumeNextReport() {
+      if (!window.location.hash) return
+      // A second installer can open the same document with a different fragment.
+      // Consume it outside React's state updater so StrictMode cannot consume it twice.
+      const report = consumeInstallerFeedbackFragment()
+      setCurrent((previous) => {
+        if (
+          !previous.restoreLastReceipt &&
+          JSON.stringify(previous.report) === JSON.stringify(report)
+        )
+          return previous
+        return { report, restoreLastReceipt: false, revision: previous.revision + 1 }
+      })
+    }
+    window.addEventListener('hashchange', consumeNextReport)
+    // The URL may have changed while the standalone page was loading.
+    consumeNextReport()
+    return () => window.removeEventListener('hashchange', consumeNextReport)
+  }, [])
+
+  // A late response from the previous report cannot set status on the new one.
+  return (
+    <InstallerReport
+      key={current.revision}
+      initialReport={current.report}
+      restoreLastReceipt={current.restoreLastReceipt}
+    />
+  )
+}
+
+function InstallerReport({
+  initialReport,
+  restoreLastReceipt,
+}: {
+  initialReport: InstallerFeedbackReport | null
+  restoreLastReceipt: boolean
 }) {
   const locale = useAppLocale()
   const copy = installerFeedbackLabels(locale)
   const { label, field } = copy
 
-  // The entry point consumes the fragment once, before React StrictMode renders.
-  const [restoredReceipt] = useState(() => (initialReport ? null : readLastInstallerReceipt()))
+  const [restoredReceipt] = useState(() =>
+    initialReport || !restoreLastReceipt ? null : readLastInstallerReceipt(),
+  )
   const report = initialReport ?? restoredReceipt?.report ?? null
   const title = copy.title(report)
   useEffect(() => {

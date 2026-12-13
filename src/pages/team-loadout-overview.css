@@ -50,10 +50,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--soda-accent);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding: 3px 8px;
 }
 
 .f5v-saved-plan-list p {

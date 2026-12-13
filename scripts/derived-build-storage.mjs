@@ -75,6 +75,8 @@ export function resolveBuildStorage(appRoot = defaultAppRoot, env = process.env)
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
+  if (env.SODA_COMMUNITY_DIST !== undefined && !env.SODA_COMMUNITY_DIST.trim())
+    throw new Error('community_dist_override_empty')
   const explicitRoot = env.SODA_DERIVED_ROOT
   if (explicitRoot !== undefined && !explicitRoot.trim())
     throw new Error('derived_storage_override_empty')
@@ -90,7 +92,9 @@ export function resolveBuildStorage(appRoot = defaultAppRoot, env = process.env)
     derivedRoot,
     communityDist:
       env.SODA_COMMUNITY_DIST ??
-      (machineRoot ? join(derivedRoot, 'community/dist') : join(appRoot, 'dist')),
+      (explicitRoot !== undefined || machineRoot
+        ? join(derivedRoot, 'community/dist')
+        : join(appRoot, 'dist')),
     source:
       explicitRoot !== undefined ? 'environment' : machineRoot ? 'workspace-store' : 'portable',
   }

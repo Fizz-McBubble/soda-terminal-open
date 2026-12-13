@@ -16,10 +16,15 @@ import { currentAssetCatalog } from '../gameDataPacks/currentAssetCatalog'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { reviewedReferenceSupportContinuity32 } from '../gameDataPacks/reviewedReferenceSupportContinuity32'
 import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
+import { getReviewedMainStatAlternativeScope } from '../gameDataPacks/reviewedMainStatAlternativeScopes'
 import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { stableContentHash } from '../gameDataPacks/types'
 import { reviewedPlayerDiscAlternative } from '../gameDataPacks/reviewedPlayerDiscAlternatives'
-import { buildRetentionProfile, retentionConstraintSources } from './absoluteDiscRetentionProfile'
+import {
+  buildRetentionProfile,
+  reserveAlternativeSets,
+  retentionConstraintSources,
+} from './absoluteDiscRetentionProfile'
 import { warehouseInvestmentBranchKey } from './warehouseInvestmentBranch'
 import { retentionWeightParameters, retentionWeightPolicyId } from './absoluteDiscRetentionWeights'
 import type {
@@ -44,6 +49,19 @@ const released = currentAgentDirectory.filter(
 const releasedAgentIds = [
   ...new Set(released.map((entry) => resolveCurrentReleasedIdentity(entry.id))),
 ]
+
+function primaryOnly(
+  primarySetIds: readonly string[],
+  sourceText: string,
+): NonNullable<Profile['branchSetPlan']> {
+  return {
+    pattern: '4+unconfirmed',
+    primarySetIds,
+    secondarySetIds: [],
+    sourceText,
+    purpose: 'conditional',
+  }
+}
 
 function buildProfiles() {
   const profiles: Profile[] = []
@@ -126,6 +144,8 @@ function buildProfiles() {
         },
         sources: [...base.sources, alternative.source],
       } satisfies CandidateWarehouseConstraint
+      const scope = getReviewedMainStatAlternativeScope(alternative.source.id)
+      const mainOnly = scope && !scope.secondarySetIds ? scope.primarySetIds : undefined
       const explicitlySourcedPlans = compileCandidateSetPlans([alternative.condition])
       const alternativePlans = explicitlySourcedPlans.length ? explicitlySourcedPlans : [undefined]
       for (const [planIndex, plan] of alternativePlans.entries())
@@ -133,12 +153,15 @@ function buildProfiles() {
           ...buildRetentionProfile(
             branch,
             `main-alt-${index}:${alternative.purpose}${plan ? `:${planIndex}` : ''}`,
-            plan?.pattern === '4+2' ? plan.primarySetIds : [],
+            plan?.pattern === '4+2' ? plan.primarySetIds : [...(mainOnly ?? [])],
             'conditional',
             alternative.condition ?? `来源主词替代用途：${alternative.purpose}`,
             'conditional',
             plan,
           ),
+          ...(!plan && mainOnly?.length
+            ? { branchSetPlan: primaryOnly(mainOnly, alternative.condition) }
+            : {}),
           restrictedSlots: [Number(alternative.slot)],
         })
     }
@@ -194,16 +217,7 @@ function buildProfiles() {
       )
       profiles.push(
         !conditionalPlan && fourPieceIds.length === 1
-          ? {
-              ...conditionalProfile,
-              branchSetPlan: {
-                pattern: '4+unconfirmed',
-                primarySetIds: fourPieceIds,
-                secondarySetIds: [],
-                sourceText: direction,
-                purpose: 'conditional',
-              },
-            }
+          ? { ...conditionalProfile, branchSetPlan: primaryOnly(fourPieceIds, direction) }
           : conditionalProfile,
       )
     }
@@ -246,7 +260,7 @@ function buildProfiles() {
     }
   }
   return {
-    profiles,
+    profiles: reserveAlternativeSets(profiles),
     missingAgentIds,
     unresolvedBranchIds,
     coverageGaps,

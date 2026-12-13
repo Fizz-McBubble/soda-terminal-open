@@ -100,6 +100,7 @@ export function assetQuickReadConnectionGuidance(
 export function assetQuickReadConnectionMessage(code: string, connectionStage?: string) {
   const hint =
     assetQuickReadConnectionGuidance(code, connectionStage) ??
+    assetFailureGuidance(code) ??
     connectionGuidance(getAppLocale() === 'en').bridge_unavailable!
   return [hint.problem, hint.nextAction].join(getAppLocale() === 'en' ? ' ' : '')
 }

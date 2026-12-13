@@ -7,6 +7,18 @@
     <link rel="icon" href="/favicon.svg" />
     <title>致谢 · Soda Terminal</title>
     <script src="./thanks.js"></script>
+    <style data-screen-font>
+        /* Inter Latin, OFL 1.1. See /third-party-notices.txt. */
+        @font-face {
+          font-family: 'Soda Inter';
+          src: url('/assets/inter-latin-5.3.2.woff2') format('woff2');
+          font-weight: 100 900;
+          font-style: normal;
+          font-display: swap;
+          unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+            U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
+        }
+    </style>
     <style>
       * {
         box-sizing: border-box;
@@ -18,12 +30,10 @@
       body {
         margin: 0;
         min-height: 100svh;
-        background: #f4f3f8;
+        background: radial-gradient(circle, #dedbea .8px, transparent .9px) 0 0 / 18px 18px, #f4f3f8;
         color: #191825;
-        font:
-          1rem/1.75 'Segoe UI',
-          'Microsoft YaHei UI',
-          sans-serif;
+        font: 1rem/1.72 'Soda Inter', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+        font-synthesis: none;
       }
       header,
       main {
@@ -34,9 +44,11 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 1rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
         margin-block: 1.75rem clamp(2rem, 8vh, 5rem);
       }
+      a { text-decoration: none; }
       header a {
         color: #4c408b;
         font-size: 0.875rem;
@@ -55,18 +67,41 @@
       }
       nav {
         display: flex;
-        align-items: center;
-        gap: 0.85rem;
+        gap: 0.18rem;
+        padding: 3px;
+        background: #e9e6f2;
+        border-radius: 0.65rem;
+        border: 1px solid #ded8ef;
       }
       nav a {
-        padding-block: 0.4rem;
-        text-underline-offset: 0.25em;
+        color: #594c7b;
+        padding: 0.36rem 0.7rem;
+        font-weight: 560;
+        border-radius: 0.44rem;
+        white-space: nowrap;
       }
+      nav a:hover { background: #f6f5fb; }
       nav a[aria-current='page'] {
-        color: #222030;
-        text-decoration: none;
-        font-weight: 650;
+        color: #44338b;
+        background: white;
+        box-shadow: 0 1px 4px #2015431c;
+        font-weight: 680;
       }
+      .home-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.48rem 1.1rem;
+        font-size: 0.92rem;
+        font-weight: 640;
+        margin-top: 1.5rem;
+        color: #473790;
+        border-radius: 0.55rem;
+        border: 1px solid #ccc4e7;
+        background: #f2effc;
+      }
+      .home-action:hover { border-color: #826bc9; background: #e9e3fa; }
+      .home-action:active { background: #dfd7f6; }
       a:focus-visible {
         outline: 2px solid #5849a8;
         outline-offset: 4px;
@@ -74,10 +109,27 @@
       main {
         padding: clamp(1.5rem, 6vw, 3.75rem);
         border: 1px solid #dad7e3;
-        border-top: 0.3rem solid #5849a8;
+        position: relative;
+        overflow: hidden;
+        border-top: 0.3rem solid #211d31;
+        box-shadow: 4px 6px 0 rgba(36, 29, 62, .07);
         border-radius: 0.8rem;
         background: #fff;
       }
+      main::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 7px;
+        background: linear-gradient(115deg, #211d31 0 23%, #6655ba 23% 29%, transparent 29% 30%, #ad9cfa 30% 32%, transparent 32%);
+        transform-origin: left;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        main::before { animation: soda-send 380ms ease-out; }
+        article { animation: soda-letter 300ms ease-out; }
+      }
+      @keyframes soda-send { from { transform: scaleX(.1); } }
+      @keyframes soda-letter { from { opacity: .6; translate: 0 6px; } }
       h1 {
         margin: 0 0 1.4rem;
         font-weight: 750;
@@ -161,6 +213,9 @@
           </p>
         </aside>
       </article>
+      <a class="home-action" href="/" data-home>
+        <span data-locale="zh">返回首页</span><span data-locale="en">Back to Home</span>
+      </a>
     </main>
   </body>
 </html>

@@ -127,6 +127,8 @@ export interface Profile {
   readonly mainAvailability?: Applicability
   /** A sourced alternative for one main-stat slot must not create uses on other slots. */
   readonly restrictedSlots?: readonly number[]
+  /** Other sourced sets for this Agent can block disposal, never establish a recommendation. */
+  readonly reservedSetIds?: readonly string[]
   /** Separate builds MUST be separate profiles; never union their stat weights. */
   readonly weights: StatWeights
   /** Sourced set identities for this branch; omitted means the set plan is unknown. */

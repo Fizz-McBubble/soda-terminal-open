@@ -65,7 +65,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .f5v-shell .scanner-import-complete__next {
-    animation: soda-local-content-enter var(--soda-motion-overlay) var(--soda-ease-out);
+    animation: soda-surface-fade-in var(--soda-motion-overlay) var(--soda-ease-out);
   }
 }
 
@@ -265,12 +265,9 @@
 }
 .f5v-shell .scanner-prepare__revoke {
   border: 0;
-  background: none;
-  padding: 0;
-  color: var(--soda-accent);
   font: inherit;
   font-size: 0.8rem;
-  text-decoration: underline;
+  padding: 3px 8px;
   cursor: pointer;
 }
 .f5v-shell .scanner-web__handoff {

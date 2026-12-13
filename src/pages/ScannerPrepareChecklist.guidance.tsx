@@ -5,15 +5,15 @@ export function ScannerWindowModeGuidance() {
   if (locale === 'en') {
     return (
       <>
-        Use <strong>Windowed mode (not fullscreen)</strong> for Cloud ZZZ, or{' '}
-        <strong>1080p Windowed mode</strong> on local PC.
+        Use <strong>Windowed or Large Window mode</strong> for Cloud ZZZ on Windows, or{' '}
+        <strong>1080p Windowed mode</strong> on local PC. Close the cloud overlay before scanning.
       </>
     )
   }
   return (
     <>
-      云绝建议使用<strong>窗口模式或大窗口模式（非全屏）</strong>，
-      <strong>全屏模式可能不稳定</strong>；本地建议使用 <strong>1080p 窗口模式</strong>。
+      Windows 云绝推荐<strong>窗口模式或大窗口模式</strong>，请收起云端面板。本地版推荐{' '}
+      <strong>1080p 窗口模式</strong>。
     </>
   )
 }
@@ -31,8 +31,8 @@ export function ScannerPrepareGuidance({ isEn }: { isEn: boolean }) {
         <span className="scanner-prepare__guide-label">{isEn ? 'Scanning' : '扫描'}</span>
         <p>
           {isEn
-            ? 'Screen Scan reads S-Rank Drive Discs on the local Windows client and skips A and B-Rank discs.'
-            : 'Windows 本地版扫描 S 级驱动盘，跳过 A/B 级。'}
+            ? 'Set in-game text to English or Simplified Chinese. Only S-Rank Drive Discs are scanned.'
+            : '请将游戏内文字设为简体中文或英文。只扫描 S 级驱动盘，跳过 A/B 级。'}
         </p>
       </div>
       <div className="scanner-prepare__guide-item">

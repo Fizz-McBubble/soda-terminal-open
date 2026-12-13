@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useDelayedFeedback } from '../components/useDelayedFeedback'
 import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
 import { PageHeader } from '../components/ui/PageHeader'
 import { database } from '../db/databaseCore'
@@ -25,6 +26,29 @@ async function loadScannerAccountState() {
 
 export type ScannerAccounts = Awaited<ReturnType<typeof loadScannerAccountState>>
 
+function AccountReadStatus({ initial = false }: { initial?: boolean }) {
+  const { locale } = useI18n()
+  const visible = useDelayedFeedback(450)
+  const isEn = locale === 'en'
+  return (
+    <div
+      className={visible ? 'app-loading-status' : 'sr-only'}
+      role="status"
+      data-route-content-loading={initial || undefined}
+    >
+      {initial ? (
+        <h2>{isEn ? 'Reading local accounts' : '正在读取本地账户'}</h2>
+      ) : (
+        <p>
+          {isEn
+            ? 'Checking local accounts. Existing tasks stay intact.'
+            : '正在核对本地账户，原任务保留。'}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function ScannerAccountGate({
   children,
 }: {
@@ -34,7 +58,6 @@ export function ScannerAccountGate({
   const isEn = locale === 'en'
   const [accountRevision, setAccountRevision] = useState(0)
   const [lastAccountState, setLastAccountState] = useState<ScannerAccounts>()
-  const hydrationFocused = useRef(false)
   const read = useLiveQuery(
     async () => ({
       revision: accountRevision,
@@ -52,66 +75,50 @@ export function ScannerAccountGate({
   }
   // A refresh must preserve the mounted task and its completion receipt.
   const displayedAccountState = accountState ?? lastAccountState
-  useLayoutEffect(() => {
-    if (accountState === undefined || hydrationFocused.current) return
-    hydrationFocused.current = true
-    const heading = document.querySelector<HTMLElement>('main h1')
-    if (!heading) return
-    heading.tabIndex = -1
-    heading.focus({ preventScroll: true })
-  }, [accountState])
-  if (displayedAccountState === undefined)
+  if (!displayedAccountState && result?.status !== 'error') return <AccountReadStatus initial />
+  const failure = result?.status === 'error' && (
+    <section className="panel" role="alert">
+      {!displayedAccountState && (
+        <h2>{isEn ? 'Could not read local accounts' : '本地账户读取失败'}</h2>
+      )}
+      <p>
+        {isEn
+          ? 'Could not read local accounts. Your data and current results are unchanged.'
+          : result.message}
+      </p>
+      <button
+        className="button button--primary"
+        type="button"
+        onClick={() => setAccountRevision((value) => value + 1)}
+      >
+        {isEn ? 'Retry' : '重试读取'}
+      </button>
+    </section>
+  )
+  if (!displayedAccountState)
     return (
       <div className="sea-page scanner-web">
         <PageHeader
-          title="扫描与导入"
-          description="读取游戏资产，再导入当前账户。"
-          scope={{ kind: 'local', label: '仅本机处理 · 不自动写入账户' }}
+          title={isEn ? 'Scan & Import' : '扫描与导入'}
+          description={
+            isEn
+              ? 'Read your assets, then import them into the active account.'
+              : '读取游戏资产，再导入当前账户。'
+          }
+          scope={{
+            kind: 'local',
+            label: isEn
+              ? 'Local only · Import requires confirmation'
+              : '仅本机处理 · 不自动写入账户',
+          }}
         />
-        <section
-          className="panel"
-          role={result?.status === 'error' ? 'alert' : 'status'}
-          aria-live="polite"
-        >
-          <h2>{result?.status === 'error' ? '本地账户读取失败' : '正在读取本地账户'}</h2>
-          {result?.status === 'error' ? (
-            <>
-              <p>{result.message}</p>
-              <button
-                className="button button--primary"
-                type="button"
-                onClick={() => setAccountRevision((value) => value + 1)}
-              >
-                重试读取
-              </button>
-            </>
-          ) : (
-            <p>请稍候，正在读取账户和驱动盘数量。</p>
-          )}
-        </section>
+        {failure}
       </div>
     )
   return (
     <>
-      {result?.status === 'error' && (
-        <div role="alert">
-          <p>{result.message}</p>
-          <button
-            className="button button--primary"
-            type="button"
-            onClick={() => setAccountRevision((value) => value + 1)}
-          >
-            {isEn ? 'Retry' : '重试读取'}
-          </button>
-        </div>
-      )}
-      {!accountState && result?.status !== 'error' && (
-        <p role="status">
-          {isEn
-            ? 'Checking local accounts; existing tasks stay intact.'
-            : '正在核对本地账户，原任务保留。'}
-        </p>
-      )}
+      {failure}
+      {!accountState && !failure && <AccountReadStatus />}
       <fieldset
         disabled={!accountState}
         aria-label={isEn ? 'Scan and import controls' : '扫描与导入操作'}

@@ -1,6 +1,7 @@
 import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
 
-export { syntheticAssetSnapshot as syntheticWorkbenchQuickSnapshot } from '../assetQuickRead/syntheticAssetSnapshotTestFixture'
+import { syntheticAssetSnapshot as syntheticWorkbenchQuickSnapshot } from '../assetQuickRead/syntheticAssetSnapshotTestFixture'
+export { syntheticWorkbenchQuickSnapshot }
 
 export function syntheticWorkbenchBridgeJob(accountId: string): AssetBridgeJob {
   return {
@@ -15,5 +16,14 @@ export function syntheticWorkbenchBridgeJob(accountId: string): AssetBridgeJob {
     remainingSeconds: null,
     counts: { agents: 0, discs: 0, engines: 0 },
     candidateAvailable: false,
+  }
+}
+
+export function syntheticWorkbenchResult(job: AssetBridgeJob) {
+  return {
+    jobId: job.jobId,
+    targetAccountId: job.targetAccountId,
+    snapshot: syntheticWorkbenchQuickSnapshot(),
+    sha256: 'a'.repeat(64),
   }
 }

@@ -27,6 +27,7 @@ function isCurrentRecommendationSource(
   source: RecommendationSource,
   reviewVersion: string,
   memberIds: readonly string[],
+  playId: string | undefined,
 ) {
   if (
     source.observationRole === 'author_comparison_setup' ||
@@ -36,7 +37,8 @@ function isCurrentRecommendationSource(
   if (source.verificationStatus === 'reviewed_exact_team_current_32')
     return (
       reviewVersion === '3.2' ||
-      resolveTeamRecommendationSourceContinuity({ source, reviewVersion, memberIds }) !== null
+      resolveTeamRecommendationSourceContinuity({ source, reviewVersion, memberIds, playId }) !==
+        null
     )
   return source.sourceVersion === reviewVersion
 }
@@ -120,12 +122,14 @@ export function assessTeamRecommendationPrerequisites(input: {
   roster: Pick<AccountRoster, 'agents'>
   reviewVersion: string
   basis?: 'account' | 'formed_reference'
+  playId?: string
 }): TeamRecommendationPrerequisiteAssessment {
   if (input.memberIds.length !== 3 || new Set(input.memberIds).size !== 3)
     return { status: 'condition-unknown', reasons: ['尚无完整且唯一的三人队伍。'], sources: [] }
   const bySourceId = new Map<string, TeamRecommendationPrerequisite[]>()
   for (const source of input.sourceRefs) {
-    if (!isCurrentRecommendationSource(source, input.reviewVersion, input.memberIds)) continue
+    if (!isCurrentRecommendationSource(source, input.reviewVersion, input.memberIds, input.playId))
+      continue
     bySourceId.set(source.id, [
       ...(bySourceId.get(source.id) ?? []),
       ...(source.recommendationPrerequisites ?? []),
@@ -189,7 +193,10 @@ export function createTeamRecommendationPrerequisiteResolver(input: {
     ),
   )
   const cached = new Map<string, TeamRecommendationPrerequisiteAssessment>()
-  return (memberIds: readonly string[]): TeamRecommendationPrerequisiteAssessment => {
+  return (
+    memberIds: readonly string[],
+    playId?: string,
+  ): TeamRecommendationPrerequisiteAssessment => {
     const teamKey = key(memberIds)
     const sourceRefs = gatedSources.get(teamKey)
     if (!sourceRefs)
@@ -198,10 +205,16 @@ export function createTeamRecommendationPrerequisiteResolver(input: {
         reasons: ['该组合未新增结构化推荐前提，沿用既有默认资格。'],
         sources: [],
       }
-    let assessment = cached.get(teamKey)
+    const cacheKey = playId === undefined ? teamKey : JSON.stringify([teamKey, playId])
+    let assessment = cached.get(cacheKey)
     if (!assessment) {
-      assessment = assessTeamRecommendationPrerequisites({ ...input, memberIds, sourceRefs })
-      cached.set(teamKey, assessment)
+      assessment = assessTeamRecommendationPrerequisites({
+        ...input,
+        memberIds,
+        sourceRefs,
+        playId,
+      })
+      cached.set(cacheKey, assessment)
     }
     return assessment
   }

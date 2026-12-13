@@ -1,28 +1,15 @@
 @keyframes soda-overlay-panel-enter {
   from {
-    opacity: 0;
-    transform: translate3d(10px, 0, 0);
+    translate: 10px 0;
   }
   to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    translate: 0 0;
   }
 }
 
-@keyframes soda-overlay-backdrop-enter {
+@keyframes soda-surface-fade-in {
   from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Use opacity for floating content: its position is owned by the anchor/dialog,
-   and moving that box would change pointer and scrolling geometry. */
-@keyframes soda-local-content-enter {
-  from {
-    opacity: 0;
+    opacity: 0.68;
   }
   to {
     opacity: 1;
@@ -36,23 +23,6 @@
   to {
     stroke-dashoffset: 0;
   }
-}
-
-@keyframes soda-explanation-body-enter {
-  from {
-    opacity: 0.78;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Only the explanation's reading surface moves; its measured top-layer anchor
-   and scroll box stay fixed. The native open/close and focus owners are intact. */
-:root .explanation-popover:popover-open .explanation-popover__body {
-  animation: soda-explanation-body-enter var(--soda-motion-route) var(--soda-ease-out);
 }
 
 :root .f5v-shell .sea-status-banner--success > svg > path:last-child {
@@ -122,11 +92,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root .f5v-shell .scanner-account-picker__options,
-  :root .f5v-select-menu-popover,
-  :root .f5v-shell dialog.soda-asset-dialog[open],
+  :root .f5v-select-menu-popover {
+    animation: soda-option-surface-in var(--soda-motion-fast) var(--soda-ease-out);
+  }
+
+  @keyframes soda-option-surface-in {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   :root .f5v-shell [role='tabpanel']:not([hidden]),
   :root .f5v-shell :is(.warehouse-calculation-status, .app-loading-status) {
-    animation: soda-local-content-enter var(--soda-motion-overlay) var(--soda-ease-out);
+    animation: soda-surface-fade-in var(--soda-motion-overlay) var(--soda-ease-out);
   }
 
   :root .f5v-shell dialog {
@@ -134,8 +115,13 @@
     transform: translate3d(0, 8px, 0) scale(0.985);
     transition-property: opacity, transform, display, overlay;
     transition-duration: var(--soda-motion-overlay);
-    transition-timing-function: var(--soda-ease-out);
+    transition-timing-function: var(--soda-ease-out), var(--soda-ease-spring), linear, linear;
     transition-behavior: allow-discrete;
+  }
+
+  :root .f5v-shell dialog:not([open]) {
+    pointer-events: none;
+    transition-duration: var(--soda-motion-fast);
   }
 
   :root .f5v-shell dialog[open] {
@@ -165,27 +151,6 @@
   @starting-style {
     :root .f5v-shell dialog[open]::backdrop {
       background-color: rgba(15, 13, 26, 0);
-    }
-  }
-
-  :root .explanation-popover[popover] {
-    opacity: 0;
-    transform: translate3d(0, 5px, 0) scale(0.99);
-    transition-property: opacity, transform, display, overlay;
-    transition-duration: var(--soda-motion-fast);
-    transition-timing-function: var(--soda-ease-out);
-    transition-behavior: allow-discrete;
-  }
-
-  :root .explanation-popover[popover]:popover-open {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  @starting-style {
-    :root .explanation-popover[popover]:popover-open {
-      opacity: 0;
-      transform: translate3d(0, 5px, 0) scale(0.99);
     }
   }
 

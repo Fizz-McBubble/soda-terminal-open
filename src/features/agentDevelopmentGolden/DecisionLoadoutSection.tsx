@@ -7,7 +7,7 @@ import {
 } from '../../application/warehouseMatchFeedback'
 import { WarehouseMatchMessage } from '../../components/WarehouseMatchMessage'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
-import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
+import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
@@ -115,12 +115,13 @@ function DecisionLoadoutSectionContent({
   )
   const activeSetCombo = summarizeActiveDiscSets(subject.discs)
 
-  useStateTransitionMotion({
+  useChangedValueHighlight({
     scope: discResultsRef,
-    stateKey: `${subject.agentId}:${subject.discs.map((disc) => disc.id).join('|')}`,
-    target: '.disc-card',
+    selectorAttribute: 'data-slot',
+    values: Object.fromEntries(
+      sixDiscSlots.map((slot) => [slot, discsBySlot.get(slot)?.id ?? null]),
+    ),
     enabled: warehouseActionState !== 'running',
-    transition: 'result',
   })
 
   const cancelWarehouseAnalysis = () => {

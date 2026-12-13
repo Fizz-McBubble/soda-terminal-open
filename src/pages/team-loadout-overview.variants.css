@@ -223,16 +223,16 @@
 }
 @container team-family-list (min-width: 580px) {
   .f5v-box-team-row-shell.has-variants {
-    --variant-width: 150px;
+    --variant-width: 168px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:nth-child(3)) {
-    --variant-width: 224px;
+    --variant-width: 251px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 300px;
+    --variant-width: 327px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
-    width: 71px;
+    width: 80px;
     grid-template-columns: 20px minmax(0, 1fr);
     gap: 3px;
     padding: 3px 2px;
@@ -256,21 +256,25 @@
     font-weight: 600;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice__text small {
+    white-space: nowrap;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
   }
 }
 @container team-family-list (min-width: 760px) {
   .f5v-box-team-row-shell.has-variants {
-    --variant-width: 170px;
+    --variant-width: 186px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:nth-child(3)) {
-    --variant-width: 253px;
+    --variant-width: 277px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 330px;
+    --variant-width: 354px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
-    width: 81px;
+    width: 89px;
   }
 }

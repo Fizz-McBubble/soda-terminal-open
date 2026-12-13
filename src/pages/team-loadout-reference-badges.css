@@ -247,8 +247,9 @@
   user-select: none;
 }
 
-.f5v-shell .team-execution__reference-rules-disclosure > summary:hover {
-  text-decoration: underline;
+.f5v-shell .team-execution__reference-rules-disclosure > summary {
+  width: fit-content;
+  padding: 3px 8px;
 }
 
 .f5v-shell .team-execution__reference-rules-disclosure p {

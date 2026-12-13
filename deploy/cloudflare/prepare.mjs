@@ -278,6 +278,10 @@ export async function prepare({
   usageStatistics = false,
   scanFeedback = false,
   scanFeedbackNamespaceId,
+  radioNamespaceId,
+  sponsorClaims = false,
+  sponsorDatabaseId,
+  sponsorDatabaseName,
   customDomain,
   buildReceipt,
 }) {
@@ -288,6 +292,21 @@ export async function prepare({
   if (typeof usageStatistics !== 'boolean') throw new Error('usage_statistics_flag_invalid')
   if (usageStatistics && origin !== 'https://sodaterminal.com')
     throw new Error('usage_statistics_requires_production_origin')
+  // Never infer production issuance from the existence of the public preview.
+  if (typeof sponsorClaims !== 'boolean') throw new Error('sponsor_claims_flag_invalid')
+  if (sponsorClaims) {
+    if (origin !== 'https://sodaterminal.com')
+      throw new Error('sponsor_claims_requires_production_origin')
+    if (
+      typeof sponsorDatabaseId !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(sponsorDatabaseId)
+    )
+      throw new Error('sponsor_database_id_invalid')
+    if (typeof sponsorDatabaseName !== 'string' || !/^[A-Za-z0-9_-]+$/u.test(sponsorDatabaseName))
+      throw new Error('sponsor_database_name_invalid')
+  } else if (sponsorDatabaseId !== undefined || sponsorDatabaseName !== undefined) {
+    throw new Error('sponsor_claims_flag_required')
+  }
   if (typeof scanFeedback !== 'boolean') throw new Error('scan_feedback_flag_invalid')
   if (scanFeedback) {
     if (
@@ -328,6 +347,16 @@ export async function prepare({
   if (customDomain) config.routes = [{ pattern: customDomain, custom_domain: true }]
   if (accountId) config.account_id = accountId
   config.vars = { SODA_RELEASE_ID: report.releaseId }
+  if (sponsorClaims) {
+    config.vars.SODA_SPONSOR_CLAIMS = 'enabled'
+    config.d1_databases = [
+      {
+        binding: 'SODA_SPONSOR_DB',
+        database_name: sponsorDatabaseName,
+        database_id: sponsorDatabaseId,
+      },
+    ]
+  }
   if (usageStatistics) {
     config.vars.SODA_USAGE_STATISTICS = 'enabled'
     config.vars.SODA_PUBLIC_ORIGIN = origin
@@ -340,6 +369,18 @@ export async function prepare({
         binding: scanFeedbackContract.storageBinding,
         id: scanFeedbackNamespaceId,
       },
+    ]
+  }
+  if (radioNamespaceId !== undefined) {
+    if (
+      typeof radioNamespaceId !== 'string' ||
+      !/^[a-f0-9]{32}$/u.test(radioNamespaceId) ||
+      scanFeedbackNamespaceId === radioNamespaceId
+    )
+      throw new Error('invalid_radio_namespace')
+    config.kv_namespaces = [
+      ...(config.kv_namespaces ?? []),
+      { binding: 'SODA_RADIO', id: radioNamespaceId },
     ]
   }
   config.observability = {
@@ -394,10 +435,15 @@ export async function prepare({
         sha256: assetQuickReadInstallerRelease.sha256,
       },
     }
-    // Preserve module-relative imports and copy only the edge's reviewed policy and scanner contract dependencies.
+    // Keep the reviewed Worker modules and their contract files at their import paths.
     for (const path of [
       'deploy/cloudflare/worker-entry.mjs',
       'deploy/cloudflare/edge.mjs',
+      'deploy/cloudflare/radio.mjs',
+      'src/assets/terminal-radio.json',
+      'deploy/cloudflare/sponsor-claims.mjs',
+      'deploy/cloudflare/sponsor-products.mjs',
+      'deploy/cloudflare/sponsor-claims.sql',
       'deploy/cloudflare/scan-feedback.mjs',
       'deploy/cloudflare/scanner-installer.mjs',
       'deploy/cloudflare/installer-chunk-cache.mjs',
@@ -459,6 +505,29 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         i += 1
         continue
       }
+      if (args[i] === '--radio-namespace-id') {
+        if (options.radioNamespaceId !== undefined || !args[i + 1])
+          throw new Error('invalid_radio_namespace')
+        options.radioNamespaceId = args[i + 1]
+        i += 2
+        continue
+      }
+      if (args[i] === '--sponsor-claims') {
+        if (options.sponsorClaims) throw new Error('duplicate_sponsor_claims_flag')
+        options.sponsorClaims = true
+        i += 1
+        continue
+      }
+      if (args[i] === '--sponsor-database-id' || args[i] === '--sponsor-database-name') {
+        const key =
+          args[i] === '--sponsor-database-id' ? 'sponsorDatabaseId' : 'sponsorDatabaseName'
+        if (options[key]) throw new Error('duplicate_sponsor_database_flag')
+        if (!args[i + 1] || args[i + 1].startsWith('--'))
+          throw new Error('sponsor_database_value_missing')
+        options[key] = args[i + 1]
+        i += 2
+        continue
+      }
       if (args[i] === '--scan-feedback') {
         if (options.scanFeedback) throw new Error('duplicate_scan_feedback_flag')
         options.scanFeedback = true
@@ -489,7 +558,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         args[i + 1].startsWith('--')
       )
         throw new Error(
-          'usage: --dist <browser-dist> --out <new-directory> [--account-id <id>] [--name <name>] [--origin <https-origin>] [--usage-statistics] [--custom-domain sodaterminal.com] [--scan-feedback] [--scan-feedback-namespace-id <32-hex-id>]',
+          'usage: --dist <browser-dist> --out <new-directory> [--account-id <id>] [--name <name>] [--origin <https-origin>] [--usage-statistics] [--custom-domain sodaterminal.com] [--scan-feedback] [--scan-feedback-namespace-id <32-hex-id>] [--radio-namespace-id <32-hex-id>] [--sponsor-claims --sponsor-database-id <uuid> --sponsor-database-name <name>]',
         )
       const key =
         args[i] === '--account-id'

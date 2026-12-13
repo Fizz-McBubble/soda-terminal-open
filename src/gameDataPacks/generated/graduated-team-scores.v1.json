@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-be1144cd",
+  "catalogHash": "fnv1a-5ee55932",
   "standardIdentity": "185c1888c9664195ce65ad909b40b0c63045b1e28111d6b49c56161dd8cb1d7a",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -14865,10 +14865,10 @@
     {
       "playId": "sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88",
       "members": "agent-claret|agent-lycaon|agent-rina",
-      "band": "A+",
-      "score": 81,
-      "group": 18801312,
-      "evidence": "13457f3d3c9bca48acb4f4e2317b3f1b07d29c722417024014343947fe43808c",
+      "band": "A",
+      "score": 78,
+      "group": 21761713,
+      "evidence": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
       "ratingBasis": "standardized_theory"
     },
     {
@@ -29224,6 +29224,17 @@
         "fixedActionSha256": "525e6da4840af71476e7bebcfc95dccc933b8147da084c5c4562f8c70b1dc5c4",
         "settlementSha256": "8cdb5bfe1f17d5444aea1f57bd14162f9afa898a969ca891ac1c3b33af8468bd",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88",
+        "evidence": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
+        "checkedInputSha256": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
+        "physicalBuildSha256": "b2f31a9ff58c0ccce884042c27630be4be929c0bb56f8705abefcd28ba695ef8",
+        "fixedActionSha256": "2a5447e0a1235c79f29680658b562a75849c57ab05bbed208c51d63ba76658e1",
+        "settlementSha256": "88877990584656ec76c51ae2bcaa7b062ade2ecbc4b99107d1ac6a63b1037fee",
+        "operationSelectionSha256": "5131c736c1a1e4af0a96bbb8b9ffd7c3ec7a789a4c28336cd7a361130ff1112b",
+        "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -30618,6 +30629,12 @@
         "archivedEvidence": "5c1163bd8017922d5441073ba5abb2e7929ae5746c6767b43f40bd3feb865b13",
         "replacementEvidence": "c039a320d5034abb0942e6290a282e9546a0733320b3bb4eb26cb76f63cacb12",
         "physicalBinding": "0eb9c70c5ec64371f85c6811"
+      },
+      {
+        "playId": "sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88",
+        "archivedEvidence": "13457f3d3c9bca48acb4f4e2317b3f1b07d29c722417024014343947fe43808c",
+        "replacementEvidence": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
+        "physicalBinding": "89e8822ca5ccbb760b600dcb"
       }
     ],
     "supersededArchivePhysicalBindings": [
@@ -30841,7 +30858,8 @@
       "d43b93821e88e58aa23bd3bb",
       "de99a5ef89051c552504bcd3",
       "30de58a2a652dcdc8c4e35f1",
-      "0eb9c70c5ec64371f85c6811"
+      "0eb9c70c5ec64371f85c6811",
+      "89e8822ca5ccbb760b600dcb"
     ],
     "withdrawnNumericOperations": [
       {
@@ -30851,7 +30869,7 @@
         "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
       }
     ],
-    "incrementalPhysicalInputs": 388,
+    "incrementalPhysicalInputs": 389,
     "sourceReuse": {
       "contract": "soda-retained-rating-source-review/v1",
       "receiptSha256": "5d5f6d6570f4ca338952e1c1543860c356e8b214f2e9e6cfd1837e165243c621",
@@ -30863,6 +30881,6 @@
       "teams": 1360
     }
   },
-  "algorithmSourceHash": "5eb1fd70a76231715f2db541e72f537394da8a47978899298862e2db1397668f",
-  "ratingSourceHash": "81d41cd60bb5d775790345c7fcf7f97adc97651ca7edc690299774256431f428"
+  "algorithmSourceHash": "89b09228e24a06ce592efc88cf111580f1daf2e3059837d4a3389abb09193693",
+  "ratingSourceHash": "270592254e9acd92c7637ada506865cfd29ea78893f064e2b87c0b5bdc2623b0"
 }

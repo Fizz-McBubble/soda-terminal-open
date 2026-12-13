@@ -310,7 +310,7 @@ it('restores only the matching last quick-read receipt without sending on help m
   )
   expect(screen.queryByRole('button', { name: '已发送', hidden: true })).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: '上次资产快读诊断' })).toHaveTextContent(
-    '上次记录：资产快读结果未通过读取检查。',
+    '上次记录：未能取得这次读取结果。',
   )
   expect(fetcher).not.toHaveBeenCalled()
   next.unmount()

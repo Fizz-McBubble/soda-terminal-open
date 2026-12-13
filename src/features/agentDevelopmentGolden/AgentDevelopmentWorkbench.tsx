@@ -98,7 +98,7 @@ export function Workbench({
     stateKey: selectedBuild?.id ?? 'general',
     target: '.loadout-main-stat-priority, .disc-guide__groups, .loadout-team-options',
     enabled: activeId !== undefined && buildDirections.length > 0,
-    transition: 'route',
+    transition: 'result',
   })
   const [openingTeam, setOpeningTeam] = useState<string | null>(null)
   const [teamFeedback, setTeamFeedback] = useState<{ label: string; message: string } | null>(null)

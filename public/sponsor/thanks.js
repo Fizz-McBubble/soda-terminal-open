@@ -13,5 +13,7 @@ document.title = english ? 'Acknowledgements · Soda Terminal' : '致谢 · Soda
 document.addEventListener('DOMContentLoaded', () => {
   const current = document.querySelector(english ? '[hreflang="en"]' : '[hreflang="zh-CN"]')
   current?.setAttribute('aria-current', 'page')
-  document.querySelector('[data-home]').href = english ? '/?lang=en' : '/?lang=zh-CN'
+  for (const home of document.querySelectorAll('[data-home]')) {
+    home.href = english ? '/?lang=en' : '/?lang=zh-CN'
+  }
 })

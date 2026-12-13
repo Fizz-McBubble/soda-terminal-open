@@ -481,16 +481,15 @@ test('local release gate overrides a public flag inherited from an interactive s
 
 test('an assigned build mode reaches the child process instead of the parent value', () => {
   const printFlag = ['-e', 'process.stdout.write(String(process.env.VITE_SODA_PUBLIC_BUILD))']
-  const localChild = spawnSync(process.execPath, printFlag, {
-    encoding: 'utf8',
-    env: stepEnvironment({}),
-  })
-  assert.equal(localChild.stdout, 'false')
-  const publicChild = spawnSync(process.execPath, printFlag, {
-    encoding: 'utf8',
-    env: stepEnvironment({ publicEntryBuild: true }),
-  })
-  assert.equal(publicChild.stdout, 'true')
+  for (const options of [{}, { publicEntryBuild: true }]) {
+    const child = spawnSync(process.execPath, printFlag, {
+      encoding: 'utf8',
+      env: stepEnvironment(options),
+    })
+    assert.ifError(child.error)
+    assert.equal(child.status, 0, 'Build flag probe exited with ' + (child.signal ?? child.status))
+    assert.equal(child.stdout, String(options.publicEntryBuild ?? false))
+  }
 })
 
 test('public release gate still refuses a parent without the public entry flag', () => {

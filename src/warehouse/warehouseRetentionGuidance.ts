@@ -112,7 +112,7 @@ function semanticText(value: string) {
 }
 
 function semanticCondition(value: string) {
-  const normalized = semanticText(value)
+  const normalized = semanticText(retentionPlayerText(value))
   const purposes: Record<string, string> = {
     '来源构筑用途：recommended': '推荐构筑',
     '来源构筑用途：transition': '过渡构筑',
@@ -124,7 +124,7 @@ function semanticCondition(value: string) {
 
 function compactCondition(value: string) {
   return (
-    retentionPlayerText(semanticCondition(value))
+    semanticCondition(value)
       .replace(/(?:[\w-]+\/)*[\w.-]+\.(?:png|jpe?g|webp)\s*[:：]?\s*/giu, '')
       .split(/[；;。]/u)
       .map((part) => part.trim())
@@ -243,6 +243,7 @@ export function retentionProfileSemantics(
     unknown: null,
   } as const
   const validMainStats = Object.entries(profile.mainStatsBySlot).flatMap(([slot, rows]) => {
+    if (profile.restrictedSlots && !profile.restrictedSlots.includes(Number(slot))) return []
     const labels = Object.entries(rows)
       .filter(([, fit]) => fit === 'valid')
       .map(([stat]) => statLabel(stat))
@@ -255,7 +256,9 @@ export function retentionProfileSemantics(
     ...(branchSetPlan?.pattern === '4+2' || branchSetPlan?.pattern === '4+unconfirmed'
       ? [
           `四件套：${planSetNames(branchSetPlan.primarySets)}`,
-          `二件套：${planSetNames(branchSetPlan.secondarySets)}`,
+          ...(branchSetPlan.secondarySets.some((set) => set.name)
+            ? [`二件套：${planSetNames(branchSetPlan.secondarySets)}`]
+            : []),
         ]
       : []),
     ...(branchSetPlan?.pattern === '2+2+2'

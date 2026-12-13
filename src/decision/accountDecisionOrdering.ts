@@ -114,6 +114,22 @@ export function projectCurrent31TeamStrengthOrder(
   return rankByCandidateId
 }
 
+// Only the shipped source pairs are invariant. Account filters, candidate buckets
+// and partial-order edges must still be evaluated for every comparison.
+let reviewedPairs: readonly (readonly [string, string])[] | undefined
+function currentReviewedPairs() {
+  reviewedPairs ??= resolveReviewedCurrentTeamPreferences(
+    currentReviewedTeamSourceDirections(),
+  ).map(
+    (fact) =>
+      [
+        [...fact.preferredMemberIds].sort().join('|'),
+        [...fact.alternativeMemberIds].sort().join('|'),
+      ] as const,
+  )
+  return reviewedPairs
+}
+
 /** Stable source ordering applies only inside caller-declared comparable
  * buckets. Items in other buckets retain their original slots. */
 export function resolveComparableTeamCandidates<T>(
@@ -128,7 +144,6 @@ export function resolveComparableTeamCandidates<T>(
     activeRelationCount: 0,
   }
   const positions = new Map<string, number[]>()
-  let genericPreferences: ReturnType<typeof resolveReviewedCurrentTeamPreferences> | undefined
   items.forEach((item, i) => {
     const key = bucket(item)
     const indices = positions.get(key) ?? []
@@ -139,18 +154,12 @@ export function resolveComparableTeamCandidates<T>(
     if (indices.length < 2) continue
     // Singleton families and independent system-rank buckets cannot consume a
     // source relation. Resolve the current source graph only when it is used.
-    genericPreferences ??= resolveReviewedCurrentTeamPreferences(
-      currentReviewedTeamSourceDirections(),
-    )
     const group = indices.map((i) => items[i]!)
     const keyOf = (item: T) =>
       current31ProductionPartialOrderVariantKey({ memberIds: members(item), bangbooId: null }) ?? ''
     const relations: Array<readonly [string, string]> = [
       ...boxGuidePreferenceFacts.preferredPairs,
-      ...genericPreferences.map((fact) => [
-        [...fact.preferredMemberIds].sort().join('|'),
-        [...fact.alternativeMemberIds].sort().join('|'),
-      ] as const),
+      ...currentReviewedPairs(),
     ]
     // Retain the already-adjudicated Gold relations without turning their
     // predecessor counts into global scores. Both source families are checked
@@ -218,4 +227,13 @@ export function exactMemberIds(candidate: RankedFormation): readonly [string, st
   if (candidate.memberIds.length !== 3 || new Set(candidate.memberIds).size !== 3)
     throw new Error(`账户候选不是合法三人编队：${candidate.candidateId}。`)
   return [candidate.memberIds[0]!, candidate.memberIds[1]!, candidate.memberIds[2]!]
+}
+
+export function selectStaleAdmissionDefaults(
+  ordered: readonly { candidateId: string; sourceRated: boolean }[],
+) {
+  const sourced = ordered.filter((candidate) => candidate.sourceRated)
+  return new Set(
+    (sourced.length ? sourced : ordered.slice(0, 1)).map((candidate) => candidate.candidateId),
+  )
 }

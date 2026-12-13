@@ -619,13 +619,33 @@
       "defense": 700,
       "currentDamage": 81530250.92244622,
       "candidateDamage": 83393258.971896,
-      "teamDeltaDamage": 1863008.04944975
+      "teamDeltaDamage": 1863008.04944975,
+      "teamDamageByVortexTiming": {
+        "floor": {
+          "baseline": 90481015.12601647,
+          "candidate": 92344023.17546584
+        },
+        "continuous": {
+          "baseline": 90482603.74798152,
+          "candidate": 92345611.7974309
+        }
+      }
     },
     {
       "defense": 1000,
       "currentDamage": 69428104.30114552,
       "candidateDamage": 71014572.09325528,
-      "teamDeltaDamage": 1586467.792109555
+      "teamDeltaDamage": 1586467.792109555,
+      "teamDamageByVortexTiming": {
+        "floor": {
+          "baseline": 77016560.87848625,
+          "candidate": 78603028.67059614
+        },
+        "continuous": {
+          "baseline": 77017913.68937837,
+          "candidate": 78604381.48148826
+        }
+      }
     }
   ]
 }

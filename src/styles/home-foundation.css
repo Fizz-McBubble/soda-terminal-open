@@ -1,7 +1,5 @@
 :root {
-  font-family:
-    'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC',
-    sans-serif;
+  font-family: var(--soda-font-ui, system-ui, sans-serif);
   color: #132235;
   background: #dceaf3;
   font-synthesis: none;

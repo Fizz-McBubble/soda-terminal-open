@@ -1,4 +1,5 @@
-import type { WarehouseActionItem } from '../application/warehouseActionProjection'
+import { cleanupGroupLabel } from './warehouseCleanupReview'
+import type { WarehouseReviewItem } from './warehouseCleanupReview'
 import type { WarehouseActionNextStep as WarehouseActionNextStepContract } from '../application/warehouseActionContract'
 import { EffectDescription } from '../components/EffectDescription'
 import { useI18n } from '../i18n'
@@ -16,12 +17,18 @@ export function WarehouseActionNextStep({
   discLevel,
   onReanalyze,
 }: {
-  item: WarehouseActionItem
+  item: WarehouseReviewItem
   decisionLabel: string
   discLevel: number
   onReanalyze?: () => void
 }) {
   const { t } = useI18n()
+  const group = item.cleanupGroup
+  const hits = item.cleanupPairHits ?? 0
+  const pairHint =
+    item.cleanupPair === 'crit'
+      ? t(hits > 0 ? 'warehouse.review.critHits' : 'warehouse.review.crit', { count: hits })
+      : t(hits > 0 ? 'warehouse.review.anomalyHits' : 'warehouse.review.anomaly', { count: hits })
   const stale = item.recommendationState === 'stale'
   const protectedFavorite = hasFavoriteOnlyProtection(item)
   const needsRecheck = !protectedFavorite && needsWarehouseDecisionRecheck(item)
@@ -96,6 +103,32 @@ export function WarehouseActionNextStep({
                   : decisionLabel}
             </strong>
           </div>
+          {!stale && group && item.action === 'cleanup' && (
+            <p className="warehouse-cleanup-review">
+              <strong>{t(cleanupGroupLabel[group])}</strong>{' '}
+              {t(
+                group === 'first'
+                  ? 'warehouse.review.firstWhy'
+                  : group === 'growth'
+                    ? 'warehouse.review.growthWhy'
+                    : group === 'similar'
+                      ? 'warehouse.review.similarWhy'
+                      : group === 'flex'
+                        ? 'warehouse.review.flexWhy'
+                        : 'warehouse.review.lastWhy',
+              )}
+              {item.cleanupPair && <> {pairHint}</>}
+              {item.unrevealedFourth && group !== 'similar' && <> {t('warehouse.review.fourth')}</>}
+              {item.cleanupFamily && (item.disc.slot >= 4 || item.cleanupFamily.total > 1) && (
+                <span className="warehouse-cleanup-family">
+                  {t('warehouse.review.family', {
+                    total: item.cleanupFamily.total,
+                    remaining: item.cleanupFamily.remaining,
+                  })}
+                </span>
+              )}
+            </p>
+          )}
           {reason ? (
             <p>
               {stale ? t('warehouse.guidance.stalePrefix') : ''}

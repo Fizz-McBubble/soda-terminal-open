@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState } from 'react'
-import { HomeLoading } from '../components/HomeHeroScene'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AppLoadingState } from '../components/AppEntryState'
+import { homeHeroImage } from '../assets/homeHeroImage'
 import {
   getVisualAssetInstallErrorMessage,
   officialCatalogAssets,
@@ -19,6 +20,7 @@ import { database } from '../db/databaseCore'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { useI18n } from '../i18n'
 import {
+  deriveDashboardDevelopmentGap,
   deriveDashboardHeadline,
   deriveDashboardJourney,
   deriveDashboardNextAction,
@@ -40,6 +42,31 @@ export function DashboardPage() {
     : accountInput === undefined && decisionWorld.status !== 'error'
       ? undefined
       : { account: null, roster: null, discs: [], drafts: [] }
+  const [investmentRules, setInvestmentRules] =
+    useState<typeof import('./dashboardInvestmentCheck')>()
+  const { ownedAgents, developmentGap } = useMemo(() => {
+    const warehouse = accountInput?.warehouse
+    const ownedAgents = warehouse?.roster?.agents.filter((agent) => agent.owned) ?? []
+    const developmentGap = warehouse
+      ? deriveDashboardDevelopmentGap(warehouse, ownedAgents, investmentRules?.hasInvestmentGap)
+      : false
+    return { ownedAgents, developmentGap }
+  }, [accountInput?.warehouse, investmentRules])
+  useEffect(() => {
+    if (developmentGap !== undefined) return
+    let active = true
+    void import('./dashboardInvestmentCheck').then(
+      (rules) => {
+        if (active) setInvestmentRules(rules)
+      },
+      () => {
+        /* Keep the direct link to Agent Builds without claiming readiness. */
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [developmentGap])
   const [pendingStagingRetry, setPendingStagingRetry] = useState(0)
   const pendingStagingRead = useLiveQuery(async (): Promise<PendingStagingRead> => {
     const accountId = accountInput?.warehouse.accountId
@@ -140,7 +167,9 @@ export function DashboardPage() {
   }, [assetCacheStatus.kind])
 
   if (home === undefined)
-    return <HomeLoading title={t('home.loading.title')} description={t('home.loading.desc')} />
+    return (
+      <AppLoadingState heading={t('home.loading.title')} title={t('home.loading.desc')} compact />
+    )
 
   if (decisionWorld.status === 'error' && !home.account)
     return (
@@ -177,7 +206,6 @@ export function DashboardPage() {
       </section>
     )
 
-  const ownedAgents = home.roster?.agents.filter((agent) => agent.owned) ?? []
   const savedTeamPlans = home.drafts.filter(
     (draft) => draft.kind === 'team' && draft.state === 'saved',
   )
@@ -194,6 +222,7 @@ export function DashboardPage() {
 
   const journey = deriveDashboardJourney({
     home,
+    developmentGap,
     ownedAgents,
     savedTeamPlans,
     nextActionPath: nextAction.path,

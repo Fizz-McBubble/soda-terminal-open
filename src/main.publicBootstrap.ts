@@ -1,14 +1,19 @@
 import { createElement, StrictMode, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
+import { preloadHomeHeroImage } from './assets/homeHeroImage'
+import { getAppLocale, syncDocumentLocale } from './i18n/locale'
 import { schedulePublicOfflineShell } from './offline/schedulePublicOfflineShell'
 import { applyRouteStyleScope, waitForRouteStyleScope } from './styles/routeStyles'
 import { showStartupRecovery } from './startupRecovery'
-import { preloadHomeHeroImage } from './assets/homeHeroImage'
+
+type AfterMount = () => void | Promise<void>
 
 export type BootstrapPublicAppOptions = {
+  preloadHero?: boolean
   timeoutMs?: number
   onRecovery?: (stage: 'application' | 'styles', retry: () => void) => void
   mountApp?: (App: ComponentType) => void
+  afterMount?: AfterMount
 }
 
 let activeBootstrapAttempt = 0
@@ -17,76 +22,80 @@ export function resetBootstrapStateForTesting() {
   activeBootstrapAttempt = 0
 }
 
-export function mountPublicApp(
-  App: ComponentType,
-  options: { afterMount?: () => void | Promise<void> } = {},
-) {
+function prepareStyles() {
   const scope = applyRouteStyleScope(window.location.pathname)
-  void waitForRouteStyleScope(scope).then(
-    async () => {
-      createRoot(document.getElementById('root')!).render(
-        createElement(StrictMode, null, createElement(App)),
-      )
-      await (options.afterMount ?? schedulePublicOfflineShell)()
-    },
-    () => showStartupRecovery('styles'),
+  // Observe failure immediately, even if the route chunk is still downloading.
+  return waitForRouteStyleScope(scope).then(
+    () => true,
+    () => false,
   )
 }
 
-/**
- * Boots the public application with a bounded startup deadline, in-place retry,
- * and suppression of late module resolution to prevent mounting over recovery cards.
- */
+export function mountPublicApp(
+  App: ComponentType,
+  options: {
+    afterMount?: AfterMount
+    stylesReady?: Promise<boolean>
+    isCurrent?: () => boolean
+  } = {},
+) {
+  void (options.stylesReady ?? prepareStyles()).then(async (ready) => {
+    if (options.isCurrent && !options.isCurrent()) return
+    if (!ready) return showStartupRecovery('styles')
+    createRoot(document.getElementById('root')!).render(
+      createElement(StrictMode, null, createElement(App)),
+    )
+    await (options.afterMount ?? schedulePublicOfflineShell)()
+  })
+}
+
+/** Load the route and its stylesheet together. Never mount a superseded attempt. */
 export function bootstrapPublicApp(
   loader: () => Promise<{ default: ComponentType }>,
   options: BootstrapPublicAppOptions = {},
 ): () => void {
+  document.querySelector('.soda-startup-hint')?.removeAttribute('data-await-entry')
   const timeoutMs = options.timeoutMs ?? 15_000
   const onRecovery = options.onRecovery ?? showStartupRecovery
-  const mount = options.mountApp ?? mountPublicApp
-
-  activeBootstrapAttempt += 1
-  const attempt = activeBootstrapAttempt
+  const attempt = ++activeBootstrapAttempt
+  syncDocumentLocale(getAppLocale())
+  if (options.preloadHero !== false) preloadHomeHeroImage()
+  // Standalone entries (installer feedback) have their own styles and no app shell.
+  const stylesReady = options.mountApp ? undefined : prepareStyles()
   let settled = false
-
+  let cancelled = false
+  const isCurrent = () => !cancelled && activeBootstrapAttempt === attempt
   const retry = () => {
-    if (activeBootstrapAttempt !== attempt) return
-    bootstrapPublicApp(loader, options)
+    if (isCurrent()) bootstrapPublicApp(loader, options)
   }
-
   const timer = setTimeout(() => {
-    if (settled || activeBootstrapAttempt !== attempt) return
+    if (settled || !isCurrent()) return
     settled = true
     onRecovery('application', retry)
   }, timeoutMs)
 
-  preloadHomeHeroImage()
   loader().then(
     ({ default: App }) => {
-      if (settled || activeBootstrapAttempt !== attempt) {
-        // Late resolve: suppress mounting after deadline or supersession
-        return
-      }
+      if (settled || !isCurrent()) return
       settled = true
       clearTimeout(timer)
-      mount(App)
+      if (options.mountApp) options.mountApp(App)
+      else mountPublicApp(App, { stylesReady, isCurrent, afterMount: options.afterMount })
     },
     (error: unknown) => {
-      if (settled || activeBootstrapAttempt !== attempt) {
-        // Late rejection: suppress
-        return
-      }
+      if (settled || !isCurrent()) return
       settled = true
       clearTimeout(timer)
       if (import.meta.env.DEV) console.error('Soda application module failed to load.', error)
-      onRecovery('application', retry)
+      // A rejected import may be cached, or its hash retired by a release. Only a
+      // user-initiated reload can fetch a fresh document and the matching chunk URLs.
+      if (options.onRecovery) options.onRecovery('application', retry)
+      else showStartupRecovery('application')
     },
   )
 
   return () => {
-    if (activeBootstrapAttempt === attempt) {
-      settled = true
-      clearTimeout(timer)
-    }
+    cancelled = true
+    clearTimeout(timer)
   }
 }

@@ -161,7 +161,8 @@
 .f5v-box-team-bangboo-list > li {
   position: relative;
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
+  --buddy-art: clamp(64px, 4.9vw, 80px);
+  grid-template-columns: var(--buddy-art) minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   min-width: 0;
   align-content: center;
@@ -264,6 +265,8 @@
 }
 
 .f5v-box-team-bangboo-purpose {
+  text-wrap: balance;
+  word-break: normal;
   color: var(--soda-text-2);
   font-size: 12px;
   line-height: 1.5;
@@ -275,8 +278,9 @@
   position: relative;
   grid-column: 1;
   grid-row: 1 / span 3;
-  width: 80px;
-  height: 80px;
+  align-self: center;
+  width: var(--buddy-art);
+  height: var(--buddy-art);
 }
 
 .f5v-box-team-bangboo-portrait > :is(img, .visual-asset-fallback) {
@@ -524,37 +528,6 @@
   color: #676077;
   background: #f5f4f9;
   border-color: rgba(95, 84, 136, 0.14);
-}
-
-.f5v-box-team-overview .f5v-box-team-primary {
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--soda-shadow-card);
-  transition:
-    transform var(--soda-motion-fast) var(--soda-ease-spring),
-    box-shadow var(--soda-motion-fast) var(--soda-ease-out),
-    background-color var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-box-team-overview .f5v-box-team-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.26) 48%,
-    transparent 76%
-  );
-  transform: translate3d(-125%, 0, 0);
-  pointer-events: none;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .f5v-box-team-overview .f5v-box-team-primary:not(:disabled):hover::after {
-    transition: transform 500ms var(--soda-ease-out);
-    transform: translate3d(125%, 0, 0);
-  }
 }
 
 .f5v-box-team-overview .f5v-box-team-preview__system {

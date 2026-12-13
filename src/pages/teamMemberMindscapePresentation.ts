@@ -1,3 +1,4 @@
+import { getAppLocale } from '../i18n/locale'
 import type {
   FormedTeamReference,
   TeamMemberCultivationFacts,
@@ -59,6 +60,21 @@ export function resolveMemberMindscapeDisplay(
   }
   if (referencePotential != null || (current?.owned === true && current.potential != null))
     accessibleLabel += `；潜能${actualPotential === 'unknown' ? '未记录' : actualPotential + '级'}${referencePotential == null ? '' : `，参考${referencePotential}级`}`
+  if (getAppLocale() === 'en') {
+    const recorded =
+      current?.owned === false
+        ? 'not owned'
+        : actual === null
+          ? 'Mindscape not recorded'
+          : 'M' + actual
+    accessibleLabel = name + ', ' + recorded
+    if (referenceMindscape !== undefined) accessibleLabel += ', target M' + referenceMindscape
+    if (referencePotential != null || (current?.owned === true && current.potential != null)) {
+      accessibleLabel +=
+        ', Potential ' + (actualPotential === 'unknown' ? 'not recorded' : actualPotential)
+      if (referencePotential != null) accessibleLabel += ', target ' + referencePotential
+    }
+  }
   return {
     agentId,
     name,

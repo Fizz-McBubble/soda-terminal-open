@@ -20,6 +20,30 @@ const sourceReceiptKey = (
   source: { url: string; sourceVersion: string | null },
 ) => JSON.stringify([teamKey(memberIds), source.url, source.sourceVersion])
 const reviewedGuidanceAdoptionId = 'reviewed-source-guidance-3.2-to-3.3-r1' as const
+// Only the exact play reviewed in 3.4 may reuse its original prerequisite.
+const reviewedPlays34 = [
+  {
+    memberKey: 'agent-claret|agent-nicole|agent-trigger',
+    sourceId: 'prydwen-claret-3.2-trigger-nicole',
+    playId: 'sha256:84abc52fc48574104f4596b71b481fc20aa21a1ea2fa54d0461d65e0983e232f',
+    scopeReceipt: '24507147b19351f189862823a24079e3b09a8a8b4c44ecb9cf2d20d49d6ce8f1',
+  },
+  {
+    memberKey: 'agent-claret|agent-lycaon|agent-rina',
+    sourceId: 'prydwen-claret-3.2-lycaon-rina',
+    playId: 'sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88',
+    scopeReceipt: '7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17',
+  },
+] as const
+
+function reviewedPlayForTeam34(memberIds: readonly string[]) {
+  const key = teamKey(memberIds)
+  return reviewedPlays34.find((row) => row.memberKey === key)
+}
+
+export function reviewedRecommendationPlay34(memberIds: readonly string[]) {
+  return reviewedPlayForTeam34(memberIds)?.playId
+}
 
 // Index the small adopted review registry, never the candidate universe or the
 // rating consumer. Source identity includes all metadata and typed prerequisites.
@@ -90,6 +114,7 @@ export function resolveTeamRecommendationSourceContinuity(input: {
   memberIds: readonly string[]
   source: RecommendationSource
   reviewVersion: string
+  playId?: string
 }) {
   const { memberIds, source, reviewVersion } = input
   if (
@@ -122,9 +147,12 @@ export function resolveTeamRecommendationSourceContinuity(input: {
     )
   )
     return null
-  if (binding.receiptKind === 'local_team_review')
-    return resolveReviewedLocalTeamApplicability33({
-      targetVersion: reviewVersion,
+  if (binding.receiptKind === 'local_team_review') {
+    const reference = reviewVersion === '3.4' ? reviewedPlayForTeam34(memberIds) : undefined
+    const admitted34 =
+      reference && source.id === reference.sourceId && input.playId === reference.playId
+    const previous = resolveReviewedLocalTeamApplicability33({
+      targetVersion: admitted34 ? '3.3' : reviewVersion,
       sourceVersion: originalTeamReviews.gameVersion,
       reviewVersion: reviewedCurrentTeamGuidance32.gameVersion,
       sourceDeltaHash: reviewedVersionApplicability33.sourceDeltaHash,
@@ -134,6 +162,15 @@ export function resolveTeamRecommendationSourceContinuity(input: {
       scope: 'formed_generic_reference',
       currentFormulaBindings,
     })
+    return previous && admitted34
+      ? {
+          ...previous,
+          targetVersion: '3.4' as const,
+          playId: reference.playId,
+          qualificationReceipt: reference.scopeReceipt,
+        }
+      : previous
+  }
 
   // Older author pages can remain exact-current after a local review without
   // pretending their original sourceVersion changed. This branch grants only

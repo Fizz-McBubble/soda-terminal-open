@@ -1,9 +1,7 @@
 import { Database, RefreshCw, ScanLine, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { supportsPotentialImage } from '../assault/agentCapabilities'
 import { hasRecordedCurrentWEngine } from './dashboardCurrentWEngine'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
-import { inspectSkillInvestments } from '../decision/accountSkillInvestmentSummary'
 import { translate, type AppLocale, type MessageKey } from '../i18n'
 
 export type PendingStagingRead =
@@ -96,39 +94,35 @@ function localizeSharedAction(shared: NonNullable<DecisionWorld['nextAction']>, 
   }
 }
 
-function hasSixResolvedDiscSlots(agent: DashboardAgent, discs: DashboardHomeData['discs']) {
+function hasSixResolvedDiscSlots(agent: DashboardAgent, slotsById: ReadonlyMap<string, number>) {
   const ids = agent.equippedDiscIds
   if (!ids || ids.length !== 6 || new Set(ids).size !== 6) return false
-  const discById = new Map(discs.map((disc) => [disc.id, disc]))
   const slots = ids.flatMap((id) => {
-    const slot = discById.get(id)?.slot
+    const slot = slotsById.get(id)
     return slot !== undefined && Number.isInteger(slot) && slot >= 1 && slot <= 6 ? [slot] : []
   })
   return slots.length === 6 && new Set(slots).size === 6
 }
 
-function hasKnownApplicablePotential(agent: DashboardAgent) {
-  if (!supportsPotentialImage(agent.agentId)) return true
-  const value = agent.potentialImage
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 6
-}
-
 export function deriveDashboardDevelopmentGap(
   home: Pick<DashboardHomeData, 'roster' | 'discs'>,
   ownedAgents: readonly DashboardAgent[],
-) {
-  return ownedAgents.some((agent) => {
-    const skills = inspectSkillInvestments(agent)
-    return (
+  hasInvestmentGap?: (agent: DashboardAgent) => boolean,
+): boolean | undefined {
+  if (!ownedAgents.length) return false
+  let slotsById: Map<string, number> | undefined
+  for (const agent of ownedAgents) {
+    if (
       agent.level !== 60 ||
       agent.completeness !== 'complete' ||
-      !hasRecordedCurrentWEngine(agent, home.roster?.wEngines) ||
-      skills.knownGapCount > 0 ||
-      skills.unknownCount > 0 ||
-      !hasKnownApplicablePotential(agent) ||
-      !hasSixResolvedDiscSlots(agent, home.discs)
+      !hasRecordedCurrentWEngine(agent, home.roster?.wEngines)
     )
-  })
+      return true
+    slotsById ??= new Map(home.discs.map((disc) => [disc.id, disc.slot]))
+    if (!hasSixResolvedDiscSlots(agent, slotsById)) return true
+  }
+  // An unresolved investment check must not count as a completed journey step.
+  return hasInvestmentGap ? ownedAgents.some(hasInvestmentGap) : undefined
 }
 
 export function deriveDashboardNextAction({
@@ -257,6 +251,7 @@ export function deriveDashboardNextAction({
 
 export function deriveDashboardJourney({
   home,
+  developmentGap,
   ownedAgents,
   savedTeamPlans,
   nextActionPath,
@@ -266,13 +261,13 @@ export function deriveDashboardJourney({
   home: DashboardHomeData
   ownedAgents: DashboardAgent[]
   savedTeamPlans: DashboardDraft[]
+  developmentGap: boolean | undefined
   nextActionPath: string
   decisionWorldStatus: string
   locale?: AppLocale
 }): DashboardJourneyStep[] {
   const t = (key: MessageKey, params?: Record<string, string | number>) =>
     translate(key, params, locale)
-  const developmentGap = deriveDashboardDevelopmentGap(home, ownedAgents)
   const journeyCore = [
     {
       label: t('nav.scanner.label'),
@@ -297,13 +292,15 @@ export function deriveDashboardJourney({
     {
       label: t('nav.development.label'),
       description: ownedAgents.length
-        ? developmentGap
-          ? t('home.journey.development.hasGap')
-          : t('home.journey.development.ready')
+        ? developmentGap === undefined
+          ? t('home.journey.development.review')
+          : developmentGap
+            ? t('home.journey.development.hasGap')
+            : t('home.journey.development.ready')
         : t('home.journey.development.awaitingAgents'),
       path: '/development',
       icon: Sparkles,
-      ready: Boolean(ownedAgents.length && !developmentGap),
+      ready: ownedAgents.length > 0 && developmentGap === false,
     },
     {
       label: t('nav.team.label'),

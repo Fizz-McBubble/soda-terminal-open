@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Download, ExternalLink, Heart, Sparkles, X } from 'lucide-react'
+import { Heart, QrCode, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import {
   cnSponsorAmounts,
@@ -31,9 +31,25 @@ function useSponsor() {
   return state
 }
 
-function supporterPassUrlForAmount(amount: CnSponsorAmount, english = false): string {
-  const tier = amount === '100' ? 'obsidian' : amount === '20' || amount === '50' ? 'soda' : 'paper'
-  return `${cnSupporterPassUrl}?tier=${tier}${english ? '&lang=en' : ''}`
+export function FizzCardLink() {
+  const { locale } = useI18n()
+  if (locale !== 'zh-CN') return null
+  return (
+    <a
+      className="fizz-card-link"
+      href={cnSupporterPassUrl + '?tier=soda&lang=zh-CN'}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span className="fizz-card-link__art" aria-hidden="true">
+        <i />
+      </span>
+      <span>
+        <strong>绳匠气泡卡</strong>
+        <small>免费署名 · 下载</small>
+      </span>
+    </a>
+  )
 }
 
 const englishAmountLabels: Record<CnSponsorAmount, string> = {
@@ -132,7 +148,6 @@ export function SponsorProvider({
 
   const english = locale === 'en'
   const dialogTitle = english ? t('sponsor.dialog.titleCnFallback') : t('sponsor.dialog.title')
-  const passUrl = supporterPassUrlForAmount(amount, english)
 
   return (
     <SponsorContext.Provider
@@ -186,89 +201,59 @@ export function SponsorProvider({
         <QrImage channel={channel} amount={amount} />
         <p role="status">{amountHint(amount, channel, english)}</p>
         <small>{t('sponsor.dialog.note')}</small>
-        <div className="sponsor-dialog__keepsake">
-          <a
-            className="sponsor-dialog__pass-open"
-            href={passUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Sparkles size={13} aria-hidden="true" />
-            <span>{t('sponsor.dialog.passCta')}</span>
-          </a>
-          <a
-            className="sponsor-dialog__pass-download"
-            href={`${passUrl}#btn-save-sealed`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Download size={12} aria-hidden="true" />
-            <span>{t('sponsor.dialog.passDownload')}</span>
-          </a>
-        </div>
       </dialog>
     </SponsorContext.Provider>
+  )
+}
+
+function GlobalPaymentCards() {
+  const { t } = useI18n()
+  const { patreonUrl, openDialog } = useSponsor()
+
+  return (
+    <div
+      className="sponsor-support__cards"
+      role="group"
+      aria-label={t('sponsor.dialog.channelAria')}
+    >
+      {patreonUrl ? (
+        <a
+          className="sponsor-support__card sponsor-payment sponsor-payment--patreon"
+          href={patreonUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('sponsor.global.ctaPatreon')}
+        >
+          <span className="sponsor-payment__art" aria-hidden="true">
+            <Heart size={22} strokeWidth={2} />
+          </span>
+          <span>{t('sponsor.global.ctaPatreonShort')}</span>
+        </a>
+      ) : (
+        <span className="sponsor-payment__status" role="status">
+          {t('sponsor.global.comingSoonBadge')}
+        </span>
+      )}
+      <button
+        className="sponsor-support__card sponsor-payment"
+        type="button"
+        aria-label={t('sponsor.global.cnFallbackLink')}
+        onClick={(event) => openDialog('alipay', event.currentTarget)}
+      >
+        <span className="sponsor-payment__art" aria-hidden="true">
+          <QrCode size={23} strokeWidth={1.8} />
+        </span>
+        <span>{t('sponsor.global.cnFallbackShort')}</span>
+      </button>
+    </div>
   )
 }
 
 export function SponsorSupport() {
   const { locale, t } = useI18n()
   const { amount, patreonUrl, globalTiers, openDialog } = useSponsor()
-
-  if (locale === 'en') {
-    return (
-      <section
-        className="sponsor-support sponsor-support--home sponsor-support--global"
-        aria-label={t('sponsor.region.homeAria')}
-      >
-        <div className="sponsor-support__heading">
-          <strong>{t('sponsor.global.title')}</strong>
-          <div className="sponsor-support__byline">
-            <span>{t('sponsor.global.subtitle')}</span>
-            <a href="/sponsor/thanks.html?lang=en">{t('sponsor.home.thanks')}</a>
-          </div>
-        </div>
-        <div className="sponsor-global__body">
-          <ul className="sponsor-global__tiers" aria-label={t('sponsor.dialog.amountAria')}>
-            {globalTiers.map((tier) => (
-              <li key={tier.id}>
-                <span className="sponsor-global__price">{tier.price}</span>
-                <span>{tier.label}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="sponsor-global__actions">
-            {patreonUrl ? (
-              <a
-                className="sponsor-global__cta"
-                href={patreonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Heart size={14} aria-hidden="true" />
-                <span>{t('sponsor.global.ctaPatreon')}</span>
-                <ExternalLink size={13} aria-hidden="true" />
-              </a>
-            ) : (
-              <div className="sponsor-global__availability">
-                <span className="sponsor-global__status" role="status">
-                  {t('sponsor.global.comingSoonBadge')}
-                </span>
-                <p>{t('sponsor.global.comingSoonHint')}</p>
-              </div>
-            )}
-            <button
-              type="button"
-              className="sponsor-global__secondary"
-              onClick={(event) => openDialog('alipay', event.currentTarget)}
-            >
-              {t('sponsor.global.cnFallbackLink')}
-            </button>
-          </div>
-        </div>
-      </section>
-    )
-  }
+  const label = cnSponsorAmounts.find((option) => option.value === amount)?.label ?? ''
+  const english = locale === 'en'
 
   return (
     <section
@@ -276,62 +261,76 @@ export function SponsorSupport() {
       aria-label={t('sponsor.region.homeAria')}
     >
       <div className="sponsor-support__heading">
-        <strong>{t('sponsor.home.title')}</strong>
+        <strong>{t(english ? 'sponsor.global.title' : 'sponsor.home.title')}</strong>
         <div className="sponsor-support__byline">
-          <span>{t('sponsor.home.subtitle')}</span>
-          <a href="/sponsor/thanks.html?lang=zh-CN">{t('sponsor.home.thanks')}</a>
+          <span>{t(english ? 'sponsor.global.subtitle' : 'sponsor.home.subtitle')}</span>
+          <a href={`/sponsor/thanks.html?lang=${locale}`}>{t('sponsor.home.thanks')}</a>
         </div>
       </div>
       <div className="sponsor-support__body">
         <div className="sponsor-support__amounts">
-          <Amounts />
-          <p role="status">
-            {amount === 'free'
-              ? t('sponsor.home.freeHint')
-              : t('sponsor.home.fixedHint', {
-                  label: cnSponsorAmounts.find((option) => option.value === amount)?.label ?? '',
-                })}
-          </p>
-          <div className="sponsor-cross-links">
-            <a
-              className="sponsor-cross-link sponsor-cross-link--inline"
-              href={supporterPassUrlForAmount(amount)}
-              target="_blank"
-              rel="noopener noreferrer"
+          {english ? (
+            <ul
+              className="sponsor-amounts sponsor-global__tiers"
+              aria-label={t('sponsor.dialog.amountAria')}
             >
-              <Sparkles size={11} aria-hidden="true" />
-              <span>{t('sponsor.home.passLink')}</span>
-            </a>
-            {patreonUrl ? (
-              <a
-                className="sponsor-cross-link sponsor-cross-link--inline"
-                href={patreonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              {globalTiers.map((tier) => (
+                <li className={`sponsor-tier sponsor-tier--${tier.id}`} key={tier.id}>
+                  <strong>{tier.price}</strong>
+                  <span>{tier.label}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <Amounts />
+              <div className="sponsor-cross-links" data-free={amount === 'free'}>
+                <p role="status">
+                  <span className="sponsor-full">
+                    {amount === 'free'
+                      ? t('sponsor.home.freeHint')
+                      : t('sponsor.home.fixedHint', { label })}
+                  </span>
+                  <span className="sponsor-short">{label}</span>
+                </p>
+                {patreonUrl && (
+                  <a
+                    className="sponsor-cross-link"
+                    href={patreonUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('sponsor.home.overseasLink')}
+                  >
+                    <Heart size={12} strokeWidth={2} aria-hidden="true" />
+                    <span className="sponsor-full">{t('sponsor.home.overseasLink')}</span>
+                    <span className="sponsor-short">Patreon</span>
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+        {english ? (
+          <GlobalPaymentCards />
+        ) : (
+          <div className="sponsor-support__cards" aria-label={t('sponsor.dialog.channelAria')}>
+            {(Object.keys(cnSponsorChannels) as CnSponsorChannel[]).map((channel) => (
+              <button
+                className="sponsor-support__card"
+                key={channel}
+                type="button"
+                onClick={(event) => openDialog(channel, event.currentTarget)}
+                aria-label={`放大${cnSponsorChannels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
               >
-                <span>{t('sponsor.home.overseasLink')}</span>
-                <ExternalLink size={11} aria-hidden="true" />
-              </a>
-            ) : null}
+                <QrImage channel={channel} amount={amount} />
+                <span>
+                  {cnSponsorChannels[channel].label}
+                  {amount !== 'free' ? ` ¥${amount}` : ''}
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
-        <div className="sponsor-support__cards" aria-label={t('sponsor.dialog.channelAria')}>
-          {(Object.keys(cnSponsorChannels) as CnSponsorChannel[]).map((channel) => (
-            <button
-              className="sponsor-support__card"
-              key={channel}
-              type="button"
-              onClick={(event) => openDialog(channel, event.currentTarget)}
-              aria-label={`放大${cnSponsorChannels[channel].label}${amount !== 'free' ? ` ¥${amount}` : ''}收款码`}
-            >
-              <QrImage channel={channel} amount={amount} />
-              <span>
-                {cnSponsorChannels[channel].label}
-                {amount !== 'free' ? ` ¥${amount}` : ''}
-              </span>
-            </button>
-          ))}
-        </div>
+        )}
       </div>
     </section>
   )
@@ -341,41 +340,62 @@ export function SponsorRail() {
   const { locale, t } = useI18n()
   const { channel, setChannel, amount, patreonUrl, openDialog } = useSponsor()
 
+  const [railPayment, setRailPayment] = useState<'patreon' | 'china'>('patreon')
   if (locale === 'en') {
+    const showPatreon = Boolean(patreonUrl) && railPayment === 'patreon'
+    const paymentArt = (
+      <span className="sponsor-qr sponsor-payment__art" aria-hidden="true">
+        {showPatreon ? <Heart size={21} strokeWidth={2} /> : <QrCode size={22} strokeWidth={1.8} />}
+      </span>
+    )
+    const caption = <small>{t('sponsor.rail.subtitle')}</small>
     return (
-      <section
-        className="sponsor-rail sponsor-rail--global"
-        aria-label={t('sponsor.region.railAria')}
-      >
-        <div className="sponsor-rail__global-head">
-          <strong>{t('sponsor.rail.title')}</strong>
-          <small>{t('sponsor.rail.subtitle')}</small>
-        </div>
-        <div className="sponsor-rail__global-actions">
-          {patreonUrl ? (
-            <a
-              className="sponsor-rail__patreon"
-              href={patreonUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Heart size={13} aria-hidden="true" />
-              <span>{t('sponsor.global.ctaPatreonShort')}</span>
-              <ExternalLink size={12} aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="sponsor-rail__soon" role="status">
-              {t('sponsor.global.comingSoonBadge')}
-            </span>
-          )}
+      <section className="sponsor-rail" aria-label={t('sponsor.region.railAria')}>
+        <div
+          className="sponsor-rail__channels"
+          role="group"
+          aria-label={t('sponsor.dialog.channelAria')}
+        >
           <button
             type="button"
-            className="sponsor-global__secondary"
-            onClick={(event) => openDialog('alipay', event.currentTarget)}
+            className={showPatreon ? 'is-selected' : undefined}
+            aria-pressed={showPatreon}
+            disabled={!patreonUrl}
+            onClick={() => setRailPayment('patreon')}
+          >
+            {t('sponsor.global.ctaPatreonShort')}
+          </button>
+          <button
+            type="button"
+            className={showPatreon ? undefined : 'is-selected'}
+            aria-pressed={!showPatreon}
+            onClick={() => setRailPayment('china')}
           >
             {t('sponsor.global.cnFallbackShort')}
           </button>
         </div>
+        {showPatreon && patreonUrl ? (
+          <a
+            className="sponsor-rail__qr sponsor-payment sponsor-payment--patreon"
+            href={patreonUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('sponsor.global.ctaPatreon')}
+          >
+            {paymentArt}
+            {caption}
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="sponsor-rail__qr"
+            aria-label={t('sponsor.global.cnFallbackLink')}
+            onClick={(event) => openDialog('alipay', event.currentTarget)}
+          >
+            {paymentArt}
+            {caption}
+          </button>
+        )}
       </section>
     )
   }

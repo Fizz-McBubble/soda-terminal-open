@@ -2,12 +2,11 @@ import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirections'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { playerConditionLines } from '../application/playerDecisionPresentation'
-import { playerFacingAgentLabel } from '../application/playerFacingLabels'
-import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { presentTeamDecision } from './teamLoadoutVisibleDecisionText'
 import type { TeamDecisionPresentation } from './teamLoadoutVisibleDecisionText'
 import {
   presentTeamRotationSummary,
+  presentTeamStructuredRhythm,
   selectedTeamPlayId,
   type TeamRotationSummarySource,
 } from './teamRotationSummaryPresentation'
@@ -109,7 +108,6 @@ export function TeamLoadoutDecisionSummary({
         reviewedInheritedRotationEnglish(rotation) ??
         rotation)
       : rotation
-  const recommended = preparedTeamDeployment(item.agentIds, playId)
   const direction = getReviewedTeamOperationDirection(
     item.agentIds,
     playId,
@@ -117,30 +115,33 @@ export function TeamLoadoutDecisionSummary({
     locale,
   )
 
+  // This community comparison used M0 signature builds. The reference axes below can use M1.
+  const trialFlex =
+    rotation?.primaryAgentId === 'agent-sunbringer' &&
+    currentVersionProjection.gameVersion === '3.4' &&
+    rotation.memberIds.includes('agent-robin') &&
+    rotation.memberIds.some((id) => ['agent-roxy', 'agent-norma', 'agent-trigger'].includes(id))
   const stepOpening = t('teams.summary.stepOpening')
   const stepHandoff = t('teams.summary.stepHandoff')
   const stepBurst = t('teams.summary.stepBurst')
   const stepLoop = t('teams.summary.stepLoop')
-  const inferredOpener =
-    !rotation && !direction?.descriptions.length ? recommended?.openerAgentId : null
+  const suggestion =
+    !rotation && !direction?.descriptions.length && playId
+      ? presentTeamStructuredRhythm(item, playId)
+      : null
+  const summary = rotationText ?? suggestion
   const steps = uniqueOperationSteps(
-    rotationText
+    summary
       ? [
-          { label: stepOpening, text: rotationText.opening },
-          { label: stepHandoff, text: rotationText.handoff ?? '' },
-          { label: stepBurst, text: rotationText.burst },
-          { label: stepLoop, text: rotationText.loop },
+          {
+            label: suggestion ? t('teams.summary.inferredOpening') : stepOpening,
+            text: summary.opening,
+          },
+          { label: stepHandoff, text: summary.handoff ?? '' },
+          { label: stepBurst, text: summary.burst },
+          { label: stepLoop, text: summary.loop },
         ]
-      : inferredOpener
-        ? [
-            {
-              label: t('teams.summary.inferredOpening'),
-              text: t('teams.summary.inferredStart', {
-                agent: playerFacingAgentLabel(inferredOpener),
-              }),
-            },
-          ]
-        : (direction?.descriptions ?? []).map((text) => ({ text })),
+      : (direction?.descriptions ?? []).map((text) => ({ text })),
   )
   const sourceLinks = rotation
     ? [
@@ -205,6 +206,24 @@ export function TeamLoadoutDecisionSummary({
               {text}
             </p>
           ))}
+          {trialFlex && (
+            <p>
+              <strong>
+                {locale === 'en' ? 'Stage pick' : '关卡选人'}
+                {stepGap}
+              </strong>
+              {locale === 'en'
+                ? 'In the M0 signature tests for Shiyu Defense and Deadly Assault, Roxy led Norma and Trigger alongside Sunbringer and Robin. '
+                : '挽昼和知更鸟搭档时，三人零影专武的式舆、危局实测中，洛克茜两场都领先诺姆和扳机。'}
+              <a
+                href="https://www.zzz-build.com/news/sunbringer-zzz-kit"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {locale === 'en' ? 'Stage results' : '查看实测'}
+              </a>
+            </p>
+          )}
           {allSourceLinks.length ? (
             <p>
               {allSourceLinks.map(({ label, url }, index) => (

@@ -71,6 +71,8 @@ export function playerFacingNextStep(
 export function needsWarehouseDecisionRecheck(item: WarehouseActionItem) {
   return (
     hasMismatchedRecommendationWitness(item) ||
+    (item.finalRecommendation?.basis === 'evidence_review' &&
+      item.absoluteRetention?.disposition === 'cleanup_candidate') ||
     (item.action === 'cleanup' && !item.cleanupAssessment && !item.absoluteRetention)
   )
 }

@@ -115,3 +115,27 @@ export function matchingRetentionUse(
     },
   }
 }
+
+export function cleanupCandidateEvidence() {
+  return {
+    cleanupAssessment: {
+      complete: true,
+      cleanupEvidenceComplete: true,
+      deleteAfterFeasible: true,
+      adoptedSetIdentity: true,
+      protectedDemandCoverageComplete: true,
+      protectedDemandReferencesResolved: true,
+    },
+    absoluteRetention: evidence({
+      disposition: 'cleanup_candidate',
+      reasonKind: 'proven_low_ceiling',
+      ownedUseAgentIds: [],
+      nextAction: {
+        kind: 'manual_cleanup',
+        targetLevel: null,
+        detail: '低于保留线。',
+        stopWhen: '仅供复核。',
+      },
+    }),
+  }
+}

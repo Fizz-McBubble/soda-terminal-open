@@ -18,12 +18,6 @@
   overflow-anchor: none;
   contain: layout;
 }
-html[lang='en'] .f5v-shell .scanner-workbench__method,
-html[lang='en'] .f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
-  grid-template-rows: minmax(34px, auto) auto auto minmax(0, 1fr);
-  height: auto;
-  min-height: 460px;
-}
 .f5v-shell .scanner-workbench__method .scanner-diagnostic-entry--inline {
   position: absolute;
   right: 22px;
@@ -65,24 +59,44 @@ html[lang='en'] .f5v-shell .scanner-workbench__methods--active .scanner-workbenc
   inline-size: 34px;
   block-size: 34px;
   flex: none;
-  color: var(--soda-accent-ink);
-  background: var(--soda-surface-raised);
-  border-radius: var(--soda-radius-control);
+  border-radius: 10px;
+  color: #493b96;
+  background: linear-gradient(145deg, #efeaff, #dad7fa);
+  box-shadow:
+    inset 0 0 0 1px #6450ba25,
+    inset 0 2px 0 #ffffff94;
+}
+.f5v-shell .scanner-workbench__guide-mark[data-capture='read'] {
+  color: #27243f;
+  background: linear-gradient(145deg, #f0effa, #dcdfea);
 }
 .f5v-shell .scanner-workbench__guide-mark > * {
   grid-area: 1 / 1;
 }
-.f5v-shell .scanner-workbench__guide-mark::after {
-  content: '';
-  grid-area: 1 / 1;
-  place-self: stretch;
-  pointer-events: none;
-  background:
-    linear-gradient(currentColor, currentColor) left top / 8px 2px,
-    linear-gradient(currentColor, currentColor) left top / 2px 8px,
-    linear-gradient(currentColor, currentColor) right bottom / 8px 2px,
-    linear-gradient(currentColor, currentColor) right bottom / 2px 8px;
-  background-repeat: no-repeat;
+.f5v-shell .scanner-workbench__guide-mark .capture-beam {
+  color: #7355ce;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scanner-workbench__method:hover [data-capture='scan'] .capture-beam {
+    animation: capture-sweep 620ms ease-in-out;
+  }
+  .scanner-workbench__method:hover [data-capture='read'] .capture-beam {
+    animation: capture-pulse 480ms ease-out;
+  }
+}
+@keyframes capture-sweep {
+  25% {
+    transform: translateY(-3px);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+}
+@keyframes capture-pulse {
+  45% {
+    stroke-width: 3;
+    stroke: #977df1;
+  }
 }
 .f5v-shell .scanner-workbench__guide-mark > :is(img, .visual-asset-fallback) {
   inline-size: 100%;

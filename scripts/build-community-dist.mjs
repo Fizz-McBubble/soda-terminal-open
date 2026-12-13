@@ -50,7 +50,13 @@ const result = spawnSync(
     stdio: 'inherit',
   },
 )
-if (result.status !== 0) process.exit(result.status ?? 1)
+if (result.error) throw result.error
+if (result.status !== 0) {
+  // A terminated native bundler can exit without printing a JS exception.
+  const cause = result.signal ?? (result.status == null ? 'unknown' : String(result.status))
+  console.error(`Community build failed at Vite (${cause}). No shell was published.`)
+  process.exit(result.status ?? 1)
+}
 // The Worker owns the installer route. A local static preview can include an
 // explicitly supplied copy after verifying it against the same pinned release.
 const installerPath = 'downloads/Soda-Asset-Quick-Read-Setup.exe'
@@ -65,7 +71,14 @@ if (process.env.SODA_ASSET_QUICK_READ_INSTALLER)
 // accompany this candidate, where it could change static and protected-route behavior.
 const legacyRedirects = join(dist, '_redirects')
 if (existsSync(legacyRedirects)) unlinkSync(legacyRedirects)
-const manifest = prepareCommunityShell({ dist, releaseId })
+let uncompressed
+const manifest = prepareCommunityShell({
+  dist,
+  releaseId,
+  onSizes: (sizes) => {
+    uncompressed = sizes
+  },
+})
 console.log(
   JSON.stringify({
     ok: true,
@@ -77,5 +90,6 @@ console.log(
     recoveryMode: identity.recoveryMode,
     usageStatistics: identity.usageStatistics,
     computeWorker: manifest.computeWorker,
+    uncompressed,
   }),
 )

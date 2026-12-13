@@ -1,11 +1,12 @@
+import { useRevealLinkedDisc, useWarehouseRowHeight } from './useWarehouseRowHeight'
 import { WarehouseInitialReadState } from './WarehouseInitialReadState'
 import { WarehousePendingDiscList } from './WarehousePendingDiscList'
 import { WarehouseDiscControls } from './WarehouseDiscControls'
 import { WarehouseDiscActionList } from './WarehouseDiscActionList'
 import { initialFilters, type FilterState } from './warehouseDiscPresentation'
-import { matchesWarehouseDiscFilters } from './warehouseDiscFilters'
+import { matchesDiscFacts, matchesWarehouseDiscFilters } from './warehouseDiscFilters'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useLocation } from 'react-router-dom'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { useWarehouseActions } from '../application/useWarehouseActions'
 import { deriveAlternativeRecommendations } from './warehouseActionAlternatives'
@@ -18,8 +19,6 @@ import {
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
 import { WarehouseEmptyDiscsState } from './WarehouseEmptyDiscsState'
 import {
-  warehouseActionRowHeight,
-  warehouseActionMobileRowHeight,
   warehouseActionWindowSize,
 } from './warehouseActionListConfig'
 import { WarehouseWorkbenchHeader } from './WarehouseWorkbenchHeader'
@@ -54,6 +53,7 @@ function WarehouseDiscsWorkbench({
 }) {
   const { locale, t } = useI18n()
   const [searchParams] = useSearchParams()
+  const returnToDisc = useLocation().state?.warehouseReturn
   const warehouseRead = useWarehouseActions(decisionWorld)
   const browseKey = data?.account ? `warehouse:${data.account.id}` : undefined
   const accountDiscs = data?.discs
@@ -62,28 +62,10 @@ function WarehouseDiscsWorkbench({
     [accountDiscs],
   )
   const [listElement, setListElement] = useState<HTMLElement | null>(null)
-  const [narrowRows, setNarrowRows] = useState(
-    () => window.matchMedia?.('(max-width: 760px)').matches ?? false,
-  )
-  useLayoutEffect(() => {
-    const media = window.matchMedia?.('(max-width: 760px)')
-    const update = () => {
-      const listWidth = listElement?.clientWidth ?? Number.POSITIVE_INFINITY
-      setNarrowRows(Boolean(media?.matches) || listWidth <= 760)
-    }
-    update()
-    media?.addEventListener?.('change', update)
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
-    if (listElement && observer) observer.observe(listElement)
-    return () => {
-      media?.removeEventListener?.('change', update)
-      observer?.disconnect()
-    }
-  }, [listElement])
-  const rowHeight = narrowRows ? warehouseActionMobileRowHeight : warehouseActionRowHeight
+  const rowHeight = useWarehouseRowHeight(listElement)
   const projection = useMemo(
-    () => warehousePageActionProjection(decisionWorld, analysisDiscs, warehouseRead.projection),
-    [decisionWorld, analysisDiscs, warehouseRead.projection],
+    () => warehousePageActionProjection(decisionWorld, analysisDiscs, accountDiscs, warehouseRead.projection),
+    [decisionWorld, analysisDiscs, accountDiscs, warehouseRead.projection],
   )
   const alternativeRecommendations = useMemo(() => {
     void locale
@@ -207,18 +189,46 @@ function WarehouseDiscsWorkbench({
   )
   const windowed = actionList.rows.slice(firstVisible, firstVisible + warehouseActionWindowSize)
   const incomingSelection =
-    searchParams.get('account') === data?.account?.id ? searchParams.get('selected') : null
-  const previousIncomingSelection = useRef<string | null>(null)
+    returnToDisc?.accountId === data?.account?.id && typeof returnToDisc?.discId === 'string'
+      ? returnToDisc.discId
+      : searchParams.get('account') === data?.account?.id
+        ? searchParams.get('selected')
+        : null
+  // A link from a build takes precedence over this account's saved selection.
+  // Use the actual disc immediately. Only the analysis-specific filters need a second pass.
+  const appliedLink = useRef<{ id: string; pending: boolean } | null>(null)
   useLayoutEffect(() => {
-    if (
-      incomingSelection &&
-      incomingSelection !== previousIncomingSelection.current &&
-      data?.account
-    ) {
+    if (!incomingSelection || !data?.account) {
+      appliedLink.current = null
+      return
+    }
+    const alreadySelected = appliedLink.current?.id === incomingSelection
+    if (alreadySelected && (!appliedLink.current?.pending || !projection)) return
+
+    const action = projection?.actions.find((item) => item.disc.id === incomingSelection)
+    const disc = projection
+      ? action?.disc
+      : analysisDiscs.find((item) => item.id === incomingSelection)
+    if (!disc) return
+    const matches = action
+      ? matchesWarehouseDiscFilters(action, filters)
+      : matchesDiscFacts(disc, filters)
+    if (!matches) setFilterState({ accountId: data.account.id, value: initialFilters })
+    if (!alreadySelected) {
+      setComparison(null)
       setSelection({ accountId: data.account.id, discId: incomingSelection })
     }
-    previousIncomingSelection.current = incomingSelection
-  }, [incomingSelection, data?.account, setSelection])
+    appliedLink.current = { id: incomingSelection, pending: !projection }
+  }, [
+    incomingSelection,
+    data?.account,
+    analysisDiscs,
+    setSelection,
+    projection,
+    filters,
+    setFilterState,
+    setComparison,
+  ])
   const selectedId =
     selection && selection.accountId === data?.account?.id ? selection.discId : incomingSelection
   const selectedRow =
@@ -236,13 +246,21 @@ function WarehouseDiscsWorkbench({
   const detailItem = comparedAction ?? selectedItem
   const detailDisc = comparedAction ? comparedDisc : selectedDisc
   const comparisonFact = comparedAction ? null : comparedDisc
-  const compatibleAgentIds = [
-    ...new Set(projection?.actions.flatMap((item) => item.compatibleAgentIds) ?? []),
-  ]
+  const compatibleAgentIds = useMemo(
+    () => [...new Set(projection?.actions.flatMap((item) => item.compatibleAgentIds) ?? [])],
+    [projection],
+  )
   const ownedAgentIds = new Set(
     data?.roster.agents.filter((agent) => agent.owned).map((agent) => agent.agentId),
   )
   const selectedIndex = actionList.rows.findIndex((row) => row.disc.id === selectedDisc?.id)
+  useRevealLinkedDisc(
+    listBodyRef,
+    incomingSelection,
+    selectedDisc?.id === incomingSelection ? selectedIndex : -1,
+    rowHeight,
+    setScrollTop,
+  )
   function moveSelection(offset: number) {
     const row = actionList.rows[selectedIndex + offset]
     if (!row) return
@@ -261,6 +279,7 @@ function WarehouseDiscsWorkbench({
   function updateFilters(updater: (current: FilterState) => FilterState) {
     const accountId = data?.account?.id
     if (!accountId) return
+    if (appliedLink.current) appliedLink.current.pending = false
     focusedPendingDiscIdRef.current = null
     setFilterState({ accountId, value: updater(filters) })
     setComparison(null)
@@ -271,6 +290,7 @@ function WarehouseDiscsWorkbench({
   }
   function selectDisc(id: string, openDetail = true) {
     if (!data?.account) return
+    if (appliedLink.current) appliedLink.current.pending = false
     setComparison(null)
     setSelection({ accountId: data.account.id, discId: id })
     if (openDetail && window.matchMedia?.('(max-width: 760px)').matches) {
@@ -398,6 +418,7 @@ function WarehouseDiscsWorkbench({
           activePlanIds={Object.values(currentInput?.activePlanIds ?? {}).filter(
             (id): id is string => typeof id === 'string',
           )}
+          incomingId={incomingSelection}
           selectDisc={selectDisc}
           rowHeight={rowHeight}
           initialScrollTop={scrollTop}

@@ -87,7 +87,8 @@ const guidance: Record<string, Guidance> = {
   },
   inventory_count_ocr_failed: {
     problem: 'Screen Scan could not read the inventory count before scanning.',
-    nextAction: 'Report this issue. You can scan again when ready.',
+    nextAction:
+      'Set in-game text to English or Simplified Chinese. Close any cloud overlay and wait for the full inventory count before retrying.',
   },
   scan_no_importable_s_discs: {
     problem: 'The scan found no S-Rank Drive Discs eligible for import.',
@@ -218,17 +219,17 @@ const preflightGuidance: Record<string, Guidance> = {
     problem:
       'Some inventory features were detected, but Screen Scan could not confirm Drive Disc Storage.',
     nextAction:
-      'Make sure the Simplified Chinese Drive Disc Storage heading and full list are visible. Wait for the page to load and try again.',
+      'Make sure the Drive Disc Storage heading and full list are visible in English or Simplified Chinese. Wait for the page to load and try again.',
   },
   unsupported_display_layout: {
     problem: 'The game window did not pass the supported layout checks.',
     nextAction:
-      'Use a supported 16:9 resolution for the local game. For Cloud Zenless Zone Zero, try a larger game window or fullscreen and close the cloud controls.',
+      'Use a supported 16:9 resolution for the local game. For Cloud ZZZ on Windows, try Windowed or Large Window mode and close the cloud overlay.',
   },
   inventory_screen_not_detected: {
     problem: 'Screen Scan could not confirm the Drive Disc Storage heading and list layout.',
     nextAction:
-      'Set the game to Simplified Chinese. Wait until the full Drive Disc Storage list loads and try again.',
+      'Check that the game is in English or Simplified Chinese. Wait until the full Drive Disc Storage list loads and try again.',
   },
 }
 

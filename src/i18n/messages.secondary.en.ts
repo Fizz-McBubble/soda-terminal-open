@@ -203,13 +203,14 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.methods.afterHeading': 'After Import',
   'scanner.methods.limitsHeading': 'Requirements & Limits',
   'scanner.methods.scanScope':
-    'S-Rank Drive Discs (CN client verified; Global players: use ZOD JSON import).',
+    'S-Rank Drive Discs. Set in-game text to English or Simplified Chinese.',
   'scanner.methods.scanAfter':
     'Updates only verified S-Rank Drive Discs in the selected account. A/B-Rank discs, unverified discs, Agent builds, and W-Engine records stay intact.',
-  'scanner.methods.scanLimit1Prefix': 'Supports local PC and ',
+  'scanner.methods.scanLimit1Prefix':
+    'Use the Windows game client or the official Windows app for ',
   'scanner.methods.scanLimit1Cloud': 'Cloud ZZZ',
-  'scanner.methods.scanLimit1Mid': ', ',
-  'scanner.methods.scanLimit1NoRelogin': 'no relogin required',
+  'scanner.methods.scanLimit1Mid': '. Browser streaming is unsupported. ',
+  'scanner.methods.scanLimit1NoRelogin': 'No relogin required',
   'scanner.methods.scanLimit1Suffix': '.',
   'scanner.methods.scanLimit2':
     'Automates clicks and paging — keep the game window visible and avoid interacting while scanning.',
@@ -292,12 +293,12 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.workbench.targetAria': 'Target account for this operation',
   'scanner.workbench.targetLabel': 'Account',
   'scanner.workbench.newAccountLabel': 'New',
-  'scanner.workbench.newAccountPlaceholder': 'Main Proxy',
+  'scanner.workbench.newAccountPlaceholder': 'Main',
   'scanner.workbench.creatingAccount': 'Creating account…',
   'scanner.workbench.createAndSelect': 'Create',
   'scanner.workbench.importHistory': 'Import History',
   'scanner.workbench.acquisitionAria': 'Acquire assets',
-  'scanner.workbench.ocrScope': 'S-Rank Discs · CN client verified (Global: use ZOD JSON)',
+  'scanner.workbench.ocrScope': 'S-Rank Discs · English or Simplified Chinese',
   'scanner.workbench.ocrConnected': 'Screen Scan Connected',
   'scanner.workbench.ocrDisconnected': 'Screen Scan Disconnected',
 }

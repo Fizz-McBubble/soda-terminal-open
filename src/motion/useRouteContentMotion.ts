@@ -3,55 +3,128 @@ import { prefersReducedMotion, subscribeMotionPreference } from './motionPrefere
 import { waapiMotion } from './waapiRuntime'
 
 const loadingSelector = '[data-route-content-loading]'
-const properties = ['opacity', 'visibility'] as const
+const properties = ['opacity'] as const
+// Only the section headings move. Scroll owners, popover anchors and result
+// grids retain their geometry. Asset sub-tabs keep their own local transition.
+const arrivals = [
+  '.scanner-workbench__method h3:first-of-type',
+  '.workspace .section-head h1',
+  '.ad-golden .page-heading h1',
+  '.ad-golden .next-panel h2:first-of-type',
+  '.f5v-box-analysis-entry__heading h1',
+  '.team-execution__heading h1',
+  '.warehouse-workbench__heading h1',
+  '.help-privacy__intro h1',
+  '.help-privacy__section-heading h2',
+].join(',')
+
+// A production CSS minifier may rewrite 260ms as .26s. WAAPI only accepts ms.
+export function routeDurationMs(token: string) {
+  const value = token.trim()
+  const duration = Number.parseFloat(value)
+  if (!Number.isFinite(duration) || duration < 0) return 260
+  return value.endsWith('ms') ? duration : value.endsWith('s') ? duration * 1000 : 260
+}
 
 /** Wait for the page's own loading surface to leave before revealing its content. */
 export function useRouteContentMotion(
   scope: RefObject<HTMLElement | null>,
   pathname: string,
   pending: boolean,
+  signalRef: RefObject<HTMLElement | null>,
 ) {
   const lastReadyPath = useRef<string | null>(null)
   useLayoutEffect(() => {
     const frame = scope.current
     if (!frame || pending) return
-    let observedLoading = Boolean(frame.querySelector(loadingSelector))
-    const observer = new MutationObserver(reveal)
+    const signal = frame.parentElement?.querySelector<HTMLElement>(
+      ':scope > .f5v-route-track > .f5v-route-signal',
+    )
+    const wave = signalRef.current?.querySelector<HTMLElement>('.f5v-terminal-wave')
+    let arriving: HTMLElement[] = []
+    const hadLoadingSurface = Boolean(frame.querySelector(loadingSelector))
+    const observer = hadLoadingSurface ? new MutationObserver(reveal) : null
+
     function reveal() {
-      if (!frame) return
-      if (frame.querySelector(loadingSelector)) {
-        observedLoading = true
+      if (!frame || frame.querySelector(loadingSelector)) return
+      observer?.disconnect()
+      const previousPath = lastReadyPath.current
+      lastReadyPath.current = pathname
+      // The home scene owns its staged entrance. Other direct entries use the same light transition as navigation.
+      if (
+        pathname === '/' ||
+        previousPath === pathname ||
+        document.hidden ||
+        prefersReducedMotion()
+      ) {
         return
       }
-      observer.disconnect()
-      if (lastReadyPath.current !== pathname || observedLoading) {
-        const shouldAnimate = lastReadyPath.current !== null || observedLoading
-        lastReadyPath.current = pathname
-        observedLoading = false
-        if (shouldAnimate && !prefersReducedMotion()) {
-          waapiMotion.fromTo(
-            [frame],
-            { opacity: 0.88 },
-            { opacity: 1 },
-            {
-              durationMs: 200,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              ownedProperties: properties,
-            },
-          )
-        }
+
+      const style = getComputedStyle(frame)
+      const durationMs = routeDurationMs(style.getPropertyValue('--soda-motion-route'))
+      if (durationMs === 0) return
+      const easing = style.getPropertyValue('--soda-ease-out').trim() || undefined
+      // The light travels along the seam. The scroll owner, focused field and popovers stay put.
+      if (signal) {
+        waapiMotion.fromTo(
+          [signal],
+          { transform: 'translate3d(-100%,0,0)', opacity: 1 },
+          { transform: 'translate3d(195%,0,0)', opacity: 0 },
+          { durationMs: durationMs + 100, easing, ownedProperties: ['transform', 'opacity'] },
+        )
       }
+      // Keep the playhead aligned with the seek control while the wave responds to navigation.
+      if (wave) {
+        waapiMotion.fromTo(
+          [wave],
+          { scale: '1 1.16' },
+          { scale: '1 1' },
+          { durationMs: durationMs + 115, easing, ownedProperties: ['scale'] },
+        )
+      }
+      arriving = Array.from(frame.querySelectorAll<HTMLElement>(arrivals)).slice(0, 3)
+      if (!arriving.length) {
+        const heading = frame.querySelector<HTMLElement>('h1, .page-heading, h2')
+        if (heading) arriving.push(heading)
+      }
+      if (arriving.length)
+        waapiMotion.fromTo(
+          arriving,
+          { translate: '0 7px' },
+          { translate: '0 0' },
+          {
+            durationMs: durationMs + 70,
+            staggerTotalMs: 48,
+            easing: style.getPropertyValue('--soda-ease-spring').trim() || easing,
+          },
+        )
+      waapiMotion.fromTo(
+        [frame],
+        { opacity: 0.84 },
+        { opacity: 1 },
+        {
+          durationMs,
+          easing,
+          ownedProperties: properties,
+        },
+      )
     }
-    observer.observe(frame, { childList: true, subtree: true })
+
+    observer?.observe(frame, { childList: true, subtree: true })
     reveal()
-    const clear = () => waapiMotion.cancel([frame], properties)
+    const clear = () => {
+      waapiMotion.cancel(arriving)
+      waapiMotion.cancel([frame], properties)
+      if (wave) waapiMotion.cancel([wave], ['scale'])
+      if (signal) waapiMotion.cancel([signal], ['transform', 'opacity'])
+    }
     const unsubscribe = subscribeMotionPreference(() => {
       if (prefersReducedMotion()) clear()
     })
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       unsubscribe()
       clear()
     }
-  }, [scope, pathname, pending])
+  }, [scope, pathname, pending, signalRef])
 }

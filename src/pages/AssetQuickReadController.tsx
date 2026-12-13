@@ -8,7 +8,10 @@ import {
   type AssetDiagnosticReport,
 } from '../assetQuickRead/diagnostics'
 import { readAssetDiagnostic, saveAssetDiagnostic } from '../assetQuickRead/feedback'
-import { createQuickReadAuxiliaryViews } from './AssetQuickReadController.auxiliaryViews'
+import {
+  QuickReadAuxiliaryViews,
+  QuickReadFilePicker,
+} from './AssetQuickReadController.auxiliaryViews'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
@@ -605,10 +608,11 @@ function AccountBoundQuickRead({
     () => assetQuickReadStatusDiagnostic(state, job, toolVersion),
     [state, job, toolVersion],
   )
-  const { filePicker, diagnosticFeedback, taskExtras, recovery } = createQuickReadAuxiliaryViews({
+  const filePicker = (
+    <QuickReadFilePicker isEn={isEn} fileInput={fileInput} inspectFile={inspectFile} />
+  )
+  const auxiliaryViews = {
     isEn,
-    fileInput,
-    inspectFile,
     state,
     error,
     review,
@@ -631,170 +635,170 @@ function AccountBoundQuickRead({
     restoreArmed,
     restoring,
     restoreFailure,
-    onRestoreToggle: (armed) => {
+    onRestoreToggle: (armed: boolean) => {
       setRestoreFailure('')
       setRestoreArmed(armed)
     },
     restore,
-  })
+  }
   const preview = useMemo(() => (review ? previewOf(review, locale) : undefined), [review, locale])
-  const entry = (
-    <AssetQuickReadEntry
-      targetRequired
-      liveReadAvailable={liveReadAvailable}
-      preparationCondensed={preparationCondensed}
-      resumeAvailable={pending.state.status === 'available'}
-      pendingResultStatus={targetAccountId ? pending.state.status : 'none'}
-      onViewAssets={onViewAssets}
-      downloadAvailable={assetQuickReadDownloadAvailable()}
-      diagnosticAction={workbench ? diagnosticFeedback : undefined}
-      installer={
-        workbench && liveReadAvailable ? (
-          <AssetQuickReadInstallerAction
-            connected={connected}
-            toolVersion={connected ? toolVersion : null}
-            blocked={
-              blocked ||
-              recoveryBusy ||
-              state === 'received' ||
-              operation !== null ||
-              restoring ||
-              selecting
-            }
-            onConnect={connect}
-            onReturnConnect={connectAfterInstallation}
-            onBusyChange={setDownloading}
-          />
-        ) : undefined
-      }
-      riskNoticeHref={riskNoticeHref}
-      blocked={blocked || operation !== null || restoring || selecting || downloading}
-      capability={connected ? 'ready' : 'unavailable'}
-      connectedBridgeVersion={connected ? toolVersion : undefined}
-      state={state}
-      installationDirectory={directory}
-      onDirectoryChange={changeDirectory}
-      onConnect={liveReadAvailable && !active(job) ? connect : undefined}
-      targetAccountId={targetAccountId}
-      targetAccountName={targetAccountName}
-      onStart={
-        liveReadAvailable &&
-        accountReady &&
-        !pendingBlocksReplacement &&
-        directory.trim() &&
-        !active(job)
-          ? start
-          : undefined
-      }
-      onStop={stop}
-      onInspectFile={() => fileInput.current?.click()}
-      onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
-      preview={preview}
-      canImport={accountReady && Boolean(review?.plan?.importable)}
-      onImport={importResult}
-      onDiscard={discardResult}
-      onPrepareAgain={active(job) ? undefined : prepareAgain}
-      onExport={safeExport ? exportResult : undefined}
-      elapsedSeconds={
-        job?.readyAt && job.remainingSeconds !== null
-          ? Math.max(0, 180 - job.remainingSeconds)
-          : undefined
-      }
-      remainingSeconds={job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined}
-      resultSaveNotice={pendingSaveNotice}
-      transactionNotice={
-        isEn
-          ? 'Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards.'
-          : '导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。'
-      }
-      errorMessage={
-        (workbench ? assetQuickReadConnectionStatus(error, diagnostic) : error) ||
-        (connected && !targetAccountId
-          ? isEn
-            ? 'Select a target account at the top of the page.'
-            : '请先在页面顶部选择目标账户。'
-          : connected && !directory.trim() && state === 'idle'
-            ? isEn
-              ? 'Enter the game installation directory to prepare Quick Read.'
-              : '请填写游戏安装目录后准备资产快读。'
-            : '')
-      }
-      completionMessage={completion}
-      completionActions={workbench && state === 'completed' ? recovery : undefined}
-      preparationRecovery={
-        state === 'idle' && accountReady && targetAccountId ? (
-          <AssetQuickReadPendingResult
-            key={targetAccountId}
-            state={pending.state}
-            onRetry={pending.retry}
-            disabled={blocked || busy}
-            onContinue={(saved) => {
-              const scope = generation.current
-              void runOperation('continue', async () => {
-                onTaskStart?.()
-                const snapshot = restorePendingSnapshotByOriginalDigest(
-                  saved.snapshot,
-                  saved.snapshotSha256,
-                )
-                await inspect(snapshot, saved.snapshotSha256, scope, 'start', false)
-              }).catch(() => {
-                if (scope === generation.current)
-                  setError(
-                    isEn
-                      ? 'The previous result could not be checked. It is still saved. Please retry.'
-                      : '上次结果暂时无法检查，原记录保留，请重试。',
-                  )
-              })
-            }}
-          />
-        ) : undefined
-      }
-      workbenchExtras={workbench ? taskExtras : undefined}
-      pendingInspection={Boolean(workbench && operation === 'file')}
-      renderParts={
-        workbench
-          ? (parts) =>
-              workbench({
-                ...parts,
-                task:
-                  hasTask || parts.stageActive ? (
-                    <>
-                      {parts.task ??
-                        (operation === 'file' ? (
-                          <p role="status">
-                            {isEn
-                              ? 'Checking the local Quick Read file. Your account is unchanged.'
-                              : '正在检查本机资产快读文件，账户尚未修改。'}
-                          </p>
-                        ) : null)}
-                    </>
-                  ) : null,
-                recovery: null,
-                importHistory: recoveryNotice ? (
-                  <>
-                    <p>{recoveryNotice}</p>
-                    {recovery}
-                  </>
-                ) : null,
-                state,
-                busy,
-                hasTask: hasTask || parts.stageActive,
-                inspectFile,
-              })
-          : undefined
-      }
-    />
-  )
   return (
-    <>
-      {(!workbench || canVerifyOriginal) && filePicker}
-      {entry}
-      {!workbench && (
+    <QuickReadAuxiliaryViews {...auxiliaryViews}>
+      {({ diagnosticFeedback, taskExtras, recovery }) => (
         <>
-          {taskExtras({ message: '', role: 'status' })}
-          {recovery}
+          {(!workbench || canVerifyOriginal) && filePicker}
+          <AssetQuickReadEntry
+            targetRequired
+            liveReadAvailable={liveReadAvailable}
+            preparationCondensed={preparationCondensed}
+            resumeAvailable={pending.state.status === 'available'}
+            pendingResultStatus={targetAccountId ? pending.state.status : 'none'}
+            onViewAssets={onViewAssets}
+            downloadAvailable={assetQuickReadDownloadAvailable()}
+            diagnosticAction={workbench ? diagnosticFeedback : undefined}
+            installer={
+              workbench && liveReadAvailable ? (
+                <AssetQuickReadInstallerAction
+                  connected={connected}
+                  toolVersion={connected ? toolVersion : null}
+                  blocked={
+                    blocked ||
+                    recoveryBusy ||
+                    state === 'received' ||
+                    operation !== null ||
+                    restoring ||
+                    selecting
+                  }
+                  onConnect={connect}
+                  onReturnConnect={connectAfterInstallation}
+                  onBusyChange={setDownloading}
+                />
+              ) : undefined
+            }
+            riskNoticeHref={riskNoticeHref}
+            blocked={blocked || operation !== null || restoring || selecting || downloading}
+            capability={connected ? 'ready' : 'unavailable'}
+            state={state}
+            installationDirectory={directory}
+            onDirectoryChange={changeDirectory}
+            onConnect={liveReadAvailable && !active(job) ? connect : undefined}
+            targetAccountId={targetAccountId}
+            targetAccountName={targetAccountName}
+            onStart={
+              liveReadAvailable &&
+              accountReady &&
+              !pendingBlocksReplacement &&
+              directory.trim() &&
+              !active(job)
+                ? start
+                : undefined
+            }
+            onStop={stop}
+            onInspectFile={() => fileInput.current?.click()}
+            onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
+            preview={preview}
+            canImport={accountReady && Boolean(review?.plan?.importable)}
+            onImport={importResult}
+            onDiscard={discardResult}
+            onPrepareAgain={active(job) ? undefined : prepareAgain}
+            onExport={safeExport ? exportResult : undefined}
+            elapsedSeconds={
+              job?.readyAt && job.remainingSeconds !== null
+                ? Math.max(0, 180 - job.remainingSeconds)
+                : undefined
+            }
+            remainingSeconds={job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined}
+            resultSaveNotice={pendingSaveNotice}
+            transactionNotice={
+              isEn
+                ? 'Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards.'
+                : '导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。'
+            }
+            errorMessage={
+              (workbench ? assetQuickReadConnectionStatus(error, diagnostic) : error) ||
+              (connected && !targetAccountId
+                ? isEn
+                  ? 'Select a target account at the top of the page.'
+                  : '请先在页面顶部选择目标账户。'
+                : connected && !directory.trim() && state === 'idle'
+                  ? isEn
+                    ? 'Enter the game installation directory to prepare Quick Read.'
+                    : '请填写游戏安装目录后准备资产快读。'
+                  : '')
+            }
+            completionMessage={completion}
+            completionActions={workbench && state === 'completed' ? recovery : undefined}
+            preparationRecovery={
+              state === 'idle' && accountReady && targetAccountId ? (
+                <AssetQuickReadPendingResult
+                  key={targetAccountId}
+                  state={pending.state}
+                  onRetry={pending.retry}
+                  disabled={blocked || busy}
+                  onContinue={(saved) => {
+                    const scope = generation.current
+                    void runOperation('continue', async () => {
+                      onTaskStart?.()
+                      const snapshot = restorePendingSnapshotByOriginalDigest(
+                        saved.snapshot,
+                        saved.snapshotSha256,
+                      )
+                      await inspect(snapshot, saved.snapshotSha256, scope, 'start', false)
+                    }).catch(() => {
+                      if (scope === generation.current)
+                        setError(
+                          isEn
+                            ? 'The previous result could not be checked. It is still saved. Please retry.'
+                            : '上次结果暂时无法检查，原记录保留，请重试。',
+                        )
+                    })
+                  }}
+                />
+              ) : undefined
+            }
+            workbenchExtras={workbench ? taskExtras : undefined}
+            pendingInspection={Boolean(workbench && operation === 'file')}
+            renderParts={
+              workbench
+                ? (parts) =>
+                    workbench({
+                      ...parts,
+                      task:
+                        hasTask || parts.stageActive ? (
+                          <>
+                            {parts.task ??
+                              (operation === 'file' ? (
+                                <p role="status">
+                                  {isEn
+                                    ? 'Checking the local Quick Read file. Your account is unchanged.'
+                                    : '正在检查本机资产快读文件，账户尚未修改。'}
+                                </p>
+                              ) : null)}
+                          </>
+                        ) : null,
+                      recovery: null,
+                      importHistory: recoveryNotice ? (
+                        <>
+                          <p>{recoveryNotice}</p>
+                          {recovery}
+                        </>
+                      ) : null,
+                      state,
+                      busy,
+                      hasTask: hasTask || parts.stageActive,
+                      inspectFile,
+                    })
+                : undefined
+            }
+          />
+          {!workbench && (
+            <>
+              {taskExtras({ message: '', role: 'status' })}
+              {recovery}
+            </>
+          )}
         </>
       )}
-    </>
+    </QuickReadAuxiliaryViews>
   )
 }

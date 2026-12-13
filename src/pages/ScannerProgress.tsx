@@ -1,4 +1,4 @@
-import { Clock3, LoaderCircle } from 'lucide-react'
+import { Clock3, LoaderCircle, Pause } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { scannerStageLabel } from './scannerDiagnosticCopy'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
@@ -10,18 +10,26 @@ export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapsh
   const processed = snapshot.progress?.processed ?? 0
   const total = snapshot.progress?.total
   const hasTotal = total != null && total > 0
-  const progress = hasTotal ? Math.min(100, Math.round((processed / total) * 100)) : null
+  const progress = hasTotal
+    ? processed >= total
+      ? 100
+      : Math.min(99, Math.round((processed / total) * 100))
+    : null
+  const paused = snapshot.state === 'paused'
   const averageRate = getAverageScannerRate(snapshot)
   const pendingTotal = isEn ? 'Total not yet known' : '总量待确认'
-  const currentStage = isEn
-    ? snapshot.state === 'paused'
+  const currentStage = paused
+    ? isEn
       ? 'Scan paused'
-      : scannerStageLabel(snapshot.diagnostics?.stage ?? 'capture')
-    : snapshot.progress?.stageLabel
+      : '扫描已暂停'
+    : isEn
+      ? scannerStageLabel(snapshot.diagnostics?.stage ?? 'capture')
+      : snapshot.progress?.stageLabel
 
   return (
     <div
       className="scanner-web__progress"
+      data-paused={paused || undefined}
       aria-label={
         isEn
           ? `Scan progress: ${progress == null ? pendingTotal : `${progress}%`}`
@@ -57,7 +65,11 @@ export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapsh
       </progress>
       <div className="scanner-web__progress-meta">
         <span>
-          <LoaderCircle aria-hidden="true" size={16} />
+          {paused ? (
+            <Pause aria-hidden="true" size={16} />
+          ) : (
+            <LoaderCircle aria-hidden="true" size={16} />
+          )}
           {currentStage}
         </span>
         {averageRate == null ? null : (

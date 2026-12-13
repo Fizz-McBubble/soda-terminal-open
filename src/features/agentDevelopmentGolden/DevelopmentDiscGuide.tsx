@@ -1,3 +1,4 @@
+import { useSecondarySurfaceCopy } from '../../pages/secondarySurfaceCopy'
 import { useId, useState, type ReactNode } from 'react'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
@@ -182,6 +183,7 @@ export function DevelopmentDiscGuide({
   buildChoices?: ReactNode
 }) {
   const { t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   const { driveDiscSetName } = useEntityLocalization()
   const choiceId = useId()
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
@@ -386,7 +388,7 @@ export function DevelopmentDiscGuide({
                 <section>
                   <strong>{t('dev.discGuide.fourPieceEffectHeading')}</strong>
                   <p>
-                    <EffectDescription text={group.primary.effect} />
+                    <EffectDescription text={copy(group.primary.effect)} />
                   </p>
                 </section>
               ) : null}
@@ -394,7 +396,7 @@ export function DevelopmentDiscGuide({
                 <section>
                   <strong>{t('dev.discGuide.pairingPointsHeading')}</strong>
                   <p>
-                    <EffectDescription text={commonExplanation} />
+                    <EffectDescription text={copy(commonExplanation)} />
                   </p>
                 </section>
               ) : null}
@@ -457,7 +459,7 @@ export function DevelopmentDiscGuide({
                   </div>
                   {piece.effect ? (
                     <p className="disc-guide__secondary-effect">
-                      <EffectDescription text={piece.effect} />
+                      <EffectDescription text={copy(piece.effect)} />
                     </p>
                   ) : null}
                 </div>

@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useI18n } from '../../i18n'
 import { loadCoreWarehouse } from '../../accounts/coreWarehouse'
 import { listAccountPlanningDrafts } from '../../accounts/planningDrafts'
 import {
@@ -64,6 +65,7 @@ const loadTeamAnalysisOverview = () =>
 const TeamAnalysisOverviewView = lazy(loadTeamAnalysisOverview)
 
 export function TeamPicker() {
+  const { locale } = useI18n()
   const accountSummary = useF5AccountSummary()
   const world = useAccountDecisionWorld()
   const currentKey = JSON.stringify([
@@ -81,7 +83,9 @@ export function TeamPicker() {
     ((scopeAccountId && worldAccountId !== scopeAccountId) ||
       (accountSummary && !accountSummary.hydrating && worldAccountId !== accountSummary.accountId))
   )
-    return <AppLoadingState title="正在读取当前账户" />
+    return (
+      <AppLoadingState title={locale === 'en' ? 'Loading current account…' : '正在读取当前账户'} />
+    )
   return <TeamPickerAccountScope key={scopeKey} />
 }
 
@@ -90,7 +94,6 @@ function TeamPickerAccountScope() {
   const savedReceipt = useLocation().state?.savedPlan
   const accountSummary = useF5AccountSummary()
   const accountHydrating = !accountSummary || accountSummary.hydrating
-  const savedPlanWarehouse = useLiveQuery(() => loadCoreWarehouse(), [accountSummary?.accountId])
   const decisionWorld = useAccountDecisionWorld()
   const calculationClient = useContext(CalculationQueryClientContext)
   const calculateDetached = useDetachedAccountDecisionCalculation()
@@ -332,6 +335,21 @@ function TeamPickerAccountScope() {
           item.id.startsWith('saved:') && currentSavedPlanIds.has(item.id.slice('saved:'.length)),
       )
   }, [currentRunOverviewModel, currentSavedPlanIds])
+
+  // A populated warehouse without saves needs no disc objects on the entry screen.
+  // Once subscribed, the world already observes the same account and inventory.
+  const observedWarehouse = decisionWorld.liveInput?.warehouse
+  const readSavedWarehouse =
+    !observedWarehouse && (accountSummary?.discCount === 0 || Boolean(savedTeamPlans?.length))
+  const savedWarehouse = useLiveQuery(
+    () => (readSavedWarehouse ? loadCoreWarehouse() : undefined),
+    [accountSummary?.accountId, readSavedWarehouse],
+  )
+  const savedPlanWarehouse =
+    observedWarehouse ??
+    (readSavedWarehouse && savedWarehouse?.accountId === accountSummary?.accountId
+      ? savedWarehouse
+      : undefined)
 
   useEffect(
     () => () => {

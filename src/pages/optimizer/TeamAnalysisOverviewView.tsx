@@ -1,5 +1,7 @@
+import { useI18n } from '../../i18n'
 import { useContext, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useWarehouseTeamOrigin } from './useWarehouseTeamOrigin'
 import { beginUsageOperation } from '../../usageStatistics/client'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import {
@@ -83,10 +85,12 @@ export function TeamAnalysisOverviewView({
   setLastCompleteAnalysis: React.Dispatch<React.SetStateAction<LastCompleteAnalysis | null>>
 }) {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const calculationClient = useContext(CalculationQueryClientContext)
   const [pendingDelete, setPendingDelete] = useState<TeamLoadoutOverviewItem | null>(null)
   const preparingRef = useRef<number | null>(null)
   const { result } = analysis
+  const { discId, fromDisc, originNote, initialUiState } = useWarehouseTeamOrigin(result)
   const recommendationBlock =
     result.decisionSnapshot.decisionAuthority.status === 'blocked'
       ? { reasons: result.decisionSnapshot.decisionAuthority.blockers }
@@ -155,6 +159,19 @@ export function TeamAnalysisOverviewView({
       <TeamLoadoutOverview
         scopeActions={
           <div className="f5v-remaining-box-toolbar">
+            {discId && (
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() =>
+                  navigate('/warehouse/discs', {
+                    state: { warehouseReturn: { accountId: result.warehouse.accountId, discId } },
+                  })
+                }
+              >
+                {t('warehouse.review.back')}
+              </button>
+            )}
             {remainingBoxSelector}
             {runLost && !recommendationBlock && analysis.kind !== 'stale' ? (
               <button
@@ -162,25 +179,25 @@ export function TeamAnalysisOverviewView({
                 type="button"
                 onClick={reanalyze}
               >
-                重新分析
+                {t('warehouse.header.reanalyze')}
               </button>
             ) : null}
             {result.reservations ? (
               <div className="f5v-remaining-box__status" role="status">
-                <span>已排除 {result.reservations.length} 个方案的成员与驱动盘</span>
+                <span>{t('warehouse.review.reserved', { count: result.reservations.length })}</span>
                 <button
                   className="f5v-box-analysis-entry__secondary-action"
                   type="button"
                   onClick={() => startAnalysis()}
                 >
-                  使用全部角色
+                  {t('warehouse.review.allAgents')}
                 </button>
               </div>
             ) : null}
           </div>
         }
-        key={`${result.appSessionId}:${result.warehouse.accountId}:${result.analysisRunId}:${result.capturedAt.getTime()}`}
-        initialUiState={result.overviewUiState}
+        key={`${result.appSessionId}:${result.warehouse.accountId}:${result.analysisRunId}:${result.capturedAt.getTime()}:${fromDisc ?? ''}`}
+        initialUiState={initialUiState}
         onUiStateChange={(overviewUiState) => {
           setOverviewSelection(overviewUiState.recommendedQuery)
           const session = currentTeamAnalysisSession
@@ -221,7 +238,7 @@ export function TeamAnalysisOverviewView({
           savedPlanDeletionNotice ??
           decisionWorld.analysisIssue?.message ??
           overviewFeedback ??
-          result.overviewModel.contextNote
+          originNote
         }
         onSelect={(id) => {
           prepareRequestRef.current += 1

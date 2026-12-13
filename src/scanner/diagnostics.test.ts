@@ -64,6 +64,7 @@ describe('allowlisted diagnostic privacy boundary', () => {
       titleEditDistance: 2,
       headerConfidencePermille: 420,
       usedNormalizedImage: true,
+      supportsEnglishWarehouseUi: true,
       warehouseHeaderDetected: false,
       inventoryCountDetected: true,
       stableFrames: 0,
@@ -84,6 +85,7 @@ describe('allowlisted diagnostic privacy boundary', () => {
         preflightState: "soda-source-ref:1108f972c93ca7ec01527caab53bca00",
         rawText: 'private',
         headerConfidencePermille: 1001,
+        supportsEnglishWarehouseUi: 'private-ocr',
       },
     })!
     expect(unsafe.evidence).toEqual({})

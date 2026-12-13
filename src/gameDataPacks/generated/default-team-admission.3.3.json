@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-be1144cd",
+  "catalog": "fnv1a-5ee55932",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "26481a4920b7c1311844c127d77638a7c221dbb8b0083d24610bf3fc80da0499",
-    "current31-team-intrinsic-index.v1.json": "00f03cc47330b1e834f6d9948563e21b1c972ff8cf68b1516e9b605b15b70afd",
+    "generic-team-ranking.v1.json": "a38e9734c99ef8de723d882145a9748d716112f24633127a8861865cee25b83a",
+    "current31-team-intrinsic-index.v1.json": "544174dfb9f2d3d846143cc4a1a68ce61f0b6ca8abb08a23d00524c3055e7eb2",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -429,7 +429,8 @@
     "reviewed-operation-4d0372e979337bc29ae7c4b98fa69271c808a4a56842c6dc86e50d9fd0094dd3.json": "f59e9d4ebdb427f38dfb6a4faa77657e82a6cce3272836756ebe3ab6dfa88516",
     "reviewed-operation-2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2.json": "16bc9fd8b8166646954d3ade90003586156e7ea0e08385d671572dc9673ac79e",
     "reviewed-operation-11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581.json": "ea46fff056f4b9e17a091628ef200b67756a85f0ed62653efe48291307737fc9",
-    "reviewed-operation-ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f.json": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb"
+    "reviewed-operation-ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f.json": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb",
+    "reviewed-operation-87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88.json": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17"
   },
   "rows": [
     [

@@ -126,15 +126,17 @@ const triggerTeam = reviewedGuideTeam(
   gameVersion,
 )
 
+const rinaTeam = reviewedGuideTeam(
+  ['agent-sunbringer', 'agent-robin', 'agent-rina'],
+  ['缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。'],
+  'miyoushe-79904588-sunbringer-rina',
+  'https://www.miyoushe.com/sr/article/79904588',
+  '挽昼配队：知更鸟与丽娜双辅助',
+  gameVersion,
+)
+
 const additionalDirections = [
-  reviewedGuideTeam(
-    ['agent-sunbringer', 'agent-robin', 'agent-rina'],
-    ['缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。'],
-    'miyoushe-79904588-sunbringer-rina',
-    'https://www.miyoushe.com/sr/article/79904588',
-    '挽昼配队：知更鸟与丽娜双辅助',
-    gameVersion,
-  ),
+  rinaTeam,
   reviewedGuideTeam(
     ['agent-phoenix', 'agent-velina', 'agent-remielle'],
     ['维琳娜触发风化与乱流，菲欧妮的异常暴击可配合蕾米埃尔的耀变。'],
@@ -212,21 +214,24 @@ export function reviewedReleasedTeamDirections(version: string): ReviewedTeamSou
   }))
 }
 
-export const reviewedReleasedTeamOutput: readonly ReviewedTeamOutputModuleEvidence[] = teams.map(
-  (team) => ({
-    memberIds: team.memberIds,
-    classification: 'current_exact_team_review',
-    module: {
-      ...teamOutputModules.sharpStun,
-      executionChannels: ['stun_window'],
-      teamFunctions: ['stun', 'support'],
-    },
-    sourceEvidence: team.sourceRefs.map((source) => ({
-      sourceId: source.id,
-      sourceVersion: source.sourceVersion,
-      contentHash: source.contentHash,
-      locator: source.locator ?? source.url,
-      text: team.conditions.join(' '),
-    })),
-  }),
-)
+export const reviewedReleasedTeamOutput: readonly ReviewedTeamOutputModuleEvidence[] = [
+  ...teams,
+  rinaTeam,
+].map((team) => ({
+  memberIds: team.memberIds,
+  classification: 'current_exact_team_review',
+  module: {
+    ...teamOutputModules.sharpStun,
+    executionChannels: ['stun_window'],
+    // In the double-support direction Sunbringer builds Daze through counters.
+    // The source does not assign either support a dedicated Stun role.
+    teamFunctions: team === rinaTeam ? ['support'] : ['stun', 'support'],
+  },
+  sourceEvidence: team.sourceRefs.map((source) => ({
+    sourceId: source.id,
+    sourceVersion: source.sourceVersion,
+    contentHash: source.contentHash,
+    locator: source.locator ?? source.url,
+    text: team.conditions.join(' '),
+  })),
+}))

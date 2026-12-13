@@ -5,7 +5,7 @@ import { AppShell } from './AppShell'
 import { HomeLoading } from './HomeHeroScene'
 import { useLocation } from 'react-router-dom'
 import './AppEntryState.css'
-import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
+import { useDelayedFeedback } from './useDelayedFeedback'
 
 /** Shared empty workbench: one explanation and one compact next action. */
 export function WorkbenchEmptyState({
@@ -41,21 +41,20 @@ export function AppLoadingState({
   compact?: boolean
   delayMs?: number
 }) {
+  const visible = useDelayedFeedback(delayMs)
+  if (!visible && !heading) return <span hidden data-route-content-loading />
+  // Keep an accessible heading across a slow read without painting a temporary empty card.
   return (
-    <>
-      <span hidden data-route-content-loading />
-      <DelayedLoadingFeedback delayMs={delayMs}>
-        <section
-          className={compact ? 'panel' : 'app-loading-status'}
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          {heading ? <h1>{heading}</h1> : null}
-          <p>{title}</p>
-        </section>
-      </DelayedLoadingFeedback>
-    </>
+    <section
+      className={visible ? (compact ? 'panel' : 'app-loading-status') : 'sr-only'}
+      data-route-content-loading
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      {heading && <h1>{heading}</h1>}
+      {visible && <p>{title}</p>}
+    </section>
   )
 }
 

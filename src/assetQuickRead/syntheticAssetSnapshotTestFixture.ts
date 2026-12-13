@@ -1,3 +1,5 @@
+import type { AssetBridgeJob } from './bridgeClient'
+
 export const present = (value: number) => ({ presence: 'present' as const, value })
 export const omitted = () => ({ presence: 'omitted' as const, value: null })
 export const stat = (key: number, base: number, add = 1) => ({
@@ -106,4 +108,24 @@ export function syntheticAssetSnapshot34() {
     status_field: { discs: 9, engines: 1, agents: 3 }[response.kind],
   }))
   return snapshot
+}
+
+export const failedNativeJob: AssetBridgeJob = {
+  jobId: '1e80b26d-39fa-41a5-afbf-fca374acb6ee',
+  targetAccountId: 'private-account',
+  state: 'error',
+  phase: 'driver',
+  code: 'capture_open_failed',
+  startedAt: '2026-10-16T00:00:00Z',
+  readyAt: null,
+  deadline: null,
+  remainingSeconds: null,
+  counts: { agents: 0, discs: 0, engines: 0 },
+  candidateAvailable: false,
+  diagnostics: {
+    nativeErrorCode: 1450,
+    childExitCode: 3221225477,
+    candidateStatus: 'validation_failed',
+    candidateIssueCount: 7,
+  },
 }

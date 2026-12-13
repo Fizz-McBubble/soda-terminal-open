@@ -1,6 +1,8 @@
+import { playRadio } from './radio.mjs'
 /** Cloudflare edge only. No solver, player storage, or Railway fallback. */
 import reviewed32MediaUrls from '../../src/assets/reviewed32-media-urls.json' with { type: 'json' }
 import { createScanFeedbackReceiver } from './scan-feedback.mjs'
+import { sponsorClaims } from './sponsor-claims.mjs'
 import { createInstallerDownload, installerPath } from './scanner-installer.mjs'
 import {
   createAssetQuickReadInstallerDownload,
@@ -37,6 +39,7 @@ function reply(status, body, headers = {}) {
       'content-type': 'text/plain; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
+      'cross-origin-resource-policy': 'same-origin',
       'referrer-policy': 'no-referrer',
       'content-security-policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       ...headers,
@@ -182,6 +185,9 @@ export function createEdge({
     feedback: 12,
     image: 600,
     download: downloadRequestBudgetPerMinute,
+    radio: 90,
+    claim: 20,
+    operations: 60,
   },
   sourceMaxEntries = 4096,
 } = {}) {
@@ -230,6 +236,8 @@ export function createEdge({
   return {
     async fetch(request, env, ctx) {
       const url = new URL(request.url)
+      if (url.pathname.startsWith('/_soda/radio/'))
+        return playRadio(request, env.SODA_RADIO, sourceLimit, ctx)
       if (url.pathname === assetQuickReadInstallerReleasePath)
         return assetQuickReadReleaseDownload(request)
       if (url.pathname === installerPath || url.pathname === assetQuickReadInstallerPath) {
@@ -294,6 +302,13 @@ export function createEdge({
           usageActive -= 1
         }
       }
+      if (url.pathname === '/_soda/sponsor/claim' || url.pathname === '/_soda/sponsor/operations') {
+        const site = request.headers.get('sec-fetch-site')
+        if ((site && site !== 'same-origin') || url.search) return reply(403, 'Forbidden')
+        const category = url.pathname.endsWith('/claim') ? 'claim' : 'operations'
+        const limited = sourceLimit(request, category)
+        return limited ?? sponsorClaims(request, env)
+      }
       if (url.pathname === '/_soda/scan-feedback') {
         if (request.method === 'POST' && env.SODA_SCAN_FEEDBACK === 'enabled') {
           const limited = sourceLimit(request, 'feedback')
@@ -322,6 +337,8 @@ export function createEdge({
       if (!['GET', 'HEAD'].includes(request.method))
         return reply(405, 'Method not allowed', { allow: 'GET, HEAD' })
       if (url.pathname !== '/official-catalog-cache') return env.ASSETS.fetch(request)
+      const site = request.headers.get('sec-fetch-site')
+      if (site && site !== 'same-origin') return reply(403, 'Forbidden')
       const values = url.searchParams.getAll('source')
       if (values.length !== 1 || values[0].length > 4096) return reply(400, '素材参数无效')
       let remote
@@ -390,6 +407,7 @@ export function createEdge({
             'content-length': String(size),
             'cache-control': 'private, max-age=0, must-revalidate',
             'content-security-policy': 'sandbox',
+            'cross-origin-resource-policy': 'same-origin',
             'x-content-type-options': 'nosniff',
             'referrer-policy': 'no-referrer',
           },

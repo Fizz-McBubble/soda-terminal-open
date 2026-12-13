@@ -1,5 +1,6 @@
 import { canonicalTeamPlayIdentity } from '../domain/teamPlayMechanismContract'
 import { lookupCurrent31TeamIntrinsicDetails } from './current31TeamIntrinsicIndex'
+import { reviewedRecommendationPlay34 } from './teamRecommendationSourceContinuity'
 
 export function createAccountTeamIndexReader() {
   // The same locked row is consulted for admission, strength and account recommendations.
@@ -20,5 +21,14 @@ export function createAccountTeamIndexReader() {
     }
     return identity
   }
-  return { offlineDetails, identifyPlay }
+  const reviewedPrerequisitePlay = (memberIds: readonly string[], candidateId: string) => {
+    const reference = reviewedRecommendationPlay34(memberIds)
+    if (!reference) return undefined
+    return offlineDetails(memberIds, candidateId)?.mechanismDirection?.variants.some(
+      (variant) => identifyPlay(variant) === reference,
+    )
+      ? reference
+      : undefined
+  }
+  return { offlineDetails, identifyPlay, reviewedPrerequisitePlay }
 }

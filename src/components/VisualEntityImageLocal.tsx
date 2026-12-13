@@ -140,7 +140,7 @@ export function VisualEntityImage({
   useEffect(() => {
     let active = true
     if (asset && !bundledSource && shouldResolve) {
-      void resolveVisibleSessionVisualSource(asset).then((cachedUrl) => {
+      void resolveVisibleSessionVisualSource(asset, () => active).then((cachedUrl) => {
         if (!active) return
         if (assetKey)
           setCachedSource({ assetKey, retryKey, objectUrl: cachedUrl, revision: runtimeRevision })

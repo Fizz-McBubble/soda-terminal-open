@@ -18,10 +18,10 @@
   margin: auto;
   border: 1.5px solid rgba(20, 18, 32, 0.2) !important;
   border-top: 4px solid var(--soda-ink-shell) !important;
-  border-radius: 16px !important;
+  border-radius: var(--soda-radius-panel) !important;
   background: #ffffff !important;
   color: var(--soda-ink-shell);
-  box-shadow: 0 22px 54px rgba(15, 13, 26, 0.24) !important;
+  box-shadow: var(--soda-shadow-dialog) !important;
 }
 
 .f5v-shell dialog::backdrop {
@@ -31,9 +31,9 @@
 .f5v-shell .explanation-popover[popover] {
   border: 1.5px solid rgba(20, 18, 32, 0.18) !important;
   border-top: 3px solid var(--soda-accent) !important;
-  border-radius: 14px !important;
+  border-radius: var(--soda-radius-surface) !important;
   background: #ffffff !important;
-  box-shadow: 0 16px 38px rgba(15, 13, 26, 0.18) !important;
+  box-shadow: var(--soda-shadow-menu) !important;
 }
 
 .f5v-shell .explanation-popover__header {
@@ -48,9 +48,9 @@
   padding: 26px 28px !important;
   border: 1.5px solid rgba(20, 18, 32, 0.14);
   border-top: 3px solid var(--soda-ink-shell);
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 6px 22px rgba(20, 18, 32, 0.055);
+  border-radius: var(--soda-radius-panel);
+  background-color: #ffffff;
+  box-shadow: var(--soda-shadow-panel);
 }
 
 .f5v-shell .workbench-empty-state h1 {
@@ -104,7 +104,7 @@
     .warehouse-analysis-filters select
   ) {
   border: 1.5px solid rgba(23, 22, 34, 0.18);
-  border-radius: 10px;
+  border-radius: var(--soda-radius-control);
   background: #ffffff;
   color: var(--soda-ink-shell);
   transition:
@@ -141,7 +141,7 @@
   gap: 6px;
   padding: 5px;
   border: 1.5px solid rgba(23, 22, 34, 0.12);
-  border-radius: 14px;
+  border-radius: var(--soda-radius-surface);
   background: #f3f2f8;
 }
 
@@ -153,7 +153,7 @@
   padding: 7px 10px !important;
   row-gap: 2px;
   line-height: 1.25 !important;
-  border-radius: 10px;
+  border-radius: var(--soda-radius-control);
   color: var(--soda-text-2);
   font-weight: 700;
   text-decoration: none !important;
@@ -209,9 +209,9 @@
 
 .f5v-shell .r6-golden :is(.account-overview, .catalog, .editor) {
   border: 1.5px solid rgba(23, 22, 34, 0.12);
-  border-radius: 16px;
+  border-radius: var(--soda-radius-panel);
   background: #ffffff;
-  box-shadow: 0 4px 16px rgba(23, 22, 34, 0.045);
+  box-shadow: var(--soda-shadow-panel);
 }
 
 .f5v-shell .r6-golden .account-source {
@@ -221,7 +221,7 @@
 
 .f5v-shell .r6-golden :is(.account-main, .account-sidebar) > section {
   border: 1.5px solid rgba(23, 22, 34, 0.12);
-  border-radius: 14px;
+  border-radius: var(--soda-radius-surface);
   background: #faf9fc;
   box-shadow: none;
 }
@@ -233,7 +233,7 @@
   color: var(--soda-ink-shell);
   box-shadow:
     inset 0 0 0 1px rgba(23, 22, 34, 0.14),
-    0 2px 6px rgba(23, 22, 34, 0.04);
+    0 1px 2px rgba(23, 22, 34, 0.035);
   transition:
     box-shadow var(--soda-motion-fast) var(--soda-ease-out),
     background-color var(--soda-motion-fast) var(--soda-ease-out);
@@ -252,7 +252,7 @@
     transform: none;
     box-shadow:
       inset 0 0 0 1.5px rgba(var(--soda-accent-rgb), 0.48),
-      0 8px 18px rgba(23, 22, 34, 0.08);
+      0 3px 10px rgba(51, 36, 96, 0.09);
   }
 }
 
@@ -289,9 +289,9 @@
 .f5v-shell .ad-golden .top10 .comparison-candidates,
 .f5v-shell .ad-golden .top10 .comparison-detail {
   border: 1.5px solid rgba(23, 22, 34, 0.13);
-  border-radius: 16px;
+  border-radius: var(--soda-radius-panel);
   background: #ffffff;
-  box-shadow: 0 4px 16px rgba(23, 22, 34, 0.045);
+  box-shadow: var(--soda-shadow-panel);
 }
 
 .f5v-shell .ad-golden .overview .next-panel,
@@ -475,7 +475,7 @@
 .f5v-shell .f5v-box-team-row,
 .f5v-shell .f5v-box-team-decision-card {
   border: 1.5px solid rgba(23, 22, 34, 0.12) !important;
-  border-radius: 14px !important;
+  border-radius: var(--soda-radius-surface) !important;
   background: #ffffff !important;
   transition:
     border-color var(--soda-motion-fast) var(--soda-ease-out),
@@ -531,9 +531,9 @@
 .f5v-shell .f5v-box-team-preview {
   border: 1.5px solid rgba(23, 22, 34, 0.13) !important;
   border-top: 3px solid var(--soda-ink-shell) !important;
-  border-radius: 16px !important;
+  border-radius: var(--soda-radius-panel) !important;
   background: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(23, 22, 34, 0.045);
+  box-shadow: var(--soda-shadow-panel);
 }
 
 .f5v-shell .team-execution__member-slot {
@@ -632,9 +632,9 @@
 .f5v-shell .warehouse-action-drawer {
   border: 1.5px solid rgba(23, 22, 34, 0.14) !important;
   border-top: 3px solid var(--soda-ink-shell) !important;
-  border-radius: 16px !important;
+  border-radius: var(--soda-radius-panel) !important;
   background: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(23, 22, 34, 0.06);
+  box-shadow: var(--soda-shadow-panel);
 }
 
 .f5v-shell .warehouse-action-drawer__decision,
@@ -647,7 +647,7 @@
 
 .f5v-shell .warehouse-transition__page-button {
   border: 1.5px solid rgba(23, 22, 34, 0.16);
-  border-radius: 9px;
+  border-radius: var(--soda-radius-control);
   background: #ffffff;
   color: var(--soda-ink-shell);
   font-weight: 700;
@@ -750,7 +750,7 @@
       transparent 54%
     );
   box-shadow: inset 3.5px 0 0 var(--soda-accent);
-  border-radius: 10px;
+  border-radius: var(--soda-radius-control);
   padding-left: 13px;
 }
 

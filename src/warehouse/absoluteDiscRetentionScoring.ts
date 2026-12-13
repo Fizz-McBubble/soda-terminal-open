@@ -64,7 +64,19 @@ export function recommendationSetFit(
   fourPieceFit: Applicability,
 ): Applicability {
   const plan = profile.branchSetPlan
-  if (!plan) return 'conditional'
+  if (!plan) {
+    // A negative two-piece result is only decisive for a scoped stat alternative
+    // outside every known set of this Agent. Unknown effects still need review.
+    if (
+      profile.restrictedSlots?.length &&
+      profile.reservedSetIds?.length &&
+      !profile.reservedSetIds.includes(setId) &&
+      twoPieceFit === 'incompatible' &&
+      fourPieceFit === 'incompatible'
+    )
+      return 'incompatible'
+    return 'conditional'
+  }
   if (plan.pattern === '4+2' || plan.pattern === '4+unconfirmed') {
     if (plan.primarySetIds.includes(setId))
       return allFit([profile.availability ?? 'valid', fourPieceFit])

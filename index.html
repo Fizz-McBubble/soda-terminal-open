@@ -13,8 +13,8 @@
         background: #faf9fc;
       }
       .soda-startup-hint {
-        visibility: hidden;
         position: fixed;
+        max-width: min(31rem, calc(100vw - 48px));
         bottom: 24px;
         left: 24px;
         margin: 0;
@@ -22,7 +22,39 @@
         font:
           14px/1.6 system-ui,
           sans-serif;
+        visibility: hidden;
+        animation: soda-startup-reveal 0s 0.7s forwards;
+      }
+      .soda-startup-hint strong {
+        letter-spacing: 0.035em;
+      }
+      .soda-startup-hint strong::before {
+        display: inline-block;
+        width: 1.25rem;
+        height: 0.65rem;
+        margin-right: 0.45rem;
+        content: '';
+        transform: skewX(-12deg);
+        background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
+      }
+      .soda-startup-hint span {
+        display: block;
+        visibility: hidden;
         animation: soda-startup-reveal 0s 3s forwards;
+      }
+      html:lang(en) .soda-startup-hint [lang='zh-CN'],
+      html:not(:lang(en)) .soda-startup-hint [lang='en'] {
+        display: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .soda-startup-hint strong::before {
+          animation: soda-startup-signal 1s ease-in-out alternate infinite;
+        }
+        @keyframes soda-startup-signal {
+          to {
+            opacity: 0.4;
+          }
+        }
       }
       .soda-startup-hint a {
         color: inherit;
@@ -37,8 +69,14 @@
   <body>
     <div id="root">
       <p class="soda-startup-hint" role="status">
-        加载时间较长，网络可能暂时不稳定。<a href="">重新加载</a
-        >；本地账户和方案仍保存在此浏览器中，请勿清除网站数据。
+        <strong>Soda Terminal</strong>
+        <span lang="zh-CN"
+          >加载较慢，可<a href="">重新加载</a>。本地账户和方案仍在，请勿清除网站数据。</span
+        >
+        <span lang="en"
+          >Taking longer than usual. <a href="">Reload</a>. Your accounts and plans are still here.
+          Do not clear site data.</span
+        >
       </p>
       <noscript>请启用 JavaScript 后重新加载，本地账户和方案不会被清除。</noscript>
     </div>

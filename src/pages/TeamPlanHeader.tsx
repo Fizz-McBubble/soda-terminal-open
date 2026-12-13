@@ -3,6 +3,7 @@ import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import type { teamPlanBuildDirections } from './teamPlanBuildDirections'
 import type { RefObject } from 'react'
+import { localizedRosterTitle } from './teamLoadoutI18n'
 import { useI18n } from '../i18n'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
 import type { DecisionTeamViewModel } from './teamLoadoutDecisionViewModel'
@@ -14,6 +15,7 @@ type TeamPlanHeaderProps = {
   comparisonScenarioControl?: import('react').ReactNode
   standardReferenceControl?: import('react').ReactNode
   team: DecisionTeamViewModel
+  displayOrder: readonly string[]
   executionPresentation: TeamExecutionPresentation | null
   headingRef: RefObject<HTMLHeadingElement | null>
   backButtonRef: RefObject<HTMLButtonElement | null>
@@ -36,6 +38,7 @@ export function TeamPlanHeader({
   comparisonScenarioControl,
   standardReferenceControl,
   team,
+  displayOrder,
   executionPresentation,
   headingRef,
   backButtonRef,
@@ -52,7 +55,7 @@ export function TeamPlanHeader({
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
-        title={team.title}
+        title={savedPlanState ? team.title : localizedRosterTitle(team.title, displayOrder)}
         headingRef={headingRef}
         backButtonRef={backButtonRef}
         teamRatingLabel={teamRatingLabel}

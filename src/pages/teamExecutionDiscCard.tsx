@@ -40,11 +40,14 @@ export function TeamExecutionDiscCard({
           ? t('teamExec.discState.recorded')
           : t('teamExec.discState.change')
   const mainValue = formatTeamExecutionNumberText(disc.mainValue)
+  const hitCount = /^(\d+) 次命中$/u.exec(disc.effective)?.[1]
   const displayedDisc = {
     ...disc,
     mainValue,
     score: disc.score === undefined ? undefined : Number(formatTeamExecutionNumberText(disc.score)),
-    effective: formatTeamExecutionNumberText(disc.effective),
+    effective: hitCount
+      ? t('dev.loadout.hitsCount', { count: Number(hitCount) })
+      : formatTeamExecutionNumberText(disc.effective),
     subs: disc.subs.map((sub) => ({
       ...sub,
       value: formatTeamExecutionNumberText(sub.value),

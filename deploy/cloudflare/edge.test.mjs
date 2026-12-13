@@ -1,3 +1,4 @@
+import radioTracks from '../../src/assets/terminal-radio.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createEdge, downloadRequestBudgetPerMinute } from './edge.mjs'
@@ -684,4 +685,65 @@ test('feedback source budget blocks storage calls and body reads; routes, static
       410,
     )
   }
+})
+
+test('radio accepts a player seek, keeps the file private and limits repeated reads', async () => {
+  const edge = createEdge({ sourceLimits: { radio: 3 } })
+  const track = radioTracks[0]
+  const path = origin + '/_soda/radio/' + track.id
+  const media = { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': 'audio', range: 'bytes=50-59' }
+  let reads = 0
+  const env = {
+    SODA_RADIO: {
+      get: async (key, options) => {
+        reads++
+        assert.equal(key, 'radio/' + track.id + '.mp3')
+        assert.equal(options.type, 'arrayBuffer')
+        const value = new Uint8Array(track.bytes)
+        value[50] = 11
+        value[59] = 12
+        return value.buffer
+      },
+    },
+  }
+  const fetchSong = (headers) => edge.fetch(new Request(path, { headers }), env)
+  assert.equal((await fetchSong({ ...media, 'sec-fetch-site': 'cross-site' })).status, 403)
+  assert.equal((await fetchSong({ ...media, 'sec-fetch-dest': 'document' })).status, 403)
+  const forwarded = { ...media, 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors' }
+  assert.equal((await fetchSong(forwarded)).status, 403)
+  const relay = { ...forwarded, 'x-soda-playback': 'audio' }
+  assert.equal((await fetchSong({ ...relay, 'sec-fetch-site': 'cross-site' })).status, 403)
+  const part = await fetchSong(media)
+  assert.equal(part.status, 206)
+  assert.equal(part.headers.get('content-range'), 'bytes 50-59/' + track.bytes)
+  assert.equal(part.headers.get('cross-origin-resource-policy'), 'same-origin')
+  assert.deepEqual([...new Uint8Array(await part.arrayBuffer())], [11, 0, 0, 0, 0, 0, 0, 0, 0, 12])
+  assert.equal((await fetchSong({ ...media, range: 'bytes=0-10,12-18' })).status, 416)
+  assert.equal((await fetchSong(relay)).status, 206)
+  assert.equal((await fetchSong(media)).status, 429)
+  assert.equal(reads, 2)
+})
+test('claim, operations and media use separate budgets and reject off-site browsers', async () => {
+  const edge = createEdge({ sourceLimits: { claim: 1, operations: 1 } })
+  const send = (action, site = 'same-origin') =>
+    edge.fetch(
+      new Request(origin + '/_soda/sponsor/' + action, {
+        method: 'POST',
+        headers: { 'sec-fetch-site': site },
+      }),
+      {},
+    )
+  assert.equal((await send('claim', 'cross-site')).status, 403)
+  assert.equal((await send('claim')).status, 404)
+  assert.equal((await send('claim')).status, 429)
+  assert.equal((await send('operations')).status, 404)
+  assert.equal(
+    (
+      await edge.fetch(
+        new Request(origin + imagePath, { headers: { 'sec-fetch-site': 'cross-site' } }),
+        {},
+      )
+    ).status,
+    403,
+  )
 })

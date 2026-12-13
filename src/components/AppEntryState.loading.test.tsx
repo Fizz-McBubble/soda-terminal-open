@@ -8,12 +8,17 @@ describe('brief loading states', () => {
   it('does not paint a temporary heading or panel before a brief read completes', () => {
     vi.useFakeTimers()
     render(<AppLoadingState heading="代理人养成" title="正在整理养成建议" compact />)
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    const heading = screen.getByRole('heading', { name: '代理人养成' })
+    const status = screen.getByRole('status')
+    expect(status).toContainElement(heading)
+    expect(status).toHaveClass('sr-only')
+    expect(status).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('正在整理养成建议')).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(1200))
-    expect(screen.getByRole('heading', { name: '代理人养成' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('正在整理养成建议')
+    expect(screen.getByRole('heading', { name: '代理人养成' })).toBe(heading)
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status).not.toHaveClass('sr-only')
+    expect(status).toHaveTextContent('正在整理养成建议')
   })
 
   it('does not show a standalone loading card for a read that resolves quickly', () => {

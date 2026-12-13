@@ -3,8 +3,9 @@ import './styles/motion.css'
 import './styles/base.css'
 import { bootstrapPublicApp } from './main.publicBootstrap'
 import { mountInstallerFeedbackIfRequested } from './main.installerFeedback'
+import { mountBackupReaderIfRequested } from './main.backupReader'
 
-if (!mountInstallerFeedbackIfRequested()) {
+if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   bootstrapPublicApp(() => import('./AppCommunity'))
   const pathname = window.location.pathname
   const route = pathname.replace(/\/+$/, '')

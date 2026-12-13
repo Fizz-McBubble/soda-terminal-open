@@ -1,16 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useDelayedFeedback } from './useDelayedFeedback'
 
 export function DelayedLoadingFeedback({
   children,
-  delayMs = 1200,
+  delayMs,
 }: {
   children: ReactNode
   delayMs?: number
 }) {
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setVisible(true), delayMs)
-    return () => window.clearTimeout(timeout)
-  }, [delayMs])
-  return visible ? children : null
+  return useDelayedFeedback(delayMs) ? children : null
 }

@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { AssetDiagnosticReport } from '../assetQuickRead/diagnostics'
 import type { AssetQuickReadState } from './assetQuickReadEntryContract'
 import type { AssetQuickReadControllerProps as Props } from './assetQuickReadControllerContract'
@@ -6,10 +6,36 @@ import type { Reviewed } from './assetQuickReadControllerPreview'
 import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
 import { AssetQuickReadRecovery } from './AssetQuickReadRecovery'
 
-export function createQuickReadAuxiliaryViews({
+export function QuickReadFilePicker({
   isEn,
   fileInput,
   inspectFile,
+}: {
+  isEn: boolean
+  fileInput: RefObject<HTMLInputElement | null>
+  inspectFile: (file: File) => Promise<void>
+}) {
+  return (
+    <input
+      ref={fileInput}
+      hidden
+      type="file"
+      accept=".json,application/json"
+      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读候选文件'}
+      onChange={(event) => {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+        if (file) void inspectFile(file)
+      }}
+    />
+  )
+}
+
+type QuickReadStatus = { message: string; role: 'alert' | 'status' }
+
+export function QuickReadAuxiliaryViews({
+  children,
+  isEn,
   state,
   error,
   review,
@@ -35,9 +61,12 @@ export function createQuickReadAuxiliaryViews({
   onRestoreToggle,
   restore,
 }: {
+  children: (views: {
+    diagnosticFeedback: (status: QuickReadStatus) => ReactNode
+    taskExtras: (status: QuickReadStatus) => ReactNode
+    recovery: ReactNode
+  }) => ReactNode
   isEn: boolean
-  fileInput: RefObject<HTMLInputElement | null>
-  inspectFile: (file: File) => Promise<void>
   state: AssetQuickReadState
   error: string
   review: Reviewed | null
@@ -63,25 +92,11 @@ export function createQuickReadAuxiliaryViews({
   onRestoreToggle: (armed: boolean) => void
   restore: () => Promise<void>
 }) {
-  const filePicker = (
-    <input
-      ref={fileInput}
-      hidden
-      type="file"
-      accept=".json,application/json"
-      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读候选文件'}
-      onChange={(event) => {
-        const file = event.target.files?.[0]
-        event.target.value = ''
-        if (file) void inspectFile(file)
-      }}
-    />
-  )
   const showFailureDiagnostic =
     state === 'error' ||
     Boolean(error) ||
     (state === 'received' && Boolean(review?.issue || (review && !review.candidate.importable)))
-  const diagnosticFeedback = (status: { message: string; role: 'alert' | 'status' }) => (
+  const diagnosticFeedback = (status: QuickReadStatus) => (
     <AssetQuickReadFeedback
       report={showFailureDiagnostic ? diagnostic : workbench ? currentStatusDiagnostic : null}
       workspaceMessage={status.message}
@@ -89,7 +104,7 @@ export function createQuickReadAuxiliaryViews({
       inline={workbench}
     />
   )
-  const taskExtras = (status: { message: string; role: 'alert' | 'status' }) => (
+  const taskExtras = (status: QuickReadStatus) => (
     <>
       {!workbench && (
         <AssetQuickReadFeedback
@@ -157,5 +172,5 @@ export function createQuickReadAuxiliaryViews({
         onRestore={restore}
       />
     ) : null
-  return { filePicker, diagnosticFeedback, taskExtras, recovery }
+  return children({ diagnosticFeedback, taskExtras, recovery })
 }

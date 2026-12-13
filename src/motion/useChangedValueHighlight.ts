@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { waapiMotion } from './waapiRuntime'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
-const HIGHLIGHT_PROPERTIES = ['background-color', 'box-shadow'] as const
+const HIGHLIGHT_PROPERTIES = ['box-shadow'] as const
 
 type ChangedValueHighlightOptions = {
   scope: RefObject<HTMLElement | null>
@@ -32,29 +32,25 @@ export function useChangedValueHighlight({
     previousRef.current = { ...values }
     if (!root || !previous || !enabled || prefersReducedMotion()) return
 
-    const changedKeys = Object.keys(values).filter((key) => previous[key] !== values[key])
-    if (!changedKeys.length) return
+    const changedKeys = new Set(Object.keys(values).filter((key) => previous[key] !== values[key]))
+    if (!changedKeys.size) return
 
-    const targets: HTMLElement[] = []
-    for (const key of changedKeys) {
-      root.querySelectorAll<HTMLElement>(`[${selectorAttribute}]`).forEach((element) => {
-        if (element.getAttribute(selectorAttribute) === key) targets.push(element)
-      })
-    }
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(`[${selectorAttribute}]`)).filter(
+      (element) => changedKeys.has(element.getAttribute(selectorAttribute)!),
+    )
     if (!targets.length) return
 
     waapiMotion.fromTo(
       targets,
       {
-        backgroundColor: 'rgba(112, 90, 158, 0.16)',
-        boxShadow: 'inset 3px 0 0 rgba(112, 90, 158, 0.72)',
+        boxShadow:
+          'inset 3px 0 0 rgba(100, 76, 203, 0.82), inset 0 0 0 120px rgba(114, 88, 210, 0.11)',
       },
       {
-        backgroundColor: 'rgba(112, 90, 158, 0)',
-        boxShadow: 'inset 3px 0 0 rgba(112, 90, 158, 0)',
+        boxShadow: 'inset 3px 0 0 transparent, inset 0 0 0 120px transparent',
       },
       {
-        durationMs: 420,
+        durationMs: 350,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         ownedProperties: HIGHLIGHT_PROPERTIES,
       },

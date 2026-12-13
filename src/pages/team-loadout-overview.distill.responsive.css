@@ -56,8 +56,7 @@
   border-radius: var(--soda-radius-tag);
   background: #eee8f8;
   color: #513a80;
-  font-family:
-    'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  font-family: var(--soda-font-ui, system-ui, sans-serif);
   font-size: var(--soda-type-body);
   line-height: 1.5;
   font-weight: 600;

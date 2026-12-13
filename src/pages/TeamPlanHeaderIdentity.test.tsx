@@ -28,6 +28,7 @@ it('uses the same accepted identity layout for current and saved team pages', ()
         availability: 'direct',
         execution: null,
       }}
+      displayOrder={[]}
       executionPresentation={null}
       headingRef={heading}
       backButtonRef={backButton}

@@ -91,7 +91,8 @@ export const waapiMotion = {
             duration: options.durationMs,
             delay,
             easing,
-            fill: 'none',
+            // Staggered siblings start at their first keyframe during the delay.
+            fill: delay ? 'backwards' : 'none',
           })
           nativeAnimation = animation
           animation.addEventListener('finish', () => {

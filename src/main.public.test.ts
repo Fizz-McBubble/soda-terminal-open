@@ -1,5 +1,6 @@
 import { act, createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest } from './i18n/locale'
 import * as routeStyles from './styles/routeStyles'
 import * as scheduleShell from './offline/schedulePublicOfflineShell'
 import {
@@ -95,6 +96,52 @@ describe('bootstrapPublicApp startup reliability', () => {
     vi.useRealTimers()
     document.body.innerHTML = ''
     vi.restoreAllMocks()
+  })
+
+  it('starts CSS alongside the module and waits for both before showing the app', async () => {
+    let finishCss!: () => void
+    vi.spyOn(routeStyles, 'applyRouteStyleScope').mockReturnValue('f5')
+    const wait = vi.spyOn(routeStyles, 'waitForRouteStyleScope').mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishCss = resolve
+      }),
+    )
+    const loader = vi.fn(async () => ({ default: () => createElement('h1', null, 'Ready') }))
+    const afterMount = vi.fn()
+    bootstrapPublicApp(loader, { afterMount })
+    expect(loader).toHaveBeenCalledOnce()
+    expect(wait).toHaveBeenCalledOnce()
+    await Promise.resolve()
+    expect(root.firstChild).toBeNull()
+    await act(async () => finishCss())
+    expect(root.querySelector('h1')?.textContent).toBe('Ready')
+    expect(afterMount).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the chosen language if styles fail before the application arrives', async () => {
+    vi.spyOn(routeStyles, 'applyRouteStyleScope').mockReturnValue('f5')
+    vi.spyOn(routeStyles, 'waitForRouteStyleScope').mockRejectedValue(new Error('stylesheet'))
+    let finishApp!: (app: { default: React.ComponentType }) => void
+    const afterMount = vi.fn()
+    resetAppLocaleForTest('en')
+    try {
+      bootstrapPublicApp(
+        () =>
+          new Promise((resolve) => {
+            finishApp = resolve
+          }),
+        { afterMount },
+      )
+      await Promise.resolve()
+      expect(document.documentElement.lang).toBe('en')
+      finishApp({ default: () => null })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(root.querySelector('h1')?.textContent).toBe('Could not load page styles')
+      expect(root.querySelector('button')?.textContent).toBe('Reload')
+      expect(afterMount).not.toHaveBeenCalled()
+    } finally {
+      resetAppLocaleForTest()
+    }
   })
 
   it('triggers startup recovery when module loader hangs past deadline (timeout)', () => {

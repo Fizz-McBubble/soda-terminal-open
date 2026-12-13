@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { F5VisualShell } from './F5VisualShell'
 import { preloadPlayerRoute, preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
@@ -80,6 +80,40 @@ afterEach(() => {
 })
 
 describe('F5VisualShell narrow navigation', () => {
+  it('replaces the route icon on repeated navigation without remounting the workspace', () => {
+    mockWidth(false)
+    setup()
+    const frame = screen.getByRole('main')
+    for (const name of ['我的资产', '代理人养成', '队伍配装', '驱动盘分析', '首页']) {
+      const rail = screen.getByRole('navigation', { name: '主导航' })
+      fireEvent.click(within(rail).getByRole('link', { name }))
+      expect(screen.getByRole('banner').querySelectorAll('.f5v-location__mark')).toHaveLength(1)
+      expect(screen.getByRole('main')).toBe(frame)
+    }
+  })
+
+  it('keeps the location label mounted when switching between asset categories', () => {
+    mockWidth(false)
+    function Categories() {
+      const navigate = useNavigate()
+      return (
+        <>
+          <button onClick={() => navigate('/assets/wengines')}>切换音擎</button>
+          <Harness />
+        </>
+      )
+    }
+    render(
+      <MemoryRouter initialEntries={['/assets/agents']}>
+        <Categories />
+      </MemoryRouter>,
+    )
+    const label = screen.getByRole('banner').querySelector('.f5v-location strong')
+    expect(label).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '切换音擎' }))
+    expect(screen.getByRole('banner').querySelector('.f5v-location strong')).toBe(label)
+  })
+
   it('keeps current content and delays visible feedback for a pending route', async () => {
     mockWidth(false)
     const { rerender } = render(

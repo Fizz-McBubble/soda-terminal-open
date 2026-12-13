@@ -17,5 +17,5 @@ export function Editor({
     return <WEngineEditor key={item.stableId} props={props} item={item as CatalogItem} />
   if (kind === 'bangboos')
     return <BangbooEditor key={item.stableId} props={props} item={item as CatalogItem} />
-  return <DiscEditor key={item.stableId} props={props} item={item as DiscItem} />
+  return <DiscEditor props={props} item={item as DiscItem} />
 }

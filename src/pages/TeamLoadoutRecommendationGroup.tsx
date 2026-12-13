@@ -115,7 +115,7 @@ export const TeamGroup = memo(function TeamGroup({
             >
               {outputSystemOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {locale === 'en' && option.value === 'all' ? 'All' : option.label}
                 </option>
               ))}
             </PlayerSelect>

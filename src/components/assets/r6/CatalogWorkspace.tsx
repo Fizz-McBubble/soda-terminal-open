@@ -190,8 +190,8 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
   useStateTransitionMotion({
     scope: editorRef,
     stateKey: selectedId ?? 'none',
-    target: '[data-motion-state-content]',
-    transition: 'content',
+    target: kind === 'discs' ? '.asset-editor-heading--disc' : '[data-motion-state-content]',
+    transition: kind === 'discs' ? 'route' : 'content',
   })
   const openDeleteDialog = () => {
     const dialog = deleteDialogRef.current

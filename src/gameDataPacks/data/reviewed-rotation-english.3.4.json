@@ -1782,6 +1782,36 @@
     "sha256:4f8f516f8559f43d159dc2a78fe35e0f246c2046f7101e238e581aa7b1d59ee9": {
       "sourceSha256": "a39e8c72625fda92303d6940e95265e0bfbbed555c6f88f6ca7a59f71ffe562e",
       "reuseReviewedSunbringer": true
+    },
+    "sha256:b9352c866f1df7c1643daf27d183cf81342e9dc2702a60d7e9a0637b1f0f2aa3": {
+      "sourceSha256": "b5997bf9a325bbbecf3880e37789eb4503db67164d505d2ad40960fbb503b4ce",
+      "translation": {
+        "condition": "Sunbringer and Robin at M0, Dialyn at M2. All three use their signature W-Engines at Refinement 1.",
+        "opening": "Open with Robin’s Ultimate and use her Special Attack to move off-field. Use two Basic Attacks with Dialyn, then switch to Sunbringer for an EX Special Attack and a full four-hit Basic Attack string.",
+        "handoff": "On a heavy parry prompt, use Sunbringer’s Defensive Assist and follow up in her current form. When Dialyn returns, use all three stages of her EX Special Attack before switching back.",
+        "loop": "Refresh Robin’s Concerto and switch forms with Sunbringer’s Basic and EX Special Attacks. After Burn triggers around 139s, complete two four-hit Basic Attack strings before bringing Dialyn back in so Assault lands after Burn expires.",
+        "burst": "Use Dialyn and Sunbringer’s Chain Attacks on the first Stun. When Sunbringer has enough Decibels, use “Face the Road Ahead, Together.” Once she has Wishcore, use “This Wish, Shall Reshape the World.”"
+      }
+    },
+    "sha256:3dbf7b2cae83d98519383df9e5c44c82ae18b8cb9677748b2c5f303f5b6668ba": {
+      "sourceSha256": "518625d50d6ce5ffc3bec1081f232dd9a75fc7b999c9b6a42791e24ac4427d15",
+      "translation": {
+        "condition": "Burnice at M2 with full Potential, Lighter at M2, Lucy at M6. Signature W-Engines at Refinement 1 for Burnice and Lighter, Refinement 5 for Lucy.",
+        "opening": "Open with four Basic Attacks from Lighter, then four from Lucy. Use Lighter’s EX Special Attack, follow with Lucy’s Fly Ball and switch to Burnice for her five-hit Basic Attack string.",
+        "handoff": "Use a short spray with Burnice, then a double spray and its finisher. At 80 Morale or more, bring Lighter in with a Quick Assist and complete his Morale Burst combo and finisher.",
+        "loop": "Refresh Lucy’s Cheer On! and return to Burnice. Refill Heat with EX Special Attacks, then switch to teammates to trigger Afterburn. Leave Lighter off-field to build Morale until he reaches 80.",
+        "burst": "This 180s rotation uses Morale Burst at roughly 32s, 76s, 118s and 160s. Follow the Morale gauge and Quick Assist prompt in battle. Prioritize Burnice’s double spray during Stun."
+      }
+    },
+    "sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88": {
+      "sourceSha256": "a4fb261bdd6a6588fef800c2694d59e1673040d7e6daccef2eb80d110459ceda",
+      "translation": {
+        "condition": "All three at M1, with Lycaon at full Potential. Claret and Rina use their signature W-Engines at Refinement 1. Lycaon uses Blazing Laurel at Refinement 1.",
+        "opening": "Open with Lycaon’s five charged Basic Attacks. Charge the last hit to level 2. Use four Basic Attacks with Rina, then return to Lycaon for a fully charged EX Special Attack.",
+        "handoff": "Send out Rina’s Bangboo with her EX Special Attack. Switch to Claret for four Basic Attacks, then link an EX Special Attack into a Special Attack.",
+        "loop": "When Crimson Inscription expires, build Sharpness with Claret’s regular Basic Attacks before using her EX Special Attack again. When Rina’s Bangboo return to her, switch to Rina to send them out again, then return to Claret.",
+        "burst": "The two Stun windows begin around 74s and 171s. Use Lycaon’s Chain Attack when prompted, then switch back to Claret. The last window is short, so use her Ultimate as soon as it is ready."
+      }
     }
   }
 }

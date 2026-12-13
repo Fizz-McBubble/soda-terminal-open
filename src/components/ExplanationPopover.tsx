@@ -8,6 +8,7 @@ import './ExplanationPopover.css'
 export function ExplanationPopover({
   label,
   triggerAriaLabel,
+  triggerIcon,
   title = label,
   children,
   className = '',
@@ -22,6 +23,7 @@ export function ExplanationPopover({
 }: {
   label: string
   triggerAriaLabel?: string
+  triggerIcon?: ReactNode
   title?: string
   children: ReactNode
   className?: string
@@ -128,6 +130,7 @@ export function ExplanationPopover({
         {variant === 'text' && showIndicator ? (
           <ChevronRight className="explanation__indicator" aria-hidden="true" size={14} />
         ) : null}
+        {triggerIcon}
         <span className="explanation__label">{label}</span>
       </button>
       <div

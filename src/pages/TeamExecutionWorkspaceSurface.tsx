@@ -1,6 +1,7 @@
 import type { TeamExecutionWorkspaceSurfaceProps } from './teamExecutionWorkspaceTypes'
 import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useI18n } from '../i18n'
 import type { TargetTeamEquipmentParameterSelection } from '../application/calculationQueryContract'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -54,6 +55,7 @@ export function TeamExecutionWorkspaceSurface({
   readOnly = false,
 }: TeamExecutionWorkspaceSurfaceProps) {
   const { locale, t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [loadoutView, setLoadoutView] = useState<'member' | 'team'>('member')
   const [equipmentPending, setEquipmentPending] = useState(false)
@@ -240,7 +242,7 @@ export function TeamExecutionWorkspaceSurface({
                           <span className="team-execution__member-status">
                             {t('teamExec.slotLabel', {
                               pos: position + 1,
-                              status: member.statusLabel,
+                              status: copy(member.statusLabel),
                             })}
                           </span>
                         </span>

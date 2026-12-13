@@ -2896,6 +2896,54 @@
         "settlementSha256": "440406377835620e73409a4cc919ad24ea27ffface456847149e71e414a36d7c",
         "policySha256": "200cd4aecb298aa31a8321b932aae72babef788a989f98ebcede05d5715e65eb"
       }
+    },
+    {
+      "playId": "sha256:b9352c866f1df7c1643daf27d183cf81342e9dc2702a60d7e9a0637b1f0f2aa3",
+      "memberIds": ["agent-dialyn", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼、知更鸟0影，琉音2影。三人均用1阶专属音擎。",
+      "opening": "知更鸟开终结技，接特殊技转入幕后。琉音打两段普攻，切挽昼用强化特殊技起手，接满四段普攻。",
+      "handoff": "遇到重招架提示时，用挽昼招架并接当前形态的支援突击。琉音回场连用三段强化特殊技，打完切回挽昼。",
+      "loop": "知更鸟续协奏，挽昼用普攻和强化特殊技轮换形态。后半段约第139秒触发灼烧后，用挽昼打两轮四段普攻，再切琉音，错开灼烧和强击。",
+      "burst": "首轮失衡让琉音和挽昼接连携。挽昼喧响足够时开「此行，共赴前路」，攒出愿核后再开「此愿，重塑万象」。",
+      "evidence": {
+        "axisSha256": "c26ca79a7b6818b32aadaac6c2021af1284911f914a18bfa014c7ccb4733d6c4",
+        "replaySha256": "40232f6af5acbe60ce665e74a29d2e3b9836729ea325bf9fa0bc06b2eac33233",
+        "settlementSha256": "90d4390164a48964f39b7fdf399dca2e1a37197dc20ca132f4eb554f9344e957",
+        "policySha256": "76ff08d97b4f3f7c696d2a4e0f8fce4745ba47d33736eb5016c97a8f9c2db6a3"
+      }
+    },
+    {
+      "playId": "sha256:3dbf7b2cae83d98519383df9e5c44c82ae18b8cb9677748b2c5f303f5b6668ba",
+      "memberIds": ["agent-burnice", "agent-lighter", "agent-lucy"],
+      "primaryAgentId": "agent-burnice",
+      "condition": "柏妮思2影满潜、莱特2影、露西6影。柏妮思和莱特用1阶专属音擎，露西用5阶专属音擎。",
+      "opening": "莱特先打四段普攻，切露西打四段普攻。莱特用强化特殊技衔接，露西再打高飞球，换柏妮思打完五段普攻。",
+      "handoff": "柏妮思先短喷，再接双喷和收尾。莱特士气达到80点后，换入时接快速支援，打完士气喷发的连打和终结一击。",
+      "loop": "露西续上「加油！」后交给柏妮思。柏妮思用强化特殊技补热量，换队友攻击触发余烬。莱特士气未满80时先在后台积攒。",
+      "burst": "这条180秒轮转约在第32、76、118、160秒打出四次士气喷发。以实际士气和快支提示为准，失衡时优先让柏妮思打双喷。",
+      "evidence": {
+        "axisSha256": "352d87d4be65316176682a864c2abefd87e5ac3ddd98df5c74177674b996d9f2",
+        "replaySha256": "a368c32e67d7d372fb48b5d2c579353d2f5d26881b45bc034cd871f716b63946",
+        "settlementSha256": "24c39147ade375262eeb5a4902b7025bf1efe5a6e967879a8a8fd75d0562429a",
+        "policySha256": "4744ddbc1b2b7b0e78b4c8af8939dc270d4222b3ae7da18533f5a7b3151efc57"
+      }
+    },
+    {
+      "playId": "sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88",
+      "memberIds": ["agent-claret", "agent-lycaon", "agent-rina"],
+      "primaryAgentId": "agent-claret",
+      "condition": "三人均为1影，莱卡恩满潜。克拉蕾和丽娜用1阶专属音擎，莱卡恩用1阶「焰心桂冠」。",
+      "opening": "莱卡恩蓄力打完五段普攻，最后一段蓄满两级。切丽娜打四段普攻，再让莱卡恩接满蓄力强化特殊技。",
+      "handoff": "丽娜用强化特殊技派出人偶后，交给克拉蕾。克拉蕾先打四段普攻，再用强化特殊技接特殊技。",
+      "loop": "猩红铭刻到期后，用克拉蕾的常态普攻补锐能，再开强化特殊技。人偶回到丽娜身边时，换丽娜重新派出，再切回克拉蕾。",
+      "burst": "两次失衡分别约在第74秒和第171秒开始。出现连携提示时接莱卡恩的连携，再回克拉蕾继续输出。末轮剩余时间短，优先交出已备好的终结技。",
+      "evidence": {
+        "axisSha256": "2a5447e0a1235c79f29680658b562a75849c57ab05bbed208c51d63ba76658e1",
+        "replaySha256": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
+        "settlementSha256": "88877990584656ec76c51ae2bcaa7b062ade2ecbc4b99107d1ac6a63b1037fee",
+        "policySha256": "5131c736c1a1e4af0a96bbb8b9ffd7c3ec7a789a4c28336cd7a361130ff1112b"
+      }
     }
   ]
 }

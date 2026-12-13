@@ -1,4 +1,5 @@
-import { Check, Database } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { CaptureMark } from './CaptureMark'
 import {
   assetQuickReadRelease,
   assetQuickReadReleaseProtocol,
@@ -23,16 +24,12 @@ export function AssetQuickReadHeading({
       <div className="asset-quick-read__heading">
         {renderParts ? (
           <h3 id={headingId}>
-            <span className="scanner-workbench__guide-mark" aria-hidden="true">
-              <Database size={20} />
-            </span>
+            <CaptureMark mode="read" />
             {title}
           </h3>
         ) : (
           <h2 id={headingId}>
-            <span className="scanner-workbench__guide-mark" aria-hidden="true">
-              <Database size={20} />
-            </span>
+            <CaptureMark mode="read" />
             {title}
           </h2>
         )}

@@ -9,6 +9,7 @@ import { ScannerCompletedSummary } from './ScannerCompletedSummary'
 import { ScannerAccountGate } from './ScannerAccountHydrationGate'
 import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
 import { useState } from 'react'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 
 vi.mock('../application/publicFormalImportAccount', () => ({
   getPublicFormalImportActiveAccount: vi.fn(),
@@ -114,6 +115,30 @@ describe('OCR card result handoff', () => {
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText('可直接导入 0 张')).toBeInTheDocument()
+  })
+
+  it('keeps first account read, error and recovery in the selected language', async () => {
+    setAppLocale('en')
+    try {
+      vi.mocked(getPublicFormalImportActiveAccount)
+        .mockRejectedValueOnce(new Error('private-path'))
+        .mockResolvedValue(undefined)
+      render(<ScannerAccountGate>{() => <button>Start scan</button>}</ScannerAccountGate>)
+      expect(screen.getByRole('status')).toHaveTextContent('Reading local accounts')
+      expect(screen.getByRole('status')).toHaveClass('sr-only')
+      expect(screen.queryByRole('heading', { name: 'Scan & Import' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Start scan' })).toBeNull()
+      expect(document.querySelector('[data-route-content-loading]')).toBeInTheDocument()
+      expect(document.body.textContent).not.toMatch(/[\u4e00-\u9fff]/u)
+      const retry = await screen.findByRole('button', { name: 'Retry' })
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not read local accounts')
+      expect(document.body.textContent).not.toMatch(/private-path|[\u4e00-\u9fff]/u)
+      expect(document.querySelector('[data-route-content-loading]')).toBeNull()
+      fireEvent.click(retry)
+      expect(await screen.findByRole('button', { name: 'Start scan' })).toBeEnabled()
+    } finally {
+      resetAppLocaleForTest()
+    }
   })
 
   it('retries failed account hydration without showing empty-account task controls', async () => {

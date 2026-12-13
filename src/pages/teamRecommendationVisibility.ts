@@ -25,7 +25,19 @@ export function visibleRecommendationFamilies(
   includeHistorical: boolean,
   includeExploratory = false,
 ) {
-  const visible = families.flatMap((family) => {
+  return orderVisibleFamilies(
+    selectRecommendationFamilies(families, includeHistorical, includeExploratory),
+  )
+}
+
+// Counts only need membership. Ranking every family for a dropdown replays
+// the same source comparisons as the visible list.
+export function selectRecommendationFamilies(
+  families: readonly TeamLoadoutOverviewFamily[],
+  includeHistorical: boolean,
+  includeExploratory = false,
+) {
+  return families.flatMap((family) => {
     const variants = family.variants.filter((item) => {
       if (item.mechanicValidity === 'invalid') return false
       if (item.defaultEligible === true) return true
@@ -57,7 +69,6 @@ export function visibleRecommendationFamilies(
       ? [family]
       : [rebuildVisibleFamily(family, variants)]
   })
-  return orderVisibleFamilies(visible)
 }
 
 /** Historical source directions remain selectable, but need an explicit player action. */

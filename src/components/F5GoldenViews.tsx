@@ -94,7 +94,7 @@ export function F5HomeGoldenView({
           </p>
           <div className="home-focus__actions">
             <Link className="home-primary-action" to={primaryAction.route}>
-              {primaryAction.label} <span aria-hidden="true">→</span>
+              {primaryAction.label}
             </Link>
             {recoveryAction ? (
               <Link className="home-secondary-action" to={recoveryAction.route}>

@@ -184,6 +184,18 @@
       minmax(max(84px, calc((100% - 11 * var(--disc-column-gap) - 1px) / 12)), 1fr)
     );
   }
+
+  .r6-golden--content-only .split--disc-browse .object-grid.discs > .object-card.disc {
+    width: calc(100% - 4px);
+  }
+
+  .r6-golden--content-only
+    .split--disc-browse
+    .object-grid.discs
+    > .object-card.disc
+    > :is(.visual-entity-image, .visual-asset-fallback) {
+    padding: 12px 13px 11px;
+  }
 }
 .r6-golden--content-only .split--disc-browse .editor {
   max-height: var(--disc-browse-height, 70dvh);
@@ -241,5 +253,33 @@
 @container soda-viewport (max-width: 960px) {
   .r6-golden .asset-editor-context {
     margin-inline: 0;
+  }
+}
+
+/* Keep the 12 tracks, text, badges and hit targets still while browsing. */
+@media (prefers-reduced-motion: no-preference) {
+  .r6-golden .object-card.disc:not(.is-bulk) > .visual-entity-image {
+    transition:
+      scale 150ms var(--soda-ease-spring),
+      rotate 150ms var(--soda-ease-out);
+  }
+  .r6-golden .object-card.disc[aria-selected='true'] > .visual-entity-image {
+    animation: soda-disc-seated 240ms var(--soda-ease-spring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .r6-golden .object-card.disc[aria-selected='false']:hover > .visual-entity-image {
+      rotate: -3deg;
+      scale: 1.035;
+    }
+  }
+}
+@keyframes soda-disc-seated {
+  from {
+    rotate: -6deg;
+    scale: 0.94;
+  }
+  to {
+    rotate: 0deg;
+    scale: 1;
   }
 }

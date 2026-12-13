@@ -21,7 +21,8 @@
   padding: 28px;
   border: 1px solid #dcd6f0;
   border-radius: 14px;
-  background: #f7f4ff;
+  border-top: 4px solid var(--soda-ink-shell, #211d31);
+  background: #fff;
   color: #29253d;
   box-shadow: 0 20px 60px rgba(24, 19, 53, 0.24);
   overflow: hidden;
@@ -47,9 +48,7 @@
 }
 
 .online-calculation-consent a {
-  color: #61518c;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 2px 5px;
 }
 
 .online-calculation-consent__actions {

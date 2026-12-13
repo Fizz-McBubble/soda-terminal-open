@@ -1,3 +1,4 @@
+import { cleanupGroupLabel } from './warehouseCleanupReview'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { Archive } from 'lucide-react'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -198,9 +199,11 @@ export function WarehouseDiscActionList({
                   )
                 const categoryLabel = warehouseActionStrengthLabel(item)
                 const actionSummary =
-                  item.action === 'enhance' && item.developmentAdvice
-                    ? warehouseDevelopmentAction(item.developmentAdvice)
-                    : null
+                  item.action === 'cleanup' && item.cleanupGroup
+                    ? t(cleanupGroupLabel[item.cleanupGroup])
+                    : item.action === 'enhance' && item.developmentAdvice
+                      ? warehouseDevelopmentAction(item.developmentAdvice)
+                      : null
                 return (
                   <button
                     key={item.disc.id}
@@ -213,7 +216,9 @@ export function WarehouseDiscActionList({
                       index: rowIndex + 1,
                       total: actionList.rows.length,
                       label: readablePhysicalDiscLabel(disc, discs),
-                      status: stale ? t('warehouse.list.rowStaleAria') : categoryLabel,
+                      status: stale
+                        ? t('warehouse.list.rowStaleAria')
+                        : [categoryLabel, actionSummary].filter(Boolean).join(' · '),
                     })}
                     aria-describedby={
                       rowIndex === tabStopIndex ? 'warehouse-action-list-keyboard-help' : undefined

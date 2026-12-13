@@ -7,6 +7,26 @@ import { currentVersionAdoption32 } from './currentVersionAdoption32'
 import { stableContentHash } from './types'
 import { currentReviewedTeamSourceDirections } from './reviewedTeamSourceDirections'
 
+// Source observations belong to the frozen review version. Build the member index
+// once per catalog, never per Agent, roster or screen.
+type Directions = ReturnType<typeof currentReviewedTeamSourceDirections>
+const directionsByVersion = new Map<string, Map<string, Directions[number][]>>()
+function directionsForAgent(version: string, agentId: string): Directions {
+  let byAgent = directionsByVersion.get(version)
+  if (!byAgent) {
+    byAgent = new Map()
+    for (const direction of currentReviewedTeamSourceDirections(version)) {
+      for (const id of direction.memberIds) {
+        const rows = byAgent.get(id) ?? []
+        rows.push(direction)
+        byAgent.set(id, rows)
+      }
+    }
+    directionsByVersion.set(version, byAgent)
+  }
+  return byAgent.get(agentId) ?? []
+}
+
 /** Reuse the adopted team source, not account-dependent rankings or a page-local fallback. */
 export function currentTeamGuidanceField(agentId: string): AgentProfileField | undefined {
   // Source review remains 3.2 for the exact frozen actors; authority owns the separate 3.3 target review.
@@ -43,9 +63,7 @@ export function currentTeamGuidanceField(agentId: string): AgentProfileField | u
       bangboos.has(team.bangbooId) &&
       team.sources.some((source) => source.layer === 'guide' && source.status === 'candidate'),
   )
-  const allDirections = currentReviewedTeamSourceDirections(sourceReviewVersion).filter(
-    (direction) => direction.memberIds.includes(agentId),
-  )
+  const allDirections = directionsForAgent(sourceReviewVersion, agentId)
   const currentDirections = allDirections.filter((direction) =>
     direction.sourceRefs.some(
       (source) =>

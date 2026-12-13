@@ -1,6 +1,7 @@
-import { boxWorkerStaticAuthority } from './build/boxWorkerStaticAuthority'
+import { boxStaticAuthority } from './build/boxWorkerStaticAuthority'
 import reviewed32MediaUrls from './src/assets/reviewed32-media-urls.json'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
@@ -58,6 +59,40 @@ const derivedStorageRoot = resolveBuildStorage().derivedRoot
  * The API target stays loopback; the private calculation service is always a separate process.
  */
 const previewApiTarget = process.env.SODA_PREVIEW_API_TARGET ?? 'http://127.0.0.1:8787'
+
+// Keep recovery independent of the entry and React. External and async so
+// it needs no inline script permission and never blocks a healthy startup.
+function entryRecoveryPlugin(): Plugin {
+  let src = ''
+  return {
+    name: 'soda-entry-recovery',
+    apply: 'build',
+    buildStart() {
+      if (
+        process.env.VITE_SODA_PUBLIC_BUILD !== 'true' &&
+        process.env.VITE_SODA_COMMUNITY_BUILD !== 'true'
+      )
+        return
+      const source = readFileSync(new URL('./build/retryEntry.js', import.meta.url))
+      const digest = createHash('sha256').update(source).digest('hex').slice(0, 16)
+      const fileName = 'assets/retry-entry-' + digest + '.js'
+      this.emitFile({ type: 'asset', source, fileName })
+      src = '/' + fileName
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (!src) return html
+        return html
+          .replace('class="soda-startup-hint"', 'class="soda-startup-hint" data-await-entry')
+          .replace(
+            '</head>',
+            '<script async fetchpriority="low" src="' + src + '"></script>\n  </head>',
+          )
+      },
+    },
+  }
+}
 
 /**
  * The one visual-asset implementation binds its manifest at build time: the public build resolves the
@@ -229,6 +264,7 @@ function workerSourcePlugins(): Plugin[] {
 ]
 }
 
+const boxAuthority = boxStaticAuthority(workerSourcePlugins)
 const communityTestFiles = process.env.SODA_COMMUNITY_VITEST_INCLUDE
 
 export default defineConfig({
@@ -302,7 +338,7 @@ export default defineConfig({
     // projection there or large guide catalogs can bypass the public locator scrub.
     plugins: () =>
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
-        ? [...workerSourcePlugins(), boxWorkerStaticAuthority(workerSourcePlugins)]
+        ? [...workerSourcePlugins(), boxAuthority('worker')]
         : workerSourcePlugins(),
     rolldownOptions:
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
@@ -316,13 +352,30 @@ export default defineConfig({
                   // These two JSON leaf modules together exceed the static asset limit.
                   // Give each a static chunk before grouping the calculation dependencies.
                   {
+                    name: (id) => 'worker-' + id.slice(id.indexOf('team-details'), -3),
+                    test: /soda-catalog:team-details-\d+\.js$/u,
+                    priority: 36,
+                    includeDependenciesRecursively: false,
+                  },
+                  {
+                    name: 'worker-team-details',
+                    includeDependenciesRecursively: false,
+                    test: /soda-catalog:team-details\.js$/u,
+                    priority: 35,
+                  },
+                  {
+                    name: 'worker-team-evidence',
+                    test: /soda-catalog:team-evidence\.js$/u,
+                    priority: 35,
+                  },
+                  {
                     name: 'worker-team-intrinsic-index',
-                    test: /[/\\]gameDataPacks[/\\]generated[/\\]current31-team-intrinsic-index\.v1\.json$/u,
+                    test: /soda-catalog:team-intrinsic-index\.js$|[/\\]gameDataPacks[/\\]generated[/\\]current31-team-intrinsic-index\.v1\.json$/u,
                     priority: 30,
                   },
                   {
                     name: 'worker-generic-team-ranking',
-                    test: /[/\\]gameDataPacks[/\\]generated[/\\]generic-team-ranking\.v1\.json$/u,
+                    test: /soda-catalog:generic-team-ranking\.js$|[/\\]gameDataPacks[/\\]generated[/\\]generic-team-ranking\.v1\.json$/u,
                     priority: 30,
                   },
                   {
@@ -397,6 +450,7 @@ export default defineConfig({
   },
   plugins: [
     scannerReleaseManifests(),
+    ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? [boxAuthority('page')] : []),
     {
       name: 'soda-asset-quick-read-download',
       configureServer(server) {
@@ -408,6 +462,7 @@ export default defineConfig({
     communitySourceProjectionPlugin(),
     react(),
     publicEntryPlugin(),
+    entryRecoveryPlugin(),
     officialCatalogCachePlugin(),
     catalogCodeSplitting(
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? projectCommunitySourceText : undefined,

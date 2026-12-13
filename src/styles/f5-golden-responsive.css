@@ -280,7 +280,7 @@
 /* Keep the accepted desktop composition when the whole shell is zoomed. */
 @container soda-viewport (min-width: 1401px) {
   .f5v-shell .soda-home--golden .home-focus {
-    height: 604px;
+    min-height: 604px;
   }
 
   .f5v-shell .soda-home--golden .home-journey {

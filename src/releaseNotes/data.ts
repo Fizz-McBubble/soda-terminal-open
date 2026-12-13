@@ -1,4 +1,5 @@
 import { earlyDecemberReleases } from './decemberEarly'
+import { latestRelease } from './latest'
 
 type ReleaseNoteContent = {
   readonly title: string
@@ -18,34 +19,7 @@ export type ReleaseNote = {
 
 // Record player-visible changes at their public release date, newest first.
 export const releases = [
-  {
-    id: '20261212-native-feedback-languages',
-    date: '2026-12-12',
-    title: '国际版操作、双语安装器与支持者致谢',
-    scope: '配队建议、扫描与导入、账户恢复、养成、赞助',
-    changes: [
-      '导入记录、撤销、备份、资产、养成与配装的常用浮层和确认随界面语言切换，过去的更新日志也有英文版本。',
-      '画面扫描安装器 1.3.4 和资产快读安装器 1.2.5 增加英文安装、升级、卸载及诊断向导。国际服资产可继续用 ZOD 文件导入。',
-      '安装反馈保留当前界面语言。失败时可查看下载阶段、重试等待和接收回执。',
-      '画面扫描和资产快读的诊断详情、结果检查、校准与恢复操作使用所选语言。复制和下载保留原诊断字段。',
-      '英文界面补齐损坏恢复副本、养成目标等级和失效方案的提示。',
-      '当版及沿用的打法要点可用英文阅读。克拉蕾、洛克茜与知更鸟的固定轮转已校正，叶瞬光、橘福福与照的说明已修正虎啸的暴击伤害效果。',
-      '中英文共用感谢页。三款致谢闪卡支持署名和双面导出，公开预览不发号，已有卡保留原编号。',
-    ],
-    english: {
-      title: 'Localized controls, bilingual installers, and thank-you cards',
-      scope: 'Teams, Scan & Import, account recovery, Agent Builds, and support',
-      changes: [
-        'Import History, undo, backups, assets, Agent Builds and Team Builds now localize their commonly used dialogs and confirmations. Past changelog entries are available in English.',
-        'Screen Scan Setup 1.3.4 and Asset Quick Read Setup 1.2.5 offer English setup, upgrade, removal and diagnostics. Global accounts can still import ZOD files.',
-        'Installation feedback keeps your selected language and shows the download stage, retry timing and receipt.',
-        'Screen Scan and Quick Read diagnostics, result review, calibration and recovery now follow the selected language. Copied and downloaded diagnostics keep their original fields.',
-        'Damaged recovery copies, target skill levels and missing saved builds now have English explanations.',
-        'Read current and carried-forward rotations in English. The Claret, Roxy, and Robin rotation now follows its corrected timing. The Ye Shunguang, Ju Fufu, and Zhao notes describe the CRIT DMG buff from Tiger’s Roar.',
-        'Both languages share an acknowledgements page. Personalize and save three thank-you card designs. Public previews are unnumbered, and existing cards retain their numbers.',
-      ],
-    },
-  },
+  latestRelease,
   {
     id: '20261211-locale-and-support-layout',
     date: '2026-12-11',
@@ -86,7 +60,7 @@ export const releases = [
         'Switch inventory tabs after exporting a backup. Import checks explain damaged records and account conflicts before you restore.',
         'Wide desktop inventories show 12 drive discs per row. Build selections are consistent, disc art is clearer, and switching builds avoids duplicate loading.',
         'Team slots follow the selected opening and playstyle. Seven more Sunbringer teams have reference rotations. Skill recommendations show the total materials needed for the target level.',
-        'Open the existing support panel to view regional sponsorship options and the Supporter Pass.',
+        'Open the existing support panel to view regional sponsorship options and Proxy Keepsake Cards.',
       ],
     },
   },

@@ -1,29 +1,12 @@
-import type { ReactNode } from 'react'
+import { useI18n } from '../../../i18n'
+import { useSecondarySurfaceCopy } from '../../../pages/secondarySurfaceCopy'
 import { currentDriveDiscRecommendationCatalog } from '../../../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import { EffectDescription } from '../../EffectDescription'
 import { discFourPieceText } from '../../../pages/publicDiscFacts'
 import { WEngineReferencePanel } from './WEngineReference'
 import { AgentReferencePanel } from './AgentReference'
 import { BangbooReferencePanel } from './BangbooReference'
-import type { CatalogItem, CatalogReferenceProps } from './types'
-
-type CatalogReference = {
-  title: string
-  facts: Array<{ label: string; name?: string; value: string }>
-}
-
-function driveDiscReference(item: CatalogItem): CatalogReference | null {
-  const set = currentDriveDiscRecommendationCatalog.find((entry) => entry.id === item.stableId)
-  return set
-    ? {
-        title: '套装效果',
-        facts: [
-          { label: '2件套', value: set.twoPieceEffect },
-          { label: '4件套', value: discFourPieceText(set.id, set.fourPieceEffect) },
-        ],
-      }
-    : null
-}
+import type { CatalogReferenceProps } from './types'
 
 export function CatalogReferencePanel({
   item,
@@ -31,6 +14,8 @@ export function CatalogReferencePanel({
   agentView,
   agentProgress,
 }: CatalogReferenceProps) {
+  const { locale, t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
   if (item.entityType === 'agent')
     return (
       <AgentReferencePanel
@@ -51,40 +36,26 @@ export function CatalogReferencePanel({
         initialStar={additionalAbilityLevel}
       />
     )
-  const reference = item.entityType === 'drive_disc_set' ? driveDiscReference(item) : null
-  if (!reference) return null
-  return <ReferenceFacts reference={reference} />
-}
-
-function ReferenceFacts({
-  reference,
-  controls,
-}: {
-  reference: CatalogReference
-  controls?: ReactNode
-}) {
+  if (item.entityType !== 'drive_disc_set') return null
+  const set = currentDriveDiscRecommendationCatalog.find((entry) => entry.id === item.stableId)
+  if (!set) return null
+  const title = t('warehouse.drawer.setEffects')
+  const facts = [
+    [locale === 'en' ? t('warehouse.drawer.twoPiece') : '2件套', set.twoPieceEffect],
+    [
+      locale === 'en' ? t('warehouse.drawer.fourPiece') : '4件套',
+      discFourPieceText(set.id, set.fourPieceEffect),
+    ],
+  ] as const
   return (
-    <section className="editor-section catalog-reference" aria-label={reference.title}>
-      {controls ? (
-        <div className="bangboo-reference__heading">
-          <h3>{reference.title}</h3>
-          {controls}
-        </div>
-      ) : (
-        <h3>{reference.title}</h3>
-      )}
+    <section className="editor-section catalog-reference" aria-label={title}>
+      <h3>{title}</h3>
       <dl className="catalog-reference__facts">
-        {reference.facts.map((fact) => (
-          <div key={fact.label}>
-            <dt>{fact.label}</dt>
+        {facts.map(([label, effect]) => (
+          <div key={label}>
+            <dt>{label}</dt>
             <dd>
-              {fact.name && (
-                <>
-                  <strong className="catalog-reference__name">{fact.name}</strong>
-                  {'\n'}
-                </>
-              )}
-              <EffectDescription text={fact.value} />
+              <EffectDescription text={copy(effect)} />
             </dd>
           </div>
         ))}

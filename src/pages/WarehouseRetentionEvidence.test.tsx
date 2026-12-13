@@ -633,7 +633,8 @@ describe('absolute retention evidence', () => {
   })
 
   it('distinguishes low investment with large remaining upside from a strict low ceiling', async () => {
-    const shared = retentionUse('p1', 95)
+    const cutoffs = { cleanupBelow: 48, keepFrom: 60, premiumFrom: 67 }
+    const shared = { ...retentionUse('p1', 95), cutoffs }
     const { rerender } = render(
       <WarehouseRetentionEvidence
         ownedAgentIds={new Set(['agent-anby'])}
@@ -645,43 +646,72 @@ describe('absolute retention evidence', () => {
       />,
     )
     await openAgent()
-    expect(screen.getByText(/当前词条不满足继续强化标准/)).toBeInTheDocument()
+    expect(screen.getByText(/仍有机会强化到有效词条.*继续投入回报偏低.*建议停手/)).toBeVisible()
     expect(screen.getByText('42.0–95.0 分')).toBeInTheDocument()
+    const maxed = retentionUse('p1', 42)
+    if (!maxed.investment) throw new Error('Missing upgrade history in the test fixture')
     rerender(
       <WarehouseRetentionEvidence
         ownedAgentIds={new Set(['agent-anby'])}
         discLevel={15}
         evidence={evidence({
           reasonKind: 'proven_low_ceiling',
-          leadingUses: [retentionUse('p1', 50, 42)],
+          leadingUses: [
+            {
+              ...maxed,
+              cutoffs,
+              investment: {
+                ...maxed.investment,
+                spentNodes: 5,
+                remainingNodes: 0,
+                nextLevel: null,
+              },
+            },
+          ],
         })}
       />,
     )
-    expect(screen.getByText(/已满级，有效副词条数偏低/)).toBeInTheDocument()
-    expect(screen.getByText('42.0–50.0 分')).toBeInTheDocument()
+    expect(screen.getByText(/已满级，副词条对当前适用配装的收益偏低/)).toBeVisible()
+    expect(screen.queryByText(/仍有机会强化到|剩余强化/)).not.toBeInTheDocument()
+    expect(screen.getByText('已满级')).toBeVisible()
     expect(screen.queryByText(/理论上界，也不自动证明/)).not.toBeInTheDocument()
   })
 
-  it('does not call upper 50 versus target 60 a trial', () => {
-    render(
-      <WarehouseRetentionEvidence
-        ownedAgentIds={new Set(['agent-anby'])}
-        discLevel={6}
-        evidence={evidence({
-          reasonKind: 'proven_low_ceiling',
-          leadingUses: [retentionUse('p1', 50)],
-          nextAction: {
-            kind: 'manual_cleanup',
-            targetLevel: null,
-            detail: '请人工复核。',
-            stopWhen: '确认实际装备状态。',
-          },
-        })}
-      />,
-    )
-    expect(screen.queryByText(/试强化/)).not.toBeInTheDocument()
-    expect(screen.getByText(/下一步：复核后可清理/)).toBeInTheDocument()
-  })
+  it.each([
+    ['low_investment_value', 50, /仍有机会强化到有效词条/],
+    ['proven_low_ceiling', 47, /剩余强化即使全中最佳词条，也达不到暂留标准/],
+  ] as const)(
+    'keeps %s below the trial target of 60 with an upper bound of %i',
+    async (reasonKind, upper, message) => {
+      render(
+        <WarehouseRetentionEvidence
+          ownedAgentIds={new Set(['agent-anby'])}
+          discLevel={6}
+          evidence={evidence({
+            reasonKind,
+            disposition: 'cleanup_candidate',
+            leadingUses: [
+              {
+                ...retentionUse('p1', upper),
+                cutoffs: { cleanupBelow: 48, keepFrom: 60, premiumFrom: 67 },
+              },
+            ],
+            nextAction: {
+              kind: 'manual_cleanup',
+              targetLevel: null,
+              detail: '请人工复核。',
+              stopWhen: '确认实际装备状态。',
+            },
+          })}
+        />,
+      )
+      expect(screen.queryByText(/试强化/)).not.toBeInTheDocument()
+      expect(screen.getByText(message)).toBeVisible()
+      expect(screen.getByText(/下一步：复核后可清理/)).toBeInTheDocument()
+      await openAgent()
+      expect(screen.getByText('42.0–' + upper.toFixed(1) + ' 分')).toBeVisible()
+    },
+  )
 
   it('shows readable conditions and source links without internal identifiers even when expanded', async () => {
     const profileId = 'agent-anby:base-0:fnv1a123456'

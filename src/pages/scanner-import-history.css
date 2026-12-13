@@ -42,13 +42,9 @@
 }
 .f5v-shell .scanner-workbench__history-trigger {
   flex: 0 0 auto;
-  padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--f5-accent);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 3px 8px;
   cursor: pointer;
 }
 .f5v-shell .scanner-workbench__history-trigger:disabled {

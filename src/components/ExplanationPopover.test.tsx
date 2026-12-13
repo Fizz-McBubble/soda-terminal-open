@@ -20,7 +20,7 @@ it('keeps a compact visible trigger label distinct from its accessible name', ()
   expect(trigger).toHaveTextContent('说明')
 })
 
-it('renders every dated changelog entry in the selected language', () => {
+it('shows the latest entry immediately and loads every earlier entry in the selected language on demand', async () => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -39,6 +39,10 @@ it('renders every dated changelog entry in the selected language', () => {
       within(panel)
         .getAllByRole('heading', { level: 2, hidden: true })
         .map((heading) => heading.textContent)
+    expect(titles()).toEqual([releases[0].english.title])
+    const historyButton = within(panel).getByText('View previous updates')
+    fireEvent.click(historyButton)
+    await within(panel).findByText(releases[1].english.title)
     expect(titles()).toEqual(releases.map((note) => note.english.title))
     expect(panel.textContent).not.toMatch(/\p{Script=Han}/u)
     expect(Array.from(panel.querySelectorAll('time'), (time) => time.dateTime)).toEqual(
@@ -46,6 +50,8 @@ it('renders every dated changelog entry in the selected language', () => {
     )
     act(() => setAppLocale('zh-CN', { persist: false }))
     expect(titles()).toEqual(releases.map((note) => note.title))
+    fireEvent.click(within(panel).getByText('收起往期更新'))
+    expect(titles()).toEqual([releases[0].title])
   } finally {
     unmount()
     resetAppLocaleForTest()

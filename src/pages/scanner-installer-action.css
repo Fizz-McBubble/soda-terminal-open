@@ -109,8 +109,7 @@
   color: var(--f5-muted);
 }
 .scanner-installer__fallback {
-  color: var(--soda-accent, #705a9e);
-  text-underline-offset: 3px;
+  padding: 2px 5px;
 }
 
 @media (max-width: 600px) {

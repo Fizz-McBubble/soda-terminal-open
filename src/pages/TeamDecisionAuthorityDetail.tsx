@@ -52,14 +52,26 @@ export function TeamDecisionAuthorityDetail({
             : `${rotation.changedSlot} 号盘单件试算 · 两档暴击伤害强化换为防御力百分比`}
         </p>
         {rotation.scenes.map(
-          ({ defense, currentDps, candidateDps, percent: delta, teamDpsDelta }) => (
-            <p key={defense}>
-              {en ? `${defense} DEF` : `${defense} 防御`} · {dps.format(currentDps)} →{' '}
-              {dps.format(candidateDps)}（{percent.format(delta / 100)}）
-              {en
-                ? ` · Team DPS change ${signedDps.format(teamDpsDelta)}`
-                : ` · 整队 DPS 变化 ${signedDps.format(teamDpsDelta)}`}
-            </p>
+          ({ defense, currentDps, candidateDps, percent: delta, teamDpsDelta, teamEstimate }) => (
+            <div key={defense}>
+              <p>
+                {en ? `${defense} DEF · Claret` : `${defense} 防御 · 克拉蕾`} ·{' '}
+                {dps.format(currentDps)} → {dps.format(candidateDps)} ({percent.format(delta / 100)}
+                )
+              </p>
+              <p>
+                {teamEstimate && (
+                  <>
+                    {en ? 'Est. team DPS' : '整队 DPS 估算'} ≈ {dps.format(teamEstimate.currentDps)}{' '}
+                    → {dps.format(teamEstimate.candidateDps)} (
+                    {percent.format(teamEstimate.percent / 100)}) ·{' '}
+                  </>
+                )}
+                {en
+                  ? `Team DPS change ${signedDps.format(teamDpsDelta)}`
+                  : `整队 DPS 变化 ${signedDps.format(teamDpsDelta)}`}
+              </p>
+            </div>
           ),
         )}
       </div>

@@ -116,7 +116,9 @@
     .modal-panel,
     .scanner-web__fallback-dialog
   ) {
-  animation: soda-overlay-panel-enter var(--soda-motion-overlay) var(--soda-ease-out) both;
+  animation:
+    soda-overlay-panel-enter var(--soda-motion-overlay) var(--soda-ease-spring),
+    soda-surface-fade-in var(--soda-motion-overlay) var(--soda-ease-out);
 }
 
 .f5v-shell
@@ -126,7 +128,7 @@
     .modal-backdrop,
     .team-execution__wengine-drawer-backdrop
   ) {
-  animation: soda-overlay-backdrop-enter var(--soda-motion-fast) var(--soda-ease-out) both;
+  animation: soda-surface-fade-in var(--soda-motion-fast) var(--soda-ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -289,7 +291,7 @@
   color: var(--f5-muted);
 }
 
-/* Inline explanations share text and hit-area states; navigation and menus keep theirs. */
+/* Explanations share compact touch targets. Keep navigation and menus independent. */
 .f5v-shell .explanation:not(.testing-badge, .release-notes) > .explanation__trigger:not(.button),
 .f5v-shell
   details:is(
@@ -305,19 +307,16 @@
 .f5v-shell .team-execution__bangboo-conditions details > summary,
 .f5v-shell .explanation-popover details > summary {
   min-height: 30px;
-  padding: 3px 6px;
-  border: 0;
-  border-radius: var(--soda-radius-control);
-  background: transparent;
-  color: var(--soda-text-3);
+  padding: 3px 8px;
+  border: 1px solid var(--soda-accent-soft-tint);
   font-family: var(--soda-font-ui);
   font-size: var(--soda-type-body);
-  font-weight: 400;
   line-height: 1.5;
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  border-radius: var(--soda-radius-compact);
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-accent-deep);
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 .f5v-shell
@@ -342,8 +341,9 @@
   .explanation-popover
   details
   > summary:is(:hover, :focus-visible, [aria-expanded='true']) {
-  color: var(--soda-accent);
-  background: var(--soda-surface-raised);
+  color: var(--soda-accent-deep);
+  background: #e5def9;
+  border-color: #c9bde9;
 }
 .f5v-shell
   .explanation:not(.testing-badge, .release-notes)
@@ -364,18 +364,6 @@
   outline: 2px solid var(--soda-accent);
   outline-offset: 2px;
 }
-.f5v-shell .explanation:not(.testing-badge, .release-notes) > .explanation__trigger:not(.button) {
-  text-decoration: none;
-}
-.f5v-shell
-  .explanation:not(.testing-badge, .release-notes)
-  > .explanation__trigger:not(.button)
-  > .explanation__label {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
 .f5v-shell
   details[open]:is(
     .tool-block-guidance,
@@ -389,6 +377,7 @@
   > summary,
 .f5v-shell .team-execution__bangboo-conditions details[open] > summary,
 .f5v-shell .explanation-popover details[open] > summary {
-  color: var(--soda-accent);
-  background: var(--soda-surface-raised);
+  color: var(--soda-accent-deep);
+  background: #e5def9;
+  border-color: #c9bde9;
 }

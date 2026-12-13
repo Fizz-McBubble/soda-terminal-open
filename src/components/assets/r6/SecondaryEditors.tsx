@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useChangedValueHighlight } from '../../../motion/useChangedValueHighlight'
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { CatalogReferencePanel } from './CatalogReference'
 import { getAgentName, getAgentSpecialtyLabel } from '../../../i18n/localizedRosterNames'
@@ -73,6 +75,16 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
   const { displayStatLabel } = useEntityLocalization()
   const hasEquipped = item.protections.includes('equipped')
   const hasPlanned = item.protections.includes('planned')
+  const statsRef = useRef<HTMLElement>(null)
+  useChangedValueHighlight({
+    scope: statsRef,
+    values: {
+      main: JSON.stringify([item.mainStatKey, item.mainStat, item.mainValue]),
+      ...Object.fromEntries(
+        item.subStats.map((stat) => [stat.stat, JSON.stringify([stat.upgrades, stat.value])]),
+      ),
+    },
+  })
   return (
     <>
       <div className="asset-editor-heading asset-editor-heading--disc">
@@ -84,9 +96,9 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
       </div>
       {item.rarity !== 'S' && <p>{t('assets.editor.discNonSNote')}</p>}
       <CatalogReferencePanel item={item.set} />
-      <section className="editor-section disc-editor-stats">
+      <section ref={statsRef} className="editor-section disc-editor-stats">
         <h3>{t('assets.editor.discStatsTitle')}</h3>
-        <div className="main-stat">
+        <div className="main-stat" data-motion-value-key="main">
           <span>
             {t('assets.editor.discMainStatPrefix')}
             <strong>{displayStatLabel(item.mainStat, { statKey: item.mainStatKey })}</strong>
@@ -95,7 +107,7 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
         </div>
         <dl className="stats">
           {item.subStats.map((stat) => (
-            <div key={stat.stat}>
+            <div key={stat.stat} data-motion-value-key={stat.stat}>
               <dt>
                 <strong>{displayStatLabel(stat.stat)}</strong>
                 <em>+{stat.upgrades}</em>

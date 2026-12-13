@@ -5,6 +5,8 @@ import {
 } from '../domain/discOrdering'
 import { useMemo, useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import type { DriveDisc } from '../domain/schemas'
+import { useRevealLinkedDisc } from './useWarehouseRowHeight'
+import { matchesDiscFacts } from './warehouseDiscFilters'
 import type { FilterState } from './warehouseDiscPresentation'
 import { substatLines } from './warehouseDiscPresentation'
 import { readableSetName, statLabel } from './warehouseFactLabels'
@@ -25,6 +27,7 @@ export function WarehousePendingDiscList({
   selectedId,
   drafts,
   activePlanIds,
+  incomingId,
   selectDisc,
   rowHeight: rowHeightProp,
   onFocusDisc,
@@ -37,6 +40,7 @@ export function WarehousePendingDiscList({
   selectedId: string | null
   drafts?: readonly AccountPlanningDraft[]
   activePlanIds?: readonly string[]
+  incomingId: string | null
   selectDisc: (id: string) => void
   rowHeight?: number
   onFocusDisc?: (id: string) => void
@@ -59,13 +63,7 @@ export function WarehousePendingDiscList({
   const rows = useMemo(
     () =>
       discs
-        .filter(
-          (disc) =>
-            (!filters.setId || disc.setId === filters.setId) &&
-            (!filters.slot || String(disc.slot) === filters.slot) &&
-            (!filters.mainStat || disc.mainStat === filters.mainStat) &&
-            (!filters.level || String(disc.level) === filters.level),
-        )
+        .filter((disc) => matchesDiscFacts(disc, filters))
         .sort((a, b) =>
           filters.sort === 'level'
             ? compareDiscLevelOrder(a, b, defaultWarehouseActionListOrder)
@@ -73,7 +71,7 @@ export function WarehousePendingDiscList({
               ? compareDiscCatalogOrder(a, b, defaultWarehouseActionListOrder)
               : compareDiscGameOrder(a, b, defaultWarehouseActionListOrder),
         ),
-    [discs, filters.setId, filters.slot, filters.mainStat, filters.level, filters.sort],
+    [discs, filters],
   )
   const rowHeight = rowHeightProp ?? 72
   const first = Math.max(
@@ -84,7 +82,15 @@ export function WarehousePendingDiscList({
     ),
   )
   const windowed = rows.slice(first, first + warehouseActionWindowSize)
-  const selected = rows.find((disc) => disc.id === selectedId) ?? rows[0]
+  const selectedIndex = rows.findIndex((disc) => disc.id === selectedId)
+  const selected = rows[selectedIndex] ?? rows[0]
+  useRevealLinkedDisc(
+    body,
+    incomingId,
+    selectedId === incomingId ? selectedIndex : -1,
+    rowHeight,
+    rememberPosition,
+  )
   const savedUses =
     selected && drafts?.length
       ? savedUsageReferences(

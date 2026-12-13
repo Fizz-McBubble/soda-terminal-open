@@ -1,4 +1,4 @@
-import { currentReviewedTeamSourceSlotGroups } from '../gameDataPacks/reviewedTeamSourceDirections'
+import { reviewedTeamSourceSlots } from './teamSourceSlots'
 import {
   current31TeamCoreAggregation,
   resolveCurrent31TeamFamily,
@@ -265,7 +265,7 @@ type RatedSlot = {
 }
 
 function indexSourceFamilies() {
-  const slots = currentReviewedTeamSourceSlotGroups()
+  const slots = reviewedTeamSourceSlots
   const sourceFamilies = buildSourceFamilyProjection(slots, {
     establishedFamilies,
     primaryForTrio: preparedBoxDefaultPrimary,

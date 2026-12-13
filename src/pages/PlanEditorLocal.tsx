@@ -21,6 +21,7 @@ import { presentTeamExecution } from './teamExecutionPresentation'
 import { targetTeamEquipmentParametersFingerprint } from '../application/publicTargetTeamEquipmentFingerprint'
 import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
+import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
 import { SavedTeamHistory } from './SavedTeamHistory'
 import { PlanningProfileContext } from './planningProfile'
 import { decisionTeamWarehousePlan } from './planningDraftProjection'
@@ -304,6 +305,7 @@ export function PlanEditor(props: PlanEditorProps) {
             props={{ ...props, team }}
             state={{
               backButtonRef: backButton,
+              displayOrder: orderTeamMembersForDisplay(team.agentIds,(id) => id,teamExecution?.deploymentOrder,deploymentPlayId),
               executionPresentation,
               headingRef: heading,
               onBack: () => (dirty ? setConfirmLeave(true) : navigate(back)),

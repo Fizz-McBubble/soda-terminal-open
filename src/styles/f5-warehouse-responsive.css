@@ -389,9 +389,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .f5v-shell .warehouse-action-workspace > .warehouse-action-drawer {
-    animation: soda-overlay-panel-enter var(--soda-motion-overlay) var(--soda-ease-out) both;
-  }
 }
 
 /* Match the ready list header so analysis arrival does not move the rows. */

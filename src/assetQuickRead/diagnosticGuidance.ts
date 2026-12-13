@@ -35,6 +35,106 @@ export function assetFailureGuidance(
         : '请保留诊断和当前库存；不要据此导入未校验结果。',
     }
   if (!code || !contract.assetQuickRead.codes.includes(code)) return undefined
+  const explain = (zhProblem: string, zhAction: string, problem: string, nextAction: string) =>
+    isEn ? { problem, nextAction } : { problem: zhProblem, nextAction: zhAction }
+  if (['game_running', 'game_process_running', 'game_must_be_closed'].includes(code))
+    return explain(
+      '游戏仍在运行。',
+      '退出游戏，开始读取。看到“已就绪”后再启动游戏并登录。',
+      'The game is still running.',
+      'Exit the game and start a read. Launch the game and sign in once Quick Read is ready.',
+    )
+  if (code === 'uac_declined' || code === 'elevation_denied')
+    return explain(
+      '未完成 Windows 权限确认。',
+      '重新开始读取，留意 Windows 权限提示。也可以改用文件导入。',
+      'Windows permission was not confirmed.',
+      'Start a new read and check for the Windows prompt. You can also import a file.',
+    )
+  if (code === 'job_active' || code === 'capture_already_active')
+    return explain(
+      '已有读取任务在运行。',
+      '回到当前任务查看进度。需要重读时先停止原任务。',
+      'A read is already in progress.',
+      'Check the current read. Stop it before starting a new one.',
+    )
+  if (code === 'wait_timeout')
+    return explain(
+      '等待期间未收到完整的登录数据。',
+      '退出游戏后重新读取，等工具就绪再启动游戏并登录，保持本页打开。',
+      'Quick Read did not receive the full sign-in data in time.',
+      'Exit the game and start a new read. Keep this page open and sign in once the tool is ready.',
+    )
+  if (code === 'worker_start_timeout')
+    return explain(
+      '等待读取进程启动超时。',
+      '检查 Windows 权限提示并确认工具已启动，再重试。',
+      'Quick Read took too long to start.',
+      'Check for a Windows permission prompt and confirm the tool has started before retrying.',
+    )
+  if (code === 'worker_completion_timeout' || code === 'capture_watchdog_timeout')
+    return explain(
+      '读取进程未能按时结束。',
+      '先检查是否已有保留结果。任务结束后仍无结果，请发送诊断。',
+      'The read process did not finish in time.',
+      'Check for a saved result. Send diagnostics if the task ends without a result.',
+    )
+  if (code === 'cancel_handler_unavailable')
+    return explain(
+      '工具未能处理停止请求。',
+      '先检查原任务的状态，等任务结束后再开始下一次读取。',
+      'The tool could not process the stop request.',
+      'Check the current read and wait for it to finish before starting another.',
+    )
+  if (code === 'token_invalid')
+    return explain(
+      '本次连接凭据已失效。',
+      '从当前页面重新连接资产快读。',
+      'The Quick Read connection is no longer valid.',
+      'Reconnect Quick Read from this page.',
+    )
+  if (code === 'bridge_request_failed' || code === 'body_timeout')
+    return explain(
+      code === 'body_timeout' ? '等待工具返回完整响应超时。' : '本机工具请求未完成。',
+      '确认资产快读仍在运行，重新连接后先查看当前任务。',
+      code === 'body_timeout'
+        ? 'The tool did not finish responding in time.'
+        : 'The request to the local tool did not complete.',
+      'Make sure Quick Read is running. Reconnect and check the current task first.',
+    )
+  if (code === 'live_capture_requires_windows')
+    return explain(
+      '本机快读需要 Windows。',
+      '可在本页导入已有的 ZOD 文件。',
+      'Live Quick Read requires Windows.',
+      'You can import an existing ZOD file on this page.',
+    )
+  if (code === 'public_cn_bootstrap_requires_cn_region')
+    return explain(
+      '当前配置仅适用于国服客户端。',
+      '核对客户端与区服。国际服可改用匹配的配置或导入 ZOD 文件。',
+      'This configuration requires the mainland China client.',
+      'Check the game client and region. For a global client use the matching configuration or import a ZOD file.',
+    )
+  if (code === 'public_region_selection_ambiguous' || code === 'public_region_list_invalid')
+    return explain(
+      '未能确定对应的游戏区服。',
+      '核对所选游戏目录与区服。仍无法匹配时请发送诊断。',
+      'Quick Read could not determine the game region.',
+      'Check the game directory and region. Send diagnostics if they still cannot be matched.',
+    )
+  if (
+    code === 'invalid_pinned_seed_metadata' ||
+    code === 'seed_label_not_in_pinned_metadata' ||
+    code.startsWith('public_metadata_') ||
+    code === 'public_http_seed_shape_rejected'
+  )
+    return explain(
+      '游戏配置未通过兼容性检查。',
+      '核对游戏与快读版本。使用最新版仍失败时请发送诊断。',
+      'The game configuration failed a compatibility check.',
+      'Check the game and Quick Read versions. Send diagnostics if both are current.',
+    )
   if (code.startsWith('public_'))
     return {
       problem: isEn
@@ -44,7 +144,7 @@ export function assetFailureGuidance(
         ? 'Check that the game resource service is reachable, then retry. If it still fails, send the diagnostics.'
         : '确认游戏资源服务可访问后重试；仍失败时请发送诊断。',
     }
-  if (code === 'client_directory_rejected')
+  if (code === 'client_directory_rejected' || code === 'invalid_client_directory')
     return {
       problem: isEn ? 'The game installation path is invalid.' : '游戏安装目录格式不可用。',
       nextAction: isEn
@@ -60,7 +160,7 @@ export function assetFailureGuidance(
         ? 'Open the game directory from the launcher settings and copy the full path from the address bar.'
         : '请从启动器的游戏设置打开实际目录，再复制地址栏中的完整路径。',
     }
-  if (code === 'client_resource_missing')
+  if (code === 'client_resource_missing' || code === 'client_resources_missing')
     return {
       problem: isEn
         ? 'The selected directory is missing game files.'
@@ -93,6 +193,54 @@ export function assetFailureGuidance(
         ? 'Confirm the directory belongs to your current game installation. If the check still fails, send the diagnostics.'
         : '确认所选目录是当前游戏的实际安装目录；仍失败时请发送诊断以便核对兼容性。',
     }
+  if (code === 'import_review_required')
+    return explain(
+      '尚未确认本次导入变更。',
+      '先检查目标账户、驱动盘与装备变更，再确认导入。',
+      'The import still needs review.',
+      'Check the target account, Drive Discs and equipment changes before confirming.',
+    )
+  if (code === 'import_data_unavailable' || code === 'result_read_failed')
+    return explain(
+      '未能取得这次读取结果。',
+      '先尝试继续上次读取。没有可用结果时再重新读取。',
+      'The read result is unavailable.',
+      'Try resuming the last read. Start a new one only if no result is available.',
+    )
+  if (code === 'candidate_coverage_incomplete' || code === 'candidate_counts_invalid')
+    return explain(
+      '读取结果不完整或数量不一致。',
+      '保留现有库存，重新读取并核对数量。若仍不一致，请发送诊断。',
+      'The result is incomplete or the item counts do not match.',
+      'Keep your inventory. Read again and check the counts. Send diagnostics if they still differ.',
+    )
+  if (
+    code.startsWith('candidate_') ||
+    code === 'result_invalid' ||
+    code === 'import_snapshot_invalid'
+  )
+    return explain(
+      '本次读取结果未通过校验。',
+      '请使用完整的原始结果文件或重新读取。保留现有库存，仍失败时请发送诊断。',
+      'The Quick Read result failed validation.',
+      'Use the complete original result file or run a new read. Keep your inventory and send diagnostics if it fails again.',
+    )
+  if (code === 'progress_invalid')
+    return explain(
+      '未能识别工具返回的任务进度。',
+      '重新连接后检查原任务状态。若仍失败，请核对快读版本。',
+      'Quick Read returned unreadable progress data.',
+      'Reconnect and check the current task. Verify the tool version if this persists.',
+    )
+  if (code === 'import_preflight_failed' || code === 'import_failed')
+    return explain(
+      code === 'import_preflight_failed' ? '未通过导入前检查。' : '本次导入未完成。',
+      '保留原始结果，核对目标账户和导入记录。若仍无法导入，请发送诊断。',
+      code === 'import_preflight_failed'
+        ? 'The pre-import check failed.'
+        : 'The import did not finish.',
+      'Keep the original result and check the target account and import history. Send diagnostics if the issue persists.',
+    )
   if (code === 'import_account_changed' || code === 'import_scope_changed')
     return {
       problem: isEn
@@ -156,7 +304,30 @@ export function assetFailureGuidance(
         ? 'Keep your inventory and recovery copy, then send the diagnostics.'
         : '请保留当前库存与恢复副本并发送诊断。',
     }
-  if (code.startsWith('protocol_') || code.startsWith('driver_'))
+  if (
+    code === 'bridge_apphost_missing' ||
+    code === 'executable_path_unknown' ||
+    code === 'executable_directory_unknown'
+  )
+    return explain(
+      '未能定位资产快读的启动文件。',
+      '使用安装器修复资产快读，随后从本页重新连接。',
+      'The Quick Read launcher could not be located.',
+      'Repair Quick Read with its installer and reconnect from this page.',
+    )
+  if (code === 'capture_failed' || code === 'capture_child_failed' || code === 'worker_failed')
+    return explain(
+      '资产快读未完成采集。',
+      '先检查工具状态和已有结果。若再次中断，请发送诊断以便定位原因。',
+      'Quick Read did not finish collecting game data.',
+      'Check the tool status and saved results. Send diagnostics if the read stops again.',
+    )
+  if (
+    code.startsWith('protocol_') ||
+    code.startsWith('driver_') ||
+    code === 'runtime_hash_mismatch' ||
+    code === 'runtime_identity_mismatch'
+  )
     return {
       problem: isEn
         ? 'The Quick Read runtime files failed verification.'

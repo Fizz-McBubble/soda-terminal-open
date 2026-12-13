@@ -146,7 +146,8 @@ export function assetFailureDiagnostic(
     connection: 'bridge_unavailable',
     permission: 'elevation_denied',
     startup: 'capture_failed',
-    waiting: 'wait_timeout',
+    // A transport failure while polling does not prove the game timed out.
+    waiting: scopedJob?.state === 'timed_out' ? 'wait_timeout' : 'unknown',
     result: 'result_read_failed',
     import: 'import_failed',
   }

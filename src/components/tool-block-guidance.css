@@ -33,7 +33,7 @@
 }
 
 .tool-block-guidance__versions code {
-  font-family: monospace;
+  font-family: var(--soda-font-mono);
   font-size: 11px;
   background-color: var(--soda-surface-raised, rgba(0, 0, 0, 0.05));
   padding: 1px 4px;

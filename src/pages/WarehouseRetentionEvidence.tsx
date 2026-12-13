@@ -1,3 +1,5 @@
+import { resolveDriveDiscSetName } from '../i18n/entityDictionary'
+import { Link, useInRouterContext } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -46,6 +48,26 @@ function retentionUseLabel(use: Use) {
 }
 
 function branchDescription(use: Use) {
+  const plan = use.guidance?.branchSetPlan
+  const english = getAppLocale() === 'en'
+  if (
+    plan &&
+    (english || /[◆●»【】]/u.test(use.profileLabel ?? use.guidance?.profileLabel ?? ''))
+  ) {
+    const names = (sets: typeof plan.primarySets) =>
+      sets
+        .map((set) => resolveDriveDiscSetName(set.id, set.name ?? ''))
+        .filter(Boolean)
+        .join(' / ')
+    const primary = names(plan.primarySets),
+      secondary = names(plan.secondarySets)
+    const pieces = plan.pattern === '2+2+2' ? 2 : 4
+    const part = (qty: number, sets: string) =>
+      english ? qty + '× ' + sets : sets + (qty === 2 ? '二件套' : '四件套')
+    if (primary)
+      return [part(pieces, primary), secondary && part(2, secondary)].filter(Boolean).join(' + ')
+  }
+  if (english) return branchLabel(use.profileId) ?? 'Build'
   const label = retentionUseLabel(use)
   const distinction = [...(use.profileDimensions ?? []), ...(use.guidance?.profileDimensions ?? [])]
     .map(readableDetail)
@@ -61,6 +83,7 @@ function RetentionAgentDialog({
   id,
   evidence,
   agentUses,
+  owned,
   disc,
   discLevel,
   trigger,
@@ -69,12 +92,14 @@ function RetentionAgentDialog({
   id: string
   evidence: WarehouseAbsoluteRetentionEvidence
   agentUses: Use[]
+  owned: boolean
   disc?: DriveDisc
   discLevel: number
   trigger: HTMLElement | null
   onClose: () => void
 }) {
   const { t } = useI18n()
+  const canNavigate = useInRouterContext()
   const panelRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -222,6 +247,27 @@ function RetentionAgentDialog({
         </div>
         <RetentionScoreDetails evidence={evidence} use={selected} />
         <WarehouseRetentionUse use={selected} disc={disc} discLevel={discLevel} />
+        {canNavigate && disc && selected.useState === 'valid' && (
+          <div className="warehouse-role-actions">
+            <Link
+              className="button button--quiet"
+              to={'/development/' + encodeURIComponent(selected.agentId)}
+            >
+              {t('warehouse.review.build', { agent: agentName })}
+            </Link>
+            {owned && (
+              <Link
+                className="button button--quiet"
+                to={
+                  '/loadouts/team?' +
+                  new URLSearchParams({ agent: selected.agentId, discId: disc.id })
+                }
+              >
+                {t('warehouse.review.teams')}
+              </Link>
+            )}
+          </div>
+        )}
         {blockers.length ? (
           <details className="warehouse-retention__details">
             <summary>{t('warehouse.retention.viewConditions')}</summary>
@@ -283,7 +329,9 @@ export function WarehouseRetentionEvidence({
       (evidence.blockedBy ?? [])
         .filter((blocker) => blocker.kind === 'record')
         .map((blocker) => readableDetail(blocker.detail))
-        .filter((detail) => !/[a-z_]/i.test(detail)),
+        .filter((detail) =>
+          getAppLocale() === 'en' ? !/[\u3400-\u9fff_]/u.test(detail) : !/[a-z_]/i.test(detail),
+        ),
     ),
   ]
 
@@ -386,6 +434,7 @@ export function WarehouseRetentionEvidence({
           id={dialogId}
           evidence={evidence}
           agentUses={openAgentUses}
+          owned={ownedAgentIds.has(openAgentId)}
           disc={disc}
           discLevel={discLevel}
           trigger={openAgentTrigger}

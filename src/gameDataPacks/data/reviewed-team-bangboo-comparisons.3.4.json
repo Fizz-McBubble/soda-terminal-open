@@ -1,8 +1,8 @@
 {
   "gameVersion": "3.4",
   "horizonSeconds": 180,
-  "proofSha256": "5a80ab9a77539a5ee95ccd28b37572643fb92f6319e09f9e7843897f14d94d47",
-  "priorProofSha256": "a3ea319c9c260740bc47609101630065ae573dfa3c6ac268ab382ed4175a83bd",
+  "proofSha256": "ba9fc4a0d4d93472b76a84976217a21dcca7c0e5b99954f493a57d3f071694fe",
+  "priorProofSha256": "5a80ab9a77539a5ee95ccd28b37572643fb92f6319e09f9e7843897f14d94d47",
   "entries": [
     {
       "members": "agent-rina|agent-robin|agent-sunbringer",
@@ -1958,6 +1958,30 @@
               "def": 1000,
               "min": 1.8722717533467659,
               "max": 1.8722717533467659
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "members": "agent-dialyn|agent-sunna|agent-ye-shunguang",
+      "playId": "sha256:0f1d7be4eb26b1d2e8957c9724556d9662277188581039040b71f0bd143e3451",
+      "evidence": "e25fcf1ba4b46b36488bd6a6ed9eececf2b4fef4c22f848a2b04ea3a04c5bc58",
+      "fitBoundary": "固定配装与出招",
+      "options": [
+        {
+          "bangbooId": "bangboo-biggest-fan",
+          "stars": 3,
+          "fields": [
+            {
+              "def": 700,
+              "min": 1.25399,
+              "max": 1.25399
+            },
+            {
+              "def": 1000,
+              "min": 1.254335,
+              "max": 1.254335
             }
           ]
         }

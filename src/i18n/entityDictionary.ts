@@ -69,6 +69,21 @@ const enSpecialAttributes: Readonly<Record<string, string>> = entityNamesEn.spec
 const enFactions: Readonly<Record<string, string>> = entityNamesEn.factions
 const enStats: Readonly<Record<StatKey, StatLabelPair>> = entityNamesEn.stats
 
+// These panel stats are never equippable substats. Keep energy gain distinct
+// from passive regeneration and from the resource cap.
+const panelStatsEn = new Map([
+  ['能量获得效率', 'Energy Generation Rate'],
+  ['能量上限', 'Max Energy'],
+  ['贯穿力', 'Sheer Force'],
+  ['闪能自动累积', 'Adrenaline Regen'],
+  ['闪能获得效率', 'Adrenaline Generation Rate'],
+  ['闪能最大值', 'Max Adrenaline'],
+  ['锐暴伤害', 'Laceration DMG'],
+  ['锐能自动累积', 'Sharpness Regen'],
+  ['锐能获得效率', 'Sharpness Generation Rate'],
+  ['锐能上限', 'Max Sharpness'],
+])
+
 const displayStatToKey: ReadonlyMap<string, StatKey> = new Map<string, StatKey>([
   ...(Object.entries(publicAssetStatLabels) as Array<[StatKey, string]>).map(
     ([key, label]) => [label, key] as const,
@@ -152,7 +167,7 @@ export function resolveDisplayStatLabel(
   if (locale === 'zh-CN') return rawStat
   const resolvedKey =
     (statKey && displayStatToKey.get(statKey)) || displayStatToKey.get(rawStat.trim())
-  if (!resolvedKey) return rawStat
+  if (!resolvedKey) return panelStatsEn.get(rawStat.trim()) ?? rawStat
   return resolveStatLabel(resolvedKey, { compact, locale })
 }
 

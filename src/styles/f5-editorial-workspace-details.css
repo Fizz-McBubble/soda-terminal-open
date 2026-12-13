@@ -73,7 +73,7 @@
   font-family: var(--soda-font-display);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  border-radius: 5px 0 5px 5px;
+  border-radius: var(--soda-radius-cut);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
   background: rgba(23, 22, 34, 0.08);
   color: var(--soda-ink-shell);

@@ -1,4 +1,5 @@
-import type { WarehouseActionItem } from '../application/warehouseActionProjection'
+import { cleanupOrder } from './warehouseCleanupReview'
+import type { WarehouseReviewItem } from './warehouseCleanupReview'
 import type { DriveDisc } from '../domain/schemas'
 import {
   compareDiscCatalogOrder,
@@ -48,23 +49,30 @@ export function selectWarehouseCleanupReason(reasons: readonly string[]) {
 }
 
 export function projectWarehouseActionListJoin(
-  actions: readonly WarehouseActionItem[],
+  actions: readonly WarehouseReviewItem[],
   discs: readonly DriveDisc[],
-  options: DiscOrderContext & { sortMode?: DiscSortMode } = {},
+  options: DiscOrderContext & { sortMode?: DiscSortMode | 'cleanup' } = {},
 ) {
   const discsById = new Map(discs.map((disc) => [disc.id, disc]))
-  const rows: Array<{ item: WarehouseActionItem; disc: DriveDisc }> = []
-  const missingRecords: WarehouseActionItem[] = []
+  const rows: Array<{ item: WarehouseReviewItem; disc: DriveDisc }> = []
+  const missingRecords: WarehouseReviewItem[] = []
   for (const item of actions) {
     const disc = discsById.get(item.disc.id)
     if (disc) rows.push({ item, disc })
     else missingRecords.push(item)
   }
   const compareCatalog = (
-    left: { item: WarehouseActionItem; disc: DriveDisc },
-    right: { item: WarehouseActionItem; disc: DriveDisc },
+    left: { item: WarehouseReviewItem; disc: DriveDisc },
+    right: { item: WarehouseReviewItem; disc: DriveDisc },
   ) => compareDiscCatalogOrder(left.disc, right.disc, options)
-  if (options.sortMode === 'game') {
+  if (options.sortMode === 'cleanup') {
+    rows.sort(
+      (a, b) =>
+        cleanupOrder.indexOf(a.item.cleanupGroup ?? 'last') -
+          cleanupOrder.indexOf(b.item.cleanupGroup ?? 'last') ||
+        compareDiscGameOrder(a.disc, b.disc, options),
+    )
+  } else if (options.sortMode === 'game') {
     rows.sort((left, right) => compareDiscGameOrder(left.disc, right.disc, options))
   } else if (options.sortMode === 'development') {
     rows.sort(

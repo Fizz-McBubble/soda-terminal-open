@@ -3,7 +3,7 @@ import { browserCalculationInputFingerprint } from '../../application/browserCal
 import { loadWorldInput } from '../../application/accountDecisionWorldModel'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { beginUsageOperation } from '../../usageStatistics/client'
-import { loadCoreWarehouse } from '../../accounts/coreWarehouse'
+import { loadCoreWarehouseSummary } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
 import { prepareRemainingBox } from '../../application/remainingBox'
 import {
@@ -302,9 +302,9 @@ export function useTeamAnalysisFlow({
           worldStatus: latestDecisionWorld.current.status,
         })
       }
-      const initialWarehouse = await loadCoreWarehouse()
+      const initialWarehouse = await loadCoreWarehouseSummary()
       if (!isCurrentRequest()) return
-      if (!initialWarehouse.accountId) {
+      if (!initialWarehouse || initialWarehouse.accountId !== requestAccountId) {
         traceTeamRematch('analysis.reject.no_account', {})
         setAnalysis({ kind: 'unable', reason: 'no_account' })
         return
@@ -312,11 +312,11 @@ export function useTeamAnalysisFlow({
       const snapshot = {
         accountName: initialWarehouse.account?.displayName ?? '当前账户',
         ownedAgentCount: initialWarehouse.roster.agents.filter((agent) => agent.owned).length,
-        discCount: initialWarehouse.discs.length,
+        discCount: initialWarehouse.discCount,
         capturedAt: new Date(),
       }
       setAnalysisSnapshot(snapshot)
-      if (!initialWarehouse.discs.length) {
+      if (!initialWarehouse.discCount) {
         traceTeamRematch('analysis.reject.empty_warehouse', {})
         setAnalysis({ kind: 'unable', reason: 'empty_warehouse' })
         return

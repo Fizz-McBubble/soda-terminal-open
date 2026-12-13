@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { useI18n, type MessageKey } from '../../../i18n'
 import type { AssetGoldenProps, AssetTab } from './types'
 
@@ -9,6 +9,26 @@ const tabs: Array<[AssetTab, MessageKey]> = [
   ['bangboos', 'assets.tabs.bangboos'],
   ['discs', 'assets.tabs.discs'],
 ]
+
+// Browse categories without committing a route change until Enter or Space.
+function focusCategory(event: KeyboardEvent<HTMLElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  const buttons = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'),
+  )
+  const index = buttons.findIndex((button) => button === event.target)
+  if (index < 0) return
+  const next = {
+    Home: 0,
+    End: buttons.length - 1,
+    ArrowRight: (index + 1) % buttons.length,
+    ArrowLeft: (index + buttons.length - 1) % buttons.length,
+  }[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  buttons[next]?.focus()
+}
 
 export function Shell({
   props,
@@ -48,7 +68,7 @@ export function Shell({
   }
   return (
     <div className="r6-golden r6-golden--content-only">
-      <nav className="asset-tabs" aria-label={t('assets.tabs.aria')}>
+      <nav className="asset-tabs" aria-label={t('assets.tabs.aria')} onKeyDown={focusCategory}>
         {tabs.map(([id, labelKey]) => (
           <button
             key={id}

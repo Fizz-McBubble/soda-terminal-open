@@ -18,7 +18,7 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
     const worker = 'browserCalculationQuery.worker-test1234.js'
     const files: Record<string, string> = {
       'index.html':
-        '<meta name="soda-bundle-entry" content="browser-compute" /><meta name="soda-compute-mode" content="browser" />',
+        '<meta name="soda-bundle-entry" content="browser-compute" /><meta name="soda-compute-mode" content="browser" /><script type="module" src="/assets/entry-test.js"></script><link rel="stylesheet" href="/assets/entry-test.css">',
       'favicon.svg': '<svg />',
       'service-worker.js': '/* service worker */',
       [`assets/${worker}`]: '/* worker */',
@@ -29,7 +29,27 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
       'assets/decorative-test.png': 'decorative bytes',
     }
     for (const [path, value] of Object.entries(files)) writeFileSync(join(root, path), value)
-    const manifest = prepareCommunityShell({ dist: root, releaseId })
+    let sizes: unknown
+    const manifest = prepareCommunityShell({
+      dist: root,
+      releaseId,
+      onSizes: (value: unknown) => {
+        sizes = value
+      },
+    })
+    expect(sizes).toEqual({
+      htmlEntryScriptsAndStyles: {
+        files: 2,
+        bytes: Buffer.byteLength(files['assets/entry-test.js'] + files['assets/entry-test.css']),
+      },
+      offlineInstall: {
+        files: manifest.criticalAssets.length,
+        bytes: manifest.criticalAssets.reduce(
+          (total: number, path: string) => total + Buffer.byteLength(files[path.slice(1)]),
+          0,
+        ),
+      },
+    })
     expect(Object.keys(manifest.criticalAssetSha256)).toEqual(manifest.criticalAssets)
     expect(manifest.criticalAssets).toContain(`/assets/${worker}`)
     expect(manifest.criticalAssets).toContain('/assets/entry-test.css')

@@ -10,7 +10,6 @@
   line-height: 1.5;
   letter-spacing: 0;
   white-space: nowrap;
-  --explanation-underline: none;
 }
 
 .f5v-shell .testing-badge--test > .explanation__trigger {

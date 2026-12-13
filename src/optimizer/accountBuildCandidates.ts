@@ -1,6 +1,7 @@
 import type { BuildProfile, DriveDisc, StatKey } from '../domain/schemas'
 import type { AgentDiscProfile } from '../assault/engine'
 import { contentHash } from '../evaluation/contentHash'
+import { isAllowedMainStat } from './buildKnowledge'
 import {
   optimizeBuild,
   type OptimizerKnowledge,
@@ -176,10 +177,38 @@ export function generateCandidates(
       ? options.warehouseSnapshot
       : { discs: available, hash: contentHash(available) }
   const strictMainStats = configuredMainStats(profile)
+  const fixedDisc = options.fixedDiscId
+    ? available.find((disc) => disc.id === options.fixedDiscId)
+    : undefined
+  const fixedSlot = fixedDisc ? String(fixedDisc.slot) : ''
+  const overrideSuggestedMain = Boolean(
+    fixedDisc &&
+    strictMainStats[fixedSlot] &&
+    !strictMainStats[fixedSlot].includes(fixedDisc.mainStat),
+  )
+  // A concrete user selection overrides source preferences for that slot.
+  // optimizeBuild still checks the actual disc's game legality and eligibility.
+  const fixedReasons = overrideSuggestedMain ? ['保留手动固定的' + fixedSlot + '号位盘。'] : []
+  if (fixedDisc && overrideSuggestedMain) strictMainStats[fixedSlot] = [fixedDisc.mainStat]
+  const strictKnowledge = createAccountOptimizerKnowledge(profile, strictMainStats)
+  if (
+    fixedDisc &&
+    fixedDisc.rarity === 'S' &&
+    (options.allowLocked || !fixedDisc.locked) &&
+    isAllowedMainStat(strictKnowledge, fixedDisc.slot, fixedDisc.mainStat) &&
+    !strictKnowledge.setPlans.some(
+      (plan) =>
+        plan.primarySets.includes(fixedDisc.setId) || plan.secondarySets.includes(fixedDisc.setId),
+    )
+  ) {
+    // There is no sourced set assignment for this lock. The caller can continue
+    // with its existing transition or game-legal team search.
+    return { candidates: [], strictCandidateCounts: {}, relaxedCandidateCounts: {} }
+  }
   const strict = optimizeBuild(
     available,
     toBuildProfile(profile),
-    createAccountOptimizerKnowledge(profile, strictMainStats),
+    strictKnowledge,
     'zzz-drive-disc-3.0-s4.1',
     {
       fixedDiscId: options.fixedDiscId,
@@ -194,18 +223,17 @@ export function generateCandidates(
   if (strict.builds.length)
     return {
       candidates: strict.builds.map((build) =>
-        toCandidate(
-          build,
-          profile,
-          false,
-          strict.panelObjectiveStatus ? strict.warnings.slice(0, 1) : [],
-        ),
+        toCandidate(build, profile, overrideSuggestedMain, [
+          ...fixedReasons,
+          ...(strict.panelObjectiveStatus ? strict.warnings.slice(0, 1) : []),
+        ]),
       ),
       strictCandidateCounts: strict.candidateCounts,
       relaxedCandidateCounts: strict.candidateCounts,
     }
 
   const relaxedMainStats = fallbackMainStats(available, profile)
+  if (fixedDisc && overrideSuggestedMain) relaxedMainStats[fixedSlot] = [fixedDisc.mainStat]
   const relaxed = optimizeBuild(
     available,
     toBuildProfile(profile),
@@ -233,6 +261,7 @@ export function generateCandidates(
   return {
     candidates: relaxed.builds.map((build) =>
       toCandidate(build, profile, true, [
+        ...fixedReasons,
         ...reasons,
         ...(relaxed.panelObjectiveStatus ? relaxed.warnings.slice(0, 1) : []),
       ]),

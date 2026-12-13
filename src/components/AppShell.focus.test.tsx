@@ -117,6 +117,36 @@ describe('AppShell asynchronous route focus', () => {
     expect(screen.getByRole('button', { name: '导航操作' })).toHaveFocus()
   })
 
+  it('skips a temporary heading and preserves the control chosen before the next frame', async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    const { rerender } = render(
+      view(
+        <section data-route-content-loading>
+          <h1>读取中</h1>
+        </section>,
+      ),
+    )
+    act(() => frames.splice(0).forEach((callback) => callback(0)))
+    expect(screen.getByRole('heading')).not.toHaveFocus()
+    rerender(
+      view(
+        <>
+          <h1>资产</h1>
+          <button>音擎</button>
+        </>,
+      ),
+    )
+    screen.getByRole('button', { name: '音擎' }).focus()
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(screen.getByRole('button', { name: '音擎' })).toHaveFocus()
+  })
+
   it('recovers genuinely lost focus when the heading arrives', async () => {
     const { rerender } = render(view(<div role="status">读取中</div>))
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()

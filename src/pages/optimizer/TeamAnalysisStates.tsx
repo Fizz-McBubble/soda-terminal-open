@@ -8,9 +8,43 @@ import { AccountRequiredState } from '../../components/ui/AccountRequiredState'
 import { WorkbenchEmptyState } from '../../components/AppEntryState'
 import type { useF5AccountSummary } from '../../components/f5AccountSummaryContext'
 import { TeamSavedPlanList } from '../TeamLoadoutOverviewParts'
+import { listPreparedBoxDefaultFormations } from '../../decision/preparedBoxFormationRanking'
+import { getAgentName } from '../../i18n/localizedRosterNames'
+import { useMemo } from 'react'
 import type { TeamLoadoutOverviewItem } from '../teamLoadoutOverviewTypes'
 import { type LastCompleteAnalysis, type TeamAnalysisSnapshot } from '../teamAnalysisSession'
 import { teamAnalysisStages } from '../teamAnalysisRecovery'
+
+function EmptyInventoryTeamReference({
+  warehouse,
+  isEn,
+}: {
+  warehouse: CoreWarehouse
+  isEn: boolean
+}) {
+  const formations = useMemo(() => {
+    const owned = new Set(
+      warehouse.roster.agents.filter((agent) => agent.owned).map((agent) => agent.agentId),
+    )
+    return listPreparedBoxDefaultFormations()
+      .filter(({ memberIds }) => memberIds.every((id) => owned.has(id)))
+      .sort((left, right) => left.orderGroup - right.orderGroup)
+      .slice(0, 6)
+  }, [warehouse.roster.agents])
+
+  if (!formations.length) return null
+
+  return (
+    <div>
+      <h2>{isEn ? 'Formed Team References' : '成型队伍参考'}</h2>
+      <ul>
+        {formations.map(({ memberIds }) => (
+          <li key={memberIds.join('|')}>{memberIds.map(getAgentName).join(' · ')}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function TeamAnalysisReady({
   accountHydrating,
@@ -56,22 +90,38 @@ export function TeamAnalysisReady({
         }
       />
     )
-  if (readyDiscCount === 0)
+  if (readyDiscCount === 0) {
+    const warehouse =
+      savedPlanWarehouse?.accountId === accountSummary.accountId ? savedPlanWarehouse : undefined
     return (
-      <WorkbenchEmptyState
-        title={isEn ? 'Import Drive Discs before analyzing teams' : '先导入驱动盘再分析队伍'}
-        description={
-          isEn
-            ? 'Your active account has no Drive Discs yet. Scan or import discs first to optimize team loadouts.'
-            : '当前账户还没有驱动盘。先完成扫描或导入，才能用仓库中的驱动盘搭配装备。'
-        }
-        action={
-          <Link className="button button--primary" to="/system/scanner">
-            {isEn ? 'Go to Scan & Import' : '前往扫描与导入'}
-          </Link>
-        }
-      />
+      <>
+        <WorkbenchEmptyState
+          title={isEn ? 'Import Drive Discs to build teams' : '导入驱动盘后搭配装备'}
+          description={
+            isEn
+              ? 'Browse team references and saved plans while you prepare your inventory.'
+              : '可以先查看成型队伍与历史方案。'
+          }
+          action={
+            <Link className="button button--primary" to="/system/scanner">
+              {isEn ? 'Go to Scan & Import' : '前往扫描与导入'}
+            </Link>
+          }
+        />
+        {warehouse ? (
+          <section className="f5v-box-analysis-entry">
+            <EmptyInventoryTeamReference warehouse={warehouse} isEn={isEn} />
+            <TeamSavedPlanList
+              plans={savedTeamPlans ?? []}
+              publicItems={currentSavedPlanItems}
+              warehouse={warehouse}
+              onOpen={onOpenPlan}
+            />
+          </section>
+        ) : null}
+      </>
     )
+  }
 
   return (
     <>

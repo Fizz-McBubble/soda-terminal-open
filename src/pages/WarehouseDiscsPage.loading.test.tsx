@@ -211,9 +211,17 @@ describe('warehouse factual inventory before analysis', () => {
     expect(document.querySelector('.warehouse-action-list__body')!.scrollTop).toBe(0)
     view.unmount()
     spy.mockReturnValue({ status: 'loading', run: null, liveInput: a, refresh: vi.fn() } as never)
-    mount('/warehouse/discs?account=pending-account&selected=pending-3')
+    view = mount('/warehouse/discs?account=pending-account&selected=pending-3')
     expect(screen.getByRole('combobox', { name: '号位' })).toHaveValue('5')
     expect(document.querySelector('.warehouse-pending-detail')).toHaveTextContent('强化等级 +6')
+    view.unmount()
+    view = mount('/warehouse/discs?account=other-account&selected=pending-0')
+    expect(screen.getByRole('combobox', { name: '号位' })).toHaveValue('5')
+    expect(document.querySelector('.warehouse-pending-detail')).toHaveTextContent('强化等级 +6')
+    view.unmount()
+    mount('/warehouse/discs?account=pending-account&selected=pending-0')
+    expect(screen.getByRole('combobox', { name: '号位' })).toHaveValue('')
+    expect(document.querySelector('.warehouse-pending-detail')).toHaveTextContent('强化等级 +0')
     expect(JSON.stringify(a)).toBe(before)
   })
 
@@ -240,6 +248,7 @@ describe('warehouse factual inventory before analysis', () => {
   })
   it('shows bounded actual records and disabled unknown classifications; preserves filters and selection when results arrive', async () => {
     const liveInput = input()
+    liveInput.warehouse.discs[3]!.level = 6
     const refresh = vi.fn()
     const cancelCalculation = vi.fn()
     const spy = vi.spyOn(decisionWorld, 'useAccountDecisionWorld').mockReturnValue({
@@ -251,7 +260,9 @@ describe('warehouse factual inventory before analysis', () => {
       cancelCalculation,
     } as never)
     const view = render(
-      <MemoryRouter>
+      <MemoryRouter
+        initialEntries={['/warehouse/discs?account=pending-account&selected=pending-3']}
+      >
         <WarehouseDiscsPage />
       </MemoryRouter>,
     )
@@ -269,7 +280,9 @@ describe('warehouse factual inventory before analysis', () => {
     await choosePlayerSelect(screen.getByRole('combobox', { name: '号位' }), '5')
     expect(screen.getByText('驱动盘 · 40 张')).toBeInTheDocument()
     const pendingRow = document.querySelector<HTMLButtonElement>('.warehouse-pending-row')!
+    expect(document.querySelector('.warehouse-pending-detail')).toHaveTextContent('强化等级 +6')
     fireEvent.click(pendingRow)
+    expect(document.querySelector('.warehouse-pending-detail')).toHaveTextContent('强化等级 +15')
     const selectedId = liveInput.warehouse.discs.find((disc) => disc.slot === 5)!.id
     const actions = liveInput.warehouse.discs.map((disc) => ({
       disc,
@@ -298,13 +311,16 @@ describe('warehouse factual inventory before analysis', () => {
       },
     } as never)
     view.rerender(
-      <MemoryRouter>
+      <MemoryRouter
+        initialEntries={['/warehouse/discs?account=pending-account&selected=pending-3']}
+      >
         <WarehouseDiscsPage />
       </MemoryRouter>,
     )
     expect(screen.getByRole('combobox', { name: '号位' })).toHaveValue('5')
     expect(screen.getByText('驱动盘 · 40 张')).toBeInTheDocument()
     expect(document.querySelector('.warehouse-action-row[aria-pressed="true"]')).toBeInTheDocument()
+    expect(document.querySelector('.warehouse-action-drawer')).toHaveTextContent('+15')
     expect(selectedId).toBe('pending-1')
     expect(screen.getByRole('combobox', { name: '适用角色' })).not.toBeDisabled()
   })

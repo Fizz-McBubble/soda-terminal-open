@@ -121,3 +121,23 @@ export function buildRetentionProfile(
     mainAvailability,
   }
 }
+
+/** A slot-only stat alternative is not a new build for every set in the game.
+ * Reserve all of the Agent's known sets, including team and conditional branches.
+ * Never reuse their weights or turn those reservations into a recommended pairing.
+ */
+export function reserveAlternativeSets(profiles: Profile[]): Profile[] {
+  const sets = new Map<string, Set<string>>()
+  for (const { agentId, branchSetPlan: plan } of profiles) {
+    if (!plan) continue
+    const ids = sets.get(agentId) ?? new Set<string>()
+    for (const id of [...plan.primarySetIds, ...plan.secondarySetIds]) ids.add(id)
+    sets.set(agentId, ids)
+  }
+  return profiles.map((profile) => {
+    const ids = sets.get(profile.agentId)
+    return profile.restrictedSlots?.length && !profile.branchSetPlan && ids?.size
+      ? { ...profile, reservedSetIds: [...ids].sort() }
+      : profile
+  })
+}

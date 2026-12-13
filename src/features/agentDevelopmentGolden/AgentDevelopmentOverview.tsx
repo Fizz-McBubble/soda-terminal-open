@@ -185,9 +185,9 @@ export function AgentDevelopmentOverview({
   useStateTransitionMotion({
     scope: detailRef,
     stateKey: selectedAgent?.agentId ?? 'none',
-    includeScope: true,
+    target: '.next-agent, .next-progress',
     enabled: Boolean(selectedAgent),
-    transition: 'content',
+    transition: 'result',
   })
   const selectedAgentForPreloadId = selectedAgent?.agentId
   useEffect(() => {

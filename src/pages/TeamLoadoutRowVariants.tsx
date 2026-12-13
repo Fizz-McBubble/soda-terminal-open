@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Check, ChevronDown, ChevronUp, Layers } from 'lucide-react'
 import { getAgentName } from '../i18n/localizedRosterNames'
+import { teamPresentationOrder } from './teamPresentationOrder'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { useI18n } from '../i18n'
@@ -36,15 +37,14 @@ export function TeamLoadoutRowVariants({
   const sep = locale === 'en' ? ', ' : '、'
   function choice(variant: TeamLoadoutOverviewItem, full = false) {
     const current = variant.id === active.id
-    const additions = variant.agentIds.filter((id) => !active.agentIds.includes(id))
+    const ordered = teamPresentationOrder(variant)
+    const additions = ordered.filter((id) => !active.agentIds.includes(id))
     const changedBangboo =
       !current && Boolean(variant.bangbooId && variant.bangbooId !== active.bangbooId)
     const bangbooName = variant.bangbooId
       ? playerFacingBangbooLabel(variant.bangbooId)
       : variant.bangbooLabel
-    const agentIds = current
-      ? variant.agentIds.filter((id) => !family.coreAgentIds.includes(id))
-      : additions
+    const agentIds = current ? ordered.filter((id) => !family.coreAgentIds.includes(id)) : additions
     const agentNames = agentIds.map(getAgentName).join(sep)
     const name = current
       ? agentIds.length > 1
@@ -52,7 +52,7 @@ export function TeamLoadoutRowVariants({
         : t('teams.variants.currentChoice')
       : agentNames || t('teams.variants.otherChoice')
     const displayName =
-      agentNames || (changedBangboo ? bangbooName : localizedTeamItemTitle(variant))
+      agentNames || (changedBangboo ? bangbooName : localizedTeamItemTitle(variant, ordered))
     const availability = variantAvailabilityLabel(variant.executionStatus ?? null)
     const rating = referenceSummary(variant)
     const label = [
@@ -109,7 +109,11 @@ export function TeamLoadoutRowVariants({
         <span className="f5v-box-row-choice__text">
           <strong>{displayName}</strong>
           <small>
-            {full ? `${availability} · ${rating}` : rating.replace(/^(?:评级|Tier)\s*/u, '')}
+            {full
+              ? `${availability} · ${rating}`
+              : rating
+                  .replace(/^(?:评级|Tier)\s*/u, '')
+                  .replace(/\s*[·•]\s*(\d+)\s*(?:分|pts)$/u, ' $1')}
           </small>
         </span>
       </button>

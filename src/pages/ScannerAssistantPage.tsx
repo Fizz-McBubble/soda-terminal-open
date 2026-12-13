@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ScanLine } from 'lucide-react'
+import { CaptureMark } from './CaptureMark'
 import { JsonFilePicker } from '../components/JsonFilePicker'
 import { F5ScannerGoldenView } from '../components/F5GoldenViews'
 import { JsonFileDropTarget } from '../components/JsonFileDropTarget'
@@ -815,8 +815,7 @@ function HydratedScannerAssistantPage({
                     >
                       <header className="scanner-workbench__method-heading">
                         <h3 id="scanner-method-heading">
-                          <span className="scanner-workbench__guide-mark" aria-hidden="true">
-                            <ScanLine size={21} />
+                          <CaptureMark mode="scan">
                             {!methodActive &&
                             import.meta.env.VITE_SODA_PUBLIC_BUILD !== 'true' &&
                             import.meta.env.VITE_SODA_COMMUNITY_BUILD !== 'true' ? (
@@ -828,7 +827,7 @@ function HydratedScannerAssistantPage({
                                 consumer="scanner.preparation"
                               />
                             ) : null}
-                          </span>
+                          </CaptureMark>
                           {t('scanner.methods.scanTitle')}
                         </h3>
                         <ScannerGuide />

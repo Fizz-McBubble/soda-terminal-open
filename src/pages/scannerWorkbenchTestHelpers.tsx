@@ -1,3 +1,4 @@
+import { createAccount, setActiveAccount } from '../accounts/repository'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { expect } from 'vitest'
@@ -68,4 +69,16 @@ export async function assertWorkbenchAccountChoiceWithoutRead(bridgeStart: unkno
   expect(screen.queryByRole('button', { name: '使用所选接收账户' })).not.toBeInTheDocument()
   expect(bridgeStart).not.toHaveBeenCalled()
   expect(await database.accountDriveDiscs.count()).toBe(0)
+}
+
+export function selectWorkbenchFile(file = quickFile()) {
+  fireEvent.change(screen.getByLabelText('选择本机文件（JSON）'), {
+    target: { files: [file] },
+  })
+}
+
+export async function seedWorkbenchAccounts(accountId: string) {
+  await createAccount('合成主账户', database, { id: accountId })
+  await createAccount('合成备用账户', database, { id: 'account-workbench-other' })
+  await setActiveAccount(accountId, database)
 }

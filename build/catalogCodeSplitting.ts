@@ -3,6 +3,146 @@ import { basename, dirname, resolve } from 'node:path'
 import ts from 'typescript'
 import type { Plugin } from 'vite'
 
+const intrinsicFile = 'generated/current31-team-intrinsic-index.v1.json'
+const rankingFile = 'generated/generic-team-ranking.v1.json'
+
+// Numeric rows dominate both ranking manifests. Encode each tuple length and each
+// (value + 1) as unsigned varints. Unsupported layouts keep their normal JSON form.
+// This is build transport only: the consumer still checks the original object hash.
+function packRows(rows: unknown) {
+  if (!Array.isArray(rows) || !rows.length) return null
+  const bytes: number[] = []
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length > 255) return null
+    bytes.push(row.length)
+    for (const value of row) {
+      if (!Number.isInteger(value) || value < -1 || value >= 0x7fffffff) return null
+      let remaining = value + 1
+      while (remaining >= 128) {
+        bytes.push(128 | (remaining & 127))
+        remaining >>>= 7
+      }
+      bytes.push(remaining)
+    }
+  }
+  return Buffer.from(bytes).toString('base64')
+}
+
+const readRows = `function unpack(input) {
+  const data = atob(input), rows = [];
+  let cursor = 0;
+  while (cursor < data.length) {
+    const count = data.charCodeAt(cursor++);
+    const row = new Array(count);
+    for (let n = 0; n < count; n++) {
+      let value = 0, shift = 0, byte;
+      do {
+        byte = data.charCodeAt(cursor++);
+        value |= (byte & 127) << shift;
+        shift += 7;
+      } while (byte & 128);
+      row[n] = value - 1;
+    }
+    rows.push(row);
+  }
+  return rows;
+}`
+
+// Keep the heavy stable payload independent of the frequently updated rows and
+// source fingerprints. A worker still checks the original hashes on the full
+// objects. No new fetch protocol, async initialization or alternate data path.
+export function rankingModules(value: Record<string, unknown>, intrinsic: boolean) {
+  const modules = new Map<string, string>()
+  const name = intrinsic ? 'team-intrinsic-index' : 'generic-team-ranking'
+  const entry = prefix + name + '.js'
+  const part = prefix + (intrinsic ? 'team-details' : 'team-evidence') + '.js'
+  const metadata = { ...value }
+  const restore: string[] = []
+  for (const key of ['rows', 'proofs']) {
+    const table = packRows(metadata[key])
+    if (!table) continue
+    metadata[key] = null
+    restore.push('catalog.' + key + ' = unpack(' + JSON.stringify(table) + ');')
+  }
+  if (!intrinsic && Array.isArray(value.agentIds) && Array.isArray(value.playIdentities)) {
+    const indices = new Map(value.agentIds.map((agent, index) => [agent, index]))
+    const plays: string[] = []
+    for (const id of value.playIdentities) {
+      if (typeof id !== 'string') break
+      const [members, fingerprint] = id.split('#fnv1a-')
+      const positions = members?.split('|').map((member: string) => indices.get(member))
+      if (
+        !fingerprint ||
+        !/^[0-9a-f]+$/u.test(fingerprint) ||
+        id !== members + '#fnv1a-' + fingerprint ||
+        positions.length !== 3 ||
+        positions.includes(undefined)
+      )
+        break
+      plays.push(positions.join('.') + '.' + fingerprint)
+    }
+    if (plays.length === value.playIdentities.length) {
+      metadata.playIdentities = null
+      restore.push(
+        'catalog.playIdentities = ' +
+          JSON.stringify(plays) +
+          '.map(function(p){const [a,b,c,h] = p.split("."), ids = catalog.agentIds; return ids[a]+"|"+ids[b]+"|"+ids[c]+"#fnv1a-"+h;});',
+      )
+    }
+  }
+  let assignment: string
+  if (intrinsic) {
+    const details = value.details as { data: string }
+    if (typeof details?.data !== 'string') throw new Error('Missing intrinsic details')
+    // The LZ payload is already base64. Give each slice a stable URL so a
+    // dropped transfer only retries its slice, never the whole 19 MB string.
+    const sliceSize = 4 * 1024 * 1024
+    const imports: string[] = []
+    const values: string[] = []
+    for (let offset = 0; offset < details.data.length; offset += sliceSize) {
+      const id = prefix + 'team-details-' + values.length + '.js'
+      const local = 'part' + values.length
+      const slice = details.data.slice(offset, offset + sliceSize)
+      modules.set(id, 'export default ' + JSON.stringify(slice) + ';')
+      imports.push('import ' + local + ' from ' + JSON.stringify(id) + ';')
+      values.push(local)
+    }
+    modules.set(part, imports.join('\n') + '\nexport default [' + values.join(',') + '].join("");')
+    metadata.details = { ...details, data: '' }
+    assignment = 'catalog.details.data = payload'
+  } else {
+    // Every JSON string (including keys) becomes a reference. Only punctuation,
+    // numbers and literal keywords remain, so markers inside strings are inert.
+    const tokens = new Map<string, number>()
+    const pattern = JSON.stringify(value.evidence).replace(/"(?:[^"\\]|\\.)*"/gu, (token) => {
+      if (!tokens.has(token)) tokens.set(token, tokens.size)
+      return '@' + tokens.get(token)
+    })
+    modules.set(
+      part,
+      [
+        'const words = ' + serialize([...tokens.keys()]) + ';',
+        'const pattern = ' + JSON.stringify(pattern) + ';',
+        'export default JSON.parse(pattern.replace(/@(\\d+)/g, (_, i) => words[i]));',
+      ].join('\n'),
+    )
+    metadata.evidence = null
+    assignment = 'catalog.evidence = payload'
+  }
+  modules.set(
+    entry,
+    [
+      'import payload from ' + JSON.stringify(part) + ';',
+      ...(restore.length ? [readRows] : []),
+      'const catalog = ' + serialize(metadata) + ';',
+      ...restore,
+      assignment + ';',
+      'export default catalog;',
+    ].join('\n'),
+  )
+  return { modules, entry }
+}
+
 const catalogNames = [
   'generated/current-agent-decision-mechanic-catalog.v1.json',
   'generated/current-agent-mechanic-catalog.v1.json',
@@ -293,6 +433,7 @@ export function catalogCodeSplitting(
 ): Plugin {
   const modules = new Map<string, string>()
   const entries = new Map<string, string>()
+  const names = projectSource ? [...catalogNames, intrinsicFile, rankingFile] : catalogNames
   let root = ''
   return {
     name: 'soda-catalog-code-splitting',
@@ -309,15 +450,16 @@ export function catalogCodeSplitting(
       if (source.startsWith(prefix)) return source
       if (!importer || source.includes('?') || !source.endsWith('.json')) return null
       const file = resolve(dirname(importer), source)
-      const name = catalogNames.find((name) => file === resolve(root, 'src/gameDataPacks', name))
+      const name = names.find((name) => file === resolve(root, 'src/gameDataPacks', name))
       if (!name) return null
       let entry = entries.get(file)
       if (!entry) {
         const source = readFileSync(file, 'utf8')
-        const generated = catalogModules(
-          JSON.parse(projectSource ? projectSource(source, file) : source),
-          basename(name),
-        )
+        const data = JSON.parse(projectSource ? projectSource(source, file) : source)
+        const generated =
+          name === intrinsicFile || name === rankingFile
+            ? rankingModules(data, name === intrinsicFile)
+            : catalogModules(data, basename(name))
         entry = generated.entry
         entries.set(file, entry)
         for (const [id, code] of generated.modules) modules.set(id, code)

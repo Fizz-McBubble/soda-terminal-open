@@ -75,7 +75,7 @@ const guidance: Record<string, Guidance> = {
   },
   inventory_count_ocr_failed: {
     problem: '扫描前未能识别仓库数量。',
-    nextAction: '请反馈此问题；准备好后可重新扫描。',
+    nextAction: '请将游戏内文字设为简体中文或英文，收起云端面板，等仓库数量完整显示后重试。',
   },
   scan_no_importable_s_discs: {
     problem: '本次结果没有可导入的 S 级驱动盘。',
@@ -215,17 +215,17 @@ const preflightGuidance: Record<string, Guidance> = {
   inventory_screen_unreadable: {
     problem: '已检测到部分仓库特征，但未达到驱动仓库的联合确认条件。',
     nextAction:
-      '检查简体中文的驱动仓库标题和完整列表是否可见，等待页面加载完成后重试；仍失败时请反馈此问题。',
+      '检查简体中文或英文的驱动仓库标题和完整列表是否可见，等待页面加载完成后重试；仍失败时请反馈此问题。',
   },
   unsupported_display_layout: {
     problem: '当前游戏画面尺寸未通过支持布局检查。',
     nextAction:
-      '本机版请使用支持的 16:9 分辨率；云·绝区零请调整为全屏或大尺寸游戏窗口，收起云端面板后重试。',
+      '本机版请使用支持的 16:9 分辨率。Windows 云绝推荐窗口或大窗口模式，收起云端面板后重试。',
   },
   inventory_screen_not_detected: {
     problem: '开始扫描前，未能确认驱动仓库标题和列表布局。',
     nextAction:
-      '检查游戏是否为简体中文，并在驱动仓库完整列表加载完成后重试；仍失败时请反馈此问题。',
+      '检查游戏是否为简体中文或英文，并在驱动仓库完整列表加载完成后重试；仍失败时请反馈此问题。',
   },
 }
 export function scannerDiagnosticGuidance(

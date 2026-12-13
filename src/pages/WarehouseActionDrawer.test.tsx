@@ -4,34 +4,10 @@ import userEvent from '@testing-library/user-event'
 import type { WarehouseActionItem } from '../application/warehouseActionProjection'
 import { action, disc, drawer } from './warehouseActionDrawerTestFixture'
 import { WarehouseActionDrawer } from './WarehouseActionDrawer'
+import { registerWarehouseActionDrawerCases } from './WarehouseActionDrawer.testCases'
 import { evidence, matchingRetentionUse } from './WarehouseRetentionEvidence.testFixture'
 
-it.each([
-  ['Experimental', '暂时无法判断这队的强弱'],
-  ['A', '评级 A'],
-])('uses the shared team-strength meaning for warehouse impact %s', (band, label) => {
-  render(
-    drawer(
-      action({
-        affectedTeams: [
-          {
-            candidateId: 'semantic-team',
-            memberIds: ['agent-claret', 'agent-rina', 'agent-roxy'],
-            status: 'ready',
-            decisionAuthority: {
-              teamRating: band,
-              confidence: 'low',
-              cultivationPriority: 'experimental',
-            },
-          },
-        ],
-      }),
-    ),
-  )
-  const impact = screen.getByRole('heading', { name: '队伍影响' }).parentElement!
-  expect(impact).toHaveTextContent(label)
-  expect(impact).not.toHaveTextContent('Experimental')
-})
+registerWarehouseActionDrawerCases()
 
 describe('warehouse detail density and saved loadout labels', () => {
   it('shows the selected set effects before disc stats', () => {

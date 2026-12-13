@@ -1,14 +1,26 @@
-import type { WarehouseActionItem } from '../application/warehouseActionContract'
+import type { WarehouseReviewItem } from './warehouseCleanupReview'
 import { hasStatus, matchesBoolean, type FilterState } from './warehouseDiscPresentation'
 
+/** These four filters work on account records even while analysis is pending. */
+export function matchesDiscFacts(disc: WarehouseReviewItem['disc'], filters: FilterState) {
+  if (filters.setId && disc.setId !== filters.setId) return false
+  if (filters.slot && String(disc.slot) !== filters.slot) return false
+  if (filters.mainStat && disc.mainStat !== filters.mainStat) return false
+  if (filters.level && String(disc.level) !== filters.level) return false
+  return true
+}
+
 /** Filters the current projection only; never derives a new retention decision. */
-export function matchesWarehouseDiscFilters(item: WarehouseActionItem, filters: FilterState) {
+export function matchesWarehouseDiscFilters(item: WarehouseReviewItem, filters: FilterState) {
   if (filters.action !== 'all' && item.action !== filters.action) return false
-  if (filters.setId && item.disc.setId !== filters.setId) return false
-  if (filters.slot && String(item.disc.slot) !== filters.slot) return false
-  if (filters.mainStat && item.disc.mainStat !== filters.mainStat) return false
+  if (
+    filters.action === 'cleanup' &&
+    filters.cleanupGroup &&
+    item.cleanupGroup !== filters.cleanupGroup
+  )
+    return false
+  if (!matchesDiscFacts(item.disc, filters)) return false
   if (filters.fit && !item.compatibleAgentIds.includes(filters.fit)) return false
-  if (filters.level && String(item.disc.level) !== filters.level) return false
   if (
     !matchesBoolean(
       filters.referenced,

@@ -26,6 +26,7 @@ function isCompatibleScannerHelper(version: string) {
     version === '2.4.4' ||
     version === '2.4.5' ||
     version === '2.4.6' ||
+    version === '2.4.7' ||
     /^2\.3\.[1-9]\d*$/u.test(version)
   )
 }

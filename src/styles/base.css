@@ -1,9 +1,18 @@
 :root {
-  font-family:
-    'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC',
-    sans-serif;
+  font-family: var(--soda-font-ui, system-ui, sans-serif);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+/* Use action styling and visible focus, including links outside the app shell. */
+:where(a[href]) {
+  text-decoration: none;
+  color: var(--soda-accent-deep, #43358b);
+}
+
+:where(a[href]):focus-visible {
+  outline: 2px solid var(--soda-accent, #5849a8);
+  outline-offset: 3px;
 }
 
 *,

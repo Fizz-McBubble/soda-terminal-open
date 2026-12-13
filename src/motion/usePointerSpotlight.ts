@@ -1,51 +1,66 @@
 import { useEffect, type RefObject } from 'react'
-import { prefersReducedMotion } from './motionPreference'
+import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
-/**
- * Tracks subtle desktop pointer coordinates (`--spot-x`, `--spot-y`) on a focal surface
- * using rAF throttling. Inactive on touch devices or when reduced motion is enabled.
- */
-export function usePointerSpotlight(ref: RefObject<HTMLElement | null>) {
+/** One pointer listener per scope, one illuminated surface and one layout read per frame. */
+export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector?: string) {
   useEffect(() => {
-    const element = ref.current
-    if (!element || prefersReducedMotion()) return
-    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches ?? false
-    if (!finePointer) return
-
+    const scope = ref.current
+    if (!scope) return
+    const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)')
+    if (!fine) return
     let frame = 0
-    let nextX = 0
-    let nextY = 0
-
-    const flush = () => {
-      frame = 0
-      element.style.setProperty('--spot-x', `${nextX}px`)
-      element.style.setProperty('--spot-y', `${nextY}px`)
+    let x = 0
+    let y = 0
+    let active: HTMLElement | null = null
+    let next: HTMLElement | null = null
+    const reset = () => {
+      if (!active) return
+      delete active.dataset.spotlightActive
+      active.style.removeProperty('--spot-x')
+      active.style.removeProperty('--spot-y')
+      active = null
     }
-
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || prefersReducedMotion()) return
-      const rect = element.getBoundingClientRect()
-      nextX = Math.round(event.clientX - rect.left)
-      nextY = Math.round(event.clientY - rect.top)
-      element.dataset.spotlightActive = 'true'
-      if (!frame) frame = window.requestAnimationFrame(flush)
-    }
-
-    const onLeave = () => {
-      if (frame) {
-        window.cancelAnimationFrame(frame)
-        frame = 0
-      }
-      delete element.dataset.spotlightActive
-    }
-
-    element.addEventListener('pointermove', onMove, { passive: true })
-    element.addEventListener('pointerleave', onLeave)
-    return () => {
+    function clear() {
       if (frame) window.cancelAnimationFrame(frame)
-      element.removeEventListener('pointermove', onMove)
-      element.removeEventListener('pointerleave', onLeave)
-      delete element.dataset.spotlightActive
+      frame = 0
+      next = null
+      reset()
     }
-  }, [ref])
+    function draw() {
+      frame = 0
+      if (next !== active) reset()
+      if (!next || !scope?.contains(next) || !next.isConnected) return
+      const rect = next.getBoundingClientRect()
+      if (!rect.width || !rect.height) return reset()
+      active = next
+      // DOM coordinates are physical CSS pixels after desktop zoom. Gradients
+      // use the local box, so percentages keep the highlight under the pointer.
+      active.style.setProperty('--spot-x', ((100 * (x - rect.left)) / rect.width).toFixed(1) + '%')
+      active.style.setProperty('--spot-y', ((100 * (y - rect.top)) / rect.height).toFixed(1) + '%')
+      if (!active.dataset.spotlightActive) active.dataset.spotlightActive = 'true'
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || !fine?.matches || prefersReducedMotion()) return
+      next = selector
+        ? event.target instanceof Element
+          ? event.target.closest<HTMLElement>(selector)
+          : null
+        : scope
+      if (!next && !active) return
+      x = event.clientX
+      y = event.clientY
+      if (!frame) frame = window.requestAnimationFrame(draw)
+    }
+    const unsubscribe = subscribeMotionPreference(clear)
+    scope.addEventListener('pointermove', move, { passive: true })
+    scope.addEventListener('pointerleave', clear)
+    scope.addEventListener('scroll', clear, true)
+    return () => {
+      unsubscribe()
+      clear()
+      scope.removeEventListener('pointermove', move)
+      scope.removeEventListener('pointerleave', clear)
+      scope.removeEventListener('scroll', clear, true)
+    }
+  }, [ref, selector])
 }

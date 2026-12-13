@@ -17,7 +17,23 @@ export type ReviewedFixedRotationComparison = {
     candidateDps: number
     percent: number
     teamDpsDelta: number
+    teamEstimate?: { currentDps: number; candidateDps: number; percent: number }
   }>
+}
+
+// Both reviewed Electric Vortex timing conventions must agree at display precision.
+// The estimate is confined to this single-disc trial. Never use it to rank loadouts.
+export function claretTeamEstimate(scene: (typeof reviewed.scenes)[number]) {
+  const { floor, continuous } = scene.teamDamageByVortexTiming
+  const rounded = ({ baseline, candidate }: typeof floor) => ({
+    currentDps: Math.round(baseline / reviewed.durationSeconds / 100) * 100,
+    candidateDps: Math.round(candidate / reviewed.durationSeconds / 100) * 100,
+    percent: Math.round((candidate / baseline - 1) * 10000) / 100,
+  })
+  const a = rounded(floor)
+  const b = rounded(continuous)
+  if (a.currentDps === b.currentDps && a.candidateDps === b.candidateDps && a.percent === b.percent)
+    return a
 }
 
 function discOperands({
@@ -163,12 +179,13 @@ export function projectReviewedClaretFixedRotationComparison(
     durationSeconds: reviewed.durationSeconds,
     resistance: reviewed.resistance,
     changedSlot: replacement.slot,
-    scenes: reviewed.scenes.map(({ defense, currentDamage, candidateDamage, teamDeltaDamage }) => ({
-      defense,
-      currentDps: currentDamage / reviewed.durationSeconds,
-      candidateDps: candidateDamage / reviewed.durationSeconds,
-      percent: (candidateDamage / currentDamage - 1) * 100,
-      teamDpsDelta: teamDeltaDamage / reviewed.durationSeconds,
+    scenes: reviewed.scenes.map((scene) => ({
+      defense: scene.defense,
+      currentDps: scene.currentDamage / reviewed.durationSeconds,
+      candidateDps: scene.candidateDamage / reviewed.durationSeconds,
+      percent: (scene.candidateDamage / scene.currentDamage - 1) * 100,
+      teamDpsDelta: scene.teamDeltaDamage / reviewed.durationSeconds,
+      teamEstimate: claretTeamEstimate(scene),
     })),
   }
 }

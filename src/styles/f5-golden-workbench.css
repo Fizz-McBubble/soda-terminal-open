@@ -37,7 +37,6 @@
     .optimizer-plan__back-link
   ) {
   border-radius: var(--soda-radius-control);
-  text-underline-offset: 4px;
 }
 
 .f5v-shell :is(.filter-select__trigger, .scanner-account-picker__trigger) {
@@ -129,11 +128,6 @@
   text-wrap: balance;
 }
 
-.f5v-shell details > summary {
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
-}
-
 .f5v-shell details > summary::marker {
   color: var(--soda-accent);
 }
@@ -142,10 +136,48 @@
   color: var(--soda-text);
 }
 
-.f5v-shell .f5v-content a:not(.button):hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+/* Compact actions retain a visible target alongside explanatory copy. */
+.f5v-shell
+  :is(
+    .scanner-workbench__history-trigger,
+    .scanner-prepare__revoke,
+    .disc-comparison-popover > .explanation__trigger,
+    .f5v-saved-plan-list li a,
+    .scanner-route__back,
+    .scanner-installer__fallback,
+    .scanner-workbench__guide-link,
+    .scanner-workbench__task-link,
+    .help-privacy a:not(.button),
+    .team-execution__reference-rules-disclosure > summary,
+    .scanner-task__utilities-disclosure > summary,
+    .help-privacy__diagnostic summary,
+    .online-calculation-consent a
+  ) {
+  border-radius: var(--soda-radius-compact);
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-accent-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.f5v-shell
+  :is(
+    .scanner-workbench__history-trigger,
+    .scanner-prepare__revoke,
+    .disc-comparison-popover > .explanation__trigger,
+    .f5v-saved-plan-list li a,
+    .scanner-route__back,
+    .scanner-installer__fallback,
+    .scanner-workbench__guide-link,
+    .scanner-workbench__task-link,
+    .help-privacy a:not(.button),
+    .team-execution__reference-rules-disclosure > summary,
+    .scanner-task__utilities-disclosure > summary,
+    .help-privacy__diagnostic summary,
+    .online-calculation-consent a
+  ):is(:hover, :focus-visible):not(:disabled) {
+  background: #e6e0fa;
+  color: var(--soda-accent-deep);
 }
 
 .f5v-shell [data-f5-scroll-owner] {

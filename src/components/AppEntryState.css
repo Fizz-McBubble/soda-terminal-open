@@ -72,6 +72,43 @@
   font-family: var(--soda-font-ui);
 }
 
+.f5v-shell .workbench-empty-state {
+  position: relative;
+  background-image:
+    linear-gradient(
+      114deg,
+      var(--soda-ink-shell) 0 16%,
+      var(--soda-accent) 16% 23%,
+      transparent 23% 24%,
+      #b2a3f4 24% 26%,
+      transparent 26%
+    ),
+    radial-gradient(circle, rgba(var(--soda-accent-rgb), 0.1) 1px, transparent 1px);
+  background-size:
+    100% 5px,
+    14px 14px;
+  background-repeat: no-repeat, repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .workbench-empty-state > h1,
+  .f5v-shell .workbench-empty-state > .workbench-empty-state__actions {
+    animation: soda-empty-arrive 240ms var(--soda-ease-out) backwards;
+  }
+  .f5v-shell .workbench-empty-state > .workbench-empty-state__actions {
+    animation-delay: 45ms;
+  }
+}
+@keyframes soda-empty-arrive {
+  from {
+    opacity: 0.68;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
 .workbench-empty-state > h1 {
   margin: 0;
   font-size: 20px;
@@ -112,6 +149,11 @@
   background: rgba(255, 254, 255, 0.86);
   box-shadow: var(--soda-shadow-card);
   backdrop-filter: blur(10px);
+}
+
+.app-loading-status > :is(h2, p) {
+  margin: 0;
+  font: inherit;
 }
 
 .app-loading-status::before {

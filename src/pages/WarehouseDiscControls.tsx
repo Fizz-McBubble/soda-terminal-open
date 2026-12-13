@@ -1,3 +1,6 @@
+import { cleanupOrder, cleanupGroupLabel, type WarehouseReviewItem } from './warehouseCleanupReview'
+import { matchesWarehouseDiscFilters } from './warehouseDiscFilters'
+import { useMemo } from 'react'
 import type { WarehouseActionProjection } from '../application/warehouseActionContract'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { X } from 'lucide-react'
@@ -53,10 +56,15 @@ export function WarehouseActionSummary({
               return {
                 ...current,
                 action: nextAction,
+                cleanupGroup: undefined,
+                referenced: nextAction === 'cleanup' ? 'all' : current.referenced,
                 sort:
-                  current.sort === 'development' && nextAction !== 'enhance'
-                    ? 'game'
-                    : current.sort,
+                  nextAction === 'cleanup'
+                    ? 'cleanup'
+                    : current.sort === 'cleanup' ||
+                        (current.sort === 'development' && nextAction !== 'enhance')
+                      ? 'game'
+                      : current.sort,
               }
             })
           }
@@ -88,6 +96,18 @@ export function WarehouseDiscControls({
   ownedAgentIds: Set<string>
   projection: WarehouseActionProjection | null
 }) {
+  const totals = useMemo(() => {
+    const counts = { all: 0, first: 0, growth: 0, flex: 0, last: 0, similar: 0 }
+    if (filters.action !== 'cleanup' || !projection) return counts
+    const scope = { ...filters, cleanupGroup: undefined }
+    for (const item of projection.actions as readonly WarehouseReviewItem[]) {
+      if (item.cleanupGroup && matchesWarehouseDiscFilters(item, scope)) {
+        counts[item.cleanupGroup]++
+        counts.all++
+      }
+    }
+    return counts
+  }, [projection, filters])
   const availableMainStats = new Set(
     discs
       .filter((disc) => !filters.slot || String(disc.slot) === filters.slot)
@@ -186,6 +206,9 @@ export function WarehouseDiscControls({
               updateFilters((current) => ({ ...current, sort: value as FilterState['sort'] }))
             }
           >
+            {filters.action === 'cleanup' && (
+              <option value="cleanup">{t('warehouse.review.priority')}</option>
+            )}
             <option value="game">{t('warehouse.filters.sortGame')}</option>
             <option value="catalog">{t('warehouse.filters.sortCatalog')}</option>
             <option value="level">{t('warehouse.filters.sortLevel')}</option>
@@ -213,24 +236,49 @@ export function WarehouseDiscControls({
             ))}
           </PlayerSelect>
         </label>
-        <label>
-          {t('warehouse.filters.referenced')}
-          <PlayerSelect
-            aria-label={t('warehouse.filters.referenced')}
-            disabled={!projection}
-            value={filters.referenced}
-            onChange={(value) =>
-              updateFilters((current) => ({
-                ...current,
-                referenced: value as FilterState['referenced'],
-              }))
-            }
-          >
-            <option value="all">{t('warehouse.filters.referencedAll')}</option>
-            <option value="yes">{t('warehouse.filters.referencedYes')}</option>
-            <option value="no">{t('warehouse.filters.referencedNo')}</option>
-          </PlayerSelect>
-        </label>
+        {filters.action === 'cleanup' ? (
+          <label>
+            {t('warehouse.review.group')}
+            <PlayerSelect
+              aria-label={t('warehouse.review.group')}
+              value={filters.cleanupGroup ?? ''}
+              onChange={(value) =>
+                updateFilters((current) => ({
+                  ...current,
+                  cleanupGroup: (value || undefined) as FilterState['cleanupGroup'],
+                }))
+              }
+            >
+              <option value="">
+                {t('warehouse.review.all')} · {totals.all}
+              </option>
+              {cleanupOrder.map((group) => (
+                <option key={group} value={group}>
+                  {t(cleanupGroupLabel[group])} · {totals[group]}
+                </option>
+              ))}
+            </PlayerSelect>
+          </label>
+        ) : (
+          <label>
+            {t('warehouse.filters.referenced')}
+            <PlayerSelect
+              aria-label={t('warehouse.filters.referenced')}
+              disabled={!projection}
+              value={filters.referenced}
+              onChange={(value) =>
+                updateFilters((current) => ({
+                  ...current,
+                  referenced: value as FilterState['referenced'],
+                }))
+              }
+            >
+              <option value="all">{t('warehouse.filters.referencedAll')}</option>
+              <option value="yes">{t('warehouse.filters.referencedYes')}</option>
+              <option value="no">{t('warehouse.filters.referencedNo')}</option>
+            </PlayerSelect>
+          </label>
+        )}
       </form>
       {filters.level !== '' || filters.referenced !== 'all' ? (
         <div

@@ -6,6 +6,10 @@
   gap: 8px;
 }
 
+.release-notes__icon {
+  display: none;
+}
+
 .f5v-shell .explanation.release-notes > .explanation__trigger:not(.button) {
   min-height: 34px;
   padding: 5px 10px;
@@ -74,6 +78,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.release-notes .release-notes__history {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.release-notes__list[start] .release-notes__entry {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 14rem;
 }
 
 .release-notes__entry {

@@ -235,11 +235,6 @@
     aspect-ratio: 1;
   }
 
-  html[lang='en'] .f5v-shell .soda-home--golden .home-scene {
-    inset: 50% 36px auto auto;
-    width: min(540px, 46%);
-  }
-
   .f5v-shell .soda-home--golden .home-readiness {
     width: 248px;
     right: 16px;
@@ -265,5 +260,36 @@
   .f5v-shell .journey-list--five .journey-item,
   .f5v-shell .home-catalog-cache__action {
     transition: none;
+  }
+}
+
+/* Progress, recovery and support occupy separate rows, even on a short display
+   or when the English status needs another line. The scene stays behind them. */
+@container soda-viewport (min-width: 961px) {
+  .f5v-shell .soda-home--golden .home-focus {
+    display: grid !important;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    height: auto;
+    min-height: clamp(560px, calc(var(--soda-viewport-height) - 220px), 604px);
+    row-gap: 16px;
+  }
+  .f5v-shell .soda-home--golden .home-focus > .sponsor-support--home {
+    position: relative;
+    bottom: auto;
+    margin-block: 0 20px;
+    align-self: end;
+  }
+  .f5v-shell .soda-home--golden .focus-copy .home-next-signal {
+    grid-template-columns: max-content minmax(0, 1fr);
+    max-width: min(100%, 530px);
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .f5v-shell .soda-home--golden .home-focus:has(.home-next-signal) .focus-copy h1 {
+    margin-top: 18px;
+  }
+  .f5v-shell .soda-home--golden .home-focus:has(.home-next-signal) .home-focus__lead {
+    margin-block: 14px 18px;
+    max-width: 35rem;
   }
 }

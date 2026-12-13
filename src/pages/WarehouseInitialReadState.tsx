@@ -1,3 +1,4 @@
+import { AppLoadingState } from '../components/AppEntryState'
 import { WarehouseCalculationStatus } from './WarehouseCalculationStatus'
 import type { AccountDecisionWorldContextValue } from '../application/accountDecisionWorldModel'
 import { useI18n } from '../i18n'
@@ -10,6 +11,14 @@ export function WarehouseInitialReadState({
   runAnalysis: () => Promise<unknown>
 }) {
   const { t } = useI18n()
+  if (!decisionWorld.liveInput && !decisionWorld.calculation && !decisionWorld.calculationCancelled)
+    return (
+      <AppLoadingState
+        heading={t('warehouse.title')}
+        title={t('warehouse.loading.readingAccount')}
+        compact
+      />
+    )
   return (
     <section className="warehouse-loading" role="status" aria-live="polite">
       <h1>{t('warehouse.title')}</h1>

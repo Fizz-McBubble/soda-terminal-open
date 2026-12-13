@@ -14,7 +14,27 @@ export type { VisualEntityImageRequest }
 // revoke the URL another visible card is still painting.
 export const sessionVisualSources = new Map<string, string>()
 const pendingVisualSources = new Map<string, Promise<string | null>>()
-const pendingVisibleSources = new Map<string, Promise<string | null>>()
+type ImageConsumer = () => boolean
+const pendingVisibleSources = new Map<
+  string,
+  {
+    consumers: ImageConsumer[]
+    resolution: Promise<string | null>
+  }
+>()
+
+// Only hand off as many misses as the three pack workers and one foreground
+// slot can serve. Local hits never wait. A tab change can then discard jobs
+// that have no remaining consumer before they enter either download queue.
+const waitingForImage: Array<() => void> = []
+let availableSlots = 4
+
+function releaseImageSlot() {
+  const next = waitingForImage.shift()
+  if (next) next()
+  else availableSlots++
+}
+
 // A failed consumer must be able to read a fresh blob without revoking a URL
 // that another mounted consumer is still displaying.
 const retiredVisualSources = new Set<string>()
@@ -60,12 +80,12 @@ async function decodeVisualSource(source: string) {
   return source
 }
 
-export async function resolveSessionVisualSource(asset: VisualAsset) {
+export async function resolveSessionVisualSource(asset: VisualAsset, promote = true) {
   if (!asset.remoteUrl) return null
   const key = visualSourceKey(asset)
   const existing = sessionVisualSources.get(key)
   if (existing) return existing
-  prioritizeVisualAsset(asset.remoteUrl)
+  if (promote) prioritizeVisualAsset(asset.remoteUrl)
   const pending = pendingVisualSources.get(key)
   if (pending) return pending
 
@@ -95,20 +115,38 @@ export async function resolveSessionVisualSource(asset: VisualAsset) {
 }
 
 /** A mounted slot can display verified bytes while the shared cache write completes. */
-export async function resolveVisibleSessionVisualSource(asset: VisualAsset) {
+export async function resolveVisibleSessionVisualSource(
+  asset: VisualAsset,
+  isActive: ImageConsumer,
+) {
   const generation = sourceGeneration
-  const cached = await resolveSessionVisualSource(asset)
-  if (cached || generation !== sourceGeneration) return cached
+  const cached = await resolveSessionVisualSource(asset, false)
+  if (cached || generation !== sourceGeneration || !isActive()) return cached
 
   const key = visualSourceKey(asset)
   const existing = sessionVisualSources.get(key)
   if (existing) return existing
   const pending = pendingVisibleSources.get(key)
-  if (pending) return pending
+  if (pending) {
+    pending.consumers.push(isActive)
+    return pending.resolution
+  }
 
+  const consumers = [isActive]
   const resolution = (async () => {
     let source: string | null = null
+    const queued = availableSlots === 0
+    if (queued) await new Promise<void>((resume) => waitingForImage.push(resume))
+    else availableSlots--
     try {
+      if (generation !== sourceGeneration || !consumers.some((active) => active())) return null
+      if (queued) {
+        // The background pack may have verified this entry while we waited.
+        const installed = await resolveSessionVisualSource(asset, false)
+        if (installed || generation !== sourceGeneration || !consumers.some((active) => active()))
+          return installed
+      }
+      if (asset.remoteUrl) prioritizeVisualAsset(asset.remoteUrl)
       const blob = await loadVisibleCatalogImage(asset)
       if (!blob || generation !== sourceGeneration) return null
       source = URL.createObjectURL(blob)
@@ -123,13 +161,15 @@ export async function resolveVisibleSessionVisualSource(asset: VisualAsset) {
     } catch {
       if (source) URL.revokeObjectURL(source)
       return null
+    } finally {
+      releaseImageSlot()
     }
   })()
-  pendingVisibleSources.set(key, resolution)
+  pendingVisibleSources.set(key, { consumers, resolution })
   try {
     return await resolution
   } finally {
-    if (pendingVisibleSources.get(key) === resolution) pendingVisibleSources.delete(key)
+    if (pendingVisibleSources.get(key)?.resolution === resolution) pendingVisibleSources.delete(key)
   }
 }
 

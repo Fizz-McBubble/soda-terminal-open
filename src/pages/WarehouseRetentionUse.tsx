@@ -212,7 +212,16 @@ export function WarehouseRetentionUse({
           <p className="warehouse-retention__hint">{t('warehouse.use.claretHint')}</p>
         ) : null}
         {use.functionalState === 'ready' && use.functionDetail ? (
-          <p>{readableDetail(use.functionDetail)}</p>
+          <p>
+            {locale === 'en'
+              ? t(
+                  use.functionDetail.includes('护盾')
+                    ? 'warehouse.use.shield'
+                    : 'warehouse.use.utility',
+                  { stat: disc ? stats([disc.mainStat]) : t('warehouse.use.defaultSetName') },
+                )
+              : readableDetail(use.functionDetail)}
+          </p>
         ) : null}
       </div>
     </div>

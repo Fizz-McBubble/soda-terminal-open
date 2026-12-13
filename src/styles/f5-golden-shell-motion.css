@@ -1,11 +1,39 @@
+/* A short, cut signal on the seam marks a completed navigation. */
+.f5v-route-track {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 4px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.f5v-route-signal {
+  display: block;
+  width: 52%;
+  height: 100%;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    #8973ec 65%,
+    #51439e 90%,
+    transparent 90% 91%,
+    #9581f0 91% 94%,
+    transparent 94% 95%,
+    #c0b6ff 95% 97%,
+    transparent 97%
+  );
+}
+
 /* Compositor-only persistent shell rhythm and route entry motion. */
 @media (prefers-reduced-motion: no-preference) {
   .f5v-navigation a.is-current::before {
-    animation: soda-nav-beat-cadence var(--soda-tempo) ease-in-out infinite;
+    animation: soda-nav-beat-cadence var(--soda-motion-route) var(--soda-ease-out);
     animation-play-state: var(--signal-play-state, running);
   }
   .f5v-navigation a.is-current::after {
-    animation: soda-nav-groove-sweep var(--soda-tempo) ease-in-out infinite;
+    animation: soda-nav-groove-sweep 380ms var(--soda-ease-out);
     animation-play-state: var(--signal-play-state, running);
   }
   .f5v-rail:not([inert])::after {
@@ -16,16 +44,21 @@
     animation: soda-topbar-seam-pulse var(--soda-tempo) ease-in-out infinite;
     animation-play-state: var(--signal-play-state, running);
   }
-  .f5v-terminal-wave i {
-    animation: soda-terminal-beat 2.16s linear infinite;
-    animation-delay: var(--beat-offset);
-    animation-play-state: var(--signal-play-state, running);
-  }
   .f5v-location__mark {
     animation: soda-route-tag-in var(--soda-motion-route) var(--soda-ease-out);
   }
-  .f5v-page-content::before {
-    animation: soda-content-seam-breath var(--soda-tempo) ease-in-out infinite;
+  .f5v-shell
+    :is(
+      .asset-tabs > button.active,
+      .team-execution__view-toggle > button[aria-pressed='true'],
+      .f5v-box-team-decision-card.is-selected,
+      .warehouse-action-row.is-selected,
+      .agent-tile-link.selected,
+      .object-card:not(.disc):is([aria-selected='true'], [aria-checked='true']),
+      .object-card.disc[aria-checked='true'],
+      .scanner-method-steps [aria-current='step'] .scanner-method-steps__number
+    ) {
+    animation: soda-selection-pulse 260ms var(--soda-ease-out);
     animation-play-state: var(--signal-play-state, running);
   }
   .f5v-mobile-navigation a.is-current::after {
@@ -98,28 +131,6 @@
   }
 }
 
-@keyframes soda-terminal-beat {
-  0%,
-  100% {
-    transform: scaleY(0.54);
-  }
-  8%,
-  56% {
-    transform: scaleY(1);
-  }
-  25%,
-  73% {
-    transform: scaleY(0.36);
-  }
-  37% {
-    transform: scaleY(0.76);
-  }
-  48%,
-  91% {
-    transform: scaleY(0.48);
-  }
-}
-
 @keyframes soda-route-tag-in {
   from {
     opacity: 0.65;
@@ -131,15 +142,14 @@
   }
 }
 
-@keyframes soda-content-seam-breath {
-  0%,
-  100% {
-    opacity: 0.32;
-    transform: translate3d(1.2%, 0, 0) scaleX(0.95);
-  }
-  50% {
+@keyframes soda-selection-pulse {
+  from {
     opacity: 0.76;
-    transform: translate3d(-1.2%, 0, 0) scaleX(1);
+    transform: translateY(1px);
+  }
+  to {
+    /* Let the transform settle on the control's own hover or resting state. */
+    opacity: 1;
   }
 }
 

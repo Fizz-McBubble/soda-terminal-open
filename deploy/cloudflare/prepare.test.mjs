@@ -17,17 +17,28 @@ test('quick-read proxy is packaged and routed before assets without a static exe
   try {
     const dist = await fixture(root),
       out = join(root, 'candidate')
-    const report = await prepare({ dist, out, origin, customDomain: 'sodaterminal.com' })
+    const report = await prepare({
+      dist,
+      out,
+      origin,
+      customDomain: 'sodaterminal.com',
+      radioNamespaceId: '1'.repeat(32),
+    })
     const config = JSON.parse(await readFile(join(out, 'wrangler.json'), 'utf8'))
+    assert.deepEqual(config.kv_namespaces, [{ binding: 'SODA_RADIO', id: '1'.repeat(32) }])
     assert(config.assets.run_worker_first.includes('/downloads/Soda-Asset-Quick-Read-Setup.exe'))
     assert(config.assets.run_worker_first.includes('/downloads/asset-quick-read-release.v1.json'))
     assert(config.assets.run_worker_first.includes('/downloads/Soda-Scanner-Setup.exe'))
+    assert(config.assets.run_worker_first.includes('/_soda/*'))
     assert.deepEqual(config.routes, [{ pattern: 'sodaterminal.com', custom_domain: true }])
     assert.equal(report.assetQuickReadInstallerProxy.size, assetQuickReadInstallerRelease.size)
     for (const path of [
       'deploy/cloudflare/asset-quick-read-installer.mjs',
       'deploy/cloudflare/asset-quick-read-release.mjs',
       'src/assetQuickRead/releaseManifest.json',
+      'deploy/cloudflare/sponsor-claims.mjs',
+      'deploy/cloudflare/sponsor-products.mjs',
+      'deploy/cloudflare/sponsor-claims.sql',
     ])
       assert((await readFile(join(out, path))).length > 0)
     const { createEdge } = await import(pathToFileURL(join(out, 'deploy/cloudflare/edge.mjs')).href)
@@ -220,6 +231,7 @@ test('default and explicit disabled recovery packages cannot inherit collection 
       const out = join(root, name)
       await prepare({ dist, out, ...options })
       const config = JSON.parse(await readFile(join(out, 'wrangler.json'), 'utf8'))
+      assert.equal(config.d1_databases, undefined)
       assert.deepEqual(config.vars, { SODA_RELEASE_ID: 'statistics-package-test' })
       assert.deepEqual(config.observability, {
         enabled: false,
@@ -340,8 +352,10 @@ test('scan-feedback packaging configures KV binding and copies handler/contract 
         origin: allowedOrigin,
         scanFeedback: true,
         scanFeedbackNamespaceId: validNamespace,
+        radioNamespaceId: '9'.repeat(32),
       })
       const config = JSON.parse(await readFile(join(out, 'wrangler.json'), 'utf8'))
+      assert.equal(config.d1_databases, undefined)
       assert.deepEqual(config.vars, {
         SODA_RELEASE_ID: 'statistics-package-test',
         SODA_SCAN_FEEDBACK: 'enabled',
@@ -352,6 +366,7 @@ test('scan-feedback packaging configures KV binding and copies handler/contract 
           binding: 'SODA_SCAN_FEEDBACK_STORE',
           id: validNamespace,
         },
+        { binding: 'SODA_RADIO', id: '9'.repeat(32) },
       ])
       // Observability remains disabled without usage statistics
       assert.deepEqual(config.observability, {
@@ -458,7 +473,31 @@ test('scan-feedback packaging rejects invalid origins, invalid namespace IDs and
   }
 })
 
-test('CLI --scan-feedback and --scan-feedback-namespace-id flags configure candidate', async () => {
+test('rejects accidental or incomplete sponsor activation before packaging', async () => {
+  const args = {
+    dist: 'not-used',
+    out: 'not-used',
+    origin,
+    sponsorClaims: true,
+    sponsorDatabaseId: '01234567-89ab-cdef-0123-456789abcdef',
+    sponsorDatabaseName: 'soda-test',
+  }
+  await assert.rejects(prepare({ ...args, sponsorClaims: false }), /sponsor_claims_flag_required/)
+  await assert.rejects(
+    prepare({ ...args, origin: undefined }),
+    /sponsor_claims_requires_production_origin/,
+  )
+  await assert.rejects(
+    prepare({ ...args, sponsorDatabaseId: 'invalid' }),
+    /sponsor_database_id_invalid/,
+  )
+  await assert.rejects(
+    prepare({ ...args, sponsorDatabaseName: '' }),
+    /sponsor_database_name_invalid/,
+  )
+})
+
+test('CLI keeps scan feedback KV and optional sponsor D1 separate', async () => {
   const root = await mkdtemp(join(tmpdir(), 'soda-feedback-cli-'))
   const validNamespace = '0123456789abcdef0123456789abcdef'
   try {
@@ -477,12 +516,27 @@ test('CLI --scan-feedback and --scan-feedback-namespace-id flags configure candi
         '--scan-feedback',
         '--scan-feedback-namespace-id',
         validNamespace,
+        '--sponsor-claims',
+        '--sponsor-database-id',
+        '01234567-89ab-cdef-0123-456789abcdef',
+        '--sponsor-database-name',
+        'soda-test',
       ],
       { encoding: 'utf8' },
     )
     assert.equal(result.status, 0, result.stderr)
     const config = JSON.parse(await readFile(join(out, 'wrangler.json'), 'utf8'))
     assert.equal(config.vars.SODA_SCAN_FEEDBACK, 'enabled')
+    assert.equal(config.vars.SODA_SPONSOR_CLAIMS, 'enabled')
+    assert.equal(config.vars.SODA_SPONSOR_CLAIM_KEY, undefined)
+    assert.equal(config.vars.SODA_SPONSOR_OPERATOR_KEY, undefined)
+    assert.deepEqual(config.d1_databases, [
+      {
+        binding: 'SODA_SPONSOR_DB',
+        database_name: 'soda-test',
+        database_id: '01234567-89ab-cdef-0123-456789abcdef',
+      },
+    ])
     assert.deepEqual(config.kv_namespaces, [
       {
         binding: 'SODA_SCAN_FEEDBACK_STORE',

@@ -19,27 +19,7 @@ import { assetQuickReadRelease } from './distribution'
 import { assetFailureGuidance } from './diagnosticGuidance'
 import { AssetQuickReadImportError } from './importErrors'
 import { AssetQuickReadUnavailableError } from './launcher'
-import type { AssetBridgeJob } from './bridgeClient'
-
-const failedNativeJob: AssetBridgeJob = {
-  jobId: '1e80b26d-39fa-41a5-afbf-fca374acb6ee',
-  targetAccountId: 'private-account',
-  state: 'error',
-  phase: 'driver',
-  code: 'capture_open_failed',
-  startedAt: '2026-10-16T00:00:00Z',
-  readyAt: null,
-  deadline: null,
-  remainingSeconds: null,
-  counts: { agents: 0, discs: 0, engines: 0 },
-  candidateAvailable: false,
-  diagnostics: {
-    nativeErrorCode: 1450,
-    childExitCode: 3221225477,
-    candidateStatus: 'validation_failed',
-    candidateIssueCount: 7,
-  },
-}
+import { failedNativeJob } from './syntheticAssetSnapshotTestFixture'
 
 it('retains finite native and candidate evidence through storage and receiver without inventing zero assets', () => {
   const report = assetFailureDiagnostic('startup', undefined, failedNativeJob, '1.0.7')
@@ -488,4 +468,17 @@ it('times out even when the transport ignores AbortSignal and late ack cannot pe
   )
   await Promise.resolve()
   expect(readAssetReceipt(report)).toBeNull()
+})
+
+it.each([
+  ['game_process_running', '退出游戏', 'Exit the game'],
+  ['wait_timeout', '再启动游戏并登录', 'sign in'],
+  ['client_resources_missing', 'ZenlessZoneZero_Data', 'ZenlessZoneZero_Data'],
+  ['candidate_coverage_incomplete', '核对数量', 'check the counts'],
+  ['public_cn_bootstrap_requires_cn_region', '国际服', 'global client'],
+  ['import_review_required', '目标账户', 'target account'],
+])('gives a specific recovery step for %s in both languages', (code, zh, en) => {
+  expect(assetFailureGuidance(code, null, 'zh-CN')?.nextAction).toContain(zh)
+  expect(assetFailureGuidance(code, null, 'en')?.nextAction).toContain(en)
+  expect(assetFailureGuidance('unknown', null, 'en')).toBeUndefined()
 })

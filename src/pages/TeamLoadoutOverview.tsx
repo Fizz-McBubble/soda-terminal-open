@@ -26,7 +26,10 @@ import {
   rebuildVisibleFamily,
 } from './teamVisibleFamilyPresentation'
 import { TeamGroup } from './TeamLoadoutRecommendationGroup'
-import { visibleRecommendationFamilies } from './teamRecommendationVisibility'
+import {
+  selectRecommendationFamilies,
+  visibleRecommendationFamilies,
+} from './teamRecommendationVisibility'
 import {
   filterTeamFamiliesByOutputSystem,
   normalizeTeamOutputSystemFilter,
@@ -245,7 +248,7 @@ export function TeamLoadoutOverview({
   const outputSystemOptions = useMemo(() => {
     void locale
     return teamOutputSystemOptionsForFamilies(
-      visibleRecommendationFamilies(recommendedSourceFamilies, false),
+      selectRecommendationFamilies(recommendedSourceFamilies, false),
     )
   }, [locale, recommendedSourceFamilies])
   const visibleRecommendationItems = useMemo(
@@ -259,10 +262,12 @@ export function TeamLoadoutOverview({
   )
   const orderedRecommendationItems = useMemo(
     () =>
-      orderVisibleFamilies(
-        filterTeamFamiliesByOutputSystem(visibleRecommendationItems, outputSystem),
-        activeVariants,
-      ),
+      Object.keys(activeVariants).length === 0
+        ? filterTeamFamiliesByOutputSystem(visibleRecommendationItems, outputSystem)
+        : orderVisibleFamilies(
+            filterTeamFamiliesByOutputSystem(visibleRecommendationItems, outputSystem),
+            activeVariants,
+          ),
     [activeVariants, outputSystem, visibleRecommendationItems],
   )
   const recommendationOrdinalById = useMemo(

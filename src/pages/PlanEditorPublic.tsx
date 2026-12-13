@@ -339,6 +339,7 @@ export function PlanEditor(props: PlanEditorProps) {
             props={{ ...props, team }}
             state={{
               backButtonRef: backButton,
+              displayOrder: deploymentOrder ?? executionMemberIds,
               executionPresentation: acceptedExecution?.view ?? null,
               headingRef: heading,
               onBack: () => (dirty ? setConfirmLeave(true) : navigate(back)),

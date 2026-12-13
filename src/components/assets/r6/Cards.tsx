@@ -256,7 +256,9 @@ export function DiscCard({
 
       <span className="disc-fact disc-rarity" aria-hidden="true">
         {item.rarity
-          ? t('assets.card.rarityRank', { rarity: item.rarity })
+          ? locale === 'en'
+            ? item.rarity
+            : rarityLabel
           : t('assets.card.rarityUnknown')}
       </span>
       <span className="disc-fact disc-slot" aria-hidden="true">

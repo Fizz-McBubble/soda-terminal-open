@@ -36,8 +36,7 @@
 .f5v-shell .scanner-workbench__navigation a,
 .f5v-shell .scanner-workbench__guide-link,
 .f5v-shell .scanner-workbench__task-link {
-  color: var(--f5-accent);
-  text-underline-offset: 4px;
+  padding: 2px 5px;
 }
 .f5v-shell .scanner-workbench__guide-link {
   font-size: 14px;

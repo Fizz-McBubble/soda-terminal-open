@@ -59,6 +59,16 @@ export async function loadCoreWarehouseForAccount(
   return { ...toScope(account), discs, roster }
 }
 
+export async function loadCoreWarehouseSummary(db: SodaDatabase = database) {
+  const account = await getActiveAccount(db)
+  if (!account) return null
+  const [roster, discCount] = await Promise.all([
+    getAccountRoster(account.id, db),
+    db.accountDriveDiscs.where('accountId').equals(account.id).count(),
+  ])
+  return { account, accountId: account.id, roster, discCount }
+}
+
 export async function loadCoreRoster(db: SodaDatabase = database) {
   const account = await getActiveAccount(db)
   const roster = account ? await getAccountRoster(account.id, db) : await getLegacyRoster(db)

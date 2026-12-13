@@ -1,9 +1,13 @@
 import previous from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.3.json'
 import update from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.4.json'
+import { getAppLocale } from '../i18n/locale'
+import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
+import { teamActionCues } from './teamActionCues'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { isCompleteFiniteTeamPlay } from '../domain/finiteTeamPlayContract'
-import { canonicalTeamPlayIdentity } from '../domain/teamPlayMechanismContract'
+import { selectedTeamPlayId } from './teamPresentationOrder'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 
 type RotationGuideSource = { label: string; url: string }
@@ -28,8 +32,12 @@ export type TeamRotationSummarySource = {
 
 const replacements = new Set(update.rows.map((row) => row.playId))
 const potentialConditions: Record<string, string> = update.parent.potentialBaselineByMember
+// The carried Lycaon/Claret axis double-counted non-Ice damage and used expired windows.
+const withdrawnInheritedAxes = new Set([
+  'sha256:87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88',
+])
 const inheritedRows = previous.rows
-  .filter((row) => !replacements.has(row.playId))
+  .filter((row) => !replacements.has(row.playId) && !withdrawnInheritedAxes.has(row.playId))
   .map((row) => {
     const conditions = row.memberIds.map((id) => potentialConditions[id]).filter(Boolean)
     const correction = update.parent.reviewedLoopCorrection
@@ -52,19 +60,18 @@ export const reviewedTeamRotationSummaries: TeamRotationSummarySource =
 
 export type TeamStructuredRhythm = Readonly<{
   opening: string
+  handoff: string
   loop: string
   burst: string
 }>
 
-export function selectedTeamPlayId(
-  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
-) {
-  const play = item.playDirection
-  return play &&
-    item.agentIds.length === 3 &&
-    isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|'))
-    ? canonicalTeamPlayIdentity(play)
-    : null
+export { selectedTeamPlayId }
+
+const entriesByPlay = new Map<string, TeamRotationSummarySource['rows'][number][]>()
+for (const row of reviewedTeamRotationSummaries.rows) {
+  const existing = entriesByPlay.get(row.playId)
+  if (existing) existing.push(row)
+  else entriesByPlay.set(row.playId, [row])
 }
 
 function validGuideSource(source: RotationGuideSource) {
@@ -92,7 +99,9 @@ export function presentTeamRotationSummary(
   const members = [...item.agentIds].sort().join('|')
   const id = selectedTeamPlayId(item)
   if (!id) return null
-  const matches = source.rows.filter(
+  const candidates =
+    source === reviewedTeamRotationSummaries ? (entriesByPlay.get(id) ?? []) : source.rows
+  const matches = candidates.filter(
     (row) =>
       row.playId === id &&
       row.memberIds.length === 3 &&
@@ -116,98 +125,89 @@ export function presentTeamRotationSummary(
   return row.evidence ? row : null
 }
 
-function formatNames(ids: readonly string[]) {
-  return [...new Set(ids)].map(playerFacingAgentLabel).join('、')
-}
-
-/** Deterministic structural rhythm derived strictly from verified play roles and system.
- * Shown only when no hand-reviewed play-by-play rotation summary exists. */
+/** Mechanic-based suggestions follow the selected trio, opener and output system.
+ * These cues are not a reference axis and never participate in scoring. */
 export function presentTeamStructuredRhythm(
-  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
+  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection' | 'deploymentOrder'>,
+  playId = selectedTeamPlayId(item),
 ): TeamStructuredRhythm | null {
   const play = item.playDirection
-  if (
-    !play ||
-    item.agentIds.length !== 3 ||
-    !isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|'))
-  )
+  if (!playId || !play || !isCompleteFiniteTeamPlay(play, [...item.agentIds].sort().join('|')))
     return null
-  const primaryName = playerFacingAgentLabel(play.primaryOutputAgentId)
-  const byRole = (role: string) =>
-    play.roles
-      .filter((entry) => entry.role === role && entry.agentId !== play.primaryOutputAgentId)
-      .map((entry) => entry.agentId)
-  const supports = byRole('support')
-  const stuns = byRole('stun')
-  const anomalies = byRole('ordinary_anomaly')
-  const backgrounds = byRole('background_output')
-  const partners = byRole('activation_partner')
-  const openers = [...supports, ...backgrounds, ...stuns, ...anomalies, ...partners]
-  const openerNames = formatNames(openers.slice(0, 2))
-
+  const recommended = preparedTeamDeployment(item.agentIds, playId)
+  const custom =
+    isTeamDeploymentOrder(item.deploymentOrder, item.agentIds) &&
+    item.deploymentOrder.join('|') !== recommended?.order.join('|')
+  const order = (custom ? item.deploymentOrder : recommended?.order) ?? item.agentIds
+  const opener = custom
+    ? order[0]
+    : (recommended?.openerAgentId ??
+      play.roles.find((r) => r.role === 'support')?.agentId ??
+      order[0])
+  const primary = play.primaryOutputAgentId
+  if (!opener || !order.every((id) => teamActionCues[id])) return null
+  const en = getAppLocale() === 'en'
+  const move = (id: string) =>
+    playerFacingAgentLabel(id) + (en ? ' · ' : '') + teamActionCues[id]![en ? 1 : 0]
+  const join = (ids: string[]) => ids.map(move).join(en ? '. ' : '，') + (en ? '.' : '。')
+  const setup = order.filter((id) => id !== opener && id !== primary)
+  const stun = play.roles.find((r) => r.role === 'stun' && r.agentId !== primary)
+  const anomaly = play.roles.find((r) => r.role === 'ordinary_anomaly' && r.agentId !== primary)
+  const partner = stun ? playerFacingAgentLabel(stun.agentId) : ''
+  const name = playerFacingAgentLabel(primary)
+  const main = opener === primary ? name : move(primary)
+  const burst =
+    opener === primary
+      ? en
+        ? 'Once the team is set up, bring ' + main + ' back for the burst.'
+        : '队友铺垫好后，切回' + main + '集中输出。'
+      : main + (en ? '.' : '。')
+  let loop: string
   switch (play.outputSystem) {
-    case 'attribute_anomaly': {
-      const anomalyNames = formatNames(anomalies)
-      const supportNames = formatNames([...supports, ...backgrounds, ...stuns])
-      return {
-        opening: supportNames
-          ? `${supportNames}先手施加增益或后台效果，再切${primaryName}与队友开始积累属性异常。`
-          : `${primaryName}起手积累属性异常，为后续紊乱与衔接铺垫。`,
-        loop: anomalyNames
-          ? `${primaryName}与${anomalyNames}交替触发不同属性异常结算紊乱${supportNames ? `，${supportNames}按持续时间补足增益` : ''}。`
-          : `${primaryName}围绕异常积蓄与核心技能持续站场${supportNames ? `，${supportNames}穿插补足增益与资源` : ''}。`,
-        burst: `异常状态就绪或敌人失衡时，由${primaryName}集中释放强化特殊技与终结技收割伤害。`,
-      }
-    }
-    case 'rupture': {
-      const supportNames = formatNames([...supports, ...backgrounds])
-      const stunNames = formatNames(stuns)
-      return {
-        opening: openerNames
-          ? `${openerNames}先手启动队伍增益或后台协同，再切${primaryName}入场积攒资源。`
-          : `${primaryName}起手积攒核心资源，进入命破输出循环。`,
-        loop: stunNames
-          ? `${stunNames}负责推进失衡，${primaryName}在常态维持贯穿输出与资源回复${supportNames ? `，${supportNames}及时续上增益` : ''}。`
-          : `${primaryName}持续站场积累贯穿资源并释放核心技能${supportNames ? `，${supportNames}穿插维持增益覆盖` : ''}。`,
-        burst: `核心资源充足或进入失衡窗口时，由${primaryName}集中打出强化特殊技与终结技。`,
-      }
-    }
-    case 'aftershock': {
-      const bgNames = formatNames([...backgrounds, ...stuns])
-      const supportNames = formatNames(supports)
-      return {
-        opening: openerNames
-          ? `${openerNames}先手启动后台协同与队伍增益，再交由${primaryName}接管前台。`
-          : `${primaryName}前台起手并带动队友协同攻击。`,
-        loop: `${primaryName}保持前台进攻频率以持续触发追加攻击${bgNames ? `，${bgNames}按需补足后台协同资源` : ''}${supportNames ? `，${supportNames}维持增益` : ''}。`,
-        burst: `敌人失衡或增益齐备时，${primaryName}集中释放强化技能与终结技放大追加爆发。`,
-      }
-    }
-    case 'sharp': {
-      const stunNames = formatNames(stuns)
-      const supportNames = formatNames([...supports, ...backgrounds])
-      return {
-        opening: openerNames
-          ? `${openerNames}先手铺好减防、增益或后台攻击，随后切${primaryName}进入锋御连段。`
-          : `${primaryName}起手进入锋御连段并积累资源。`,
-        loop: `${primaryName}通过强化特殊技与核心连段维持锋御节奏${stunNames ? `，${stunNames}穿插推进失衡` : ''}${supportNames ? `，${supportNames}及时续上辅助效果` : ''}。`,
-        burst: `失衡或连携窗口内切回${primaryName}打满完整锋御爆发连段与终结技。`,
-      }
-    }
-    default: {
-      const stunNames = formatNames(stuns)
-      const supportNames = formatNames([...supports, ...backgrounds, ...partners])
-      return {
-        opening: openerNames
-          ? `${openerNames}先手启动增益或后台效果，为${primaryName}铺垫输出窗口。`
-          : `${primaryName}起手积攒能量与核心资源。`,
-        loop: stunNames
-          ? `${stunNames}负责积累失衡${supportNames ? `，${supportNames}保持增益覆盖` : ''}，${primaryName}衔接常态输出与资源准备。`
-          : `${primaryName}持续站场输出并积攒能量${supportNames ? `，${supportNames}按技能周期速切补足增益` : ''}。`,
-        burst: stunNames
-          ? `敌人失衡后接连携，切${primaryName}在增益覆盖期内集中释放强化特殊技与终结技。`
-          : `核心资源与队伍增益齐备时，由${primaryName}集中释放强化特殊技与终结技。`,
-      }
-    }
+    case 'attribute_anomaly':
+      loop = anomaly
+        ? en
+          ? 'Watch both gauges. If the elements differ, let ' +
+            playerFacingAgentLabel(anomaly.agentId) +
+            ' and ' +
+            name +
+            ' alternate procs for Disorder.'
+          : '盯住异常槽，属性不同时让' +
+            playerFacingAgentLabel(anomaly.agentId) +
+            '和' +
+            name +
+            '错开触发，打出紊乱。'
+        : en
+          ? 'Keep building Anomaly with ' + name + '. Refresh team effects between procs.'
+          : name + '持续积蓄异常，触发后趁下一轮起步补队友效果。'
+      break
+    case 'aftershock':
+      loop = en
+        ? 'Keep attacks connecting. Refresh the off-field trigger when follow-ups stop.'
+        : '保持攻击命中，追加攻击断档时切回队友补启动条件。'
+      break
+    case 'rupture':
+      loop = en
+        ? 'Prepare the next enhanced combo while waiting for the burst window. Refresh buffs before spending resources.'
+        : '空档期先蓄好下一套强化连段，爆发前补齐增益再集中消耗资源。'
+      break
+    case 'sharp':
+      loop = en
+        ? 'Use parries between combos. Save the enhanced string until team effects are active.'
+        : '连段间穿插招架，等队友效果就位再交强化连段。'
+      break
+    default:
+      loop = stun
+        ? en
+          ? 'When ' +
+            partner +
+            ' nearly fills Daze, prepare ' +
+            name +
+            ' to attack as soon as Stun begins.'
+          : partner + '快打满失衡时，给' + name + '存好资源，失衡一开就接输出。'
+        : en
+          ? 'Rotate teammates back in when their effects expire, then return to ' + name + '.'
+          : '队友效果快结束时再切回补一次，随后交还' + name + '。'
   }
+  return { opening: join([opener]), handoff: join(setup), burst, loop }
 }

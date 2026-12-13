@@ -22,44 +22,83 @@ const profiles = (id: string) =>
 
 describe('production adopted-fact matrix', () => {
   it.each([
-    ['set-phaethons-melody', 'impact'],
-    ['set-polar-metal', 'energy_regen'],
+    ['set-phaethons-melody', 'impact', 'agent-seth', 'set-bunny-in-wonderland'],
+    ['set-polar-metal', 'energy_regen', 'agent-burnice', 'set-phaethons-melody'],
   ])(
     'resolves independent use conditions before granting %s a ready %s function',
-    (setId, mainStat) => {
-      const result = assessDisc(
-        {
-          id: 'synthetic-conditional-function',
-          setId,
-          slot: 6,
-          rarity: 'S',
-          level: 15,
-          mainStat,
-          subStats: [
-            { stat: 'def_flat', value: 90, upgrades: 5 },
-            { stat: 'hp_percent', value: 3, upgrades: 0 },
-            { stat: 'crit_rate', value: 2.4, upgrades: 0 },
-            { stat: 'crit_dmg', value: 4.8, upgrades: 0 },
-          ],
-        },
-        absoluteDiscRetentionCatalog,
-        absoluteDiscRetentionPolicy,
-      )
-      expect(result.qualityDisposition).toBe('review')
-      expect(result.reasonKind).toBe('missing_fact')
-      expect(result.nextAction).toMatchObject({ kind: 'complete_data', targetLevel: null })
-      expect(result.blockedBy).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ kind: 'missing_fact', field: `recommendedSet.${setId}` }),
-        ]),
-      )
-      expect(result.witnessProfileIds).toEqual([])
-      const ready = result.evidence.filter((row) => row.functionalState === 'ready')
+    (unrelatedSet, mainStat, agentId, setId) => {
+      const assessSet = (setId: string) =>
+        assessDisc(
+          {
+            id: 'synthetic-conditional-function',
+            setId,
+            slot: 6,
+            rarity: 'S',
+            level: 15,
+            mainStat,
+            subStats: [
+              { stat: 'def_flat', value: 90, upgrades: 5 },
+              { stat: 'hp_percent', value: 3, upgrades: 0 },
+              { stat: 'crit_rate', value: 2.4, upgrades: 0 },
+              { stat: 'crit_dmg', value: 4.8, upgrades: 0 },
+            ],
+          },
+          absoluteDiscRetentionCatalog,
+          absoluteDiscRetentionPolicy,
+        )
+      // A conditional main alone cannot reserve every set for this agent.
+      // At +15 these two rolls have no useful four-piece or two-piece match.
+      const unrelated = assessSet(unrelatedSet)
+      expect(unrelated.witnessProfileIds).toEqual([])
+      const ready = unrelated.evidence.filter((row) => row.functionalState === 'ready')
       expect(ready.length).toBeGreaterThan(0)
       expect(ready.every((row) => row.useState !== 'valid')).toBe(true)
-      if (setId === 'set-phaethons-melody') {
+      if (unrelatedSet === 'set-phaethons-melody') {
         expect(ready.every((row) => row.setFit === 'incompatible')).toBe(true)
       }
+      expect(unrelated).toMatchObject({
+        qualityDisposition: 'cleanup_candidate',
+        reasonKind: 'no_supported_use',
+        sourceCoverage: 'complete',
+        nextAction: { kind: 'manual_cleanup', targetLevel: null },
+        witnessProfileIds: [],
+      })
+      // A reserved set (Seth) or a useful two-piece (Burnice) still needs the
+      // independent condition and set pairing. Neither proves a ready 4+2.
+      const result = assessSet(setId)
+      expect(result).toMatchObject({
+        qualityDisposition: 'review',
+        reasonKind: 'missing_fact',
+        nextAction: { kind: 'complete_data', targetLevel: null },
+      })
+      // Only other agents have conditional functional uses here. None of
+      // their profiles grants the main-stat-only agent an unconditional use.
+      const conditionalAgents = result.witnessProfileIds.map((id) => id.split(':')[0])
+      expect(new Set(conditionalAgents)).toEqual(
+        new Set(agentId === 'agent-seth' ? ['agent-caesar'] : ['agent-nicole', 'agent-yanagi']),
+      )
+      for (const profileId of result.witnessProfileIds)
+        expect(result.blockedBy).toContainEqual(
+          expect.objectContaining({
+            kind: 'conditional_use',
+            field: 'functionalTarget',
+            profileId,
+          }),
+        )
+      const missingSet = result.blockedBy.find(
+        (row) =>
+          row.kind === 'missing_fact' &&
+          row.agentId === agentId &&
+          row.field === `recommendedSet.${setId}`,
+      )
+      expect(missingSet?.sourceIds.length).toBeGreaterThan(0)
+      expect(result.blockedBy).toContainEqual(
+        expect.objectContaining({
+          kind: 'conditional_use',
+          agentId,
+          field: `mainStats.6.${mainStat}`,
+        }),
+      )
     },
   )
 

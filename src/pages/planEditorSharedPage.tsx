@@ -12,6 +12,7 @@ import { usesRemainingBoxReservation } from './planEditorSaveProjection'
 type TeamHeaderState = Pick<
   Parameters<typeof TeamPlanHeader>[0],
   | 'executionPresentation'
+  | 'displayOrder'
   | 'headingRef'
   | 'backButtonRef'
   | 'readOnly'

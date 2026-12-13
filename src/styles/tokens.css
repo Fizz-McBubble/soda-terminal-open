@@ -1,3 +1,15 @@
+/* Inter Latin, OFL 1.1. See /third-party-notices.txt. */
+@font-face {
+  font-family: 'Soda Inter';
+  src: url('/assets/inter-latin-5.3.2.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
+}
+
 :root {
   --soda-canvas: #f7f7fa;
   --soda-shell: #eff0f5;
@@ -16,12 +28,15 @@
   --soda-accent-soft-tint: #efedf7;
   --button-primary-background: var(--soda-accent);
   --soda-font-ui:
-    'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
-    'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+    'Soda Inter', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    'Source Han Sans SC', sans-serif;
   --soda-font-display:
-    'Bahnschrift', 'DIN Condensed', 'Arial Narrow', 'Impact', 'Segoe UI Variable Display',
-    'Microsoft YaHei UI', sans-serif;
-  --soda-font-mono: 'Cascadia Mono', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+    'Bahnschrift', 'DIN Condensed', 'Segoe UI Variable Display', 'Soda Inter', 'Inter',
+    'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    'Source Han Sans SC', sans-serif;
+  --soda-font-mono: 'Cascadia Mono', 'JetBrains Mono', 'Consolas', var(--soda-font-ui);
   --soda-type-meta: 0.75rem;
   --soda-type-body: 0.875rem;
   --soda-type-control: 0.875rem;
@@ -58,15 +73,20 @@
   --soda-el-wind: #0f8b81;
   --soda-el-lumiflux: #c98312;
   --soda-radius-surface: 14px;
-  --soda-radius-control: 9px;
+  --soda-radius-panel: 16px;
+  --soda-radius-control: 10px;
+  --soda-radius-compact: 6px;
+  --soda-radius-cut: 5px 0 5px 5px;
   --soda-radius-tag: 5px;
   --soda-radius-shell: 16px;
   --soda-panel: var(--soda-surface);
   --soda-control-height: 42px;
   --soda-focus: rgba(88, 73, 168, 0.42);
+  --soda-motion-press: 90ms;
+  --soda-ease-press: cubic-bezier(0.3, 0, 0.65, 1);
   --soda-motion-fast: 160ms;
-  --soda-motion-route: 220ms;
-  --soda-motion-overlay: 190ms;
+  --soda-motion-route: 260ms;
+  --soda-motion-overlay: 220ms;
   --soda-motion-emphasis: 360ms;
   --soda-motion-enter: 340ms;
   --soda-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -74,6 +94,9 @@
   --soda-scrollbar-thumb: #312d45;
   --soda-scrollbar-thumb-hover: #5849a8;
   --soda-scrollbar-track: transparent;
+  --soda-shadow-panel: 0 1px 2px rgba(23, 22, 34, 0.045), 0 5px 16px rgba(31, 23, 65, 0.04);
+  --soda-shadow-menu: 0 2px 5px rgba(18, 13, 36, 0.08), 0 12px 32px rgba(25, 18, 52, 0.13);
+  --soda-shadow-dialog: 0 4px 10px rgba(16, 11, 34, 0.08), 0 22px 56px rgba(24, 16, 48, 0.19);
   --soda-shadow-card: 0 2px 0 rgba(23, 22, 34, 0.07), 0 6px 18px rgba(23, 22, 34, 0.045);
   --soda-shadow-card-hover: 0 4px 0 rgba(23, 22, 34, 0.12), 0 14px 28px rgba(42, 36, 78, 0.09);
   --soda-shadow-float: 0 6px 0 rgba(23, 22, 34, 0.08), 0 20px 44px rgba(23, 22, 34, 0.12);

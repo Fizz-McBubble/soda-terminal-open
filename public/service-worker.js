@@ -243,11 +243,37 @@ async function matchingOldAsset(request, clientId) {
   return undefined
 }
 
+// An earlier install is a source of candidate bytes, never the authority for this
+// release. Do not walk every asset or query every tab for each background fetch.
+async function previousInstall(names) {
+  const name = names
+    .slice()
+    .reverse()
+    .find(
+      (key) =>
+        key.startsWith(cachePrefix) &&
+        key !== cacheName &&
+        validRelease(key.slice(cachePrefix.length)),
+    )
+  if (!name) return
+  try {
+    const cache = await caches.open(name)
+    const stored = await cache.match('/offline-shell-manifest.json')
+    const manifest = await stored?.json()
+    if (manifest?.releaseId === name.slice(cachePrefix.length) && manifest.criticalAssetSha256)
+      return { cache, digests: manifest.criticalAssetSha256 }
+  } catch {
+    // An evicted or unreadable predecessor does not prevent a fresh install.
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const { manifest, response } = await checkedManifest()
-      const existed = (await caches.keys()).includes(cacheName)
+      const names = await caches.keys()
+      const existed = names.includes(cacheName)
+      const previous = existed ? undefined : await previousInstall(names)
       try {
         const cache = await caches.open(cacheName)
         const repairs = []
@@ -262,6 +288,13 @@ self.addEventListener('install', (event) => {
                 } catch {
                   // Interrupted installs and browser eviction can leave missing/damaged entries.
                   // Collect verified replacements, but do not mutate until the entire set passes.
+                }
+              }
+              if (immutableAsset(asset) && previous?.digests[asset] === expected) {
+                try {
+                  return await verifyAsset(await previous.cache.match(asset), expected)
+                } catch {
+                  // Only this file needs a fresh copy. Leave the old tab's cache alone.
                 }
               }
               // Reuse immutable downloads from the foreground after checking their exact bytes.
@@ -308,11 +341,88 @@ self.addEventListener('message', (event) => {
   event.waitUntil(pruneReleaseCaches())
 })
 
+// On-demand radio is independent of the release cache. Never fetch music at install time.
+// Only a complete, content-verified playback can be reused. No second fetch to warm a song.
+const radioCache = 'soda-radio-v1'
+async function rememberSong(cache, url, copy) {
+  const data = await copy.arrayBuffer()
+  if (data.byteLength !== Number(copy.headers.get('content-length'))) return
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+  const id = [...digest.slice(0, 12)].map((n) => n.toString(16).padStart(2, '0')).join('')
+  if (url.pathname !== '/_soda/radio/' + id) return
+  const headers = new Headers(copy.headers)
+  headers.delete('content-range')
+  headers.delete('content-encoding')
+  await cache.put(url.href, new Response(data, { headers }))
+  const entries = await cache.keys()
+  for (const stale of entries.slice(0, -3)) await cache.delete(stale)
+}
+
+async function radioResponse(request, url, keepAlive) {
+  const cache = await caches.open(radioCache).catch(() => null)
+  const song = await cache?.match(url.href).catch(() => null)
+  const range = request.headers.get('range')
+  if (song && !range) return song
+  if (song && range) {
+    const part = /^bytes=(\d{0,12})-(\d{0,12})$/i.exec(range)
+    const size = Number(song.headers.get('content-length'))
+    if (part && (part[1] || part[2])) {
+      const start = part[1] ? Number(part[1]) : Math.max(0, size - Number(part[2]))
+      const end = part[1] && part[2] ? Math.min(size - 1, Number(part[2])) : size - 1
+      if (start <= end) {
+        const headers = new Headers(song.headers)
+        headers.set('content-range', 'bytes ' + start + '-' + end + '/' + size)
+        headers.set('content-length', String(end + 1 - start))
+        return new Response((await song.blob()).slice(start, end + 1, 'audio/mpeg'), {
+          status: 206,
+          headers,
+        })
+      }
+    }
+    return new Response(null, { status: 416, headers: { 'content-range': 'bytes */' + size } })
+  }
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-soda-playback', 'audio')
+  const response = await fetch(request, { headers: requestHeaders })
+  const size = Number(response.headers.get('content-length'))
+  if (
+    cache &&
+    size > 0 &&
+    size <= 8 * 1024 * 1024 &&
+    response.headers.get('content-type') === 'audio/mpeg' &&
+    (response.status === 200 ||
+      (response.status === 206 &&
+        response.headers.get('content-range') === 'bytes 0-' + (size - 1) + '/' + size))
+  ) {
+    keepAlive(rememberSong(cache, url, response.clone()).catch(() => {}))
+  }
+  return response
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  if (
+    request.destination === 'audio' &&
+    request.mode === 'cors' &&
+    !url.search &&
+    /^\/_soda\/radio\/[a-f0-9]{24}$/.test(url.pathname)
+  ) {
+    let saving
+    const playback = radioResponse(request, url, (task) => {
+      saving = task
+    })
+    event.respondWith(playback)
+    event.waitUntil(
+      playback.then(
+        () => saving,
+        () => {},
+      ),
+    )
+    return
+  }
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/_soda/') ||

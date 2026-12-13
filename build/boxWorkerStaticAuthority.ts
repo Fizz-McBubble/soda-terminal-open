@@ -7,6 +7,7 @@ const modules = {
   history: 'decision/boxHistoricalTeamFacts',
   ranking: 'decision/boxRankingStaticIdentity',
   guide: 'decision/boxGuidePreferenceFacts',
+  slots: 'pages/teamSourceSlots',
   profiles: 'decision/boxDecisionProfileTemplates',
   roster: 'gameDataPacks/currentAssetProjection',
   engine: 'teamEngine/current31D1Pack',
@@ -25,8 +26,9 @@ function dataExport(name: string, value: unknown) {
   )
 }
 
-/** Emit the original pure data, using the exact same aliases and data projections as this Worker. */
-export function boxWorkerStaticAuthority(sourcePlugins: () => Plugin[]): Plugin {
+/** Compile the pure data once per browser build. The page and its Worker
+ * must use the same decision facts when fingerprinting a snapshot. */
+export function boxStaticAuthority(sourcePlugins: () => Plugin[]) {
   let config: ResolvedConfig
   let compiled: ReturnType<typeof compile> | undefined
   const file = (key: ModuleKey) => normalizePath(resolve(config.root, 'src', modules[key] + '.ts'))
@@ -88,6 +90,7 @@ export function boxWorkerStaticAuthority(sourcePlugins: () => Plugin[]): Plugin 
         'teamStrengthMechanicDataFingerprint',
         facts.ranking.teamStrengthMechanicDataFingerprint,
       ),
+      slots: dataExport('reviewedTeamSourceSlots', facts.slots.reviewedTeamSourceSlots),
       guide: dataExport('boxGuidePreferenceFacts', facts.guide.boxGuidePreferenceFacts),
       profiles: dataExport(
         'boxDecisionProfileTemplates',
@@ -115,18 +118,25 @@ export function boxWorkerStaticAuthority(sourcePlugins: () => Plugin[]): Plugin 
     }
   }
 
-  return {
-    name: 'soda-box-worker-static-authority',
+  return (target: 'page' | 'worker'): Plugin => ({
+    name: 'soda-box-' + target + '-static-authority',
     enforce: 'pre',
     apply: 'build',
     configResolved(resolved) {
-      config = resolved
+      if (target === 'page') config = resolved
     },
     buildStart() {
-      compiled = undefined
+      if (target === 'page') compiled = undefined
     },
     resolveId(source, importer) {
-      if (!importer || !source.endsWith('/boxDirectEvaluation')) return
+      if (target === 'page' || !importer) return
+      if (
+        source === 'lz-string' &&
+        normalizePath(importer) ===
+          normalizePath(resolve(config.root, 'src/decision/teamIndexPayload.ts'))
+      )
+        return normalizePath(resolve(config.root, 'src/application/workerTeamIndexCodec.ts'))
+      if (!source.endsWith('/boxDirectEvaluation')) return
       const direct = resolve(config.root, 'src/decision/boxDirectEvaluation')
       if (normalizePath(resolve(dirname(importer), source)) !== normalizePath(direct)) return
       const deferred = direct + 'Deferred.ts'
@@ -136,10 +146,12 @@ export function boxWorkerStaticAuthority(sourcePlugins: () => Plugin[]): Plugin 
       const key = (Object.keys(modules) as ModuleKey[]).find(
         (key) => normalizePath(id) === file(key),
       )
-      if (!key) return
+      // The browser only needs the fingerprint constants. Keep every other
+      // dependency (especially direct evaluation) on its normal page path.
+      if (!key || (target === 'page' && key !== 'authority')) return
       const facts = await (compiled ??= compile())
       for (const path of facts.sources) this.addWatchFile(path)
       return facts.code[key]
     },
-  }
+  })
 }

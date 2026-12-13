@@ -39,6 +39,7 @@ import {
   compareAccountCultivationState,
   projectCurrent31TeamStrengthOrder,
   resolveComparableTeamCandidates,
+  selectStaleAdmissionDefaults,
   denseOrder,
   resolveMemberDisjointPortfolio,
 } from './accountDecisionOrdering'
@@ -54,16 +55,7 @@ import {
 export { accountDecisionAuthorityContractId } from './accountDecisionAuthorityPreparation'
 
 export { refineCultivationPriorityWithTargetFit } from './accountCultivationPriority'
-export { projectCurrent31TeamStrengthOrder } from './accountDecisionOrdering'
-
-export function selectStaleAdmissionDefaults(
-  ordered: readonly { candidateId: string; sourceRated: boolean }[],
-) {
-  const sourced = ordered.filter((candidate) => candidate.sourceRated)
-  return new Set(
-    (sourced.length ? sourced : ordered.slice(0, 1)).map((candidate) => candidate.candidateId),
-  )
-}
+export { projectCurrent31TeamStrengthOrder, selectStaleAdmissionDefaults }
 
 function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthorityInput) {
   const preparation = prepareAccountDecisionAuthority(input)
@@ -150,6 +142,11 @@ function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthority
     roster: input.roster,
     reviewVersion: currentVersionProjection.gameVersion,
   })
+  const prerequisiteFor = (item: (typeof projected)[number]) =>
+    recommendationPrerequisites(
+      item.memberIds,
+      reader.reviewedPrerequisitePlay(item.memberIds, item.candidate.candidateId),
+    )
   const sourceRecommendation = (item: (typeof projected)[number]) => {
     if (
       (explicitMembershipById.has(item.candidate.candidateId) &&
@@ -166,7 +163,7 @@ function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthority
       (independentRating ||
         (item.mainstreamRecognition.status === 'confirmed' &&
           !isReviewedFallbackTeam(item.memberIds))) &&
-      recommendationPrerequisites(item.memberIds).status === 'eligible'
+      prerequisiteFor(item).status === 'eligible'
     )
   }
   // Production system ranking owns the intrinsic order. Until it is available,
@@ -226,7 +223,7 @@ function projectAccountDecisionAuthorityInternal(input: AccountDecisionAuthority
       candidateId: item.candidate.candidateId,
       memberIds: item.memberIds,
       sourceRecommended: sourceRecommendation(item),
-      accountPrerequisiteStatus: recommendationPrerequisites(item.memberIds).status,
+      accountPrerequisiteStatus: prerequisiteFor(item).status,
       explicitSelectionOnly:
         (explicitMembershipById.has(item.candidate.candidateId) &&
           !explicitMembershipById.get(item.candidate.candidateId)?.independentDefaultAdmission) ||

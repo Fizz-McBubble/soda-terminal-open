@@ -13,16 +13,14 @@ import { syncDocumentLocale, useI18n } from '../i18n'
 import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
+import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
 import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
 import { LocaleSwitcher } from './LocaleSwitcher'
-import { SponsorProvider, SponsorRail } from './SponsorSupport'
+import { FizzCardLink, SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
+import { TerminalRadio } from './TerminalRadio'
 import { TestingBadge } from './TestingBadge'
-
-const signalPeaks = [
-  18, 32, 54, 82, 45, 24, 37, 67, 96, 62, 35, 18, 24, 43, 77, 100, 59, 32, 22, 42, 67, 35, 21, 13,
-]
 
 const narrowNavigationQuery = '(max-width: 960px)'
 const publicBuild = import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true'
@@ -156,6 +154,10 @@ function F5VisualShellContent({
     currentPath.startsWith('/assets') ||
     currentPath.startsWith('/development') ||
     currentPath === '/warehouse/discs'
+  usePointerSpotlight(
+    pageFrameRef,
+    '.button--primary, .button.primary, .primary-action, .primary, .home-primary-action, .f5v-box-team-primary, .f5v-box-analysis-entry__action, .sponsor-cross-link, .sponsor-support__byline a, .agent-tile-link, .object-card, .f5v-box-team-row',
+  )
   useDetailsDisclosureMotion({ scope: pageFrameRef })
   useSlidingIndicator({
     containerRef: navRef,
@@ -165,7 +167,9 @@ function F5VisualShellContent({
     axis: 'vertical',
     enabled: !narrowNavigation || sidebarOpen,
   })
-  useRouteContentMotion(pageFrameRef, currentPath, navigationPending)
+  // Switching inventories updates the workspace in place, within the same page.
+  const motionPath = currentPath.startsWith('/assets/') ? '/assets' : currentPath
+  useRouteContentMotion(pageFrameRef, motionPath, navigationPending, signalRef)
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches('h1[tabindex="-1"]')) return
@@ -316,6 +320,7 @@ function F5VisualShellContent({
             }),
           )}
         </nav>
+        <FizzCardLink />
         <SponsorRail />
         <div className="f5v-local-status">
           <span aria-live="polite">
@@ -378,30 +383,14 @@ function F5VisualShellContent({
                   <LocationIcon size={16} />
                 </span>
               ) : null}
-              <strong>{currentTitle}</strong>
+              <strong key={`title:${motionPath}`}>{currentTitle}</strong>
               {navigationPending ? (
                 <DelayedLoadingFeedback delayMs={300}>
                   <small role="status">{t('shell.openingPage')}</small>
                 </DelayedLoadingFeedback>
               ) : null}
             </div>
-            <span className="f5v-terminal-signal" ref={signalRef} aria-hidden="true">
-              <span className="f5v-terminal-track">
-                <span className="f5v-terminal-wave">
-                  {signalPeaks.map((peak, index) => (
-                    <i
-                      key={index}
-                      style={
-                        {
-                          '--peak': peak + '%',
-                          '--beat-offset': -((index * 7) % 24) * 0.09 + 's',
-                        } as CSSProperties
-                      }
-                    />
-                  ))}
-                </span>
-              </span>
-            </span>
+            <TerminalRadio signalRef={signalRef} />
           </div>
           <div className="f5v-topbar-tools">
             <LocaleSwitcher />
@@ -427,11 +416,19 @@ function F5VisualShellContent({
                         discCount: account.discCount,
                       })}
               </span>
-              <b>{t('shell.account.dataVersion', { version: currentVersion })}</b>
+              <b
+                data-version={currentVersion}
+                title={t('shell.account.dataVersion', { version: currentVersion })}
+              >
+                <span>{t('shell.account.dataVersion', { version: currentVersion })}</span>
+              </b>
             </div>
           </div>
         </header>
         <div className={`f5v-page-content ${isWorkspaceRoute ? 'is-workspace' : 'is-page'}`}>
+          <span className="f5v-route-track" aria-hidden="true">
+            <span className="f5v-route-signal" />
+          </span>
           <main
             ref={pageFrameRef}
             className="f5v-page-frame"

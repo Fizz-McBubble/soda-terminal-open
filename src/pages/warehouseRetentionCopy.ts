@@ -90,6 +90,26 @@ export function readableDetail(detail: string) {
     incomplete_legal_substat_pool: '剩余可解锁的副词条资料不完整',
     unknown_error: '暂时无法读取完整盘记录',
   }
+  if (getAppLocale() === 'en') {
+    const english: Record<string, string> = {
+      invalid_game_rules: 'Upgrade rules are incomplete. Reanalyze before dismantling.',
+      missing_standard_rarity: 'Missing S-Rank stat values.',
+      invalid_rarity_rules: 'Check the upgrade rules for this rarity.',
+      invalid_disc_identity_or_main: 'Check the disc ID, partition and main stat.',
+      invalid_substat_lines:
+        'Check the number of substats, repeated stats and main stat conflicts.',
+      inconsistent_substat_record: 'The substat values and upgrade counts do not match.',
+      inconsistent_enhancement_history:
+        'Check the level and number of unlocked or upgraded substats.',
+      no_scoreable_legal_substats: 'No valid substats can be scored for this build.',
+      incomplete_legal_substat_pool: 'Missing data for remaining substat rolls.',
+      unknown_error: 'Unable to read this disc. Check its imported stats.',
+      '这张盘已被装备或方案使用。': 'Equipped or used in a loadout.',
+      '这张盘已标记保留。': 'Marked for retention.',
+      '先核对盘的套装身份与当前分析依据。': 'Check the disc set and reanalyze before dismantling.',
+    }
+    if (english[detail]) return english[detail]!
+  }
   if (recordMessages[detail]) return recordMessages[detail]
   if (/^已收藏，按(?:明确|你的)保留(?:意图|选择)保护。$/u.test(detail.trim())) return '建议保留。'
   // This reviewed image branch is explicitly scoped to potential 6/6 and these
@@ -117,6 +137,7 @@ export function readableDetail(detail: string) {
 export function playerCondition(detail: string, profileId?: string) {
   const reviewed = reviewedWarehouseCondition(profileId, detail)
   if (reviewed) return reviewed
+  if (getAppLocale() === 'en') return null
   // A locator or an unverified engineering explanation is not a player condition.
   if (/\b(?:UTF-?16|spanSha256|bodyHash|contentHash|sha256|text:\d+)\b/i.test(detail)) return null
   const text = readableDetail(detail)
@@ -141,6 +162,10 @@ export function blockerText(blocker: RetentionBlocker) {
   const scope = blocker.agentId
     ? `${readableAgentName(blocker.agentId)}${branch ? `（${branch}）` : ''}`
     : (branch ?? '当前分析范围')
+  if (getAppLocale() === 'en')
+    return [blocker.agentId && readableAgentName(blocker.agentId), branch, detail]
+      .filter(Boolean)
+      .join(' · ')
   return `${scope}：${detail}`
 }
 
@@ -219,9 +244,14 @@ export function playerRetentionCopy(
           'Borderline quality — keep for now, avoid upgrading without a clear target.',
         conditional_use: 'Depends on team or build conditions; verify before investing.',
         missing_fact: 'Hold for now — neither upgrade nor salvage yet.',
-        proven_low_ceiling: 'Remaining upgrade ceiling is too low.',
+        proven_low_ceiling:
+          discLevel >= 15
+            ? 'At max level, the substats offer too little for the builds that fit this disc.'
+            : 'Even the best remaining rolls would fall short for every matching build.',
         low_investment_value:
-          'Current substats do not justify further upgrades; consider stopping.',
+          discLevel >= 15
+            ? 'At max level, the substats fall short for the matching builds.'
+            : 'Useful rolls are still possible, but these stats do not justify spending more materials.',
         no_supported_use: 'No verified build uses this Agent, main stat, and set combination.',
         approved_rarity_cleanup:
           'Low-rarity disc flagged as cleanup candidate; no need to upgrade.',
@@ -234,11 +264,14 @@ export function playerRetentionCopy(
         quality_borderline: '当前词条在边界，先保留；没有明确目标时不继续强化。',
         conditional_use: '用途取决于队伍或配装条件，确认成立后再投入。',
         missing_fact: '先保留，暂不强化或清理。',
-        proven_low_ceiling: discLevel >= 15 ? '已满级，有效副词条数偏低。' : '后续强化潜力不足。',
+        proven_low_ceiling:
+          discLevel >= 15
+            ? '已满级，副词条对当前适用配装的收益偏低。'
+            : '剩余强化即使全中最佳词条，也达不到暂留标准。',
         low_investment_value:
           discLevel >= 15
             ? '已满级，当前有效词条不满足保留标准。'
-            : '当前词条不满足继续强化标准，建议停手。',
+            : '仍有机会强化到有效词条，但继续投入回报偏低，建议停手。',
         no_supported_use: '目前没有找到适合这张盘的角色、主词条与套装用途。',
         approved_rarity_cleanup: '这类低稀有度盘可作清理候选，无需继续强化。',
         invalid_record: '词条记录与强化规则不一致，请先核对或重新导入。',

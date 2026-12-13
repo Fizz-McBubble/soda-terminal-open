@@ -11,7 +11,10 @@ import { useTeamPickerQueries } from './useTeamPickerQueries'
 import { teamLoadoutPresentationContract } from '../teamLoadoutPresentationDto'
 
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), outcome: vi.fn() }))
-vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate }))
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mocks.navigate,
+  useSearchParams: () => [new URLSearchParams()],
+}))
 // This suite exercises analysis/route lifecycles through the query client.
 // Unused dialog and constraint UI must not load the solver graph into the test worker.
 vi.mock('../SavedOverviewDeleteDialog', () => ({ SavedOverviewDeleteDialog: () => null }))

@@ -207,6 +207,39 @@ describe('InstallerFeedbackPage component', () => {
     expect(screen.queryByText(`回执编号：${mockReport.reportId}`)).not.toBeInTheDocument()
   })
 
+  it('switches tools in a reused tab without retaining the previous receipt or a bad fragment', async () => {
+    const fetchMock = vi.fn()
+    global.fetch = fetchMock
+    const scanner: InstallerFeedbackReport = {
+      ...mockReport,
+      tool: 'screen_scanner_installer',
+      installerVersion: '1.3.5',
+      stage: 'verify',
+      code: 'runtime_health_probe_timeout',
+      attempts: [],
+    }
+    saveInstallerReceipt({ report: scanner, receivedAt: '2026-12-12T00:00:00Z' })
+    render(
+      <StrictMode>
+        <InstallerFeedbackPage initialReport={scanner} />
+      </StrictMode>,
+    )
+    expect(screen.getByRole('button', { name: '已发送' })).toBeDisabled()
+    window.location.hash = encodeURIComponent(
+      JSON.stringify({ ...mockReport, installerVersion: '1.2.5' }),
+    )
+    await screen.findByText('代码：protocol_download_timeout')
+    expect(window.location.hash).toBe('')
+    expect(screen.queryByText('代码：runtime_health_probe_timeout')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '发送反馈' })).toBeEnabled()
+    expect(screen.queryByText(/回执编号/)).not.toBeInTheDocument()
+    window.location.hash = '#bad-report'
+    await screen.findByText('请从安装器中的“反馈安装问题”打开本页。')
+    expect(window.location.hash).toBe('')
+    expect(screen.queryByText(/回执编号/)).not.toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('rejects poisoned history instead of displaying or posting it', () => {
     localStorage.setItem(
       installerReceiptStorageKey,
@@ -380,17 +413,25 @@ describe('InstallerFeedbackPage component', () => {
     expect(fetchMock.mock.calls[1]?.[1].signal).not.toBe(fetchMock.mock.calls[0]?.[1].signal)
   })
 
-  it('downloads diagnostic report upon user click', () => {
-    const revokeObjectURLMock = vi.fn()
-    const createObjectURLMock = vi.fn().mockReturnValue('blob:test')
-    window.URL.createObjectURL = createObjectURLMock
-    window.URL.revokeObjectURL = revokeObjectURLMock
+  it('downloads the named diagnostic report and releases its object URL', async () => {
+    const createObjectURL = vi.fn().mockReturnValue('blob:test')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }))
+    // jsdom cannot navigate to a blob. Inspect the actual download request.
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      render(<InstallerFeedbackPage initialReport={mockReport} />)
+      fireEvent.click(screen.getByRole('button', { name: '下载诊断' }))
 
-    render(<InstallerFeedbackPage initialReport={mockReport} />)
-
-    const downloadButton = screen.getByRole('button', { name: '下载诊断' })
-    fireEvent.click(downloadButton)
-
-    expect(createObjectURLMock).toHaveBeenCalled()
+      expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob))
+      expect(click).toHaveBeenCalledOnce()
+      expect(click.mock.contexts[0]).toMatchObject({
+        href: 'blob:test',
+        download: `soda-installer-diagnostic-${mockReport.reportId}.json`,
+      })
+      await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith('blob:test'))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

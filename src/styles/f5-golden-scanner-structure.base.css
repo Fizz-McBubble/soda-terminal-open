@@ -123,8 +123,7 @@
 .f5v-shell .scanner-route__back {
   display: inline-block;
   margin-top: 8px;
-  color: var(--f5-accent);
-  text-underline-offset: 5px;
+  padding: 3px 8px;
 }
 
 .f5v-shell .scanner-task {

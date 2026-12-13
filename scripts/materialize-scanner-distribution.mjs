@@ -73,6 +73,10 @@ const pinnedScannerAssetUrlRc828 =
   'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip'
 const pinnedScannerAssetUrlRc829 =
   'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.29-local.20261211/soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip'
+const pinnedScannerAssetUrlRc830 =
+  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.30-local.20261213/soda-scanner-runtime-18-rc8-30-local-20261213-win-x64.zip'
+const pinnedScannerAssetUrlRc831 =
+  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.31-local.20261213/soda-scanner-runtime-18-rc8-31-local-20261213-win-x64.zip'
 
 export function scannerAssetLocation(manifest) {
   if (typeof manifest?.assetName !== 'string' || !/^[A-Za-z0-9._-]+\.zip$/.test(manifest.assetName))
@@ -238,6 +242,18 @@ export function scannerAssetLocation(manifest) {
     manifest.assetUrl === pinnedScannerAssetUrlRc829 &&
     manifest.assetName === 'soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip' &&
     manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.29-local.20261211'
+  )
+    return 'github-release'
+  if (
+    manifest.assetUrl === pinnedScannerAssetUrlRc830 &&
+    manifest.assetName === 'soda-scanner-runtime-18-rc8-30-local-20261213-win-x64.zip' &&
+    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.30-local.20261213'
+  )
+    return 'github-release'
+  if (
+    manifest.assetUrl === pinnedScannerAssetUrlRc831 &&
+    manifest.assetName === 'soda-scanner-runtime-18-rc8-31-local-20261213-win-x64.zip' &&
+    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.31-local.20261213'
   )
     return 'github-release'
   throw new Error('scanner_release_asset_invalid')

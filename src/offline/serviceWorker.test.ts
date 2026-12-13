@@ -28,6 +28,39 @@ describe('public service worker release cache lifecycle', () => {
     )
   })
 
+  it('installs unchanged hashed files from the preceding release without downloading them again', async () => {
+    const worker = createWorker({ old: [r2], fail: workerAsset })
+    const previous = worker.entries.get(name(r2))!
+    const priorManifest = manifest(r2)
+    priorManifest.criticalAssetSha256[workerAsset] =
+      manifest(current).criticalAssetSha256[workerAsset]
+    previous.set('/offline-shell-manifest.json', Response.json(priorManifest))
+    previous.set(workerAsset, new Response(`${current}:${workerAsset}`))
+    await worker.dispatch('install')
+    expect(worker.fetcher.mock.calls.some(([path]) => path === workerAsset)).toBe(false)
+    expect(worker.fetcher.mock.calls.some(([path]) => path === '/index.html')).toBe(true)
+    expect(worker.skipWaiting).toHaveBeenCalledOnce()
+    expect(worker.entries.has(name(r2))).toBe(true)
+    worker.setOnline(false)
+    expect(await (await worker.asset(workerAsset))?.text()).toBe(`${current}:${workerAsset}`)
+  })
+
+  it('checks prior bytes against the new digest before reusing them and never alters the previous cache', async () => {
+    const worker = createWorker({ old: [r2] })
+    const previous = worker.entries.get(name(r2))!
+    const priorManifest = manifest(r2)
+    priorManifest.criticalAssetSha256[workerAsset] =
+      manifest(current).criticalAssetSha256[workerAsset]
+    previous.set('/offline-shell-manifest.json', Response.json(priorManifest))
+    previous.set(workerAsset, new Response('damaged'))
+    await worker.dispatch('install')
+    expect(worker.fetcher.mock.calls.filter(([path]) => path === workerAsset)).toHaveLength(1)
+    expect(await previous.get(workerAsset)?.clone().text()).toBe('damaged')
+    expect(await worker.entries.get(name(current))!.get(workerAsset)!.clone().text()).toBe(
+      `${current}:${workerAsset}`,
+    )
+  })
+
   it.each([408, 429, 500, 502, 503, 'network'] as const)(
     'retries one transient critical download (%s) with the same URL and verified hash',
     async (transient) => {

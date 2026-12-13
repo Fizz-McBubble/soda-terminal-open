@@ -104,8 +104,19 @@ export function ratingTitle(item: TeamLoadoutOverviewItem) {
   return undefined
 }
 
+// Worker responses and retained route snapshots can predate a locale switch.
+// Translate their existing rating, without deriving a score from the band.
+export function localizedTeamRatingLabel(label: string) {
+  if (getAppLocale() !== 'en') return label
+  if (label === '暂无评级') return 'Unrated'
+  if (label === '待验证') return 'Unverified'
+  const match = /^评级 ([A-Z+]+(?:～[A-Z+]+)?)(?: · (\d+) 分)?$/u.exec(label)
+  if (!match) return label
+  return 'Tier ' + match[1]!.replace('～', '–') + (match[2] ? ' · ' + match[2] + ' pts' : '')
+}
+
 export function teamRatingLabelTitle() {
-  return genericTeamRatingScopeCopy.title
+  return getAppLocale() === 'en' ? 'General team rating' : genericTeamRatingScopeCopy.title
 }
 
 export function familyRatingLabel(

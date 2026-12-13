@@ -1,12 +1,11 @@
 import { ratingExplanation } from './teamLoadoutRatingExplanation'
 import { TeamLoadoutPreviewMembers } from './TeamLoadoutPreviewSummary'
-import { ArrowRight, ChevronRight, LoaderCircle } from 'lucide-react'
+import { ChevronRight, LoaderCircle } from 'lucide-react'
 import { decisionFreshnessPresentation } from '../application/playerDecisionPresentation'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewModel'
 import { TeamBangbooSuggestions } from './TeamBangbooSuggestions'
-import { orderTeamMembersForDisplay } from '../application/teamMemberDisplayOrder'
-import { selectedTeamPlayId } from './teamRotationSummaryPresentation'
+import { teamPresentationOrder } from './teamPresentationOrder'
 import { GraduationCompletionLabel } from './savedTeamGraduationPresentation'
 import { TeamLoadoutEntityPortraits } from './TeamLoadoutEntityPortraits'
 import { TeamLoadoutRowContent } from './TeamLoadoutRowContent'
@@ -212,8 +211,9 @@ export const TeamPreview = memo(function TeamPreview({
   const { t } = useI18n()
   const variants = family.variants
   const item = variants.find((variant) => variant.id === activeVariantId) ?? variants[0]!
-  const familyDisplayTitle = localizedTeamFamilyTitle(family, item)
-  const itemDisplayTitle = localizedTeamItemTitle(item)
+  const orderedAgentIds = teamPresentationOrder(item)
+  const itemDisplayTitle = localizedTeamItemTitle(item, orderedAgentIds)
+  const familyDisplayTitle = localizedTeamFamilyTitle(family, item, itemDisplayTitle)
   const [localBangboos, setLocalBangboos] = useState<Record<string, string>>({})
   const options = item.bangbooSuggestions ?? emptyBangbooSuggestions
   const hasSchemeParameters = item.kind === 'saved' || item.executionStatus != null
@@ -265,12 +265,6 @@ export const TeamPreview = memo(function TeamPreview({
     )
   }, [selectedBangbooId, selectedSuggestion, selectedStars, item.agentIds])
   const ratingNote = ratingExplanation(item)
-  const orderedAgentIds = orderTeamMembersForDisplay(
-    item.agentIds,
-    (id) => id,
-    item.deploymentOrder,
-    selectedTeamPlayId(item),
-  ).slice(0, 3)
 
   const variantMotionRef = useRef<HTMLDivElement>(null)
   useTeamSelectionMotion({
@@ -351,7 +345,7 @@ export const TeamPreview = memo(function TeamPreview({
             </p>
           ) : null}
           <button
-            className="f5v-box-team-primary"
+            className="button button--primary f5v-box-team-primary"
             type="button"
             disabled={preparingItemId === item.id || analysisStale}
             aria-busy={preparingItemId === item.id}
@@ -377,9 +371,6 @@ export const TeamPreview = memo(function TeamPreview({
                   ? t('teams.preview.retrySaved')
                   : t('teams.preview.retryGear')
                 : localizedTeamPrimaryLabel(item.primaryLabel)}
-            {preparingItemId !== item.id && !analysisStale ? (
-              <ArrowRight size={17} aria-hidden="true" />
-            ) : null}
           </button>
         </nav>
 

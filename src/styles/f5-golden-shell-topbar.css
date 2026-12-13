@@ -35,10 +35,6 @@
   min-width: 0;
 }
 
-html[lang='en'] .f5v-topbar-leading {
-  --home-label-width: calc(30px + var(--soda-space-2) + 32px + 3.6rem);
-}
-
 .f5v-terminal-signal {
   position: relative;
   flex: 1;
@@ -112,12 +108,9 @@ html[lang='en'] .f5v-topbar-leading {
 @container topbar-leading (max-width: 24rem) {
   .f5v-terminal-signal {
     position: absolute;
-    inset: auto 0 1px;
-    height: 9px;
+    inset: auto 0 0;
+    height: 14px;
     margin: 0;
-  }
-  html[lang='en'] .f5v-terminal-signal {
-    display: none;
   }
   .f5v-terminal-track {
     width: 100%;
@@ -142,19 +135,6 @@ html[lang='en'] .f5v-topbar-leading {
 @media (max-width: 600px) {
   .f5v-terminal-wave {
     gap: 2px;
-  }
-  html[lang='en'] .f5v-topbar {
-    padding: 0 var(--soda-space-3);
-    gap: 6px;
-  }
-  html[lang='en'] .f5v-account-strip > * {
-    padding: 0 6px;
-  }
-  html[lang='en'] .f5v-account-strip > b {
-    display: none;
-  }
-  html[lang='en'] .f5v-terminal-signal {
-    display: none;
   }
 }
 
@@ -228,10 +208,6 @@ html[lang='en'] .f5v-topbar-leading {
   color: var(--f5-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-html[lang='en'] .f5v-account-strip {
-  max-width: min(58vw, 35rem);
 }
 
 .f5v-account-strip > * {
