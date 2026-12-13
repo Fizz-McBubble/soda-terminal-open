@@ -290,7 +290,7 @@
     "bangboo": "source-string-equality-stratum-only-not-a-controlled-build-claim"
   },
   "pairMembershipSha256": "5f696aac7934607a4be8a8f69ff0fbf7e9235a17761d485dfce6c5235e303c7f",
-  "mechanicDataFingerprint": "fnv1a-9d16b2cd",
+  "mechanicDataFingerprint": "fnv1a-d8ea07d5",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "featureNames": [
     "direct_action_scale",
@@ -366,7 +366,7 @@
   ],
   "diagnosticBaseline": {
     "kind": "historical-label-directional-ridge",
-    "contentHash": "fnv1a-400afa7d",
+    "contentHash": "fnv1a-39a601b6",
     "trainingCount": 105
   },
   "target": "all-same-partition-limited-S-M0-aggregate-shared-two-member-replacements-observed-direction/v3",
@@ -394,161 +394,71 @@
       "folds": 7,
       "pairs": 5584,
       "decisivePairs": 5583,
-      "correct": 3394,
-      "accuracy": 0.6079168905606305,
-      "baselineCorrect": 3079,
-      "baselineAccuracy": 0.5514956116783092,
+      "correct": 3399,
+      "accuracy": 0.6088124664159055,
+      "baselineCorrect": 3092,
+      "baselineAccuracy": 0.553824108902024,
       "modelTies": 8,
       "byPartition": [
         {
           "partition": "3.2.3:shiyu_defense:5-1",
           "pairs": 1167,
-          "correct": 699,
-          "baselineCorrect": 667
+          "correct": 701,
+          "baselineCorrect": 668
         },
         {
           "partition": "3.2.3:shiyu_defense:5-2",
           "pairs": 617,
           "correct": 388,
-          "baselineCorrect": 344
+          "baselineCorrect": 347
         },
         {
           "partition": "3.2.3:shiyu_defense:5-3",
           "pairs": 1164,
-          "correct": 666,
-          "baselineCorrect": 626
+          "correct": 670,
+          "baselineCorrect": 632
         },
         {
           "partition": "3.2.3:deadly_assault:1-1",
           "pairs": 564,
-          "correct": 339,
-          "baselineCorrect": 310
+          "correct": 337,
+          "baselineCorrect": 312
         },
         {
           "partition": "3.2.3:deadly_assault:1-2",
           "pairs": 1049,
-          "correct": 636,
-          "baselineCorrect": 547
+          "correct": 632,
+          "baselineCorrect": 543
         },
         {
           "partition": "3.2.3:deadly_assault:1-3",
           "pairs": 853,
-          "correct": 552,
-          "baselineCorrect": 483
+          "correct": 557,
+          "baselineCorrect": 486
         },
         {
           "partition": "3.2.3:deadly_assault:2-1",
           "pairs": 169,
           "correct": 114,
-          "baselineCorrect": 102
+          "baselineCorrect": 104
         }
       ],
       "byReplacement": [
         {
           "stratum": "changed_primary",
           "decisivePairs": 2176,
-          "correct": 1285,
-          "accuracy": 0.5905330882352942,
-          "baselineCorrect": 1195,
-          "baselineAccuracy": 0.5491727941176471
+          "correct": 1291,
+          "accuracy": 0.5932904411764706,
+          "baselineCorrect": 1206,
+          "baselineAccuracy": 0.5542279411764706
         },
         {
           "stratum": "same_primary",
           "decisivePairs": 3407,
-          "correct": 2109,
-          "accuracy": 0.6190196653947755,
-          "baselineCorrect": 1884,
-          "baselineAccuracy": 0.5529791605518051
-        }
-      ],
-      "byBangboo": [
-        {
-          "stratum": "different_source_bangboo",
-          "decisivePairs": 2959,
-          "correct": 1751,
-          "accuracy": 0.591753970936127,
-          "baselineCorrect": 1629,
-          "baselineAccuracy": 0.5505238256167624
-        },
-        {
-          "stratum": "same_source_bangboo",
-          "decisivePairs": 2624,
-          "correct": 1643,
-          "accuracy": 0.6261432926829268,
-          "baselineCorrect": 1450,
-          "baselineAccuracy": 0.5525914634146342
-        }
-      ]
-    },
-    "leaveCoreOut": {
-      "folds": 209,
-      "pairs": 5584,
-      "decisivePairs": 5583,
-      "correct": 3356,
-      "accuracy": 0.601110514060541,
-      "baselineCorrect": 3079,
-      "baselineAccuracy": 0.5514956116783092,
-      "modelTies": 0,
-      "byPartition": [
-        {
-          "partition": "3.2.3:shiyu_defense:5-1",
-          "pairs": 1167,
-          "correct": 702,
-          "baselineCorrect": 667
-        },
-        {
-          "partition": "3.2.3:shiyu_defense:5-2",
-          "pairs": 617,
-          "correct": 365,
-          "baselineCorrect": 344
-        },
-        {
-          "partition": "3.2.3:shiyu_defense:5-3",
-          "pairs": 1164,
-          "correct": 686,
-          "baselineCorrect": 626
-        },
-        {
-          "partition": "3.2.3:deadly_assault:1-1",
-          "pairs": 564,
-          "correct": 340,
-          "baselineCorrect": 310
-        },
-        {
-          "partition": "3.2.3:deadly_assault:1-2",
-          "pairs": 1049,
-          "correct": 613,
-          "baselineCorrect": 547
-        },
-        {
-          "partition": "3.2.3:deadly_assault:1-3",
-          "pairs": 853,
-          "correct": 538,
-          "baselineCorrect": 483
-        },
-        {
-          "partition": "3.2.3:deadly_assault:2-1",
-          "pairs": 169,
-          "correct": 112,
-          "baselineCorrect": 102
-        }
-      ],
-      "byReplacement": [
-        {
-          "stratum": "changed_primary",
-          "decisivePairs": 2176,
-          "correct": 1243,
-          "accuracy": 0.5712316176470589,
-          "baselineCorrect": 1195,
-          "baselineAccuracy": 0.5491727941176471
-        },
-        {
-          "stratum": "same_primary",
-          "decisivePairs": 3407,
-          "correct": 2113,
-          "accuracy": 0.620193718814206,
-          "baselineCorrect": 1884,
-          "baselineAccuracy": 0.5529791605518051
+          "correct": 2108,
+          "accuracy": 0.6187261520399178,
+          "baselineCorrect": 1886,
+          "baselineAccuracy": 0.5535661872615204
         }
       ],
       "byBangboo": [
@@ -563,10 +473,100 @@
         {
           "stratum": "same_source_bangboo",
           "decisivePairs": 2624,
-          "correct": 1604,
-          "accuracy": 0.6112804878048781,
-          "baselineCorrect": 1450,
-          "baselineAccuracy": 0.5525914634146342
+          "correct": 1647,
+          "accuracy": 0.6276676829268293,
+          "baselineCorrect": 1463,
+          "baselineAccuracy": 0.557545731707317
+        }
+      ]
+    },
+    "leaveCoreOut": {
+      "folds": 209,
+      "pairs": 5584,
+      "decisivePairs": 5583,
+      "correct": 3348,
+      "accuracy": 0.599677592692101,
+      "baselineCorrect": 3092,
+      "baselineAccuracy": 0.553824108902024,
+      "modelTies": 0,
+      "byPartition": [
+        {
+          "partition": "3.2.3:shiyu_defense:5-1",
+          "pairs": 1167,
+          "correct": 700,
+          "baselineCorrect": 668
+        },
+        {
+          "partition": "3.2.3:shiyu_defense:5-2",
+          "pairs": 617,
+          "correct": 363,
+          "baselineCorrect": 347
+        },
+        {
+          "partition": "3.2.3:shiyu_defense:5-3",
+          "pairs": 1164,
+          "correct": 690,
+          "baselineCorrect": 632
+        },
+        {
+          "partition": "3.2.3:deadly_assault:1-1",
+          "pairs": 564,
+          "correct": 339,
+          "baselineCorrect": 312
+        },
+        {
+          "partition": "3.2.3:deadly_assault:1-2",
+          "pairs": 1049,
+          "correct": 610,
+          "baselineCorrect": 543
+        },
+        {
+          "partition": "3.2.3:deadly_assault:1-3",
+          "pairs": 853,
+          "correct": 534,
+          "baselineCorrect": 486
+        },
+        {
+          "partition": "3.2.3:deadly_assault:2-1",
+          "pairs": 169,
+          "correct": 112,
+          "baselineCorrect": 104
+        }
+      ],
+      "byReplacement": [
+        {
+          "stratum": "changed_primary",
+          "decisivePairs": 2176,
+          "correct": 1237,
+          "accuracy": 0.5684742647058824,
+          "baselineCorrect": 1206,
+          "baselineAccuracy": 0.5542279411764706
+        },
+        {
+          "stratum": "same_primary",
+          "decisivePairs": 3407,
+          "correct": 2111,
+          "accuracy": 0.6196066921044907,
+          "baselineCorrect": 1886,
+          "baselineAccuracy": 0.5535661872615204
+        }
+      ],
+      "byBangboo": [
+        {
+          "stratum": "different_source_bangboo",
+          "decisivePairs": 2959,
+          "correct": 1743,
+          "accuracy": 0.5890503548496113,
+          "baselineCorrect": 1629,
+          "baselineAccuracy": 0.5505238256167624
+        },
+        {
+          "stratum": "same_source_bangboo",
+          "decisivePairs": 2624,
+          "correct": 1605,
+          "accuracy": 0.6116615853658537,
+          "baselineCorrect": 1463,
+          "baselineAccuracy": 0.557545731707317
         }
       ]
     },
@@ -574,53 +574,53 @@
       "folds": 7,
       "pairs": 5584,
       "decisivePairs": 5583,
-      "correct": 3337,
-      "accuracy": 0.5977073258104961,
-      "baselineCorrect": 3079,
-      "baselineAccuracy": 0.5514956116783092,
+      "correct": 3340,
+      "accuracy": 0.5982446713236611,
+      "baselineCorrect": 3092,
+      "baselineAccuracy": 0.553824108902024,
       "modelTies": 14,
       "byPartition": [
         {
           "partition": "3.2.3:shiyu_defense:5-1",
           "pairs": 1167,
-          "correct": 705,
-          "baselineCorrect": 667
+          "correct": 706,
+          "baselineCorrect": 668
         },
         {
           "partition": "3.2.3:shiyu_defense:5-2",
           "pairs": 617,
           "correct": 388,
-          "baselineCorrect": 344
+          "baselineCorrect": 347
         },
         {
           "partition": "3.2.3:shiyu_defense:5-3",
           "pairs": 1164,
           "correct": 635,
-          "baselineCorrect": 626
+          "baselineCorrect": 632
         },
         {
           "partition": "3.2.3:deadly_assault:1-1",
           "pairs": 564,
           "correct": 332,
-          "baselineCorrect": 310
+          "baselineCorrect": 312
         },
         {
           "partition": "3.2.3:deadly_assault:1-2",
           "pairs": 1049,
-          "correct": 645,
-          "baselineCorrect": 547
+          "correct": 647,
+          "baselineCorrect": 543
         },
         {
           "partition": "3.2.3:deadly_assault:1-3",
           "pairs": 853,
           "correct": 531,
-          "baselineCorrect": 483
+          "baselineCorrect": 486
         },
         {
           "partition": "3.2.3:deadly_assault:2-1",
           "pairs": 169,
           "correct": 101,
-          "baselineCorrect": 102
+          "baselineCorrect": 104
         }
       ],
       "byReplacement": [
@@ -629,34 +629,34 @@
           "decisivePairs": 2176,
           "correct": 1191,
           "accuracy": 0.5473345588235294,
-          "baselineCorrect": 1195,
-          "baselineAccuracy": 0.5491727941176471
+          "baselineCorrect": 1206,
+          "baselineAccuracy": 0.5542279411764706
         },
         {
           "stratum": "same_primary",
           "decisivePairs": 3407,
-          "correct": 2146,
-          "accuracy": 0.6298796595245084,
-          "baselineCorrect": 1884,
-          "baselineAccuracy": 0.5529791605518051
+          "correct": 2149,
+          "accuracy": 0.6307601995890812,
+          "baselineCorrect": 1886,
+          "baselineAccuracy": 0.5535661872615204
         }
       ],
       "byBangboo": [
         {
           "stratum": "different_source_bangboo",
           "decisivePairs": 2959,
-          "correct": 1704,
-          "accuracy": 0.5758702264278472,
+          "correct": 1706,
+          "accuracy": 0.5765461304494762,
           "baselineCorrect": 1629,
           "baselineAccuracy": 0.5505238256167624
         },
         {
           "stratum": "same_source_bangboo",
           "decisivePairs": 2624,
-          "correct": 1633,
-          "accuracy": 0.6223323170731707,
-          "baselineCorrect": 1450,
-          "baselineAccuracy": 0.5525914634146342
+          "correct": 1634,
+          "accuracy": 0.6227134146341463,
+          "baselineCorrect": 1463,
+          "baselineAccuracy": 0.557545731707317
         }
       ]
     }
@@ -667,7 +667,7 @@
       1.6704669735915152, 0.7335013807985059, 0.17105237668447115,
       0.9276404874509142, 2.9602775483131385, 0.24426980665944023,
       0.07132299249079747, 0.4412412383965808, 0.3865741415829107,
-      0.12332463735337426, 0.040651337842920444, 0.354431155542232,
+      0.1120387326048699, 0.040651337842920444, 0.354431155542232,
       0.306442376202826, 0.33501525463706744, 0.37417474784551735,
       0.43784080789636987, 0.44978407941146004, 0.29957544307065115,
       0.031528219900562315, 0.39236395748033315, 3.1725507423476214,
@@ -686,17 +686,17 @@
       0.05912120307286448, 1, 0.25874135706138573
     ],
     "coefficients": [
-      0, 0.01341347643260303, 0.0021536391771812477, 0.04977182170533379, 0,
-      -0.11589754349599328, -0.13884935961423045, 0.047070409525028147,
-      -0.09078453119855284, -0.048571249675626274, 0, -0.036633018209338515, 0,
-      0.015062285042315557, 0, 0.09840175816944204, 0, 0, 0, 0.138385172199236,
-      0.007128039000299871, 0, 0, 0, 0, 0.012337335427013853, 0, 0,
-      0.03336620568390524, 0.04613833279498472, 0, 0.13191190373617204,
-      0.15114997963345547, 0, 0, 0.19248647425097773, 0, 0,
-      0.023528113457852686, 0, 0.08004257214380656, 0, 0, 0, 0, 0, 0,
-      0.08708415036703226, 0, 0, 0, 0, 0, 0.03143979676315797, 0,
-      0.042607164090994555, 0.17002731064593873, 0.3316441946269689,
-      0.01053831993645492, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03757877114615462
+      0, 0.01076688394091716, 0.0021195387602022673, 0.05010969227849997, 0,
+      -0.11582819923688233, -0.13939021844844937, 0.046235786735369024,
+      -0.09085086645664506, -0.059921824519962925, 0, -0.03704037468563616, 0,
+      0.01507587451141559, 0, 0.09993780013324503, 0, 0, 0, 0.13832455217483378,
+      0.006317145856206219, 0, 0, 0, 0, 0.012510270617460531, 0, 0,
+      0.03288473030667522, 0.03247458267503451, 0, 0.13189424725581475,
+      0.15360252005444683, 0, 0, 0.19219340685403993, 0, 0,
+      0.023489388549264866, 0, 0.08173037568454447, 0, 0, 0, 0, 0, 0,
+      0.08757428668548321, 0, 0, 0, 0, 0, 0.031689407893261606, 0,
+      0.042065842190002006, 0.17036368640782348, 0.3318792539280849,
+      0.010579651030429687, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03694326319666476
     ],
     "directions": [
       1, 1, 1, 1, 1, 0, -1, 0, 0, -1, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -707,10 +707,10 @@
     "samplePairs": 5584,
     "partitions": 7,
     "iterations": 16,
-    "objective": 0.6486388382511261
+    "objective": 0.648426919158153
   },
   "runtimeStrengthAuthority": false,
   "currentIndependentAccuracy": false,
   "boundary": "Observed Limited-S-M0 aggregate preference only; Standard-S and A-rank Mindscapes are unrestricted. Player/build/potential differences remain uncontrolled; correlated pairs are not independent samples. No generic S/A/B tier, DPS, pull value or default ranking authority.",
-  "contentHash": "fnv1a-8a533826"
+  "contentHash": "fnv1a-1bba1e01"
 }

@@ -1,111 +1,119 @@
-import { projectDevelopmentComparisonView } from './projectDevelopmentComparisonView'
+import { projectDevelopmentComparisonView } from "./projectDevelopmentComparisonView";
 import {
   createComparisonPlanSave,
   createPersonalComparisonPlanSave,
-} from './agentComparisonPlanSave'
+} from "./agentComparisonPlanSave";
 
-import { playerErrorMessage } from '../application/playerErrorMessage'
+import { playerErrorMessage } from "../application/playerErrorMessage";
 
-import { recalculateDevelopmentComparison } from './recalculateDevelopmentComparison'
-import { usePersonalDevelopmentComparison } from './usePersonalDevelopmentComparison'
-import { recalculatePersonalComparison } from './personalDevelopmentComparisonActions'
-import { readPersonalDevelopmentCapture } from './personalDevelopmentSessionStore'
+import { recalculateDevelopmentComparison } from "./recalculateDevelopmentComparison";
+import { usePersonalDevelopmentComparison } from "./usePersonalDevelopmentComparison";
+import { recalculatePersonalComparison } from "./personalDevelopmentComparisonActions";
+import { readPersonalDevelopmentCapture } from "./personalDevelopmentSessionStore";
 
-import type { ReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
-import { AppLoadingState } from '../components/AppEntryState'
-import { useI18n } from '../i18n'
-import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { BackNavigation } from '../components/BackNavigation'
-import type { AccountPlanningDraft } from '../accounts/types'
+import type { ReviewedEventConditionDeclarations32 } from "../calculation/reviewedEventConditionDeclarations32";
+import { AppLoadingState } from "../components/AppEntryState";
+import { useI18n } from "../i18n";
+import { useSecondarySurfaceCopy } from "./secondarySurfaceCopy";
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import { BackNavigation } from "../components/BackNavigation";
+import type { AccountPlanningDraft } from "../accounts/types";
 
 import {
   useAccountDecisionWorld,
   useDevelopmentCandidateAlternativesCalculation,
-} from '../application/accountDecisionWorld'
+} from "../application/accountDecisionWorld";
 
-import { AgentDevelopmentGolden } from '../features/agentDevelopmentGolden'
+import { AgentDevelopmentGolden } from "../features/agentDevelopmentGolden";
 
 import {
   cacheDevelopmentCandidateSnapshot,
   isDevelopmentCandidateSnapshotStale,
   readDevelopmentCandidateSnapshot,
-} from './agentDevelopmentCandidateSession'
-import { usePageOperationScope } from '../components/usePageOperationScope'
+} from "./agentDevelopmentCandidateSession";
+import { usePageOperationScope } from "../components/usePageOperationScope";
 import {
   defaultPlanningScenarioSelection32,
   type CurrentPlanningScenarioSelection32,
-} from '../application/publicPlanningScenarioContract'
+} from "../application/publicPlanningScenarioContract";
 
 export function AgentLoadoutComparisonPage() {
-  const { locale, t } = useI18n()
-  const copy = useSecondarySurfaceCopy()
-  const { agentId = '' } = useParams()
-  const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const [snapshotVersion, setSnapshotVersion] = useState(0)
-  const [justSaved, setJustSaved] = useState<AccountPlanningDraft | null>(null)
-  const [comparisonPending, setComparisonPending] = useState(false)
-  const [comparisonError, setComparisonError] = useState<string | null>(null)
-  const comparisonGeneration = useRef(0)
+  const { locale, t } = useI18n();
+  const copy = useSecondarySurfaceCopy();
+  const { agentId = "" } = useParams();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [snapshotVersion, setSnapshotVersion] = useState(0);
+  const [justSaved, setJustSaved] = useState<AccountPlanningDraft | null>(null);
+  const [comparisonPending, setComparisonPending] = useState(false);
+  const [comparisonError, setComparisonError] = useState<string | null>(null);
+  const comparisonGeneration = useRef(0);
   const [saveRefreshScope, setSaveRefreshScope] = useState<{
-    next: string
-    previous: string
-  } | null>(null)
-  const candidateQueryAbort = useRef<AbortController | null>(null)
-  const decisionWorld = useAccountDecisionWorld()
-  const queryDevelopmentCandidateAlternatives = useDevelopmentCandidateAlternativesCalculation()
-  const personal = usePersonalDevelopmentComparison(agentId, snapshotVersion)
+    next: string;
+    previous: string;
+  } | null>(null);
+  const candidateQueryAbort = useRef<AbortController | null>(null);
+  const decisionWorld = useAccountDecisionWorld();
+  const queryDevelopmentCandidateAlternatives =
+    useDevelopmentCandidateAlternativesCalculation();
+  const personal = usePersonalDevelopmentComparison(agentId, snapshotVersion);
   useEffect(
     () => () => {
-      candidateQueryAbort.current?.abort()
-      candidateQueryAbort.current = null
+      candidateQueryAbort.current?.abort();
+      candidateQueryAbort.current = null;
     },
     [],
-  )
+  );
   const pageAccountId = personal.enabled
     ? personal.input?.warehouse.accountId
-    : decisionWorld.status === 'stale'
+    : decisionWorld.status === "stale"
       ? decisionWorld.liveInput?.warehouse.accountId
-      : decisionWorld.run?.input.warehouse.accountId
-  const capturePageScope = usePageOperationScope(JSON.stringify([pageAccountId, agentId]))
-  if (personal.enabled ? personal.loading : decisionWorld.status === 'loading')
-    return <AppLoadingState title={t('compare.page.loading')} compact />
+      : decisionWorld.run?.input.warehouse.accountId;
+  const capturePageScope = usePageOperationScope(
+    JSON.stringify([pageAccountId, agentId]),
+  );
+  if (personal.enabled ? personal.loading : decisionWorld.status === "loading")
+    return <AppLoadingState title={t("compare.page.loading")} compact />;
   if (
     personal.enabled
       ? !!personal.error
-      : decisionWorld.status !== 'current' && decisionWorld.status !== 'stale'
+      : decisionWorld.status !== "current" && decisionWorld.status !== "stale"
   ) {
     const errorMessage = playerErrorMessage(
       personal.enabled
         ? personal.error
-        : decisionWorld.status === 'error'
+        : decisionWorld.status === "error"
           ? decisionWorld.message
           : undefined,
-      locale === 'en'
-        ? 'Account data could not be fully loaded. Try again or return to Agent Development.'
-        : '当前账户资料暂未读取完整，请重试或返回养成页。',
-    )
+      locale === "en"
+        ? "Account data could not be fully loaded. Try again or return to Agent Development."
+        : "当前账户资料暂未读取完整，请重试或返回养成页。",
+    );
     return (
       <section className="panel" role="alert">
-        <h1>{t('compare.page.unableTitle')}</h1>
+        <h1>{t("compare.page.unableTitle")}</h1>
         <p>{errorMessage}</p>
         <div className="app-recovery-actions">
           <button
             className="button button--primary"
             type="button"
             onClick={() => {
-              if (personal.enabled) personal.retryRead()
-              else void decisionWorld.refresh()
+              if (personal.enabled) personal.retryRead();
+              else void decisionWorld.refresh();
             }}
           >
-            {locale === 'en' ? 'Retry loading' : '重试读取'}
+            {locale === "en" ? "Retry loading" : "重试读取"}
           </button>
           <BackNavigation to="/development" />
         </div>
       </section>
-    )
+    );
   }
   // The retained run is historical while the account decision world is stale.
   // Read the live warehouse before resolving the account/session key so a
@@ -113,50 +121,61 @@ export function AgentLoadoutComparisonPage() {
   // account's current match.
   const warehouse = personal.enabled
     ? personal.input?.warehouse
-    : decisionWorld.status === 'stale'
+    : decisionWorld.status === "stale"
       ? decisionWorld.liveInput?.warehouse
-      : decisionWorld.run?.input.warehouse
-  if (!warehouse) return <AppLoadingState title={t('compare.page.loadingCurrent')} compact />
-  const agent = warehouse.roster.agents.find((item) => item.agentId === agentId)
+      : decisionWorld.run?.input.warehouse;
+  if (!warehouse)
+    return <AppLoadingState title={t("compare.page.loadingCurrent")} compact />;
+  const agent = warehouse.roster.agents.find(
+    (item) => item.agentId === agentId,
+  );
   if (!warehouse.accountId || !agent?.owned)
     return (
       <section className="panel">
-        <h1>{t('compare.page.unableTitle')}</h1>
+        <h1>{t("compare.page.unableTitle")}</h1>
         <p>
           {!warehouse.accountId
-            ? locale === 'en'
-              ? 'Create or select a local account before comparing loadouts.'
-              : '请先创建或选择本机账户后再比较方案。'
-            : locale === 'en'
-              ? 'You can compare Drive Disc loadouts for Agents owned by the current account.'
-              : '只能比较当前账户中已拥有代理人的驱动盘方案。'}
+            ? locale === "en"
+              ? "Create or select a local account before comparing loadouts."
+              : "请先创建或选择本机账户后再比较方案。"
+            : locale === "en"
+              ? "You can compare Drive Disc loadouts for Agents owned by the current account."
+              : "只能比较当前账户中已拥有代理人的驱动盘方案。"}
         </p>
         <BackNavigation to="/development" />
       </section>
-    )
-  const accountId = warehouse.accountId
+    );
+  const accountId = warehouse.accountId;
   const candidateSnapshot = personal.enabled
     ? personal.capture?.result
-    : readDevelopmentCandidateSnapshot(accountId, agentId)
-  if (!candidateSnapshot || candidateSnapshot.status !== 'ready' || !candidateSnapshot.presentation)
+    : readDevelopmentCandidateSnapshot(accountId, agentId);
+  if (
+    !candidateSnapshot ||
+    candidateSnapshot.status !== "ready" ||
+    !candidateSnapshot.presentation
+  )
     return (
       <section className="panel">
-        <h1>{t('compare.page.unavailableTitle')}</h1>
-        <p>{t('compare.page.unavailableDesc')}</p>
+        <h1>{t("compare.page.unavailableTitle")}</h1>
+        <p>{t("compare.page.unavailableDesc")}</p>
         <Link className="button button--primary" to={`/development/${agentId}`}>
-          {t('compare.page.backRematch')}
+          {t("compare.page.backRematch")}
         </Link>
       </section>
-    )
+    );
   const snapshotStale =
-    'sessionId' in candidateSnapshot
+    "sessionId" in candidateSnapshot
       ? personal.stale
-      : decisionWorld.status === 'stale' ||
-        isDevelopmentCandidateSnapshotStale(candidateSnapshot, decisionWorld.liveFingerprint)
+      : decisionWorld.status === "stale" ||
+        isDevelopmentCandidateSnapshotStale(
+          candidateSnapshot,
+          decisionWorld.liveFingerprint,
+        );
   const currentInput = personal.enabled
     ? personal.input
-    : (decisionWorld.liveInput ?? decisionWorld.run?.input)
-  if (!currentInput) return <AppLoadingState title={t('compare.page.loadingCurrent')} compact />
+    : (decisionWorld.liveInput ?? decisionWorld.run?.input);
+  if (!currentInput)
+    return <AppLoadingState title={t("compare.page.loadingCurrent")} compact />;
   const {
     top10,
     alternatives,
@@ -173,16 +192,18 @@ export function AgentLoadoutComparisonPage() {
     params,
     saveRefreshScope,
     snapshotStale,
-    ...('sessionId' in candidateSnapshot ? { staleReason: personal.staleReason } : {}),
-  })
+    ...("sessionId" in candidateSnapshot
+      ? { staleReason: personal.staleReason }
+      : {}),
+  });
   const persist = (rank: number) => {
     const common = {
       capturePageScope,
       comparisonPending,
       snapshotStale,
       startComparisonGeneration: () => {
-        const generation = ++comparisonGeneration.current
-        return () => generation === comparisonGeneration.current
+        const generation = ++comparisonGeneration.current;
+        return () => generation === comparisonGeneration.current;
       },
       setJustSaved,
       setSaveRefreshScope,
@@ -190,14 +211,15 @@ export function AgentLoadoutComparisonPage() {
       setSnapshotVersion,
       params,
       setParams,
-    }
-    if ('sessionId' in candidateSnapshot) {
-      if (!personal.client || !personal.capture) throw new Error('个人搭配记录不可用，请重新搭配。')
+    };
+    if ("sessionId" in candidateSnapshot) {
+      if (!personal.client || !personal.capture)
+        throw new Error("个人搭配记录不可用，请重新搭配。");
       return createPersonalComparisonPlanSave({
         ...common,
         client: personal.client,
         capture: personal.capture,
-      })(rank)
+      })(rank);
     }
     return createComparisonPlanSave({
       ...common,
@@ -207,24 +229,25 @@ export function AgentLoadoutComparisonPage() {
       agentId,
       candidateSnapshot,
       queryDevelopmentCandidateAlternatives,
-    })(rank)
-  }
+    })(rank);
+  };
   const recalculateComparison = async (
     selection: CurrentPlanningScenarioSelection32,
     requestedDeclarations?: ReviewedEventConditionDeclarations32,
   ) => {
-    const isCurrentPage = capturePageScope()
-    const generation = ++comparisonGeneration.current
-    const active = () => isCurrentPage() && generation === comparisonGeneration.current
-    candidateQueryAbort.current?.abort()
-    const controller = new AbortController()
-    candidateQueryAbort.current = controller
-    setComparisonPending(true)
-    setComparisonError(null)
+    const isCurrentPage = capturePageScope();
+    const generation = ++comparisonGeneration.current;
+    const active = () =>
+      isCurrentPage() && generation === comparisonGeneration.current;
+    candidateQueryAbort.current?.abort();
+    const controller = new AbortController();
+    candidateQueryAbort.current = controller;
+    setComparisonPending(true);
+    setComparisonError(null);
     try {
-      if ('sessionId' in candidateSnapshot) {
+      if ("sessionId" in candidateSnapshot) {
         if (!personal.client || !personal.capture)
-          throw new Error('个人搭配记录不可用，请重新搭配。')
+          throw new Error("个人搭配记录不可用，请重新搭配。");
         const next = await recalculatePersonalComparison({
           client: personal.client,
           capture: personal.capture,
@@ -234,16 +257,19 @@ export function AgentLoadoutComparisonPage() {
           signal: controller.signal,
           isCurrent: active,
           readCurrentFingerprint: () =>
-            readPersonalDevelopmentCapture(accountId, agentId)?.result.comparisonFingerprint,
-        })
-        if (!next || !active()) return
-        setSnapshotVersion((value) => value + 1)
-        return
+            readPersonalDevelopmentCapture(accountId, agentId)?.result
+              .comparisonFingerprint,
+        });
+        if (!next || !active()) return;
+        setSnapshotVersion((value) => value + 1);
+        return;
       }
       const currentRun =
-        decisionWorld.status === 'stale' ? await decisionWorld.refresh() : decisionWorld.run
-      if (!active()) return
-      if (!currentRun) throw new Error('当前账户无法重新分析；请稍后重试。')
+        decisionWorld.status === "stale"
+          ? await decisionWorld.refresh()
+          : decisionWorld.run;
+      if (!active()) return;
+      if (!currentRun) throw new Error("当前账户无法重新分析；请稍后重试。");
       const result = await recalculateDevelopmentComparison({
         snapshot: candidateSnapshot,
         run: currentRun,
@@ -253,24 +279,26 @@ export function AgentLoadoutComparisonPage() {
         requestedDeclarations,
         snapshotStale,
         readCurrentFingerprint: () =>
-          readDevelopmentCandidateSnapshot(accountId, agentId)?.comparisonFingerprint,
+          readDevelopmentCandidateSnapshot(accountId, agentId)
+            ?.comparisonFingerprint,
         query: queryDevelopmentCandidateAlternatives,
         signal: controller.signal,
         isCurrent: active,
-      })
-      if (!result || !active()) return
+      });
+      if (!result || !active()) return;
       if (!cacheDevelopmentCandidateSnapshot(result))
-        throw new Error(result.gaps[0] ?? '当前账户无法生成完整的六张候选盘。')
-      setSnapshotVersion((version) => version + 1)
+        throw new Error(result.gaps[0] ?? "当前账户无法生成完整的六张候选盘。");
+      setSnapshotVersion((version) => version + 1);
     } catch (error) {
-      if (!active()) return
-      setComparisonError(playerErrorMessage(error, '场景计算失败，请重试。'))
-      throw error
+      if (!active()) return;
+      setComparisonError(playerErrorMessage(error, "场景计算失败，请重试。"));
+      throw error;
     } finally {
-      if (active()) setComparisonPending(false)
-      if (candidateQueryAbort.current === controller) candidateQueryAbort.current = null
+      if (active()) setComparisonPending(false);
+      if (candidateQueryAbort.current === controller)
+        candidateQueryAbort.current = null;
     }
-  }
+  };
   return (
     <>
       {comparisonError && (
@@ -282,43 +310,46 @@ export function AgentLoadoutComparisonPage() {
         initialView="top10"
         top10={top10}
         onNavigate={(view) => {
-          if (view === 'overview') {
-            navigate('/development')
-            return
+          if (view === "overview") {
+            navigate("/development");
+            return;
           }
-          const next = new URLSearchParams()
+          const next = new URLSearchParams();
           if (
-            (selectedCandidateRank === -1 || (selectedCandidateRank === 0 && !baselineComplete)) &&
+            (selectedCandidateRank === -1 ||
+              (selectedCandidateRank === 0 && !baselineComplete)) &&
             currentPlan
           )
-            next.set('plan', currentPlan.id)
+            next.set("plan", currentPlan.id);
           else if (selectedCandidateRank !== undefined)
-            next.set('candidate', String(selectedCandidateRank))
-          const build = params.get('build')
-          if (build) next.set('build', build)
-          navigate(`/development/${agentId}${next.size ? `?${next}` : ''}`)
+            next.set("candidate", String(selectedCandidateRank));
+          const build = params.get("build");
+          if (build) next.set("build", build);
+          navigate(`/development/${agentId}${next.size ? `?${next}` : ""}`);
         }}
         onSavePlan={
-          personal.enabled && personal.capture?.result.mode !== 'compare' ? undefined : persist
+          personal.enabled && personal.capture?.result.mode !== "compare"
+            ? undefined
+            : persist
         }
         comparisonScenarioControl={
           personal.comparing ? (
             <>
-              <span role="status">{t('compare.page.comparingStatus')}</span>
+              <span role="status">{t("compare.page.comparingStatus")}</span>
               <button
                 type="button"
                 className="button button--quiet"
                 onClick={personal.cancelComparison}
               >
-                {t('compare.page.cancelCompare')}
+                {t("compare.page.cancelCompare")}
               </button>
             </>
           ) : personal.comparisonError || personal.comparisonCancelled ? (
             <>
-              <span role={personal.comparisonError ? 'alert' : 'status'}>
+              <span role={personal.comparisonError ? "alert" : "status"}>
                 {personal.comparisonError
-                  ? t('compare.page.compareError')
-                  : t('compare.page.compareCancelled')}
+                  ? t("compare.page.compareError")
+                  : t("compare.page.compareCancelled")}
               </span>
               <button
                 type="button"
@@ -326,21 +357,27 @@ export function AgentLoadoutComparisonPage() {
                 onClick={personal.retryComparison}
               >
                 {personal.comparisonError
-                  ? t('compare.page.retryCompare')
-                  : t('compare.page.continueCompare')}
+                  ? t("compare.page.retryCompare")
+                  : t("compare.page.continueCompare")}
               </button>
             </>
           ) : null
         }
         onSelectCandidatePlan={(rank) => {
-          candidateQueryAbort.current?.abort()
-          candidateQueryAbort.current = null
-          ++comparisonGeneration.current
-          setComparisonPending(false)
-          setComparisonError(null)
-          const next = new URLSearchParams(params)
-          next.set('candidate', String(rank))
-          setParams(next, { replace: true })
+          if (
+            !comparisonPending &&
+            !comparisonError &&
+            params.get("candidate") === String(rank)
+          )
+            return;
+          candidateQueryAbort.current?.abort();
+          candidateQueryAbort.current = null;
+          ++comparisonGeneration.current;
+          setComparisonPending(false);
+          setComparisonError(null);
+          const next = new URLSearchParams(params);
+          next.set("candidate", String(rank));
+          setParams(next, { replace: true });
         }}
         onReanalyzeWarehouse={
           personal.comparing
@@ -349,5 +386,5 @@ export function AgentLoadoutComparisonPage() {
         }
       />
     </>
-  )
+  );
 }

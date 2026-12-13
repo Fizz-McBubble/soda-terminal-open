@@ -116,11 +116,6 @@ html[lang='en'] .f5v-shell .overview {
   letter-spacing: -0.015em;
 }
 
-.f5v-shell .overview .next-panel .next-copy .primary {
-  background: linear-gradient(135deg, #7252ae, #563b8f);
-  box-shadow: 0 8px 18px rgba(82, 55, 132, 0.2);
-}
-
 @container soda-viewport (min-width: 1321px) {
   .development-decision-map {
     display: grid;

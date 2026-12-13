@@ -325,7 +325,10 @@ export function compileCurrent31AgentRules(existingRules: readonly AgentRule[]) 
       evidence: [
         ...rule.evidence,
         {
-          sourceId: `miyoushe-${delta.source.postId}-potential-activation`,
+          sourceId:
+            'postId' in delta.source
+              ? `miyoushe-${delta.source.postId}-potential-activation`
+              : delta.source.sourceId,
           gameVersion: delta.source.sourceVersion,
           status: 'candidate',
           locator: delta.source.locators.join('; '),

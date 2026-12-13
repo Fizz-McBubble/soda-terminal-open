@@ -39,11 +39,9 @@ export async function inspectBackup(file: File): Promise<BackupPreview> {
     identity: preflight.identity,
     archived: backup.account.status === 'archived',
     replacementNotice:
-      getAppLocale() === 'en'
-        ? preflight.identity === 'same_id'
-          ? translate('account.restore.replaceTargetNotice')
-          : ''
-        : preflight.conflicts.join(' '),
+      preflight.identity === 'same_id'
+        ? (preflight.existingAccountName ?? translate('account.restore.replaceTargetNotice'))
+        : undefined,
     restoreDisplayName: getIndependentRestoreDisplayName(
       backup.account.displayName,
       getAppLocale(),

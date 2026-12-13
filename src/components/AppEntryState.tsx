@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react'
-import { useAppHealth } from '../appHealthContext'
-import { useI18n } from '../i18n'
-import { AppShell } from './AppShell'
-import { HomeLoading } from './HomeHeroScene'
-import { useLocation } from 'react-router-dom'
-import './AppEntryState.css'
-import { useDelayedFeedback } from './useDelayedFeedback'
+import { useState, type ReactNode } from "react";
+import { useAppHealth } from "../appHealthContext";
+import { useI18n } from "../i18n";
+import { HomeLoading } from "./HomeHeroScene";
+import { useLocation } from "react-router-dom";
+import "./AppEntryState.css";
+import { useDelayedFeedback } from "./useDelayedFeedback";
 
 /** Shared empty workbench: one explanation and one compact next action. */
 export function WorkbenchEmptyState({
@@ -14,19 +13,21 @@ export function WorkbenchEmptyState({
   action,
   children,
 }: {
-  title: string
-  description: string
-  action: ReactNode
-  children?: ReactNode
+  title: string;
+  description: string;
+  action: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <section className="workbench-empty-state" role="status">
       <h1 tabIndex={-1}>{title}</h1>
       <p>{description}</p>
       {children}
-      <div className="workbench-empty-state__actions app-recovery-actions">{action}</div>
+      <div className="workbench-empty-state__actions app-recovery-actions">
+        {action}
+      </div>
     </section>
-  )
+  );
 }
 
 /** Brief reads should resolve without introducing a separate page into the visual journey. */
@@ -36,17 +37,19 @@ export function AppLoadingState({
   compact = false,
   delayMs,
 }: {
-  title: string
-  heading?: string
-  compact?: boolean
-  delayMs?: number
+  title: string;
+  heading?: string;
+  compact?: boolean;
+  delayMs?: number;
 }) {
-  const visible = useDelayedFeedback(delayMs)
-  if (!visible && !heading) return <span hidden data-route-content-loading />
+  const visible = useDelayedFeedback(delayMs);
+  if (!visible && !heading) return <span hidden data-route-content-loading />;
   // Keep an accessible heading across a slow read without painting a temporary empty card.
   return (
     <section
-      className={visible ? (compact ? 'panel' : 'app-loading-status') : 'sr-only'}
+      className={
+        visible ? (compact ? "panel" : "app-loading-status") : "sr-only"
+      }
       data-route-content-loading
       role="status"
       aria-live="polite"
@@ -55,7 +58,7 @@ export function AppLoadingState({
       {heading && <h1>{heading}</h1>}
       {visible && <p>{title}</p>}
     </section>
-  )
+  );
 }
 
 function EntryError({
@@ -64,12 +67,12 @@ function EntryError({
   hasPrimaryAction = false,
   children,
 }: {
-  title: string
-  description: string
-  hasPrimaryAction?: boolean
-  children?: ReactNode
+  title: string;
+  description: string;
+  hasPrimaryAction?: boolean;
+  children?: ReactNode;
 }) {
-  const { t } = useI18n()
+  const { t } = useI18n();
   return (
     <main className="app-entry-state" role="alert">
       <span>SODA TERMINAL</span>
@@ -78,17 +81,17 @@ function EntryError({
       <div className="app-entry-state__actions app-recovery-actions">
         {children}
         <button
-          className={hasPrimaryAction ? 'button' : 'button button--primary'}
+          className={hasPrimaryAction ? "button" : "button button--primary"}
           onClick={() => window.location.reload()}
         >
-          {t('ui.entry.reload')}
+          {t("ui.entry.reload")}
         </button>
         <a className="button" href="/">
-          {t('ui.entry.backHome')}
+          {t("ui.entry.backHome")}
         </a>
       </div>
     </main>
-  )
+  );
 }
 
 /** The router may download modules concurrently, but no business page mounts before storage is ready. */
@@ -96,10 +99,10 @@ export function AppInitializationGate({
   children,
   loadingFallback,
 }: {
-  children: ReactNode
-  loadingFallback?: ReactNode
+  children: ReactNode;
+  loadingFallback?: ReactNode;
 }) {
-  const { t } = useI18n()
+  const { t } = useI18n();
   const {
     databaseStatus,
     retryDatabaseInitialization,
@@ -107,27 +110,27 @@ export function AppInitializationGate({
     canRepairApplicationData,
     repairApplicationData,
     currentVersion,
-  } = useAppHealth()
-  const [repairing, setRepairing] = useState(false)
-  const [repairError, setRepairError] = useState<string | null>(null)
+  } = useAppHealth();
+  const [repairing, setRepairing] = useState(false);
+  const [repairError, setRepairError] = useState<string | null>(null);
 
   const repair = async () => {
-    if (!repairApplicationData) return
-    setRepairing(true)
-    setRepairError(null)
+    if (!repairApplicationData) return;
+    setRepairing(true);
+    setRepairError(null);
     try {
-      await repairApplicationData()
+      await repairApplicationData();
     } catch {
-      setRepairError(t('ui.entry.repairError'))
+      setRepairError(t("ui.entry.repairError"));
     } finally {
-      setRepairing(false)
+      setRepairing(false);
     }
-  }
-  if (databaseStatus === 'error')
+  };
+  if (databaseStatus === "error")
     return (
       <EntryError
-        title={t('ui.entry.dbErrorTitle')}
-        description={t('ui.entry.dbErrorDesc')}
+        title={t("ui.entry.dbErrorTitle")}
+        description={t("ui.entry.dbErrorDesc")}
         hasPrimaryAction={Boolean(retryDatabaseInitialization)}
       >
         {retryDatabaseInitialization ? (
@@ -136,50 +139,65 @@ export function AppInitializationGate({
             type="button"
             onClick={retryDatabaseInitialization}
           >
-            {t('ui.entry.retryDb')}
+            {t("ui.entry.retryDb")}
           </button>
         ) : null}
       </EntryError>
-    )
-  if (dataStatus === 'error')
+    );
+  if (dataStatus === "error")
     return (
       <EntryError
-        title={t('ui.entry.dataErrorTitle')}
-        description={t('ui.entry.dataErrorDesc')}
-        hasPrimaryAction={Boolean(canRepairApplicationData && repairApplicationData)}
+        title={t("ui.entry.dataErrorTitle")}
+        description={t("ui.entry.dataErrorDesc")}
+        hasPrimaryAction={Boolean(
+          canRepairApplicationData && repairApplicationData,
+        )}
       >
         {canRepairApplicationData && repairApplicationData ? (
-          <button className="button button--primary" onClick={repair} disabled={repairing}>
+          <button
+            className="button button--primary"
+            onClick={repair}
+            disabled={repairing}
+          >
             {repairing
-              ? t('ui.entry.repairingData')
-              : t('ui.entry.repairData', { version: currentVersion.gameVersion })}
+              ? t("ui.entry.repairingData")
+              : t("ui.entry.repairData", {
+                  version: currentVersion.gameVersion,
+                })}
           </button>
         ) : null}
         {repairError ? <p role="alert">{repairError}</p> : null}
       </EntryError>
-    )
-  if (databaseStatus !== 'ready')
-    return loadingFallback ?? <AppLoadingState title={t('ui.entry.readingLocal')} />
-  return children
+    );
+  if (databaseStatus !== "ready")
+    return (
+      loadingFallback ?? <AppLoadingState title={t("ui.entry.readingLocal")} />
+    );
+  return children;
 }
 
 export function AppRouteLoading() {
-  const { locale, t } = useI18n()
-  const atHome = useLocation().pathname === '/'
+  const { locale, t } = useI18n();
+  const atHome = useLocation().pathname === "/";
   return (
-    <AppShell>
+    <>
       {atHome ? (
-        <HomeLoading title={locale === 'en' ? 'Opening Home' : '正在打开首页'} />
+        <HomeLoading
+          title={locale === "en" ? "Opening Home" : "正在打开首页"}
+        />
       ) : (
-        <AppLoadingState title={t('ui.entry.openingPage')} delayMs={300} />
+        <AppLoadingState title={t("ui.entry.openingPage")} delayMs={300} />
       )}
-    </AppShell>
-  )
+    </>
+  );
 }
 
 export function AppRouteError() {
-  const { t } = useI18n()
+  const { t } = useI18n();
   return (
-    <EntryError title={t('ui.entry.routeErrorTitle')} description={t('ui.entry.routeErrorDesc')} />
-  )
+    <EntryError
+      title={t("ui.entry.routeErrorTitle")}
+      description={t("ui.entry.routeErrorDesc")}
+    />
+  );
 }

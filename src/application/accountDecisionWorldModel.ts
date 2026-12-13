@@ -48,7 +48,7 @@ export type AccountDecisionWorld =
     }
 
 export type AccountDecisionWorldContextValue = AccountDecisionWorld & {
-  refresh: () => Promise<AccountDecisionRun | null>
+  refresh: (options?: { reuseInitial?: boolean }) => Promise<AccountDecisionRun | null>
   /** Explicit fixed-target recovery only; it never accepts or selects an external package. */
   repairApplicationData: () => Promise<AccountDecisionRun | null>
   /** Current account records stay available to directory views while a captured calculation is stale. */

@@ -26,7 +26,12 @@ export function workbenchEnginePresentation(subject: Input) {
   const currentId = Object.hasOwn(subject.engine, 'currentId')
     ? subject.engine.currentId || null
     : subject.engine.visual?.entityId || null
-  const rawName = subject.engine.name || (en ? 'Unrecorded W-Engine' : '未记录音擎')
+  const rawName =
+    !subject.engine.name || ['未记录音擎', 'Unrecorded W-Engine'].includes(subject.engine.name)
+      ? en
+        ? 'Unrecorded W-Engine'
+        : '未记录音擎'
+      : subject.engine.name
   const name = currentId ? resolveWEngineName(currentId, rawName) : rawName
   const recorded = Boolean(
     currentId || (rawName !== '未记录音擎' && rawName !== 'Unrecorded W-Engine' && rawName !== '—'),

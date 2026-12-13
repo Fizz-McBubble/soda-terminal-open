@@ -31,7 +31,14 @@ describe('workerRuntimePayloadSlimming payload projections', () => {
     const slim = slimWorkerEncyclopediaPayload(encyclopedia as unknown as Record<string, unknown>)
     const slimBytes = Buffer.byteLength(JSON.stringify(slim))
     expect(slimBytes).toBeLessThan(10_000)
-    expect(slimBytes / rawBytes).toBeLessThan(0.01)
+    if ('projection' in encyclopedia) {
+      expect(encyclopedia.projection).toBe('calculation-pins/v1')
+      expect(encyclopedia.agents).toHaveLength(5)
+      expect(rawBytes).toBeLessThan(2_000)
+      expect(slimWorkerEncyclopediaPayload(slim)).toEqual(slim)
+    } else {
+      expect(slimBytes / rawBytes).toBeLessThan(0.01)
+    }
 
     for (const id of ['agent-lycaon', 'agent-cissia', 'agent-astra', 'agent-rina', 'agent-seed']) {
       const fullRow = encyclopedia.agents.find((row) => row.stableId === id)

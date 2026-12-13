@@ -27,6 +27,7 @@ function Probe() {
     >
       {world.status === 'error' ? world.message : world.status}
       <button onClick={world.cancelCalculation}>停止</button>
+      <button onClick={() => void world.refresh({ reuseInitial: true })}>分析当前队伍</button>
       <button onClick={() => void world.refresh()}>重试</button>
     </output>
   )
@@ -169,6 +170,8 @@ describe('account-owned loading lifecycle', () => {
     )
     await waitFor(() => expect(pending).toHaveLength(1))
     expect(screen.getByRole('status')).toHaveAttribute('data-phase', 'analyzing')
+    fireEvent.click(screen.getByRole('button', { name: '分析当前队伍' }))
+    expect(release).not.toHaveBeenCalled()
     view.rerender(
       <AccountDecisionWorldProvider queryClient={client} autoCalculate={false}>
         <Probe />

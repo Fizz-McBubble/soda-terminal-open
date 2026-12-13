@@ -33,7 +33,7 @@ const auditedConsumers: Readonly<Record<string, string>> = {
   './currentAgentDecisionMechanicContracts.ts': 'fnv1a-1303f934',
   '../assault/agentCapabilities.ts': 'fnv1a-b7702cbf',
   '../gameDataPacks/reviewedTeammateActivationMinimum.ts': 'fnv1a-324e10f9',
-  '../gameDataPacks/reviewedPotentialTeamActivation.ts': 'fnv1a-abfaeac4',
+  '../gameDataPacks/reviewedPotentialTeamActivation.ts': 'fnv1a-4360e46e',
   '../gameDataPacks/reviewedSourceBoundAdditionalAbility.ts': 'fnv1a-3596b9dd',
   './currentPlanningTeamDpsRuntime.ts': 'fnv1a-3b06fd93',
   '../optimizer/candidateEffectiveCritObjective.ts': 'fnv1a-457b7fe4',

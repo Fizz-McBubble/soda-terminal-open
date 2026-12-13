@@ -1,6 +1,6 @@
 import { teamPresentationOrder } from './teamPresentationOrder'
 import { agentCatalog, getAgentName as sourceAgentName } from '../application/publicRosterNames'
-import { getAgentName } from '../i18n/localizedRosterNames'
+import { getAgentName, getBangbooName } from '../i18n/localizedRosterNames'
 import { getAppLocale, translate, type AppLocale } from '../i18n'
 import type {
   TeamLoadoutOverviewFamily,
@@ -10,6 +10,8 @@ import type {
 
 const stateLabelEnMap: Readonly<Record<string, string>> = {
   已保存: 'Saved',
+  用户已保存: 'Saved',
+  同阵容有方案: 'Lineup has a plan',
   现在可用: 'Ready Now',
   保持当前配装: 'Keep Current',
   需要调整: 'Needs Adjustment',
@@ -294,6 +296,23 @@ export function localizedTeamGroupDescription(group: TeamLoadoutOverviewGroup): 
   return groupDescEnMap[group.kind] ?? group.description
 }
 
+export function localizedSavedTeamReason(item: TeamLoadoutOverviewItem, reason: string | null) {
+  if (!reason || item.kind !== 'saved' || !item.savedSummary) return reason
+  const { discCount, portfolio } = item.savedSummary
+  const members = portfolio ? item.agentIds : teamPresentationOrder(item)
+  const bangboos = portfolio?.bangbooIds ?? [item.bangbooId]
+  return [
+    portfolio && translate('teams.saved.teamCount', { count: portfolio.teamCount }),
+    members.map(getAgentName).join(' · ') || translate('teams.saved.membersUnrecorded'),
+    ...bangboos.map((id) => (id ? getBangbooName(id) : translate('teams.saved.bangbooUnrecorded'))),
+    discCount
+      ? translate('teams.saved.savedDiscs', { count: discCount })
+      : translate('teams.saved.directionOnly'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 export function localizedTeamStateLabel(label: string): string {
   if (getAppLocale() === 'zh-CN') return label
   const variantMatch = label.match(/^(.+?)\s*·\s*(\d+)\s*种搭配$/u)
@@ -362,12 +381,36 @@ export function projectLiveTeamFavorites(
   const available = recommendationsBlocked
     ? groups.filter((group) => group.kind === 'saved')
     : groups
-  if (!favoriteAgentIds) return available
+  // This is a live relationship within the active account, not an equipment fit.
+  const trio = (ids: string[]) =>
+    ids.length === 3 && new Set(ids).size === 3 ? [...ids].sort().join('|') : null
+  const saved = new Set<string>()
+  if (!recommendationsBlocked) {
+    for (const group of available) {
+      if (group.kind !== 'saved') continue
+      for (const family of group.items) {
+        for (const item of family.variants) {
+          const key = trio(item.agentIds)
+          if (key && item.kind === 'saved') saved.add(key)
+        }
+      }
+    }
+  }
+  if (!favoriteAgentIds && !saved.size) return available
   return available.map((group) => ({
     ...group,
-    items: group.items.map((family) => ({
-      ...family,
-      variants: family.variants.map((item) => {
+    items: group.items.map((family) => {
+      const variants = family.variants.map((original) => {
+        const item =
+          group.kind === 'recommended' &&
+          original.kind === 'direction' &&
+          original.stateLabel === '待配装' &&
+          !original.executionStatus &&
+          saved.size &&
+          saved.has(trio(original.agentIds) ?? '')
+            ? { ...original, stateLabel: '同阵容有方案' }
+            : original
+        if (!favoriteAgentIds) return item
         const matches = item.agentIds.filter((id) => favoriteAgentIds.includes(id))
         return {
           ...item,
@@ -383,7 +426,16 @@ export function projectLiveTeamFavorites(
             : null,
           favoriteReason: null,
         }
-      }),
-    })),
+      })
+      const primary = variants[0]
+      return {
+        ...family,
+        variants,
+        stateLabel:
+          primary && primary.stateLabel !== family.variants[0]?.stateLabel
+            ? family.stateLabel.replace(/^待配装/u, primary.stateLabel)
+            : family.stateLabel,
+      }
+    }),
   }))
 }

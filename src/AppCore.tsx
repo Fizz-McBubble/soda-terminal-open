@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   createBrowserRouter,
   Navigate,
@@ -6,23 +12,27 @@ import {
   RouterProvider,
   useLocation,
   useNavigation,
-} from 'react-router-dom'
-import type { initializeDatabase } from './db/database'
-import { getActiveAccount } from './accounts/repository'
-import { ensureOfficialCatalogInstalled } from './assets/visualAssetInstallCoordinator'
-import { AppErrorBoundary } from './components/AppErrorBoundary'
-import { AppInitializationGate, AppRouteError, AppRouteLoading } from './components/AppEntryState'
-import { AppShell } from './components/AppShell'
-import { HomeLoading } from './components/HomeHeroScene'
-import { AccountDecisionWorldProvider } from './application/accountDecisionWorld'
+} from "react-router-dom";
+import type { initializeDatabase } from "./db/database";
+import { getActiveAccount } from "./accounts/repository";
+import { ensureOfficialCatalogInstalled } from "./assets/visualAssetInstallCoordinator";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import {
+  AppInitializationGate,
+  AppRouteError,
+  AppRouteLoading,
+} from "./components/AppEntryState";
+import { AppShell } from "./components/AppShell";
+import { HomeLoading } from "./components/HomeHeroScene";
+import { AccountDecisionWorldProvider } from "./application/accountDecisionWorld";
 import {
   shouldAutoCalculatePlayerDecisionWorld,
   playerDecisionInputObservation,
-} from './application/decisionRoutePolicy'
-import type { CalculationQueryClient } from './application/calculationQueryContract'
-import { createOnlineCalculationConsentClient } from './application/onlineCalculationConsentClient'
-import type { RuntimeSelectionReader } from './application/accountDecisionWorldModel'
-import { UsageStatistics } from './usageStatistics/UsageStatistics'
+} from "./application/decisionRoutePolicy";
+import type { CalculationQueryClient } from "./application/calculationQueryContract";
+import { createOnlineCalculationConsentClient } from "./application/onlineCalculationConsentClient";
+import type { RuntimeSelectionReader } from "./application/accountDecisionWorldModel";
+import { UsageStatistics } from "./usageStatistics/UsageStatistics";
 import {
   LegacyAgentsRedirect,
   LegacyAssaultRedirect,
@@ -38,63 +48,75 @@ import {
   LegacyOptimizerTeamRedirect,
   LegacyRosterRedirect,
   LegacyTemplateRedirect,
-} from './routes/legacyRedirects'
+} from "./routes/legacyRedirects";
 
 async function loadHomeRoute() {
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('首页资源加载超时。')), 20_000)
-    })
-    const { DashboardPage } = await Promise.race([import('./pages/DashboardPage'), timeout])
-    return { Component: DashboardPage }
+      timer = setTimeout(() => reject(new Error("首页资源加载超时。")), 20_000);
+    });
+    const { DashboardPage } = await Promise.race([
+      import("./pages/DashboardPage"),
+      timeout,
+    ]);
+    return { Component: DashboardPage };
   } finally {
-    clearTimeout(timer)
+    clearTimeout(timer);
   }
 }
 
 export type DecisionEnvironment = {
-  mode: 'local' | 'remote'
-  queryClient: CalculationQueryClient
-  prepareTeamDecision?: () => void
-  runtimeSelectionReader: RuntimeSelectionReader
-  repairRuntimeSelection: (() => Promise<unknown>) | null
-}
+  mode: "local" | "remote";
+  queryClient: CalculationQueryClient;
+  prepareTeamDecision?: () => void;
+  runtimeSelectionReader: RuntimeSelectionReader;
+  repairRuntimeSelection: (() => Promise<unknown>) | null;
+};
 
 export type HealthProviderComponent = ComponentType<{
-  children: ReactNode
-  databaseInitializer?: typeof initializeDatabase
-}>
+  children: ReactNode;
+  databaseInitializer?: typeof initializeDatabase;
+}>;
 
 function PlayerDecisionWorld({
   decisionEnvironment,
+  pendingRoute = false,
 }: {
-  decisionEnvironment: DecisionEnvironment
+  pendingRoute?: boolean;
+  decisionEnvironment: DecisionEnvironment;
 }) {
-  const { pathname, search } = useLocation()
-  const navigation = useNavigation()
-  const isDevelopmentDirectory = pathname.replace(/\/+$/, '').toLowerCase() === '/development'
-  const onlineMode = decisionEnvironment.mode === 'remote'
+  const { pathname, search } = useLocation();
+  const navigation = useNavigation();
+  const isDevelopmentDirectory =
+    pathname.replace(/\/+$/, "").toLowerCase() === "/development";
+  const onlineMode = decisionEnvironment.mode === "remote";
   const [onlineAllowed, setOnlineAllowed] = useState(() => {
     try {
-      return sessionStorage.getItem('soda-online-calculation-consent-v1') === 'allowed'
+      return (
+        sessionStorage.getItem("soda-online-calculation-consent-v1") ===
+        "allowed"
+      );
     } catch {
-      return false
+      return false;
     }
-  })
+  });
   const allowOnlineCalculation = () => {
     try {
-      sessionStorage.setItem('soda-online-calculation-consent-v1', 'allowed')
+      sessionStorage.setItem("soda-online-calculation-consent-v1", "allowed");
     } catch {
       // Private browsing may block storage; consent still applies to this page.
     }
-    setOnlineAllowed(true)
-  }
+    setOnlineAllowed(true);
+  };
   const queryClient = useMemo<CalculationQueryClient>(() => {
-    if (!onlineMode || onlineAllowed) return decisionEnvironment.queryClient
-    return createOnlineCalculationConsentClient(decisionEnvironment.queryClient)
-  }, [onlineAllowed, onlineMode, decisionEnvironment])
-  const personalFactsAvailable = !onlineMode && Boolean(queryClient.queryDevelopmentWorkbenchFacts)
+    if (!onlineMode || onlineAllowed) return decisionEnvironment.queryClient;
+    return createOnlineCalculationConsentClient(
+      decisionEnvironment.queryClient,
+    );
+  }, [onlineAllowed, onlineMode, decisionEnvironment]);
+  const personalFactsAvailable =
+    !onlineMode && Boolean(queryClient.queryDevelopmentWorkbenchFacts);
   const personalSessionAvailable =
     !onlineMode &&
     Boolean(
@@ -103,43 +125,53 @@ function PlayerDecisionWorld({
       queryClient.queryPersonalDevelopmentRoute &&
       queryClient.releasePersonalDevelopmentSession &&
       queryClient.hasPersonalDevelopmentSession,
-    )
+    );
   return (
     <AppShell
-      navigationPending={navigation.state !== 'idle'}
-      onAllowOnlineCalculation={onlineMode && !onlineAllowed ? allowOnlineCalculation : undefined}
+      navigationPending={navigation.state !== "idle"}
+      onAllowOnlineCalculation={
+        onlineMode && !onlineAllowed ? allowOnlineCalculation : undefined
+      }
     >
-      <AppInitializationGate
-        loadingFallback={pathname === '/' ? <HomeLoading title="正在读取本地资料" /> : undefined}
-      >
-        <UsageStatistics />
-        <AccountDecisionWorldProvider
-          queryClient={queryClient}
-          runtimeSelectionReader={decisionEnvironment.runtimeSelectionReader}
-          repairRuntimeSelection={decisionEnvironment.repairRuntimeSelection}
-          autoCalculate={shouldAutoCalculatePlayerDecisionWorld({
-            pathname,
-            search,
-            mode: decisionEnvironment.mode,
-            onlineMode,
-            onlineAllowed,
-            personalFactsAvailable,
-            personalSessionAvailable,
-          })}
-          observeInput={playerDecisionInputObservation(
-            pathname,
-            decisionEnvironment.mode,
-            personalFactsAvailable,
-            personalSessionAvailable,
-            search,
-          )}
-          enableDevelopmentDirectoryScaffold={isDevelopmentDirectory}
+      {pendingRoute ? (
+        <AppRouteLoading />
+      ) : (
+        <AppInitializationGate
+          loadingFallback={
+            pathname === "/" ? (
+              <HomeLoading title="正在读取本地资料" />
+            ) : undefined
+          }
         >
-          <Outlet context={decisionEnvironment.mode} />
-        </AccountDecisionWorldProvider>
-      </AppInitializationGate>
+          <UsageStatistics />
+          <AccountDecisionWorldProvider
+            queryClient={queryClient}
+            runtimeSelectionReader={decisionEnvironment.runtimeSelectionReader}
+            repairRuntimeSelection={decisionEnvironment.repairRuntimeSelection}
+            autoCalculate={shouldAutoCalculatePlayerDecisionWorld({
+              pathname,
+              search,
+              mode: decisionEnvironment.mode,
+              onlineMode,
+              onlineAllowed,
+              personalFactsAvailable,
+              personalSessionAvailable,
+            })}
+            observeInput={playerDecisionInputObservation(
+              pathname,
+              decisionEnvironment.mode,
+              personalFactsAvailable,
+              personalSessionAvailable,
+              search,
+            )}
+            enableDevelopmentDirectoryScaffold={isDevelopmentDirectory}
+          >
+            <Outlet context={decisionEnvironment.mode} />
+          </AccountDecisionWorldProvider>
+        </AppInitializationGate>
+      )}
     </AppShell>
-  )
+  );
 }
 
 export default function AppCore({
@@ -147,55 +179,64 @@ export default function AppCore({
   decisionEnvironment,
   HealthProvider,
 }: {
-  databaseInitializer?: typeof initializeDatabase
-  decisionEnvironment: DecisionEnvironment
-  HealthProvider: HealthProviderComponent
+  databaseInitializer?: typeof initializeDatabase;
+  decisionEnvironment: DecisionEnvironment;
+  HealthProvider: HealthProviderComponent;
 }) {
   useEffect(() => {
     const loadImages = () => {
       // Image availability should not gate the player routes.
-      void ensureOfficialCatalogInstalled().catch(() => undefined)
-    }
-    loadImages()
-    window.addEventListener('online', loadImages)
-    return () => window.removeEventListener('online', loadImages)
-  }, [])
+      void ensureOfficialCatalogInstalled().catch(() => undefined);
+    };
+    loadImages();
+    window.addEventListener("online", loadImages);
+    return () => window.removeEventListener("online", loadImages);
+  }, []);
 
   const prepareAccountDecision = () => {
-    const prepare = decisionEnvironment.prepareTeamDecision
+    const prepare = decisionEnvironment.prepareTeamDecision;
     if (prepare)
       void getActiveAccount().then(
         (account) => account && prepare(),
         () => {},
-      )
-  }
+      );
+  };
 
   const [router] = useState(() =>
     createBrowserRouter([
       {
-        HydrateFallback: AppRouteLoading,
+        // Keep the same React owner across cold route resolution so first clicks and audio survive.
+        hydrateFallbackElement: (
+          <PlayerDecisionWorld
+            decisionEnvironment={decisionEnvironment}
+            pendingRoute
+          />
+        ),
         ErrorBoundary: AppRouteError,
-        element: <PlayerDecisionWorld decisionEnvironment={decisionEnvironment} />,
+        element: (
+          <PlayerDecisionWorld decisionEnvironment={decisionEnvironment} />
+        ),
         children: [
           {
-            path: 'development/:agentId/loadouts',
+            path: "development/:agentId/loadouts",
             lazy: async () => ({
-              Component: (await import('./pages/AgentLoadoutComparisonPage'))
+              Component: (await import("./pages/AgentLoadoutComparisonPage"))
                 .AgentLoadoutComparisonPage,
             }),
           },
           {
-            path: 'development/:agentId',
+            path: "development/:agentId",
             lazy: async () => ({
-              Component: (await import('./pages/AgentDevelopmentWorkbenchPage'))
+              Component: (await import("./pages/AgentDevelopmentWorkbenchPage"))
                 .AgentDevelopmentWorkbenchPage,
             }),
           },
           {
-            path: 'development',
+            path: "development",
             lazy: async () => ({
-              Component: (await import('./pages/AgentDevelopmentGoldenDirectoryPage'))
-                .AgentDevelopmentGoldenDirectoryPage,
+              Component: (
+                await import("./pages/AgentDevelopmentGoldenDirectoryPage")
+              ).AgentDevelopmentGoldenDirectoryPage,
             }),
           },
           {
@@ -203,207 +244,223 @@ export default function AppCore({
             lazy: loadHomeRoute,
           },
           {
-            path: 'assets',
+            path: "assets",
             lazy: async () => ({
-              Component: (await import('./pages/AssetCenterPage')).AssetCenterPage,
+              Component: (await import("./pages/AssetCenterPage"))
+                .AssetCenterPage,
             }),
           },
           {
-            path: 'assets/:assetType',
+            path: "assets/:assetType",
             lazy: async () => ({
-              Component: (await import('./pages/AssetCenterPage')).AssetCenterPage,
+              Component: (await import("./pages/AssetCenterPage"))
+                .AssetCenterPage,
             }),
           },
           {
-            path: 'warehouse/discs',
+            path: "warehouse/discs",
             lazy: async () => {
-              prepareAccountDecision()
-              return { Component: (await import('./pages/WarehouseDiscsPage')).WarehouseDiscsPage }
+              prepareAccountDecision();
+              return {
+                Component: (await import("./pages/WarehouseDiscsPage"))
+                  .WarehouseDiscsPage,
+              };
             },
           },
           {
-            path: 'agents/:agentId',
+            path: "agents/:agentId",
             element: <LegacyAgentsRedirect />,
           },
           {
-            path: 'agents',
+            path: "agents",
             element: <LegacyAgentsRedirect />,
           },
           {
-            path: 'workbench/disc-analysis',
+            path: "workbench/disc-analysis",
             element: <LegacyDiscWorkbenchRedirect />,
           },
           {
-            path: 'optimizer',
+            path: "optimizer",
             element: <LegacyOptimizerRootRedirect />,
           },
           {
-            path: 'loadouts/team',
+            path: "loadouts/team",
             lazy: async () => {
-              prepareAccountDecision()
-              return { Component: (await import('./pages/optimizer/TeamPicker')).TeamPicker }
+              prepareAccountDecision();
+              return {
+                Component: (await import("./pages/optimizer/TeamPicker"))
+                  .TeamPicker,
+              };
             },
           },
           {
-            path: 'loadouts/team/portfolio',
+            path: "loadouts/team/portfolio",
             element: <Navigate replace to="/loadouts/team" />,
           },
           {
-            path: 'loadouts/team/:teamKey',
+            path: "loadouts/team/:teamKey",
             lazy: async () => {
               const [page] = await Promise.all([
-                import('./pages/OptimizerFlowPage'),
-                import('./pages/TeamPlan'),
-              ])
-              return { Component: page.OptimizerFlowPage }
+                import("./pages/OptimizerFlowPage"),
+                import("./pages/TeamPlan"),
+              ]);
+              return { Component: page.OptimizerFlowPage };
             },
           },
           {
-            path: 'loadouts/team/result',
+            path: "loadouts/team/result",
             element: <LegacyLoadoutJourneyRedirect />,
           },
           {
-            path: 'loadouts/agent',
+            path: "loadouts/agent",
             element: <LegacyLoadoutJourneyRedirect />,
           },
           {
-            path: 'loadouts/agent/:agentId',
+            path: "loadouts/agent/:agentId",
             element: <LegacyLoadoutJourneyRedirect />,
           },
           {
-            path: 'loadouts/agent/result',
+            path: "loadouts/agent/result",
             element: <LegacyLoadoutJourneyRedirect />,
           },
           {
-            path: 'loadouts/compare',
+            path: "loadouts/compare",
             element: <LegacyOptimizerCompareRedirect />,
           },
           {
-            path: 'loadouts/plans/:planId',
+            path: "loadouts/plans/:planId",
             lazy: async () => ({
-              Component: (await import('./pages/optimizer/SavedPlanRoute')).SavedPlanRoute,
+              Component: (await import("./pages/optimizer/SavedPlanRoute"))
+                .SavedPlanRoute,
             }),
           },
           {
-            path: 'optimizer/team',
+            path: "optimizer/team",
             element: <LegacyOptimizerTeamRedirect />,
           },
           {
-            path: 'optimizer/team/result',
+            path: "optimizer/team/result",
             element: <LegacyOptimizerTeamRedirect />,
           },
           {
-            path: 'optimizer/team/:teamKey',
+            path: "optimizer/team/:teamKey",
             element: <LegacyOptimizerTeamRedirect />,
           },
           {
-            path: 'optimizer/agent',
+            path: "optimizer/agent",
             element: <LegacyOptimizerAgentRedirect />,
           },
           {
-            path: 'optimizer/agent/result',
+            path: "optimizer/agent/result",
             element: <LegacyOptimizerAgentRedirect />,
           },
           {
-            path: 'optimizer/agent/:agentId',
+            path: "optimizer/agent/:agentId",
             element: <LegacyOptimizerAgentRedirect />,
           },
           {
-            path: 'optimizer/compare',
+            path: "optimizer/compare",
             element: <LegacyOptimizerCompareRedirect />,
           },
           {
-            path: 'optimizer/plans/:planId',
+            path: "optimizer/plans/:planId",
             element: <LegacyOptimizerPlanRedirect />,
           },
           {
-            path: 'roster',
+            path: "roster",
             element: <LegacyRosterRedirect />,
           },
           {
-            path: 'assault/optimizer',
+            path: "assault/optimizer",
             element: <LegacyAssaultRedirect />,
           },
           {
-            path: 'assault/results/:id',
+            path: "assault/results/:id",
             element: <Navigate to="/loadouts/team" replace />,
           },
           {
-            path: 'assets/discs/:discId',
+            path: "assets/discs/:discId",
             element: <LegacyAssetDiscDetailRedirect />,
           },
           {
-            path: 'assets/discs/:discId/edit',
+            path: "assets/discs/:discId/edit",
             element: <LegacyAssetDiscDetailRedirect />,
           },
           {
-            path: 'system/templates',
+            path: "system/templates",
             element: <LegacyTemplateRedirect />,
           },
           {
-            path: 'system/data',
+            path: "system/data",
             element: <LegacyDataCenterRedirect />,
           },
           {
-            path: 'system/data/import-discs',
+            path: "system/data/import-discs",
             lazy: async () => ({
-              Component: (await import('./pages/FormalDiscImportPage')).FormalDiscImportPage,
+              Component: (await import("./pages/FormalDiscImportPage"))
+                .FormalDiscImportPage,
             }),
           },
           {
-            path: 'system/scanner',
+            path: "system/scanner",
             lazy: async () => ({
-              Component: (await import('./pages/ScannerAssistantPage')).ScannerAssistantPage,
+              Component: (await import("./pages/ScannerAssistantPage"))
+                .ScannerAssistantPage,
             }),
           },
           {
-            path: 'system/help',
+            path: "system/help",
             lazy: async () => ({
-              Component: (await import('./pages/HelpAndPrivacyPage')).HelpAndPrivacyPage,
+              Component: (await import("./pages/HelpAndPrivacyPage"))
+                .HelpAndPrivacyPage,
             }),
           },
           ...(import.meta.env.DEV
             ? [
                 {
-                  path: 'system/data/review-dev',
+                  path: "system/data/review-dev",
                   lazy: async () => ({
-                    Component: (await import('./pages/DataManagementPage')).DevDataManagementPage,
+                    Component: (await import("./pages/DataManagementPage"))
+                      .DevDataManagementPage,
                   }),
                 },
                 {
-                  path: 'system/data/audit',
+                  path: "system/data/audit",
                   lazy: async () => ({
-                    Component: (await import('./pages/DataManagementPage'))
+                    Component: (await import("./pages/DataManagementPage"))
                       .DevPlayerAccountAuditPage,
                   }),
                 },
               ]
             : []),
           {
-            path: 'knowledge/data',
+            path: "knowledge/data",
             element: <Navigate to="/" replace />,
           },
           {
-            path: 'knowledge/build',
+            path: "knowledge/build",
             element: <LegacyBuildAdviceRedirect />,
           },
           {
-            path: '*',
+            path: "*",
             lazy: async () => ({
-              Component: (await import('./pages/PlaceholderPage')).PlaceholderPage,
+              Component: (await import("./pages/PlaceholderPage"))
+                .PlaceholderPage,
             }),
           },
         ],
       },
     ]),
-  )
+  );
 
-  const routerView = <RouterProvider router={router} />
+  const routerView = <RouterProvider router={router} />;
   return (
     <AppErrorBoundary>
       <HealthProvider databaseInitializer={databaseInitializer}>
-        <AppInitializationGate loadingFallback={routerView}>{routerView}</AppInitializationGate>
+        <AppInitializationGate loadingFallback={routerView}>
+          {routerView}
+        </AppInitializationGate>
       </HealthProvider>
     </AppErrorBoundary>
-  )
+  );
 }

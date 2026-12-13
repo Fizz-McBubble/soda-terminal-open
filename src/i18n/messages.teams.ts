@@ -116,6 +116,8 @@ export const teamsMessagesZhCn = {
   'teams.saved.bangbooUnrecorded': '邦布未记录',
   'teams.saved.membersUnrecorded': '成员未记录',
   'teams.saved.savedDiscs': '已保存 {count} 张不同驱动盘',
+  'teams.saved.directionOnly': '成员与方案方向已保存',
+  'teams.saved.teamCount': '已保存 {count} 队',
   'teams.saved.portfolioSummary': '{teams} 队 · {members} · {bangboos} · {discs}/{total} 张驱动盘',
   'teams.saved.openAria': '{title}，{summary}{bangboo}，打开已保存方案',
 
@@ -206,7 +208,7 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.variants.otherChoice': 'Alternative variant',
   'teams.variants.bangbooPrefix': 'Bangboo: {label}',
   'teams.variants.collapse': 'Collapse variants',
-  'teams.variants.expandMore': 'Show {count} more variant(s)',
+  'teams.variants.expandMore': 'Show {count} more',
 
   'teams.preview.returnList': 'Back to Team List',
   'teams.preview.systemPrefix': 'Archetype: {system}',
@@ -222,7 +224,7 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.preview.bangbooUnselected':
     'No Bangboo selected yet; choose one inside the loadout builder.',
   'teams.preview.missingDiscsHeading': 'Missing Plan Discs',
-  'teams.preview.missingDiscsCount': 'Missing {count} disc(s)',
+  'teams.preview.missingDiscsCount': 'Missing discs: {count}',
 
   'teams.summary.aria': 'Team notes and conditions',
   'teams.summary.rotationHeading': 'Playstyle & Rotation',
@@ -255,9 +257,10 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.saved.subtitle': 'Select a plan to view its loadout.',
   'teams.saved.bangbooUnrecorded': 'Bangboo unset',
   'teams.saved.membersUnrecorded': 'Members unset',
-  'teams.saved.savedDiscs': '{count} unique disc(s) saved',
-  'teams.saved.portfolioSummary':
-    '{teams} team(s) · {members} · {bangboos} · {discs}/{total} discs',
+  'teams.saved.savedDiscs': '{count} unique Drive Discs saved',
+  'teams.saved.directionOnly': 'Lineup and plan saved',
+  'teams.saved.teamCount': '{count} teams saved',
+  'teams.saved.portfolioSummary': 'Teams: {teams} · {members} · {bangboos} · {discs}/{total} discs',
   'teams.saved.openAria': '{title}, {summary}{bangboo}, open saved plan',
 
   'teams.completion.heading': '1 Member Away',

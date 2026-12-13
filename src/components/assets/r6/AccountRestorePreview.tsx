@@ -18,10 +18,17 @@ export function AccountRestorePreview({
           t('account.restore.sameNameNotice')
         ) : (
           <>
-            {t('account.restore.replaceSummary', {
-              accountName: preview.accountName,
-              exportedAt: new Date(preview.exportedAt).toLocaleString(locale),
-            })}
+            {t(
+              preview.identity === 'new_account'
+                ? 'account.restore.newSummary'
+                : preview.identity === 'same_id'
+                  ? 'account.restore.existingSummary'
+                  : 'account.restore.replaceSummary',
+              {
+                accountName: preview.accountName,
+                exportedAt: new Date(preview.exportedAt).toLocaleString(locale),
+              },
+            )}
             {preview.archived ? t('account.restore.archivedNotice') : null}
           </>
         )}

@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import type { RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 
@@ -22,15 +23,19 @@ export function createDevelopmentDirectoryDiscIndex(
 export function projectDevelopmentDirectoryEquipmentProgress(
   agent: Pick<RosterAgent, 'wEngineDetails' | 'equippedDiscIds'>,
   discIndex: DevelopmentDirectoryDiscIndex | undefined,
+  t = translate,
 ) {
-  const engine = agent.wEngineDetails?.id || agent.wEngineDetails?.name ? '已记录' : '待确认'
+  const engine =
+    agent.wEngineDetails?.id || agent.wEngineDetails?.name
+      ? t('dev.overview.recorded')
+      : t('dev.overview.pendingConfirm')
   const ids = agent.equippedDiscIds
-  if (!ids || !discIndex) return { engine, discs: '装备记录待确认' }
+  if (!ids || !discIndex) return { engine, discs: t('dev.overview.discPendingConfirm') }
   const matches = [...new Set(ids)].flatMap((id) => discIndex.get(id) ?? [])
   const slots = new Set(matches.map((disc) => disc.slot).filter((slot) => slot >= 1 && slot <= 6))
   if (matches.length !== ids.length || slots.size !== ids.length)
-    return { engine, discs: `已确认 ${slots.size}/6，部分记录待核对` }
-  return { engine, discs: `已装备 ${slots.size}/6` }
+    return { engine, discs: t('dev.overview.discsPartial', { count: slots.size }) }
+  return { engine, discs: t('dev.overview.discsEquipped', { count: slots.size }) }
 }
 
 /** Describe recorded equipment only; unknown references are not empty slots. */

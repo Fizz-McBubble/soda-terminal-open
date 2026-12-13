@@ -76,6 +76,8 @@ export function DevelopmentDiscCard({
   const mainStatFull = locale === 'en' ? resolveDisplayStatLabel(disc.main, { locale }) : disc.main
   const mainLabel =
     locale === 'en' ? mainStatFull : disc.main.replace(/百分比$/, '').replace(/属性伤害$/, '伤害')
+  const rollCount =
+    locale === 'en' ? /^(\d+)\s*(?:次命中|rolls?)$/u.exec(disc.effective)?.[1] : undefined
   const statusClass = changed === true ? 'is-changed' : changed === false ? 'is-retained' : ''
   return (
     <article
@@ -214,10 +216,18 @@ export function DevelopmentDiscCard({
                 return (
                   <span
                     className="development-disc-card__effective"
-                    title="有效词条数（含初始词条与强化命中，与社区有效词条口径一致）"
+                    title={
+                      locale === 'en'
+                        ? 'Effective substat rolls include initial values and upgrades.'
+                        : '有效词条数（含初始词条与强化命中，与社区有效词条口径一致）'
+                    }
                   >
                     <span>
-                      {locale === 'en' ? 'Effective substats' : '有效副属性'} {disc.effective}
+                      {locale === 'en'
+                        ? rollCount
+                          ? rollCount + ' effective rolls'
+                          : 'Effective substats ' + disc.effective
+                        : '有效副属性 ' + disc.effective}
                     </span>
                     {fullness ? (
                       <span

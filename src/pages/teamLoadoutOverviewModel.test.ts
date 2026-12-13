@@ -293,6 +293,7 @@ describe('team loadout overview result layers', () => {
       bangbooStars: 4,
       bangbooAuthority: 'authoritative',
       reason: expect.stringContaining('已保存 18 张不同驱动盘'),
+      savedSummary: { discCount: 18 },
     })
     expect(exact.gaps).toContain('已保存的驱动盘中有 1 张当前不在仓库。')
     expect(saved.candidateWarehouse?.loadouts.flatMap((row) => row.discIds)).toEqual(savedRefs)

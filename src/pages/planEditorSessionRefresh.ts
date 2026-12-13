@@ -3,7 +3,7 @@ import {
   type AccountDecisionRun,
   type CalculationQueryClient,
 } from '../application/calculationQueryContract'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { browserCalculationInputFingerprint } from '../application/browserCalculationInputFingerprint'
 import type { AccountDecisionWorldContextValue } from '../application/accountDecisionWorldModel'
 import type { NavigateFunction } from 'react-router-dom'
@@ -37,8 +37,20 @@ export function useSavedPlanEditorRefresh({
   setLastCompleteAnalysis: (next: LastCompleteAnalysis) => void
   calculationClient?: CalculationQueryClient | null
 }) {
+  // A completed calculation may still be fetching the newly saved team's overview.
+  const [unavailableRun, setUnavailableRun] = useState<string | null>(null)
+  const loadingOverview =
+    analysis.kind === 'stale' &&
+    savedRefreshSnapshots.has(analysis.result.decisionSnapshot) &&
+    world.status === 'current' &&
+    world.run.runId !== unavailableRun &&
+    world.run.runId !== analysis.result.analysisRunId &&
+    world.run.runId !== analysis.result.sourceRunId &&
+    world.liveFingerprint === world.run.inputFingerprint &&
+    !world.calculationCancelled
   useEffect(() => {
     if (
+      !loadingOverview ||
       analysis.kind !== 'stale' ||
       !account?.accountId ||
       account.hydrating ||
@@ -89,8 +101,12 @@ export function useSavedPlanEditorRefresh({
       if (next) {
         setAnalysis(next)
         setLastCompleteAnalysis(next)
+      } else {
+        setUnavailableRun(run.runId)
       }
-    })().catch(() => undefined)
+    })().catch(() => {
+      if (active) setUnavailableRun(world.run.runId)
+    })
     return () => {
       active = false
     }
@@ -102,7 +118,9 @@ export function useSavedPlanEditorRefresh({
     setAnalysis,
     setLastCompleteAnalysis,
     calculationClient,
+    loadingOverview,
   ])
+  return loadingOverview
 }
 
 export async function finishPlanEditorSave({

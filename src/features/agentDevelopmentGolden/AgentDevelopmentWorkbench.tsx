@@ -265,8 +265,12 @@ export function Workbench({
                 </span>
                 <span className="workbench-team-guidance__meta">
                   {recommendedTeams.length === 3
-                    ? '推荐前 3'
-                    : `${recommendedTeams.length} 支参考队伍`}
+                    ? locale === 'en'
+                      ? 'Top 3'
+                      : '推荐前 3'
+                    : locale === 'en'
+                      ? `${recommendedTeams.length} reference ${recommendedTeams.length === 1 ? 'team' : 'teams'}`
+                      : `${recommendedTeams.length} 支参考队伍`}
                 </span>
                 <ChevronDown
                   className="workbench-team-guidance__chevron"

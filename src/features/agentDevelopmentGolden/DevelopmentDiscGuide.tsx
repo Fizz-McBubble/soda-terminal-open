@@ -311,16 +311,16 @@ export function DevelopmentDiscGuide({
           <div className="disc-guide__secondary-heading">
             <b>{t('dev.discGuide.twoPiece', { name: twoName })}</b>
             {priorityLabel ? <small className="disc-priority">{priorityLabel}</small> : null}
-            {condition ? <span className="disc-guide__condition">{condition}</span> : null}
+            {condition ? <span className="disc-guide__condition">{copy(condition)}</span> : null}
           </div>
           {set.twoPiece.effect ? (
             <p className="disc-guide__secondary-effect">
-              <EffectDescription text={set.twoPiece.effect.replace(/[。.]\s*$/, '')} />
+              <EffectDescription text={copy(set.twoPiece.effect).replace(/[。.]\s*$/, '')} />
             </p>
           ) : null}
           {inlineNote ? (
             <p className="disc-guide__secondary-note">
-              <EffectDescription text={inlineNote} />
+              <EffectDescription text={copy(inlineNote)} />
             </p>
           ) : null}
         </div>
@@ -331,7 +331,7 @@ export function DevelopmentDiscGuide({
           >
             {popoverNotes.map((note) => (
               <p key={note}>
-                <EffectDescription text={note} />
+                <EffectDescription text={copy(note)} />
               </p>
             ))}
           </ExplanationPopover>
@@ -404,7 +404,7 @@ export function DevelopmentDiscGuide({
           ) : null}
         </header>
         {commonCondition ? (
-          <p className="disc-guide__group-condition">{localizeDiscTerms(commonCondition)}</p>
+          <p className="disc-guide__group-condition">{copy(localizeDiscTerms(commonCondition))}</p>
         ) : null}
         <ul className="disc-guide__secondary-list">
           {group.options.map((option) =>
@@ -439,7 +439,7 @@ export function DevelopmentDiscGuide({
             {set.pieces.length > 3 && compositeOptions.length > 1 ? (
               <span>{t('dev.discGuide.pickThree')}</span>
             ) : null}
-            {condition ? <span className="disc-guide__condition">{condition}</span> : null}
+            {condition ? <span className="disc-guide__condition">{copy(condition)}</span> : null}
           </div>
         ) : null}
         <ul className="disc-guide__secondary-list disc-guide__composite-list">
@@ -470,7 +470,7 @@ export function DevelopmentDiscGuide({
         {explanation ? (
           <ExplanationPopover label={t('dev.discGuide.notesLabel')}>
             <p>
-              <EffectDescription text={explanation} />
+              <EffectDescription text={copy(explanation)} />
             </p>
           </ExplanationPopover>
         ) : null}

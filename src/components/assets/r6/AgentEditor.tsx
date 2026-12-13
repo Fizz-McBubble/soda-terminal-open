@@ -352,7 +352,7 @@ export function AgentEditor({
           >
             {view === 'reference'
               ? t('assets.editor.agentBackToEdit')
-              : purpose === 'current'
+              : purpose === 'current' && import.meta.env.VITE_SODA_COMMUNITY_BUILD !== 'true'
                 ? t('assets.editor.agentViewSkillsAndPotential')
                 : t('assets.editor.agentViewReference')}
           </button>

@@ -314,7 +314,7 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
     'The five workflow steps below track your progress so you can jump directly in.',
   'home.signal.calc.reading': 'Reading account data',
   'home.signal.calc.preparing': 'Preparing analysis rules',
-  'home.signal.calc.analyzing': 'Analyzing account inventory',
+  'home.signal.calc.analyzing': 'Checking Agents and equipment',
   'home.signal.calc.summary': 'You can browse assets while recommendations compute.',
   'home.signal.calc.stop': 'Stop',
   'home.signal.cancelled.label': 'Analysis cancelled',

@@ -28,7 +28,35 @@ export function AgentReferencePanel({
   const { locale } = useI18n()
   const isEn = locale === 'en'
   const entry = getAgentEncyclopedia(stableId)
-  if (!entry) return null
+  const baseStats = getAgentCatalogBaseStats(stableId).map((stat) => ({
+    ...stat,
+    label: isEn ? resolveDisplayStatLabel(stat.label, { locale }) : stat.label,
+  }))
+  const base = (
+    <div className="agent-reference__base">
+      <CatalogStats
+        title={isEn ? 'Base Stats · Lv.60' : '基础属性 · 60级'}
+        label={isEn ? 'Agent base stats' : '代理人基础属性'}
+        stats={baseStats}
+        note={
+          isEn
+            ? 'Excludes W-Engine, Drive Discs, and Core Enhancement'
+            : '未装备音擎、驱动盘，未计核心强化'
+        }
+      />
+    </div>
+  )
+  if (!entry)
+    return (
+      <div className="agent-reference catalog-detail-reader">
+        {baseStats.length > 0 && base}
+        <p className="catalog-detail-reader__note">
+          {isEn
+            ? 'See the in-game Agent screen for skill and Mindscape details.'
+            : '技能与影画详情可在游戏内的代理人页面查看。'}
+        </p>
+      </div>
+    )
   const attributeLabel = getAssetAttributeLabel(attribute ?? entry.attribute)
   const specialLabel =
     isEn && entry.specialAttribute
@@ -39,10 +67,6 @@ export function AgentReferencePanel({
     .join(' · ')
   const factionText =
     isEn && entry.faction ? resolveFactionLabel(entry.faction, locale) : entry.faction
-  const baseStats = getAgentCatalogBaseStats(stableId).map((stat) => ({
-    ...stat,
-    label: isEn ? resolveDisplayStatLabel(stat.label, { locale }) : stat.label,
-  }))
   return (
     <div className="agent-reference catalog-detail-reader">
       <AgentSkillReference
@@ -77,18 +101,7 @@ export function AgentReferencePanel({
                       )}
                     </dl>
                   </section>
-                  <div className="agent-reference__base">
-                    <CatalogStats
-                      title={isEn ? 'Base Stats · Lv.60' : '基础属性 · 60级'}
-                      label={isEn ? 'Agent base stats' : '代理人基础属性'}
-                      stats={baseStats}
-                      note={
-                        isEn
-                          ? 'Excludes W-Engine, Drive Discs, and Core Enhancement'
-                          : '未装备音擎、驱动盘，未计核心强化'
-                      }
-                    />
-                  </div>
+                  {base}
                 </>
               )
             : undefined

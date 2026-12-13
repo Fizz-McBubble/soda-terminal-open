@@ -6,7 +6,7 @@ import {
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { resolveDisplayStatLabel, useI18n } from '../../i18n'
 import type { GoldenTop10Data, LoadoutRow } from './types'
-import { benchmarkLabel, formatStat } from './top10Labels'
+import { benchmarkLabel, displayOptionLabel, formatStat } from './top10Labels'
 import { comparisonImpactTone } from './comparisonImpactTone'
 import { staticPanelTargetDisplay } from '../../gameDataPacks/targetPanelSemantics'
 
@@ -92,7 +92,11 @@ function ComparisonStatTable({
                 <span role="columnheader">{t('compare.stats.colDelta')}</span>
               </>
             ) : null}
-            <span role="columnheader">{selectedRow?.label ?? t('compare.stats.colPlan')}</span>
+            <span role="columnheader">
+              {selectedRow
+                ? displayOptionLabel(selectedRow.label, locale)
+                : t('compare.stats.colPlan')}
+            </span>
           </div>
           {stats
             .filter((_, index) => details || index % 2 === column)
@@ -194,10 +198,11 @@ export function Top10ComparisonMetrics({
   stale: boolean
   reanalyzing: boolean
 }) {
+  const { locale, t } = useI18n()
   const scope = useRef<HTMLDListElement>(null)
   const rank = selectedRow?.rank ?? 0
   const swaps = selectedRow?.swaps
-  const label = benchmarkLabel(benchmark, stale)
+  const label = benchmarkLabel(benchmark, stale, locale)
   const values = useMemo(
     () => ({ benchmark: `${rank}:${label}`, swaps: `${rank}:${swaps ?? 'none'}` }),
     [rank, label, swaps],
@@ -208,18 +213,24 @@ export function Top10ComparisonMetrics({
       {baselineDisplay !== null ? (
         <>
           <div data-motion-value-key="benchmark">
-            <dt>相比{baselineDisplay}</dt>
+            <dt>{t('compare.vsBaseline', { baseline: baselineDisplay })}</dt>
             <dd data-impact-tone={comparisonImpactTone(benchmark, stale)}>{label}</dd>
           </div>
           <div data-motion-value-key="swaps">
-            <dt>换盘</dt>
-            <dd>{swaps === null ? '—' : `${swaps ?? 0} 张`}</dd>
+            <dt>{t('compare.swaps')}</dt>
+            <dd>
+              {swaps === null
+                ? '—'
+                : swaps === 1
+                  ? t('compare.swapSingle')
+                  : t('compare.swapsCount', { count: swaps ?? 0 })}
+            </dd>
           </div>
         </>
       ) : null}
       {selectedRow?.conflict ? (
         <div>
-          <dt>其他养成方案也在用</dt>
+          <dt>{t('compare.conflictLabel')}</dt>
           <dd>{selectedRow.conflict}</dd>
         </div>
       ) : null}

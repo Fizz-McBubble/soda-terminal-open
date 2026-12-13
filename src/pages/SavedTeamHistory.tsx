@@ -1,3 +1,4 @@
+import {ShareButton} from '../components/share/ShareButton'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { CoreWarehouse } from '../accounts/coreFlow'
@@ -102,7 +103,26 @@ export function SavedTeamHistory({
             {playerFacingBangbooLabel(plan.selection.bangbooId)}
           </p>
         ) : null}
-      </header>
+              {plan.selection.agentIds.length===3 && <ShareButton source={{
+          kind:'squad',
+          history:true,
+          bangbooId:plan.teamEquipmentParameters?.bangbooId??plan.selection.bangbooId,
+          bangbooLabel:plan.selection.bangbooId?playerFacingBangbooLabel(plan.selection.bangbooId):undefined,
+          stars:plan.teamEquipmentParameters?.bangbooStars,
+          members:()=>plan.selection.agentIds.map((agentId)=>{
+            const chosen=plan.teamEquipmentParameters?.wEngines.find((w)=>w.agentId===agentId)
+            const refs=new Set(selectedLoadouts.filter((m)=>m.agentId===agentId).flatMap((m)=>m.discIds))
+            return {
+              agentId,
+              agentName:getAgentName(agentId),
+              engineId:chosen?.engineId,
+              engineName:currentWEngineDirectory.find((e)=>e.id===chosen?.engineId)?.name,
+              refinement:chosen?.refinement,
+              discs:warehouse.discs.filter((d)=>refs.has(d.id)).map(historicalDiscCard)
+            }
+          })
+        }}/>}
+</header>
       {plan.selection.agentIds.map((agentId) => {
         const discIds = [
           ...new Set(

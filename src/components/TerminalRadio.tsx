@@ -13,6 +13,7 @@ import {
 import tracks from '../assets/terminal-radio.json'
 import { useI18n } from '../i18n'
 import { connectRadio, followRadio } from './radioWave'
+import { playRadioOnEntry, radioMuted, rememberRadioMute } from './radioEntry'
 import './TerminalRadio.css'
 
 const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
@@ -26,7 +27,8 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
   const panel = useRef<HTMLDivElement>(null)
   const [index, select] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(radioMuted)
+  const cancelEntry = useRef<() => void>(() => {})
   const [failed, setFailed] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -36,7 +38,12 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
   useEffect(() => {
     const audio = element.current!
     audio.disableRemotePlayback = true
+    audio.muted = radioMuted()
+    cancelEntry.current = playRadioOnEntry(audio, '/_soda/radio/' + tracks[0]!.id, () =>
+      setFailed(true),
+    )
     return () => {
+      cancelEntry.current()
       if (!audio.paused) audio.pause()
       void graph.current?.context.close()
       graph.current = null
@@ -53,12 +60,15 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
 
   function volume(mute: boolean) {
     const audio = element.current!
+    cancelEntry.current()
+    rememberRadioMute(mute)
     if (graph.current) graph.current.volume.gain.value = mute ? 0 : 1
     audio.muted = !graph.current && mute
     setMuted(mute)
   }
   function start(next: number) {
     const audio = element.current!
+    cancelEntry.current()
     const ticket = ++attempt.current
     setFailed(false)
     if (!audio.hasAttribute('src') || next !== index || audio.error) {
@@ -68,16 +78,16 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
       setDuration(0)
       audio.src = '/_soda/radio/' + tracks[selected]!.id
     }
-    graph.current ??= connectRadio(audio)
-    volume(muted)
-    // Invoke both in the click turn, including on mobile browsers with user activation rules.
-    void Promise.all([graph.current?.context.resume(), audio.play()]).catch(() => {
+    // A pending Web Audio resume must not hide a rejected play request.
+    void graph.current?.context.resume().catch(() => {})
+    void audio.play().catch(() => {
       if (element.current !== audio || attempt.current !== ticket) return
       audio.pause()
       setFailed(true)
     })
   }
   function toggle() {
+    cancelEntry.current()
     const audio = element.current!
     if (audio.paused) start(index)
     else {
@@ -153,7 +163,13 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
         ref={element}
         preload="none"
         controlsList="nodownload noplaybackrate"
-        onPlaying={() => setPlaying(true)}
+        onPlaying={({ currentTarget }) => {
+          if (currentTarget.paused) return
+          cancelEntry.current()
+          graph.current ??= connectRadio(currentTarget)
+          if (graph.current) graph.current.volume.gain.value = muted ? 0 : 1
+          setPlaying(true)
+        }}
         onWaiting={() => setPlaying(false)}
         onPause={() => setPlaying(false)}
         onEnded={() => start(index + 1)}

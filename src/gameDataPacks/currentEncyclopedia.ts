@@ -1,3 +1,4 @@
+import bangbooDisplay from './data/current-bangboo-display.3.1.json'
 import rawDisplay from './currentEncyclopediaData'
 import {
   getCurrentBangbooNumericData,
@@ -48,6 +49,9 @@ type Bangboo = {
   }[]
 }
 const display = rawDisplay as unknown as { agents: Agent[]; bangboos: Bangboo[] }
+const profiles = (
+  rawDisplay as { profiles?: Pick<Agent, 'stableId' | 'specialty' | 'baseStats60'>[] }
+).profiles
 const agents = new Map(display.agents.map((x) => [x.stableId, x]))
 const bangboos = new Map(display.bangboos.map((x) => [x.stableId, x]))
 const number = (value: number) => String(Number(value.toFixed(2)))
@@ -97,7 +101,7 @@ export function getAgentEncyclopedia(id: string) {
   return agents.get(id)
 }
 export function getAgentCatalogBaseStats(id: string): CatalogStat[] {
-  const agent = agents.get(id)
+  const agent = agents.get(id) ?? profiles?.find((item) => item.stableId === id)
   if (!agent) return []
   const values = { ...agent.baseStats60, ...getReviewedAgentMenuBaseStats(id, 60, 5)?.values }
   const resource =
@@ -239,11 +243,35 @@ export function getBangbooCatalogBaseStats(id: string): CatalogStat[] {
     ['hp', 'atk', 'def', 'impact', 'critRate', 'critDamage', 'anomalyMastery', 'penRatio'],
   )
 }
-export function getBangbooCatalogSkills(id: string, stars: number): CatalogSkillGroup[] {
+export function getBangbooCatalogSkills(
+  id: string,
+  stars: number,
+  useSummary = false,
+): CatalogSkillGroup[] {
   const skillLevel = bangbooBaseSkillLevelForStars(stars)
   if (skillLevel === null) return []
-  const entry = bangboos.get(id)
+  const entry = useSummary ? undefined : bangboos.get(id)
   if (!entry) {
+    const summary = bangbooDisplay.items.find((item) => item.stableId === id)
+    if (summary)
+      return summary.skills.flatMap(({ slot, levels }) => {
+        const level = slot === 'b' ? stars : skillLevel
+        const row = levels.find((item) => item.level === level)
+        if (!row) return []
+        return [
+          {
+            slot,
+            title: skills[slot] + ' · Lv.' + level,
+            effects: [
+              {
+                name: row.name,
+                description: row.description.replace(/^\[[^\]]+\]\s*/u, ''),
+                properties: [],
+              },
+            ],
+          },
+        ]
+      })
     const numeric = getCurrentBangbooNumericData(id)
     if (!numeric || !['54024', '54025'].includes(numeric.gameId)) return []
     return numeric.skills.map((skill) => {
@@ -271,7 +299,7 @@ export function getBangbooCatalogSkills(id: string, stars: number): CatalogSkill
                   skillLevel: level,
                 })
                 return value.status === 'supported'
-                  ? [{ label, value: `${value.value * 100}%` }]
+                  ? [{ label, value: `${number(value.value * 100)}%` }]
                   : []
               }),
             )

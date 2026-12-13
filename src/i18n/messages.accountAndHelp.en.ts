@@ -70,6 +70,10 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'account.restore.confirmReplace': 'Restore This Backup',
   'account.restore.sameNameNotice':
     'This backup shares a name with an existing account but has a different ID. It will be restored as a separate account without merging or overwriting.',
+  'account.restore.newSummary':
+    'Create a local account named “{accountName}” from the backup made on {exportedAt}. Existing accounts stay unchanged.',
+  'account.restore.existingSummary':
+    'The backup of “{accountName}” from {exportedAt} will replace all data in the account below. A recovery copy will be saved under Account & Backup first. Other accounts stay unchanged.',
   'account.restore.replaceSummary':
     'This will restore data for "{accountName}" exported on {exportedAt}. If this account already exists locally, its data will be replaced while other accounts stay untouched. A full pre-restore recovery copy is saved automatically.',
   'account.restore.archivedNotice':

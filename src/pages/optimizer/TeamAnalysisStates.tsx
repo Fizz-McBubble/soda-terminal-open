@@ -47,6 +47,7 @@ function EmptyInventoryTeamReference({
 }
 
 export function TeamAnalysisReady({
+  saveStatus,
   accountHydrating,
   accountSummary,
   hardConstraintPanel,
@@ -57,6 +58,7 @@ export function TeamAnalysisReady({
   savedPlanWarehouse,
   onOpenPlan,
 }: {
+  saveStatus?: 'refreshing' | 'saved'
   accountHydrating: boolean
   accountSummary: ReturnType<typeof useF5AccountSummary>
   hardConstraintPanel: React.ReactNode
@@ -129,25 +131,43 @@ export function TeamAnalysisReady({
       <section className="f5v-box-analysis-entry f5v-box-analysis-entry--ready">
         <div className="f5v-box-analysis-entry__heading">
           <div>
-            <h1>{isEn ? 'Analyze Teams for Active Account' : '分析当前账户的队伍'}</h1>
+            <h1>
+              {saveStatus
+                ? isEn
+                  ? 'Team Plan Saved'
+                  : '队伍方案已保存'
+                : isEn
+                  ? 'Analyze Teams for Active Account'
+                  : '分析当前账户的队伍'}
+            </h1>
           </div>
           {remainingBoxSelector}
         </div>
         <div className="f5v-box-analysis-entry__content">
-          <p className="f5v-box-analysis-entry__lead-copy">
-            {isEn
-              ? 'Choose squads from your owned Agents and optimize their Drive Discs.'
-              : '从已拥有的角色中选择队伍，再搭配驱动盘。'}
+          <p className="f5v-box-analysis-entry__lead-copy" role={saveStatus ? 'status' : undefined}>
+            {saveStatus === 'refreshing'
+              ? isEn
+                ? 'Updating team recommendations… You can open saved plans now.'
+                : '正在更新队伍建议，可先查看已保存方案。'
+              : saveStatus === 'saved'
+                ? isEn
+                  ? 'Open your saved plan below or analyze another team.'
+                  : '可查看已保存方案，或继续分析其他队伍。'
+                : isEn
+                  ? 'See teams you can form. Choose a team to match Drive Discs.'
+                  : '先看已有角色能组哪些队，选定队伍后再搭配驱动盘。'}
           </p>
-          <div className="f5v-box-analysis-entry__action-block">
-            <button
-              className="f5v-box-analysis-entry__action"
-              type="button"
-              onClick={onStartAnalysis}
-            >
-              {isEn ? 'Analyze Teams' : '分析当前队伍'}
-            </button>
-          </div>
+          {saveStatus !== 'refreshing' && (
+            <div className="f5v-box-analysis-entry__action-block">
+              <button
+                className="f5v-box-analysis-entry__action"
+                type="button"
+                onClick={onStartAnalysis}
+              >
+                {isEn ? 'Analyze Teams' : '分析当前队伍'}
+              </button>
+            </div>
+          )}
           <TeamSavedPlanList
             plans={savedTeamPlans ?? []}
             publicItems={currentSavedPlanItems}

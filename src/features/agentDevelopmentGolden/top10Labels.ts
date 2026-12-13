@@ -97,6 +97,43 @@ export function isSelfCandidateBaseline(benchmark: Benchmark | undefined) {
   )
 }
 
+/** Option 1 can be the generated reference when the account has no complete loadout.
+ * Keep comparing if a real equipment or attribute change is present. */
+export function isGeneratedReference(
+  data: Pick<GoldenTop10Data, 'baselineKind' | 'baseline' | 'valueBenchmarks'>,
+  row?: GoldenTop10Data['candidates'][number],
+) {
+  if (data.baselineKind !== 'candidate' || row?.rank !== 1 || row.swaps !== 0) return false
+  const ids = row.discIds
+  const source = data.baseline.discIds
+  if (
+    !ids ||
+    !source ||
+    new Set(ids).size !== 6 ||
+    new Set(source).size !== 6 ||
+    !ids.every((id) => source.includes(id))
+  )
+    return false
+  const benchmark = data.valueBenchmarks?.[0]
+  if (
+    benchmark?.status === 'supported' ||
+    benchmark?.comparisonBasis?.changedDimensions?.some((dim) => dim !== 'disc_loadout')
+  )
+    return false
+  const stats = data.baseline.finalStats
+  return (
+    Object.keys(stats).length === Object.keys(row.finalStats).length &&
+    Object.entries(stats).every(([key, value]) => row.finalStats[key] === value)
+  )
+}
+
+export function displayOptionLabel(label: string, locale: AppLocale) {
+  if (locale !== 'en') return label
+  return label.replace(/^方案 (\d+)( · 过渡搭配)?$/u, (_, n, temporary) =>
+    temporary ? 'Option ' + n + ' · Interim' : 'Option ' + n,
+  )
+}
+
 export function benchmarkLabel(
   benchmark: Benchmark | undefined,
   stale: boolean,

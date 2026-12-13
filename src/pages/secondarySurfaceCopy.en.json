@@ -285,6 +285,7 @@
   "装备者暴击伤害提升30%，攻击造成的失衡值提升5%。装备者为[击破]角色时，发动[强化特殊技]或[连携技]时若自身暴击率大于等于50%，会使全队角色造成的锐化伤害提升8%，持续25秒，重复触发时刷新持续时间，该效果全队唯一。": "The wearer gains 30% CRIT DMG and their attacks build 5% more Daze. A Stun wearer with at least 50% CRIT Rate grants the squad 8% more Sharp damage for 25 seconds on EX Special Attack or Chain Attack. Reapplying refreshes the duration. Only one copy applies to the squad.",
   "攻击力提升10%。": "ATK +10%.",
   "任意队员通过快速支援入场时，全队获得1层嘉音，最多3层，持续15秒，重复触发刷新持续时间；每层使通过快速支援入场的角色造成的伤害提升8%。同名被动效果不叠加。": "Any teammate entering via Quick Assist grants the squad one Astral Voice stack for 15 seconds, up to three. Reapplying refreshes the duration. Each stack gives an Agent who enters via Quick Assist 8% more damage. Copies of this effect do not stack.",
+  "暴击率达到50%时另有暴击伤害加成": "At 50% CRIT Rate or higher, gain extra CRIT DMG",
   "暴击伤害提升16%。": "CRIT DMG +16%.",
   "异常掌控达到115点时暴击伤害提升30%；冻结或碎冰触发后暴击率提升12%，持续15秒。": "At 115 Anomaly Mastery, gain 30% CRIT DMG. Triggering Freeze or Shatter grants 12% CRIT Rate for 15 seconds.",
   "生命值提升10%。": "HP +10%.",

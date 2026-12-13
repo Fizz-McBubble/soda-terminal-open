@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   benchmarkConditionNote,
+  isGeneratedReference,
+  displayOptionLabel,
   benchmarkLabel,
   benchmarkScopeNote,
   candidateSearchLabel,
@@ -170,4 +172,34 @@ describe('personal damage remains the primary output metric', () => {
     v.candidate = { ...v.candidate!, personalObjective32: { ...objective, value: 20 } }
     expect(benchmarkLabel(v, false)).toBe('近似输出 -99.00%')
   })
+})
+
+it('keeps the selected generated reference visible without comparing it to itself', () => {
+  const baseline: NonNullable<Parameters<typeof isGeneratedReference>[1]> = {
+    rank: 0,
+    label: '方案 1',
+    fit: '582',
+    panel: '',
+    sets: '',
+    effective: '42',
+    swaps: 0,
+    conflict: '',
+    cost: '',
+    staticDps: null,
+    statDeltaSummary: '',
+    finalStats: { hp: 448 },
+    discIds: ['a', 'b', 'c', 'd', 'e', 'f'],
+  }
+  const data = { baseline, baselineKind: 'candidate' as const }
+  const row = { ...baseline, rank: 1 }
+  expect(isGeneratedReference(data, row)).toBe(true)
+  expect(isGeneratedReference({ ...data, baselineKind: 'actual' }, row)).toBe(false)
+  expect(isGeneratedReference({ ...data, baselineKind: 'saved' }, row)).toBe(false)
+  expect(isGeneratedReference(data, { ...row, rank: 2 })).toBe(false)
+  expect(isGeneratedReference(data, { ...row, finalStats: { hp: 512 } })).toBe(false)
+  expect(isGeneratedReference(data, { ...row, discIds: ['a', 'b', 'c', 'd', 'e', 'g'] })).toBe(
+    false,
+  )
+  expect(isGeneratedReference({ ...data, valueBenchmarks: [comparison(true)] }, row)).toBe(false)
+  expect(displayOptionLabel(row.label, 'en')).toBe('Option 1')
 })

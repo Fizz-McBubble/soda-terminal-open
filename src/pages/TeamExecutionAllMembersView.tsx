@@ -14,6 +14,7 @@ import {
 } from './teamExecutionWorkspaceParts'
 
 export type TeamExecutionAllMembersViewProps = {
+ shareTeam?: React.ReactNode
   view: TeamExecutionPresentation
   headingId: string
   descriptionId: string
@@ -30,6 +31,7 @@ export type TeamExecutionAllMembersViewProps = {
 }
 
 export function TeamExecutionAllMembersView({
+ shareTeam,
   view,
   headingId,
   descriptionId,
@@ -54,13 +56,13 @@ export function TeamExecutionAllMembersView({
           </h2>
           {hasCompleteTeamLoadout ? null : <p id={descriptionId}>{loadoutProgressLabel}</p>}
         </div>
-        <TeamExecutionViewToggle
+        <div className="soda-squad-actions">{shareTeam}<TeamExecutionViewToggle
           activeView="team"
           activeKey="team"
           expectedDiscCount={expectedDiscCount}
           onSelectMemberView={() => onSelectMemberView()}
           onSelectTeamView={onSelectTeamView}
-        />
+        /></div>
       </header>
       {view.members.map((member) => (
         <article

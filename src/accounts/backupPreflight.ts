@@ -50,11 +50,35 @@ export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
   const backup = parsed.data
   const errors: string[] = []
   let playerValidationMessage: string | undefined
-  function addPlayerValidationMessage(message: string) {
+  function addPlayerValidationMessage(message: string, internalError = message) {
     if (!errors.length) playerValidationMessage = message
-    errors.push(message)
+    errors.push(internalError)
   }
   const english = getAppLocale() === 'en'
+  function missingReference(
+    group: 'agents' | 'scanItems' | 'discEvaluations' | 'planningDrafts',
+    index: number,
+    internal: string,
+  ) {
+    const label = backupFieldLabel(group, english)
+    const isBatch = group === 'scanItems'
+    addPlayerValidationMessage(
+      english
+        ? label +
+            ' #' +
+            (index + 1) +
+            ' refers to a missing ' +
+            (isBatch ? 'scan batch' : 'Drive Disc') +
+            '. Export a new backup from the original device.'
+        : label +
+            '第 ' +
+            (index + 1) +
+            ' 项缺少对应的' +
+            (isBatch ? '扫描批次' : '驱动盘') +
+            '，请在原设备重新导出备份。',
+      internal,
+    )
+  }
   const accountId = backup.account.id
   const collections = [
     ['driveDiscs', backup.data.driveDiscs],
@@ -96,25 +120,27 @@ export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
     ),
   ])
   const batchIds = new Set(backup.data.scanBatches.map((item) => item.id))
-  for (const evaluation of backup.data.discEvaluations) {
-    if (!discIds.has(evaluation.discId)) errors.push('一条驱动盘评价缺少对应的驱动盘记录。')
+  for (const [index, evaluation] of backup.data.discEvaluations.entries()) {
+    if (!discIds.has(evaluation.discId))
+      missingReference('discEvaluations', index, '一条驱动盘评价缺少对应的驱动盘记录。')
   }
-  for (const item of backup.data.scanItems) {
-    if (!batchIds.has(item.batchId)) errors.push('一条扫描暂存记录缺少对应批次。')
+  for (const [index, item] of backup.data.scanItems.entries()) {
+    if (!batchIds.has(item.batchId))
+      missingReference('scanItems', index, '一条扫描暂存记录缺少对应批次。')
   }
-  for (const agent of backup.data.roster?.agents ?? []) {
+  for (const [index, agent] of (backup.data.roster?.agents ?? []).entries()) {
     for (const discId of agent.equippedDiscIds ?? []) {
       // A full scan can replace inventory without observing the old equipment.
       // Keep its reference recoverable; only live discs are usable as current gear.
-      if (!discIds.has(discId)) errors.push('一位代理人的当前装备不在该备份范围内。')
+      if (!discIds.has(discId))
+        missingReference('agents', index, '一位代理人的当前装备不在该备份范围内。')
     }
   }
-  const planningDiscIds = backup.data.planningDrafts.flatMap(
-    (draft) => resolvePlanningDiscReferences(draft).referenceIds,
+  const brokenPlan = backup.data.planningDrafts.findIndex((draft) =>
+    resolvePlanningDiscReferences(draft).referenceIds.some((discId) => !discIds.has(discId)),
   )
-  if (planningDiscIds.some((discId) => !discIds.has(discId))) {
-    errors.push('一份已保存方案引用了备份范围外的驱动盘。')
-  }
+  if (brokenPlan >= 0)
+    missingReference('planningDrafts', brokenPlan, '一份已保存方案引用了备份范围外的驱动盘。')
   for (const draft of backup.data.planningDrafts) {
     if (!draft.teamPortfolioSnapshot) continue
     const validation = validateTeamPortfolioPlanningDraft(draft)
@@ -165,6 +191,7 @@ export async function preflightAccountBackupAgainstDatabase(
   return {
     ...preflight,
     identity,
+    existingAccountName: existing?.displayName,
     conflicts: existing
       ? [`玩家账户“${existing.displayName}”已存在；确认后将完整替换该账户的数据范围。`]
       : sameName.length

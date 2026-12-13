@@ -1,3 +1,4 @@
+import { resetAppLocaleForTest } from '../i18n/locale'
 import {
   describe,
   expect,
@@ -287,6 +288,19 @@ describe('backup live-reference and legacy-core regression', () => {
   it('rejects equipment absent from both live inventory and recoverable history before writes', async () => {
     const { backup, agent } = await backupWithArchivedDisc()
     agent.equippedDiscIds = ['missing-from-live-and-history']
+    const position = backup.data.roster!.agents.indexOf(agent) + 1
+    expect(position).toBeGreaterThan(0)
+    expect(preflightAccountBackup(backup).playerValidationMessage).toContain(
+      '代理人第 ' + position + ' 项',
+    )
+    try {
+      resetAppLocaleForTest('en')
+      const message = preflightAccountBackup(backup).playerValidationMessage
+      expect(message).toContain('Agents #' + position + ' refers to a missing Drive Disc')
+      expect(message).not.toContain('missing-from-live-and-history')
+    } finally {
+      resetAppLocaleForTest()
+    }
     // Ensure the failure is the reference invariant, not malformed test data.
     expect(accountBackupSchema.safeParse(backup).success).toBe(true)
     const originalInput = structuredClone(backup)

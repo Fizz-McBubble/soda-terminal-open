@@ -55,4 +55,34 @@ export const reviewedPotentialTeamActivation = [
       ],
     },
   },
+  {
+    agentId: 'agent-grace',
+    minimum: 1,
+    specialty: 'anomaly',
+    source: {
+      sourceId: 'nanoka-1181-potential-activation',
+      sourceVersion: '3.4',
+      url: 'https://static.nanoka.cc/zzz/3.4/zh/character/1181.json',
+      sha256: '53c1d256631f253a7213fe26798bf0cd9332106d2aa92d124b5dedac666b63a9',
+      locators: [
+        'current-encyclopedia-display.3.4/agent-grace/core[7]/effects[1]',
+        'potentialIds 118100..118105: 其他[异常]角色',
+      ],
+    },
+  },
+  {
+    agentId: 'agent-koleda',
+    minimum: 1,
+    specialty: 'armorer',
+    source: {
+      sourceId: 'nanoka-1101-potential-activation',
+      sourceVersion: '3.4',
+      url: 'https://static.nanoka.cc/zzz/3.4/zh/character/1101.json',
+      sha256: '6fb2fb183d9e2136f93147b0bc6543820504a288b08f6c7f5882a90f9950d373',
+      locators: [
+        'current-encyclopedia-display.3.4/agent-koleda/core[6,7]/effects[1]',
+        'potentialIds 110100..110105: 在同属性、同阵营、命破之外新增锋御',
+      ],
+    },
+  },
 ] as const

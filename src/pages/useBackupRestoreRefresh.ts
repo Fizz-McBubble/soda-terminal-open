@@ -1,27 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { translate } from '../i18n'
 import { loadAssetAccountIdentity, loadAssetData } from './assetCenterData'
 
-/** Read committed account assets before reporting completion on the backup page. */
-export function useBackupRestoreRefresh(report: (message: string) => void) {
-  const [request, setRequest] = useState<{ accountId: string } | null>(null)
+export const backupRestoreRefreshFailure = '备份已恢复。当前账户资料暂未更新，请重试读取。'
+export const backupRestoreRefreshSuccess = '备份已恢复，当前账户资料已重新读取。'
+export const backupRestoreRefreshAccountChanged =
+  '备份已恢复。当前账户已切换，请在当前账户重新分析。'
+
+type BackupRestoreReadRequest = { accountId: string }
+
+/** Confirm the committed local facts independently of any calculation run. */
+export function useBackupRestoreRefresh(report: (message: string, transient?: boolean) => void) {
+  const [request, setRequest] = useState<BackupRestoreReadRequest | null>(null)
+  const latestRequest = useRef<typeof request>(null)
+  const queueRead = useCallback((target: BackupRestoreReadRequest | null) => {
+    const next = target ? { ...target } : null
+    latestRequest.current = next
+    setRequest(next)
+  }, [])
 
   useEffect(() => {
     if (!request) return
     let active = true
+    const isCurrent = () => active && latestRequest.current === request
     void (async () => {
       try {
         const assets = await loadAssetData().catch(() => null)
-        if (!active) return
+        if (!isCurrent()) return
         const accountId = await loadAssetAccountIdentity()
-        if (!active) return
+        if (!isCurrent()) return
         if (accountId !== request.accountId)
           report(translate('account.restore.refreshAccountChanged'))
         else if (assets?.account?.id === accountId)
-          report(translate('account.restore.refreshComplete'))
+          report(translate('account.restore.refreshComplete'), true)
         else report(translate('account.restore.refreshFailed'))
       } catch {
-        if (active) report(translate('account.restore.refreshFailed'))
+        if (isCurrent()) report(translate('account.restore.refreshFailed'))
       }
     })()
     return () => {
@@ -29,5 +43,5 @@ export function useBackupRestoreRefresh(report: (message: string) => void) {
     }
   }, [request, report])
 
-  return setRequest
+  return queueRead
 }

@@ -1,4 +1,4 @@
-import { sha256 } from '../application/contentHash'
+import { localizedSkill, effectValueLabels } from '../i18n/bangbooSkillText'
 import { getAgentName as sourceAgentName, agentCatalog } from '../application/publicRosterNames'
 import type {
   BangbooConditionPresentation,
@@ -12,17 +12,9 @@ import {
   resolveFactionLabel,
   resolveSpecialtyLabel,
 } from '../i18n/entityDictionary'
-import englishSkills from '../i18n/data/bangboo-skills.en.json'
 
 const englishList = new Intl.ListFormat('en', { type: 'conjunction' })
 const englishAlternatives = new Intl.ListFormat('en', { type: 'disjunction' })
-
-type SkillSlot = 'a' | 'b' | 'c'
-type SkillTranslation = { name: string; descriptions: Readonly<Record<string, string>> }
-const skillItems: Readonly<
-  Partial<Record<string, { skills: Partial<Record<SkillSlot, SkillTranslation>> }>>
-> = englishSkills.items
-const matchedSkillText = new Map<string, { name: string; description: string }>()
 
 const abilityProgressEnglish = new Map([
   ['选择三名不同的代理人后可核对。', 'Choose three different Agents to check this condition.'],
@@ -95,33 +87,6 @@ function englishBangbooProgress(condition: BangbooConditionPresentation) {
   const requirements = englishList.format([...all, ...(alternatives ? [alternatives] : [])])
   return `Still needs ${requirements}. Base skills are available.`
 }
-
-function localizedSkill<T extends { name: string; description: string }>(
-  id: string,
-  slot: SkillSlot,
-  skill: T,
-): T {
-  const source = skillItems[id]?.skills[slot]
-  if (!source) return skill
-  const original = JSON.stringify([skill.name, skill.description])
-  const key = `${id}/${slot}/${original}`
-  const match = matchedSkillText.get(key)
-  if (match) return { ...skill, ...match }
-  const description = source.descriptions[sha256(original)]
-  if (description === undefined) return skill
-  const translated = { name: source.name, description }
-  matchedSkillText.set(key, translated)
-  return { ...skill, ...translated }
-}
-
-const effectValueLabels = new Map([
-  ['[一布之力]状态伤害提升', 'Boo-sted Power damage bonus'],
-  ['伤害提升', 'Bangboo Active Skill damage bonus'],
-  ['属性异常积蓄值提升', 'Bangboo Active Skill Anomaly Buildup bonus'],
-  ['指定代理人独立伤害加成', 'Boo-sted Power damage bonus'],
-  ['邦布主动伤害加成', 'Bangboo Active Skill damage bonus'],
-  ['邦布主动异常积蓄加成', 'Bangboo Active Skill Anomaly Buildup bonus'],
-])
 
 function englishEffectValues(text: string) {
   return (

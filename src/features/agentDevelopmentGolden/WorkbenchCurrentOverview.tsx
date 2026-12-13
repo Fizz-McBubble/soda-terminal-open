@@ -1,3 +1,4 @@
+import { ShareButton } from '../../components/share/ShareButton'
 import { useId } from 'react'
 import { ArrowLeftRight, CircleDot, Footprints, Link2, Sword, Zap } from 'lucide-react'
 import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData } from './types'
@@ -66,6 +67,10 @@ export function WorkbenchCurrentOverview({
             <h2 id="current-title">{t('dev.current.heading')}</h2>
           </div>
           <div className="current-state-actions">
+            <ShareButton
+              source={{ kind: 'agent', agent: subject }}
+              disabled={subject.currentPanel.refreshState === 'updating'}
+            />
             <span className="account-fact current-level-fact">
               <b>
                 {t('dev.current.levelMindscape', {

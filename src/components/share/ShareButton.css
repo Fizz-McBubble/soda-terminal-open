@@ -1,0 +1,155 @@
+.soda-share.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid #cfc8ec;
+  background: #f5f3ff;
+  color: #504293;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.soda-share.button:hover:not(:disabled) {
+  background: #e9e5ff;
+  border-color: #a797ea;
+}
+.soda-share.button:disabled {
+  opacity: 0.55;
+}
+.soda-share-dialog {
+  margin: auto;
+  position: fixed;
+  padding: 0;
+  border: 0;
+  max-width: min(96vw, 564px);
+  max-height: 96dvh;
+  color: #1b192b;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px #0c0a2944;
+}
+.soda-share-dialog::backdrop {
+  background: #16142f85;
+  backdrop-filter: blur(5px);
+}
+.soda-share-shell {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  justify-items: stretch;
+}
+.soda-share-shell header,
+.soda-share-shell footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.soda-share-shell small {
+  font-size: 12px;
+  color: #605c79;
+}
+.soda-share-close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #f1eff9;
+  color: #494166;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.soda-share-shell img {
+  width: min(83vw, 52dvh, 496px);
+  height: auto;
+  display: block;
+  justify-self: center;
+  border-radius: 12px;
+}
+.soda-share-shell footer {
+  justify-content: flex-end;
+}
+.soda-share-shell footer .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 17px;
+  border: 1px solid #d8d3eb;
+  border-radius: 10px;
+  color: #504293;
+  background: #f5f3ff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.soda-share-shell footer a.button {
+  color: white;
+  background: #5746ac;
+  border-color: #5746ac;
+}
+.soda-share-shell footer .button:hover,
+.soda-share-close:hover {
+  filter: brightness(0.95);
+}
+.soda-share-shell button:focus-visible,
+.soda-share-shell a:focus-visible {
+  outline: 3px solid #9785fa;
+  outline-offset: 2px;
+}
+@media (max-width: 950px) {
+  .workbench .soda-share span,
+  .comparison-heading .soda-share span {
+    display: none;
+  }
+  .workbench .soda-share.button,
+  .comparison-heading .soda-share.button {
+    padding: 5px 8px;
+  }
+}
+
+.soda-share-types {
+  display: flex;
+  justify-self: center;
+  padding: 3px;
+  background: #efedf7;
+  border-radius: 12px;
+}
+.soda-share-types button {
+  background: transparent;
+  padding: 6px 18px;
+  border: 0;
+  color: #625e77;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.soda-share-types button[aria-pressed='true'] {
+  background: #fff;
+  color: #5142ab;
+  box-shadow: 0 1px 4px #25194722;
+}
+
+.soda-squad-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1170px) {
+  .soda-squad-actions .soda-share span {
+    display: none;
+  }
+  .soda-squad-actions .soda-share.button {
+    padding: 4px 8px;
+  }
+}

@@ -310,7 +310,7 @@ const coreMessagesZhCn = {
   'home.signal.default.summary': '下方五个入口会保留当前状态，可直接进入已完成或正在处理的步骤。',
   'home.signal.calc.reading': '正在读取账户资料',
   'home.signal.calc.preparing': '正在准备分析资料',
-  'home.signal.calc.analyzing': '正在分析账户资料',
+  'home.signal.calc.analyzing': '正在整理角色和装备',
   'home.signal.calc.summary': '可先查看资产，分析完成后查看配装建议。',
   'home.signal.calc.stop': '停止分析',
   'home.signal.cancelled.label': '分析已取消',

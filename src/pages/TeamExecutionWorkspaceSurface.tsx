@@ -1,3 +1,4 @@
+import {SquadShareButton} from '../components/share/SquadShareButton'
 import type { TeamExecutionWorkspaceSurfaceProps } from './teamExecutionWorkspaceTypes'
 import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
@@ -165,6 +166,7 @@ export function TeamExecutionWorkspaceSurface({
     }
     previousLoadoutView.current = loadoutView
   }, [selectedMember?.agentId, loadoutView])
+  const shareTeam=(<SquadShareButton view={view} bangbooId={bangbooId} bangbooLabel={bangbooLabel} execution={execution} schemeSelection={schemeSelection} equipmentPending={equipmentPending}/>)
   if (!selectedMember) return null
   return (
     <section className={`team-execution is-${view.status}`} aria-labelledby={headingId}>
@@ -410,13 +412,13 @@ export function TeamExecutionWorkspaceSurface({
                     <TeamExecutionStaticWEngine member={selectedMember} />
                   )}
                 </div>
-                <TeamExecutionViewToggle
+                <div className="soda-squad-actions">{shareTeam}<TeamExecutionViewToggle
                   activeView="member"
                   activeKey={`${loadoutView}:${selectedMember.agentId}`}
                   expectedDiscCount={expectedDiscCount}
                   onSelectMemberView={() => setLoadoutView('member')}
                   onSelectTeamView={() => setLoadoutView('team')}
-                />
+                /></div>
               </header>
               {evidence && hasCompleteTeamLoadout ? (
                 <div className="team-execution__evidence">{evidence}</div>
@@ -446,7 +448,7 @@ export function TeamExecutionWorkspaceSurface({
               <MissingTeamDiscsNotice count={selectedMember.missingDiscIds.length} />
             </article>
           ) : (
-            <TeamExecutionAllMembersView
+            <TeamExecutionAllMembersView shareTeam={shareTeam}
               view={view}
               headingId={headingId}
               descriptionId={descriptionId}

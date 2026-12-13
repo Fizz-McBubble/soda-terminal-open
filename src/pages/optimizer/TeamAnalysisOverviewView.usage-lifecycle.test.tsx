@@ -215,52 +215,22 @@ it('passes the selected Bangboo and stars into the exact target calculation', as
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/A'))
 })
 
-it('reuses a source-bound equipment baseline, then recalculates with the selected Bangboo', async () => {
-  const scenarioSelection = planningScenarioSelection32('declared-stun-comparison')
-  const potentialByAgentId = { 'agent-billy': 0 }
-  const calculate = vi
-    .fn()
-    .mockResolvedValueOnce({
-      status: 'ready',
-      candidateId: 'A',
-      scenarioSelection,
-      standardReferenceRequest32: {
-        stage: 'select',
-        preparedIdentity: 'baseline-with-ariel',
-        sourceBindingFingerprint: 'binding-with-ariel',
-        potentialByAgentId,
-      },
-      effectiveEquipmentParameters: {
-        wEngines: [],
-        bangbooId: 'bangboo-ariel',
-        bangbooStars: 5,
-      },
-    })
-    .mockResolvedValueOnce({
-      status: 'ready',
-      candidateId: 'A',
-      effectiveEquipmentParameters: {
-        wEngines: [],
-        bangbooId: 'bangboo-robin',
-        bangbooStars: 2,
-      },
-    })
+it('sends the chosen Bangboo with a source-bound team before the first warehouse search', async () => {
+  const calculate = vi.fn().mockResolvedValue({
+    status: 'ready',
+    candidateId: 'A',
+    effectiveEquipmentParameters: { wEngines: [], bangbooId: 'bangboo-robin', bangbooStars: 2 },
+  })
   setup(vi.fn().mockResolvedValue(entry('A')), calculate)
   fireEvent.click(screen.getByText('Generate selected Bangboo'))
-  await waitFor(() => expect(calculate).toHaveBeenCalledTimes(2))
-  expect(calculate.mock.calls[1]).toEqual([
-    'run',
-    'A',
-    {
-      wEngines: [],
-      bangbooId: 'bangboo-robin',
-      bangbooStars: 2,
-    },
-    scenarioSelection,
-    undefined,
-    undefined,
-    { stage: 'prepare', potentialByAgentId },
-  ])
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/A'))
+  expect(calculate).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      runId: 'run',
+      candidateId: 'A',
+      playerBangbooSelection: { teamKey: 'A', bangbooId: 'bangboo-robin', bangbooStars: 2 },
+    }),
+  )
   expect(
     currentTeamAnalysisSession?.result.targetTeamFits.A.effectiveEquipmentParameters?.bangbooId,
   ).toBe('bangboo-robin')

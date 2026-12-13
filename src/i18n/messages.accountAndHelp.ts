@@ -64,6 +64,10 @@ export const accountAndHelpMessagesZhCn = {
   'account.restore.confirmReplace': '恢复这份备份',
   'account.restore.sameNameNotice':
     '同名账户身份不同，将作为独立账户恢复，现有同名账户不会被合并或覆盖。',
+  'account.restore.newSummary':
+    '将从 {exportedAt} 的备份创建本机账户“{accountName}”。已有账户不受影响。',
+  'account.restore.existingSummary':
+    '将用“{accountName}”在 {exportedAt} 的备份完整替换下方账户。替换前会自动保存恢复副本，可在“账户与备份”下载。其他账户不受影响。',
   'account.restore.replaceSummary':
     '将恢复“{accountName}”在 {exportedAt} 导出的资料。若备份对应的账户已存在，其资料将被完整替换；其他账户不受影响。替换前会自动保存完整恢复副本，可在账户与备份下载。',
   'account.restore.archivedNotice': '此账户保持归档，不会设为当前账户。',

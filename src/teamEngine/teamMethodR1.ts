@@ -48,6 +48,19 @@ export type TeamContext = {
   agentStateById: Record<string, { mindscape?: number; potentialImage?: number | null }>
 }
 
+// Parent elements used by activation only. The public catalog stores labels separately.
+const SPECIAL_ATTRIBUTE_PARENT_ELEMENTS: Readonly<Record<string, 'ice' | 'fire'>> =
+  Object.freeze({
+    frost: 'ice',
+    blazeforge: 'fire',
+  })
+
+// Additional abilities count Frost as Ice and Blazeforge as Fire. Distinct
+// anomalies and other comparisons retain their original attributes.
+function matchesAttribute(actual: AgentRule['attribute'], expected: string) {
+  return actual === expected || SPECIAL_ATTRIBUTE_PARENT_ELEMENTS[actual] === expected
+}
+
 export function evaluateTeamPredicate(predicate: TeamPredicate, context: TeamContext): boolean {
   switch (predicate.kind) {
     case 'agent_present':
@@ -66,8 +79,8 @@ export function evaluateTeamPredicate(predicate: TeamPredicate, context: TeamCon
     }
     case 'attribute_count':
       return (
-        context.agents.filter((agent) => agent.attribute === predicate.attribute).length >=
-        predicate.minimum
+        context.agents.filter(({ attribute }) => matchesAttribute(attribute, predicate.attribute))
+          .length >= predicate.minimum
       )
     case 'distinct_attribute_count':
       return new Set(context.agents.map((agent) => agent.attribute)).size >= predicate.minimum
@@ -89,7 +102,9 @@ export function evaluateTeamPredicate(predicate: TeamPredicate, context: TeamCon
               predicate.terms.some((term) =>
                 term.kind === 'faction'
                   ? canonicalFactionId(agent.faction) === canonicalFactionId(term.value)
-                  : agent[term.kind] === term.value,
+                  : term.kind === 'attribute'
+                    ? matchesAttribute(agent.attribute, term.value)
+                    : agent[term.kind] === term.value,
               ),
           )
           .map((agent) => agent.agentId),

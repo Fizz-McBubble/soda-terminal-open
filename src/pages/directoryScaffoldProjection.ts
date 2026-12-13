@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate'
 import type { AccountRoster } from '../assault/types'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
 import type { AgentSummary } from '../features/agentDevelopmentGolden/types'
@@ -8,6 +9,7 @@ export function projectDirectoryScaffold(
   agents: AccountRoster['agents'] | undefined,
   priorityOrder: ReadonlyMap<string, number>,
   catalogOrder: ReadonlyMap<string, number>,
+  t = translate,
 ): AgentSummary[] {
   if (!agents) return []
   const eligibleOwnedAgentIds = new Set(
@@ -38,7 +40,10 @@ export function projectDirectoryScaffold(
           reliableTarget: false,
           nextTrainingSteps: [],
           cinema: null,
-          equipmentProgress: { engine: '正在核对', discs: '正在核对' },
+          equipmentProgress: {
+            engine: t('dev.skillProgress.pending'),
+            discs: t('dev.skillProgress.pending'),
+          },
           skillStatus: 'pending',
         },
       ]

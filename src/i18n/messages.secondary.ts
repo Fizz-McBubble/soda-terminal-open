@@ -51,6 +51,8 @@ export const secondaryMessagesZhCn = {
   'compare.settings': '方案设置',
   'compare.vsBaseline': '相比{baseline}',
   'compare.swaps': '换盘',
+  'compare.swapSingle': '1 张',
+  'compare.swapReplaceSingle': '1 张替换',
   'compare.swapsCount': '{count} 张',
   'compare.swapsReplaceCount': '{count} 张替换',
   'compare.candidatesLabel': '替换候选',

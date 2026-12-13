@@ -328,7 +328,7 @@ export function AssetCenterPage() {
       if (ids.some((id) => !byId.has(id) || discRevision(byId.get(id)!) !== baseRevisions[id]))
         throw new Error('批量选择中有驱动盘已更新或消失，请刷新后重新确认。')
       const result = await deleteAccountDriveDiscs(account.id, ids, database, baseRevisions)
-      setMessage(assetPageCopy.discsDeleted(result.deletedCount))
+      setMessage(assetPageCopy.discsDeleted(result.deletedCount), true)
       setRevision((value) => value + 1)
       return true
     } catch (error) {
@@ -366,7 +366,7 @@ export function AssetCenterPage() {
       if (account && (preview.archived || account.id === restoredAccountId))
         queueRestoreRefresh({ accountId: account.id })
       else if (account) setMessage(translate('account.restore.refreshAccountChanged'))
-      else setMessage(translate('account.restore.refreshComplete'))
+      else setMessage(translate('account.restore.refreshComplete'), true)
     } catch {
       setMessage(translate('account.restore.refreshFailed'))
     }
@@ -378,7 +378,7 @@ export function AssetCenterPage() {
     clearIncomingBackup()
     queueRestoreRefresh(null)
     await setActiveAccount(accountId)
-    setMessage(assetPageCopy.switched())
+    setMessage(assetPageCopy.switched(), true)
     setRevision((value) => value + 1)
   }
 
@@ -389,6 +389,7 @@ export function AssetCenterPage() {
       const result = await deleteAccount(accountId)
       setMessage(
         assetPageCopy.accountDeleted(account.displayName, Boolean(result.nextActiveAccountId)),
+        true,
       )
       setRevision((value) => value + 1)
       return true

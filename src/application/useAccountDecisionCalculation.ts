@@ -14,6 +14,7 @@ type PendingCalculation = {
   runId: string
   generation: number
   initial: boolean
+  result?: Promise<AccountDecisionRun | null>
   fingerprint: string | null
   startedAt: number
 }
@@ -90,7 +91,7 @@ export function useAccountDecisionCalculation({
       pending.current = task
       cancelledRef.current = false
       // Defer subscription updates, while reserving the request synchronously to prevent duplicates.
-      return Promise.resolve().then(async () => {
+      task.result = Promise.resolve().then(async () => {
         if (!isCurrent(task)) return null
         setCancelled(false)
         setError(null)
@@ -139,6 +140,7 @@ export function useAccountDecisionCalculation({
           }
         }
       })
+      return task.result
     },
     [accountId, client, discardPending, isCurrent, runtimeSelectionReader, reviewRuntime],
   )
@@ -181,7 +183,24 @@ export function useAccountDecisionCalculation({
     void begin(liveInput)
   }, [autoCalculate, begin, client, discardPending, error, liveInput, runtimeObservation])
 
-  const refresh = useCallback(() => begin(), [begin])
+  const refresh = useCallback(
+    (options?: { reuseInitial?: boolean }) => {
+      // Joining still goes through the final live-input and generation checks in begin().
+      const task = pending.current
+      if (
+        options?.reuseInitial &&
+        task?.initial &&
+        task.result &&
+        isCurrent(task) &&
+        liveInput?.warehouse.accountId === accountId &&
+        liveInput &&
+        task.fingerprint === client.fingerprintAccountDecisionInput(liveInput)
+      )
+        return task.result
+      return begin()
+    },
+    [accountId, begin, client, isCurrent, liveInput],
+  )
   const cancelCalculation = useCallback(() => {
     if (!pending.current) return
     discardPending()

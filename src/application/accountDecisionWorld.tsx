@@ -254,11 +254,14 @@ function AccountScopedDecisionWorldProvider({
     autoCalculate,
     reviewRuntime,
   })
-  const refresh = useCallback(async () => {
-    const result = await refreshAccountDecision()
-    if (result) rememberRequestedInput(result.input)
-    return result
-  }, [refreshAccountDecision, rememberRequestedInput])
+  const refresh = useCallback(
+    async (options?: { reuseInitial?: boolean }) => {
+      const result = await refreshAccountDecision(options)
+      if (result) rememberRequestedInput(result.input)
+      return result
+    },
+    [refreshAccountDecision, rememberRequestedInput],
+  )
   const liveFingerprint = useLiveDecisionFingerprint(queryClient, run, liveInput)
   const retained = useAccountDecisionRunLiveness(queryClient, run?.runId)
 

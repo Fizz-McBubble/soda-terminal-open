@@ -3,7 +3,7 @@ import type { WarehouseMessageKey } from './messages.warehouse'
 export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'accountRequired.title': 'Create or Select an Account First',
   'accountRequired.description':
-    'Create or select a local account from Scan & Import, then scan or import your Drive Discs.',
+    'Choose your backup JSON file to restore your account, or create an account in Scan & Import to get started.',
   'accountRequired.action': 'Go to Scan & Import',
 
   'warehouse.title': 'Drive Disc Analysis',

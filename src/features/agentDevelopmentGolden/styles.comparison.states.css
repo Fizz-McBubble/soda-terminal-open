@@ -453,3 +453,43 @@
     grid-row: 4;
   }
 }
+
+/* No comparable ranking: show the option name used by the details pane. */
+.f5v-shell .top10 .comparison-candidate[data-ranking-basis='unranked'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.f5v-shell
+  .top10
+  .comparison-candidate[data-ranking-basis='unranked']
+  > .comparison-candidate__rank {
+  display: none;
+}
+
+.f5v-shell .top10 .comparison-candidate[data-ranking-basis='unranked'] > :is(span, .disc-conflict) {
+  grid-column: 1 / -1;
+}
+
+.f5v-shell
+  .top10
+  .comparison-candidate[data-ranking-basis='unranked']
+  > .comparison-candidate__identity {
+  grid-template-columns: fit-content(43%) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+}
+
+.f5v-shell
+  .top10
+  .comparison-candidate[data-ranking-basis='unranked']
+  .comparison-candidate__identity
+  > strong {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  color: var(--soda-text);
+  font-size: var(--soda-font-caption);
+  line-height: 1.5;
+  white-space: nowrap;
+}

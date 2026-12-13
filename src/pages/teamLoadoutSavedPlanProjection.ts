@@ -336,6 +336,17 @@ export function savedPlanItem(
         : null,
     bangbooId: plan.teamPortfolioSnapshot ? null : plan.selection.bangbooId,
     bangbooLabel: savedPlanBangbooLabel(plan),
+    savedSummary: {
+      discCount: historicalDiscRefs.length,
+      portfolio: plan.teamPortfolioSnapshot
+        ? {
+            teamCount: plan.teamPortfolioSnapshot.requestedTeamCount,
+            bangbooIds: plan.teamPortfolioSnapshot.executions.map(
+              (execution) => execution.bangbooId ?? null,
+            ),
+          }
+        : undefined,
+    },
     ...(savedBangbooStars ? { bangbooStars: savedBangbooStars } : {}),
     bangbooSuggestions: teamOverviewBangbooSuggestions(
       savedMemberIds,

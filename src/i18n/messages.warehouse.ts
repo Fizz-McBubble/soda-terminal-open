@@ -1,6 +1,7 @@
 export const warehouseMessagesZhCn = {
   'accountRequired.title': '先创建或选择账户',
-  'accountRequired.description': '从扫描页创建或选择账户，再完成扫描、检查和确认导入。',
+  'accountRequired.description':
+    '已有备份可直接选择 JSON 文件恢复。首次使用可在扫描页创建账户并导入资料。',
   'accountRequired.action': '前往扫描与导入',
 
   'warehouse.title': '驱动盘分析',

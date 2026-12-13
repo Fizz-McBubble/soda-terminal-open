@@ -48,7 +48,8 @@ export function AppShell({
   const routeMeta = getRouteMeta(location.pathname, locale)
   useEffect(() => {
     syncDocumentLocale(locale)
-  }, [locale])
+    document.title = routeMeta.title + ' · Soda Terminal'
+  }, [locale, routeMeta.title])
   const [accountReadRevision, setAccountReadRevision] = useState(0)
   const accountRead = useLiveQuery(
     async () =>

@@ -1,7 +1,13 @@
+import { englishWEngineEffect } from '../../../i18n/wengineEffectText'
 import { useState } from 'react'
 import { getCurrentWEngineStaticData } from '../../../gameDataPacks/currentWEngineStaticCatalog'
 import { getReviewedWEngineDisplay } from '../../../gameDataPacks/reviewedWEngineDisplay32'
-import { resolveDisplayStatLabel, useI18n } from '../../../i18n'
+import {
+  resolveDisplayStatLabel,
+  resolveSpecialtyLabel,
+  resolveWEngineName,
+  useI18n,
+} from '../../../i18n'
 import { EffectDescription } from '../../EffectDescription'
 import { SelectMenu } from './SelectMenu'
 import { CatalogStats } from './CatalogReferenceShared'
@@ -31,6 +37,11 @@ export function WEngineReferencePanel({ stableId }: { stableId: string }) {
   const secondary = Number((stats.level60SecondaryValue * (percent ? 100 : 1)).toFixed(2))
   const effect = display?.refinements.find((entry) => String(entry.refinement) === refinement)
   const secondaryZh = statNames[stats.secondaryStatKey]
+  const phase = item.passiveParameterTable.find((row) => row.refinement === Number(refinement))
+  const description = isEn
+    ? ((phase && englishWEngineEffect(stableId, phase.params)) ??
+      'See the in-game W-Engine for this phase.')
+    : effect?.description
   return (
     <>
       <CatalogStats
@@ -72,11 +83,19 @@ export function WEngineReferencePanel({ stableId }: { stableId: string }) {
             />
           </div>
           <p className="wengine-reference__requirement">
-            <EffectDescription text={display.specialtyRequirement} />
+            <EffectDescription
+              text={
+                isEn
+                  ? 'Specialty · ' + resolveSpecialtyLabel(item.specialty, locale)
+                  : display.specialtyRequirement
+              }
+            />
           </p>
-          <strong className="wengine-reference__name">{effect.name}</strong>
+          <strong className="wengine-reference__name">
+            {isEn ? resolveWEngineName(stableId, 'Passive Effect', locale) : effect.name}
+          </strong>
           <p className="wengine-reference__effect">
-            <EffectDescription text={effect.description} />
+            <EffectDescription text={description ?? ''} />
           </p>
         </section>
       ) : null}

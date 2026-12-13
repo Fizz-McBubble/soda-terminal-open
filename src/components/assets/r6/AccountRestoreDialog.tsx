@@ -77,7 +77,16 @@ export function AccountRestoreDialog({
           >
             {t('common.cancel')}
           </button>
-          <button type="button" className="danger" disabled={restoring} onClick={onConfirmRestore}>
+          <button
+            type="button"
+            className={
+              preview?.identity === 'new_account' || preview?.identity === 'same_name_different_id'
+                ? 'primary'
+                : 'danger'
+            }
+            disabled={restoring}
+            onClick={onConfirmRestore}
+          >
             {restoring
               ? t('account.restore.restoring')
               : preview?.identity === 'same_name_different_id'

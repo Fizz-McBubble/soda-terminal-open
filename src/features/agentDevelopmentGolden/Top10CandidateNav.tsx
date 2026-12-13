@@ -5,7 +5,12 @@ import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { useEntityLocalization, useI18n } from '../../i18n'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data } from './types'
 import type { CandidateNavigationGroup } from './top10CandidateOrder'
-import { benchmarkLabel, effectiveHitLabel } from './top10Labels'
+import {
+  benchmarkLabel,
+  displayOptionLabel,
+  isGeneratedReference,
+  effectiveHitLabel,
+} from './top10Labels'
 import { comparisonImpactTone } from './comparisonImpactTone'
 
 type CandidateRow = GoldenTop10Data['candidates'][number]
@@ -36,13 +41,16 @@ export function SetSummary({ text }: { text: string }) {
     <span className="comparison-set-summary">
       {text.split(/\s+\+\s+/u).map((item, index) => {
         const parts = /^(.*?)(\s*(\d+)件)$/u.exec(item)
-        const setName = (parts?.[1] ?? item).trim()
+        const fullName = (parts?.[1] ?? item).trim()
+        const prefix = /^\d+(?:\+\d+)+[：:]\s*/u.exec(fullName)?.[0] ?? ''
+        const setName = fullName.slice(prefix.length)
         const pieceCount = parts?.[3]
         const resolvedSet = resolveDriveDiscSetByName(setName)
         const countLabel = parts ? (locale === 'en' ? ` ${parts[3]}-Pc` : parts[2]) : null
         const displayName = resolvedSet ? driveDiscSetName(resolvedSet.entityId, setName) : setName
         return (
           <Fragment key={`${index}:${item}`}>
+            {locale === 'zh-CN' && prefix}
             {index > 0 ? <span className="comparison-set-delimiter"> + </span> : null}
             <span className="comparison-set-item" data-piece-count={pieceCount}>
               {resolvedSet ? (
@@ -97,9 +105,16 @@ export function Top10CandidateNav({
   const { locale, t } = useI18n()
   const groupHeading = useGroupHeading()
   const rankedGroups = candidateGroups.filter(({ ranking }) => ranking !== null).length
-  const renderCandidate = (row: CandidateRow, group: CandidateNavigationGroup, index: number) => {
+  const renderCandidate = (
+    row: CandidateRow,
+    group: CandidateNavigationGroup,
+    index: number,
+    sharedNote: string | null,
+  ) => {
     if (conflictFreeOnly && row.conflict) return null
     const isSelected = selectedRow?.rank === row.rank
+    const displayLabel = displayOptionLabel(row.label, locale)
+    const reference = baselineAvailable && isGeneratedReference(data, row)
     const benchmark = data.valueBenchmarks?.[row.rank - 1]
     const impactTone = comparisonImpactTone(benchmark, Boolean(data.snapshot?.stale))
     const groupRank = group.ranking ? index + 1 : null
@@ -114,7 +129,7 @@ export function Top10CandidateNav({
         key={row.rank}
         data-candidate-id={row.rank}
         data-ranking-basis={group.ranking?.basis.kind ?? 'unranked'}
-        title={rankLabel ? `${row.label} · ${rankLabel}` : row.label}
+        title={rankLabel ? `${displayLabel} · ${rankLabel}` : displayLabel}
         className={`comparison-candidate${isSelected ? ' is-selected' : ''}`}
         type="button"
         aria-pressed={isSelected}
@@ -127,19 +142,29 @@ export function Top10CandidateNav({
           {groupRank ?? '—'}
         </span>
         <span className="comparison-candidate__identity">
-          <strong>{row.label}</strong>
+          <strong>{displayLabel}</strong>
           <small>
             <SetSummary text={row.sets} />
           </small>
           {rankLabel ? <small className="sr-only">{rankLabel}</small> : null}
         </span>
-        {baselineAvailable ? (
+        {reference && !data.snapshot?.stale ? (
           <span className="comparison-candidate__impact">
-            <b data-impact-tone={impactTone}>
-              {benchmarkLabel(benchmark, Boolean(data.snapshot?.stale), locale)}
-            </b>
+            <b>{locale === 'en' ? 'Baseline' : '比较基准'}</b>
+          </span>
+        ) : baselineAvailable ? (
+          <span className="comparison-candidate__impact">
+            {!sharedNote ? (
+              <b data-impact-tone={impactTone}>
+                {benchmarkLabel(benchmark, Boolean(data.snapshot?.stale), locale)}
+              </b>
+            ) : null}
             <small>
-              {row.swaps === null ? '—' : t('compare.swapsReplaceCount', { count: row.swaps })}
+              {row.swaps === null
+                ? '—'
+                : row.swaps === 1
+                  ? t('compare.swapReplaceSingle')
+                  : t('compare.swapsReplaceCount', { count: row.swaps })}
             </small>
           </span>
         ) : null}
@@ -259,7 +284,17 @@ export function Top10CandidateNav({
         </p>
       ) : null}
       {candidateGroups.map((group, index) => {
-        if (conflictFreeOnly && group.rows.every((row) => row.conflict)) return null
+        const visible = group.rows.filter((row) => !conflictFreeOnly || !row.conflict)
+        if (!visible.length) return null
+        const stale = Boolean(data.snapshot?.stale)
+        const compared = stale ? visible : visible.filter((row) => !isGeneratedReference(data, row))
+        const sharedNote =
+          baselineAvailable &&
+          compared.length > 1 &&
+          (stale ||
+            compared.every((row) => data.valueBenchmarks?.[row.rank - 1]?.status !== 'supported'))
+            ? benchmarkLabel(undefined, stale, locale)
+            : null
         const heading = group.ranking
           ? `${rankedGroups > 1 ? t('compare.nav.groupPrefix', { index: index + 1 }) : ''}${groupHeading(group.ranking.basis)}`
           : t('compare.nav.unrankedHeading')
@@ -269,8 +304,11 @@ export function Top10CandidateNav({
             aria-label={heading}
             className="comparison-candidate-group"
           >
-            <p className="comparison-ranking-note">{heading}</p>
-            {group.rows.map((row, rowIndex) => renderCandidate(row, group, rowIndex))}
+            <p className="comparison-ranking-note">
+              {heading}
+              {sharedNote && (group.ranking || stale) ? ' · ' + sharedNote : ''}
+            </p>
+            {group.rows.map((row, rowIndex) => renderCandidate(row, group, rowIndex, sharedNote))}
           </section>
         )
       })}

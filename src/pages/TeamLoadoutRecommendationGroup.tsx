@@ -152,10 +152,12 @@ export const TeamGroup = memo(function TeamGroup({
       recommendedTeamCount !== undefined &&
       recommendedFamilyCount !== undefined ? (
         <p className="f5v-box-team-recommendation-count" aria-live="polite">
-          {locale === 'en' ? `${recommendedTeamCount} teams` : `${recommendedTeamCount} 支队伍`}
+          {locale === 'en'
+            ? `${recommendedTeamCount} ${recommendedTeamCount === 1 ? 'team' : 'teams'}`
+            : `${recommendedTeamCount} 支队伍`}
           {recommendedFamilyCount !== recommendedTeamCount
             ? locale === 'en'
-              ? ` · ${recommendedFamilyCount} lineups`
+              ? ` · ${recommendedFamilyCount} ${recommendedFamilyCount === 1 ? 'lineup' : 'lineups'}`
               : ` · ${recommendedFamilyCount} 组搭配`
             : ''}
           {recommendedPageCount > 1

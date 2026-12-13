@@ -712,6 +712,7 @@ export type AccountBackupPreflight = {
   conflicts: string[]
   risks: string[]
   identity?: AccountBackupIdentity
+  existingAccountName?: string
 }
 
 export type AccountBackupIdentity = 'same_id' | 'same_name_different_id' | 'new_account'

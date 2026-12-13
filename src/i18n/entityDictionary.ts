@@ -72,6 +72,9 @@ const enStats: Readonly<Record<StatKey, StatLabelPair>> = entityNamesEn.stats
 // These panel stats are never equippable substats. Keep energy gain distinct
 // from passive regeneration and from the resource cap.
 const panelStatsEn = new Map([
+  ['基础生命值', 'Base HP'],
+  ['基础攻击力', 'Base ATK'],
+  ['基础防御力', 'Base DEF'],
   ['能量获得效率', 'Energy Generation Rate'],
   ['能量上限', 'Max Energy'],
   ['贯穿力', 'Sheer Force'],

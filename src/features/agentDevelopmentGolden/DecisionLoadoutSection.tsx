@@ -332,7 +332,7 @@ function DecisionLoadoutSectionContent({
           ) : null}
           {!isSavedView && (onSavePlan || !canCompare || savingPlan) ? (
             <button
-              className="primary save-plan-action"
+              className="button primary save-plan-action"
               type="button"
               disabled={
                 !canCompare || !onSavePlan || savingPlan || warehouseActionState === 'running'

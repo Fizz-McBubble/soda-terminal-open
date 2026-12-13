@@ -1,3 +1,4 @@
+import { ShareButton } from '../../components/share/ShareButton'
 import { useMemo, useRef, useState } from 'react'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
@@ -12,7 +13,13 @@ import { SetSummary, Top10CandidateNav } from './Top10CandidateNav'
 import { Top10BaselineOnlyView, Top10EmptyView } from './Top10FallbackViews'
 import { orderTop10Candidates } from './top10CandidateOrder'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data, JourneyScenario } from './types'
-import { benchmarkConditionNote, benchmarkOverallReason, benchmarkScopeNote } from './top10Labels'
+import {
+  displayOptionLabel,
+  isGeneratedReference,
+  benchmarkConditionNote,
+  benchmarkOverallReason,
+  benchmarkScopeNote,
+} from './top10Labels'
 
 function Top10Content({
   back,
@@ -128,6 +135,7 @@ function Top10Content({
           ? data.baselineKind !== 'none'
           : baselineHasCompleteDiscs
   const baselineAvailable = baselineDeclared && baselineHasCompleteDiscs
+  const showDifference = baselineAvailable && !isGeneratedReference(data, selectedRow)
   const actualBaseline =
     baselineAvailable && (data.baselineKind ? data.baselineKind === 'actual' : baselineDeclared)
   const baselineLabel =
@@ -222,6 +230,7 @@ function Top10Content({
           </div>
         </div>
         <div className="comparison-heading__actions">
+          {selectedRow && selectedDiscs?.length===6 ? <ShareButton source={{kind:"build", name:data.agentName, discs:selectedDiscs, rank:selectedRow.rank, contribution:data.statPresentation==="disc_contribution"}} disabled={Boolean(data.snapshot?.stale)||reanalyzing}/> : null}
           {comparisonScenarioControl}
           {onReanalyzeWarehouse ? (
             <button
@@ -262,7 +271,9 @@ function Top10Content({
             <div className="comparison-summary-intro">
               <h2 id="comparison-discs-title">
                 {t('compare.sixDiscsHeading', {
-                  label: selectedRow?.label ?? t('compare.defaultPlanLabel'),
+                  label: selectedRow
+                    ? displayOptionLabel(selectedRow.label, locale)
+                    : t('compare.defaultPlanLabel'),
                 })}
               </h2>
               <span className="comparison-summary-intro__sets">
@@ -327,7 +338,7 @@ function Top10Content({
               ) : null}
             </div>
             <Top10ComparisonMetrics
-              baselineDisplay={baselineAvailable ? baselineDisplay : null}
+              baselineDisplay={showDifference ? baselineDisplay : null}
               selectedRow={selectedRow}
               benchmark={selectedBenchmark}
               stale={Boolean(data.snapshot?.stale)}
@@ -342,7 +353,7 @@ function Top10Content({
             ) : null}
             <strong className="comparison-disc-count">{selectedDiscs?.length ?? 0} / 6</strong>
             <button
-              className="primary"
+              className="button primary"
               type="button"
               disabled={
                 saving ||
@@ -390,7 +401,7 @@ function Top10Content({
                 <ComparisonDiscResult
                   key={disc.id}
                   disc={disc}
-                  baseline={baselineAvailable ? baselineBySlot.get(disc.slot) : undefined}
+                  baseline={showDifference ? baselineBySlot.get(disc.slot) : undefined}
                   baselineLabel={baselineDisplay}
                 />
               ))}
@@ -400,7 +411,7 @@ function Top10Content({
           <Top10StatTable
             data={data}
             selectedRow={selectedRow}
-            baselineAvailable={baselineAvailable}
+            baselineAvailable={showDifference}
             baselineLabel={baselineDisplay}
           />
         </section>

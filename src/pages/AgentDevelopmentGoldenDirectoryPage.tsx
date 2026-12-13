@@ -271,7 +271,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             confidence: decision?.authority?.confidence,
             nextTrainingSteps: training.nextTrainingSteps,
             cinema,
-            equipmentProgress: projectDevelopmentDirectoryEquipmentProgress(record, discIndex),
+            equipmentProgress: projectDevelopmentDirectoryEquipmentProgress(record, discIndex, t),
             skillStatus,
             trainingContext: {
               hasPrioritySkillGap:
@@ -312,10 +312,11 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     savedTeamAgentIds,
     sourceDecisions,
     staleDirectory,
+    t,
   ])
   const scaffoldDirectoryAgents = useMemo(
-    () => projectDirectoryScaffold(scaffoldRosterAgents, priorityOrder, catalogOrder),
-    [catalogOrder, priorityOrder, scaffoldRosterAgents],
+    () => projectDirectoryScaffold(scaffoldRosterAgents, priorityOrder, catalogOrder, t),
+    [catalogOrder, priorityOrder, scaffoldRosterAgents, t],
   )
   const usingScaffold =
     data === undefined &&

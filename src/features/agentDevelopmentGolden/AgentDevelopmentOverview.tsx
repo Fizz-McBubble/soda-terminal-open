@@ -452,7 +452,7 @@ export function AgentDevelopmentOverview({
               </section>
               <AgentCinemaReference agent={selectedAgent} />
               <button
-                className="primary"
+                className="button primary"
                 data-player-route={`/development/${selectedAgent.agentId}`}
                 type="button"
                 onClick={() =>

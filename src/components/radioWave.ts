@@ -4,6 +4,12 @@ export function connectRadio(audio: HTMLAudioElement) {
   let context: AudioContext | undefined
   try {
     context = new AudioContext()
+    // Native media may play when Web Audio is still blocked. Keep native output in that case.
+    if (context.state === 'suspended' && !navigator.userActivation?.hasBeenActive) {
+      void context.close()
+      return null
+    }
+    if (context.state === 'suspended') void context.resume().catch(() => {})
     const analyser = context.createAnalyser()
     analyser.fftSize = 2048
     analyser.minDecibels = -88

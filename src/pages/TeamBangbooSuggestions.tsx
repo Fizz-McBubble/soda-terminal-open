@@ -26,6 +26,7 @@ export function TeamBangbooSuggestions({
   selectedBangbooStars,
   selectedBangbooStarLabel = '当前',
   selectedOption,
+  conditionsById,
   onSelect,
   accountStarsById,
 }: {
@@ -37,6 +38,7 @@ export function TeamBangbooSuggestions({
   selectedBangbooStarLabel?: '当前' | '方案'
   selectedOption?: BangbooOption | null
   onSelect?: (bangbooId: string) => void
+  conditionsById?: ReadonlyMap<string, ReturnType<typeof describeBangbooConditions>>
   accountStarsById?: Readonly<Record<string, 1 | 2 | 3 | 4 | 5>>
 }) {
   const { locale, t } = useI18n()
@@ -90,7 +92,8 @@ export function TeamBangbooSuggestions({
           const baseSkillLevel = bangbooBaseSkillLevelForStars(explanationStars)
           const rawDetails =
             memberIds && baseSkillLevel !== null
-              ? describeBangbooConditions({ memberIds, bangbooId, stars: explanationStars })
+              ? (conditionsById?.get(bangbooId) ??
+                describeBangbooConditions({ memberIds, bangbooId, stars: explanationStars }))
               : null
           const details = rawDetails && localizedBangbooDetails(rawDetails, locale)
           const effectiveActivationStatus = rawDetails?.activationStatus ?? option.activationStatus

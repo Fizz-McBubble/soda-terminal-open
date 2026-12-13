@@ -1,3 +1,4 @@
+import { englishBangbooGroup } from '../../../i18n/bangbooSkillText'
 import { useState } from 'react'
 import {
   getBangbooCatalogBaseStats,
@@ -18,7 +19,8 @@ export function BangbooReferencePanel({
   const isEn = locale === 'en'
   const [star, setStar] = useState(String(initialStar))
   const [slot, setSlot] = useState('a')
-  const groups = getBangbooCatalogSkills(stableId, Number(star))
+  const skills = getBangbooCatalogSkills(stableId, Number(star), isEn)
+  const groups = isEn ? skills.map((group) => englishBangbooGroup(group, stableId)) : skills
   const stats = getBangbooCatalogBaseStats(stableId).map((stat) => ({
     ...stat,
     label: isEn ? resolveDisplayStatLabel(stat.label, { locale }) : stat.label,

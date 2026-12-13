@@ -120,3 +120,42 @@ it('invalidates a pending restore commit after its workspace unmounts', async ()
   expect(() => guard()).toThrow('本次恢复已失效')
   await act(async () => finish())
 })
+
+it.each(['new_account', 'same_id'] as const)(
+  'uses the confirmed restore target for %s',
+  async (identity) => {
+    const props = assetGoldenProps([])
+    const file = new File(['{}'], 'backup.json')
+    const preview = {
+      identity,
+      fileName: file.name,
+      accountName: '合成账户',
+      exportedAt: '2026-12-13',
+      scope: '单账户',
+      payload: {},
+      replacementNotice: identity === 'same_id' ? '已改名的本机账户' : undefined,
+    }
+    render(
+      <AccountWorkspace
+        props={{ ...props, onInspectBackup: vi.fn().mockResolvedValue(preview) }}
+      />,
+    )
+    await act(async () =>
+      fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+        dataTransfer: { files: [file], types: ['Files'] },
+      }),
+    )
+    const dialog = screen.getByRole('dialog')
+    const confirm = screen.getByRole('button', { name: '恢复这份备份' })
+    if (identity === 'new_account') {
+      expect(dialog).toHaveTextContent('创建本机账户')
+      expect(dialog).not.toHaveTextContent('完整替换')
+      expect(confirm).toHaveClass('primary')
+    } else {
+      expect(dialog).toHaveTextContent('完整替换')
+      expect(dialog).toHaveTextContent('已改名的本机账户')
+      expect(confirm).toHaveClass('danger')
+    }
+    expect(props.onRestore).not.toHaveBeenCalled()
+  },
+)

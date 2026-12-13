@@ -50,6 +50,10 @@ export type TeamLoadoutOverviewItem = {
     | null
   bangbooId: string | null
   bangbooLabel: string
+  savedSummary?: {
+    discCount: number
+    portfolio?: { teamCount: number; bangbooIds: (string | null)[] }
+  }
   /** Exact selected/saved star. Absence means the overview has no real star fact. */
   bangbooStars?: 1 | 2 | 3 | 4 | 5
   bangbooReason?: string | null

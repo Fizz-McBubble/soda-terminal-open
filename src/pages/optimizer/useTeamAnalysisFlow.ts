@@ -330,7 +330,12 @@ export function useTeamAnalysisFlow({
       setAnalysis({ kind: 'running', stage: currentStage })
       await waitForAnalysisStage()
       if (!isCurrentRequest()) return
-      const sharedRun = await latestDecisionWorld.current.refresh()
+      // The home query may already have completed while the roster was being read.
+      const world = latestDecisionWorld.current
+      const sharedRun = shouldForceRefresh
+        ? await world.refresh()
+        : (reusableCurrentRun(world, latestAccountSummary.current) ??
+          (await world.refresh({ reuseInitial: true })))
       traceTeamRematch('analysis.refresh.received', {
         hasRun: Boolean(sharedRun),
         current: isCurrentRequest(),
@@ -347,23 +352,15 @@ export function useTeamAnalysisFlow({
       setAnalysis({ kind: 'running', stage: currentStage })
       await waitForAnalysisStage()
       if (!isCurrentRequest()) return
-      const currentOverview = currentTeamOverviewFromQuery(sharedRun)
-      const defaultOverview =
-        currentOverview ??
-        (await queryTeamOverview(identityForRun(sharedRun), {
-          agentId: null,
-          planId: null,
-          discId: null,
-        }))
-      if (!isCurrentRequest()) return
       const overviewModel =
-        contextAgentId || contextPlanId || contextDiscId
-          ? await queryTeamOverview(identityForRun(sharedRun), {
-              agentId: contextAgentId,
-              planId: contextPlanId,
-              discId: contextDiscId,
-            })
-          : defaultOverview
+        (!(contextAgentId || contextPlanId || contextDiscId)
+          ? currentTeamOverviewFromQuery(sharedRun)
+          : null) ??
+        (await queryTeamOverview(identityForRun(sharedRun), {
+          agentId: contextAgentId,
+          planId: contextPlanId,
+          discId: contextDiscId,
+        }))
       if (!isCurrentRequest()) return
 
       currentStage = 5
