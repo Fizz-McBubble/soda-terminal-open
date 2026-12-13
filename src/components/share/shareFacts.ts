@@ -45,7 +45,7 @@ export function teamFacts(root: Element, item: TeamLoadoutOverviewItem, locale: 
     }
   })
   if (members.length !== 3 || !members.every((m) => m.name)) throw new Error('Unresolved lineup')
-  const boo = root.querySelector('.f5v-box-team-bangboo-list .is-selected')
+  const boo = root.querySelector<HTMLElement>('.f5v-box-team-bangboo-list .is-selected')
   const steps = all(root, '.f5v-box-team-rotation-summary p').flatMap((row) => {
     const label = text(row, 'strong')
     const body = clean(row.textContent).slice(label.length).trim()
@@ -61,7 +61,7 @@ export function teamFacts(root: Element, item: TeamLoadoutOverviewItem, locale: 
     condition: conditions[0],
     saved: item.kind === 'saved',
     boo: {
-      id: boo?.querySelector<HTMLElement>('[data-bangboo-id]')?.dataset.bangbooId,
+      id: boo?.dataset.teamBangbooId,
       name: text(boo, '.f5v-box-team-bangboo-identity') || (en ? 'Not selected' : '未选择'),
       detail: [
         boo?.querySelector('.f5v-box-team-mindscape-badge')?.getAttribute('aria-label'),

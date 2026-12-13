@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Image as Picture, X } from 'lucide-react'
 import { useI18n } from '../../i18n'
+import type { PortraitState } from './sharePortrait'
 import type { ShareSource } from './shareFacts'
 import './ShareButton.css'
 
@@ -19,9 +20,9 @@ export function ShareButton({
   const trigger = useRef<HTMLButtonElement>(null)
   const [guide, setGuide] = useState(false)
   const canSwitch = source.kind === 'agent' && source.agent.discs.length > 0
-  const attempt = useRef(0)
+  const attempt = useRef<AbortController | null>(null)
   const [open, setOpen] = useState(false)
-  const [file, setFile] = useState<{ url: string; blob: Blob } | null>(null)
+  const [file, setFile] = useState<{ url: string; blob: Blob; state: PortraitState } | null>(null)
   const [note, setNote] = useState('')
   const label = en ? 'Share card' : '分享图'
   useEffect(() => {
@@ -38,12 +39,12 @@ export function ShareButton({
   )
   useEffect(
     () => () => {
-      attempt.current++
+      attempt.current?.abort()
     },
     [],
   )
   function close() {
-    attempt.current++
+    attempt.current?.abort()
     setOpen(false)
     setFile(null)
     setNote('')
@@ -51,42 +52,61 @@ export function ShareButton({
   async function preview(button: HTMLButtonElement, asGuide = source.kind === 'agent') {
     setGuide(asGuide)
     setFile(null)
-    const ticket = ++attempt.current
+    attempt.current?.abort()
+    const ticket = new AbortController()
+    attempt.current = ticket
     const scope = button.closest('.workbench, .top10, .f5v-box-team-preview, .team-execution')
     setNote('')
     setOpen(true)
     try {
       const { renderShareCard } = await import('./renderShareCard')
-      if (ticket !== attempt.current) return
+      if (ticket.signal.aborted) return
       if (!scope?.isConnected || !scope.contains(button)) throw new Error('inactive')
-      const blob = await renderShareCard(
-        scope,
-        source,
-        locale,
-        asGuide,
-        () => ticket === attempt.current,
-      )
-      if (ticket === attempt.current) setFile({ blob, url: URL.createObjectURL(blob) })
+      await renderShareCard(scope, source, locale, asGuide, ticket.signal, (blob, state) => {
+        setFile({ blob, state, url: URL.createObjectURL(blob) })
+        setNote('')
+      })
     } catch {
-      if (ticket === attempt.current)
+      if (!ticket.signal.aborted) {
+        setFile(null)
         setNote(
           en
             ? 'Could not make the image. Reopen the build and try again.'
             : '未能生成图片，请重新打开方案再试。',
         )
+      }
     }
   }
   async function copy() {
-    if (!file) return
+    const ticket = attempt.current
+    if (!file || !ticket || ticket.signal.aborted) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': file.blob })])
-      setNote(en ? 'Copied. Paste it into your chat.' : '图片已复制，可以粘贴到聊天窗口。')
+      if (!ticket.signal.aborted)
+        setNote(en ? 'Copied. Paste it into your chat.' : '图片已复制，可以粘贴到聊天窗口。')
     } catch {
+      if (ticket.signal.aborted) return
       setNote(
         en ? 'Clipboard unavailable. Save the PNG instead.' : '无法访问剪贴板，可以保存图片。',
       )
     }
   }
+  const message =
+    file?.state === 'loading'
+      ? en
+        ? 'Loading portraits…'
+        : '正在补齐头像…'
+      : file?.state === 'slow'
+        ? en
+          ? 'Still loading portraits. You can save this preview now.'
+          : '头像仍在加载，可以先保存当前预览。'
+        : file?.state === 'partial'
+          ? en
+            ? 'Initials stand in for unavailable portraits.'
+            : '未加载的头像已用首字代替。'
+          : en
+            ? 'Created on this device. No account name or UID.'
+            : '本机生成，不含账户名和 UID。'
   return (
     <>
       <button
@@ -154,31 +174,28 @@ export function ShareButton({
               )}
               {file && (
                 <>
-                  <small role="status">
-                    {note ||
-                      (en
-                        ? 'Created on this device. No account name or UID.'
-                        : '本机生成，不含账户名和 UID。')}
-                  </small>
-                  <footer>
-                    {typeof ClipboardItem !== 'undefined' &&
-                      typeof navigator.clipboard?.write === 'function' && (
-                        <button
-                          type="button"
-                          className="button button--quiet"
-                          onClick={() => void copy()}
-                        >
-                          {en ? 'Copy image' : '复制图片'}
-                        </button>
-                      )}
-                    <a
-                      className="button button--primary"
-                      href={file.url}
-                      download={'Soda-Terminal-' + source.kind + '.png'}
-                    >
-                      {en ? 'Save PNG' : '保存图片'}
-                    </a>
-                  </footer>
+                  <small role="status">{note || message}</small>
+                  {file.state !== 'loading' && (
+                    <footer>
+                      {typeof ClipboardItem !== 'undefined' &&
+                        typeof navigator.clipboard?.write === 'function' && (
+                          <button
+                            type="button"
+                            className="button button--quiet"
+                            onClick={() => void copy()}
+                          >
+                            {en ? 'Copy image' : '复制图片'}
+                          </button>
+                        )}
+                      <a
+                        className="button button--primary"
+                        href={file.url}
+                        download={'Soda-Terminal-' + source.kind + '.png'}
+                      >
+                        {en ? 'Save PNG' : '保存图片'}
+                      </a>
+                    </footer>
+                  )}
                 </>
               )}
             </div>

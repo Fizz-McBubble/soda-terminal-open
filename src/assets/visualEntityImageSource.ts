@@ -26,12 +26,14 @@ const pendingVisibleSources = new Map<
 // Only hand off as many misses as the three pack workers and one foreground
 // slot can serve. Local hits never wait. A tab change can then discard jobs
 // that have no remaining consumer before they enter either download queue.
-const waitingForImage: Array<() => void> = []
+// A user-requested share should not wait behind off-screen thumbnails.
+// Reorder the existing work only. The same four slots and verified bytes apply.
+const waitingForImage: { key: string; resume: () => void }[] = []
 let availableSlots = 4
 
 function releaseImageSlot() {
   const next = waitingForImage.shift()
-  if (next) next()
+  if (next) next.resume()
   else availableSlots++
 }
 
@@ -118,6 +120,7 @@ export async function resolveSessionVisualSource(asset: VisualAsset, promote = t
 export async function resolveVisibleSessionVisualSource(
   asset: VisualAsset,
   isActive: ImageConsumer,
+  foreground = false,
 ) {
   const generation = sourceGeneration
   const cached = await resolveSessionVisualSource(asset, false)
@@ -129,6 +132,10 @@ export async function resolveVisibleSessionVisualSource(
   const pending = pendingVisibleSources.get(key)
   if (pending) {
     pending.consumers.push(isActive)
+    if (foreground) {
+      const i = waitingForImage.findIndex((job) => job.key === key)
+      if (i > 0) waitingForImage.unshift(...waitingForImage.splice(i, 1))
+    }
     return pending.resolution
   }
 
@@ -136,7 +143,11 @@ export async function resolveVisibleSessionVisualSource(
   const resolution = (async () => {
     let source: string | null = null
     const queued = availableSlots === 0
-    if (queued) await new Promise<void>((resume) => waitingForImage.push(resume))
+    if (queued)
+      await new Promise<void>((resume) => {
+        if (foreground) waitingForImage.unshift({ key, resume })
+        else waitingForImage.push({ key, resume })
+      })
     else availableSlots--
     try {
       if (generation !== sourceGeneration || !consumers.some((active) => active())) return null

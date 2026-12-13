@@ -1,4 +1,4 @@
-import { sharePortrait } from './sharePortrait'
+import { sharePortraits, type PortraitState } from './sharePortrait'
 import { squadCard } from './squadCard'
 import type { AppLocale } from '../../i18n'
 import { agentFacts, guideFacts, teamFacts, type ShareSource } from './shareFacts'
@@ -191,35 +191,44 @@ function agentCard(sheet: Sheet, info: ReturnType<typeof agentFacts>, en: boolea
     })
   })
 }
+function snapshot(root: Element, source: ShareSource, locale: AppLocale, guide: boolean) {
+  if (source.kind === 'squad') return squadCard(root, source, locale)
+  if (source.kind === 'team') {
+    const info = teamFacts(root, source.team, locale)
+    return {
+      portraits: [info.boo, ...info.members],
+      draw: (sheet: Sheet) => team(sheet, info, locale === 'en'),
+    }
+  }
+  const info = agentFacts(root, source, locale)
+  const direction = guide && source.kind === 'agent' ? guideFacts(root) : null
+  return {
+    portraits: [info],
+    draw: (sheet: Sheet) => {
+      if (direction) guideCard(sheet, info, direction, locale === 'en')
+      else agentCard(sheet, info, locale === 'en')
+    },
+  }
+}
+
 export async function renderShareCard(
   root: Element,
   source: ShareSource,
   locale: AppLocale,
-  guide = false,
-  active: () => boolean = () => true,
+  guide: boolean,
+  signal: AbortSignal,
+  publish: (blob: Blob, state: PortraitState) => void,
 ) {
-  const sheet = createSheet()
-  if (source.kind === 'squad') await squadCard(sheet, root, source, locale, active)
-  else if (source.kind === 'team') {
-    const info = teamFacts(root, source.team, locale)
-    await Promise.all(
-      [...info.members, info.boo].map(async (member) => {
-        member.portrait = await sharePortrait(member.id, member.portrait, active)
-      }),
+  const { portraits, draw } = snapshot(root, source, locale, guide)
+  await sharePortraits(portraits, signal, async (state) => {
+    const sheet = createSheet()
+    draw(sheet)
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      sheet.canvas.toBlob((file) => {
+        if (file) resolve(file)
+        else reject(new Error('PNG'))
+      }, 'image/png'),
     )
-    team(sheet, info, locale === 'en')
-  } else {
-    const info = agentFacts(root, source, locale)
-    const direction = guide && source.kind === 'agent' ? guideFacts(root) : null
-    info.portrait = await sharePortrait(info.id, info.portrait, active)
-    if (direction) guideCard(sheet, info, direction, locale === 'en')
-    else agentCard(sheet, info, locale === 'en')
-  }
-  if (!active()) throw new Error('closed')
-  return new Promise<Blob>((resolve, reject) =>
-    sheet.canvas.toBlob((blob) => {
-      if (blob) resolve(blob)
-      else reject(new Error('PNG'))
-    }, 'image/png'),
-  )
+    if (!signal.aborted) publish(blob, state)
+  })
 }

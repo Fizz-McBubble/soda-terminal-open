@@ -136,6 +136,7 @@ export function TeamBangbooSuggestions({
           return (
             <li
               key={bangbooId}
+              data-team-bangboo-id={bangbooId}
               className={isSelected ? 'is-selected' : undefined}
               aria-label={isSelected ? t('teams.bangboo.selectedAria', { name }) : undefined}
               title={display.fullReason || undefined}
