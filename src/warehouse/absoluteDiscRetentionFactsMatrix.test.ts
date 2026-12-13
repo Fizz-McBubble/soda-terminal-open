@@ -51,10 +51,22 @@ describe('production adopted-fact matrix', () => {
       const unrelated = assessSet(unrelatedSet)
       expect(unrelated.witnessProfileIds).toEqual([])
       const ready = unrelated.evidence.filter((row) => row.functionalState === 'ready')
-      expect(ready.length).toBeGreaterThan(0)
-      expect(ready.every((row) => row.useState !== 'valid')).toBe(true)
       if (unrelatedSet === 'set-phaethons-melody') {
-        expect(ready.every((row) => row.setFit === 'incompatible')).toBe(true)
+        // Impact alone cannot unlock a function on a set with no relevant two-piece benefit.
+        expect(ready).toEqual([])
+        expect(unrelated.evidence).toContainEqual(
+          expect.objectContaining({
+            agentId: 'agent-seth',
+            mainFit: 'conditional',
+            functionalState: 'none',
+            setFit: 'incompatible',
+            useState: 'incompatible',
+          }),
+        )
+        expect(unrelated.evidence.every((row) => row.useState === 'incompatible')).toBe(true)
+      } else {
+        expect(ready.length).toBeGreaterThan(0)
+        expect(ready.every((row) => row.useState !== 'valid')).toBe(true)
       }
       expect(unrelated).toMatchObject({
         qualityDisposition: 'cleanup_candidate',

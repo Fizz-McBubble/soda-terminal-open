@@ -38,7 +38,8 @@ describe('F5 musical workstation polish and style boundary', () => {
         'soda-workspace-color',
         'soda-workspace-harmonic',
         'soda-rail-color',
-        'soda-terminal-beat',
+        'soda-nav-beat-cadence',
+        'soda-topbar-seam-pulse',
         'soda-rail-seam-glide',
         'soda-cadence-settle',
         'soda-cadence-bar-lock',
@@ -68,7 +69,16 @@ describe('F5 musical workstation polish and style boundary', () => {
     expect(fieldCss).toMatch(
       /\.f5v-rail:not\(\[inert\]\)::before\s*\{\s*animation: soda-rail-color\b/,
     )
-    expect(shellMotionCss).toMatch(/\.f5v-terminal-wave i\s*\{\s*animation: soda-terminal-beat\b/)
+    const radio = readStyle('../components/TerminalRadio.tsx')
+    const wave = readStyle('../components/radioWave.ts')
+    expect(shellMotionCss).not.toContain('soda-terminal-beat')
+    expect(radio).toContain('<canvas className="f5v-terminal-wave"')
+    expect(radio).toContain('playing ? (graph.current?.analyser ?? null) : null')
+    expect(wave).toContain('analyser.getByteFrequencyData(spectrum)')
+    expect(wave).toContain('if (document.hidden || !count) return')
+    expect(wave).toContain('if (analyser && !reduced.matches) frame = requestAnimationFrame(tick)')
+    expect(wave).toContain("document.removeEventListener('visibilitychange', refresh)")
+    expect(wave).toContain('cancelAnimationFrame(frame)')
     expect(shellMotionCss).toMatch(
       /\.f5v-rail:not\(\[inert\]\)::after\s*\{\s*animation: soda-rail-seam-glide\b/,
     )
