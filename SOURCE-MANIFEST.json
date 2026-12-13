@@ -421,6 +421,7 @@
     "src/application/warehouseRetention.ts": "3dee8a284d8a59e8b709a324a0c9320746481dfb4849886dc2ac1062c5cba0bf",
     "src/application/warehouseSavedTeamStatus.ts": "cb457469f923795815b8fbbd9f72bad40f52b1217090747d73c931058221ce8b",
     "src/application/warehouseUseReasons.ts": "b5cb6d423740b0edac78766f67363dd3b19983a4ad5490541b1548180e879262",
+    "src/application/workerTeamIndexCodec.ts": "37a298da5c3804bb737208da70e6c00e6193e49020c25904963c317da87b4c3d",
     "src/assault/agentCapabilities.ts": "f9ad2cb40354d5a067fce9b738d98761452f9444690777fb5c1f4cd5a2df6ca0",
     "src/assault/catalog.ts": "ecaefd1aaf3b3994d4c4dc399db598989a87aed8c9488ca123dfe2247bc0d218",
     "src/assault/catalogData.ts": "b41cb5efacff7c90938bdb2c238b6849755fcc6fc56a974cfa327fd4cf103b1a",
