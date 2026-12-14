@@ -9,10 +9,22 @@ export function weightFor(weights: Partial<Record<StatKey, number>>, stat: StatK
   return weights[stat] ?? 0
 }
 
+// The step table belongs to the bundled catalog. Most comparisons are S vs S.
+const standardSteps = new Map(
+  driveDiscData?.rules.subStatStepsByRarity.S.map(({ stat, baseValue }) => [stat, baseValue]),
+)
+
+function baseStep(disc: DriveDisc, stat: StatKey) {
+  const rarity = disc.rarity ?? 'S'
+  return rarity === 'S'
+    ? standardSteps.get(stat)
+    : driveDiscData?.rules.subStatStepsByRarity[rarity]?.find((item) => item.stat === stat)
+        ?.baseValue
+}
+
 export function rollScale(disc: DriveDisc, stat: StatKey) {
-  const steps = driveDiscData?.rules.subStatStepsByRarity
-  const base = steps?.[disc.rarity ?? 'S']?.find((item) => item.stat === stat)?.baseValue
-  const standard = steps?.S.find((item) => item.stat === stat)?.baseValue
+  const base = baseStep(disc, stat)
+  const standard = standardSteps.get(stat)
   return base && standard ? base / standard : 0
 }
 
@@ -23,9 +35,7 @@ export function realizedScore(
 ) {
   return normalizedScore(
     disc.subStats.reduce((sum, subStat) => {
-      const standard = driveDiscData?.rules.subStatStepsByRarity.S.find(
-        (item) => item.stat === subStat.stat,
-      )?.baseValue
+      const standard = standardSteps.get(subStat.stat)
       if (!standard) return sum
       const recorded = rollScale(disc, subStat.stat) * (subStat.upgrades + 1)
       const observed = subStat.value / standard
@@ -39,9 +49,7 @@ export function realizedScore(
 
 export function hasConsistentDevelopmentStats(disc: DriveDisc) {
   return disc.subStats.every((stat) => {
-    const step = driveDiscData?.rules.subStatStepsByRarity[disc.rarity ?? 'S']?.find(
-      (item) => item.stat === stat.stat,
-    )?.baseValue
+    const step = baseStep(disc, stat.stat)
     return (
       step !== undefined &&
       Number.isInteger(stat.upgrades) &&

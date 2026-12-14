@@ -17,8 +17,12 @@ export function prepareDiscReplacementInventory(
   for (const disc of discs) countsById.set(disc.id, (countsById.get(disc.id) ?? 0) + 1)
 
   const byClass = new Map<string, DriveDisc[]>()
+  const validMainValues = new Map<DriveDisc, number>()
   for (const disc of discs) {
     if (countsById.get(disc.id) !== 1) continue
+    const mainValue = replacementMainValue(disc)
+    if (mainValue === null) continue
+    validMainValues.set(disc, mainValue)
     const key = copyGroupKey(disc)
     const existing = byClass.get(key)
     if (existing) existing.push(disc)
@@ -28,24 +32,30 @@ export function prepareDiscReplacementInventory(
 
   return {
     hasDuplicateId: (id) => (countsById.get(id) ?? 0) > 1,
-    candidatesFor: (target) => byClass.get(copyGroupKey(target)) ?? [],
+    candidatesFor: (target) => {
+      const group = byClass.get(copyGroupKey(target))
+      if (!group) return []
+      const targetMain = resolveDriveDiscMainStatValue(target)
+      if (!targetMain) return []
+      return group.filter(
+        (candidate) =>
+          candidate.id !== target.id &&
+          candidate.setId === target.setId &&
+          candidate.slot === target.slot &&
+          candidate.mainStat === target.mainStat &&
+          validMainValues.get(candidate)! >= targetMain.value,
+      )
+    },
   }
 }
 
-export function isSameReplacementClass(target: DriveDisc, candidate: DriveDisc) {
-  if (
-    candidate.id === target.id ||
-    candidate.setId !== target.setId ||
-    candidate.slot !== target.slot ||
-    candidate.mainStat !== target.mainStat
-  )
-    return false
+// History, substat legality and current main value are properties of the
+// candidate alone. Resolve them once in this warehouse snapshot.
+function replacementMainValue(candidate: DriveDisc) {
   const candidateHistory = deriveSubStatHistory(candidate)
   const maxLevel = driveDiscData?.rules.maxLevelByRarity[candidate.rarity ?? 'S']
-  const targetMain = resolveDriveDiscMainStatValue(target)
   const candidateMain = resolveDriveDiscMainStatValue(candidate)
-  return (
-    candidateHistory.status === 'known' &&
+  return candidateHistory.status === 'known' &&
     maxLevel !== undefined &&
     candidate.level <= maxLevel &&
     new Set(candidate.subStats.map((item) => item.stat)).size === candidate.subStats.length &&
@@ -56,8 +66,7 @@ export function isSameReplacementClass(target: DriveDisc, candidate: DriveDisc) 
         Number.isInteger(item.upgrades) &&
         item.upgrades >= 0,
     ) &&
-    targetMain !== null &&
-    candidateMain !== null &&
-    candidateMain.value >= targetMain.value
-  )
+    candidateMain !== null
+    ? candidateMain.value
+    : null
 }

@@ -1,6 +1,7 @@
 import { projectBangbooUtility } from '../calculation/currentBangbooUtilityProjection'
 import { getCurrentBangbooContractRequirements } from '../calculation/currentBangbooMechanicContracts'
 import { describe, expect, it } from 'vitest'
+import { computeTeamBangbooActivationAlternatives } from './teamBangbooActivationAlternatives'
 import { currentBangbooDirectory } from '../assault/catalog'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
 import {
@@ -16,6 +17,19 @@ import {
 } from './targetTeamSourceBangbooOptions'
 
 describe('targetTeamSourceBangbooOptions recommendation shortlist and policies', () => {
+  it('keeps different agents from the same data source separate in a warm shortlist', () => {
+    const teams = ['agent-severian', 'agent-sunbringer'].map((id) => [
+      'agent-caesar',
+      'agent-koleda',
+      id,
+    ])
+    const expected = teams.map((memberIds) =>
+      targetTeamBangbooOptions({ memberIds }).map((option) => option.bangbooId),
+    )
+    expect(expected[0]).not.toEqual(expected[1])
+    expect(teams.map(computeTeamBangbooActivationAlternatives)).toEqual(expected)
+  })
+
   it('ranks Phoenix on the verified chain axis while preserving the no-chain result', () => {
     const members = ['agent-phoenix', 'agent-remielle', 'agent-velina']
     const ariel = { bangbooId: 'bangboo-ariel', defaultStars: 1, activationStatus: 'active' }

@@ -19,6 +19,7 @@ function Probe() {
   return (
     <output
       data-status={world.status}
+      data-ready={Boolean(world.liveInput)}
       data-run={world.run?.runId ?? ''}
       data-account-id={world.run?.input.warehouse.accountId ?? ''}
       data-phase={world.calculation?.phase ?? ''}
@@ -79,6 +80,36 @@ describe('account-owned loading lifecycle', () => {
       expect(settingsGet).not.toHaveBeenCalledWith('active-account-id')
     } finally {
       settingsGet.mockRestore()
+    }
+  })
+
+  it('uses the observed team input once and still reads fresh data before publishing', async () => {
+    const { client, pending, calculate } = await setup()
+    const reads = vi.spyOn(database.accountDriveDiscs, 'where')
+    try {
+      render(
+        <AccountDecisionWorldProvider queryClient={client} autoCalculate={false}>
+          <Probe />
+        </AccountDecisionWorldProvider>,
+      )
+      const status = await screen.findByRole('status')
+      await waitFor(() => expect(status).toHaveAttribute('data-ready', 'true'))
+      expect(reads).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByRole('button', { name: '分析当前队伍' }))
+      await waitFor(() => expect(pending).toHaveLength(1))
+      expect(reads).toHaveBeenCalledTimes(1)
+      await act(async () => pending[0].resolve())
+      await waitFor(() => expect(status).toHaveAttribute('data-run', pending[0].run.runId))
+      expect(reads).toHaveBeenCalledTimes(2)
+      expect(calculate).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByRole('button', { name: '重试' }))
+      await waitFor(() => expect(pending).toHaveLength(2))
+      expect(reads).toHaveBeenCalledTimes(3)
+      await act(async () => pending[1].resolve())
+      await waitFor(() => expect(status).toHaveAttribute('data-run', pending[1].run.runId))
+      expect(reads).toHaveBeenCalledTimes(4)
+    } finally {
+      reads.mockRestore()
     }
   })
 

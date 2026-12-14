@@ -4,6 +4,7 @@ const cachePrefix = 'soda-public-shell-'
 const cacheName = `${cachePrefix}${releaseId}`
 const installBatchSize = 6
 const navigationNetworkTimeoutMs = 8000
+const installedPageGraceMs = 1500
 const criticalDownloadTimeoutMs = 60000
 const clientReleases = new Map()
 const completeReleases = new Set()
@@ -137,21 +138,53 @@ async function fetchCriticalAsset(asset, expected, reuseHttpCache) {
   }
 }
 
-async function fetchNavigation(request) {
+async function fetchNavigation(request, pathname) {
   const controller = new AbortController()
-  let timer
+  let deadline, grace, recovery, fallback
+  const installed = () => (recovery ??= cachedNavigation().catch(() => undefined))
+  // Give an online update first choice. Only known app pages may use the
+  // verified installed copy early. Missing or damaged bytes keep the full wait.
+  const useInstalled =
+    request.cache !== 'reload' &&
+    request.cache !== 'no-store' &&
+    request.cache !== 'no-cache' &&
+    /^\/(?:system\/(?:scanner|help)|assets(?:\/[a-z-]+)?|development|loadouts\/(?:team|agent|compare)|warehouse\/discs)?\/?$/.test(
+      pathname,
+    )
   try {
-    return await Promise.race([
-      fetch(request, { signal: controller.signal }),
+    const network = fetch(request, { signal: controller.signal })
+    const attempts = [
+      network,
       new Promise((_, reject) => {
-        timer = setTimeout(() => {
+        deadline = setTimeout(() => {
           controller.abort()
           reject(new Error('navigation_network_timeout'))
         }, navigationNetworkTimeoutMs)
       }),
-    ])
+    ]
+    if (useInstalled)
+      attempts.push(
+        new Promise((resolve) => {
+          grace = setTimeout(async () => {
+            const page = await installed()
+            if (page) {
+              fallback = page
+              resolve(page)
+            }
+          }, installedPageGraceMs)
+        }),
+      )
+    const response = await Promise.race(attempts)
+    if (response.status < 500 && response.status !== 408 && response.status !== 429) {
+      if (response === fallback) controller.abort()
+      return response
+    }
+    return (await installed()) ?? response
+  } catch {
+    return (await installed()) ?? Response.error()
   } finally {
-    clearTimeout(timer)
+    clearTimeout(grace)
+    clearTimeout(deadline)
   }
 }
 
@@ -463,23 +496,7 @@ self.addEventListener('fetch', (event) => {
     return
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        let network
-        try {
-          network = await fetchNavigation(request)
-          if (network.status < 500 && network.status !== 408 && network.status !== 429)
-            return network
-        } catch {
-          // Offline and stalled networks can both reuse the installed release.
-        }
-        try {
-          return (await cachedNavigation()) ?? network ?? Response.error()
-        } catch {
-          return network ?? Response.error()
-        }
-      })(),
-    )
+    event.respondWith(fetchNavigation(request, url.pathname))
     return
   }
   if (!allowedAsset(url.pathname)) return

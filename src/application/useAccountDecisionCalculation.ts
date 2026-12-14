@@ -113,6 +113,11 @@ export function useAccountDecisionCalculation({
           if (runtime.status === 'unbound') throw new Error(runtime.message)
           setCalculation({ phase: 'analyzing', startedAt: task.startedAt })
           next = await createAccountDecisionRun(input, { client, runId: task.runId })
+          // Do not scan a large warehouse for a result that has already been cancelled.
+          if (!isCurrent(task)) {
+            client.releaseAccountDecisionRun?.(next.runId)
+            return null
+          }
           const latestInput = await loadWorldInput()
           if (
             !isCurrent(task) ||
@@ -197,9 +202,22 @@ export function useAccountDecisionCalculation({
         task.fingerprint === client.fingerprintAccountDecisionInput(liveInput)
       )
         return task.result
+      // First entry from the team picker already has an observed warehouse. Use
+      // it once, then check a fresh read before publishing as for auto-start.
+      // Rematches, edits, retries and explicit refreshes still read at both ends.
+      if (
+        options?.reuseInitial &&
+        !task &&
+        !runRef.current &&
+        !cancelledRef.current &&
+        !error &&
+        liveInput &&
+        liveInput.warehouse.accountId === accountId
+      )
+        return begin(liveInput)
       return begin()
     },
-    [accountId, begin, client, isCurrent, liveInput],
+    [accountId, begin, client, error, isCurrent, liveInput],
   )
   const cancelCalculation = useCallback(() => {
     if (!pending.current) return

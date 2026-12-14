@@ -3,13 +3,13 @@ import observedUse from '../gameDataPacks/data/reviewed-box-bangboo-use.3.3.json
 import reviewedTeamBangbooComparisons from '../gameDataPacks/data/reviewed-team-bangboo-comparisons.3.4.json'
 import { currentReviewedTeamSourceDirections } from '../gameDataPacks/reviewedTeamSourceDirections'
 import { getReviewedAgentAttackTypes32 } from '../gameDataPacks/reviewedAgentAttackTypes32'
-import {
-  getCurrentAgentNumericContract,
-  isReviewedPhoenixNumericContract,
-} from '../calculation/currentAgentNumericContracts'
+import { getCurrentAgentNumericContract } from '../calculation/currentAgentNumericContracts'
 import { getCurrentAgentEventContract } from '../calculation/currentAgentMechanicContracts'
 import { definitionsByGameId } from '../calculation/currentBangbooMechanicDefinitions'
-import { currentBangbooAgentCompositionKey } from '../calculation/currentBangbooCompositionIdentity'
+import {
+  currentBangbooAgentCompositionKey,
+  projectCurrentBangbooComposition32,
+} from '../calculation/currentBangbooCompositionIdentity'
 import { bangbooFactionCompositionKey } from './bangbooCompositionIdentity'
 import { preparedBoxBangbooAlternatives } from './preparedBoxFormationRanking'
 import { targetTeamBangbooOptions } from './targetTeamSourceBangbooOptions'
@@ -46,9 +46,11 @@ function getMemberBangbooSignature(agentId: string): string | null {
     return null
   }
   const contract = getCurrentAgentNumericContract(agentId)
-  if (contract?.source.provider === 'nanoka' && !isReviewedPhoenixNumericContract(contract)) {
-    memberSignatureCache.set(agentId, 'nanoka')
-    return 'nanoka'
+  // Provider identity cannot stand in for attributes, faction or energy use.
+  // Share the activation projector's eligibility rules as new agents are reviewed.
+  if (!projectCurrentBangbooComposition32([agentId])) {
+    memberSignatureCache.set(agentId, null)
+    return null
   }
   const eventIdentity = getCurrentAgentEventContract(agentId)?.identity
   const numericIdentity = contract?.identity

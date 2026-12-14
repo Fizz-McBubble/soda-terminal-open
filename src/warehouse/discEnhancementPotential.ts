@@ -11,9 +11,8 @@ import {
   realizedScore,
   hasConsistentDevelopmentStats,
 } from './discEnhancementScoring'
-import type { DriveDisc } from '../domain/schemas'
+import type { DriveDisc, StatKey } from '../domain/schemas'
 import {
-  isSameReplacementClass,
   prepareDiscReplacementInventory,
   type DiscReplacementInventory,
 } from './discReplacementInventory'
@@ -118,7 +117,20 @@ type DiscEnhancementInput = {
 
 export function createDiscEnhancementEvaluator(allDiscs: readonly DriveDisc[]) {
   const inventory = prepareDiscReplacementInventory(allDiscs)
-  return (input: DiscEnhancementInput) => evaluateAgainstInventory(input, inventory)
+  // Physical copies may share a name or an id. Keep scores on their actual
+  // objects, and discard them with this capture. Target and replacement use
+  // opposite bounds when recorded and observed rolls disagree.
+  const stats = new WeakMap<DriveDisc, Partial<Record<StatKey, number>>>()
+  const alternativeStat = (disc: DriveDisc, stat: StatKey) => {
+    let values = stats.get(disc)
+    if (!values) {
+      values = {}
+      stats.set(disc, values)
+    }
+    return (values[stat] ??= realizedScore(disc, { [stat]: 1 }, 'alternative'))
+  }
+  return (input: DiscEnhancementInput) =>
+    evaluateAgainstInventory(input, inventory, alternativeStat)
 }
 
 export function evaluateDiscEnhancementPotential({
@@ -133,6 +145,7 @@ export function evaluateDiscEnhancementPotential({
 function evaluateAgainstInventory(
   input: DiscEnhancementInput,
   inventory: DiscReplacementInventory,
+  alternativeStat: (disc: DriveDisc, stat: StatKey) => number,
 ): DiscEnhancementPotential {
   if (!input.profileCoverageComplete) return unevaluated(input.history, 'missing_profile')
   if (input.history.status !== 'known') return unevaluated(input.history, 'missing_history')
@@ -206,9 +219,23 @@ function evaluateAgainstInventory(
   const preservesObjective = (alternative: DriveDisc, dimensionId: string, future = false) =>
     objectiveCoverage.get(dimensionId)?.(alternative, future) ?? true
 
-  const alternatives = inventory
-    .candidatesFor(input.disc)
-    .filter((candidate) => isSameReplacementClass(input.disc, candidate))
+  const alternatives = inventory.candidatesFor(input.disc)
+  const targets: Partial<Record<StatKey, number>> = {}
+  const targetStat = (stat: StatKey) => (targets[stat] ??= realizedScore(input.disc, { [stat]: 1 }))
+  const usefulStats = new Map(
+    dimensions.map((dimension) => [
+      dimension,
+      legalSubStats.filter((stat) => weightFor(dimension.weights, stat) > 0),
+    ]),
+  )
+  const coversCurrentStats = (alternative: DriveDisc) =>
+    ceilings.every(
+      ({ dimension, realized }) =>
+        realizedScore(alternative, dimension.weights, 'alternative') > realized ||
+        usefulStats
+          .get(dimension)!
+          .every((stat) => alternativeStat(alternative, stat) >= targetStat(stat)),
+    )
   const candidateAlternatives = alternatives.filter((alternative) =>
     ceilings.every(
       (ceiling) =>
@@ -261,17 +288,7 @@ function evaluateAgainstInventory(
             // Equal weighted totals can still exchange useful stats (for example
             // crit rate for crit damage). Identical future paths do not remove
             // that existing tradeoff, so identity order must not decide priority.
-            ceilings.every(
-              ({ dimension, realized }) =>
-                realizedScore(alternative, dimension.weights, 'alternative') > realized ||
-                legalSubStats
-                  .filter((stat) => weightFor(dimension.weights, stat) > 0)
-                  .every(
-                    (stat) =>
-                      realizedScore(alternative, { [stat]: 1 }, 'alternative') >=
-                      realizedScore(input.disc, { [stat]: 1 }),
-                  ),
-            ) &&
+            coversCurrentStats(alternative) &&
             alternative.subStats
               .map((stat) => stat.stat)
               .sort()
@@ -280,20 +297,24 @@ function evaluateAgainstInventory(
         })
       : []
   const targetMaxMain = resolveDriveDiscMainStatValue({ ...input.disc, level: maxLevel })
+  const future: Partial<Record<StatKey, number>> = {}
+  const targetCeiling = (stat: StatKey) => {
+    const present = input.disc.subStats.some((line) => line.stat === stat)
+    const remaining = present
+      ? history.remainingRollOpportunities
+      : history.unlocksRemaining
+        ? 1 + history.remainingRollOpportunities
+        : 0
+    return normalizedScore(targetStat(stat) + remaining * rollScale(input.disc, stat))
+  }
   const preservesTiedRole = (alternative: DriveDisc, dimension: PotentialDimension) =>
-    legalSubStats
-      .filter((stat) => stat !== input.disc.mainStat && weightFor(dimension.weights, stat) > 0)
-      .every((stat) => {
-        const present = input.disc.subStats.some((line) => line.stat === stat)
-        const current = realizedScore(input.disc, { [stat]: 1 })
-        const remaining = present
-          ? history.remainingRollOpportunities
-          : history.unlocksRemaining
-            ? 1 + history.remainingRollOpportunities
-            : 0
-        const ceiling = normalizedScore(current + remaining * rollScale(input.disc, stat))
-        return realizedScore(alternative, { [stat]: 1 }, 'alternative') >= ceiling
-      })
+    usefulStats
+      .get(dimension)!
+      .every(
+        (stat) =>
+          stat === input.disc.mainStat ||
+          alternativeStat(alternative, stat) >= (future[stat] ??= targetCeiling(stat)),
+      )
   // Reuse the current-coverage Pareto rule at the optimistic ceiling. Requiring
   // strict improvement in every dimension would retain a disc just because one
   // role ties, even when no role could improve and another is strictly worse.
@@ -404,17 +425,7 @@ function evaluateAgainstInventory(
       alternative.subStats.every(
         (line) => legalSubStats.includes(line.stat) && line.stat !== alternative.mainStat,
       ) &&
-      ceilings.every(
-        ({ dimension, realized }) =>
-          realizedScore(alternative, dimension.weights, 'alternative') > realized ||
-          legalSubStats
-            .filter((stat) => weightFor(dimension.weights, stat) > 0)
-            .every(
-              (stat) =>
-                realizedScore(alternative, { [stat]: 1 }, 'alternative') >=
-                realizedScore(input.disc, { [stat]: 1 }),
-            ),
-      ),
+      coversCurrentStats(alternative),
   )
   const investmentStopReason = assessWarehouseInvestment({
     historyKnown: legalTargetStats && hasConsistentDevelopmentStats(input.disc),

@@ -11,13 +11,16 @@ export function useLiveDecisionFingerprint(
   run: AccountDecisionRun | null,
   input: AccountDecisionQueryInput | null | undefined,
 ) {
-  const captured = useMemo(
-    () => (run ? client.fingerprintAccountDecisionInput(run.input) : null),
-    [client, run],
+  const observed = useMemo(
+    () => (input?.warehouse.accountId ? client.fingerprintAccountDecisionInput(input) : null),
+    [client, input],
   )
-  return useMemo(() => {
-    if (!input?.warehouse.accountId) return null
-    const fingerprint = client.fingerprintAccountDecisionInput(input)
-    return run && fingerprint === captured ? run.inputFingerprint : fingerprint
-  }, [captured, input, client, run])
+  const separateCapture = run?.input !== input ? run?.input : null
+  const captured = useMemo(
+    () => (separateCapture ? client.fingerprintAccountDecisionInput(separateCapture) : null),
+    [client, separateCapture],
+  )
+  if (run && observed !== null && (!separateCapture || observed === captured))
+    return run.inputFingerprint
+  return observed
 }

@@ -326,13 +326,39 @@ describe('public service worker release cache lifecycle', () => {
       .then((response) => {
         result = response
       })
-    await vi.advanceTimersByTimeAsync(8001)
+    await vi.advanceTimersByTimeAsync(1501)
     // The timeout is virtual; SHA-256 verification still finishes on Node's native crypto queue.
     await navigation
     expect(result?.status).toBe(200)
     expect(await result?.text()).toBe(`${current}:/index.html`)
     expect(worker.cacheApi.delete).not.toHaveBeenCalled()
   })
+
+  it.each(['missing', 'corrupt', 'reload', 'other-route'])(
+    'keeps the online navigation alive beyond the early fallback for %s',
+    async (scenario) => {
+      vi.useFakeTimers()
+      const worker = createWorker()
+      await worker.dispatch('install')
+      const cache = worker.entries.get(name(current))!
+      if (scenario === 'missing') cache.delete('/index.html')
+      if (scenario === 'corrupt') cache.set('/index.html', new Response('damaged'))
+      worker.fetcher.mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => setTimeout(() => resolve(new Response('live')), 2500)),
+      )
+      const navigation = worker.dispatch('fetch', {
+        request: {
+          method: 'GET',
+          mode: 'navigate',
+          cache: scenario === 'reload' ? 'reload' : 'default',
+          url: 'https://soda.example/' + (scenario === 'other-route' ? 'private' : 'loadouts/team'),
+        },
+      })
+      await vi.advanceTimersByTimeAsync(2501)
+      expect(await (await navigation)?.text()).toBe('live')
+    },
+  )
 
   it('does not mask denied routes or use a damaged cached page as recovery', async () => {
     const worker = createWorker()
