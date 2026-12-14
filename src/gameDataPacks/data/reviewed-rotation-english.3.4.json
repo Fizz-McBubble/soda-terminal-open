@@ -1812,6 +1812,196 @@
         "loop": "When Crimson Inscription expires, build Sharpness with Claret’s regular Basic Attacks before using her EX Special Attack again. When Rina’s Bangboo return to her, switch to Rina to send them out again, then return to Claret.",
         "burst": "The two Stun windows begin around 74s and 171s. Use Lycaon’s Chain Attack when prompted, then switch back to Claret. The last window is short, so use her Ultimate as soon as it is ready."
       }
+    },
+    "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30": {
+      "sourceSha256": "e9f4d8d342ee0ec99e6a0c971bc37133e592a6c754207eac546b4661407fbbe7",
+      "translation": {
+        "condition": "M0 Sunbringer, M0 Robin and M2 Lucia. Each uses their signature W-Engine at Refinement 1.",
+        "opening": "Open with Robin’s Ultimate and Quick Assist to Lucia. With only 40 Energy at the start, finish her fifth Basic Attack to reach 100 Dream Points.",
+        "handoff": "Once Ether Veil opens, Quick Assist to Sunbringer. Land a hit to trigger Lucia’s Aftershock, then use the enhanced combo during Dreamer’s Nursery Rhyme.",
+        "burst": "At M1, Lucia lets the squad ignore 18% of all Attribute RES during the rhyme. Save Sunbringer’s Wishfire and Ultimate for Stun.",
+        "loop": "When Dream ends, refill with Lucia’s Ultimate or use her EX Special at 60 Energy. If she still needs Dream Points, follow with the fifth Basic Attack."
+      }
+    },
+    "sha256:24743d6438b4ddc91d337c04116a58ca701e29588303631fc4ab58ca05972bad": {
+      "sourceSha256": "4fa6d79aff48c45a8fd1f31f14e0a6694933bfe91bad1b53426efbbe9daee2f8",
+      "translation": {
+        "condition": "Dialyn M2, Roxy M1, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Use four Basic hits each with Dialyn and Roxy. Hold Roxy’s EX Special for her spin, then switch to Severian as it ends.",
+        "burst": "At 90 Positive Reviews, use Dialyn’s Get Lost! to give Severian an Ultimate. Spend 100 Flow on Azure Wind’s Shadowhunt first if the gauge is full.",
+        "loop": "Follow Swiftwind Rupture with the wind blade and Shadowflash. Rebuild Reviews and Daze. The two Stun extensions do not stack."
+      }
+    },
+    "sha256:3c42a5b2844fa403bad81f5d9675d3600b7849b3bb646dc4982db685b21f00ec": {
+      "sourceSha256": "688fddf5a0e2e233c8fc59cf536301da84594f691d4a2e775764d45ac8ac9e9d",
+      "translation": {
+        "condition": "All three Agents are M1 with Refinement 1 signature W-Engines.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza with her Special. Land Trigger’s sniper shot, then Quick Assist to Severian.",
+        "burst": "Chain from Astra Yao to Severian on Stun. If he has 100 Flow, use Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Use Swiftwind Rupture into the wind blade and Shadowflash. Bring Trigger back via Quick Assist for a shot or EX Special to sustain her Aftershocks."
+      }
+    },
+    "sha256:af503f328f612fcf86ede7aa5293d4b3a258ccf4d18c9f24a744ea18a285d5a2": {
+      "sourceSha256": "c9d5e61bc2e3811d017336233db517d0cfd7ba68d1c2865aaf6f7d6d5f1e0e6b",
+      "translation": {
+        "condition": "Caesar M2, Norma M1, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Use six Basic hits with Caesar and four with Norma. Parry with Caesar’s EX Special, then deploy Norma’s turret with her EX Special.",
+        "burst": "Chain from Caesar to Severian. At full Flow, spend it on Azure Wind’s Shadowhunt before refilling with his Ultimate.",
+        "loop": "Use Swiftwind Rupture and the follow-up wind blade. Switch back to Caesar for the shield or Norma for the turret as needed."
+      }
+    },
+    "sha256:640737980e0852508c805597530c98f8866a769a9cb503d77fe5b5bd42147a25": {
+      "sourceSha256": "2724329e2272826cc52003b55f18748ecad1f31930d34b0c13d36da038505684",
+      "translation": {
+        "condition": "All three Agents are M1 with Refinement 1 signature W-Engines.",
+        "opening": "Use four Basic hits each with Norma and Roxy. Deploy Norma’s turret, then hold Roxy’s EX Special for her spin.",
+        "burst": "Chain from Norma to Severian and use Azure Wind’s Shadowhunt. If Flow is short, use his EX Special first.",
+        "loop": "Follow with the wind blade and Shadowflash. Refresh Norma’s turret when it expires. Let Roxy finish building Daze before handing back to Severian."
+      }
+    },
+    "sha256:35685618940bbb35ef62bd83d101148605c32f6b78f107c7082052e123fee397": {
+      "sourceSha256": "6246ad38256c58dcb753a8ae57656529513d0b9d8f22902481dec1418feaf31b",
+      "translation": {
+        "condition": "Astra Yao M1, Seed M2, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza and use four Basic hits with Seed. Switch to Severian for his EX Special and wind blade.",
+        "burst": "Chain from Astra Yao to Severian. At full Flow, use Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Quick Assist to Seed for her EX Special and follow-up. Switch back for Severian’s Basic string and alternate their EX Specials as Energy allows."
+      }
+    },
+    "sha256:e11b0b81c26ac62df5197002567a7b928fbc0e1b767d8530ea7a2646c9e73909": {
+      "sourceSha256": "2f48c5d1c27f8efcf1d4193967464f672ebf3e7438935f5bd55861588c52ed10",
+      "translation": {
+        "condition": "Astra Yao M1, Ju Fufu M2, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza. After Ju Fufu triggers Suppressing Tiger Cauldron, Quick Assist to Severian and use his EX Special.",
+        "burst": "Give Severian the Chain Attack on Stun. At 100 Flow, use Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Quick Assist to Ju Fufu for her EX Special and Dash Attack. Let Hu Wei build Daze off field while Severian builds Flow with his follow-ups."
+      }
+    },
+    "sha256:8a31b5af70ac80e33f7f15374a7e9c9e3ad62f4d63d6e611ee6a022351d608fc": {
+      "sourceSha256": "9b2890eb05b1783a7adb5adde54c509310af4069c3ad4352818ccb5932560b17",
+      "translation": {
+        "condition": "All three Agents are M1 with Refinement 1 signature W-Engines.",
+        "opening": "Use four Basic hits with Roxy. Land Trigger’s sniper shot, then hold Roxy’s EX Special and switch to Severian after the spin.",
+        "burst": "Chain from Roxy to Severian. At full Flow, use Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Follow Severian’s EX Special with the wind blade and Shadowflash. Refresh Trigger’s Aftershocks with her EX Special and bring Roxy back before the next Stun."
+      }
+    },
+    "sha256:9d73b6a3c85f5dc3480a6bfb1fac77ac73b7ceff729159dc18fdaac29107c10b": {
+      "sourceSha256": "728696bda3da832301c572ee03110f8ddcfb5e0ad35d94ebb5ce52e31e805652",
+      "translation": {
+        "condition": "Lucy M6, Norma M1, Severian M1. Lucy uses her signature at R5, the others at R1.",
+        "opening": "Use four Basic hits each with Lucy and Norma. Apply Lucy’s ATK buff with her EX Special, deploy Norma’s turret and switch to Severian.",
+        "burst": "Chain from Norma to Severian. Spend full Flow on Azure Wind’s Shadowhunt before refilling with his Ultimate.",
+        "loop": "Keep Severian on field for the wind blade and Shadowflash. Refresh Lucy’s ATK buff before it expires, then renew Norma’s turret."
+      }
+    },
+    "sha256:118a1efd62a44e312de7b2f27f0242e043866fdfb81b2312fba766cc9ded2e6e": {
+      "sourceSha256": "5786c1121654949edacba3f3bd13f6819f68da5dd49eb605d26d3d807b9b6100",
+      "translation": {
+        "condition": "All three Agents are M1 with Refinement 1 signature W-Engines.",
+        "opening": "Use four Basic hits each with Norma and Rina. Deploy the turret, send out Rina’s dolls with her EX Special and immediately switch to Severian.",
+        "burst": "Chain from Norma to Severian while the dolls are out. Use Azure Wind’s Shadowhunt and his Ultimate as Flow and Decibels allow.",
+        "loop": "Use Swiftwind Rupture and the wind blade. Bring Rina back for an EX Special when her dolls return, and refresh Norma’s turret when it expires."
+      }
+    },
+    "sha256:73329beac68b0842734d3ac0bbba6e77f099f1ecabdf206c447c2cc1661914ff": {
+      "sourceSha256": "96c3f19ab202f4eeef7b383e4c6daac98fead714300fb69f63118b1103308f6a",
+      "translation": {
+        "condition": "Seed M2, Severian M1, Trigger M1. All three use R1 signature W-Engines.",
+        "opening": "Use four Basic hits with Seed. Land Trigger’s sniper shot and switch to Severian for his EX Special, wind blade and Shadowflash.",
+        "burst": "Chain from Seed to Severian on Stun. Spend full Flow before refilling it with his Ultimate.",
+        "loop": "Use Seed’s EX Special when ready and refresh Trigger’s Aftershocks. Finish Severian’s four Basic hits before his next EX Special."
+      }
+    },
+    "sha256:d55a987fdd13a5574487d75e4c7c22d7d1a24ecc88a6d43d5f72083d9e30fad7": {
+      "sourceSha256": "eebeb2cd9c95e5a19cca59fbf492a0ad63e2b49c1b5f0d36806496e552697883",
+      "translation": {
+        "condition": "Velina M1, Vivian M2, Zhao M1. All three use R1 signature W-Engines. Vivian has full Potential.",
+        "opening": "Use five Basic hits with Velina and bring in Zhao to set up her field. Follow with four Basic hits from Vivian into Suspension.",
+        "burst": "Chain from Velina to Vivian. Replenish Guard Feathers before triggering Anomaly so Abloom can follow.",
+        "loop": "Use Velina’s EX Special for Wind Shear and Vivian’s EX Special for feathers. Bring Zhao back as her field expires."
+      }
+    },
+    "sha256:f560f5e6eeb2c73f22004ea628e9f6cd7187335d9ea275805fc25100335d5420": {
+      "sourceSha256": "bfe9e2fd4894463981d7050a2181029095a7de4eaf098becf8041fe29d15094e",
+      "translation": {
+        "condition": "Ju Fufu M2, Roxy M1, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Use four Basic hits with Ju Fufu to trigger Suppressing Tiger Cauldron. Follow with four Basic hits and a held EX Special from Roxy, then switch to Severian.",
+        "burst": "Give Severian the Chain Attack. At full Flow, use Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Bring Ju Fufu back for her EX Special and Dash Attack. Let Hu Wei build Daze off field and spin again when Roxy has Energy."
+      }
+    },
+    "sha256:e96fee6387aa94bab383c3096e5fa2d83dd78cfc8502131f61a327ccb9a7b2ba": {
+      "sourceSha256": "911c04653899bb0f878c89a8669ee8312c3557d80184c699f63e61c3f4822540",
+      "translation": {
+        "condition": "Norma M1, Velina M1, Vivian M2. All three use R1 signature W-Engines. Vivian has full Potential.",
+        "opening": "Use four Basic hits with Norma, then enter Suspension with Vivian. Finish five Basic hits with Velina and switch back to deploy Norma’s turret.",
+        "burst": "Chain from Norma to Vivian on Stun. Stock Guard Feathers beforehand so Abloom lands during Stun.",
+        "loop": "Build Anomaly with Velina’s Wind Shear. Use Vivian’s four Basic hits into Suspension and refresh Norma’s turret when it expires."
+      }
+    },
+    "sha256:86d37e9f5f72dc6cebd9aca1d5a59d969eb3c5be4ac9e476d24886ea13a38193": {
+      "sourceSha256": "70c5cb96bbd7d2a62894938ddb56a0645ae4a0d87a47cf9fc618b4257963828d",
+      "translation": {
+        "condition": "Nangong Yu M2, Vivian M2, Yuzuha M2. All three use R1 signature W-Engines. Vivian has full Potential.",
+        "opening": "Start with three Basic hits from Nangong Yu and enter Suspension with Vivian. Use five Basic hits with Yuzuha, then Nangong Yu’s EX Special.",
+        "burst": "Refresh Tanuki Wish with Yuzuha’s EX Special. Use Vivian’s EX Special and Ultimate during the buff and keep Guard Feathers ready for Abloom.",
+        "loop": "Bring Nangong Yu back for Daze. Use four Basic hits into Suspension with Vivian. If feathers are stocked, renew Yuzuha’s buff first."
+      }
+    },
+    "sha256:1f8a6e4c67a868cb24c2d3223900532fb7660faacff1f4d22e404c728e18ea0c": {
+      "sourceSha256": "d000fbc6b6406a2c79cd339d9c7f5ad25fcaeeff01d9f3720f3a9d1f9cd0daed",
+      "translation": {
+        "condition": "Phoenix M1, Velina M1, Vivian M2. All three use R1 signature W-Engines. Vivian has full Potential.",
+        "opening": "Open with five Basic hits from Velina. Enter Suspension with Vivian, then use Velina’s two EX Specials and switch to Phoenix.",
+        "burst": "Chain from Velina to Phoenix for her Chain Attack and Ultimate. Stock Vivian’s Guard Feathers beforehand for Abloom.",
+        "loop": "Use four Basic hits into Phoenix’s EX Special. Refresh Wind Shear with Velina and feathers with Vivian, then return to Phoenix."
+      }
+    },
+    "sha256:441cd6b493cf189658f015b1295e7640b4f3256879062360b60b60d7a1089b41": {
+      "sourceSha256": "35dba9b6cefa95a1e3d6e3aea06d1d4da9ab6b971ce2078c7bdd43d117ecc8e3",
+      "translation": {
+        "condition": "Nicole M6, Severian M1, Trigger M1. Nicole uses her signature at R5, the others at R1.",
+        "opening": "Start with three Basic hits from Nicole. Land Trigger’s sniper shot, return to Nicole for her EX Special and immediately switch to Severian.",
+        "burst": "Chain from Trigger to Severian. Fit Azure Wind’s Shadowhunt and his Ultimate into Nicole’s DEF reduction window.",
+        "loop": "Follow Severian’s EX Special with the wind blade. Refresh Trigger’s Aftershocks and use Nicole’s field again just before the next burst."
+      }
+    },
+    "sha256:f24e2541dde51099ef9bae2c6c511e087c58d8413076bf35c9cfc1eb200336e9": {
+      "sourceSha256": "31a2341b3cebc7cab37fe8a39fc6de67413dcd39dff2980ca617930f2a693cf3",
+      "translation": {
+        "condition": "Astra Yao M1, Qingyi M2, Severian M1. All three use R1 signature W-Engines.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza. Use four Basic hits with Qingyi, then Severian’s EX Special, wind blade and Shadowflash.",
+        "burst": "Stun with Qingyi and chain from Astra Yao to Severian. Spend full Flow on Azure Wind’s Shadowhunt before his Ultimate.",
+        "loop": "Quick Assist to Qingyi for her EX Special. Use her enhanced Basic when charged, then Quick Assist back to Severian."
+      }
+    },
+    "sha256:05962514625a1a03d7362cd6bf8e9f1c1574f2a6baf82b1a58b6f7170b937ab6": {
+      "sourceSha256": "0cbca55a4fb5507ccdeacddcaed75ca1a64c29bdc80bbc5ed6ed7178d0a21cfa",
+      "translation": {
+        "condition": "Grace M2, Vivian M2, Yuzuha M2. All three use R1 signature W-Engines. Grace and Vivian have full Potential.",
+        "opening": "Use four Basic hits into Suspension with Vivian, then five Basic hits with Yuzuha. Refill feathers with Vivian’s EX Special and switch to Grace.",
+        "burst": "Refresh Tanuki Wish. Watch Electric and Ether buildup and trigger one after the other for Disorder. Use Grace’s EX Special to finish Electric buildup.",
+        "loop": "Use four Basic hits from Grace, then enter Suspension with Vivian. Return to Grace once feathers are stocked and refresh Yuzuha’s buff before the next Anomaly."
+      }
+    },
+    "sha256:1b41b9466edfe942e5607bc1b020af4c573dc77a4069dfba6226bd228a7d5d94": {
+      "sourceSha256": "398a04276998caa19104a534a48e46100df2669d150effc4803b40166a9a57a9",
+      "translation": {
+        "condition": "Astra Yao M1, Ju Fufu M2, Yixuan M2. All three use R1 signature W-Engines.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza. Use Yixuan’s Technique Point Ultimate, then complete both follow-up Basics.",
+        "burst": "Let Ju Fufu build Daze off field. Chain to Yixuan on Stun and choose her Ultimate according to Technique Points and Decibels.",
+        "loop": "Quick Assist back to Yixuan for five Basic hits and the full EX Special sequence. At 100 Might, Ju Fufu needs an off-field hit to trigger Suppressing Tiger Cauldron."
+      }
+    },
+    "sha256:315a78000e3ead6946fc58324bbe1a0656321c4fae0d1dbc889dcb904273926e": {
+      "sourceSha256": "b47a4a247541124ebfebc8d6d5f68aa32e8a41eda7e324699a1ff66968dbf98c",
+      "translation": {
+        "condition": "Astra Yao M1, Pulchra M6, Severian M1. Pulchra uses her signature at R5, the others at R1.",
+        "opening": "Start Astra Yao’s Idyllic Cadenza. Use three Basic hits with Pulchra, then Severian’s EX Special, wind blade and Shadowflash.",
+        "burst": "Give Severian a Chain Attack on Stun. Spend full Flow before refilling it with his Ultimate.",
+        "loop": "Quick Assist to Pulchra for her EX Special. Return to Severian for Basics and wind blades while Pulchra attacks from off field."
+      }
     }
   }
 }

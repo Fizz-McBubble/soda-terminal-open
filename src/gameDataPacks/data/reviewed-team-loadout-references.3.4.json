@@ -3355,6 +3355,35 @@
         }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30",
+      "members": "agent-lucia|agent-robin|agent-sunbringer",
+      "evidence": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f",
+      "fixedEquipmentSha256": "766ad36ea71aeeb7d56f79bbf7b98b7ed190fe10ff07fd72564f906b094f4bf6",
+      "engines": {
+        "agent-sunbringer": "wengine-14160",
+        "agent-lucia": "wengine-14145",
+        "agent-robin": "wengine-14166"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-sunbringer",
+          "four": "set-34300",
+          "two": "set-woodpecker-electro"
+        },
+        {
+          "agentId": "agent-lucia",
+          "four": "set-moonlight-lullaby",
+          "two": "set-yunkui-tales"
+        },
+        {
+          "agentId": "agent-robin",
+          "four": "set-bunny-in-wonderland",
+          "two": "set-yunkui-tales"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": ["agent-lucia"]
     }
   ]
 }

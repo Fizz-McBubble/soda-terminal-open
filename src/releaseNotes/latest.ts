@@ -2,24 +2,22 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261214-loadouts-warehouse',
+  id: '20261214-team-rotations',
   date: '2026-12-14',
-  title: '大仓库分析更快了',
-  scope: '驱动盘、队伍配装与弱网恢复',
+  title: '推荐队伍怎么起手、怎么接招',
+  scope: '队伍配装与打法要点',
   changes: [
-    '分析驱动盘时复用同一张盘的词条判断。队伍首次演算少读一次仓库，出结果前仍会检查装备变化。',
-    '修正部分队伍换人后沿用上一队邦布备选的问题。复核简和柏妮思的 9 种打法，调整 3 处评分，评级档位不变。',
-    '克拉蕾、洛克茜、知更鸟的固定循环试算支持 5 种四号盘强化分配。实装符合参考配装时，会从闲置盘里找出两场都能提升的替换盘。',
-    '首次打开时减少入口文件请求。网络较慢时，已准备好离线资源的页面会更早使用本地副本。',
+    '知更鸟、卢西娅、挽昼新增毕业评级 A+ 88 分。知更鸟开大后快支卢西娅，打完第五段普攻开梦境，再交给挽昼。',
+    '赛维里安 14 队、满潜薇薇安 5 队和仪玄 1 队补齐参考轮转。在「打法要点」里看谁先上场、失衡时谁接招，以及下一轮怎么攒资源。',
+    '推荐站位跟随开场调整，已保存的站位和手动选择保持不变。',
   ],
   english: {
-    title: 'Faster analysis for large inventories',
-    scope: 'Drive Discs, Team Loadouts and slow connections',
+    title: 'Openers and handoffs for recommended teams',
+    scope: 'Team Loadouts and rotation tips',
     changes: [
-      'Disc analysis reuses stat checks. The first team calculation skips one inventory read and still checks for equipment changes before showing results.',
-      'Fixed stale Bangboo suggestions after swapping Agents. We reviewed nine Jane Doe and Burnice rotations and updated three scores. Tiers are unchanged.',
-      'The Claret, Roxy and Robin fixed rotation now covers five Slot 4 roll distributions. With the reference build equipped, the comparison looks for an unequipped disc that improves both scenarios.',
-      'First visits require fewer startup requests. On slow connections, pages with verified offline files switch to the cached copy sooner.',
+      'Robin, Lucia and Sunbringer now have an A+ rating of 88 with the reference builds. Open with Robin’s Ultimate, Quick Assist to Lucia and finish her fifth Basic hit to enter Dream before switching to Sunbringer.',
+      'Added reference rotations for 14 Severian teams, 5 teams with Vivian at full Potential and 1 Yixuan team. Check who opens, who takes the Stun window and how to prepare for the next cycle.',
+      'Recommended positions follow the opener. Saved positions and manual selections stay as you set them.',
     ],
   },
 } as const satisfies ReleaseNote

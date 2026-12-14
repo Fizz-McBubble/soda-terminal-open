@@ -21,6 +21,28 @@ export type ReleaseNote = {
 export const releases = [
   latestRelease,
   {
+    id: '20261214-loadouts-warehouse',
+    date: '2026-12-14',
+    title: '大仓库分析更快了',
+    scope: '驱动盘、队伍配装与弱网恢复',
+    changes: [
+      '分析驱动盘时复用同一张盘的词条判断。队伍首次演算少读一次仓库，出结果前仍会检查装备变化。',
+      '修正部分队伍换人后沿用上一队邦布备选的问题。复核简和柏妮思的 9 种打法，调整 3 处评分，评级档位不变。',
+      '克拉蕾、洛克茜、知更鸟的固定循环试算支持 5 种四号盘强化分配。实装符合参考配装时，会从闲置盘里找出两场都能提升的替换盘。',
+      '首次打开时减少入口文件请求。网络较慢时，已准备好离线资源的页面会更早使用本地副本。',
+    ],
+    english: {
+      title: 'Faster analysis for large inventories',
+      scope: 'Drive Discs, Team Loadouts and slow connections',
+      changes: [
+        'Disc analysis reuses stat checks. The first team calculation skips one inventory read and still checks for equipment changes before showing results.',
+        'Fixed stale Bangboo suggestions after swapping Agents. We reviewed nine Jane Doe and Burnice rotations and updated three scores. Tiers are unchanged.',
+        'The Claret, Roxy and Robin fixed rotation now covers five Slot 4 roll distributions. With the reference build equipped, the comparison looks for an unequipped disc that improves both scenarios.',
+        'First visits require fewer startup requests. On slow connections, pages with verified offline files switch to the cached copy sooner.',
+      ],
+    },
+  },
+  {
     id: '20261214-offline-indexes',
     date: '2026-12-14',
     title: '首次离线准备更轻了',
@@ -485,29 +507,6 @@ export const releases = [
         'In Team Builds, select the gear used for the rating reference or the gear from a guide, then try it using your inventory and save the result.',
         'Reworked the Aftershock rotation for Soldier 0 - Anby / Trigger / Orphie & Magus, moving its rating from B 53 to A 79. Updated the flag handoff for Hoshimi Miyabi / Von Lycaon / Soukaku, now B+ 63.',
         'Added separate rotations and two-scenario ratings for 10 teams with fully unlocked Vivian Potential and one with fully unlocked Ju Fufu Potential. Yixuan / Dialyn / fully unlocked Ju Fufu is now S 90.',
-      ],
-    },
-  },
-  {
-    id: '20261207-box-aggregation-rating-calibration',
-    date: '2026-12-07',
-    title: '合并同主输出搭配，优化多队规划，补齐挽昼阵容',
-    scope: '队伍配装',
-    changes: [
-      '同一主输出、同体系的多套阵容可在同一卡片切换。各队保留独立评级、配装、打法和邦布建议。只有一名固定成员时，卡片会同时显示两名队友。切换后按所选三人阵容进入配装。',
-      '多队规划支持优先保住最弱一队的评分，或优先提高总分。两种方式都按各队评级分求解，排名靠后的队伍同样可用来补足互不冲突的阵容。',
-      '挽昼新增 14 支可比较的队伍，包含有知更鸟和无知更鸟的搭配。挽昼／赛维里安／克拉蕾顶配为 S+，星见雅、叶瞬光提升至 S，仪玄提升至 A+ 89。',
-      '精简队伍配装、代理人养成与导入体验：打法要点直接展示全部步骤并移除多余标注，精简推荐说明与邦布标签；代理人养成「通用配装」与「配队建议」统一按 Soda 设计语言重构，移除进入养成页时的冗余过渡页、2 件套复读弹窗与内部来源术语；统一驱动盘与队伍配装入口命名，简化扫码/快读说明并在启动导入后自动收起对比表；资产页邦布保持纯图鉴预览。',
-    ],
-    english: {
-      title:
-        'Grouped same-DPS teams, improved multi-team planning, and expanded Sunbringer’s lineup',
-      scope: 'Team Builds',
-      changes: [
-        'Lineups with the same main DPS and damage archetype can be switched on one card. Each keeps its own rating, build, rotation and Bangboo suggestions. When only one member is fixed, the card shows both teammates. Fitting uses the selected trio.',
-        'Multi-team planning can prioritize the weakest team’s score or maximize total score. Both settings use team ratings and can include lower-ranked lineups to fill non-overlapping rosters.',
-        'Added 14 comparable Sunbringer teams with and without Robin. A fully geared Sunbringer / Severian / Claret rates S+. Hoshimi Miyabi and Ye Shunguang rise to S, and Yixuan to A+ 89.',
-        'Play Tips show the relevant steps in place, with shorter team and Bangboo labels. General builds and team recommendations use the same layout. Removed redundant build transitions and set popups, aligned disc and team labels, and collapsed the scan comparison after you begin importing. Bangboo in My Assets remain a catalog preview.',
       ],
     },
   },

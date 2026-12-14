@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-7dbfaf30",
+  "catalog": "fnv1a-a546170f",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "90a56ba2a9716a86519725a3cd20658572d55c30f631494c7b157955e0667759",
-    "current31-team-intrinsic-index.v1.json": "b6ee6660b2458722d7a573b1b6d357687fbc3fe8fac762e1ae796fff09c25c77",
+    "generic-team-ranking.v1.json": "5e15658e9a4767db219399e7fe91a11196e8270d691edc8fd75a8c09f7b2bcd7",
+    "current31-team-intrinsic-index.v1.json": "261545d80b6a166b555fc181477854fe9477ac47c2ee632be955bb4b355e7abd",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -430,7 +430,8 @@
     "reviewed-operation-2c5a80ae777c3f22733ee6f6ea3bb781fe23706623be269fbedf7cb0892c37e2.json": "16bc9fd8b8166646954d3ade90003586156e7ea0e08385d671572dc9673ac79e",
     "reviewed-operation-11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581.json": "ea46fff056f4b9e17a091628ef200b67756a85f0ed62653efe48291307737fc9",
     "reviewed-operation-ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f.json": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb",
-    "reviewed-operation-87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88.json": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17"
+    "reviewed-operation-87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88.json": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
+    "reviewed-operation-e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30.json": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f"
   },
   "rows": [
     [
@@ -10901,6 +10902,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0"
+      ]
+    ],
+    [
+      "agent-lucia|agent-robin|agent-sunbringer",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30"
       ]
     ]
   ]

@@ -105,6 +105,7 @@ const english: Readonly<Record<string, string>> = {
   '3.4 技能资料 · 洛克茜的风化与失衡': '3.4 skills · Roxy’s Windswept and Stun effects',
   '3.4 技能资料 · 赛维里安的风队增益': '3.4 skills · Severian’s Wind team buff',
   双辅队危局实战: 'Deadly Assault · double-Support team footage',
+  卢西娅的梦境与快速支援: 'Lucia’s Dream and Quick Assist',
   诺姆队站位对照: 'Norma team · lineup comparison',
   '璐洛洛 · 雅南柚实战（16:00）': 'Luluoluo · Miyabi, Nangong Yu, and Yuzuha gameplay (16:00)',
   'TL;DR ZZZ · 雅南柚轮转': 'TL;DR ZZZ · Miyabi, Nangong Yu, and Yuzuha rotation',

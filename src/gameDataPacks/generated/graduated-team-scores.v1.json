@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-7dbfaf30",
+  "catalogHash": "fnv1a-a546170f",
   "standardIdentity": "185c1888c9664195ce65ad909b40b0c63045b1e28111d6b49c56161dd8cb1d7a",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -19829,6 +19829,15 @@
       "group": 9579912,
       "evidence": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb",
       "ratingBasis": "standardized_theory"
+    },
+    {
+      "playId": "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30",
+      "members": "agent-lucia|agent-robin|agent-sunbringer",
+      "evidence": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f",
+      "ratingBasis": "standardized_theory",
+      "score": 88,
+      "band": "A+",
+      "group": 12463712
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -25350,6 +25359,10 @@
     {
       "members": "agent-norma|agent-rina|agent-sunbringer",
       "playId": "sha256:4f9acafc9acb1f0c067936911ef41458d127f0aacc98d97bfaec16dc428ae4a0"
+    },
+    {
+      "members": "agent-lucia|agent-robin|agent-sunbringer",
+      "playId": "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30"
     }
   ],
   "reviewedSettlement": {
@@ -25361,7 +25374,7 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2202,
+    "ratedPlays": 2203,
     "physicalInputs": 1999,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
@@ -29235,6 +29248,16 @@
         "operationSelectionSha256": "5131c736c1a1e4af0a96bbb8b9ffd7c3ec7a789a4c28336cd7a361130ff1112b",
         "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30",
+        "evidence": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f",
+        "checkedInputSha256": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f",
+        "physicalBuildSha256": "766ad36ea71aeeb7d56f79bbf7b98b7ed190fe10ff07fd72564f906b094f4bf6",
+        "fixedActionSha256": "0c0e44488ad0233d2ccdb849409d9b5ac116c1d1fd589cada2403b2ab0dae151",
+        "settlementSha256": "aacfa268f5cc160b651406db9bea9ccffb616023f86273f3e6f4e0d098c96034",
+        "workerSha256": "bfbd5d3b0df8c7b3c7eb5104b63d47014a50a5a57e026bad9aca77062efc65e7",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -30869,7 +30892,7 @@
         "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
       }
     ],
-    "incrementalPhysicalInputs": 389,
+    "incrementalPhysicalInputs": 390,
     "sourceReuse": {
       "contract": "soda-retained-rating-source-review/v1",
       "receiptSha256": "5d5f6d6570f4ca338952e1c1543860c356e8b214f2e9e6cfd1837e165243c621",
@@ -30881,6 +30904,6 @@
       "teams": 1360
     }
   },
-  "algorithmSourceHash": "d732af459f366e08fbe618e803cbf986acb588f410c97054c40d3990f8c33733",
-  "ratingSourceHash": "153173a3f55d83b4465c190af7df034a97f3829387648f974567fcc2a51cd19d"
+  "algorithmSourceHash": "0c4c45377c5743688c9a92aaa2a31122ba7256e564993f35c4f5c1794e50d872",
+  "ratingSourceHash": "dd85f09c59b4efaff40ae47a17792b96c8edfa0bb66b3d809cde9e917db464db"
 }

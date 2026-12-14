@@ -1,4 +1,3 @@
-import { luciaRelayOrder } from './sunbringerRobinRelay'
 import prepared from '../gameDataPacks/generated/team-deployment-overview.3.4.json'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { isTeamDeploymentOrder } from './publicTeamDeploymentOrder'
@@ -13,10 +12,7 @@ export function preparedTeamDeployment(memberIds: readonly string[], playId?: st
   const members = [...memberIds].sort()
   const key = members.join('|')
   const row = rows[key]
-  if (!row) {
-    const order = luciaRelayOrder(memberIds)
-    return order ? { order, openerAgentId: order[0], basis: 'mechanic' as const } : null
-  }
+  if (!row) return null
   const playOrder = playId ? playOrders[playId] : undefined
   const hasPlayOrder = playOrder?.[0] === key
   const slots = hasPlayOrder ? playOrder.slice(1) : row.slice(0, 3)
