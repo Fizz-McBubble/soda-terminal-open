@@ -1,3 +1,4 @@
+import { isSunbringerRobinTeam } from '../application/sunbringerRobinRelay'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { getReviewedTeamOperationDirection } from './reviewedTeamOperationDirections'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
@@ -121,6 +122,8 @@ export function TeamLoadoutDecisionSummary({
     currentVersionProjection.gameVersion === '3.4' &&
     rotation.memberIds.includes('agent-robin') &&
     rotation.memberIds.some((id) => ['agent-roxy', 'agent-norma', 'agent-trigger'].includes(id))
+  const luciaAlternative =
+    isSunbringerRobinTeam(item.agentIds) && !item.agentIds.includes('agent-lucia')
   const stepOpening = t('teams.summary.stepOpening')
   const stepHandoff = t('teams.summary.stepHandoff')
   const stepBurst = t('teams.summary.stepBurst')
@@ -182,7 +185,7 @@ export function TeamLoadoutDecisionSummary({
       {distinctReason && reason !== localizedTeamDefaultReason() ? (
         <p className="f5v-box-team-decision-summary__reason">{reason}</p>
       ) : null}
-      {allSteps.length || conditionLines.length ? (
+      {allSteps.length || conditionLines.length || luciaAlternative ? (
         <section
           className="f5v-box-team-rotation-summary"
           aria-label={t('teams.summary.rotationHeading')}
@@ -222,6 +225,17 @@ export function TeamLoadoutDecisionSummary({
               >
                 {locale === 'en' ? 'Stage results' : '查看实测'}
               </a>
+            </p>
+          )}
+          {luciaAlternative && (
+            <p>
+              <strong>
+                {locale === 'en' ? 'Alternative' : '换人'}
+                {stepGap}
+              </strong>
+              {locale === 'en'
+                ? 'Need your Stun Agent elsewhere? With M2W1 Sunbringer and M0 Robin without her signature, try M1W1 Lucia. Start with Robin’s Ultimate, Quick Assist to Lucia for Ether Veil, then to Sunbringer.'
+                : '另一队需要击破位时，2+1 挽昼、0+0 知更鸟可试搭 1+1 卢西娅。知更鸟开大，快支卢西娅铺帷幕，再快支挽昼。'}
             </p>
           )}
           {allSourceLinks.length ? (

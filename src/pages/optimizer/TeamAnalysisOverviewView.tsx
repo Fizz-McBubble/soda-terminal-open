@@ -214,7 +214,7 @@ export function TeamAnalysisOverviewView({
             {remainingBoxSelector}
             {runLost && !recommendationBlock && analysis.kind !== "stale" ? (
               <button
-                className="f5v-box-analysis-entry__secondary-action"
+                className="button button--secondary f5v-box-analysis-entry__secondary-action"
                 type="button"
                 onClick={reanalyze}
               >
@@ -229,7 +229,7 @@ export function TeamAnalysisOverviewView({
                   })}
                 </span>
                 <button
-                  className="f5v-box-analysis-entry__secondary-action"
+                  className="button button--secondary f5v-box-analysis-entry__secondary-action"
                   type="button"
                   onClick={() => startAnalysis()}
                 >

@@ -72,7 +72,7 @@ export function TeamRemainingBoxSelector({
           })}
         </div>
         <button
-          className="f5v-box-analysis-entry__action"
+          className="button button--primary f5v-box-analysis-entry__action"
           type="button"
           onClick={onStartRemainingBoxAnalysis}
           disabled={!reservedPlanIds.length || analysisRunning}

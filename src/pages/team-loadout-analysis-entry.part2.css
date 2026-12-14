@@ -69,13 +69,6 @@
   flex: none;
   min-height: 44px;
   padding: 0 19px;
-  border: 1px solid var(--soda-line-strong, #cbc5d8);
-  border-radius: var(--soda-radius-control);
-  color: var(--soda-text);
-  background: var(--soda-surface, #fff);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 @container soda-viewport (max-width: 1020px) {

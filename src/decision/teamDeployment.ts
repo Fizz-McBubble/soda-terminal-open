@@ -1,3 +1,4 @@
+import { luciaRelayOrder } from '../application/sunbringerRobinRelay'
 import {
   createReviewedTeamDeploymentEvidenceIndex,
   type ReviewedTeamDeploymentEvidence,
@@ -72,9 +73,12 @@ export function recommendTeamDeployment(input: {
     (mechanics?.ringEdges ?? []).filter(
       (edge) => order[(order.indexOf(edge.fromAgentId) + 1) % 3] === edge.toAgentId,
     )
-  const reviewed = input.evidence === undefined ? reviewedTeamOpening(original) : null
-  if (reviewed) {
-    const { order } = reviewed
+  const order =
+    input.evidence === undefined
+      ? (reviewedTeamOpening(original)?.order ??
+        (input.mechanics === undefined ? luciaRelayOrder(original) : null))
+      : null
+  if (order) {
     return {
       orderedMemberIds: order,
       starterAgentId: order[0],

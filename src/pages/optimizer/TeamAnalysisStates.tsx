@@ -160,7 +160,7 @@ export function TeamAnalysisReady({
           {saveStatus !== 'refreshing' && (
             <div className="f5v-box-analysis-entry__action-block">
               <button
-                className="f5v-box-analysis-entry__action"
+                className="button button--primary f5v-box-analysis-entry__action"
                 type="button"
                 onClick={onStartAnalysis}
               >
@@ -291,7 +291,7 @@ export function TeamAnalysisUnable({
       </p>
       <div className="f5v-box-analysis-entry__button-row">
         <Link
-          className="f5v-box-analysis-entry__action"
+          className="button button--primary f5v-box-analysis-entry__action"
           to={emptyWarehouse ? '/system/scanner' : '/assets/account'}
         >
           {emptyWarehouse
@@ -304,7 +304,7 @@ export function TeamAnalysisUnable({
         </Link>
         {emptyWarehouse ? (
           <button
-            className="f5v-box-analysis-entry__secondary-action"
+            className="button button--secondary f5v-box-analysis-entry__secondary-action"
             type="button"
             onClick={onResetReady}
           >
@@ -365,12 +365,16 @@ export function TeamAnalysisError({
             : '暂时无法完成分析，请重试。')}
       </p>
       <div className="f5v-box-analysis-entry__button-row">
-        <button className="f5v-box-analysis-entry__action" type="button" onClick={onStartAnalysis}>
+        <button
+          className="button button--primary f5v-box-analysis-entry__action"
+          type="button"
+          onClick={onStartAnalysis}
+        >
           {isEn ? 'Analyze Again' : '重新分析当前队伍'}
         </button>
         {lastCompleteAnalysis ? (
           <button
-            className="f5v-box-analysis-entry__secondary-action"
+            className="button button--secondary f5v-box-analysis-entry__secondary-action"
             type="button"
             onClick={onRestoreLastComplete}
           >

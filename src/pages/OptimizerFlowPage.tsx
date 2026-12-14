@@ -282,18 +282,25 @@ function OptimizerFlowWorkspace() {
               : t('flow.endedTitle')}
         </h1>
         <p>{canRestoreCurrentRun ? t('flow.notInRunDesc') : t('flow.endedDesc')}</p>
-        {finishedRecovery?.failed ? (
-          <button
-            className="f5v-box-analysis-entry__action"
-            type="button"
-            onClick={() => setAsyncRecovery(undefined)}
+        <div className="f5v-box-analysis-entry__button-row">
+          {finishedRecovery?.failed ? (
+            <button
+              className="button button--primary"
+              type="button"
+              onClick={() => setAsyncRecovery(undefined)}
+            >
+              {t('common.retry')}
+            </button>
+          ) : null}
+          <Link
+            className={
+              finishedRecovery?.failed ? 'button button--secondary' : 'button button--primary'
+            }
+            to="/loadouts/team"
           >
-            {t('common.retry')}
-          </button>
-        ) : null}
-        <Link className="f5v-box-analysis-entry__action" to="/loadouts/team">
-          {canRestoreCurrentRun ? t('flow.backCurrentTeam') : t('flow.backTeamLoadout')}
-        </Link>
+            {canRestoreCurrentRun ? t('flow.backCurrentTeam') : t('flow.backTeamLoadout')}
+          </Link>
+        </div>
       </section>
     )
   const warehouse = session?.result.warehouse ?? decisionWorld.run?.input.warehouse ?? liveWarehouse

@@ -46,7 +46,7 @@ export function TeamConstraintResetPanel({
           </p>
         )}
       </div>
-      <button type="button" onClick={restore}>
+      <button className="button button--secondary" type="button" onClick={restore}>
         {copy('恢复默认推荐')}
       </button>
       {message ? <p>{copy(message)}</p> : null}

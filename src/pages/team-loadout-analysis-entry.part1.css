@@ -122,35 +122,8 @@
 
 .f5v-box-analysis-entry__action,
 .f5v-box-analysis-entry__secondary-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-height: 44px;
   padding: 0 19px;
-  border-radius: var(--soda-radius-control);
-  box-shadow: 0 8px 16px rgb(91 68 167 / 0.18);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.f5v-box-analysis-entry__action {
-  border: 1px solid var(--soda-accent);
-  color: #fff;
-  background: var(--soda-accent);
-  transition: background-color 160ms ease-out;
-}
-
-.f5v-box-analysis-entry__action:hover {
-  border-color: #49348e;
-  background: #49348e;
-}
-
-.f5v-box-analysis-entry__secondary-action {
-  border: 1px solid var(--soda-line-strong, #cbc5d8);
-  color: var(--soda-text);
-  background: var(--soda-surface, #fff);
 }
 
 .f5v-box-analysis-entry__action:focus-visible,
