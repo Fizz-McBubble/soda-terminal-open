@@ -45,7 +45,7 @@ export function detectInitialLocale(): AppLocale {
 
 const DOCUMENT_DESCRIPTIONS: Readonly<Record<AppLocale, string>> = {
   'zh-CN': 'Soda Terminal - 清爽、聪明、可解释的绝区零养成决策终端',
-  en: 'Soda Terminal — Clean, transparent build & team decision workbench for Zenless Zone Zero',
+  en: 'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.',
 }
 
 export function syncDocumentLocale(locale: AppLocale): void {

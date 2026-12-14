@@ -1,5 +1,19 @@
 # Soda Terminal
 
+**Zenless Zone Zero · Team and Drive Disc planner**
+
+[Open in English](https://sodaterminal.com/?lang=en) · [简体中文](https://sodaterminal.com/?lang=zh-CN) · [Help & Privacy](https://sodaterminal.com/system/help?lang=en)
+
+Build teams with the Agents and Drive Discs you own. Save a team, then select it under **Build Another Team** to keep its Agents and Discs out of the next recommendation.
+
+[See two teams share one inventory](https://sodaterminal.com/en/two-teams/) · Explore all 36 slots in a worked example before you import anything.
+
+[![Two teams, 36 Drive Discs and zero overlap in this sample](public/en/two-teams/preview.png)](https://sodaterminal.com/en/two-teams/)
+
+Soda Terminal is a fan project. To try your own inventory, create a local account. Review a compatible JSON file before importing, or read the risk notice before using optional capture tools.
+
+## Build from source
+
 This source release carries forward Soda Terminal’s existing algorithm, UI, saved-account semantics, and release checks. The calculation carrier runs in the browser; this is not a new product implementation. Install with `pnpm install --frozen-lockfile`, then run `pnpm source:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`. The build checks every source pin before starting, verifies the approved media inventory, and emits an offline manifest.
 
 The SOURCE-MANIFEST identity is the pinned source identity. A normal build uses that ID unchanged; explicit compatibility builds append `-compat32` or `-compat33`, and enabled usage-statistics builds append `-usage`. Dual recovery flags are rejected. Build mode IDs never change the source pin.

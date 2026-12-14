@@ -38,6 +38,12 @@
       "evidence": "src/data/visual-assets.v1.json scene-soda-city-day: original, project-original-generated, contentHash sha256-83cf5bbbfb9bd363fdbae2197837b4552767933054d1dbba3fd5b8836e9b1394."
     },
     {
+      "path": "/en/two-teams/preview.png",
+      "sha256": "c22dbdd1abafe18dc27bc64936beb6a560b0a9d630314f165d37649b71b6019e",
+      "rightsBasis": "project_original",
+      "evidence": "2026-12-14 original typography and vinyl artwork using the approved Soda brand icon. No game images or account data."
+    },
+    {
       "path": "/favicon.svg",
       "sha256": "06bae259ec1c1a29829c79ec08e1ebe60c6f29711679885b324a0a61a609aa2b",
       "rightsBasis": "project_original",

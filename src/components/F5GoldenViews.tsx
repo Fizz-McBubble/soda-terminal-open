@@ -60,7 +60,7 @@ export function F5HomeGoldenView({
   assetTools,
   journey,
 }: F5HomeGoldenViewProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const signalState = nextSignal.alert ? 'alert' : nextSignal.busy ? 'busy' : 'idle'
   const heroFocusRef = useRef<HTMLElement>(null)
   usePointerSpotlight(heroFocusRef)
@@ -91,6 +91,14 @@ export function F5HomeGoldenView({
           </h1>
           <p className="home-focus__lead" id="home-next-action-copy">
             {supportingCopy}
+            {recoveryAction && locale === 'en' && (
+              <>
+                {' '}
+                <a className="home-example-link" href="/en/two-teams/">
+                  See two teams built from 36 Discs
+                </a>
+              </>
+            )}
           </p>
           <div className="home-focus__actions">
             <Link className="home-primary-action" to={primaryAction.route}>

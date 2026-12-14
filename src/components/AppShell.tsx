@@ -48,8 +48,11 @@ export function AppShell({
   const routeMeta = getRouteMeta(location.pathname, locale)
   useEffect(() => {
     syncDocumentLocale(locale)
-    document.title = routeMeta.title + ' · Soda Terminal'
-  }, [locale, routeMeta.title])
+    document.title =
+      isEn && location.pathname === '/'
+        ? 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal'
+        : routeMeta.title + ' · Soda Terminal'
+  }, [locale, routeMeta.title, isEn, location.pathname])
   const [accountReadRevision, setAccountReadRevision] = useState(0)
   const accountRead = useLiveQuery(
     async () =>

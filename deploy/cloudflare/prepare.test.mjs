@@ -26,6 +26,8 @@ test('quick-read proxy is packaged and routed before assets without a static exe
     })
     const config = JSON.parse(await readFile(join(out, 'wrangler.json'), 'utf8'))
     assert.deepEqual(config.kv_namespaces, [{ binding: 'SODA_RADIO', id: '1'.repeat(32) }])
+    assert(config.assets.run_worker_first.includes('/'))
+    assert(config.assets.run_worker_first.includes('/loadouts/team'))
     assert(config.assets.run_worker_first.includes('/downloads/Soda-Asset-Quick-Read-Setup.exe'))
     assert(config.assets.run_worker_first.includes('/downloads/asset-quick-read-release.v1.json'))
     assert(config.assets.run_worker_first.includes('/downloads/Soda-Scanner-Setup.exe'))

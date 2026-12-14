@@ -124,6 +124,14 @@ html[lang='en'] .f5v-shell .home-focus__lead {
   max-width: 23rem;
 }
 
+.f5v-shell .home-example-link {
+  display: inline-block;
+  color: var(--soda-accent-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
 .f5v-shell .home-focus__actions {
   display: flex;
   flex-wrap: wrap;

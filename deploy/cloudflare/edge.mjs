@@ -67,6 +67,58 @@ function reserved(path) {
     return true
   }
 }
+// Only explicit English entries need a different shell. Keep the unqualified
+// index byte-identical to the digest used for offline installation.
+async function englishEntry(request, assets, pathname) {
+  const headers = new Headers(request.headers)
+  for (const key of ['if-none-match', 'if-modified-since', 'range', 'if-range']) headers.delete(key)
+  const base = await assets.fetch(new Request(new URL('/', request.url), { headers }))
+  if (base.status !== 200 || !base.headers.get('content-type')?.includes('text/html'))
+    return request.method === 'HEAD' ? new Response(null, base) : base
+
+  const team = pathname === '/loadouts/team'
+  const title = team
+    ? 'ZZZ Team Loadouts and Drive Discs | Soda Terminal'
+    : 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal'
+  const description =
+    'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.'
+  // Do not reflect tracking parameters, hostnames, roster or account details.
+  const page = team ? 'https://sodaterminal.com/loadouts/team' : 'https://sodaterminal.com/'
+  const html = (await base.text())
+    .replace('<html lang="zh-CN">', '<html lang="en">')
+    .replace(/<title>[^<]*<\/title>/u, `<title>${title}</title>`)
+    .replace(
+      /<meta name="description"[^>]*>/u,
+      `<meta name="description" content="${description}" />`,
+    )
+    .replace(
+      /<noscript>[\s\S]*?<\/noscript>/u,
+      '<noscript>Enable JavaScript to use the planner, or <a href="/en/two-teams/">see two ZZZ teams built from 36 Drive Discs</a>.</noscript>',
+    )
+    .replace(
+      '</head>',
+      `<link rel="canonical" href="${page}?lang=en" />
+      <link rel="alternate" hreflang="zh-CN" href="${page}" />
+      <link rel="alternate" hreflang="en" href="${page}?lang=en" />
+      <meta property="og:locale" content="en_US" />
+      <meta property="og:url" content="${page}?lang=en" />
+      <meta property="og:title" content="${title}" />
+      <meta property="og:description" content="${description}" />
+    </head>`,
+    )
+  const output = new Headers(base.headers)
+  for (const key of [
+    'etag',
+    'last-modified',
+    'content-length',
+    'content-encoding',
+    'content-range',
+  ])
+    output.delete(key)
+  output.set('content-language', 'en')
+  output.set('cache-control', 'no-cache')
+  return new Response(request.method === 'HEAD' ? null : html, { headers: output })
+}
 const usageOrigins = new Set(['https://sodaterminal.com'])
 const usagePageCategories = new Set([
   'home',
@@ -336,6 +388,11 @@ export function createEdge({
         return reply(404, 'Not found')
       if (!['GET', 'HEAD'].includes(request.method))
         return reply(405, 'Method not allowed', { allow: 'GET, HEAD' })
+      if (url.pathname === '/' || url.pathname === '/loadouts/team') {
+        const lang = url.searchParams.get('lang') ?? url.searchParams.get('locale')
+        if (/^en(?:$|[-_])/iu.test(lang?.trim() ?? ''))
+          return englishEntry(request, env.ASSETS, url.pathname)
+      }
       if (url.pathname !== '/official-catalog-cache') return env.ASSETS.fetch(request)
       const site = request.headers.get('sec-fetch-site')
       if (site && site !== 'same-origin') return reply(403, 'Forbidden')

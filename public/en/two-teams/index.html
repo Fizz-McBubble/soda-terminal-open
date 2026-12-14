@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How to gear two ZZZ teams without sharing Drive Discs | Soda Terminal</title>
+    <meta
+      name="description"
+      content="See a 36-Disc example in Soda Terminal. Save your first Zenless Zone Zero team, exclude its gear and check all six builds without importing an account."
+    />
+    <link rel="icon" href="/assets/soda-brand-icon.png" />
+    <link rel="canonical" href="https://sodaterminal.com/en/two-teams/" />
+    <meta property="og:title" content="Two ZZZ teams. One inventory. No shared Drive Discs." />
+    <meta
+      property="og:description"
+      content="See who gets each of the 36 Drive Discs in this sample run. No import needed."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sodaterminal.com/en/two-teams/" />
+    <meta property="og:image" content="https://sodaterminal.com/en/two-teams/preview.png" />
+    <meta
+      property="og:image:alt"
+      content="Soda Terminal. Two ZZZ teams, 36 Drive Discs, zero overlap in a sample inventory."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #fff9ef;
+        --ice: #82f5e2;
+        --grape: #b1a2fc;
+        --orange: #ffab68;
+        --line: #51486c;
+        --base: #17142b;
+        --pane: #241f3d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+        color: var(--paper);
+        background: radial-gradient(ellipse at 81% 12%, #3f3268, transparent 41%), var(--base);
+      }
+      main {
+        width: min(1140px, 93%);
+        margin: auto;
+        padding-bottom: 42px;
+      }
+      nav,
+      .brand,
+      .bar,
+      summary,
+      footer,
+      .result,
+      .steps,
+      .marks,
+      header,
+      .legend {
+        display: flex;
+        align-items: center;
+      }
+      nav,
+      footer,
+      .bar,
+      .result,
+      summary,
+      header,
+      .legend {
+        justify-content: space-between;
+        gap: 20px;
+      }
+      nav {
+        min-height: 78px;
+        border-bottom: 1px solid var(--line);
+      }
+      a {
+        color: var(--ice);
+        font-weight: 700;
+        text-underline-offset: 4px;
+      }
+      a:hover {
+        color: white;
+      }
+      .brand {
+        gap: 10px;
+        color: inherit;
+        font-size: 20px;
+        text-decoration: none;
+        letter-spacing: -0.5px;
+      }
+      .brand img {
+        width: 44px;
+        height: 44px;
+      }
+      header {
+        position: relative;
+        isolation: isolate;
+        padding: 45px 0 32px;
+      }
+      h1,
+      h2,
+      p,
+      h3,
+      ol,
+      fieldset {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font:
+          clamp(57px, 7.5vw, 100px)/0.99 Impact,
+          Haettenschweiler,
+          'Arial Narrow',
+          sans-serif;
+        font-weight: 800;
+        font-synthesis: none;
+        letter-spacing: 0.005em;
+        text-transform: uppercase;
+        transform: skew(-6deg);
+        margin: 17px 0 24px;
+        text-shadow: 4px 5px 0 #5743a2;
+      }
+      h1 span,
+      .ice {
+        color: var(--ice);
+      }
+      .pitch {
+        max-width: 68%;
+      }
+      .pitch p {
+        max-width: min(550px, 90%);
+        font-size: clamp(18px, 2vw, 24px);
+        line-height: 1.35;
+        font-weight: 600;
+      }
+      .label,
+      .eyebrow,
+      .legend,
+      .slots {
+        font:
+          700 14px/1.4 ui-monospace,
+          Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .eyebrow {
+        display: inline-block;
+        color: var(--base);
+        padding: 5px 12px;
+        background: var(--ice);
+        transform: skew(-7deg);
+      }
+      .art {
+        position: absolute;
+        right: 5.5%;
+        z-index: -1;
+        top: 9%;
+        width: 30%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        transform: rotate(-13deg);
+      }
+      .art:before {
+        content: '';
+        position: absolute;
+        inset: -4% -8%;
+        background: radial-gradient(#ab91ff80 1.4px, transparent 1.7px) 0 0/10px 10px;
+        z-index: -1;
+      }
+      .art:after {
+        content: '';
+        position: absolute;
+        width: 126%;
+        height: 24%;
+        background: var(--orange);
+        border-block: 5px solid var(--base);
+        transform: skew(-17deg);
+        box-shadow: 0 6px var(--ice);
+        z-index: -1;
+      }
+      .record {
+        position: relative;
+        border-radius: 50%;
+        background:
+          repeating-radial-gradient(#1a193378 0 2px, transparent 2px 6px),
+          conic-gradient(
+            #090919,
+            #443574 11%,
+            #8976ce 16%,
+            #121127 24%,
+            #0b0919 34%,
+            #68b3bd 44%,
+            #131323 49%,
+            #151530 59%,
+            #6952b0 65%,
+            #18172e 73%,
+            #0f0e20 92%,
+            #090919
+          );
+        box-shadow:
+          0 0 0 5px #141127,
+          0 0 0 7px #ae98ff,
+          0 12px 0 6px #100d22,
+          0 20px 40px #090722;
+        width: 93%;
+        height: 93%;
+        display: grid;
+        place-items: center;
+      }
+      .record img {
+        width: 49%;
+        background: #1d1736;
+        border-radius: 50%;
+        border: 3px solid var(--ice);
+        box-shadow:
+          0 0 0 8px #141127,
+          0 0 0 11px #8566c0;
+      }
+      .record b {
+        position: absolute;
+        bottom: 7%;
+        font: italic 900 clamp(12px, 1.5vw, 20px) system-ui;
+        letter-spacing: 2px;
+        line-height: 1;
+      }
+      .bar {
+        margin: 16px 0;
+        color: var(--grape);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .bar span + span {
+        color: #d8d0ee;
+        font-size: 14px;
+      }
+      fieldset {
+        min-width: 0;
+        padding: 0;
+        border: 1px solid #5a4f7b;
+        background: var(--pane);
+        border-radius: 17px;
+        overflow: hidden;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-bottom: 1px solid var(--line);
+      }
+      .steps label {
+        position: relative;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 750;
+        cursor: pointer;
+        padding: 16px 3px;
+        color: #dcd4fc;
+      }
+      .steps label + label {
+        border-left: 1px solid var(--line);
+      }
+      .steps label:has(:checked) {
+        background: var(--ice);
+        color: #17142b;
+      }
+      .steps input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .steps label:focus-within,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: -3px;
+      }
+      article {
+        padding: 30px;
+        display: grid;
+        grid-template-columns: 0.93fr 1.07fr;
+        gap: 38px;
+        align-items: center;
+      }
+      fieldset:has(input:checked) article {
+        display: none;
+      }
+      fieldset:has(#first:checked) .first,
+      fieldset:has(#reserve:checked) .reserve,
+      fieldset:has(#second:checked) .second {
+        display: grid;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 36px);
+        margin-bottom: 13px;
+      }
+      article p,
+      .result p {
+        color: #e4ddfa;
+      }
+      strong {
+        color: var(--ice);
+      }
+      .side {
+        padding: 20px 22px;
+        background: #17142c;
+        border-radius: 11px;
+        min-width: 0;
+      }
+      .legend {
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        margin-bottom: 11px;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .legend span {
+        color: var(--orange);
+      }
+      .marks {
+        gap: 12px;
+      }
+      .marks b {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        color: var(--ice);
+        line-height: 1.2;
+        font-size: 15px;
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .slots span {
+        display: block;
+        border-radius: 5px;
+        background: radial-gradient(
+            circle at 50%,
+            #211940 0 17%,
+            var(--grape) 21% 50%,
+            transparent 54%
+          )
+          0 0 / calc(100% / 6) 100% repeat-x;
+        height: 25px;
+      }
+      .second .slots span {
+        background-image: radial-gradient(
+          circle at 50%,
+          #211940 0 17%,
+          var(--ice) 21% 50%,
+          transparent 54%
+        );
+      }
+      .note {
+        display: block;
+        color: #c7bce7;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      .side .tick {
+        padding: 10px 12px;
+        background: #362d5d;
+        border: 1px solid #9680ed;
+        border-radius: 8px;
+        font-weight: 700;
+        display: block;
+      }
+      .tick b {
+        display: inline-block;
+        color: #17142b;
+        background: var(--ice);
+        margin-right: 9px;
+        padding: 0 6px;
+        border-radius: 4px;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+      }
+      summary {
+        list-style: none;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 19px 4px;
+        gap: 10px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        content: '+';
+        font-size: 24px;
+        line-height: 1;
+        color: var(--ice);
+      }
+      details[open] > summary:after {
+        content: '−';
+      }
+      #all {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #1d1933;
+        padding: 0 24px;
+        margin: 19px 0;
+      }
+      #all[open] {
+        padding-bottom: 22px;
+      }
+      #all > summary {
+        color: var(--ice);
+      }
+      #all p {
+        font-size: 16px;
+        color: #d9cfee;
+        margin-bottom: 12px;
+      }
+      .groups {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        margin-bottom: 20px;
+      }
+      h3 {
+        font-size: 24px;
+        margin: 18px 0 8px;
+      }
+      .groups summary {
+        padding: 13px 3px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+      }
+      .groups summary small {
+        font-size: 14px;
+        font-weight: 500;
+        color: #c0b8e6;
+        grid-row: 2;
+      }
+      .groups summary:after {
+        grid-column: 2;
+        grid-row: 1/3;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        counter-reset: disc;
+      }
+      li {
+        counter-increment: disc;
+        display: grid;
+        grid-template-columns: 26px 1fr auto;
+        gap: 0 8px;
+        padding: 7px 0;
+        border-top: 1px solid #483e60;
+        align-items: center;
+        font-size: 15px;
+      }
+      li:before {
+        content: counter(disc, decimal-leading-zero);
+        color: var(--grape);
+        grid-row: 1/3;
+        font: 700 15px monospace;
+      }
+      li b {
+        grid-column: 3;
+        grid-row: 1/3;
+        color: var(--ice);
+      }
+      li small {
+        color: #beb7d7;
+        grid-column: 2;
+      }
+      .result {
+        margin: 32px 0;
+        gap: 28px;
+      }
+      .result p {
+        max-width: 680px;
+      }
+      .action {
+        color: var(--base);
+        display: inline-block;
+        white-space: nowrap;
+        background: var(--orange);
+        box-shadow: 4px 5px 0 #0c0b16;
+        padding: 14px 24px;
+        border-radius: 9px;
+        text-align: center;
+        text-decoration: none;
+      }
+      .action:hover {
+        background: var(--ice);
+        color: var(--base);
+      }
+      footer {
+        font-size: 14px;
+        flex-wrap: wrap;
+        color: #c8bee1;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        gap: 12px;
+      }
+      footer span {
+        margin-right: auto;
+      }
+      @media (max-width: 880px) {
+        .art {
+          width: 28%;
+          top: 19%;
+        }
+        h1 {
+          font-size: 6.6vw;
+        }
+        article {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          padding: 24px;
+        }
+        .result {
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+      }
+      @media (max-width: 640px) {
+        main {
+          width: 92%;
+        }
+        nav {
+          min-height: 58px;
+          font-size: 14px;
+          gap: 6px;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 6px;
+        }
+        .brand img {
+          width: 34px;
+          height: 34px;
+        }
+        header {
+          padding: 24px 0 12px;
+        }
+        .pitch {
+          max-width: 100%;
+        }
+        .pitch p {
+          font-size: 17px;
+          max-width: 100%;
+        }
+        .art {
+          width: min(22%, 114px);
+          right: 5%;
+          top: 65px;
+        }
+        h1 {
+          width: 68%;
+          font-size: clamp(28px, 8.6vw, 52px);
+          margin: 16px 0 25px;
+          text-shadow: 2px 3px 0 #5743a2;
+        }
+        .record {
+          box-shadow:
+            0 0 0 3px #151227,
+            0 0 0 5px #a795e2,
+            0 6px 0 3px #0c0b18;
+        }
+        .record img {
+          border-width: 1px;
+          box-shadow:
+            0 0 0 3px #191526,
+            0 0 0 4px #977bee;
+        }
+        .record b {
+          display: none;
+        }
+        .eyebrow,
+        .label {
+          font-size: 11px;
+        }
+        .bar {
+          margin: 11px 0;
+        }
+        .bar span + span {
+          font-size: 13px;
+        }
+        .steps label {
+          font-size: 13px;
+          line-height: 1.2;
+        }
+        .steps label span {
+          display: block;
+          font-size: 11px;
+          margin-bottom: 4px;
+        }
+        article {
+          padding: 18px 14px;
+          gap: 18px;
+        }
+        body {
+          font-size: 16px;
+        }
+        .side {
+          padding: 15px 10px;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        .marks,
+        .slots {
+          gap: 6px;
+        }
+        .marks b {
+          font-size: 13px;
+        }
+        .slots span {
+          height: 19px;
+        }
+        #all {
+          padding: 0 13px;
+        }
+        #all > summary {
+          font-size: 15px;
+        }
+        .groups {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .result {
+          margin: 24px 0;
+        }
+        .action {
+          width: 100%;
+        }
+        footer {
+          font-size: 13px;
+        }
+        footer span {
+          flex-basis: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="/?lang=en" class="brand"
+          ><img src="/assets/soda-brand-icon.png" alt="" />Soda Terminal</a
+        ><a href="/?lang=en">Open planner ↗</a>
+      </nav>
+      <header>
+        <div class="pitch">
+          <span class="eyebrow">ZENLESS ZONE ZERO / DRIVE DISCS</span>
+          <h1>Two teams.<br /><span>One inventory.</span></h1>
+          <p>Can you gear a second team without borrowing a single Drive Disc from the first?</p>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="record"><img src="/assets/soda-brand-icon.png" alt="" /><b>36 / 36</b></div>
+        </div>
+      </header>
+      <div class="bar">
+        <span class="label">Sample inventory · 6 Agents · 36 Discs</span
+        ><span>No account or import needed for this example.</span>
+      </div>
+      <fieldset aria-label="Explore the three steps">
+        <div class="steps">
+          <label
+            ><input type="radio" name="step" id="first" checked /><span>01 · </span>Save Team
+            1</label
+          >
+          <label><input type="radio" name="step" id="reserve" /><span>02 · </span>Exclude it</label>
+          <label><input type="radio" name="step" id="second" /><span>03 · </span>See Team 2</label>
+        </div>
+        <div aria-live="polite">
+          <article class="first">
+            <div>
+              <h2>Who gets first pick?</h2>
+              <p>
+                Robin, Roxy and Claret each take six Discs. In Team Loadouts, choose
+                <strong>Save Team Plan</strong> to record all 18. Then tell the planner which team
+                to leave alone.
+              </p>
+            </div>
+            <aside class="side">
+              <div class="legend">TEAM 01 <span>18 / 18 slots filled</span></div>
+              <div class="marks"><b>Robin</b><b>Roxy</b><b>Claret</b></div>
+              <div class="slots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <small class="note">18 of 36 Discs remain for Team 2.</small>
+            </aside>
+          </article>
+          <article class="reserve">
+            <div>
+              <h2>One checkmark matters.</h2>
+              <p>
+                Open <strong>Build Another Team</strong> and check the plan you saved. Select
+                <strong>Recommend Another Team</strong> to skip those three Agents and their 18
+                Discs.
+              </p>
+            </div>
+            <aside class="side">
+              <div class="legend">Build Another Team <span>Saved plan</span></div>
+              <span class="tick"><b aria-hidden="true">✓</b>Claret · Robin · Roxy</span
+              ><small class="note">All 18 Discs excluded from the next recommendation.</small>
+            </aside>
+          </article>
+          <article class="second">
+            <div>
+              <h2>Zero Discs borrowed.</h2>
+              <p>
+                Ju Fufu, Ye Shunguang and Zhao filled their slots from the remaining 18.
+                <strong>Both teams are ready.</strong> Your result depends on the roster and Discs
+                you own.
+              </p>
+            </div>
+            <aside class="side">
+              <div class="legend">TEAM 02 <span>18 / 18 slots filled</span></div>
+              <div class="marks"><b>Ju Fufu</b><b>Ye Shunguang</b><b>Zhao</b></div>
+              <div class="slots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <small class="note">All 36 Discs used across two teams.</small>
+            </aside>
+          </article>
+        </div>
+      </fieldset>
+      <details id="all">
+        <summary>Compare all 36 slots across both teams</summary>
+        <p>
+          Choose an Agent to see their six main stats and sets. These are the pieces available in
+          this sample inventory. A six-piece match simply means all six came from one set.
+        </p>
+        <div class="groups">
+          <section>
+            <h3>Team 1 <span class="ice">/ Saved plan</span></h3>
+            <details open>
+              <summary>Robin<small>Moonlight Lullaby × 4 · Swing Jazz × 2</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>Moonlight Lullaby</small></li>
+                <li>ATK<b>316</b><small>Moonlight Lullaby</small></li>
+                <li>DEF<b>184</b><small>Moonlight Lullaby</small></li>
+                <li>Anomaly Proficiency<b>92</b><small>Moonlight Lullaby</small></li>
+                <li>Electric DMG Bonus<b>30%</b><small>Swing Jazz</small></li>
+                <li>Energy Regen<b>60%</b><small>Swing Jazz</small></li>
+              </ol>
+            </details>
+            <details>
+              <summary>Roxy<small>Moonlight Lullaby × 4 · Swing Jazz × 2</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>Moonlight Lullaby</small></li>
+                <li>ATK<b>316</b><small>Moonlight Lullaby</small></li>
+                <li>DEF<b>184</b><small>Moonlight Lullaby</small></li>
+                <li>HP<b>30%</b><small>Moonlight Lullaby</small></li>
+                <li>Ether DMG Bonus<b>30%</b><small>Swing Jazz</small></li>
+                <li>Impact<b>18%</b><small>Swing Jazz</small></li>
+              </ol>
+            </details>
+            <details>
+              <summary>Claret<small>King of the Summit × 4 · Fanged Metal × 2</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>King of the Summit</small></li>
+                <li>ATK<b>316</b><small>King of the Summit</small></li>
+                <li>DEF<b>184</b><small>King of the Summit</small></li>
+                <li>CRIT Rate<b>24%</b><small>King of the Summit</small></li>
+                <li>Physical DMG Bonus<b>30%</b><small>Fanged Metal</small></li>
+                <li>ATK<b>30%</b><small>Fanged Metal</small></li>
+              </ol>
+            </details>
+          </section>
+          <section>
+            <h3>Team 2 <span class="ice">/ Remaining Discs</span></h3>
+            <details open>
+              <summary>Ju Fufu<small>Shockstar Disco × 4 · Woodpecker Electro × 2</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>Shockstar Disco</small></li>
+                <li>ATK<b>316</b><small>Shockstar Disco</small></li>
+                <li>DEF<b>184</b><small>Shockstar Disco</small></li>
+                <li>CRIT Rate<b>24%</b><small>Shockstar Disco</small></li>
+                <li>ATK<b>30%</b><small>Woodpecker Electro</small></li>
+                <li>ATK<b>30%</b><small>Woodpecker Electro</small></li>
+              </ol>
+            </details>
+            <details>
+              <summary>Ye Shunguang<small>Woodpecker Electro × 6</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>Woodpecker Electro</small></li>
+                <li>ATK<b>316</b><small>Woodpecker Electro</small></li>
+                <li>DEF<b>184</b><small>Woodpecker Electro</small></li>
+                <li>CRIT Rate<b>24%</b><small>Woodpecker Electro</small></li>
+                <li>Ether DMG Bonus<b>30%</b><small>Woodpecker Electro</small></li>
+                <li>HP<b>30%</b><small>Woodpecker Electro</small></li>
+              </ol>
+            </details>
+            <details>
+              <summary>Zhao<small>Yunkui Tales × 6</small></summary>
+              <ol>
+                <li>HP<b>2,200</b><small>Yunkui Tales</small></li>
+                <li>ATK<b>316</b><small>Yunkui Tales</small></li>
+                <li>DEF<b>184</b><small>Yunkui Tales</small></li>
+                <li>CRIT DMG<b>48%</b><small>Yunkui Tales</small></li>
+                <li>HP<b>30%</b><small>Yunkui Tales</small></li>
+                <li>HP<b>30%</b><small>Yunkui Tales</small></li>
+              </ol>
+            </details>
+          </section>
+        </div>
+        <p>
+          <strong>Did you spot the two 24% CRIT Rate Discs on Team 2?</strong> Check Slot 4 on Ju
+          Fufu and Ye Shunguang. The main stats match. The sets give them away — Shockstar Disco and
+          Woodpecker Electro.
+        </p>
+      </details>
+      <section class="result">
+        <div>
+          <h2>Try your own inventory</h2>
+          <p>
+            Create a local account in Scan &amp; Import. If you have a compatible JSON file, you can
+            review it before importing. Already set up?
+            <a href="/loadouts/team?lang=en">Go to Team Loadouts</a>.
+          </p>
+        </div>
+        <a class="action" href="/system/scanner?lang=en">Open Scan &amp; Import ↗</a>
+      </section>
+      <footer>
+        <span>Fan-made planner · Sample data only</span
+        ><a href="/system/help?lang=en">Help &amp; Privacy</a
+        ><a href="https://github.com/Fizz-McBubble/soda-terminal-open">Source code ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -51,6 +51,13 @@
       "evidence": "2026-09-26 user-provided, self-generated Soda Terminal brand guideline; transparent icon isolated from its bubble-orbit mark for the public site."
     },
     {
+      "source": "public/en/two-teams/preview.png",
+      "distPath": "/en/two-teams/preview.png",
+      "sha256": "c22dbdd1abafe18dc27bc64936beb6a560b0a9d630314f165d37649b71b6019e",
+      "rightsBasis": "project_original",
+      "evidence": "2026-12-14 original typography and vinyl artwork using the approved Soda brand icon. No game images or account data."
+    },
+    {
       "source": "public/sponsor/alipay-qr.png",
       "distPath": "/sponsor/alipay-qr.png",
       "sha256": "def87cf0f820c21f980c84bae0127e70d93afad59bdc75cb025f0238c3c70dc4",

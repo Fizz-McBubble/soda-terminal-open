@@ -1,5 +1,6 @@
 import radioTracks from '../../src/assets/terminal-radio.json' with { type: 'json' }
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { createEdge, downloadRequestBudgetPerMinute } from './edge.mjs'
 import scannerRelease from '../../public/downloads/scanner-installer-release.v1.json' with { type: 'json' }
@@ -12,6 +13,65 @@ import { createInstallerDownload } from './scanner-installer.mjs'
 import { installerMirrorRelease } from './installer-mirrors.mjs'
 
 const origin = 'https://sodaterminal.com'
+
+test('serves English metadata at both explicit entry points and preserves the offline index', async () => {
+  const index = await readFile(new URL('../../index.html', import.meta.url), 'utf8')
+  const edge = createEdge()
+  const hits = []
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        hits.push(request)
+        return new Response(index, {
+          headers: {
+            'content-type': 'text/html',
+            etag: '"base"',
+            'content-length': '10',
+            'content-security-policy': "default-src 'self'",
+          },
+        })
+      },
+    },
+  }
+  for (const [path, query] of [
+    ['/', '?lang=en&from=MY_TEST'],
+    ['/loadouts/team', '?locale=en_GB'],
+  ]) {
+    const request = new Request(origin + path + query, {
+      headers: { 'if-none-match': '"base"', range: 'bytes=0-9' },
+    })
+    const response = await edge.fetch(request, env)
+    assert.equal(response.status, 200)
+    assert.equal(hits.at(-1).url, origin + '/')
+    assert.equal(hits.at(-1).headers.get('if-none-match'), null)
+    assert.equal(hits.at(-1).headers.get('range'), null)
+    assert.equal(response.headers.get('content-language'), 'en')
+    assert.equal(response.headers.get('content-security-policy'), "default-src 'self'")
+    assert.equal(response.headers.get('etag'), null)
+    assert.equal(response.headers.get('content-length'), null)
+    const html = await response.text()
+    assert.ok(html.includes('<html lang="en">'))
+    assert.ok(html.includes('<link rel="canonical" href="' + origin + path + '?lang=en"'))
+    assert.ok(html.includes('<meta name="description" content="Plan Zenless Zone Zero'))
+    assert.ok(html.includes('property="og:title"'))
+    assert.ok(html.includes('href="/en/two-teams/"'))
+    assert.ok(!html.includes('MY_TEST'))
+    assert.match(html, path === '/' ? /<title>Zenless Zone Zero/ : /<title>ZZZ Team Loadouts/)
+    const head = await edge.fetch(new Request(request, { method: 'HEAD' }), env)
+    assert.equal(head.headers.get('content-language'), 'en')
+    assert.equal(head.body, null)
+  }
+  for (const path of ['/', '/?lang=zh&locale=en', '/?lang=english', '/en/two-teams/?lang=en']) {
+    const response = await edge.fetch(new Request(origin + path), env)
+    assert.equal(await response.text(), index)
+    assert.equal(hits.at(-1).url, origin + path)
+    assert.equal(response.headers.get('etag'), '"base"')
+  }
+  assert.equal(
+    (await edge.fetch(new Request(origin + '/?lang=en', { method: 'POST' }), env)).status,
+    405,
+  )
+})
 
 test('edge forwards waitUntil for both pinned published installer chunk caches and keeps unpublished candidates closed', async (t) => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches')

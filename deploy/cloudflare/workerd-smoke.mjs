@@ -192,6 +192,31 @@ export async function smokeWorkerd(
     assert.equal(index.headers.get('content-type')?.includes('text/html'), true)
     assert.match(index.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/u)
     assert.equal(index.headers.get('cache-control'), 'public, max-age=0, must-revalidate')
+    assert.equal(await index.text(), await readFile(join(root, 'web', 'index.html'), 'utf8'))
+    for (const path of ['/?lang=en', '/loadouts/team?lang=en']) {
+      const english = await get(path)
+      assert.equal(english.status, 200)
+      assert.equal(english.headers.get('content-language'), 'en')
+      assert.match(english.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/u)
+      const html = await english.text()
+      assert.ok(html.includes('<html lang="en">'))
+      assert.ok(html.includes('property="og:title"'))
+      assert.ok(html.includes('href="/en/two-teams/"'))
+    }
+    const example = await get('/en/two-teams/', { headers: { 'sec-fetch-mode': 'navigate' } })
+    assert.equal(example.status, 200)
+    assert.equal(
+      await example.text(),
+      await readFile(join(root, 'web', 'en/two-teams/index.html'), 'utf8'),
+    )
+    for (const path of ['/robots.txt', '/sitemap.xml', '/en/two-teams/preview.png']) {
+      const response = await get(path)
+      assert.equal(response.status, 200)
+      assert.deepEqual(
+        Buffer.from(await response.arrayBuffer()),
+        await readFile(join(root, 'web', path.slice(1))),
+      )
+    }
     const icon = await get('/assets/soda-brand-icon.png')
     assert.equal(icon.status, 200)
     assert.equal(
@@ -214,6 +239,7 @@ export async function smokeWorkerd(
       quickReadVersion: quickReadManifest.version,
       usageEnabled: config.vars?.SODA_USAGE_STATISTICS === 'enabled',
       scanFeedbackEnabled: config.vars?.SODA_SCAN_FEEDBACK === 'enabled',
+      englishExample: true,
       staticAssets: staticPaths.length,
       imageEvidence,
       deployed: false,
