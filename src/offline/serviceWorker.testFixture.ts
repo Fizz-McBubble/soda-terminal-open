@@ -108,6 +108,8 @@ export function createWorker(
           [...contents.keys()].map((path) => ({ url: 'https://soda.example' + path })),
         match: async (request: string | { url: string }) => {
           const response = contents.get(key(request))?.clone()
+          if (typeof request !== 'string' && response?.headers.get('vary')?.includes('Origin'))
+            return undefined
           if (response && options.redirectedIndex && key(request) === '/index.html')
             Object.defineProperty(response, 'redirected', { value: true })
           return response

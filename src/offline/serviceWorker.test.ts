@@ -29,6 +29,22 @@ describe('public service worker release cache lifecycle', () => {
     )
   })
 
+  it('recovers only verified static modules when a preview server varies by Origin', async () => {
+    const worker = createWorker()
+    await worker.dispatch('install')
+    worker.setOnline(false)
+    const cache = worker.entries.get(name(current))!
+    const put = (content: string, vary = 'Origin') =>
+      cache.set(workerAsset, new Response(content, { headers: { Vary: vary } }))
+    const original = `${current}:${workerAsset}`
+    put(original)
+    expect(await (await worker.asset(workerAsset))?.text()).toBe(original)
+    put(original, 'Origin, Cookie')
+    await expect(worker.asset(workerAsset)).rejects.toThrow('network_unavailable')
+    put('damaged')
+    await expect(worker.asset(workerAsset)).rejects.toThrow('network_unavailable')
+  })
+
   it('installs unchanged hashed files from the preceding release without downloading them again', async () => {
     const worker = createWorker({ old: [r2], fail: workerAsset })
     const previous = worker.entries.get(name(r2))!

@@ -503,6 +503,24 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached
         const stored = await cache.match('/offline-shell-manifest.json')
         manifest = await stored?.json()
+        // Precache uses a URL, while module requests can include Origin. Some
+        // static servers vary on that header. Reuse only the pinned same-origin
+        // bytes, never a query variant or a response varying on other headers.
+        if (!url.search && immutableAsset(url.pathname)) {
+          const expected =
+            manifest?.criticalAssetSha256?.[url.pathname] ??
+            manifest?.onDemandAssetSha256?.[url.pathname]
+          if (expected) {
+            const local = await cache.match(url.pathname)
+            if (local?.headers.get('vary')?.trim().toLowerCase() === 'origin') {
+              try {
+                return await verifyAsset(local, expected)
+              } catch {
+                // Continue to a verified prior copy or network repair.
+              }
+            }
+          }
+        }
         if (preferCurrent) {
           const previous = await matchingOldAsset(request, event.clientId)
           if (previous) {
@@ -527,8 +545,15 @@ self.addEventListener('fetch', (event) => {
           manifest?.criticalAssetSha256?.[url.pathname] ??
           manifest?.onDemandAssetSha256?.[url.pathname]
         if (expected) await verifyAsset(network, expected)
-        if (cache && manifest?.assets.includes(url.pathname))
-          event.waitUntil(cache.put(request, network.clone()).catch(() => {}))
+        if (cache && manifest?.assets.includes(url.pathname)) {
+          const key =
+            expected &&
+            !url.search &&
+            network.headers.get('vary')?.trim().toLowerCase() === 'origin'
+              ? url.pathname
+              : request
+          event.waitUntil(cache.put(key, network.clone()).catch(() => {}))
+        }
       }
       return network
     })(),
