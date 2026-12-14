@@ -112,7 +112,7 @@
     "../decision/personalPreparedSupport32.ts": "fnv1a-d75545ea",
     "../decision/resolvePersonalFunctionalConditions32.ts": "fnv1a-863841d7",
     "../decision/reviewedBangbooTeamOutcomes.ts": "fnv1a-a9747aab",
-    "../decision/reviewedClaretFixedRotationComparison.ts": "fnv1a-4dc458c1",
+    "../decision/reviewedClaretFixedRotationComparison.ts": "fnv1a-f12dd602",
     "../decision/reviewedPhoenixTeams33.ts": "fnv1a-7e3f20b9",
     "../decision/reviewedTeamCombatEvidence.ts": "fnv1a-97f08dcf",
     "../decision/reviewedTeamDiscPairs.ts": "fnv1a-420bf438",

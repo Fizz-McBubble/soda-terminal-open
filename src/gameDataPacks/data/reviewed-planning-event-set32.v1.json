@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-63b8c299",
+  "semanticIdentityHash": "fnv1a-83304b1d",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e524c38777b193325212e83f755591a38856e4e87a6a665204fee4ffae7f8920",
+              "implementation_sha256": "61d9f34885ad696441237dd73b247b682d34a175847d6d31962fa1d16c4c076b",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43576,7 +43576,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "8960629b34b6b8f3c00e42b88742b6a260851bd4c35e1cd504bdae538102d1a9",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "51a7485fe08b65807d4b426b9d963d458114c5ea50ba34cbcb6c34adaaf7988a",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -43864,7 +43864,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "cc5a3b271ef30d17f307bdb3c323094d59b791f38decd40760a880d36c929af8",
+      "baselineContentSha256": "5b11aacdb3da029c26bb5a8c09f3432d741b9c82e37c87a3208d001390086321",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -43876,40 +43876,10 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
-          "file": "src/calculation/currentPlanningStatIndependentSelf32.ts",
-          "before": "3b6e19541d611c6bdb63796c9e7f1fde2aa2e41736d8c4a0493085d84fbaed90",
-          "after": "cd0921051b350de0e68d572aa381b5d149a3ad21c9a81e0a46b553437aa038fc",
-          "reason": "Rebind only the two potential-activation sources to the current reviewed public consumer."
-        },
-        {
           "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "7a553b16424fac7d630ef1eee524388ee4650eec3ebc15d8f0843bb464fc5174",
-          "after": "8960629b34b6b8f3c00e42b88742b6a260851bd4c35e1cd504bdae538102d1a9",
-          "reason": "Koleda and Grace teammate conditions and the two reviewed Bangboo selection consumers. No changes to the tested Claret, Roxy and Rina numeric formula inputs."
-        },
-        {
-          "file": "src/gameDataPacks/data/current-encyclopedia-display.3.3.json",
-          "before": "263e1927965073904bfa2e18cc858016717430e7991d9f8fd586f5fb84074e24",
-          "after": "70b5628b700fa4ffe220aa366507e0a548bb6a824a2f1c9b5bea5a3a9a429abb",
-          "reason": "Only the calculation fields and source references are retained. The localized display texts are excluded from the public payload."
-        },
-        {
-          "file": "src/gameDataPacks/data/reviewed-wengine-display.3.3.json",
-          "before": "aa32389c077149f7c5334f1f83acbeef8a777cc3cbbc073efe93f6a6c2b94fb9",
-          "after": "6c92ddb1c685ae04ef2b367794eb51e86c8332f8f5fae6f257fa847798bec07b",
-          "reason": "Only source URL, SHA-256 and numeric summaries are retained, without the original passive text. The locked numeric authority is unchanged."
-        },
-        {
-          "file": "src/gameDataPacks/data/reviewed-wengine-display.3.4.json",
-          "before": "68a45643cda36a7212501fd32963a47ff1bd261b0f77cc7128d60fdd3ca400a7",
-          "after": "189000b64d86b0de33198e156b1024459c8ffef621bbff0259846f854bc94b39",
-          "reason": "Only source URL, SHA-256 and numeric summaries are retained, without the original passive text. The locked numeric authority is unchanged."
-        },
-        {
-          "file": "src/gameDataPacks/reviewedPotentialTeamActivation.ts",
-          "before": "1ade1109f47679478c973d6c06ef92782c8da0b72beaed78ac836f5f0b4b6aea",
-          "after": "673c3bd1207aa9990e18269f1818db22fb64a509576d893fddd0d681fbf6e841",
-          "reason": "The additional conditional activation terms are limited to Grace and Koleda from Potential 1. The named Claret/Roxy/Rina control has neither Agent."
+          "before": "8960629b34b6b8f3c00e42b88742b6a260851bd4c35e1cd504bdae538102d1a9",
+          "after": "51a7485fe08b65807d4b426b9d963d458114c5ea50ba34cbcb6c34adaaf7988a",
+          "reason": "Only the key for the fixed Claret team comparison changed. It reads a precomputed swap; battle formula inputs, event order, targets, durations and 2202 rating rows are unchanged."
         }
       ]
     },
@@ -44155,5 +44125,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "5b11aacdb3da029c26bb5a8c09f3432d741b9c82e37c87a3208d001390086321"
+  "contentSha256": "f2f11a29c7c26ad98eae0d0c14313f9f3cd7934ad1f7af6ae8eab45eef29bdf1"
 }
