@@ -2944,6 +2944,309 @@
         "settlementSha256": "88877990584656ec76c51ae2bcaa7b062ade2ecbc4b99107d1ac6a63b1037fee",
         "policySha256": "5131c736c1a1e4af0a96bbb8b9ffd7c3ec7a789a4c28336cd7a361130ff1112b"
       }
+    },
+    {
+      "playId": "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30",
+      "memberIds": ["agent-lucia", "agent-robin", "agent-sunbringer"],
+      "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼、知更鸟 0 影，卢西娅 2 影，三人均用精 1 专属音擎。",
+      "opening": "知更鸟先开终结技，快支卢西娅。开局只有 40 能量，普攻打完第五段就能攒满 100 点梦境值。",
+      "handoff": "帷幕展开后快支挽昼。先命中敌人引出卢西娅的追加攻击，等「巡梦童谣」生效再打强化连段。",
+      "burst": "卢西娅 1 影就能让全队在童谣期间无视敌人 18% 全属性伤害抗性。挽昼把愿火和终结技留给失衡窗口。",
+      "loop": "梦境结束后，卢西娅用终结技补满梦境值，或攒够 60 能量用强化特殊技，没满就接普攻第五段。",
+      "deployment": {
+        "order": ["agent-robin", "agent-lucia", "agent-sunbringer"],
+        "openerAgentId": "agent-robin",
+        "source": {
+          "label": "卢西娅的梦境与快速支援",
+          "url": "https://wiki.biligame.com/zzz/卢西娅"
+        }
+      },
+      "evidence": {
+        "axisSha256": "0c0e44488ad0233d2ccdb849409d9b5ac116c1d1fd589cada2403b2ab0dae151",
+        "policySha256": "315eac87f0b81c83cb415ab903dd8ed878706d932ad1ec09b7ca1e026b52b521",
+        "reportSha256": "aacfa268f5cc160b651406db9bea9ccffb616023f86273f3e6f4e0d098c96034"
+      }
+    },
+    {
+      "playId": "sha256:24743d6438b4ddc91d337c04116a58ca701e29588303631fc4ab58ca05972bad",
+      "memberIds": ["agent-dialyn", "agent-roxy", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "琉音2影、洛克茜1影、赛维里安1影。三人专属音擎精1。",
+      "opening": "琉音先打四段普攻，洛克茜再打四段。洛克茜长按「小心风寒」进入自旋，收招后切赛维里安。",
+      "burst": "琉音攒到 90 点好评，用「送客！」升级连携，让赛维里安接终结技。流息满 100 时先打「苍风影猎」。",
+      "loop": "赛维里安用「瞬风裂毁」接风刃和烁影。琉音补好评，洛克茜补失衡，两人的同类失衡延时不叠加。",
+      "evidence": {
+        "axisSha256": "0d2a82c6c8f72eb720075b27a88a5a2cdd8357a3af50b3681b3afffcccef3f61",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "ba877a108a5d39d6fa43dd9bc8b845a135be53f82a0861b6e7638a1039ddaaa9"
+      }
+    },
+    {
+      "playId": "sha256:3c42a5b2844fa403bad81f5d9675d3600b7849b3bb646dc4982db685b21f00ec",
+      "memberIds": ["agent-astra", "agent-severian", "agent-trigger"],
+      "primaryAgentId": "agent-severian",
+      "condition": "三人均为 1 影，专属音擎精 1。",
+      "opening": "耀嘉音用特殊技进入协奏。扳机狙击命中后退场，赛维里安快速支援入场。",
+      "burst": "失衡时让耀嘉音先连携，再切赛维里安接连携。流息满 100 时先打「苍风影猎」，再开终结技。",
+      "loop": "赛维里安用「瞬风裂毁」接风刃和烁影。扳机快支回来补狙击或强化特殊技，保持后台追击。",
+      "evidence": {
+        "axisSha256": "80470a803c603719b6c0e8c2395ae70b223ce8772ea2f88c628cc5ab0a39b659",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "20b2178d6a04f7d215b312cbc08ef906a4c4d0284067ff8aa5ff4062599ef8ca"
+      }
+    },
+    {
+      "playId": "sha256:af503f328f612fcf86ede7aa5293d4b3a258ccf4d18c9f24a744ea18a285d5a2",
+      "memberIds": ["agent-caesar", "agent-norma", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "凯撒2影、诺姆1影、赛维里安1影。三人专属音擎精1。",
+      "opening": "凯撒先打六段普攻，诺姆补四段。凯撒用强化特殊技招架，再由诺姆用「嗯呢弹幕」架炮。",
+      "burst": "失衡后凯撒接连携，赛维里安跟上。流息满时先打「苍风影猎」，再用终结技补回流息。",
+      "loop": "赛维里安打「瞬风裂毁」和风刃派生。留意护盾和炮台，缺哪一项就切对应队友补上。",
+      "evidence": {
+        "axisSha256": "2a6eec3eda5b6edd2b250f0a61af1b8ee506f062711918fda587d05d535484bd",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "1e2324aa5125241fac9cdc8cbb3119c90152526b786e5947ef03bb7f1ec38cde"
+      }
+    },
+    {
+      "playId": "sha256:640737980e0852508c805597530c98f8866a769a9cb503d77fe5b5bd42147a25",
+      "memberIds": ["agent-norma", "agent-roxy", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "三人均为 1 影，专属音擎精 1。",
+      "opening": "诺姆先打四段普攻，洛克茜再打四段。诺姆用「嗯呢弹幕」架炮，洛克茜再长按「小心风寒」。",
+      "burst": "诺姆先接连携，赛维里安进场打连携和「苍风影猎」。流息未满时先用强化特殊技衔接。",
+      "loop": "赛维里安接风刃和烁影。炮台到期就切诺姆，敌人接近失衡时让洛克茜收尾，再交回赛维里安。",
+      "evidence": {
+        "axisSha256": "f0e07d03a68eaaf2addf69d061020e62e20ccbd315afc618e6118785473c8d82",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "8e2b2a60bf1d38c1ab7d9a693cc6f25d85214feb2e4e538a899e1140f8a20063"
+      }
+    },
+    {
+      "playId": "sha256:35685618940bbb35ef62bd83d101148605c32f6b78f107c7082052e123fee397",
+      "memberIds": ["agent-astra", "agent-seed", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "耀嘉音1影、席德2影、赛维里安1影。三人专属音擎精1。",
+      "opening": "耀嘉音用特殊技进入协奏，席德打完四段普攻。赛维里安用强化特殊技接风刃。",
+      "burst": "失衡时从耀嘉音连携到赛维里安。先用满流息打「苍风影猎」，再接终结技。",
+      "loop": "席德快速支援入场，接强化特殊技和派生。切回赛维里安补整套普攻，交替消耗两人的能量。",
+      "evidence": {
+        "axisSha256": "50cb93402f2ec22bdd0f8d385e6004cb3dff4bd3c2823ea0f68365a50b6804e3",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "2c76d0a481989b7754c070e65ad6c895119f402ebb764500450b1799ab8d3b22"
+      }
+    },
+    {
+      "playId": "sha256:e11b0b81c26ac62df5197002567a7b928fbc0e1b767d8530ea7a2646c9e73909",
+      "memberIds": ["agent-astra", "agent-ju-fufu", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "耀嘉音1影、橘福福2影、赛维里安1影。三人专属音擎精1。",
+      "opening": "耀嘉音先开协奏。橘福福触发「虎釜震煞」后，赛维里安快速支援进场接强化特殊技。",
+      "burst": "失衡时让赛维里安接连携。有 100 流息先打「苍风影猎」，再开终结技。",
+      "loop": "橘福福快支回来，用强化特殊技接冲刺攻击。虎威在后台积累失衡，赛维里安用风刃和烁影攒流息。",
+      "evidence": {
+        "axisSha256": "ebed86ed0f2c7fabe66e83e940d57de14edb4ef12be9e400b70d6631e117b3bd",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "f37e6d8921f578089e37241f742fc686f418ab5f38f4be6dc5ae99a2dfae397f"
+      }
+    },
+    {
+      "playId": "sha256:8a31b5af70ac80e33f7f15374a7e9c9e3ad62f4d63d6e611ee6a022351d608fc",
+      "memberIds": ["agent-roxy", "agent-severian", "agent-trigger"],
+      "primaryAgentId": "agent-severian",
+      "condition": "三人均为 1 影，专属音擎精 1。",
+      "opening": "洛克茜打完四段普攻，扳机狙击命中后退场。洛克茜长按「小心风寒」，收招后切赛维里安。",
+      "burst": "洛克茜先接连携，让赛维里安接下一段。流息满时先打「苍风影猎」，再开终结技。",
+      "loop": "赛维里安用强化特殊技接风刃和烁影。扳机用强化特殊技续追击，洛克茜在下一次失衡前回来补自旋。",
+      "evidence": {
+        "axisSha256": "d2ee03410d1d370a3ada24a91e448adc24b4e5f71df69efd447dc76f7d260d65",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "3500041f3e3a62e977517a909f67e1971184c50d3f9efa2649c2e3f70bf8c1b4"
+      }
+    },
+    {
+      "playId": "sha256:9d73b6a3c85f5dc3480a6bfb1fac77ac73b7ceff729159dc18fdaac29107c10b",
+      "memberIds": ["agent-lucy", "agent-norma", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "露西6影、诺姆1影、赛维里安1影。露西专属音擎精5，另两人精1。",
+      "opening": "露西先打四段普攻，诺姆再打四段。露西用强化特殊技加攻，诺姆架炮后切赛维里安。",
+      "burst": "诺姆接连携，赛维里安跟上。流息满时先打「苍风影猎」，再用终结技补回。",
+      "loop": "赛维里安站场接风刃和烁影。加攻将结束时先切露西补强化特殊技，再让诺姆续炮台。",
+      "evidence": {
+        "axisSha256": "2c9b662086b6152a69dfe523806c3495031114f132d0399cd637454610760db7",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "b279475a554de1db2918f4a437c6bde3f7bbb88e43cdf3d74bda43e91365c5be"
+      }
+    },
+    {
+      "playId": "sha256:118a1efd62a44e312de7b2f27f0242e043866fdfb81b2312fba766cc9ded2e6e",
+      "memberIds": ["agent-norma", "agent-rina", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "三人均为 1 影，专属音擎精 1。",
+      "opening": "诺姆先打四段普攻，丽娜再打四段。诺姆架炮，丽娜用强化特殊技派出人偶，立刻切赛维里安。",
+      "burst": "诺姆先接连携。趁人偶还在场，赛维里安接连携，再按流息和喧响打「苍风影猎」与终结技。",
+      "loop": "赛维里安用「瞬风裂毁」接风刃。人偶返回时切丽娜补强化特殊技，炮台结束时切诺姆补炮。",
+      "evidence": {
+        "axisSha256": "1a76c73be796b012b7fc01ea93ca8dd71ccc963974e51828b3b8b0037beb93c1",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "47de996a43cecdd34e472566fe87afa94e68d8a06ba67495145cb35eeb5c8888"
+      }
+    },
+    {
+      "playId": "sha256:73329beac68b0842734d3ac0bbba6e77f099f1ecabdf206c447c2cc1661914ff",
+      "memberIds": ["agent-seed", "agent-severian", "agent-trigger"],
+      "primaryAgentId": "agent-severian",
+      "condition": "席德2影、赛维里安1影、扳机1影。三人专属音擎精1。",
+      "opening": "席德先打四段普攻，扳机狙击命中后交给赛维里安。强化特殊技接风刃和烁影。",
+      "burst": "失衡时席德先接连携，赛维里安接下一段。流息满时先花掉，再用终结技补回。",
+      "loop": "席德有能量就补强化特殊技，扳机补追击。赛维里安打完四段普攻后再衔接强化特殊技。",
+      "evidence": {
+        "axisSha256": "261e0da1a958a8d9300a8ae46ebb363efb632ac3b1b00ea8d1aaecff7e2a7380",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "4e892dc7e795b1bd19cd674ef15d6f3e3fa9b6c89d234ce2b33fc94a60742ba3"
+      }
+    },
+    {
+      "playId": "sha256:d55a987fdd13a5574487d75e4c7c22d7d1a24ecc88a6d43d5f72083d9e30fad7",
+      "memberIds": ["agent-velina", "agent-vivian", "agent-zhao"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "维琳娜1影、薇薇安2影、照1影。三人专属音擎精1。薇薇安满潜。",
+      "opening": "维琳娜打五段普攻，照入场铺场。薇薇安接四段普攻转悬羽。",
+      "burst": "维琳娜先接连携，薇薇安跟上。异常即将触发时先补护羽，让绽放跟上这轮爆发。",
+      "loop": "维琳娜用强化特殊技打风切变，薇薇安接强化特殊技补羽。照的场地将结束时再切回刷新。",
+      "evidence": {
+        "axisSha256": "e4a85961674d1c726d15d4ce8e461633c8ccbf816574225a013e1ad3acef9266",
+        "policySha256": "8fbdb8ac4a0ee788b21fdab553be597b4382f3d899991da81dea17233607a263",
+        "reportSha256": "aa0813b1d2aac51dc4e54ec19ebb5caaf5001c86c6b45897201498caab614a54"
+      }
+    },
+    {
+      "playId": "sha256:f560f5e6eeb2c73f22004ea628e9f6cd7187335d9ea275805fc25100335d5420",
+      "memberIds": ["agent-ju-fufu", "agent-roxy", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "橘福福2影、洛克茜1影、赛维里安1影。三人专属音擎精1。",
+      "opening": "橘福福打四段普攻，触发「虎釜震煞」。洛克茜接四段普攻，长按「小心风寒」后换赛维里安。",
+      "burst": "失衡时让赛维里安接连携，流息满时先打「苍风影猎」，再用终结技。",
+      "loop": "橘福福回来打强化特殊技接冲刺攻击，退场后让虎威继续积累失衡。洛克茜有能量再补自旋。",
+      "evidence": {
+        "axisSha256": "ea39a97ea0ce5c40824ab60ee852bc5ab40903459a71e09447f82c18a717db17",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "06f394b0c31f744875e6d378882bb4e155ac4d17f7a356f2a9e348340f398ce7"
+      }
+    },
+    {
+      "playId": "sha256:e96fee6387aa94bab383c3096e5fa2d83dd78cfc8502131f61a327ccb9a7b2ba",
+      "memberIds": ["agent-norma", "agent-velina", "agent-vivian"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "诺姆1影、维琳娜1影、薇薇安2影。三人专属音擎精1。薇薇安满潜。",
+      "opening": "诺姆用四段普攻起手，薇薇安接悬羽。维琳娜打完五段普攻，切诺姆架炮。",
+      "burst": "失衡时诺姆先连携，薇薇安跟上。提前补好护羽，让绽放吃到失衡窗口。",
+      "loop": "维琳娜用风切变推进异常，薇薇安用四段普攻接悬羽。炮台到期时让诺姆补「嗯呢弹幕」。",
+      "evidence": {
+        "axisSha256": "a651413286134e28a9ca78ffe19642a88e41d28e1e4e30752deeb9be2efb7496",
+        "policySha256": "8fbdb8ac4a0ee788b21fdab553be597b4382f3d899991da81dea17233607a263",
+        "reportSha256": "5419004335377909957f6009ffa4a2ea504481a62b07787200bf4f63b08afb87"
+      }
+    },
+    {
+      "playId": "sha256:86d37e9f5f72dc6cebd9aca1d5a59d969eb3c5be4ac9e476d24886ea13a38193",
+      "memberIds": ["agent-nangong", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "南宫羽2影、薇薇安2影、柚叶2影。三人专属音擎精1。薇薇安满潜。",
+      "opening": "南宫羽先打三段普攻，薇薇安接悬羽。柚叶打五段普攻后，切南宫羽用强化特殊技。",
+      "burst": "柚叶用强化特殊技续「狸之愿」。在增益期间让薇薇安接强化特殊技和终结技，给绽放留足护羽。",
+      "loop": "南宫羽回来补失衡。薇薇安用四段普攻接悬羽，护羽还够时先让柚叶更新增益。",
+      "evidence": {
+        "axisSha256": "3249dc0990669a5dfbb52bb3dc16a24c88180150b017544142e057ebf03bdd5a",
+        "policySha256": "8fbdb8ac4a0ee788b21fdab553be597b4382f3d899991da81dea17233607a263",
+        "reportSha256": "df369c44748d38b8a1a96a9d826e28b659eaa2191292a71fda28179575813818"
+      }
+    },
+    {
+      "playId": "sha256:1f8a6e4c67a868cb24c2d3223900532fb7660faacff1f4d22e404c728e18ea0c",
+      "memberIds": ["agent-phoenix", "agent-velina", "agent-vivian"],
+      "primaryAgentId": "agent-phoenix",
+      "condition": "菲欧妮1影、维琳娜1影、薇薇安2影。三人专属音擎精1。薇薇安满潜。",
+      "opening": "维琳娜先打五段普攻。薇薇安接悬羽，维琳娜再用两段强化特殊技，换菲欧妮上场。",
+      "burst": "维琳娜先接连携，交给菲欧妮打连携和终结技。薇薇安提前补护羽，让绽放跟上。",
+      "loop": "菲欧妮用四段普攻接强化特殊技。维琳娜补风切变，薇薇安补羽后，把站场时间留给菲欧妮。",
+      "evidence": {
+        "axisSha256": "b2765c960ea4ceb1bd1d44cd9acf52db179fb43067691513881cf597ad8b18fb",
+        "policySha256": "8fbdb8ac4a0ee788b21fdab553be597b4382f3d899991da81dea17233607a263",
+        "reportSha256": "5cff693b653c38bec8215a22cff07fadbbb2fe3e82bb42e49c37e684e88f140a"
+      }
+    },
+    {
+      "playId": "sha256:441cd6b493cf189658f015b1295e7640b4f3256879062360b60b60d7a1089b41",
+      "memberIds": ["agent-nicole", "agent-severian", "agent-trigger"],
+      "primaryAgentId": "agent-severian",
+      "condition": "妮可6影、赛维里安1影、扳机1影。妮可专属音擎精5，另两人精1。",
+      "opening": "妮可打三段普攻，扳机狙击命中后切回妮可。放出强化特殊技的能量场，立刻交给赛维里安。",
+      "burst": "扳机接连携，赛维里安跟上。把「苍风影猎」和终结技尽量打在妮可的减防期间。",
+      "loop": "赛维里安用强化特殊技接风刃。扳机续追击，下一轮爆发前切妮可补能量场。",
+      "evidence": {
+        "axisSha256": "00c608fb40c4ba6ca01290a39b0f841f1ee4e0a5355e798674f717dc2cd56f5e",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "01a2fb435f718922d0d17413e6daffbe60768f2b49b6b4e0623f3616a5e3ad6c"
+      }
+    },
+    {
+      "playId": "sha256:f24e2541dde51099ef9bae2c6c511e087c58d8413076bf35c9cfc1eb200336e9",
+      "memberIds": ["agent-astra", "agent-qingyi", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "耀嘉音1影、青衣2影、赛维里安1影。三人专属音擎精1。",
+      "opening": "耀嘉音用特殊技进入协奏。青衣打四段普攻，赛维里安接强化特殊技、风刃和烁影。",
+      "burst": "青衣打出失衡，耀嘉音和赛维里安依次连携。流息满时先打「苍风影猎」，再开终结技。",
+      "loop": "青衣快速支援回来接强化特殊技，蓄满后打强化普攻。赛维里安借协奏快支回场。",
+      "evidence": {
+        "axisSha256": "8c303bbe8713e99206e661198d25f0828a6e5ba23bea056eed33b5f45a27ee63",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "05ad448a24e52be7e2deda473d1dbdd436c79cf3d883d0da9ad0fb30deeb7745"
+      }
+    },
+    {
+      "playId": "sha256:05962514625a1a03d7362cd6bf8e9f1c1574f2a6baf82b1a58b6f7170b937ab6",
+      "memberIds": ["agent-grace", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-grace",
+      "condition": "格莉丝2影、薇薇安2影、柚叶2影。三人专属音擎精1。格莉丝和薇薇安均满潜。",
+      "opening": "薇薇安用四段普攻转悬羽，柚叶打五段普攻。薇薇安再用强化特殊技补羽，切格莉丝。",
+      "burst": "柚叶补「狸之愿」。看电、以太积蓄条，先触发一边，再用另一边接紊乱。格莉丝有能量时用强化特殊技补电。",
+      "loop": "格莉丝打完四段普攻，薇薇安接悬羽。护羽足够时切回格莉丝，下一轮异常前再让柚叶续增益。",
+      "evidence": {
+        "axisSha256": "a379da900b9f9254178a7eef1a53ce9b39808c37990bb71b503d090a57b6866b",
+        "policySha256": "8fbdb8ac4a0ee788b21fdab553be597b4382f3d899991da81dea17233607a263",
+        "reportSha256": "264e0a940f7362738adb709600ac697a44b0a0481c797b94709f50d77b66c6dd"
+      }
+    },
+    {
+      "playId": "sha256:1b41b9466edfe942e5607bc1b020af4c573dc77a4069dfba6226bd228a7d5d94",
+      "memberIds": ["agent-astra", "agent-ju-fufu", "agent-yixuan"],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "耀嘉音1影、橘福福2影、仪玄2影。三人专属音擎精1。",
+      "opening": "耀嘉音先开协奏。仪玄用术法终结技「符法千重」起手，接「玄墨极阵」和「青溟震击」。",
+      "burst": "橘福福从后台补失衡。失衡后让仪玄接连携，按术法值和喧响选择终结技。",
+      "loop": "仪玄快支回场后打完五段普攻，再接完整的强化特殊技派生。橘福福攒到 100 威风后，靠后台命中触发虎釜震煞。",
+      "evidence": {
+        "axisSha256": "eb2aed331a7d1bd476a8d7e6f389e839c5f82907b135a18f078996ff579a344d",
+        "policySha256": "eb65425eb3fc555e8dd8f9a05f204ac6482c762b8e84e71170005633c1892f76",
+        "reportSha256": "99ea33277532c4489add7aaee96ba7cd9561428c5601c5f1f89019cc652c5b7c"
+      }
+    },
+    {
+      "playId": "sha256:315a78000e3ead6946fc58324bbe1a0656321c4fae0d1dbc889dcb904273926e",
+      "memberIds": ["agent-astra", "agent-pulchra", "agent-severian"],
+      "primaryAgentId": "agent-severian",
+      "condition": "耀嘉音1影、波可娜6影、赛维里安1影。波可娜专属音擎精5，另两人精1。",
+      "opening": "耀嘉音先开协奏，波可娜打三段普攻，赛维里安接强化特殊技、风刃和烁影。",
+      "burst": "失衡时让赛维里安接连携。先消耗满流息，再用终结技补回。",
+      "loop": "波可娜快速支援入场接强化特殊技，切回赛维里安打普攻和风刃，趁波可娜在后台追击时持续输出。",
+      "evidence": {
+        "axisSha256": "2072a400559c7714a55253619df22e1e60a62b6f17553349794d8c6abdbb6b4a",
+        "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
+        "reportSha256": "1356d56907da79b3eab2c40abf6f7b737584747ec04e039cce38da6cd84f6de5"
+      }
     }
   ]
 }

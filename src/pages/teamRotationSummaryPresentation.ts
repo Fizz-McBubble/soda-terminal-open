@@ -1,4 +1,3 @@
-import { luciaRelayOrder } from '../application/sunbringerRobinRelay'
 import previous from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.3.json'
 import update from '../gameDataPacks/data/reviewed-team-rotation-summaries.3.4.json'
 import { getAppLocale } from '../i18n/locale'
@@ -87,7 +86,8 @@ function validGuideSource(source: RotationGuideSource) {
 
 /** A team's summary belongs only to the explicitly selected play. */
 export function presentTeamRotationSummary(
-  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'>,
+  item: Pick<TeamLoadoutOverviewItem, 'agentIds' | 'playDirection'> &
+    Partial<Pick<TeamLoadoutOverviewItem, 'deploymentOrder'>>,
   source: TeamRotationSummarySource = reviewedTeamRotationSummaries,
 ) {
   const play = item.playDirection
@@ -113,6 +113,13 @@ export function presentTeamRotationSummary(
   )
   if (matches.length !== 1) return null
   const row = matches[0]!
+  // A reviewed handoff only applies to the order that enables it.
+  if (
+    row.deployment &&
+    isTeamDeploymentOrder(item.deploymentOrder, item.agentIds) &&
+    item.deploymentOrder.some((agentId, index) => agentId !== row.deployment!.order[index])
+  )
+    return null
   const digest = /^[a-f0-9]{64}$/u
   if (
     row.evidence &&
@@ -148,25 +155,6 @@ export function presentTeamStructuredRhythm(
   const primary = play.primaryOutputAgentId
   if (!opener || !order.every((id) => teamActionCues[id])) return null
   const en = getAppLocale() === 'en'
-  if (!custom && primary === 'agent-sunbringer' && luciaRelayOrder(item.agentIds)) {
-    return en
-      ? {
-          opening:
-            'Start with Robin’s Ultimate, then Quick Assist to Lucia. Robin continues her concert off-field.',
-          handoff:
-            'At 60 Energy, use Lucia’s EX Special to reach 100 Dream Points. Quick Assist to Sunbringer when Ether Veil opens.',
-          burst:
-            'Land a hit to trigger Lucia’s Aftershock. Use the enhanced combo during Dreamer’s Nursery Rhyme. At M1, Lucia also grants 18% RES ignore.',
-          loop: 'Parry to rebuild resources. Refresh the Veil and Dream Points before the next burst. The team has no Stun or Rupture Agent to activate Lucia’s Additional Ability.',
-        }
-      : {
-          opening: '知更鸟先开终结技，快速支援切卢西娅，让知更鸟在后台协奏。',
-          handoff: '卢西娅攒够 60 能量，开强化特殊技补满 100 点梦境值。帷幕展开后快支挽昼。',
-          burst:
-            '挽昼先打出一次命中，引出卢西娅的追加攻击。等「巡梦童谣」生效再打强化连段，卢西娅一影时还能无视敌人 18% 全属性伤害抗性。',
-          loop: '穿插招架攒愿火，下轮爆发前补帷幕和梦境值。这队没有击破或命破，卢西娅的额外能力不触发。',
-        }
-  }
   const move = (id: string) =>
     playerFacingAgentLabel(id) + (en ? ' · ' : '') + teamActionCues[id]![en ? 1 : 0]
   const join = (ids: string[]) => ids.map(move).join(en ? '. ' : '，') + (en ? '.' : '。')

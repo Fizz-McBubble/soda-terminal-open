@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-d8ea07d5",
+  "mechanicDataFingerprint": "fnv1a-f5bbf61f",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "39546446fc57a4610c853f90d40a6e02e052746d19cb36fc547a73b670a088a4",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "96fd8c29b96ad17c176e10c654057b9e40aefda19049663d08851a080e73a239",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "e1d5f38e28150b9b1fc03bc07a6cb36b53a8db41aa0752ccab7f1014889c91d7",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -947,7 +947,7 @@
     "src/application/localTargetTeamSolvePreparation.ts": "a39cdb355f0cecb3978e7349473d4eb4f4c4483801fc39e28decb2e50e09fb5e",
     "src/decision/reviewedTeamDiscPairs.ts": "0bafabc8e40bcb9a7564f11c8b65103ec61e4583e87f83784a15e44df1b9489c",
     "src/gameDataPacks/currentReviewedTeamLoadoutReferences.ts": "da00c3c40dccf6f7728867353301d4e4fec6033ca1e5c7b18ac1241bbb283320",
-    "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "30b1229ca07f41c7859061f406e28dfb0f834fbe14409d76d70b4887e9f8c1a4",
+    "src/gameDataPacks/data/reviewed-team-loadout-references.3.4.json": "8a3a32fc2d48ad1b860d3dbcc5e6904d7c0ad206ebd6fe5db9b297a95c9d2401",
     "src/application/targetTeamEffectivePotentialConditions.ts": "4b1c64d3fd1b83a274eadf7be6468ee06911b2d4b44b2aa5eb47a1122ca7667b",
     "src/gameDataPacks/data/reviewed-team-disc-pairs.3.3.json": "5f89389078be6fdf91b93db0fa2fbf72b16832dd3ce4e66f614d4970ff16ca67",
     "src/decision/targetTeamWarehouseFit.ts": "fd0f93ea5655ce89773feb7af5f7666702c66f6708598d77e79eb3053f14a041",
