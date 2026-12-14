@@ -104,6 +104,8 @@ export function createWorker(
       const key = (request: string | { url: string }) =>
         typeof request === 'string' ? request : new URL(request.url).pathname
       return {
+        keys: async () =>
+          [...contents.keys()].map((path) => ({ url: 'https://soda.example' + path })),
         match: async (request: string | { url: string }) => {
           const response = contents.get(key(request))?.clone()
           if (response && options.redirectedIndex && key(request) === '/index.html')

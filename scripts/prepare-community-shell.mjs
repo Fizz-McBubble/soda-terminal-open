@@ -9,8 +9,41 @@ import { hasPrivateCommunityLocator } from '../build/communitySourceProjection.m
 const appRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const allowedAsset =
   /^\/assets\/[A-Za-z0-9._~/-]+\.(?:avif|css|gif|jpe?g|js|json|png|svg|wasm|webp|woff2?)$/u
-const onDemandTeamIndex =
-  /^\/assets\/(?:worker|ui)-(?:team-intrinsic-index|generic-team-ranking)-[A-Za-z0-9_-]+\.js$/u
+// Only split the full ranking graph. The startup tables and the worker that
+// consumes them must remain usable on the very first offline visit.
+const fullIndexChunk =
+  /^\/assets\/(?:worker-|ui-|_soda-catalog_)(?:team-intrinsic-index|generic-team-ranking|team-details(?:-\d+)?|team-evidence)-[A-Za-z0-9_-]+\.js$/u
+const indexLoader = /^\/assets\/loadFullTeamIndexes-[A-Za-z0-9_-]+\.js$/u
+
+function teamIndexGraph(assetPaths) {
+  const candidates = assetPaths.filter((path) => fullIndexChunk.test(path))
+  const pending = new Set(candidates)
+  const links = new Map()
+  return {
+    inspect(owner, text) {
+      if (owner !== '/index.html' && !owner.endsWith('.js')) return
+      // Vite emits static import, re-export and module-preload references.
+      // Treat any use outside the opt-in loader as an eager dependency.
+      for (const path of candidates) {
+        const name = path.slice('/assets/'.length)
+        if (!text.includes(name)) continue
+        if (indexLoader.test(owner)) {
+          const imports = text.replace(/\bimport\(\s*["'`]\.\/[^"'`]+\.js["'`]\s*\)/gu, '')
+          if (!imports.includes(name)) continue
+        }
+        if (!links.has(owner)) links.set(owner, [])
+        links.get(owner).push(path)
+      }
+    },
+    deferred() {
+      // A second consumer makes a shared leaf (and its children) critical.
+      const queue = [...links.keys()].filter((path) => !pending.has(path))
+      for (const parent of queue)
+        for (const child of links.get(parent) ?? []) if (pending.delete(child)) queue.push(child)
+      return pending
+    },
+  }
+}
 
 function filesUnder(root) {
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
@@ -46,16 +79,11 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
   )
   if (workers.length !== 1) throw new Error('browser_query_worker_missing_or_ambiguous')
   const computeWorker = workers[0]
-  // Install only succeeds once every execution chunk and stylesheet is cached. Decorative images
-  // warm in the background; a completed install can already start a fresh calculation offline.
-  const onDemandAssets = assetPaths.filter((path) => onDemandTeamIndex.test(path))
-  const onDemand = new Set(onDemandAssets)
-  const criticalAssets = [
+  const indexes = teamIndexGraph(assetPaths)
+  const executable = [
     '/index.html',
     '/favicon.svg',
-    ...assetPaths.filter(
-      (path) => /\.(?:css|js|json|wasm)$/u.test(path) && !onDemandTeamIndex.test(path),
-    ),
+    ...assetPaths.filter((path) => /\.(?:css|js|json|wasm)$/u.test(path)),
   ]
   // Scan text and compute installation hashes from the same read. The largest
   // catalogs should not be decoded again for each marker or pulled into memory together.
@@ -65,20 +93,22 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
     ),
   )
   const digests = new Map()
-  const critical = new Set(criticalAssets)
+  const sizesByAsset = new Map()
+  const installed = new Set(executable)
   const sizes = {
     htmlEntryScriptsAndStyles: { files: 0, bytes: 0 },
-    offlineInstall: { files: criticalAssets.length, bytes: 0 },
+    offlineInstall: { files: 0, bytes: 0 },
   }
   let workerReferenced = false
   let releaseReferenced = false
   for (const path of files) {
     const asset = '/' + relative(root, path).replaceAll('\\', '/')
     const inspect = /\.(?:html|js|json)$/u.test(path)
-    if (!inspect && !critical.has(asset)) continue
+    if (!inspect && !installed.has(asset)) continue
     const buffer = path === indexPath ? Buffer.from(index) : readFileSync(path)
     if (inspect) {
       const text = buffer.toString('utf8')
+      indexes.inspect(asset, text)
       if (hasPrivateCommunityLocator(text, path))
         throw new Error('private_locator_in_community_artifact')
       if (extname(path) === '.js' && path !== serviceWorkerPath && asset !== computeWorker) {
@@ -86,10 +116,9 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
         releaseReferenced ||= text.includes(releaseId)
       }
     }
-    if (critical.has(asset) || onDemand.has(asset))
+    if (installed.has(asset)) {
       digests.set(asset, createHash('sha256').update(buffer).digest('hex'))
-    if (critical.has(asset)) {
-      sizes.offlineInstall.bytes += buffer.length
+      sizesByAsset.set(asset, buffer.length)
       if (entryFiles.has(asset)) {
         sizes.htmlEntryScriptsAndStyles.files += 1
         sizes.htmlEntryScriptsAndStyles.bytes += buffer.length
@@ -98,7 +127,11 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
   }
   if (!workerReferenced) throw new Error('browser_query_worker_not_referenced')
   if (!releaseReferenced) throw new Error('community_build_release_id_missing')
-  for (const asset of criticalAssets) {
+  const onDemand = indexes.deferred()
+  const criticalAssets = executable.filter((path) => !onDemand.has(path))
+  sizes.offlineInstall.files = criticalAssets.length
+  for (const asset of executable) {
+    if (!onDemand.has(asset)) sizes.offlineInstall.bytes += sizesByAsset.get(asset)
     if (!digests.has(asset)) throw new Error('offline_asset_missing:' + asset)
   }
   auditPublicMediaClearance(root, undefined, { inventoryMode: 'bundled_subset' })
@@ -109,9 +142,7 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
     computeWorker,
     assets: ['/index.html', '/favicon.svg', ...assetPaths],
     criticalAssets,
-    onDemandAssetSha256: Object.fromEntries(
-      onDemandAssets.map((path) => [path, digests.get(path)]),
-    ),
+    onDemandAssetSha256: Object.fromEntries([...onDemand].map((path) => [path, digests.get(path)])),
     criticalAssetSha256: Object.fromEntries(
       criticalAssets.map((path) => [path, digests.get(path)]),
     ),

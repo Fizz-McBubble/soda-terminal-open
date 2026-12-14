@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createWorker,
@@ -43,6 +44,51 @@ describe('public service worker release cache lifecycle', () => {
     expect(worker.entries.has(name(r2))).toBe(true)
     worker.setOnline(false)
     expect(await (await worker.asset(workerAsset))?.text()).toBe(`${current}:${workerAsset}`)
+  })
+
+  it('only downloads a deferred fragment on first use and rejects damaged previous bytes', async () => {
+    const worker = createWorker({ old: [r2] })
+    const fragment = '/assets/worker-team-details-0-deadbeef.js'
+    const bytes = `${current}:${fragment}`
+    const expected = createHash('sha256').update(bytes).digest('hex')
+    worker.fetcher.mockResolvedValueOnce(
+      Response.json({
+        ...manifest(current),
+        assets: [...manifest(current).assets, fragment],
+        onDemandAssetSha256: { [fragment]: expected },
+      }),
+    )
+    worker.entries.get(name(r2))!.set(fragment, new Response('damaged'))
+    await worker.dispatch('install')
+    expect(worker.entries.get(name(current))!.has(fragment)).toBe(false)
+    expect(await (await worker.asset(fragment))?.text()).toBe(bytes)
+    worker.setOnline(false)
+    expect(await (await worker.asset(fragment))?.text()).toBe(bytes)
+    expect(
+      worker.fetcher.mock.calls.filter(
+        ([arg]) => typeof arg !== 'string' && arg.url.endsWith(fragment),
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('keeps a fully warmed unchanged index on update without a network fetch', async () => {
+    const worker = createWorker({ old: [r2] })
+    const fragment = '/assets/worker-team-evidence-0123abcd.js'
+    const extras = {
+      assets: [...manifest(current).assets, fragment],
+      onDemandAssetSha256: {
+        [fragment]: createHash('sha256').update('existing data').digest('hex'),
+      },
+    }
+    const previous = worker.entries.get(name(r2))!
+    previous.set('/offline-shell-manifest.json', Response.json({ ...manifest(r2), ...extras }))
+    previous.set(fragment, new Response('existing data'))
+    worker.fetcher.mockResolvedValueOnce(Response.json({ ...manifest(current), ...extras }))
+    await worker.dispatch('install')
+    expect(worker.fetcher.mock.calls.some(([path]) => path === fragment)).toBe(false)
+    expect(await worker.entries.get(name(current))!.get(fragment)!.clone().text()).toBe(
+      'existing data',
+    )
   })
 
   it('checks prior bytes against the new digest before reusing them and never alters the previous cache', async () => {

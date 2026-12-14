@@ -2,22 +2,20 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261214-share-portraits',
+  id: '20261214-offline-indexes',
   date: '2026-12-14',
-  title: '分享图会自动补齐头像',
-  scope: '队伍配装与代理人养成',
+  title: '首次离线准备更轻了',
+  scope: '离线使用与队伍配装',
   changes: [
-    '切换邦布后可以直接打开分享图。头像还在加载时会先显示预览，加载完成后原图自动更新。',
-    '网络较慢时可以先保存预览。离线缺图时会用名字的首字代替。',
-    '英文配装卡缩短了部分主词条名称，方便看清属性和数值。',
+    '首次准备离线资源时，先缓存日常查阅和常用配队需要的内容。完整榜单在需要时联网加载，缓存后可离线复用。',
+    '克拉蕾、洛克茜、知更鸟的固定循环换盘试算，按感电剩余整秒结算乱流。整队 DPS 估算与换盘增量现在采用相同的显示精度。',
   ],
   english: {
-    title: 'Share cards now fill in missing portraits',
-    scope: 'Team Loadouts and Agent builds',
+    title: 'A smaller initial offline download',
+    scope: 'Offline access and Team Loadouts',
     changes: [
-      'Open a share card right after switching Bangboo. The preview updates as soon as the portraits are ready.',
-      'On slow connections you can save the preview while you wait. Unavailable portraits use initials.',
-      'Shorter main stat labels keep the damage type and value visible on English loadout cards.',
+      'Browsing and common teams are ready first. The full rankings load online when needed and stay available offline once cached.',
+      'The Claret, Roxy and Robin disc comparison uses whole seconds of Shock left when Vortex triggers. Estimated team DPS now shows the same precision as the change in DPS.',
     ],
   },
 } as const satisfies ReleaseNote

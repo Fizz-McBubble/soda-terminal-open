@@ -21,19 +21,29 @@ export type ReviewedFixedRotationComparison = {
   }>
 }
 
-// Both reviewed Electric Vortex timing conventions must agree at display precision.
-// The estimate is confined to this single-disc trial. Never use it to rank loadouts.
+// 3.4 Shock Vortex consumes whole remaining ticks. See the delayed-hit
+// controls in team-action-anomaly.test.mjs. This is the fixed-axis model,
+// never an account ranking input or a claim of damage observed in game.
 export function claretTeamEstimate(scene: (typeof reviewed.scenes)[number]) {
   const { floor, continuous } = scene.teamDamageByVortexTiming
-  const rounded = ({ baseline, candidate }: typeof floor) => ({
-    currentDps: Math.round(baseline / reviewed.durationSeconds / 100) * 100,
-    candidateDps: Math.round(candidate / reviewed.durationSeconds / 100) * 100,
-    percent: Math.round((candidate / baseline - 1) * 10000) / 100,
-  })
-  const a = rounded(floor)
-  const b = rounded(continuous)
-  if (a.currentDps === b.currentDps && a.candidateDps === b.candidateDps && a.percent === b.percent)
-    return a
+  // The disputed hit belongs to Roxy, so the Claret disc swap must leave
+  // its contribution unchanged. Check both paired replays before displaying.
+  for (const { baseline, candidate } of [floor, continuous]) {
+    if (
+      !Number.isFinite(baseline) ||
+      !Number.isFinite(candidate) ||
+      !Number.isFinite(scene.teamDeltaDamage) ||
+      baseline <= 0 ||
+      candidate <= 0 ||
+      Math.abs(candidate - baseline - scene.teamDeltaDamage) > 0.00001
+    )
+      return undefined
+  }
+  return {
+    currentDps: floor.baseline / reviewed.durationSeconds,
+    candidateDps: floor.candidate / reviewed.durationSeconds,
+    percent: (floor.candidate / floor.baseline - 1) * 100,
+  }
 }
 
 function discOperands({

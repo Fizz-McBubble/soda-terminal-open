@@ -12,6 +12,9 @@ vi.mock('../deploy/auditPublicMediaClearance.mjs', () => ({
 
 it('binds every critical offline asset to the exact emitted bytes', () => {
   const root = mkdtempSync(join(tmpdir(), 'soda-shell-hash-test-'))
+  const generated = relative(resolve(tmpdir()), resolve(root))
+  if (!generated || generated.startsWith(`..${sep}`) || generated === '..')
+    throw new Error('unexpected_test_directory')
   try {
     mkdirSync(join(root, 'assets'))
     const releaseId = 'soda-hash-test-release'
@@ -25,7 +28,18 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
       'assets/entry-test.js': `export const release = '${releaseId}'; export const worker = '${worker}';`,
       'assets/entry-test.css': 'body { color: red; }',
       'assets/runtime-test.json': '{"ready":true}',
-      'assets/worker-team-intrinsic-index-test1234.js': '/* full intrinsic index */',
+      'assets/loadFullTeamIndexes-test1234.js':
+        'import(`./_soda-catalog_team-intrinsic-index-test1234.js`)',
+      'assets/_soda-catalog_team-intrinsic-index-test1234.js':
+        'export {default} from "./worker-team-intrinsic-index-test1234.js"',
+      'assets/worker-team-intrinsic-index-test1234.js':
+        'import "./worker-team-details-test1234.js"',
+      'assets/worker-team-details-test1234.js': 'import "./worker-team-details-0-test1234.js"',
+      'assets/worker-team-details-0-test1234.js': 'export default "fragment"',
+      'assets/startup-test1234.js': 'import "./worker-generic-team-ranking-test1234.js"',
+      'assets/worker-generic-team-ranking-test1234.js':
+        'import "./worker-team-evidence-test1234.js"',
+      'assets/worker-team-evidence-test1234.js': 'export default 42',
       'assets/decorative-test.png': 'decorative bytes',
     }
     for (const [path, value] of Object.entries(files)) writeFileSync(join(root, path), value)
@@ -61,6 +75,20 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
     expect(manifest.onDemandAssetSha256[full]).toBe(
       createHash('sha256').update(files[full.slice(1)]!).digest('hex'),
     )
+    for (const file of [
+      '_soda-catalog_team-intrinsic-index-test1234.js',
+      'worker-team-details-test1234.js',
+      'worker-team-details-0-test1234.js',
+    ]) {
+      expect(manifest.criticalAssets).not.toContain('/assets/' + file)
+      expect(manifest.onDemandAssetSha256['/assets/' + file]).toBe(
+        createHash('sha256')
+          .update(files['assets/' + file]!)
+          .digest('hex'),
+      )
+    }
+    expect(manifest.criticalAssets).toContain('/assets/worker-generic-team-ranking-test1234.js')
+    expect(manifest.criticalAssets).toContain('/assets/worker-team-evidence-test1234.js')
     for (const asset of manifest.criticalAssets)
       expect(manifest.criticalAssetSha256[asset]).toBe(
         createHash('sha256')
@@ -71,9 +99,6 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
       manifest,
     )
   } finally {
-    const generated = relative(resolve(tmpdir()), resolve(root))
-    if (generated && !generated.startsWith(`..${sep}`) && generated !== '..')
-      rmSync(root, { recursive: true })
-    else throw new Error('unexpected_test_directory')
+    rmSync(root, { recursive: true })
   }
 })

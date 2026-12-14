@@ -69,6 +69,13 @@ async function checkedManifest() {
     !manifest.criticalAssets.includes('/index.html') ||
     manifest.assets.some((asset) => typeof asset !== 'string' || !allowedAsset(asset)) ||
     manifest.criticalAssets.some((asset) => !manifest.assets.includes(asset)) ||
+    Object.entries(manifest.onDemandAssetSha256 ?? {}).some(
+      ([asset, digest]) =>
+        !manifest.assets.includes(asset) ||
+        manifest.criticalAssets.includes(asset) ||
+        !immutableAsset(asset) ||
+        !/^[a-f0-9]{64}$/.test(digest),
+    ) ||
     manifest.criticalAssets.some(
       (asset) => !/^[a-f0-9]{64}$/.test(manifest.criticalAssetSha256?.[asset] ?? ''),
     )
@@ -261,9 +268,30 @@ async function previousInstall(names) {
     const stored = await cache.match('/offline-shell-manifest.json')
     const manifest = await stored?.json()
     if (manifest?.releaseId === name.slice(cachePrefix.length) && manifest.criticalAssetSha256)
-      return { cache, digests: manifest.criticalAssetSha256 }
+      return {
+        cache,
+        digests: { ...manifest.criticalAssetSha256, ...manifest.onDemandAssetSha256 },
+      }
   } catch {
     // An evicted or unreadable predecessor does not prevent a fresh install.
+  }
+}
+
+// Keep a previously used, unchanged full index across more than one update.
+// Never download it during install or block the shell on optional data.
+async function reuseTeamIndex(cache, previous, manifest) {
+  const optional = Object.entries(manifest.onDemandAssetSha256 ?? {})
+  if (!previous || !optional.length) return
+  if (!optional.every(([asset, hash]) => previous.digests[asset] === hash)) return
+  try {
+    const available = new Set((await previous.cache.keys()).map((key) => new URL(key.url).pathname))
+    if (!optional.every(([asset]) => available.has(asset))) return
+    for (const [asset, expected] of optional) {
+      const response = await verifyAsset(await previous.cache.match(asset), expected)
+      await cache.put(asset, response)
+    }
+  } catch {
+    // Eviction, quota pressure or a damaged fragment must not invalidate a usable startup set.
   }
 }
 
@@ -314,6 +342,7 @@ self.addEventListener('install', (event) => {
         }
         for (const [asset, repaired] of repairs) await cache.put(asset, repaired)
         await cache.put('/offline-shell-manifest.json', response)
+        await reuseTeamIndex(cache, previous, manifest)
         await self.skipWaiting()
       } catch (error) {
         if (!existed) await caches.delete(cacheName)
@@ -472,12 +501,22 @@ self.addEventListener('fetch', (event) => {
         cache = await caches.open(cacheName)
         const cached = await cache.match(request)
         if (cached) return cached
-        if (preferCurrent) {
-          const previous = await matchingOldAsset(request, event.clientId)
-          if (previous) return previous
-        }
         const stored = await cache.match('/offline-shell-manifest.json')
         manifest = await stored?.json()
+        if (preferCurrent) {
+          const previous = await matchingOldAsset(request, event.clientId)
+          if (previous) {
+            const expected = manifest?.onDemandAssetSha256?.[url.pathname]
+            if (!expected) return previous
+            try {
+              await verifyAsset(previous, expected)
+              event.waitUntil(cache.put(request, previous.clone()).catch(() => {}))
+              return previous
+            } catch {
+              // Ignore unverified older bytes and try the current URL below.
+            }
+          }
+        }
       } catch {
         cache = undefined
         manifest = await manifestWithoutCache()
