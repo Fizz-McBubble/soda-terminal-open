@@ -647,5 +647,130 @@
         }
       }
     }
-  ]
+  ],
+  "rollTrials": {
+    "proofSha256": "cf210949e0d756b402120d5ce477b2420fb998fd3403313ab9369f639793f2e8",
+    "discs": [
+      {
+        "defenseRolls": 1,
+        "disc": {
+          "slot": 4,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "crit_rate",
+          "subStats": [
+            {
+              "stat": "def_percent",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 3,
+              "value": 19.2
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        "memberDamage": [
+          82473928.50136067,
+          70231704.73943959
+        ],
+        "teamDamage": [
+          91424692.7049307,
+          77820161.31678021
+        ]
+      },
+      {
+        "defenseRolls": 3,
+        "disc": {
+          "slot": 4,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "crit_rate",
+          "subStats": [
+            {
+              "stat": "def_percent",
+              "upgrades": 3,
+              "value": 19.2
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 1,
+              "value": 9.6
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        "memberDamage": [
+          84148339.72391129,
+          71657570.54614316
+        ],
+        "teamDamage": [
+          93099103.92748167,
+          79246027.1234838
+        ]
+      },
+      {
+        "defenseRolls": 4,
+        "disc": {
+          "slot": 4,
+          "setId": "set-34200",
+          "rarity": "S",
+          "level": 15,
+          "mainStat": "crit_rate",
+          "subStats": [
+            {
+              "stat": "def_percent",
+              "upgrades": 4,
+              "value": 24
+            },
+            {
+              "stat": "def_flat",
+              "upgrades": 0,
+              "value": 15
+            },
+            {
+              "stat": "crit_dmg",
+              "upgrades": 0,
+              "value": 4.8
+            },
+            {
+              "stat": "pen",
+              "upgrades": 0,
+              "value": 9
+            }
+          ]
+        },
+        "memberDamage": [
+          84153709.8979665,
+          71662143.5849874
+        ],
+        "teamDamage": [
+          93104474.10153659,
+          79250600.16232805
+        ]
+      }
+    ]
+  }
 }

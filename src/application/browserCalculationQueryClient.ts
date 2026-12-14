@@ -205,9 +205,16 @@ function createBrowserCalculationQueryChannel(
     cancelRequest(active.id, active.request, error)
   }
 
-  function ensureWorker() {
+  function ensureWorker(prepare = false) {
     if (worker) return worker
-    const created = (options.createWorker ?? defaultModuleWorker)()
+    const startPrepared = prepare && !options.createWorker
+    const created = startPrepared
+      ? new Worker(new URL('./browserCalculationQuery.worker.ts', import.meta.url), {
+          type: 'module',
+          name: 'soda-prepare-account',
+        })
+      : options.createWorker?.() ?? defaultModuleWorker()
+    if (startPrepared) preparationSent = true
     const workerGeneration = generation
     created.onmessage = (event) => {
       if (workerGeneration !== generation) return
@@ -304,7 +311,8 @@ function createBrowserCalculationQueryChannel(
   function prepareAccountDecision() {
     if (preparationSent) return
     try {
-      const currentWorker = ensureWorker()
+      const currentWorker = ensureWorker(true)
+      if (preparationSent) return
       if (!workerReady) {
         prepareOnReady = true
         return

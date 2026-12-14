@@ -293,6 +293,27 @@ export default defineConfig({
           ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? { minSize: 24_000 } : {}),
           maxSize: 400_000,
           groups: [
+            // Keep modules already required on every first visit together. In particular,
+            // do not pull the full application or deferred team indexes into this group.
+            ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
+              ? [
+                  {
+                    name: 'startup-ui',
+                    test: /[/\\]node_modules[/\\](react|react-dom|scheduler)[/\\]/u,
+                    priority: 15,
+                  },
+                  {
+                    name: 'startup-shared',
+                    test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\]locale|offline[/\\]schedulePublicOfflineShell|styles[/\\]routeStyles|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
+                    priority: 15,
+                  },
+                  {
+                    name: 'startup-validation',
+                    test: /[/\\]node_modules[/\\]zod[/\\]/u,
+                    priority: 15,
+                  },
+                ]
+              : []),
             ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
               ? [
                   {

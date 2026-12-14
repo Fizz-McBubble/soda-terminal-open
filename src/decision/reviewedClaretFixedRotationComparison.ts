@@ -11,6 +11,7 @@ export type ReviewedFixedRotationComparison = {
   durationSeconds: number
   resistance: number
   changedSlot: number
+  movedRolls?: number
   scenes: Array<{
     defense: number
     currentDps: number
@@ -97,8 +98,113 @@ const expectedBaseline = reviewed.baseline.map((row) => ({
   discs: row.discs.map((disc) => discOperands(disc as DriveDisc)),
 }))
 
-const replacement = discOperands(reviewed.candidateReplacement.disc as DriveDisc)
-const replacementSignature = JSON.stringify(replacement)
+// Each row represents an independently replayed physical disc. No interpolation.
+// The other 17 discs and the complete non-disc inputs must match the fixed axis.
+const { candidateReplacement, durationSeconds } = reviewed
+const slot = candidateReplacement.disc.slot
+const trialIndex = (agentId: string, discSlot: number) =>
+  agentId === candidateReplacement.agentId && discSlot === slot
+
+const discKey = (disc: ReturnType<typeof discOperands>) => JSON.stringify(disc)
+const reference = reviewed.baseline.find((row) => row.agentId === reviewed.agentId)!
+const rollOptions = [
+  {
+    defenseRolls: 0,
+    disc: reference.discs.find((disc) => disc.slot === slot)!,
+    memberDamage: reviewed.scenes.map((scene) => scene.currentDamage),
+    teamDamage: reviewed.scenes.map((scene) => scene.teamDamageByVortexTiming.floor.baseline),
+  },
+  {
+    defenseRolls: 2,
+    disc: candidateReplacement.disc,
+    memberDamage: reviewed.scenes.map((scene) => scene.candidateDamage),
+    teamDamage: reviewed.scenes.map((scene) => scene.teamDamageByVortexTiming.floor.candidate),
+  },
+  ...reviewed.rollTrials.discs,
+].map(({ disc, defenseRolls, memberDamage, teamDamage }) => ({
+  defenseRolls,
+  signature: discKey(discOperands(disc as DriveDisc)),
+  memberDamage,
+  teamDamage,
+}))
+const optionByDisc = new Map(rollOptions.map((option) => [option.signature, option]))
+
+function matchCurrentTrial(loadouts: NonNullable<ReturnType<typeof loadoutOperands>>) {
+  const current = loadouts.find((row) => row.agentId === reviewed.agentId)
+  const disc = current?.discs.find((item) => item.slot === slot)
+  if (!disc) return undefined
+  const option = optionByDisc.get(discKey(disc))
+  if (!option || loadouts.length !== expectedBaseline.length) return undefined
+  for (const [index, { agentId, discs }] of loadouts.entries()) {
+    const expected = expectedBaseline[index]
+    if (!expected || agentId !== expected.agentId) return undefined
+    if (
+      discs.some(
+        (item, i) =>
+          item.slot !== expected.discs[i]?.slot ||
+          (!trialIndex(agentId, item.slot) && discKey(item) !== discKey(expected.discs[i]!)),
+      )
+    )
+      return undefined
+  }
+  return option
+}
+
+function compareRolls(
+  current: (typeof rollOptions)[number],
+  candidate: (typeof rollOptions)[number],
+) {
+  const scenes: ReviewedFixedRotationComparison['scenes'] = []
+  for (const [i, scene] of reviewed.scenes.entries()) {
+    const from = current.memberDamage[i]
+    const to = candidate.memberDamage[i]
+    const teamFrom = current.teamDamage[i]
+    const teamTo = candidate.teamDamage[i]
+    if (
+      from === undefined ||
+      to === undefined ||
+      teamFrom === undefined ||
+      teamTo === undefined ||
+      !Number.isFinite(from) ||
+      !Number.isFinite(to) ||
+      from <= 0 ||
+      to <= from ||
+      !Number.isFinite(teamFrom) ||
+      !Number.isFinite(teamTo) ||
+      teamTo <= teamFrom
+    )
+      return undefined
+    // Only Claret's damage can change. Roxy's disputed hit and Robin's
+    // contribution were invariant in every trial, including the original pair.
+    const { floor } = scene.teamDamageByVortexTiming
+    if (
+      !claretTeamEstimate(scene) ||
+      Math.abs(teamFrom - from - (floor.baseline - scene.currentDamage)) > 0.00001 ||
+      Math.abs(teamTo - to - (floor.baseline - scene.currentDamage)) > 0.00001
+    )
+      return undefined
+    const teamEstimate = {
+      currentDps: teamFrom / durationSeconds,
+      candidateDps: teamTo / durationSeconds,
+      percent: (teamTo / teamFrom - 1) * 100,
+    }
+    scenes.push({
+      defense: scene.defense,
+      currentDps: from / durationSeconds,
+      candidateDps: to / durationSeconds,
+      percent: (to / from - 1) * 100,
+      teamDpsDelta: (teamTo - teamFrom) / durationSeconds,
+      teamEstimate,
+    })
+  }
+  return {
+    durationSeconds,
+    resistance: reviewed.resistance,
+    changedSlot: slot,
+    movedRolls: candidate.defenseRolls - current.defenseRolls,
+    scenes,
+  }
+}
 
 export function projectReviewedClaretFixedRotationComparison(
   warehouse: CoreWarehouse,
@@ -169,33 +275,23 @@ export function projectReviewedClaretFixedRotationComparison(
   }
 
   const baseline = loadoutOperands(currentLoadouts, warehouse.discs)
-  if (JSON.stringify(baseline) !== JSON.stringify(expectedBaseline)) return undefined
+  const current = baseline && matchCurrentTrial(baseline)
+  if (!current) return undefined
 
-  // The verified one-disc trial is independent of the optimizer's selected six-disc sets.
+  // Only compare loose inventory. Never count a disc borrowed from another agent.
   const equippedIds = new Set(
     warehouse.roster.agents.flatMap((agent) => agent.equippedDiscIds ?? []),
   )
-  if (
-    !warehouse.discs.some(
-      (disc) =>
-        disc.slot === replacement.slot &&
-        disc.setId === replacement.setId &&
-        !equippedIds.has(disc.id) &&
-        JSON.stringify(discOperands(disc)) === replacementSignature,
+  let best = current
+  for (const disc of warehouse.discs) {
+    if (
+      disc.slot !== slot ||
+      disc.setId !== candidateReplacement.disc.setId ||
+      equippedIds.has(disc.id)
     )
-  )
-    return undefined
-  return {
-    durationSeconds: reviewed.durationSeconds,
-    resistance: reviewed.resistance,
-    changedSlot: replacement.slot,
-    scenes: reviewed.scenes.map((scene) => ({
-      defense: scene.defense,
-      currentDps: scene.currentDamage / reviewed.durationSeconds,
-      candidateDps: scene.candidateDamage / reviewed.durationSeconds,
-      percent: (scene.candidateDamage / scene.currentDamage - 1) * 100,
-      teamDpsDelta: scene.teamDeltaDamage / reviewed.durationSeconds,
-      teamEstimate: claretTeamEstimate(scene),
-    })),
+      continue
+    const option = optionByDisc.get(discKey(discOperands(disc)))
+    if (option && option.teamDamage.every((value, i) => value > best.teamDamage[i]!)) best = option
   }
+  return best === current ? undefined : compareRolls(current, best)
 }

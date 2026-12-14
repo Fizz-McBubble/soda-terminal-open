@@ -24,11 +24,15 @@ export function TeamDecisionAuthorityDetail({
     memberIds.every((id) => targetTeamFit.memberIds.includes(id))
   if (fixedRotationComparison && sameMembers) {
     const rotation = fixedRotationComparison
+    const moved = rotation.movedRolls ?? 2
+    const smallChange = rotation.scenes.some(
+      (scene) => Math.abs(scene.teamEstimate?.percent ?? scene.percent) < 0.01,
+    )
     const en = locale === 'en'
     const dps = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', { maximumFractionDigits: 2 })
     const percent = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', {
       style: 'percent',
-      maximumFractionDigits: 2,
+      maximumFractionDigits: smallChange ? 3 : 2,
       signDisplay: 'exceptZero',
     })
     const signedDps = new Intl.NumberFormat(en ? 'en-US' : 'zh-CN', {
@@ -48,8 +52,8 @@ export function TeamDecisionAuthorityDetail({
         </p>
         <p>
           {en
-            ? `Slot ${rotation.changedSlot} disc trial · move two CRIT DMG rolls to DEF%`
-            : `${rotation.changedSlot} 号盘单件试算 · 两档暴击伤害强化换为防御力百分比`}
+            ? `Slot ${rotation.changedSlot} disc trial · move ${moved} CRIT DMG ${moved === 1 ? 'roll' : 'rolls'} to DEF%`
+            : `${rotation.changedSlot} 号盘单件试算 · ${['', '一', '两', '三', '四'][moved]}档暴击伤害强化换为防御力百分比`}
         </p>
         {rotation.scenes.map(
           ({ defense, currentDps, candidateDps, percent: delta, teamDpsDelta, teamEstimate }) => (

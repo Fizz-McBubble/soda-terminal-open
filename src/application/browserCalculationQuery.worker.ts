@@ -97,19 +97,23 @@ function getClient() {
   return clientPromise
 }
 
+async function prepareDecisionModules() {
+  // Share the same module loads as the next query. Preparation carries no account input.
+  await Promise.all([
+    getClient(),
+    import('../decision/accountDecisionSnapshotProjection'),
+    import('./publicVersionIdentity'),
+    import('./calculationQueryDispatch'),
+    import('./publicAccountDecisionTransport'),
+  ]).catch(() => undefined)
+}
+
 export async function calculateBrowserQueryResponse(
   request: BrowserCalculationQueryRequest,
 ): Promise<BrowserCalculationQueryResponse | null> {
   if (request.kind === 'prepare_account_decision') {
     if (request.protocolVersion !== browserCalculationQueryProtocolVersion) return null
-    // Share the same module loads as the next query. Preparation carries no account input.
-    await Promise.all([
-      getClient(),
-      import('../decision/accountDecisionSnapshotProjection'),
-      import('./publicVersionIdentity'),
-      import('./calculationQueryDispatch'),
-      import('./publicAccountDecisionTransport'),
-    ]).catch(() => undefined)
+    await prepareDecisionModules()
     return null
   }
   if (request.kind === 'release_personal') {
@@ -299,6 +303,9 @@ export async function calculateBrowserQueryResponse(
 }
 
 const workerScope = self as unknown as WorkerScope
+// An explicit prepare request can start loading while the page is still mounting.
+// No account data or query is sent until the normal ready handshake.
+if (self.name === 'soda-prepare-account') void prepareDecisionModules()
 workerScope.onmessage = (event) => {
   void calculateBrowserQueryResponse(event.data).then((response) => {
     if (!response) return
