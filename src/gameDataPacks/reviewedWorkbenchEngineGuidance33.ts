@@ -5,6 +5,7 @@ export type ReviewedWorkbenchEngineOption = {
   name: string
   category: 'signature' | 'general' | 'conditional' | 'budget'
   condition: string
+  conditionEn?: string
   sourceRefs: readonly string[]
   sourceRefinements: readonly number[]
 }

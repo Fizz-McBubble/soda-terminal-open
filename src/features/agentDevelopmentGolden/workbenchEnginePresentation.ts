@@ -110,7 +110,7 @@ export function workbenchEnginePresentation(subject: Input) {
     groups.set(option.id, {
       engineId: option.id,
       name: resolveWEngineName(option.id, option.name),
-      lines: [option.condition],
+      lines: [en && option.conditionEn ? option.conditionEn : option.condition],
     })
   }
   const rules =

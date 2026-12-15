@@ -12,6 +12,7 @@
           "name": "星韵流彩",
           "category": "signature",
           "condition": "生命值词条有助于接近知更鸟的初始生命值目标，音擎增益适合以锐化伤害为主的队伍。",
+          "conditionEn": "HP stats help reach Robin's initial HP target, and its passive fits Sharp DMG-focused squads.",
           "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
           "sourceRefinements": [1, 5]
         },
@@ -20,6 +21,7 @@
           "name": "正版变身器",
           "category": "budget",
           "condition": "更容易获得的防护备选。用生命值词条弥补初始生命值缺口；知更鸟常在后台，受击后的失衡增益不宜按常驻计算。",
+          "conditionEn": "An accessible Defense alternative whose HP stats help cover the initial HP gap. Since Robin plays mostly off-field, do not assume permanent uptime on its on-hit Impact buff.",
           "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
           "sourceRefinements": [5]
         },
@@ -28,6 +30,7 @@
           "name": "奔袭獠牙",
           "category": "conditional",
           "condition": "若已有该音擎，队伍有击破角色且需要提早打进失衡时可以尝试。音擎没有生命值词条，换装后要复核知更鸟的初始生命值。",
+          "conditionEn": "Worth considering if already owned in squads with a Stun Agent that want an earlier stun window. It provides no HP stat, so recheck Robin's initial HP after equipping.",
           "sourceRefs": ["https://www.prydwen.gg/zenless/characters/robin#build"],
           "sourceRefinements": [1]
         }
@@ -44,6 +47,7 @@
           "name": "禁罪囚笼",
           "category": "signature",
           "condition": "常驻暴击率有助于提高额外能力提供的攻击力增益；普通攻击命中敌人后，获得攻击力提升与风属性抗性无视。",
+          "conditionEn": "Permanent CRIT Rate helps scale the ATK buff from his Additional Ability. Basic Attack hits grant ATK and Wind RES Ignore.",
           "sourceRefs": ["https://www.prydwen.gg/zenless/characters/severian#build"],
           "sourceRefinements": [1, 5]
         },
@@ -52,6 +56,7 @@
           "name": "机巧心种",
           "category": "conditional",
           "condition": "若已有机巧心种，暴击率词条适合赛维里安；普通攻击与终结技可受益于无视防御。换装后可用驱动盘补足暴击率。",
+          "conditionEn": "If already owned, its CRIT Rate fits Severian and Basic Attacks and Ultimates benefit from DEF Ignore. Use Drive Discs to make up any CRIT Rate gap.",
           "sourceRefs": [
             "https://www.prydwen.gg/zenless/characters/severian#build",
             "https://mobalytics.gg/zzz/builds/severian-build"
@@ -63,6 +68,7 @@
           "name": "日冕遗蜕",
           "category": "conditional",
           "condition": "此前活动已取得时可作替代，主要利用常驻暴击率和攻击力。以太抗性无视不提高赛维里安的风属性伤害，换装后需额外核对暴击率缺口。",
+          "conditionEn": "Usable as an alternative if obtained from its event for its permanent CRIT Rate and ATK. Ether RES Ignore does not boost Severian's Wind DMG, so recheck any CRIT Rate gap after equipping.",
           "sourceRefs": [
             "https://www.prydwen.gg/zenless/characters/severian#build",
             "https://mobalytics.gg/zzz/builds/severian-build"
