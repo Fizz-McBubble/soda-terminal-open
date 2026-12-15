@@ -196,7 +196,7 @@
     "../evaluation/subStatHistory.ts": "fnv1a-68da72c1",
     "../gameDataPacks/active/currentReleaseIdentities.ts": "fnv1a-7f60c69d",
     "../gameDataPacks/active/driveDiscOverlay.ts": "fnv1a-5998b700",
-    "../gameDataPacks/active/releasedBuildGuidance.ts": "fnv1a-8eeb4139",
+    "../gameDataPacks/active/releasedBuildGuidance.ts": "fnv1a-f8ab02ed",
     "../gameDataPacks/active/releasedTeamGuidance.ts": "fnv1a-a19bf58d",
     "../gameDataPacks/agentProfilePlayerFields.ts": "fnv1a-3977d1cc",
     "../gameDataPacks/buildApplicabilityDependencyAnalysis.ts": "fnv1a-50295aae",

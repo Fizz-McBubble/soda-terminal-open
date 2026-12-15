@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-c17805f8",
+  "mechanicDataFingerprint": "fnv1a-baee12cb",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "d7545976759ef76c1320920e1b39829cbafa61067b5d63df6e15b0a6f97562fc",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "e1b42a9aee7da68ca8825f53f5a2c0c6b729a937635b9d43d29feab1da7eca3b",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "f195021397fff8341fc53c4e960ef0aadda17fc15b5299896c5d14a9c3ef264f",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -882,7 +882,7 @@
     "src/gameDataPacks/candidateSetPlanPolicy.ts": "c95e7b3477c28a67956210ff00cf009c3a98a7c23994e3a161c9717fe7a0f2d8",
     "src/gameDataPacks/candidateSetPlans.ts": "8d579d4037354a92861976af7eb534107036e8e2226314a53bb48b9dcdccca49",
     "src/gameDataPacks/active/currentReleaseIdentities.ts": "8453bbb3364d4b9228a2655e8bae235d763ffbf96a15c3e2ff1358b46fb8e888",
-    "src/gameDataPacks/active/releasedBuildGuidance.ts": "7361c85be3a383bc993e66d9ae04ef4f09ef488750e61af699a363457e89e8c2",
+    "src/gameDataPacks/active/releasedBuildGuidance.ts": "6bead583d06663fa31913d2a2b07233dcd2392dfcf4b781b2e8dca22e12b7df3",
     "src/gameDataPacks/candidateWarehouseConstraints.ts": "4460d10c2e8e46994bb45334141995a7a8bb21e5ad7ccd0bff6867733431f921",
     "src/gameDataPacks/buildApplicabilityDependencyAnalysis.ts": "d4c385698293945122ff002aa09dff2429fc166d860aa5bf2ae373fa84a4537a",
     "src/optimizer/candidatePanelObjective.ts": "0101113df0dd2bb442246fe0130e424e2f3cc1243ae1ff27055ff00a4971ddba",

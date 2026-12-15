@@ -16,7 +16,7 @@ const skillNames = {
 
 type Skill = keyof typeof skillNames
 
-const robinBuildSourceFacts = [
+const robinBuildSources = [
   {
     id: 'uu-top-34-robin-disc-conditions',
     url: 'https://uu-top.com/zh-hant/blog/zzz-robin-build-guide',
@@ -27,9 +27,7 @@ const robinBuildSourceFacts = [
     url: 'https://www.ldshop.gg/tw/blog/zenless-zone-zero/robin-guide.html',
     locator: '知更鸟驱动盘主词条与技能说明：生命、防御增益和回能备选',
   },
-]
-
-const robinBuildSources = robinBuildSourceFacts.map((source) => ({
+].map((source) => ({
   id: source.id,
   url: source.url,
   sourceVersion: '3.4',
@@ -103,7 +101,7 @@ export function getActiveReleasedBuildConstraint(
     secondarySetIds: [secondary],
     purpose: 'recommended',
   }))
-  const [defaultPlan] = setPlans
+  const [{ pattern, primarySetIds, secondarySetIds }] = setPlans
   const gameSourceId = 'nanoka-3.4-fairy-recommend:' + identity.gameId
   const isRobin = agentId === 'agent-robin'
   const candidate = {
@@ -111,12 +109,7 @@ export function getActiveReleasedBuildConstraint(
     agentName: identity.displayName,
     gameVersion: '3.4',
     status: 'candidate',
-    setPlanReadiness: {
-      status: 'executable',
-      pattern: defaultPlan.pattern,
-      primarySetIds: defaultPlan.primarySetIds,
-      secondarySetIds: defaultPlan.secondarySetIds,
-    },
+    setPlanReadiness: { status: 'executable', pattern, primarySetIds, secondarySetIds },
     sources: [
       {
         id: gameSourceId,

@@ -194,7 +194,8 @@ it('uses the existing quiet button for a toolbar disclosure while keeping body e
     const trigger = screen.getByRole('button', { name: label })
     expect(trigger).not.toHaveClass('button')
     expect(trigger.querySelector('.explanation__label')).toHaveTextContent(label)
-    expect(trigger.querySelector('[aria-hidden]')).not.toBeNull()
+    expect(trigger.querySelector('svg, [aria-hidden]')).toBeNull()
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
   }
   const panel = document.getElementById(toolbarTrigger.getAttribute('popovertarget')!)!
   const open = new Event('toggle')
