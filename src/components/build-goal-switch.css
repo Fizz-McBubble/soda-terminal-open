@@ -1,0 +1,142 @@
+.f5v-shell .build-goal-switch {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: var(--soda-surface-muted, #f0eff7);
+  border-radius: 9px;
+}
+.f5v-shell .build-goal-switch > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--soda-text-2, #54506b);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 18px;
+  min-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease-out,
+    color 0.16s ease-out;
+}
+.f5v-shell .build-goal-switch > button:hover {
+  background: #ffffffa6;
+}
+.f5v-shell .build-goal-switch > button[aria-pressed='true'] {
+  color: var(--soda-accent, #5746bc);
+  background: #fff;
+  border-color: #d7d0f3;
+  box-shadow: 0 1px 3px #21174912;
+}
+.f5v-shell .build-goal-switch > button:focus-visible {
+  outline: 2px solid var(--soda-accent, #5746bc);
+  outline-offset: 1px;
+}
+.f5v-shell
+  .panel-graduation-targets__heading
+  .panel-graduation-targets__title:has(.build-goal-switch) {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.f5v-shell .panel-graduation-targets__heading:has(.build-goal-switch),
+.f5v-shell .team-execution__attribute-heading:has(.build-goal-switch) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.f5v-shell .skill-comparison__target .skill-later {
+  color: var(--soda-text-3, #686680);
+  font-weight: 500;
+}
+.f5v-shell .next-progress .goal-progress-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.f5v-shell .build-training-progress,
+.f5v-shell .build-panel-progress {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--soda-text-2, #54506b);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.f5v-shell :is(.build-training-progress, .build-panel-progress) > span:first-child {
+  color: var(--soda-accent-ink, var(--soda-accent));
+  font-weight: 650;
+  white-space: nowrap;
+}
+.f5v-shell :is(.build-training-progress, .build-panel-progress) > span {
+  text-wrap: pretty;
+}
+.f5v-shell .workbench--single-page .skill-comparison__target > div > span.skill-later > b {
+  font-size: var(--soda-type-meta);
+  color: var(--soda-text-3);
+  font-weight: 500;
+}
+.f5v-shell .panel-snapshot--menu .panel-graduation-targets__item > b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.f5v-shell .panel-snapshot--menu .panel-graduation-targets__heading:has(.build-goal-switch) {
+  margin-bottom: 4px;
+}
+.f5v-shell .panel-snapshot--menu .panel-snapshot__status-slot > .panel-snapshot__unavailable {
+  font-size: var(--soda-type-meta);
+  text-wrap: pretty;
+}
+.f5v-shell .next-progress .goal-progress-heading strong {
+  white-space: nowrap;
+}
+.f5v-shell .next-progress dl > div:has(dd) {
+  grid-template-columns: minmax(4em, max-content) minmax(0, 1fr);
+}
+/* Share row boundaries so the two lower headers stay level when a hint wraps. */
+@supports (grid-template-rows: subgrid) {
+  @container soda-viewport (min-width: 1321px) {
+    .f5v-shell .workbench--single-page .current-overview {
+      grid-template-rows:
+        minmax(var(--overview-heading-height), auto) minmax(var(--overview-body-height), auto)
+        auto;
+      row-gap: 8px;
+    }
+    .f5v-shell .workbench--single-page .current-overview > .current-overview__state,
+    .f5v-shell
+      .workbench--single-page
+      .current-overview
+      > .current-overview__panel.panel-snapshot--menu {
+      grid-row: 1 / span 3;
+      grid-template-rows: subgrid;
+    }
+    .f5v-shell .workbench--single-page .current-overview__state > .current-status-details {
+      grid-row: 2 / span 2;
+      grid-template-rows: subgrid;
+    }
+    .f5v-shell .workbench--single-page .current-overview .skill-comparison {
+      grid-template-rows: 48px minmax(54px, 1fr);
+      align-content: start;
+    }
+    .f5v-shell
+      .workbench--single-page
+      .current-overview
+      .current-status-details
+      > .current-engine-plan {
+      padding-top: 8px;
+    }
+    .f5v-shell .workbench--single-page .current-overview .panel-graduation-targets {
+      align-content: start;
+    }
+  }
+}

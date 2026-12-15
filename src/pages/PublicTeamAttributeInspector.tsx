@@ -1,3 +1,5 @@
+import { BuildGoalSwitch } from '../components/BuildGoalSwitch'
+import { useTeamPanelGoal } from './useTeamPanelGoal'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
@@ -9,7 +11,7 @@ export function PublicTeamAttributeInspector({
   agentName,
   agentId,
   accountId,
-  panel,
+  panel: originalPanel,
   matchedAttributeKeys,
   selectedAttributeKey,
   onSelectAttribute,
@@ -25,6 +27,7 @@ export function PublicTeamAttributeInspector({
   onDeselectAttribute?: () => void
 }) {
   const copy = useSecondarySurfaceCopy()
+  const { panel: panel, canSwitch, ready } = useTeamPanelGoal(originalPanel, agentId)
   if (!panel) {
     return (
       <aside className="team-execution__inspector" aria-label={copy('角色详细属性')}>
@@ -49,7 +52,9 @@ export function PublicTeamAttributeInspector({
           <h3>{copy('角色详细属性')}</h3>
         </div>
         <div className="team-execution__attribute-actions">
+          {canSwitch && agentId ? <BuildGoalSwitch agentId={agentId} /> : null}
           <TeamExecutionGraduationReference
+            ready={ready}
             panel={panel}
             identity={`${accountId ?? ''}:${agentId ?? agentName}`}
           />

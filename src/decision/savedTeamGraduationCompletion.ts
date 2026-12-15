@@ -1,3 +1,8 @@
+import {
+  buildReadinessTargets,
+  readinessPanelForMetrics,
+  combineGraduationCompletionScores,
+} from '../application/buildReadiness'
 import { targetConditionsAreAutomaticallyApplicable } from './graduationTargetConditions'
 export { targetConditionsAreAutomaticallyApplicable } from './graduationTargetConditions'
 import type { AccountRoster, RosterAgent } from '../assault/types'
@@ -43,6 +48,7 @@ export type SavedTeamGraduationMemberCompletion = {
       status: 'scored'
       agentId: string
       score: number
+      readinessScore?: number
       metrics: readonly GraduationMetricCompletion[]
       limitations?: readonly string[]
       appliedConditions?: readonly string[]
@@ -83,13 +89,7 @@ type SavedTeamGraduationCompletionBase = {
 export type SavedTeamGraduationCompletion = SavedTeamGraduationCompletionBase &
   ({ status: 'scored'; score: number } | { status: 'unknown' | 'reference'; score: null })
 
-export function combineGraduationCompletionScores(scores: readonly number[]) {
-  if (!scores.length || scores.some((score) => !Number.isFinite(score) || score < 0 || score > 100))
-    return null
-  if (scores.every((score) => score === 100)) return 100
-  return Math.min(99, Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length))
-}
-
+export { combineGraduationCompletionScores } from '../application/buildReadiness'
 function unknown(agentId: string, reason: string): SavedTeamGraduationMemberCompletion {
   return { status: 'unknown', agentId, score: null, reason }
 }
@@ -303,10 +303,16 @@ export function evaluateSavedGraduationMember(input: {
     !targetConditionsAreAutomaticallyApplicable(target.conditions, scored.metrics, target.value)
   )
     return unknown(input.agentId, `毕业目标条件尚未支持核验：${target.conditions.join('；')}`)
+  const checkpoints = buildReadinessTargets(input.agentId, target)
+  const readyPanel = readinessPanelForMetrics(scored.metrics, checkpoints)
+  const readinessScore = readyPanel
+    ? scoreGraduationPanelTargets(scoreValues, readyPanel)?.score
+    : undefined
   return {
     status: 'scored',
     agentId: input.agentId,
     score: scored.score,
+    ...(readinessScore !== undefined ? { readinessScore } : {}),
     metrics: scored.metrics,
     limitations: [
       ...(resolved?.limitations ?? target.conditions),

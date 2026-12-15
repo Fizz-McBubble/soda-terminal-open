@@ -72,12 +72,30 @@ export function workbenchTargetPresentation(subject: GoldenWorkbenchData) {
   )
   const targets = subject.graduation.panel
   const fallback = targets.filter((fact) => fact.semantic?.requirement !== 'optional')
-  const main = (candidates.length ? candidates : fallback.length ? fallback : targets).slice(0, 4)
+  // A guide-only value next to a measured stat looks like another requirement.
+  // Keep it in Conditions. Preserve Sheer Force, explicit ceilings, and all-guide panels.
+  const comparable = targets.filter(
+    (fact) =>
+      fact.minimum !== undefined &&
+      fact.semantic?.requirement === 'required' &&
+      fact.semantic.observation === 'out_of_combat' &&
+      fact.semantic.boundary === 'minimum',
+  )
+  const inline = comparable.length
+    ? targets.filter(
+        (fact) =>
+          comparable.includes(fact) ||
+          (candidates.includes(fact) &&
+            (fact.key === 'sheerForce' || fact.semantic?.boundary === 'cap')),
+      )
+    : candidates
+  const main = (inline.length ? inline : fallback.length ? fallback : targets).slice(0, 4)
   const reference = subject.graduation.panel.filter((fact) => !main.includes(fact))
   return {
     main,
     reference,
-    referenceOnly: !candidates.length && main.length > 0,
+    comparable,
+    referenceOnly: !inline.length && main.length > 0,
     optionalOnly:
       main.length > 0 && main.every((fact) => fact.semantic?.requirement === 'optional'),
   }

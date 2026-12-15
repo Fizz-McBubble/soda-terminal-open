@@ -1,0 +1,201 @@
+import { memo, useEffect, useState, type RefObject } from 'react'
+import { LockKeyhole, Trash2 } from 'lucide-react'
+import { useI18n } from '../i18n'
+import type { DriveDisc } from '../domain/schemas'
+import type { ReviewedGameMark } from '../domain/discGameMark'
+import { readableSetName, statLabel } from './warehouseFactLabels'
+import { displayDiscMainValue } from './publicDiscFacts'
+import type { MarkProgress, MarkSelection } from './warehouseMarkTask'
+
+type Props = {
+  accountId: string
+  discs: readonly DriveDisc[]
+  marks?: ReadonlyMap<string, ReviewedGameMark>
+  selected: MarkSelection
+  taskRef: RefObject<AbortController | null>
+  onBack: () => void
+  onClose: () => void
+}
+
+export function WarehouseMarkConfirmation({
+  accountId,
+  discs,
+  marks,
+  selected,
+  taskRef,
+  onBack,
+  onClose,
+}: Props) {
+  const { t, locale } = useI18n()
+  const [status, setStatus] = useState<MarkProgress | null>(null)
+  const [issue, setIssue] = useState<
+    'offline' | 'occupied' | 'update' | 'changed' | 'stopped' | null
+  >(null)
+  const total = selected.keep.length + selected.cleanup.length
+  const phase = issue ?? status?.phase
+  const running = phase === 'scanning' || phase === 'matching' || phase === 'applying'
+  const finished = phase === 'done' || phase === 'stopped' || phase === 'changed'
+  useEffect(() => () => taskRef.current?.abort(), [taskRef])
+  async function submit() {
+    if (taskRef.current || finished) return
+    const handle = new AbortController()
+    taskRef.current = handle
+    setIssue(null)
+    setStatus({ phase: 'scanning', locked: 0, discarded: 0, total })
+    try {
+      const [{ runMarkTask }, { checkMarkScan }] = await Promise.all([
+        import('./warehouseMarkTask'),
+        import('./warehouseMarkScan'),
+      ])
+      await runMarkTask(
+        selected,
+        async () => {
+          const check = await checkMarkScan(
+            accountId,
+            discs,
+            [...selected.keep, ...selected.cleanup],
+            marks,
+          )
+          return check.state === 'checked' ? check.ordered : undefined
+        },
+        setStatus,
+        handle.signal,
+      )
+    } catch (error) {
+      const code = error instanceof Error ? error.message : ''
+      setIssue(
+        code === 'offline' || code === 'occupied' || code === 'update' || code === 'changed'
+          ? code
+          : 'stopped',
+      )
+    } finally {
+      taskRef.current = null
+    }
+  }
+  const counts = { lock: status?.locked ?? 0, discard: status?.discarded ?? 0 }
+  return (
+    <>
+      <div className="warehouse-marks__totals">
+        {t('warehouse.marks.before', {
+          lock: selected.keep.length,
+          discard: selected.cleanup.length,
+        })}
+      </div>
+      <div className="warehouse-marks__note" role="status" aria-live="polite">
+        {phase ? (
+          <>
+            <strong>
+              {t(
+                phase === 'changed'
+                  ? 'warehouse.marks.confirmChanged'
+                  : (('warehouse.marks.' +
+                      phase) as `warehouse.marks.${Exclude<typeof phase, 'changed'>}`),
+              )}
+            </strong>
+            {running && <p>{t('warehouse.marks.during')}</p>}
+            {phase === 'done' && (
+              <p>
+                {t('warehouse.marks.result', {
+                  ...counts,
+                  skip: total - counts.lock - counts.discard,
+                })}
+              </p>
+            )}
+            {(phase === 'applying' || phase === 'stopped') && (
+              <p>{t('warehouse.marks.partial', counts)}</p>
+            )}
+            {phase === 'done' && <p>{t('warehouse.marks.readAgain')}</p>}
+          </>
+        ) : (
+          <>
+            {t('warehouse.marks.setup')}
+            <p>{t('warehouse.marks.risk')}</p>
+          </>
+        )}
+      </div>
+      <MarkTargets selected={selected} />
+      <div className="warehouse-marks__foot">
+        {running ? (
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => taskRef.current?.abort()}
+          >
+            {t('warehouse.marks.stop')}
+          </button>
+        ) : finished ? (
+          <button type="button" className="button button--primary" onClick={onClose}>
+            {t('warehouse.marks.finish')}
+          </button>
+        ) : (
+          <>
+            <button type="button" className="button button--secondary" onClick={onBack}>
+              {t('warehouse.marks.back')}
+            </button>
+            {(issue === 'offline' || issue === 'update') && (
+              <>
+                <a
+                  className="button button--secondary"
+                  href={locale === 'en' ? '/system/scanner?lang=en' : '/system/scanner?lang=zh-CN'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('warehouse.marks.setupLink')}
+                </a>
+                <button
+                  className="button button--secondary"
+                  type="button"
+                  onClick={() => {
+                    window.location.href =
+                      'soda-terminal-scanner://open?origin=' +
+                      encodeURIComponent(window.location.origin)
+                    setIssue(null)
+                    setStatus(null)
+                  }}
+                >
+                  {t('warehouse.marks.open')}
+                </button>
+              </>
+            )}
+            {issue !== 'update' && issue !== 'offline' && (
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => void submit()}
+              >
+                {t('warehouse.marks.confirm')}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
+const MarkTargets = memo(function MarkTargets({ selected }: Pick<Props, 'selected'>) {
+  const { t } = useI18n()
+  return (
+    <div className="warehouse-marks__list">
+      {(['keep', 'cleanup'] as const).flatMap((key) =>
+        selected[key].map((d) => (
+          <div className="warehouse-marks__row" key={d.id}>
+            {key === 'keep' ? <LockKeyhole size={16} /> : <Trash2 size={16} />}
+            <span className="warehouse-marks__details">
+              <strong>
+                {t('warehouse.marks.slot', { set: readableSetName(d.setId), slot: d.slot })} · +
+                {d.level}
+              </strong>
+              <span>
+                {statLabel(d.mainStat)} {displayDiscMainValue(d)}
+              </span>
+            </span>
+            <b>
+              {t(key === 'keep' ? 'warehouse.marks.markLocked' : 'warehouse.marks.markDiscard')}
+            </b>
+          </div>
+        )),
+      )}
+    </div>
+  )
+})

@@ -1,7 +1,7 @@
 import type { WarehouseAbsoluteRetentionEvidence } from '../warehouse/discWarehouseEvidence'
 import type { RetentionBlocker } from '../warehouse/absoluteDiscRetentionContract'
 import { useI18n } from '../i18n'
-import { blockerText, score } from './warehouseRetentionCopy'
+import { blockerText, retentionMatch, score } from './warehouseRetentionCopy'
 
 type Use = WarehouseAbsoluteRetentionEvidence['leadingUses'][number]
 
@@ -14,6 +14,17 @@ export function RetentionScoreDetails({
 }) {
   const { t } = useI18n()
   if (evidence.reasonKind === 'approved_rarity_cleanup' || !use) return null
+  const match = retentionMatch(use)
+  if (match.kind !== 'score')
+    return (
+      <div
+        className="warehouse-retention__score-facts"
+        role="group"
+        aria-label={t('warehouse.retention.statMatchHeading')}
+      >
+        <strong>{match.label}</strong>
+      </div>
+    )
   const fullyEnhanced = use.investment?.remainingNodes === 0
   const finalRangeKnown =
     Number.isFinite(use.possibleFinalScore.lower) && Number.isFinite(use.possibleFinalScore.upper)
@@ -24,10 +35,10 @@ export function RetentionScoreDetails({
       aria-label={t('warehouse.retention.statMatchHeading')}
     >
       <dl className="warehouse-retention__scores">
-        {Number.isFinite(use.currentScore) ? (
+        {match.label ? (
           <div>
             <dt>{t('warehouse.retention.scoreCurrent')}</dt>
-            <dd>{t('warehouse.retention.scorePoints', { score: score(use.currentScore) })}</dd>
+            <dd>{match.label}</dd>
           </div>
         ) : null}
         {fullyEnhanced ? (

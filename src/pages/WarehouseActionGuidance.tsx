@@ -113,9 +113,11 @@ export function WarehouseActionNextStep({
                     ? 'warehouse.review.growthWhy'
                     : group === 'similar'
                       ? 'warehouse.review.similarWhy'
-                      : group === 'flex'
-                        ? 'warehouse.review.flexWhy'
-                        : 'warehouse.review.lastWhy',
+                      : group === 'invested'
+                        ? 'warehouse.review.investedWhy'
+                        : group === 'flex'
+                          ? 'warehouse.review.flexWhy'
+                          : 'warehouse.review.lastWhy',
               )}
               {item.cleanupPair && <> {pairHint}</>}
               {item.unrevealedFourth && group !== 'similar' && <> {t('warehouse.review.fourth')}</>}

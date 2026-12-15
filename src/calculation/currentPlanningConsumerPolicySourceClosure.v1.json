@@ -9,6 +9,7 @@
     "../accounts/resourceTimelineSavedContract32.ts",
     "../application/accountDecisionWorldHooks.ts",
     "../application/boxAdmissionQueryProjection.ts",
+    "../application/buildReadiness.ts",
     "../application/buildTargetPresentation.ts",
     "../application/calculationQueryContract.ts",
     "../application/characterPanelFields.ts",

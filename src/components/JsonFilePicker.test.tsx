@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createRef } from 'react'
 import { expect, it, vi } from 'vitest'
 import { JsonFilePicker } from './JsonFilePicker'
@@ -8,6 +8,8 @@ it('shares the keyboard button and resets the input for another selection of the
   const buttonRef = createRef<HTMLButtonElement>()
   render(<JsonFilePicker onFile={onFile} buttonRef={buttonRef} />)
   const button = screen.getByRole('button', { name: '选择或拖入 JSON' })
+  expect(within(button).getByText('兼容 ZOD')).toBeVisible()
+  expect(button.title).toContain('Zenless Optimizer')
   const input = screen.getByLabelText('选择本机文件（JSON）') as HTMLInputElement
   const click = vi.spyOn(input, 'click')
   fireEvent.click(button)

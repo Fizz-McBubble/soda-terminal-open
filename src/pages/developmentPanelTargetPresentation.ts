@@ -1,3 +1,4 @@
+import { buildReadinessTargets } from '../application/buildReadiness'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden/types'
 import type { TargetPanel } from '../application/buildTargetPresentation'
 import type { ReviewedTargetContext } from '../gameDataPacks/reviewedContextualTargetPanel'
@@ -68,6 +69,7 @@ export function developmentPanelTargetPresentation({
   const sourceIds = panel.sourceRefs?.map((ref) => ref.id) ?? []
   const mechanicValues = raw.contextualMechanicTargets as Record<string, unknown> | undefined
   const cultivation = raw.cultivationReference as { keys?: string[] } | undefined
+  const readiness = buildReadinessTargets(context.agentId, panel)
   const targets: Target[] = facts.map((fact) => {
     const field = fields.find((item) => item.key === fact.key || item.label === fact.label)
     const key = field?.key ?? fact.key
@@ -96,6 +98,21 @@ export function developmentPanelTargetPresentation({
       (!typed && !reviewedRemielle) ||
       (requiresContext && !mechanic) ||
       Boolean(cultivation?.keys && key && !cultivation.keys.includes(key))
+    const number = key
+      ? (mechanicValues?.[key] ?? raw[key] ?? (key === 'penRatio' ? raw.pen_ratio : undefined))
+      : undefined
+    const min = typeof number === 'number' ? number : (number as { min?: number } | undefined)?.min
+    const minimum =
+      !referenceOnly &&
+      !cultivation &&
+      semantic.requirement === 'required' &&
+      semantic.observation === 'out_of_combat' &&
+      semantic.boundary === 'minimum' &&
+      typeof min === 'number' &&
+      Number.isFinite(min) &&
+      min > 0
+        ? min
+        : undefined
     let value = fact.target
     if (mechanic && key) {
       // Show a reachable menu threshold, preserving the precise mechanic value
@@ -113,6 +130,8 @@ export function developmentPanelTargetPresentation({
         key === 'energyRegen' ? 'points_per_second' : field?.unit === '%' ? 'percent' : 'points',
       semantic,
       mechanic,
+      minimum,
+      readiness: key && !referenceOnly ? readiness[key as TargetPanelMetricKey] : undefined,
       placement: referenceOnly ? 'reference' : undefined,
     }
   })

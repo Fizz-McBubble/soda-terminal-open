@@ -26,6 +26,71 @@ import {
 } from './syntheticAssetSnapshotTestFixture'
 
 export function registerAccountImportTransactionsCases1(fixture: AccountImportTransactionsFixture) {
+  it('binds mark observations only to the confirmed recovery and source, never the disc', async () => {
+    const { db, facts } = fixture
+    const before = await facts()
+    const incoming = candidate()
+    incoming.protocolVersion = '3.4'
+    incoming.gameMarks = { 'asset-quick-read:880001': 'discarded' }
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db)
+    const receipt = await confirmAssetQuickReadImport(
+      incoming,
+      plan,
+      {
+        accountId,
+        snapshotSha256: incoming.snapshotSha256,
+        sameGameAccountAndCounts: true,
+      },
+      db,
+    )
+    const after = await facts()
+    const saved = after.preferences.find((p) => p.key === receipt.recoveryKey)
+    expect(saved?.value).toMatchObject({
+      markSnapshot: {
+        capturedAt: incoming.capturedAt,
+        bySource: { 'asset-quick-read:880001': { mark: 'discarded' } },
+      },
+    })
+    const own = after.discs.filter((d) => d.accountId === accountId)
+    expect(own).toHaveLength(1)
+    expect(own[0]?.locked).toBe(false)
+    expect(own[0]).not.toHaveProperty('gameMark')
+    expect(own[0]?.importBatchId).toBe('asset-quick-read-' + incoming.snapshotSha256)
+    expect(own[0]?.importSource?.capturedAt).toBe(incoming.capturedAt)
+    const { loadGameMarks } = await import('../pages/warehouseMarkScan')
+    expect((await loadGameMarks(accountId, own, db))?.get(own[0]!.id)).toBe('discarded')
+    const updated = {
+      ...incoming,
+      snapshotSha256: 'b'.repeat(64),
+      capturedAt: new Date(Date.parse(incoming.capturedAt) + 1000).toISOString(),
+      gameMarks: { 'asset-quick-read:880001': 'locked' as const },
+    }
+    updated.discs = {
+      ...incoming.discs,
+      source: { ...incoming.discs.source, capturedAt: updated.capturedAt },
+    }
+    const next = await prepareAssetQuickReadImport(accountId, updated, db)
+    const repeat = await confirmAssetQuickReadImport(
+      updated,
+      next,
+      { accountId, snapshotSha256: updated.snapshotSha256, sameGameAccountAndCounts: true },
+      db,
+    )
+    const latest = (await facts()).discs.filter((d) => d.accountId === accountId)
+    expect(latest).toHaveLength(1)
+    expect(latest[0]!.id).toBe(own[0]!.id)
+    expect((await loadGameMarks(accountId, latest, db))?.get(own[0]!.id)).toBe('locked')
+    await restoreAssetQuickReadImport(accountId, repeat.recoveryKey, 'restore_asset_quick_read', db)
+    const restored = (await facts()).discs.filter((d) => d.accountId === accountId)
+    expect((await loadGameMarks(accountId, restored, db))?.get(own[0]!.id)).toBe('discarded')
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
+    expect((await facts()).discs).toEqual(before.discs)
+  })
   it('refuses a physical UID whose stored rarity conflicts with the observation', async () => {
     const { db, facts } = fixture
     await db.accountDriveDiscs.put({

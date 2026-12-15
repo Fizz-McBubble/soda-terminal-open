@@ -105,7 +105,7 @@ export function createDevelopmentCurrentRecordRefresh({
         )
           throw new Error('资料已保存，但当前面板暂未更新，请稍后重试。')
         committedPresentation = developmentCommittedCurrentDisplay(
-          displayedWorkbenchData,
+          committedPresentation,
           savedAgent,
           panel as unknown as DevelopmentWorkbenchRoutePresentation,
         )
@@ -148,7 +148,7 @@ export function createDevelopmentCurrentRecordRefresh({
       )
         throw new Error('资料已保存，但当前面板暂未更新，请稍后重试。')
       committedPresentation = developmentCommittedCurrentDisplay(
-        displayedWorkbenchData,
+        committedPresentation,
         savedAgent,
         currentPanel,
       )

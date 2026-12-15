@@ -84,7 +84,6 @@ export const TeamGroup = memo(function TeamGroup({
             <ExplanationPopover
               label={t('teams.group.infoLabel')}
               variant="button"
-              showIndicator={false}
               className="f5v-box-team-recommendation-explanation"
             >
               <p>

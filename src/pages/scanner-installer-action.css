@@ -44,7 +44,7 @@
   display: block;
 }
 .f5v-shell .scanner-task .scanner-installer .is-pending .scanner-prepare__download {
-  padding-right: 34px;
+  padding-inline: 14px 44px;
   color: var(--soda-accent, #705a9e);
   background: var(--soda-lavender, #f1edf7);
   opacity: 1;
@@ -137,6 +137,6 @@
     padding-inline: 8px;
   }
   .f5v-shell .scanner-task .scanner-installer .is-pending .scanner-prepare__download {
-    padding-right: 34px;
+    padding-inline: 8px 42px;
   }
 }

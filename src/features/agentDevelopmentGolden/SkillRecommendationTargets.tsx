@@ -1,3 +1,5 @@
+import { firstTrainingGroup } from '../../application/buildReadiness'
+import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
 import {
   presentationSkillIsHighInvestment,
   presentationSkillNextLevelDetail,
@@ -6,8 +8,12 @@ import {
 } from './agentDevelopmentWorkbenchPresentation'
 import type { GoldenWorkbenchData } from './types'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
-import { getAgentSkillMaxFor } from '../../accounts/agentProgressionRules'
-import { useI18n } from '../../i18n'
+import {
+  getAgentSkillMaxFor,
+  getMindscapeSkillLevelBonus,
+} from '../../accounts/agentProgressionRules'
+import { resolveAttributeLabel, useI18n } from '../../i18n'
+import type { SkillInvestmentMaterial } from '../../calculation/skillInvestmentMaterialBudget'
 import { workbenchSkillSlots } from './workbenchSkillSlots'
 
 type SkillTarget = GoldenWorkbenchData['graduation']['skills'][number]
@@ -28,31 +34,68 @@ const currentSkillLabels: Record<string, string> = {
   特殊技: '特',
   连携: '连',
   连携技: '连',
+  终结技: '连',
   核心: '核',
   核心技: '核',
 }
 
 type SkillProgress = 'achieved' | 'at-cap' | 'no-upgrade-unknown' | 'other'
 
+function materialName(item: SkillInvestmentMaterial, { locale, t }: ReturnType<typeof useI18n>) {
+  if (item.kind !== 'attribute_chip')
+    return t(`dev.skills.budget.${item.kind}`, { id: item.itemId })
+  if (![1, 2, 3].includes(item.grade))
+    return t('dev.skills.budget.source_material', { id: item.itemId })
+  const grade = t(`dev.skills.budget.chip${item.grade as 1 | 2 | 3}`)
+  const attribute = resolveAttributeLabel(item.attribute, locale)
+  return attribute ? (locale === 'en' ? `${attribute} ${grade}` : `${grade}·${attribute}`) : grade
+}
+
 function materialBudgetDescription(skill: SkillTarget, i18n: ReturnType<typeof useI18n>) {
   const budget = skill.materialBudget
   if (!budget || budget.status === 'achieved') return null
   const { locale, t, formatNumber } = i18n
   if (budget.status === 'supported') {
-    const materials = budget.materials.map((item) => {
-      const key =
-        item.kind === 'attribute_chip' && [1, 2, 3].includes(item.grade)
-          ? (`chip${item.grade}` as 'chip1' | 'chip2' | 'chip3')
-          : item.kind === 'attribute_chip'
-            ? 'source_material'
-            : item.kind
-      return `${t(`dev.skills.budget.${key}`, { id: item.itemId })} ×${formatNumber(item.quantity)}`
-    })
+    const materials = budget.materials.map(
+      (item) => `${materialName(item, i18n)} ×${formatNumber(item.quantity)}`,
+    )
     return t('dev.skills.budget.total', {
       materials: materials.join(locale === 'en' ? ', ' : '、'),
     })
   }
   return t('dev.skills.budget.unavailable', { reason: t(`dev.skills.budget.${budget.reason}`) })
+}
+
+function TrainingBudget({ skills, ready }: { skills: SkillTarget[]; ready: boolean }) {
+  const i18n = useI18n()
+  const { t, formatNumber } = i18n
+  const items = new Map<string, SkillInvestmentMaterial>()
+  let missing = 0
+  for (const { materialBudget: budget } of skills) {
+    if (!budget || budget.status === 'unknown') missing++
+    if (budget?.status !== 'supported') continue
+    for (const item of budget.materials) {
+      const quantity = (items.get(item.itemId)?.quantity ?? 0) + item.quantity
+      if (!Number.isSafeInteger(quantity)) return null
+      items.set(item.itemId, { ...item, quantity })
+    }
+  }
+  if (!items.size || skills.length < 2) return null
+  const label = t(ready ? 'dev.skills.budget.ready' : 'dev.skills.budget.endgame')
+  return (
+    <section className="skill-comparison__budget" aria-label={label}>
+      <strong>{label}</strong>
+      {missing > 0 && <span>{t('dev.skills.budget.partial', { count: missing })}</span>}
+      <ul>
+        {[...items.values()].map((item) => (
+          <li key={item.itemId}>
+            <span>{materialName(item, i18n)}</span>
+            <b>×{formatNumber(item.quantity)}</b>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 function playerSkillTargetDescription(
@@ -121,18 +164,20 @@ function playerSkillTargetDescription(
 
 export function SkillRecommendationTargets({
   skills,
+  ready = false,
   currentSkills = [],
   priorityGroups = [],
   mindscape,
 }: {
   skills: GoldenWorkbenchData['graduation']['skills']
+  ready?: boolean
   currentSkills?: GoldenWorkbenchData['skills']
   priorityGroups?: string[][]
   mindscape?: number
 }) {
   const i18n = useI18n()
   const { locale, t } = i18n
-  const skillDisplayLabel = (skill: SkillTarget) => {
+  const skillDisplayLabel = (skill: Pick<SkillTarget, 'label' | 'key'>) => {
     if (locale === 'zh-CN') return skill.label
     const short = currentSkillLabels[skill.key ?? ''] ?? currentSkillLabels[skill.label]
     return (
@@ -157,11 +202,15 @@ export function SkillRecommendationTargets({
           (currentSkillLabels[skill.key ?? ''] ?? currentSkillLabels[skill.label]) === slot.short,
       ) ?? { key: slot.key, label: slot.label, recommended: '', priority: false },
   )
+  const focus = ready ? firstTrainingGroup(skills, priorityGroups) : null
+  const later = (skill: SkillTarget) => focus && skills.includes(skill) && !focus.has(skill)
+  const included = displaySkills.filter((skill) => !later(skill))
+  const validMindscape =
+    mindscape != null && Number.isInteger(mindscape) && mindscape >= 0 && mindscape <= 6
+  const bonus = validMindscape ? getMindscapeSkillLevelBonus('basic', mindscape) : 0
   const skillProgress = (skill: SkillTarget): SkillProgress => {
     const short = currentSkillLabels[skill.key ?? ''] ?? currentSkillLabels[skill.label]
     const current = currentSkills.find((item) => item.short === short)?.value
-    const validMindscape =
-      mindscape != null && Number.isInteger(mindscape) && mindscape >= 0 && mindscape <= 6
     const maximum =
       short === '核' ? 7 : validMindscape ? getAgentSkillMaxFor('basic', mindscape) : null
     const validCurrent =
@@ -170,7 +219,7 @@ export function SkillRecommendationTargets({
       current > 0 &&
       maximum != null &&
       current <= maximum
-    const target = skill.targetLevel
+    const target = suggestedTrainingLevel(skill, mindscape)
     if (
       validCurrent &&
       target != null &&
@@ -189,14 +238,46 @@ export function SkillRecommendationTargets({
     <section className="skill-comparison__target" aria-label={t('dev.skills.targetAria')}>
       <header className="skill-comparison__target-heading">
         <small className="skill-comparison__label" id="skill-target-title">
-          {t('dev.skills.targetHeading')}
+          {ready ? (locale === 'en' ? 'Train first' : '优先练') : t('dev.skills.targetHeading')}
         </small>
         <ExplanationPopover
           className="skill-comparison__advice"
           label={t('dev.skills.adviceLabel')}
           title={t('dev.skills.adviceTitle')}
         >
+          <TrainingBudget skills={focus ? [...focus] : skills} ready={ready} />
           <p>{t('dev.skills.adviceIntro')}</p>
+          {ready ? (
+            <p>
+              {priorityGroups.length
+                ? locale === 'en'
+                  ? 'Start with Core and the top combat skill group. Costs cover those skills only.'
+                  : '先练核心技与第一组战斗技能，只列这组需要的材料。'
+                : locale === 'en'
+                  ? 'Without a priority order, focus on Core and the highest recommended skill levels.'
+                  : '未列技能顺序时，先看核心技和推荐等级最高的战斗技能。'}
+            </p>
+          ) : null}
+          {included.some((s) => s.targetType === 'minimum_reference' && s.targetLevel == null) && (
+            <p>
+              {included.some(
+                (s) =>
+                  s.targetType === 'minimum_reference' &&
+                  s.targetLevel == null &&
+                  suggestedTrainingLevel(s, mindscape) != null,
+              )
+                ? bonus > 0
+                  ? locale === 'en'
+                    ? `For + targets, aim for the displayed minimum first. The budget excludes ${bonus} free Mindscape levels.`
+                    : `带 + 的技能建议先练到面板下限，材料已扣除影画赠送的 ${bonus} 级。`
+                  : locale === 'en'
+                    ? 'For levels marked +, progress and cost stop at the listed minimum.'
+                    : '带 + 的参考等级，进度和材料只算到下限。'
+                : locale === 'en'
+                  ? 'Check Mindscape bonuses before budgeting for these reference levels.'
+                  : '请先确认影画和当前技能等级。'}
+            </p>
+          )}
           {displaySkills.some(
             (skill) => skill.targetType === 'soda_derived' && skill.targetLevel != null,
           ) && <p>{t('dev.skills.adviceDerived')}</p>}
@@ -206,13 +287,13 @@ export function SkillRecommendationTargets({
               {priorityGroups.map((group, index) => (
                 <span className="skill-comparison__priority-group" key={group.join('-')}>
                   {index > 0 ? <span aria-hidden="true">→</span> : null}
-                  <span>{group.join(' / ')}</span>
+                  <span>{group.map((label) => skillDisplayLabel({ label })).join(' / ')}</span>
                 </span>
               ))}
             </p>
           )}
           <dl className="skill-comparison__advice-list">
-            {displaySkills.map((skill) => (
+            {included.map((skill) => (
               <div key={skill.label}>
                 <dt>{skillDisplayLabel(skill)}</dt>
                 <dd>
@@ -227,18 +308,39 @@ export function SkillRecommendationTargets({
         </ExplanationPopover>
       </header>
       <div>
-        {displaySkills.map((skill) => (
-          <span
-            className={presentationSkillIsHighInvestment(skill, mindscape) ? 'priority' : undefined}
-            key={skill.label}
-            title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}
-          >
-            <small>{skillDisplayLabel(skill)}</small>
-            <b title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}>
-              {skillTargetValue(skill)}
-            </b>
-          </span>
-        ))}
+        {displaySkills.map((skill) =>
+          later(skill) ? (
+            <span key={skill.label} className="skill-later">
+              <small>{skillDisplayLabel(skill)}</small>
+              <b>
+                {skillProgress(skill) === 'achieved'
+                  ? locale === 'en'
+                    ? 'Met'
+                    : '已达'
+                  : suggestedTrainingLevel(skill, mindscape) == null
+                    ? locale === 'en'
+                      ? 'Check'
+                      : '待确认'
+                    : locale === 'en'
+                      ? 'Later'
+                      : '后练'}
+              </b>
+            </span>
+          ) : (
+            <span
+              className={
+                presentationSkillIsHighInvestment(skill, mindscape) ? 'priority' : undefined
+              }
+              key={skill.label}
+              title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}
+            >
+              <small>{skillDisplayLabel(skill)}</small>
+              <b title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}>
+                {skillTargetValue(skill)}
+              </b>
+            </span>
+          ),
+        )}
       </div>
     </section>
   )

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { discGameMarkSchema } from './discGameMark'
 import { discSlotSchema, driveDiscSchema, statKeySchema } from './schemas'
 export const scanImportStagingFormat = 'soda-terminal-scan-staging'
 
@@ -121,6 +122,7 @@ export const scanImportItemSchema = z.object({
   confirmations: z.array(scanUserConfirmationSchema).default([]),
   issues: z.array(scanIssueSchema),
   evidence: z.object({
+    gameMark: discGameMarkSchema.optional(),
     detailPath: z.string().min(1),
     cardPath: z.string().min(1),
     visualDetailHash: z.string().min(1),

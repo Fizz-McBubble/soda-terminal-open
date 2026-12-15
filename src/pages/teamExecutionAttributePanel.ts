@@ -3,6 +3,7 @@ import {
   getPlayerBuildKnowledgeProfile,
   getPlayerBuildAuthorityProfile,
 } from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
+import { buildReadinessTargets, type ReadinessTarget } from '../application/buildReadiness'
 import type { AccountRoster, RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import type { TeamExecutionMember } from '../decision/teamExecutionProjection'
@@ -45,6 +46,7 @@ export type TeamExecutionAttributeRow = {
   /** A quantitative target when the current profile actually contains one. */
   target: string
   targetInline?: string
+  readiness?: ReadinessTarget
   outOfCombatStatus: TeamExecutionAttributeCurrentStatus
   currentStatus: TeamExecutionAttributeCurrentStatus
   targetStatus: TeamExecutionAttributeTargetStatus
@@ -313,6 +315,7 @@ export function createTeamExecutionAttributePanel(input: {
       : 'missing'
   const exactGameVersion = currentGameVersion()
   // Free-text conditions are visible evidence, not proof this account satisfies them.
+  const checkpoints = buildReadinessTargets(input.agent.agentId, targetField)
   const comparable =
     currentStatus === 'exact' && targetField !== null && !targetField.conditions.length
   const branchStats = branchGuidance?.value as { sub?: unknown; subStats?: unknown } | undefined
@@ -354,6 +357,10 @@ export function createTeamExecutionAttributePanel(input: {
       current: currentValue === undefined ? '—' : (fact?.current ?? '—'),
       contribution: fact?.contribution ?? '无可证副词条',
       target: fact?.target ?? '—',
+      readiness:
+        target !== null && fact && fact.targetEvidence !== 'missing'
+          ? checkpoints[key as ReadinessTarget['key']]
+          : undefined,
       targetInline:
         target !== null && panel.status === 'ok' && fact?.targetEvidence !== 'missing'
           ? fact?.target

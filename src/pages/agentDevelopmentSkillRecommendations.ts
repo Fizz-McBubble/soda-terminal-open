@@ -307,7 +307,10 @@ export function agentDevelopmentSkillRecommendations(
           }
           recommended = `可保持 ${targetLevel}`
         } else if (priority.length && investment.targetLevel !== null) {
-          baseTargetLevel = Math.max(7, investment.targetLevel)
+          // Robin's off-field rotation uses neither Basic nor Dodge. Do not
+          // budget levels for unused actions. An explicit target still wins above.
+          const unused = agentId === 'agent-robin' && (key === 'basic' || key === 'dodge')
+          baseTargetLevel = unused ? 1 : Math.max(7, investment.targetLevel)
           targetLevel = baseTargetLevel + mindscapeBonus
           targetType = 'soda_derived'
           recommended =

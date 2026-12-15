@@ -2,16 +2,6 @@
   display: inline-block;
   min-width: 0;
 }
-.explanation__indicator {
-  flex: 0 0 auto;
-  transition:
-    color var(--soda-motion-fast) var(--soda-ease-out),
-    transform var(--soda-motion-fast) var(--soda-ease-out);
-}
-.explanation__trigger[aria-expanded='true'] .explanation__indicator {
-  transform: rotate(90deg);
-  color: var(--soda-accent);
-}
 .f5v-shell .explanation > .explanation__trigger:not(.button) {
   position: relative;
   display: inline-flex;

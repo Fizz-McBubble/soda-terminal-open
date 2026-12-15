@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { type CoreWarehouse } from '../accounts/coreFlow'
+import { recordedWEngineLabel } from '../i18n/localizedRosterNames'
 import { resolvePotentialImage } from '../assault/agentCapabilities'
 import { formatCandidateSubStatDirections } from '../application/publicCandidateLabels'
 import {
@@ -78,7 +79,7 @@ export function PlayerAssetSummary({
       <p>
         等级 {agent.level} · 影画 {agent.mindscape} · 潜能影像{' '}
         {resolvePotentialImage(agentId, agent.potentialImage) ?? '不适用'} · 音擎{' '}
-        {agent.wEngineDetails.name ?? '未选择'}。
+        {recordedWEngineLabel(agent.wEngineDetails.id, agent.wEngineDetails.name) ?? '未选择'}。
       </p>
       <p>
         技能：普攻 {agent.skillLevels.basic ?? '待填'}、特殊 {agent.skillLevels.special ?? '待填'}

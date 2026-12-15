@@ -1,3 +1,4 @@
+import { buildReadinessTargets } from './buildReadiness'
 import { contentHash } from './contentHash'
 import type { AccountPlanningDraft } from '../accounts/types'
 import {
@@ -156,6 +157,7 @@ export function projectDevelopmentComparisonPanels(input: {
     agentId: input.agentId,
     entries,
     targetDisplayByLabel,
+    readinessTargets: buildReadinessTargets(input.agentId, targetPanel),
     targetConditionsByLabel,
     saveKnowledge: projectDevelopmentSaveKnowledge(input.warehouse, input.agentId),
   }

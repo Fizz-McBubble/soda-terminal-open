@@ -13,6 +13,7 @@ import {
   blockerText,
   branchLabel,
   playerRetentionCopy,
+  retentionMatch,
   readableDetail,
 } from './warehouseRetentionCopy'
 import { RetentionScoreDetails, RetentionSourceDetails } from './WarehouseRetentionDetails'
@@ -379,6 +380,7 @@ export function WarehouseRetentionEvidence({
             >
               {agentIds.map((agentId) => {
                 const agentUses = rankedUses.filter((use) => use.agentId === agentId)
+                const match = retentionMatch(agentUses[0]!)
                 const open = openAgentId === agentId
                 const owned = ownedAgentIds.has(agentId)
                 const pending = agentUses.every((use) => use.useState === 'missing_fact')
@@ -392,6 +394,11 @@ export function WarehouseRetentionEvidence({
                       type="button"
                       aria-haspopup="dialog"
                       aria-expanded={open}
+                      aria-description={
+                        match.label
+                          ? t('warehouse.retention.rowScore') + ' · ' + match.label
+                          : undefined
+                      }
                       aria-controls={dialogId}
                       aria-label={t('warehouse.retention.openAgentAria', {
                         agent: readableAgentName(agentId),
@@ -413,6 +420,17 @@ export function WarehouseRetentionEvidence({
                       <span className="warehouse-retention__agent-name">
                         {readableAgentName(agentId)}
                       </span>
+                      {match.label && (
+                        <span
+                          className="warehouse-retention__match"
+                          data-kind={match.kind}
+                          title={
+                            match.kind === 'score' ? t('warehouse.retention.rowScore') : undefined
+                          }
+                        >
+                          {match.label}
+                        </span>
+                      )}
                       <span
                         className="warehouse-retention__role-state"
                         data-state={pending ? 'pending' : owned ? 'owned' : 'reserve'}

@@ -1,8 +1,7 @@
 import type { AccountAndHelpMessageKey } from './messages.accountAndHelp'
 
 export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> = {
-  'account.error.assetSnapshot':
-    'This is an Asset Quick Read snapshot. Please open Scan & Import and use "Choose or Drop JSON" instead. Your account data was not changed.',
+  'account.error.fileTooLarge': 'Choose a JSON file up to 32 MiB.',
   'account.error.inspectBackup': 'Unable to inspect this backup file.',
   'account.error.invalidBackupJson':
     'This file is not valid JSON. Export a new complete backup and choose it again.',
@@ -60,9 +59,9 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'account.backup.export': 'Export Backup File',
   'account.backup.success': 'Backup exported. Check your browser downloads.',
 
-  'account.restore.dropAria': 'Choose or drop a local backup',
+  'account.restore.dropAria': 'Choose or drop a JSON file',
   'account.restore.kicker': 'Restore Data',
-  'account.restore.title': 'Choose Local Backup',
+  'account.restore.title': 'Import JSON or restore a backup',
   'account.restore.dialogKicker': 'Confirm Restore',
   'account.restore.dialogTitle': 'Restore account from this backup?',
   'account.restore.restoring': 'Restoring…',
@@ -231,8 +230,9 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
 
   'ui.jsonPicker.inputLabel': 'Choose local file (JSON)',
   'ui.jsonPicker.titleChecking': 'Checking file — you can select another JSON file',
+  'ui.jsonPicker.zod': 'ZOD supported',
   'ui.jsonPicker.titleIdle':
-    'Click to choose or drag and drop a JSON file; reviewed before writing to your account',
+    'Choose a Soda backup, Screen Scan, Quick Read or Zenless Optimizer (ZOD) JSON export. Files are checked locally before you confirm.',
   'ui.jsonPicker.checking': 'Checking…',
   'ui.jsonPicker.choose': 'Choose or Drop JSON',
   'ui.jsonDrop.singleFileOnly': 'Please drop one JSON file at a time.',

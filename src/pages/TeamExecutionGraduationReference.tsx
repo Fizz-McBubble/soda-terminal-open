@@ -1,3 +1,5 @@
+import { readinessReason } from '../components/useBuildGoal'
+import { useI18n } from '../i18n'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { EffectDescription } from '../components/EffectDescription'
 import { ExplanationPopover } from '../components/ExplanationPopover'
@@ -9,11 +11,15 @@ import { resolveDisplayStatLabel } from '../i18n/entityDictionary'
 export function TeamExecutionGraduationReference({
   panel,
   identity,
+  ready = false,
 }: {
   panel: TeamExecutionAttributePanel
   identity: string
+  ready?: boolean
 }) {
   const copy = useSecondarySurfaceCopy()
+  const en = useI18n().locale === 'en'
+  const checkpoint = panel.rows.find((row) => row.readiness)?.readiness
   const targets = panel.rows.filter((row) => row.targetStatus !== 'missing')
   const detailedTargets = targets.filter((row) => !row.targetInline)
   if (!targets.length && !panel.source.target.conditions?.length) return null
@@ -25,11 +31,12 @@ export function TeamExecutionGraduationReference({
   return (
     <ExplanationPopover
       key={identity}
-      label={copy('毕业推荐')}
+      label={ready ? (en ? 'Details' : '条件说明') : copy('毕业推荐')}
       variant="button"
-      title={copy('毕业推荐适用条件')}
+      title={ready ? (en ? 'Ready conditions' : '达标适用条件') : copy('毕业推荐适用条件')}
       className="team-execution__graduation-reference"
     >
+      {checkpoint ? <p>{readinessReason(checkpoint.basis, en)}</p> : null}
       {notes.map(({ text }) => (
         <p key={text}>
           <EffectDescription text={copy(text)} />

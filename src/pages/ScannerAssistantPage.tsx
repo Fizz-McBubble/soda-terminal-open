@@ -1,3 +1,4 @@
+import { readLocalInput, localInputIssue } from './scannerLocalDataFile'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CaptureMark } from './CaptureMark'
@@ -49,11 +50,7 @@ import { ScannerScanningSection } from './ScannerScanningSection'
 import { useScannerTargetBinding } from './useScannerTargetBinding'
 import { useScannerJsonReadIdentity } from './useScannerJsonReadIdentity'
 import { beginUsageOperation } from '../usageStatistics/client'
-import {
-  detectLocalDataFileKind,
-  localDataFileMaxBytes,
-  localDataFileSizeIssue,
-} from '../application/localDataFile'
+import { useForwardLocalDataFile } from '../application/useLocalDataFileHandoff'
 import { useScannerDataFileHandoff } from '../scanner/useScannerDataFileHandoff'
 import { setPublicScannerActiveAccount } from '../accounts/publicScannerAccountCreation'
 import { database } from '../db/databaseCore'
@@ -88,6 +85,8 @@ function HydratedScannerAssistantPage({
   const { snapshot: runtimeSnapshot, commands } = useScannerAssistantRuntime()
   const [assessment, setAssessment] = useState(() => assessScannerAssistantInput({ kind: 'empty' }))
   const [selectedJson, setSelectedJson] = useState<File | null>(null)
+  const [zodFile, setZodFile] = useState<{ input: unknown; key: number } | null>(null)
+  const [zodSaving, setZodSaving] = useState(false)
   const [taskSource, setTaskSource] = useState<'scanner' | 'scan-file' | 'quick-read'>('scanner')
   const [filePending, setFilePending] = useState(false)
   const filePendingRef = useRef(false)
@@ -251,12 +250,11 @@ function HydratedScannerAssistantPage({
     setHandoffState,
   })
 
-  // Invalidate the prior runtime/account request before accepting a newly released handoff.
-  const forwardDataFile = useScannerDataFileHandoff(snapshot.state, inspectJson)
+  const forwardDataFile = useForwardLocalDataFile()
 
   async function inspectJson(
     file: File | undefined,
-    inspectQuickFile?: (file: File) => Promise<void>,
+    inspectQuickFile: (file: File) => Promise<void>,
   ) {
     if (!file || scannerBusy) return
     cancelScannerResultRead()
@@ -266,19 +264,22 @@ function HydratedScannerAssistantPage({
     setPreparingAnotherScan(true)
     const requestId = ++jsonReadRef.current
     setSelectedJson(null)
+    setZodFile(null)
     try {
-      if (file.size > localDataFileMaxBytes) throw new Error('file_too_large')
-      const text = await file.text()
+      const { kind, text, input } = await readLocalInput(file)
       if (!fileReadMountedRef.current || requestId !== jsonReadRef.current) return
-      const kind = detectLocalDataFileKind(text)
+      if (kind === 'zod') {
+        setTaskSource('scanner')
+        setAssessment(assessScannerAssistantInput({ kind: 'empty' }))
+        setHandoffState({ status: 'idle' })
+        setZodFile({ input, key: requestId })
+        return
+      }
       if (kind === 'account-backup') {
         forwardDataFile(file, 'account-backup')
         return
       }
       if (kind === 'asset-snapshot') {
-        const sizeIssue = localDataFileSizeIssue(kind, file.size)
-        if (sizeIssue) throw new Error(sizeIssue)
-        if (!inspectQuickFile) throw new Error('quick_read_handler_unavailable')
         setTaskSource('quick-read')
         await inspectQuickFile(file)
         return
@@ -296,21 +297,9 @@ function HydratedScannerAssistantPage({
     } catch (error) {
       if (!fileReadMountedRef.current || requestId !== jsonReadRef.current) return
       setTaskSource('scan-file')
-      const message =
-        error instanceof Error && error.message === 'file_too_large'
-          ? isEn
-            ? 'This file exceeds 32 MiB. Choose a valid scan result JSON file.'
-            : '文件超过 32 MiB，请选择有效的扫描结果文件（JSON）。'
-          : error instanceof Error && error.message === 'asset_snapshot_too_large'
-            ? isEn
-              ? 'The Quick Read result exceeds 16 MiB. Choose a smaller result or run a new read. Your account is unchanged.'
-              : '资产快读结果超过 16 MiB，请缩小或重新读取；账户资料未被修改。'
-            : isEn
-              ? 'This file could not be read. Select a valid scan result JSON file.'
-              : '无法读取这份文件，请重新选择有效的扫描结果文件（JSON）。'
       setHandoffState({
         status: 'error',
-        message,
+        message: localInputIssue(error, isEn),
         issueCode: 'scan_file_invalid',
       })
     } finally {
@@ -438,6 +427,7 @@ function HydratedScannerAssistantPage({
   )
 
   const scannerBusy =
+    zodSaving ||
     actionPending ||
     startPending ||
     handoffState.status === 'working' ||
@@ -616,7 +606,10 @@ function HydratedScannerAssistantPage({
       targetAccountName={selectedAccount?.displayName}
       activeAccountId={accountState.activeAccount?.id}
       onImported={refreshAccounts}
-      onTaskStart={() => setTaskSource('quick-read')}
+      onTaskStart={() => {
+        setZodFile(null)
+        setTaskSource('quick-read')
+      }}
       onViewAssets={() => navigate('/assets/agents')}
       riskNoticeHref="#scanner-risk-notice"
       blocked={scannerBusy || scannerReviewPending || filePending || selectingAccount}
@@ -687,6 +680,7 @@ function HydratedScannerAssistantPage({
         )
         const fileLocked =
           scannerBusy ||
+          selectingAccount ||
           (scannerReviewPending && handoffState.status !== 'error') ||
           quickPending ||
           filePending
@@ -703,6 +697,10 @@ function HydratedScannerAssistantPage({
                 onFile={(file) => inspectJson(file, quick.inspectFile)}
                 onRejected={setAccountMessage}
               >
+                <IncomingScannerFile
+                  busy={scannerBusy}
+                  receive={(file) => inspectJson(file, quick.inspectFile)}
+                />
                 <ScannerWorkbenchNavigation />
                 <section
                   id="scanner-target"
@@ -723,6 +721,7 @@ function HydratedScannerAssistantPage({
                       onSelect={(id) => {
                         if (selectingAccountRef.current) return
                         selectingAccountRef.current = true
+                        setZodFile(null)
                         setSelectingAccount(true)
                         setAccountMessage('')
                         void setPublicScannerActiveAccount(id, database)
@@ -766,9 +765,19 @@ function HydratedScannerAssistantPage({
                     </button>
                   </div>
                 </section>
-                {selectedAccount && (
+                {zodFile && !selectedAccount && (
+                  <p role="status">
+                    {isEn
+                      ? 'ZOD file detected. Create an account to preview the import.'
+                      : '已识别 ZOD 文件，创建账户后即可预览。'}
+                  </p>
+                )}
+                {zodFile && selectedAccount && (
                   <ScannerZodImport
-                    key={selectedAccount.id}
+                    key={selectedAccount.id + ':' + zodFile.key}
+                    input={zodFile.input}
+                    onDismiss={() => setZodFile(null)}
+                    onSaving={setZodSaving}
                     account={selectedAccount}
                     disabled={fileLocked || accountLocked}
                     onImported={refreshAccounts}
@@ -895,6 +904,7 @@ function HydratedScannerAssistantPage({
                               onRevoke={() => void runScannerAction(() => commands.revokePairing())}
                               onStart={() => {
                                 if (otherTaskPending || filePendingRef.current) return
+                                setZodFile(null)
                                 setTaskSource('scanner')
                                 setSelectedJson(null)
                                 void startBoundScan()
@@ -932,4 +942,10 @@ function HydratedScannerAssistantPage({
       }}
     />
   )
+}
+
+// Receive only when the workbench has mounted the real Quick Read file handler.
+function IncomingScannerFile({ busy, receive }: { busy: boolean; receive: (file: File) => void }) {
+  useScannerDataFileHandoff(busy, receive)
+  return null
 }

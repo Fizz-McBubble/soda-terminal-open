@@ -1,3 +1,4 @@
+import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
 import { act, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { selectDevelopmentSkillTargets } from '../../application/developmentSkillTargetSelection'
@@ -6,6 +7,99 @@ import { agentDevelopmentSkillRecommendations } from '../../pages/agentDevelopme
 import { SkillRecommendationTargets } from './SkillRecommendationTargets'
 import { setAppLocale } from '../../i18n'
 import { resolveSkillInvestmentMaterialBudget } from '../../calculation/skillInvestmentMaterialBudget'
+
+it('uses one actionable displayed minimum without charging bonus levels or overriding a known basis', () => {
+  const source = {
+    key: 'basic',
+    label: '普攻',
+    recommended: '11+',
+    minimumReference: 11,
+    targetType: 'minimum_reference',
+    priority: true,
+    targetLevel: null,
+  } as const
+  const skill = {
+    agentId: 'agent-velina',
+    skill: 'basic',
+    currentLevel: 9,
+    targetLevel: suggestedTrainingLevel(source, 3),
+    effectiveLevelBonus: 2,
+  } as const
+  const bill = resolveSkillInvestmentMaterialBudget(skill)
+  expect(bill).toEqual(
+    resolveSkillInvestmentMaterialBudget({
+      ...skill,
+      currentLevel: 7,
+      targetLevel: 9,
+      effectiveLevelBonus: 0,
+    }),
+  )
+  expect(resolveSkillInvestmentMaterialBudget({ ...skill, currentLevel: 11 })).toEqual({
+    status: 'achieved',
+  })
+  expect(suggestedTrainingLevel({ ...source, targetLevel: 13 }, 3)).toBe(13)
+  expect(suggestedTrainingLevel(source, null)).toBeNull()
+  expect(suggestedTrainingLevel({ ...source, minimumReference: 17 }, 3)).toBeNull()
+  expect(
+    suggestedTrainingLevel({ ...source, key: 'assist', minimumReference: 1, targetLevel: 1 }, 5),
+  ).toBe(5)
+  expect(source.targetLevel).toBeNull()
+  render(
+    <SkillRecommendationTargets mindscape={3} skills={[{ ...source, materialBudget: bill }]} />,
+  )
+  expect(screen.getByText(/材料已扣除影画赠送的 2 级/)).toBeInTheDocument()
+})
+
+it('adds each paid row once for the active goal and flags missing levels in the subtotal', () => {
+  const targets = [
+    { key: 'basic', label: '普攻', level: 9 },
+    { key: 'special', label: '特殊', level: 10 },
+    { key: 'chain', label: '连携', level: null },
+    { key: 'core', label: '核心技', level: 5 },
+  ] as const
+  const skills = targets.map(({ key, label, level }) => {
+    const targetLevel = key === 'core' ? 7 : 12
+    return {
+      key,
+      label,
+      targetLevel,
+      recommended: String(targetLevel),
+      priority: key === 'core',
+      materialBudget: resolveSkillInvestmentMaterialBudget({
+        agentId: 'agent-sunbringer',
+        skill: key,
+        currentLevel: level,
+        targetLevel,
+        effectiveLevelBonus: 0,
+      }),
+    }
+  })
+  const input = { skills, priorityGroups: [['核心技'], ['特殊'], ['普攻', '连携']], mindscape: 0 }
+  const { rerender } = render(<SkillRecommendationTargets {...input} ready />)
+  const bill = () =>
+    Array.from(document.querySelectorAll('.skill-comparison__budget li'), (row) => row.textContent)
+  const denny = (indexes: number[]) =>
+    indexes.reduce((sum, i) => {
+      const cost = skills[i]!.materialBudget
+      if (cost.status !== 'supported') throw Error('missing cost row')
+      return sum + cost.materials.find((item) => item.itemId === '10')!.quantity
+    }, 0)
+  expect(bill()).toContain('丁尼×' + denny([1, 3]).toLocaleString('en-US'))
+  expect(bill()).toContain('仓鼠笼访问器×1')
+  expect(bill().filter((row) => row?.includes('丁尼'))).toHaveLength(1)
+  expect(screen.queryByText(/已知小计/)).toBeNull()
+  rerender(<SkillRecommendationTargets {...input} />)
+  expect(bill()).toContain('丁尼×' + denny([0, 1, 3]).toLocaleString('en-US'))
+  expect(bill()).toContain('仓鼠笼访问器×2')
+  expect(screen.getByText(/已知小计，另有 1 项技能待确认/)).toBeInTheDocument()
+  try {
+    act(() => setAppLocale('en', { persist: false }))
+    expect(bill().join(' ')).not.toMatch(/[\u4e00-\u9fff]/u)
+    expect(screen.getByText(/Subtotal/)).toBeInTheDocument()
+  } finally {
+    act(() => setAppLocale('zh-CN', { persist: false }))
+  }
+})
 
 it('shows the total to the selected target next to the one-level cost', () => {
   render(

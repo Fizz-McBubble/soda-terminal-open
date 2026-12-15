@@ -1,3 +1,7 @@
+import { firstTrainingGroup } from '../../application/buildReadiness'
+import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
+import { trainingSkillRank } from './trainingOrder'
+import { useBuildGoal } from '../../components/useBuildGoal'
 import { ShareButton } from '../../components/share/ShareButton'
 import { useId } from 'react'
 import { ArrowLeftRight, CircleDot, Footprints, Link2, Sword, Zap } from 'lucide-react'
@@ -40,6 +44,7 @@ export function WorkbenchCurrentOverview({
   }
 }) {
   const { locale, t } = useI18n()
+  const ready = useBuildGoal(subject.agentId)
   const skillInkFilterId = useId()
   const skillLabel = (key: keyof typeof skillFallbackIcons, fallback: string) =>
     locale === 'zh-CN'
@@ -59,6 +64,53 @@ export function WorkbenchCurrentOverview({
     potentialReference: subject.graduation.potentialSkillReference,
     priorityGroups: subject.graduation.skillPriorityGroups,
   })
+  const chosen =
+    ready && !conditionalTarget
+      ? [
+          ...firstTrainingGroup(
+            skillTargetPresentation.skills,
+            skillTargetPresentation.priorityGroups,
+          ),
+        ]
+      : skillTargetPresentation.skills
+  const progress = chosen.map((skill) => {
+    const slot = workbenchSkillSlots.find((s) => s.key === skill.key || s.label === skill.label)
+    const current = subject.skills.find((item) => item.short === slot?.short)?.value
+    const target = suggestedTrainingLevel(skill, subject.mindscape)
+    const rank = trainingSkillRank(skill, skillTargetPresentation.priorityGroups)
+    return {
+      name: slot ? skillLabel(slot.key, slot.label) : skill.label,
+      rank,
+      gap:
+        current != null && Number.isInteger(current) && current > 0 && target != null && target > 0
+          ? Math.max(0, target - current)
+          : null,
+    }
+  })
+  const next = progress.filter((s) => s.gap).sort((a, b) => a.rank - b.rank)[0]
+  const pending = progress.filter((s) => s.gap == null).length
+  const met = progress.filter((s) => s.gap === 0).length
+  const en = locale === 'en'
+  const training = progress.length
+    ? [
+        (ready && !conditionalTarget
+          ? en
+            ? 'Priority skills '
+            : '优先技能 '
+          : en
+            ? 'Skills '
+            : '技能 ') +
+          met +
+          '/' +
+          progress.length,
+        next
+          ? en
+            ? next.name + ' needs ' + next.gap + ' more'
+            : next.name + '还差 ' + next.gap + ' 级'
+          : null,
+        pending ? (en ? pending + ' to check' : pending + ' 项待确认') : null,
+      ].filter(Boolean)
+    : null
   return (
     <section className="current-overview" aria-label={t('dev.current.sectionAria')}>
       <section className="current-overview__state" aria-labelledby="current-title">
@@ -147,6 +199,7 @@ export function WorkbenchCurrentOverview({
               </div>
             </div>
             <SkillRecommendationTargets
+              ready={ready && !conditionalTarget}
               skills={skillTargetPresentation.skills}
               priorityGroups={skillTargetPresentation.priorityGroups}
               currentSkills={subject.skills}
@@ -168,6 +221,12 @@ export function WorkbenchCurrentOverview({
                       {t('dev.current.retry')}
                     </button>
                   )}
+                </span>
+              ) : training ? (
+                <span className="build-training-progress" aria-live="polite">
+                  {training.map((item, i) => (
+                    <span key={i}>{item}</span>
+                  ))}
                 </span>
               ) : null}
             </div>

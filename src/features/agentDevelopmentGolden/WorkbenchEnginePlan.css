@@ -2,8 +2,9 @@
    recommendation matches never change its columns, rows or height. */
 .f5v-shell .workbench--single-page .current-engine-plan {
   display: grid;
-  grid-template-rows: 26px 49px;
-  gap: 0;
+  grid-template-rows: minmax(24px, auto) 49px;
+  row-gap: 5px;
+  column-gap: 0;
   min-width: 0;
   padding-top: 8px;
   border-top: 1px solid var(--soda-line);
@@ -26,8 +27,29 @@
   grid-column: 2 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-width: 0;
+}
+
+.f5v-shell .current-engine-plan__notes {
+  display: inline-flex;
+}
+.f5v-shell
+  .workbench--single-page
+  .explanation.current-engine-plan__notes
+  > .explanation__trigger:not(.button),
+.f5v-shell
+  .workbench--single-page
+  .explanation.skill-comparison__advice
+  > .explanation__trigger:not(.button) {
+  min-height: 24px;
+  padding: 1px 7px;
+  font-size: var(--soda-type-meta);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .f5v-shell .current-engine-plan__heading > small,
@@ -118,9 +140,10 @@
   margin: var(--soda-space-1) 0 0;
 }
 
-@container soda-viewport (max-width: 720px) {
+@container current-state (max-width: 490px) {
   .f5v-shell .workbench--single-page .current-engine-plan {
-    grid-template-rows: 30px 106px;
+    grid-template-rows: minmax(30px, auto) 106px;
+    gap: 4px;
   }
 
   .f5v-shell .current-engine-plan__heading,
@@ -128,7 +151,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .f5v-shell .current-engine-plan__heading {
+    grid-template-columns: auto 1fr;
+  }
   .f5v-shell .current-engine-plan__heading > div {
+    gap: 4px;
     grid-column: 2;
   }
 
@@ -139,5 +166,21 @@
 
   .f5v-shell .current-engine-plan__options {
     display: contents;
+  }
+}
+@container current-state (max-width: 305px) {
+  .f5v-shell .current-engine-plan__actual,
+  .f5v-shell .current-engine-plan__options li {
+    grid-template-columns: 26px minmax(0, 1fr);
+    column-gap: 4px;
+  }
+  .f5v-shell .current-engine-plan__actual > :first-child,
+  .f5v-shell .current-engine-plan__options li > :first-child {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+  }
+  .f5v-shell .current-engine-plan b {
+    font-size: var(--soda-type-meta);
   }
 }

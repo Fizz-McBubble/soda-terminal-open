@@ -1,5 +1,6 @@
 import { getPublicStatLabel } from '../application/publicCandidateLabels'
-import { getAppLocale } from '../i18n'
+import { getAppLocale, translate } from '../i18n'
+import { noFunctionalSubstatGoalMethod } from '../warehouse/absoluteDiscRetentionContract'
 import type {
   RetentionBlocker,
   RetentionReasonKind,
@@ -25,6 +26,36 @@ export const reasonLabels: Record<RetentionReasonKind, string> = {
 
 export function score(value: number) {
   return value.toFixed(1)
+}
+
+// Uses the same branch as the role dialog. A sourced lack of a scoring
+// objective is distinct from a scoreable roll that genuinely contributes 0.
+export function retentionMatch(use: WarehouseAbsoluteRetentionEvidence['leadingUses'][number]) {
+  const locale = getAppLocale()
+  if (use.weightEvidence?.method === noFunctionalSubstatGoalMethod) {
+    const ready = use.functionalState === 'ready' && use.useState === 'valid'
+    return {
+      kind: 'utility' as const,
+      label: translate(
+        ready ? 'warehouse.retention.utilityReady' : 'warehouse.retention.utilityFocus',
+        {},
+        locale,
+      ),
+    }
+  }
+  if (
+    use.useState === 'missing_fact' ||
+    use.useState === 'incompatible' ||
+    use.weightEvidence?.method === 'uncalibrated_direction_only'
+  )
+    return {
+      kind: 'pending' as const,
+      label: translate('warehouse.retention.scorePending', {}, locale),
+    }
+  const label = Number.isFinite(use.currentScore)
+    ? translate('warehouse.retention.scorePoints', { score: score(use.currentScore) }, locale)
+    : null
+  return { kind: 'score' as const, label }
 }
 
 export function branchLabel(profileId?: string) {

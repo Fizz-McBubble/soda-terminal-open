@@ -12,7 +12,7 @@ export function useLocalDataFileHandoff(
   onReceive: (file: File) => void,
   ready = true,
 ) {
-  const navigate = useNavigate()
+  const forward = useForwardLocalDataFile()
   const location = useLocation()
   const state = location.state as { localDataFileToken?: unknown } | null
   const token = typeof state?.localDataFileToken === 'string' ? state.localDataFileToken : null
@@ -31,6 +31,11 @@ export function useLocalDataFileHandoff(
       receive(received.current.file)
   }, [kind, token, ready])
 
+  return forward
+}
+
+export function useForwardLocalDataFile() {
+  const navigate = useNavigate()
   return useCallback(
     (file: File, destination: LocalDataFileKind) => {
       const next = { token: crypto.randomUUID(), kind: destination, file }

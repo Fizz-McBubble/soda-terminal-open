@@ -5,22 +5,17 @@ import {
   scannerDistributionManifest,
   type ScannerDistributionSnapshot,
 } from '../scanner/distribution'
-import {
-  createInstallerDownloadFeedbackReport,
-  downloadScannerInstaller,
-  installerDownloadFailureDetails,
-  type InstallerTransferProgress,
-} from '../scanner/installerDownload'
+import { useInstallerSession } from '../scanner/useInstallerSession'
+import { useInstallerTransfer } from '../scanner/useInstallerTransfer'
+import { downloadScannerInstaller } from '../scanner/installerDownload'
 import {
   installerTransferStatus,
   installerOutcomeMessage,
 } from '../scanner/installerTransferStatus'
-import { readInstallerRelease, type InstallerRelease } from '../scanner/installerRelease'
+import { readInstallerRelease } from '../scanner/installerRelease'
 import './scanner-installer-action.css'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
-
-type DownloadState = 'idle' | 'downloading' | 'saving' | 'save_requested' | 'error' | 'cancelled'
 
 export function ScannerInstallerAction({
   distribution,
@@ -39,22 +34,22 @@ export function ScannerInstallerAction({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
-  const [state, setState] = useState<DownloadState>('idle')
+  const {
+    state,
+    bytes,
+    transfer,
+    timedOut,
+    feedbackReport,
+    release,
+    start,
+    cancel,
+    pending,
+    downloadButton,
+    cancelButton,
+  } = useInstallerTransfer(useInstallerSession().scanner)
   const publishStatus = useContext(ScannerPreparationStatus)
-  const [bytes, setBytes] = useState(0)
-  const [transfer, setTransfer] = useState<InstallerTransferProgress | null>(null)
-  const [timedOut, setTimedOut] = useState(false)
   const [connectionFailed, setConnectionFailed] = useState(false)
-  const [release, setRelease] = useState<InstallerRelease | null>(null)
-  const [feedbackReport, setFeedbackReport] = useState<ReturnType<
-    typeof createInstallerDownloadFeedbackReport
-  > | null>(null)
-  const downloadButton = useRef<HTMLButtonElement | null>(null)
-  const cancelButton = useRef<HTMLButtonElement | null>(null)
-  const restoreDownloadFocus = useRef(false)
-  const request = useRef<AbortController | null>(null)
   const connectPending = useRef(false)
-  const completedDownload = useRef(false)
   const leftAfterDownload = useRef(false)
   const autoConnectAttempted = useRef(false)
   const mounted = useRef(false)
@@ -62,12 +57,8 @@ export function ScannerInstallerAction({
     mounted.current = true
     return () => {
       mounted.current = false
-      request.current?.abort()
-      request.current = null
-      completedDownload.current = false
     }
   }, [])
-  const pending = state === 'downloading' || state === 'saving'
   const complete = state === 'save_requested'
   const expectedSize = release?.size ?? scannerDistributionManifest.helper.size
   const installerVersion = release?.version ?? scannerDistributionManifest.helper.installerVersion
@@ -85,12 +76,6 @@ export function ScannerInstallerAction({
       : isEn
         ? `Downloading ${percent}%`
         : `下载中 ${percent}%`
-  useEffect(() => {
-    if (!pending && restoreDownloadFocus.current) {
-      restoreDownloadFocus.current = false
-      downloadButton.current?.focus({ preventScroll: true })
-    }
-  }, [pending])
   const update = Boolean(
     distribution.state === 'update_available' ||
     compareToolVersion(distribution.installedVersion, distribution.targetVersion) === -1 ||
@@ -115,11 +100,10 @@ export function ScannerInstallerAction({
   useLayoutEffect(() => {
     if (!complete || !onConnect) return
     const left = () => {
-      if (completedDownload.current) leftAfterDownload.current = true
+      leftAfterDownload.current = true
     }
     const returned = () => {
       if (
-        !completedDownload.current ||
         !leftAfterDownload.current ||
         connectionBlocked ||
         autoConnectAttempted.current ||
@@ -143,114 +127,24 @@ export function ScannerInstallerAction({
     }
   }, [complete, connectionBlocked, onConnect, connect])
 
-  async function download() {
-    if (request.current) return
-    const controller = new AbortController()
-    request.current = controller
-    completedDownload.current = false
-    const current = () => mounted.current && request.current === controller
-    const startedAt = performance.now()
-    const readRelease = async () => {
-      const deadline = setTimeout(
-        () => controller.abort(new DOMException('download_timeout', 'TimeoutError')),
-        60 * 1000,
-      )
-      try {
-        return await readInstallerRelease(controller.signal)
-      } finally {
-        clearTimeout(deadline)
-      }
-    }
-    setState('downloading')
-    setBytes(0)
-    setTransfer(null)
-    setTimedOut(false)
+  function download() {
     setConnectionFailed(false)
-    setFeedbackReport(null)
     leftAfterDownload.current = false
     autoConnectAttempted.current = false
-    let activeRelease: InstallerRelease | null = release
-    try {
-      activeRelease = await readRelease()
-      if (!current()) return
-      setRelease(activeRelease)
-      let result: Awaited<ReturnType<typeof downloadScannerInstaller>>
-      for (let recovery = 0; ; recovery += 1) {
-        try {
-          result = await downloadScannerInstaller({
-            url: activeRelease.downloadUrl,
-            fileName: activeRelease.fileName,
-            expectedSize: activeRelease.size,
-            expectedSha256: activeRelease.sha256,
-            signal: controller.signal,
-            onProgress: (received) => {
-              if (current()) setBytes(received)
-            },
-            onTransfer: (progress) => {
-              if (current()) setTransfer(progress)
-            },
-            onSaving: () => {
-              if (current()) setState('saving')
-            },
-          })
-          break
-        } catch (error) {
-          const details = installerDownloadFailureDetails(error)
-          if (
-            recovery > 0 ||
-            details?.code !== 'installer_download_release_changed' ||
-            controller.signal.aborted
-          )
-            throw error
-          const refreshed = await readRelease()
-          if (!current()) return
-          if (
-            refreshed.version === activeRelease.version &&
-            refreshed.size === activeRelease.size &&
-            refreshed.sha256 === activeRelease.sha256
-          )
-            throw error
-          activeRelease = refreshed
-          setRelease(refreshed)
-          setBytes(0)
-          setTransfer(null)
-        }
-      }
-      if (current()) {
-        completedDownload.current = true
-        restoreDownloadFocus.current = document.activeElement === cancelButton.current
-        setState(result)
-      }
-    } catch (error) {
-      if (!current()) return
-      const failure = installerDownloadFailureDetails(error)
-      const timeout =
-        failure?.code === 'installer_download_timeout' ||
-        (error instanceof DOMException && error.name === 'TimeoutError')
-      const cancelled =
-        !timeout &&
-        (controller.signal.aborted ||
-          (error instanceof DOMException && error.name === 'AbortError'))
-      restoreDownloadFocus.current = document.activeElement === cancelButton.current
-      setTimedOut(timeout)
-      setState(cancelled ? 'cancelled' : 'error')
-      if (!cancelled) {
-        const expected = activeRelease ?? release ?? scannerDistributionManifest.helper
-        setFeedbackReport(
-          createInstallerDownloadFeedbackReport({
-            tool: 'screen_scanner_installer',
-            installerVersion:
-              'installerVersion' in expected ? expected.installerVersion : expected.version,
-            expectedSize: expected.size,
-            expectedSha256: expected.sha256,
-            durationMs: performance.now() - startedAt,
-            error,
-          }),
-        )
-      }
-    } finally {
-      if (request.current === controller) request.current = null
-    }
+    const { installerVersion: version, size, sha256 } = scannerDistributionManifest.helper
+    return start(
+      'screen_scanner_installer',
+      release ?? { version, size, sha256 },
+      readInstallerRelease,
+      (active, options) =>
+        downloadScannerInstaller({
+          ...options,
+          url: active.downloadUrl,
+          fileName: active.fileName,
+          expectedSize: active.size,
+          expectedSha256: active.sha256,
+        }),
+    )
   }
 
   const updateMessage = update && (upgradeNotice || distribution.message.includes('有新版本'))
@@ -340,10 +234,7 @@ export function ScannerInstallerAction({
               type="button"
               aria-label={isEn ? 'Cancel download' : '取消下载'}
               title={isEn ? 'Cancel download' : '取消下载'}
-              onClick={() => {
-                restoreDownloadFocus.current = document.activeElement === cancelButton.current
-                request.current?.abort()
-              }}
+              onClick={cancel}
             >
               <X aria-hidden="true" size={15} />
             </button>

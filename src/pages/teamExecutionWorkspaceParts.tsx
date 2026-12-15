@@ -1,3 +1,5 @@
+import { BuildGoalSwitch } from '../components/BuildGoalSwitch'
+import { useTeamPanelGoal } from './useTeamPanelGoal'
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { TeamExecutionAttributeTable } from './TeamExecutionAttributeTable'
@@ -158,7 +160,7 @@ export function TeamExecutionLoadoutSummary({
 
 export function TeamExecutionAttributeInspector({
   selectedMember,
-  attributePanel,
+  attributePanel: originalPanel,
   accountId,
   matchedAttributeKeys,
   selectedAttributeKey,
@@ -175,6 +177,11 @@ export function TeamExecutionAttributeInspector({
 }) {
   const { t } = useI18n()
   const copy = useSecondarySurfaceCopy()
+  const {
+    panel: attributePanel,
+    canSwitch,
+    ready,
+  } = useTeamPanelGoal(originalPanel, selectedMember.agentId)
   const hasCompleteSuggestedLoadout =
     selectedMember.discFacts.length === 6 && selectedMember.missingDiscIds.length === 0
   const availableRows =
@@ -215,8 +222,12 @@ export function TeamExecutionAttributeInspector({
           <h3>{t('teamExec.inspectorTitle')}</h3>
         </div>
         <div className="team-execution__attribute-actions">
+          {canSwitch && selectedMember.agentId ? (
+            <BuildGoalSwitch agentId={selectedMember.agentId} />
+          ) : null}
           {attributePanel ? (
             <TeamExecutionGraduationReference
+              ready={ready}
               panel={attributePanel}
               identity={`${accountId ?? ''}:${selectedMember.agentId}`}
             />

@@ -2,8 +2,10 @@ import {
   compareDiscCatalogOrder,
   compareDiscGameOrder,
   compareDiscLevelOrder,
+  quickReadGameOrder,
 } from '../domain/discOrdering'
 import { useMemo, useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
+import type { RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import { useRevealLinkedDisc } from './useWarehouseRowHeight'
 import { matchesDiscFacts } from './warehouseDiscFilters'
@@ -23,6 +25,7 @@ import { useI18n } from '../i18n'
 export function WarehousePendingDiscList({
   listRef,
   discs,
+  agents,
   filters,
   selectedId,
   drafts,
@@ -36,6 +39,7 @@ export function WarehousePendingDiscList({
 }: {
   listRef: (element: HTMLElement | null) => void
   discs: DriveDisc[]
+  agents?: readonly Pick<RosterAgent, 'equippedDiscIds'>[]
   filters: FilterState
   selectedId: string | null
   drafts?: readonly AccountPlanningDraft[]
@@ -60,19 +64,21 @@ export function WarehousePendingDiscList({
     onScrollTop?.(value)
   }
   const pendingFocus = useRef<number | null>(null)
-  const rows = useMemo(
-    () =>
-      discs
-        .filter((disc) => matchesDiscFacts(disc, filters))
-        .sort((a, b) =>
-          filters.sort === 'level'
-            ? compareDiscLevelOrder(a, b, defaultWarehouseActionListOrder)
-            : filters.sort === 'catalog'
-              ? compareDiscCatalogOrder(a, b, defaultWarehouseActionListOrder)
-              : compareDiscGameOrder(a, b, defaultWarehouseActionListOrder),
-        ),
-    [discs, filters],
-  )
+  const rows = useMemo(() => {
+    const visible = discs.filter((disc) => matchesDiscFacts(disc, filters))
+    if (filters.sort === 'game' && agents) {
+      const equipped = new Set(agents.flatMap((a) => a.equippedDiscIds ?? []))
+      const ordered = quickReadGameOrder(visible, (d) => ({ ...d, equipped: equipped.has(d.id) }))
+      if (ordered) return ordered
+    }
+    return visible.sort((a, b) =>
+      filters.sort === 'level'
+        ? compareDiscLevelOrder(a, b, defaultWarehouseActionListOrder)
+        : filters.sort === 'catalog'
+          ? compareDiscCatalogOrder(a, b, defaultWarehouseActionListOrder)
+          : compareDiscGameOrder(a, b, defaultWarehouseActionListOrder),
+    )
+  }, [agents, discs, filters])
   const rowHeight = rowHeightProp ?? 72
   const first = Math.max(
     0,

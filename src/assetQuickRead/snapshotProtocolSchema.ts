@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { discGameMarkSchema } from '../domain/discGameMark'
 
 const uint = z.number().int().min(0).max(0xffffffff)
 const observation = z.discriminatedUnion('presence', [
@@ -11,6 +12,7 @@ export type SnapshotObservation = z.infer<typeof observation>
 const stat = z.object({ key: observation, base_value: observation, add_value: observation })
 const completeDiscRecord = z.object({
   uid: observation,
+  game_mark: discGameMarkSchema.catch('unknown').optional(),
   catalog_id: observation,
   level: observation,
   main_stat: stat.nullable(),

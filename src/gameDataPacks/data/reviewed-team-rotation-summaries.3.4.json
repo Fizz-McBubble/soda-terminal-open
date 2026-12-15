@@ -3247,6 +3247,110 @@
         "policySha256": "e7ab42dfea19ed106a33f8c1f780efa311de2bc26b82d4bc51a31f883a45a30b",
         "reportSha256": "1356d56907da79b3eab2c40abf6f7b737584747ec04e039cce38da6cd84f6de5"
       }
+    },
+    {
+      "playId": "sha256:05c54f79d638b317d8280efa7398dc1516059611625a5a6d1c9bd7dedaccba1e",
+      "memberIds": ["agent-velina", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-velina",
+      "condition": "维琳娜 1 影，薇薇安 2 影满潜，柚叶 2 影。三人音擎精 1，维琳娜 6 号位带能量自动回复。",
+      "opening": "薇薇安先打四段普攻接「裙裾浮游·悬落」，柚叶打完五段普攻，再切薇薇安用强化特殊技。",
+      "handoff": "维琳娜打完五段普攻，切薇薇安用「悬落」补护羽，再由柚叶用强化特殊技开启「狸之愿」。",
+      "loop": "维琳娜留场打五段普攻，有能量就接强化特殊技。护羽快用完时切薇薇安补羽，再交回维琳娜。",
+      "burst": "第一轮让维琳娜用强化特殊技接终结技。薇薇安攒够喧响后再开终结技补羽，柚叶负责续上「狸之愿」。",
+      "evidence": {
+        "axisSha256": "298a0c043cbb51b10592b17046c5587e2e51c478a4ebdd4ffe8c3b97c8030f9b",
+        "policySha256": "a30474fd87ae6816487cb9e6f8a2cae1462833b6571b54c8de5e4a2c9a343bf0",
+        "reportSha256": "1142ae81c4c6875464f48dfde7a8fa223881e32b9b75264d7f3e6f0758ec106a"
+      }
+    },
+    {
+      "playId": "sha256:5d9b7d21b2b91e499e36c900153ae843f2f8d184ebd79b527bc3cd027e09b06c",
+      "memberIds": ["agent-velina", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-vivian",
+      "condition": "维琳娜 1 影，薇薇安 2 影满潜，柚叶 2 影。三人音擎精 1，维琳娜 6 号位带能量自动回复。",
+      "opening": "维琳娜先打五段普攻，切薇薇安用「裙裾浮游·悬落」，再让柚叶打完五段普攻。",
+      "handoff": "维琳娜、柚叶依次用强化特殊技，接着让薇薇安打四段普攻接强化特殊技。",
+      "loop": "薇薇安每打完四段普攻，用「悬落」补护羽或接强化特殊技。穿插维琳娜的强化特殊技触发「落羽生花」，柚叶续上「狸之愿」。",
+      "burst": "薇薇安用「悬落」接终结技，维琳娜用强化特殊技接终结技。后段触发三次连携时，由维琳娜起手，薇薇安接力，再切回维琳娜。",
+      "evidence": {
+        "axisSha256": "2968369b753b0fb0e11a0f491db76b10987ffa73dff9516969e6145cc8ae8f55",
+        "policySha256": "5b7cd43c8f4603be7f84cbc5a7c178311d26452876c4343c50454bf4c02f959d",
+        "reportSha256": "29bba954609e58139f9bcb123e18176dc91eab98494a6b072ba5b94ae0bb2fe8"
+      }
+    },
+    {
+      "playId": "sha256:f5098e079e774bca49a77a6a7bef35e3b252045e03623f2e694ae602a988a7e3",
+      "memberIds": ["agent-promeia", "agent-remielle", "agent-velina"],
+      "primaryAgentId": "agent-velina",
+      "condition": "维琳娜主打风异常，普罗米娅负责铺寒蚀。两段强化特殊技留到维琳娜有足够能量时再用。",
+      "opening": "蕾米埃尔·丹先给目标挂上标记，切普罗米娅。能量够就直接用强化特殊技，否则先用普攻攒能。",
+      "handoff": "普罗米娅挂上寒蚀后交给维琳娜。先打出风异常，再看敌人的浸染状态。",
+      "burst": "维琳娜攒到2点风蚀后，让下一次乱流打出广域气旋。趁目标处于浸染状态让气旋命中，触发赋彩。",
+      "loop": "蕾米埃尔·丹补标记，普罗米娅续寒蚀。维琳娜有90点能量时，找安全空档长按特殊技，打完两段再交接。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · Velina",
+            "url": "https://www.tldrgacha.com/zzz/characters/velina"
+          },
+          {
+            "label": "TL;DR ZZZ · Promeia / Remielle / Velina",
+            "url": "https://www.tldrgacha.com/zzz/teams/promeia-remielle-velina"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:91f0e2745859294939075fe642336a0fdc03840693f2803e2d892a841f708e4f",
+      "memberIds": ["agent-dialyn", "agent-ju-fufu", "agent-yixuan"],
+      "primaryAgentId": "agent-yixuan",
+      "condition": "仪玄站场，琉音和满潜橘福福交替积累失衡。琉音的强化连携留给仪玄。",
+      "opening": "仪玄先用强化特殊技攒术法值，切琉音接强化特殊技积累好评。",
+      "handoff": "橘福福用强化特殊技后退场，让虎威在后台攻击。威风接近100时，先让虎釜打出来。",
+      "burst": "琉音有90点好评时，用「送客！」打开连携窗口，选仪玄接终结技。失衡时按术法值和喧响衔接两种终结技，再长按普攻收尾。",
+      "loop": "仪玄用强化特殊技和格挡回补资源。临近失衡时留住术法终结技，再让琉音开下一轮连携。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · Yixuan",
+            "url": "https://www.tldrgacha.com/zzz/characters/yixuan"
+          },
+          {
+            "label": "TL;DR ZZZ · Dialyn",
+            "url": "https://www.tldrgacha.com/zzz/characters/dialyn"
+          },
+          {
+            "label": "TL;DR ZZZ · Ju Fufu",
+            "url": "https://www.tldrgacha.com/zzz/characters/ju-fufu"
+          }
+        ]
+      }
+    },
+    {
+      "playId": "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af",
+      "memberIds": ["agent-ju-fufu", "agent-severian", "agent-sunna"],
+      "primaryAgentId": "agent-severian",
+      "condition": "满潜橘福福用开场能量启动，千夏给赛维里安铺好增益。流息上限按当前影画计算。",
+      "opening": "橘福福先放强化特殊技，切千夏接强化特殊技开启泡泡糖，再用第二段铺场。",
+      "handoff": "赛维里安接手，用普攻和极限闪避攒流息。接近失衡时，先确认千夏的场地还在。",
+      "burst": "失衡后让赛维里安接连携。流息够100点就长按普攻打完「苍风影猎」，给终结技回的100点流息腾出空间，再接一轮长按普攻。",
+      "loop": "橘福福在后台继续积累失衡。千夏按泡泡糖和场地剩余时间补强化特殊技，其余时间留给赛维里安。",
+      "reference": {
+        "sources": [
+          {
+            "label": "TL;DR ZZZ · Severian",
+            "url": "https://www.tldrgacha.com/zzz/characters/severian"
+          },
+          {
+            "label": "TL;DR ZZZ · Ju Fufu",
+            "url": "https://www.tldrgacha.com/zzz/characters/ju-fufu"
+          },
+          {
+            "label": "TL;DR ZZZ · Sunna",
+            "url": "https://www.tldrgacha.com/zzz/characters/sunna"
+          }
+        ]
+      }
     }
   ]
 }

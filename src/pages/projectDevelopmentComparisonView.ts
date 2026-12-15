@@ -298,6 +298,7 @@ export function projectDevelopmentComparisonView(input: {
   const top10: GoldenTop10Data = {
     panelScopeKey: JSON.stringify([accountId, agentId]),
     saveScopeKey: displayedSaveScope,
+    agentId,
     agentName: getAgentName(agentId),
     candidateSearch: candidateSnapshot.candidateSearch,
     candidateSearchByRank: candidateSnapshot.candidateSearchByRank,
@@ -319,6 +320,11 @@ export function projectDevelopmentComparisonView(input: {
     allStats: allStats.map((stat) => {
       return {
         ...stat,
+        readiness: hasStaticPanels
+          ? candidateSnapshot.panelPresentation?.readinessTargets?.[
+              stat.key as import('../application/buildReadiness').ReadinessTarget['key']
+            ]
+          : undefined,
         target: staticPanelTargetDisplay(
           hasStaticPanels && targetPanelMetricKeys.has(stat.key)
             ? candidateSnapshot.panelPresentation?.targetDisplayByLabel[stat.label]

@@ -1,3 +1,4 @@
+import { InstallerSessions } from '../scanner/InstallerSessions'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { webcrypto } from 'node:crypto'
@@ -490,4 +491,32 @@ registerScannerInstallerActionCases({
   setDownloadFetcher,
   executableFixture,
   createObjectURL,
+})
+
+it('retains one partial transfer through route changes and permits cancellation from the returning view', async () => {
+  const { streamController: stream, cancel, fetcher } = streamedDownload()
+  const chunk = executableFixture.subarray(0, 4)
+  const page = (
+    <InstallerSessions>
+      <ScannerInstallerAction distribution={initialDistributionSnapshot} />
+    </InstallerSessions>
+  )
+  const view = render(page)
+  fireEvent.click(screen.getByRole('button', { name: '下载画面扫描' }))
+  await waitFor(() => expect(fetcher).toHaveBeenCalledOnce())
+  view.rerender(
+    <InstallerSessions>
+      <div>Home</div>
+    </InstallerSessions>,
+  )
+  await act(async () => stream.enqueue(chunk))
+  expect(cancel).not.toHaveBeenCalled()
+  view.rerender(page)
+  await waitFor(() =>
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', String(chunk.length)),
+  )
+  expect(fetcher).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: '取消下载' }))
+  await waitFor(() => expect(cancel).toHaveBeenCalledOnce())
+  expect(await screen.findByRole('status')).toHaveTextContent('下载已取消')
 })

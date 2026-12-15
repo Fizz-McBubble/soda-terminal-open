@@ -1,6 +1,5 @@
 export const accountAndHelpMessagesZhCn = {
-  'account.error.assetSnapshot':
-    '这是资产快读结果，请到“扫描与导入”页面使用“选择或拖入 JSON”继续。账户资料未被修改。',
+  'account.error.fileTooLarge': '请选择不超过 32 MiB 的 JSON 文件。',
   'account.error.inspectBackup': '无法检查这份备份。',
   'account.error.invalidBackupJson': '备份文件不是有效的 JSON，请重新导出完整备份后再选择。',
   'account.restore.refreshFailed': '备份已恢复。当前账户资料暂未更新，请重试读取。',
@@ -54,9 +53,9 @@ export const accountAndHelpMessagesZhCn = {
   'account.backup.export': '导出备份文件',
   'account.backup.success': '备份文件已生成，请检查浏览器下载列表。',
 
-  'account.restore.dropAria': '选择或拖入本机备份',
+  'account.restore.dropAria': '选择或拖入 JSON 文件',
   'account.restore.kicker': '恢复资料',
-  'account.restore.title': '选择本机备份',
+  'account.restore.title': '导入 JSON 或恢复备份',
   'account.restore.dialogKicker': '恢复确认',
   'account.restore.dialogTitle': '用所选备份恢复账户？',
   'account.restore.restoring': '正在恢复…',
@@ -209,7 +208,9 @@ export const accountAndHelpMessagesZhCn = {
 
   'ui.jsonPicker.inputLabel': '选择本机文件（JSON）',
   'ui.jsonPicker.titleChecking': '正在检查，可重新选择一个 JSON 文件',
-  'ui.jsonPicker.titleIdle': '点击选择或直接拖入一个 JSON 文件；检查后再确认写入账户',
+  'ui.jsonPicker.zod': '兼容 ZOD',
+  'ui.jsonPicker.titleIdle':
+    '支持 Soda 备份、画面扫描、资产快读和 Zenless Optimizer（ZOD）导出的 JSON。文件在本机识别，预览确认后才导入。',
   'ui.jsonPicker.checking': '正在检查…',
   'ui.jsonPicker.choose': '选择或拖入 JSON',
   'ui.jsonDrop.singleFileOnly': '请一次拖入一个 JSON 文件。',

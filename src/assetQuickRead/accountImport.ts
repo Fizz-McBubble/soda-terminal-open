@@ -420,6 +420,25 @@ export function confirmAssetQuickReadImport(
         before,
         beforeHash: factHash(before),
         afterHash: factHash(fresh.next),
+        ...(candidate.gameMarks && candidate.protocolVersion === '3.4'
+          ? {
+              markSnapshot: {
+                capturedAt: candidate.capturedAt,
+                bySource: Object.fromEntries(
+                  fresh.next.discs.flatMap((d) => {
+                    const source = d.importSource?.sourceId
+                    const mark = source && candidate.gameMarks?.[source]
+                    return source &&
+                      mark &&
+                      d.importBatchId ===
+                        'asset-quick-read-' + candidate.snapshotSha256.toLowerCase()
+                      ? [[source, { mark, facts: driveDiscFactIdentity(d) }]]
+                      : []
+                  }),
+                ),
+              },
+            }
+          : {}),
       }
       await db.accountPreferences.put({
         scopedId,

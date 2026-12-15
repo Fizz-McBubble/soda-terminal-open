@@ -191,7 +191,12 @@ export function guideFacts(root: Element) {
     priorities: pairs('.skill-comparison__target > div > span', 'small', 'b'),
     targets: pairs('.panel-graduation-targets__item', 'small', 'b'),
     mains: pairs('.loadout-main-stat-priority > div', 'dt', 'dd'),
-    targetScope: text(root, '.panel-graduation-targets__kind'),
+    targetScope: [
+      text(root, '.panel-graduation-targets .build-goal-switch [aria-pressed=true]'),
+      text(root, '.panel-graduation-targets__kind'),
+    ]
+      .filter(Boolean)
+      .join(' · '),
     options: pairs('.current-engine-plan__options li', 'small', 'b'),
     recommended: all(root, '.current-engine-plan__options li b').map((item) =>
       clean(item.textContent),

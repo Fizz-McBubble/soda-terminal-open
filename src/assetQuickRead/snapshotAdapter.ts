@@ -264,7 +264,11 @@ export function convertAssetSnapshot(
         index,
         'substats',
       )
-    if (issues.length === before && setId && [3, 4, 5].includes(rarity))
+    if (issues.length === before && setId && [3, 4, 5].includes(rarity)) {
+      if (result.protocolVersion === '3.4' && disc.game_mark !== undefined) {
+        result.gameMarks ??= {}
+        result.gameMarks[sourceId(uid)] = disc.game_mark
+      }
       result.discs.discs.push({
         setId,
         slot: slot as 1 | 2 | 3 | 4 | 5 | 6,
@@ -275,6 +279,7 @@ export function convertAssetSnapshot(
         locked: false,
         sourceId: sourceId(uid),
       })
+    }
   })
   if (
     actualS !== counts.s_discs ||

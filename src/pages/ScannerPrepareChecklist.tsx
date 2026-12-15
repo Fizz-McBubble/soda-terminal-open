@@ -1,3 +1,4 @@
+import { installerConnectionHint } from '../scanner/installerTransferStatus'
 import { useState, type ReactNode, type RefObject } from 'react'
 import { AlertTriangle, Check, ChevronRight, LoaderCircle, ScanLine } from 'lucide-react'
 import { ExplanationPopover } from '../components/ExplanationPopover'
@@ -115,12 +116,7 @@ export function PrepareChecklist({
       ? isEn
         ? 'Select or create a target account first.'
         : '请先选择本次扫描要更新的账户。'
-      : needsConnection
-        ? isEn
-          ? 'Connect Screen Scan to verify readiness and start.'
-          : '画面扫描连接后即可检查并开始。'
-        : (snapshot.distribution?.message ??
-          (isEn ? 'Check the scanner installation.' : '请检查扫描组件的安装状态。'))
+      : installerConnectionHint(locale)
   const showInstallerStatus =
     compact &&
     !requestInFlight &&
@@ -184,7 +180,6 @@ export function PrepareChecklist({
                   label={isEn ? 'Check results' : '检查结果'}
                   title={isEn ? 'Pre-scan check results' : '实际准备检查结果'}
                   variant="text"
-                  showIndicator={false}
                 >
                   {snapshot.prepare?.geometry?.client && (
                     <p>

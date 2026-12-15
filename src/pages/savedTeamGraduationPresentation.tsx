@@ -1,3 +1,6 @@
+import { combineGraduationCompletionScores } from '../application/buildReadiness'
+import { useReadyAgents } from '../components/useBuildGoal'
+import { useI18n } from '../i18n'
 import { useMemo } from 'react'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -38,25 +41,62 @@ export function GraduationCompletionLabel({
   completion?: SavedTeamGraduationCardCompletion | null
   currentCultivation?: boolean
 }) {
+  const ready = useReadyAgents()
+  const en = useI18n().locale === 'en'
   if (!completion || completion.status !== 'scored' || !Number.isFinite(completion.score))
     return null
+  const members = completion.members
+  const selected = members.map((m) =>
+    m.status === 'scored' && ready.has(m.agentId) && Number.isFinite(m.readinessScore)
+      ? m.readinessScore!
+      : null,
+  )
+  const mixed =
+    selected.some((x) => x !== null) &&
+    members.length % 3 === 0 &&
+    members.every((m) => m.status === 'scored')
+  const teams: number[] = []
+  if (mixed)
+    for (let i = 0; i < members.length; i += 3)
+      teams.push(
+        combineGraduationCompletionScores(
+          members.slice(i, i + 3).map((m, j) => selected[i + j] ?? m.score!),
+        )!,
+      )
+  const score = mixed ? combineGraduationCompletionScores(teams) : completion.score
   const memberText = completion.members
-    .flatMap((member) => {
+    .flatMap((member, i) => {
       if (member.status !== 'scored') return []
       const fields = (member.metrics ?? []).map((metric) => panelLabels[metric.key]).filter(Boolean)
       const details = [
         fields.length ? `计入${fields.join('、')}` : '保存时未记录具体属性',
         ...new Set([...(member.appliedConditions ?? []), ...(member.limitations ?? [])]),
       ]
+      const readyScore = mixed ? selected[i] : null
+      const score = readyScore ?? member.score
+      const goal = readyScore != null ? (en ? 'Ready' : '达标') : en ? 'Endgame' : '毕业'
+      if (en) return [getAgentName(member.agentId) + ' · ' + goal + ' ' + score + '%']
       return [
-        `${getAgentName(member.agentId)} ${member.score}%${details.length ? `（${details.join('；')}）` : ''}`,
+        `${getAgentName(member.agentId)} ${mixed ? goal + ' ' : ''}${score}%${details.length ? `（${details.join('；')}）` : ''}`,
       ]
     })
     .join('\n')
-  const label = `${currentCultivation ? '当前培养 · ' : ''}局外属性目标达成度 ${completion.score}%`
-  const title = `只统计有可比目标的局外属性，按成员等权计算。${memberText ? `\n${memberText}` : ''}`
+  const label = mixed
+    ? en
+      ? (currentCultivation ? 'Current build · ' : '') + 'Selected stat targets ' + score + '%'
+      : (currentCultivation ? '当前培养 · ' : '') + '所选面板达成度 ' + score + '%'
+    : en
+      ? (currentCultivation ? 'Current build · ' : '') + 'Stat targets ' + completion.score + '%'
+      : `${currentCultivation ? '当前培养 · ' : ''}局外属性目标达成度 ${completion.score}%`
+  const title = en
+    ? 'Comparable out-of-combat stats, weighted equally across members.\n' + memberText
+    : `只统计有可比目标的局外属性，按成员等权计算。${memberText ? `\n${memberText}` : ''}`
   return (
-    <span className="team-graduation-completion" title={title} aria-label={`${label}。${title}`}>
+    <span
+      className="team-graduation-completion"
+      title={title}
+      aria-label={label + (en ? '. ' : '。') + title}
+    >
       {label}
     </span>
   )

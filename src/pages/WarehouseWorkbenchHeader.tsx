@@ -1,6 +1,8 @@
 import { WarehouseCalculationStatus } from './WarehouseCalculationStatus'
 import type { AccountDecisionWorldContextValue } from '../application/accountDecisionWorldModel'
 import { RefreshCw } from 'lucide-react'
+import type { DriveDisc } from '../domain/schemas'
+import { WarehouseGameMarks } from './WarehouseGameMarks'
 import { Link, useNavigate } from 'react-router-dom'
 import type { WarehouseActionProjection } from '../application/warehouseActionContract'
 import { DiscWorkspaceModeSwitch } from '../components/DiscWorkspaceModeSwitch'
@@ -9,6 +11,8 @@ import type { FilterState } from './warehouseDiscPresentation'
 import { useI18n } from '../i18n'
 
 export function WarehouseWorkbenchHeader({
+  discs,
+  analyzed,
   discCount,
   excludedDiscCount,
   accountId,
@@ -22,6 +26,8 @@ export function WarehouseWorkbenchHeader({
   analysisIssue,
   cancelCalculation,
 }: {
+  discs: readonly DriveDisc[]
+  analyzed: readonly DriveDisc[]
   discCount: number
   excludedDiscCount: number
   accountId: string
@@ -81,6 +87,16 @@ export function WarehouseWorkbenchHeader({
         />
       </div>
       <div className="warehouse-workbench__actions">
+        {projection?.state === 'current' && projection.accountId === accountId && !calculation && (
+          <WarehouseGameMarks
+            key={JSON.stringify([accountId, projection.runId, projection.fingerprint, filters])}
+            accountId={accountId}
+            actions={projection.actions}
+            filters={filters}
+            discs={discs}
+            analyzed={analyzed}
+          />
+        )}
         <DiscWorkspaceModeSwitch
           mode="analysis"
           onNavigate={(path) =>

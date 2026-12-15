@@ -379,6 +379,8 @@ function WarehouseDiscsWorkbench({
       style={{ '--warehouse-row-height': `${rowHeight}px` } as CSSProperties}
     >
       <WarehouseWorkbenchHeader
+        discs={data.discs}
+        analyzed={decisionWorld.run?.input.warehouse.discs ?? []}
         discCount={analysisDiscs.length}
         excludedDiscCount={excludedDiscCount}
         accountId={data.account.id}
@@ -412,6 +414,7 @@ function WarehouseDiscsWorkbench({
           listRef={setListElement}
           key={`${data.account.id}:${filters.setId}:${filters.slot}:${filters.mainStat}:${filters.level}:${filters.sort}`}
           discs={analysisDiscs}
+          agents={data.roster.agents}
           filters={filters}
           selectedId={selectedId}
           drafts={currentInput?.drafts}

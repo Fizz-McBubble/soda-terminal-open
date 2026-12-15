@@ -1,8 +1,19 @@
 .f5v-shell .soda-json-file-picker,
 .f5v-shell .r6-golden .soda-json-file-picker {
-  width: 168px;
+  width: max-content;
+  min-width: min(168px, 100%);
+  max-width: 100%;
+  gap: 7px;
   flex-shrink: 0;
   padding-inline: var(--soda-space-4);
+}
+.f5v-shell .soda-json-file-picker__format {
+  color: var(--f5-accent);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  padding-inline-start: 8px;
+  font-size: var(--soda-type-meta);
+  font-weight: 650;
+  white-space: nowrap;
 }
 .f5v-shell .scanner-workbench__target > .soda-json-file-picker {
   grid-area: file;

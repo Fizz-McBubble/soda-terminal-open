@@ -2002,6 +2002,56 @@
         "burst": "Give Severian a Chain Attack on Stun. Spend full Flow before refilling it with his Ultimate.",
         "loop": "Quick Assist to Pulchra for her EX Special. Return to Severian for Basics and wind blades while Pulchra attacks from off field."
       }
+    },
+    "sha256:05c54f79d638b317d8280efa7398dc1516059611625a5a6d1c9bd7dedaccba1e": {
+      "sourceSha256": "9590d126de1a868bc234ed2e74e4889258e215767ddea3a237f230d2cfbef90f",
+      "translation": {
+        "condition": "Velina M1, Vivian M2 with full Potential, and Yuzuha M2. All three use W1 W-Engines. Velina uses Energy Regen in slot 6.",
+        "opening": "Open with four Vivian Basics into Fluttering Frock - Plunge. Finish five Yuzuha Basics, then switch back for Vivian’s EX Special.",
+        "handoff": "After five Velina Basics, use Vivian’s Plunge to refill Guard Feathers. Activate Tanuki Wish with Yuzuha’s EX Special.",
+        "loop": "Keep Velina on field for five-hit Basic strings and use her EX Special when ready. When Guard Feathers run low, bring Vivian in to restock, then return to Velina.",
+        "burst": "For the first burst, follow Velina’s EX Special with her Ultimate. Once Vivian has enough Decibels, use her Ultimate to refill feathers. Refresh Tanuki Wish with Yuzuha."
+      }
+    },
+    "sha256:5d9b7d21b2b91e499e36c900153ae843f2f8d184ebd79b527bc3cd027e09b06c": {
+      "sourceSha256": "dcb8868ba8f3decf28b3788f24b293111866f9ba614d9ec1aa3a2ad26fd12746",
+      "translation": {
+        "condition": "Velina M1, Vivian M2 with full Potential, and Yuzuha M2. All three use W1 W-Engines. Velina uses Energy Regen in slot 6.",
+        "opening": "Open with five Velina Basics, switch to Vivian for Fluttering Frock - Plunge, then finish five Yuzuha Basics.",
+        "handoff": "Use Velina’s EX Special followed by Yuzuha’s. Switch to Vivian for four Basics into her EX Special.",
+        "loop": "After four Vivian Basics, use Plunge to refill Guard Feathers or follow with an EX Special. Weave in Velina’s EX Special to trigger Featherbloom and use Yuzuha to refresh Tanuki Wish.",
+        "burst": "Follow Vivian’s Plunge with her Ultimate, then use Velina’s EX Special into her Ultimate. For the late three-part Chain Attack, start with Velina, switch to Vivian and finish with Velina."
+      }
+    },
+    "sha256:f5098e079e774bca49a77a6a7bef35e3b252045e03623f2e694ae602a988a7e3": {
+      "sourceSha256": "c11010e06a9339a3a7e2c965fff2a67f94fc702bc4a311d0e9b90f4f8639b5c2",
+      "translation": {
+        "condition": "Velina leads with Wind Anomaly. Promeia sets up the Ice effect. Save both EX hits until Velina has enough Energy.",
+        "opening": "Open with Remielle Dan to mark the target, then swap to Promeia. Use her EX Special if ready, or build Energy with Basics first.",
+        "handoff": "Once Promeia sets up the Ice effect, switch to Velina. Apply Wind Anomaly and check for a tint on the target.",
+        "burst": "With two stacks of Windbite, trigger another Vortex to summon the larger whirlwind. Hit the tinted target with it to pick up that attribute.",
+        "loop": "Refresh the mark with Remielle Dan and the Ice effect with Promeia. At 90 Energy, hold Special with Velina during a safe opening and finish both hits before swapping."
+      }
+    },
+    "sha256:91f0e2745859294939075fe642336a0fdc03840693f2803e2d892a841f708e4f": {
+      "sourceSha256": "a420b3a1e15043abfa9b3430305b682621f6cefcbd6f5aaf7ee7aadbaedfbc54",
+      "translation": {
+        "condition": "Yixuan takes the field while Dialyn and full-Potential Ju Fufu build Daze. Save Dialyn’s upgraded Chain Attack for Yixuan.",
+        "opening": "Open with Yixuan’s EX Special to build her second Ultimate. Switch to Dialyn and use her EX Special for Reviews.",
+        "handoff": "Use Ju Fufu’s EX Special and swap out so her weapon keeps attacking. Near 100 Might, let the off-field Chain Attack trigger first.",
+        "burst": "At 90 Reviews, use Dialyn’s EX finisher to open the chain and pick Yixuan for the Ultimate. During Stun, use her two Ultimates as resources allow and finish with a held Basic.",
+        "loop": "Rebuild resources with Yixuan’s EX Specials and parries. When the next Stun is close, save her extra Ultimate and let Dialyn set up another chain."
+      }
+    },
+    "sha256:33e3a2e60e60d95577a86d3bc589500818c983e399ab50531f28ff91a95f16af": {
+      "sourceSha256": "7ce839da0082393e6dc70232ae63ee83bc6ce7717f7fe445643faf33dcecf6df",
+      "translation": {
+        "condition": "Full-Potential Ju Fufu uses her starting Energy. Sunna sets up buffs for Severian. Check his Flow cap at the current Mindscape.",
+        "opening": "Open with Ju Fufu’s EX Special. Swap to Sunna, activate her buff with an EX Special and use the second cast to deploy the field.",
+        "handoff": "Bring in Severian and build Flow through Basics and Perfect Dodges. Check Sunna’s field before the enemy enters Stun.",
+        "burst": "Give Severian the Chain Attack during Stun. At 100 Flow, hold Basic and finish the entire combo. Make room for the 100 Flow from his Ultimate, then hold Basic again.",
+        "loop": "Ju Fufu keeps building Daze off-field. Swap to Sunna to renew the buff and field as they expire. Keep Severian on-field between refreshes."
+      }
     }
   }
 }

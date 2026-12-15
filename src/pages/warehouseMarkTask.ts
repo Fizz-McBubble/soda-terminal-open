@@ -1,0 +1,167 @@
+import type { DriveDisc } from '../domain/schemas'
+import { resolveScannerHelperSessionToken } from '../scanner/scannerSessionToken'
+
+type Phase = 'scanning' | 'matching' | 'applying' | 'done' | 'changed' | 'stopped'
+export type MarkProgress = { phase: Phase; locked: number; discarded: number; total: number }
+export type MarkSelection = { keep: DriveDisc[]; cleanup: DriveDisc[] }
+const baseUrl = 'http://127.0.0.1:43127'
+
+async function digest(value: string) {
+  const data = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return Array.from(new Uint8Array(data), (n) => n.toString(16).padStart(2, '0')).join('')
+}
+
+function panelKey(disc: DriveDisc) {
+  const subs = disc.subStats
+    .map((s) => [s.stat, Math.round(s.value * 1000), s.upgrades].join(':'))
+    .sort()
+  return [disc.setId, disc.slot, disc.level, disc.mainStat, subs.join(',')].join('|')
+}
+
+export function discMarkKey(disc: DriveDisc) {
+  return digest(panelKey(disc))
+}
+
+// Hash the verified game ordering once. No UID, account, panel details,
+// coordinates or actions other than the two selected marks leave the browser.
+export async function createMarkRequest(discs: readonly DriveDisc[], selected: MarkSelection) {
+  // Cache by the exact panel, never by a mutable local ID. Keep duplicate
+  // positions in the order so ambiguous selections still fail the count check.
+  const digests = new Map<string, Promise<string>>()
+  function sharedDigest(disc: DriveDisc) {
+    const panel = panelKey(disc)
+    const known = digests.get(panel)
+    if (known) return known
+    const value = digest(panel)
+    digests.set(panel, value)
+    return value
+  }
+  const hashes = await Promise.all(discs.filter((d) => d.rarity === 'S').map(sharedDigest))
+  const lock = await Promise.all(selected.keep.map(sharedDigest))
+  const discard = await Promise.all(selected.cleanup.map(sharedDigest))
+  const keys = [...lock, ...discard]
+  const counts = new Map<string, number>()
+  for (const hash of hashes) counts.set(hash, (counts.get(hash) ?? 0) + 1)
+  if (
+    !keys.length ||
+    discs.length > 3000 ||
+    [...selected.keep, ...selected.cleanup].some((d) => d.rarity !== 'S') ||
+    keys.length > 3000 ||
+    new Set(keys).size !== keys.length ||
+    keys.some((k) => counts.get(k) !== 1)
+  )
+    throw Error('changed')
+  return {
+    schema: 'soda-disc-marks/2',
+    total: discs.length,
+    order: hashes,
+    id: crypto.randomUUID(),
+    confirmed: true,
+    inventory: await digest(hashes.toSorted().join('\n')),
+    lock,
+    discard,
+  }
+}
+
+type Request = Awaited<ReturnType<typeof createMarkRequest>>
+export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgress {
+  const { discMarks: r, state } = snapshot as {
+    discMarks?: MarkProgress & { id: string }
+    state?: string
+  }
+  if (
+    !r ||
+    r.id !== request.id ||
+    r.total !== request.lock.length + request.discard.length ||
+    !Number.isSafeInteger(r.locked) ||
+    r.locked < 0 ||
+    r.locked > request.lock.length ||
+    !Number.isSafeInteger(r.discarded) ||
+    r.discarded < 0 ||
+    r.discarded > request.discard.length ||
+    !['scanning', 'matching', 'applying', 'done', 'changed', 'stopped'].includes(r.phase)
+  )
+    throw Error('stopped')
+  return {
+    locked: r.locked,
+    discarded: r.discarded,
+    total: r.total,
+    phase: state === 'connection_failed' ? 'stopped' : r.phase,
+  }
+}
+
+export async function runMarkTask(
+  selected: MarkSelection,
+  verify: () => Promise<readonly DriveDisc[] | undefined>,
+  progress: (value: MarkProgress) => void,
+  signal: AbortSignal,
+) {
+  const token = await resolveScannerHelperSessionToken({
+    baseUrl,
+    origin: location.origin,
+    initialToken: '',
+    fetchImpl: fetch,
+    fallbackErrorCode: 'offline',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]),
+  }).catch(() => {
+    throw Error('offline')
+  })
+  const headers = { 'X-Soda-Scanner-Token': token, 'Content-Type': 'application/json' }
+  const get = (name: string) =>
+    fetch(baseUrl + '/api/' + name, {
+      headers,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+      cache: 'no-store',
+    })
+  const health = await get('health')
+  if (!health.ok || (await health.json()).discMarkVersion !== 2) throw Error('update')
+  const ordered = await verify()
+  if (!ordered) throw Error('changed')
+  const request = await createMarkRequest(ordered, selected)
+  signal.throwIfAborted()
+  // Only the explicit confirmation invokes this POST. Never retry a write
+  // on timeout, stale receipt, remount or transport failure.
+  const stop = () => {
+    void fetch(baseUrl + '/api/marks/stop/' + request.id, {
+      method: 'POST',
+      headers,
+      keepalive: true,
+    }).catch(() => {})
+  }
+  signal.addEventListener('abort', stop, { once: true })
+  window.addEventListener('pagehide', stop, { once: true })
+  try {
+    let response = await fetch(baseUrl + '/api/marks', {
+      headers,
+      method: 'POST',
+      body: JSON.stringify(request),
+      signal,
+    })
+    if (response.status === 409) throw Error('occupied')
+    let previous: MarkProgress | undefined
+    for (;;) {
+      if (!response.ok) throw Error('stopped')
+      const status = readMarkReceipt(await response.json(), request)
+      // A receipt also arrives on every scroll. Only changes visible to the
+      // player need to update the confirmation dialog.
+      if (
+        previous?.phase !== status.phase ||
+        previous.locked !== status.locked ||
+        previous.discarded !== status.discarded
+      ) {
+        progress(status)
+        previous = status
+      }
+      if (['done', 'stopped', 'changed'].includes(status.phase)) return
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      signal.throwIfAborted()
+      response = await get('snapshot')
+    }
+  } catch (error) {
+    if (!signal.aborted) stop()
+    throw error
+  } finally {
+    signal.removeEventListener('abort', stop)
+    window.removeEventListener('pagehide', stop)
+  }
+}

@@ -48,7 +48,6 @@ export function TestingBadge({ scope }: { scope: keyof typeof testingScopes }) {
       triggerAriaLabel={t(content.ariaKey)}
       title={t(content.titleKey)}
       className={`testing-badge testing-badge--${content.tone}`}
-      showIndicator={false}
     >
       <p>{t(content.scopeKey)}</p>
       <p>{t(content.usageKey)}</p>

@@ -1,3 +1,4 @@
+import { noFunctionalSubstatGoalMethod } from '../warehouse/absoluteDiscRetentionContract'
 import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -59,6 +60,36 @@ describe('absolute retention evidence', () => {
       expect(screen.getByText('同槽替换能提升当前配装，留作备选。')).toBeVisible()
       expect(screen.queryByText(source.nextAction!.stopWhen)).not.toBeInTheDocument()
       expect(source).toEqual(before)
+    },
+  )
+  it.each([true, false])(
+    'keeps role labels and details consistent for utility=%s',
+    async (utility) => {
+      const use = retentionUse('anby', 0, 0)
+      const label = utility ? '功能适配' : '0.0 分'
+      render(
+        <WarehouseRetentionEvidence
+          discLevel={15}
+          ownedAgentIds={new Set(['agent-anby'])}
+          evidence={evidence({
+            leadingUses: [
+              {
+                ...use,
+                useState: 'valid',
+                functionalState: 'ready',
+                weightEvidence: utility
+                  ? { id: 'support', method: noFunctionalSubstatGoalMethod, sourceIds: ['support'] }
+                  : null,
+              },
+            ],
+          })}
+        />,
+      )
+      const trigger = screen.getByRole('button', { name: /查看.*词条匹配/ })
+      expect(trigger).toHaveTextContent(label)
+      const details = await openAgent()
+      expect(details).toHaveTextContent(label)
+      if (utility) expect(details).not.toHaveTextContent('0.0 分')
     },
   )
   it('uses actual ownership even when an owned reference has no qualifying retention use', () => {

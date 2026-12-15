@@ -1,3 +1,4 @@
+import { useReadyAgents } from '../components/useBuildGoal'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { preloadPlayerRoute } from '../routes/preloadPlayerRoute'
@@ -192,6 +193,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     () => createDevelopmentDirectoryDiscIndex(currentInput?.warehouse.discs),
     [currentInput?.warehouse.discs],
   )
+  const readyAgents = useReadyAgents()
   const directoryAgents = useMemo<AgentSummary[]>(() => {
     if (!rosterAgents || !planningDrafts || !activePlans) return []
     return publicDevelopmentDirectoryCatalog
@@ -212,6 +214,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
         const hasReliableTarget = decisionStatus !== 'unsupported' && decisionStatus !== 'stale'
         // The training projector reads only source skills and priority groups; no authority is synthesized.
         const training = projectDirectorySkillTraining({
+          ready: readyAgents.has(agentId),
           agent: record,
           decision: (decision ?? sourceDecision) as Parameters<
             typeof projectDirectorySkillTraining
@@ -274,17 +277,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             equipmentProgress: projectDevelopmentDirectoryEquipmentProgress(record, discIndex, t),
             skillStatus,
             trainingContext: {
-              hasPrioritySkillGap:
-                skillStatus === 'has-gaps' &&
-                Boolean(
-                  (decision ?? sourceDecision)?.skills.some(
-                    (skill) =>
-                      skill.priority &&
-                      skill.targetLevel !== null &&
-                      record.skillLevels[skill.key] !== null &&
-                      record.skillLevels[skill.key]! < skill.targetLevel!,
-                  ),
-                ),
+              hasPrioritySkillGap: skillStatus === 'has-gaps' && training.hasPrioritySkillGap,
               inSavedTeam: savedTeamAgentIds.has(agentId),
             },
           },
@@ -298,6 +291,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
             (catalogOrder.get(right.agentId) ?? Number.MAX_SAFE_INTEGER),
       )
   }, [
+    readyAgents,
     activePlans,
     advicePending,
     catalogOrder,

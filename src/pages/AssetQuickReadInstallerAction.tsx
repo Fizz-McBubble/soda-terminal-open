@@ -10,11 +10,8 @@ import {
   downloadAssetQuickReadInstaller,
   readAssetQuickReadInstallerRelease,
 } from '../assetQuickRead/installerDownload'
-import {
-  createInstallerDownloadFeedbackReport,
-  installerDownloadFailureDetails,
-} from '../scanner/installerDownload'
-import type { InstallerTransferProgress } from '../scanner/installerDownload'
+import { useInstallerSession } from '../scanner/useInstallerSession'
+import { useInstallerTransfer } from '../scanner/useInstallerTransfer'
 import {
   installerTransferStatus,
   installerOutcomeMessage,
@@ -24,7 +21,6 @@ import './AssetQuickReadInstallerAction.css'
 import { assetQuickReadUpgradeNotice } from '../assetQuickRead/upgradeNotice'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
-type State = 'idle' | 'downloading' | 'saving' | 'save_requested' | 'error' | 'cancelled'
 export function AssetQuickReadInstallerAction({
   connected = false,
   blocked = false,
@@ -44,51 +40,41 @@ export function AssetQuickReadInstallerAction({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
-  const [state, setState] = useState<State>('idle')
+  const {
+    state,
+    bytes,
+    transfer,
+    timedOut,
+    feedbackReport,
+    release: resolvedRelease,
+    start,
+    cancel,
+    pending,
+    downloadButton,
+    cancelButton,
+  } = useInstallerTransfer(useInstallerSession().quick)
   const publishStatus = useContext(ScannerPreparationStatus)
-  const [bytes, setBytes] = useState(0)
-  const [transfer, setTransfer] = useState<InstallerTransferProgress | null>(null)
-  const [notice, setNotice] = useState<'' | 'connection' | 'timeout'>('')
-  const [resolvedRelease, setResolvedRelease] = useState<{
-    source: AssetQuickReadRelease
-    value: AssetQuickReadRelease
-  } | null>(null)
-  const [feedbackReport, setFeedbackReport] = useState<ReturnType<
-    typeof createInstallerDownloadFeedbackReport
-  > | null>(null)
+  const [notice, setNotice] = useState<'' | 'connection'>('')
   const [connecting, setConnecting] = useState(false)
-  const request = useRef<AbortController | null>(null)
   const mounted = useRef(false)
   const left = useRef(false)
   const attempted = useRef(false)
   const connectPending = useRef(false)
-  const downloadButton = useRef<HTMLButtonElement>(null)
-  const cancelButton = useRef<HTMLButtonElement>(null)
-  const restoreFocus = useRef(false)
-  const activeRelease = resolvedRelease?.source === release ? resolvedRelease.value : release
+  const activeRelease = resolvedRelease ?? release
   const available = assetQuickReadDownloadAvailable(activeRelease)
   const upgradeNotice = connected
     ? assetQuickReadUpgradeNotice(toolVersion, activeRelease.bridgeVersion ?? activeRelease.version)
     : null
-  const pending = state === 'downloading' || state === 'saving'
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
-      request.current?.abort()
-      request.current = null
     }
   }, [])
   useEffect(() => {
     onBusyChange?.(pending)
     return () => onBusyChange?.(false)
   }, [pending, onBusyChange])
-  useEffect(() => {
-    if (!pending && restoreFocus.current) {
-      restoreFocus.current = false
-      downloadButton.current?.focus({ preventScroll: true })
-    }
-  }, [pending])
   const connect = useCallback(
     async (automatic: boolean) => {
       const callback = automatic ? onReturnConnect : onConnect
@@ -129,94 +115,17 @@ export function AssetQuickReadInstallerAction({
       document.removeEventListener('visibilitychange', changed)
     }
   }, [state, onReturnConnect, blocked, connect])
-  async function download() {
-    if (!available || blocked || request.current || connectPending.current) return
-    const controller = new AbortController()
-    request.current = controller
-    const current = () => mounted.current && request.current === controller
-    const startedAt = performance.now()
+  function download() {
+    if (!available || blocked || pending || connectPending.current) return
     left.current = false
     attempted.current = false
-    setState('downloading')
-    setBytes(0)
-    setTransfer(null)
     setNotice('')
-    setFeedbackReport(null)
-    let downloadRelease: AssetQuickReadRelease | null = activeRelease
-    try {
-      downloadRelease = await readAssetQuickReadInstallerRelease(controller.signal)
-      if (!current()) return
-      setResolvedRelease({ source: release, value: downloadRelease })
-      let result: Awaited<ReturnType<typeof downloadAssetQuickReadInstaller>>
-      for (let recovery = 0; ; recovery += 1) {
-        try {
-          result = await downloadAssetQuickReadInstaller({
-            release: downloadRelease,
-            signal: controller.signal,
-            onProgress: (value) => {
-              if (current()) setBytes(value)
-            },
-            onTransfer: (progress) => {
-              if (current()) setTransfer(progress)
-            },
-            onSaving: () => {
-              if (current()) setState('saving')
-            },
-          })
-          break
-        } catch (error) {
-          const details = installerDownloadFailureDetails(error)
-          if (
-            recovery > 0 ||
-            details?.code !== 'installer_download_release_changed' ||
-            controller.signal.aborted
-          )
-            throw error
-          const refreshed = await readAssetQuickReadInstallerRelease(controller.signal)
-          if (!current()) return
-          if (
-            refreshed.version === downloadRelease.version &&
-            refreshed.size === downloadRelease.size &&
-            refreshed.sha256 === downloadRelease.sha256
-          )
-            throw error
-          downloadRelease = refreshed
-          setResolvedRelease({ source: release, value: refreshed })
-          setBytes(0)
-          setTransfer(null)
-        }
-      }
-      if (current()) {
-        restoreFocus.current ||= document.activeElement === cancelButton.current
-        setState(result)
-      }
-    } catch (error) {
-      if (current()) {
-        restoreFocus.current ||= document.activeElement === cancelButton.current
-        const cancelled = controller.signal.aborted
-        setState(cancelled ? 'cancelled' : 'error')
-        if (!cancelled) {
-          const expected = downloadRelease ?? activeRelease
-          setFeedbackReport(
-            createInstallerDownloadFeedbackReport({
-              tool: 'asset_quick_read_installer',
-              installerVersion: expected.version,
-              expectedSize: expected.size ?? 0,
-              expectedSha256: expected.sha256 ?? '',
-              durationMs: performance.now() - startedAt,
-              error,
-            }),
-          )
-        }
-        if (
-          installerDownloadFailureDetails(error)?.code === 'installer_download_timeout' ||
-          (error instanceof DOMException && error.name === 'TimeoutError')
-        )
-          setNotice('timeout')
-      }
-    } finally {
-      if (request.current === controller) request.current = null
-    }
+    return start(
+      'asset_quick_read_installer',
+      activeRelease,
+      readAssetQuickReadInstallerRelease,
+      (resolved, options) => downloadAssetQuickReadInstaller({ ...options, release: resolved }),
+    )
   }
   const progress =
     state === 'saving'
@@ -224,7 +133,6 @@ export function AssetQuickReadInstallerAction({
         ? 'Preparing the file'
         : '正在准备文件'
       : `${isEn ? 'Downloading' : '下载中'} ${Math.min(100, Math.floor((bytes / (activeRelease.size ?? 1)) * 100))}%`
-  const timedOut = notice === 'timeout' || feedbackReport?.code === 'installer_download_timeout'
   const outcomeText =
     notice === 'connection'
       ? isEn
@@ -302,10 +210,7 @@ export function AssetQuickReadInstallerAction({
               className="scanner-installer__cancel"
               type="button"
               aria-label={isEn ? 'Cancel Quick Read download' : '取消资产快读下载'}
-              onClick={() => {
-                restoreFocus.current = document.activeElement === cancelButton.current
-                request.current?.abort()
-              }}
+              onClick={cancel}
             >
               <X size={16} aria-hidden="true" />
             </button>

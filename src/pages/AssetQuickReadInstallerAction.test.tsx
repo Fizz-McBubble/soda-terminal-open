@@ -1,3 +1,4 @@
+import { InstallerSessions } from '../scanner/InstallerSessions'
 import { Blob as NodeBlob } from 'node:buffer'
 import { createHash, webcrypto } from 'node:crypto'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -434,4 +435,44 @@ it('blocks new download and continuation while keeping an in-flight cancel acces
   expect(screen.getByRole('button', { name: '取消资产快读下载' })).toBeEnabled()
   fireEvent.click(screen.getByRole('button', { name: '取消资产快读下载' }))
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('下载已取消'))
+})
+
+it('retains one partial transfer through route changes and permits cancellation from the returning view', async () => {
+  let stream!: ReadableStreamDefaultController<Uint8Array>
+  const cancel = vi.fn()
+  const fetcher = vi.fn().mockResolvedValue(
+    new Response(
+      new ReadableStream<Uint8Array>({
+        start(c) {
+          stream = c
+        },
+        cancel,
+      }),
+    ),
+  )
+  setDownloadFetcher(fetcher)
+  const chunk = executable.subarray(0, 4)
+  const page = (
+    <InstallerSessions>
+      <AssetQuickReadInstallerAction release={release} />
+    </InstallerSessions>
+  )
+  const view = render(page)
+  fireEvent.click(screen.getByRole('button', { name: '下载资产快读' }))
+  await waitFor(() => expect(fetcher).toHaveBeenCalledOnce())
+  view.rerender(
+    <InstallerSessions>
+      <div>Home</div>
+    </InstallerSessions>,
+  )
+  await act(async () => stream.enqueue(chunk))
+  expect(cancel).not.toHaveBeenCalled()
+  view.rerender(page)
+  await waitFor(() =>
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', String(chunk.length)),
+  )
+  expect(fetcher).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: '取消资产快读下载' }))
+  await waitFor(() => expect(cancel).toHaveBeenCalledOnce())
+  expect(await screen.findByRole('status')).toHaveTextContent('下载已取消')
 })

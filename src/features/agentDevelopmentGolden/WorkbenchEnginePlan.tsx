@@ -12,7 +12,9 @@ export function WorkbenchEnginePlan({
   subject: Pick<GoldenWorkbenchData, 'agentId' | 'engine' | 'graduation'>
   conditional?: { engine?: { entityId: string; name: string } }
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const en = locale === 'en'
+  const specific = en ? 'Build W-Engine' : '此配装音擎'
   const { current, visibleRecommendations, advice } = workbenchEnginePresentation(subject)
   const explanationKey = `${subject.agentId}:${current.id}:${current.level}:${current.refinement}`
   const icon = (visual: { entityId: string; name: string } | undefined) =>
@@ -33,7 +35,7 @@ export function WorkbenchEnginePlan({
       <header className="current-engine-plan__heading">
         <small>{t('dev.engine.currentHeading')}</small>
         <div>
-          <small>{conditional?.engine ? '此配装音擎' : t('dev.engine.recommendedHeading')}</small>
+          <small>{conditional?.engine ? specific : t('dev.engine.recommendedHeading')}</small>
           {advice.length ? (
             <ExplanationPopover
               key={explanationKey}
@@ -62,7 +64,7 @@ export function WorkbenchEnginePlan({
           </small>
         </div>
         {conditional?.engine ? (
-          <ol className="current-engine-plan__options" aria-label="此配装音擎">
+          <ol className="current-engine-plan__options" aria-label={specific}>
             <li>
               {icon(conditional.engine)}
               <b title={conditional.engine.name}>{conditional.engine.name}</b>
@@ -73,17 +75,24 @@ export function WorkbenchEnginePlan({
               .map((engine) => (
                 <li key={engine.visual?.entityId ?? engine.name}>
                   {icon(engine.visual)}
-                  <small>通用备选</small>
+                  <small>{en ? 'Alt' : '通用备选'}</small>
                   <b title={engine.name}>{engine.name}</b>
                 </li>
               ))}
           </ol>
         ) : (
-          <ol className="current-engine-plan__options" aria-label="推荐音擎">
+          <ol
+            className="current-engine-plan__options"
+            aria-label={t('dev.engine.recommendedHeading')}
+          >
             {visibleRecommendations.map((engine) => (
               <li key={engine.visual?.entityId ?? `${engine.tier}:${engine.name}`}>
                 {icon(engine.visual)}
-                <small>{engine.isCurrent ? `当前 · ${engine.tierLabel}` : engine.tierLabel}</small>
+                <small>
+                  {engine.isCurrent
+                    ? t('dev.engine.currentTierPrefix', { tier: engine.tierLabel })
+                    : engine.tierLabel}
+                </small>
                 <b title={engine.name}>{engine.name}</b>
               </li>
             ))}

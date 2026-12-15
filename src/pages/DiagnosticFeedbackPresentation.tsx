@@ -61,7 +61,6 @@ export function DiagnosticPopover({
   localMessage,
   previous = false,
   variant = 'button',
-  showIndicator = false,
 }: {
   title: string
   label?: string
@@ -75,7 +74,6 @@ export function DiagnosticPopover({
   localMessage?: string
   previous?: boolean
   variant?: 'text' | 'button'
-  showIndicator?: boolean
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
@@ -87,7 +85,6 @@ export function DiagnosticPopover({
       title={title}
       align="start"
       variant={variant}
-      showIndicator={showIndicator}
       className="scanner-guide scanner-diagnostic-feedback__details"
     >
       {previous ? <p>{isEn ? 'Previous scan issue record' : '上次扫描的问题记录'}</p> : null}

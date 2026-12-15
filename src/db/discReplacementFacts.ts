@@ -2,7 +2,9 @@ import { contentHash } from '../application/contentHash'
 import type { DriveDisc } from '../domain/schemas'
 import type { AccountDriveDisc } from '../accounts/types'
 
-export function driveDiscFactIdentity(disc: DriveDisc) {
+export function driveDiscFactIdentity(
+  disc: Pick<DriveDisc, 'setId' | 'slot' | 'level' | 'rarity' | 'mainStat' | 'subStats'>,
+) {
   return JSON.stringify({
     setId: disc.setId,
     slot: disc.slot,

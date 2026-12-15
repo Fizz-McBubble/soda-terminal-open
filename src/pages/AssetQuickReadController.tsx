@@ -1,7 +1,9 @@
+import { useQuickReadRecovery } from './useQuickReadRecovery'
 import { useAppLocale } from '../i18n/translate'
 import { useAssetQuickReadPolling } from './useAssetQuickReadPolling'
 import { downloadAssetQuickReadSnapshot } from './assetQuickReadSnapshotDownload'
 import {
+  AssetQuickReadRequestError,
   assetFailureDiagnostic,
   assetQuickReadStatusDiagnostic,
   type AssetDiagnosticAction,
@@ -27,7 +29,6 @@ import {
 import {
   confirmAssetQuickReadImport,
   prepareAssetQuickReadImport,
-  readLatestAssetQuickReadRecovery,
   restoreAssetQuickReadImport,
   type AssetQuickReadImportPlan,
 } from '../assetQuickRead/accountImport'
@@ -166,36 +167,13 @@ function AccountBoundQuickRead({
       if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined)
     }
   }, [client])
-  useEffect(() => {
-    if (!targetAccountId || !accountReady || recoveryBusy || (state === 'completed' && recoveryKey))
-      return
-    let cancelled = false
-    void readLatestAssetQuickReadRecovery(targetAccountId)
-      .then((saved) => {
-        if (cancelled) return
-        setRecoveryKey(saved?.recoveryKey ?? '')
-        setRecoveryAvailable(saved?.canRestore ?? false)
-        setRecoveryNotice(
-          saved
-            ? (saved.unavailableReason ??
-                (isEn
-                  ? `Quick Read recovery copy saved on ${new Date(saved.createdAt).toLocaleString(locale)}.`
-                  : `已保存 ${new Date(saved.createdAt).toLocaleString(locale)} 的资产快读导入恢复副本。`))
-            : '',
-        )
-      })
-      .catch(() => {
-        if (!cancelled)
-          setRecoveryNotice(
-            isEn
-              ? 'The recovery copy could not be read. Reopen this page to retry. Your account is unchanged.'
-              : '暂时无法读取资产快读恢复副本，请重新进入本页再试；账户未修改。',
-          )
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [targetAccountId, accountReady, recoveryBusy, state, recoveryKey, locale, isEn])
+  useQuickReadRecovery(
+    targetAccountId,
+    accountReady && !recoveryBusy && !(state === 'completed' && recoveryKey),
+    setRecoveryKey,
+    setRecoveryAvailable,
+    setRecoveryNotice,
+  )
   async function inspect(
     raw: unknown,
     sha256: string,
@@ -280,6 +258,11 @@ function AccountBoundQuickRead({
     setState,
     setError,
   })
+  function connectionFailed(failure: unknown, action: 'connect' | 'start') {
+    setConnected(false)
+    recordFailure('connection', failure, null, action)
+    setError(assetQuickReadConnectionErrorMessage(failure))
+  }
   async function performConnect(launchIfMissing = true) {
     const scope = generation.current
     const controller = new AbortController()
@@ -293,11 +276,7 @@ function AccountBoundQuickRead({
         setState('idle')
       }
     } catch (failure) {
-      if (scope === generation.current) {
-        setConnected(false)
-        recordFailure('connection', failure, null, 'connect')
-        setError(assetQuickReadConnectionErrorMessage(failure))
-      }
+      if (scope === generation.current) connectionFailed(failure, 'connect')
       throw failure
     } finally {
       if (connectionAbort.current === controller) connectionAbort.current = null
@@ -355,9 +334,20 @@ function AccountBoundQuickRead({
       }
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure('startup', failure, null, 'start')
-        setError(message(failure))
-        setState('error')
+        if (
+          failure instanceof AssetQuickReadRequestError &&
+          failure.diagnosticCode === 'session_invalid'
+        ) {
+          // The bridge rejected the request before creating a job. Reconnect without replaying it.
+          ownedJob.current = null
+          setJob(null)
+          connectionFailed(failure, 'start')
+          setState('idle')
+        } else {
+          recordFailure('startup', failure, null, 'start')
+          setError(message(failure))
+          setState('error')
+        }
       }
       throw failure
     }

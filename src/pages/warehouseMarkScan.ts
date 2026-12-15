@@ -1,0 +1,255 @@
+import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
+import { getScopedId } from '../accounts/types'
+import type { Recovery } from '../assetQuickRead/accountImportRecoverySupport'
+import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
+import {
+  publicScannerDriveDiscData,
+  publicScannerSetIdentities,
+} from '../application/publicScannerCatalog'
+import { database } from '../db/databaseCore'
+import { driveDiscFactIdentity } from '../db/discReplacementFacts'
+import {
+  discGameMarkSchema,
+  reconcileGameMark,
+  type ReviewedGameMark,
+} from '../domain/discGameMark'
+import { assessScanImportItem } from '../domain/scanImportAssessment'
+import {
+  resolveScanBatchManifest,
+  isIncrementalPrefixScanBatch,
+} from '../domain/scanImportManifest'
+import type { ScanImportBatchMeta, ScanImportItem } from '../domain/scanImportStagingSchemas'
+import { driveDiscSchema, type DriveDisc } from '../domain/schemas'
+import { activeScannerResultBatchSettingKey } from '../scanner/resultHandoff'
+import { matchMarkRows } from './warehouseGameMarkModel'
+import { fullScanConfig, resolveMarkOrder } from './warehouseMarkOrder'
+
+const panel = driveDiscSchema.pick({
+  setId: true,
+  slot: true,
+  level: true,
+  rarity: true,
+  mainStat: true,
+  subStats: true,
+})
+export function markScanIndex(batch: ScanImportBatchMeta, items: ScanImportItem[]) {
+  if (
+    !publicScannerDriveDiscData ||
+    !batch.total ||
+    batch.manifest?.schemaVersion !== 2 ||
+    batch.manifest.legacyAdapter ||
+    isIncrementalPrefixScanBatch(batch) ||
+    batch.importHistory?.at(-1)?.action === 'rolled_back' ||
+    new Set(items.map((i) => i.sequence)).size !== items.length ||
+    items.some((i) => !Number.isInteger(i.sequence) || i.sequence < 1 || i.sequence > items.length)
+  )
+    return null
+  const { manifest } = resolveScanBatchManifest(batch, items)
+  if (manifest.capturedTotal !== items.length) return null
+  const context = {
+    ...publicScannerDriveDiscData,
+    driveDiscSetIdentities: publicScannerSetIdentities,
+  }
+  // Recheck values against the same main-stat and upgrade rules as import, without staging or writing.
+  return items.flatMap((item) => {
+    const assessed = assessScanImportItem({ ...item, state: 'ready' }, context)
+    const parsed = panel.safeParse(assessed.candidate)
+    if (!parsed.success || parsed.data.rarity !== 'S') return []
+    // Retain ambiguous complete panels in the index, even when one needs review.
+    const reviewed =
+      (item.state === 'ready' || item.state === 'imported') &&
+      !item.duplicate &&
+      !item.issues.length &&
+      assessed.state === 'ready' &&
+      !assessed.candidate.subStats.some((s) => s.confidence === 'low')
+    const mark =
+      batch.manifest?.scanConfigIdentity === fullScanConfig ? item.evidence.gameMark : undefined
+    return [
+      {
+        facts: driveDiscFactIdentity(parsed.data),
+        sequence: item.sequence,
+        reviewed,
+        ...(mark
+          ? { mark: reviewed && !item.confirmations.length ? mark : ('unknown' as const) }
+          : {}),
+      },
+    ]
+  })
+}
+
+type ScanIndex = NonNullable<ReturnType<typeof markScanIndex>>
+
+// Identity comes from the observed instance or the unique complete panel, never
+// from the relative position of a row. Absent (legacy) and unreadable differ.
+export function reconcileMarkSources(
+  discs: readonly DriveDisc[],
+  quick: Recovery['markSnapshot'],
+  batchId: string | undefined,
+  index?: ScanIndex,
+) {
+  if (!quick && !index?.some((row) => row.mark)) return undefined
+  const byPanel = new Map<string, ScanIndex[number] | null>()
+  for (const row of index ?? []) byPanel.set(row.facts, byPanel.has(row.facts) ? null : row)
+  const observed = new Map<string, ReviewedGameMark>()
+  for (const disc of discs) {
+    const facts = driveDiscFactIdentity(disc)
+    const source = disc.importSource
+    const reading =
+      quick &&
+      disc.importBatchId === batchId &&
+      source?.capturedAt === quick.capturedAt &&
+      source.sourceId
+        ? quick.bySource[source.sourceId]
+        : undefined
+    const scan = byPanel.get(facts)
+    const fromQuick = reading
+      ? reading.facts === facts
+        ? discGameMarkSchema.catch('unknown').parse(reading.mark)
+        : 'unknown'
+      : undefined
+    const fromScan =
+      scan === null || scan?.reviewed === false
+        ? 'unknown'
+        : scan?.mark && discGameMarkSchema.catch('unknown').parse(scan.mark)
+    observed.set(disc.id, reconcileGameMark(fromQuick, fromScan))
+  }
+  return observed
+}
+
+async function readEvidence(accountId: string, discs: readonly DriveDisc[], db = database) {
+  // Only the newest observed Quick Read may contribute. Never search older
+  // recoveries when this one is missing, undone or predates mark collection.
+  let batchId: string | undefined
+  let when = 0
+  for (const disc of discs) {
+    const time = Date.parse(disc.importSource?.capturedAt ?? '')
+    if (time > when && disc.importBatchId?.match(/^asset-quick-read-[a-f0-9]{64}$/)) {
+      batchId = disc.importBatchId
+      when = time
+    }
+  }
+  let quick: Recovery['markSnapshot']
+  if (batchId) {
+    const key = 'asset-quick-read-recovery-' + batchId.slice(-64)
+    const row = await db.accountPreferences.get(getScopedId(accountId, key))
+    const value = row?.value as Partial<Recovery> | undefined
+    if (
+      row?.accountId === accountId &&
+      row.key === key &&
+      value?.format === 'soda-asset-quick-read-recovery' &&
+      value.schemaVersion === 1 &&
+      value.accountId === accountId &&
+      !value.restoredAt &&
+      value.markSnapshot?.bySource &&
+      Date.parse(value.markSnapshot.capturedAt) === when
+    )
+      quick = value.markSnapshot
+  }
+  const active = (await db.settings.get(activeScannerResultBatchSettingKey(accountId)))?.value
+  const batches = await db.accountScanImportBatches.where('accountId').equals(accountId).toArray()
+  const batch = batches.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+  let index: ScanIndex | undefined
+  if (batch && (!active || active === batch.id) && Date.parse(batch.createdAt) >= when) {
+    const items = await db.accountScanImportItems
+      .where('[accountId+batchId]')
+      .equals([accountId, batch.id])
+      .toArray()
+    try {
+      index = markScanIndex(batch, items) ?? undefined
+    } catch {
+      // A changed manifest cannot contribute either a position or an observation.
+    }
+  }
+  return {
+    batch,
+    index,
+    quickTime: when,
+    marks: reconcileMarkSources(discs, quick, batchId, index),
+  }
+}
+
+export function loadGameMarks(accountId: string, discs: readonly DriveDisc[], db = database) {
+  return db.transaction(
+    'r',
+    [db.settings, db.accountPreferences, db.accountScanImportBatches, db.accountScanImportItems],
+    async () => (await readEvidence(accountId, discs, db)).marks,
+  )
+}
+
+export async function checkMarkScan(
+  accountId: string,
+  discs: readonly DriveDisc[],
+  selected: readonly DriveDisc[],
+  expected?: ReadonlyMap<string, ReviewedGameMark>,
+) {
+  const db = database
+  return db.transaction(
+    'r',
+    [
+      db.settings,
+      db.accounts,
+      db.accountPreferences,
+      db.accountDriveDiscs,
+      db.accountRosters,
+      db.accountPlanningDrafts,
+      db.accountScanImportBatches,
+      db.accountScanImportItems,
+    ],
+    async () => {
+      const account = await getPublicFormalImportActiveAccount(db)
+      if (account?.id !== accountId) return { state: 'changed' } as const
+      const live = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
+      const inventory = new Map(discs.map((d) => [d.id, d]))
+      if (
+        live.length !== inventory.size ||
+        live.some((d) => {
+          const previous = inventory.get(d.id)
+          return (
+            !previous ||
+            previous.importBatchId !== d.importBatchId ||
+            previous.importSource?.sourceId !== d.importSource?.sourceId ||
+            previous.importSource?.capturedAt !== d.importSource?.capturedAt ||
+            previous.favorite !== d.favorite ||
+            driveDiscFactIdentity(previous) !== driveDiscFactIdentity(d)
+          )
+        })
+      )
+        return { state: 'changed' } as const
+      // A roster or a saved plan can change in another tab without changing the disc.
+      const ids = new Set(selected.map((d) => d.id))
+      const roster = await db.accountRosters.get(accountId)
+      const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
+      if (
+        roster?.roster.agents.some((a) => a.equippedDiscIds?.some((id) => ids.has(id))) ||
+        drafts.some((draft) =>
+          resolvePlanningDiscReferences(draft).referenceIds.some((id) => ids.has(id)),
+        )
+      )
+        return { state: 'changed' } as const
+
+      const { batch, index, marks, quickTime } = await readEvidence(accountId, live)
+      if (
+        live.some((d) => expected?.get(d.id) !== marks?.get(d.id)) ||
+        (marks && selected.some((d) => marks.get(d.id) !== 'clear'))
+      )
+        return { state: 'changed' } as const
+      if (batch && !index && Date.parse(batch.createdAt) >= quickTime)
+        return { state: 'incomplete' } as const
+      const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
+      const map = resolveMarkOrder(
+        live,
+        equipped,
+        index && { config: batch?.manifest?.scanConfigIdentity, index },
+      )
+      if (!map) return { state: 'noScan' } as const
+      const rows = matchMarkRows(selected, map.index)
+      return {
+        state: 'checked',
+        capturedAt: index ? batch!.createdAt : new Date(quickTime).toISOString(),
+        config: map.config,
+        rows,
+        ordered: rows.every((row) => row.sequence !== undefined) ? map.ordered : undefined,
+      } as const
+    },
+  )
+}

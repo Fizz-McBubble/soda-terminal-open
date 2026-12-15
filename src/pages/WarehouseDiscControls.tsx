@@ -97,7 +97,7 @@ export function WarehouseDiscControls({
   projection: WarehouseActionProjection | null
 }) {
   const totals = useMemo(() => {
-    const counts = { all: 0, first: 0, growth: 0, flex: 0, last: 0, similar: 0 }
+    const counts = { all: 0, first: 0, growth: 0, invested: 0, flex: 0, last: 0, similar: 0 }
     if (filters.action !== 'cleanup' || !projection) return counts
     const scope = { ...filters, cleanupGroup: undefined }
     for (const item of projection.actions as readonly WarehouseReviewItem[]) {

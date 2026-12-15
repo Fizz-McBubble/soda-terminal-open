@@ -79,7 +79,6 @@ export function ReleaseNotes() {
       triggerIcon={<ScrollText className="release-notes__icon" size={16} aria-hidden="true" />}
       closeLabel={t('releaseNotes.close')}
       className="release-notes"
-      showIndicator={false}
       focusCloseOnOpen
       onOpenChange={(shown) => {
         setOpen(shown)

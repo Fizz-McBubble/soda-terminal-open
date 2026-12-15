@@ -5,6 +5,7 @@
 }
 
 /* Top account target + new account + JSON import studio toolbar */
+.f5v-shell .scanner-workbench__zod,
 .f5v-shell .scanner-workbench__target {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -21,6 +22,15 @@
   box-sizing: border-box;
 }
 
+.f5v-shell .scanner-workbench__zod > div {
+  flex: 1 1 360px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.f5v-shell .scanner-workbench__zod p {
+  margin: 3px 0 0;
+  line-height: 1.5;
+}
 .f5v-shell .scanner-workbench__account {
   flex: 1 1 210px;
   min-width: 210px;
@@ -410,7 +420,11 @@
   .scanner-task.scanner-workbench
   :is(.scanner-prepare--compact .scanner-prepare__actions, .asset-quick-read__actions)
   > :is(button, .button),
-.f5v-shell .scanner-task.scanner-workbench .scanner-installer .scanner-prepare__download {
+.f5v-shell
+  .scanner-task.scanner-workbench
+  .scanner-installer
+  .scanner-installer__control:not(.is-pending)
+  .scanner-prepare__download {
   padding-inline: 18px !important;
   white-space: nowrap !important;
 }

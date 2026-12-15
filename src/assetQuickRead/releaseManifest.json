@@ -1,11 +1,11 @@
 {
   "available": true,
-  "version": "1.2.5",
-  "fileName": "SodaTerminal-AssetReader-Setup-1.2.5.exe",
-  "releaseTag": "v1.2.5",
+  "version": "1.2.7",
+  "fileName": "SodaTerminal-AssetReader-Setup-1.2.7.exe",
+  "releaseTag": "v1.2.7",
   "repo": "Fizz-McBubble/soda-terminal-asset-quick-read",
   "downloadUrl": "/downloads/Soda-Asset-Quick-Read-Setup.exe",
-  "size": 100212433,
-  "sha256": "9cd31e4b4114ec980923a83858518ed5ebb0c779d9f5dc052d9d9de7fffd5bfd",
-  "bridgeVersion": "1.1.2"
+  "size": 100437439,
+  "sha256": "7c47b6568c325db7ce2d845cdc7e649ea32d61a1138b6801ed8e4583f96b55f3",
+  "bridgeVersion": "1.1.3"
 }

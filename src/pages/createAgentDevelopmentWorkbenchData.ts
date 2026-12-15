@@ -1,6 +1,5 @@
+import { developmentTrainingTargets } from './developmentTrainingTargets'
 import type { AccountPlanningDraft } from '../accounts/types'
-import { resolveSkillInvestmentMaterialBudget } from '../calculation/skillInvestmentMaterialBudget'
-import { resolveSkillInvestmentMindscapeBonus } from '../decision/skillInvestmentProjection'
 import type { AccountRoster, RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
@@ -16,6 +15,7 @@ import {
   getAgentName,
   getAgentSpecialtyLabel,
   formatDevelopmentEntityText,
+  recordedWEngineLabel,
 } from '../i18n/localizedRosterNames'
 import {
   developmentPanelSummary as currentPanelSummary,
@@ -129,10 +129,10 @@ export function createAgentDevelopmentWorkbenchData({
   const currentEngineId =
     agent.wEngineDetails.id || resolvedCurrentEngine?.engineId || linkedEngine?.currentId
   const currentEngineName =
-    resolvedCurrentEngine?.name ||
-    agent.wEngineDetails.name ||
-    linkedEngine?.name ||
-    (agent.wEngineDetails.id ? '音擎名称待确认' : '未记录音擎')
+    recordedWEngineLabel(
+      currentEngineId,
+      resolvedCurrentEngine?.name || agent.wEngineDetails.name || linkedEngine?.name,
+    ) ?? '未记录音擎'
   const targetPanel = equipment?.targetPanel ?? null
   const panelSourceNotes = equipment?.panelSourceNotes ?? []
   const panelProjection = routeProjection?.panel ?? null
@@ -156,22 +156,16 @@ export function createAgentDevelopmentWorkbenchData({
   }
   const graduationPanel = routeProjection?.graduationPanel ?? []
   const sunbringerGuide = reviewedSunbringerGraduationGuide(agentId)
-  const {
-    targets: sourcedSkillTargets,
-    priority: skillPriority,
-    priorityGroups: skillPriorityGroups,
-    skills: recommendationSkills,
-  } = equipment?.skillRecommendation ?? {
-    targets: {},
-    priority: [],
-    priorityGroups: [],
-    skills: [],
-  }
-  const primarySkills = recommendationSkills
-    .filter((skill) => skill.priority)
-    .map((skill) => skill.label)
+  const recommendation = equipment?.skillRecommendation
+  const training = developmentTrainingTargets(
+    agent,
+    recommendation ?? { skills: [], priorityGroups: [] },
+    equipment?.potentialSkillReference ?? undefined,
+    equipment?.potential ?? agent.potentialImage,
+  )
+  const primarySkills = training.skillPriority
   const skillGuidanceEvidence =
-    primarySkills.length || skillPriority.length
+    primarySkills.length || recommendation?.priority.length
       ? ('priority_available' as const)
       : equipment?.hasMechanicsWithoutPriority
         ? ('mechanics_without_priority' as const)
@@ -385,21 +379,8 @@ export function createAgentDevelopmentWorkbenchData({
       .length,
     selectedCandidateRank: selectedCandidateIndex + 1,
     graduation: {
-      skills: recommendationSkills.map((skill) => ({
-        ...skill,
-        materialBudget: resolveSkillInvestmentMaterialBudget({
-          agentId: agent.agentId,
-          skill: skill.key,
-          currentLevel: agent.skillLevels[skill.key],
-          targetLevel: skill.targetLevel,
-          effectiveLevelBonus: resolveSkillInvestmentMindscapeBonus(agent.mindscape),
-        }),
-      })),
+      ...training,
       potentialSkillReference: equipment?.potentialSkillReference ?? undefined,
-      skillPriority: primarySkills,
-      skillPriorityGroups: skillPriorityGroups.map((group) =>
-        group.map((key) => recommendationSkills.find((skill) => skill.key === key)?.label ?? key),
-      ),
       panel: sunbringerGuide?.panel ?? graduationPanel,
       panelDirection:
         graduationPanel.length || sunbringerGuide ? undefined : visibleSubStats || undefined,
@@ -435,7 +416,7 @@ export function createAgentDevelopmentWorkbenchData({
       currentEngineName,
       discSource: visibleDiscSource,
       skillPriority: primarySkills,
-      skillTargetCount: Object.keys(sourcedSkillTargets).length,
+      skillTargetCount: Object.keys(recommendation?.targets ?? {}).length,
       skillGuidanceEvidence,
       engines: graduationEngines,
       discSets: graduationDiscSets,

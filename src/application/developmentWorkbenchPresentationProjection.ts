@@ -130,6 +130,8 @@ function projectDevelopmentWorkbenchAgents(
     const mainStats = constraint
       ? (['4', '5', '6'] as const).map((slot) => ({
           slot: `${slot}号位`,
+          slotNumber: Number(slot),
+          statKeys: constraint.mainStats[slot] ?? [],
           value: (constraint.mainStats[slot] ?? []).map(displayStat).join(' / '),
         }))
       : (['4', '5', '6'] as const).map((slot) => ({

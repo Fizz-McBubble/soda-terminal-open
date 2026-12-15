@@ -173,6 +173,12 @@ export function presentTeamStructuredRhythm(
   let loop: string
   switch (play.outputSystem) {
     case 'attribute_anomaly':
+      if (order.includes('agent-velina')) {
+        loop = en
+          ? 'Keep Wind Anomaly active. At two Windbite stacks, use the next Vortex to trigger the larger whirlwind and hit a tinted target.'
+          : '维持风异常。维琳娜有2点风蚀时，用下一次乱流召唤广域气旋，命中浸染目标触发赋彩。'
+        break
+      }
       loop = anomaly
         ? en
           ? 'Watch both gauges. If the elements differ, let ' +

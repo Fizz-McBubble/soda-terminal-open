@@ -335,6 +335,7 @@ it.each([
   'insufficient_stable_confirmation',
   'cursor_release_unconfirmed',
   'scroll_no_movement_after_max_ticks',
+  'scrollbar_position_between_rows',
 ])('retains the measured row-scroll cause %s rather than only its phase and tick', (reason) => {
   // These names come from ScanDiagnosticDetails.RowScroll, not the edge-click DTO.
   const evidence = {
@@ -355,6 +356,10 @@ it.each([
     frameDistance: 20,
     observationPhase: 'Settle',
     settleSamples: 14,
+    elapsedMs: 507,
+    scrollbarDeltaPixels: 3,
+    scrollbarPixelsPerRowMilli: 6500,
+    scrollbarDirection: 'down',
     reason,
   }
   const report = diagnosticFromSnapshot(

@@ -87,7 +87,7 @@ describe('independent asset bridge client', () => {
     await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow()
   })
 
-  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2'])(
+  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2', '1.1.3'])(
     'pairs with supported bridge %s',
     async (version) => {
       const fetcher = transport([
@@ -100,7 +100,7 @@ describe('independent asset bridge client', () => {
       await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).resolves.toEqual(job)
     },
   )
-  it.each(['1.1.3', '1.1.9', '1.2.0', '2.0.0'])(
+  it.each(['1.1.4', '1.1.9', '1.2.0', '2.0.0'])(
     'rejects unsupported bridge %s before pairing',
     async (version) => {
       const fetcher = transport([{ body: { ...health, version } }])

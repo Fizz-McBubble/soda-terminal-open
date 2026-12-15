@@ -1,3 +1,6 @@
+import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
+import { useBuildGoal } from '../../components/useBuildGoal'
+import { readinessValue } from '../../application/buildReadiness'
 import { ShareButton } from '../../components/share/ShareButton'
 import { useMemo, useRef, useState } from 'react'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
@@ -24,7 +27,7 @@ import {
 function Top10Content({
   back,
   scenario,
-  data,
+  data: original,
   onSavePlan,
   onSelectCandidatePlan,
   onReanalyzeWarehouse,
@@ -43,6 +46,24 @@ function Top10Content({
   onComparisonDetailsOpen?: AgentDevelopmentGoldenProps['onComparisonDetailsOpen']
 }) {
   const { locale, t } = useI18n()
+  const ready = useBuildGoal(original.agentId)
+  const selectable =
+    original.statPresentation === 'static_panel' &&
+    original.allStats.some((s) => s.target && s.readiness)
+  const data = useMemo(
+    () =>
+      !ready || !selectable
+        ? original
+        : {
+            ...original,
+            allStats: original.allStats.map((stat) =>
+              stat.readiness && stat.target
+                ? { ...stat, target: readinessValue(stat.readiness) }
+                : stat,
+            ),
+          },
+    [original, ready, selectable],
+  )
   const candidateGroups = useMemo(() => orderTop10Candidates(data), [data])
   const preferredRank =
     data.selectedCandidateRank ??
@@ -230,6 +251,7 @@ function Top10Content({
           </div>
         </div>
         <div className="comparison-heading__actions">
+          {selectable && data.agentId ? <BuildGoalSwitch agentId={data.agentId} /> : null}
           {selectedRow && selectedDiscs?.length===6 ? <ShareButton source={{kind:"build", name:data.agentName, discs:selectedDiscs, rank:selectedRow.rank, contribution:data.statPresentation==="disc_contribution"}} disabled={Boolean(data.snapshot?.stale)||reanalyzing}/> : null}
           {comparisonScenarioControl}
           {onReanalyzeWarehouse ? (

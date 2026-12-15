@@ -4,6 +4,7 @@ import {
   compareDiscCatalogOrder,
   compareDiscGameOrder,
   compareDiscLevelOrder,
+  quickReadGameOrder,
   type DiscSortMode,
 } from '../../../domain/discOrdering'
 import type { DiscItem } from './types'
@@ -16,6 +17,14 @@ export function sortDiscs(
   discs: DiscItem[],
   discSortMode: Exclude<DiscSortMode, 'development'>,
 ): DiscItem[] {
+  if (discSortMode === 'game') {
+    const ordered = quickReadGameOrder(discs, (d) => ({
+      ...d,
+      setId: d.set.stableId,
+      equipped: Boolean(d.equippedAgent),
+    }))
+    if (ordered) return ordered
+  }
   return [...discs].sort((left, right) => {
     const leftKey = {
       id: left.stableId,

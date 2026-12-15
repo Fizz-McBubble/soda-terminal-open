@@ -1,5 +1,5 @@
 import { useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { ChevronRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { fitFloatingLayer, getEffectiveZoom } from './floatingLayerGeometry'
 import './ExplanationPopover.css'
@@ -15,7 +15,6 @@ export function ExplanationPopover({
   align = 'end',
   minimumVisibleHeight,
   closeLabel,
-  showIndicator = true,
   variant = 'text',
   onOpenChange,
   focusCloseOnOpen = false,
@@ -30,7 +29,6 @@ export function ExplanationPopover({
   align?: 'start' | 'end'
   minimumVisibleHeight?: number
   closeLabel?: string
-  showIndicator?: boolean
   variant?: 'text' | 'button'
   onOpenChange?: (open: boolean) => void
   focusCloseOnOpen?: boolean
@@ -127,9 +125,6 @@ export function ExplanationPopover({
         aria-label={triggerAriaLabel}
         disabled={disabled}
       >
-        {variant === 'text' && showIndicator ? (
-          <ChevronRight className="explanation__indicator" aria-hidden="true" size={14} />
-        ) : null}
         {triggerIcon}
         <span className="explanation__label">{label}</span>
       </button>

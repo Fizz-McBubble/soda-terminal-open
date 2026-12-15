@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import type { HandoffState } from './scannerAssistantPresentation'
 
@@ -35,7 +35,9 @@ export function useScannerJsonReadIdentity({
       snapshot.summary?.resultFileHandle,
     ]),
   )
-  useEffect(() => {
+  // Invalidate the previous scan before the child's passive effect can accept a pending file.
+  // Otherwise the same transition to ready cancels the read that it just allowed.
+  useLayoutEffect(() => {
     const identity = JSON.stringify([
       snapshot.state,
       snapshot.diagnostics?.reportId,
@@ -60,7 +62,7 @@ export function useScannerJsonReadIdentity({
     setFilePending,
     setSelectedJson,
   ])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = jsonTargetRef.current
     jsonTargetRef.current = effectiveSelectedAccountId
     if (previous && previous !== effectiveSelectedAccountId && filePendingRef.current) {

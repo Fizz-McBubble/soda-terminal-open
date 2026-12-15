@@ -162,10 +162,12 @@ it('presents one account file picker and a separate collapsed ZOD import without
   expect(within(acquisition).queryByText('测试版', { exact: true })).not.toBeInTheDocument()
   expect(acquisition).not.toHaveTextContent('Beta')
   expect(within(target).getByLabelText('选择本机文件（JSON）')).toHaveAttribute('type', 'file')
-  const zodDetails = screen.getByText('导入 Zenless Optimizer（ZOD）JSON').closest('details')
-  expect(zodDetails).not.toHaveAttribute('open')
-  expect(zodDetails).toContainElement(screen.getByLabelText('ZOD JSON'))
-  expect(result.container.querySelectorAll('input[type="file"]')).toHaveLength(2)
+  expect(screen.queryByLabelText('ZOD JSON')).not.toBeInTheDocument()
+  expect(result.container.querySelectorAll('input[type="file"]')).toHaveLength(1)
+  expect(within(target).getByRole('button', { name: '选择或拖入 JSON' })).toHaveAttribute(
+    'title',
+    expect.stringContaining('ZOD'),
+  )
   expect(screen.queryByRole('region', { name: '本次任务' })).not.toBeInTheDocument()
   expect(result.container.querySelector('.scanner-journey-cards')).toBeNull()
   assertFocusedWorkspace('idle')

@@ -112,6 +112,29 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
     },
   )
 
+  it.each([
+    ['scrollbar_position_between_rows', '两行之间', 'between rows'],
+    ['scrollbar_grid_movement_conflict', '盘面', 'visible discs'],
+    ['cursor_release_unconfirmed', '移开指针', 'pointer'],
+    ['scroll_no_movement_after_max_ticks', '仍停在原行', 'same row'],
+    ['scrollbar_moved_opposite_direction', '方向', 'opposite direction'],
+    ['scrollbar_overshot_above_single_row_limit', '预期行', 'expected row'],
+    ['insufficient_stable_confirmation', '列表位置', 'verify the row'],
+  ])('explains measured row transitions in both locales: %s', (reason, zh, en) => {
+    const report = sanitizeScanDiagnostic({
+      ...makeReport(),
+      code: 'scan_navigation_failed',
+      counts: { processed: 27, visited: 28 },
+      evidence: { phase: 'row_scroll', diagnosticSource: 'terminal_details', reason },
+    })!
+    const cn = scannerDiagnosticGuidance(report)
+    const english = scannerDiagnosticGuidance(report, 'en')
+    expect(cn.problem).toContain(zh)
+    expect(english.problem).toContain(en)
+    expect(cn.nextAction).toContain('仓库顶部')
+    expect(english.nextAction).toContain('top')
+    expect(scannerDiagnosticGuidance({ ...report, evidence: {} }).problem).not.toContain(zh)
+  })
   it.each(['terminal_details', 'legacy_log', 'unavailable'])(
     'chooses a supported next action for the same concrete reason from %s',
     (diagnosticSource) => {

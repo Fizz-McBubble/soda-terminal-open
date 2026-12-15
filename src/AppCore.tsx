@@ -25,6 +25,7 @@ import {
 import { AppShell } from "./components/AppShell";
 import { HomeLoading } from "./components/HomeHeroScene";
 import { AccountDecisionWorldProvider } from "./application/accountDecisionWorld";
+import { InstallerSessions } from "./scanner/InstallerSessions";
 import {
   shouldAutoCalculatePlayerDecisionWorld,
   playerDecisionInputObservation,
@@ -456,11 +457,11 @@ export default function AppCore({
   const routerView = <RouterProvider router={router} />;
   return (
     <AppErrorBoundary>
-      <HealthProvider databaseInitializer={databaseInitializer}>
-        <AppInitializationGate loadingFallback={routerView}>
-          {routerView}
-        </AppInitializationGate>
-      </HealthProvider>
+      <InstallerSessions>
+        <HealthProvider databaseInitializer={databaseInitializer}>
+          <AppInitializationGate loadingFallback={routerView}>{routerView}</AppInitializationGate>
+        </HealthProvider>
+      </InstallerSessions>
     </AppErrorBoundary>
   );
 }

@@ -384,6 +384,47 @@ it('keeps the recovery quota reason without the captured job facts or account wr
   expect(screen.getByRole('button', { name: '导入' })).toBeDisabled()
 })
 
+it('returns an expired start to connection without replaying the read or losing the target', async () => {
+  const client = bridge()
+  client.start.mockRejectedValueOnce(
+    new AssetQuickReadRequestError('session_invalid', 'private detail'),
+  )
+  render(
+    <AssetQuickReadController
+      client={client}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      targetAccountName="合成账户"
+      workbench={({ preparation, task }) => (
+        <>
+          {preparation}
+          {task}
+        </>
+      )}
+    />,
+  )
+  await prepareStart()
+  const start = () => screen.getByRole('button', { name: '一键读取' })
+  await act(async () => fireEvent.click(start()))
+  expectVisibleMainError('资产快读连接已失效。请重新连接资产快读。')
+  expect(screen.queryByRole('button', { name: '一键读取' })).not.toBeInTheDocument()
+  expect(screen.getByLabelText('游戏安装目录')).toHaveValue("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18")
+  expect(document.body).not.toHaveTextContent('private detail')
+  expect(readAssetDiagnostic()).toMatchObject({
+    stage: 'connection',
+    code: 'session_invalid',
+    evidence: { lastAction: 'start' },
+  })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
+  expect(start()).toBeEnabled()
+  expect(document.body).not.toHaveTextContent('资产快读连接已失效')
+  expect(client.start).toHaveBeenCalledTimes(1)
+  await act(async () => fireEvent.click(start()))
+  expect(client.start).toHaveBeenCalledTimes(2)
+  expect(client.start).toHaveBeenLastCalledWith("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", targetAccountId)
+  expect(persistence.confirm).not.toHaveBeenCalled()
+})
+
 it('records unavailable transport during startup as a connection failure code', async () => {
   const client = bridge()
   client.start.mockRejectedValue(new AssetQuickReadUnavailableError('未能连接'))

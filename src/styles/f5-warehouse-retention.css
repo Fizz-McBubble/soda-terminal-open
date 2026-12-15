@@ -71,7 +71,7 @@
 
 :is(.f5v-shell, .warehouse-retention) .warehouse-retention__agent {
   display: grid;
-  grid-template-rows: 50px auto auto;
+  grid-template-rows: 50px auto auto auto;
   place-items: center;
   gap: 3px;
   width: 100%;
@@ -119,6 +119,19 @@
   line-height: 1.35;
   text-align: center;
   white-space: normal;
+}
+
+:is(.f5v-shell, .warehouse-retention) .warehouse-retention__match {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 740;
+  line-height: 1.4;
+  color: var(--f5-accent);
+  white-space: normal;
+  text-align: center;
+}
+:is(.f5v-shell, .warehouse-retention) .warehouse-retention__match[data-kind='pending'] {
+  color: var(--soda-text-2);
 }
 
 .f5v-shell.warehouse-retention__floating-host {

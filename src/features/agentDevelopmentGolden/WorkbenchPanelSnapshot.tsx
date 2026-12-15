@@ -1,15 +1,37 @@
+import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
+import { useBuildGoal, readinessReason } from '../../components/useBuildGoal'
+import {
+  assessTrainingDiscs,
+  buildGoalGaps,
+  readinessValue,
+} from '../../application/buildReadiness'
 import { useMemo, useRef, type ReactNode } from 'react'
 import type { GoldenWorkbenchData } from './types'
 import {
   workbenchPanelPresentation,
   workbenchTargetPresentation,
 } from './workbenchPanelPresentation'
+import { getCharacterPanelDisplayContract } from '../../application/characterPanelMenuPresentation'
 import { DecisionConditions } from '../../components/DecisionConditions'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { computeTargetBulletMeter } from './targetProgressMeter'
 import './WorkbenchPanelSnapshot.css'
 import { useEntityLocalization, useI18n } from '../../i18n'
+
+// Old projections stored a Chinese reason. Localize it here even when switching
+// languages on a saved plan that has not been recalculated.
+function englishPanelStatus(summary: string) {
+  if (!/[\u3400-\u9fff]/.test(summary)) return summary
+  if (summary.startsWith('当前音擎未记录')) return 'Add the equipped W-Engine to calculate stats.'
+  if (summary.startsWith('当前音擎等级')) return 'Enter the equipped W-Engine level.'
+  if (summary.startsWith('当前音擎')) return 'Check W-Engine level, ascension and refinement.'
+  if (summary.startsWith('已保存方案')) return 'Check the W-Engine and discs in this saved plan.'
+  if (summary.includes('60级')) return 'Stats require a Lv. 60 Agent and W-Engine.'
+  if (summary.includes('核心技')) return 'Check the Core Skill, W-Engine and refinement.'
+  if (summary.includes('更新') || summary.includes('计算中')) return 'Updating stats…'
+  return 'Stats unavailable for this build.'
+}
 
 export function WorkbenchPanelSnapshot({
   subject,
@@ -20,7 +42,8 @@ export function WorkbenchPanelSnapshot({
   comparisonConditions?: ReactNode
   conditionalTarget?: { title: string; target: string; note?: string }
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const ready = useBuildGoal(subject.agentId)
   const { displayStatLabel } = useEntityLocalization()
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
@@ -32,6 +55,43 @@ export function WorkbenchPanelSnapshot({
     targetPresentation.main.map((item) => item.name.replace(/（.*?）|\(.*?\)/g, '').trim()),
   )
   const available = subject.currentPanel.availability === 'available'
+  const progress = buildGoalGaps(subject, targetPresentation.comparable, ready)
+  const disc = assessTrainingDiscs(subject)
+  const en = locale === 'en'
+  const summary = subject.currentPanel.summary
+  const needsDiscs =
+    summary.startsWith('关联完整6张驱动盘') || summary.startsWith('所选配装需要六张')
+  const summaryLabel = needsDiscs
+    ? disc.missing.length && disc.missing.length < 6
+      ? (en ? 'Missing Drive Disc slots ' : '待补驱动盘 ') + disc.missing.join(' / ')
+      : t('dev.panel.needSixDiscs')
+    : !en
+      ? summary
+      : englishPanelStatus(summary)
+  const first = progress.first
+  const scale = first?.goal.key ? getCharacterPanelDisplayContract(first.goal.key).scale : 1
+  const deficit = first ? Math.ceil((first.missing! - 1e-9) * scale) / scale : 0
+  const what = first ? displayStatLabel(first.goal.name, { statKey: first.goal.key }) : ''
+  const gapText = first
+    ? what + (en ? ' needs ' : '还差 ') + deficit + (first.goal.unit === 'percent' ? '%' : '')
+    : null
+  const statProgress = progress.total
+    ? [
+        (en ? 'Stats ' : '面板 ') + progress.done + '/' + progress.total,
+        gapText,
+        progress.unknown ? (en ? 'Check records' : '有待确认项') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null
+  const status = disc.missing.length
+    ? (en ? 'Missing slots ' : '待补盘位 ') + disc.missing.join(' / ')
+    : (statProgress ??
+      (disc.check.length
+        ? (en ? 'Check main stats in ' : '核对主词条 ') + disc.check.join(' / ')
+        : en
+          ? '6/6 discs · Check the set'
+          : '六盘已齐 · 核对套装条件'))
   const mainGridRef = useRef<HTMLDListElement>(null)
   const highlightedValues = useMemo(
     () =>
@@ -122,18 +182,21 @@ export function WorkbenchPanelSnapshot({
                 ? available
                   ? t('dev.panel.refreshFailedKeep')
                   : t('dev.panel.refreshFailedEmpty')
-                : subject.currentPanel.summary}
+                : summaryLabel}
             </span>
           ) : !available ? (
-            <span className="panel-snapshot__unavailable" title={subject.currentPanel.summary}>
-              {subject.currentPanel.summary ===
-              '关联完整6张驱动盘后可查看面板；上方等级、技能和音擎仍为当前记录。'
-                ? t('dev.panel.needSixDiscs')
-                : subject.currentPanel.summary}
+            <span className="panel-snapshot__unavailable" title={summaryLabel}>
+              {summaryLabel}
             </span>
           ) : usesInheritedConditions &&
             (subject.mode === 'saved' || subject.discSource === '当前方案') ? (
             <small className="panel-snapshot__context">{t('dev.panel.inheritedContext')}</small>
+          ) : !conditionalTarget ? (
+            <span aria-live="polite" className="build-panel-progress">
+              {status.split(' · ').map((item, i) => (
+                <span key={i}>{item}</span>
+              ))}
+            </span>
           ) : null}
         </div>
       </div>
@@ -141,11 +204,14 @@ export function WorkbenchPanelSnapshot({
         <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
           <header className="panel-graduation-targets__heading">
             <div className="panel-graduation-targets__title">
-              <h3 id="panel-target-title">培养目标</h3>
+              <h3 id="panel-target-title">{en ? 'Build goals' : '培养目标'}</h3>
               <small className="panel-graduation-targets__kind">{conditionalTarget.title}</small>
             </div>
             {(conditionalTarget.note || comparisonConditions) && (
-              <ExplanationPopover label="适用条件" title="培养目标适用条件">
+              <ExplanationPopover
+                label={en ? 'Conditions' : '适用条件'}
+                title={en ? 'Build requirements' : '培养目标适用条件'}
+              >
                 {conditionalTarget.note && <p>{conditionalTarget.note}</p>}
                 {comparisonConditions}
               </ExplanationPopover>
@@ -173,32 +239,70 @@ function WorkbenchGraduationTargets({
   contextKey: string
   comparisonConditions?: ReactNode
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const ready = useBuildGoal(subject.agentId)
+  const en = locale === 'en'
   const { displayStatLabel, wEngineName } = useEntityLocalization()
   const targetEngine = subject.comparisonTarget?.wEngine
   const { main, reference, referenceOnly, optionalOnly } = workbenchTargetPresentation(subject)
   const hasPanelTargets = main.length > 0
+  const point = main.find((item) => item.readiness)?.readiness
+  const { missing, check, setStatus } = assessTrainingDiscs(subject)
+  const common = main.some((item) => item.minimum !== undefined) && !point
+  const hint = point
+    ? readinessReason(point.basis, en, subject.agentId)
+    : common
+      ? en
+        ? 'Both goals use the same stat targets. Ready focuses on core and priority skills.'
+        : '两档共用面板目标。达标先练核心和优先技能。'
+      : en
+        ? 'Use the build conditions and priority skills for this route.'
+        : '先核对配装条件和优先技能。'
+  const slots = missing.length
+    ? (en ? 'Missing slots ' : '待补盘位 ') + missing.join(' / ')
+    : check.length
+      ? (en ? 'Check main stats in slots ' : '对照当前推荐核对主词条，盘位 ') + check.join(' / ')
+      : en
+        ? 'All six discs recorded. Main stats match slots 4–6.'
+        : '六个盘位齐全，4 至 6 号位主词条符合推荐。'
   const conditions = subject.graduation.panelConditions ?? []
   const configurationNotes = conditions.filter((condition) => condition.startsWith('参考配置：'))
   const actionConditions = conditions.filter((condition) => !condition.startsWith('参考配置：'))
   const displayValue = (fact: (typeof main)[number]) =>
-    fact.semantic?.requirement === 'optional' ? fact.value.replace(/（可选）$/, '') : fact.value
+    ready && fact.readiness
+      ? readinessValue(fact.readiness)
+      : fact.semantic?.requirement === 'optional'
+        ? fact.value.replace(/（可选）$/, '')
+        : fact.value
   return (
     <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
       <header className="panel-graduation-targets__heading">
         <div className="panel-graduation-targets__title">
-          <h3 id="panel-target-title">{t('dev.panel.targetsHeading')}</h3>
+          <h3 id="panel-target-title" className="sr-only">
+            {t('dev.panel.targetsHeading')}
+          </h3>
+          <BuildGoalSwitch agentId={subject.agentId} />
           <small className="panel-graduation-targets__kind">
-            {optionalOnly
-              ? t('dev.panel.kindOptional')
-              : referenceOnly
-                ? t('dev.panel.kindConditional')
-                : hasPanelTargets
-                  ? t('dev.panel.kindReference')
-                  : t('dev.panel.kindSubstats')}
+            {common
+              ? en
+                ? 'Same targets'
+                : '面板共用'
+              : point
+                ? en
+                  ? 'Stats'
+                  : '面板目标'
+                : optionalOnly
+                  ? t('dev.panel.kindOptional')
+                  : referenceOnly
+                    ? t('dev.panel.kindConditional')
+                    : hasPanelTargets
+                      ? t('dev.panel.kindReference')
+                      : t('dev.panel.kindSubstats')}
           </small>
         </div>
-        {conditions.length ||
+        {point ||
+        common ||
+        conditions.length ||
         reference.length ||
         subject.comparisonTarget ||
         comparisonConditions ? (
@@ -208,6 +312,15 @@ function WorkbenchGraduationTargets({
             label={t('dev.panel.conditionsLabel')}
             title={t('dev.panel.conditionsTitle')}
           >
+            <p>{hint}</p>
+            <p>{slots}</p>
+            {setStatus === 'match' ? (
+              <p>{en ? 'Matched a recommended set combination.' : '套装件数符合推荐搭配。'}</p>
+            ) : setStatus === 'review' ? (
+              <p>
+                {en ? 'Check the set combination for this build.' : '再核对这套配装的套装组合。'}
+              </p>
+            ) : null}
             {subject.comparisonTarget ? (
               <section
                 className="panel-graduation-targets__comparison-context"
@@ -273,7 +386,20 @@ function WorkbenchGraduationTargets({
           </ExplanationPopover>
         ) : null}
       </header>
-      <div className="panel-graduation-targets__items">
+      <div
+        className="panel-graduation-targets__items"
+        data-compact-trio={
+          (main.length === 3 &&
+            main.every(
+              (fact) =>
+                fact.key &&
+                ['atk', 'hp', 'def', 'critRate', 'critDamage', 'impact'].includes(fact.key) &&
+                fact.semantic?.observation === 'out_of_combat' &&
+                displayValue(fact).length <= 11,
+            )) ||
+          undefined
+        }
+      >
         {!hasPanelTargets ? (
           <span className="panel-graduation-targets__direction">
             {subject.graduation.panelDirection}
@@ -281,14 +407,22 @@ function WorkbenchGraduationTargets({
         ) : null}
         {main.map((fact) => {
           const textValue = displayValue(fact)
-          const meter = computeTargetBulletMeter({
-            targetName: fact.name,
-            targetKey: fact.key,
-            targetValue: textValue,
-            observation: fact.semantic?.observation,
-            panelAvailable: subject.currentPanel.availability === 'available',
-            panelFacts: subject.panelFacts,
-          })
+          const meter =
+            referenceOnly ||
+            fact.semantic?.boundary === 'cap' ||
+            fact.semantic?.requirement === 'optional' ||
+            fact.semantic?.observation === 'reference'
+              ? null
+              : computeTargetBulletMeter({
+                  targetName: fact.name,
+                  targetKey: fact.key,
+                  targetValue: textValue,
+                  observation: fact.semantic?.observation,
+                  panelAvailable:
+                    subject.currentPanel.availability === 'available' &&
+                    !subject.currentPanel.refreshState,
+                  panelFacts: subject.panelFacts,
+                })
           return (
             <span
               className={`panel-graduation-targets__item${meter ? ' has-meter' : ''}`}
@@ -297,7 +431,11 @@ function WorkbenchGraduationTargets({
             >
               <small>
                 {displayStatLabel(fact.name, { statKey: fact.key })}
-                {fact.semantic?.observation === 'in_combat' ? '（战斗内）' : ''}
+                {fact.semantic?.observation === 'in_combat'
+                  ? en
+                    ? ' (in combat)'
+                    : '（战斗内）'
+                  : ''}
               </small>
               <b>{textValue}</b>
               {meter ? (

@@ -181,9 +181,8 @@ export function registerScannerDataFileCompatibilityTests({
       expect(screen.queryByRole('button', { name: '导入' })).not.toBeInTheDocument()
       expect(await database.accountScanImportBatches.count()).toBe(0)
       expect(await accountSnapshot(false)).toEqual(before)
-      setRuntimeState('ready')
-      // The runtime stub has no subscription; refresh the route context without remounting.
-      await act(async () => window.dispatchEvent(new PopStateEvent('popstate')))
+      // Use the runtime subscription. A second browser navigation could mask a lost transfer.
+      await act(async () => setRuntimeState('ready'))
       await waitFor(() =>
         expect(document.querySelector('.scanner-golden')).toHaveAttribute(
           'data-scanner-visual-state',
@@ -193,6 +192,26 @@ export function registerScannerDataFileCompatibilityTests({
       expect(await screen.findByRole('button', { name: '导入' }, { timeout: 10000 })).toBeEnabled()
       await expectUnimportedCheckDraft()
       expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+      expect(await accountSnapshot(false)).toEqual(before)
+    }, 30000)
+
+    it('holds the transferred file while connecting and opens its preview on readiness', async () => {
+      await backupFixture()
+      const before = await accountSnapshot(false)
+      setRuntimeState('connecting')
+      window.history.replaceState({}, '', '/assets/account')
+      const { container } = render(<App />)
+      await screen.findByRole('button', { name: '选择或拖入 JSON' }, { timeout: 15000 })
+      const file = jsonFile(createReadyScannerStaging())
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [file] },
+      })
+      await screen.findByLabelText('选择本机文件（JSON）')
+      expect(file.text).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('button', { name: '导入' })).not.toBeInTheDocument()
+      await act(async () => setRuntimeState('ready'))
+      expect(await screen.findByRole('button', { name: '导入' }, { timeout: 10000 })).toBeEnabled()
+      await expectUnimportedCheckDraft()
       expect(await accountSnapshot(false)).toEqual(before)
     }, 30000)
 

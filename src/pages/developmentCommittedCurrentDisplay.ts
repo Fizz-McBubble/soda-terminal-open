@@ -1,3 +1,7 @@
+import { developmentSkillRecommendations } from '../application/developmentSkillRecommendations'
+import { workbenchSkillSlots } from '../features/agentDevelopmentGolden/workbenchSkillSlots'
+import { developmentTrainingTargets } from './developmentTrainingTargets'
+import { recordedWEngineLabel } from '../i18n/localizedRosterNames'
 import type { RosterAgent } from '../assault/types'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 import type { DevelopmentWorkbenchRoutePresentation } from '../application/publicDevelopmentWorkbenchRoute'
@@ -6,30 +10,43 @@ import { developmentPanelSummary } from './agentDevelopmentPublicDisplay'
 import type { WarehouseRefresh } from './agentDevelopmentWorkbenchViewState'
 import type { DevelopmentWorkbenchFactsRequest } from '../application/publicDevelopmentWorkbenchFacts'
 
-/** Display saved account facts; recommendations remain those of the captured run until refresh. */
+/** Refresh local skill advice with the saved record. Equipment candidates stay tied to the captured run. */
 export function developmentCommittedCurrentDisplay(
   before: GoldenWorkbenchData,
   agent: RosterAgent,
   panel?: DevelopmentWorkbenchRoutePresentation,
 ): GoldenWorkbenchData {
-  const fields = ['basic', 'dodge', 'assist', 'special', 'chain', 'core'] as const
+  const { id, name } = agent.wEngineDetails
+  const engineName = recordedWEngineLabel(id, name)
+  const skills = before.skills.map((skill) => {
+    const slot = workbenchSkillSlots.find((item) => item.short === skill.short)
+    return slot ? { ...skill, value: agent.skillLevels[slot.key] } : skill
+  })
+  const changed =
+    before.mindscape !== agent.mindscape ||
+    before.potential !== (agent.potentialImage ?? undefined) ||
+    skills.some((skill, index) => skill.value !== before.skills[index]?.value)
   return {
     ...before,
     level: agent.level,
     mindscape: agent.mindscape,
     potential: agent.potentialImage ?? undefined,
-    skills: before.skills.map((skill, index) => ({
-      ...skill,
-      value: agent.skillLevels[fields[index]],
-    })),
+    skills,
+    graduation: changed
+      ? {
+          ...before.graduation,
+          ...developmentTrainingTargets(
+            agent,
+            developmentSkillRecommendations(agent),
+            before.graduation.potentialSkillReference,
+          ),
+        }
+      : before.graduation,
     engine: {
       ...before.engine,
-      name: agent.wEngineDetails.name ?? '未记录音擎',
-      currentId: agent.wEngineDetails.id,
-      visual:
-        agent.wEngineDetails.id && agent.wEngineDetails.name
-          ? { entityId: agent.wEngineDetails.id, name: agent.wEngineDetails.name }
-          : undefined,
+      name: engineName ?? '未记录音擎',
+      currentId: id,
+      visual: id && engineName ? { entityId: id, name: engineName } : undefined,
       level: agent.wEngineDetails.level,
       refinement: agent.wEngineDetails.refinement,
     },

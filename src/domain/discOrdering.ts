@@ -1,3 +1,5 @@
+import identities from '../assetQuickRead/catalogIdentityProjection.json'
+
 export type DiscOrderKey = {
   id: string
   setId: string
@@ -14,6 +16,77 @@ export type DiscOrderContext = {
 }
 
 export type DiscSortMode = 'game' | 'catalog' | 'level' | 'development'
+
+// Default inventory order observed on the 3.4 PC client. The two sets
+// introduced between the original catalog and the descending block keep
+// their ascending order. UID breaks ties *within* a slot, never across sets.
+const setRank = new Map(
+  identities.discs.map(({ id, gameId }) => {
+    const n = Number(gameId)
+    return [id, n >= 32900 ? -n : n >= 32700 ? n - 32700 : n]
+  }),
+)
+
+type QuickKey = Pick<
+  DiscOrderKey,
+  'setId' | 'slot' | 'level' | 'importBatchId' | 'importSource'
+> & {
+  rarity?: 'S' | 'A' | 'B'
+  equipped: boolean
+}
+
+export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) => QuickKey) {
+  if (!items.length) return
+  const first = describe(items[0]!)
+  const batch = first.importBatchId
+  const time = first.importSource?.capturedAt
+  if (
+    !batch ||
+    !/^asset-quick-read-[a-f0-9]{64}$/.test(batch) ||
+    !time ||
+    !Number.isFinite(Date.parse(time))
+  )
+    return
+  const seen = new Set<number>()
+  const rows = []
+  for (const item of items) {
+    const d = describe(item)
+    const source = d.importSource
+    const rank = setRank.get(d.setId)
+    const uid = Number(/^asset-quick-read:([1-9]\d{0,9})$/.exec(source?.sourceId ?? '')?.[1])
+    if (
+      d.importBatchId !== batch ||
+      source?.adapter !== 'asset-quick-read' ||
+      source.capturedAt !== time ||
+      !d.rarity ||
+      rank === undefined ||
+      !Number.isSafeInteger(uid) ||
+      uid > 0xffffffff ||
+      seen.has(uid)
+    )
+      return
+    seen.add(uid)
+    rows.push({
+      item,
+      grade: { S: 0, A: 1, B: 2 }[d.rarity],
+      rank,
+      uid,
+      level: d.level,
+      slot: d.slot,
+      equipped: Number(d.equipped),
+    })
+  }
+  rows.sort(
+    (a, b) =>
+      a.grade - b.grade ||
+      b.level - a.level ||
+      a.rank - b.rank ||
+      a.slot - b.slot ||
+      b.equipped - a.equipped ||
+      b.uid - a.uid,
+  )
+  return rows.map((row) => row.item)
+}
 
 function scanPosition(disc: DiscOrderKey) {
   if (disc.importSource?.adapter !== 'soda-terminal-scan-staging' || !disc.importBatchId)

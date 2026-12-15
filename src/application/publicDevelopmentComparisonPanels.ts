@@ -35,6 +35,7 @@ export type DevelopmentComparisonPanels = {
   agentId: string
   entries: DevelopmentComparisonPanel[]
   targetDisplayByLabel: Record<string, string>
+  readinessTargets?: import('./buildReadiness').ReadinessTargets
   /** Optional for v1 snapshots; absence never implies unconditional source applicability. */
   targetConditionsByLabel?: Record<string, readonly string[]>
   saveKnowledge: {
@@ -90,6 +91,21 @@ export function hasDevelopmentComparisonPanels(
     typeof value.targetDisplayByLabel === 'object' &&
     !Array.isArray(value.targetDisplayByLabel) &&
     Object.values(value.targetDisplayByLabel).every((target) => typeof target === 'string') &&
+    (value.readinessTargets === undefined ||
+      (value.readinessTargets !== null &&
+        typeof value.readinessTargets === 'object' &&
+        !Array.isArray(value.readinessTargets) &&
+        Object.entries(value.readinessTargets).every(
+          ([key, point]) =>
+            point != null &&
+            point.key === key &&
+            developmentPanelKeys.some((stat) => stat === key) &&
+            Number.isFinite(point.value) &&
+            Number.isFinite(point.endgame) &&
+            point.value > 0 &&
+            point.value < point.endgame &&
+            ['guide', 'afterburn', 'community'].includes(point.basis),
+        ))) &&
     (value.targetConditionsByLabel === undefined ||
       (value.targetConditionsByLabel !== null &&
         typeof value.targetConditionsByLabel === 'object' &&

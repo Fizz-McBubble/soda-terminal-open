@@ -228,10 +228,56 @@ const preflightGuidance: Record<string, Guidance> = {
       '检查游戏是否为简体中文或英文，并在驱动仓库完整列表加载完成后重试；仍失败时请反馈此问题。',
   },
 }
+// Use the scanner's actual stop reason. The number of processed discs alone
+// cannot distinguish a failed scroll from a capture or recognition problem.
+function rowScrollProblem(reason: ScanDiagnosticReport['evidence'][string], en: boolean) {
+  switch (reason) {
+    case 'scrollbar_position_between_rows':
+      return en
+        ? 'The scrollbar stopped between rows. The next row could not be confirmed.'
+        : '滚动条停在两行之间，未能确认下一行。'
+    case 'scrollbar_grid_movement_conflict':
+    case 'scrollbar_row_structure_conflict':
+      return en
+        ? 'The scrollbar and the visible discs indicated different rows.'
+        : '滚动条位置与盘面显示的行数不一致。'
+    case 'scroll_no_movement_after_max_ticks':
+      return en
+        ? 'The disc list stayed on the same row after scrolling.'
+        : '滚动后驱动盘列表仍停在原行。'
+    case 'scrollbar_moved_opposite_direction':
+      return en ? 'The scrollbar moved in the opposite direction.' : '滚动条的移动方向与预期相反。'
+    case 'cursor_release_unconfirmed':
+      return en
+        ? 'The row position could not be verified after the pointer moved away.'
+        : '移开指针后，未能确认列表停在哪一行。'
+    case 'scrollbar_advanced_more_than_two_rows':
+    case 'scrollbar_overshot_above_single_row_limit':
+      return en ? 'The list scrolled past the expected row.' : '列表滚过了预期行，扫描已停止。'
+    default:
+      return en
+        ? 'Screen Scan could not verify the row after scrolling.'
+        : '翻行后未能确认列表位置，扫描已停止。'
+  }
+}
+
 export function scannerDiagnosticGuidance(
   report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
   locale: AppLocale = 'zh-CN',
 ): Guidance {
+  if (
+    report.evidence.diagnosticSource === 'terminal_details' &&
+    report.evidence.phase === 'row_scroll' &&
+    ['scan_navigation_failed', 'scanner_failure', 'unknown'].includes(report.code)
+  ) {
+    return {
+      problem: rowScrollProblem(report.evidence.reason, locale === 'en'),
+      nextAction:
+        locale === 'en'
+          ? 'Return to the top of Drive Disc Storage and wait for the list to settle before retrying. If this recurs, send this report.'
+          : '回到驱动仓库顶部，等列表停稳后重试。若在同一位置再次停止，请直接反馈本次诊断。',
+    }
+  }
   if (locale === 'en') return englishScannerDiagnosticGuidance(report)
   if (report.code === 'visual_preflight_failed') {
     const state = report.evidence.preflightState

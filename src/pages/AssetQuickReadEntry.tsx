@@ -1,3 +1,4 @@
+import { installerConnectionHint } from '../scanner/installerTransferStatus'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Folder, Plug, ShieldCheck } from 'lucide-react'
 import './AssetQuickReadEntry.css'
@@ -337,9 +338,7 @@ export function AssetQuickReadEntry({
               !actionError && (
                 <span className="asset-quick-read__status-hint">
                   {downloadAvailable
-                    ? isEn
-                      ? 'Install first, then connect. (Global players can also drop ZOD JSON above.)'
-                      : '首次使用先安装，再连接。'
+                    ? installerConnectionHint(locale)
                     : isEn
                       ? 'If the tool is installed, connect it here. The installer is currently unavailable.'
                       : '已安装可连接；安装包暂不可下载。'}

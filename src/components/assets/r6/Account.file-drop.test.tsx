@@ -16,7 +16,7 @@ it('drops a backup into the existing read-only review without restoring account 
   render(<AccountWorkspace props={{ ...props, onInspectBackup }} />)
   expect(screen.getByText(/当前账户的养成资料、驱动盘、鉴定和已保存方案/)).toBeInTheDocument()
   await act(async () =>
-    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
       dataTransfer: { files: [file], types: ['Files'] },
     }),
   )
@@ -28,7 +28,7 @@ it('drops a backup into the existing read-only review without restoring account 
 it('rejects multiple dropped backups without inspecting or restoring either file', () => {
   const props = assetGoldenProps([])
   render(<AccountWorkspace props={props} />)
-  fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+  fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
     dataTransfer: {
       files: [new File(['{}'], 'a.json'), new File(['{}'], 'b.json')],
       types: ['Files'],
@@ -39,24 +39,25 @@ it('rejects multiple dropped backups without inspecting or restoring either file
   expect(screen.getByRole('alert')).toHaveTextContent('请一次拖入一个 JSON 文件')
 })
 
-it('keeps a quick-read snapshot out of backup inspection and points to the correct entry', async () => {
+it.each([
+  { schema: 'soda-asset-snapshot-probe/v1', observations: [] },
+  { format: 'ZOD', version: 1, discs: [] },
+])('forwards a recognized import to preview without treating it as a backup: %o', async (input) => {
   const props = assetGoldenProps([])
   const onOpenScanFile = vi.fn()
   const onInspectBackup = vi.mocked(props.onInspectBackup)
-  const file = new File(
-    [JSON.stringify({ schema: 'soda-asset-snapshot-probe/v1', observations: [] })],
-    'asset-snapshot.json',
-    { type: 'application/json' },
-  )
+  const file = new File([JSON.stringify(input)], 'asset-snapshot.json', {
+    type: 'application/json',
+  })
   render(<AccountWorkspace props={{ ...props, onOpenScanFile }} />)
   await act(async () =>
-    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
       dataTransfer: { files: [file], types: ['Files'] },
     }),
   )
-  expect(onOpenScanFile).not.toHaveBeenCalled()
+  expect(onOpenScanFile).toHaveBeenCalledWith(file)
   expect(onInspectBackup).not.toHaveBeenCalled()
-  expect(screen.getByRole('alert')).toHaveTextContent('这是资产快读结果')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 it('uses the same dialog for a separately named independent restore', async () => {
@@ -74,7 +75,7 @@ it('uses the same dialog for a separately named independent restore', async () =
   const onInspectBackup = vi.fn().mockResolvedValue(preview)
   render(<AccountWorkspace props={{ ...props, onInspectBackup }} />)
   await act(async () =>
-    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
       dataTransfer: { files: [new File(['{}'], preview.fileName)], types: ['Files'] },
     }),
   )
@@ -107,7 +108,7 @@ it('invalidates a pending restore commit after its workspace unmounts', async ()
   })
   const view = render(<AccountWorkspace props={{ ...props, onRestore, onInspectBackup }} />)
   await act(async () =>
-    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+    fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
       dataTransfer: { files: [new File(['{}'], 'guard.json')], types: ['Files'] },
     }),
   )
@@ -141,7 +142,7 @@ it.each(['new_account', 'same_id'] as const)(
       />,
     )
     await act(async () =>
-      fireEvent.drop(screen.getByRole('region', { name: '选择或拖入本机备份' }), {
+      fireEvent.drop(screen.getByRole('region', { name: '选择或拖入 JSON 文件' }), {
         dataTransfer: { files: [file], types: ['Files'] },
       }),
     )

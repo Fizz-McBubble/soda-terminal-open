@@ -60,7 +60,12 @@ const reviewedBuilds = {
     mainStats: { 4: ['hp_percent'], 5: ['hp_percent'], 6: ['hp_percent'] },
     subStatWeights: { hp_percent: 1, hp_flat: 1, crit_rate: 1 },
     engine: 'wengine-14166',
-    groups: [['core'], ['special', 'chain'], ['assist'], ['basic', 'dodge']],
+    // Guardian Aria scales with Special. Chain and Assist add Daze, not the team DEF buff.
+    groups: [
+      ['core', 'special'],
+      ['chain', 'assist'],
+      ['basic', 'dodge'],
+    ],
     gaps: ['实战回能需求随队伍的毁伤触发频率变化。'],
   },
 } satisfies Record<

@@ -1,6 +1,12 @@
 import type { AppLocale } from '../i18n'
 import type { InstallerTransferProgress } from './installerDownload'
 
+export function installerConnectionHint(locale: AppLocale) {
+  return locale === 'en'
+    ? 'Already installed? Connect now. To update, open the downloaded installer and select Upgrade.'
+    : '已安装可直接连接。更新时打开下载的安装包，点「升级安装」。'
+}
+
 export function installerOutcomeMessage(
   state: string,
   timedOut = false,

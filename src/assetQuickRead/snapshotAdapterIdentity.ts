@@ -20,6 +20,8 @@ export type AssetQuickReadAgentCandidate = {
   equippedSourceIds: string[]
 }
 export type AssetQuickReadCandidate = {
+  /** Snapshot observations only. Never become Disc.locked or scoring input. */
+  gameMarks?: Record<string, import('../domain/discGameMark').DiscGameMark>
   capturedAt: string
   snapshotSha256: string
   protocolVersion: '3.2' | '3.3' | '3.4'

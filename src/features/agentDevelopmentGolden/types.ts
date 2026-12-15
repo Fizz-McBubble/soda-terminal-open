@@ -186,6 +186,8 @@ export type GoldenWorkbenchData = {
       /** Placement never removes a source reference or changes a solver weight. */
       placement?: 'primary' | 'reference'
       mechanic?: boolean
+      minimum?: number
+      readiness?: import('../../application/buildReadiness').ReadinessTarget
     }>
     panelDirection?: string
     panelConditions?: readonly string[]
@@ -264,7 +266,12 @@ export type GoldenWorkbenchData = {
             }
         )
       >
-      mainStats: Array<{ slot: string; value: string }>
+      mainStats: Array<{
+        slot: string
+        value: string
+        slotNumber?: number
+        statKeys?: readonly string[]
+      }>
       mainStatAlternatives?: Array<{
         sourceId: string
         slot: '4' | '5' | '6'
@@ -332,6 +339,7 @@ export type GoldenWorkbenchData = {
 }
 
 export type GoldenTop10Data = {
+  agentId?: string
   /** Full source applicability for the short values in allStats, keyed by player-facing label. */
   targetConditionsByLabel?: Readonly<Record<string, readonly string[]>>
   panelScopeKey?: string
@@ -366,6 +374,7 @@ export type GoldenTop10Data = {
     unit: '%' | ''
     highlight: boolean
     target?: string
+    readiness?: import('../../application/buildReadiness').ReadinessTarget
     detail?: boolean
     group?: 'primary' | 'supplementary' | 'resource'
   }>

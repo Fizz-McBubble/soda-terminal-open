@@ -46,6 +46,20 @@ export function getPlayerEntityName(id: string): string | undefined {
   return zh
 }
 
+/** Some imported builds only stored the stable ID as a label. Keep actual edits intact. */
+export function recordedWEngineLabel(
+  id: string | null | undefined,
+  recorded: string | null | undefined,
+) {
+  const name = recorded?.trim()
+  if (name && name !== id) return name
+  if (!id) return undefined
+  return (
+    (id.startsWith('wengine-') ? getPlayerEntityName(id) : undefined) ??
+    (getAppLocale() === 'en' ? 'Unknown W-Engine' : '音擎名称待确认')
+  )
+}
+
 export function formatDevelopmentEntityText(text: string): string {
   if (getAppLocale() !== 'en') return formatDevelopmentEntityTextBase(text)
   const idPattern = '(?:wengine|agent|bangboo|set)-[a-zA-Z0-9-]+'

@@ -1,3 +1,4 @@
+import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { AgentCinemaReference } from './AgentCinemaReference'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -425,7 +426,10 @@ export function AgentDevelopmentOverview({
             </div>
             <div className="next-copy">
               <section className="next-progress" aria-label={t('dev.overview.progressHeading')}>
-                <strong>{t('dev.overview.progressHeading')}</strong>
+                <div className="goal-progress-heading">
+                  <strong>{t('dev.overview.progressHeading')}</strong>
+                  <BuildGoalSwitch agentId={selectedAgent.agentId} />
+                </div>
                 <dl>
                   <div>
                     <dt>{t('dev.overview.agentLevel')}</dt>

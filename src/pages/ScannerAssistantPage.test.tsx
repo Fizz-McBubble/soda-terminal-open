@@ -428,7 +428,9 @@ describe('ScannerAssistantPage', () => {
     expect(screen.getByRole('heading', { name: '画面扫描未连接' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: '实际准备检查结果' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '连接画面扫描' })).toHaveLength(1)
-    expect(screen.getByText('画面扫描连接后即可检查并开始。')).toBeInTheDocument()
+    expect(
+      screen.getAllByText('已安装可直接连接。更新时打开下载的安装包，点「升级安装」。'),
+    ).toHaveLength(2)
     expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
   })
 

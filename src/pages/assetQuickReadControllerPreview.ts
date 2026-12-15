@@ -41,6 +41,18 @@ export function previewOf(
 ): AssetQuickReadPreview {
   const isEn = locale === 'en'
   const { candidate, plan } = review
+  const marks = Object.values(candidate.gameMarks ?? {})
+  const locked = marks.filter((m) => m === 'locked').length
+  const discarded = marks.filter((m) => m === 'discarded').length
+  const clear = marks.filter((m) => m === 'clear').length
+  const unknown = Math.max(candidate.counts.discs, marks.length) - locked - discarded - clear
+  const markSummary = marks.length
+    ? [
+        isEn
+          ? `Game marks · ${locked} locked · ${discarded} discarded · ${clear} unmarked${unknown ? ' · ' + unknown + ' unverified' : ''}`
+          : `游戏标记 · 锁定 ${locked} · 弃置 ${discarded} · 未标记 ${clear}${unknown ? ' · 待核对 ' + unknown : ''}`,
+      ]
+    : []
   const originalFileNeeded = isUnverifiedPendingAssetSnapshot(review.raw)
   const issues = candidate.issues.map((issue) =>
     issue.code === 'native_decode_issues' && originalFileNeeded
@@ -94,6 +106,7 @@ export function previewOf(
       isEn
         ? `S-Rank: ${candidate.counts.sDiscs}. A/B-Rank: ${candidate.counts.discs - candidate.counts.sDiscs}. Builds and analysis use S-Rank discs.`
         : `其中 S 级 ${candidate.counts.sDiscs} 张，A/B 级 ${candidate.counts.discs - candidate.counts.sDiscs} 张；配装与分析只使用 S 级。`,
+      ...markSummary,
       ...retainedSummary,
       ...(plan
         ? [
@@ -126,6 +139,7 @@ export function previewOf(
       isEn
         ? `S-Rank: ${candidate.counts.sDiscs}. A/B-Rank: ${candidate.counts.discs - candidate.counts.sDiscs}. A/B-Rank discs are kept in inventory and excluded from builds and analysis.`
         : `其中 S 级 ${candidate.counts.sDiscs} 张，A/B 级 ${candidate.counts.discs - candidate.counts.sDiscs} 张；A/B 级记录保留，不参与配装与分析。`,
+      ...markSummary,
       ...retainedSummary,
       ...(plan
         ? [

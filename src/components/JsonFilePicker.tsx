@@ -31,6 +31,11 @@ export function JsonFilePicker({
       >
         <FileUp size={18} aria-hidden="true" />
         {checking ? t('ui.jsonPicker.checking') : t('ui.jsonPicker.choose')}
+        {!checking && (
+          <span className="soda-json-file-picker__format" aria-hidden="true">
+            {t('ui.jsonPicker.zod')}
+          </span>
+        )}
       </button>
       <input
         ref={inputRef}

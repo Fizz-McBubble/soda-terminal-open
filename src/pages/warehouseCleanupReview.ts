@@ -3,7 +3,7 @@ import type { DriveDisc } from '../domain/schemas'
 import type { WarehouseActionItem } from '../application/warehouseActionContract'
 import { hasMismatchedRecommendationWitness } from './warehouseActionGuidanceModel'
 
-export const cleanupOrder = ['first', 'growth', 'flex', 'last', 'similar'] as const
+export const cleanupOrder = ['first', 'growth', 'flex', 'invested', 'last', 'similar'] as const
 export type CleanupGroup = (typeof cleanupOrder)[number]
 export type WarehouseReviewItem = WarehouseActionItem & {
   cleanupGroup?: CleanupGroup
@@ -14,6 +14,7 @@ export type WarehouseReviewItem = WarehouseActionItem & {
 }
 export const cleanupGroupLabel = {
   first: 'warehouse.review.first',
+  invested: 'warehouse.review.invested',
   flex: 'warehouse.review.flex',
   last: 'warehouse.review.last',
   similar: 'warehouse.review.similar',
@@ -36,17 +37,12 @@ function versatilePair(disc: DriveDisc | undefined, unassigned: boolean) {
   const anomaly = pair('anomaly', 'atk_percent', 'anomaly_proficiency')
   return anomaly && (!crit || anomaly.hits > crit.hits) ? anomaly : crit
 }
-const sameKind = ({ disc }: WarehouseActionItem) => [disc.setId, disc.slot, disc.mainStat].join('|')
+export const filterFamily = (disc: WarehouseActionItem['disc']) =>
+  [disc.setId, disc.slot, disc.mainStat].join('|')
 
-// Only withdraw a recommendation contradicted by the current account. A positive verdict
-// still comes from the retention kernel, never from a filter or another candidate.
-export function currentDiscAction(
-  item: WarehouseActionItem,
-  unchanged: boolean,
-): WarehouseActionItem {
-  if (item.action !== 'cleanup') return item
+export function hasWarehouseProtection(item: WarehouseActionItem) {
   const safety = item.cleanupAssessment
-  const used =
+  return Boolean(
     item.usageAgentIds.length ||
     item.affectedPlans.length ||
     item.affectedTeams.length ||
@@ -63,8 +59,35 @@ export function currentDiscAction(
     safety?.referenced ||
     safety?.portfolioReferenced ||
     safety?.savedPlanReferenced ||
-    safety?.activePlanReferenced
-  if (used)
+    safety?.activePlanReferenced,
+  )
+}
+
+// Extra scrutiny for finished pieces, not a second quality threshold.
+function investedOffense(disc: DriveDisc | undefined) {
+  if (disc?.level !== 15) return false
+  const crit = (stat: string) => stat === 'crit_rate' || stat === 'crit_dmg'
+  const concentrated = disc.subStats.some(
+    ({ stat, upgrades }) =>
+      upgrades >= 2 && (crit(stat) || stat === 'atk_percent' || stat === 'anomaly_proficiency'),
+  )
+  const damageMain =
+    disc.slot === 5 &&
+    disc.mainStat.endsWith('_dmg') &&
+    disc.subStats.some((line) => line.stat === 'atk_percent') &&
+    disc.subStats.some((line) => crit(line.stat) && line.upgrades > 0)
+  return concentrated || damageMain
+}
+
+// Only withdraw a recommendation contradicted by the current account. A positive verdict
+// still comes from the retention kernel, never from a filter or another candidate.
+export function currentDiscAction(
+  item: WarehouseActionItem,
+  unchanged: boolean,
+): WarehouseActionItem {
+  if (item.action !== 'cleanup') return item
+  const safety = item.cleanupAssessment
+  if (hasWarehouseProtection(item))
     return {
       ...item,
       action: 'keep',
@@ -114,7 +137,7 @@ export function groupCleanupReviews(
   const families = new Map<string, { total: number; remaining: number }>()
   const retainedFacts = new Set<string>()
   for (const item of actions) {
-    const key = sameKind(item)
+    const key = filterFamily(item.disc)
     const family = families.get(key) ?? { total: 0, remaining: 0 }
     family.total++
     if (item.action !== 'cleanup') {
@@ -128,7 +151,7 @@ export function groupCleanupReviews(
     if (item.action !== 'cleanup') return item
     const reason = item.absoluteRetention?.reasonKind
     const live = liveById?.get(item.disc.id)
-    const family = families.get(sameKind(item))!
+    const family = families.get(filterFamily(item.disc))!
     const similar = live && family.remaining > 0 && retainedFacts.has(driveDiscFactIdentity(live))
     const last = item.disc.slot >= 4 && !family.remaining
     const pair = versatilePair(live, reason === 'no_supported_use')
@@ -141,9 +164,11 @@ export function groupCleanupReviews(
           ? 'last'
           : pair
             ? 'flex'
-            : growth
-              ? 'growth'
-              : 'first',
+            : investedOffense(live)
+              ? 'invested'
+              : growth
+                ? 'growth'
+                : 'first',
       cleanupFamily: family,
       cleanupPair: pair?.kind,
       cleanupPairHits: pair?.hits,

@@ -1,4 +1,4 @@
-export type LocalDataFileKind = 'asset-snapshot' | 'account-backup' | 'scan-result'
+export type LocalDataFileKind = 'asset-snapshot' | 'account-backup' | 'scan-result' | 'zod'
 
 export const localDataFileMaxBytes = 32 * 1024 * 1024
 export const assetSnapshotMaxBytes = 16 * 1024 * 1024
@@ -15,15 +15,18 @@ export function localDataFileSizeIssue(
 /** Routing only. Each destination still runs its full preflight before any write. */
 export function detectLocalDataFileKind(text: string): LocalDataFileKind | null {
   try {
-    const input: unknown = JSON.parse(text)
-    if (!input || typeof input !== 'object') return null
-    if ('schema' in input && input.schema === 'soda-asset-snapshot-probe/v1')
-      return 'asset-snapshot'
-    if (!('format' in input)) return null
-    if (input.format === 'soda-terminal-account-backup') return 'account-backup'
-    if (input.format === 'soda-terminal-scan-staging') return 'scan-result'
+    return classifyLocalDataFile(JSON.parse(text))
   } catch {
-    // Let the destination's existing validator explain malformed or unsupported files.
+    return null
   }
+}
+
+export function classifyLocalDataFile(input: unknown): LocalDataFileKind | null {
+  if (!input || typeof input !== 'object') return null
+  if ('schema' in input && input.schema === 'soda-asset-snapshot-probe/v1') return 'asset-snapshot'
+  if (!('format' in input)) return null
+  if (input.format === 'soda-terminal-account-backup') return 'account-backup'
+  if (input.format === 'soda-terminal-scan-staging') return 'scan-result'
+  if (input.format === 'ZOD') return 'zod'
   return null
 }

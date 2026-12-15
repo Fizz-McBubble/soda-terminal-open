@@ -214,6 +214,13 @@ export function ScannerDiagnosticFeedback({
     metadata.push(isEn ? `Discs processed: ${count}` : `已处理 ${count} 张`)
   } else if (safe.counts.total !== null)
     metadata.push(isEn ? `Total discs: ${safe.counts.total}` : `共 ${safe.counts.total} 张`)
+  const visited = safe.counts.visited
+  if (
+    safe.evidence.phase === 'row_scroll' &&
+    typeof visited === 'number' &&
+    visited !== safe.counts.processed
+  )
+    metadata.push(isEn ? `Discs visited: ${visited}` : `已查看 ${visited} 张`)
   if (safe.durationMs !== null) {
     const seconds = (safe.durationMs / 1000).toFixed(1)
     metadata.push(isEn ? `Elapsed: ${seconds} s` : `耗时 ${seconds} 秒`)

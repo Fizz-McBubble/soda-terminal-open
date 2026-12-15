@@ -3,7 +3,7 @@ import { BackupInspectionError } from '../../../accounts/backupValidationMessage
 import { useI18n } from '../../../i18n'
 import './asset-dialog.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { detectLocalDataFileKind } from '../../../application/localDataFile'
+import { detectLocalDataFileKind, localDataFileSizeIssue } from '../../../application/localDataFile'
 import type { AssetGoldenProps, BackupPreview } from './types'
 import { SelectMenu } from './SelectMenu'
 import { JsonFileDropTarget } from '../../JsonFileDropTarget'
@@ -91,15 +91,15 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     setPreview(null)
     setOperationError(null)
     try {
+      if (localDataFileSizeIssue(null, file.size)) {
+        setOperationError(t('account.error.fileTooLarge'))
+        return
+      }
       if (props.onOpenScanFile) {
         const kind = detectLocalDataFileKind(await file.text())
         if (generation !== inspectionGeneration.current) return
-        if (kind === 'scan-result') {
+        if (kind === 'scan-result' || kind === 'zod' || kind === 'asset-snapshot') {
           props.onOpenScanFile(file)
-          return
-        }
-        if (kind === 'asset-snapshot') {
-          setOperationError(t('account.error.assetSnapshot'))
           return
         }
       }
