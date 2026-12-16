@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
-import { waapiMotion } from './waapiRuntime'
 
 type LocationPillMotionOptions = {
   pillRef: RefObject<HTMLElement | null>
@@ -12,16 +11,30 @@ type LocationPillMotionOptions = {
   locale: string
 }
 
-const PILL_PROPERTIES = ['width'] as const
-const COMPOSITOR_PROPERTIES = ['opacity', 'transform'] as const
-const SPRING_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+const SPRING_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'
 const EXIT_EASE = 'cubic-bezier(0.4, 0, 1, 1)'
 
+function readExactWidth(element: HTMLElement): number {
+  const computed = Number.parseFloat(window.getComputedStyle(element).width)
+  if (Number.isFinite(computed) && computed > 0) return computed
+  return element.offsetWidth
+}
+
+function cancelAnimation(animation: Animation | null | undefined) {
+  if (!animation) return
+  try {
+    animation.cancel()
+  } catch {
+    // Already finished or detached.
+  }
+}
+
 /**
- * Animates topbar location-pill transitions without remounting any persistent shell DOM nodes:
- * - Liquid width morph inside the anchored `.f5v-location-slot` (0px radio drift on desktop)
- * - Direction-aware vertical tumbler handoff for title text + micro-pop for the section icon
- * - Fully interruptible via WAAPI cancellation and synchronous under `prefers-reduced-motion`
+ * Silky 60fps topbar location-pill motion without remounting persistent shell DOM nodes:
+ * - Captures exact sub-pixel live width before cancelling so mid-flight redirects never jump
+ * - Keeps `.f5v-location__ghost` at CSS `opacity: 0` base so WAAPI exit never 1-frame flashes
+ * - Staggers incoming title with `fill: 'backwards'` so old and new labels never overlap/flicker
+ * - Fully interruptible and synchronous under `prefers-reduced-motion`
  */
 export function useLocationPillMotion({
   pillRef,
@@ -36,6 +49,12 @@ export function useLocationPillMotion({
   const prevTitleRef = useRef(title)
   const prevIndexRef = useRef(sectionIndex)
   const prevLocaleRef = useRef(locale)
+  const activeAnimationsRef = useRef<{
+    pill?: Animation | null
+    ghost?: Animation | null
+    label?: Animation | null
+    icon?: Animation | null
+  }>({})
 
   useLayoutEffect(() => {
     const pill = pillRef.current
@@ -47,7 +66,6 @@ export function useLocationPillMotion({
     const prevTitle = prevTitleRef.current
     const prevIndex = prevIndexRef.current
     const prevLocale = prevLocaleRef.current
-    const prevWidth = prevWidthRef.current
 
     const titleChanged = prevTitle !== title
     const localeChanged = prevLocale !== locale
@@ -58,101 +76,135 @@ export function useLocationPillMotion({
     prevIndexRef.current = sectionIndex
     prevLocaleRef.current = locale
 
-    waapiMotion.cancel([pill], PILL_PROPERTIES)
-    waapiMotion.cancel(
-      [label, ...(ghost ? [ghost] : []), ...(iconGlyph ? [iconGlyph] : [])],
-      COMPOSITOR_PROPERTIES,
-    )
+    // Capture exact visual width BEFORE canceling any in-flight pill morph so rapid clicks
+    // smoothly redirect from the current visual width instead of snapping.
+    const active = activeAnimationsRef.current
+    const computedLive =
+      active.pill?.playState === 'running'
+        ? Number.parseFloat(window.getComputedStyle(pill).width)
+        : Number.NaN
+    const liveVisualWidth =
+      Number.isFinite(computedLive) && computedLive > 0 ? computedLive : prevWidthRef.current
+
+    cancelAnimation(active.pill)
+    cancelAnimation(active.ghost)
+    cancelAnimation(active.label)
+    cancelAnimation(active.icon)
+    activeAnimationsRef.current = {}
+
     if (ghost) {
       ghost.textContent = ''
-      ghost.style.opacity = '0'
     }
 
-    // Read the newly committed natural width after canceling any prior width animation.
-    const nextWidth = pill.offsetWidth
+    // Measure the newly committed natural sub-pixel width after canceling prior width WAAPI.
+    const nextWidth = readExactWidth(pill)
     if (nextWidth > 0) prevWidthRef.current = nextWidth
 
-    let ghostTimer: number | undefined
-    if (titleChanged && !prefersReducedMotion()) {
+    if (titleChanged && !prefersReducedMotion() && typeof pill.animate === 'function') {
+      const fromWidth = liveVisualWidth ?? prevWidthRef.current
       if (
         !localeChanged &&
-        prevWidth !== null &&
-        prevWidth > 0 &&
+        fromWidth !== null &&
+        fromWidth > 0 &&
         nextWidth > 0 &&
-        Math.abs(nextWidth - prevWidth) > 1
+        Math.abs(nextWidth - fromWidth) > 0.5
       ) {
-        waapiMotion.fromTo(
-          [pill],
-          { width: `${prevWidth}px` },
-          { width: `${nextWidth}px` },
-          {
-            durationMs: 280,
-            easing: SPRING_EASE,
-            ownedProperties: PILL_PROPERTIES,
-          },
-        )
-      }
-
-      if (ghost && prevTitle) {
-        ghost.textContent = prevTitle
-        ghost.style.opacity = '1'
-        waapiMotion.fromTo(
-          [ghost],
-          { opacity: 0.92, transform: 'translate3d(0, 0, 0)' },
-          { opacity: 0, transform: `translate3d(0, ${direction * -8}px, 0)` },
-          {
-            durationMs: 165,
-            easing: EXIT_EASE,
-            ownedProperties: COMPOSITOR_PROPERTIES,
-          },
-        )
-        ghostTimer = window.setTimeout(() => {
-          ghost.textContent = ''
-          ghost.style.opacity = '0'
-        }, 175)
-      }
-
-      waapiMotion.fromTo(
-        [label],
-        { opacity: 0, transform: `translate3d(0, ${direction * 8}px, 0)` },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-        {
-          durationMs: 240,
+        const pillAnim = pill.animate([{ width: `${fromWidth}px` }, { width: `${nextWidth}px` }], {
+          duration: 320,
           easing: SPRING_EASE,
-          ownedProperties: COMPOSITOR_PROPERTIES,
-        },
-      )
+          fill: 'none',
+        })
+        activeAnimationsRef.current.pill = pillAnim
+        pillAnim.onfinish = () => {
+          if (activeAnimationsRef.current.pill === pillAnim) {
+            activeAnimationsRef.current.pill = null
+          }
+        }
+      }
 
-      if (iconGlyph) {
-        waapiMotion.fromTo(
-          [iconGlyph],
-          { opacity: 0.35, transform: `translate3d(0, ${direction * 4}px, 0) scale(0.84)` },
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      if (ghost && prevTitle && typeof ghost.animate === 'function') {
+        ghost.textContent = prevTitle
+        // CSS keeps `.f5v-location__ghost` at `opacity: 0`; never set inline `opacity: 1`
+        // so completion drops cleanly to 0 on the compositor with zero 1-frame flash.
+        const ghostAnim = ghost.animate(
+          [
+            { opacity: 0.85, transform: 'translate3d(0, 0, 0)' },
+            { opacity: 0, transform: `translate3d(0, ${direction * -7}px, 0)` },
+          ],
           {
-            durationMs: 220,
-            easing: SPRING_EASE,
-            ownedProperties: COMPOSITOR_PROPERTIES,
+            duration: 115,
+            easing: EXIT_EASE,
+            fill: 'none',
           },
         )
+        activeAnimationsRef.current.ghost = ghostAnim
+        const clearGhost = () => {
+          if (activeAnimationsRef.current.ghost === ghostAnim) {
+            activeAnimationsRef.current.ghost = null
+            ghost.textContent = ''
+          }
+        }
+        ghostAnim.onfinish = clearGhost
+        ghostAnim.oncancel = clearGhost
+      }
+
+      if (typeof label.animate === 'function') {
+        // `delay: 32` + `fill: 'backwards'` holds the incoming label invisible during the
+        // outgoing ghost's takeoff so the two titles never collide or flicker on frame 0.
+        const labelAnim = label.animate(
+          [
+            { opacity: 0, transform: `translate3d(0, ${direction * 7}px, 0)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          {
+            duration: 240,
+            delay: 32,
+            easing: SPRING_EASE,
+            fill: 'backwards',
+          },
+        )
+        activeAnimationsRef.current.label = labelAnim
+        labelAnim.onfinish = () => {
+          if (activeAnimationsRef.current.label === labelAnim) {
+            activeAnimationsRef.current.label = null
+          }
+        }
+      }
+
+      if (iconGlyph && typeof iconGlyph.animate === 'function') {
+        const iconAnim = iconGlyph.animate(
+          [
+            { opacity: 0.45, transform: `translate3d(0, ${direction * 3}px, 0) scale(0.86)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          ],
+          {
+            duration: 220,
+            easing: SPRING_EASE,
+            fill: 'backwards',
+          },
+        )
+        activeAnimationsRef.current.icon = iconAnim
+        iconAnim.onfinish = () => {
+          if (activeAnimationsRef.current.icon === iconAnim) {
+            activeAnimationsRef.current.icon = null
+          }
+        }
       }
     }
 
     const unsubscribe = subscribeMotionPreference(() => {
       if (prefersReducedMotion()) {
-        waapiMotion.cancel([pill], PILL_PROPERTIES)
-        waapiMotion.cancel(
-          [label, ...(ghost ? [ghost] : []), ...(iconGlyph ? [iconGlyph] : [])],
-          COMPOSITOR_PROPERTIES,
-        )
-        if (ghost) {
-          ghost.textContent = ''
-          ghost.style.opacity = '0'
-        }
+        const running = activeAnimationsRef.current
+        cancelAnimation(running.pill)
+        cancelAnimation(running.ghost)
+        cancelAnimation(running.label)
+        cancelAnimation(running.icon)
+        activeAnimationsRef.current = {}
+        if (ghost) ghost.textContent = ''
       }
     })
 
     return () => {
-      if (ghostTimer !== undefined) window.clearTimeout(ghostTimer)
       unsubscribe()
     }
   }, [pillRef, iconRef, labelRef, ghostRef, title, sectionIndex, locale])

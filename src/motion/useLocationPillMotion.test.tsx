@@ -2,7 +2,6 @@ import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useLocationPillMotion } from './useLocationPillMotion'
-import { waapiMotion } from './waapiRuntime'
 
 function PillHarness({
   title,
@@ -60,53 +59,76 @@ function mockReducedMotion(reduced: boolean) {
   )
 }
 
+function stubAnimate() {
+  const calls: Array<{
+    target: HTMLElement
+    keyframes: Keyframe[]
+    options?: KeyframeAnimationOptions
+  }> = []
+  const animateMock = vi.fn(function (
+    this: HTMLElement,
+    keyframes: Keyframe[],
+    options?: KeyframeAnimationOptions,
+  ) {
+    calls.push({ target: this, keyframes, options })
+    return {
+      cancel: vi.fn(),
+      finish: vi.fn(),
+      onfinish: null,
+      oncancel: null,
+    } as unknown as Animation
+  })
+  Object.defineProperty(HTMLElement.prototype, 'animate', {
+    configurable: true,
+    value: animateMock,
+  })
+  return { calls, animateMock }
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  Reflect.deleteProperty(HTMLElement.prototype, 'animate')
 })
 
 describe('useLocationPillMotion', () => {
-  it('morphs pill width and rolls title upward when navigating down the sidebar', () => {
+  it('morphs pill width smoothly, rolls text directionally with backwards fill, and never flashes ghost opacity', () => {
     mockReducedMotion(false)
-    const spy = vi.spyOn(waapiMotion, 'fromTo')
-    const { rerender } = render(<PillHarness title="首页" sectionIndex={0} pillWidth={92} />)
-    expect(spy).not.toHaveBeenCalled()
+    const { calls } = stubAnimate()
+    const { rerender, container } = render(
+      <PillHarness title="首页" sectionIndex={0} pillWidth={92} />,
+    )
+    expect(calls).toHaveLength(0)
 
     rerender(<PillHarness title="驱动盘分析" sectionIndex={4} pillWidth={142} />)
-    expect(spy).toHaveBeenCalledWith(
-      expect.any(Array),
-      { width: '92px' },
-      { width: '142px' },
-      expect.objectContaining({ ownedProperties: ['width'] }),
-    )
-    expect(spy).toHaveBeenCalledWith(
-      expect.any(Array),
-      { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
-      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      expect.objectContaining({ ownedProperties: ['opacity', 'transform'] }),
-    )
+    const pillCall = calls.find((c) => c.target.classList.contains('f5v-location'))
+    expect(pillCall?.keyframes).toEqual([{ width: '92px' }, { width: '142px' }])
 
-    spy.mockClear()
-    rerender(<PillHarness title="我的资产" sectionIndex={1} pillWidth={124} />)
-    expect(spy).toHaveBeenCalledWith(
-      expect.any(Array),
-      { width: '142px' },
-      { width: '124px' },
-      expect.objectContaining({ ownedProperties: ['width'] }),
-    )
-    expect(spy).toHaveBeenCalledWith(
-      expect.any(Array),
-      { opacity: 0, transform: 'translate3d(0, -8px, 0)' },
+    const ghostEl = container.querySelector('.f5v-location__ghost') as HTMLElement
+    expect(ghostEl.style.opacity).toBe('')
+    const labelCall = calls.find((c) => c.target.tagName === 'STRONG')
+    expect(labelCall?.keyframes).toEqual([
+      { opacity: 0, transform: 'translate3d(0, 7px, 0)' },
       { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      expect.objectContaining({ ownedProperties: ['opacity', 'transform'] }),
-    )
+    ])
+    expect(labelCall?.options).toMatchObject({ delay: 32, fill: 'backwards' })
+
+    calls.length = 0
+    rerender(<PillHarness title="我的资产" sectionIndex={1} pillWidth={124} />)
+    const backPill = calls.find((c) => c.target.classList.contains('f5v-location'))
+    expect(backPill?.keyframes).toEqual([{ width: '142px' }, { width: '124px' }])
+    const backLabel = calls.find((c) => c.target.tagName === 'STRONG')
+    expect(backLabel?.keyframes).toEqual([
+      { opacity: 0, transform: 'translate3d(0, -7px, 0)' },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+    ])
   })
 
   it('skips all animations when prefers-reduced-motion is active', () => {
     mockReducedMotion(true)
-    const spy = vi.spyOn(waapiMotion, 'fromTo')
+    const { calls } = stubAnimate()
     const { rerender } = render(<PillHarness title="首页" sectionIndex={0} pillWidth={92} />)
     rerender(<PillHarness title="驱动盘分析" sectionIndex={4} pillWidth={142} />)
-    expect(spy).not.toHaveBeenCalled()
+    expect(calls).toHaveLength(0)
   })
 })

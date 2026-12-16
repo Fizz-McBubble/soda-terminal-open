@@ -11,7 +11,7 @@ import {
   type AppLocale,
 } from '../../i18n'
 import type { DiscFact } from '../../features/agentDevelopmentGolden/types'
-import { resolveElementPalette, type Sheet } from './sharePaint'
+import { resolveAgentSharePalette, type Sheet } from './sharePaint'
 
 export type SquadSource = {
   kind: 'squad'
@@ -61,6 +61,7 @@ export function squadCard(root: Element, source: SquadSource, locale: AppLocale)
   const leadElement = resolveAgentElement(team[0]?.agentId, team[0]?.agentName)
 
   return {
+    agentId: team[0]?.agentId,
     element: leadElement,
     portraits: [companion, ...avatars],
     draw(sheet: Sheet) {
@@ -88,14 +89,15 @@ export function squadCard(root: Element, source: SquadSource, locale: AppLocale)
         const name = resolveAgentName(m.agentId, m.agentName, locale)
         const engine = m.engineId ? resolveWEngineName(m.engineId, m.engineName ?? '', locale) : ''
         const memberElement = resolveAgentElement(m.agentId, m.agentName)
-        const memberPal = resolveElementPalette(memberElement)
+        const memberPal = resolveAgentSharePalette(m.agentId, memberElement)
         const memberAccent = dark ? memberPal.accentDark : memberPal.accent
+        const memberBar = dark ? memberPal.accentDark : memberPal.accentBar
         const memberSoft = dark ? memberPal.accentSoftDark : memberPal.accentSoftLight
         const memberBorder = dark ? memberPal.accentBorderDark : memberPal.accentBorderLight
 
-        card(30, y, 1020, 282, 24, { leftAccent: memberAccent })
+        card(30, y, 1020, 282, 24, { leftAccent: memberBar })
         const img = avatars[i]!.portrait
-        portrait(img ?? null, name, 58, y + 72, 146, memberElement)
+        portrait(img ?? null, name, 58, y + 72, 146, memberElement, m.agentId)
         rect(48, y + 22, 56, 38, 12, i === 0 ? memberAccent : dark ? '#2d2945' : '#1c192b')
         type('0' + (i + 1), 76, y + 42, 46, 22, '#ffffff', 850, 'center')
 

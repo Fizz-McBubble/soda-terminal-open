@@ -1,150 +1,52 @@
+import {
+  getAgentSignatureHex,
+  paletteFromSignatureHex,
+  type SharePalette,
+} from './agentSignatureColors'
+
 export type ShareCardTheme = 'light' | 'dark'
+export type ElementPalette = SharePalette
 
-export type ElementPalette = {
-  accent: string
-  accentDark: string
-  accentSoftLight: string
-  accentSoftDark: string
-  accentBorderLight: string
-  accentBorderDark: string
-  headerEnd: string
-  glow: string
-  waveHi: string
-  waveLo: string
+const DEFAULT_PALETTE: SharePalette = paletteFromSignatureHex('#7c67e8')
+
+const ELEMENT_FALLBACK_HEX: Readonly<Record<string, string>> = {
+  ether: '#8e55ff',
+  ice: '#22b8e8',
+  frost: '#249fe8',
+  fire: '#ef5b34',
+  blazeforge: '#e5792b',
+  electric: '#3f76f6',
+  physical: '#d89b34',
+  wind: '#24b596',
+  lumiflux: '#a869e8',
 }
 
-const DEFAULT_PALETTE: ElementPalette = {
-  accent: '#5945b7',
-  accentDark: '#a896ff',
-  accentSoftLight: '#eeebff',
-  accentSoftDark: '#2a2448',
-  accentBorderLight: '#cfc7f5',
-  accentBorderDark: '#4d4185',
-  headerEnd: '#332956',
-  glow: '#7f69f0',
-  waveHi: '#84e5ed',
-  waveLo: '#b5a4f8',
-}
-
-const ELEMENT_PALETTES: Record<string, ElementPalette> = {
-  ether: {
-    accent: '#6d3fd4',
-    accentDark: '#c09eff',
-    accentSoftLight: '#f1ebff',
-    accentSoftDark: '#2f214f',
-    accentBorderLight: '#d8c7fb',
-    accentBorderDark: '#5b3f96',
-    headerEnd: '#3a225c',
-    glow: '#a06bff',
-    waveHi: '#e39dff',
-    waveLo: '#a78bfa',
-  },
-  ice: {
-    accent: '#0c7fa8',
-    accentDark: '#6fd8ff',
-    accentSoftLight: '#e7f7fd',
-    accentSoftDark: '#163142',
-    accentBorderLight: '#b8e3f4',
-    accentBorderDark: '#2b6687',
-    headerEnd: '#193b52',
-    glow: '#38bdf8',
-    waveHi: '#8ef0ff',
-    waveLo: '#60b8e8',
-  },
-  frost: {
-    accent: '#0d74a8',
-    accentDark: '#7dd3fc',
-    accentSoftLight: '#e8f5fe',
-    accentSoftDark: '#172e45',
-    accentBorderLight: '#b9ddf6',
-    accentBorderDark: '#2e628f',
-    headerEnd: '#193554',
-    glow: '#38a8f8',
-    waveHi: '#a5f3fc',
-    waveLo: '#70b7f4',
-  },
-  fire: {
-    accent: '#c84b26',
-    accentDark: '#ff8e6b',
-    accentSoftLight: '#fff0eb',
-    accentSoftDark: '#3f221d',
-    accentBorderLight: '#f6cbc0',
-    accentBorderDark: '#874536',
-    headerEnd: '#4b2323',
-    glow: '#fb6b42',
-    waveHi: '#ffd08a',
-    waveLo: '#f98866',
-  },
-  blazeforge: {
-    accent: '#b8531b',
-    accentDark: '#ffa963',
-    accentSoftLight: '#fff2e6',
-    accentSoftDark: '#3e2718',
-    accentBorderLight: '#f4d0b2',
-    accentBorderDark: '#85512e',
-    headerEnd: '#4a291a',
-    glow: '#f5842e',
-    waveHi: '#ffe08a',
-    waveLo: '#f59e56',
-  },
-  electric: {
-    accent: '#2759cf',
-    accentDark: '#7ea8ff',
-    accentSoftLight: '#ebf1ff',
-    accentSoftDark: '#1c294b',
-    accentBorderLight: '#c4d6fb',
-    accentBorderDark: '#3d5ea8',
-    headerEnd: '#1e2f5c',
-    glow: '#4f82ff',
-    waveHi: '#7ee8ff',
-    waveLo: '#7da4ff',
-  },
-  physical: {
-    accent: '#a96b14',
-    accentDark: '#f6c365',
-    accentSoftLight: '#fdf5e4',
-    accentSoftDark: '#3b2e19',
-    accentBorderLight: '#eed6a7',
-    accentBorderDark: '#7d602c',
-    headerEnd: '#453520',
-    glow: '#e5a43b',
-    waveHi: '#ffe594',
-    waveLo: '#e5b665',
-  },
-  wind: {
-    accent: '#158068',
-    accentDark: '#5eead4',
-    accentSoftLight: '#e7f8f3',
-    accentSoftDark: '#163532',
-    accentBorderLight: '#b5e7db',
-    accentBorderDark: '#2c6f66',
-    headerEnd: '#173d3a',
-    glow: '#2dd4bf',
-    waveHi: '#99f6e4',
-    waveLo: '#56ceb9',
-  },
-  lumiflux: {
-    accent: '#8a52c4',
-    accentDark: '#d8b4fe',
-    accentSoftLight: '#f6eeff',
-    accentSoftDark: '#332248',
-    accentBorderLight: '#e0c9fb',
-    accentBorderDark: '#694496',
-    headerEnd: '#3b2556',
-    glow: '#c084fc',
-    waveHi: '#fde68a',
-    waveLo: '#d1a4ff',
-  },
-}
-
-export function resolveElementPalette(element?: string | null): ElementPalette {
+export function resolveElementPalette(element?: string | null): SharePalette {
   if (!element) return DEFAULT_PALETTE
-  return ELEMENT_PALETTES[element.toLowerCase()] ?? DEFAULT_PALETTE
+  const hex = ELEMENT_FALLBACK_HEX[element.toLowerCase()]
+  return hex ? paletteFromSignatureHex(hex) : DEFAULT_PALETTE
 }
 
-export function createSheet(theme: ShareCardTheme = 'light', element?: string | null) {
+/**
+ * Resolves a character's official ZZZ signature color palette first (PS5 DualSense / in-game
+ * `AccentExtra`), falling back to element palette only for unknown/future identities.
+ */
+export function resolveAgentSharePalette(
+  agentId?: string | null,
+  element?: string | null,
+): SharePalette {
+  const signatureHex = getAgentSignatureHex(agentId)
+  if (signatureHex) return paletteFromSignatureHex(signatureHex)
+  return resolveElementPalette(element)
+}
+
+export function createSheet(
+  theme: ShareCardTheme = 'light',
+  element?: string | null,
+  agentId?: string | null,
+) {
   const dark = theme === 'dark'
-  const palette = resolveElementPalette(element)
+  const palette = resolveAgentSharePalette(agentId, element)
   const ink = dark ? '#f3f2fb' : '#1c192b'
   const violet = dark ? palette.accentDark : palette.accent
   const grey = dark ? '#a6a1c2' : '#615d79'
@@ -393,8 +295,12 @@ export function createSheet(theme: ShareCardTheme = 'light', element?: string | 
     y: number,
     size: number,
     accentOverride?: string,
+    agentIdOverride?: string | null,
   ) {
-    const pal = accentOverride ? resolveElementPalette(accentOverride) : palette
+    const pal =
+      agentIdOverride || accentOverride
+        ? resolveAgentSharePalette(agentIdOverride, accentOverride)
+        : palette
     const radius = size * 0.22
     const cx = x + size / 2
     const cy = y + size / 2

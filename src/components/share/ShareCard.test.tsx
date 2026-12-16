@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { resolveElementPalette } from './sharePaint'
+import { publicAssetCatalog } from '../../application/publicAssetCatalog'
+import { AGENT_SIGNATURE_HEX, getAgentSignatureHex } from './agentSignatureColors'
+import { resolveAgentSharePalette, resolveElementPalette } from './sharePaint'
 import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
 
-describe('Share Card element palettes and set summaries', () => {
-  it('resolves distinct accessible palettes for all nine ZZZ elements and falls back cleanly', () => {
+describe('Share Card signature colors, element fallback, and set summaries', () => {
+  it('covers 100% of all 64 active agents with official ZZZ signature colors', () => {
+    const missing = publicAssetCatalog.agents
+      .map((agent) => agent.stableId)
+      .filter((id) => !getAgentSignatureHex(id))
+    expect(missing).toEqual([])
+    expect(Object.keys(AGENT_SIGNATURE_HEX).length).toBeGreaterThanOrEqual(64)
+    expect(resolveAgentSharePalette('agent-remielle', 'ether').signature).toBe('#ff88b4')
+    expect(resolveAgentSharePalette('agent-phoenix', 'fire').signature).toBe('#ff618a')
+    expect(resolveAgentSharePalette('agent-velina', 'wind').signature).toBe('#908aff')
+    expect(resolveAgentSharePalette('agent-ellen', 'ice').signature).toBe('#fd3576')
+    expect(resolveAgentSharePalette('agent-anby', 'electric').signature).toBe('#dcfa22')
+  })
+
+  it('falls back cleanly to element palettes for unknown agent IDs', () => {
     const elements = [
       'ether',
       'ice',
@@ -15,10 +30,12 @@ describe('Share Card element palettes and set summaries', () => {
       'wind',
       'lumiflux',
     ] as const
-    const accents = new Set(elements.map((el) => resolveElementPalette(el).accent))
-    expect(accents.size).toBe(elements.length)
-    expect(resolveElementPalette(undefined).accent).toBe('#5945b7')
-    expect(resolveElementPalette('unknown').accent).toBe('#5945b7')
+    const signatures = new Set(elements.map((el) => resolveElementPalette(el).signature))
+    expect(signatures.size).toBe(elements.length)
+    expect(resolveAgentSharePalette('agent-future-unknown', 'ice').signature).toBe(
+      resolveElementPalette('ice').signature,
+    )
+    expect(resolveElementPalette(undefined).signature).toBe('#7c67e8')
   })
 
   it('summarizes equipped 4-piece and 2-piece drive disc combos for the loadout header', () => {

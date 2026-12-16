@@ -304,6 +304,8 @@
   border-radius: 18px;
   background: linear-gradient(105deg, #efecff, #fff 60%);
   color: var(--soda-ink-shell);
+  contain: layout style;
+  will-change: width;
   box-shadow:
     inset 0 1px 0 #fff,
     0 2px 0 #9783f080,
@@ -319,19 +321,31 @@
   background: linear-gradient(145deg, #7866cb, var(--soda-accent) 72%);
   color: #fff;
   clip-path: none;
+  animation: none;
 }
 
 .f5v-shell .f5v-topbar .f5v-location__label-stage {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-width: 0;
+  flex-shrink: 0;
   height: 100%;
   overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
 }
 
 .f5v-shell .f5v-topbar .f5v-location strong,
 .f5v-shell .f5v-topbar .f5v-location__ghost {
+  flex-shrink: 0;
+  overflow: visible;
+  text-overflow: clip;
   background: none;
   color: inherit;
   box-shadow: none;
@@ -342,6 +356,7 @@
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  will-change: transform, opacity;
 }
 
 .f5v-shell .f5v-topbar .f5v-location__ghost {

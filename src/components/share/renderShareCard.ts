@@ -2,7 +2,12 @@ import { sharePortraits, type PortraitState } from './sharePortrait'
 import { squadCard } from './squadCard'
 import type { AppLocale } from '../../i18n'
 import { agentFacts, guideFacts, teamFacts, type ShareSource } from './shareFacts'
-import { createSheet, resolveElementPalette, type ShareCardTheme, type Sheet } from './sharePaint'
+import {
+  createSheet,
+  resolveAgentSharePalette,
+  type ShareCardTheme,
+  type Sheet,
+} from './sharePaint'
 
 function formatSetBonusChip(set: { count: number; name: string }, en: boolean) {
   return en ? `${set.count}pc ${set.name}` : `${set.count}件 · ${set.name}`
@@ -42,13 +47,14 @@ function team(sheet: Sheet, info: ReturnType<typeof teamFacts>, en: boolean) {
 
   info.members.forEach((member, i) => {
     const x = 30 + i * 346
-    const memberPal = resolveElementPalette(member.element)
+    const memberPal = resolveAgentSharePalette(member.id, member.element)
     const memberAccent = dark ? memberPal.accentDark : memberPal.accent
+    const memberBar = dark ? memberPal.accentDark : memberPal.accentBar
     const memberSoft = dark ? memberPal.accentSoftDark : memberPal.accentSoftLight
     const memberBorder = dark ? memberPal.accentBorderDark : memberPal.accentBorderLight
 
-    card(x, 212, 328, 422, 24, { topAccent: memberAccent })
-    portrait(member.portrait, member.name, x + 81, 244, 166, member.element)
+    card(x, 212, 328, 422, 24, { topAccent: memberBar })
+    portrait(member.portrait, member.name, x + 81, 244, 166, member.element, member.id)
 
     // Position index badge (top-left)
     rect(x + 18, 232, 60, 38, 12, i === 0 ? memberAccent : dark ? '#2d2945' : '#1c192b')
@@ -212,8 +218,10 @@ function guideCard(
   const empty = en ? 'No recommendation yet' : '暂无推荐'
 
   // Top Hero Card: Portrait + Skill Targets
-  card(30, 212, 1020, 244, 24, { topAccent: violet })
-  portrait(info.portrait, info.name, 56, 246, 176, info.element)
+  card(30, 212, 1020, 244, 24, {
+    topAccent: dark ? sheet.palette.accentDark : sheet.palette.accentBar,
+  })
+  portrait(info.portrait, info.name, 56, 246, 176, info.element, info.id)
   type(en ? 'Skill targets' : '推荐技能等级', 262, 258, 420, 30, ink, 850)
   if (info.stage) {
     pill(info.stage, 1018, 240, {
@@ -358,10 +366,12 @@ function agentCard(sheet: Sheet, info: ReturnType<typeof agentFacts>, en: boolea
   )
 
   // Top Hero Summary Card
-  card(30, 212, 1020, 286, 24, { topAccent: violet })
+  card(30, 212, 1020, 286, 24, {
+    topAccent: dark ? sheet.palette.accentDark : sheet.palette.accentBar,
+  })
   const avatar = info.portrait
   const start = avatar ? 236 : 58
-  if (avatar) portrait(avatar, info.name, 54, 258, 156, info.element)
+  if (avatar) portrait(avatar, info.name, 54, 258, 156, info.element, info.id)
 
   const caption = info.contribution
     ? en
@@ -506,6 +516,7 @@ function snapshot(root: Element, source: ShareSource, locale: AppLocale, guide: 
   if (source.kind === 'team') {
     const info = teamFacts(root, source.team, locale)
     return {
+      agentId: info.members[0]?.id,
       element: info.members[0]?.element,
       portraits: [info.boo, ...info.members],
       draw: (sheet: Sheet) => team(sheet, info, locale === 'en'),
@@ -514,6 +525,7 @@ function snapshot(root: Element, source: ShareSource, locale: AppLocale, guide: 
   const info = agentFacts(root, source, locale)
   const direction = guide && source.kind === 'agent' ? guideFacts(root, locale) : null
   return {
+    agentId: info.id,
     element: info.element,
     portraits: [info],
     draw: (sheet: Sheet) => {
@@ -532,9 +544,9 @@ export async function renderShareCard(
   publish: (blob: Blob, state: PortraitState) => void,
   theme: ShareCardTheme = 'light',
 ) {
-  const { portraits, draw, element } = snapshot(root, source, locale, guide)
+  const { portraits, draw, element, agentId } = snapshot(root, source, locale, guide)
   await sharePortraits(portraits, signal, async (state) => {
-    const sheet = createSheet(theme, element)
+    const sheet = createSheet(theme, element, agentId)
     draw(sheet)
     const blob = await new Promise<Blob>((resolve, reject) =>
       sheet.canvas.toBlob((file) => {
