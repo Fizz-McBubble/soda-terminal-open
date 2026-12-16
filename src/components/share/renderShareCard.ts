@@ -201,7 +201,7 @@ function snapshot(root: Element, source: ShareSource, locale: AppLocale, guide: 
     }
   }
   const info = agentFacts(root, source, locale)
-  const direction = guide && source.kind === 'agent' ? guideFacts(root) : null
+  const direction = guide && source.kind === 'agent' ? guideFacts(root, locale) : null
   return {
     portraits: [info],
     draw: (sheet: Sheet) => {

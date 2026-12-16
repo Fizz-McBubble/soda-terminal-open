@@ -1,4 +1,4 @@
-import { useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { fitFloatingLayer, getEffectiveZoom } from './floatingLayerGeometry'
@@ -19,6 +19,7 @@ export function ExplanationPopover({
   onOpenChange,
   focusCloseOnOpen = false,
   disabled = false,
+  closeSignal,
 }: {
   label: string
   triggerAriaLabel?: string
@@ -33,6 +34,7 @@ export function ExplanationPopover({
   onOpenChange?: (open: boolean) => void
   focusCloseOnOpen?: boolean
   disabled?: boolean
+  closeSignal?: unknown
 }) {
   const { t } = useI18n()
   const resolvedCloseLabel = closeLabel ?? t('ui.popover.closeDefault')
@@ -42,6 +44,20 @@ export function ExplanationPopover({
   const panel = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  const lastCloseSignal = useRef(closeSignal)
+
+  useEffect(() => {
+    if (lastCloseSignal.current === closeSignal) return
+    lastCloseSignal.current = closeSignal
+    const currentPanel = panel.current
+    if (!currentPanel) return
+    try {
+      if (currentPanel.matches(':popover-open')) currentPanel.hidePopover()
+    } catch {
+      // Ignore environments without native popover support.
+    }
+    setOpen(false)
+  }, [closeSignal])
 
   useLayoutEffect(() => {
     if (!open) return

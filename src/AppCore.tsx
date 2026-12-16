@@ -141,6 +141,7 @@ function PlayerDecisionWorld({
   return (
     <AppShell
       navigationPending={navigation.state !== "idle"}
+      pendingPath={navigation.location?.pathname}
       onAllowOnlineCalculation={
         onlineMode && !onlineAllowed ? allowOnlineCalculation : undefined
       }

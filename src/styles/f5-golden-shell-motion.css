@@ -26,6 +26,38 @@
   );
 }
 
+.f5v-route-track[data-pending='true'] {
+  background: color-mix(in srgb, var(--soda-accent) 12%, transparent);
+}
+
+.f5v-route-track[data-pending='true'] > .f5v-route-signal {
+  width: 38%;
+  opacity: 0.96;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(137, 115, 236, 0.45) 20%,
+    var(--soda-accent) 55%,
+    #a594f9 85%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-route-track[data-pending='true'] > .f5v-route-signal {
+    animation: soda-route-pending-glide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes soda-route-pending-glide {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(280%, 0, 0);
+  }
+}
+
 /* Compositor-only persistent shell rhythm and route entry motion. */
 @media (prefers-reduced-motion: no-preference) {
   .f5v-navigation a.is-current::before {

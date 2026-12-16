@@ -43,7 +43,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/assets" />
   </url>
   <url>
+    <loc>https://sodaterminal.com/assets?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/assets" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/assets?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/assets" />
+  </url>
+  <url>
     <loc>https://sodaterminal.com/warehouse/discs</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/warehouse/discs" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/warehouse/discs?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/warehouse/discs" />
+  </url>
+  <url>
+    <loc>https://sodaterminal.com/warehouse/discs?lang=en</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/warehouse/discs" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/warehouse/discs?lang=en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/warehouse/discs" />
@@ -55,7 +67,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/system/scanner" />
   </url>
   <url>
+    <loc>https://sodaterminal.com/system/scanner?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/system/scanner" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/system/scanner?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/system/scanner" />
+  </url>
+  <url>
     <loc>https://sodaterminal.com/system/help</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/system/help" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/system/help?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/system/help" />
+  </url>
+  <url>
+    <loc>https://sodaterminal.com/system/help?lang=en</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://sodaterminal.com/system/help" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sodaterminal.com/system/help?lang=en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/system/help" />

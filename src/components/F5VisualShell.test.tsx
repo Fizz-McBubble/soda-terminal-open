@@ -11,6 +11,7 @@ vi.mock('../motion/useStateTransitionMotion', () => ({ useStateTransitionMotion:
 vi.mock('../routes/preloadPlayerRoute', () => ({
   preloadPlayerRoute: vi.fn(),
   preloadPlayerRouteIntent: vi.fn(),
+  scheduleIdlePrimaryRouteWarmup: vi.fn(() => () => undefined),
 }))
 
 function mockWidth(initial: boolean) {
@@ -114,9 +115,9 @@ describe('F5VisualShell narrow navigation', () => {
     expect(screen.getByRole('banner').querySelector('.f5v-location strong')).toBe(label)
   })
 
-  it('keeps current content and delays visible feedback for a pending route', async () => {
+  it('keeps current content, keeps location pill clean, and activates the seam track for a pending route', async () => {
     mockWidth(false)
-    const { rerender } = render(
+    const { container, rerender } = render(
       <MemoryRouter>
         <Harness navigationPending />
       </MemoryRouter>,
@@ -125,7 +126,11 @@ describe('F5VisualShell narrow navigation', () => {
     expect(screen.getByText('页面操作')).toBeEnabled()
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('正在打开页面…')).not.toBeInTheDocument()
-    expect(await screen.findByText('正在打开页面…', {}, { timeout: 4000 })).toBeVisible()
+    expect(container.querySelector('.f5v-route-track')).not.toHaveAttribute('data-pending')
+    const status = await screen.findByText('正在打开页面…', {}, { timeout: 4000 })
+    expect(status).toBeInTheDocument()
+    expect(container.querySelector('.f5v-location')).not.toContainElement(status)
+    expect(container.querySelector('.f5v-route-track')).toHaveAttribute('data-pending', 'true')
     rerender(
       <MemoryRouter>
         <Harness />
@@ -133,6 +138,7 @@ describe('F5VisualShell narrow navigation', () => {
     )
     expect(screen.getByRole('main')).not.toHaveAttribute('aria-busy')
     expect(screen.queryByText('正在打开页面…')).not.toBeInTheDocument()
+    expect(container.querySelector('.f5v-route-track')).not.toHaveAttribute('data-pending')
   })
 
   it('forwards content navigation intent without running the click action', () => {

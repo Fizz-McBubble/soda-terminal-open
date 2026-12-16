@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { deleteAccountPlanningDraft } from '../accounts/planningDrafts'
+import { deleteAccountPlanningDraft } from '../accounts/planningDraftReads'
 import { PlanningDialog } from './TeamSolverWorkspaceParts'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewModel'
 

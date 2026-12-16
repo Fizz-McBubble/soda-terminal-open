@@ -129,6 +129,17 @@
   font-size: var(--soda-font-small);
   font-weight: 600;
 }
+
+.f5v-shell:lang(en) .warehouse-action-summary__item {
+  white-space: normal;
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.f5v-shell:lang(en) .warehouse-action-summary__item span {
+  text-align: left;
+  overflow-wrap: break-word;
+}
 .f5v-shell .warehouse-action-summary__item small {
   font-size: 11px;
   font-weight: 400;

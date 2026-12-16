@@ -1,6 +1,6 @@
 import comparison from '../../gameDataPacks/data/reviewed-roxy-m1-m2-fixed-rotation.3.4.json'
 import { getReviewedCinemaGuidanceEn } from '../../gameDataPacks/active/reviewedCinemaGuidanceEn'
-import { currentVersionProjection } from '../../gameDataPacks/currentVersionProjection'
+import { publicVersionIdentity } from '../../application/publicVersionIdentity'
 import { formatLocaleNumber, useI18n } from '../../i18n'
 import { getAgentName } from '../../i18n/localizedRosterNames'
 import type { AgentSummary } from './types'
@@ -15,9 +15,9 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
   const showComparison =
     agent.agentId === comparison.agentId &&
     currentMindscape === comparison.fromMindscape &&
-    currentVersionProjection.gameVersion === comparison.gameVersion &&
-    currentVersionProjection.packageVersion === comparison.packageVersion &&
-    currentVersionProjection.phase === comparison.phase
+    publicVersionIdentity.gameVersion === comparison.gameVersion &&
+    publicVersionIdentity.packageVersion === comparison.packageVersion &&
+    publicVersionIdentity.phase === comparison.phase
   const en = locale === 'en'
   const enReview = en ? getReviewedCinemaGuidanceEn(agent.agentId) : undefined
   const nextEffectText = nextCinema

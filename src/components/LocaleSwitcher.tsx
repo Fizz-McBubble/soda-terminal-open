@@ -41,6 +41,7 @@ export function LocaleSwitcher() {
 
   const closeMenu = (restoreFocus = false) => {
     const panel = panelRef.current
+    if (panel) panel.style.visibility = ''
     if (supportsNativePopover(panel)) {
       try {
         if (panel.matches(':popover-open')) panel.hidePopover()
@@ -83,6 +84,11 @@ export function LocaleSwitcher() {
       panel.style.visibility = 'visible'
     }
     position()
+    const selectedItem =
+      panelRef.current?.querySelector<HTMLButtonElement>(
+        '.f5v-locale-menu__item[aria-checked="true"]',
+      ) ?? panelRef.current?.querySelector<HTMLButtonElement>('.f5v-locale-menu__item')
+    selectedItem?.focus({ preventScroll: true })
     window.addEventListener('resize', position)
     window.addEventListener('scroll', position, true)
     return () => {
@@ -97,7 +103,22 @@ export function LocaleSwitcher() {
       if (event.key === 'Escape') {
         event.preventDefault()
         closeMenu(true)
+        return
       }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+      const items = Array.from(
+        panelRef.current?.querySelectorAll<HTMLButtonElement>('.f5v-locale-menu__item') ?? [],
+      )
+      if (!items.length) return
+      event.preventDefault()
+      const currentIndex = items.findIndex((item) => item === document.activeElement)
+      let nextIndex = 0
+      if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1 + items.length) % items.length
+      else if (event.key === 'ArrowUp')
+        nextIndex = (currentIndex - 1 + items.length) % items.length
+      else if (event.key === 'Home') nextIndex = 0
+      else if (event.key === 'End') nextIndex = items.length - 1
+      items[nextIndex]?.focus()
     }
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node | null
@@ -144,6 +165,7 @@ export function LocaleSwitcher() {
         className={`f5v-locale-menu${open ? ' is-open' : ''}`}
         onToggle={(event) => {
           const nextOpen = (event.nativeEvent as ToggleEvent).newState === 'open'
+          if (!nextOpen && panelRef.current) panelRef.current.style.visibility = ''
           setOpen(nextOpen)
         }}
       >

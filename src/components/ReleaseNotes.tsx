@@ -48,7 +48,7 @@ function Note({ release, latest = false }: { release: ReleaseNote; latest?: bool
   )
 }
 
-export function ReleaseNotes() {
+export function ReleaseNotes({ currentPath }: { currentPath?: string }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -80,6 +80,7 @@ export function ReleaseNotes() {
       closeLabel={t('releaseNotes.close')}
       className="release-notes"
       focusCloseOnOpen
+      closeSignal={currentPath}
       onOpenChange={(shown) => {
         setOpen(shown)
         if (!shown) setExpanded(false)

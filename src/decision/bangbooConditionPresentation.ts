@@ -1,12 +1,14 @@
 import { agentCatalog, currentAgentDirectory, getBangbooName } from '../assault/catalog'
-import { currentBangbooAgentCompositionKey } from '../calculation/currentBangbooCompositionIdentity'
+import {
+  currentBangbooAgentCompositionKey,
+  projectCurrentBangbooComposition32 as projectCurrentBangbooComposition,
+} from '../calculation/currentBangbooCompositionIdentity'
 import { definitionsByGameId } from '../calculation/currentBangbooMechanicDefinitions'
 import { resolveCurrentBangbooAdditionalActivation } from '../calculation/currentBangbooMechanicContracts'
 import { bangbooBaseSkillLevelForStars } from '../gameDataPacks/bangbooPlanningBaseline'
 import { getCurrentBangbooNumericData } from '../gameDataPacks/currentBangbooNumericCatalog'
 import { getBangbooCatalogSkills } from '../gameDataPacks/currentEncyclopedia'
 import display from '../gameDataPacks/data/current-bangboo-display.3.1.json'
-import { projectCurrentBangbooComposition } from './exhaustiveBangbooScoring'
 import { describeBangbooTeamFit } from './bangbooTeamFit'
 import type {
   BangbooConditionPresentation,

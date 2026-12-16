@@ -30,6 +30,7 @@ import { AssetQuickReadController } from './AssetQuickReadController'
 import { assetQuickReadSupportsGameVersion } from '../assetQuickRead/distribution'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { AssetCaptureMethodsNotice, AssetCaptureRiskNotice } from './AssetCaptureMethodsNotice'
+import { getBangbooName } from '../i18n/localizedRosterNames'
 import { ScannerTargetAccountPicker } from './ScannerTargetAccountPicker'
 import { ScannerNewAccountForm } from './ScannerNewAccountForm'
 import { ScannerTargetAccountSummary } from './ScannerTargetAccountSummary'
@@ -831,7 +832,7 @@ function HydratedScannerAssistantPage({
                               <VisualEntityImage
                                 entityType="bangboo"
                                 entityId="bangboo-exploreboo"
-                                name="寻宝布"
+                                name={getBangbooName('bangboo-exploreboo')}
                                 slotId="bangboo.scanner-guide"
                                 consumer="scanner.preparation"
                               />

@@ -12,34 +12,107 @@ export function preferEnglish(request) {
   return enPos >= 0 && (zhPos < 0 || enPos < zhPos)
 }
 
+const defaultDescription =
+  'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.'
+
 const englishRoutes = [
-  ['/', 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal'],
-  ['/loadouts/team', 'ZZZ Team Loadouts and Drive Discs | Soda Terminal'],
-  ['/loadouts/plans', 'ZZZ Saved Team Plans | Soda Terminal'],
-  ['/development', 'ZZZ Agent Build Guide and Stat Targets | Soda Terminal'],
-  ['/assets', 'ZZZ Agents, W-Engines and Drive Discs | Soda Terminal'],
-  ['/assets/agents', 'ZZZ Agent Catalog | Soda Terminal'],
-  ['/assets/w-engines', 'ZZZ W-Engine Catalog | Soda Terminal'],
-  ['/assets/discs', 'ZZZ Drive Disc Catalog | Soda Terminal'],
-  ['/assets/bangboos', 'ZZZ Bangboo Catalog | Soda Terminal'],
-  ['/warehouse/discs', 'ZZZ Drive Disc Warehouse Analyzer | Soda Terminal'],
-  ['/system/scanner', 'ZZZ Account Scanner and Import | Soda Terminal'],
-  ['/system/help', 'Soda Terminal Guide and Help | Soda Terminal'],
-  ['/system/data/import-discs', 'ZZZ Import Drive Discs | Soda Terminal'],
+  ['/', 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal', defaultDescription],
+  [
+    '/loadouts/team',
+    'ZZZ Team Loadouts and Drive Discs | Soda Terminal',
+    'Plan Zenless Zone Zero team loadouts with your own Agents and Drive Discs, review rotations and build additional squads without overlapping Discs.',
+  ],
+  [
+    '/loadouts/plans',
+    'ZZZ Saved Team Plans | Soda Terminal',
+    'Review, compare and reuse saved Zenless Zone Zero team loadouts stored locally in your browser.',
+  ],
+  [
+    '/development',
+    'ZZZ Agent Build Guide and Stat Targets | Soda Terminal',
+    'Track Ready and Endgame training targets, skill priorities, W-Engines, Mindscapes and team suggestions for every Zenless Zone Zero Agent.',
+  ],
+  [
+    '/assets',
+    'ZZZ Agents, W-Engines and Drive Discs | Soda Terminal',
+    'Browse and manage your local Zenless Zone Zero roster, W-Engines, Drive Discs, Bangboos and backups.',
+  ],
+  [
+    '/assets/agents',
+    'ZZZ Agent Catalog | Soda Terminal',
+    'Manage owned Zenless Zone Zero Agents, levels, Mindscapes, skills and equipped W-Engines.',
+  ],
+  [
+    '/assets/w-engines',
+    'ZZZ W-Engine Catalog | Soda Terminal',
+    'Browse Zenless Zone Zero W-Engines, stats, effects and owned refinements.',
+  ],
+  [
+    '/assets/discs',
+    'ZZZ Drive Disc Catalog | Soda Terminal',
+    'Inspect Zenless Zone Zero Drive Disc sets and manage your local Drive Disc inventory.',
+  ],
+  [
+    '/assets/bangboos',
+    'ZZZ Bangboo Catalog | Soda Terminal',
+    'Browse Zenless Zone Zero Bangboos, team activation rules and owned stars.',
+  ],
+  [
+    '/assets/account',
+    'ZZZ Local Accounts and Backups | Soda Terminal',
+    'Switch local Soda Terminal accounts, export JSON backups and restore your inventory safely.',
+  ],
+  [
+    '/warehouse/discs',
+    'ZZZ Drive Disc Warehouse Analyzer | Soda Terminal',
+    'Audit your Zenless Zone Zero Drive Disc warehouse by use, identify keepers vs cleanup candidates and keep protected Discs safe.',
+  ],
+  [
+    '/system/scanner',
+    'ZZZ Account Scanner and Import | Soda Terminal',
+    'Import Zenless Zone Zero Drive Discs and roster data via ZOD JSON, Screen Scan or Asset Quick Read.',
+  ],
+  [
+    '/system/help',
+    'Soda Terminal Guide and Help | Soda Terminal',
+    'Privacy guarantees, local-first storage details and quick-start guide for Soda Terminal.',
+  ],
+  [
+    '/system/data/import-discs',
+    'ZZZ Import Drive Discs | Soda Terminal',
+    'Preview and import Zenless Zone Zero Drive Disc JSON files into your local Soda Terminal account.',
+  ],
 ]
 
 export function matchEnglishRoute(pathname) {
   if (pathname.startsWith('/en/') || pathname.includes('.')) return null
   const exact = englishRoutes.find(([route]) => pathname === route)
-  if (exact) return { title: exact[1], canonicalPath: pathname }
+  if (exact) return { title: exact[1], description: exact[2], canonicalPath: pathname }
   if (
-    (pathname.startsWith('/development/') || pathname.startsWith('/loadouts/plans/')) &&
+    (pathname.startsWith('/development/') ||
+      pathname.startsWith('/loadouts/plans/') ||
+      pathname.startsWith('/loadouts/team/')) &&
     /^\/[A-Za-z0-9/_-]+$/u.test(pathname)
   ) {
-    const title = pathname.startsWith('/development/')
-      ? 'ZZZ Agent Build Guide and Stat Targets | Soda Terminal'
-      : 'ZZZ Saved Team Plans | Soda Terminal'
-    return { title, canonicalPath: pathname }
+    if (pathname.startsWith('/development/')) {
+      return {
+        title: 'ZZZ Agent Build Guide and Stat Targets | Soda Terminal',
+        description: englishRoutes[3][2],
+        canonicalPath: pathname,
+      }
+    }
+    if (pathname.startsWith('/loadouts/team/')) {
+      return {
+        title: 'ZZZ Team Loadouts and Drive Discs | Soda Terminal',
+        description: englishRoutes[1][2],
+        canonicalPath: pathname,
+      }
+    }
+    return {
+      title: 'ZZZ Saved Team Plans | Soda Terminal',
+      description: englishRoutes[2][2],
+      canonicalPath: pathname,
+    }
   }
   return null
 }
@@ -54,8 +127,7 @@ export async function englishEntry(request, assets, routeMeta) {
     return request.method === 'HEAD' ? new Response(null, base) : base
 
   const { title, canonicalPath } = routeMeta
-  const description =
-    'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.'
+  const description = routeMeta.description || defaultDescription
   // Do not reflect tracking parameters, hostnames, roster or account details.
   const page = `https://sodaterminal.com${canonicalPath}`
   const html = (await base.text())

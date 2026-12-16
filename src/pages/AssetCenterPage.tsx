@@ -12,13 +12,6 @@ import { publicAssetStatLabel } from '../application/publicAssetStatLabels'
 import { getAgentName } from '../application/publicRosterNames'
 import { isN2AcceptanceRecoveryAvailable } from '../accounts/acceptanceAccountRecoveryEntry'
 import {
-  createAccountBackup,
-  getAccountBackupFilename,
-  preflightAccountBackupAgainstDatabase,
-  restoreAccountBackup,
-  restoreAccountBackupIndependently,
-} from '../accounts/backup'
-import {
   deleteAccount,
   renameAccount,
   getAccountRoster,
@@ -80,7 +73,7 @@ function asDiscItem(
     set: publicAssetDiscSetById.get(disc.setId) ?? {
       stableId: disc.setId,
       entityType: 'drive_disc_set',
-      playerName: '未识别套装',
+      playerName: getAppLocale() === 'en' ? 'Unrecognized Set' : '未识别套装',
       rarity: null,
       specialty: null,
     },
@@ -332,7 +325,15 @@ export function AssetCenterPage() {
       setRevision((value) => value + 1)
       return true
     } catch (error) {
-      throw new Error(playerErrorMessage(error, '删除驱动盘失败，请重试。'), { cause: error })
+      throw new Error(
+        assetOperationErrorMessage(
+          error,
+          getAppLocale() === 'en'
+            ? 'Failed to delete Drive Discs. Please try again.'
+            : '删除驱动盘失败，请重试。',
+        ),
+        { cause: error },
+      )
     }
   }
 
@@ -340,6 +341,7 @@ export function AssetCenterPage() {
     const account = propsData.account
     if (!account) throw new Error('请先选择本机账户。')
     await requireCurrentAccount(account.id)
+    const { createAccountBackup, getAccountBackupFilename } = await import('../accounts/backup')
     const backup = await createAccountBackup(account.id)
     downloadJson(backup, getAccountBackupFilename(account.id))
     await saveAccountPreference(account.id, lastFullBackupPreference, backup.exportedAt)
@@ -347,6 +349,11 @@ export function AssetCenterPage() {
 
   async function restore(preview: BackupPreview, beforeCommit?: () => void) {
     queueRestoreRefresh(null)
+    const {
+      preflightAccountBackupAgainstDatabase,
+      restoreAccountBackup,
+      restoreAccountBackupIndependently,
+    } = await import('../accounts/backup')
     const fresh = await preflightAccountBackupAgainstDatabase(preview.payload)
     if (!fresh.success || fresh.identity !== preview.identity)
       throw new BackupInspectionError(translate('account.restore.refreshIdentityChanged'))
@@ -394,7 +401,15 @@ export function AssetCenterPage() {
       setRevision((value) => value + 1)
       return true
     } catch (error) {
-      throw new Error(playerErrorMessage(error, '账户删除失败，原数据未变化。'), { cause: error })
+      throw new Error(
+        assetOperationErrorMessage(
+          error,
+          getAppLocale() === 'en'
+            ? 'Failed to delete the account. Your data was not changed.'
+            : '账户删除失败，原数据未变化。',
+        ),
+        { cause: error },
+      )
     }
   }
 

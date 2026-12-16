@@ -1,11 +1,6 @@
 import { getPlayerEntityName } from '../../i18n/localizedRosterNames'
 import { currentGameDataSelection } from '../../gameDataPacks/currentGameDataSelection'
-import currentAdvice from '../../gameDataPacks/data/reviewed-workbench-engine-guidance.3.4.json'
-import {
-  getReviewedWorkbenchEngineGuidance33,
-  reviewedWorkbenchEngineGuidanceVersion33,
-  type ReviewedWorkbenchEngineGuidance,
-} from '../../gameDataPacks/reviewedWorkbenchEngineGuidance33'
+import { getReviewedWorkbenchEngineGuidance } from '../../gameDataPacks/reviewedWorkbenchEngineGuidance33'
 import { getAppLocale, resolveWEngineName } from '../../i18n'
 import { engineConditionPresentation } from './engineConditionPresentation'
 import { reviewedEngineConditionRules33 } from './reviewedEngineConditionRules33'
@@ -13,10 +8,6 @@ import type { GoldenWorkbenchData } from './types'
 
 type Input = Pick<GoldenWorkbenchData, 'agentId' | 'engine' | 'graduation'>
 export type EngineAdviceGroup = { engineId: string; name: string; lines: string[] }
-
-const currentAdviceByAgent = currentAdvice.agents as Readonly<
-  Partial<Record<string, ReviewedWorkbenchEngineGuidance>>
->
 
 const knownInteger = (value: number | null | undefined, maximum: number, minimum = 1) =>
   value != null && Number.isInteger(value) && value >= minimum && value <= maximum ? value : null
@@ -38,17 +29,10 @@ export function workbenchEnginePresentation(subject: Input) {
   )
   const level = recorded ? knownInteger(subject.engine.level, 60, 0) : null
   const refinement = recorded ? knownInteger(subject.engine.refinement, 5) : null
-  // The new options extend the qualitative workbench only. Solver and rating
-  // inputs continue to use their separately verified candidate domains.
-  const gameVersion = currentGameDataSelection.gameVersion
-  const reviewedGuidance =
-    (gameVersion === currentAdvice.gameVersion
-      ? currentAdviceByAgent[subject.agentId]
-      : undefined) ??
-    (gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
-    gameVersion === currentAdvice.gameVersion
-      ? getReviewedWorkbenchEngineGuidance33(subject.agentId)
-      : undefined)
+  const reviewedGuidance = getReviewedWorkbenchEngineGuidance(
+    subject.agentId,
+    currentGameDataSelection.gameVersion,
+  )
   const selectedOptions = reviewedGuidance
     ? reviewedGuidance.displayEngineIds
         .map((id) => reviewedGuidance.reviewedOptions.find((option) => option.id === id))

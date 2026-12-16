@@ -166,7 +166,7 @@
   color: #c8c0ef;
 }
 
-@media (min-width: 961px) {
+@media (min-width: 1280px) {
   .f5v-shell[data-slice-theme='bright-muted'] {
     grid-template-columns: 196px minmax(0, 1fr);
   }
@@ -184,7 +184,7 @@
 }
 .f5v-shell:lang(en) .f5v-navigation__testing-row > a {
   gap: 4px;
-  padding-right: 42px;
+  padding-right: 56px;
 }
 .f5v-shell:lang(en) .f5v-navigation__testing-row > a > span {
   font-size: 0.765625rem;
@@ -194,17 +194,21 @@
   right: 6px;
 }
 .f5v-shell .f5v-navigation__testing-row .testing-badge > .explanation__trigger {
-  padding-inline: 3px;
+  padding-inline: 4px;
   font-size: 0.6875rem;
 }
 
 .f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger {
-  color: #e9e6f6 !important;
+  color: #f4f2fc !important;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger:hover,
 .f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger:focus-visible {
   color: #ffffff !important;
+  background: rgba(var(--soda-accent-rgb), 0.62);
+  border-color: rgba(255, 255, 255, 0.56);
 }
 
 .f5v-shell .f5v-navigation a:not(.is-current):is(:hover, :focus-visible) {

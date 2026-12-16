@@ -1,6 +1,14 @@
 import { useBrowsePosition } from './useBrowsePosition'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useInsertionEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Archive, Menu, ShieldCheck, Users, X } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { BackNavigation } from './BackNavigation'
@@ -12,6 +20,7 @@ import {
 import { database } from '../db/databaseCore'
 import { useAppHealth } from '../appHealthContext'
 import { syncDocumentLocale, useAppLocale } from '../i18n'
+import { syncUrlLocaleParam } from '../i18n/locale'
 import {
   getRouteMeta,
   isPrimaryNavigationCurrent,
@@ -32,10 +41,12 @@ import { readEntryState } from '../application/entryReadState'
 
 export function AppShell({
   navigationPending = false,
+  pendingPath,
   onAllowOnlineCalculation,
   children,
 }: {
   navigationPending?: boolean
+  pendingPath?: string
   onAllowOnlineCalculation?: () => void
   children?: ReactNode
 }) {
@@ -46,8 +57,11 @@ export function AppShell({
   const locale = useAppLocale()
   const isEn = locale === 'en'
   const routeMeta = getRouteMeta(location.pathname, locale)
+  const effectiveNavPath = navigationPending && pendingPath ? pendingPath : location.pathname
+  const navRouteMeta = getRouteMeta(effectiveNavPath, locale)
   useEffect(() => {
     syncDocumentLocale(locale)
+    if (locale === 'en') syncUrlLocaleParam('en')
     document.title =
       isEn && location.pathname === '/'
         ? 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal'
@@ -151,7 +165,32 @@ export function AppShell({
           100,
       )
     : 0
-  const isPrimaryCurrent = (path: string) => isPrimaryNavigationCurrent(path, location.pathname)
+  const isPrimaryCurrent = useCallback(
+    (path: string) => isPrimaryNavigationCurrent(path, effectiveNavPath),
+    [effectiveNavPath],
+  )
+  const f5AccountSummary = useMemo(
+    () => ({
+      hydrating: accountHydrating,
+      status: accountStatus,
+      appSessionId,
+      accountId: accountSummary?.accountId ?? null,
+      name: accountSummary?.name ?? '',
+      agentCount: accountSummary?.agentCount ?? 0,
+      discCount: accountSummary?.discCount ?? 0,
+      hasAccount: accountSummary?.hasAccount ?? false,
+    }),
+    [
+      accountHydrating,
+      accountStatus,
+      appSessionId,
+      accountSummary?.accountId,
+      accountSummary?.name,
+      accountSummary?.agentCount,
+      accountSummary?.discCount,
+      accountSummary?.hasAccount,
+    ],
+  )
 
   useEffect(() => {
     const loadImages = () => {
@@ -213,22 +252,12 @@ export function AppShell({
   }, [location.pathname, location.search, location.state?.preserveWorkbenchPosition])
 
   if (isF5Slice) {
-    const f5AccountSummary = {
-      hydrating: accountHydrating,
-      status: accountStatus,
-      appSessionId,
-      accountId: accountSummary?.accountId ?? null,
-      name: accountSummary?.name ?? '',
-      agentCount: accountSummary?.agentCount ?? 0,
-      discCount: accountSummary?.discCount ?? 0,
-      hasAccount: accountSummary?.hasAccount ?? false,
-    }
     return (
       <F5AccountSummaryProvider value={f5AccountSummary}>
         <F5VisualShell
           navigationPending={navigationPending}
           currentPath={location.pathname}
-          currentTitle={routeMeta.title}
+          currentTitle={navRouteMeta.title}
           currentVersion={currentVersion.gameVersion}
           account={f5AccountSummary}
           systemStatus={systemFailed ? 'error' : systemReady ? 'ready' : 'loading'}

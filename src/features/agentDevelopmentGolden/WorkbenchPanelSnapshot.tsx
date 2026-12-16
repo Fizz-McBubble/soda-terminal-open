@@ -18,6 +18,10 @@ import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { computeTargetBulletMeter } from './targetProgressMeter'
 import './WorkbenchPanelSnapshot.css'
 import { useEntityLocalization, useI18n } from '../../i18n'
+import {
+  localizeTargetConditionEn,
+  localizeTargetDisplayValueEn,
+} from '../../i18n/targetPanelConditionsEn'
 
 // Old projections stored a Chinese reason. Localize it here even when switching
 // languages on a saved plan that has not been recalculated.
@@ -266,14 +270,21 @@ function WorkbenchGraduationTargets({
         ? 'All six discs recorded. Main stats match slots 4–6.'
         : '六个盘位齐全，4 至 6 号位主词条符合推荐。'
   const conditions = subject.graduation.panelConditions ?? []
-  const configurationNotes = conditions.filter((condition) => condition.startsWith('参考配置：'))
-  const actionConditions = conditions.filter((condition) => !condition.startsWith('参考配置：'))
-  const displayValue = (fact: (typeof main)[number]) =>
-    ready && fact.readiness
-      ? readinessValue(fact.readiness)
-      : fact.semantic?.requirement === 'optional'
-        ? fact.value.replace(/（可选）$/, '')
-        : fact.value
+  const configurationNotes = conditions.filter(
+    (condition) => condition.startsWith('参考配置：') || condition.startsWith('Reference build:'),
+  )
+  const actionConditions = conditions.filter(
+    (condition) => !condition.startsWith('参考配置：') && !condition.startsWith('Reference build:'),
+  )
+  const displayValue = (fact: (typeof main)[number]) => {
+    const raw =
+      ready && fact.readiness
+        ? readinessValue(fact.readiness)
+        : fact.semantic?.requirement === 'optional'
+          ? fact.value.replace(/（可选）$| \(Optional\)$/u, '')
+          : fact.value
+    return en ? localizeTargetDisplayValueEn(raw) : raw
+  }
   return (
     <section className="panel-graduation-targets" aria-labelledby="panel-target-title">
       <header className="panel-graduation-targets__heading">
@@ -355,7 +366,7 @@ function WorkbenchGraduationTargets({
             ) : null}
             {configurationNotes.map((note) => (
               <p className="panel-graduation-targets__reference-config" key={note}>
-                {note}
+                {en ? localizeTargetConditionEn(note) : note}
               </p>
             ))}
             {reference.length ? (
@@ -402,7 +413,12 @@ function WorkbenchGraduationTargets({
       >
         {!hasPanelTargets ? (
           <span className="panel-graduation-targets__direction">
-            {subject.graduation.panelDirection}
+            {en && subject.graduation.panelDirection
+              ? subject.graduation.panelDirection
+                  .split(/\s*\/\s*/u)
+                  .map((part) => displayStatLabel(part))
+                  .join(' / ')
+              : subject.graduation.panelDirection}
           </span>
         ) : null}
         {main.map((fact) => {

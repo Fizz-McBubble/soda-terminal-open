@@ -11,6 +11,7 @@ import {
   reviewedRotationConditionsForMembers,
 } from './workbenchTeamAdvicePresentation'
 import { getAppLocale } from '../i18n/locale'
+import { localizeTargetConditionEn } from '../i18n/targetPanelConditionsEn'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
 import { getCandidateStatLabels } from '../application/publicCandidateLabels'
@@ -159,6 +160,7 @@ function teamDirectionsFromAuthority(
           (right.calibrated?.group ?? Number.POSITIVE_INFINITY) ||
         left.originalIndex - right.originalIndex,
     )
+  const locale = getAppLocale()
   return deduped.slice(0, 3).map(({ recommendation, calibrated }, index) => {
     const orderedIds = orderTeamMembersForWorkbench(recommendation.memberIds, calibrated?.playId)
     const members = orderedIds.map((memberId) => agentsById.get(memberId)!)
@@ -202,7 +204,14 @@ function teamDirectionsFromAuthority(
       ]
         .filter(Boolean)
         .join(' '),
-      conditions: [...new Set(recommendation.mainstreamRecognition?.conditions ?? [])],
+      conditions: [
+        ...new Set(
+          (recommendation.mainstreamRecognition?.conditions ?? []).map((text) => {
+            const guided = localizedTeamGuideText(text, locale)
+            return locale === 'en' ? localizeTargetConditionEn(guided) : guided
+          }),
+        ),
+      ],
       members: [
         ...members.map((member) => member.playerName),
         bangboo ? `邦布：${bangboo.playerName}` : undefined,

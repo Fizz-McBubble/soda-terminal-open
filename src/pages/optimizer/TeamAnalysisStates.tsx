@@ -1,5 +1,5 @@
 import { AppLoadingState } from '../../components/AppEntryState'
-import { type RefObject } from 'react'
+import { lazy, Suspense, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
@@ -7,44 +7,14 @@ import type { AccountPlanningDraft } from '../../accounts/types'
 import { AccountRequiredState } from '../../components/ui/AccountRequiredState'
 import { WorkbenchEmptyState } from '../../components/AppEntryState'
 import type { useF5AccountSummary } from '../../components/f5AccountSummaryContext'
-import { TeamSavedPlanList } from '../TeamLoadoutOverviewParts'
-import { listPreparedBoxDefaultFormations } from '../../decision/preparedBoxFormationRanking'
-import { getAgentName } from '../../i18n/localizedRosterNames'
-import { useMemo } from 'react'
+import { TeamSavedPlanList } from '../TeamLoadoutPreparation'
 import type { TeamLoadoutOverviewItem } from '../teamLoadoutOverviewTypes'
 import { type LastCompleteAnalysis, type TeamAnalysisSnapshot } from '../teamAnalysisSession'
 import { teamAnalysisStages } from '../teamAnalysisRecovery'
 
-function EmptyInventoryTeamReference({
-  warehouse,
-  isEn,
-}: {
-  warehouse: CoreWarehouse
-  isEn: boolean
-}) {
-  const formations = useMemo(() => {
-    const owned = new Set(
-      warehouse.roster.agents.filter((agent) => agent.owned).map((agent) => agent.agentId),
-    )
-    return listPreparedBoxDefaultFormations()
-      .filter(({ memberIds }) => memberIds.every((id) => owned.has(id)))
-      .sort((left, right) => left.orderGroup - right.orderGroup)
-      .slice(0, 6)
-  }, [warehouse.roster.agents])
-
-  if (!formations.length) return null
-
-  return (
-    <div>
-      <h2>{isEn ? 'Formed Team References' : '成型队伍参考'}</h2>
-      <ul>
-        {formations.map(({ memberIds }) => (
-          <li key={memberIds.join('|')}>{memberIds.map(getAgentName).join(' · ')}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
+const EmptyInventoryTeamReference = lazy(async () => ({
+  default: (await import('./EmptyInventoryTeamReference')).EmptyInventoryTeamReference,
+}))
 
 export function TeamAnalysisReady({
   saveStatus,
@@ -112,7 +82,9 @@ export function TeamAnalysisReady({
         />
         {warehouse ? (
           <section className="f5v-box-analysis-entry">
-            <EmptyInventoryTeamReference warehouse={warehouse} isEn={isEn} />
+            <Suspense fallback={null}>
+              <EmptyInventoryTeamReference warehouse={warehouse} isEn={isEn} />
+            </Suspense>
             <TeamSavedPlanList
               plans={savedTeamPlans ?? []}
               publicItems={currentSavedPlanItems}

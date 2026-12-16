@@ -151,9 +151,65 @@
   backdrop-filter: blur(10px);
 }
 
-.app-loading-status > :is(h2, p) {
+.app-loading-status > :is(h1, h2, p) {
   margin: 0;
   font: inherit;
+}
+
+.f5v-shell .panel[data-route-content-loading] {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 20px;
+  padding: 10px 16px;
+  border: 1px solid var(--soda-line);
+  border-radius: 999px;
+  background: rgba(255, 254, 255, 0.9);
+  color: var(--soda-text-2);
+  font-size: 0.875rem;
+  box-shadow: var(--soda-shadow-card);
+}
+
+.f5v-shell .panel[data-route-content-loading] > :is(h1, h2, p) {
+  margin: 0;
+  font: inherit;
+}
+
+.f5v-shell .panel[data-route-content-loading]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--soda-accent);
+  flex: none;
+}
+
+.f5v-shell .database-error-banner {
+  display: grid;
+  gap: 6px;
+  margin: 14px 20px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, #b83b4b 36%, var(--soda-line));
+  border-left: 4px solid #b83b4b;
+  border-radius: var(--soda-radius-control, 12px);
+  background: color-mix(in srgb, #fff4f5 92%, var(--soda-surface));
+  color: var(--soda-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.f5v-shell .database-error-banner > strong {
+  color: #8f2232;
+  font-size: 0.9375rem;
+}
+
+.f5v-shell .database-error-banner > p {
+  margin: 0;
+  color: var(--soda-text-2);
+}
+
+.f5v-shell .database-error-banner > :is(button, a) {
+  justify-self: start;
 }
 
 .app-loading-status::before {

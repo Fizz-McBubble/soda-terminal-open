@@ -12,6 +12,7 @@
     "run_worker_first": [
       "/",
       "/loadouts/team",
+      "/loadouts/team/*",
       "/loadouts/plans/*",
       "/development",
       "/development/*",
@@ -20,6 +21,7 @@
       "/assets/w-engines",
       "/assets/discs",
       "/assets/bangboos",
+      "/assets/account",
       "/warehouse/discs",
       "/system/scanner",
       "/system/help",

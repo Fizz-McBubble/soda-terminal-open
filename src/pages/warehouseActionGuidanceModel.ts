@@ -1,6 +1,6 @@
 import type { WarehouseActionNextStep } from '../application/warehouseActionContract'
 import type { WarehouseActionItem } from '../application/warehouseActionProjection'
-import { retentionUseMatchesRecommendedSet } from '../warehouse/warehouseRetentionGuidance'
+import { retentionUseMatchesRecommendedSet } from '../warehouse/warehouseRetentionSetRelation'
 
 export function hasMismatchedRecommendationWitness(item: WarehouseActionItem) {
   if (item.finalRecommendation?.basis === 'explicit_protection') return false

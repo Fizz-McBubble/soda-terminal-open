@@ -1,5 +1,5 @@
 import { sameSavedTeam } from './savedTeamRatingPlayIdentity'
-import { listAccountPlanningDrafts } from './planningDraftReads'
+import { deleteAccountPlanningDraft, listAccountPlanningDrafts } from './planningDraftReads'
 import { database, type SodaDatabase } from '../db/databaseCore'
 import { getScopedId, type AccountPlanningDraft } from './types'
 import { resolvePlanningDiscReferences } from './planningDiscReferences'
@@ -255,33 +255,4 @@ export async function saveCurrentAgentBuild(
   )
 }
 
-export async function deleteAccountPlanningDraft(
-  accountId: string,
-  id: string,
-  db: SodaDatabase = database,
-) {
-  return db.transaction(
-    'rw',
-    [db.accountPlanningDrafts, db.accounts, db.settings, db.accountPreferences],
-    async () => {
-      await assertCurrentAccount(accountId, db)
-      await db.accountPlanningDrafts.delete(getScopedId(accountId, id))
-      const key = getScopedId(accountId, 'development.active-agent-plan-ids')
-      const preference = await db.accountPreferences.get(key)
-      if (
-        preference?.value &&
-        typeof preference.value === 'object' &&
-        !Array.isArray(preference.value)
-      ) {
-        const entries = Object.entries(preference.value)
-        const remaining = entries.filter(([, planId]) => planId !== id)
-        if (remaining.length !== entries.length)
-          await db.accountPreferences.put({
-            ...preference,
-            value: Object.fromEntries(remaining),
-            updatedAt: new Date().toISOString(),
-          })
-      }
-    },
-  )
-}
+export { deleteAccountPlanningDraft }

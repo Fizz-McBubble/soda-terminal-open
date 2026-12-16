@@ -2,24 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261216-intl-readiness-and-teams',
+  id: '20261216-chrome-speed-and-en-targets',
   date: '2026-12-16',
-  title: '养成目标与配队建议统一，英文站全页补全',
-  scope: '代理人养成、队伍配装与英文站体验',
+  title: '切页顶栏稳态与提速，全角色目标说明英文补全',
+  scope: '顶栏与页面加载、音擎与对比口径、英文站体验',
   changes: [
-    '64 名代理人的「达标 / 毕业」养成目标统一口径：纯参考或共用档位不再显示误导性进度条，并补齐挽昼 3 把推荐音擎的中英文使用说明。',
-    '代理人养成的「配队建议」统一按实际开场与接力站位展示，补齐 3.4 新队伍的双语打法说明，桌面端三列卡片并区分已有组合与图鉴推荐。',
-    '修复队伍配装推荐列表带展开按钮时的文字与换人按钮重叠问题，并收口多处窄屏与英文排版换行。',
-    '英文站新增多路由直达与语言选择持久化（切页与刷新保留 ?lang=en），补全音擎适用条件、影画推荐、3.4 队伍条件及高可见度界面文案的英文翻译。',
+    '切换板块时顶部导航与按钮保持原位不再重建，切页进度改为顶栏底沿细进度条，不再挤占当前板块标题。',
+    '精简代理人养成、队伍配装、资产备份与扫描页的首屏代码并开启空闲预热，首次进入更轻快。',
+    '统一 3.4 代理人音擎推荐与对比页当前等级口径，修复侧栏「说明」徽标选中态可见性及全屏加载样式。',
+    '英文站切页持续保留 ?lang=en，补全全部 64 名代理人的养成目标条件与面板标签英文显示。',
   ],
   english: {
-    title: 'Unified training targets, team advice and full English routes',
-    scope: 'Agent Development, Team Loadouts and English site',
+    title: 'Steady top bar, faster page switches and full English targets',
+    scope: 'Navigation shell, performance, 3.4 gear alignment and English site',
     changes: [
-      'Unified Ready and Endgame training targets across all 64 Agents: reference-only and shared targets no longer show misleading progress bars, and Sunbringer’s three recommended W-Engines now include bilingual notes.',
-      'Team Suggestions in Agent Development now follow verified opener and handoff order, add bilingual rotation tips for 3.4 teams, use a three-column desktop card layout and separate owned teams from catalog suggestions.',
-      'Fixed overlapping team rating labels and variant buttons on recommended team rows, along with several narrow-screen and English layout wraps.',
-      'English links (?lang=en) now work directly across major pages and persist through navigation and reloads, with full English coverage for W-Engine conditions, Mindscape notes, 3.4 team rules and UI labels.',
+      'The top bar and controls now stay mounted across section switches; route loading uses a subtle bottom progress track instead of crowding the current section pill.',
+      'Trimmed initial page bundles across Agent Development, Team Loadouts, Asset Center and Scanner with idle route prewarming for faster first visits.',
+      'Aligned 3.4 W-Engine recommendations and comparison level context, and fixed the active sidebar Guide badge contrast and loading shell styling.',
+      'English mode (?lang=en) now persists across navigation and covers target-panel qualifiers and build conditions for all 64 Agents.',
     ],
   },
 } as const satisfies ReleaseNote

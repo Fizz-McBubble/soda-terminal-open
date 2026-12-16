@@ -1,4 +1,5 @@
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
+import { getAgentName as getAgentNameZh } from '../application/publicRosterNames'
 import type { AppLocale } from '../i18n/locale'
 import { reviewedCurrentRotationEnglish } from './reviewedCurrentRotationEnglish'
 import { reviewedTeamRotationSummaries } from './teamRotationSummaryPresentation'
@@ -73,7 +74,7 @@ const conditionalTitleEn: Readonly<Record<string, string>> = {
 
 const conditionalTargetEn: Readonly<Record<string, string>> = {
   '局外暴击率 124%（满核心技、精1蜃炎梦火、荆棘玫瑰4件）':
-    'Out-of-combat CRIT Rate 124% (Max Core, R1 Mirage Flame, 4pc Thorned Rose)',
+    'Out-of-combat CRIT Rate 124% (Max Core, R1 Dragonfire Mirage, 4pc Thorned Rose)',
 }
 
 const conditionalNoteEn: Readonly<Record<string, string>> = {
@@ -103,11 +104,14 @@ export function localizeConditionalBuildDirection<
   const localizeEngineClause = (clause: string) => {
     const parts = clause.split('携带')
     if (parts.length !== 2) return clause
-    const owner = direction.memberIds.find((id) => agentName(id, id) === parts[0]) ?? ''
+    const owner =
+      direction.memberIds.find(
+        (id) => getAgentNameZh(id) === parts[0] || agentName(id, id) === parts[0],
+      ) ?? ''
     const ownerLabel = owner ? agentName(owner, parts[0]) : parts[0]
     const knownEngines: Readonly<Record<string, string>> = {
       啜泣摇篮: 'Weeping Cradle',
-      蜃炎梦火: 'Mirage Flame',
+      蜃炎梦火: 'Dragonfire Mirage',
     }
     const weapon = knownEngines[parts[1]!] ?? parts[1]!
     return `${ownerLabel} with ${weapon}`

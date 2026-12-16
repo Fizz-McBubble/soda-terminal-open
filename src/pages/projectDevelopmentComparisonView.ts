@@ -7,6 +7,8 @@ import {
 import { staticPanelTargetDisplay } from '../gameDataPacks/targetPanelSemantics'
 import { currentIndependentPlans, independentDiscConflicts } from './agentIndependentPlanReferences'
 import { getAgentName } from '../i18n/localizedRosterNames'
+import { getAppLocale } from '../i18n/locale'
+import { localizeTargetDisplayValueEn } from '../i18n/targetPanelConditionsEn'
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
 import { findDevelopmentComparisonPanel } from '../application/publicDevelopmentComparisonPanels'
 import { currentComparisonConditions } from '../gameDataPacks/severianPlayerConditions33'
@@ -325,11 +327,16 @@ export function projectDevelopmentComparisonView(input: {
               stat.key as import('../application/buildReadiness').ReadinessTarget['key']
             ]
           : undefined,
-        target: staticPanelTargetDisplay(
-          hasStaticPanels && targetPanelMetricKeys.has(stat.key)
-            ? candidateSnapshot.panelPresentation?.targetDisplayByLabel[stat.label]
-            : undefined,
-        ),
+        target: (() => {
+          const displayed = staticPanelTargetDisplay(
+            hasStaticPanels && targetPanelMetricKeys.has(stat.key)
+              ? candidateSnapshot.panelPresentation?.targetDisplayByLabel[stat.label]
+              : undefined,
+          )
+          return displayed && getAppLocale() === 'en'
+            ? localizeTargetDisplayValueEn(displayed)
+            : displayed
+        })(),
       }
     }),
     statPresentation: hasStaticPanels ? 'static_panel' : 'disc_contribution',

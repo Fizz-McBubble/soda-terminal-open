@@ -1,7 +1,3 @@
-import {
-  getIndependentRestoreDisplayName,
-  preflightAccountBackupAgainstDatabase,
-} from '../accounts/backup'
 import { BackupInspectionError } from '../accounts/backupValidationMessage'
 import type { BackupPreview } from '../components/assets/r6/types'
 import { getAppLocale, translate } from '../i18n'
@@ -14,6 +10,8 @@ export async function inspectBackup(file: File): Promise<BackupPreview> {
   } catch {
     throw new BackupInspectionError(translate('account.error.invalidBackupJson'))
   }
+  const { getIndependentRestoreDisplayName, preflightAccountBackupAgainstDatabase } =
+    await import('../accounts/backup')
   const preflight = await preflightAccountBackupAgainstDatabase(input)
   if (!preflight.success || !preflight.backup) {
     if (preflight.playerValidationMessage)

@@ -258,6 +258,7 @@ export const communityTests = Object.freeze([
   'src/offline/schedulePublicOfflineShell.test.ts',
   'src/styles/routeStyles.test.ts',
   'src/styles/f5-workstation-cadence.test.ts',
+  'src/i18n/englishLeakGate.test.ts',
   'scripts/prepare-community-shell.test.ts',
   ...incremental32CommunityTests,
 ])

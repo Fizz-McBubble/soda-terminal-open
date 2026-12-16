@@ -1,6 +1,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
@@ -10,12 +11,14 @@ import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n'
-import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
+import {
+  preloadPlayerRouteIntent,
+  scheduleIdlePrimaryRouteWarmup,
+} from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
-import { DelayedLoadingFeedback } from './DelayedLoadingFeedback'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { FizzCardLink, SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
@@ -113,6 +116,20 @@ function F5VisualShellContent({
   isPrimaryCurrent,
 }: F5VisualShellProps) {
   const { locale, t } = useI18n()
+  const [pendingVisible, setPendingVisible] = useState(false)
+  useEffect(() => {
+    if (!navigationPending) return
+    const timer = window.setTimeout(() => setPendingVisible(true), 250)
+    return () => {
+      window.clearTimeout(timer)
+      setPendingVisible(false)
+    }
+  }, [navigationPending])
+  const showPendingTrack = navigationPending && pendingVisible
+  useEffect(() => {
+    if (import.meta.env.MODE === 'test') return
+    return scheduleIdlePrimaryRouteWarmup(currentPath)
+  }, [currentPath])
   useEffect(() => {
     syncDocumentLocale(locale)
   }, [locale])
@@ -375,26 +392,17 @@ function F5VisualShellContent({
           <div className="f5v-topbar-leading">
             <div className="f5v-location" aria-label={t('shell.currentLocationAria')}>
               {LocationIcon ? (
-                <span
-                  className="f5v-location__mark"
-                  key={currentNavigation?.path}
-                  aria-hidden="true"
-                >
+                <span className="f5v-location__mark" aria-hidden="true">
                   <LocationIcon size={16} />
                 </span>
               ) : null}
-              <strong key={`title:${motionPath}`}>{currentTitle}</strong>
-              {navigationPending ? (
-                <DelayedLoadingFeedback delayMs={300}>
-                  <small role="status">{t('shell.openingPage')}</small>
-                </DelayedLoadingFeedback>
-              ) : null}
+              <strong>{currentTitle}</strong>
             </div>
             <TerminalRadio signalRef={signalRef} />
           </div>
           <div className="f5v-topbar-tools">
             <LocaleSwitcher />
-            <ReleaseNotes key={currentPath} />
+            <ReleaseNotes currentPath={currentPath} />
             <div className="f5v-account-strip" aria-label={t('shell.account.aria')}>
               <strong>{t('shell.account.label')}</strong>
               <span>
@@ -426,9 +434,18 @@ function F5VisualShellContent({
           </div>
         </header>
         <div className={`f5v-page-content ${isWorkspaceRoute ? 'is-workspace' : 'is-page'}`}>
-          <span className="f5v-route-track" aria-hidden="true">
+          <span
+            className="f5v-route-track"
+            data-pending={showPendingTrack ? 'true' : undefined}
+            aria-hidden="true"
+          >
             <span className="f5v-route-signal" />
           </span>
+          {showPendingTrack ? (
+            <span className="sr-only" role="status">
+              {t('shell.openingPage')}
+            </span>
+          ) : null}
           <main
             ref={pageFrameRef}
             className="f5v-page-frame"

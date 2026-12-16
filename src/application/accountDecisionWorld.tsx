@@ -6,6 +6,7 @@ import { type AccountDecisionRun, type CalculationQueryClient } from './calculat
 import { getActiveAccount } from '../accounts/repository'
 import type { AccountProfile } from '../accounts/types'
 import { AppLoadingState } from '../components/AppEntryState'
+import { useI18n } from '../i18n'
 import { useAccountDecisionCalculation } from './useAccountDecisionCalculation'
 import { useAccountDecisionRunLiveness } from './useAccountDecisionRunLiveness'
 import { useAccountDecisionObservation } from './useAccountDecisionObservation'
@@ -69,6 +70,8 @@ export function AccountDecisionWorldProvider({
   observeInput = true,
   enableDevelopmentDirectoryScaffold = false,
 }: AccountDecisionWorldProviderProps) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [identityAttempt, setIdentityAttempt] = useState(0)
   const [identityTimedOutAttempt, setIdentityTimedOutAttempt] = useState<number | null>(null)
   const identity = useLiveQuery(async () => {
@@ -93,14 +96,17 @@ export function AccountDecisionWorldProvider({
   if (identityTimedOutAttempt === identityAttempt || currentIdentity?.failed)
     return (
       <section className="app-entry-state" role="alert">
-        <h1>当前账户资料暂时无法读取</h1>
-        <p>请重试。</p>
+        <h1>{isEn ? 'Unable to read current account data' : '当前账户资料暂时无法读取'}</h1>
+        <p>{isEn ? 'Please try again.' : '请重试。'}</p>
         <button className="button button--primary" type="button" onClick={retryIdentity}>
-          重试读取账户
+          {isEn ? 'Retry loading account' : '重试读取账户'}
         </button>
       </section>
     )
-  if (!currentIdentity) return <AppLoadingState title="正在读取当前账户资料" />
+  if (!currentIdentity)
+    return (
+      <AppLoadingState title={isEn ? 'Loading current account data' : '正在读取当前账户资料'} />
+    )
   const account = currentIdentity.account ?? null
   return (
     <AccountScopedDecisionWorldProvider

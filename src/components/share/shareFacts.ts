@@ -170,7 +170,7 @@ export function agentFacts(
 }
 
 // Use the same localized build direction and visible set variant as the workbench.
-export function guideFacts(root: Element) {
+export function guideFacts(root: Element, locale: 'zh-CN' | 'en' = 'zh-CN') {
   const pairs = (selector: string, left: string, right: string) =>
     all(root, selector).flatMap((item) => {
       const key = text(item, left)
@@ -200,7 +200,14 @@ export function guideFacts(root: Element) {
     targets: statTargets.length
       ? statTargets
       : directionTarget
-        ? [{ key: text(root, '.panel-graduation-targets__kind') || '目标', value: directionTarget }]
+        ? [
+            {
+              key:
+                text(root, '.panel-graduation-targets__kind') ||
+                (locale === 'en' ? 'Target' : '目标'),
+              value: directionTarget,
+            },
+          ]
         : [],
     mains: pairs('.loadout-main-stat-priority > div', 'dt', 'dd'),
     targetScope: [

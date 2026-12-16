@@ -907,9 +907,13 @@
   gap: 4px;
 }
 
-/* Wrap left-rail set summaries clear of the '仅无冲突' filter button */
+/* Wrap left-rail set summaries clear of the '仅无冲突' / 'No Plan Conflicts' filter button */
 .f5v-shell .comparison-candidates-heading .comparison-baseline {
   padding-right: 92px !important;
+}
+
+.f5v-shell:lang(en) .comparison-candidates-heading .comparison-baseline {
+  padding-right: 142px !important;
 }
 
 .f5v-shell .comparison-candidates-heading .comparison-baseline > strong {

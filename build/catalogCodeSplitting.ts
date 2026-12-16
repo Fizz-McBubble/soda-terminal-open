@@ -149,8 +149,8 @@ const catalogNames = [
   'data/reviewed-team-image-directions.3.1.json',
   'data/reviewed-team-nested-directions.3.1.json',
 ] as const
-const evidenceFile =
-  'src/gameDataPacks/generated/l3-b04c7cc7ac8ad6279074/agentDevelopmentEvidence.ts'
+const evidenceFilePattern =
+  /[\\/]src[\\/]gameDataPacks[\\/]generated[\\/]l3-[a-f0-9]+[\\/]agentDevelopmentEvidence\.ts$/u
 const encyclopediaFile = 'src/gameDataPacks/data/current-encyclopedia-display.3.3.json'
 const planningEventSetFile = 'src/gameDataPacks/data/reviewed-planning-event-set32.v1.json'
 const prefix = '\0soda-catalog:'
@@ -471,7 +471,9 @@ export function catalogCodeSplitting(
       return modules.get(id) ?? null
     },
     transform(code, id) {
-      if (resolve(id) !== resolve(root, evidenceFile)) return null
+      const normalized = resolve(id)
+      if (!normalized.startsWith(resolve(root)) || !evidenceFilePattern.test(normalized))
+        return null
       const generated = evidenceModules(projectSource ? projectSource(code, id) : code)
       for (const [moduleId, source] of generated.modules) modules.set(moduleId, source)
       this.addWatchFile(id)

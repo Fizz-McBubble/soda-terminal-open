@@ -1,5 +1,6 @@
-import { getAppLocale } from '../i18n'
+import { getAppLocale, type AppLocale } from '../i18n/locale'
 import { formatDevelopmentEntityText } from '../i18n/localizedRosterNames'
+import { localizeTargetConditionEn } from '../i18n/targetPanelConditionsEn'
 
 /** Presentation vocabulary only. These labels never confer eligibility, precision or freshness. */
 export const decisionSectionLabels = {
@@ -373,10 +374,18 @@ function dedupeCoveredConditions(lines: readonly { source: string; text: string 
 }
 
 /** Keep the original condition and order; translate explanations without weakening prerequisites. */
-export function playerConditionLines(values: readonly string[]) {
+export function playerConditionLines(
+  values: readonly string[],
+  locale: AppLocale = getAppLocale(),
+) {
   const lines = [...new Set(values.map((value) => value.trim()).filter(Boolean))].map((source) => ({
     source,
     text: playerConditionText(source),
   }))
-  return dedupeCoveredConditions(lines)
+  const deduped = dedupeCoveredConditions(lines)
+  if (locale !== 'en') return deduped
+  return deduped.map((line) => ({
+    source: line.source,
+    text: localizeTargetConditionEn(line.text),
+  }))
 }

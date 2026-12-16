@@ -58,6 +58,7 @@
   position: fixed;
   inset: auto;
   display: none;
+  visibility: hidden;
   margin: 0;
   min-width: 11.5rem;
   padding: 6px;

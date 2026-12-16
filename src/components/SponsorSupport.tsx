@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Heart, QrCode, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import {
@@ -136,31 +145,34 @@ export function SponsorProvider({
     if (expanded && !dialog.current?.open) dialog.current?.showModal()
   }, [expanded])
 
-  const openDialog = (nextChannel: CnSponsorChannel, trigger: HTMLElement) => {
+  const openDialog = useCallback((nextChannel: CnSponsorChannel, trigger: HTMLElement) => {
     opener.current = trigger
     setChannel(nextChannel)
     setExpanded(true)
-  }
+  }, [])
 
-  const setAmount = (nextAmount: CnSponsorAmount) => {
+  const setAmount = useCallback((nextAmount: CnSponsorAmount) => {
     updateAmount(nextAmount)
-  }
+  }, [])
+
+  const contextValue = useMemo(
+    () => ({
+      channel,
+      amount,
+      patreonUrl: globalConfig.patreonUrl,
+      globalTiers: globalConfig.tiers,
+      setChannel,
+      setAmount,
+      openDialog,
+    }),
+    [channel, amount, globalConfig.patreonUrl, globalConfig.tiers, setAmount, openDialog],
+  )
 
   const english = locale === 'en'
   const dialogTitle = english ? t('sponsor.dialog.titleCnFallback') : t('sponsor.dialog.title')
 
   return (
-    <SponsorContext.Provider
-      value={{
-        channel,
-        amount,
-        patreonUrl: globalConfig.patreonUrl,
-        globalTiers: globalConfig.tiers,
-        setChannel,
-        setAmount,
-        openDialog,
-      }}
-    >
+    <SponsorContext.Provider value={contextValue}>
       {children}
       <dialog
         className="sponsor-dialog"
