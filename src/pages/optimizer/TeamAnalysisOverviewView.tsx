@@ -97,7 +97,8 @@ export function TeamAnalysisOverviewView({
   >;
 }) {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const isEn = locale === "en";
   const calculationClient = useContext(CalculationQueryClientContext);
   const [pendingDelete, setPendingDelete] =
     useState<TeamLoadoutOverviewItem | null>(null);
@@ -304,13 +305,19 @@ export function TeamAnalysisOverviewView({
             return;
           setPreparationError(null);
           if (!item.detailCandidateId && item.kind !== "saved") {
-            setOverviewFeedback("该记录没有可打开的队伍详情。");
+            setOverviewFeedback(
+              isEn
+                ? "No team details are available for this entry."
+                : "该记录没有可打开的队伍详情。",
+            );
             return;
           }
           if (runLost && item.kind !== "saved") {
             setOverviewFeedback(
               decisionWorld.analysisIssue?.message ??
-                "当前分析暂不可用，请重新分析。",
+                (isEn
+                  ? "Current analysis is unavailable. Please reanalyze."
+                  : "当前分析暂不可用，请重新分析。"),
             );
             return;
           }
@@ -339,7 +346,11 @@ export function TeamAnalysisOverviewView({
               }
               if (runLostRef.current) {
                 finishUsage("cancelled");
-                setOverviewFeedback("当前分析暂不可用，请重新分析。");
+                setOverviewFeedback(
+                  isEn
+                    ? "Current analysis is unavailable. Please reanalyze."
+                    : "当前分析暂不可用，请重新分析。",
+                );
                 return;
               }
               if (!entry.team || !entry.targetCandidateId) {
@@ -375,7 +386,11 @@ export function TeamAnalysisOverviewView({
                 cached?.candidateId !== entry.targetCandidateId
               ) {
                 if (!calculationClient)
-                  throw new Error("当前分析服务不可用，请重试。");
+                  throw new Error(
+                    isEn
+                      ? "Analysis service is currently unavailable. Please retry."
+                      : "当前分析服务不可用，请重试。",
+                  );
                 fit = await calculationClient.calculateTargetTeamWarehouseFit({
                   contractVersion: calculationQueryContractVersion,
                   kind: "target_team_warehouse_fit",
@@ -395,7 +410,9 @@ export function TeamAnalysisOverviewView({
                     : undefined;
                 if (bangboo && !previous)
                   throw new Error(
-                    "当前配装缺少可确认的邦布参数，请在配装页选择。",
+                    isEn
+                      ? "Verified Bangboo parameters are missing. Please select one on the loadout page."
+                      : "当前配装缺少可确认的邦布参数，请在配装页选择。",
                   );
                 fit =
                   bangboo && previous
@@ -419,7 +436,11 @@ export function TeamAnalysisOverviewView({
               }
               if (runLostRef.current) {
                 finishUsage("cancelled");
-                setOverviewFeedback("当前分析暂不可用，请重新分析。");
+                setOverviewFeedback(
+                  isEn
+                    ? "Current analysis is unavailable. Please reanalyze."
+                    : "当前分析暂不可用，请重新分析。",
+                );
                 return;
               }
               const session = currentTeamAnalysisSession;
@@ -432,7 +453,11 @@ export function TeamAnalysisOverviewView({
                 session.result.inputFingerprint !== result.inputFingerprint
               ) {
                 finishUsage("cancelled");
-                setOverviewFeedback("队伍建议已变化，请重新选择这支队伍。");
+                setOverviewFeedback(
+                  isEn
+                    ? "Team recommendations changed. Please reselect this team."
+                    : "队伍建议已变化，请重新选择这支队伍。",
+                );
                 return;
               }
               finishUsage(fit.status === "ready" ? "success" : "incomplete");
@@ -462,8 +487,15 @@ export function TeamAnalysisOverviewView({
                   runId: result.analysisRunId,
                   itemId: item.id,
                   message: cancelled
-                    ? "本次配装已取消。"
-                    : playerErrorMessage(error, "本次配装生成失败，请重试。"),
+                    ? isEn
+                      ? "Loadout generation was canceled."
+                      : "本次配装已取消。"
+                    : playerErrorMessage(
+                        error,
+                        isEn
+                          ? "Failed to generate loadout. Please try again."
+                          : "本次配装生成失败，请重试。",
+                      ),
                 });
             })
             .finally(() => {
@@ -490,7 +522,11 @@ export function TeamAnalysisOverviewView({
           onCancel={() => setPendingDelete(null)}
           onDeleted={async (title) => {
             const refreshRequest = ++analysisRequestRef.current;
-            setOverviewFeedback(`已删除“${title}”；账户资产未改动。`);
+            setOverviewFeedback(
+              isEn
+                ? `Deleted “${title}”. Account assets were not changed.`
+                : `已删除“${title}”；账户资产未改动。`,
+            );
             setPendingDelete(null);
             const previous = currentTeamAnalysisSession ?? analysis;
             const retained = retainTeamAnalysisAfterSavedPlanDeletion(
@@ -540,7 +576,9 @@ export function TeamAnalysisOverviewView({
               const unavailable = retainTeamAnalysisAfterSavedPlanDeletion(
                 active,
                 pendingDelete.id,
-                `已删除“${title}”；队伍建议暂未更新。`,
+                isEn
+                  ? `Deleted “${title}”. Team recommendations have not refreshed yet.`
+                  : `已删除“${title}”；队伍建议暂未更新。`,
               );
               setCurrentTeamAnalysisSession(unavailable);
               setAnalysis(unavailable);

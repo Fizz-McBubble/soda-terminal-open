@@ -11,6 +11,58 @@ import {
 } from '../assets/visualEntityImageSource'
 import type { VisualAssetConsumer, VisualAssetSlotId } from '../assets/visualAssetSlots'
 
+let sharedObserverCtor: typeof IntersectionObserver | null = null
+let sharedObserver: IntersectionObserver | null = null
+const sharedObserverCallbacks = new Map<Element, () => void>()
+
+function observeNearViewport(element: Element, onVisible: () => void): () => void {
+  const Observer = typeof IntersectionObserver === 'undefined' ? null : IntersectionObserver
+  if (!Observer) {
+    onVisible()
+    return () => undefined
+  }
+  if (!sharedObserver || sharedObserverCtor !== Observer) {
+    sharedObserver?.disconnect?.()
+    sharedObserverCtor = Observer
+    sharedObserverCallbacks.clear()
+    sharedObserver = new Observer(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          if (entry.target) {
+            const callback = sharedObserverCallbacks.get(entry.target)
+            if (!callback) continue
+            sharedObserverCallbacks.delete(entry.target)
+            sharedObserver?.unobserve?.(entry.target)
+            if (sharedObserverCallbacks.size === 0) {
+              sharedObserver?.disconnect?.()
+              sharedObserver = null
+            }
+            callback()
+          } else {
+            const pending = [...sharedObserverCallbacks.values()]
+            sharedObserverCallbacks.clear()
+            sharedObserver?.disconnect?.()
+            sharedObserver = null
+            for (const callback of pending) callback()
+          }
+        }
+      },
+      { rootMargin: '160px' },
+    )
+  }
+  sharedObserverCallbacks.set(element, onVisible)
+  sharedObserver.observe(element)
+  return () => {
+    if (!sharedObserverCallbacks.delete(element)) return
+    sharedObserver?.unobserve?.(element)
+    if (sharedObserverCallbacks.size === 0) {
+      sharedObserver?.disconnect?.()
+      sharedObserver = null
+    }
+  }
+}
+
 export function VisualEntityImage({
   entityType,
   entityId,
@@ -59,23 +111,14 @@ export function VisualEntityImage({
   const eager = slotId === 'agent.hero' || (!slotId && variant === 'full_body')
   useEffect(() => {
     if (eager || nearViewport || !imageElement) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNearViewport(true)
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '160px' },
-    )
-    observer.observe(imageElement)
-    return () => observer.disconnect()
+    return observeNearViewport(imageElement, () => setNearViewport(true))
   }, [eager, nearViewport, imageElement])
   const shouldResolve = eager || nearViewport
   const assetKey = asset ? visualSourceKey(asset) : null
   const retryKey = `${assetKey ?? ''}:${cacheVersion ?? ''}`
   const retries = useRef({ key: retryKey, count: 0 })
   const currentImage = useRef('')
+  const hasLoadedRef = useRef(false)
   const imageIdentity = `${retryKey}:${runtimeRevision}`
   useLayoutEffect(() => {
     if (retries.current.key !== retryKey) retries.current = { key: retryKey, count: 0 }
@@ -124,23 +167,30 @@ export function VisualEntityImage({
         ? 'source-missing'
         : 'cache-missing'
 
+  useLayoutEffect(() => {
+    hasLoadedRef.current = Boolean(source && !failed)
+  }, [source, failed])
+
   useEffect(() => {
-    const refresh = () => setRuntimeRevision((value) => value + 1)
-    window.addEventListener('soda-visual-assets-ready', refresh)
-    // New verified entries become visible without revoking already decoded sibling images.
-    window.addEventListener('soda-visual-assets-progress', refresh)
-    window.addEventListener('online', refresh)
+    const refreshAlways = () => setRuntimeRevision((value) => value + 1)
+    const refreshIfUnloaded = () => {
+      if (!hasLoadedRef.current) setRuntimeRevision((value) => value + 1)
+    }
+    window.addEventListener('soda-visual-assets-ready', refreshAlways)
+    // Only unloaded slots re-resolve on progress; already-painted images stay mounted without remount churn.
+    window.addEventListener('soda-visual-assets-progress', refreshIfUnloaded)
+    window.addEventListener('online', refreshIfUnloaded)
     return () => {
-      window.removeEventListener('soda-visual-assets-ready', refresh)
-      window.removeEventListener('soda-visual-assets-progress', refresh)
-      window.removeEventListener('online', refresh)
+      window.removeEventListener('soda-visual-assets-ready', refreshAlways)
+      window.removeEventListener('soda-visual-assets-progress', refreshIfUnloaded)
+      window.removeEventListener('online', refreshIfUnloaded)
     }
   }, [])
 
   useEffect(() => {
     let active = true
     if (asset && !bundledSource && shouldResolve) {
-      void resolveVisibleSessionVisualSource(asset, () => active).then((cachedUrl) => {
+      void resolveVisibleSessionVisualSource(asset, () => active, eager).then((cachedUrl) => {
         if (!active) return
         if (assetKey)
           setCachedSource({ assetKey, retryKey, objectUrl: cachedUrl, revision: runtimeRevision })
@@ -149,7 +199,7 @@ export function VisualEntityImage({
     return () => {
       active = false
     }
-  }, [asset, assetKey, bundledSource, retryKey, runtimeRevision, shouldResolve])
+  }, [asset, assetKey, bundledSource, eager, retryKey, runtimeRevision, shouldResolve])
 
   useEffect(() => {
     // Retry this mounted slot after a transient read, request, or decode failure.
@@ -221,6 +271,7 @@ export function VisualEntityImage({
         minimumSize ? `${minimumSize.width}x${minimumSize.height}` : undefined
       }
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       referrerPolicy="no-referrer"
       src={source}
       style={

@@ -1,9 +1,16 @@
 import { agentCatalog } from '../../application/publicRosterNames'
+import { publicAssetCatalog } from '../../application/publicAssetCatalog'
+import {
+  resolveAgentElement,
+  summarizeActiveDiscSets,
+} from '../../application/agentElementAtmosphere'
 import type { SquadSource } from './squadCard'
 import {
   resolveAgentName,
+  resolveAttributeLabel,
   resolveDriveDiscSetName,
   resolveDisplayStatLabel,
+  resolveSpecialtyLabel,
   resolveWEngineName,
   type AppLocale,
 } from '../../i18n'
@@ -21,6 +28,15 @@ const text = (r: Element | undefined | null, s: string) => clean(r?.querySelecto
 const image = (r: Element | undefined | null, s: string) =>
   r?.querySelector<HTMLImageElement>(s) ?? null
 const all = (r: Element, s: string) => Array.from(r.querySelectorAll<HTMLElement>(s))
+const catalogAgentById = new Map(publicAssetCatalog.agents.map((agent) => [agent.stableId, agent]))
+
+function resolveAgentMeta(id: string | undefined, name: string, locale: AppLocale) {
+  const entry = id ? catalogAgentById.get(id) : undefined
+  const element = entry?.attribute ?? resolveAgentElement(id, name)
+  const attributeLabel = element ? resolveAttributeLabel(element, locale) : ''
+  const specialtyLabel = entry?.specialty ? resolveSpecialtyLabel(entry.specialty, locale) : ''
+  return { element, attributeLabel, specialtyLabel }
+}
 
 // Only the selected, displayed fields are copied. Never serialize the view model,
 // page, account, owner labels, plan names, imported identifiers or diagnostics.
@@ -31,9 +47,13 @@ export function teamFacts(root: Element, item: TeamLoadoutOverviewItem, locale: 
     const reference = item.formedTeamReference?.members.find((m) => m.agentId === id)
     const kit = item.memberEquipment?.find((m) => m.agentId === id)
     const weapon = kit?.suggestedWEngineId
+    const name = text(row, 'h3')
+    const meta = resolveAgentMeta(id, name, locale)
     return {
       id,
-      name: text(row, 'h3'),
+      name,
+      element: meta.element,
+      specialtyLabel: meta.specialtyLabel,
       portrait: image(row, '.f5v-box-team-member-visual img'),
       role: text(row, '.f5v-box-team-member-role'),
       target: reference
@@ -73,6 +93,7 @@ export function teamFacts(root: Element, item: TeamLoadoutOverviewItem, locale: 
     },
   }
 }
+
 // The comparison uses two column groups with alternate stats. Restore the
 // player's row order so ATK and Impact don't get dropped from a six-stat card.
 function comparisonRows(root: Element) {
@@ -85,6 +106,7 @@ function comparisonRows(root: Element) {
   }
   return rows
 }
+
 export function agentFacts(
   root: Element,
   source: Exclude<ShareSource, { kind: 'team' | 'squad' }>,
@@ -115,6 +137,7 @@ export function agentFacts(
       ? text(root, '#workbench-title') ||
         resolveAgentName(source.agent.agentId, source.agent.name, locale)
       : resolveAgentName(id ?? '', source.name, locale)
+  const meta = resolveAgentMeta(id, name, locale)
   const facts = source.kind === 'agent' ? source.agent.discs : source.discs
   const shown =
     source.kind === 'agent' ? all(root, '.panel-snapshot__main-grid > div') : comparisonRows(root)
@@ -134,7 +157,7 @@ export function agentFacts(
           agent.supportsPotential ? 'P' + (agent.potential ?? '?') : '',
         ]
           .filter(Boolean)
-          .join('  ·  ')
+          .join(' · ')
       : ''
   const engine = agent && current ? text(root, '.current-engine-plan__actual b') : ''
   const rows = Array.from({ length: 6 }, (_, i) => {
@@ -154,13 +177,21 @@ export function agentFacts(
         .map((s) => ({ name: label(s.name), value: s.value, hits: s.hits })),
     }
   })
+  const activeSets = summarizeActiveDiscSets(facts).map((set) => ({
+    count: set.count,
+    name: set.entityId ? resolveDriveDiscSetName(set.entityId, set.name, locale) : set.name,
+  }))
   return {
     id,
     name,
+    element: meta.element,
+    attributeLabel: meta.attributeLabel,
+    specialtyLabel: meta.specialtyLabel,
     title,
     stage,
     stats,
     rows,
+    activeSets,
     engine,
     engineInfo: engine ? text(root, '.current-engine-plan__actual small') : '',
     portrait: image(root, 'img.agent-art, .agent-art img'),
@@ -183,7 +214,12 @@ export function guideFacts(root: Element, locale: 'zh-CN' | 'en' = 'zh-CN') {
     const key = text(item, 'small')
     const b = item.querySelector('b') as HTMLElement | null
     const value = clean(b?.dataset.targetLevel || b?.textContent)
-    return key && value ? [{ key, value }] : []
+    const numeric = Number.parseInt(value, 10)
+    const featured =
+      item.classList.contains('is-priority') ||
+      item.hasAttribute('data-priority') ||
+      (Number.isFinite(numeric) && (numeric >= 11 || (/核心|core/i.test(key) && numeric >= 6)))
+    return key && value ? [{ key, value, featured }] : []
   })
   const statTargets = pairs('.panel-graduation-targets__item', 'small', 'b')
   const directionTarget = text(root, '.panel-graduation-targets__direction')

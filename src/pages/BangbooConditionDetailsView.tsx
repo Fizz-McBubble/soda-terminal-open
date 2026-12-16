@@ -1,7 +1,8 @@
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { EffectDescription } from '../components/EffectDescription'
 import type { BangbooConditionPresentation } from '../application/publicBangbooConditionPresentation'
-import { formatBangbooCardDisplay, localizedBangbooDetails } from './teamBangbooPresentation'
+import { formatBangbooCardDisplay } from './teamBangbooCardFormat'
+import { localizedBangbooDetails } from './teamBangbooEnglishPresentation'
 import { useI18n } from '../i18n'
 
 const conditionCopy = {

@@ -25,22 +25,22 @@
   margin: auto;
   position: fixed;
   padding: 0;
-  border: 0;
-  max-width: min(96vw, 564px);
+  border: 1px solid #e4e0f3;
+  max-width: min(96vw, 576px);
   max-height: 96dvh;
   color: #1b192b;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 24px 80px #0c0a2944;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 28px 90px #0c0a294d;
 }
 .soda-share-dialog::backdrop {
-  background: #16142f85;
-  backdrop-filter: blur(5px);
+  background: #14122b8c;
+  backdrop-filter: blur(6px);
 }
 .soda-share-shell {
   display: grid;
-  gap: 10px;
-  padding: 14px;
+  gap: 11px;
+  padding: 16px;
   justify-items: stretch;
 }
 .soda-share-shell header,
@@ -48,6 +48,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.soda-share-spec {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #f2f0fa;
+  border: 1px solid #e3dff3;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5d567c;
+  letter-spacing: 0.02em;
 }
 .soda-share-shell small {
   font-size: 12px;
@@ -65,12 +77,50 @@
   border-radius: 9px;
   cursor: pointer;
 }
+.soda-share-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.soda-share-stage {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 15px;
+  background: #f4f3fa;
+  border: 1px solid #e6e3f2;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.soda-share-stage.is-dark {
+  background: #131122;
+  border-color: #292442;
+}
 .soda-share-shell img {
-  width: min(83vw, 52dvh, 496px);
+  width: min(82vw, 50dvh, 480px);
   height: auto;
   display: block;
   justify-self: center;
   border-radius: 12px;
+  box-shadow: 0 12px 32px #130f2e24;
+}
+.soda-share-loading {
+  width: min(82vw, 50dvh, 480px);
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eeecf8 0%, #f7f6fc 50%, #eae6f7 100%);
+  color: #5c547d;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.soda-share-stage.is-dark .soda-share-loading {
+  background: linear-gradient(135deg, #1b1830 0%, #241f3f 50%, #171429 100%);
+  color: #c5bee6;
 }
 .soda-share-shell footer {
   justify-content: flex-end;
@@ -79,6 +129,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 38px;
   padding: 7px 17px;
   border: 1px solid #d8d3eb;
@@ -116,25 +167,47 @@
 }
 
 .soda-share-types {
-  display: flex;
-  justify-self: center;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   padding: 3px;
   background: #efedf7;
   border-radius: 12px;
 }
+.soda-share-types__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px #25194722;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
 .soda-share-types button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   background: transparent;
-  padding: 6px 18px;
+  padding: 6px 15px;
   border: 0;
   color: #625e77;
   font-weight: 700;
   font-size: 13px;
   border-radius: 9px;
   cursor: pointer;
+  transition: color 180ms ease;
 }
 .soda-share-types button[aria-pressed='true'] {
-  background: #fff;
   color: #5142ab;
+}
+.soda-share-types:not(:has(.soda-share-types__indicator[data-indicator-visible='true']))
+  button[aria-pressed='true'] {
+  background: #ffffff;
   box-shadow: 0 1px 4px #25194722;
 }
 

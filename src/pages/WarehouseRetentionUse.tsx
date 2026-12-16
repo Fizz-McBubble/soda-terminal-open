@@ -3,7 +3,7 @@ import type { WarehouseAbsoluteRetentionEvidence } from '../warehouse/discWareho
 import {
   retentionDiscSetRelationship,
   type RetentionDiscSetRelationship,
-} from '../warehouse/warehouseRetentionGuidance'
+} from '../warehouse/warehouseRetentionSetRelation'
 import { useEntityLocalization, useI18n } from '../i18n'
 import { discSubStatLabel } from './publicDiscFacts'
 import { playerCondition, readableDetail } from './warehouseRetentionCopy'

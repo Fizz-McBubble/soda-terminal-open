@@ -81,7 +81,12 @@ export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void 
   const connection = (
     navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
   ).connection
-  if (connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g') {
+  if (
+    connection?.saveData ||
+    connection?.effectiveType === 'slow-2g' ||
+    connection?.effectiveType === '2g' ||
+    connection?.effectiveType === '3g'
+  ) {
     return () => undefined
   }
   const currentTarget = targetForPathname(currentPath.split(/[?#]/, 1)[0] ?? '')
@@ -114,7 +119,7 @@ export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void 
   }
 
   // Wait briefly after navigation settles so initial render and media stay uncontended.
-  timer = window.setTimeout(scheduleNext, 1600)
+  timer = window.setTimeout(scheduleNext, 2600)
 
   return () => {
     cancelled = true

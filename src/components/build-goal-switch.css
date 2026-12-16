@@ -1,4 +1,6 @@
 .f5v-shell .build-goal-switch {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -7,7 +9,27 @@
   background: var(--soda-surface-muted, #f0eff7);
   border-radius: 9px;
 }
+.f5v-shell .build-goal-switch__indicator {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 0;
+  border-radius: 7px;
+  background: var(--soda-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line, #d7d0f3));
+  box-shadow: 0 1px 3px rgb(33 23 73 / 8%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--soda-motion-fast, 140ms) var(--soda-ease-out, ease-out);
+}
+.f5v-shell .build-goal-switch__indicator[data-indicator-visible='true'] {
+  opacity: 1;
+}
 .f5v-shell .build-goal-switch > button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,6 +55,13 @@
   background: var(--soda-surface, #fff);
   border-color: color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line, #d7d0f3));
   box-shadow: 0 1px 3px rgb(33 23 73 / 7%);
+}
+.f5v-shell
+  .build-goal-switch:has(> .build-goal-switch__indicator[data-indicator-visible='true'])
+  > button[aria-pressed='true'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 .f5v-shell .build-goal-switch > button:focus-visible {
   outline: 2px solid var(--soda-accent, #5746bc);

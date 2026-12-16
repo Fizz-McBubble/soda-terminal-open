@@ -1,4 +1,6 @@
 import { getAgentName } from '../i18n/localizedRosterNames'
+import { resolveWEngineName } from '../i18n/entityDictionary'
+import { getAppLocale } from '../i18n/locale'
 import { currentWEngineDirectory } from '../assault/planningCatalog'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { projectSavedSnapshotExecution } from '../accounts/savedTeamPanelWarehouse'
@@ -96,8 +98,11 @@ const scenarioLabels: Readonly<Record<string, string>> = {
 }
 
 function wEngineName(engineId: string | null | undefined) {
-  if (!engineId) return '未录入音擎'
-  return currentWEngineDirectory.find((engine) => engine.id === engineId)?.name ?? '音擎名称未知'
+  const isEn = getAppLocale() === 'en'
+  if (!engineId) return isEn ? 'No W-Engine recorded' : '未录入音擎'
+  const engine = currentWEngineDirectory.find((entry) => entry.id === engineId)
+  if (!engine) return isEn ? 'Unknown W-Engine' : '音擎名称未知'
+  return resolveWEngineName(engine.id, engine.name)
 }
 
 /** The desktop build keeps its own W-Engine directory wording in player-facing blocker text. */

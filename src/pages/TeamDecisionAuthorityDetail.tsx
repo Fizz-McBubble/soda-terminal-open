@@ -97,15 +97,24 @@ export function TeamDecisionAuthorityDetail({
     candidateModel.bangbooIncluded === false &&
     comparison.baseline.planningDps === baselineModel.planningDps &&
     comparison.candidate.planningDps === candidateModel.planningDps
+  const isEn = locale === 'en'
   const comparisonLabel = qualifiedComparison
-    ? benchmarkLabel(comparison, false).replace(
-        /^(?:同段输出|近似输出|预计输出)/,
-        '三人固定动作输出',
-      )
+    ? isEn
+      ? benchmarkLabel(comparison, false, locale).replace(
+          /^(?:Same-band output|Similar output|Est\. output|Projected output)/,
+          '3-agent fixed rotation output',
+        )
+      : benchmarkLabel(comparison, false).replace(
+          /^(?:同段输出|近似输出|预计输出)/,
+          '三人固定动作输出',
+        )
     : null
   if (!comparisonLabel) return null
   return (
-    <div className="team-decision-summary" aria-label="配装结果摘要">
+    <div
+      className="team-decision-summary"
+      aria-label={isEn ? 'Loadout comparison summary' : '配装结果摘要'}
+    >
       <p>
         <strong>{comparisonLabel}</strong>
       </p>

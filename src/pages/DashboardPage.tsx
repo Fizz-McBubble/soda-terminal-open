@@ -19,6 +19,7 @@ import { F5HomeGoldenView } from '../components/F5GoldenViews'
 import { database } from '../db/databaseCore'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { useI18n } from '../i18n'
+import { secondarySurfaceText } from './secondarySurfaceCopy'
 import {
   deriveDashboardDevelopmentGap,
   deriveDashboardHeadline,
@@ -127,7 +128,7 @@ export function DashboardPage() {
     try {
       await ensureOfficialCatalogInstalled({ verifyCache: true })
     } catch (error) {
-      setAssetManagementError(getVisualAssetInstallErrorMessage(error))
+      setAssetManagementError(secondarySurfaceText(getVisualAssetInstallErrorMessage(error)))
     }
   }
 

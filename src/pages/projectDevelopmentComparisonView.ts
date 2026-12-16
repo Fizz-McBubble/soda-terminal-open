@@ -113,15 +113,24 @@ export function projectDevelopmentComparisonView(input: {
         : baselineKind === 'candidate'
           ? generatedBaseline
           : []
+  const isEn = getAppLocale() === 'en'
   const baselineLabel =
     candidateSnapshot.valueBenchmarks?.[0]?.comparisonBasis.baselineLabel ??
     (baselineKind === 'actual'
-      ? '游戏当前装备'
+      ? isEn
+        ? 'Equipped'
+        : '游戏当前装备'
       : baselineKind === 'saved'
-        ? `已保存方案${savedBaselinePlan?.name ? ` · ${savedBaselinePlan.name}` : ''}`
+        ? isEn
+          ? `Saved Plan${savedBaselinePlan?.name ? ` · ${savedBaselinePlan.name}` : ''}`
+          : `已保存方案${savedBaselinePlan?.name ? ` · ${savedBaselinePlan.name}` : ''}`
         : baselineKind === 'candidate'
-          ? '方案 1'
-          : '尚无比较基线')
+          ? isEn
+            ? 'Option 1'
+            : '方案 1'
+          : isEn
+            ? 'No baseline yet'
+            : '尚无比较基线')
   const preferredStatKeys = candidatePresentation.preferredStatKeys
   const allCandidateDiscs = [
     ...baseline,
@@ -268,15 +277,27 @@ export function projectDevelopmentComparisonView(input: {
           : '—',
       swaps,
       conflict: [...new Set(ids.flatMap((id) => conflicts.get(id) ?? []))]
-        .map(
-          (ownerId) =>
-            `${selectedDiscs
-              .filter((disc) => conflicts.get(disc.id)?.includes(ownerId))
-              .map((disc) => disc.slot)
-              .join('、')}号盘已用于${getAgentName(ownerId)}的养成方案`,
-        )
-        .join('；'),
-      cost: swaps === null ? '尚无比较基线' : swaps ? `${swaps} 张不同` : '相同方案',
+        .map((ownerId) => {
+          const slots = selectedDiscs
+            .filter((disc) => conflicts.get(disc.id)?.includes(ownerId))
+            .map((disc) => disc.slot)
+          return isEn
+            ? `Slot ${slots.join(', ')} used in ${getAgentName(ownerId)}'s build plan`
+            : `${slots.join('、')}号盘已用于${getAgentName(ownerId)}的养成方案`
+        })
+        .join(isEn ? '; ' : '；'),
+      cost:
+        swaps === null
+          ? isEn
+            ? 'No baseline yet'
+            : '尚无比较基线'
+          : swaps
+            ? isEn
+              ? `${swaps} different`
+              : `${swaps} 张不同`
+            : isEn
+              ? 'Same build'
+              : '相同方案',
       staticDps: null,
       statDeltaSummary: rank === 0 ? '—' : statDeltaSummary,
       finalStats,

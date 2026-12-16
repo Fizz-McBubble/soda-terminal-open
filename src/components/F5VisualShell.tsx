@@ -16,6 +16,7 @@ import {
   scheduleIdlePrimaryRouteWarmup,
 } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
+import { useLocationPillMotion } from '../motion/useLocationPillMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
@@ -140,6 +141,10 @@ function F5VisualShellContent({
   const signalRef = useRef<HTMLSpanElement>(null)
   const navRef = useRef<HTMLElement>(null)
   const navIndicatorRef = useRef<HTMLSpanElement>(null)
+  const locationPillRef = useRef<HTMLDivElement>(null)
+  const locationIconRef = useRef<HTMLSpanElement>(null)
+  const locationLabelRef = useRef<HTMLElement>(null)
+  const locationGhostRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const syncVisibility = () => {
       const state = document.hidden ? 'paused' : 'running'
@@ -165,6 +170,9 @@ function F5VisualShellContent({
   }
   const isScanner = currentPath === '/system/scanner'
   const currentNavigation = allNavigationItems.find(({ path }) => isPrimaryCurrent(path))
+  const currentNavigationIndex = currentNavigation
+    ? allNavigationItems.indexOf(currentNavigation)
+    : allNavigationItems.length
   const LocationIcon = currentNavigation?.icon
   const isWorkspaceRoute =
     isScanner ||
@@ -183,6 +191,15 @@ function F5VisualShellContent({
     activeKey: currentNavigation?.path ?? currentPath,
     axis: 'vertical',
     enabled: !narrowNavigation || sidebarOpen,
+  })
+  useLocationPillMotion({
+    pillRef: locationPillRef,
+    iconRef: locationIconRef,
+    labelRef: locationLabelRef,
+    ghostRef: locationGhostRef,
+    title: currentTitle,
+    sectionIndex: currentNavigationIndex,
+    locale,
   })
   // Switching inventories updates the workspace in place, within the same page.
   const motionPath = currentPath.startsWith('/assets/') ? '/assets' : currentPath
@@ -390,13 +407,22 @@ function F5VisualShellContent({
             <Menu aria-hidden="true" size={21} />
           </button>
           <div className="f5v-topbar-leading">
-            <div className="f5v-location" aria-label={t('shell.currentLocationAria')}>
-              {LocationIcon ? (
-                <span className="f5v-location__mark" aria-hidden="true">
-                  <LocationIcon size={16} />
+            <div className="f5v-location-slot">
+              <div
+                ref={locationPillRef}
+                className="f5v-location"
+                aria-label={t('shell.currentLocationAria')}
+              >
+                {LocationIcon ? (
+                  <span ref={locationIconRef} className="f5v-location__mark" aria-hidden="true">
+                    <LocationIcon size={16} />
+                  </span>
+                ) : null}
+                <span className="f5v-location__label-stage">
+                  <span ref={locationGhostRef} className="f5v-location__ghost" aria-hidden="true" />
+                  <strong ref={locationLabelRef}>{currentTitle}</strong>
                 </span>
-              ) : null}
-              <strong>{currentTitle}</strong>
+              </div>
             </div>
             <TerminalRadio signalRef={signalRef} />
           </div>

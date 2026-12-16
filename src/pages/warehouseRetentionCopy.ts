@@ -108,7 +108,7 @@ export function readableField(field: string) {
   return fields[field] ?? '相关资料字段'
 }
 
-export function readableDetail(detail: string) {
+export function readableDetail(detail: string): string {
   const recordMessages: Record<string, string> = {
     invalid_game_rules: '强化规则资料不完整或不一致',
     missing_standard_rarity: '缺少评分所需的 S 级词条资料',
@@ -140,6 +140,8 @@ export function readableDetail(detail: string) {
       '先核对盘的套装身份与当前分析依据。': 'Check the disc set and reanalyze before dismantling.',
     }
     if (english[detail]) return english[detail]!
+    const protectedText = matchProtectionDetail(detail, true)
+    if (protectedText) return protectedText
   }
   if (recordMessages[detail]) return recordMessages[detail]
   if (/^已收藏，按(?:明确|你的)保留(?:意图|选择)保护。$/u.test(detail.trim())) return '建议保留。'
@@ -200,8 +202,7 @@ export function blockerText(blocker: RetentionBlocker) {
   return `${scope}：${detail}`
 }
 
-function readableProtectionDetail(detail: string) {
-  const en = getAppLocale() === 'en'
+function matchProtectionDetail(detail: string, en: boolean): string | null {
   const marked = /已收藏，按(?:明确|你的)保留(?:意图|选择)保护。/u.test(detail)
   const labels = (
     en
@@ -221,7 +222,11 @@ function readableProtectionDetail(detail: string) {
   if (marked && !labels.length) return en ? 'Keep this disc.' : '保留这张盘。'
   if (labels.length)
     return en ? `This disc is ${labels.join(', ')}.` : `这张盘${labels.join('、')}。`
-  return readableDetail(detail)
+  return null
+}
+
+function readableProtectionDetail(detail: string): string {
+  return matchProtectionDetail(detail, getAppLocale() === 'en') ?? readableDetail(detail)
 }
 
 export function playerRetentionCopy(

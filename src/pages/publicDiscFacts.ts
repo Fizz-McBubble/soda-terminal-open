@@ -5,6 +5,7 @@ import { getCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIden
 import type { DriveDisc, StatKey } from '../domain/schemas'
 import { publicScannerSetIdentities } from '../application/publicScannerCatalog'
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
+import { getAppLocale } from '../i18n/locale'
 
 /**
  * Player-facing driver-disc facts with no private rules, weights or warehouse analysis. The desktop
@@ -41,10 +42,11 @@ export function displayDiscMainValueWithRules(
   disc: DriveDisc,
   rules: DiscStatRules | null | undefined,
 ) {
-  if (!rules || !disc.rarity) return '数值未知'
+  const unknownLabel = getAppLocale() === 'en' ? 'Unknown' : '数值未知'
+  if (!rules || !disc.rarity) return unknownLabel
   const rule = rules.mainStatBaseByRarity[disc.rarity]?.find((item) => item.stat === disc.mainStat)
   const maxLevel = rules.maxLevelByRarity[disc.rarity]
-  if (!rule || !maxLevel) return '数值未知'
+  if (!rule || !maxLevel) return unknownLabel
   return formatDiscStatValue(
     disc.mainStat,
     rule.baseValue * (1 + (3 * disc.level) / maxLevel),

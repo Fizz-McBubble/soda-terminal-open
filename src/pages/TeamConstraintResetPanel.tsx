@@ -1,5 +1,6 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useState } from 'react'
+import { useI18n } from '../i18n'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import {
   getTeamPortfolioPreference,
@@ -18,15 +19,26 @@ export function TeamConstraintResetPanel({
   blocked?: boolean
 }) {
   const copy = useSecondarySurfaceCopy()
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const [message, setMessage] = useState('')
   const restore = async () => {
     if (!accountId) return
     try {
       const preference = await getTeamPortfolioPreference(accountId)
       await restoreDefaultTeamRecommendation(accountId, preference)
-      setMessage('已恢复默认推荐，请重新分析当前队伍。')
+      setMessage(
+        isEn
+          ? 'Default recommendations restored. Reanalyze teams to apply.'
+          : '已恢复默认推荐，请重新分析当前队伍。',
+      )
     } catch (error) {
-      setMessage(playerErrorMessage(error, '恢复默认推荐失败。'))
+      setMessage(
+        playerErrorMessage(
+          error,
+          isEn ? 'Failed to restore default recommendations.' : '恢复默认推荐失败。',
+        ),
+      )
     }
   }
   return (
@@ -42,7 +54,8 @@ export function TeamConstraintResetPanel({
           <p>
             {activeCount}{' '}
             {[' ', copy('项固定成员、邦布、队伍或方案条件，队伍数量为'), ' '].join('')}
-            {teamCount}。
+            {teamCount}
+            {isEn ? '.' : '。'}
           </p>
         )}
       </div>

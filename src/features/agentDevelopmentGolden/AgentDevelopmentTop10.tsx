@@ -84,7 +84,7 @@ function Top10Content({
     })
   }
   const resultRef = useRef<HTMLElement>(null)
-  const agentElement = resolveAgentElement(undefined, data.agentName)
+  const agentElement = resolveAgentElement(data.agentId, data.agentName)
   const setSelected = (rank: number) => {
     setSelection({ externalRank: data.selectedCandidateRank, rank })
     if (resultRef.current) resultRef.current.scrollTop = 0
@@ -450,6 +450,9 @@ function Top10Content({
 
 export function Top10(props: Parameters<typeof Top10Content>[0]) {
   return (
-    <Top10Content key={`${props.data.panelScopeKey ?? ''}:${props.data.agentName}`} {...props} />
+    <Top10Content
+      key={`${props.data.panelScopeKey ?? ''}:${props.data.agentId ?? props.data.agentName}`}
+      {...props}
+    />
   )
 }

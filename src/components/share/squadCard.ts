@@ -1,4 +1,8 @@
 import {
+  resolveAgentElement,
+  summarizeActiveDiscSets,
+} from '../../application/agentElementAtmosphere'
+import {
   resolveAgentName,
   resolveBangbooName,
   resolveWEngineName,
@@ -7,7 +11,7 @@ import {
   type AppLocale,
 } from '../../i18n'
 import type { DiscFact } from '../../features/agentDevelopmentGolden/types'
-import type { Sheet } from './sharePaint'
+import { resolveElementPalette, type Sheet } from './sharePaint'
 
 export type SquadSource = {
   kind: 'squad'
@@ -54,44 +58,112 @@ export function squadCard(root: Element, source: SquadSource, locale: AppLocale)
       portraits[i]?.querySelector<HTMLImageElement>('.team-execution__member-portrait img') ?? null,
   }))
   const companion = { id: source.bangbooId, portrait: displayed }
+  const leadElement = resolveAgentElement(team[0]?.agentId, team[0]?.agentName)
+
   return {
+    element: leadElement,
     portraits: [companion, ...avatars],
     draw(sheet: Sheet) {
-      const { frame, rect, type, portrait, white, fog, ink, violet, grey } = sheet
+      const {
+        frame,
+        card,
+        rect,
+        pill,
+        progressBar,
+        type,
+        portrait,
+        fog,
+        ink,
+        violet,
+        grey,
+        accentSoft,
+        accentBorder,
+        dark,
+      } = sheet
       frame(label, '04   /   SQUAD', en ? 'ZZZ   /   Team loadout' : '绝区零   /   队伍配装')
       let count = 0
+
       for (const [i, m] of team.entries()) {
-        const y = 211 + i * 298
+        const y = 210 + i * 298
         const name = resolveAgentName(m.agentId, m.agentName, locale)
         const engine = m.engineId ? resolveWEngineName(m.engineId, m.engineName ?? '', locale) : ''
-        rect(30, y, 1020, 281, 24, white, '#dedaed')
-        const img = avatars[i].portrait
-        portrait(img ?? null, name, 57, y + 68, 146)
-        rect(46, y + 24, 61, 42, 13, i === 0 ? violet : ink)
-        type('0' + (i + 1), 76, y + 46, 50, 25, white, 850, 'center')
-        type(name, 230, y + 45, 360, 33, ink, 850)
-        type(
-          [engine, engine && m.refinement ? 'P' + m.refinement : '']
-            .filter(Boolean)
-            .join('  ·  ') || (en ? 'No W-Engine recorded' : '音擎未记录'),
-          1014,
-          y + 45,
-          410,
-          25,
-          violet,
-          750,
-          'right',
-        )
+        const memberElement = resolveAgentElement(m.agentId, m.agentName)
+        const memberPal = resolveElementPalette(memberElement)
+        const memberAccent = dark ? memberPal.accentDark : memberPal.accent
+        const memberSoft = dark ? memberPal.accentSoftDark : memberPal.accentSoftLight
+        const memberBorder = dark ? memberPal.accentBorderDark : memberPal.accentBorderLight
+
+        card(30, y, 1020, 282, 24, { leftAccent: memberAccent })
+        const img = avatars[i]!.portrait
+        portrait(img ?? null, name, 58, y + 72, 146, memberElement)
+        rect(48, y + 22, 56, 38, 12, i === 0 ? memberAccent : dark ? '#2d2945' : '#1c192b')
+        type('0' + (i + 1), 76, y + 42, 46, 22, '#ffffff', 850, 'center')
+
+        type(name, 228, y + 43, 250, 31, ink, 850)
+
+        // Compact active set-bonus chip next to agent name (e.g., 4+2 / 2+2+2)
+        const activeSets = summarizeActiveDiscSets(m.discs)
+        if (activeSets.length) {
+          const setSummary = activeSets
+            .slice(0, 2)
+            .map((set) => {
+              const setName = set.entityId
+                ? resolveDriveDiscSetName(set.entityId, set.name, locale)
+                : set.name
+              return `${set.count}×${setName}`
+            })
+            .join(' + ')
+          pill(setSummary, 490, y + 27, {
+            height: 32,
+            size: 16,
+            weight: 700,
+            padX: 12,
+            maxWidth: 230,
+            fill: memberSoft,
+            border: memberBorder,
+            color: memberAccent,
+          })
+        }
+
+        // Right-aligned W-Engine & Refinement badge
+        const engineLabel =
+          [engine, engine && m.refinement ? 'P' + m.refinement : ''].filter(Boolean).join(' · ') ||
+          (en ? 'No W-Engine' : '音擎未记录')
+        pill(engineLabel, 1022, y + 26, {
+          height: 34,
+          size: 18,
+          weight: 750,
+          padX: 14,
+          maxWidth: 286,
+          fill: engine ? fog : dark ? '#201d32' : '#f5f4fa',
+          border: dark ? '#343050' : '#dfdbf0',
+          color: engine ? memberAccent : grey,
+          align: 'right',
+        })
+
+        // 6 Drive Disc Slots (3 x 2)
         for (let slot = 1; slot <= 6; slot++) {
-          const col = (slot - 1) % 3,
-            x = 228 + col * 266,
-            dy = y + 82 + Math.floor((slot - 1) / 3) * 96
-          rect(x, dy, 255, 83, 12, fog)
+          const col = (slot - 1) % 3
+          const x = 228 + col * 268
+          const dy = y + 80 + Math.floor((slot - 1) / 3) * 96
           const discs = m.discs.filter((d) => d.slot === slot)
           const disc = discs.length === 1 ? discs[0] : null
-          type(String(slot), x + 23, dy + 24, 26, 21, violet, 850, 'center')
+          rect(
+            x,
+            dy,
+            256,
+            84,
+            13,
+            fog,
+            disc ? (dark ? '#383358' : '#dfdbee') : dark ? '#2a2640' : '#eceaf5',
+            1.25,
+          )
+          // Slot index chip
+          rect(x + 10, dy + 11, 26, 26, 8, disc ? memberSoft : dark ? '#2c2844' : '#e6e3f4')
+          type(String(slot), x + 23, dy + 25, 22, 17, disc ? memberAccent : grey, 850, 'center')
+
           if (!disc) {
-            type(en ? 'No record' : '未记录', x + 46, dy + 43, 193, 24, grey, 500)
+            type(en ? 'No record' : '未记录', x + 46, dy + 44, 194, 21, grey, 500)
             continue
           }
           count++
@@ -99,39 +171,39 @@ export function squadCard(root: Element, source: SquadSource, locale: AppLocale)
             ? resolveDriveDiscSetName(disc.visual.entityId, disc.set, locale)
             : disc.set
           const main = en ? resolveDisplayStatLabel(disc.main, { locale }) : disc.main
-          type(set, x + 42, dy + 25, 203, 23, ink, 750)
-          type(en ? compactStat(main) : main, x + 13, dy + 60, 162, 21, grey, 500)
-          type(disc.mainValue, x + 242, dy + 60, 64, 21, violet, 800, 'right')
+          type(set, x + 43, dy + 25, 160, 20, ink, 750)
+          type('+' + disc.level, x + 244, dy + 25, 42, 17, grey, 750, 'right')
+          type(en ? compactStat(main) : main, x + 12, dy + 61, 158, 19, grey, 550)
+          type(disc.mainValue, x + 244, dy + 61, 74, 20, memberAccent, 820, 'right')
         }
       }
+
+      // Bottom Bangboo + 18-Disc Completeness Strip
       const boo = source.bangbooId
         ? resolveBangbooName(source.bangbooId, source.bangbooLabel ?? '', locale)
         : ''
-      rect(30, 1106, 1020, 130, 24, white, '#dedaed')
-      if (boo) portrait(companion.portrait, boo, 55, 1123, 96)
-      type(en ? 'BANGBOO' : '出战邦布', boo ? 176 : 58, 1146, 488, 22, violet, 800)
-      type(
-        [boo || (en ? 'Not recorded' : '未记录'), boo && source.stars ? source.stars + '★' : '']
-          .filter(Boolean)
-          .join('   '),
-        boo ? 176 : 58,
-        1193,
-        520,
-        32,
-        ink,
-        850,
-      )
-      rect(747, 1134, 271, 76, 17, fog)
-      type(
-        (en ? 'Discs  ' : '驱动盘  ') + count + ' / 18',
-        883,
-        1172,
-        248,
-        28,
-        violet,
-        850,
-        'center',
-      )
+      card(30, 1106, 1020, 132, 24)
+      if (boo) portrait(companion.portrait, boo, 54, 1124, 96)
+      type(en ? 'BANGBOO' : '出战邦布', boo ? 174 : 58, 1144, 440, 20, violet, 800)
+      type(boo || (en ? 'Not recorded' : '未记录'), boo ? 174 : 58, 1188, 420, 30, ink, 850)
+      if (boo && source.stars) {
+        pill(source.stars + '★', 610, 1170, {
+          height: 36,
+          size: 20,
+          weight: 850,
+          padX: 14,
+          maxWidth: 96,
+          fill: accentSoft,
+          border: accentBorder,
+          color: violet,
+        })
+      }
+
+      // 18-Disc completeness telemetry card with progress bar
+      rect(734, 1130, 288, 84, 18, fog, dark ? '#343050' : '#dfdbf0', 1.25)
+      type(en ? 'DISCS EQUIPPED' : '驱动盘完整度', 754, 1152, 160, 16, grey, 700)
+      type(`${count} / 18`, 1002, 1152, 92, 22, violet, 850, 'right')
+      progressBar(754, 1180, 248, 12, count / 18, violet)
     },
   }
 }

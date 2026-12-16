@@ -42,7 +42,7 @@ export function SetSummary({ text }: { text: string }) {
       {text.split(/\s+\+\s+/u).map((item, index) => {
         const parts = /^(.*?)(\s*(\d+)件)$/u.exec(item)
         const fullName = (parts?.[1] ?? item).trim()
-        const prefix = /^\d+(?:\+\d+)+[：:]\s*/u.exec(fullName)?.[0] ?? ''
+        const prefix = /^(?:\d+(?:\+\d+)+|散搭)[：:]\s*/u.exec(fullName)?.[0] ?? ''
         const setName = fullName.slice(prefix.length)
         const pieceCount = parts?.[3]
         const resolvedSet = resolveDriveDiscSetByName(setName)

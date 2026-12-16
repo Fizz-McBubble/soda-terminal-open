@@ -1,4 +1,5 @@
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
+import { useI18n } from '../i18n'
 
 export function SavedEquipmentNote({
   note,
@@ -7,12 +8,18 @@ export function SavedEquipmentNote({
   note?: string
   settlement?: SavedLuminizeReplay32
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const text = note?.trim()
   const result =
     settlement?.status === 'declared_arithmetic'
-      ? `单次辉映 ${settlement.totalDamage!.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（非暴击，按已保存条件结算）`
+      ? isEn
+        ? `Single Luminize ${settlement.totalDamage!.toLocaleString('en-US', { maximumFractionDigits: 2 })} (non-CRIT, under saved conditions)`
+        : `单次辉映 ${settlement.totalDamage!.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}（非暴击，按已保存条件结算）`
       : settlement?.status === 'stale'
-        ? '辉映结算依据已变化，历史快照仍保留。'
+        ? isEn
+          ? 'Luminize calculation basis changed; the saved snapshot is preserved.'
+          : '辉映结算依据已变化，历史快照仍保留。'
         : undefined
   if (!text && !result) return null
   return (
@@ -21,8 +28,8 @@ export function SavedEquipmentNote({
       role={result ? 'status' : undefined}
       title={settlement?.boundary}
     >
-      {text ? `保存时的配装说明：${text}` : ''}
-      {text && result ? '；' : ''}
+      {text ? (isEn ? `Saved loadout note: ${text}` : `保存时的配装说明：${text}`) : ''}
+      {text && result ? (isEn ? '; ' : '；') : ''}
       {result}
     </p>
   )

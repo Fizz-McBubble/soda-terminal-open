@@ -33,7 +33,7 @@ import type {
   TypedAssetSave,
 } from '../components/assets/r6/types'
 import { database } from '../db/databaseCore'
-import { getAppLocale, translate } from '../i18n'
+import { getAppLocale, translate, useI18n, type AppLocale } from '../i18n'
 import type { DriveDisc } from '../domain/schemas'
 import { normalizeDiscTags } from '../domain/discTags'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -66,6 +66,7 @@ const catalog = publicAssetCatalog
 function asDiscItem(
   disc: DriveDisc,
   relations: { equipped: boolean; equippedAgent?: DiscItem['equippedAgent']; planned: boolean },
+  locale: AppLocale,
 ): DiscItem {
   return {
     stableId: disc.id,
@@ -73,7 +74,7 @@ function asDiscItem(
     set: publicAssetDiscSetById.get(disc.setId) ?? {
       stableId: disc.setId,
       entityType: 'drive_disc_set',
-      playerName: getAppLocale() === 'en' ? 'Unrecognized Set' : '未识别套装',
+      playerName: locale === 'en' ? 'Unrecognized Set' : '未识别套装',
       rarity: null,
       specialty: null,
     },
@@ -131,6 +132,7 @@ function defaultAgentSelection(
 }
 
 export function AssetCenterPage() {
+  const { locale } = useI18n()
   const [searchParams] = useSearchParams()
   const params = useParams()
   const navigate = useNavigate()
@@ -176,13 +178,17 @@ export function AssetCenterPage() {
     return propsData.discs.map((disc) => {
       const owners = equippedByDisc.get(disc.id)
       const ownerId = owners?.size === 1 ? owners.values().next().value : undefined
-      return asDiscItem(disc, {
-        equipped: Boolean(owners?.size),
-        equippedAgent: ownerId ? { id: ownerId, name: getAgentName(ownerId) } : undefined,
-        planned: plannedIds.has(disc.id),
-      })
+      return asDiscItem(
+        disc,
+        {
+          equipped: Boolean(owners?.size),
+          equippedAgent: ownerId ? { id: ownerId, name: getAgentName(ownerId) } : undefined,
+          planned: plannedIds.has(disc.id),
+        },
+        locale,
+      )
     })
-  }, [propsData.discs, propsData.planningDrafts, propsData.roster])
+  }, [locale, propsData.discs, propsData.planningDrafts, propsData.roster])
 
   const setMessage = useCallback((text: string, transient = false) => {
     setMessageState((current) => ({ text, transient, revision: current.revision + 1 }))
@@ -451,7 +457,7 @@ export function AssetCenterPage() {
           accountId={propsData.account?.id ?? 'no-account'}
           accountName={
             propsData.account?.displayName ??
-            (getAppLocale() === 'en' ? 'No account selected' : '尚未选择账户')
+            (locale === 'en' ? 'No account selected' : '尚未选择账户')
           }
           accountUpdatedAt={propsData.account?.updatedAt ?? new Date(0).toISOString()}
           accountOptions={accountOptions ?? []}

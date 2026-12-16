@@ -1,5 +1,6 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useI18n, type MessageKey } from '../../../i18n'
+import { useSlidingIndicator } from '../../../motion/useSlidingIndicator'
 import type { AssetGoldenProps, AssetTab } from './types'
 
 const tabs: Array<[AssetTab, MessageKey]> = [
@@ -43,7 +44,16 @@ export function Shell({
   message?: string
   children: ReactNode
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const tabsRef = useRef<HTMLElement>(null)
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+  useSlidingIndicator({
+    containerRef: tabsRef,
+    indicatorRef,
+    activeSelector: 'button.active',
+    activeKey: `${locale}:${activeTab}`,
+    axis: 'both',
+  })
   const hasAccount = props.accountId !== 'no-account'
   const ownedAgents = props.roster.agents.filter((agent) => agent.owned)
   // Count catalog identities in use, not catalog entries as owned copies.
@@ -68,7 +78,13 @@ export function Shell({
   }
   return (
     <div className="r6-golden r6-golden--content-only">
-      <nav className="asset-tabs" aria-label={t('assets.tabs.aria')} onKeyDown={focusCategory}>
+      <nav
+        ref={tabsRef}
+        className="asset-tabs"
+        aria-label={t('assets.tabs.aria')}
+        onKeyDown={focusCategory}
+      >
+        <span ref={indicatorRef} className="asset-tabs__indicator" aria-hidden="true" />
         {tabs.map(([id, labelKey]) => (
           <button
             key={id}

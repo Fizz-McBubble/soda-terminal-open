@@ -111,7 +111,7 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
     <ExplanationPopover label={t('warehouse.drawer.savedUsesLabel', { count: references.length })}>
       <ul>
         {references.map(({ plan, team }) => {
-          const name = displayedSavedLoadoutName(plan.name)
+          const name = displayedSavedLoadoutName(plan.name, locale)
           const members = plan.memberIds ?? team?.memberIds
           const authority = team?.decisionAuthority
           return (
@@ -125,7 +125,7 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
               </strong>
               {plan.active
                 ? t('warehouse.compare.activePlan')
-                : !name.includes('已保存配装')
+                : !name.includes('已保存配装') && !name.includes('Saved Loadout')
                   ? t('warehouse.compare.savedLoadout')
                   : ''}
               {members?.length ? ` · ${members.map(readableAgentName).join(separator)}` : ''}
@@ -138,6 +138,9 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
   )
 }
 
-function displayedSavedLoadoutName(name: string) {
-  return name.replace(/方案\s*B(?=$|[\s·（(：:—-])/giu, '已保存配装')
+function displayedSavedLoadoutName(name: string, locale: 'zh-CN' | 'en') {
+  return name.replace(
+    /方案\s*B(?=$|[\s·（(：:—-])/giu,
+    locale === 'en' ? 'Saved Loadout' : '已保存配装',
+  )
 }

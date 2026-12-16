@@ -280,10 +280,27 @@
   color: #ffffff;
 }
 
+.f5v-shell .f5v-topbar .f5v-location-slot {
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 1100px) {
+  .f5v-shell .f5v-topbar .f5v-location-slot {
+    min-inline-size: 152px;
+  }
+  .f5v-shell:lang(en) .f5v-topbar .f5v-location-slot {
+    min-inline-size: 212px;
+  }
+}
+
 .f5v-shell .f5v-topbar .f5v-location {
   flex-shrink: 0;
   gap: 0;
   height: 34px;
+  overflow: hidden;
   border-radius: 18px;
   background: linear-gradient(105deg, #efecff, #fff 60%);
   color: var(--soda-ink-shell);
@@ -297,43 +314,51 @@
   height: 28px;
   width: 28px;
   margin-left: 3px;
+  overflow: hidden;
   border-radius: 50%;
   background: linear-gradient(145deg, #7866cb, var(--soda-accent) 72%);
   color: #fff;
   clip-path: none;
 }
 
-.f5v-shell .f5v-topbar .f5v-location strong {
+.f5v-shell .f5v-topbar .f5v-location__label-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.f5v-shell .f5v-topbar .f5v-location strong,
+.f5v-shell .f5v-topbar .f5v-location__ghost {
   background: none;
   color: inherit;
   box-shadow: none;
   border-radius: 0;
   clip-path: none;
   padding: 3px 15px;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.f5v-shell .f5v-topbar .f5v-location__ghost {
+  position: absolute;
+  inset-inline-start: 0;
+  pointer-events: none;
+  opacity: 0;
+  user-select: none;
 }
 
 @media (min-width: 461px) {
-  .f5v-shell .f5v-topbar .f5v-location__mark + strong {
+  .f5v-shell
+    .f5v-topbar
+    .f5v-location__mark
+    + .f5v-location__label-stage
+    :is(strong, .f5v-location__ghost) {
     padding-left: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .f5v-shell .f5v-topbar .f5v-location strong {
-    animation: soda-route-pill-in var(--soda-motion-route) var(--soda-ease-out);
-  }
-}
-
-@keyframes soda-route-pill-in {
-  from {
-    opacity: 0.72;
-    transform: translate3d(-4px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 

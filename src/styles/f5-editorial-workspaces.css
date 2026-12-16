@@ -133,6 +133,8 @@
  */
 .f5v-shell .r6-golden--content-only .asset-tabs,
 .f5v-shell .r6-golden .asset-tabs {
+  position: relative;
+  isolation: isolate;
   flex: 0 0 auto !important;
   width: 100%;
   height: auto !important;
@@ -145,8 +147,29 @@
   background: #f3f2f8;
 }
 
+.f5v-shell .r6-golden .asset-tabs__indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--soda-radius-control);
+  background: var(--soda-ink-shell);
+  box-shadow: 0 2px 8px rgba(23, 22, 34, 0.18);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--soda-motion-fast) var(--soda-ease-out);
+}
+
+.f5v-shell .r6-golden .asset-tabs__indicator[data-indicator-visible='true'] {
+  opacity: 1;
+}
+
 .f5v-shell .r6-golden--content-only .asset-tabs > button,
 .f5v-shell .r6-golden .asset-tabs :is(a, button) {
+  position: relative;
+  z-index: 1;
   height: auto !important;
   min-height: 44px;
   min-width: 0;
@@ -197,6 +220,18 @@
   background: var(--soda-ink-shell) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(23, 22, 34, 0.18);
+}
+
+.f5v-shell
+  .r6-golden
+  .asset-tabs:has(> .asset-tabs__indicator[data-indicator-visible='true'])
+  > button.active,
+.f5v-shell
+  .r6-golden
+  .asset-tabs:has(> .asset-tabs__indicator[data-indicator-visible='true'])
+  > button.active:is(:hover, :focus-visible) {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .f5v-shell

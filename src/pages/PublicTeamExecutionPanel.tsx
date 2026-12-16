@@ -16,6 +16,7 @@ import {
 } from '../application/publicTeamDeploymentOrder'
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { useI18n } from '../i18n'
+import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { resolveWEngineName } from '../i18n/entityDictionary'
 import type { TeamExecutionPresentation } from './teamExecutionPresentation'
@@ -63,6 +64,15 @@ export function PublicTeamExecutionPanel({
   const headingId = useId()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [showWholeTeam, setShowWholeTeam] = useState(false)
+  const viewToggleRef = useRef<HTMLDivElement>(null)
+  const viewToggleIndicatorRef = useRef<HTMLSpanElement>(null)
+  useSlidingIndicator({
+    containerRef: viewToggleRef,
+    indicatorRef: viewToggleIndicatorRef,
+    activeSelector: 'button[aria-pressed="true"]',
+    activeKey: `${locale}:${showWholeTeam ? 'team' : 'member'}`,
+    axis: 'horizontal',
+  })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
@@ -355,10 +365,16 @@ export function PublicTeamExecutionPanel({
                 </div>
               ) : null}
               <div
+                ref={viewToggleRef}
                 className="team-execution__view-toggle"
                 role="group"
                 aria-label={copy('完整配装视图')}
               >
+                <span
+                  ref={viewToggleIndicatorRef}
+                  className="soda-segment-indicator"
+                  aria-hidden="true"
+                />
                 <button
                   type="button"
                   aria-pressed={!showWholeTeam}

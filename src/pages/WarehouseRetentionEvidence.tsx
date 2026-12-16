@@ -7,7 +7,7 @@ import { fitFloatingLayer, getEffectiveZoom } from '../components/floatingLayerG
 import type { DriveDisc } from '../domain/schemas'
 import type { RetentionBlocker } from '../warehouse/absoluteDiscRetentionContract'
 import type { WarehouseAbsoluteRetentionEvidence } from '../warehouse/discWarehouseEvidence'
-import { retentionUseMatchesRecommendedSet } from '../warehouse/warehouseRetentionGuidance'
+import { retentionUseMatchesRecommendedSet } from '../warehouse/warehouseRetentionSetRelation'
 import { readableAgentName } from './warehouseFactLabels'
 import {
   blockerText,
@@ -131,6 +131,26 @@ function RetentionAgentDialog({
         event.preventDefault()
         onCloseRef.current()
         return
+      }
+      if (event.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((node) => node.offsetParent !== null)
+        if (!focusable.length) return
+        const first = focusable[0]!
+        const last = focusable[focusable.length - 1]!
+        if (
+          event.shiftKey &&
+          (document.activeElement === first || !panelRef.current.contains(document.activeElement))
+        ) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
       }
     }
     document.addEventListener('keydown', handleKeyDown)

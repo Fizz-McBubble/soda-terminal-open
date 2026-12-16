@@ -293,7 +293,16 @@ function WarehouseDiscsWorkbench({
     if (appliedLink.current) appliedLink.current.pending = false
     setComparison(null)
     setSelection({ accountId: data.account.id, discId: id })
-    if (openDetail && window.matchMedia?.('(max-width: 760px)').matches) {
+    const isStackedLayout =
+      window.matchMedia?.('(max-width: 760px)').matches ||
+      (workbenchRef.current
+        ? window
+            .getComputedStyle(workbenchRef.current)
+            .gridTemplateColumns.trim()
+            .split(/\s+/)
+            .filter(Boolean).length <= 1
+        : false)
+    if (openDetail && isStackedLayout) {
       detailRequested.current = true
       setNavigationRequest((request) => request + 1)
     }

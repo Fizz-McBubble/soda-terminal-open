@@ -3,11 +3,6 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  createAccountBackup,
-  createQuickReadBeforeBackup,
-  getAccountBackupFilename,
-} from '../../accounts/backup'
-import {
   readRestoreRecoveryInventory,
   removeDamagedRestoreRecovery,
   removeSavedRestoreRecovery,
@@ -151,6 +146,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             : '该记录无法以 JSON 无损导出，不会标记为已下载或允许移除。',
         )
       if (copy.kind === 'quick-read' && accountId) {
+        const { createAccountBackup, getAccountBackupFilename } =
+          await import('../../accounts/backup')
         const backup = await createAccountBackup(accountId)
         const saved = backup.data.preferences.find((row) => row.key === copy.key)
         if (!saved || contentHash(saved.value) !== copy.hash)
@@ -192,6 +189,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     if (!accountId || !copy.hash) return
     setBusy(true)
     try {
+      const { createQuickReadBeforeBackup, getAccountBackupFilename } =
+        await import('../../accounts/backup')
       const backup = await createQuickReadBeforeBackup(
         accountId,
         copy.key,

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Image as Picture, X } from 'lucide-react'
+import { Check, Copy, Download, Image as Picture, Moon, Sun, X } from 'lucide-react'
 import { useI18n } from '../../i18n'
+import { useSlidingIndicator } from '../../motion/useSlidingIndicator'
 import type { PortraitState } from './sharePortrait'
 import type { ShareSource } from './shareFacts'
+import type { ShareCardTheme } from './sharePaint'
 import './ShareButton.css'
 
 /** Snapshot the active pane only when requested. No upload, tracking or extra solve. */
@@ -18,13 +20,35 @@ export function ShareButton({
   const en = locale === 'en'
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const typesRef = useRef<HTMLDivElement>(null)
+  const typesIndicatorRef = useRef<HTMLSpanElement>(null)
+  const themeRef = useRef<HTMLDivElement>(null)
+  const themeIndicatorRef = useRef<HTMLSpanElement>(null)
   const [guide, setGuide] = useState(false)
+  const [theme, setTheme] = useState<ShareCardTheme>('light')
+  const [copied, setCopied] = useState(false)
   const canSwitch = source.kind === 'agent' && source.agent.discs.length > 0
   const attempt = useRef<AbortController | null>(null)
   const [open, setOpen] = useState(false)
   const [file, setFile] = useState<{ url: string; blob: Blob; state: PortraitState } | null>(null)
   const [note, setNote] = useState('')
   const label = en ? 'Share card' : '分享图'
+
+  useSlidingIndicator({
+    containerRef: typesRef,
+    indicatorRef: typesIndicatorRef,
+    activeSelector: "button[aria-pressed='true']",
+    activeKey: `${open}:${locale}:${guide}`,
+    enabled: open && canSwitch,
+  })
+  useSlidingIndicator({
+    containerRef: themeRef,
+    indicatorRef: themeIndicatorRef,
+    activeSelector: "button[aria-pressed='true']",
+    activeKey: `${open}:${locale}:${theme}`,
+    enabled: open,
+  })
+
   useEffect(() => {
     if (!open) return
     const panel = dialog.current
@@ -37,6 +61,11 @@ export function ShareButton({
     },
     [file],
   )
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
   useEffect(
     () => () => {
       attempt.current?.abort()
@@ -48,9 +77,16 @@ export function ShareButton({
     setOpen(false)
     setFile(null)
     setNote('')
+    setCopied(false)
   }
-  async function preview(button: HTMLButtonElement, asGuide = source.kind === 'agent') {
+  async function preview(
+    button: HTMLButtonElement,
+    asGuide = source.kind === 'agent',
+    nextTheme: ShareCardTheme = theme,
+  ) {
     setGuide(asGuide)
+    setTheme(nextTheme)
+    setCopied(false)
     setFile(null)
     attempt.current?.abort()
     const ticket = new AbortController()
@@ -62,10 +98,18 @@ export function ShareButton({
       const { renderShareCard } = await import('./renderShareCard')
       if (ticket.signal.aborted) return
       if (!scope?.isConnected || !scope.contains(button)) throw new Error('inactive')
-      await renderShareCard(scope, source, locale, asGuide, ticket.signal, (blob, state) => {
-        setFile({ blob, state, url: URL.createObjectURL(blob) })
-        setNote('')
-      })
+      await renderShareCard(
+        scope,
+        source,
+        locale,
+        asGuide,
+        ticket.signal,
+        (blob, state) => {
+          setFile({ blob, state, url: URL.createObjectURL(blob) })
+          setNote('')
+        },
+        nextTheme,
+      )
     } catch {
       if (!ticket.signal.aborted) {
         setFile(null)
@@ -82,8 +126,10 @@ export function ShareButton({
     if (!file || !ticket || ticket.signal.aborted) return
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': file.blob })])
-      if (!ticket.signal.aborted)
+      if (!ticket.signal.aborted) {
+        setCopied(true)
         setNote(en ? 'Copied. Paste it into your chat.' : '图片已复制，可以粘贴到聊天窗口。')
+      }
     } catch {
       if (ticket.signal.aborted) return
       setNote(
@@ -136,7 +182,7 @@ export function ShareButton({
             <div className="soda-share-shell">
               <header>
                 <strong>{label}</strong>
-                <small>PNG · 1080 × 1350</small>
+                <span className="soda-share-spec">PNG · 1080 × 1350</span>
                 <button
                   type="button"
                   aria-label={en ? 'Close' : '关闭'}
@@ -146,32 +192,75 @@ export function ShareButton({
                   <X size={18} />
                 </button>
               </header>
-              {canSwitch && (
+              <div className="soda-share-toolbar">
+                {canSwitch && (
+                  <div
+                    ref={typesRef}
+                    className="soda-share-types"
+                    role="group"
+                    aria-label={en ? 'Card type' : '分享内容'}
+                  >
+                    <span
+                      ref={typesIndicatorRef}
+                      className="soda-share-types__indicator"
+                      aria-hidden="true"
+                    />
+                    {[true, false].map((isGuide) => (
+                      <button
+                        type="button"
+                        key={String(isGuide)}
+                        aria-pressed={guide === isGuide}
+                        onClick={() => {
+                          if (guide !== isGuide && trigger.current)
+                            void preview(trigger.current, isGuide, theme)
+                        }}
+                      >
+                        {isGuide ? (en ? 'Build guide' : '养成建议') : en ? 'Loadout' : '六盘配装'}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div
-                  className="soda-share-types"
+                  ref={themeRef}
+                  className="soda-share-types soda-share-themes"
                   role="group"
-                  aria-label={en ? 'Card type' : '分享内容'}
+                  aria-label={en ? 'Card style' : '卡片风格'}
                 >
-                  {[true, false].map((isGuide) => (
+                  <span
+                    ref={themeIndicatorRef}
+                    className="soda-share-types__indicator"
+                    aria-hidden="true"
+                  />
+                  {(
+                    [
+                      ['light', Sun, en ? 'Light' : '浅色纸感'],
+                      ['dark', Moon, en ? 'Dark' : '暗夜终端'],
+                    ] as const
+                  ).map(([mode, Icon, textLabel]) => (
                     <button
                       type="button"
-                      key={String(isGuide)}
-                      aria-pressed={guide === isGuide}
+                      key={mode}
+                      aria-pressed={theme === mode}
                       onClick={() => {
-                        if (guide !== isGuide && trigger.current)
-                          void preview(trigger.current, isGuide)
+                        if (theme !== mode && trigger.current)
+                          void preview(trigger.current, guide, mode)
                       }}
                     >
-                      {isGuide ? (en ? 'Build guide' : '养成建议') : en ? 'Loadout' : '六盘配装'}
+                      <Icon size={13} aria-hidden="true" />
+                      <span>{textLabel}</span>
                     </button>
                   ))}
                 </div>
-              )}
-              {file ? (
-                <img src={file.url} alt={en ? 'Share card preview' : '分享图预览'} />
-              ) : (
-                <p role="status">{note || (en ? 'Creating image…' : '生成图片中…')}</p>
-              )}
+              </div>
+              <div className={`soda-share-stage${theme === 'dark' ? ' is-dark' : ''}`}>
+                {file ? (
+                  <img src={file.url} alt={en ? 'Share card preview' : '分享图预览'} />
+                ) : (
+                  <div className="soda-share-loading" role="status">
+                    <span>{note || (en ? 'Creating image…' : '生成图片中…')}</span>
+                  </div>
+                )}
+              </div>
               {file && (
                 <>
                   <small role="status">{note || message}</small>
@@ -184,7 +273,14 @@ export function ShareButton({
                             className="button button--quiet"
                             onClick={() => void copy()}
                           >
-                            {en ? 'Copy image' : '复制图片'}
+                            {copied ? (
+                              <Check size={15} aria-hidden="true" />
+                            ) : (
+                              <Copy size={15} aria-hidden="true" />
+                            )}
+                            <span>
+                              {copied ? (en ? 'Copied' : '已复制') : en ? 'Copy image' : '复制图片'}
+                            </span>
                           </button>
                         )}
                       <a
@@ -192,7 +288,8 @@ export function ShareButton({
                         href={file.url}
                         download={'Soda-Terminal-' + source.kind + '.png'}
                       >
-                        {en ? 'Save PNG' : '保存图片'}
+                        <Download size={15} aria-hidden="true" />
+                        <span>{en ? 'Save PNG' : '保存图片'}</span>
                       </a>
                     </footer>
                   )}
