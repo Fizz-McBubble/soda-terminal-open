@@ -160,7 +160,7 @@ function WarehouseDiscsWorkbench({
         ?.focus({ preventScroll: true })
       workbenchRef.current
         ?.querySelector<HTMLElement>('.warehouse-action-drawer')
-        ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+        ?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
     }
     if (listFocusRequested.current) {
       const row = listBodyRef.current?.querySelector<HTMLElement>('button[aria-pressed="true"]')
@@ -293,15 +293,15 @@ function WarehouseDiscsWorkbench({
     if (appliedLink.current) appliedLink.current.pending = false
     setComparison(null)
     setSelection({ accountId: data.account.id, discId: id })
+    const gridColumns = workbenchRef.current
+      ? window
+          .getComputedStyle(workbenchRef.current)
+          .gridTemplateColumns.trim()
+          .split(/\s+/)
+          .filter(Boolean)
+      : []
     const isStackedLayout =
-      window.matchMedia?.('(max-width: 760px)').matches ||
-      (workbenchRef.current
-        ? window
-            .getComputedStyle(workbenchRef.current)
-            .gridTemplateColumns.trim()
-            .split(/\s+/)
-            .filter(Boolean).length <= 1
-        : false)
+      window.matchMedia?.('(max-width: 760px)').matches || gridColumns.length === 1
     if (openDetail && isStackedLayout) {
       detailRequested.current = true
       setNavigationRequest((request) => request + 1)

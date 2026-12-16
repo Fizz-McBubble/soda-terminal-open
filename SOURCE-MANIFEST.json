@@ -2425,7 +2425,7 @@
     "src/pages/warehouseDiscPresentation.ts": "298912fe7458b866f00cb7e048bd4fa2454fbe500a9f80da4bb69e702d68fe78",
     "src/pages/WarehouseDiscsPage.favorite-usage.test.tsx": "a632481f9152ef99409e0cdcff5cdeb7b82794d64240574ed1ac7080ade878cd",
     "src/pages/WarehouseDiscsPage.loading.test.tsx": "a58781e2a96eb72704c8d1e91633abdb271da0ec177daf7b4ce19d4af199e182",
-    "src/pages/WarehouseDiscsPage.tsx": "230c2def3e4c30cfb6c6e2ab26a40755144f4eb05a1b4ff6ad8dc32964b51f42",
+    "src/pages/WarehouseDiscsPage.tsx": "d4f36fc11d3cdf3dda20ab9cd155bbc8b23266fc7807b3b737e713f46c127d66",
     "src/pages/WarehouseEmptyDiscsState.tsx": "f4f06304ef2418111b3cb02936be9a4f1074cecc651d8060479573462ad81ee6",
     "src/pages/WarehouseErrorState.tsx": "58d6462c7fcb14aad083b62de881d8c189de1f919430627d14c69815a8dfc345",
     "src/pages/warehouseFactLabels.ts": "b161ce5063fd34de96b932b202493505ae1c0e424b4f0bed8d20d13e2abd1fca",
