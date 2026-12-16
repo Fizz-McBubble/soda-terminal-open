@@ -2,28 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261215-training-and-disc-marks',
-  date: '2026-12-15',
-  title: '养成看进度，驱动盘按需补标',
-  scope: '代理人养成、队伍配装、驱动盘分析与导入工具',
+  id: '20261216-intl-readiness-and-teams',
+  date: '2026-12-16',
+  title: '养成目标与配队建议统一，英文站全页补全',
+  scope: '代理人养成、队伍配装与英文站体验',
   changes: [
-    '养成可切换「达标」和「毕业」，查看还差哪些技能、面板和材料。影画赠送的技能等级不重复计费。',
-    '知更鸟优先提升核心技和特殊技，后台协奏时可暂缓普攻和闪避。',
-    '补齐 5 个备选玩法的开场、换人和爆发顺序。换到不同主输出时，站位和打法一起更新。',
-    '驱动盘分析可按用途查看评分。导入后保持仓库不变，选好要锁定或弃置的盘，确认后用画面扫描补标。已有标记会跳过，不会拆解。',
-    '扫描和资产页都能识别备份、扫描、快读和 ZOD 文件。站内切页时，工具下载会继续。',
-    '画面扫描 1.3.9 改进翻行定位，资产快读 1.2.7 可读取锁定和弃置。首次安装可选盘，升级沿用原位置。',
+    '64 名代理人的「达标 / 毕业」养成目标统一口径：纯参考或共用档位不再显示误导性进度条，并补齐挽昼 3 把推荐音擎的中英文使用说明。',
+    '代理人养成的「配队建议」统一按实际开场与接力站位展示，补齐 3.4 新队伍的双语打法说明，桌面端三列卡片并区分已有组合与图鉴推荐。',
+    '修复队伍配装推荐列表带展开按钮时的文字与换人按钮重叠问题，并收口多处窄屏与英文排版换行。',
+    '英文站新增多路由直达与语言选择持久化（切页与刷新保留 ?lang=en），补全音擎适用条件、影画推荐、3.4 队伍条件及高可见度界面文案的英文翻译。',
   ],
   english: {
-    title: 'Track training progress and mark Drive Discs',
-    scope: 'Agent Development, Team Loadouts, Drive Disc Analysis and imports',
+    title: 'Unified training targets, team advice and full English routes',
+    scope: 'Agent Development, Team Loadouts and English site',
     changes: [
-      'Switch between Ready and Endgame to check skills, stats and materials. Costs exclude free skill levels from Mindscapes.',
-      'Prioritize Robin’s Core Skill and Special Attack. Basic Attack and Dodge can wait when she plays off-field.',
-      'Five alternate playstyles now include openers, swaps and burst timing. Lineups and tips follow the selected damage dealer.',
-      'Check Disc scores by use. Keep your inventory unchanged after import, select Discs to lock or discard and confirm in Screen Scan. Existing marks stay intact. No Discs are dismantled.',
-      'Both import screens recognize backups, scans, Quick Read results and ZOD files. Tool downloads continue as you navigate the site.',
-      'Screen Scan 1.3.9 improves row tracking. Asset Quick Read 1.2.7 reads lock and discard marks. Choose a drive on first install. Upgrades keep the current location.',
+      'Unified Ready and Endgame training targets across all 64 Agents: reference-only and shared targets no longer show misleading progress bars, and Sunbringer’s three recommended W-Engines now include bilingual notes.',
+      'Team Suggestions in Agent Development now follow verified opener and handoff order, add bilingual rotation tips for 3.4 teams, use a three-column desktop card layout and separate owned teams from catalog suggestions.',
+      'Fixed overlapping team rating labels and variant buttons on recommended team rows, along with several narrow-screen and English layout wraps.',
+      'English links (?lang=en) now work directly across major pages and persist through navigation and reloads, with full English coverage for W-Engine conditions, Mindscape notes, 3.4 team rules and UI labels.',
     ],
   },
 } as const satisfies ReleaseNote

@@ -29,7 +29,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
-.f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:nth-child(3)) {
+.f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:where(:nth-child(3))) {
   --variant-width: 110px;
 }
 .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
@@ -229,7 +229,7 @@
   .f5v-box-team-row-shell.has-variants {
     --variant-width: 168px;
   }
-  .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:nth-child(3)) {
+  .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:where(:nth-child(3))) {
     --variant-width: 251px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
@@ -272,7 +272,7 @@
   .f5v-box-team-row-shell.has-variants {
     --variant-width: 186px;
   }
-  .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:nth-child(3)) {
+  .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-choice:where(:nth-child(3))) {
     --variant-width: 277px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
