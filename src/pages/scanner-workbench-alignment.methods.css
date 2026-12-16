@@ -11,10 +11,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 30px auto 40px minmax(0, 1fr);
-  min-height: 0;
-  height: 460px;
+  min-height: 460px;
+  height: auto;
   row-gap: 0;
-  overflow: hidden;
+  overflow: visible;
   overflow-anchor: none;
   contain: layout;
 }
@@ -277,7 +277,15 @@
   .scanner-task.scanner-workbench
   .asset-quick-read__actions
   .asset-quick-read__recovery-trigger,
-.f5v-shell .scanner-task.scanner-workbench .asset-quick-read__actions > button[aria-label*='恢复'] {
+.f5v-shell .scanner-task.scanner-workbench .asset-quick-read__actions > button[aria-label*='恢复'],
+.f5v-shell
+  .scanner-task.scanner-workbench
+  .asset-quick-read__actions
+  > button[aria-label*='Recover' i],
+.f5v-shell
+  .scanner-task.scanner-workbench
+  .asset-quick-read__actions
+  > button[aria-label*='Restore' i] {
   box-sizing: border-box;
   width: 110px;
   min-width: 110px;
@@ -403,7 +411,15 @@
   .f5v-shell
     .scanner-task.scanner-workbench
     .asset-quick-read__actions
-    > button[aria-label*='恢复'] {
+    > button[aria-label*='恢复'],
+  .f5v-shell
+    .scanner-task.scanner-workbench
+    .asset-quick-read__actions
+    > button[aria-label*='Recover' i],
+  .f5v-shell
+    .scanner-task.scanner-workbench
+    .asset-quick-read__actions
+    > button[aria-label*='Restore' i] {
     width: auto;
     min-width: 0;
     flex: 0 0 auto;

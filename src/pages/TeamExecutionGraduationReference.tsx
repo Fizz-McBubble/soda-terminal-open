@@ -11,10 +11,12 @@ import { resolveDisplayStatLabel } from '../i18n/entityDictionary'
 export function TeamExecutionGraduationReference({
   panel,
   identity,
+  agentId,
   ready = false,
 }: {
   panel: TeamExecutionAttributePanel
   identity: string
+  agentId?: string
   ready?: boolean
 }) {
   const copy = useSecondarySurfaceCopy()
@@ -36,7 +38,7 @@ export function TeamExecutionGraduationReference({
       title={ready ? (en ? 'Ready conditions' : '达标适用条件') : copy('毕业推荐适用条件')}
       className="team-execution__graduation-reference"
     >
-      {checkpoint ? <p>{readinessReason(checkpoint.basis, en)}</p> : null}
+      {checkpoint ? <p>{readinessReason(checkpoint.basis, en, agentId)}</p> : null}
       {notes.map(({ text }) => (
         <p key={text}>
           <EffectDescription text={copy(text)} />

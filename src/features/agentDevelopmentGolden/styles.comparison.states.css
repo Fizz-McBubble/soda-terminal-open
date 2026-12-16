@@ -71,7 +71,7 @@
 }
 
 .comparison-disc-strip {
-  gap: 8px 6px;
+  gap: 8px;
   border: 0;
 }
 
@@ -283,7 +283,7 @@
 }
 
 .f5v-shell .top10-layout.comparison-workbench {
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
 }
 
 .comparison-candidate {

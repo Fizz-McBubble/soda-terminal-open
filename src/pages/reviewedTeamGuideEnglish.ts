@@ -137,6 +137,30 @@ const english: Readonly<Record<string, string>> = {
   '3.4 技能资料 · 维琳娜的风切变': '3.4 skills · Velina’s Wind Shear',
   '3.4 技能资料 · 耀嘉音的风铃与旧约': '3.4 skills · Astra Yao’s Windchimes & Oaths',
   '社区攻略 · 赛维里安与琉音的流息循环': 'Community guide · Severian and Dialyn’s Flow rotation',
+  '挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。':
+    'Sunbringer handles Armorer damage, Robin provides shields and buffs, and Norma builds Daze.',
+  '克拉蕾负责锋御输出，知更鸟提供护盾与增益，洛克茜补充失衡。':
+    'Claret handles Armorer damage, Robin provides shields and buffs, and Roxy builds Daze.',
+  '用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。':
+    'Roxy fills the Stun slot, Robin maintains shields and DEF buffs from off-field, and Sunbringer bursts during Stun.',
+  '已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。':
+    'Use Koleda as an alternative Stun partner when owned. Once her enhanced Additional Ability is unlocked, Sunbringer’s Armorer specialty activates it.',
+  '扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。':
+    'Trigger builds off-field Daze after a brief setup, though Sunbringer and Robin cannot activate Trigger’s Additional Ability.',
+  '缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。':
+    'When lacking a Stun Agent, try double Support and build Daze mainly through Sunbringer’s Assist Counters.',
+  '维琳娜触发风化与乱流，菲欧妮的异常暴击可配合蕾米埃尔的耀变。':
+    'Velina triggers Windswept and Vortex while Phoenix’s Anomaly CRITs pair with Remielle’s Lumiflare.',
+  '没有蕾米埃尔时，柚叶与维琳娜配合积累火异常与触发乱流，菲欧妮承担主要输出。':
+    'Without Remielle, Yuzuha and Velina pair to build Fire Anomaly and trigger Vortex while Phoenix deals the main damage.',
+  '诺姆补充失衡与连携机会，耀嘉音衔接快速支援，赛维里安通过连携补充流息。':
+    'Norma adds Daze and Chain Attacks, Astra Yao chains Quick Assists, and Severian refills Flow through Chain Attacks.',
+  '琉音可替诺姆，利用赛维里安连携回流息的机制安排爆发。':
+    'Dialyn can replace Norma, using Severian’s Chain Attack Flow refund to set up bursts.',
+  '千夏辅助连携，诺姆提供击破与连携机会，适合按失衡窗口安排赛维里安的爆发。':
+    'Sunna supports Chain Attacks while Norma provides Stun and extra Chain windows for Severian’s Stun bursts.',
+  '洛克茜与赛维里安同为风属性，负责拉长失衡窗口，耀嘉音衔接快速支援与攻击增益。':
+    'Roxy shares Wind with Severian and extends Stun windows, while Astra Yao links Quick Assists and ATK buffs.',
 }
 
 export function localizedTeamGuideText(text: string, locale: AppLocale): string {

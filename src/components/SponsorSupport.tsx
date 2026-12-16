@@ -33,11 +33,11 @@ function useSponsor() {
 
 export function FizzCardLink() {
   const { locale } = useI18n()
-  if (locale !== 'zh-CN') return null
+  const english = locale === 'en'
   return (
     <a
       className="fizz-card-link"
-      href={cnSupporterPassUrl + '?tier=soda&lang=zh-CN'}
+      href={`${cnSupporterPassUrl}?tier=soda&lang=${english ? 'en' : 'zh-CN'}`}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -45,8 +45,8 @@ export function FizzCardLink() {
         <i />
       </span>
       <span>
-        <strong>绳匠气泡卡</strong>
-        <small>免费署名 · 下载</small>
+        <strong>{english ? 'Proxy Soda Card' : '绳匠气泡卡'}</strong>
+        <small>{english ? 'Free custom · Download' : '免费署名 · 下载'}</small>
       </span>
     </a>
   )

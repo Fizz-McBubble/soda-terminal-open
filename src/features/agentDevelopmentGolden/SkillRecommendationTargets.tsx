@@ -312,7 +312,7 @@ export function SkillRecommendationTargets({
           later(skill) ? (
             <span key={skill.label} className="skill-later">
               <small>{skillDisplayLabel(skill)}</small>
-              <b>
+              <b data-target-level={skillTargetValue(skill)}>
                 {skillProgress(skill) === 'achieved'
                   ? locale === 'en'
                     ? 'Met'
@@ -335,7 +335,10 @@ export function SkillRecommendationTargets({
               title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}
             >
               <small>{skillDisplayLabel(skill)}</small>
-              <b title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}>
+              <b
+                data-target-level={skillTargetValue(skill)}
+                title={playerSkillTargetDescription(skill, skillProgress(skill), locale)}
+              >
                 {skillTargetValue(skill)}
               </b>
             </span>

@@ -9,7 +9,7 @@
   position: relative;
   display: block !important;
   grid-template-columns: none !important;
-  height: 604px;
+  min-height: 604px;
   border: 0;
   border-radius: var(--soda-radius-surface);
   background: linear-gradient(125deg, #f7f3fc 9%, #eee8fa 54%, #e1eafa 100%);
@@ -27,7 +27,13 @@
   pointer-events: none;
   background:
     linear-gradient(105deg, rgb(255 255 255 / 92%) 0 32%, transparent 65%),
-    linear-gradient(118deg, transparent 76%, rgb(80 58 118 / 23%) 76% 77%, transparent 77% 78%, rgb(80 58 118 / 14%) 78%),
+    linear-gradient(
+      118deg,
+      transparent 76%,
+      rgb(80 58 118 / 23%) 76% 77%,
+      transparent 77% 78%,
+      rgb(80 58 118 / 14%) 78%
+    ),
     linear-gradient(118deg, transparent 45%, rgb(114 90 162 / 14%) 45% 63%, transparent 63%);
 }
 
@@ -41,7 +47,13 @@
         transparent 72%
       ),
       linear-gradient(105deg, rgb(255 255 255 / 92%) 0 32%, transparent 65%),
-      linear-gradient(118deg, transparent 76%, rgb(80 58 118 / 23%) 76% 77%, transparent 77% 78%, rgb(80 58 118 / 14%) 78%),
+      linear-gradient(
+        118deg,
+        transparent 76%,
+        rgb(80 58 118 / 23%) 76% 77%,
+        transparent 77% 78%,
+        rgb(80 58 118 / 14%) 78%
+      ),
       linear-gradient(118deg, transparent 45%, rgb(114 90 162 / 14%) 45% 63%, transparent 63%);
   }
 }

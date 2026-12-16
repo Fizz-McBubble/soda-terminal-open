@@ -18,6 +18,10 @@ import {
   bangbooReferenceStars,
 } from '../../gameDataPacks/bangbooPlanningBaseline'
 import { useEntityLocalization, useI18n } from '../../i18n'
+import {
+  formatWorkbenchTeamRatingNote,
+  localizeConditionalBuildDirection,
+} from '../../pages/workbenchTeamAdvicePresentation'
 
 const bangbooRarityById = new Map(
   publicAssetCatalog.bangboos.map(({ stableId, rarity }) => [stableId, rarity]),
@@ -70,7 +74,9 @@ export function Workbench({
     id: string | null
   } | null>(null)
   const baseGuide = subject.graduation.discs
-  const buildDirections = baseGuide.teamDirections ?? []
+  const buildDirections = (baseGuide.teamDirections ?? []).map((direction) =>
+    localizeConditionalBuildDirection(direction, subject.agentId, locale, agentName),
+  )
   const activeId =
     selectedBuildId !== undefined
       ? selectedBuildId
@@ -87,6 +93,21 @@ export function Workbench({
       ? [selectedBuild.teamAdvice]
       : []
     : subject.graduation.teams.slice(0, 3)
+  const teamScopeSource = selectedBuild ? undefined : recommendedTeams[0]?.source
+  const teamGuidanceMeta =
+    recommendedTeams.length === 3
+      ? teamScopeSource === 'account'
+        ? t('dev.workbench.teamScopeOwnedTop3')
+        : teamScopeSource === 'catalog'
+          ? t('dev.workbench.teamScopeCatalogTop3')
+          : t('dev.workbench.teamScopeTop3')
+      : teamScopeSource === 'account'
+        ? t('dev.workbench.teamScopeOwnedCount', { count: recommendedTeams.length })
+        : teamScopeSource === 'catalog'
+          ? t('dev.workbench.teamScopeCatalogCount', { count: recommendedTeams.length })
+          : recommendedTeams.length === 1
+            ? t('dev.workbench.teamScopeRefOne')
+            : t('dev.workbench.teamScopeRefCount', { count: recommendedTeams.length })
   const analyzeDirection: AgentDevelopmentGoldenProps['onAnalyzeWarehouse'] = selectedBuild
     ? onAnalyzeWarehouse && selectedBuild.selection
       ? (intent) => onAnalyzeWarehouse(intent, { independentDirection: selectedBuild.selection })
@@ -210,7 +231,11 @@ export function Workbench({
               }
               buildChoices={
                 buildDirections.length ? (
-                  <div className="disc-guide__build-choices" role="group" aria-label="配装方向">
+                  <div
+                    className="disc-guide__build-choices"
+                    role="group"
+                    aria-label={t('dev.workbench.buildDirectionAria')}
+                  >
                     <button
                       type="button"
                       aria-pressed={!selectedBuild}
@@ -220,7 +245,7 @@ export function Workbench({
                         if (selectedBuild) chooseBuild(null)
                       }}
                     >
-                      普适配装
+                      {t('dev.workbench.generalBuild')}
                     </button>
                     {buildDirections.map((direction) => (
                       <button
@@ -263,15 +288,7 @@ export function Workbench({
                 <span className="workbench-team-guidance__title">
                   {t('dev.workbench.teamGuidance')}
                 </span>
-                <span className="workbench-team-guidance__meta">
-                  {recommendedTeams.length === 3
-                    ? locale === 'en'
-                      ? 'Top 3'
-                      : '推荐前 3'
-                    : locale === 'en'
-                      ? `${recommendedTeams.length} reference ${recommendedTeams.length === 1 ? 'team' : 'teams'}`
-                      : `${recommendedTeams.length} 支参考队伍`}
-                </span>
+                <span className="workbench-team-guidance__meta">{teamGuidanceMeta}</span>
                 <ChevronDown
                   className="workbench-team-guidance__chevron"
                   size={16}
@@ -279,7 +296,7 @@ export function Workbench({
                   aria-hidden="true"
                 />
               </summary>
-              <ul className="loadout-team-options" aria-label="配队建议">
+              <ul className="loadout-team-options" aria-label={t('dev.workbench.teamGuidance')}>
                 {recommendedTeams.map((team) => {
                   const agents = team.visuals.filter((visual) => visual.entityType === 'agent')
                   const members =
@@ -291,6 +308,9 @@ export function Workbench({
                   const memberIds = selectedBuild?.selectableDirectionId
                     ? selectedBuild.memberIds
                     : team.ownedMemberIds
+                  const resolvedNote =
+                    selectedBuild?.note ??
+                    formatWorkbenchTeamRatingNote(team.rating, team.note, locale)
                   return (
                     <li key={team.label} className="workbench-team-guidance__item">
                       <div className="recommendation-square-group">
@@ -327,13 +347,13 @@ export function Workbench({
                         {selectedBuild?.engines.length ? (
                           <p>{selectedBuild.engines.join(' · ')}</p>
                         ) : null}
-                        {(selectedBuild?.note ?? team.note) && (
-                          <p>{selectedBuild?.note ?? team.note}</p>
-                        )}
+                        {resolvedNote && <p>{resolvedNote}</p>}
                         {team.conditions?.map((condition) => (
                           <p key={condition}>{condition}</p>
                         ))}
-                        {memberIds && onOpenRecommendedTeam ? (
+                      </div>
+                      {memberIds && onOpenRecommendedTeam ? (
+                        <div className="workbench-team-guidance__actions">
                           <button
                             className="workbench-team-guidance__action"
                             type="button"
@@ -346,13 +366,19 @@ export function Workbench({
                               )
                             }
                           >
-                            {openingTeam === team.label ? '正在读取队伍…' : '去队伍配装'}
+                            {openingTeam === team.label
+                              ? t('dev.workbench.teamLoading')
+                              : t('dev.workbench.openTeamLoadout')}
                           </button>
-                        ) : null}
-                        {teamFeedback?.label === team.label ? (
+                          {teamFeedback?.label === team.label ? (
+                            <p role="status">{teamFeedback.message}</p>
+                          ) : null}
+                        </div>
+                      ) : teamFeedback?.label === team.label ? (
+                        <div className="workbench-team-guidance__actions">
                           <p role="status">{teamFeedback.message}</p>
-                        ) : null}
-                      </div>
+                        </div>
+                      ) : null}
                     </li>
                   )
                 })}

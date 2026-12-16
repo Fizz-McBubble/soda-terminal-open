@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { warehouseActionFeedback } from '../../application/warehouseMatchFeedback'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
+import { useI18n } from '../../i18n'
 
 /** Explicit confirmation of the adjacent source condition; never changes equipment. */
 export function DevelopmentDirectionAction({
@@ -10,6 +11,7 @@ export function DevelopmentDirectionAction({
   directionId: string
   onSelect: (directionId: string) => void | Promise<void>
 }) {
+  const { locale } = useI18n()
   const running = useRef(false)
   const captureScope = usePageOperationScope(directionId)
   const [pending, setPending] = useState(false)
@@ -36,7 +38,13 @@ export function DevelopmentDirectionAction({
           }
         }}
       >
-        {pending ? '正在搭配…' : '确认条件并按此方向搭配'}
+        {pending
+          ? locale === 'en'
+            ? 'Matching…'
+            : '正在搭配…'
+          : locale === 'en'
+            ? 'Confirm & Match This Build'
+            : '确认条件并按此方向搭配'}
       </button>
       {error ? <p role="alert">{error}</p> : null}
     </div>

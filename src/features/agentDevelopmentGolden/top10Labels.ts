@@ -4,18 +4,27 @@ import type { GoldenTop10Data } from './types'
 export function formatStat(value: number, unit: '%' | '', signed = false) {
   const rounded = Math.round(value * 10) / 10
   const prefix = signed && rounded > 0 ? '+' : ''
-  return `${prefix}${rounded.toLocaleString('zh-CN', { maximumFractionDigits: 1 })}${unit}`
+  const locale = getAppLocale() === 'en' ? 'en-US' : 'zh-CN'
+  return `${prefix}${rounded.toLocaleString(locale, { maximumFractionDigits: 1 })}${unit}`
 }
 
 type Benchmark = NonNullable<GoldenTop10Data['valueBenchmarks']>[number]
 
-export function benchmarkOverallReason(benchmark: Benchmark | undefined) {
+export function benchmarkOverallReason(
+  benchmark: Benchmark | undefined,
+  locale: AppLocale = getAppLocale(),
+) {
   if (!benchmark || benchmark.status !== 'supported') return null
   if (
     benchmark.coverage.generalConclusion === 'supported' &&
     benchmark.candidateDisposition !== 'unresolved'
   )
     return null
+  if (locale === 'en') {
+    return benchmark.coverage.generalConclusion === 'not_declared'
+      ? 'Some effects are not yet declared for comparison.'
+      : 'Some effects are excluded from this comparison.'
+  }
   return (
     benchmark.coverage.reasons[0] ??
     (benchmark.coverage.generalConclusion === 'not_declared'
@@ -64,8 +73,10 @@ export function benchmarkScopeNote(
 export function benchmarkConditionNote(
   benchmark: Benchmark | undefined,
   conditions: GoldenTop10Data['comparisonConditions'],
+  locale: AppLocale = getAppLocale(),
 ) {
   if (benchmark?.status !== 'unsupported') return null
+  const isEn = locale === 'en'
   const reasons = [...(benchmark.baseline?.reasons ?? []), ...(benchmark.candidate?.reasons ?? [])]
   const includes = (reason: string) => reasons.some((value) => value.includes(reason))
   if (
@@ -74,26 +85,38 @@ export function benchmarkConditionNote(
   ) {
     return conditions?.ye?.yeShunguangEnlightenedMind32 === false ||
       conditions?.ye?.yeShunguangVerdictActive32 === false
-      ? '已声明澄明心境或帷幕未生效，当前增强动作无可比结果。'
-      : '到养成页「适用条件」确认澄明心境与帷幕是否生效。'
+      ? isEn
+        ? 'Enlightened Mind or Verdict is set to inactive; no comparable enhanced-action result.'
+        : '已声明澄明心境或帷幕未生效，当前增强动作无可比结果。'
+      : isEn
+        ? 'Confirm Enlightened Mind and Verdict status under Conditions on the Development page.'
+        : '到养成页「适用条件」确认澄明心境与帷幕是否生效。'
   }
   if (includes('ye_verdict_target_state_unknown32'))
-    return '到养成页「适用条件」确认目标是否在帷幕内。'
+    return isEn
+      ? 'Confirm whether the target is inside the Veil under Conditions on the Development page.'
+      : '到养成页「适用条件」确认目标是否在帷幕内。'
   if (includes('ye_verdict_replacement_value_unknown32'))
-    return '到养成页「适用条件」确认裁决易伤上限或填写数值。'
+    return isEn
+      ? 'Confirm the Verdict vulnerability cap or value under Conditions on the Development page.'
+      : '到养成页「适用条件」确认裁决易伤上限或填写数值。'
   if (includes('钢铁肉垫来源裁决仍要求显式背后命中状态'))
-    return '到养成页「适用条件」确认钢铁肉垫是否背后命中。'
+    return isEn
+      ? 'Confirm Steel Cushion back-attack uptime under Conditions on the Development page.'
+      : '到养成页「适用条件」确认钢铁肉垫是否背后命中。'
   if (includes('涅槃初翎必须提供队伍异常暴击窗口状态或有效时序'))
-    return '到养成页「适用条件」确认涅槃初翎的火伤增益是否生效。'
+    return isEn
+      ? 'Confirm the Fire DMG buff uptime under Conditions on the Development page.'
+      : '到养成页「适用条件」确认涅槃初翎的火伤增益是否生效。'
   return null
 }
 
 export function isSelfCandidateBaseline(benchmark: Benchmark | undefined) {
   return Boolean(
     benchmark?.status === 'unsupported' &&
-      benchmark.comparisonBasis?.baselineSource?.kind === 'candidate' &&
-      benchmark.candidate?.state === 'supported' &&
-      benchmark.baseline?.reasons?.includes('该方案是试算基线；自身不计算相对提升。'),
+    benchmark.comparisonBasis?.baselineSource?.kind === 'candidate' &&
+    benchmark.candidate?.state === 'supported' &&
+    benchmark.baseline?.reasons?.includes('该方案是试算基线；自身不计算相对提升。'),
   )
 }
 
@@ -208,10 +231,26 @@ export function effectiveHitLabel(value: string, locale: AppLocale = getAppLocal
 }
 
 /** Search provenance is independent of the displayed comparison formula. */
-export function candidateSearchLabel(search: GoldenTop10Data['candidateSearch']) {
-  if (!search) return '本次排序方法未记录，请重新搭配查看。'
-  const method =
-    search.rankingMethod === 'parameter_bound_unranked'
+export function candidateSearchLabel(
+  search: GoldenTop10Data['candidateSearch'],
+  locale: AppLocale = getAppLocale(),
+) {
+  const isEn = locale === 'en'
+  if (!search)
+    return isEn
+      ? 'Ranking method was not recorded; rematch to inspect.'
+      : '本次排序方法未记录，请重新搭配查看。'
+  const method = isEn
+    ? search.rankingMethod === 'parameter_bound_unranked'
+      ? 'Not enough comparable candidates under equal conditions to rank by damage'
+      : search.rankingMethod === 'prepared_anomaly_settlement'
+        ? 'Ranked by single anomaly proc under declared conditions; does not represent sustained DPS or full-rotation optimal gear'
+        : search.rankingMethod === 'comparison_groups'
+          ? 'Grouped comparable candidates by mechanic stat targets and covered fixed-event output; uncovered effects remain unknown'
+          : search.rankingMethod === 'dynamic_objective'
+            ? 'Ranked by covered stats and output target; uncovered effects remain unknown'
+            : 'Ranked by guide priorities and local refinement; uncovered effects remain unknown'
+    : search.rankingMethod === 'parameter_bound_unranked'
       ? '当前没有足够的同条件可比候选，未生成伤害排序'
       : search.rankingMethod === 'prepared_anomaly_settlement'
         ? '按同条件单次异常结算排序；仅覆盖已声明条件和结算，不代表持续输出、全角色循环或游戏内整体最优'
@@ -230,11 +269,19 @@ export function candidateSearchLabel(search: GoldenTop10Data['candidateSearch'])
             : '按来源建议与局部细化排序；未覆盖效果仍未知，输出对比不代表名次依据或游戏内最优'
   if (search.status === 'not_run')
     return search.rankingMethod === 'comparison_groups'
-      ? `${method}；未运行额外搜索。`
-      : '排序尚未运行；当前顺序不能作为比较结论。'
+      ? isEn
+        ? `${method}; no extra search was run.`
+        : `${method}；未运行额外搜索。`
+      : isEn
+        ? 'Ranking has not run; current order is not a comparison conclusion.'
+        : '排序尚未运行；当前顺序不能作为比较结论。'
   if (search.status === 'budget_exhausted')
-    return `${method}；目前只搜索了部分搭配，可能还有其他方案。`
+    return isEn
+      ? `${method}; only part of the search space was scanned, so other options may exist.`
+      : `${method}；目前只搜索了部分搭配，可能还有其他方案。`
   if (search.status === 'objective_unresolved')
-    return `${method}；部分效果暂未计入比较，未计入项保持未知。`
-  return `${method}。`
+    return isEn
+      ? `${method}; some effects were not included and remain unknown.`
+      : `${method}；部分效果暂未计入比较，未计入项保持未知。`
+  return isEn ? `${method}.` : `${method}。`
 }

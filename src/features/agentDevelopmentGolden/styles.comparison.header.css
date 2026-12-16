@@ -36,7 +36,7 @@
   margin: 0;
   font-size: 1.875rem;
   letter-spacing: -0.025em;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .comparison-heading p {
@@ -226,7 +226,7 @@
 
 .comparison-detail__summary {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(360px, 1.3fr) auto;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 1.3fr) auto;
   align-items: center;
   gap: 18px;
   padding: 14px 16px;

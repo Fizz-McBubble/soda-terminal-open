@@ -1,4 +1,5 @@
 import { playRadio } from './radio.mjs'
+import { englishEntry, matchEnglishRoute, preferEnglish } from './edge-i18n.mjs'
 /** Cloudflare edge only. No solver, player storage, or Railway fallback. */
 import reviewed32MediaUrls from '../../src/assets/reviewed32-media-urls.json' with { type: 'json' }
 import { createScanFeedbackReceiver } from './scan-feedback.mjs'
@@ -46,12 +47,20 @@ function reply(status, body, headers = {}) {
     },
   })
 }
-function unavailable(method = 'GET') {
+function unavailable(method = 'GET', en = false) {
   // Existing image client understands this envelope and retains its retry/fallback UI.
-  return reply(200, method === 'HEAD' ? null : '官方图鉴素材暂时无法获取', {
-    'x-soda-asset-error': 'upstream-unavailable',
-    'x-soda-upstream-status': '502',
-  })
+  return reply(
+    200,
+    method === 'HEAD'
+      ? null
+      : en
+        ? 'Official catalog asset is temporarily unavailable'
+        : '官方图鉴素材暂时无法获取',
+    {
+      'x-soda-asset-error': 'upstream-unavailable',
+      'x-soda-upstream-status': '502',
+    },
+  )
 }
 function reserved(path) {
   try {
@@ -66,58 +75,6 @@ function reserved(path) {
   } catch {
     return true
   }
-}
-// Only explicit English entries need a different shell. Keep the unqualified
-// index byte-identical to the digest used for offline installation.
-async function englishEntry(request, assets, pathname) {
-  const headers = new Headers(request.headers)
-  for (const key of ['if-none-match', 'if-modified-since', 'range', 'if-range']) headers.delete(key)
-  const base = await assets.fetch(new Request(new URL('/', request.url), { headers }))
-  if (base.status !== 200 || !base.headers.get('content-type')?.includes('text/html'))
-    return request.method === 'HEAD' ? new Response(null, base) : base
-
-  const team = pathname === '/loadouts/team'
-  const title = team
-    ? 'ZZZ Team Loadouts and Drive Discs | Soda Terminal'
-    : 'Zenless Zone Zero Team and Drive Disc Planner | Soda Terminal'
-  const description =
-    'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.'
-  // Do not reflect tracking parameters, hostnames, roster or account details.
-  const page = team ? 'https://sodaterminal.com/loadouts/team' : 'https://sodaterminal.com/'
-  const html = (await base.text())
-    .replace('<html lang="zh-CN">', '<html lang="en">')
-    .replace(/<title>[^<]*<\/title>/u, `<title>${title}</title>`)
-    .replace(
-      /<meta name="description"[^>]*>/u,
-      `<meta name="description" content="${description}" />`,
-    )
-    .replace(
-      /<noscript>[\s\S]*?<\/noscript>/u,
-      '<noscript>Enable JavaScript to use the planner, or <a href="/en/two-teams/">see two ZZZ teams built from 36 Drive Discs</a>.</noscript>',
-    )
-    .replace(
-      '</head>',
-      `<link rel="canonical" href="${page}?lang=en" />
-      <link rel="alternate" hreflang="zh-CN" href="${page}" />
-      <link rel="alternate" hreflang="en" href="${page}?lang=en" />
-      <meta property="og:locale" content="en_US" />
-      <meta property="og:url" content="${page}?lang=en" />
-      <meta property="og:title" content="${title}" />
-      <meta property="og:description" content="${description}" />
-    </head>`,
-    )
-  const output = new Headers(base.headers)
-  for (const key of [
-    'etag',
-    'last-modified',
-    'content-length',
-    'content-encoding',
-    'content-range',
-  ])
-    output.delete(key)
-  output.set('content-language', 'en')
-  output.set('cache-control', 'no-cache')
-  return new Response(request.method === 'HEAD' ? null : html, { headers: output })
 }
 const usageOrigins = new Set(['https://sodaterminal.com'])
 const usagePageCategories = new Set([
@@ -263,9 +220,15 @@ export function createEdge({
       count >= sourceLimits[category] ||
       (!sourceRequests.has(key) && sourceRequests.size >= sourceMaxEntries)
     )
-      return reply(429, '请求过于频繁，请稍后重试。', {
-        'retry-after': String(Math.max(1, Math.ceil((sourceWindowStart + 60_000 - time) / 1000))),
-      })
+      return reply(
+        429,
+        preferEnglish(request)
+          ? 'Too many requests. Please try again shortly.'
+          : '请求过于频繁，请稍后重试。',
+        {
+          'retry-after': String(Math.max(1, Math.ceil((sourceWindowStart + 60_000 - time) / 1000))),
+        },
+      )
     sourceRequests.set(key, count + 1)
     return null
   }
@@ -302,7 +265,12 @@ export function createEdge({
           : assetQuickReadDownload(request, ctx)
       }
       if (url.pathname === '/api' || url.pathname.startsWith('/api/'))
-        return reply(410, '此站仅提供本机计算，不提供或转发在线计算 API。')
+        return reply(
+          410,
+          preferEnglish(request)
+            ? 'Soda Terminal runs locally in your browser and does not serve online calculation APIs.'
+            : '此站仅提供本机计算，不提供或转发在线计算 API。',
+        )
       if (url.pathname === '/_soda/usage') {
         if (
           env.SODA_USAGE_STATISTICS !== 'enabled' ||
@@ -388,26 +356,31 @@ export function createEdge({
         return reply(404, 'Not found')
       if (!['GET', 'HEAD'].includes(request.method))
         return reply(405, 'Method not allowed', { allow: 'GET, HEAD' })
-      if (url.pathname === '/' || url.pathname === '/loadouts/team') {
+      const englishRoute = matchEnglishRoute(url.pathname)
+      if (englishRoute) {
         const lang = url.searchParams.get('lang') ?? url.searchParams.get('locale')
         if (/^en(?:$|[-_])/iu.test(lang?.trim() ?? ''))
-          return englishEntry(request, env.ASSETS, url.pathname)
+          return englishEntry(request, env.ASSETS, englishRoute)
       }
       if (url.pathname !== '/official-catalog-cache') return env.ASSETS.fetch(request)
+      const en = preferEnglish(request)
       const site = request.headers.get('sec-fetch-site')
       if (site && site !== 'same-origin') return reply(403, 'Forbidden')
       const values = url.searchParams.getAll('source')
-      if (values.length !== 1 || values[0].length > 4096) return reply(400, '素材参数无效')
+      if (values.length !== 1 || values[0].length > 4096)
+        return reply(400, en ? 'Invalid asset parameter' : '素材参数无效')
       let remote
       try {
         remote = new URL(values[0])
       } catch {
-        return reply(400, '素材地址无效')
+        return reply(400, en ? 'Invalid asset URL' : '素材地址无效')
       }
-      if (!allowedImage(remote, values[0])) return reply(403, '素材地址不在允许范围内')
+      if (!allowedImage(remote, values[0]))
+        return reply(403, en ? 'Asset URL is not allowed' : '素材地址不在允许范围内')
       const limited = sourceLimit(request, 'image')
       if (limited) return limited
-      if (active >= concurrency) return reply(429, '素材请求繁忙', { 'retry-after': '1' })
+      if (active >= concurrency)
+        return reply(429, en ? 'Asset cache is busy' : '素材请求繁忙', { 'retry-after': '1' })
       active += 1
       try {
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)])
@@ -417,20 +390,20 @@ export function createEdge({
           if (![301, 302, 303, 307, 308].includes(upstream.status)) break
           const location = upstream.headers.get('location')
           await upstream.body?.cancel()
-          if (reviewedImageUrls.has(remote.href)) return unavailable(request.method)
-          if (!location || hop === 3) return unavailable(request.method)
+          if (reviewedImageUrls.has(remote.href)) return unavailable(request.method, en)
+          if (!location || hop === 3) return unavailable(request.method, en)
           remote = new URL(location, remote)
-          if (!allowedImage(remote)) return unavailable(request.method)
+          if (!allowedImage(remote)) return unavailable(request.method, en)
         }
         const mime = (upstream.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
         if (!upstream.ok || !/^image\/(?:png|jpeg|webp|gif|avif|svg\+xml|x-icon)$/u.test(mime)) {
           await upstream.body?.cancel()
-          return unavailable(request.method)
+          return unavailable(request.method, en)
         }
         const length = Number(upstream.headers.get('content-length'))
         if (Number.isFinite(length) && length > byteLimit) {
           await upstream.body?.cancel()
-          return unavailable(request.method)
+          return unavailable(request.method, en)
         }
         const chunks = []
         let size = 0
@@ -443,7 +416,7 @@ export function createEdge({
               size += value.byteLength
               if (size > byteLimit) {
                 await reader.cancel()
-                return unavailable(request.method)
+                return unavailable(request.method, en)
               }
               chunks.push(value)
             }
@@ -451,7 +424,7 @@ export function createEdge({
             reader.releaseLock()
           }
         }
-        if (size === 0) return unavailable(request.method)
+        if (size === 0) return unavailable(request.method, en)
         const bytes = new Uint8Array(size)
         let offset = 0
         for (const chunk of chunks) {
@@ -470,7 +443,7 @@ export function createEdge({
           },
         })
       } catch {
-        return unavailable(request.method)
+        return unavailable(request.method, en)
       } finally {
         active -= 1
       }

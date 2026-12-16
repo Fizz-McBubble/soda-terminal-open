@@ -89,7 +89,15 @@ export function workbenchTargetPresentation(subject: GoldenWorkbenchData) {
             (fact.key === 'sheerForce' || fact.semantic?.boundary === 'cap')),
       )
     : candidates
-  const main = (inline.length ? inline : fallback.length ? fallback : targets).slice(0, 4)
+  const orderedInline = inline.length
+    ? [
+        ...inline.filter((fact) => fact.placement !== 'reference'),
+        ...inline.filter((fact) => fact.placement === 'reference'),
+      ]
+    : fallback.length
+      ? fallback
+      : targets
+  const main = orderedInline.slice(0, 4)
   const reference = subject.graduation.panel.filter((fact) => !main.includes(fact))
   return {
     main,

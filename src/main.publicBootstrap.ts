@@ -1,7 +1,7 @@
 import { createElement, StrictMode, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { preloadHomeHeroImage } from './assets/homeHeroImage'
-import { getAppLocale, syncDocumentLocale } from './i18n/locale'
+import { getAppLocale, persistExplicitQueryLocale, syncDocumentLocale } from './i18n/locale'
 import { schedulePublicOfflineShell } from './offline/schedulePublicOfflineShell'
 import { applyRouteStyleScope, waitForRouteStyleScope } from './styles/routeStyles'
 import { showStartupRecovery } from './startupRecovery'
@@ -58,6 +58,7 @@ export function bootstrapPublicApp(
   const timeoutMs = options.timeoutMs ?? 15_000
   const onRecovery = options.onRecovery ?? showStartupRecovery
   const attempt = ++activeBootstrapAttempt
+  persistExplicitQueryLocale()
   syncDocumentLocale(getAppLocale())
   if (options.preloadHero !== false) preloadHomeHeroImage()
   // Standalone entries (installer feedback) have their own styles and no app shell.

@@ -198,7 +198,11 @@ export function AssetQuickReadEntry({
     (renderParts ? preview?.compactSummary : undefined) ??
     preview?.validSummary ??
     []
-  ).filter((summary) => !renderParts || !summary.startsWith('本次仅检查已出现的代理人和'))
+  ).filter(
+    (s) =>
+      !renderParts ||
+      !/^(?:本次仅检查已出现的代理人和|This check only covers detected Agents)/u.test(s),
+  )
 
   useEffect(() => {
     if (state === 'received' && preview?.snapshotId && !pendingInspection)
@@ -803,12 +807,12 @@ export function AssetQuickReadEntry({
       riskNoticeHref={riskNoticeHref}
       acknowledged={acknowledged}
       preparationBlocked={preparationBlocked}
+      targetMissing={targetMissing}
       available={available}
       onAcknowledge={(checked) => setAcknowledgedAccount(checked ? riskAccountKey : null)}
       onStart={() => void start()}
       closeDisclosure={closeDisclosure}
       capability={capability}
-      targetMissing={targetMissing}
       connectionButton={connectionButton}
       startTriggerRef={startTriggerRef}
       startLabel={t('quickRead.actions.start')}

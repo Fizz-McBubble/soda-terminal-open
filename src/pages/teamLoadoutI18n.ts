@@ -333,6 +333,45 @@ export function localizedTeamRoleLabel(label: string | undefined): string | unde
   return roleLabelEnMap[label] ?? label
 }
 
+export function localizedTeamGapOrImpactLine(line: string): string {
+  if (getAppLocale() !== 'en' || !/\p{Script=Han}/u.test(line)) return line
+  if (line === '进入配装页核对缺盘与共用驱动盘。')
+    return 'Open the Loadout page to check missing and shared Drive Discs.'
+  if (line === '打开配装页核对仓库、缺盘与共用驱动盘。')
+    return 'Open the Loadout page to check your warehouse, missing discs, and shared discs.'
+  if (line === '驱动盘尚未配齐。') return 'Drive Discs are not complete yet.'
+  const missingTotal = /^本队还缺\s*(\d+)\s*张驱动盘[。.]?$/u.exec(line)
+  if (missingTotal) return `This squad still needs ${missingTotal[1]} Drive Disc(s).`
+  const slotShort = /^(.+?)的(\d+)号位还缺\s*(\d+)\s*张驱动盘[。.]?$/u.exec(line)
+  if (slotShort) return `${slotShort[1]} still needs ${slotShort[3]} Slot ${slotShort[2]} disc(s).`
+  const setShort = /^(.+?)共缺\s*(\d+)\s*张「(.+?)」驱动盘[。.]?$/u.exec(line)
+  if (setShort) return `${setShort[1]} need ${setShort[2]} more ${setShort[3]} disc(s).`
+  const overlap = /^(.+?)需要的驱动盘与队友重叠[。.]?$/u.exec(line)
+  if (overlap) return `${overlap[1]}’s needed Drive Discs overlap with teammates.`
+  const incomplete = /^(.+?)尚未配齐6张驱动盘[。.]?$/u.exec(line)
+  if (incomplete) return `${incomplete[1]} does not have 6 Drive Discs equipped yet.`
+  const shared =
+    /^与(当前方案|已保存方案|当前及已保存的)「(.+?)」(?:方案)?共用(驱动盘|音擎)；保存本队不会改写(?:该|相关)方案$/u.exec(
+      line,
+    )
+  if (shared) {
+    const equip = shared[3] === '音擎' ? 'W-Engine' : 'Drive Discs'
+    return `Shares ${equip} with saved plan "${shared[2]}"; saving this team will not overwrite it.`
+  }
+  return line
+}
+
+export function teamPreparationErrorFallback(saved: boolean): string {
+  const isEn = getAppLocale() === 'en'
+  if (saved)
+    return isEn
+      ? 'Could not open this saved plan. Your original record is intact; try again.'
+      : '暂时无法打开这份保存方案。原记录仍保留，请重试。'
+  return isEn
+    ? 'Could not finish preparing this team loadout. Your selection is preserved; try again.'
+    : '这次配装暂时没有完成，当前选择仍保留，请重试。'
+}
+
 export function localizedTeamItemTitle(
   item: TeamLoadoutOverviewItem,
   order?: readonly string[],

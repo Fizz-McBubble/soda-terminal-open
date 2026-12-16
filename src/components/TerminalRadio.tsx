@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import tracks from '../assets/terminal-radio.json'
 import { useI18n } from '../i18n'
+import { getEffectiveZoom } from './floatingLayerGeometry'
 import { connectRadio, followRadio } from './radioWave'
 import { playRadioOnEntry, radioMuted, rememberRadioMute } from './radioEntry'
 import './TerminalRadio.css'
@@ -238,9 +239,13 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
         onBeforeToggle={(e) => {
           if (e.newState !== 'open') return
           const source = e.nativeEvent.source
+          const scale = getEffectiveZoom(e.currentTarget)
           const at = (source ?? signalRef.current!).getBoundingClientRect()
-          e.currentTarget.style.setProperty('--radio-anchor', at.left + at.width / 2 + 'px')
-          e.currentTarget.style.top = Math.max(58, at.bottom + 10) + 'px'
+          e.currentTarget.style.setProperty(
+            '--radio-anchor',
+            (at.left + at.width / 2) / scale + 'px',
+          )
+          e.currentTarget.style.top = Math.max(58, (at.bottom + 10) / scale) + 'px'
         }}
       >
         <div className="radio-panel__heading">

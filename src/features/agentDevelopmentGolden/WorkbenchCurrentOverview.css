@@ -89,10 +89,13 @@
 }
 .f5v-shell .workbench--single-page .current-overview__state .edit-current {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: 32px;
   margin: 0;
   padding: 4px 12px;
+  border-color: color-mix(in srgb, var(--soda-accent) 42%, var(--soda-line));
+  color: var(--soda-accent-ink, var(--soda-accent));
   font-size: var(--soda-type-meta);
+  font-weight: 600;
   white-space: nowrap;
 }
 .f5v-shell .workbench--single-page .current-status-details {

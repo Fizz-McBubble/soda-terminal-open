@@ -7,8 +7,21 @@ import {
   resolveDisplayStatLabel,
   resolveFactionLabel,
   resolveSpecialAttributeLabel,
+  useEntityLocalization,
   useI18n,
 } from '../../../i18n'
+
+const attributeLabelsEn: Readonly<Record<string, string>> = {
+  electric: 'Electric',
+  ether: 'Ether',
+  fire: 'Fire',
+  ice: 'Ice',
+  physical: 'Physical',
+  wind: 'Wind',
+  lumiflux: 'Lumiflux',
+  frost: 'Frost',
+  blazeforge: 'Blazeforge',
+}
 import { CatalogStats } from './CatalogReferenceShared'
 import { AgentSkillReference } from './AgentSkillReference'
 import type { AgentReferenceProgress } from './types'
@@ -26,6 +39,7 @@ export function AgentReferencePanel({
   progress?: AgentReferenceProgress
 }) {
   const { locale } = useI18n()
+  const { agentName } = useEntityLocalization()
   const isEn = locale === 'en'
   const entry = getAgentEncyclopedia(stableId)
   const baseStats = getAgentCatalogBaseStats(stableId).map((stat) => ({
@@ -57,7 +71,10 @@ export function AgentReferencePanel({
         </p>
       </div>
     )
-  const attributeLabel = getAssetAttributeLabel(attribute ?? entry.attribute)
+  const attributeKey = attribute ?? entry.attribute
+  const attributeLabel = isEn
+    ? ((attributeKey && attributeLabelsEn[attributeKey]) ?? getAssetAttributeLabel(attributeKey))
+    : getAssetAttributeLabel(attributeKey)
   const specialLabel =
     isEn && entry.specialAttribute
       ? resolveSpecialAttributeLabel(entry.specialAttribute, locale)
@@ -65,6 +82,7 @@ export function AgentReferencePanel({
   const attributeText = [attributeLabel, specialLabel]
     .filter((value, index, values) => value && values.indexOf(value) === index)
     .join(' · ')
+  const fullNameText = isEn ? agentName(stableId, entry.fullName) : entry.fullName
   const factionText =
     isEn && entry.faction ? resolveFactionLabel(entry.faction, locale) : entry.faction
   return (
@@ -87,10 +105,10 @@ export function AgentReferencePanel({
                           <dd>{attributeText}</dd>
                         </div>
                       )}
-                      {entry.fullName && (
+                      {fullNameText && (
                         <div>
                           <dt>{isEn ? 'Full Name' : '全名'}</dt>
-                          <dd>{entry.fullName}</dd>
+                          <dd>{fullNameText}</dd>
                         </div>
                       )}
                       {factionText && (

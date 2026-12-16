@@ -1,4 +1,5 @@
 import comparison from '../../gameDataPacks/data/reviewed-roxy-m1-m2-fixed-rotation.3.4.json'
+import { getReviewedCinemaGuidanceEn } from '../../gameDataPacks/active/reviewedCinemaGuidanceEn'
 import { currentVersionProjection } from '../../gameDataPacks/currentVersionProjection'
 import { formatLocaleNumber, useI18n } from '../../i18n'
 import { getAgentName } from '../../i18n/localizedRosterNames'
@@ -18,6 +19,10 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
     currentVersionProjection.packageVersion === comparison.packageVersion &&
     currentVersionProjection.phase === comparison.phase
   const en = locale === 'en'
+  const enReview = en ? getReviewedCinemaGuidanceEn(agent.agentId) : undefined
+  const nextEffectText = nextCinema
+    ? ((en ? enReview?.effects?.[nextCinema.level] : undefined) ?? nextCinema.effect)
+    : undefined
   return (
     <section className="next-cinema" aria-label={t('dev.overview.cinemaHeading')}>
       <strong>{t('dev.overview.cinemaHeading')}</strong>
@@ -47,7 +52,7 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                   ? `Current M${currentMindscape} · ${nextKeyCinema ? 'Next key' : 'Next optional'} M${nextCinema.level}`
                   : `当前 ${currentMindscape}影 · ${nextKeyCinema ? '下一关键' : '下一可选'} ${nextCinema.level}影`}
               </p>
-              {nextCinema.effect ? <small>{nextCinema.effect}</small> : null}
+              {nextEffectText ? <small>{nextEffectText}</small> : null}
             </>
           ) : (
             <p>
@@ -109,20 +114,25 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                   ? 'Each pair lists Mindscape and signature W-Engine refinement. 0 means the signature W-Engine is unowned.'
                   : '每组数字分别表示影画等级和专武精炼，0 表示未持有专武。'}
               </small>
-              {cinema.investment.map((order) => (
-                <p key={`${order.sourceUrl}:${order.condition ?? ''}`}>
-                  {order.condition ? (
-                    <span>
-                      {order.condition}
-                      <br />
-                    </span>
-                  ) : null}
-                  {order.steps.join(' → ')}{' '}
-                  <a href={order.sourceUrl} target="_blank" rel="noreferrer">
-                    {en ? 'Source' : '来源'}
-                  </a>
-                </p>
-              ))}
+              {cinema.investment.map((order) => {
+                const conditionText =
+                  (en && order.condition ? enReview?.conditions?.[order.condition] : undefined) ??
+                  order.condition
+                return (
+                  <p key={`${order.sourceUrl}:${order.condition ?? ''}`}>
+                    {conditionText ? (
+                      <span>
+                        {conditionText}
+                        <br />
+                      </span>
+                    ) : null}
+                    {order.steps.join(' → ')}{' '}
+                    <a href={order.sourceUrl} target="_blank" rel="noreferrer">
+                      {en ? 'Source' : '来源'}
+                    </a>
+                  </p>
+                )
+              })}
             </details>
           ) : null}
         </>

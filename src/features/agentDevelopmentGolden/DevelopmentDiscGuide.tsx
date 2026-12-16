@@ -39,6 +39,11 @@ const discSetAliases = currentDriveDiscRecommendationCatalog
 const escapedAlias = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function localizeDiscTerms(value: string) {
   let text = playerGuideText(value)
+  if (getAppLocale() === 'en')
+    return text
+      .replace(/\b(?:Icy Veins|Prydwen|Game8)\b/giu, '')
+      .replace(/\s+/gu, ' ')
+      .trim()
   for (const [alias, name] of discSetAliases)
     text = text.replace(new RegExp(`\\b${escapedAlias(alias)}\\b`, 'giu'), name)
   return text
@@ -59,26 +64,23 @@ function removeRepeatedSetCombination(value: string) {
   if (marker > 0 && /\d+\s*件/u.test(text.slice(0, marker))) {
     const delimiter = text[marker]
     if (delimiter === '（' || delimiter === '(') {
-      const close = delimiter === '（' ? '）' : ')'
-      const end = text.indexOf(close, marker + 1)
-      if (end > marker) {
+      const end = text.indexOf(delimiter === '（' ? '）' : ')', marker + 1)
+      if (end > marker)
         return `${text.slice(marker + 1, end)}${text.slice(end + 1)}`
           .replace(/^[；;。\s]+/u, '')
           .trim()
-      }
     }
     return text.slice(marker + 1).trim()
   }
-  if (/^[^；;。]*\d+\s*件[^；;。]*$/u.test(text)) return ''
-  return text
+  return /^[^；;。]*\d+\s*件[^；;。]*$/u.test(text) ? '' : text
 }
 function informativeExplanation(value: string | undefined) {
   if (!value) return ''
   const text = removeRepeatedSetCombination(value)
+  if (getAppLocale() === 'en') return /[A-Za-z]/u.test(text) ? text : ''
   if (!/[\u3400-\u9fff]/u.test(text)) return ''
-  const clauses = text.match(/[^；;。]+[；;。]?/gu) ?? []
-  return clauses
-    .filter((clause) => /[\u3400-\u9fff]/u.test(clause))
+  return (text.match(/[^；;。]+[；;。]?/gu) ?? [])
+    .filter((c) => /[\u3400-\u9fff]/u.test(c))
     .join('')
     .replace(/^[；;。\s]+|[；;。\s]+$/gu, '')
     .replace(/[；;]{2,}/gu, '；')
@@ -171,7 +173,6 @@ type PrimarySetGroup = {
 const isPairOption = (option: DiscOption): option is PairOption =>
   Boolean(option.fourPiece && option.twoPiece)
 const isCompositeOption = (option: DiscOption) => !option.fourPiece && option.pieces.length > 1
-
 /** Keep choices visible and the complete explanation beside the choice it describes. */
 export function DevelopmentDiscGuide({
   guide,

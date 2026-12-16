@@ -56,6 +56,7 @@ export function PublicTeamAttributeInspector({
           <TeamExecutionGraduationReference
             ready={ready}
             panel={panel}
+            agentId={agentId}
             identity={`${accountId ?? ''}:${agentId ?? agentName}`}
           />
         </div>

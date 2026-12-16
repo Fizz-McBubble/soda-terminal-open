@@ -43,6 +43,32 @@ export function detectInitialLocale(): AppLocale {
   return readQueryLocale() ?? readStoredLocale() ?? DEFAULT_LOCALE
 }
 
+export function persistExplicitQueryLocale(): void {
+  if (typeof window === 'undefined' || import.meta.env.MODE === 'test') return
+  const queryLocale = readQueryLocale()
+  if (!queryLocale) return
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, queryLocale)
+  } catch {
+    // Storage may be unavailable in private browsing modes.
+  }
+}
+
+export function syncUrlLocaleParam(locale: AppLocale): void {
+  if (typeof window === 'undefined' || import.meta.env.MODE === 'test') return
+  try {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('locale')
+    if (locale === 'en') url.searchParams.set('lang', 'en')
+    else url.searchParams.delete('lang')
+    const next = `${url.pathname}${url.search}${url.hash}`
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    if (next !== current) window.history.replaceState(window.history.state, '', next)
+  } catch {
+    // Ignore restricted history APIs.
+  }
+}
+
 const DOCUMENT_DESCRIPTIONS: Readonly<Record<AppLocale, string>> = {
   'zh-CN': 'Soda Terminal - 清爽、聪明、可解释的绝区零养成决策终端',
   en: 'Plan Zenless Zone Zero teams with your own Agents and Drive Discs. Compare builds, save a team and gear the next one without reusing its Discs.',

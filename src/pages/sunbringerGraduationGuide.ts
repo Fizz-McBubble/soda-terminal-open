@@ -6,13 +6,36 @@ type GraduationGuide = GoldenWorkbenchData['graduation']
 const gearSource = 'https://zzz.gachabase.net/agents/1601/sunbringer/release?lang=chs'
 
 const panel: GraduationGuide['panel'] = [
-  { name: '局外暴击率', key: 'critRate', value: '128%（精1专武＋星之碑4件）' },
-  { name: '局外防御力', key: 'def', value: '约 2,605（配装示例）' },
+  {
+    name: '暴击率',
+    key: 'critRate',
+    value: '128%',
+    semantic: {
+      requirement: 'required',
+      observation: 'reference',
+      boundary: 'minimum',
+    },
+  },
+  {
+    name: '防御力',
+    key: 'def',
+    value: '~2,605',
+    semantic: {
+      requirement: 'required',
+      observation: 'reference',
+      boundary: 'minimum',
+    },
+  },
   {
     name: '战斗内暴击率',
     key: 'combatCritRate',
-    value: '200%（锐暴满额）',
+    value: '200%',
     placement: 'reference',
+    semantic: {
+      requirement: 'required',
+      observation: 'in_combat',
+      boundary: 'cap',
+    },
   },
 ]
 

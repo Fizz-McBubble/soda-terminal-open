@@ -95,7 +95,7 @@
   }
 
   .workbench--single-page .agent-identity__trait-icon > .visual-asset-fallback::after {
-    content: '特';
+    content: '✦';
     font-size: 0.7rem;
     font-weight: 850;
   }

@@ -33,6 +33,7 @@ import { resolveWEngine } from '../decision/wEngineResolver'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
+import { orderTeamMembersForWorkbench } from './workbenchTeamAdvicePresentation'
 import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import {
@@ -179,13 +180,11 @@ export function createAgentDevelopmentWorkbenchData({
   const subStats = equipment?.graduationDisplay.subStats
   const visibleSubStats = subStats && !subStats.includes('资料待补齐') ? subStats : ''
   const displayedGraduationTeams = equipment?.graduationTeams ?? []
-  const graduationEngines = (equipment?.graduationEngines ?? [])
-    .filter((engine) => !engine.name.includes('资料待补齐'))
-    .map((engine) => ({
-      ...engine,
-      name: formatDevelopmentEntityText(engine.name),
-      bonus: formatDevelopmentEntityText(engine.bonus),
-    }))
+  const graduationEngines = (equipment?.graduationEngines ?? []).map((engine) => ({
+    ...engine,
+    name: formatDevelopmentEntityText(engine.name),
+    bonus: formatDevelopmentEntityText(engine.bonus),
+  }))
   if (sunbringerGuide) {
     graduationEngines.push(
       ...sunbringerGuide.engineAlternatives
@@ -260,6 +259,7 @@ export function createAgentDevelopmentWorkbenchData({
           ([id, engineId]) => `${getAgentName(id)}携带${getCandidateWEngineLabels([engineId])[0]}`,
         )
       const teammateNames = memberIds.filter((id) => id !== agentId).map(getAgentName)
+      const orderedAdviceIds = orderTeamMembersForWorkbench(memberIds)
       return {
         id: `${direction.id}:${memberIds.join('|')}`,
         memberIds,
@@ -296,9 +296,9 @@ export function createAgentDevelopmentWorkbenchData({
           : undefined,
         teamAdvice: {
           label: direction.id,
-          members: memberIds.map(getAgentName).join(' · '),
+          members: orderedAdviceIds.map(getAgentName).join(' · '),
           ownedMemberIds: choice ? memberIds : undefined,
-          visuals: memberIds.map((id) => ({
+          visuals: orderedAdviceIds.map((id) => ({
             entityType: 'agent' as const,
             entityId: id,
             name: getAgentName(id),

@@ -29,8 +29,8 @@ export function BangbooReferencePanel({
   const selectedSlot = groups.some((group) => group.slot === slot) ? slot : 'overview'
   const group = groups.find((entry) => entry.slot === selectedSlot)
   const hasOwnLevelCondition = group?.effects.some((effect) =>
-    [effect.description, ...effect.properties.map((property) => property.value)].some((text) =>
-      text.includes('自身等级'),
+    [effect.description, ...effect.properties.map((property) => property.value)].some(
+      (text) => text.includes('自身等级') || /\b(?:own|Bangboo(?:'s|’s)?)\s+level\b/iu.test(text),
     ),
   )
   return (

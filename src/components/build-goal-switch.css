@@ -13,26 +13,26 @@
   justify-content: center;
   border: 1px solid transparent;
   border-radius: 7px;
-  padding: 2px 8px;
+  padding: 2px 9px;
   background: transparent;
   color: var(--soda-text-2, #54506b);
   font-size: 12px;
   font-weight: 650;
   line-height: 18px;
-  min-height: 24px;
+  min-height: 26px;
   white-space: nowrap;
   transition:
     background-color 0.16s ease-out,
     color 0.16s ease-out;
 }
 .f5v-shell .build-goal-switch > button:hover {
-  background: #ffffffa6;
+  background: color-mix(in srgb, var(--soda-surface, #fff) 65%, transparent);
 }
 .f5v-shell .build-goal-switch > button[aria-pressed='true'] {
   color: var(--soda-accent, #5746bc);
-  background: #fff;
-  border-color: #d7d0f3;
-  box-shadow: 0 1px 3px #21174912;
+  background: var(--soda-surface, #fff);
+  border-color: color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line, #d7d0f3));
+  box-shadow: 0 1px 3px rgb(33 23 73 / 7%);
 }
 .f5v-shell .build-goal-switch > button:focus-visible {
   outline: 2px solid var(--soda-accent, #5746bc);

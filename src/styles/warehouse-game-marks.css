@@ -4,9 +4,9 @@
 .f5v-shell dialog.warehouse-marks {
   inset: 0 0 0 auto;
   margin: 0;
-  width: min(100vw, 460px);
+  width: min(calc(100vw / var(--soda-ui-scale, 1)), 460px);
   max-width: none;
-  height: 100dvh;
+  height: var(--soda-viewport-height, 100dvh);
   max-height: none;
   box-sizing: border-box;
   padding: 18px;

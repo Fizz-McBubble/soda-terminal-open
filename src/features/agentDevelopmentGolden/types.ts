@@ -196,6 +196,13 @@ export type GoldenWorkbenchData = {
       label: string
       members: string
       note?: string
+      source?: 'account' | 'catalog' | 'guide' | 'profile'
+      rating?: {
+        kind: 'account' | 'catalog' | 'unverified'
+        band?: string
+        score?: number
+        historicalReferenceOnly?: boolean
+      }
       conditions?: readonly string[]
       ownedMemberIds?: readonly [string, string, string]
       visuals: Array<{

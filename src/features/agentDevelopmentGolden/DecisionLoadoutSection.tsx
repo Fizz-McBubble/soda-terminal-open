@@ -11,7 +11,7 @@ import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
-import { getAppLocale, translate, useI18n } from '../../i18n'
+import { getAppLocale, translate, useEntityLocalization, useI18n } from '../../i18n'
 import './DecisionLoadoutSection.css'
 import type {
   AgentDevelopmentGoldenProps,
@@ -73,9 +73,10 @@ function DecisionLoadoutSectionContent({
   onContinueOptimization?: () => void
   onSavePlan?: AgentDevelopmentGoldenProps['onSavePlan']
   onAnalyzeWarehouse?: AgentDevelopmentGoldenProps['onAnalyzeWarehouse']
-  onCancelWarehouseAnalysis?: AgentDevelopmentGoldenProps['onCancelWarehouseAnalysis']
+  onCancelWarehouseAnalysis?: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
+  const { driveDiscSetName } = useEntityLocalization()
   const routed = useInRouterContext()
   const [savedPlanKey, setSavedPlanKey] = useState<string | null>(null)
   const [savingPlanScope, setSavingPlanScope] = useState<string | null>(null)
@@ -90,7 +91,7 @@ function DecisionLoadoutSectionContent({
   } | null>(null)
   const [warehouseAction, setWarehouseAction] = useState<{
     agentId: string
-    state: 'idle' | 'running' | 'cancelled' | 'error'
+    state: 'idle' | 'running' | 'error'
     error: WarehouseMatchFeedback | null
   }>({ agentId: subject.agentId, state: 'idle', error: null })
   const warehouseRequestRunning = useRef<{ agentId: string; token: symbol } | null>(null)
@@ -124,13 +125,6 @@ function DecisionLoadoutSectionContent({
     enabled: warehouseActionState !== 'running',
   })
 
-  const cancelWarehouseAnalysis = () => {
-    if (warehouseRequestRunning.current?.agentId !== subject.agentId) return
-    warehouseRequestRunning.current = null
-    onCancelWarehouseAnalysis?.()
-    setWarehouseAction({ agentId: subject.agentId, state: 'cancelled', error: null })
-  }
-
   const runWarehouseAnalysis = async (intent: WarehouseAnalysisIntent) => {
     if (!onAnalyzeWarehouse || warehouseRequestRunning.current?.agentId === subject.agentId) return
     const isCurrentAction = captureActionScope()
@@ -141,21 +135,16 @@ function DecisionLoadoutSectionContent({
     setSavePlanError(null)
     try {
       await onAnalyzeWarehouse(intent)
-      if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return false
+      if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
       setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
       return true
     } catch (error) {
-      if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return false
-      if (error instanceof Error && error.name === 'AbortError') {
-        setWarehouseAction({ agentId: subject.agentId, state: 'cancelled', error: null })
-        return false
-      }
+      if (!isCurrentAction()) return
       setWarehouseAction({
         agentId: subject.agentId,
         state: 'error',
         error: warehouseActionFeedback(error),
       })
-      return false
     } finally {
       if (warehouseRequestRunning.current?.token === token) warehouseRequestRunning.current = null
     }
@@ -208,28 +197,36 @@ function DecisionLoadoutSectionContent({
             <span className={`disc-loadout-state is-${loadoutState}`}>{loadoutStateLabel}</span>
           ) : null}
           {activeSetCombo.length > 0 ? (
-            <span className="disc-set-combo-strip" aria-label="已激活驱动盘套装">
-              {activeSetCombo.map((entry) => (
-                <span
-                  className={`disc-set-combo-pill is-${entry.count}pc`}
-                  key={`${entry.name}:${entry.count}`}
-                >
-                  {entry.entityId ? (
-                    <span className="disc-set-combo-pill__icon" aria-hidden="true">
-                      <VisualEntityImage
-                        entityType="drive_disc_set"
-                        entityId={entry.entityId}
-                        name={entry.name}
-                        slotId="drive-disc-set.icon"
-                        consumer="agent-development.workbench"
-                        compactFallback
-                      />
-                    </span>
-                  ) : null}
-                  <span>{entry.name}</span>
-                  <em>{entry.count}件</em>
-                </span>
-              ))}
+            <span
+              className="disc-set-combo-strip"
+              aria-label={locale === 'en' ? 'Active Drive Disc sets' : '已激活驱动盘套装'}
+            >
+              {activeSetCombo.map((entry) => {
+                const displaySetName = entry.entityId
+                  ? driveDiscSetName(entry.entityId, entry.name)
+                  : entry.name
+                return (
+                  <span
+                    className={`disc-set-combo-pill is-${entry.count}pc`}
+                    key={`${entry.name}:${entry.count}`}
+                  >
+                    {entry.entityId ? (
+                      <span className="disc-set-combo-pill__icon" aria-hidden="true">
+                        <VisualEntityImage
+                          entityType="drive_disc_set"
+                          entityId={entry.entityId}
+                          name={displaySetName}
+                          slotId="drive-disc-set.icon"
+                          consumer="agent-development.workbench"
+                          compactFallback
+                        />
+                      </span>
+                    ) : null}
+                    <span>{displaySetName}</span>
+                    <em>{locale === 'en' ? `${entry.count}pc` : `${entry.count}件`}</em>
+                  </span>
+                )
+              })}
             </span>
           ) : null}
         </div>
@@ -262,14 +259,20 @@ function DecisionLoadoutSectionContent({
 
         {warehouseActionState === 'running' && (
           <div className="decision-loadout-result__progress">
-            <span role="status">正在从仓库搭配六张驱动盘…</span>
-            <button
-              className="button button--quiet"
-              type="button"
-              onClick={cancelWarehouseAnalysis}
-            >
-              取消搭配
-            </button>
+            <span role="status">{t('dev.loadout.runningStatus')}</span>
+            {onCancelWarehouseAnalysis && (
+              <button
+                className="button button--quiet"
+                type="button"
+                onClick={() => {
+                  warehouseRequestRunning.current = null
+                  onCancelWarehouseAnalysis()
+                  setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
+                }}
+              >
+                {locale === 'en' ? 'Cancel' : '取消搭配'}
+              </button>
+            )}
           </div>
         )}
         <div className="disc-workbench-actions decision-loadout-result__actions">
@@ -356,9 +359,7 @@ function DecisionLoadoutSectionContent({
       </header>
 
       <div className="decision-loadout-result__feedback" aria-live="polite">
-        {warehouseActionState === 'cancelled' ? (
-          <span role="status">已取消搭配，已保留当前配装。</span>
-        ) : warehouseActionState === 'running' ? null : warehouseActionError ? (
+        {warehouseActionState === 'running' ? null : warehouseActionError ? (
           <div className="warehouse-match-feedback" role="status">
             <WarehouseMatchMessage feedback={warehouseActionError} />
             {routed ? (

@@ -228,10 +228,10 @@
   box-sizing: border-box;
   position: fixed;
   inset: auto;
-  left: clamp(10px, var(--radio-anchor) - 166px, 100vw - 342px);
+  left: clamp(10px, var(--radio-anchor) - 166px, calc(100vw / var(--soda-ui-scale, 1) - 342px));
   margin: 0;
-  width: min(332px, 100vw - 20px);
-  max-height: calc(100dvh - 90px);
+  width: min(332px, calc(100vw / var(--soda-ui-scale, 1) - 20px));
+  max-height: calc(var(--soda-viewport-height, 100dvh) - 90px);
   overflow: auto;
   padding: 14px;
   color: #f7f5ff;

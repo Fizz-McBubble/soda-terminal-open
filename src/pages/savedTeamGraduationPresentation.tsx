@@ -74,7 +74,19 @@ export function GraduationCompletionLabel({
       ]
       const readyScore = mixed ? selected[i] : null
       const score = readyScore ?? member.score
-      const goal = readyScore != null ? (en ? 'Ready' : '达标') : en ? 'Endgame' : '毕业'
+      const isReadySelected = ready.has(member.agentId)
+      const goal =
+        readyScore != null
+          ? en
+            ? 'Ready'
+            : '达标'
+          : isReadySelected
+            ? en
+              ? 'Ready (shared)'
+              : '达标（共用）'
+            : en
+              ? 'Endgame'
+              : '毕业'
       if (en) return [getAgentName(member.agentId) + ' · ' + goal + ' ' + score + '%']
       return [
         `${getAgentName(member.agentId)} ${mixed ? goal + ' ' : ''}${score}%${details.length ? `（${details.join('；')}）` : ''}`,

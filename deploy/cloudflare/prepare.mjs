@@ -439,6 +439,7 @@ export async function prepare({
     for (const path of [
       'deploy/cloudflare/worker-entry.mjs',
       'deploy/cloudflare/edge.mjs',
+      'deploy/cloudflare/edge-i18n.mjs',
       'deploy/cloudflare/radio.mjs',
       'src/assets/terminal-radio.json',
       'deploy/cloudflare/sponsor-claims.mjs',

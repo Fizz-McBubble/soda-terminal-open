@@ -338,6 +338,10 @@
   font-weight: 700;
 }
 
+.f5v-box-analysis-entry__stage-list li.is-complete:lang(en)::after {
+  content: 'Done';
+}
+
 .f5v-box-analysis-entry__stage-list li.is-current {
   color: var(--soda-text);
   font-weight: 700;
@@ -348,6 +352,10 @@
   content: '处理中';
   font-size: 11px;
   font-weight: 700;
+}
+
+.f5v-box-analysis-entry__stage-list li.is-current:lang(en)::after {
+  content: 'In progress';
 }
 
 .f5v-box-analysis-entry__stage-list + .f5v-box-analysis-entry__boundary {

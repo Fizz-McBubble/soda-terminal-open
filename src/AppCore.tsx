@@ -33,6 +33,7 @@ import {
 import type { CalculationQueryClient } from "./application/calculationQueryContract";
 import { createOnlineCalculationConsentClient } from "./application/onlineCalculationConsentClient";
 import type { RuntimeSelectionReader } from "./application/accountDecisionWorldModel";
+import { getAppLocale } from "./i18n/locale";
 import { UsageStatistics } from "./usageStatistics/UsageStatistics";
 import {
   LegacyAgentsRedirect,
@@ -55,7 +56,17 @@ async function loadHomeRoute() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("首页资源加载超时。")), 20_000);
+      timer = setTimeout(
+        () =>
+          reject(
+            new Error(
+              getAppLocale() === "en"
+                ? "Home page resources timed out."
+                : "首页资源加载超时。",
+            ),
+          ),
+        20_000,
+      );
     });
     const { DashboardPage } = await Promise.race([
       import("./pages/DashboardPage"),

@@ -11,7 +11,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.empty.description':
     'Scan or import Drive Discs for this account first to see Keep, Watch, and Cleanup recommendations.',
   'warehouse.empty.noEligibleTitle': 'No S-Rank Drive Discs to Analyze',
-  'warehouse.empty.noEligibleDescription': 'Only S-rank Drive Discs are analyzed. You can still view your {count} discs with another or unknown rank in My Assets.',
+  'warehouse.empty.noEligibleDescription':
+    'Only S-rank Drive Discs are analyzed. You can still view your {count} discs with another or unknown rank in My Assets.',
   'warehouse.empty.assetsAction': 'View My Assets',
   'warehouse.empty.action': 'Go to Scan & Import',
   'warehouse.retryError': 'Could not finish reading Drive Discs. Please try again.',
@@ -382,5 +383,5 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.use.utility':
     'At max level, {stat} helps the rotation. Check timing on the full team.',
   'warehouse.use.claretHint':
-    '35% of base CRIT DMG converts into base CRIT Rate and does not directly boost Rupture CRIT DMG.',
+    '35% of base CRIT DMG converts into base CRIT Rate and does not directly boost Sharp CRIT DMG.',
 }

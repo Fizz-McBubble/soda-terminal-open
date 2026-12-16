@@ -44,8 +44,8 @@
   .workbench--single-page
   .explanation.skill-comparison__advice
   > .explanation__trigger:not(.button) {
-  min-height: 24px;
-  padding: 1px 7px;
+  min-height: 26px;
+  padding: 2px 8px;
   font-size: var(--soda-type-meta);
   font-weight: 600;
   line-height: 18px;
@@ -127,13 +127,6 @@
 
 .engine-choice-note + .engine-choice-note {
   margin-top: var(--soda-space-3);
-}
-
-.f5v-shell .current-engine-plan__heading .explanation__trigger {
-  min-height: 18px;
-  padding-block: 0;
-  font-size: 0.75rem;
-  line-height: 18px;
 }
 
 .engine-choice-note p {

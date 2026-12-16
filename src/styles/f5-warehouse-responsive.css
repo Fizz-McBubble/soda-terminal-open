@@ -274,8 +274,8 @@
     min-height: var(--soda-control-height);
   }
   .f5v-shell .warehouse-clear-filters {
-    max-width: 76px;
-    padding-inline: 4px;
+    max-width: 112px;
+    padding-inline: 6px;
   }
 }
 

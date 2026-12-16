@@ -6,17 +6,21 @@
   .f5v-box-team-group.is-recommended
   .f5v-box-team-row__identity
   .f5v-box-team-card__title-line {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
-@container team-family-list (min-width: 860px) {
-  .f5v-box-team-overview
-    .f5v-box-team-group.is-recommended
-    .f5v-box-team-row__identity
-    .f5v-box-team-card__title-line {
-    grid-template-columns: clamp(100px, 100cqi - 760px, 240px) max-content;
-  }
+.f5v-box-team-overview
+  .f5v-box-team-group.is-recommended
+  .f5v-box-team-row
+  .f5v-box-team-portrait-slot:not(.is-bangboo) {
+  flex-basis: 56px;
+  width: 56px;
+  height: 56px;
 }
 
 .f5v-box-team-row-shell.has-variants {
@@ -33,7 +37,7 @@
 }
 .f5v-box-team-overview .f5v-box-team-row-shell.has-variants > .f5v-box-team-row {
   grid-area: 1 / 1 / 2 / -1;
-  padding-inline-end: calc(var(--variant-width) + 18px);
+  padding-inline-end: calc(var(--variant-width) + 20px);
 }
 .f5v-box-row-variants {
   position: relative;
@@ -229,7 +233,7 @@
     --variant-width: 251px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 327px;
+    --variant-width: 342px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
     width: 80px;
@@ -272,7 +276,7 @@
     --variant-width: 277px;
   }
   .f5v-box-team-row-shell.has-variants:has(.f5v-box-row-variants__more) {
-    --variant-width: 354px;
+    --variant-width: 374px;
   }
   .f5v-box-row-variants__choices .f5v-box-row-choice {
     width: 89px;

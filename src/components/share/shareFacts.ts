@@ -179,6 +179,14 @@ export function guideFacts(root: Element) {
     })
   const group = root.querySelector('.disc-guide__groups > div:not([hidden])')
   const combo = group?.querySelector('.disc-guide__composite-option')
+  const priorities = all(root, '.skill-comparison__target > div > span').flatMap((item) => {
+    const key = text(item, 'small')
+    const b = item.querySelector('b') as HTMLElement | null
+    const value = clean(b?.dataset.targetLevel || b?.textContent)
+    return key && value ? [{ key, value }] : []
+  })
+  const statTargets = pairs('.panel-graduation-targets__item', 'small', 'b')
+  const directionTarget = text(root, '.panel-graduation-targets__direction')
   return {
     primary: text(group, '.disc-guide__primary-heading strong'),
     pairs:
@@ -188,8 +196,12 @@ export function guideFacts(root: Element) {
             .slice(0, 3)
         : [],
     condition: text(group, '.disc-guide__group-condition'),
-    priorities: pairs('.skill-comparison__target > div > span', 'small', 'b'),
-    targets: pairs('.panel-graduation-targets__item', 'small', 'b'),
+    priorities,
+    targets: statTargets.length
+      ? statTargets
+      : directionTarget
+        ? [{ key: text(root, '.panel-graduation-targets__kind') || '目标', value: directionTarget }]
+        : [],
     mains: pairs('.loadout-main-stat-priority > div', 'dt', 'dd'),
     targetScope: [
       text(root, '.panel-graduation-targets .build-goal-switch [aria-pressed=true]'),

@@ -70,6 +70,9 @@ export function PublicTeamExecutionPanel({
   const selectedMember =
     view.members.find((member) => member.agentId === selectedMemberId) ?? view.members[0]
 
+  const memberIds = view.members.map((member) => member.agentId)
+  const currentCultivation = currentTeamCultivation(memberIds, warehouse.roster)
+
   const {
     selectedDiscId,
     selectedAttributeKey,
@@ -79,13 +82,12 @@ export function PublicTeamExecutionPanel({
     handleAttributeSelect,
     handleDeselect,
   } = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
-  const currentCultivation = currentTeamCultivation(
-    view.members.map((member) => member.agentId),
-    warehouse.roster,
-  )
   const expectedDiscCount = 18
-  const memberIds = targetTeamFit?.memberIds ?? view.members.map((member) => member.agentId)
-  const completion = teamDiscCompletion(memberIds, view.members, warehouse.discs)
+  const completion = teamDiscCompletion(
+    targetTeamFit?.memberIds ?? memberIds,
+    view.members,
+    warehouse.discs,
+  )
   const actualDiscCount = completion.matchedSlots
   const selection = targetTeamFit
     ? equipmentParameterSelection({
@@ -102,10 +104,7 @@ export function PublicTeamExecutionPanel({
       : undefined
   const currentOrder =
     explicitOrder ?? preparedTeamDeployment(memberIds, playId)?.order ?? memberIds
-  const orderedMembers = [
-    ...new Set(currentOrder),
-    ...view.members.map((member) => member.agentId),
-  ].flatMap((agentId, index, all) => {
+  const orderedMembers = [...new Set(currentOrder), ...memberIds].flatMap((agentId, index, all) => {
     if (all.indexOf(agentId) !== index) return []
     const member = view.members.find((item) => item.agentId === agentId)
     return member ? [member] : []
@@ -126,7 +125,11 @@ export function PublicTeamExecutionPanel({
     try {
       await onConfirmEquipmentParameters({ ...next, koledaFixedEventConditions32: undefined })
     } catch {
-      setError('方案参数未应用，请重试。')
+      setError(
+        locale === 'en'
+          ? 'Failed to apply plan parameters. Please try again.'
+          : '方案参数未应用，请重试。',
+      )
     } finally {
       setPending(false)
     }

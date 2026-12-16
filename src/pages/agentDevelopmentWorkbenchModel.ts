@@ -6,6 +6,10 @@ import { l3TeamRecommendationSeeds } from '../gameDataPacks/l3TeamRecommendation
 import { reviewedReleasedTeamDirections } from '../gameDataPacks/active/releasedTeamGuidance'
 import { reviewedTeamOperationDirections } from './reviewedTeamOperationDirections'
 import { localizedTeamGuideText } from './reviewedTeamGuideEnglish'
+import {
+  orderTeamMembersForWorkbench,
+  reviewedRotationConditionsForMembers,
+} from './workbenchTeamAdvicePresentation'
 import { getAppLocale } from '../i18n/locale'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import graduatedTeamScores from '../gameDataPacks/generated/graduated-team-scores.v1.json'
@@ -95,12 +99,20 @@ const defaultGraduatedTeams = (() => {
   const rowsByPlayId = new Map(graduatedTeamScores.rows.map((row) => [row.playId, row]))
   const byMembers = new Map<
     string,
-    { members: string; memberIds: string[]; band: string; score: number; group: number }
+    {
+      playId: string
+      members: string
+      memberIds: string[]
+      band: string
+      score: number
+      group: number
+    }
   >()
   for (const entry of graduatedTeamScores.defaultPlays ?? []) {
     const row = rowsByPlayId.get(entry.playId)
     if (!row || row.members !== entry.members) continue
     byMembers.set(entry.members, {
+      playId: entry.playId,
       members: entry.members,
       memberIds: entry.members.split('|'),
       band: row.band,
@@ -148,7 +160,8 @@ function teamDirectionsFromAuthority(
         left.originalIndex - right.originalIndex,
     )
   return deduped.slice(0, 3).map(({ recommendation, calibrated }, index) => {
-    const members = recommendation.memberIds.map((memberId) => agentsById.get(memberId)!)
+    const orderedIds = orderTeamMembersForWorkbench(recommendation.memberIds, calibrated?.playId)
+    const members = orderedIds.map((memberId) => agentsById.get(memberId)!)
     const bangboo = recommendation.bangbooId
       ? bangboosById.get(recommendation.bangbooId)!
       : undefined
@@ -158,21 +171,34 @@ function teamDirectionsFromAuthority(
       recommendation.teamRating.confidence !== 'experimental'
         ? recommendation.teamRating.ratingBand
         : null
-    const calibratedNote =
+    const calibratedMatch =
       !recommendation.mainstreamRecognition?.historicalReferenceOnly &&
       calibrated &&
       explicitBand === calibrated.band
-        ? `队伍参考评级 ${calibrated.band} · ${calibrated.score} 分。`
-        : explicitBand
-          ? `队伍参考评级 ${explicitBand}。`
-          : '强度尚未验证，不参与强弱比较。'
+    const calibratedNote = calibratedMatch
+      ? `队伍参考评级 ${calibrated.band} · ${calibrated.score} 分。`
+      : explicitBand
+        ? `队伍参考评级 ${explicitBand}。`
+        : '强度尚未验证，不参与强弱比较。'
+    const historicalReferenceOnly = Boolean(
+      recommendation.mainstreamRecognition?.historicalReferenceOnly,
+    )
     return {
       label: `当前账户配队 ${index + 1}`,
+      source: 'account' as const,
+      rating: calibratedMatch
+        ? {
+            kind: 'account' as const,
+            band: calibrated.band,
+            score: calibrated.score,
+            historicalReferenceOnly,
+          }
+        : explicitBand
+          ? { kind: 'account' as const, band: explicitBand, historicalReferenceOnly }
+          : { kind: 'unverified' as const, historicalReferenceOnly },
       note: [
         calibratedNote,
-        recommendation.mainstreamRecognition?.historicalReferenceOnly
-          ? '该搭配源自较早版本参考，当前适用性需要重新核对。'
-          : undefined,
+        historicalReferenceOnly ? '该搭配源自较早版本参考，当前适用性需要重新核对。' : undefined,
       ]
         .filter(Boolean)
         .join(' '),
@@ -213,9 +239,12 @@ function teamDirectionsFromGraduatedCatalog(agentId: string) {
     )
     .slice(0, 3)
     .map((team, index) => {
-      const members = team.memberIds.map((memberId) => agentsById.get(memberId)!)
+      const orderedIds = orderTeamMembersForWorkbench(team.memberIds, team.playId)
+      const members = orderedIds.map((memberId) => agentsById.get(memberId)!)
       return {
         label: `毕业配队 ${index + 1}`,
+        source: 'catalog' as const,
+        rating: { kind: 'catalog' as const, band: team.band, score: team.score },
         note: `标准成型评级 ${team.band} · ${team.score} 分。`,
         conditions: [],
         members: members.map((member) => member.playerName).join(' · '),
@@ -286,8 +315,12 @@ function graduationTeamDirections(
     ]),
   )
   const version = currentVersionProjection.gameVersion
+  const locale = getAppLocale()
   const reviewed = [
-    ...reviewedReleasedTeamDirections(version),
+    ...reviewedReleasedTeamDirections(version).map((row) => ({
+      ...row,
+      conditions: row.conditions.map((text) => localizedTeamGuideText(text, locale)),
+    })),
     ...reviewedTeamOperationDirections
       .filter((row) => row.gameVersion === version)
       .map((row) => ({
@@ -295,7 +328,7 @@ function graduationTeamDirections(
         conditions: (row.workbenchCaution
           ? [row.workbenchSummary, row.workbenchCaution]
           : [row.workbenchSummary]
-        ).map((text) => localizedTeamGuideText(text, getAppLocale())),
+        ).map((text) => localizedTeamGuideText(text, locale)),
         replacesWorkbenchConditions: true,
       })),
   ]
@@ -314,10 +347,12 @@ function graduationTeamDirections(
       teams[index] = { ...previous, conditions }
       continue
     }
-    const members = team.memberIds.map((id) => agentsById.get(id)!)
+    const orderedIds = orderTeamMembersForWorkbench(team.memberIds)
+    const members = orderedIds.map((id) => agentsById.get(id)!)
     existing.set(key, teams.length)
     teams.push({
       label: `攻略配队 ${++added}`,
+      source: 'guide' as const,
       note: '',
       conditions: team.conditions,
       members: members.map((member) => member.playerName).join(' · '),
@@ -328,7 +363,21 @@ function graduationTeamDirections(
       })),
     })
   }
-  return teams.length ? teams : teamDirectionsFromProfile(agentId, profileDirections)
+  const enriched = teams.map((team) => {
+    if (team.conditions?.length) return team
+    const memberIds = team.visuals
+      .filter((visual) => visual.entityType === 'agent')
+      .map((visual) => visual.entityId)
+    if (memberIds.length !== 3) return team
+    const calibrated = defaultGraduatedTeams.byMembers.get(exactKey(memberIds))
+    const fallbackConditions = reviewedRotationConditionsForMembers(
+      memberIds,
+      calibrated?.playId,
+      locale,
+    )
+    return fallbackConditions.length ? { ...team, conditions: fallbackConditions } : team
+  })
+  return enriched.length ? enriched : teamDirectionsFromProfile(agentId, profileDirections)
 }
 
 function discSetRecommendation(setId: string) {
@@ -361,7 +410,6 @@ function discFactFromChoice(
     mainValue: displayDiscMainValue(disc),
   })
 }
-
 function currentPanelSummary(projection: ReturnType<typeof createAgentDevelopmentPanelProjection>) {
   return developmentPanelSummary(projection)
 }

@@ -76,6 +76,41 @@
           "sourceRefinements": [1]
         }
       ]
+    },
+    "agent-sunbringer": {
+      "name": "挽昼",
+      "reviewedForVersion": "3.4",
+      "reviewedAt": "2026-12-16",
+      "displayEngineIds": ["wengine-14160", "wengine-13021", "wengine-13017"],
+      "reviewedOptions": [
+        {
+          "id": "wengine-14160",
+          "name": "蜃炎梦火",
+          "category": "signature",
+          "condition": "精1提供20%战斗内暴击率，配合满核心「极昼」40%与星之碑4件12%，局外128%暴击率即可达到200%锐暴满额，并显著提高火属性锐化伤害。",
+          "conditionEn": "R1 provides 20% in-combat CRIT Rate. Combined with max Core Passive (40%) and 4pc Star Monument (12%), 128% out-of-combat CRIT Rate reaches the 200% Sharp CRIT cap while boosting Fire Sharp DMG.",
+          "sourceRefs": ["https://zzz.gachabase.net/agents/1601/sunbringer/release?lang=chs"],
+          "sourceRefinements": [1, 5]
+        },
+        {
+          "id": "wengine-13021",
+          "name": "血髓秘匣",
+          "category": "alternative",
+          "condition": "60级副属性提供20%暴击率，战斗内暴击率超过100%时超出部分可转化为增伤。缺少专武战斗暴击率时，需提高局外暴击率参考线。",
+          "conditionEn": "Provides 20% CRIT Rate at Lv.60, converting excess in-combat CRIT Rate above 100% into DMG. Without signature in-combat CRIT Rate, aim for a higher out-of-combat CRIT Rate baseline.",
+          "sourceRefs": ["https://zzz.gachabase.net/agents/1601/sunbringer/release?lang=chs"],
+          "sourceRefinements": [1, 5]
+        },
+        {
+          "id": "wengine-13017",
+          "name": "喵运当头",
+          "category": "budget",
+          "condition": "60级副属性提供40%防御力，强化特殊技还可补充防御。音擎不含暴击率词条，暴击率主要依靠驱动盘补足。",
+          "conditionEn": "Provides 40% DEF at Lv.60 with additional DEF from EX Special Attacks. Since it carries no CRIT Rate stat, make up CRIT Rate primarily through Drive Discs.",
+          "sourceRefs": ["https://zzz.gachabase.net/agents/1601/sunbringer/release?lang=chs"],
+          "sourceRefinements": [5]
+        }
+      ]
     }
   }
 }

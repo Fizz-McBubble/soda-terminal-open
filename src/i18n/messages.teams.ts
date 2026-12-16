@@ -203,7 +203,7 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.variants.groupSwaps': 'Swap members',
   'teams.variants.fullLineups': 'Full lineups',
   'teams.variants.collapseShort': 'Collapse',
-  'teams.variants.expandShort': 'Show {count} more',
+  'teams.variants.expandShort': '+{count}',
   'teams.variants.currentChoice': 'Current variant',
   'teams.variants.otherChoice': 'Alternative variant',
   'teams.variants.bangbooPrefix': 'Bangboo: {label}',

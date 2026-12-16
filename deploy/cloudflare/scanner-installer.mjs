@@ -14,14 +14,24 @@ import {
 } from './installer-mirrors.mjs'
 
 export const installerPath = '/downloads/Soda-Scanner-Setup.exe'
-const unavailable = () =>
-  new Response('下载暂时不可用，请稍后重试。', {
-    status: 503,
-    headers: {
-      'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'no-store',
+const unavailable = (request) => {
+  const accept = (request?.headers?.get?.('accept-language') ?? '').toLowerCase()
+  const enPos = accept.search(/\ben(?:[-_;,]|$)/u)
+  const zhPos = accept.search(/\bzh(?:[-_;,]|$)/u)
+  const en = enPos >= 0 && (zhPos < 0 || enPos < zhPos)
+  return new Response(
+    en
+      ? 'Download is temporarily unavailable. Please try again later.'
+      : '下载暂时不可用，请稍后重试。',
+    {
+      status: 503,
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+      },
     },
-  })
+  )
+}
 
 function rangeFor(header, size) {
   if (!header) return { start: 0, end: size - 1, partial: false }
@@ -82,7 +92,7 @@ export function createPinnedInstallerDownload({
       !/^[A-Za-z0-9._-]+\.exe$/u.test(fileName) ||
       !/^[\p{L}\p{N}._-]+\.exe$/u.test(downloadName)
     )
-      return unavailable()
+      return unavailable(request)
     const ifRange = request.headers.get('if-range')
     const range = rangeFor(
       !ifRange || ifRange === `"${manifest.sha256}"` ? request.headers.get('range') : null,
@@ -358,7 +368,7 @@ export function createPinnedInstallerDownload({
       finish()
       if (reader) await reader.cancel().catch(() => {})
       else await upstream?.body?.cancel().catch(() => {})
-      return unavailable()
+      return unavailable(request)
     } finally {
       releaseChunkBuffer?.()
     }

@@ -788,11 +788,17 @@
 .f5v-box-team-group--executable:not([open]) > summary > small::after {
   content: '展开';
 }
+.f5v-box-team-group--executable:lang(en):not([open]) > summary > small::after {
+  content: 'Expand';
+}
 .f5v-box-team-group--executable[open] > summary {
   margin-bottom: 12px;
 }
 .f5v-box-team-group--executable[open] > summary > small::after {
   content: '收起';
+}
+.f5v-box-team-group--executable:lang(en)[open] > summary > small::after {
+  content: 'Collapse';
 }
 .f5v-box-team-group__executable-list {
   max-height: none;

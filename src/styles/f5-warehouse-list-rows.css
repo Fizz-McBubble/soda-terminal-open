@@ -142,10 +142,10 @@
   gap: 2px 10px;
 }
 .f5v-shell .warehouse-action-row__substats small {
-  overflow: visible;
+  overflow: hidden;
   font-size: 12px;
   line-height: 18px;
-  text-overflow: clip;
+  text-overflow: ellipsis;
 }
 .f5v-shell .warehouse-action-row__relations {
   display: flex;

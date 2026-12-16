@@ -84,17 +84,13 @@ function Top10Content({
     })
   }
   const resultRef = useRef<HTMLElement>(null)
-  const reanalyzeGeneration = useRef(0)
-  const [reanalyzing, setReanalyzing] = useState(false)
-  const [reanalyzeMessage, setReanalyzeMessage] = useState<string | null>(null)
   const agentElement = resolveAgentElement(undefined, data.agentName)
   const setSelected = (rank: number) => {
-    reanalyzeGeneration.current += 1
-    setReanalyzing(false)
-    setReanalyzeMessage(null)
     setSelection({ externalRank: data.selectedCandidateRank, rank })
     if (resultRef.current) resultRef.current.scrollTop = 0
   }
+  const [reanalyzing, setReanalyzing] = useState(false)
+  const [reanalyzeMessage, setReanalyzeMessage] = useState<string | null>(null)
   const [conflictFreeOnly, setConflictFreeOnly] = useState(false)
   const visibleCandidates = candidateGroups
     .flatMap(({ rows }) => rows)
@@ -186,22 +182,15 @@ function Top10Content({
   })
   const reanalyze = async () => {
     if (!onReanalyzeWarehouse || reanalyzing) return
-    const generation = ++reanalyzeGeneration.current
     setReanalyzing(true)
     setReanalyzeMessage(t('compare.rematchingMsg'))
     try {
       await onReanalyzeWarehouse()
-      if (generation !== reanalyzeGeneration.current) return
       setReanalyzeMessage(t('compare.rematchDoneMsg'))
     } catch (error) {
-      if (generation !== reanalyzeGeneration.current) return
-      if (error instanceof Error && error.name === 'AbortError') {
-        setReanalyzeMessage(null)
-        return
-      }
       setReanalyzeMessage(playerErrorMessage(error, t('compare.rematchFailMsg')))
     } finally {
-      if (generation === reanalyzeGeneration.current) setReanalyzing(false)
+      setReanalyzing(false)
     }
   }
 
@@ -252,7 +241,18 @@ function Top10Content({
         </div>
         <div className="comparison-heading__actions">
           {selectable && data.agentId ? <BuildGoalSwitch agentId={data.agentId} /> : null}
-          {selectedRow && selectedDiscs?.length===6 ? <ShareButton source={{kind:"build", name:data.agentName, discs:selectedDiscs, rank:selectedRow.rank, contribution:data.statPresentation==="disc_contribution"}} disabled={Boolean(data.snapshot?.stale)||reanalyzing}/> : null}
+          {selectedRow && selectedDiscs?.length === 6 ? (
+            <ShareButton
+              source={{
+                kind: 'build',
+                name: data.agentName,
+                discs: selectedDiscs,
+                rank: selectedRow.rank,
+                contribution: data.statPresentation === 'disc_contribution',
+              }}
+              disabled={Boolean(data.snapshot?.stale) || reanalyzing}
+            />
+          ) : null}
           {comparisonScenarioControl}
           {onReanalyzeWarehouse ? (
             <button
@@ -299,7 +299,13 @@ function Top10Content({
                 })}
               </h2>
               <span className="comparison-summary-intro__sets">
-                {selectedRow?.sets ? <SetSummary text={selectedRow.sets} /> : '未找到套装组合'}
+                {selectedRow?.sets ? (
+                  <SetSummary text={selectedRow.sets} />
+                ) : locale === 'en' ? (
+                  'No set bonus found'
+                ) : (
+                  '未找到套装组合'
+                )}
               </span>
               {selectedRow?.mainStatDifferences?.length ? (
                 <span className="comparison-main-stat-diff">

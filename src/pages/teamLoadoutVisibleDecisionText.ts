@@ -10,7 +10,13 @@ import {
   type TeamPlayRoleKind,
 } from '../domain/finiteTeamPlayContract'
 import { reviewedTeamCondition, reviewedTeamPlay } from './reviewedTeamDecisionConditions'
-import { localizedTeamDecisionLine, localizedTeamDefaultReason } from './teamLoadoutI18n'
+import {
+  localizedTeamDecisionLine,
+  localizedTeamDefaultReason,
+  localizedTeamGapOrImpactLine,
+  localizedTeamRoleLabel,
+  teamPreparationErrorFallback,
+} from './teamLoadoutI18n'
 
 export function visibleDecisionText(value: string) {
   return formatDevelopmentEntityText(value)
@@ -433,7 +439,7 @@ export function normalizeVisibleDecisionLines(
   const sanitized = sanitizeVisibleDecisionLines(values, field, diagnostics)
   return field === 'reason' || field === 'condition'
     ? sanitized.map((line) => localizedTeamDecisionLine(line, field))
-    : sanitized
+    : sanitized.map(localizedTeamGapOrImpactLine)
 }
 
 function namedAgent(agentId: string, index: number, diagnostics: TeamDecisionDiagnostic[]) {
@@ -555,18 +561,12 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
     const name = namedAgent(agentId, index, diagnostics)
     const sourcedRole =
       playMatches && play ? play.roles.find((candidate) => candidate.agentId === agentId) : null
-    if (!sourcedRole)
-      return {
-        agentId,
-        name,
-        label: '',
-        purpose: '',
-      }
+    if (!sourcedRole) return { agentId, name, label: '', purpose: '' }
     const purpose = lines(sourcedRole.purpose, 'reason')[0] ?? ''
     return {
       agentId,
       name,
-      label: roleLabels[sourcedRole.role],
+      label: localizedTeamRoleLabel(roleLabels[sourcedRole.role]) ?? roleLabels[sourcedRole.role],
       purpose: localizedTeamDecisionLine(purpose, 'reason', item.agentIds),
     }
   })
@@ -578,8 +578,8 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
     conditions: conditions.map((line) =>
       localizedTeamDecisionLine(line, 'condition', item.agentIds),
     ),
-    gaps: lines(item.gaps, 'gap'),
-    actions,
+    gaps: lines(item.gaps, 'gap').map(localizedTeamGapOrImpactLine),
+    actions: actions.map(localizedTeamGapOrImpactLine),
     tradeoffs: uniqueLines([
       ...lines(playMatches && play ? play.tradeoffs : [], 'tradeoff'),
       ...lines(item.authorityTradeoffs, 'tradeoff'),
@@ -590,8 +590,6 @@ export function presentTeamDecision(item: TeamLoadoutOverviewItem): TeamDecision
 }
 
 export function presentTeamPreparationError(message: string, saved: boolean) {
-  const fallback = saved
-    ? '暂时无法打开这份保存方案。原记录仍保留，请重试。'
-    : '这次配装暂时没有完成，当前选择仍保留，请重试。'
+  const fallback = teamPreparationErrorFallback(saved)
   return internalDecisionVocabulary.test(message) ? fallback : playerErrorMessage(message, fallback)
 }
