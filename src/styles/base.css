@@ -15,17 +15,19 @@ kbd {
   align-items: center;
   justify-content: center;
   min-width: 1.45em;
-  padding: 0.08em 0.42em;
-  border: 1px solid rgba(23, 22, 34, 0.2);
+  padding: 0.1em 0.45em;
+  border: 1px solid rgba(23, 22, 34, 0.16);
   border-radius: 5px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f2f8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f3f9 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1.5px 0 rgba(23, 22, 34, 0.16);
-  color: #2f2a47;
-  font-family: var(--soda-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.78em;
-  font-weight: 700;
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 0 rgba(23, 22, 34, 0.14);
+  color: #3a3456;
+  font-family: var(--soda-font-ui, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.35;
   vertical-align: baseline;
 }

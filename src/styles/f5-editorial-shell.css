@@ -147,15 +147,15 @@
   color: #ffffff;
   background-color: var(--soda-ink-shell);
   background-image:
-    repeating-linear-gradient(-45deg, transparent 0, #ffffff0b 1px 2px, transparent 3px 7px),
-    radial-gradient(ellipse 95px 55px at 0 55%, #7359d963, transparent 94%),
-    linear-gradient(108deg, #443c734a, transparent 68%);
-  border: 1px solid #13121e;
+    repeating-linear-gradient(-45deg, transparent 0, #ffffff0d 1px 2px, transparent 3px 7px),
+    radial-gradient(ellipse 108px 58px at 0 50%, rgba(132, 108, 240, 0.5), transparent 90%),
+    linear-gradient(108deg, rgba(84, 71, 146, 0.36), transparent 68%);
+  border: 1px solid rgba(25, 22, 42, 0.96);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
-    0 2px 0 #a49ccb,
-    0 3px 10px rgba(36, 20, 79, 0.14);
+    inset 0 1px 0 rgba(214, 202, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    0 2px 0 rgba(164, 156, 203, 0.85),
+    0 5px 14px rgba(36, 20, 79, 0.22);
 }
 
 .f5v-shell .f5v-navigation a.is-current::after {
@@ -164,18 +164,34 @@
   inset: -1px;
   pointer-events: none;
   background: linear-gradient(
-    115deg,
-    transparent 26%,
-    rgba(255, 255, 255, 0.16) 49%,
-    rgba(205, 192, 255, 0.08) 57%,
-    transparent 74%
+    112deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(196, 180, 255, 0.16) 58%,
+    transparent 76%
   );
   transform: translate3d(-135%, 0, 0);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-navigation a.is-current::after {
+    animation: soda-nav-pill-glint 680ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+  }
+}
+
+@keyframes soda-nav-pill-glint {
+  0% {
+    transform: translate3d(-135%, 0, 0);
+  }
+  100% {
+    transform: translate3d(135%, 0, 0);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .f5v-shell .f5v-navigation a.is-current:hover::after {
-    transition: transform 540ms var(--soda-ease-out);
+    animation: none;
+    transition: transform 520ms var(--soda-ease-out);
     transform: translate3d(135%, 0, 0);
   }
 }
@@ -327,14 +343,15 @@
   height: 34px;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(105deg, #efecff, #fff 60%);
+  background: linear-gradient(105deg, #f1eeff 0%, #ffffff 58%, #faf9ff 100%);
   color: var(--soda-ink-shell);
   contain: layout style;
   will-change: width;
   box-shadow:
-    inset 0 1px 0 #fff,
-    0 2px 0 #9783f080,
-    0 3px 9px #0d0b2838;
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(88, 73, 168, 0.12),
+    0 1px 2px rgba(13, 11, 40, 0.34),
+    0 4px 14px rgba(124, 102, 232, 0.26);
 }
 
 .f5v-shell .f5v-topbar .f5v-location__mark {
@@ -343,7 +360,10 @@
   margin-left: 3px;
   overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(145deg, #7866cb, var(--soda-accent) 72%);
+  background: linear-gradient(145deg, #7f6ed4 0%, var(--soda-accent) 70%, #483a94 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    0 1px 4px rgba(68, 52, 148, 0.32);
   color: #fff;
   clip-path: none;
   animation: none;
@@ -515,19 +535,130 @@
   box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.08);
 }
 
-/* ZZZ HDD Terminal status deck at the rail footer — strictly obsidian + Soda indigo-violet */
-.f5v-shell .f5v-rail .f5v-local-status {
-  padding: 9px 11px;
-  border: 1.5px solid rgba(23, 22, 34, 0.14);
-  border-top: 2.5px solid var(--soda-ink-shell);
-  border-radius: var(--soda-radius-control);
+/* Sleek Raycast/Linear-style sidebar quick-jump bar */
+.f5v-shell .f5v-rail .f5v-cmdk-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px 5px 10px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(23, 22, 34, 0.14);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f7fc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(23, 22, 34, 0.04);
+  color: var(--soda-text-2);
+  font-family: var(--soda-font-ui, system-ui, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-bar__icon {
+  color: var(--soda-accent);
+  flex-shrink: 0;
+  opacity: 0.86;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-bar__label {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-bar__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-bar__keys kbd {
+  padding: 0 4px;
+  min-width: 18px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  border-radius: 4px;
+  color: #5b5478;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-bar:is(:hover, :focus-visible) {
+  border-color: rgba(var(--soda-accent-rgb), 0.45);
   background: #ffffff;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.06);
+  color: var(--soda-ink-shell);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 3px 10px rgba(88, 73, 168, 0.1);
+}
+
+/* ZZZ HDD Terminal status deck at the rail footer — clean 2-line modular card */
+.f5v-shell .f5v-rail .f5v-local-status {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid rgba(23, 22, 34, 0.12);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffffff 0%, #faf9fd 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(23, 22, 34, 0.04);
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #22a06b;
+  box-shadow: 0 0 0 2.5px rgba(34, 160, 107, 0.16);
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__dot.is-error {
+  background: #d1435b;
+  box-shadow: 0 0 0 2.5px rgba(209, 67, 91, 0.16);
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__title strong {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--soda-ink-shell);
+  white-space: nowrap;
+}
+
+.f5v-shell .f5v-rail .f5v-local-status__desc {
+  display: block;
+  font-size: 0.69rem;
+  line-height: 1.35;
+  color: var(--soda-text-2);
 }
 
 @media (min-width: 1021px) and (min-height: 760px) {
   .f5v-shell .f5v-rail .sponsor-rail {
-    margin-top: clamp(12px, calc(100dvh - 795px), 135px);
+    margin-top: clamp(10px, calc(100dvh - 835px), 115px);
   }
 }
 
@@ -537,77 +668,67 @@
   }
   .f5v-shell .f5v-navigation {
     gap: 3px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .f5v-shell .f5v-navigation a {
-    min-height: 39px;
+    min-height: 38px;
   }
   .f5v-shell .f5v-rail .sponsor-rail {
     padding: 7px 9px;
     gap: 4px;
-    margin-block: 12px;
+    margin-block: 10px;
+  }
+  .f5v-shell .f5v-rail .f5v-cmdk-bar {
+    min-height: 30px;
+    margin-bottom: 6px;
   }
   .f5v-shell .f5v-rail .f5v-local-status {
-    padding: 7px 10px;
-    gap: 4px;
+    padding: 7px 9px;
+    gap: 3px;
   }
-  .f5v-shell .f5v-rail .f5v-local-status strong {
-    font-size: 0.75rem;
+  .f5v-shell .f5v-rail .f5v-local-status__title strong {
+    font-size: 0.73rem;
   }
 }
 
-.f5v-shell .f5v-rail .f5v-local-status__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+.f5v-shell .f5v-rail .sponsor-rail__channels button {
+  min-height: 24px;
+  border: 1px solid rgba(23, 22, 34, 0.16);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: var(--soda-text-2);
 }
 
-.f5v-shell .f5v-rail .f5v-cmdk-trigger {
+.f5v-shell .f5v-rail .f5v-help-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 24px;
-  padding: 2px 7px;
-  border: 1px solid rgba(23, 22, 34, 0.16);
+  min-height: 22px;
+  padding: 1px 6px;
+  border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: #ffffff;
-  color: var(--soda-text-2);
-  cursor: pointer;
+  font-size: 0.69rem;
+  font-weight: 600;
+  background: rgba(var(--soda-accent-rgb), 0.06);
+  color: var(--soda-accent-deep);
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
-.f5v-shell .f5v-rail .f5v-cmdk-trigger kbd {
-  font-size: 0.62rem;
-  padding: 0 4px;
-  min-width: auto;
-  line-height: 1.3;
-  box-shadow: 0 1px 0 rgba(23, 22, 34, 0.14);
-}
-
-.f5v-shell .f5v-rail .f5v-cmdk-trigger:is(:hover, :focus-visible) {
-  border-color: rgba(var(--soda-accent-rgb), 0.48);
-  background: var(--soda-surface-raised);
-  color: var(--soda-ink-shell);
-}
-
-.f5v-shell .f5v-rail .sponsor-rail__channels button,
-.f5v-shell .f5v-rail .f5v-help-link {
-  min-height: 24px;
-  border: 1px solid rgba(23, 22, 34, 0.16);
-  border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: #ffffff;
-  color: var(--soda-text-2);
-}
-
-.f5v-shell .f5v-rail .sponsor-rail__channels button:not(.is-selected):is(:hover, :focus-visible),
-.f5v-shell .f5v-rail .f5v-help-link:is(:hover, :focus-visible) {
+.f5v-shell .f5v-rail .sponsor-rail__channels button:not(.is-selected):is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.45);
   background: var(--soda-surface-raised);
   color: var(--soda-ink-shell);
+}
+
+.f5v-shell .f5v-rail .f5v-help-link:is(:hover, :focus-visible) {
+  border-color: rgba(var(--soda-accent-rgb), 0.28);
+  background: rgba(var(--soda-accent-rgb), 0.13);
+  color: var(--soda-accent-deep);
 }
 
 .f5v-shell .f5v-rail .sponsor-rail__channels button.is-selected,
@@ -677,20 +798,17 @@
   ) {
   position: relative;
   overflow: hidden;
-  border: 1.5px solid var(--soda-ink-shell) !important;
-  border-radius: var(--soda-radius-control);
+  border: 1px solid rgba(52, 40, 114, 0.76) !important;
+  border-radius: 10px;
   color: #ffffff !important;
-  background: var(--soda-accent) !important;
-  background-image: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0) 52%
-  ) !important;
+  background: linear-gradient(180deg, #6e5ec8 0%, #5849a8 54%, #4b3d96 100%) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    2px 2px 0 var(--soda-ink-shell) !important;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(24, 16, 68, 0.28),
+    0 1px 2px rgba(28, 20, 74, 0.24),
+    0 6px 16px -4px rgba(88, 73, 168, 0.44) !important;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   text-decoration: none !important;
 }
 
@@ -752,11 +870,15 @@
     .asset-quick-read .button.button--primary,
     .home-catalog-cache__action--download
   ):hover:not(:disabled) {
-  background: var(--soda-accent-deep) !important;
-  border-color: var(--soda-ink-shell) !important;
+  background: linear-gradient(180deg, #7666d1 0%, #5f4fb4 54%, #4f409f 100%) !important;
+  border-color: rgba(44, 32, 104, 0.88) !important;
   color: #ffffff !important;
-  box-shadow: 3px 3px 0 var(--soda-ink-shell) !important;
-  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(24, 16, 68, 0.3),
+    0 2px 4px rgba(28, 20, 74, 0.24),
+    0 10px 22px -4px rgba(88, 73, 168, 0.54) !important;
+  transform: translateY(-1px);
   text-decoration: none !important;
 }
 
@@ -775,8 +897,11 @@
     .asset-quick-read .button.button--primary,
     .home-catalog-cache__action--download
   ):active:not(:disabled) {
-  box-shadow: 1px 1px 0 var(--soda-ink-shell) !important;
-  transform: translate(0.75px, 0.75px);
+  background: linear-gradient(180deg, #5243a0 0%, #483a92 100%) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(20, 14, 58, 0.28),
+    0 1px 2px rgba(28, 20, 74, 0.22) !important;
+  transform: translateY(0.5px) scale(0.988);
   transition-duration: var(--soda-motion-press);
   transition-timing-function: var(--soda-ease-press);
 }
@@ -842,7 +967,7 @@
 /* Crisp dual-ring keyboard focus indicator inside the workstation shell */
 :root
   .f5v-shell
-  :is(button, .button, a[href], summary, [role='tab'], input, select, textarea):focus-visible {
+  :is(button, .button, a[href], summary, [role='tab'], input:not(.f5v-cmdk-input), select, textarea):focus-visible {
   outline: 2px solid var(--soda-accent);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(var(--soda-accent-rgb), 0.16);

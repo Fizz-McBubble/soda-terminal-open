@@ -44,12 +44,14 @@ export function ShareButton({
     if (!rect.width || !rect.height) return
     const rx = (event.clientX - rect.left) / rect.width
     const ry = (event.clientY - rect.top) / rect.height
-    const tiltY = ((rx - 0.5) * 9).toFixed(2)
-    const tiltX = ((0.5 - ry) * 9).toFixed(2)
+    const tiltY = ((rx - 0.5) * 16).toFixed(2)
+    const tiltX = ((0.5 - ry) * 16).toFixed(2)
     card.style.setProperty('--tilt-x', `${tiltX}deg`)
     card.style.setProperty('--tilt-y', `${tiltY}deg`)
     card.style.setProperty('--foil-x', `${(rx * 100).toFixed(1)}%`)
     card.style.setProperty('--foil-y', `${(ry * 100).toFixed(1)}%`)
+    card.style.setProperty('--shadow-x', `${((0.5 - rx) * 20).toFixed(1)}px`)
+    card.style.setProperty('--shadow-y', `${(14 + (0.5 - ry) * 14).toFixed(1)}px`)
     card.dataset.tilting = 'true'
   }
 
@@ -61,6 +63,8 @@ export function ShareButton({
     card.style.removeProperty('--tilt-y')
     card.style.removeProperty('--foil-x')
     card.style.removeProperty('--foil-y')
+    card.style.removeProperty('--shadow-x')
+    card.style.removeProperty('--shadow-y')
   }
 
   useSlidingIndicator({

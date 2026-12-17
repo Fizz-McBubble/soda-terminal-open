@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Compass, Search, Sparkles, X } from 'lucide-react'
+import { Compass, CornerDownLeft, Search, X } from 'lucide-react'
 import { useI18n } from '../i18n'
+import { getAgentSignatureHex } from './share/agentSignatureColors'
 import { agentCatalog } from '../i18n/localizedRosterNames'
 import { resolveAgentName } from '../i18n/entityDictionary'
 import {
@@ -13,6 +14,7 @@ import './GlobalCommandPalette.css'
 interface CommandPaletteItem {
   readonly id: string
   readonly kind: 'page' | 'agent'
+  readonly agentId?: string
   readonly label: string
   readonly secondary?: string
   readonly path: string
@@ -144,6 +146,7 @@ export default function GlobalCommandPalette({
       return {
         id: `agent-jump-${id}`,
         kind: 'agent',
+        agentId: id,
         label: en ? enName : zh,
         secondary: en ? (zh !== enName ? zh : 'Agent Build') : enName !== zh ? enName : '代理人养成',
         path: `/development/${id}`,
@@ -158,7 +161,15 @@ export default function GlobalCommandPalette({
 
   useEffect(() => {
     inputRef.current?.focus()
-  }, [])
+    const onWinKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onWinKeyDown)
+    return () => window.removeEventListener('keydown', onWinKeyDown)
+  }, [onClose])
 
   useEffect(() => {
     if (clampedIndex < 0) return
@@ -244,25 +255,51 @@ export default function GlobalCommandPalette({
           ) : (
             results.map((item, idx) => {
               const active = idx === clampedIndex
+              const prevKind = idx > 0 ? results[idx - 1]?.kind : null
+              const showGroupHeader = item.kind !== prevKind
+              const sigHex = item.agentId ? getAgentSignatureHex(item.agentId) : undefined
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  data-cmdk-index={idx}
-                  className={`f5v-cmdk-item${active ? ' is-active' : ''}`}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => selectItem(item)}
-                >
-                  <span className="f5v-cmdk-item__icon" aria-hidden="true">
-                    {item.kind === 'agent' ? <Sparkles size={14} /> : <Compass size={14} />}
-                  </span>
-                  <span className="f5v-cmdk-item__label">{item.label}</span>
-                  {item.secondary ? (
-                    <span className="f5v-cmdk-item__secondary">{item.secondary}</span>
+                <div className="f5v-cmdk-row-wrap" key={item.id}>
+                  {showGroupHeader ? (
+                    <div className="f5v-cmdk-group-label" role="presentation">
+                      {item.kind === 'page'
+                        ? en
+                          ? 'Sections'
+                          : '板块导航'
+                        : en
+                          ? 'Agents (64)'
+                          : '代理人（64）'}
+                    </div>
                   ) : null}
-                </button>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    data-cmdk-index={idx}
+                    className={`f5v-cmdk-item${active ? ' is-active' : ''}`}
+                    style={sigHex ? ({ '--agent-sig': sigHex } as CSSProperties) : undefined}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => selectItem(item)}
+                  >
+                    <span
+                      className={`f5v-cmdk-item__icon${item.kind === 'agent' ? ' is-agent' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {item.kind === 'agent' ? (
+                        <i className="f5v-cmdk-agent-dot" />
+                      ) : (
+                        <Compass size={14} />
+                      )}
+                    </span>
+                    <span className="f5v-cmdk-item__label">{item.label}</span>
+                    {item.secondary ? (
+                      <span className="f5v-cmdk-item__secondary">{item.secondary}</span>
+                    ) : null}
+                    <span className="f5v-cmdk-item__enter" aria-hidden="true">
+                      <CornerDownLeft size={12} />
+                    </span>
+                  </button>
+                </div>
               )
             })
           )}

@@ -1,4 +1,5 @@
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
+import { useBuildGoal } from '../../components/useBuildGoal'
 import { AgentCinemaReference } from './AgentCinemaReference'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getAgentSignatureHex } from '../../components/share/agentSignatureColors'
@@ -182,6 +183,7 @@ export function AgentDevelopmentOverview({
   )
   const selectedAgent =
     filtered.find((agent) => agent.agentId === selectedAgentId) ?? filtered[0] ?? null
+  const isReadyGoal = useBuildGoal(selectedAgent?.agentId)
   const selectedProgress = selectedAgent ? getDirectoryProgress(selectedAgent) : null
   const skillProgress = selectedAgent ? getSkillProgress(selectedAgent) : ''
   useStateTransitionMotion({
@@ -442,14 +444,31 @@ export function AgentDevelopmentOverview({
                   </div>
                   <div>
                     <dt>{t('dev.overview.skills')}</dt>
-                    <dd>
+                    <dd className="goal-progress-skill-value">
                       {selectedAgent.skillStatus === 'pending' ? (
                         <span className="dev-pending-pill">
                           <span className="sr-only">{skillProgress}</span>
                           <span className="dev-pending-skeleton" aria-hidden="true" />
                         </span>
                       ) : (
-                        skillProgress
+                        <>
+                          <span>{skillProgress}</span>
+                          {selectedAgent.skillStatus === 'complete' ||
+                          selectedAgent.skillStatus === 'has-gaps' ? (
+                            <em
+                              className="goal-progress-tier-tag"
+                              data-goal={isReadyGoal ? 'ready' : 'endgame'}
+                            >
+                              {isReadyGoal
+                                ? locale === 'en'
+                                  ? 'Ready'
+                                  : '达标档'
+                                : locale === 'en'
+                                  ? 'Endgame'
+                                  : '毕业档'}
+                            </em>
+                          ) : null}
+                        </>
                       )}
                     </dd>
                   </div>
@@ -482,6 +501,18 @@ export function AgentDevelopmentOverview({
                     </dd>
                   </div>
                 </dl>
+                <p
+                  className="goal-progress-scope"
+                  data-goal={isReadyGoal ? 'ready' : 'endgame'}
+                >
+                  {isReadyGoal
+                    ? locale === 'en'
+                      ? 'Ready goal: core & priority skills first · open build for stat & disc gaps.'
+                      : '达标口径：先核对核心与优先技能，详细面板与换盘差距进入养成查看。'
+                    : locale === 'en'
+                      ? 'Endgame goal: full skill & endgame stat targets · open build for disc gaps.'
+                      : '毕业口径：对标全部培养技能与毕业面板，详细词条差距进入养成查看。'}
+                </p>
               </section>
               <AgentCinemaReference agent={selectedAgent} />
               <button

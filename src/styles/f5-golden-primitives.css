@@ -97,14 +97,17 @@
 
   .f5v-shell details[data-motion-details]::details-content {
     block-size: 0;
+    opacity: 0;
     overflow: clip;
     transition:
-      block-size 220ms var(--soda-ease-out),
-      content-visibility 220ms allow-discrete;
+      block-size 260ms var(--soda-ease-spring),
+      opacity 200ms var(--soda-ease-out),
+      content-visibility 260ms allow-discrete;
   }
 
   .f5v-shell details[data-motion-details][open]::details-content {
     block-size: auto;
+    opacity: 1;
   }
 }
 

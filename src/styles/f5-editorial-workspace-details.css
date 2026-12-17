@@ -199,46 +199,83 @@
 }
 
 .f5v-shell .r6-golden .object-card[data-agent-element] {
-  background-image: radial-gradient(
-    ellipse 80% 55% at 50% 16%,
-    color-mix(in srgb, var(--agent-sig, var(--soda-element-tint)) 8%, transparent),
-    transparent 70%
-  );
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(
+      ellipse 90% 62% at 50% 10%,
+      color-mix(in srgb, var(--agent-sig, var(--soda-element-tint)) 18%, transparent),
+      transparent 72%
+    );
 }
 
-/* Official per-agent signature-color holographic hairline rim on hover & selection */
+/* Official per-agent signature-color holographic rim & foil sweep on hover & selection */
+.f5v-shell .r6-golden .object-card.agent::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    color-mix(in srgb, var(--agent-sig, #8b7ce8) 32%, #ffffff) 48%,
+    rgba(255, 255, 255, 0.52) 52%,
+    transparent 64%
+  );
+  transform: translate3d(-65%, 0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .r6-golden .object-card.agent:hover::after {
+    opacity: 1;
+    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate3d(65%, 0, 0);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .f5v-shell .r6-golden .object-card.agent:hover {
-    border-color: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 62%, #171622) !important;
+    border-color: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 88%, #171622) !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 0 0 1px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 28%, transparent),
-      0 6px 16px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 16%, rgba(23, 22, 34, 0.08));
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 46%, transparent),
+      0 10px 22px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 38%, rgba(23, 22, 34, 0.14));
   }
 
   .f5v-shell .ad-golden .overview .agent-tile-link:hover {
+    background: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 6%, #ffffff);
     box-shadow:
-      inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 62%, #171622),
-      0 6px 16px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 14%, rgba(23, 22, 34, 0.08));
+      inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 84%, #171622),
+      inset 3px 0 0 var(--agent-sig, var(--soda-accent)),
+      0 8px 20px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 30%, rgba(23, 22, 34, 0.1));
   }
 }
 
 .f5v-shell .r6-golden .object-card.agent[aria-selected='true'] {
-  border-color: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 74%, #171622) !important;
+  border-color: var(--agent-sig, var(--soda-accent)) !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 36%, transparent),
-    0 4px 14px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 20%, rgba(23, 22, 34, 0.09));
+    inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 62%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 36%, rgba(23, 22, 34, 0.12));
 }
 
 .f5v-shell .ad-golden .overview .agent-tile-link:is(.selected, [aria-current='true']) {
+  background: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 9%, #ffffff);
   box-shadow:
-    inset 0 0 0 1.5px var(--soda-ink-shell),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 84%, #171622),
     inset 4px 0 0 var(--agent-sig, var(--soda-accent)),
-    0 6px 16px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 14%, rgba(23, 22, 34, 0.08));
+    0 8px 20px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 28%, rgba(23, 22, 34, 0.1));
 }
 
 .f5v-shell .ad-golden .overview .next-panel {
-  border-top-color: color-mix(in srgb, var(--agent-sig, var(--soda-ink-shell)) 68%, var(--soda-ink-shell));
+  border-top-width: 3.5px;
+  border-top-color: var(--agent-sig, var(--soda-ink-shell));
+  background-image: radial-gradient(
+    240px 110px at 16% 0%,
+    color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 12%, transparent),
+    transparent 76%
+  );
 }
 
 .f5v-shell .r6-golden .object-card .badge.left {
@@ -387,33 +424,33 @@
 
 .f5v-shell .warehouse-action-drawer__substat-enhancement[data-hit-tier='high'],
 .f5v-shell .development-disc-card.disc-card > ul > li em[data-hit-tier='high'] {
-  background: rgba(217, 152, 42, 0.15);
-  border: 1px solid rgba(196, 134, 24, 0.42);
-  color: #844e05;
+  background: linear-gradient(180deg, #fff4d2 0%, #fde5a2 100%);
+  border: 1px solid rgba(208, 146, 22, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #7a4600;
 }
 
 .f5v-shell .warehouse-action-drawer__substat-enhancement[data-hit-tier='mythic'],
 .f5v-shell .development-disc-card.disc-card > ul > li em[data-hit-tier='mythic'] {
-  background: linear-gradient(
-    125deg,
-    rgba(244, 193, 82, 0.28) 0%,
-    rgba(255, 243, 206, 0.56) 50%,
-    rgba(224, 154, 34, 0.28) 100%
-  );
-  border: 1px solid rgba(188, 120, 14, 0.58);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  color: #693b00;
+  background: linear-gradient(125deg, #f8cb5e 0%, #fff1be 48%, #eba82b 100%);
+  border: 1px solid rgba(182, 114, 10, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 6px rgba(218, 152, 28, 0.36);
+  color: #5c3100;
 }
 
-/* Quiet corner glow on peak-tier S-Rank disc cards */
+/* Unmistakable gilded corner glint on peak-tier S-Rank disc cards */
 .f5v-shell
   .development-disc-card.disc-card:has(.development-disc-card__fullness[data-fullness-tier='peak']) {
-  border-color: rgba(196, 138, 34, 0.42);
-  background-image: radial-gradient(
-    160px 90px at 100% 0%,
-    rgba(244, 198, 92, 0.14),
-    transparent 74%
-  );
+  border-color: rgba(208, 146, 28, 0.64);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.96),
+    0 0 0 1px rgba(235, 178, 56, 0.2),
+    0 8px 20px -8px rgba(204, 138, 22, 0.26);
+  background-image:
+    radial-gradient(190px 110px at 100% 0%, rgba(246, 198, 86, 0.24), transparent 72%),
+    linear-gradient(180deg, rgba(255, 252, 242, 0.8), #ffffff 55%);
 }
 
 /* Progressive frosted glass for sticky warehouse control headers */

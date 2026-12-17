@@ -11,6 +11,7 @@ type LocationPillMotionOptions = {
   locale: string
 }
 
+const PILL_SPRING_EASE = 'cubic-bezier(0.22, 1.06, 0.36, 1)'
 const SPRING_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'
 const EXIT_EASE = 'cubic-bezier(0.4, 0, 1, 1)'
 
@@ -110,8 +111,8 @@ export function useLocationPillMotion({
         Math.abs(nextWidth - fromWidth) > 0.5
       ) {
         const pillAnim = pill.animate([{ width: `${fromWidth}px` }, { width: `${nextWidth}px` }], {
-          duration: 320,
-          easing: SPRING_EASE,
+          duration: 360,
+          easing: PILL_SPRING_EASE,
           fill: 'none',
         })
         activeAnimationsRef.current.pill = pillAnim
@@ -128,11 +129,11 @@ export function useLocationPillMotion({
         // so completion drops cleanly to 0 on the compositor with zero 1-frame flash.
         const ghostAnim = ghost.animate(
           [
-            { opacity: 0.85, transform: 'translate3d(0, 0, 0)' },
-            { opacity: 0, transform: `translate3d(0, ${direction * -7}px, 0)` },
+            { opacity: 0.88, filter: 'blur(0px)', transform: 'translate3d(0, 0, 0)' },
+            { opacity: 0, filter: 'blur(2.5px)', transform: `translate3d(0, ${direction * -9}px, 0)` },
           ],
           {
-            duration: 115,
+            duration: 130,
             easing: EXIT_EASE,
             fill: 'none',
           },
@@ -153,12 +154,12 @@ export function useLocationPillMotion({
         // outgoing ghost's takeoff so the two titles never collide or flicker on frame 0.
         const labelAnim = label.animate(
           [
-            { opacity: 0, transform: `translate3d(0, ${direction * 7}px, 0)` },
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+            { opacity: 0, filter: 'blur(2.5px)', transform: `translate3d(0, ${direction * 9}px, 0)` },
+            { opacity: 1, filter: 'blur(0px)', transform: 'translate3d(0, 0, 0)' },
           ],
           {
-            duration: 240,
-            delay: 32,
+            duration: 260,
+            delay: 24,
             easing: SPRING_EASE,
             fill: 'backwards',
           },
@@ -174,12 +175,15 @@ export function useLocationPillMotion({
       if (iconGlyph && typeof iconGlyph.animate === 'function') {
         const iconAnim = iconGlyph.animate(
           [
-            { opacity: 0.45, transform: `translate3d(0, ${direction * 3}px, 0) scale(0.86)` },
-            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+            {
+              opacity: 0.35,
+              transform: `translate3d(0, ${direction * 4}px, 0) scale(0.76) rotate(${direction * -10}deg)`,
+            },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)' },
           ],
           {
-            duration: 220,
-            easing: SPRING_EASE,
+            duration: 260,
+            easing: PILL_SPRING_EASE,
             fill: 'backwards',
           },
         )

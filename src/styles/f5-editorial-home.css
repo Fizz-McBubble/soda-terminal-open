@@ -197,15 +197,15 @@
   }
 
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-scene__orbit--one {
-    translate: calc(var(--spot-nx, 0) * -6px) calc(var(--spot-ny, 0) * -4px) 0;
+    translate: calc(var(--spot-nx, 0) * -15px) calc(var(--spot-ny, 0) * -10px) 0;
   }
 
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-scene__orbit--two {
-    translate: calc(var(--spot-nx, 0) * -11px) calc(var(--spot-ny, 0) * -7px) 0;
+    translate: calc(var(--spot-nx, 0) * -26px) calc(var(--spot-ny, 0) * -16px) 0;
   }
 
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-version-hero {
-    translate: calc(var(--spot-nx, 0) * 5.5px) calc(var(--spot-ny, 0) * 3.5px) 0;
+    translate: calc(var(--spot-nx, 0) * 11px) calc(var(--spot-ny, 0) * 7px) 0;
   }
 }
 

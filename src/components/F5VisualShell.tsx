@@ -392,41 +392,50 @@ function F5VisualShellContent({
         </nav>
         <FizzCardLink />
         <SponsorRail />
-        <div className="f5v-local-status">
-          <span aria-live="polite">
-            <strong>
-              {systemStatus === 'error'
-                ? t('shell.status.errorTitle')
-                : publicBuild
-                  ? t('shell.status.publicTitle')
-                  : t('shell.status.localTitle')}
-            </strong>
-            <small>
-              {systemStatus === 'error'
-                ? t('shell.status.errorDesc')
-                : systemStatus === 'loading'
-                  ? t('shell.status.loadingDesc')
-                  : publicBuild
-                    ? t('shell.status.publicDesc')
-                    : t('shell.status.localDesc')}
-            </small>
+        <button
+          type="button"
+          className="f5v-cmdk-bar"
+          onClick={openCommandPalette}
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-label={locale === 'en' ? 'Quick Jump (Ctrl+K)' : '快速跳转（Ctrl+K）'}
+        >
+          <Search className="f5v-cmdk-bar__icon" size={13} aria-hidden="true" />
+          <span className="f5v-cmdk-bar__label">
+            {locale === 'en' ? 'Quick jump…' : '快速跳转…'}
           </span>
-          <div className="f5v-local-status__actions">
-            <button
-              type="button"
-              className="f5v-cmdk-trigger"
-              onClick={openCommandPalette}
-              aria-keyshortcuts="Control+K Meta+K"
-              aria-label={locale === 'en' ? 'Quick Jump (Ctrl+K)' : '全局速达（Ctrl+K）'}
-            >
-              <Search size={12} aria-hidden="true" />
-              <span>{locale === 'en' ? 'Jump' : '速达'}</span>
-              <kbd>Ctrl K</kbd>
-            </button>
+          <span className="f5v-cmdk-bar__keys" aria-hidden="true">
+            <kbd>Ctrl</kbd>
+            <kbd>K</kbd>
+          </span>
+        </button>
+        <div className="f5v-local-status">
+          <div className="f5v-local-status__top">
+            <span className="f5v-local-status__title" aria-live="polite">
+              <i
+                className={`f5v-local-status__dot${systemStatus === 'error' ? ' is-error' : ''}`}
+                aria-hidden="true"
+              />
+              <strong>
+                {systemStatus === 'error'
+                  ? t('shell.status.errorTitle')
+                  : publicBuild
+                    ? t('shell.status.publicTitle')
+                    : t('shell.status.localTitle')}
+              </strong>
+            </span>
             <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
               {t('shell.helpAndPrivacy')}
             </Link>
           </div>
+          <small className="f5v-local-status__desc" aria-live="polite">
+            {systemStatus === 'error'
+              ? t('shell.status.errorDesc')
+              : systemStatus === 'loading'
+                ? t('shell.status.loadingDesc')
+                : publicBuild
+                  ? t('shell.status.publicDesc')
+                  : t('shell.status.localDesc')}
+          </small>
         </div>
       </aside>
 

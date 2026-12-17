@@ -152,10 +152,15 @@
   overflow: hidden;
   transform-style: preserve-3d;
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 12px) 32px rgba(19, 15, 46, 0.24);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .soda-share-card-tilt[data-tilting='true'] {
-  transition: transform 80ms linear;
+  transition:
+    transform 70ms linear,
+    box-shadow 70ms linear;
 }
 .soda-share-card-foil {
   position: absolute;
@@ -163,17 +168,26 @@
   pointer-events: none;
   border-radius: inherit;
   opacity: 0;
-  background: radial-gradient(
-    260px circle at var(--foil-x, 50%) var(--foil-y, 50%),
-    rgba(255, 255, 255, 0.32),
-    rgba(196, 180, 255, 0.12) 40%,
-    transparent 74%
-  );
-  mix-blend-mode: soft-light;
-  transition: opacity 220ms ease;
+  background:
+    radial-gradient(
+      260px circle at var(--foil-x, 50%) var(--foil-y, 50%),
+      rgba(255, 255, 255, 0.52),
+      rgba(166, 144, 255, 0.22) 34%,
+      rgba(122, 228, 255, 0.14) 56%,
+      transparent 78%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.24) 46%,
+      rgba(176, 152, 255, 0.18) 54%,
+      transparent 74%
+    );
+  mix-blend-mode: overlay;
+  transition: opacity 200ms ease;
 }
 .soda-share-card-tilt[data-tilting='true'] .soda-share-card-foil {
-  opacity: 1;
+  opacity: 0.95;
 }
 .soda-share-shell footer .soda-share-copy.is-copied {
   color: #166534;

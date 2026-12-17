@@ -168,6 +168,49 @@
     transform: translate3d(100%, 0, 0);
   }
 }
+
+/* Explicit Ready / Endgame scope feedback on Development Overview right card */
+.f5v-shell .goal-progress-skill-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.f5v-shell .goal-progress-tier-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.45;
+  background: rgba(var(--soda-accent-rgb), 0.11);
+  color: var(--soda-accent-deep);
+}
+
+.f5v-shell .goal-progress-tier-tag[data-goal='endgame'] {
+  background: rgba(23, 22, 34, 0.08);
+  color: var(--soda-ink-shell);
+}
+
+.f5v-shell .goal-progress-scope {
+  margin: 8px 0 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--soda-accent-rgb), 0.16);
+  background: rgba(var(--soda-accent-rgb), 0.05);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--soda-text-2);
+}
+
+.f5v-shell .goal-progress-scope[data-goal='endgame'] {
+  border-color: rgba(23, 22, 34, 0.15);
+  background: rgba(23, 22, 34, 0.04);
+}
 .f5v-shell .next-training-steps small {
   display: block;
   font-size: var(--soda-font-caption);
