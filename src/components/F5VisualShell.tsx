@@ -14,7 +14,6 @@ import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n'
 import {
-  preloadPlayerRoute,
   preloadPlayerRouteIntent,
   scheduleIdlePrimaryRouteWarmup,
 } from '../routes/preloadPlayerRoute'
@@ -367,9 +366,6 @@ function F5VisualShellContent({
                   aria-current={current ? 'page' : undefined}
                   className={current ? 'is-current' : undefined}
                   onClick={closeSidebar}
-                  onPointerEnter={() => preloadPlayerRoute(destination)}
-                  onFocus={() => preloadPlayerRoute(destination)}
-                  onPointerDown={() => preloadPlayerRoute(destination)}
                 >
                   <Icon className="f5v-navigation__icon" aria-hidden="true" size={16} />
                   <span>{label}</span>
@@ -407,13 +403,7 @@ function F5VisualShellContent({
                     : t('shell.status.localDesc')}
             </small>
           </span>
-          <Link
-            className="f5v-help-link"
-            to="/system/help"
-            onClick={closeSidebar}
-            onPointerEnter={() => preloadPlayerRoute('/system/help')}
-            onFocus={() => preloadPlayerRoute('/system/help')}
-          >
+          <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
             {t('shell.helpAndPrivacy')}
           </Link>
         </div>
