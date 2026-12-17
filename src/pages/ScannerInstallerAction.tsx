@@ -16,9 +16,12 @@ import { readInstallerRelease } from '../scanner/installerRelease'
 import './scanner-installer-action.css'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
 import {
+  autoMirrorSwitchedMessage,
   directMirrorDescription,
   directMirrorLabel,
   selectVerifiedDirectMirror,
+  shouldAutoSwitchToDirectMirror,
+  triggerDirectMirrorDownload,
 } from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
@@ -54,6 +57,9 @@ export function ScannerInstallerAction({
   } = useInstallerTransfer(useInstallerSession().scanner)
   const publishStatus = useContext(ScannerPreparationStatus)
   const [connectionFailed, setConnectionFailed] = useState(false)
+  const [mirrorSwitched, setMirrorSwitched] = useState(false)
+  const downloadStartedAtRef = useRef<number | null>(null)
+  const autoMirrorTriggeredRef = useRef(false)
   const connectPending = useRef(false)
   const leftAfterDownload = useRef(false)
   const autoConnectAttempted = useRef(false)
@@ -134,6 +140,9 @@ export function ScannerInstallerAction({
 
   function download() {
     setConnectionFailed(false)
+    setMirrorSwitched(false)
+    downloadStartedAtRef.current = Date.now()
+    autoMirrorTriggeredRef.current = false
     leftAfterDownload.current = false
     autoConnectAttempted.current = false
     const { installerVersion: version, size, sha256 } = scannerDistributionManifest.helper
@@ -178,12 +187,48 @@ export function ScannerInstallerAction({
     size: expectedSize,
     sha256: release?.sha256 ?? scannerDistributionManifest.helper.sha256,
   })
-  const emphasizeMirror = state === 'error' || transfer?.phase === 'retrying'
-  const showDirectMirror = Boolean(directMirror && (!isEn || emphasizeMirror))
+  const emphasizeMirror = mirrorSwitched || state === 'error' || transfer?.phase === 'retrying'
+  // Merged into the single Download button: only reveal manual mirror fallback link if auto-switch or error/retry occurs
+  const showDirectMirror = Boolean(directMirror && emphasizeMirror)
+
   useEffect(() => {
-    publishStatus?.({ text: preparationMessage, pending })
+    if (isEn || !directMirror || autoMirrorTriggeredRef.current) return
+    const checkAndSwitch = () => {
+      if (autoMirrorTriggeredRef.current) return
+      const startedAt = downloadStartedAtRef.current
+      if (!startedAt && state !== 'error') return
+      const elapsedMs = startedAt ? Date.now() - startedAt : 0
+      if (
+        shouldAutoSwitchToDirectMirror({
+          elapsedMs,
+          bytes,
+          expectedSize,
+          state,
+          hasTransfer: Boolean(transfer),
+          phase: transfer?.phase,
+          timedOut,
+        })
+      ) {
+        autoMirrorTriggeredRef.current = true
+        setMirrorSwitched(true)
+        if (pending) cancel()
+        triggerDirectMirrorDownload(directMirror)
+      }
+    }
+    checkAndSwitch()
+    if (!pending) return
+    const timer = window.setInterval(checkAndSwitch, 1000)
+    return () => window.clearInterval(timer)
+  }, [isEn, directMirror, pending, state, bytes, expectedSize, transfer, timedOut, cancel])
+
+  const effectivePreparationMessage =
+    mirrorSwitched && directMirror
+      ? autoMirrorSwitchedMessage(directMirror.provider, locale)
+      : preparationMessage
+  useEffect(() => {
+    publishStatus?.({ text: effectivePreparationMessage, pending })
     return () => publishStatus?.({ text: '', pending: false })
-  }, [publishStatus, preparationMessage, pending])
+  }, [publishStatus, effectivePreparationMessage, pending])
   if (hidden) return null
 
   return (
@@ -252,10 +297,10 @@ export function ScannerInstallerAction({
           </>
         ) : null}
       </div>
-      {(feedbackHref || preparationMessage || showDirectMirror) && !publishStatus ? (
+      {(feedbackHref || effectivePreparationMessage || showDirectMirror) && !publishStatus ? (
         <div className="scanner-installer__feedback" role="status">
-          {preparationMessage ? (
-            <span className="scanner-installer__notice">{preparationMessage}</span>
+          {effectivePreparationMessage ? (
+            <span className="scanner-installer__notice">{effectivePreparationMessage}</span>
           ) : null}
           {showDirectMirror && directMirror ? (
             <a

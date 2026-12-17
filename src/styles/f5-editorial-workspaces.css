@@ -746,7 +746,9 @@
 
 .f5v-shell .ad-golden .overview .next-panel[data-agent-element] {
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background-image:
     radial-gradient(circle, rgba(23, 22, 34, 0.11) 1px, transparent 1.3px),
     linear-gradient(

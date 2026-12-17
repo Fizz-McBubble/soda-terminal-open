@@ -173,7 +173,7 @@
 .f5v-shell .goal-progress-skill-value {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 6px;
 }
@@ -196,20 +196,29 @@
   color: var(--soda-ink-shell);
 }
 
-.f5v-shell .goal-progress-scope {
-  margin: 8px 0 0;
-  padding: 6px 9px;
-  border-radius: 8px;
-  border: 1px solid rgba(var(--soda-accent-rgb), 0.16);
-  background: rgba(var(--soda-accent-rgb), 0.05);
-  font-size: 0.72rem;
-  line-height: 1.45;
-  color: var(--soda-text-2);
+/* 6-segment ZZZ HDD Mindscape LED gauge on each Development Overview agent card */
+.f5v-shell .overview .agent-tile-mbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  padding-right: 34px;
 }
 
-.f5v-shell .goal-progress-scope[data-goal='endgame'] {
-  border-color: rgba(23, 22, 34, 0.15);
-  background: rgba(23, 22, 34, 0.04);
+.f5v-shell .overview .agent-tile-mbar > i {
+  display: block;
+  width: 11px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(23, 22, 34, 0.1);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.f5v-shell .overview .agent-tile-mbar > i[data-lit='true'] {
+  background: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 88%, #261e4e);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 45%, transparent);
 }
 .f5v-shell .next-training-steps small {
   display: block;
@@ -514,20 +523,6 @@
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-.f5v-shell .next-cinema__source {
-  font-size: 0.72rem;
-  color: #5849a8;
-  text-decoration: none;
-  padding: 1px 6px;
-  border: 1px solid rgba(88, 73, 168, 0.22);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.f5v-shell .next-cinema__source:hover,
-.f5v-shell .next-cinema__source:focus-visible {
-  background: rgba(88, 73, 168, 0.08);
-  text-decoration: underline;
 }
 .f5v-shell .overview .delete-agent-plan {
   position: absolute;

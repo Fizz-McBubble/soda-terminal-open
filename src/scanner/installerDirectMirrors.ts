@@ -101,3 +101,61 @@ export function directMirrorDescription(mirror: VerifiedDirectMirror, locale: st
   }
   return `直连国内高速镜像绕开跨国中转，下载后可核对 SHA-256：${shortHash}…`
 }
+
+export const AUTO_MIRROR_STALL_MS = 4500
+export const AUTO_MIRROR_SLOW_WINDOW_MS = 6000
+export const AUTO_MIRROR_MIN_BYTES_PER_SEC = 260 * 1024
+
+/**
+ * Pure decision helper: determines whether a slow/stalled/retrying primary installer transfer
+ * should automatically hand off to the verified domestic CNB direct mirror.
+ */
+export function shouldAutoSwitchToDirectMirror({
+  elapsedMs,
+  bytes,
+  expectedSize,
+  state,
+  hasTransfer = true,
+  phase,
+}: {
+  elapsedMs: number
+  bytes: number
+  expectedSize: number
+  state: string
+  hasTransfer?: boolean
+  phase?: string
+  timedOut?: boolean
+}): boolean {
+  if (state !== 'downloading' || !hasTransfer) return false
+  if (phase === 'retrying') return true
+  if (expectedSize > 0 && bytes / expectedSize >= 0.65) return false
+  if (elapsedMs >= AUTO_MIRROR_STALL_MS && bytes === 0) return true
+  if (elapsedMs >= AUTO_MIRROR_SLOW_WINDOW_MS) {
+    const avgBytesPerSec = bytes / (elapsedMs / 1000)
+    if (avgBytesPerSec < AUTO_MIRROR_MIN_BYTES_PER_SEC) return true
+  }
+  return false
+}
+
+export function triggerDirectMirrorDownload(mirror: VerifiedDirectMirror): void {
+  if (typeof document === 'undefined') return
+  const anchor = document.createElement('a')
+  anchor.href = mirror.url
+  anchor.target = '_blank'
+  anchor.rel = 'noopener noreferrer'
+  anchor.referrerPolicy = 'no-referrer'
+  anchor.style.display = 'none'
+  document.body.appendChild(anchor)
+  try {
+    anchor.click()
+  } finally {
+    anchor.remove()
+  }
+}
+
+export function autoMirrorSwitchedMessage(provider: DirectMirrorProvider, locale: string): string {
+  const tag = provider === 'cnb' ? 'CNB' : 'AtomGit'
+  return locale === 'en'
+    ? `Primary route was slow; switched automatically to ${tag} mirror download.`
+    : `主通道较慢，已自动切换至国内高速镜像（${tag}）下载。`
+}

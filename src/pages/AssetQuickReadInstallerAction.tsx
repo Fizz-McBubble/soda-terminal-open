@@ -20,9 +20,12 @@ import './scanner-installer-action.css'
 import './AssetQuickReadInstallerAction.css'
 import { assetQuickReadUpgradeNotice } from '../assetQuickRead/upgradeNotice'
 import {
+  autoMirrorSwitchedMessage,
   directMirrorDescription,
   directMirrorLabel,
   selectVerifiedDirectMirror,
+  shouldAutoSwitchToDirectMirror,
+  triggerDirectMirrorDownload,
 } from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
@@ -60,6 +63,9 @@ export function AssetQuickReadInstallerAction({
   } = useInstallerTransfer(useInstallerSession().quick)
   const publishStatus = useContext(ScannerPreparationStatus)
   const [notice, setNotice] = useState<'' | 'connection'>('')
+  const [mirrorSwitched, setMirrorSwitched] = useState(false)
+  const downloadStartedAtRef = useRef<number | null>(null)
+  const autoMirrorTriggeredRef = useRef(false)
   const [connecting, setConnecting] = useState(false)
   const mounted = useRef(false)
   const left = useRef(false)
@@ -125,6 +131,9 @@ export function AssetQuickReadInstallerAction({
     left.current = false
     attempted.current = false
     setNotice('')
+    setMirrorSwitched(false)
+    downloadStartedAtRef.current = Date.now()
+    autoMirrorTriggeredRef.current = false
     return start(
       'asset_quick_read_installer',
       activeRelease,
@@ -165,13 +174,60 @@ export function AssetQuickReadInstallerAction({
         sha256: activeRelease.sha256,
       })
     : null
-  const emphasizeMirror = state === 'error' || transfer?.phase === 'retrying'
-  const showDirectMirror = Boolean(directMirror && (!isEn || emphasizeMirror))
+  const emphasizeMirror = mirrorSwitched || state === 'error' || transfer?.phase === 'retrying'
+  // Merged into the single Download button: only reveal manual mirror fallback link if auto-switch or error/retry occurs
+  const showDirectMirror = Boolean(directMirror && emphasizeMirror)
+
   useEffect(() => {
-    publishStatus?.({ text: feedback, pending })
+    if (isEn || !directMirror || autoMirrorTriggeredRef.current) return
+    const checkAndSwitch = () => {
+      if (autoMirrorTriggeredRef.current) return
+      const startedAt = downloadStartedAtRef.current
+      if (!startedAt && state !== 'error') return
+      const elapsedMs = startedAt ? Date.now() - startedAt : 0
+      if (
+        shouldAutoSwitchToDirectMirror({
+          elapsedMs,
+          bytes,
+          expectedSize: activeRelease.size ?? 0,
+          state,
+          hasTransfer: Boolean(transfer),
+          phase: transfer?.phase,
+          timedOut,
+        })
+      ) {
+        autoMirrorTriggeredRef.current = true
+        setMirrorSwitched(true)
+        if (pending) cancel()
+        triggerDirectMirrorDownload(directMirror)
+      }
+    }
+    checkAndSwitch()
+    if (!pending) return
+    const timer = window.setInterval(checkAndSwitch, 1000)
+    return () => window.clearInterval(timer)
+  }, [
+    isEn,
+    directMirror,
+    pending,
+    state,
+    bytes,
+    activeRelease.size,
+    transfer,
+    timedOut,
+    cancel,
+  ])
+
+  const effectiveFeedback =
+    mirrorSwitched && directMirror
+      ? autoMirrorSwitchedMessage(directMirror.provider, locale)
+      : feedback
+  useEffect(() => {
+    publishStatus?.({ text: effectiveFeedback, pending })
     return () => publishStatus?.({ text: '', pending: false })
-  }, [publishStatus, feedback, pending])
-  if (connected && !upgradeNotice && !pending && !showOutcome && !feedbackReport) return null
+  }, [publishStatus, effectiveFeedback, pending])
+  if (connected && !upgradeNotice && !pending && !showOutcome && !feedbackReport && !mirrorSwitched)
+    return null
   return (
     <div className="scanner-installer asset-quick-read-installer">
       <div className={`scanner-installer__control${pending ? ' is-pending' : ''}`}>
@@ -230,9 +286,9 @@ export function AssetQuickReadInstallerAction({
           </>
         )}
       </div>
-      {(feedback || showDirectMirror) && !publishStatus && (
+      {(effectiveFeedback || showDirectMirror) && !publishStatus && (
         <div className="asset-quick-read-installer__feedback" role="status">
-          {feedback}
+          {effectiveFeedback}
           {showDirectMirror && directMirror ? (
             <a
               className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}

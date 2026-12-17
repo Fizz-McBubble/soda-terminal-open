@@ -368,6 +368,11 @@ export function AgentDevelopmentOverview({
                           mindscape: agent.mindscape,
                         })}
                       </small>
+                      <span className="agent-tile-mbar" aria-hidden="true">
+                        {[1, 2, 3, 4, 5, 6].map((slot) => (
+                          <i key={slot} data-lit={slot <= (agent.mindscape ?? 0) ? 'true' : undefined} />
+                        ))}
+                      </span>
                     </div>
                   </button>
                 </li>
@@ -501,18 +506,6 @@ export function AgentDevelopmentOverview({
                     </dd>
                   </div>
                 </dl>
-                <p
-                  className="goal-progress-scope"
-                  data-goal={isReadyGoal ? 'ready' : 'endgame'}
-                >
-                  {isReadyGoal
-                    ? locale === 'en'
-                      ? 'Ready goal: core & priority skills first · open build for stat & disc gaps.'
-                      : '达标口径：先核对核心与优先技能，详细面板与换盘差距进入养成查看。'
-                    : locale === 'en'
-                      ? 'Endgame goal: full skill & endgame stat targets · open build for disc gaps.'
-                      : '毕业口径：对标全部培养技能与毕业面板，详细词条差距进入养成查看。'}
-                </p>
               </section>
               <AgentCinemaReference agent={selectedAgent} />
               <button

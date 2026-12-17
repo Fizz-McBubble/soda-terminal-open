@@ -179,14 +179,6 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                         ) : null}
                         <div className="next-cinema__investment-line">
                           <span className="next-cinema__steps">{order.steps.join(' → ')}</span>
-                          <a
-                            className="next-cinema__source"
-                            href={order.sourceUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {en ? 'Source' : '来源'}
-                          </a>
                         </div>
                       </div>
                     )

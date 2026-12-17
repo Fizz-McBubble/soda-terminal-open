@@ -198,39 +198,159 @@
   border-color: rgba(var(--soda-accent-rgb), 0.2) !important;
 }
 
+/* 9.1 角色展示透窗（Display Window）— 深色专属色玻璃底、底部高对比字幕暗幕、斜向玻璃反光与微弱呼吸动态 */
+@keyframes soda-window-breathe {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.015;
+  }
+  50% {
+    translate: 0 -2px;
+    scale: 1.038;
+  }
+}
+
 .f5v-shell .r6-golden .object-card[data-agent-element] {
   position: relative;
   overflow: hidden;
+  background-color: #1c192b;
   background-image:
     radial-gradient(
-      ellipse 90% 62% at 50% 10%,
-      color-mix(in srgb, var(--agent-sig, var(--soda-element-tint)) 18%, transparent),
-      transparent 72%
+      ellipse 88% 66% at 50% 14%,
+      color-mix(in srgb, var(--agent-sig, var(--soda-element-tint)) 34%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--agent-sig, #5849a8) 20%, #242038) 0%,
+      #161424 100%
     );
 }
 
-/* Official per-agent signature-color holographic rim & foil sweep on hover & selection */
-.f5v-shell .r6-golden .object-card.agent::after {
+/* Keep loading/unloaded agent windows dark-frosted so white labels remain razor-sharp from ms 0 */
+.f5v-shell .r6-golden .object-card.agent > .visual-asset-fallback {
+  background:
+    radial-gradient(
+      circle at 26% 18%,
+      color-mix(in srgb, var(--agent-sig, #8b7ce8) 34%, transparent),
+      transparent 56%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--agent-sig, #5849a8) 22%, #242038) 0%,
+      #161424 100%
+    );
+  color: rgba(235, 232, 250, 0.86);
+}
+
+.f5v-shell .r6-golden .object-card.agent:has(> .visual-asset-fallback) :is(.card-name, .card-state) {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(10, 8, 20, 0.85);
+}
+
+/* Bottom frosted caption scrim + acrylic inner window frame (ALWAYS visible for AAA text legibility) */
+.f5v-shell .r6-golden .object-card.agent::after,
+.f5v-shell .r6-golden .object-card.agent:has(> .visual-asset-fallback)::after {
   content: '';
   position: absolute;
-  inset: -40%;
+  inset: 0;
+  height: auto;
+  z-index: 1;
   pointer-events: none;
-  opacity: 0;
+  opacity: 1;
+  transform: none;
   background: linear-gradient(
-    115deg,
-    transparent 34%,
-    color-mix(in srgb, var(--agent-sig, #8b7ce8) 32%, #ffffff) 48%,
-    rgba(255, 255, 255, 0.52) 52%,
-    transparent 64%
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 24%,
+    transparent 38%,
+    rgba(16, 14, 28, 0.56) 66%,
+    rgba(13, 11, 24, 0.92) 100%
   );
-  transform: translate3d(-65%, 0, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Keep badges, icons, and labels strictly above window scrim & glass reflection */
+.f5v-shell .r6-golden .object-card.agent :is(.card-name, .card-state, .badge, .icon-stack) {
+  z-index: 3;
+}
+
+.f5v-shell .r6-golden .object-card.agent .card-name {
+  font-weight: 750;
+  text-shadow: 0 1px 3px rgba(10, 8, 22, 0.92);
+}
+
+.f5v-shell .r6-golden .object-card.agent .card-state {
+  color: rgba(242, 240, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(10, 8, 22, 0.9);
+}
+
+/* Diagonal acrylic window glass pane reflection + hover signature-color sheen */
+.f5v-shell .r6-golden .object-card.agent::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    124deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 20%,
+    transparent 30%,
+    transparent 44%,
+    color-mix(in srgb, var(--agent-sig, #a796ff) 28%, rgba(255, 255, 255, 0.34)) 50%,
+    transparent 58%
+  );
+  background-size: 240% 100%;
+  background-position: 0% 0%;
+  opacity: 0.78;
+  transition:
+    background-position 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease;
+}
+
+/* Subtle living breathing drift inside the display window (independent translate/scale preserves Foundation crop) */
+.f5v-shell .r6-golden .object-card.agent > img.visual-entity-image {
+  transition:
+    scale 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .r6-golden .object-card.agent > img.visual-entity-image {
+    animation: soda-window-breathe 8.2s ease-in-out infinite;
+  }
+
+  .f5v-shell .r6-golden .object-card.agent:nth-child(3n + 2) > img.visual-entity-image {
+    animation-duration: 7.4s;
+    animation-delay: -2.6s;
+  }
+
+  .f5v-shell .r6-golden .object-card.agent:nth-child(3n) > img.visual-entity-image {
+    animation-duration: 9.1s;
+    animation-delay: -5.3s;
+  }
+
+  .f5v-shell .r6-golden .object-card.agent:nth-child(5n) > img.visual-entity-image {
+    animation-delay: -3.9s;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .f5v-shell .r6-golden .object-card.agent:hover::after {
+  .f5v-shell .r6-golden .object-card.agent:hover::before {
+    background-position: 100% 0%;
     opacity: 1;
-    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
-    transform: translate3d(65%, 0, 0);
+  }
+
+  .f5v-shell .r6-golden .object-card.agent:hover > img.visual-entity-image {
+    animation-play-state: paused;
+    scale: 1.075;
+    translate: 0 -2.5px;
+    filter: brightness(1.04) contrast(1.02);
   }
 }
 
@@ -238,9 +358,9 @@
   .f5v-shell .r6-golden .object-card.agent:hover {
     border-color: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 88%, #171622) !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 46%, transparent),
-      0 10px 22px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 38%, rgba(23, 22, 34, 0.14));
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 48%, transparent),
+      0 10px 22px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 40%, rgba(23, 22, 34, 0.18));
   }
 
   .f5v-shell .ad-golden .overview .agent-tile-link:hover {
@@ -255,17 +375,121 @@
 .f5v-shell .r6-golden .object-card.agent[aria-selected='true'] {
   border-color: var(--agent-sig, var(--soda-accent)) !important;
   box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 62%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, transparent),
-    0 8px 20px -4px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 36%, rgba(23, 22, 34, 0.12));
+    inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 74%, #ffffff),
+    0 0 0 2px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 28%, transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 42%, rgba(23, 22, 34, 0.16));
+}
+
+/* ZZZ HDD Cassette × Soda Terminal detail craft on Development Overview agent tiles */
+.f5v-shell .ad-golden .overview .agent-tile-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      90deg,
+      #ffffff 0%,
+      #ffffff 58%,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 5%, #faf9fe) 100%
+    );
+}
+
+/* Top-right signature color tape tab */
+.f5v-shell .ad-golden .overview .agent-tile-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12px;
+  width: 24px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 72%, rgba(23, 22, 34, 0.25));
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    width 220ms var(--soda-ease-spring),
+    opacity 180ms ease;
+}
+
+/* Right-side diagonal ZZZ grille + subtle Soda carbonation watermark (fills whitespace without noise) */
+.f5v-shell .ad-golden .overview .agent-tile-link::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 46%;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle 5px at calc(100% - 16px) 18px,
+      transparent 3.4px,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, transparent) 3.7px 4.6px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle 2.5px at calc(100% - 28px) 26px,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 24%, transparent) 0 1.8px,
+      transparent 2.4px
+    ),
+    repeating-linear-gradient(
+      -54deg,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 10%, transparent) 0 1.5px,
+      transparent 1.5px 6.5px
+    );
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
+  opacity: 0.85;
+  transition: opacity 200ms ease;
+}
+
+/* Match avatar slot to the display-window family */
+.f5v-shell .ad-golden .overview .agent-tile-link > .agent-avatar {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--agent-sig, #5849a8) 26%, #242038) 0%,
+    #161424 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.f5v-shell .ad-golden .overview .agent-tile-link > .agent-avatar img {
+  transition:
+    scale 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .f5v-shell .ad-golden .overview .agent-tile-link:hover::before {
+    width: 34px;
+    opacity: 1;
+  }
+
+  .f5v-shell .ad-golden .overview .agent-tile-link:hover::after {
+    opacity: 1;
+  }
+
+  .f5v-shell .ad-golden .overview .agent-tile-link:hover > .agent-avatar img {
+    scale: 1.07;
+    translate: 0 -1.5px;
+  }
 }
 
 .f5v-shell .ad-golden .overview .agent-tile-link:is(.selected, [aria-current='true']) {
-  background: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 9%, #ffffff);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 8%, #ffffff) 0%,
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 13%, #ffffff) 100%
+    );
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 84%, #171622),
     inset 4px 0 0 var(--agent-sig, var(--soda-accent)),
     0 8px 20px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 28%, rgba(23, 22, 34, 0.1));
+}
+
+.f5v-shell .ad-golden .overview .agent-tile-link:is(.selected, [aria-current='true'])::before {
+  width: 36px;
+  opacity: 1;
 }
 
 .f5v-shell .ad-golden .overview .next-panel {

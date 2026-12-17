@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  autoMirrorSwitchedMessage,
   directMirrorDescription,
   directMirrorLabel,
   selectVerifiedDirectMirror,
+  shouldAutoSwitchToDirectMirror,
   type DirectMirrorCatalogEntry,
 } from './installerDirectMirrors'
 
@@ -54,5 +56,47 @@ describe('installerDirectMirrors', () => {
     expect(directMirrorLabel('cnb', 'zh-CN', true)).toBe('联通/弱网改走国内镜像（CNB）')
     expect(directMirrorLabel('cnb', 'en', true)).toBe('Try CNB mirror')
     expect(directMirrorDescription(picked!, 'zh-CN')).toContain(sha.slice(0, 8))
+  })
+
+  it('auto-switches to direct mirror on stall, sustained slow speed, retry, or error without interrupting fast downloads', () => {
+    const size = 151823915
+    // Fast primary download (2 MB/s at 8s) stays on primary verified stream
+    expect(
+      shouldAutoSwitchToDirectMirror({
+        elapsedMs: 8000,
+        bytes: 16 * 1024 * 1024,
+        expectedSize: size,
+        state: 'downloading',
+      }),
+    ).toBe(false)
+    // Stalled 0 bytes after 5s switches automatically
+    expect(
+      shouldAutoSwitchToDirectMirror({
+        elapsedMs: 5000,
+        bytes: 0,
+        expectedSize: size,
+        state: 'downloading',
+      }),
+    ).toBe(true)
+    // Sustained slow domestic speed (< 260 KB/s at 7s) switches automatically
+    expect(
+      shouldAutoSwitchToDirectMirror({
+        elapsedMs: 7000,
+        bytes: 500 * 1024,
+        expectedSize: size,
+        state: 'downloading',
+      }),
+    ).toBe(true)
+    // Retrying or error switches immediately
+    expect(
+      shouldAutoSwitchToDirectMirror({
+        elapsedMs: 1000,
+        bytes: 0,
+        expectedSize: size,
+        state: 'downloading',
+        phase: 'retrying',
+      }),
+    ).toBe(true)
+    expect(autoMirrorSwitchedMessage('cnb', 'zh-CN')).toContain('CNB')
   })
 })

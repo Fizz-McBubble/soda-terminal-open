@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Compass, CornerDownLeft, Search, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { getAgentSignatureHex } from './share/agentSignatureColors'
+import publicAssetCatalog from '../application/publicAssetCatalog.data.json'
 import { agentCatalog } from '../i18n/localizedRosterNames'
 import { resolveAgentName } from '../i18n/entityDictionary'
 import {
@@ -21,6 +22,10 @@ interface CommandPaletteItem {
   readonly keywords: string
 }
 
+const agentReleaseRank = new Map<string, number>(
+  publicAssetCatalog.agents.map((agent, index) => [agent.stableId, index]),
+)
+
 function buildAllReleasedAgents(): readonly { id: string; zh: string; en: string }[] {
   const byId = new Map<string, string>()
   for (const [id, name] of agentCatalog) {
@@ -31,11 +36,17 @@ function buildAllReleasedAgents(): readonly { id: string; zh: string; en: string
       byId.set(entry.stableId, entry.playerName)
     }
   }
-  return Array.from(byId.entries()).map(([id, zh]) => ({
-    id,
-    zh,
-    en: resolveAgentName(id, zh, 'en'),
-  }))
+  return Array.from(byId.entries())
+    .sort(([leftId], [rightId]) => {
+      const leftRank = agentReleaseRank.get(leftId) ?? Number.MAX_SAFE_INTEGER
+      const rightRank = agentReleaseRank.get(rightId) ?? Number.MAX_SAFE_INTEGER
+      return leftRank - rightRank
+    })
+    .map(([id, zh]) => ({
+      id,
+      zh,
+      en: resolveAgentName(id, zh, 'en'),
+    }))
 }
 
 const releasedAgents = buildAllReleasedAgents()

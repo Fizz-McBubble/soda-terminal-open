@@ -48,7 +48,7 @@ function observeNearViewport(element: Element, onVisible: () => void): () => voi
           }
         }
       },
-      { rootMargin: '160px' },
+      { rootMargin: '380px 0px' },
     )
   }
   sharedObserverCallbacks.set(element, onVisible)

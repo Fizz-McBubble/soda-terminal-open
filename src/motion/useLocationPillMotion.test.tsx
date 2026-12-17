@@ -92,7 +92,7 @@ afterEach(() => {
 })
 
 describe('useLocationPillMotion', () => {
-  it('morphs pill width smoothly, rolls text directionally with backwards fill, and never flashes ghost opacity', () => {
+  it('uses zero-reflow GPU transform/opacity motion, rolls text directionally with backwards fill, and never flashes ghost opacity', () => {
     mockReducedMotion(false)
     const { calls } = stubAnimate()
     const { rerender, container } = render(
@@ -102,7 +102,10 @@ describe('useLocationPillMotion', () => {
 
     rerender(<PillHarness title="驱动盘分析" sectionIndex={4} pillWidth={142} />)
     const pillCall = calls.find((c) => c.target.classList.contains('f5v-location'))
-    expect(pillCall?.keyframes).toEqual([{ width: '92px' }, { width: '142px' }])
+    expect(pillCall?.keyframes).toEqual([
+      { transform: 'translate3d(0, 0, 0) scale(0.972)', opacity: 0.94 },
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+    ])
 
     const ghostEl = container.querySelector('.f5v-location__ghost') as HTMLElement
     expect(ghostEl.style.opacity).toBe('')
@@ -111,12 +114,15 @@ describe('useLocationPillMotion', () => {
       { opacity: 0, transform: 'translate3d(0, 7px, 0)' },
       { opacity: 1, transform: 'translate3d(0, 0, 0)' },
     ])
-    expect(labelCall?.options).toMatchObject({ delay: 32, fill: 'backwards' })
+    expect(labelCall?.options).toMatchObject({ delay: 24, fill: 'backwards' })
 
     calls.length = 0
     rerender(<PillHarness title="我的资产" sectionIndex={1} pillWidth={124} />)
     const backPill = calls.find((c) => c.target.classList.contains('f5v-location'))
-    expect(backPill?.keyframes).toEqual([{ width: '142px' }, { width: '124px' }])
+    expect(backPill?.keyframes).toEqual([
+      { transform: 'translate3d(0, 0, 0) scale(0.972)', opacity: 0.94 },
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+    ])
     const backLabel = calls.find((c) => c.target.tagName === 'STRONG')
     expect(backLabel?.keyframes).toEqual([
       { opacity: 0, transform: 'translate3d(0, -7px, 0)' },

@@ -29,7 +29,7 @@ const pendingVisibleSources = new Map<
 // A user-requested share should not wait behind off-screen thumbnails.
 // Reorder the existing work only. The same four slots and verified bytes apply.
 const waitingForImage: { key: string; resume: () => void }[] = []
-let availableSlots = 4
+let availableSlots = 8
 
 function releaseImageSlot() {
   const next = waitingForImage.shift()
