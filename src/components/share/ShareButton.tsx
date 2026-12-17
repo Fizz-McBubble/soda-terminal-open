@@ -32,7 +32,36 @@ export function ShareButton({
   const [open, setOpen] = useState(false)
   const [file, setFile] = useState<{ url: string; blob: Blob; state: PortraitState } | null>(null)
   const [note, setNote] = useState('')
+  const previewCardRef = useRef<HTMLDivElement>(null)
   const label = en ? 'Share card' : '分享图'
+
+  function handleCardPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const card = previewCardRef.current
+    if (!card) return
+    const rect = card.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const rx = (event.clientX - rect.left) / rect.width
+    const ry = (event.clientY - rect.top) / rect.height
+    const tiltY = ((rx - 0.5) * 9).toFixed(2)
+    const tiltX = ((0.5 - ry) * 9).toFixed(2)
+    card.style.setProperty('--tilt-x', `${tiltX}deg`)
+    card.style.setProperty('--tilt-y', `${tiltY}deg`)
+    card.style.setProperty('--foil-x', `${(rx * 100).toFixed(1)}%`)
+    card.style.setProperty('--foil-y', `${(ry * 100).toFixed(1)}%`)
+    card.dataset.tilting = 'true'
+  }
+
+  function resetCardTilt() {
+    const card = previewCardRef.current
+    if (!card) return
+    delete card.dataset.tilting
+    card.style.removeProperty('--tilt-x')
+    card.style.removeProperty('--tilt-y')
+    card.style.removeProperty('--foil-x')
+    card.style.removeProperty('--foil-y')
+  }
 
   useSlidingIndicator({
     containerRef: typesRef,
@@ -258,7 +287,15 @@ export function ShareButton({
               </div>
               <div className={`soda-share-stage${theme === 'dark' ? ' is-dark' : ''}`}>
                 {file ? (
-                  <img src={file.url} alt={en ? 'Share card preview' : '分享图预览'} />
+                  <div
+                    ref={previewCardRef}
+                    className="soda-share-card-tilt"
+                    onPointerMove={handleCardPointerMove}
+                    onPointerLeave={resetCardTilt}
+                  >
+                    <img src={file.url} alt={en ? 'Share card preview' : '分享图预览'} />
+                    <span className="soda-share-card-foil" aria-hidden="true" />
+                  </div>
                 ) : (
                   <div className="soda-share-loading" role="status">
                     <span>{note || (en ? 'Creating image…' : '生成图片中…')}</span>
@@ -274,14 +311,16 @@ export function ShareButton({
                         typeof navigator.clipboard?.write === 'function' && (
                           <button
                             type="button"
-                            className="button button--quiet"
+                            className={`button button--quiet soda-share-copy${copied ? ' is-copied' : ''}`}
                             onClick={() => void copy()}
                           >
-                            {copied ? (
-                              <Check size={15} aria-hidden="true" />
-                            ) : (
-                              <Copy size={15} aria-hidden="true" />
-                            )}
+                            <span className="soda-share-copy__icon" key={copied ? 'check' : 'copy'}>
+                              {copied ? (
+                                <Check size={15} aria-hidden="true" />
+                              ) : (
+                                <Copy size={15} aria-hidden="true" />
+                              )}
+                            </span>
                             <span>
                               {copied ? (en ? 'Copied' : '已复制') : en ? 'Copy image' : '复制图片'}
                             </span>

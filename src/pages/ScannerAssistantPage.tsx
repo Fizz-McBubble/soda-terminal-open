@@ -46,6 +46,8 @@ import { ScannerHandoffSection } from './ScannerHandoffSection'
 import { ScannerCompletedSummary } from './ScannerCompletedSummary'
 import { ScannerZodImport } from './ScannerZodImport'
 import { ScannerPrepareSection } from './ScannerPrepareSection'
+import { ImportIncrementalRecap } from '../components/ImportIncrementalRecap'
+import type { ImportIncrementalRecap as ImportIncrementalRecapData } from '../application/importIncrementalRecap'
 import { createPrepareChecks } from './scannerPrepareChecks'
 import { ScannerScanningSection } from './ScannerScanningSection'
 import { useScannerTargetBinding } from './useScannerTargetBinding'
@@ -106,6 +108,9 @@ function HydratedScannerAssistantPage({
   const actionPendingRef = useRef(false)
   const [inlineImportOpen, setInlineImportOpen] = useState(false)
   const [importedThisVisit, setImportedThisVisit] = useState(false)
+  const [scannerImportRecap, setScannerImportRecap] = useState<ImportIncrementalRecapData | null>(
+    null,
+  )
   const [preparingAnotherScan, setPreparingAnotherScan] = useState(() =>
     shouldPrepareAnotherScannerRun(runtimeSnapshot),
   )
@@ -476,6 +481,11 @@ function HydratedScannerAssistantPage({
             />
           ) : undefined
         }
+        completionRecap={
+          importedThisVisit && scannerImportRecap ? (
+            <ImportIncrementalRecap recap={scannerImportRecap} />
+          ) : undefined
+        }
         restartingAfterCompletedResult={restartingAfterCompletedResult}
         preparingNewScan={preparingNewScan}
         inlineImportOpen={inlineImportOpen}
@@ -555,7 +565,7 @@ function HydratedScannerAssistantPage({
             }
             void returnToTargetSelection()
           }}
-          onImportSuccess={(imported) => {
+          onImportSuccess={(imported, recap) => {
             const next = {
               count: imported,
               accountId: selectedAccount?.id ?? '',
@@ -564,6 +574,7 @@ function HydratedScannerAssistantPage({
             }
             saveCompletedScannerImport(next)
             setImportedThisVisit(true)
+            setScannerImportRecap(recap ?? null)
             setCompletedImport(next)
             setInlineImportOpen(false)
             setPreparingAnotherScan(false)

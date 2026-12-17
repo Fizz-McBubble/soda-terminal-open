@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react'
 import { VisualEntityImage } from '../../VisualEntityImage'
+import { getAgentSignatureHex } from '../../share/agentSignatureColors'
 import { preloadVisualEntityImage } from '../../../assets/visualEntityImageSource'
 import { assetAttributeIcons } from '../../../application/publicAssetIdentityLabels'
 import { useEntityLocalization, useI18n } from '../../../i18n'
@@ -79,11 +81,16 @@ export function CatalogCard({
   ]
     .filter(Boolean)
     .join(separator)
+  const agentSigStyle =
+    kind === 'agents'
+      ? ({ '--agent-sig': getAgentSignatureHex(item.stableId) } as CSSProperties)
+      : undefined
   return (
     <button
       className={`object-card${kind === 'agents' ? ' agent' : kind === 'wengines' ? ' wengine' : kind === 'bangboos' ? ' bangboo' : ''}`}
       data-rarity={item.rarity ?? undefined}
       data-agent-element={kind === 'agents' ? (item.attribute ?? undefined) : undefined}
+      style={agentSigStyle}
       role="option"
       aria-selected={selected}
       aria-label={accessibleName}

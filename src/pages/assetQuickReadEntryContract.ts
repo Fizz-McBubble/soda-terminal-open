@@ -64,6 +64,7 @@ export interface AssetQuickReadEntryProps {
   preparationCondensed?: boolean
   onViewAssets?: () => void
   completionActions?: ReactNode
+  completionRecap?: ReactNode
   preparationRecovery?: ReactNode
   resumeAvailable?: boolean
   pendingResultStatus?: 'loading' | 'none' | 'available' | 'error'

@@ -119,6 +119,55 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Geometry-matched shimmer bars while worker facts hydrate */
+.f5v-shell .dev-pending-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.35em;
+  vertical-align: middle;
+}
+
+.f5v-shell .dev-pending-skeleton {
+  position: relative;
+  display: inline-block;
+  width: 96px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(88, 73, 168, 0.11);
+  overflow: hidden;
+}
+
+.f5v-shell .dev-pending-skeleton--short {
+  width: 68px;
+}
+
+.f5v-shell .dev-pending-skeleton--mid {
+  width: 82px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .dev-pending-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 15%,
+      rgba(255, 255, 255, 0.72) 50%,
+      transparent 85%
+    );
+    transform: translate3d(-100%, 0, 0);
+    animation: soda-dev-skeleton-sweep 1.35s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+}
+
+@keyframes soda-dev-skeleton-sweep {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
 .f5v-shell .next-training-steps small {
   display: block;
   font-size: var(--soda-font-caption);

@@ -9,6 +9,7 @@ import type { HandoffState } from './scannerAssistantPresentation'
 import { playerResultMessage } from './scannerAssistantStatePresentation'
 import { ScannerDiscardDraftDialog } from './ScannerDiscardDraftDialog'
 import { ScannerTargetAccountPicker } from './ScannerTargetAccountPicker'
+import type { ImportIncrementalRecap } from '../application/importIncrementalRecap'
 
 export function ScannerHandoffSection({
   inlineImportOpen,
@@ -62,7 +63,7 @@ export function ScannerHandoffSection({
   discardDraftConfirmationOpen: boolean
   onSelectAccountId: (id: string) => void
   onReturnToTargetSelection: () => void
-  onImportSuccess: (imported: number) => void
+  onImportSuccess: (imported: number, recap?: ImportIncrementalRecap) => void
   onHandOffResult: () => void
   onExportResult?: () => void
   onBindCompletedResult: () => void

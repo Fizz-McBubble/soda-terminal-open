@@ -3,6 +3,10 @@ import type { AccountDriveDisc } from '../accounts/types'
 import { getScopedId } from '../accounts/types'
 import { contentHash } from '../application/contentHash'
 import {
+  computeImportIncrementalRecap,
+  type ImportIncrementalRecap,
+} from '../application/importIncrementalRecap'
+import {
   publicScannerDriveDiscData,
   publicScannerSetIdentities,
 } from '../application/publicScannerCatalog'
@@ -459,11 +463,13 @@ export function confirmAssetQuickReadImport(
           '账户守恒校验失败，事务已回滚。',
         )
       beforeCommit?.()
+      const recap: ImportIncrementalRecap = computeImportIncrementalRecap(before, after)
       return {
         accountId: plan.accountId,
         recoveryKey: key,
         ...fresh.summary,
         totalDiscs: after.discs.length,
+        recap,
       }
     },
   )

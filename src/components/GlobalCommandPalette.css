@@ -6,7 +6,8 @@
   place-items: start center;
   padding: min(14vh, 112px) 16px 24px;
   background: rgba(20, 17, 34, 0.36);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
+  animation: f5v-cmdk-fade 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .f5v-cmdk-dialog {
@@ -20,6 +21,27 @@
   color: #1c1830;
   box-shadow: 0 22px 54px rgba(24, 18, 48, 0.22);
   overflow: hidden;
+  animation: f5v-cmdk-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes f5v-cmdk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes f5v-cmdk-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.975);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f5v-cmdk-backdrop,
+  .f5v-cmdk-dialog {
+    animation: none;
+  }
 }
 
 .f5v-cmdk-header {

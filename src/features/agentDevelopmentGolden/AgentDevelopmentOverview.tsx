@@ -1,6 +1,7 @@
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { AgentCinemaReference } from './AgentCinemaReference'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { getAgentSignatureHex } from '../../components/share/agentSignatureColors'
 import {
   useCatalogBrowseState,
   useCatalogBrowseScroll,
@@ -336,6 +337,7 @@ export function AgentDevelopmentOverview({
                   <button
                     className={`agent-tile-link ${isSelected ? 'selected' : ''}`}
                     data-agent-id={agent.agentId}
+                    style={{ '--agent-sig': getAgentSignatureHex(agent.agentId) } as CSSProperties}
                     aria-current={isSelected ? 'true' : undefined}
                     type="button"
                     aria-pressed={isSelected}
@@ -395,6 +397,9 @@ export function AgentDevelopmentOverview({
             ref={detailRef}
             className="next-panel"
             data-agent-element={resolveAgentElement(selectedAgent.agentId, selectedAgent.name)}
+            style={
+              { '--agent-sig': getAgentSignatureHex(selectedAgent.agentId) } as CSSProperties
+            }
             aria-live="polite"
           >
             {selectedAgent.plan && onDeleteAgentPlan ? (
@@ -437,19 +442,43 @@ export function AgentDevelopmentOverview({
                   </div>
                   <div>
                     <dt>{t('dev.overview.skills')}</dt>
-                    <dd>{skillProgress}</dd>
+                    <dd>
+                      {selectedAgent.skillStatus === 'pending' ? (
+                        <span className="dev-pending-pill">
+                          <span className="sr-only">{skillProgress}</span>
+                          <span className="dev-pending-skeleton" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        skillProgress
+                      )}
+                    </dd>
                   </div>
                   <div>
                     <dt>{t('dev.overview.wengine')}</dt>
                     <dd>
-                      {selectedAgent.equipmentProgress?.engine ?? t('dev.overview.pendingConfirm')}
+                      {selectedAgent.equipmentProgress?.engine ?? (
+                        <span className="dev-pending-pill">
+                          <span className="sr-only">{t('dev.overview.pendingConfirm')}</span>
+                          <span
+                            className="dev-pending-skeleton dev-pending-skeleton--short"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
                     </dd>
                   </div>
                   <div>
                     <dt>{t('dev.overview.discs')}</dt>
                     <dd>
-                      {selectedAgent.equipmentProgress?.discs ??
-                        t('dev.overview.discPendingConfirm')}
+                      {selectedAgent.equipmentProgress?.discs ?? (
+                        <span className="dev-pending-pill">
+                          <span className="sr-only">{t('dev.overview.discPendingConfirm')}</span>
+                          <span
+                            className="dev-pending-skeleton dev-pending-skeleton--mid"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
                     </dd>
                   </div>
                 </dl>

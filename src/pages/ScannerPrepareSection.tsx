@@ -21,6 +21,7 @@ export function ScannerPrepareSection({
   snapshot,
   diagnosticFeedback,
   undoAction,
+  completionRecap,
   restartingAfterCompletedResult,
   preparingNewScan,
   inlineImportOpen,
@@ -55,6 +56,7 @@ export function ScannerPrepareSection({
   snapshot: ScannerAssistantSnapshot
   diagnosticFeedback?: React.ReactNode
   undoAction?: React.ReactNode
+  completionRecap?: React.ReactNode
   restartingAfterCompletedResult: boolean
   preparingNewScan: boolean
   inlineImportOpen: boolean
@@ -149,6 +151,7 @@ export function ScannerPrepareSection({
               </p>
             </div>
           </div>
+          {completionRecap}
           <div className="scanner-import-complete__next">
             <Link className="button button--primary scanner-web__primary-action" to="/assets/discs">
               {isEn ? 'View Drive Discs' : '查看驱动盘'}

@@ -32,10 +32,56 @@
   background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 28px 90px #0c0a294d;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+.soda-share-dialog[open] {
+  opacity: 1;
+}
+@starting-style {
+  .soda-share-dialog[open] {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soda-share-dialog {
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  .soda-share-dialog[open] {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  @starting-style {
+    .soda-share-dialog[open] {
+      transform: translate3d(0, 6px, 0) scale(0.97);
+    }
+  }
 }
 .soda-share-dialog::backdrop {
+  background: rgba(20, 18, 43, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+.soda-share-dialog[open]::backdrop {
   background: #14122b8c;
   backdrop-filter: blur(6px);
+}
+@starting-style {
+  .soda-share-dialog[open]::backdrop {
+    background: rgba(20, 18, 43, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soda-share-dialog,
+  .soda-share-dialog::backdrop {
+    transition-duration: 100ms;
+  }
 }
 .soda-share-shell {
   display: grid;
@@ -87,10 +133,11 @@
 .soda-share-stage {
   display: grid;
   place-items: center;
-  padding: 8px;
+  padding: 10px;
   border-radius: 15px;
   background: #f4f3fa;
   border: 1px solid #e6e3f2;
+  perspective: 960px;
   transition:
     background-color 200ms ease,
     border-color 200ms ease;
@@ -98,6 +145,59 @@
 .soda-share-stage.is-dark {
   background: #131122;
   border-color: #292442;
+}
+.soda-share-card-tilt {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.soda-share-card-tilt[data-tilting='true'] {
+  transition: transform 80ms linear;
+}
+.soda-share-card-foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--foil-x, 50%) var(--foil-y, 50%),
+    rgba(255, 255, 255, 0.32),
+    rgba(196, 180, 255, 0.12) 40%,
+    transparent 74%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 220ms ease;
+}
+.soda-share-card-tilt[data-tilting='true'] .soda-share-card-foil {
+  opacity: 1;
+}
+.soda-share-shell footer .soda-share-copy.is-copied {
+  color: #166534;
+  border-color: rgba(22, 101, 52, 0.42);
+  background: #ecfdf3;
+}
+.soda-share-copy__icon {
+  display: inline-flex;
+  align-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soda-share-copy.is-copied .soda-share-copy__icon {
+    animation: soda-share-check-pop 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes soda-share-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .soda-share-shell img {
   width: min(82vw, 50dvh, 480px);

@@ -142,6 +142,8 @@
 }
 
 .f5v-shell .f5v-navigation a.is-current {
+  position: relative;
+  overflow: hidden;
   color: #ffffff;
   background-color: var(--soda-ink-shell);
   background-image:
@@ -150,9 +152,32 @@
     linear-gradient(108deg, #443c734a, transparent 68%);
   border: 1px solid #13121e;
   box-shadow:
-    inset 0 1px 0 #ffffff1f,
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
     0 2px 0 #a49ccb,
-    0 3px 8px #24144f1a;
+    0 3px 10px rgba(36, 20, 79, 0.14);
+}
+
+.f5v-shell .f5v-navigation a.is-current::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 26%,
+    rgba(255, 255, 255, 0.16) 49%,
+    rgba(205, 192, 255, 0.08) 57%,
+    transparent 74%
+  );
+  transform: translate3d(-135%, 0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-navigation a.is-current:hover::after {
+    transition: transform 540ms var(--soda-ease-out);
+    transform: translate3d(135%, 0, 0);
+  }
 }
 
 .f5v-shell .f5v-navigation a.is-current::before {
@@ -531,6 +556,42 @@
   }
 }
 
+.f5v-shell .f5v-rail .f5v-local-status__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid rgba(23, 22, 34, 0.16);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: var(--soda-text-2);
+  cursor: pointer;
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-trigger kbd {
+  font-size: 0.62rem;
+  padding: 0 4px;
+  min-width: auto;
+  line-height: 1.3;
+  box-shadow: 0 1px 0 rgba(23, 22, 34, 0.14);
+}
+
+.f5v-shell .f5v-rail .f5v-cmdk-trigger:is(:hover, :focus-visible) {
+  border-color: rgba(var(--soda-accent-rgb), 0.48);
+  background: var(--soda-surface-raised);
+  color: var(--soda-ink-shell);
+}
+
 .f5v-shell .f5v-rail .sponsor-rail__channels button,
 .f5v-shell .f5v-rail .f5v-help-link {
   min-height: 24px;
@@ -620,8 +681,14 @@
   border-radius: var(--soda-radius-control);
   color: #ffffff !important;
   background: var(--soda-accent) !important;
-  background-image: none !important;
-  box-shadow: 2px 2px 0 var(--soda-ink-shell) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0) 52%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    2px 2px 0 var(--soda-ink-shell) !important;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-decoration: none !important;
@@ -750,12 +817,35 @@
   :is(.button, .scanner-account-picker__trigger, .app-recovery-actions .button):not(.primary):not(
     .button--primary
   ):not(.home-primary-action):not(.primary-action):not(.button--quiet):hover:not(:disabled) {
-  border-color: var(--soda-ink-shell);
-  background: #ffffff;
+  border-color: rgba(var(--soda-accent-rgb), 0.52);
+  background: #fdfcff;
   color: var(--soda-ink-shell);
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    2px 2px 0 rgba(23, 22, 34, 0.14);
   transform: translate(-0.5px, -0.5px);
   text-decoration: none !important;
+}
+
+/* Tier 3: quiet & inline actions — pure soft tint, zero drop shadow or sheen */
+:root .f5v-shell .button--quiet:not(.soda-share) {
+  box-shadow: none;
+}
+
+:root .f5v-shell .button--quiet:not(.soda-share):hover:not(:disabled) {
+  background: rgba(var(--soda-accent-rgb), 0.08);
+  border-color: rgba(var(--soda-accent-rgb), 0.24);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Crisp dual-ring keyboard focus indicator inside the workstation shell */
+:root
+  .f5v-shell
+  :is(button, .button, a[href], summary, [role='tab'], input, select, textarea):focus-visible {
+  outline: 2px solid var(--soda-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(var(--soda-accent-rgb), 0.16);
 }
 
 .f5v-shell .scanner-input {

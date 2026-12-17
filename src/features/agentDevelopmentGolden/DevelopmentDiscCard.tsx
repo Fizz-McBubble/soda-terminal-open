@@ -200,7 +200,12 @@ export function DevelopmentDiscCard({
               <span>
                 {subLabel}
                 {sub.hits > 0 ? (
-                  <em title={t('discCard.hitsTitle', { hits: sub.hits })}>+{sub.hits}</em>
+                  <em
+                    data-hit-tier={sub.hits >= 4 ? 'mythic' : sub.hits === 3 ? 'high' : 'mid'}
+                    title={t('discCard.hitsTitle', { hits: sub.hits })}
+                  >
+                    +{sub.hits}
+                  </em>
                 ) : null}
               </span>
               <b>{sub.value}</b>

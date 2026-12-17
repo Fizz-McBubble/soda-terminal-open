@@ -109,6 +109,7 @@ export function AssetQuickReadEntry({
   blocked = false,
   onViewAssets,
   completionActions,
+  completionRecap,
   preparationRecovery,
   resumeAvailable = false,
   pendingResultStatus = resumeAvailable ? 'available' : 'none',
@@ -736,6 +737,7 @@ export function AssetQuickReadEntry({
               <strong>{targetAccountName}</strong>
             </div>
           </div>
+          {completionRecap}
           <div className="asset-quick-read__actions">
             {onViewAssets && (
               <button

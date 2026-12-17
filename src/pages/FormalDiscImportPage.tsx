@@ -33,6 +33,10 @@ import { ScannerImportReviewFeedback } from './ScannerImportReviewFeedback'
 import { FormalCompactImportResult } from './FormalCompactImportResult'
 import { useCompactImportPreflight } from './useCompactImportPreflight'
 import { containImportDialogFocus } from './formalImportDialogFocus'
+import {
+  computeImportIncrementalRecap,
+  type ImportIncrementalRecap,
+} from '../application/importIncrementalRecap'
 
 type ImportState = {
   mode: 'idle' | 'success' | 'error'
@@ -51,7 +55,7 @@ export function FormalDiscImportPage({
 }: {
   embedded?: boolean
   compact?: boolean
-  onImportSuccess?: (imported: number) => void
+  onImportSuccess?: (imported: number, recap?: ImportIncrementalRecap) => void
   onError?: (issueCode: 'scan_import_failed' | 'scan_file_invalid', message: string) => void
   secondaryAction?: ReactNode
   diagnosticFeedback?: ReactNode
@@ -296,6 +300,10 @@ export function FormalDiscImportPage({
     setBusy(true)
     const finishUsage = beginUsageOperation('disc_import')
     try {
+      const beforeDiscs = await database.accountDriveDiscs
+        .where('accountId')
+        .equals(current.account.id)
+        .toArray()
       await armAccountScanReviewImport(current.account.id, current.batch.id, database)
       const result = await replaceReadyAccountScanStaging(
         current.account.id,
@@ -309,6 +317,14 @@ export function FormalDiscImportPage({
         },
         'replace_current_account_discs',
         database,
+      )
+      const afterDiscs = await database.accountDriveDiscs
+        .where('accountId')
+        .equals(current.account.id)
+        .toArray()
+      const recap = computeImportIncrementalRecap(
+        { discs: beforeDiscs, roster: null },
+        { discs: afterDiscs, roster: null },
       )
       finishUsage('success')
       try {
@@ -324,7 +340,7 @@ export function FormalDiscImportPage({
       })
       reportedImportTotalRef.current = result.imported
       try {
-        onImportSuccess?.(result.imported)
+        onImportSuccess?.(result.imported, recap)
       } catch {
         // Preserve the successful result if a parent presentation fails.
       }

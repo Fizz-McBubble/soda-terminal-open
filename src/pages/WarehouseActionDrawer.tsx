@@ -288,7 +288,18 @@ export function WarehouseActionDrawer({
                       {formatRecordedDiscStatValue(substat.stat, substat.value)}
                     </span>
                     {subStatHistory.status === 'known' ? (
-                      <span className="warehouse-action-drawer__substat-enhancement">
+                      <span
+                        className="warehouse-action-drawer__substat-enhancement"
+                        data-hit-tier={
+                          substat.upgrades >= 4
+                            ? 'mythic'
+                            : substat.upgrades === 3
+                              ? 'high'
+                              : substat.upgrades >= 1
+                                ? 'mid'
+                                : 'base'
+                        }
+                      >
                         {t('warehouse.drawer.substatUpgrades', { count: substat.upgrades })}
                       </span>
                     ) : null}

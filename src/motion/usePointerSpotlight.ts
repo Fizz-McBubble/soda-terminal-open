@@ -18,6 +18,8 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
       delete active.dataset.spotlightActive
       active.style.removeProperty('--spot-x')
       active.style.removeProperty('--spot-y')
+      active.style.removeProperty('--spot-nx')
+      active.style.removeProperty('--spot-ny')
       active = null
     }
     function clear() {
@@ -35,8 +37,12 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
       active = next
       // DOM coordinates are physical CSS pixels after desktop zoom. Gradients
       // use the local box, so percentages keep the highlight under the pointer.
-      active.style.setProperty('--spot-x', ((100 * (x - rect.left)) / rect.width).toFixed(1) + '%')
-      active.style.setProperty('--spot-y', ((100 * (y - rect.top)) / rect.height).toFixed(1) + '%')
+      const rx = (x - rect.left) / rect.width
+      const ry = (y - rect.top) / rect.height
+      active.style.setProperty('--spot-x', (100 * rx).toFixed(1) + '%')
+      active.style.setProperty('--spot-y', (100 * ry).toFixed(1) + '%')
+      active.style.setProperty('--spot-nx', ((rx - 0.5) * 2).toFixed(3))
+      active.style.setProperty('--spot-ny', ((ry - 0.5) * 2).toFixed(3))
       if (!active.dataset.spotlightActive) active.dataset.spotlightActive = 'true'
     }
     function move(event: PointerEvent) {

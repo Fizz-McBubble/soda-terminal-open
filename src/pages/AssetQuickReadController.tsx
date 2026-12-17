@@ -35,6 +35,8 @@ import {
 import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
 import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
 import { AssetQuickReadPendingResult } from './AssetQuickReadPendingResult'
+import { ImportIncrementalRecap } from '../components/ImportIncrementalRecap'
+import type { ImportIncrementalRecap as ImportIncrementalRecapData } from '../application/importIncrementalRecap'
 import { usePendingAssetResult } from './usePendingAssetResult'
 import { savePendingAssetResult, clearPendingAssetResult } from '../assetQuickRead/pendingResult'
 import { AssetQuickReadInstallerAction } from './AssetQuickReadInstallerAction'
@@ -110,6 +112,7 @@ function AccountBoundQuickRead({
     setDiagnostic(report)
   }
   const [completion, setCompletion] = useState('')
+  const [importRecap, setImportRecap] = useState<ImportIncrementalRecapData | null>(null)
   const [pendingSaveNotice, setPendingSaveNotice] = useState('')
   const [recoveryKey, setRecoveryKey] = useState('')
   const [recoveryNotice, setRecoveryNotice] = useState('')
@@ -149,6 +152,7 @@ function AccountBoundQuickRead({
     setError('')
     setPendingSaveNotice('')
     setCompletion('')
+    setImportRecap(null)
     setRecoveryKey('')
     setRecoveryAvailable(false)
     setRecoveryNotice('')
@@ -405,6 +409,7 @@ function AccountBoundQuickRead({
         setRecoveryNotice('')
         setRestoreArmed(false)
         setCompletion('')
+        setImportRecap(null)
       }
       await inspect(result.raw, result.sha256, scope, 'inspect_file', !result.fromPending)
     } catch (failure) {
@@ -447,6 +452,7 @@ function AccountBoundQuickRead({
           ? `Processed ${receipt.observedAgents} Agents and ${receipt.observedDiscs} Drive Discs. Your account now has ${receipt.totalDiscs} discs. The pre-import recovery copy is saved locally.`
           : `已处理 ${receipt.observedAgents} 位代理人和 ${receipt.observedDiscs} 张驱动盘。账户盘库共 ${receipt.totalDiscs} 张；本次导入前的恢复副本已保存在本机。`,
       )
+      setImportRecap(receipt.recap ?? null)
       setState('completed')
       void clearPendingAssetResult(targetAccountId, review.candidate.snapshotSha256).catch(
         () => undefined,
@@ -485,6 +491,7 @@ function AccountBoundQuickRead({
           ? 'Your pre-import data was restored. The recovery copy is still available.'
           : '已恢复到本次导入前，恢复副本继续保留。',
       )
+      setImportRecap(null)
       setRecoveryKey('')
       setRecoveryAvailable(false)
       setRecoveryNotice(
@@ -717,6 +724,11 @@ function AccountBoundQuickRead({
                   : '')
             }
             completionMessage={completion}
+            completionRecap={
+              state === 'completed' && importRecap ? (
+                <ImportIncrementalRecap recap={importRecap} />
+              ) : undefined
+            }
             completionActions={workbench && state === 'completed' ? recovery : undefined}
             preparationRecovery={
               state === 'idle' && accountReady && targetAccountId ? (

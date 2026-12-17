@@ -2,6 +2,32 @@
   font-family: var(--soda-font-ui, system-ui, sans-serif);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  accent-color: var(--soda-accent, #5849a8);
+}
+
+::selection {
+  background: rgba(88, 73, 168, 0.18);
+  color: #171622;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45em;
+  padding: 0.08em 0.42em;
+  border: 1px solid rgba(23, 22, 34, 0.2);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f2f8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1.5px 0 rgba(23, 22, 34, 0.16);
+  color: #2f2a47;
+  font-family: var(--soda-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: baseline;
 }
 
 /* Use action styling and visible focus, including links outside the app shell. */
@@ -133,8 +159,11 @@ body.soda-f5-scrollbarless {
 
 body.soda-f5-scrollbarless .f5v-shell,
 body.soda-f5-scrollbarless .f5v-shell * {
+  --soda-scrollbar-thumb: rgba(71, 64, 102, 0.44);
+  --soda-scrollbar-thumb-hover: rgba(88, 73, 168, 0.76);
+  --soda-scrollbar-track: transparent;
   scrollbar-width: thin;
-  scrollbar-color: var(--soda-scrollbar-thumb, #7c6ba6) var(--soda-scrollbar-track, transparent);
+  scrollbar-color: var(--soda-scrollbar-thumb) var(--soda-scrollbar-track);
 }
 
 @supports not (scrollbar-color: auto) {
@@ -144,23 +173,23 @@ body.soda-f5-scrollbarless .f5v-shell * {
   }
 
   body.soda-f5-scrollbarless .f5v-shell *::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
   }
 
   body.soda-f5-scrollbarless .f5v-shell *::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--soda-scrollbar-track);
   }
 
   body.soda-f5-scrollbarless .f5v-shell *::-webkit-scrollbar-thumb {
-    border: 1.5px solid transparent;
+    border: 2px solid transparent;
     border-radius: 999px;
-    background-color: var(--soda-scrollbar-thumb, #7c6ba6);
+    background-color: var(--soda-scrollbar-thumb);
     background-clip: content-box;
   }
 
   body.soda-f5-scrollbarless .f5v-shell *::-webkit-scrollbar-thumb:hover {
-    background-color: var(--soda-scrollbar-thumb-hover, #5f4b91);
+    background-color: var(--soda-scrollbar-thumb-hover);
   }
 }
 

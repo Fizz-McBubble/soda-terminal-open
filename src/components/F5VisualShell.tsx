@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n'
@@ -262,6 +262,14 @@ function F5VisualShellContent({
     return () => window.removeEventListener('keydown', onGlobalKeyDown)
   }, [])
 
+  const openCommandPalette = () => {
+    if (document.activeElement instanceof HTMLElement) {
+      previousFocusRef.current = document.activeElement
+    }
+    closeSidebar()
+    setCommandPaletteOpen(true)
+  }
+
   const closeCommandPalette = () => {
     setCommandPaletteOpen(false)
     previousFocusRef.current?.focus?.()
@@ -403,9 +411,22 @@ function F5VisualShellContent({
                     : t('shell.status.localDesc')}
             </small>
           </span>
-          <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
-            {t('shell.helpAndPrivacy')}
-          </Link>
+          <div className="f5v-local-status__actions">
+            <button
+              type="button"
+              className="f5v-cmdk-trigger"
+              onClick={openCommandPalette}
+              aria-keyshortcuts="Control+K Meta+K"
+              aria-label={locale === 'en' ? 'Quick Jump (Ctrl+K)' : '全局速达（Ctrl+K）'}
+            >
+              <Search size={12} aria-hidden="true" />
+              <span>{locale === 'en' ? 'Jump' : '速达'}</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
+              {t('shell.helpAndPrivacy')}
+            </Link>
+          </div>
         </div>
       </aside>
 
