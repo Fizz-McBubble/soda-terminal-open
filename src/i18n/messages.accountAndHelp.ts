@@ -98,6 +98,7 @@ export const accountAndHelpMessagesZhCn = {
   'help.subtitle': '资料保存在本机浏览器；扫描有账号风险；反馈与诊断由你决定是否发送。',
   'help.topicsAria': '帮助主题',
   'help.topic.data': '资料保存',
+  'help.topic.methodology': '评分与口径',
   'help.topic.scanner': '扫描与风险',
   'help.topic.contact': '问题与反馈',
   'help.backHome': '返回首页',
@@ -123,6 +124,24 @@ export const accountAndHelpMessagesZhCn = {
     '匿名使用统计发送至 Cloudflare，仅含页面类别、操作结果与耗时，不含账户、资产或方案内容。',
   'help.usage.allow': '允许匿名使用统计',
   'help.usage.privacyBlocked': '已遵循浏览器的禁止跟踪设置。',
+
+  'help.methodology.heading': '评分与计算口径',
+  'help.methodology.cardsAria': '三类核心评估口径',
+  'help.methodology.teamTierTitle': '队伍参考评级（S+ ～ C）',
+  'help.methodology.teamTierDesc':
+    '基于统一标准毕业基线与机制条件横向参考队伍体系，用来判断阵容方向，不等于你当前手头练度的实际伤害。',
+  'help.methodology.loadoutScoreTitle': '个人配装分与换盘对比',
+  'help.methodology.loadoutScoreDesc':
+    '锁定同一代理人、音擎与培养路线，按你本机记录的真实面板与驱动盘副词条，比较不同 6 盘或 18 盘搭配的相对收益。',
+  'help.methodology.discRetentionTitle': '单盘留存与清理候选',
+  'help.methodology.discRetentionDesc':
+    '对照全代理人套装需求、有效词条期望与已装备／已保存方案保护状态区分保留与观察；“可清理”永远仅作候选，绝不自动删盘。',
+  'help.methodology.noSingleScoreLabel': '为什么不合成单一总分',
+  'help.methodology.noSingleScoreDesc':
+    '机制成立、标准毕业上限、当前账户最优与单盘未来潜力回答的是不同问题；分开呈现能避免强行合分误导养成与拆盘。',
+  'help.methodology.boundaryLabel': '精确对比与方向参考',
+  'help.methodology.boundaryDesc':
+    '条件与资料完备时给出同条件精确对比，缺少完整循环或前提时明确标示为方向参考；全部账户分析均在本机浏览器离线完成。',
 
   'help.scanner.heading': '扫描与风险',
   'help.scanner.riskEyebrow': '账号风险',

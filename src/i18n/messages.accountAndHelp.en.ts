@@ -108,6 +108,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Your data stays in this browser; scanning carries account risk; feedback and diagnostics are sent only when you choose.',
   'help.topicsAria': 'Help topics',
   'help.topic.data': 'Data & Backups',
+  'help.topic.methodology': 'Scoring & Methodology',
   'help.topic.scanner': 'Scanning & Risk',
   'help.topic.contact': 'Issues & Feedback',
   'help.backHome': 'Back to Home',
@@ -134,6 +135,24 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Anonymous usage metrics are sent to Cloudflare (page category, operation outcome, and duration only — never account data, inventory, or plans).',
   'help.usage.allow': 'Allow anonymous usage statistics',
   'help.usage.privacyBlocked': 'Respecting your browser Do Not Track / privacy setting.',
+
+  'help.methodology.heading': 'Scoring & Methodology',
+  'help.methodology.cardsAria': 'Three evaluation scopes',
+  'help.methodology.teamTierTitle': 'Team Reference Tier (S+ – C)',
+  'help.methodology.teamTierDesc':
+    'Compares team archetypes under a standardized endgame baseline and verified mechanic rules. It guides roster direction rather than predicting your current unbuilt damage.',
+  'help.methodology.loadoutScoreTitle': 'Personal Loadout Score & Diff',
+  'help.methodology.loadoutScoreDesc':
+    'Locks the same Agent, W-Engine, and build route to compare relative gains across 6-disc or 18-disc combinations from your real local inventory.',
+  'help.methodology.discRetentionTitle': 'Disc Retention & Cleanup Candidates',
+  'help.methodology.discRetentionDesc':
+    'Evaluates each S-Rank disc against all Agents, set synergies, substat expectations, and active/saved-plan locks. Cleanup items stay advisory candidates only and are never deleted automatically.',
+  'help.methodology.noSingleScoreLabel': 'Why no single combined score',
+  'help.methodology.noSingleScoreDesc':
+    'Mechanic validity, theoretical ceiling, current-account fit, and future disc potential answer different questions—keeping them separate prevents misleading build or salvage calls.',
+  'help.methodology.boundaryLabel': 'Exact vs. directional scope',
+  'help.methodology.boundaryDesc':
+    'Same-condition comparisons are shown only when prerequisites are complete; incomplete rotations or assumptions are clearly marked directional. All account calculations run offline in your browser.',
 
   'help.scanner.heading': 'Scanning & Risk',
   'help.scanner.riskEyebrow': 'Account Risk',

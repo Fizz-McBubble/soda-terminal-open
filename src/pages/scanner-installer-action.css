@@ -111,6 +111,23 @@
 .scanner-installer__fallback {
   padding: 2px 5px;
 }
+.scanner-installer__mirror {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--soda-accent, #5849a8);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.scanner-installer__mirror:hover {
+  background: var(--soda-lavender, #f1edf7);
+}
+.scanner-installer__mirror.is-emphasized {
+  font-weight: 600;
+  background: var(--soda-lavender, #f1edf7);
+}
 
 @media (max-width: 600px) {
   .f5v-shell .scanner-task .scanner-prepare__actions:has(> .scanner-installer) {

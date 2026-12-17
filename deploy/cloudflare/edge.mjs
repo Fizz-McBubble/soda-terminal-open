@@ -1,5 +1,11 @@
 import { playRadio } from './radio.mjs'
-import { englishEntry, matchEnglishRoute, preferEnglish } from './edge-i18n.mjs'
+import {
+  chineseSubRouteEntry,
+  englishEntry,
+  matchChineseSubRoute,
+  matchEnglishRoute,
+  preferEnglish,
+} from './edge-i18n.mjs'
 /** Cloudflare edge only. No solver, player storage, or Railway fallback. */
 import reviewed32MediaUrls from '../../src/assets/reviewed32-media-urls.json' with { type: 'json' }
 import { createScanFeedbackReceiver } from './scan-feedback.mjs'
@@ -362,6 +368,8 @@ export function createEdge({
         if (/^en(?:$|[-_])/iu.test(lang?.trim() ?? ''))
           return englishEntry(request, env.ASSETS, englishRoute)
       }
+      const chineseSubRoute = matchChineseSubRoute(url.pathname)
+      if (chineseSubRoute) return chineseSubRouteEntry(request, env.ASSETS, chineseSubRoute)
       if (url.pathname !== '/official-catalog-cache') return env.ASSETS.fetch(request)
       const en = preferEnglish(request)
       const site = request.headers.get('sec-fetch-site')

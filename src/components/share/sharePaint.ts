@@ -468,12 +468,22 @@ export function createSheet(
       )
     }
 
-    // Editorial Footer Bar
+    // Editorial Footer Bar with high-visibility brand badge for community sharing
     const footBg = dark ? '#161326' : '#1b182c'
     rect(30, 1260, 1020, 64, 22, footBg, dark ? surfaceBorder : undefined, 1.5)
     rect(52, 1282, 8, 20, 4, palette.waveHi)
-    type(foot, 74, 1292, 620, 22, '#e1dcfc', 600)
-    type('sodaterminal.com', 1018, 1292, 300, 25, '#ffffff', 800, 'right')
+    type(foot, 74, 1292, 520, 22, '#e1dcfc', 600)
+    pill('SODA TERMINAL · sodaterminal.com', 1028, 1272, {
+      height: 40,
+      size: 21,
+      weight: 800,
+      padX: 18,
+      maxWidth: 440,
+      fill: palette.glow + '24',
+      border: palette.waveHi + '66',
+      color: '#ffffff',
+      align: 'right',
+    })
   }
 
   return {

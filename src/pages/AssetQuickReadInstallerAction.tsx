@@ -19,6 +19,11 @@ import {
 import './scanner-installer-action.css'
 import './AssetQuickReadInstallerAction.css'
 import { assetQuickReadUpgradeNotice } from '../assetQuickRead/upgradeNotice'
+import {
+  directMirrorDescription,
+  directMirrorLabel,
+  selectVerifiedDirectMirror,
+} from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
 export function AssetQuickReadInstallerAction({
@@ -154,6 +159,14 @@ export function AssetQuickReadInstallerAction({
   const feedbackHref = feedbackReport
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
+  const directMirror = available
+    ? selectVerifiedDirectMirror({
+        size: activeRelease.size,
+        sha256: activeRelease.sha256,
+      })
+    : null
+  const emphasizeMirror = state === 'error' || transfer?.phase === 'retrying'
+  const showDirectMirror = Boolean(directMirror && (!isEn || emphasizeMirror))
   useEffect(() => {
     publishStatus?.({ text: feedback, pending })
     return () => publishStatus?.({ text: '', pending: false })
@@ -217,9 +230,21 @@ export function AssetQuickReadInstallerAction({
           </>
         )}
       </div>
-      {feedback && !publishStatus && (
+      {(feedback || showDirectMirror) && !publishStatus && (
         <div className="asset-quick-read-installer__feedback" role="status">
           {feedback}
+          {showDirectMirror && directMirror ? (
+            <a
+              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
+              href={directMirror.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              title={directMirrorDescription(directMirror, locale)}
+            >
+              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
+            </a>
+          ) : null}
           {feedbackHref ? (
             <a className="scanner-installer__fallback" href={feedbackHref}>
               {isEn ? 'Report download issue' : '报告下载问题'}
@@ -227,11 +252,25 @@ export function AssetQuickReadInstallerAction({
           ) : null}
         </div>
       )}
-      {feedbackHref && publishStatus ? (
+      {(feedbackHref || showDirectMirror) && publishStatus ? (
         <div className="scanner-installer__feedback">
-          <a className="scanner-installer__fallback" href={feedbackHref}>
-            {isEn ? 'Report download issue' : '报告下载问题'}
-          </a>
+          {showDirectMirror && directMirror ? (
+            <a
+              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
+              href={directMirror.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              title={directMirrorDescription(directMirror, locale)}
+            >
+              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
+            </a>
+          ) : null}
+          {feedbackHref ? (
+            <a className="scanner-installer__fallback" href={feedbackHref}>
+              {isEn ? 'Report download issue' : '报告下载问题'}
+            </a>
+          ) : null}
         </div>
       ) : null}
     </div>

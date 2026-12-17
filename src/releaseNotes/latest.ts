@@ -2,24 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261216-motion-perf-and-en-polish',
-  date: '2026-12-16',
-  title: '液态切页动效、精致分享卡片、提速与英文全链路收口',
-  scope: '全局动效交互、分享图卡片、首屏性能、英文站与无障碍',
+  id: '20261217-cnb-mirror-methodology-and-seo',
+  date: '2026-12-17',
+  title: '国内高速镜像直下、弱网碎块瘦身、评分口径说明与体验收口',
+  scope: '安装包国内直下、弱网性能、帮助与口径说明、分享卡与中文 SEO',
   changes: [
-    '顶栏板块胶囊升级为液态弹性伸缩与方向感知滚筒过渡，桌面端电台定锚不动；同步为「达标/毕业」、我的资产页签、队伍视图及分享弹窗补齐平滑滑块指示器。',
-    '全面升级分享卡片 UI 与信息细节：支持「浅色纸感 / 暗夜终端」双主题切换与全部 64 名代理人官方角色专属色（对齐游戏内角色主题色与 PS5 手柄灯色），配装卡新增生效 4+2 套装徽章与副词条 +1/+2/+3 强化命中标，配队卡直接展示每人音擎、时间线打法与 18 盘完整度进度条。',
-    '大幅瘦身我的资产（备份按需加载）、驱动盘仓库与队伍配装详情页首屏代码；修复后台图鉴同步重复重建已加载图片的问题，合并视口观察器并启用首屏立绘预连接加速。',
-    '修复英文对比页元素氛围失效、切语言重置筛选、我的资产切语言不刷新及中屏扫描按钮裁切，补全删除弹窗、仓库副词条强化、配装差异与团队提示等英文文案，并改进仓库单栏定位与焦点循环。',
+    '补齐画面扫描 1.3.9 与资产快读 1.2.7 的 CNB 国内高速镜像并逐字节核验 SHA-256；下载区新增经校验的「国内镜像直下（CNB）」入口（弱网重试或超时时突出引导），同时合并 110 个前端小碎块以降低弱网建连压力。',
+    '在「帮助与隐私」新增「评分与计算口径」说明专区，清晰拆解队伍参考评级、个人配装分与单盘留存候选各自的评估前提与本机离线边界。',
+    '中文侧边栏补齐海外 Patreon 轻入口使双端赞助渠道一致；升级首页首访一句话定位，并为中文子路由补齐独立页面标题与搜索描述（根页保持逐字节不变）。',
+    '强化分享卡片底部 SODA TERMINAL 品牌标识与复制直贴提示，已保存队伍删除成功提示改为 3.2 秒自动收口。',
   ],
   english: {
-    title: 'Liquid motion, richer share cards, faster loads and English polish',
-    scope: 'Motion & interaction, share cards, performance, English UX and a11y',
+    title: 'Domestic CNB direct mirrors, chunk slimming, methodology guide and UX polish',
+    scope: 'Installer mirrors, weak-network performance, Help methodology, share cards and SEO',
     changes: [
-      'Upgraded the topbar section pill with liquid width morphing and directional text transitions while anchoring the desktop radio player in place; added sliding pill indicators across Ready/Endgame switches, My Assets tabs, Team Execution toggles and the Share dialog.',
-      'Redesigned Share Cards with Light Editorial & Dark Terminal themes, official per-agent signature colors for all 64 Agents (matching in-game / PS5 DualSense accents), active 4pc/2pc set pills, +1/+2/+3 substat roll badges, per-agent W-Engine rows, timeline rotation steps and an 18-disc squad progress bar.',
-      'Trimmed initial payloads across My Assets (lazy backup module), Drive Disc Warehouse and Team Loadout details; prevented background catalog sync from remounting painted images, consolidated viewport observers and added hero preconnect loading.',
-      'Fixed English ambient element theming on comparison pages, preserved selections when switching languages, made My Assets react immediately to language toggles, fixed mid-width English Scanner button clipping and localized remaining dialogs, warehouse details and feedback.',
+      'Published SHA-256-verified CNB domestic mirrors for Screen Scan 1.3.9 and Asset Quick Read 1.2.7 with direct mirror fallback links, and consolidated 110 small JS chunks to reduce weak-network request overhead.',
+      'Added a Scoring & Methodology section to Help & Privacy explaining Team Reference Tiers, Personal Loadout Scores, Disc Retention candidates, and local-first boundaries.',
+      'Aligned sidebar sponsor channels, clarified the first-visit home summary, and added per-route Chinese SEO titles and descriptions while keeping the root shell byte-identical.',
+      'Highlighted the Soda Terminal brand badge on exported share cards with direct-paste copy feedback, and made saved-team delete notices auto-dismiss after 3.2 seconds.',
     ],
   },
 } as const satisfies ReleaseNote

@@ -135,24 +135,29 @@ it('opens the public feedback Issues and copies only selected, non-account diagn
   expect(copied.split('\n')).toHaveLength(3)
 })
 
-it('keeps the local data and confirmed-import boundaries in a concise three-section page', () => {
+it('keeps the local data, methodology, and confirmed-import boundaries in a concise four-section page', () => {
   render(
     <MemoryRouter>
       <HelpAndPrivacyPage />
     </MemoryRouter>,
   )
-  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
+  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4)
   const topics = screen.getByRole('navigation', { name: '帮助主题' })
   expect(
     within(topics)
       .getAllByRole('link')
       .map((link) => link.textContent),
-  ).toEqual(['资料保存', '扫描与风险', '问题与反馈'])
+  ).toEqual(['资料保存', '评分与口径', '扫描与风险', '问题与反馈'])
+  expect(within(topics).getByRole('link', { name: '评分与口径' })).toHaveAttribute(
+    'href',
+    '#methodology',
+  )
   expect(within(topics).getByRole('link', { name: '扫描与风险' })).toHaveAttribute(
     'href',
     '#help-scanner',
   )
   expect(screen.getByRole('heading', { name: '资料保存与备份' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '评分与计算口径' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '扫描与风险' })).toBeInTheDocument()
   const methods = screen.getByLabelText('扫描方式')
   expect(methods).toHaveTextContent('支持本机和云游戏，只扫描 S 级驱动盘')

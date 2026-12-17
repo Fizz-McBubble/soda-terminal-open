@@ -255,7 +255,8 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
 
   'home.next.noAccount.eyebrow': 'Start with your first import',
   'home.next.noAccount.title': 'Create Account & Import',
-  'home.next.noAccount.desc': 'Create a local account, then import your Drive Discs.',
+  'home.next.noAccount.desc':
+    'Local-first planner for your real BOX: import once to plan builds, match 18-disc teams, and audit spare Discs.',
   'home.next.noAccount.label': 'Go to Scan & Import',
   'home.next.stagingLoading.eyebrow': 'Reading scan results',
   'home.next.stagingLoading.title': 'Waiting for Scan Results',

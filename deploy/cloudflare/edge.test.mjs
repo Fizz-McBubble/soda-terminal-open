@@ -67,6 +67,16 @@ test('serves English metadata at both explicit entry points and preserves the of
     assert.equal(hits.at(-1).url, origin + path)
     assert.equal(response.headers.get('etag'), '"base"')
   }
+  const zhSub = await edge.fetch(new Request(origin + '/development/agent-sunbringer'), env)
+  assert.equal(zhSub.status, 200)
+  assert.equal(zhSub.headers.get('content-language'), 'zh-CN')
+  const zhSubHtml = await zhSub.text()
+  assert.match(zhSubHtml, /<title>代理人养成与达标毕业参考 · Soda Terminal<\/title>/)
+  assert.ok(
+    zhSubHtml.includes(
+      '<link rel="canonical" href="' + origin + '/development/agent-sunbringer" />',
+    ),
+  )
   assert.equal(
     (await edge.fetch(new Request(origin + '/?lang=en', { method: 'POST' }), env)).status,
     405,

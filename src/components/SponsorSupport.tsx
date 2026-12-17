@@ -443,6 +443,18 @@ export function SponsorRail() {
           点击放大
         </small>
       </button>
+      {patreonUrl && (
+        <a
+          className="sponsor-rail__overseas"
+          href={patreonUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('sponsor.home.overseasLink')}
+        >
+          <Heart size={12} strokeWidth={2} aria-hidden="true" />
+          <span>{t('sponsor.home.overseasLink')}</span>
+        </a>
+      )}
     </section>
   )
 }

@@ -105,6 +105,7 @@ export function HelpAndPrivacyPage() {
           <p>{t('help.subtitle')}</p>
           <nav aria-label={t('help.topicsAria')} className="help-privacy__topics">
             <a href="#data">{t('help.topic.data')}</a>
+            <a href="#methodology">{t('help.topic.methodology')}</a>
             <a href="#help-scanner">{t('help.topic.scanner')}</a>
             <a href="#help-contact">{t('help.topic.contact')}</a>
           </nav>
@@ -169,6 +170,42 @@ export function HelpAndPrivacyPage() {
             </dl>
             <p className="help-privacy__inline-warning">{t('help.data.inlineWarning')}</p>
             <UsageStatisticsPreference />
+          </div>
+        </section>
+        <section
+          id="methodology"
+          className="help-privacy__section"
+          aria-labelledby="help-methodology-heading"
+          tabIndex={-1}
+        >
+          <header className="help-privacy__section-heading">
+            <h2 id="help-methodology-heading">{t('help.methodology.heading')}</h2>
+          </header>
+          <div className="help-privacy__content">
+            <div className="help-privacy__methods" aria-label={t('help.methodology.cardsAria')}>
+              <article>
+                <strong>{t('help.methodology.teamTierTitle')}</strong>
+                <p>{t('help.methodology.teamTierDesc')}</p>
+              </article>
+              <article>
+                <strong>{t('help.methodology.loadoutScoreTitle')}</strong>
+                <p>{t('help.methodology.loadoutScoreDesc')}</p>
+              </article>
+              <article>
+                <strong>{t('help.methodology.discRetentionTitle')}</strong>
+                <p>{t('help.methodology.discRetentionDesc')}</p>
+              </article>
+            </div>
+            <dl className="help-privacy__facts">
+              <div>
+                <dt>{t('help.methodology.noSingleScoreLabel')}</dt>
+                <dd>{t('help.methodology.noSingleScoreDesc')}</dd>
+              </div>
+              <div>
+                <dt>{t('help.methodology.boundaryLabel')}</dt>
+                <dd>{t('help.methodology.boundaryDesc')}</dd>
+              </div>
+            </dl>
           </div>
         </section>
         <section

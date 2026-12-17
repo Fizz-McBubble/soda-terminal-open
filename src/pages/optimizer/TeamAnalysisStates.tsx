@@ -123,8 +123,8 @@ export function TeamAnalysisReady({
                 : '正在更新队伍建议，可先查看已保存方案。'
               : saveStatus === 'saved'
                 ? isEn
-                  ? 'Open your saved plan below or analyze another team.'
-                  : '可查看已保存方案，或继续分析其他队伍。'
+                  ? 'Open your saved plan below to export a signature-color share card, or analyze another team.'
+                  : '可打开下方已保存方案生成专属色分享图，或继续分析其他队伍。'
                 : isEn
                   ? 'See teams you can form. Choose a team to match Drive Discs.'
                   : '先看已有角色能组哪些队，选定队伍后再搭配驱动盘。'}

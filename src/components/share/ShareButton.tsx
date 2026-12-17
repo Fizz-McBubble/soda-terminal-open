@@ -128,7 +128,11 @@ export function ShareButton({
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': file.blob })])
       if (!ticket.signal.aborted) {
         setCopied(true)
-        setNote(en ? 'Copied. Paste it into your chat.' : '图片已复制，可以粘贴到聊天窗口。')
+        setNote(
+          en
+            ? 'HD card copied — paste directly into Discord, X, or Reddit.'
+            : '高清分享图已复制，可直接粘贴到 QQ / 微信 / 社区。',
+        )
       }
     } catch {
       if (ticket.signal.aborted) return
@@ -151,8 +155,8 @@ export function ShareButton({
             ? 'Initials stand in for unavailable portraits.'
             : '未加载的头像已用首字代替。'
           : en
-            ? 'Created on this device. No account name or UID.'
-            : '本机生成，不含账户名和 UID。'
+            ? 'Created locally · No account name or UID · Ready to save or paste.'
+            : '本机生成，不含账户名与 UID · 可直接保存或复制晒图。'
   return (
     <>
       <button

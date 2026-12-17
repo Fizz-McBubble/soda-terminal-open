@@ -15,6 +15,11 @@ import {
 import { readInstallerRelease } from '../scanner/installerRelease'
 import './scanner-installer-action.css'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
+import {
+  directMirrorDescription,
+  directMirrorLabel,
+  selectVerifiedDirectMirror,
+} from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
 export function ScannerInstallerAction({
@@ -169,6 +174,12 @@ export function ScannerInstallerAction({
   const feedbackHref = feedbackReport
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
+  const directMirror = selectVerifiedDirectMirror({
+    size: expectedSize,
+    sha256: release?.sha256 ?? scannerDistributionManifest.helper.sha256,
+  })
+  const emphasizeMirror = state === 'error' || transfer?.phase === 'retrying'
+  const showDirectMirror = Boolean(directMirror && (!isEn || emphasizeMirror))
   useEffect(() => {
     publishStatus?.({ text: preparationMessage, pending })
     return () => publishStatus?.({ text: '', pending: false })
@@ -241,20 +252,48 @@ export function ScannerInstallerAction({
           </>
         ) : null}
       </div>
-      {(feedbackHref || preparationMessage) && !publishStatus ? (
+      {(feedbackHref || preparationMessage || showDirectMirror) && !publishStatus ? (
         <div className="scanner-installer__feedback" role="status">
-          <span className="scanner-installer__notice">{preparationMessage}</span>
+          {preparationMessage ? (
+            <span className="scanner-installer__notice">{preparationMessage}</span>
+          ) : null}
+          {showDirectMirror && directMirror ? (
+            <a
+              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
+              href={directMirror.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              title={directMirrorDescription(directMirror, locale)}
+            >
+              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
+            </a>
+          ) : null}
           {feedbackHref ? (
             <a className="scanner-installer__fallback" href={feedbackHref}>
               {isEn ? 'Report a download issue' : '报告下载问题'}
             </a>
           ) : null}
         </div>
-      ) : feedbackHref ? (
+      ) : feedbackHref || showDirectMirror ? (
         <div className="scanner-installer__feedback">
-          <a className="scanner-installer__fallback" href={feedbackHref}>
-            {isEn ? 'Report a download issue' : '报告下载问题'}
-          </a>
+          {showDirectMirror && directMirror ? (
+            <a
+              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
+              href={directMirror.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              title={directMirrorDescription(directMirror, locale)}
+            >
+              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
+            </a>
+          ) : null}
+          {feedbackHref ? (
+            <a className="scanner-installer__fallback" href={feedbackHref}>
+              {isEn ? 'Report a download issue' : '报告下载问题'}
+            </a>
+          ) : null}
         </div>
       ) : null}
     </div>

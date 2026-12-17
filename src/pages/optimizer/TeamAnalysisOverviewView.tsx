@@ -1,6 +1,7 @@
 import { useI18n } from "../../i18n";
 import {
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -100,6 +101,15 @@ export function TeamAnalysisOverviewView({
   const { locale, t } = useI18n();
   const isEn = locale === "en";
   const calculationClient = useContext(CalculationQueryClientContext);
+  useEffect(() => {
+    if (!overviewFeedback) return;
+    const isDeleteSuccess =
+      overviewFeedback.includes("账户资产未改动") ||
+      overviewFeedback.includes("Account assets were not changed");
+    if (!isDeleteSuccess) return;
+    const timer = window.setTimeout(() => setOverviewFeedback(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [overviewFeedback, setOverviewFeedback]);
   const [pendingDelete, setPendingDelete] =
     useState<TeamLoadoutOverviewItem | null>(null);
   const preparingRef = useRef<number | null>(null);

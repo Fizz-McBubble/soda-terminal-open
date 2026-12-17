@@ -683,3 +683,29 @@
   box-shadow: inset 0 2px 4px rgba(var(--soda-accent-rgb), 0.13);
   transition-duration: var(--soda-motion-press);
 }
+
+.f5v-shell .sponsor-rail__overseas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 26px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(var(--soda-accent-rgb), 0.16);
+  background: rgba(var(--soda-accent-rgb), 0.05);
+  color: var(--f5-accent, #5849a8);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color var(--soda-motion-fast) var(--soda-ease-out),
+    border-color var(--soda-motion-fast) var(--soda-ease-out);
+}
+.f5v-shell .sponsor-rail__overseas:is(:hover, :focus-visible) {
+  background: rgba(var(--soda-accent-rgb), 0.12);
+  border-color: rgba(var(--soda-accent-rgb), 0.3);
+}
