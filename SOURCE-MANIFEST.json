@@ -2053,7 +2053,7 @@
     "src/pages/FormalCompactImportResult.tsx": "7a312e3964b92b2c58829693d53fcf211c52665cc3d637e9f624f98e5841d8bc",
     "src/pages/formalDiscImportCurrent.ts": "b0e3649c0eeb446cee45ae92c9997df966d7fc20e28b407ea869248ef1f30d5f",
     "src/pages/FormalDiscImportPage.compact.test.tsx": "0841eea366b1ef2a7777697974449cc0c82c762529b272b759d79e9ddd70db59",
-    "src/pages/FormalDiscImportPage.tsx": "417119a69c79c29c025c41aec315dfc203bcb0c2af27773c351b4a5aa4aabae2",
+    "src/pages/FormalDiscImportPage.tsx": "779c771c0834b845f2cb34481628ca619a9cb814e8ffd4fcb0ba31c4897d3eaa",
     "src/pages/FormalDiscImportPage.usage.test.tsx": "94006d7a64263a7c0cbda6ae793df463073b4b4dad2e5123d6801ee5920bde90",
     "src/pages/FormalDiscImportPageSuccess.tsx": "d9eb4ab07ec3785c6dd438f6ee9d9f7f47a0d20868fde55745ac8dba245cb178",
     "src/pages/formalDiscImportProof.ts": "3bb65fe95168986fd4dc91ed17809bf28b3492773933071772b8f3d292a737fb",

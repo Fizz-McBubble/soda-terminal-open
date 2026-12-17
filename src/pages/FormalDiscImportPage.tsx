@@ -300,10 +300,16 @@ export function FormalDiscImportPage({
     setBusy(true)
     const finishUsage = beginUsageOperation('disc_import')
     try {
-      const beforeDiscs = await database.accountDriveDiscs
-        .where('accountId')
-        .equals(current.account.id)
-        .toArray()
+      let beforeDiscs = null
+      try {
+        beforeDiscs =
+          (await database.accountDriveDiscs
+            ?.where?.('accountId')
+            ?.equals?.(current.account.id)
+            ?.toArray?.()) ?? null
+      } catch {
+        beforeDiscs = null
+      }
       await armAccountScanReviewImport(current.account.id, current.batch.id, database)
       const result = await replaceReadyAccountScanStaging(
         current.account.id,
@@ -318,14 +324,24 @@ export function FormalDiscImportPage({
         'replace_current_account_discs',
         database,
       )
-      const afterDiscs = await database.accountDriveDiscs
-        .where('accountId')
-        .equals(current.account.id)
-        .toArray()
-      const recap = computeImportIncrementalRecap(
-        { discs: beforeDiscs, roster: null },
-        { discs: afterDiscs, roster: null },
-      )
+      let recap: ImportIncrementalRecap | undefined
+      if (beforeDiscs) {
+        try {
+          const afterDiscs =
+            (await database.accountDriveDiscs
+              ?.where?.('accountId')
+              ?.equals?.(current.account.id)
+              ?.toArray?.()) ?? null
+          if (afterDiscs) {
+            recap = computeImportIncrementalRecap(
+              { discs: beforeDiscs, roster: null },
+              { discs: afterDiscs, roster: null },
+            )
+          }
+        } catch {
+          recap = undefined
+        }
+      }
       finishUsage('success')
       try {
         clearScannerTargetAccountBinding()
@@ -340,7 +356,8 @@ export function FormalDiscImportPage({
       })
       reportedImportTotalRef.current = result.imported
       try {
-        onImportSuccess?.(result.imported, recap)
+        if (recap) onImportSuccess?.(result.imported, recap)
+        else onImportSuccess?.(result.imported)
       } catch {
         // Preserve the successful result if a parent presentation fails.
       }
