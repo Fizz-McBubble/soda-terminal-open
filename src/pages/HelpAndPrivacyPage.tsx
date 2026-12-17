@@ -9,6 +9,7 @@ import { ScannerGuide } from './ScannerGuide'
 import { UsageStatisticsPreference } from '../usageStatistics/UsageStatistics'
 import { useAppHealth } from '../appHealthContext'
 import { getCalculationProcessingDisclosure } from '../application/calculationProcessingDisclosure'
+import { refreshOfflineAppShell } from '../application/offlineShellRefresh'
 import { useI18n, type MessageKey } from '../i18n'
 import './help-and-privacy.css'
 
@@ -49,6 +50,7 @@ export function HelpAndPrivacyPage() {
   const { currentVersion, dataStatus } = useAppHealth()
   const [stageCode, setStageCode] = useState<DiagnosticStageCode>('startup')
   const [copyState, setCopyState] = useState<'idle' | 'copying' | 'success' | 'error'>('idle')
+  const [shellRefreshState, setShellRefreshState] = useState<'idle' | 'working' | 'error'>('idle')
   const diagnosticRevision = useRef(0)
   const [lastScanDiagnostic] = useState(readLastScanDiagnostic)
   const [lastAssetDiagnostic] = useState(readAssetDiagnostic)
@@ -170,6 +172,34 @@ export function HelpAndPrivacyPage() {
             </dl>
             <p className="help-privacy__inline-warning">{t('help.data.inlineWarning')}</p>
             <UsageStatisticsPreference />
+            <div className="help-privacy__shell-refresh">
+              <div>
+                <strong>{t('help.shellRefresh.title')}</strong>
+                <p>{t('help.shellRefresh.desc')}</p>
+              </div>
+              <button
+                type="button"
+                className="button button--secondary"
+                disabled={shellRefreshState === 'working'}
+                onClick={async () => {
+                  setShellRefreshState('working')
+                  try {
+                    await refreshOfflineAppShell()
+                  } catch {
+                    setShellRefreshState('error')
+                  }
+                }}
+              >
+                {shellRefreshState === 'working'
+                  ? t('help.shellRefresh.working')
+                  : t('help.shellRefresh.action')}
+              </button>
+              {shellRefreshState === 'error' ? (
+                <p className="help-privacy__shell-refresh-error" role="status">
+                  {t('help.shellRefresh.failed')}
+                </p>
+              ) : null}
+            </div>
           </div>
         </section>
         <section

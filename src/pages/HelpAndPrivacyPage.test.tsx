@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { HelpAndPrivacyPage } from './HelpAndPrivacyPage'
+import { refreshOfflineAppShell } from '../application/offlineShellRefresh'
 import { useAppHealth } from '../appHealthContext'
 import { OnlineCalculationConsent } from '../components/OnlineCalculationConsent'
 import { calculationProcessingDisclosures } from '../application/calculationProcessingDisclosure'
@@ -326,4 +327,36 @@ it('restores only the matching last quick-read receipt without sending on help m
     </MemoryRouter>,
   )
   expect(screen.queryByRole('region', { name: '上次资产快读诊断' })).not.toBeInTheDocument()
+})
+
+it('refreshes only service workers and cache storage without touching localStorage account data', async () => {
+  localStorage.setItem('soda-keep-account-marker', 'intact')
+  const unregister = vi.fn().mockResolvedValue(true)
+  const delCache = vi.fn().mockResolvedValue(true)
+  const reload = vi.fn()
+  const origSw = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker')
+  const origCaches = Object.getOwnPropertyDescriptor(window, 'caches')
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { getRegistrations: vi.fn().mockResolvedValue([{ unregister }]) },
+  })
+  Object.defineProperty(window, 'caches', {
+    configurable: true,
+    value: {
+      keys: vi.fn().mockResolvedValue(['soda-shell-v1', 'soda-assets-v1']),
+      delete: delCache,
+    },
+  })
+  try {
+    await refreshOfflineAppShell(reload)
+    expect(unregister).toHaveBeenCalledOnce()
+    expect(delCache).toHaveBeenCalledWith('soda-shell-v1')
+    expect(delCache).toHaveBeenCalledWith('soda-assets-v1')
+    expect(reload).toHaveBeenCalledOnce()
+    expect(localStorage.getItem('soda-keep-account-marker')).toBe('intact')
+  } finally {
+    localStorage.removeItem('soda-keep-account-marker')
+    if (origSw) Object.defineProperty(navigator, 'serviceWorker', origSw)
+    if (origCaches) Object.defineProperty(window, 'caches', origCaches)
+  }
 })

@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -12,6 +14,7 @@ import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n'
 import {
+  preloadPlayerRoute,
   preloadPlayerRouteIntent,
   scheduleIdlePrimaryRouteWarmup,
 } from '../routes/preloadPlayerRoute'
@@ -26,6 +29,7 @@ import { ReleaseNotes } from './ReleaseNotes'
 import { TerminalRadio } from './TerminalRadio'
 import { TestingBadge } from './TestingBadge'
 
+const GlobalCommandPalette = lazy(() => import('./GlobalCommandPalette'))
 const narrowNavigationQuery = '(max-width: 960px)'
 const publicBuild = import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true'
 function subscribeNavigationWidth(onChange: () => void) {
@@ -240,6 +244,31 @@ function F5VisualShellContent({
     owner.scrollTop = Math.max(0, Math.min(maxScrollTop, nextTop))
   }
 
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const onGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandPaletteOpen((open) => {
+          if (!open && document.activeElement instanceof HTMLElement) {
+            previousFocusRef.current = document.activeElement
+          }
+          return !open
+        })
+      }
+    }
+    window.addEventListener('keydown', onGlobalKeyDown)
+    return () => window.removeEventListener('keydown', onGlobalKeyDown)
+  }, [])
+
+  const closeCommandPalette = () => {
+    setCommandPaletteOpen(false)
+    previousFocusRef.current?.focus?.()
+    previousFocusRef.current = null
+  }
+
   useEffect(() => {
     if (navigationDialogOpen) closeRef.current?.focus()
     else if (restoreMenuFocusRef.current) {
@@ -338,6 +367,9 @@ function F5VisualShellContent({
                   aria-current={current ? 'page' : undefined}
                   className={current ? 'is-current' : undefined}
                   onClick={closeSidebar}
+                  onPointerEnter={() => preloadPlayerRoute(destination)}
+                  onFocus={() => preloadPlayerRoute(destination)}
+                  onPointerDown={() => preloadPlayerRoute(destination)}
                 >
                   <Icon className="f5v-navigation__icon" aria-hidden="true" size={16} />
                   <span>{label}</span>
@@ -375,7 +407,13 @@ function F5VisualShellContent({
                     : t('shell.status.localDesc')}
             </small>
           </span>
-          <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
+          <Link
+            className="f5v-help-link"
+            to="/system/help"
+            onClick={closeSidebar}
+            onPointerEnter={() => preloadPlayerRoute('/system/help')}
+            onFocus={() => preloadPlayerRoute('/system/help')}
+          >
             {t('shell.helpAndPrivacy')}
           </Link>
         </div>
@@ -504,6 +542,11 @@ function F5VisualShellContent({
           })}
         </nav>
       </div>
+      {commandPaletteOpen ? (
+        <Suspense fallback={null}>
+          <GlobalCommandPalette hasAccount={account.hasAccount} onClose={closeCommandPalette} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

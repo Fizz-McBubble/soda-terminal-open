@@ -1,0 +1,285 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Compass, Search, Sparkles, X } from 'lucide-react'
+import { useI18n } from '../i18n'
+import { agentCatalog } from '../i18n/localizedRosterNames'
+import { resolveAgentName } from '../i18n/entityDictionary'
+import {
+  currentReleasedIdentityMap,
+  resolveCurrentReleasedIdentity,
+} from '../gameDataPacks/currentReleasedIdentityMap'
+import './GlobalCommandPalette.css'
+
+interface CommandPaletteItem {
+  readonly id: string
+  readonly kind: 'page' | 'agent'
+  readonly label: string
+  readonly secondary?: string
+  readonly path: string
+  readonly keywords: string
+}
+
+function buildAllReleasedAgents(): readonly { id: string; zh: string; en: string }[] {
+  const byId = new Map<string, string>()
+  for (const [id, name] of agentCatalog) {
+    byId.set(resolveCurrentReleasedIdentity(id), name)
+  }
+  for (const entry of currentReleasedIdentityMap.entries) {
+    if (entry.releaseState === 'released' && entry.stableId.startsWith('agent-')) {
+      byId.set(entry.stableId, entry.playerName)
+    }
+  }
+  return Array.from(byId.entries()).map(([id, zh]) => ({
+    id,
+    zh,
+    en: resolveAgentName(id, zh, 'en'),
+  }))
+}
+
+const releasedAgents = buildAllReleasedAgents()
+
+function filterCommandPaletteItems(
+  items: readonly CommandPaletteItem[],
+  rawQuery: string,
+  maxAgents = 12,
+): readonly CommandPaletteItem[] {
+  const q = rawQuery.trim().toLowerCase()
+  if (!q) {
+    const pages = items.filter((item) => item.kind === 'page')
+    const sampleAgents = items.filter((item) => item.kind === 'agent').slice(0, 6)
+    return [...pages, ...sampleAgents]
+  }
+  const matched = items.filter((item) => item.keywords.includes(q))
+  const pages = matched.filter((item) => item.kind === 'page')
+  const agents = matched.filter((item) => item.kind === 'agent').slice(0, maxAgents)
+  return [...pages, ...agents]
+}
+
+export default function GlobalCommandPalette({
+  hasAccount,
+  onClose,
+}: {
+  hasAccount: boolean
+  onClose: () => void
+}) {
+  const { locale } = useI18n()
+  const en = locale === 'en'
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+
+  const allItems = useMemo<readonly CommandPaletteItem[]>(() => {
+    const assetsPath = hasAccount ? '/assets/agents' : '/assets'
+    const pages: CommandPaletteItem[] = [
+      {
+        id: 'page-home',
+        kind: 'page',
+        label: en ? 'Home' : '首页',
+        secondary: '/',
+        path: '/',
+        keywords: 'home 首页 overview start',
+      },
+      {
+        id: 'page-team',
+        kind: 'page',
+        label: en ? 'Team Loadouts' : '队伍配装',
+        secondary: en ? 'Recommendations & multi-team plans' : 'BOX 推荐与多队互斥配装',
+        path: '/loadouts/team',
+        keywords: 'team loadout box 队伍 配装 推荐 阵容 multi',
+      },
+      {
+        id: 'page-dev',
+        kind: 'page',
+        label: en ? 'Agent Development' : '代理人养成',
+        secondary: en ? 'Stat targets, skills & W-Engines' : '64 人达标毕业、技能与音擎',
+        path: '/development',
+        keywords: 'development build agent 代理人 养成 达标 毕业 技能 音擎',
+      },
+      {
+        id: 'page-warehouse',
+        kind: 'page',
+        label: en ? 'Drive Disc Analysis' : '驱动盘分析',
+        secondary: en ? 'Retention & salvage candidates' : '单盘留存与可清理候选',
+        path: '/warehouse/discs',
+        keywords: 'warehouse disc salvage 驱动盘 分析 清理 仓库 补标',
+      },
+      {
+        id: 'page-assets',
+        kind: 'page',
+        label: en ? 'My Assets' : '我的资产',
+        secondary: en ? 'Roster, W-Engines, Discs & Backups' : '代理人、音擎、盘库与备份',
+        path: assetsPath,
+        keywords: 'assets account backup 我的资产 账户 备份 恢复',
+      },
+      {
+        id: 'page-scanner',
+        kind: 'page',
+        label: en ? 'Scan & Import' : '扫描与导入',
+        secondary: en ? 'Screen Scan, Quick Read & JSON' : '画面扫描、资产快读与 JSON 导入',
+        path: '/system/scanner',
+        keywords: 'scanner import json quick read 扫描 导入 快读 下载 cnb',
+      },
+      {
+        id: 'page-methodology',
+        kind: 'page',
+        label: en ? 'Scoring & Methodology' : '评分与计算口径',
+        secondary: en ? 'Glass-box scope & boundaries' : '评级、配装分与清盘说明',
+        path: '/system/help#methodology',
+        keywords: 'methodology scoring tier 评分 口径 白盒 说明 help',
+      },
+      {
+        id: 'page-help',
+        kind: 'page',
+        label: en ? 'Help & Privacy' : '帮助与隐私',
+        secondary: en ? 'Local storage, diagnostics & cache refresh' : '资料保存、诊断与离线刷新',
+        path: '/system/help',
+        keywords: 'help privacy cache offline 帮助 隐私 诊断 缓存 离线',
+      },
+    ]
+
+    const agents: CommandPaletteItem[] = releasedAgents.map(({ id, zh, en: enName }) => {
+      const slug = id.replace(/^agent-/, '')
+      return {
+        id: `agent-jump-${id}`,
+        kind: 'agent',
+        label: en ? enName : zh,
+        secondary: en ? (zh !== enName ? zh : 'Agent Build') : enName !== zh ? enName : '代理人养成',
+        path: `/development/${id}`,
+        keywords: `${zh} ${enName} ${slug} ${id} 养成 build`.toLowerCase(),
+      }
+    })
+    return [...pages, ...agents]
+  }, [en, hasAccount])
+
+  const results = useMemo(() => filterCommandPaletteItems(allItems, query), [allItems, query])
+  const clampedIndex = results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (clampedIndex < 0) return
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-cmdk-index="${clampedIndex}"]`)
+    el?.scrollIntoView?.({ block: 'nearest' })
+  }, [clampedIndex])
+
+  function selectItem(item: CommandPaletteItem) {
+    const [pathname, hash] = item.path.split('#')
+    const search = en ? '?lang=en' : ''
+    navigate({ pathname, search, hash: hash ? `#${hash}` : '' })
+    onClose()
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+      return
+    }
+    if (results.length === 0) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((prev) => (prev + 1) % results.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((prev) => (prev - 1 + results.length) % results.length)
+    } else if (event.key === 'Enter' && clampedIndex >= 0) {
+      event.preventDefault()
+      selectItem(results[clampedIndex])
+    }
+  }
+
+  return (
+    <div
+      className="f5v-cmdk-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      <div
+        className="f5v-cmdk-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={en ? 'Quick jump command palette' : '全局快捷跳转'}
+      >
+        <div className="f5v-cmdk-header">
+          <Search className="f5v-cmdk-search-icon" size={16} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            className="f5v-cmdk-input"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setActiveIndex(0)
+            }}
+            placeholder={
+              en
+                ? 'Jump to any page or Agent (e.g. Sunbringer, Miyabi, Discs)…'
+                : '直达任意板块或 64 名代理人（如 挽昼、星见雅、驱动盘）…'
+            }
+            aria-label={en ? 'Search pages and Agents' : '搜索板块或代理人'}
+            aria-autocomplete="list"
+          />
+          <button
+            type="button"
+            className="f5v-cmdk-close"
+            onClick={onClose}
+            aria-label={en ? 'Close quick jump' : '关闭快捷跳转'}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div ref={listRef} className="f5v-cmdk-list" role="listbox">
+          {results.length === 0 ? (
+            <p className="f5v-cmdk-empty">
+              {en ? 'No matching page or Agent found.' : '未找到匹配的板块或代理人。'}
+            </p>
+          ) : (
+            results.map((item, idx) => {
+              const active = idx === clampedIndex
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  data-cmdk-index={idx}
+                  className={`f5v-cmdk-item${active ? ' is-active' : ''}`}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => selectItem(item)}
+                >
+                  <span className="f5v-cmdk-item__icon" aria-hidden="true">
+                    {item.kind === 'agent' ? <Sparkles size={14} /> : <Compass size={14} />}
+                  </span>
+                  <span className="f5v-cmdk-item__label">{item.label}</span>
+                  {item.secondary ? (
+                    <span className="f5v-cmdk-item__secondary">{item.secondary}</span>
+                  ) : null}
+                </button>
+              )
+            })
+          )}
+        </div>
+
+        <footer className="f5v-cmdk-footer" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> {en ? 'Move' : '选择'}
+          </span>
+          <span>
+            <kbd>Enter</kbd> {en ? 'Open' : '直达'}
+          </span>
+          <span>
+            <kbd>Esc</kbd> {en ? 'Close' : '关闭'}
+          </span>
+        </footer>
+      </div>
+    </div>
+  )
+}

@@ -135,6 +135,12 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Anonymous usage metrics are sent to Cloudflare (page category, operation outcome, and duration only — never account data, inventory, or plans).',
   'help.usage.allow': 'Allow anonymous usage statistics',
   'help.usage.privacyBlocked': 'Respecting your browser Do Not Track / privacy setting.',
+  'help.shellRefresh.title': 'Refresh Offline App Shell',
+  'help.shellRefresh.desc':
+    'If the app stays on an older build or cached assets fail to load, clear the offline cache and reload (never deletes local accounts, Drive Discs, or saved plans).',
+  'help.shellRefresh.action': 'Refresh Offline Shell',
+  'help.shellRefresh.working': 'Refreshing…',
+  'help.shellRefresh.failed': 'Could not clear the offline cache. Please reload the page manually.',
 
   'help.methodology.heading': 'Scoring & Methodology',
   'help.methodology.cardsAria': 'Three evaluation scopes',
