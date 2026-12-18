@@ -478,11 +478,13 @@ export function TeamPlan({
             ? locale === 'en'
               ? 'Switching team loadout…'
               : '正在切换队伍配装…'
-            : switchingAlternativeId
-              ? copy('正在搭配替换队伍…')
-              : alternativeError
-                ? copy(alternativeError)
-                : autoFallbackNotice
+            : directionFailure
+              ? copy(directionFailure)
+              : switchingAlternativeId
+                ? copy('正在搭配替换队伍…')
+                : alternativeError
+                  ? copy(alternativeError)
+                  : autoFallbackNotice
       }
       onCancelTransition={switchingAlternativeId ? cancelAlternativeSwitch : undefined}
       cancelTransitionLabel={copy('取消切换')}

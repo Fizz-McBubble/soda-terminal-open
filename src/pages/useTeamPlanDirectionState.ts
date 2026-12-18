@@ -115,9 +115,13 @@ export function useTeamPlanDirectionState({
         ? retainedDefaultTargetTeamFit
         : undefined
   const manualDirectionFailure = !autoAppliedDirection ? directionFailure : null
-  const displayTargetTeamFit =
-    currentTargetTeamFit ?? (!manualDirectionFailure ? retainedValidFit : undefined)
-  const switchingDirection = Boolean(!currentTargetTeamFit && displayTargetTeamFit)
+  // Keep the previously rendered valid loadout mounted even when a manually selected
+  // Special Playstyle lacks 6 qualifying discs, surfacing the reason inline instead of
+  // wiping out the workspace.
+  const displayTargetTeamFit = currentTargetTeamFit ?? retainedValidFit
+  const switchingDirection = Boolean(
+    !currentTargetTeamFit && !manualDirectionFailure && displayTargetTeamFit,
+  )
 
   const selectBuildDirection = useCallback(
     (direction: { agentId: string; directionId: string } | undefined) => {
