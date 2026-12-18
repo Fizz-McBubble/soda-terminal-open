@@ -27,6 +27,10 @@ const comparisonNotes: Readonly<Record<string, string>> = {
     '同副词条投入和出招顺序，按180秒战斗倒计时模拟。两场赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
 }
 
+const explicitPlaystyleTitles: Readonly<Record<string, string>> = {
+  'miyoushe-77017654-miyabi-remielle-yanagi-experimental': '精通异常配装',
+}
+
 const displaySet = (id: string) => resolveDriveDiscSetName(id, getCandidateSetLabels([id])[0] ?? id)
 const displayEngine = (id: string) =>
   resolveWEngineName(id, getCandidateWEngineLabels([id])[0] ?? id)
@@ -47,6 +51,11 @@ export function teamPlanBuildDirections(
   return memberIds.flatMap((agentId) => {
     const name = getAgentName(agentId)
     const pair = reference?.pairs.find((item) => item.agentId === agentId)
+    const defaultActiveIds = new Set(
+      resolveReviewedTeamDiscDirections(agentId, { ...conditions, memberIds }).map(
+        (item) => item.id,
+      ),
+    )
     const guides = reviewedTeamDiscDirections.flatMap((direction) => {
       if (direction.agentId !== agentId) return []
       const resolved = (directionId: string) => ({
@@ -64,6 +73,17 @@ export function teamPlanBuildDirections(
         (pair && !reviewedRatingMatchesSetPlan(pair, match.setPlan)) ||
         engines.some(([id, engineId]) => referenceEngines?.[id] !== engineId)
       if (pair && !different && !direction.requiresExplicitSelection) return []
+      // Automatic team directions that are already exclusively active under the default
+      // recommendation (no explicit opt-in, no merged base plans, no conflicting rating pair)
+      // must not appear in the dropdown as duplicate "Guide Build" choices.
+      if (
+        !direction.requiresExplicitSelection &&
+        !direction.retainBasePlans &&
+        !different &&
+        defaultActiveIds.has(direction.id)
+      ) {
+        return []
+      }
       const directionId = explicitGuideTeamDiscPrefix + direction.id
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
       if (constraint?.reviewedTeamDirectionId !== directionId) return []
@@ -76,21 +96,30 @@ export function teamPlanBuildDirections(
       const preferredForTeam = Boolean(
         direction.requiresExplicitSelection && pair && !different && !changesGraduationCondition,
       )
-      const directionKindLabel = preferredForTeam
-        ? secondarySurfaceText('本队标准')
-        : direction.requiresExplicitSelection
-          ? secondarySurfaceText('特殊玩法')
-          : secondarySurfaceText('攻略配装')
+      const rawPlaystyleTitle =
+        direction.development?.title ?? explicitPlaystyleTitles[direction.id]
+      const playstyleTitle = rawPlaystyleTitle ? secondarySurfaceText(rawPlaystyleTitle) : undefined
+      const primarySetsLabel = [...match.setPlan.primarySetIds].map(displaySet).join(' / ')
+      const engineLabels = engines.map(
+        ([id, engineId]) => `${getAgentName(id)}・${displayEngine(engineId)}`,
+      )
+      const label = preferredForTeam
+        ? [secondarySurfaceText('本队标准'), primarySetsLabel].join(' · ')
+        : playstyleTitle
+          ? playstyleTitle
+          : direction.requiresExplicitSelection
+            ? [primarySetsLabel, ...engineLabels].join(' · ')
+            : [
+                name,
+                secondarySurfaceText('攻略配装'),
+                primarySetsLabel,
+                ...engineLabels,
+              ].join(' · ')
       return [
         {
           agentId,
           directionId,
-          label: [
-            name,
-            directionKindLabel,
-            [...match.setPlan.primarySetIds].map(displaySet).join(' / '),
-            ...engines.map(([id, engineId]) => `${getAgentName(id)}・${displayEngine(engineId)}`),
-          ].join(' · '),
+          label,
           note: comparisonNotes[direction.id] ?? match.boundary,
           different,
           preferredForTeam,

@@ -78,14 +78,17 @@ export function SelectMenu({
       360,
       Math.max(120, ...options.map((option) => option.label.length * 14 + 56)),
     )
+    const width = Math.max(bounds.width, labelWidth * scale)
+    const align = bounds.left + width > window.innerWidth - 12 ? 'end' : 'start'
     setMenuStyle({
       ...fitFloatingLayer({
         anchor: bounds,
-        width: Math.max(bounds.width, labelWidth * scale),
+        width,
         height: desiredHeight,
         scale,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
+        align,
         minimumHeight: 220 * scale,
       }),
       // Body portals need the trigger's zoom; top-layer portals inherit their host's zoom.
