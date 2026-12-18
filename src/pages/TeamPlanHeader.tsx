@@ -26,7 +26,7 @@ type TeamPlanHeaderProps = {
   savedPlanState?: 'saved' | 'stale' | 'refreshing'
   usingRemainingBox?: boolean
   teamRatingLabel?: string
-  transitionNotice?: string | null
+  transitionNotice?: import('react').ReactNode
   onBack: () => void
   onReanalyze: () => void
   onSave: () => void

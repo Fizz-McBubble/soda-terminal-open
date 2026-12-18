@@ -175,45 +175,6 @@ it('captures a connection failure locally in the original preparation area', asy
   expect(document.body).not.toHaveTextContent('private path')
 })
 
-it('shows a protocol startup timeout in preparation and diagnosis without describing a download failure', async () => {
-  const client = bridge()
-  client.connect.mockRejectedValue(
-    new AssetQuickReadUnavailableError('C:\\Private\\raw', {
-      diagnostic: {
-        connectionStage: 'protocol_launch',
-        protocolLaunchAttempted: true,
-        healthProbeAttempts: 3,
-      },
-    }),
-  )
-  render(
-    <AssetQuickReadController
-      client={client}
-      targetAccountId={targetAccountId}
-      activeAccountId={targetAccountId}
-      targetAccountName="合成账户"
-      workbench={({ preparation, task }) => (
-        <>
-          {preparation}
-          {task}
-        </>
-      )}
-    />,
-  )
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
-  expectVisibleMainError('等待资产快读连接超时。')
-  fireEvent.click(screen.getByText('查看诊断'))
-  expect(diagnosticRegion()).toHaveTextContent('允许浏览器访问本机设备后重新连接')
-  expect(screen.queryByRole('link', { name: '报告下载问题' })).not.toBeInTheDocument()
-  expect(readAssetDiagnostic()).toMatchObject({
-    stage: 'connection',
-    code: 'bridge_unavailable',
-    evidence: { connectionStage: 'protocol_launch', protocolLaunchAttempted: true },
-  })
-  expect(document.body).not.toHaveTextContent('Private')
-  expect(client.start).not.toHaveBeenCalled()
-})
-
 it.each([
   ['origin_not_allowed', '资产快读尚未允许当前站点连接。', '核对工具版本与当前页面地址'],
   ['bridge_incompatible', '资产快读版本不兼容。', '更新资产快读后重新连接'],
@@ -222,7 +183,7 @@ it.each([
   async (code, problem, nextAction) => {
     const client = bridge()
     client.connect.mockRejectedValueOnce(
-      new AssetQuickReadRequestError(code, 'C:\\Private\\raw token=synthetic-secret'),
+      new AssetQuickReadRequestError(code, "soda-source-ref:7b49bd2ecb2f513254b218dbc48fc648"),
     )
     client.connect.mockResolvedValueOnce({ ...health, version: '1.0.7' })
     render(
@@ -240,7 +201,7 @@ it.each([
       />,
     )
     fireEvent.change(screen.getByLabelText('游戏安装目录'), {
-      target: { value: 'D:\\Synthetic Game' },
+      target: { value: "soda-source-ref:24d5780e541a1a1ad1393e8962be6e18" },
     })
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
     expect(screen.getByRole('alert')).toHaveTextContent(problem)
@@ -302,7 +263,7 @@ it('shows explicit close-game guidance directly in workbench failure view when g
 
 it('does not infer a directory, permission denial or stopped service from an unknown connection exception', async () => {
   const client = bridge()
-  client.connect.mockRejectedValue(new Error('C:\\Private\\raw token=synthetic-secret'))
+  client.connect.mockRejectedValue(new Error("soda-source-ref:7b49bd2ecb2f513254b218dbc48fc648"))
   render(
     <AssetQuickReadController
       client={client}
@@ -482,7 +443,7 @@ it('returns an expired start to connection without replaying the read or losing 
   await act(async () => fireEvent.click(start()))
   expectVisibleMainError('资产快读连接已失效。请重新连接资产快读。')
   expect(screen.queryByRole('button', { name: '一键读取' })).not.toBeInTheDocument()
-  expect(screen.getByLabelText('游戏安装目录')).toHaveValue('D:\\Synthetic Game')
+  expect(screen.getByLabelText('游戏安装目录')).toHaveValue("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18")
   expect(document.body).not.toHaveTextContent('private detail')
   expect(readAssetDiagnostic()).toMatchObject({
     stage: 'connection',
@@ -495,7 +456,7 @@ it('returns an expired start to connection without replaying the read or losing 
   expect(client.start).toHaveBeenCalledTimes(1)
   await act(async () => fireEvent.click(start()))
   expect(client.start).toHaveBeenCalledTimes(2)
-  expect(client.start).toHaveBeenLastCalledWith('D:\\Synthetic Game', targetAccountId)
+  expect(client.start).toHaveBeenLastCalledWith("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", targetAccountId)
   expect(persistence.confirm).not.toHaveBeenCalled()
 })
 

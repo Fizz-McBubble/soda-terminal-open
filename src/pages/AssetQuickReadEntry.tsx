@@ -79,6 +79,7 @@ function QuickReadDetail({
 
 export function AssetQuickReadEntry({
   capability = 'unavailable',
+  connectedBridgeVersion,
   liveReadAvailable = true,
   state = 'idle',
   onConnect,
@@ -284,7 +285,12 @@ export function AssetQuickReadEntry({
 
   const heading = <AssetQuickReadHeading headingId={headingId} renderParts={Boolean(renderParts)} />
   const steps = <AssetQuickReadProgress currentStep={currentStep} />
-  const scope = <AssetQuickReadScope renderParts={Boolean(renderParts)} />
+  const scope = (
+    <AssetQuickReadScope
+      renderParts={Boolean(renderParts)}
+      connectedBridgeVersion={connectedBridgeVersion}
+    />
+  )
   const showInstallerStatus = currentStep === 0 && Boolean(installerStatus.text) && !pendingAction
   const compactStatus =
     pendingAction === 'connect'
@@ -803,6 +809,7 @@ export function AssetQuickReadEntry({
       riskNoticeHref={riskNoticeHref}
       acknowledged={acknowledged}
       preparationBlocked={preparationBlocked}
+      targetMissing={targetMissing}
       available={available}
       onAcknowledge={(checked) => setAcknowledgedAccount(checked ? riskAccountKey : null)}
       onStart={() => void start()}

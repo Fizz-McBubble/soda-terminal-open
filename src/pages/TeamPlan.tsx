@@ -1,5 +1,4 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
-import { useTeamTargetFitRecovery } from './useTeamTargetFitRecovery'
 import { createTeamPlanFitActions, resolveTeamFitDeployment } from './teamPlanFitActions'
 import { TeamPlanRecoveryView } from './TeamPlanRecoveryView'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
@@ -20,6 +19,7 @@ import { currentTeamAnalysisSession } from './teamAnalysisSession'
 import { PlanEditor } from './PlanEditor'
 import { useTeamRoutePresentation } from './useTeamRoutePresentation'
 import { useTeamAlternativeSelection } from './useTeamAlternativeSelection'
+import { useTeamTargetFitRecovery } from './useTeamTargetFitRecovery'
 import { calculationQueryContractVersion } from '../application/calculationQueryContract'
 import { useTeamRematch } from './useTeamRematch'
 import { usePageOperationScope } from '../components/usePageOperationScope'
@@ -92,7 +92,7 @@ export function TeamPlan({
     retainedDefaultTargetTeamFit,
   })
   const calculateTargetTeamWarehouseFit = useCallback<typeof calculateFit>(
-    (run, candidate, equipment, scenario, declarations, event, standard, saved) =>
+    (run, candidate, equipment, scenario, declarations, event, standard, saved, signal) =>
       calculateFit(
         run,
         candidate,
@@ -102,6 +102,7 @@ export function TeamPlan({
         event,
         standard,
         saved,
+        signal,
         developmentTeamDirection,
       ),
     [calculateFit, developmentTeamDirection],
@@ -126,7 +127,10 @@ export function TeamPlan({
         ...currentTeamAnalysisSession,
         result: {
           ...currentTeamAnalysisSession.result,
-          targetTeamFits: { ...currentTeamAnalysisSession.result.targetTeamFits, [team.id]: fit },
+          targetTeamFits: {
+            ...currentTeamAnalysisSession.result.targetTeamFits,
+            [team.id]: fit,
+          },
         },
       })
     }
@@ -136,10 +140,10 @@ export function TeamPlan({
   const [fitFailure, setFitFailure] = useState<string | null>(null)
   const [recoveryAttempt, setRecoveryAttempt] = useState(0)
   const [switchingAlternativeId, setSwitchingAlternativeId] = useState<string | null>(null)
-  const alternativePending = switchingAlternativeId !== null && switchingAlternativeId !== teamKey
   const [alternativeError, setAlternativeError] = useState<string | null>(null)
   const [equipmentParametersRequireRefresh, setEquipmentParametersRequireRefresh] = useState(false)
   const targetFitRequestGeneration = useRef(0)
+  const alternativeAbortRef = useRef<AbortController | null>(null)
   const activeTargetFitRouteIdentity = useRef('')
   const teamRatingLabel = localizedTeamRatingLabel(route?.teamRatingLabel ?? '')
   const targetFitRouteIdentity = JSON.stringify([
@@ -175,7 +179,7 @@ export function TeamPlan({
     setAlternativeError,
     readOnly,
   })
-  const workspaceReadOnly = readOnly || rematching || alternativePending
+  const workspaceReadOnly = readOnly || rematching || Boolean(switchingAlternativeId)
   const confirmedEquipment =
     fitForCandidate?.effectiveEquipmentParameters?.source === 'player_confirmed'
       ? fitForCandidate.effectiveEquipmentParameters
@@ -194,7 +198,7 @@ export function TeamPlan({
     Boolean(team && analysisRunId && targetCandidateId) &&
     !currentTargetTeamFit &&
     !directionFailure &&
-    !workspaceReadOnly &&
+    !readOnly &&
     !needsBangbooChoice &&
     !bangbooUnavailable
   const recoveryTeamId = team?.id ?? null
@@ -204,6 +208,8 @@ export function TeamPlan({
     // TeamPlan remains mounted when a same-core route changes. Invalidate both a
     // failed target and an in-flight old target so neither can block or write the
     // newly selected exact candidate.
+    alternativeAbortRef.current?.abort()
+    alternativeAbortRef.current = null
     targetFitRequestGeneration.current += 1
     activeTargetFitRouteIdentity.current = targetFitRouteIdentity
     queueMicrotask(() => {
@@ -217,6 +223,8 @@ export function TeamPlan({
   }, [targetFitRouteIdentity])
   useEffect(
     () => () => {
+      alternativeAbortRef.current?.abort()
+      alternativeAbortRef.current = null
       targetFitRequestGeneration.current += 1
     },
     [],
@@ -230,28 +238,55 @@ export function TeamPlan({
     recoveryInputHash,
     recoveryTeamId: developmentTeamDirection ? null : recoveryTeamId,
     targetCandidateId,
-    fitForCandidate,
-    confirmedEquipment,
+    retainedTargetTeamFit,
     targetFitRequestGenerationRef: targetFitRequestGeneration,
+    setTargetFitState,
     setFitStatus,
     setFitFailure,
-    setTargetFitState,
   })
   const selectAlternative = useTeamAlternativeSelection({
     accountId: warehouse.accountId,
     decision,
     analysisRunId,
     calculationClient,
-    readOnly: readOnly || rematching,
+    readOnly,
     switchingAlternativeId,
     targetFitRequestGeneration,
+    alternativeAbortRef,
     capturePageScope,
     setSwitchingAlternativeId,
     setAlternativeError,
-    calculateTargetTeamWarehouseFit: (runId, candidateId, equipmentParameters) =>
-      calculateFit(runId, candidateId, equipmentParameters, scenarioSelection),
+    calculateTargetTeamWarehouseFit: (
+      runId,
+      candidateId,
+      equipmentParameters,
+      _scenarioSelection,
+      _eventConditionDeclarationsByAgentId,
+      _declaredEventComparison32,
+      _standardReference32,
+      _savedPlanReplay,
+      signal,
+    ) =>
+      calculateTargetTeamWarehouseFit(
+        runId,
+        candidateId,
+        equipmentParameters,
+        scenarioSelection,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        signal,
+      ),
     navigate,
   })
+  const cancelAlternativeSwitch = () => {
+    alternativeAbortRef.current?.abort()
+    alternativeAbortRef.current = null
+    targetFitRequestGeneration.current += 1
+    setSwitchingAlternativeId(null)
+    setAlternativeError(null)
+  }
   if (!team)
     return routeStatus === 'loading' ? (
       <section className="panel result-empty" role="status">
@@ -297,7 +332,7 @@ export function TeamPlan({
       !analysisRunId ||
       !targetCandidateId ||
       !calculationClient ||
-      workspaceReadOnly ||
+      readOnly ||
       explicitFitPending.current
     )
       return
@@ -395,7 +430,7 @@ export function TeamPlan({
     targetCandidateId,
     calculationClient,
     currentTargetTeamFit: activeFit,
-    readOnly: workspaceReadOnly || switchingDirection,
+    readOnly: readOnly || switchingDirection,
     explicitFitPending,
     targetFitRequestGeneration,
     capturePageScope,
@@ -410,7 +445,7 @@ export function TeamPlan({
     ? locale === 'en'
       ? 'No 6 discs match the team-specific set; using recommended loadout.'
       : '仓库暂无特化套装的 6 张盘，已自动切回通用推荐配装。'
-    : null
+    : undefined
   return (
     <PlanEditor
       key={`${warehouse.accountId}:team:${team.id}`}
@@ -428,16 +463,19 @@ export function TeamPlan({
       decision={decision}
       targetTeamFit={activeFit}
       onDeploymentOrderChange={(order) => {
-        if (workspaceReadOnly || switchingDirection || equipmentParametersRequireRefresh) return
+        if (readOnly || switchingDirection || equipmentParametersRequireRefresh) return
         setTargetTeamFit(
           {
             ...activeFit,
-            targetExecution: { ...activeFit.targetExecution, deploymentOrder: order },
+            targetExecution: {
+              ...activeFit.targetExecution,
+              deploymentOrder: order,
+            },
           },
           false,
         )
       }}
-      readOnly={workspaceReadOnly || switchingDirection}
+      readOnly={readOnly || rematching || switchingDirection || Boolean(switchingAlternativeId)}
       alternativeTeams={route?.alternativeTeams ?? [team]}
       onSelectAlternative={(candidateId) => void selectAlternative(candidateId)}
       transitionNotice={
@@ -449,16 +487,16 @@ export function TeamPlan({
               : '正在切换队伍配装…'
             : directionFailure
               ? copy(directionFailure)
-              : alternativePending
+              : switchingAlternativeId
                 ? copy('正在搭配替换队伍…')
                 : alternativeError
                   ? copy(alternativeError)
                   : autoFallbackNotice
       }
+      onCancelTransition={switchingAlternativeId ? cancelAlternativeSwitch : undefined}
+      cancelTransitionLabel={copy('取消切换')}
       equipmentParametersRequireRefresh={equipmentParametersRequireRefresh}
-      onReanalyze={() => {
-        if (!alternativePending) void rematchTeam()
-      }}
+      onReanalyze={() => void rematchTeam()}
       onConfirmEquipmentParameters={fitActions.confirmEquipmentParameters}
     />
   )
