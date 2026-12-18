@@ -168,29 +168,10 @@ html[lang='en'] .f5v-shell .home-focus__lead {
     background-color var(--soda-motion-fast) var(--soda-ease-out);
 }
 
-.f5v-shell .home-primary-action::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.28) 48%,
-    transparent 76%
-  );
-  transform: translate3d(-125%, 0, 0);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .f5v-shell .home-focus__actions .home-primary-action:is(:hover, :focus-visible) {
     transform: translateY(-1.5px);
     box-shadow: var(--soda-shadow-accent);
-  }
-
-  .f5v-shell .home-focus__actions .home-primary-action:is(:hover, :focus-visible)::after {
-    transition: transform 520ms var(--soda-ease-out);
-    transform: translate3d(125%, 0, 0);
   }
 }
 

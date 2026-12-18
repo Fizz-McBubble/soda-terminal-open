@@ -174,17 +174,6 @@
   .f5v-shell .soda-home--golden .home-disc-object {
     animation-play-state: var(--signal-play-state, running);
   }
-
-  .f5v-shell .home-primary-action::after {
-    animation: soda-editorial-sheen 4.8s var(--soda-ease-out) 1.2s infinite;
-    animation-play-state: var(--signal-play-state, running);
-  }
-
-  .f5v-shell .home-primary-action:is(:hover, :focus-visible)::after {
-    animation: none;
-    transition: transform 480ms var(--soda-ease-out);
-    transform: translate3d(135%, 0, 0);
-  }
 }
 
 /* 3-layer desktop micro-parallax using independent `translate` so it composes

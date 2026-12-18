@@ -300,16 +300,16 @@
     rgba(255, 255, 255, 0.2) 0%,
     rgba(255, 255, 255, 0.05) 20%,
     transparent 30%,
-    transparent 44%,
-    color-mix(in srgb, var(--agent-sig, #a796ff) 28%, rgba(255, 255, 255, 0.34)) 50%,
-    transparent 58%
+    transparent 36%,
+    color-mix(in srgb, var(--agent-sig, #a796ff) 18%, rgba(255, 255, 255, 0.18)) 50%,
+    transparent 66%
   );
   background-size: 240% 100%;
   background-position: 0% 0%;
-  opacity: 0.78;
+  opacity: 0.72;
   transition:
-    background-position 640ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 220ms ease;
+    background-position 1050ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
 }
 
 /* Subtle living breathing drift inside the display window (independent translate/scale preserves Foundation crop) */
