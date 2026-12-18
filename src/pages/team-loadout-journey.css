@@ -68,13 +68,17 @@
 
 .optimizer-plan__transition-notice {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(88, 73, 168, 0.08);
   color: var(--soda-accent);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .optimizer-plan__transition-notice > .button {
@@ -118,8 +122,8 @@
 .optimizer-plan__team-title-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 6px 12px;
   min-width: 0;
 }
 

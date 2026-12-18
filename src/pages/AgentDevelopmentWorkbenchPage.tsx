@@ -146,6 +146,25 @@ export function AgentDevelopmentWorkbenchPage() {
     warehouseRefresh,
   ])
   useDevelopmentCurrentRecordReconciliation(facts, saveRefresh, setSaveRefresh)
+  const personalSaveReconciled = Boolean(
+    saveRefresh?.expectedPersonalSessionId &&
+    (saveRefresh.accountId !== pageAccountId ||
+      saveRefresh.agentId !== agentId ||
+      personalCapture?.session.sessionId !== saveRefresh.expectedPersonalSessionId ||
+      personalRouteFailure !== null ||
+      (personalCurrent && personalRoute)),
+  )
+  const effectiveSaveRefresh = personalSaveReconciled ? null : saveRefresh
+  useEffect(() => {
+    if (!personalSaveReconciled) return
+    let active = true
+    queueMicrotask(() => {
+      if (active) setSaveRefresh(null)
+    })
+    return () => {
+      active = false
+    }
+  }, [personalSaveReconciled])
   const routeSnapshot =
     currentRun && !requestedPlanId && !preferEquipped
       ? readDevelopmentCandidateSnapshot(currentRun.input.warehouse.accountId ?? '', agentId)
@@ -248,8 +267,8 @@ export function AgentDevelopmentWorkbenchPage() {
     editingPresentation?.accountId === account.id &&
     editingPresentation.presentation.agentId === agentId
   const savePresentationThisAgent =
-    saveRefresh?.accountId === account.id && saveRefresh.agentId === agentId
-  const savingThisAgent = savePresentationThisAgent && saveRefresh.phase !== 'failed'
+    effectiveSaveRefresh?.accountId === account.id && effectiveSaveRefresh.agentId === agentId
+  const savingThisAgent = savePresentationThisAgent && effectiveSaveRefresh.phase !== 'failed'
   const match = warehouseRefreshFor(warehouseRefresh, facts, account, agentId, decisionWorld)
   const agent = roster.agents.find((item) => item.agentId === agentId)
   const catalog = publicDevelopmentDirectoryCatalog.find(
@@ -521,7 +540,7 @@ export function AgentDevelopmentWorkbenchPage() {
       candidateSnapshotStale={candidateSnapshotStale}
       retainingDuringSave={retainingDuringSave || Boolean(match?.pending)}
       analysisRefresh={analysisRefresh}
-      saveRefresh={saveRefresh}
+      saveRefresh={effectiveSaveRefresh}
       editingPresentation={editingPresentation}
       decisionWorld={decisionWorld}
       queryDevelopmentCandidateAlternatives={queryDevelopmentCandidateAlternatives}

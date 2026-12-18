@@ -630,38 +630,69 @@
 }
 
 .f5v-shell .warehouse-action-drawer__substat-enhancement {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18px;
   font-family: var(--soda-font-mono);
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  padding: 0 5px;
-  border-radius: 4px;
-  border: 1px solid transparent;
-  background: rgba(var(--soda-accent-rgb), 0.14);
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--soda-accent-rgb), 0.18);
+  background: rgba(var(--soda-accent-rgb), 0.1);
   color: var(--soda-accent-deep);
 }
 
-/* Substat upgrade metallic step scale (+0 muted / +1..+2 indigo / +3 gold / +4..+5 gilded bevel) */
+.f5v-shell .development-disc-card.disc-card > ul > li em {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--soda-accent-rgb), 0.16);
+  background: rgba(var(--soda-accent-rgb), 0.08);
+  color: var(--soda-accent-deep);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Non-target substat upgrades always stay muted neutral — never gold */
+.f5v-shell .development-disc-card.disc-card > ul > li.is-non-target em,
+.f5v-shell .development-disc-card.disc-card > ul > li.is-non-target em[data-hit-tier] {
+  background: rgba(23, 22, 34, 0.055);
+  border-color: rgba(23, 22, 34, 0.09);
+  box-shadow: none;
+  color: #7c748a;
+  font-weight: 600;
+}
+
+/* Substat upgrade refined step scale (+0 muted / +1..+2 indigo / +3 warm amber / +4..+5 champagne gold) */
 .f5v-shell .warehouse-action-drawer__substat-enhancement[data-hit-tier='base'] {
-  background: rgba(23, 22, 34, 0.06);
+  background: rgba(23, 22, 34, 0.055);
+  border-color: rgba(23, 22, 34, 0.08);
   color: #656078;
 }
 
 .f5v-shell .warehouse-action-drawer__substat-enhancement[data-hit-tier='high'],
-.f5v-shell .development-disc-card.disc-card > ul > li em[data-hit-tier='high'] {
-  background: linear-gradient(180deg, #fff4d2 0%, #fde5a2 100%);
-  border: 1px solid rgba(208, 146, 22, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  color: #7a4600;
+.f5v-shell .development-disc-card.disc-card > ul > li.is-effective em[data-hit-tier='high'] {
+  background: #fef5dc;
+  border: 1px solid rgba(196, 138, 28, 0.38);
+  box-shadow: none;
+  color: #855208;
 }
 
 .f5v-shell .warehouse-action-drawer__substat-enhancement[data-hit-tier='mythic'],
-.f5v-shell .development-disc-card.disc-card > ul > li em[data-hit-tier='mythic'] {
-  background: linear-gradient(125deg, #f8cb5e 0%, #fff1be 48%, #eba82b 100%);
-  border: 1px solid rgba(182, 114, 10, 0.85);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 6px rgba(218, 152, 28, 0.36);
-  color: #5c3100;
+.f5v-shell .development-disc-card.disc-card > ul > li.is-effective em[data-hit-tier='mythic'] {
+  background: linear-gradient(180deg, #fff5d8 0%, #fae29e 100%);
+  border: 1px solid rgba(186, 122, 16, 0.48);
+  box-shadow: 0 1px 3px rgba(196, 138, 28, 0.16);
+  color: #6b3d00;
 }
 
 /* Unmistakable gilded corner glint on peak-tier S-Rank disc cards */

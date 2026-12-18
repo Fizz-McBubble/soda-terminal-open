@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { TeamRatingLine } from './TeamRatingLine'
@@ -8,12 +8,14 @@ export function TeamPlanHeaderIdentity({
   headingRef,
   backButtonRef,
   teamRatingLabel,
+  transitionNotice,
   onBack,
 }: {
   title: string
   headingRef: RefObject<HTMLHeadingElement | null>
   backButtonRef: RefObject<HTMLButtonElement | null>
   teamRatingLabel?: string
+  transitionNotice?: ReactNode
   onBack: () => void
 }) {
   const { locale } = useI18n()
@@ -33,6 +35,13 @@ export function TeamPlanHeaderIdentity({
           {title}
         </h1>
         <TeamRatingLine label={teamRatingLabel} />
+        {typeof transitionNotice === 'string' ? (
+          <span className="optimizer-plan__transition-notice" role="status">
+            {transitionNotice}
+          </span>
+        ) : (
+          transitionNotice
+        )}
       </div>
     </div>
   )

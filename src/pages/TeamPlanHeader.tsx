@@ -23,6 +23,7 @@ type TeamPlanHeaderProps = {
   savedPlanState?: 'saved' | 'stale' | 'refreshing'
   usingRemainingBox?: boolean
   teamRatingLabel?: string
+  transitionNotice?: import('react').ReactNode
   onBack: () => void
   onReanalyze: () => void
   onSave: () => void
@@ -46,6 +47,7 @@ export function TeamPlanHeader({
   savedPlanState,
   usingRemainingBox = false,
   teamRatingLabel,
+  transitionNotice,
   onBack,
   onReanalyze,
   onSave,
@@ -59,6 +61,7 @@ export function TeamPlanHeader({
         headingRef={headingRef}
         backButtonRef={backButtonRef}
         teamRatingLabel={teamRatingLabel}
+        transitionNotice={transitionNotice}
         onBack={onBack}
       />
       <div className="optimizer-plan__team-actions">

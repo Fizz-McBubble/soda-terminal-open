@@ -117,8 +117,16 @@ export function createPersonalWorkbenchActions(
               isCurrent,
             })
             if (!isCurrent()) return
-            setSaveRefresh(null)
-            if (!refreshed) return { savedPlanId: saved.id, refreshPending: true as const }
+            if (!refreshed) {
+              setSaveRefresh(null)
+              return { savedPlanId: saved.id, refreshPending: true as const }
+            }
+            setSaveRefresh({
+              accountId,
+              agentId,
+              presentation: workbenchData,
+              expectedPersonalSessionId: refreshed.capture.session.sessionId,
+            })
             setAnalysisVersion((version) => version + 1)
             navigate(`/development/${agentId}?candidate=${refreshed.rank}`, {
               replace: true,

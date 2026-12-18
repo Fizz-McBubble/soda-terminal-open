@@ -333,7 +333,7 @@ function DecisionLoadoutSectionContent({
                   : t('dev.loadout.rematchFromWarehouse')}
             </button>
           ) : null}
-          {!isSavedView && (onSavePlan || !canCompare || savingPlan) ? (
+          {!isSavedView && (onSavePlan || !canCompare || savingPlan || planSaved) ? (
             <button
               className="button primary save-plan-action"
               type="button"

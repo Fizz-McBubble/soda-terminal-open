@@ -142,8 +142,8 @@
 }
 .development-disc-card.disc-card > ul > li > span {
   display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
+  align-items: center;
+  gap: 5px;
   overflow: visible;
   font-size: 13px;
   line-height: 1.5;

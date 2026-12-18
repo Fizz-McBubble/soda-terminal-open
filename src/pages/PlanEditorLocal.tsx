@@ -349,11 +349,13 @@ export function PlanEditor(props: PlanEditorProps) {
           onBack={() => (dirty ? setConfirmLeave(true) : navigate(back))}
         />
       )}
-      <EditorPage.PlanEditorTransitionNotice
-        notice={props.transitionNotice}
-        onCancel={props.onCancelTransition}
-        cancelLabel={props.cancelTransitionLabel}
-      />
+      {kind !== 'team' || !team ? (
+        <EditorPage.PlanEditorTransitionNotice
+          notice={props.transitionNotice}
+          onCancel={props.onCancelTransition}
+          cancelLabel={props.cancelTransitionLabel}
+        />
+      ) : null}
       {kind === 'team' && teamExecution ? (
         <>
           {restored &&

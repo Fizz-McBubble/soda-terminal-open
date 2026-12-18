@@ -212,7 +212,7 @@ export const developmentMessagesZhCn = {
   'dev.loadout.matchingShort': '搭配中…',
   'dev.loadout.rematch': '重新搭配',
   'dev.loadout.matchingLong': '正在搭配…',
-  'dev.loadout.generateOnly': '仅生成搭配',
+  'dev.loadout.generateOnly': '生成推荐搭配',
   'dev.loadout.rematchFromWarehouse': '重新从仓库搭配',
   'dev.loadout.saving': '正在保存…',
   'dev.loadout.noneToSave': '暂无可保存方案',

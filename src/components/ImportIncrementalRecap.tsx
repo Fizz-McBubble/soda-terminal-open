@@ -1,45 +1,65 @@
-import { ArrowUpRight, Disc3, Sparkles, Users } from 'lucide-react'
+import { ArrowUpRight, Award, Disc3, Sparkles, Users } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
+import { getAgentName as getAgentNameZh } from '../application/publicRosterNames'
 import type {
   ImportIncrementalRecap as ImportIncrementalRecapData,
   ImportUpgradedAgentRecap,
 } from '../application/importIncrementalRecap'
-import { useI18n } from '../i18n'
+import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
+import { useI18n, type AppLocale } from '../i18n'
 import { resolveAgentName } from '../i18n/entityDictionary'
+import { getAgentSignatureHex } from './share/agentSignatureColors'
 import './ImportIncrementalRecap.css'
+
+function resolveLocalizedAgentDisplay(agentId: string, locale: AppLocale): {
+  canonicalId: string
+  name: string
+  color: string
+} {
+  const canonicalId = resolveCurrentReleasedIdentity(agentId)
+  const zh = getAgentNameZh(canonicalId)
+  const fallback = zh === '未知代理人' ? (locale === 'en' ? 'Unknown Agent' : zh) : zh
+  return {
+    canonicalId,
+    name: resolveAgentName(canonicalId, fallback, locale),
+    color: getAgentSignatureHex(canonicalId) ?? '#5849a8',
+  }
+}
 
 function formatUpgradeTags(item: ImportUpgradedAgentRecap, isEn: boolean): string[] {
   const tags: string[] = []
-  if (item.nextLevel > item.previousLevel) tags.push(`Lv.${item.previousLevel}→${item.nextLevel}`)
+  if (item.nextLevel > item.previousLevel) {
+    tags.push(isEn ? `Lv.${item.previousLevel} → ${item.nextLevel}` : `等级 ${item.previousLevel} → ${item.nextLevel}`)
+  }
   if (item.nextMindscape > item.previousMindscape) {
     tags.push(
       isEn
-        ? `M${item.previousMindscape}→M${item.nextMindscape}`
-        : `${item.previousMindscape}→${item.nextMindscape}影`,
+        ? `M${item.previousMindscape} → M${item.nextMindscape}`
+        : `影画 ${item.previousMindscape} → ${item.nextMindscape}`,
     )
   }
-  if (item.coreDelta > 0) tags.push(isEn ? `Core +${item.coreDelta}` : `核心 +${item.coreDelta}`)
+  if (item.coreDelta > 0) tags.push(isEn ? `Core +${item.coreDelta}` : `核心技 +${item.coreDelta}`)
   if (item.skillDelta > 0) tags.push(isEn ? `Skills +${item.skillDelta}` : `技能 +${item.skillDelta}`)
-  if (item.wEngineChanged) tags.push(isEn ? 'W-Engine changed' : '更换音擎')
+  if (item.wEngineChanged) tags.push(isEn ? 'W-Engine Swapped' : '更换音擎')
   else if (item.wEngineRefinementUp) tags.push(isEn ? 'W-Engine Ref ↑' : '音擎精炼 ↑')
   else if (item.wEngineLevelUp) tags.push(isEn ? 'W-Engine Lv ↑' : '音擎等级 ↑')
   return tags
 }
 
-function RecapNavLink({ to, children }: { to: string; children: React.ReactNode }) {
+function RecapNavLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
   const inRouter = useInRouterContext()
+  const cls = className ?? 'import-recap__jump'
   if (inRouter) {
     return (
-      <Link className="import-recap__jump" to={to}>
+      <Link className={cls} to={to}>
         {children}
-        <ArrowUpRight size={13} aria-hidden="true" />
       </Link>
     )
   }
   return (
-    <a className="import-recap__jump" href={to}>
+    <a className={cls} href={to}>
       {children}
-      <ArrowUpRight size={13} aria-hidden="true" />
     </a>
   )
 }
@@ -61,27 +81,44 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
     )
   }
 
-  const maxVisibleAgents = 5
-  const agentChips: Array<{ key: string; name: string; badges: string[]; isNew: boolean }> = [
-    ...recap.newAgents.map((item) => ({
-      key: `new-${item.agentId}`,
-      name: resolveAgentName(item.agentId, item.agentId, locale),
-      badges: [
-        isEn ? 'New' : '新入库',
-        `Lv.${item.level}`,
-        ...(item.mindscape > 0 ? [isEn ? `M${item.mindscape}` : `${item.mindscape}影`] : []),
-      ],
-      isNew: true,
-    })),
-    ...recap.upgradedAgents.map((item) => ({
-      key: `up-${item.agentId}`,
-      name: resolveAgentName(item.agentId, item.agentId, locale),
-      badges: formatUpgradeTags(item, isEn),
-      isNew: false,
-    })),
+  const maxVisibleAgents = 6
+  const agentRows: Array<{
+    key: string
+    canonicalId: string
+    name: string
+    color: string
+    badges: string[]
+    isNew: boolean
+  }> = [
+    ...recap.newAgents.map((item) => {
+      const info = resolveLocalizedAgentDisplay(item.agentId, locale)
+      return {
+        key: `new-${item.agentId}`,
+        canonicalId: info.canonicalId,
+        name: info.name,
+        color: info.color,
+        badges: [
+          isEn ? 'New' : '新入库',
+          isEn ? `Lv.${item.level}` : `等级 ${item.level}`,
+          ...(item.mindscape > 0 ? [isEn ? `M${item.mindscape}` : `${item.mindscape}影`] : []),
+        ],
+        isNew: true,
+      }
+    }),
+    ...recap.upgradedAgents.map((item) => {
+      const info = resolveLocalizedAgentDisplay(item.agentId, locale)
+      return {
+        key: `up-${item.agentId}`,
+        canonicalId: info.canonicalId,
+        name: info.name,
+        color: info.color,
+        badges: formatUpgradeTags(item, isEn),
+        isNew: false,
+      }
+    }),
   ]
-  const visibleAgents = agentChips.slice(0, maxVisibleAgents)
-  const hiddenAgentCount = Math.max(0, agentChips.length - visibleAgents.length)
+  const visibleAgents = agentRows.slice(0, maxVisibleAgents)
+  const hiddenAgentCount = Math.max(0, agentRows.length - visibleAgents.length)
 
   return (
     <details className="import-recap" open>
@@ -91,13 +128,13 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
           <span>{isEn ? 'Import Incremental Recap' : '本次导入增量复盘'}</span>
         </span>
         <span className="import-recap__hint">
-          {isEn ? 'Local before/after diff · zero changes to saved plans' : '本地前后快照对比 · 不改写既有方案'}
+          {isEn ? 'Local before/after diff · saved plans untouched' : '本地前后快照对比 · 不改写既有方案'}
         </span>
       </summary>
 
       <div className="import-recap__body">
         <div className="import-recap__metrics">
-          <div className="import-recap__metric">
+          <div className="import-recap__metric" data-positive={recap.newSDiscs > 0 ? 'true' : undefined}>
             <span className="import-recap__metric-label">
               <Disc3 size={13} aria-hidden="true" />
               {isEn ? 'New S-Rank Discs' : '新增 S 级驱动盘'}
@@ -106,21 +143,22 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
               +{recap.newSDiscs}
             </strong>
           </div>
-          <div className="import-recap__metric">
+          <div className="import-recap__metric" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
             <span className="import-recap__metric-label">
+              <Award size={13} aria-hidden="true" />
               {isEn ? 'Newly +15 S-Discs' : '新晋 +15 满级 S 盘'}
             </span>
             <strong className="import-recap__metric-value" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
               +{recap.newMaxedSDiscs}
             </strong>
           </div>
-          <div className="import-recap__metric">
+          <div className="import-recap__metric" data-positive={totalChangedAgents > 0 ? 'true' : undefined}>
             <span className="import-recap__metric-label">
               <Users size={13} aria-hidden="true" />
               {isEn ? 'Agents Added / Upgraded' : '代理人新增 / 提升'}
             </span>
             <strong className="import-recap__metric-value" data-positive={totalChangedAgents > 0 ? 'true' : undefined}>
-              {totalChangedAgents}
+              {isEn ? totalChangedAgents : `${totalChangedAgents} 位`}
             </strong>
           </div>
         </div>
@@ -130,15 +168,25 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
             {visibleAgents.map((agent) => (
               <li
                 key={agent.key}
-                className={`import-recap__agent-pill${agent.isNew ? ' is-new' : ''}`}
+                className={`import-recap__agent-row${agent.isNew ? ' is-new' : ''}`}
+                style={{ '--recap-agent-sig': agent.color } as CSSProperties}
               >
-                <span className="import-recap__agent-name">{agent.name}</span>
-                <span className="import-recap__agent-tags">{agent.badges.join(' · ')}</span>
+                <RecapNavLink className="import-recap__agent-link" to={`/development/${agent.canonicalId}`}>
+                  <span className="import-recap__agent-dot" aria-hidden="true" />
+                  <span className="import-recap__agent-name">{agent.name}</span>
+                </RecapNavLink>
+                <span className="import-recap__agent-tags">
+                  {agent.badges.map((badge) => (
+                    <span key={badge} className="import-recap__agent-tag">
+                      {badge}
+                    </span>
+                  ))}
+                </span>
               </li>
             ))}
             {hiddenAgentCount > 0 && (
               <li className="import-recap__agent-more">
-                {isEn ? `+${hiddenAgentCount} more` : `另有 +${hiddenAgentCount} 位`}
+                {isEn ? `+${hiddenAgentCount} more agents updated` : `另有 ${hiddenAgentCount} 位代理人变动`}
               </li>
             )}
           </ul>
@@ -147,11 +195,13 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
         <div className="import-recap__jumps">
           {recap.newSDiscs > 0 || recap.newMaxedSDiscs > 0 ? (
             <RecapNavLink to="/warehouse/discs">
-              {isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}
+              <span>{isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
             </RecapNavLink>
           ) : null}
           <RecapNavLink to="/loadouts/team">
-            {isEn ? 'Check Team Loadouts for upgrades' : '去队伍配装核对新盘提升'}
+            <span>{isEn ? 'Check Team Loadouts for upgrades' : '去队伍配装核对新盘提升'}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
           </RecapNavLink>
         </div>
       </div>

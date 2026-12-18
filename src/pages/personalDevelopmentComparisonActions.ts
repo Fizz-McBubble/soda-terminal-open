@@ -2,6 +2,7 @@ import type { CalculationQueryClient } from '../application/calculationQueryCont
 import { calculationQueryContractVersion } from '../application/calculationQueryContract'
 import { loadPersonalDevelopmentInput } from '../application/personalDevelopmentInput'
 import { contentHash } from '../application/contentHash'
+import { developmentPanelDiscFingerprint } from '../application/publicDevelopmentComparisonPanels'
 import {
   personalDevelopmentInputFingerprint,
   type PersonalDevelopmentCandidatesQuery,
@@ -305,11 +306,43 @@ export async function refreshPersonalAfterSave(input: {
         contentHash(parameters)
     )
       return null
+    const selectedLoadout = result.candidates[selectedRank - 1]?.loadouts[0]
+    let route: PersonalDevelopmentCapture['route']
+    if (selectedLoadout && client.queryPersonalDevelopmentRoute) {
+      const candidateRoute = await client.queryPersonalDevelopmentRoute(
+        {
+          contractVersion: calculationQueryContractVersion,
+          kind: 'personal_development_route',
+          operationId: crypto.randomUUID(),
+          sessionId,
+          accountId: session.accountId,
+          inputFingerprint: session.inputFingerprint,
+          generationIdentity: result.generationIdentity,
+          selection: {
+            agentId: capture.result.agentId,
+            requestedPlanId: null,
+            candidateRank: selectedRank,
+            candidateLoadoutFingerprint: contentHash(selectedLoadout),
+          },
+        },
+        { signal },
+      )
+      signal?.throwIfAborted()
+      if (!isCurrent()) return null
+      if (
+        candidateRoute.status === 'ready' &&
+        candidateRoute.selectedDiscFingerprint ===
+          developmentPanelDiscFingerprint(selectedLoadout.discs.map((row) => row.disc))
+      ) {
+        route = candidateRoute
+      }
+    }
     const nextCapture: PersonalDevelopmentCapture = {
       session,
       input: nextInput,
       result,
       generationParameters: parameters ? { 1: parameters } : undefined,
+      route,
     }
     if (!isCurrentPersonalDevelopmentCapture(nextCapture, latestInput))
       throw new Error('已保存方案的输入身份已变化。')

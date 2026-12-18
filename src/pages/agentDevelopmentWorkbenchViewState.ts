@@ -26,6 +26,7 @@ export type SaveRefresh = EditingPresentation & {
   phase?: DevelopmentRefreshPhase
   stage?: Exclude<DevelopmentRefreshStage, 'analysis'>
   record?: ComponentProps<typeof AgentDevelopmentCurrentEditor>['roster']['agents'][number]
+  expectedPersonalSessionId?: string
   error?: string
 }
 

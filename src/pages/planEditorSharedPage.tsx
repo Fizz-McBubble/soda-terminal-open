@@ -46,6 +46,13 @@ export function PlanEditorSharedTeamHeader({
         ) : undefined
       }
       teamRatingLabel={props.teamRatingLabel}
+      transitionNotice={
+        <PlanEditorTransitionNotice
+          notice={props.transitionNotice}
+          onCancel={props.onCancelTransition}
+          cancelLabel={props.cancelTransitionLabel}
+        />
+      }
       usingRemainingBox={usesRemainingBoxReservation(Boolean(props.restored), props.analysisRunId)}
     />
   )

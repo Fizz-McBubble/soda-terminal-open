@@ -175,13 +175,15 @@
 }
 .f5v-shell .warehouse-action-badge {
   display: inline-flex;
-  min-height: 24px;
+  min-height: 22px;
   align-items: center;
-  padding: 1px 8px;
+  justify-content: center;
+  padding: 0 8px;
   border-radius: 999px;
   font-size: var(--soda-font-caption);
   font-style: normal;
   font-weight: 750;
+  line-height: 1;
   white-space: nowrap;
 }
 .f5v-shell .warehouse-action-badge--keep {
@@ -198,6 +200,9 @@
 }
 .f5v-shell .warehouse-action-row__advice small {
   color: #8a5a1b;
+  max-width: 100%;
+  padding-inline-start: 8px;
+  line-height: 1.35;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
