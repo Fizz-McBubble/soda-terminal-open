@@ -236,9 +236,10 @@
 }
 .f5v-shell .f5v-navigation__testing-row .explanation.testing-badge > .explanation__trigger:not(.button) {
   min-height: 20px;
-  padding: 1px 7px;
+  padding: 2px 8px 1px;
   border-radius: 999px;
   font-size: 0.67rem;
+  line-height: 1;
 }
 
 .f5v-shell
