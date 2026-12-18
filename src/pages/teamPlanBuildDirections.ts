@@ -1,5 +1,5 @@
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
-import type { AccountRoster } from '../domain/schemas'
+import type { CoreWarehouse } from '../accounts/coreWarehouse'
 import { resolveWEngine } from '../decision/wEngineResolver'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { resolveDriveDiscSetName, resolveWEngineName } from '../i18n/entityDictionary'
@@ -153,7 +153,7 @@ export function preferredTeamPlanBuildDirection(
 
 export function teamPlanPlaystylePrompt(
   directions: ReturnType<typeof teamPlanBuildDirections>,
-  roster: Pick<AccountRoster, 'agents'> & Partial<Pick<AccountRoster, 'wEngines'>>,
+  roster: CoreWarehouse['roster'],
   selection?: { agentId: string; directionId: string },
 ) {
   const targetDirectionId = explicitGuideTeamDiscPrefix + sunbringerRinaPenetrationDirectionId
