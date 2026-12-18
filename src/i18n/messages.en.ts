@@ -107,6 +107,7 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'radio.previous': 'Previous track',
   'radio.mute': 'Mute',
   'radio.unmute': 'Unmute',
+  'radio.volume': 'Volume',
   'radio.seek': 'Seek',
   'radio.unavailable': 'Radio unavailable. Reconnect and try again.',
   'radio.credit': 'Original music by Soda Terminal · For listening here only',

@@ -14,7 +14,18 @@ import tracks from '../assets/terminal-radio.json'
 import { useI18n } from '../i18n'
 import { getEffectiveZoom } from './floatingLayerGeometry'
 import { connectRadio, followRadio } from './radioWave'
-import { playRadioOnEntry, radioMuted, rememberRadioMute } from './radioEntry'
+import {
+  playRadioOnEntry,
+  RADIO_ACTION_FADE_MS,
+  RADIO_ENTRY_FADE_MS,
+  RADIO_MUTE_FADE_MS,
+  radioMuted,
+  radioPerceptualGain,
+  radioVolumeLevel,
+  rampRadioOutputGain,
+  rememberRadioMute,
+  rememberRadioVolume,
+} from './radioEntry'
 import './TerminalRadio.css'
 
 const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
@@ -29,6 +40,11 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
   const [index, select] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(radioMuted)
+  const [volumeLevel, setVolumeLevel] = useState(radioVolumeLevel)
+  const mutedRef = useRef(muted)
+  const volumeLevelRef = useRef(volumeLevel)
+  const nextFadeMsRef = useRef(RADIO_ENTRY_FADE_MS)
+  const cancelFadeRef = useRef<() => void>(() => {})
   const cancelEntry = useRef<() => void>(() => {})
   const [failed, setFailed] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -40,11 +56,15 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
     const audio = element.current!
     audio.disableRemotePlayback = true
     audio.muted = radioMuted()
+    // Start silent so entry autoplay always fades in gently instead of blasting at 100%.
+    audio.volume = 0
+    nextFadeMsRef.current = RADIO_ENTRY_FADE_MS
     cancelEntry.current = playRadioOnEntry(audio, '/_soda/radio/' + tracks[0]!.id, () =>
       setFailed(true),
     )
     return () => {
       cancelEntry.current()
+      cancelFadeRef.current()
       if (!audio.paused) audio.pause()
       void graph.current?.context.close()
       graph.current = null
@@ -59,19 +79,53 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
     )
   }, [playing, track])
 
+  function applyOutputGain(targetGain: number, durationMs: number, from?: number) {
+    const audio = element.current
+    if (!audio) return
+    cancelFadeRef.current()
+    cancelFadeRef.current = rampRadioOutputGain({
+      audio,
+      gainNode: graph.current?.volume ?? null,
+      context: graph.current?.context ?? null,
+      from,
+      to: targetGain,
+      durationMs,
+    })
+  }
+
   function volume(mute: boolean) {
     const audio = element.current!
     cancelEntry.current()
+    mutedRef.current = mute
     rememberRadioMute(mute)
-    if (graph.current) graph.current.volume.gain.value = mute ? 0 : 1
+    const targetGain = mute ? 0 : radioPerceptualGain(volumeLevelRef.current)
     audio.muted = !graph.current && mute
+    applyOutputGain(targetGain, mute ? RADIO_MUTE_FADE_MS : RADIO_ACTION_FADE_MS, mute ? undefined : 0)
     setMuted(mute)
   }
+
+  function updateVolumeLevel(nextLevel: number) {
+    const clamped = Math.max(0, Math.min(1, nextLevel))
+    const audio = element.current!
+    volumeLevelRef.current = clamped
+    setVolumeLevel(clamped)
+    rememberRadioVolume(clamped)
+    const nextMuted = clamped <= 0
+    if (nextMuted !== mutedRef.current) {
+      mutedRef.current = nextMuted
+      rememberRadioMute(nextMuted)
+      setMuted(nextMuted)
+    }
+    audio.muted = !graph.current && nextMuted
+    applyOutputGain(nextMuted ? 0 : radioPerceptualGain(clamped), 0)
+  }
+
   function start(next: number) {
     const audio = element.current!
     cancelEntry.current()
     const ticket = ++attempt.current
     setFailed(false)
+    nextFadeMsRef.current = RADIO_ACTION_FADE_MS
     if (!audio.hasAttribute('src') || next !== index || audio.error) {
       const selected = (next + tracks.length) % tracks.length
       select(selected)
@@ -79,6 +133,8 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
       setDuration(0)
       audio.src = '/_soda/radio/' + tracks[selected]!.id
     }
+    // Prepare silent start before audio.play() so track switches & resumes fade in cleanly.
+    applyOutputGain(0, 0, 0)
     // A pending Web Audio resume must not hide a rejected play request.
     void graph.current?.context.resume().catch(() => {})
     void audio.play().catch(() => {
@@ -167,8 +223,17 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
         onPlaying={({ currentTarget }) => {
           if (currentTarget.paused) return
           cancelEntry.current()
+          const hadGraph = Boolean(graph.current)
           graph.current ??= connectRadio(currentTarget)
-          if (graph.current) graph.current.volume.gain.value = muted ? 0 : 1
+          if (graph.current && !hadGraph) {
+            // Immediately clamp newly attached GainNode to 0 before ramping up so frame 0 never spikes.
+            graph.current.volume.gain.value = 0
+            currentTarget.muted = false
+          }
+          const targetGain = mutedRef.current ? 0 : radioPerceptualGain(volumeLevelRef.current)
+          const fadeMs = nextFadeMsRef.current
+          nextFadeMsRef.current = RADIO_ACTION_FADE_MS
+          applyOutputGain(targetGain, targetGain > 0 ? fadeMs : 0, 0)
           setPlaying(true)
         }}
         onWaiting={() => setPlaying(false)}
@@ -284,6 +349,20 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
           {next}
           {mute}
         </div>
+        <label className="radio-volume">
+          <span>{t('radio.volume')}</span>
+          <input
+            type="range"
+            aria-label={t('radio.volume')}
+            min="0"
+            max="1"
+            step="0.01"
+            aria-valuetext={`${Math.round((muted ? 0 : volumeLevel) * 100)}%`}
+            value={muted ? 0 : volumeLevel}
+            onChange={(e) => updateVolumeLevel(e.currentTarget.valueAsNumber)}
+          />
+          <output>{Math.round((muted ? 0 : volumeLevel) * 100)}%</output>
+        </label>
         <small>{t('radio.credit')}</small>
       </div>
     </span>

@@ -565,7 +565,7 @@
   overflow: hidden;
   flex: none;
   min-height: 58px;
-  margin-top: clamp(10px, calc((100dvh - 760px) * 0.24), 40px);
+  margin-top: 40px;
   padding: 8px 12px;
   background:
     radial-gradient(circle at 91% 22%, #ffffffdc 0 3px, transparent 4px),
@@ -580,7 +580,7 @@
     0 2px 5px #31245e0a;
 }
 .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
-  margin-top: clamp(12px, calc(76dvh - 641px), 43px);
+  margin-top: 29px;
 }
 .fizz-card-link strong,
 .fizz-card-link small {
@@ -648,8 +648,12 @@
     transform: scale(0.93);
   }
 }
-@media (max-height: 810px) {
+@media (max-height: 680px) {
+  .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
+    margin-top: 12px;
+  }
   .f5v-shell .f5v-rail .fizz-card-link {
+    margin-top: 10px;
     min-height: 36px;
     padding: 4px 10px;
     gap: 7px;
@@ -690,8 +694,8 @@
   justify-content: center;
   gap: 5px;
   width: 100%;
-  min-height: 26px;
-  margin-top: 6px;
+  min-height: 24px;
+  margin-top: 2px;
   padding: 2px 8px;
   border-radius: 7px;
   border: 1px solid rgba(var(--soda-accent-rgb), 0.16);

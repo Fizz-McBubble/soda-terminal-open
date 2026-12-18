@@ -103,8 +103,8 @@ const reviewedSlotOverrides = [
   {
     familyId: 'core-severian-dialyn',
     coreAgentIds: ['agent-severian', 'agent-dialyn'],
-    // 已发表的同核心三支打法，分别保留对应出招和配装。
-    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra', 'agent-zhao', 'agent-roxy'],
+    // 已发表的同核心打法，分别保留对应出招和配装。
+    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra', 'agent-zhao', 'agent-roxy', 'agent-nicole'],
   },
   {
     familyId: 'core-phoenix-velina',
@@ -121,8 +121,9 @@ const reviewedSlotOverrides = [
   {
     familyId: 'core-sunbringer-robin',
     coreAgentIds: ['agent-sunbringer', 'agent-robin'],
-    // 国服 3.4 同核心替位（含 2026-12-07 双场实算扩面 5 队）。丽娜保留独立的穿透配装和爆发手法。
+    // 国服 3.4 同核心替位（含 2026-12-07 扩面 5 队与 2026-12-14 卢西娅 A+ 88 队）。各搭配保留独立评级、手法与邦布。
     replacements: [
+      'agent-lucia',
       'agent-norma',
       'agent-ju-fufu',
       'agent-trigger',

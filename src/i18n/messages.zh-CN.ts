@@ -106,6 +106,7 @@ const coreMessagesZhCn = {
   'radio.previous': '上一首',
   'radio.mute': '静音',
   'radio.unmute': '取消静音',
+  'radio.volume': '音量',
   'radio.seek': '播放进度',
   'radio.unavailable': '暂时听不到电台，联网后再试。',
   'radio.credit': '汽水终端原创音乐 · 仅供站内收听',
