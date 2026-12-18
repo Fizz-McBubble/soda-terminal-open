@@ -8,6 +8,10 @@ export const warehouseMessagesZhCn = {
   'warehouse.empty.title': '还没有可分析的驱动盘',
   'warehouse.empty.description':
     '先扫描或导入当前账户的驱动盘；有数据后，这里会给出保留、观察和清理候选建议。',
+  'warehouse.empty.noEligibleTitle': '暂无可分析的 S 级驱动盘',
+  'warehouse.empty.noEligibleDescription':
+    '当前仅分析 S 级驱动盘。账户中已有 {count} 张非 S 级或品质未确认的驱动盘记录已保留，可在我的资产中查看。',
+  'warehouse.empty.assetsAction': '前往我的资产查看',
   'warehouse.empty.action': '前往扫描与导入',
   'warehouse.retryError': '驱动盘读取未完成，请重试。',
   'warehouse.selectionNotice': '原选择已不在当前结果，已暂时定位到当前排序中的第一张。',

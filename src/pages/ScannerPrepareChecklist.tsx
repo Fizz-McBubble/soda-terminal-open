@@ -152,7 +152,7 @@ export function PrepareChecklist({
               <li>
                 {isEn
                   ? 'Open Drive Disc Storage, clear all filters, and close popups and sidebars.'
-                  : '打开“驱动仓库”，切回「稀有度」默认排序（如用过获取时间请切回），清除筛选并关闭弹窗和侧栏。'}
+                  : '打开“驱动仓库”，清除筛选并关闭弹窗和侧栏，保持「稀有度」默认排序（如用过获取时间请切回）。'}
               </li>
               <li>
                 <ScannerWindowModeGuidance />

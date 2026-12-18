@@ -10,6 +10,10 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.empty.title': 'No Drive Discs to Analyze Yet',
   'warehouse.empty.description':
     'Scan or import Drive Discs for this account first to see Keep, Watch, and Cleanup recommendations.',
+  'warehouse.empty.noEligibleTitle': 'No S-Rank Drive Discs to Analyze',
+  'warehouse.empty.noEligibleDescription':
+    'Only S-rank Drive Discs are analyzed. You can still view your {count} discs with another or unknown rank in My Assets.',
+  'warehouse.empty.assetsAction': 'View My Assets',
   'warehouse.empty.action': 'Go to Scan & Import',
   'warehouse.retryError': 'Could not finish reading Drive Discs. Please try again.',
   'warehouse.selectionNotice':

@@ -442,7 +442,7 @@ function AccountBoundQuickRead({
         snapshotSha256: review.candidate.snapshotSha256,
         sameGameAccountAndCounts: true,
         observedDiscCount: review.candidate.counts.discs,
-        syncMode: review.plan.syncMode,
+        ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
       })
       if (scope !== generation.current) return
       setRecoveryKey(receipt.recoveryKey)

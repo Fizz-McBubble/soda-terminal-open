@@ -120,7 +120,9 @@ it('uses the independent bridge and reviews early success without any account mu
   await startAndReceive()
   expect(screen.getByRole('status')).toHaveTextContent('已收到数据，尚未导入当前账户。')
   expect(client.result).toHaveBeenCalledOnce()
-  expect(persistence.prepare).toHaveBeenCalledWith(targetAccountId, converted.candidate)
+  expect(persistence.prepare).toHaveBeenCalledWith(targetAccountId, converted.candidate, undefined, {
+    syncMode: 'full_sync',
+  })
   expect(persistence.confirm).not.toHaveBeenCalled()
   expect(persistence.activate).not.toHaveBeenCalled()
   expect(screen.getByRole('button', { name: '导入' })).toBeEnabled()
