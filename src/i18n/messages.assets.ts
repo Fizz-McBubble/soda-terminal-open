@@ -121,7 +121,7 @@ export const assetsMessagesZhCn = {
   'assets.editor.wengineCurrentLabel': '当前使用',
   'assets.editor.wengineSelectAria': '当前音擎',
   'assets.editor.wengineMismatchShort': ' · 特性不符 · 被动不生效',
-  'assets.editor.wengineMismatchOption': ' · 特性不符（{specialty}）· 被动不生效',
+  'assets.editor.wengineMismatchOption': ' · 特性不符（{specialty}） · 被动不生效',
   'assets.editor.wengineMismatchHint':
     '{specialty}特性不符；可以记录实际装备，但该音擎被动不生效。',
   'assets.editor.wengineOptionSummary': '{name} · {rarity}级 · Lv 60 · 默认精{refinement}',
@@ -131,7 +131,7 @@ export const assetsMessagesZhCn = {
   'assets.editor.agentNoAccountHint': '创建本机账户后可记录拥有情况与养成进度。',
   'assets.editor.agentDirty': '有未保存的修改',
   'assets.editor.agentARankBaseline':
-    'A 级已拥有代理人默认账户基线为 M6、技能 15、核心 7；快读或手动记录优先。',
+    'A 级已拥有代理人默认按 6 影、技能 15 级、核心技 7 级计算；快读或手动修改优先。',
   'assets.editor.agentStale': '账户资料已更新；请刷新后重新确认再保存。',
   'assets.editor.agentProgressHeading': '养成进度',
   'assets.editor.agentOwnedLabel': '拥有状态',

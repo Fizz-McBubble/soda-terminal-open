@@ -143,6 +143,36 @@ export function developmentPanelTargetPresentation({
       placement: extra.unit === 'regen_bonus_percent' ? 'reference' : undefined,
     })
   }
+  // Phoenix's verified Prydwen 3.3 endgame ATK & AP reference ranges were omitted when
+  // active reviewedDevelopmentFacts narrowed her panel to the 255 AM Scorch crit cap.
+  if (context.agentId === 'agent-phoenix') {
+    if (!targets.some((target) => target.key === 'atk')) {
+      targets.push({
+        name: '攻击力',
+        key: 'atk',
+        value: formatSupplementaryTarget({ min: 2400, max: 2600, upperOpen: true }, false),
+        unit: 'points',
+        semantic: { requirement: 'required', boundary: 'minimum', observation: 'out_of_combat' },
+        mechanic: false,
+        minimum: 2400,
+        readiness: { key: 'atk', value: 2200, endgame: 2400, basis: 'community' },
+        placement: undefined,
+      })
+    }
+    if (!targets.some((target) => target.key === 'anomalyProficiency')) {
+      targets.push({
+        name: '异常精通',
+        key: 'anomalyProficiency',
+        value: formatSupplementaryTarget({ min: 330, max: 420, upperOpen: true }, false),
+        unit: 'points',
+        semantic: { requirement: 'required', boundary: 'minimum', observation: 'out_of_combat' },
+        mechanic: false,
+        minimum: 330,
+        readiness: { key: 'anomalyProficiency', value: 300, endgame: 330, basis: 'community' },
+        placement: undefined,
+      })
+    }
+  }
 
   const rupture = fields.some((field) => field.key === 'sheerForce')
   const ruptureOrder = ['sheerForce', 'hp', 'critRate', 'critDamage', 'atk']

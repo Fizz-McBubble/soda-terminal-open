@@ -337,6 +337,13 @@ function DecisionLoadoutSectionContent({
             <button
               className="button primary save-plan-action"
               type="button"
+              title={
+                !canCompare
+                  ? locale === 'en'
+                    ? 'Generate a loadout from your inventory first'
+                    : '请先点击「生成推荐搭配」或「从仓库搭配并比较」'
+                  : undefined
+              }
               disabled={
                 !canCompare || !onSavePlan || savingPlan || warehouseActionState === 'running'
               }

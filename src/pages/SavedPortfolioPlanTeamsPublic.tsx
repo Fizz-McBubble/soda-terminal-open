@@ -21,12 +21,14 @@ export function SavedPortfolioPlanTeams({ plan, warehouse }: SavedPortfolioPlanT
   return (
     <>
       <header className="optimizer-portfolio__heading">
-        <h2>{copy('保存时的方案结论')}</h2>
-        <p>
-          {copy('历史状态：保存时')}
-          {savedView.statusLabel}（{savedView.headline}）
-          {savedView.equipmentLine ? ` · ${savedView.equipmentLine}` : ''}
-        </p>
+        <div>
+          <h2>{copy('保存时的方案结论')}</h2>
+          <p>
+            {copy('历史状态：保存时')}
+            {savedView.statusLabel}（{savedView.headline}）
+            {savedView.equipmentLine ? ` · ${savedView.equipmentLine}` : ''}
+          </p>
+        </div>
       </header>
       <p className="panel optimizer-portfolio__why" role="status">
         {copy('下方展示保存的驱动盘及当前仓库记录。')}

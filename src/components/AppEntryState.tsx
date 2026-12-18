@@ -1,8 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAppHealth } from "../appHealthContext";
 import { useI18n } from "../i18n";
 import { HomeLoading } from "./HomeHeroScene";
-import { useLocation } from "react-router-dom";
+import { useLocation, useRouteError } from "react-router-dom";
+import {
+  attemptStaleChunkReload,
+  isStaleChunkError,
+} from "../utils/staleChunkRecovery";
 import "./AppEntryState.css";
 import { useDelayedFeedback } from "./useDelayedFeedback";
 
@@ -193,7 +197,34 @@ export function AppRouteLoading() {
 }
 
 export function AppRouteError() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const routeError = useRouteError();
+  const staleChunk = isStaleChunkError(routeError);
+  const [reloading, setReloading] = useState(staleChunk);
+  useEffect(() => {
+    if (!staleChunk) return;
+    let active = true;
+    if (!attemptStaleChunkReload()) {
+      queueMicrotask(() => {
+        if (active) setReloading(false);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [staleChunk]);
+  if (reloading) {
+    return (
+      <AppLoadingState
+        title={
+          locale === "en"
+            ? "Syncing latest update…"
+            : "检测到版本更新，正在自动同步…"
+        }
+        delayMs={0}
+      />
+    );
+  }
   return (
     <EntryError
       title={t("ui.entry.routeErrorTitle")}

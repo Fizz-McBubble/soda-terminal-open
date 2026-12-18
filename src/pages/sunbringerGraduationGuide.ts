@@ -84,8 +84,15 @@ const engineAlternatives: GraduationGuide['engines'] = [
   },
 ]
 
-export function reviewedSunbringerGraduationGuide(agentId: string) {
+export function reviewedSunbringerGraduationGuide(
+  agentId: string,
+  currentEngineId?: string | null,
+) {
   if (agentId !== 'agent-sunbringer' || currentVersionProjection.gameVersion !== '3.4')
     return undefined
-  return { panel, conditions, mainStatAlternatives, engineAlternatives }
+  const nonSignatureEngine = Boolean(currentEngineId && currentEngineId !== 'wengine-14160')
+  const dynamicPanel: GraduationGuide['panel'] = nonSignatureEngine
+    ? panel.map((item) => (item.key === 'critRate' ? { ...item, value: '148%' } : item))
+    : panel
+  return { panel: dynamicPanel, conditions, mainStatAlternatives, engineAlternatives }
 }

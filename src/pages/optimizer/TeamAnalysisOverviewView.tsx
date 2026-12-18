@@ -51,6 +51,7 @@ export function TeamAnalysisOverviewView({
   setRequestedSelectedId,
   overviewFeedback,
   setOverviewFeedback,
+  savingOverviewState,
   preparingItemId,
   setPreparingItemId,
   preparationError,
@@ -74,6 +75,7 @@ export function TeamAnalysisOverviewView({
   setRequestedSelectedId: (id: string | null) => void;
   overviewFeedback: string | null;
   setOverviewFeedback: (feedback: string | null) => void;
+  savingOverviewState?: "refreshing" | "saved" | null;
   preparingItemId: string | null;
   setPreparingItemId: (id: string | null) => void;
   preparationError: { runId: string; itemId: string; message: string } | null;
@@ -286,6 +288,15 @@ export function TeamAnalysisOverviewView({
             : null
         }
         contextNote={
+          (savingOverviewState === "refreshing"
+            ? isEn
+              ? "Team plan saved — refreshing recommendations in the background…"
+              : "队伍方案已保存，正在后台更新队伍建议…"
+            : savingOverviewState === "saved"
+              ? isEn
+                ? "Team plan saved."
+                : "队伍方案已保存。"
+              : null) ??
           savedPlanDeletionNotice ??
           decisionWorld.analysisIssue?.message ??
           overviewFeedback ??

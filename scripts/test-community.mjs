@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { communityTests } from './community-test-manifest.mjs'
-import { planCommunityTestShards } from './community-test-shards.mjs'
+import { communityTestShardCount, planCommunityTestShards } from './community-test-shards.mjs'
 import { runAlgorithmQualityTests } from './run-algorithm-quality-tests.mjs'
 import {
   resolveBuildStorage,
@@ -167,7 +167,12 @@ function runCommunityTests({ nodeOnly = false, shard } = {}) {
     if (projectionTests.status !== 0) process.exit(projectionTests.status ?? 1)
   }
   if (nodeOnly) process.exit(algorithmStatus)
-  const shardFiles = shard ? planCommunityTestShards()[Number(shard[0]) - 1] : null
+  const shardMatch = shard ? /^(\d+)\/(\d+)$/u.exec(shard) : null
+  const shardFiles = shardMatch
+    ? planCommunityTestShards(undefined, undefined, Number(shardMatch[2]))[
+        Number(shardMatch[1]) - 1
+      ]
+    : null
   if (shardFiles) {
     if (shardFiles.length === 0) throw new Error(`Community shard ${shard} is empty`)
     for (const file of shardFiles)
@@ -206,7 +211,11 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   if (args[0] === '--preflight') process.exitCode = runCommunityPreflight({ tests: args.slice(1) })
   else if (args.length === 1 && args[0] === '--runtime-check') await checkCommunityRuntime()
   else if (args.length === 1 && args[0] === '--node-only') runCommunityTests({ nodeOnly: true })
-  else if (args.length === 2 && args[0] === '--vitest-shard' && /^[1-3]\/3$/u.test(args[1]))
+  else if (
+    args.length === 2 &&
+    args[0] === '--vitest-shard' &&
+    new RegExp(`^[1-${communityTestShardCount}]\\/${communityTestShardCount}$`, 'u').test(args[1])
+  )
     runCommunityTests({ shard: args[1] })
   else if (args.length) throw new Error('unknown_community_test_arguments')
   else runCommunityTests()

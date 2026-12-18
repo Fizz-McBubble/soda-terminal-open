@@ -287,3 +287,13 @@
     grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
   }
 }
+
+@container soda-viewport (max-width: 760px) {
+  .graduation-advice-grid {
+    grid-template-areas:
+      'teams'
+      'engines'
+      'discs';
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

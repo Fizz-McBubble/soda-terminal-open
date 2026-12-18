@@ -98,22 +98,24 @@ export default function GlobalCommandPalette({
         id: 'page-team',
         kind: 'page',
         label: en ? 'Team Loadouts' : '队伍配装',
-        secondary: en ? 'Recommendations & multi-team plans' : 'BOX 推荐与多队互斥配装',
+        secondary: en ? 'Recommendations & multi-team plans' : '已拥有角色配队与多队不共盘搭配',
         path: '/loadouts/team',
         keywords: 'team loadout box 队伍 配装 推荐 阵容 multi',
       },
       {
         id: 'page-dev',
         kind: 'page',
-        label: en ? 'Agent Development' : '代理人养成',
-        secondary: en ? 'Stat targets, skills & W-Engines' : '64 人达标毕业、技能与音擎',
+        label: en ? 'Agent Builds' : '代理人养成',
+        secondary: en
+          ? 'Stat targets, skills & W-Engines'
+          : `${releasedAgents.length} 名代理人达标毕业、技能与音擎`,
         path: '/development',
         keywords: 'development build agent 代理人 养成 达标 毕业 技能 音擎',
       },
       {
         id: 'page-warehouse',
         kind: 'page',
-        label: en ? 'Drive Disc Analysis' : '驱动盘分析',
+        label: en ? 'Disc Analysis' : '驱动盘分析',
         secondary: en ? 'Retention & salvage candidates' : '单盘留存与可清理候选',
         path: '/warehouse/discs',
         keywords: 'warehouse disc salvage 驱动盘 分析 清理 仓库 补标',
@@ -243,7 +245,7 @@ export default function GlobalCommandPalette({
             placeholder={
               en
                 ? 'Jump to any page or Agent (e.g. Sunbringer, Miyabi, Discs)…'
-                : '直达任意板块或 64 名代理人（如 挽昼、星见雅、驱动盘）…'
+                : `直达任意板块或 ${releasedAgents.length} 名代理人（如 挽昼、星见雅、驱动盘）…`
             }
             aria-label={en ? 'Search pages and Agents' : '搜索板块或代理人'}
             aria-autocomplete="list"

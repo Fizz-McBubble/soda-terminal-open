@@ -16,6 +16,7 @@ export function TeamPlanRecoveryStatus({
   options,
   onConfirm,
   onRetry,
+  onResetDirection,
 }: {
   readOnly: boolean
   fitStatus: 'idle' | 'running' | 'error'
@@ -28,11 +29,18 @@ export function TeamPlanRecoveryStatus({
   options: ComponentProps<typeof PlayerConfirmableBangbooSelector>['options']
   onConfirm: ComponentProps<typeof PlayerConfirmableBangbooSelector>['onConfirm']
   onRetry: () => void
+  onResetDirection?: () => void
 }) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const copy = useSecondarySurfaceCopy()
+  const isRunning = !readOnly && fitStatus !== 'error' && canRecoverTargetFit
+  const isError = !readOnly && fitStatus === 'error'
   return (
-    <section className="panel status-card" aria-label={t('teamRecovery.aria')}>
+    <section
+      className={`panel status-card${isRunning ? ' is-running' : isError ? ' is-error' : ''}`}
+      aria-label={t('teamRecovery.aria')}
+      aria-busy={isRunning || undefined}
+    >
       <h2>
         {readOnly
           ? t('teamRecovery.titleReadOnly')
@@ -48,7 +56,8 @@ export function TeamPlanRecoveryStatus({
                     ? t('teamRecovery.titleNeedBangboo')
                     : t('teamRecovery.titleUnavailable')}
       </h2>
-      <p role={fitStatus === 'error' && !readOnly ? 'alert' : undefined}>
+      {isRunning ? <div className="status-card__loading-bar" aria-hidden="true" /> : null}
+      <p role={isError ? 'alert' : undefined}>
         {readOnly
           ? t('teamRecovery.descReadOnly')
           : fitStatus === 'error'
@@ -74,9 +83,16 @@ export function TeamPlanRecoveryStatus({
         />
       ) : null}
       {canRecoverTargetFit && fitStatus === 'error' ? (
-        <button className="button button--secondary" type="button" onClick={onRetry}>
-          {t('teamRecovery.retry')}
-        </button>
+        <div className="button-row">
+          {onResetDirection ? (
+            <button className="button button--primary" type="button" onClick={onResetDirection}>
+              {locale === 'en' ? 'Switch to Recommended Loadout' : '切回推荐配装'}
+            </button>
+          ) : null}
+          <button className="button button--secondary" type="button" onClick={onRetry}>
+            {t('teamRecovery.retry')}
+          </button>
+        </div>
       ) : null}
     </section>
   )

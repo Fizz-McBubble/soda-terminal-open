@@ -68,8 +68,8 @@
 
 @container soda-viewport (max-width: 760px) {
   .f5v-shell .warehouse-workbench {
-    width: calc(100vw - 40px);
-    max-width: calc(100vw - 40px);
+    width: 100%;
+    max-width: 100%;
     margin: 0;
     overflow: auto;
     grid-template-rows: auto auto auto;

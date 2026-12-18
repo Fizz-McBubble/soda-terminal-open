@@ -423,7 +423,9 @@ export function PlanEditor(props: PlanEditorProps) {
           </button>
         </section>
       ) : null}
-      {kind === 'team' && alternativeTeams.length && onSelectAlternative ? (
+      {kind === 'team' &&
+      alternativeTeams.some((candidate) => candidate.id !== team?.id) &&
+      onSelectAlternative ? (
         <section className="panel" aria-label={copy('其他队伍方案')}>
           <h2>{copy('其他搭配')}</h2>
           <div className="button-row">

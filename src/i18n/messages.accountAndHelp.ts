@@ -124,10 +124,10 @@ export const accountAndHelpMessagesZhCn = {
     '匿名使用统计发送至 Cloudflare，仅含页面类别、操作结果与耗时，不含账户、资产或方案内容。',
   'help.usage.allow': '允许匿名使用统计',
   'help.usage.privacyBlocked': '已遵循浏览器的禁止跟踪设置。',
-  'help.shellRefresh.title': '刷新离线资源壳',
+  'help.shellRefresh.title': '清理页面缓存并刷新',
   'help.shellRefresh.desc':
     '遇到页面停留在旧版本或静态资源加载异常时，可清理离线缓存并重新载入（绝不删除本地账户、驱动盘或已保存方案）。',
-  'help.shellRefresh.action': '刷新离线壳',
+  'help.shellRefresh.action': '清理缓存并刷新',
   'help.shellRefresh.working': '正在刷新…',
   'help.shellRefresh.failed': '未能清理离线缓存，请直接刷新浏览器页面重试。',
 

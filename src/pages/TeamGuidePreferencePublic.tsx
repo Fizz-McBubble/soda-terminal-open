@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { playerDecisionText } from './teamEquipmentParameterPresentation'
 import {
@@ -11,8 +12,17 @@ export function TeamGuidePreference({
   memberIds: readonly string[]
   presentation?: TeamGuidePreferencePresentation | null
 }) {
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
   const view = readTeamGuidePreferencePresentation(presentation, memberIds)
-  if (!view) return <p role="status">搭配说明尚未更新，请重新分析当前队伍。</p>
+  if (!view)
+    return (
+      <p role="status">
+        {isEn
+          ? 'Pairing notes are not up to date yet. Please reanalyze teams.'
+          : '搭配说明尚未更新，请重新分析当前队伍。'}
+      </p>
+    )
   if (!view.facts.length) return null
   const { facts } = view
   const preferredReplacements = [
@@ -25,11 +35,18 @@ export function TeamGuidePreference({
     ),
   ]
   return (
-    <section className="f5v-box-team-combat-evidence" aria-label="同核心搭配">
+    <section
+      className="f5v-box-team-combat-evidence"
+      aria-label={isEn ? 'Same-core pairings' : '同核心搭配'}
+    >
       <h3>
         {preferredReplacements.length
-          ? `同核心搭配：缺少${preferredReplacements.join('、')}时替代`
-          : '同核心搭配：优先搭配'}
+          ? isEn
+            ? `Same-core pairing: substitute when missing ${preferredReplacements.join(', ')}`
+            : `同核心搭配：缺少${preferredReplacements.join('、')}时替代`
+          : isEn
+            ? 'Same-core pairing: preferred lineup'
+            : '同核心搭配：优先搭配'}
       </h3>
       <ul>
         {facts.map((fact) => (

@@ -440,7 +440,8 @@
     order: -1;
   }
   .f5v-shell .help-privacy__action-card,
-  .f5v-shell .help-privacy__import-card {
+  .f5v-shell .help-privacy__import-card,
+  .f5v-shell .help-privacy__shell-refresh {
     grid-template-columns: minmax(0, 1fr);
   }
   .f5v-shell .help-privacy__actions {

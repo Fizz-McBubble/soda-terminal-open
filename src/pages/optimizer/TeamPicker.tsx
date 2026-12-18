@@ -735,7 +735,7 @@ function TeamPickerAccountScope() {
             ),
           ),
       ));
-  if (analysis.kind === "ready" || awaitingSavedOverview) {
+  if (analysis.kind === "ready") {
     return (
       <TeamAnalysisReady
         saveStatus={
@@ -798,6 +798,14 @@ function TeamPickerAccountScope() {
     );
   }
 
+  const savingOverviewState = awaitingSavedOverview
+    ? (decisionWorld.calculation || loadingSavedOverview) &&
+      !decisionWorld.analysisIssue &&
+      !decisionWorld.calculationCancelled
+      ? "refreshing"
+      : "saved"
+    : null;
+
   return (
     <Suspense fallback={<AppLoadingState title="正在打开队伍建议" />}>
       <TeamAnalysisOverviewView
@@ -810,6 +818,7 @@ function TeamPickerAccountScope() {
         setRequestedSelectedId={setRequestedSelectedId}
         overviewFeedback={overviewFeedback}
         setOverviewFeedback={setOverviewFeedback}
+        savingOverviewState={savingOverviewState}
         preparingItemId={preparingItemId}
         setPreparingItemId={setPreparingItemId}
         preparationError={preparationError}

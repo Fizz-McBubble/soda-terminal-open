@@ -14,9 +14,10 @@ const checks = new Map([
       "Smoke-test release edge",
     ],
   ],
-  ["tests (1/3)", ["Run Vitest shard"]],
-  ["tests (2/3)", ["Run Vitest shard"]],
-  ["tests (3/3)", ["Run Vitest shard"]],
+  ...Array.from({ length: 8 }, (_, index) => [
+    `tests (${index + 1}/8)`,
+    ["Run Vitest shard"],
+  ]),
   ["verify", ["Build public source"]],
 ]);
 

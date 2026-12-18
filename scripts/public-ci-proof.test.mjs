@@ -28,9 +28,10 @@ const profiles = [
       "Smoke-test release edge",
     ],
   ],
-  ["tests (1/3)", ["Run Vitest shard"]],
-  ["tests (2/3)", ["Run Vitest shard"]],
-  ["tests (3/3)", ["Run Vitest shard"]],
+  ...Array.from({ length: 8 }, (_, index) => [
+    `tests (${index + 1}/8)`,
+    ["Run Vitest shard"],
+  ]),
   ["verify", ["Build public source"]],
 ];
 const jobs = profiles.map(([name, steps]) => ({
@@ -80,7 +81,7 @@ test("does not reuse runs from a fork, PR, different SHA or workflow or current 
 test("requires all original checks and matching runtime for the job being reused", async () => {
   for (const list of [
     jobs.slice(1),
-    [jobs[0], ...jobs.slice(0, 4)],
+    [jobs[0], ...jobs.slice(0, jobs.length - 1)],
     [...jobs.slice(0, -1), { ...jobs.at(-1), run_attempt: 1 }],
     [
       ...jobs.slice(0, -1),
@@ -111,7 +112,7 @@ test("requires all original checks and matching runtime for the job being reused
 test("a mixed runner rollout invalidates only the jobs whose own runtime changed", async () => {
   const updatedRuntime = runtime.replace("20261203.1", "20261207.1");
   const mixed = jobs.map((job) =>
-    job.name === "tests (2/3)"
+    job.name === "tests (2/8)"
       ? {
           ...job,
           steps: job.steps.map((step) => ({
@@ -130,12 +131,12 @@ test("a mixed runner rollout invalidates only the jobs whose own runtime changed
     attempt: 2,
   });
   assert.equal(
-    await accept([trusted], mixed, { jobName: "tests (2/3)" }),
+    await accept([trusted], mixed, { jobName: "tests (2/8)" }),
     null,
   );
   assert.deepEqual(
     await accept([trusted], mixed, {
-      jobName: "tests (2/3)",
+      jobName: "tests (2/8)",
       runtime: updatedRuntime,
     }),
     {
@@ -144,7 +145,7 @@ test("a mixed runner rollout invalidates only the jobs whose own runtime changed
     },
   );
   assert.equal(
-    await accept([trusted], mixed, { jobName: "tests (4/3)" }),
+    await accept([trusted], mixed, { jobName: "tests (9/8)" }),
     null,
   );
 });
@@ -152,5 +153,5 @@ test("a mixed runner rollout invalidates only the jobs whose own runtime changed
 test("a release-mode build cannot satisfy the ordinary main build, while its test evidence is reusable", async () => {
   const release = { ...trusted, head_branch: "codex/release/comparison-candidate" };
   assert.equal(await accept([release], jobs, { jobName: "verify" }), null);
-  assert.deepEqual(await accept([release], jobs, { jobName: "tests (1/3)" }), { id: 10, attempt: 2 });
+  assert.deepEqual(await accept([release], jobs, { jobName: "tests (1/8)" }), { id: 10, attempt: 2 });
 });

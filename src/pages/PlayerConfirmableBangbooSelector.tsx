@@ -81,7 +81,7 @@ export function PlayerConfirmableBangbooSelector({
         </PlayerSelect>
       </label>
       <button
-        className="primary-action"
+        className="button button--primary primary-action"
         type="button"
         disabled={pending || !selected}
         onClick={() => {

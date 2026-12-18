@@ -7,8 +7,8 @@
 }
 
 .f5v-box-constraint-blocked {
-  border-color: color-mix(in srgb, var(--soda-warn) 52%, var(--soda-line));
-  background: color-mix(in srgb, var(--soda-warn) 8%, var(--soda-panel));
+  border-color: color-mix(in srgb, var(--soda-amber) 52%, var(--soda-line));
+  background: color-mix(in srgb, var(--soda-amber) 8%, var(--soda-panel));
 }
 
 .f5v-box-team-restricted-directions {
@@ -18,7 +18,7 @@
   padding: 20px;
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
-  background: color-mix(in srgb, var(--soda-panel-2) 72%, transparent);
+  background: color-mix(in srgb, var(--soda-surface-raised) 72%, transparent);
 }
 
 .f5v-box-team-restricted-directions > div:first-child p {
@@ -984,6 +984,7 @@
   font-size: 11px;
   font-weight: 720;
   line-height: 16px;
+  white-space: nowrap;
 }
 .f5v-box-team-state.is-progress {
   color: #b25d68;

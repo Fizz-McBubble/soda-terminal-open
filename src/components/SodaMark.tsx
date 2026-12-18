@@ -1,4 +1,7 @@
+import { useI18n } from '../i18n'
+
 export function SodaMark({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n()
   return (
     <div className="soda-mark" aria-label="Soda Terminal">
       <div className="soda-mark__symbol" aria-hidden="true">
@@ -7,7 +10,7 @@ export function SodaMark({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <strong>Soda Terminal</strong>
-          <span>智能工具终端</span>
+          <span>{t('shell.brandSubtitle')}</span>
         </div>
       )}
     </div>

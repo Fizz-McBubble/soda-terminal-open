@@ -1,6 +1,7 @@
 import { getAppLocale } from '../i18n/locale'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { playerErrorMessage } from '../application/playerErrorMessage'
+import { attemptStaleChunkReload, isStaleChunkError } from '../utils/staleChunkRecovery'
 import './AppEntryState.css'
 
 type State = { error: Error | null }
@@ -13,6 +14,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (isStaleChunkError(error) && attemptStaleChunkReload()) return
     console.error('Soda Terminal render failure', error, info)
   }
 

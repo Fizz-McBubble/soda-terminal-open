@@ -67,18 +67,25 @@ export function teamPlanBuildDirections(
       const directionId = explicitGuideTeamDiscPrefix + direction.id
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
       if (constraint?.reviewedTeamDirectionId !== directionId) return []
+      const preferredForTeam = Boolean(direction.requiresExplicitSelection && pair && !different)
+      const directionKindLabel = preferredForTeam
+        ? secondarySurfaceText('本队标准')
+        : direction.requiresExplicitSelection
+          ? secondarySurfaceText('特殊玩法')
+          : secondarySurfaceText('攻略配装')
       return [
         {
           agentId,
           directionId,
           label: [
             name,
-            secondarySurfaceText('攻略配装'),
+            directionKindLabel,
             [...match.setPlan.primarySetIds].map(displaySet).join(' / '),
             ...engines.map(([id, engineId]) => `${getAgentName(id)}・${displayEngine(engineId)}`),
           ].join(' · '),
           note: comparisonNotes[direction.id] ?? match.boundary,
           different,
+          preferredForTeam,
         },
       ]
     })
@@ -90,11 +97,18 @@ export function teamPlanBuildDirections(
               directionId: ratedTeamDiscDirectionId(reference),
               label: `${name} · ${secondarySurfaceText('评级实装')} · ${displaySet(pair.four)}`,
               note: undefined,
+              preferredForTeam: false,
             },
           ]
         : []
     return [...rated, ...guides]
   })
+}
+
+export function preferredTeamPlanBuildDirection(
+  directions: ReturnType<typeof teamPlanBuildDirections>,
+) {
+  return directions.find((direction) => direction.preferredForTeam)
 }
 
 export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryResult) {

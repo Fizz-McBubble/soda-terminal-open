@@ -114,6 +114,7 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'shell.primaryNavAria': 'Primary navigation',
   'shell.mobileNavAria': 'Mobile navigation',
   'shell.brandHomeAria': 'Soda Terminal Home',
+  'shell.brandSubtitle': 'Smart Companion',
   'shell.closeNavAria': 'Close navigation',
   'shell.openNavAria': 'Open navigation',
   'shell.currentLocationAria': 'Current section',

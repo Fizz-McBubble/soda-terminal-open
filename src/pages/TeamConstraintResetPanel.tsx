@@ -58,11 +58,11 @@ export function TeamConstraintResetPanel({
             {isEn ? '.' : '。'}
           </p>
         )}
+        {message ? <p role="status">{copy(message)}</p> : null}
       </div>
       <button className="button button--secondary" type="button" onClick={restore}>
         {copy('恢复默认推荐')}
       </button>
-      {message ? <p>{copy(message)}</p> : null}
     </section>
   )
 }

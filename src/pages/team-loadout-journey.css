@@ -31,12 +31,20 @@
 
 .optimizer-plan .panel,
 .optimizer-portfolio .panel {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 18px 20px;
   color: var(--soda-text);
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
   background: var(--soda-surface-raised);
   box-shadow: none;
   backdrop-filter: none;
+}
+
+.optimizer-plan > .button-row:empty {
+  display: none;
 }
 
 .optimizer-plan .panel :is(h2, h3),
@@ -144,7 +152,9 @@
 .optimizer-plan__team-actions {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   padding-top: 0;
 }
@@ -153,16 +163,21 @@
   color: var(--soda-warning, #a56b24);
   font-size: 12px;
   font-weight: 680;
+  white-space: nowrap;
 }
 
 .optimizer-plan__team-actions .primary-action {
-  min-height: 34px;
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--soda-control-height);
+  padding: 0 16px;
   border: 1px solid var(--soda-accent);
   border-radius: var(--soda-radius-control);
   color: #fff;
   background: var(--soda-accent);
   box-shadow: none;
+  white-space: nowrap;
 }
 
 .optimizer-plan__team-actions .primary-action:disabled {
@@ -178,6 +193,7 @@
   background: #e8f8f2;
   font-size: 0.75rem;
   font-weight: 680;
+  white-space: nowrap;
 }
 
 .optimizer-plan__execution-state.is-adjust,
@@ -253,9 +269,10 @@
 
 .optimizer-portfolio__heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px 24px;
 }
 
 .optimizer-portfolio__heading h1,

@@ -373,6 +373,7 @@ export function SponsorRail() {
             className={showPatreon ? 'is-selected' : undefined}
             aria-pressed={showPatreon}
             disabled={!patreonUrl}
+            title={!patreonUrl ? t('sponsor.global.comingSoonBadge') : undefined}
             onClick={() => setRailPayment('patreon')}
           >
             {t('sponsor.global.ctaPatreonShort')}

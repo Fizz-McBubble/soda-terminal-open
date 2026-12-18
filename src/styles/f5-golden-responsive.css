@@ -178,6 +178,16 @@
   .f5v-shell .scanner-route li::after {
     display: none;
   }
+}
+
+@container soda-viewport (max-width: 520px) {
+  .f5v-shell .scanner-route ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@container soda-viewport (max-width: 960px) {
   .f5v-shell :is(.home-focus, .soda-home--golden .home-focus) {
     height: auto;
     min-height: 0;

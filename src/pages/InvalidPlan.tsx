@@ -14,7 +14,7 @@ export function InvalidPlan({ back, label }: { back: string; label: string }) {
           ? t('ui.invalidPlan.savedDesc')
           : t('ui.invalidPlan.targetDesc', { label: displayLabel })}
       </p>
-      <Link className="primary-action" to={back}>
+      <Link className="button button--primary primary-action" to={back}>
         {savedPlan
           ? t('ui.invalidPlan.backSaved')
           : t('ui.invalidPlan.backTarget', { label: displayLabel })}

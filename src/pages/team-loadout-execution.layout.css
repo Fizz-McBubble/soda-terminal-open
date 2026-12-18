@@ -465,7 +465,7 @@
   place-items: center;
   overflow: hidden;
   font-size: 0;
-  background: var(--soda-panel-2);
+  background: var(--soda-surface-raised);
   border: 1px solid var(--soda-line);
 }
 

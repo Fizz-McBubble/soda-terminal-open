@@ -190,7 +190,7 @@
   margin: 14px 20px;
   padding: 14px 18px;
   border: 1px solid color-mix(in srgb, #b83b4b 36%, var(--soda-line));
-  border-left: 4px solid #b83b4b;
+  box-shadow: inset 4px 0 0 #b83b4b;
   border-radius: var(--soda-radius-control, 12px);
   background: color-mix(in srgb, #fff4f5 92%, var(--soda-surface));
   color: var(--soda-text);

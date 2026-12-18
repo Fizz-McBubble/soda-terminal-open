@@ -69,10 +69,19 @@ export function useTeamSaveConfirmation() {
       onCancel={() => finish(false)}
     >
       <div className="button-row">
-        <button type="button" autoFocus onClick={() => finish(false)}>
+        <button
+          type="button"
+          className="button button--secondary"
+          autoFocus
+          onClick={() => finish(false)}
+        >
           {copy('取消')}
         </button>
-        <button type="button" className="primary-action" onClick={() => finish(true)}>
+        <button
+          type="button"
+          className="button button--primary primary-action"
+          onClick={() => finish(true)}
+        >
           {copy('覆盖保存')}
         </button>
       </div>

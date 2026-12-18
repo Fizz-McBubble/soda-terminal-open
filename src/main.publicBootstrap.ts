@@ -5,6 +5,11 @@ import { getAppLocale, persistExplicitQueryLocale, syncDocumentLocale } from './
 import { schedulePublicOfflineShell } from './offline/schedulePublicOfflineShell'
 import { applyRouteStyleScope, waitForRouteStyleScope } from './styles/routeStyles'
 import { showStartupRecovery } from './startupRecovery'
+import {
+  attemptStaleChunkReload,
+  installStaleChunkRecovery,
+  isStaleChunkError,
+} from './utils/staleChunkRecovery'
 
 type AfterMount = () => void | Promise<void>
 
@@ -54,6 +59,7 @@ export function bootstrapPublicApp(
   loader: () => Promise<{ default: ComponentType }>,
   options: BootstrapPublicAppOptions = {},
 ): () => void {
+  installStaleChunkRecovery()
   document.querySelector('.soda-startup-hint')?.removeAttribute('data-await-entry')
   const timeoutMs = options.timeoutMs ?? 15_000
   const onRecovery = options.onRecovery ?? showStartupRecovery
@@ -88,6 +94,7 @@ export function bootstrapPublicApp(
       settled = true
       clearTimeout(timer)
       if (import.meta.env.DEV) console.error('Soda application module failed to load.', error)
+      if (!options.onRecovery && isStaleChunkError(error) && attemptStaleChunkReload()) return
       // A rejected import may be cached, or its hash retired by a release. Only a
       // user-initiated reload can fetch a fresh document and the matching chunk URLs.
       if (options.onRecovery) options.onRecovery('application', retry)

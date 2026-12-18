@@ -112,3 +112,95 @@
   --feedback-ink: var(--soda-coral);
   --feedback-wash: #fbf1f3;
 }
+
+/* Unified F5 surface styling for status, empty, and fallback panels that do not
+   load legacy styles in production. */
+.f5v-shell :is(.panel, .status-card, .result-empty) {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 18px 20px;
+  border: 1px solid var(--soda-line);
+  border-radius: var(--soda-radius-surface);
+  background: var(--soda-surface);
+  color: var(--soda-text);
+}
+
+.f5v-shell :is(.panel, .status-card, .result-empty) > :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.f5v-shell :is(.panel, .status-card, .result-empty) > :is(h1, h2, h3) {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--soda-text);
+}
+
+.f5v-shell :is(.panel, .status-card, .result-empty) > p {
+  color: var(--soda-text-2);
+  font-size: var(--soda-type-body);
+  line-height: var(--soda-leading-body);
+}
+
+.f5v-shell .status-card.is-warning {
+  border-color: color-mix(in srgb, var(--soda-amber) 34%, var(--soda-line));
+  background: #faf7ef;
+}
+
+.f5v-shell .status-card.is-error {
+  border-color: color-mix(in srgb, var(--soda-coral) 34%, var(--soda-line));
+  background: #fbf1f3;
+}
+
+.f5v-shell .status-card__loading-bar {
+  width: min(260px, 100%);
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--soda-accent) 14%, transparent);
+  position: relative;
+}
+
+.f5v-shell .status-card__loading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--soda-accent), transparent);
+  animation: soda-status-shimmer 1.35s var(--soda-ease-out) infinite;
+}
+
+@keyframes soda-status-shimmer {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f5v-shell .status-card__loading-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+.f5v-shell .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.f5v-shell .planning-scenario-error {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--soda-coral) 32%, var(--soda-line));
+  border-radius: var(--soda-radius-control);
+  background: #fbf1f3;
+  color: var(--soda-coral);
+  font-size: var(--soda-type-body);
+  line-height: var(--soda-leading-body);
+}

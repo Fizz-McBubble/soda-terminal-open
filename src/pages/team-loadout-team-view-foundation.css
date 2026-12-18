@@ -376,6 +376,20 @@
   min-width: 28em;
 }
 
+@container soda-viewport (max-width: 640px) {
+  .team-execution__loadout-summary dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container soda-viewport (max-width: 540px) {
+  .team-execution__more-attributes .team-execution__attribute-table,
+  .team-execution__more-attributes .team-execution__attribute-table.values-only.without-account {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
 .team-execution__more-attributes
   .team-execution__attribute-table.values-only
   .team-execution__attribute-row {

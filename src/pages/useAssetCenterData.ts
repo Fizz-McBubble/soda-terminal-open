@@ -56,7 +56,7 @@ export function useAssetCenterData(revision: number, rosterOnly = false) {
   )
   const sharedPreference = useAssetRead(
     loadAssetLastSelectedAgentPreference,
-    revision,
+    0,
     usesSharedRead && sharedInput !== undefined,
     sharedInput?.warehouse.accountId ?? 'no-account',
   )

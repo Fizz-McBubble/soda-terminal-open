@@ -233,7 +233,13 @@ export function HelpAndPrivacyPage() {
               </div>
               <div>
                 <dt>{t('help.methodology.boundaryLabel')}</dt>
-                <dd>{t('help.methodology.boundaryDesc')}</dd>
+                <dd>
+                  {disclosure.mode === 'online'
+                    ? isEn
+                      ? 'Account data stays in your browser; calculations run on demand without storing your account on servers.'
+                      : '账户资料始终保存在本机浏览器；计算按需在线完成且服务端不留存账户数据。'
+                    : t('help.methodology.boundaryDesc')}
+                </dd>
               </div>
             </dl>
           </div>

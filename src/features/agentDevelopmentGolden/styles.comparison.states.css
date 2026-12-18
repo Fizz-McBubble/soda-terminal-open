@@ -452,6 +452,20 @@
   .comparison-detail__summary--inline > .comparison-status {
     grid-row: 4;
   }
+
+  .f5v-shell .top10-layout.comparison-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-disc-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container soda-viewport (max-width: 560px) {
+  .comparison-disc-strip {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* No comparable ranking: show the option name used by the details pane. */

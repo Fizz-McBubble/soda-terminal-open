@@ -362,6 +362,8 @@
   "按评级实装的盘套匹配当前仓库，实际属性以用盘结果为准。": "Matches the rated set configuration against your inventory. The equipped discs determine the actual stats.",
   "同副词条投入、180秒战斗倒计时。穿透套相比星之碑，低防御场伤害低约0.5%，高防御场高约2.3%。": "At equal substat investment in the 180-second countdown, the PEN build dealt about 0.5% less damage than the Monument of the Star at low enemy DEF and about 2.3% more at high DEF.",
   "同副词条投入和出招顺序，按180秒战斗倒计时模拟。两场赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。": "With equal substat investment and action order in the 180-second countdown, 4-piece Bloodwing Nocturne dealt about 7.2% more team damage than 4-piece Shining Aria in both scenarios.",
+  "本队标准": "Team Standard",
+  "特殊玩法": "Alt Playstyle",
   "攻略配装": "Guide Build",
   "评级实装": "Rated Build",
   "{0}暂无符合所选套装与主词条的六张盘，请切换配装或补充对应驱动盘。": "{0} is missing Drive Discs for the selected sets and main stats. Change the build or add matching discs.",

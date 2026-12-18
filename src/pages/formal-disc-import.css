@@ -126,7 +126,7 @@
 
 .formal-import-handoff__summary {
   display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(540px, 1.5fr) minmax(190px, 0.45fr);
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.5fr) minmax(170px, 0.45fr);
   align-items: center;
   gap: 24px;
   padding: 18px 20px;
@@ -231,6 +231,13 @@
 
 .formal-import-handoff__action .button {
   flex: 0 0 auto;
+}
+
+@container soda-viewport (max-width: 1120px) {
+  .formal-import-handoff__summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
 }
 
 @media (max-width: 900px) {

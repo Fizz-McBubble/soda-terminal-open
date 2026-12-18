@@ -48,19 +48,30 @@ export function PlanEditorFooter({
     : copy(message)
   const leaveIntent = useRef(0)
   const captureLeaveScope = usePageOperationScope(scopeIdentity)
+  const showFooterRow =
+    Boolean(deleteAction) ||
+    (kind !== 'team' && (generated || kind === 'agent')) ||
+    (!saved && kind !== 'team')
   return (
     <>
-      <div className="button-row">
-        {deleteAction}
-        {kind !== 'team' && (generated || kind === 'agent') ? (
-          <button className="primary-action" onClick={save} disabled={readOnly || saving}>
-            {t('planFooter.saveAgentPlan')}
-          </button>
-        ) : null}
-        {!saved && kind !== 'team' ? (
-          <span className="muted-note">{t('planFooter.saveHint')}</span>
-        ) : null}
-      </div>
+      {showFooterRow ? (
+        <div className="button-row">
+          {deleteAction}
+          {kind !== 'team' && (generated || kind === 'agent') ? (
+            <button
+              className="button button--primary primary-action"
+              type="button"
+              onClick={save}
+              disabled={readOnly || saving}
+            >
+              {t('planFooter.saveAgentPlan')}
+            </button>
+          ) : null}
+          {!saved && kind !== 'team' ? (
+            <span className="muted-note">{t('planFooter.saveHint')}</span>
+          ) : null}
+        </div>
+      ) : null}
       {message ? (
         <p role={message.startsWith('已保存') ? 'status' : 'alert'}>{visibleMessage}</p>
       ) : null}
@@ -76,6 +87,8 @@ export function PlanEditorFooter({
         >
           <div className="button-row">
             <button
+              type="button"
+              className="button button--secondary"
               autoFocus
               onClick={() => {
                 leaveIntent.current += 1
@@ -86,6 +99,8 @@ export function PlanEditorFooter({
               {t('planFooter.stay')}
             </button>
             <button
+              type="button"
+              className="button button--primary"
               disabled={saving}
               onClick={async () => {
                 if (savingRef.current) return
@@ -98,6 +113,8 @@ export function PlanEditorFooter({
               {t('planFooter.saveAndLeave')}
             </button>
             <button
+              type="button"
+              className="button button--danger"
               disabled={saving}
               onClick={() => {
                 if (savingRef.current) return

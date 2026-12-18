@@ -52,7 +52,7 @@ export function TeamPlanHeader({
   onReanalyze,
   onSave,
 }: TeamPlanHeaderProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const copy = useSecondarySurfaceCopy()
   return (
     <header className="optimizer-plan__team-heading">
@@ -87,9 +87,16 @@ export function TeamPlanHeader({
           {t('planHeader.rematch')}
         </button>
         <button
-          className="primary-action"
+          className="button button--primary primary-action"
           type="button"
           aria-label={t('planHeader.saveCurrentAria')}
+          title={
+            readOnly
+              ? locale === 'en'
+                ? 'Read-only view. Rematch to save changes.'
+                : '当前为只读状态，重新搭配后可保存'
+              : undefined
+          }
           disabled={readOnly}
           onClick={onSave}
         >

@@ -345,7 +345,12 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     return <AccountRequiredState />
   }
   if (!advicePending && !projectionRun && !facts.value && !facts.noOwnedAgents)
-    return <p role="status">{t('devDir.adviceUnavailable')}</p>
+    return (
+      <AgentDevelopmentReadError
+        message={t('devDir.adviceUnavailable')}
+        onRetry={() => void refresh()}
+      />
+    )
   if (
     projectionRun &&
     (directoryProjection?.contract !== 'soda-development-directory/v1' ||
@@ -354,7 +359,12 @@ export function AgentDevelopmentGoldenDirectoryPage() {
       directoryProjection.inputFingerprint !== projectionRun.inputFingerprint ||
       (directoryProjection.sourceTargetsDeferred && facts.value && !sourceTargetsMatchRun))
   )
-    return <p role="status">{t('devDir.adviceStale')}</p>
+    return (
+      <AgentDevelopmentReadError
+        message={t('devDir.adviceStale')}
+        onRetry={() => void refresh()}
+      />
+    )
 
   if (!directoryAgentsForDisplay.length && (!data || !catalogJoin.unmappedOwnedAgentIds.length)) {
     if (advicePending)

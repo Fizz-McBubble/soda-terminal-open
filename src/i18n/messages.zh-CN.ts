@@ -113,6 +113,7 @@ const coreMessagesZhCn = {
   'shell.primaryNavAria': '主导航',
   'shell.mobileNavAria': '移动端主导航',
   'shell.brandHomeAria': 'Soda Terminal 首页',
+  'shell.brandSubtitle': '智能工具终端',
   'shell.closeNavAria': '关闭导航',
   'shell.openNavAria': '打开导航',
   'shell.currentLocationAria': '当前位置',

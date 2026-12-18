@@ -15,9 +15,12 @@ export function assertCompleteCommunityShardPlan(files, shards) {
     throw new Error(`Missing community tests in the shards: ${missing.join(', ')}`)
 }
 
+export const communityTestShardCount = 8
+
 export function planCommunityTestShards(
   files = communityTests,
   costs = timings.completionGapsMsByFile,
+  shardCount = communityTestShardCount,
 ) {
   const measured = files.flatMap((file) => {
     if (!Object.hasOwn(costs, file)) return []
@@ -32,7 +35,7 @@ export function planCommunityTestShards(
     .sort()
     .map((file) => ({ file, cost: Object.hasOwn(costs, file) ? costs[file] : defaultCost }))
     .sort((a, b) => b.cost - a.cost)
-  const buckets = Array.from({ length: 3 }, () => ({ files: [], cost: 0 }))
+  const buckets = Array.from({ length: shardCount }, () => ({ files: [], cost: 0 }))
   for (const { file, cost } of ranked) {
     const shortest = buckets.reduce((first, next) => (first.cost <= next.cost ? first : next))
     shortest.files.push(file)

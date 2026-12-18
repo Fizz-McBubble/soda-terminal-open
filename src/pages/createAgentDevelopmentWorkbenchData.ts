@@ -156,7 +156,7 @@ export function createAgentDevelopmentWorkbenchData({
       ?.map((owner) => ({ agentId: owner, name: getAgentName(owner) }))
   }
   const graduationPanel = routeProjection?.graduationPanel ?? []
-  const sunbringerGuide = reviewedSunbringerGraduationGuide(agentId)
+  const sunbringerGuide = reviewedSunbringerGraduationGuide(agentId, currentEngineId)
   const recommendation = equipment?.skillRecommendation
   const training = developmentTrainingTargets(
     agent,

@@ -1,5 +1,6 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useRef } from 'react'
+import { useI18n } from '../i18n'
 import type {
   FormedTeamReference as Reference,
   TeamMemberCultivationFacts,
@@ -19,6 +20,7 @@ export function FormedTeamReference({
   saved?: boolean
   current?: Readonly<Record<string, TeamMemberCultivationFacts>>
 }) {
+  const { locale } = useI18n()
   const copy = useSecondarySurfaceCopy()
   const containerRef = useRef<HTMLElement>(null)
   useDetailsDisclosureMotion({ scope: containerRef, selector: 'details' })
@@ -28,9 +30,9 @@ export function FormedTeamReference({
   const referenceSummaryText = reference.members
     .map(
       (row) =>
-        `${getAgentName(row.agentId)} ${row.mindscape}影${row.potential === null ? '' : ` · 潜能${row.potential}级`}`,
+        `${getAgentName(row.agentId)} ${copy('{0}影', [row.mindscape])}${row.potential === null ? '' : copy(' · 潜能{0}级', [row.potential])}`,
     )
-    .join('；')
+    .join(locale === 'en' ? '; ' : '；')
 
   return (
     <section

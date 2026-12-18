@@ -62,13 +62,15 @@ export function SavedPlan({
   })
 
   const content = (() => {
+    const hasLocalFallback = Boolean(plan.teamExecutionSnapshot)
     if (
       !activeDelete &&
       plan.kind === 'team' &&
       decisionWorld.analysisIssue?.kind !== 'run_lost' &&
       componentsIdentity &&
       calculationClient &&
-      savedComponents?.identity !== componentsIdentity
+      !savedComponents &&
+      !hasLocalFallback
     )
       return pending
     if (
@@ -77,7 +79,8 @@ export function SavedPlan({
       decisionWorld.analysisIssue?.kind !== 'run_lost' &&
       replayIdentity &&
       calculationClient &&
-      savedReplay?.identity !== replayIdentity
+      !savedReplay &&
+      !hasLocalFallback
     )
       return pending
     if (
