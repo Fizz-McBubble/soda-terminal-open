@@ -1,7 +1,10 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
-import type { teamPlanBuildDirections } from './teamPlanBuildDirections'
+import type {
+  teamPlanBuildDirections,
+  teamPlanPlaystylePrompt,
+} from './teamPlanBuildDirections'
 import type { RefObject } from 'react'
 import { localizedRosterTitle } from './teamLoadoutI18n'
 import { useI18n } from '../i18n'
@@ -23,7 +26,7 @@ type TeamPlanHeaderProps = {
   savedPlanState?: 'saved' | 'stale' | 'refreshing'
   usingRemainingBox?: boolean
   teamRatingLabel?: string
-  transitionNotice?: import('react').ReactNode
+  transitionNotice?: string | null
   onBack: () => void
   onReanalyze: () => void
   onSave: () => void
@@ -109,15 +112,18 @@ export function TeamPlanHeader({
 }
 
 type TeamPlanBuildDirection = ReturnType<typeof teamPlanBuildDirections>[number]
+type TeamPlanPlaystylePrompt = NonNullable<ReturnType<typeof teamPlanPlaystylePrompt>>
 
 export function TeamPlanBuildSelector({
   buildDirections,
   selection,
+  playstylePrompt,
   disabled,
   onSelect,
 }: {
   buildDirections: TeamPlanBuildDirection[]
   selection?: Pick<TeamPlanBuildDirection, 'agentId' | 'directionId'>
+  playstylePrompt?: TeamPlanPlaystylePrompt | null
   disabled: boolean
   onSelect: (direction: TeamPlanBuildDirection | undefined) => void
 }) {
@@ -128,6 +134,17 @@ export function TeamPlanBuildSelector({
   )
   return buildDirections.length > 0 || selection ? (
     <>
+      {playstylePrompt && !activeDirection ? (
+        <button
+          type="button"
+          className="team-playstyle-hint"
+          title={copy(playstylePrompt.tooltip)}
+          disabled={disabled}
+          onClick={() => onSelect(playstylePrompt.direction)}
+        >
+          {copy(playstylePrompt.label)}
+        </button>
+      ) : null}
       <PlayerSelect
         aria-label={copy('队伍配装方案')}
         value={

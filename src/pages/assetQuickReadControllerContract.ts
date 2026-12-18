@@ -41,7 +41,12 @@ export type AssetQuickReadControllerProps = {
   client?: Bridge
 }
 export function assetQuickReadErrorMessage(error: unknown) {
-  if (getAppLocale() !== 'en')
+  const locale = getAppLocale()
+  if (error instanceof AssetQuickReadRequestError) {
+    const hint = assetFailureGuidance(error.diagnosticCode, null, locale)
+    if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
+  }
+  if (locale !== 'en')
     return playerErrorMessage(error, '无法读取这份结果，请重新读取或选择有效文件。')
   if (error instanceof AssetQuickReadImportError) {
     const hint = assetFailureGuidance(error.diagnosticCode, null, 'en')
@@ -114,11 +119,19 @@ export const assetQuickReadConnectionErrorMessage = (error: unknown) =>
 export const assetQuickReadConnectionStatus = (
   error: string,
   diagnostic: AssetDiagnosticReport | null,
-) =>
-  error &&
-  diagnostic &&
-  (diagnostic.stage === 'connection' || diagnostic.code === 'origin_not_allowed')
-    ? assetQuickReadConnectionMessage(diagnostic.code, diagnostic.evidence.connectionStage)
-    : ''
+) => {
+  if (!error) return ''
+  if (
+    diagnostic &&
+    (diagnostic.stage === 'connection' || diagnostic.code === 'origin_not_allowed')
+  ) {
+    return assetQuickReadConnectionMessage(diagnostic.code, diagnostic.evidence.connectionStage)
+  }
+  if (diagnostic) {
+    const hint = assetFailureGuidance(diagnostic.code, diagnostic.evidence)
+    if (hint) return [hint.problem, hint.nextAction].join(getAppLocale() === 'en' ? ' ' : '')
+  }
+  return error
+}
 export const assetQuickReadJobActive = (job: AssetBridgeJob | null) =>
   job?.state === 'starting' || job?.state === 'capturing'

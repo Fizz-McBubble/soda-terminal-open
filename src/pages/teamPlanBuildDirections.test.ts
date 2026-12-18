@@ -3,6 +3,7 @@ import { createEmptyRoster } from '../assault/catalog'
 import {
   preferredTeamPlanBuildDirection,
   teamPlanBuildDirections,
+  teamPlanPlaystylePrompt,
 } from './teamPlanBuildDirections'
 
 describe('teamPlanBuildDirections', () => {
@@ -60,5 +61,48 @@ describe('teamPlanBuildDirections', () => {
       label: '本队标准 · 赤翼夜曲',
       preferredForTeam: true,
     })
+  })
+
+  it('surfaces a one-click Penetration prompt only when Rina has M1+ and Weeping Cradle and it is not active', () => {
+    const base = createEmptyRoster()
+    const makeRoster = (rinaMindscape: number, rinaEngineId: string | null) => ({
+      ...base,
+      agents: base.agents.map((agent) =>
+        ['agent-robin', 'agent-sunbringer', 'agent-rina'].includes(agent.agentId)
+          ? {
+              ...agent,
+              owned: true,
+              ...(agent.agentId === 'agent-rina'
+                ? {
+                    mindscape: rinaMindscape,
+                    wEngineDetails: {
+                      ...agent.wEngineDetails,
+                      id: rinaEngineId,
+                      name: rinaEngineId ? '啜泣摇篮' : null,
+                    },
+                  }
+                : {}),
+            }
+          : agent,
+      ),
+    })
+    const m3SigRoster = makeRoster(3, 'wengine-14121')
+    const dirs = teamPlanBuildDirections({
+      memberIds: ['agent-robin', 'agent-sunbringer', 'agent-rina'],
+      roster: m3SigRoster,
+    })
+    const prompt = teamPlanPlaystylePrompt(dirs, m3SigRoster)
+    expect(prompt).toMatchObject({
+      direction: { agentId: 'agent-sunbringer', label: '穿透配装' },
+      label: '丽娜 1影+专武 · 试配穿透配装',
+    })
+    expect(
+      teamPlanPlaystylePrompt(dirs, m3SigRoster, {
+        agentId: prompt!.direction.agentId,
+        directionId: prompt!.direction.directionId,
+      }),
+    ).toBeNull()
+    expect(teamPlanPlaystylePrompt(dirs, makeRoster(0, 'wengine-14121'))).toBeNull()
+    expect(teamPlanPlaystylePrompt(dirs, makeRoster(3, 'wengine-13103'))).toBeNull()
   })
 })

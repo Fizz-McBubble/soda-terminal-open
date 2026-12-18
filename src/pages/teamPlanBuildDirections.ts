@@ -1,4 +1,5 @@
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+import { resolveWEngine } from '../decision/wEngineResolver'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { resolveDriveDiscSetName, resolveWEngineName } from '../i18n/entityDictionary'
 import { secondarySurfaceText } from './secondarySurfaceCopy'
@@ -14,6 +15,7 @@ import {
 import {
   resolveReviewedTeamDiscDirections,
   reviewedTeamDiscDirections,
+  sunbringerRinaPenetrationDirectionId,
 } from '../gameDataPacks/reviewedTeamDiscConditions'
 import {
   getCandidateSetLabels,
@@ -146,6 +148,37 @@ export function preferredTeamPlanBuildDirection(
   directions: ReturnType<typeof teamPlanBuildDirections>,
 ) {
   return directions.find((direction) => direction.preferredForTeam)
+}
+
+export function teamPlanPlaystylePrompt(
+  directions: ReturnType<typeof teamPlanBuildDirections>,
+  roster: Parameters<typeof targetTeamBuildDirectionConditions>[0]['roster'],
+  selection?: { agentId: string; directionId: string },
+) {
+  const targetDirectionId = explicitGuideTeamDiscPrefix + sunbringerRinaPenetrationDirectionId
+  const target = directions.find(
+    (direction) =>
+      direction.agentId === 'agent-sunbringer' && direction.directionId === targetDirectionId,
+  )
+  if (!target) return null
+  if (selection?.agentId === target.agentId && selection.directionId === target.directionId) {
+    return null
+  }
+  const rina = roster.agents.find((agent) => agent.agentId === 'agent-rina' && agent.owned)
+  if (!rina || (rina.mindscape ?? 0) < 1) return null
+  const rinaEngineId =
+    resolveWEngine({
+      agent: rina,
+      legacyWEngines: roster.wEngines,
+    }).current?.engineId ?? rina.wEngineDetails.id
+  if (rinaEngineId !== 'wengine-14121') return null
+  return {
+    direction: target,
+    label: secondarySurfaceText('丽娜 1影+专武 · 试配穿透配装'),
+    tooltip: secondarySurfaceText(
+      '当前丽娜已达 1 影并装备啜泣摇篮，点击可切换「穿透配装」对比你仓库的 32 穿方案。',
+    ),
+  }
 }
 
 export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryResult) {
