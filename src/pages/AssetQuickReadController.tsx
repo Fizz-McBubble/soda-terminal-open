@@ -163,7 +163,6 @@ function AccountBoundQuickRead({
   }, [targetAccountId, client])
   useEffect(() => {
     const guard = generation
-    guard.current++
     return () => {
       guard.current++
       connectionAbort.current?.abort()
@@ -541,6 +540,7 @@ function AccountBoundQuickRead({
         operationRef.current = null
         if (
           generation.current === scope ||
+          name === 'connect' ||
           name === 'start' ||
           name === 'file' ||
           name === 'discard' ||

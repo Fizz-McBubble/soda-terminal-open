@@ -230,17 +230,17 @@
 }
 .team-execution__scheme-note {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 8px;
   width: 100%;
-  margin: 0;
-  padding: 6px 9px;
-  border-left: 2px solid color-mix(in srgb, #a26a31 58%, var(--soda-line));
-  border-radius: 0 var(--soda-radius-tag) var(--soda-radius-tag) 0;
-  color: var(--soda-text-2);
-  background: color-mix(in srgb, #a26a31 5%, #fff);
+  margin: 4px 0 0;
+  padding: 6px 11px;
+  border: 1px solid rgba(162, 106, 49, 0.22);
+  border-radius: 8px;
+  color: #6b4e2e;
+  background: rgba(254, 249, 238, 0.88);
   font-size: 0.75rem;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .team-execution__scheme-note strong {
