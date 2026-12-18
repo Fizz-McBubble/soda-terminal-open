@@ -87,7 +87,7 @@ describe('installerDirectMirrors', () => {
         state: 'downloading',
       }),
     ).toBe(true)
-    // Retrying or error switches immediately
+    // Transient retry blip at 1s lets built-in resume recover cleanly instead of prematurely interrupting
     expect(
       shouldAutoSwitchToDirectMirror({
         elapsedMs: 1000,
@@ -96,7 +96,7 @@ describe('installerDirectMirrors', () => {
         state: 'downloading',
         phase: 'retrying',
       }),
-    ).toBe(true)
+    ).toBe(false)
     expect(autoMirrorSwitchedMessage('cnb', 'zh-CN')).toContain('CNB')
   })
 })

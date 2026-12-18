@@ -116,7 +116,6 @@ export function shouldAutoSwitchToDirectMirror({
   expectedSize,
   state,
   hasTransfer = true,
-  phase,
 }: {
   elapsedMs: number
   bytes: number
@@ -127,7 +126,6 @@ export function shouldAutoSwitchToDirectMirror({
   timedOut?: boolean
 }): boolean {
   if (state !== 'downloading' || !hasTransfer) return false
-  if (phase === 'retrying') return true
   if (expectedSize > 0 && bytes / expectedSize >= 0.65) return false
   if (elapsedMs >= AUTO_MIRROR_STALL_MS && bytes === 0) return true
   if (elapsedMs >= AUTO_MIRROR_SLOW_WINDOW_MS) {
