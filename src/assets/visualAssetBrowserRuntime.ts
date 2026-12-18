@@ -32,7 +32,6 @@ export type VisualAssetInstallOptions = {
   responseForAsset?: (asset: VisualAsset & { remoteUrl: string }) => Promise<Response>
   signal?: AbortSignal
   packTimeoutMs?: number
-  concurrency?: number
 }
 
 export type VisualAssetCacheRuntime = {

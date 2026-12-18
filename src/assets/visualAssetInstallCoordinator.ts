@@ -179,7 +179,6 @@ export async function ensureOfficialCatalogInstalled(
       {
         signal: controller.signal,
         packTimeoutMs: options.timeoutMs ?? 60_000,
-        concurrency: options.verifyCache ? 3 : 2,
       },
     )
     window.dispatchEvent(

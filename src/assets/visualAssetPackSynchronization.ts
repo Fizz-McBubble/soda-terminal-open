@@ -91,7 +91,7 @@ export async function synchronizeVisualAssetPackIntoCache(
     })
     await runBoundedConcurrentTasks(
       visualAssetDownloadOrder(assets),
-      options.concurrency ?? 3,
+      3,
       async (asset) => {
         if (signal.aborted) return
         try {
