@@ -1,4 +1,4 @@
-import { ArrowUpRight, Award, Disc3, Sparkles, Users } from 'lucide-react'
+import { ArrowUpRight, Award, Disc3, MinusCircle, Sparkles, TrendingUp, Users } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { getAgentName as getAgentNameZh } from '../application/publicRosterNames'
@@ -143,15 +143,38 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
               +{recap.newSDiscs}
             </strong>
           </div>
-          <div className="import-recap__metric" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
-            <span className="import-recap__metric-label">
-              <Award size={13} aria-hidden="true" />
-              {isEn ? 'Newly +15 S-Discs' : '新晋 +15 满级 S 盘'}
-            </span>
-            <strong className="import-recap__metric-value" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
-              +{recap.newMaxedSDiscs}
-            </strong>
-          </div>
+          {(recap.removedSDiscs ?? 0) > 0 && (
+            <div className="import-recap__metric">
+              <span className="import-recap__metric-label">
+                <MinusCircle size={13} aria-hidden="true" />
+                {isEn ? 'Removed / Dismantled' : '已清理 / 移除 S 盘'}
+              </span>
+              <strong className="import-recap__metric-value">
+                -{recap.removedSDiscs}
+              </strong>
+            </div>
+          )}
+          {recap.upgradedSDiscs > 0 && recap.newMaxedSDiscs === 0 ? (
+            <div className="import-recap__metric" data-positive="true">
+              <span className="import-recap__metric-label">
+                <TrendingUp size={13} aria-hidden="true" />
+                {isEn ? 'Upgraded S-Discs' : '强化升级 S 盘'}
+              </span>
+              <strong className="import-recap__metric-value" data-positive="true">
+                +{recap.upgradedSDiscs}
+              </strong>
+            </div>
+          ) : (
+            <div className="import-recap__metric" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
+              <span className="import-recap__metric-label">
+                <Award size={13} aria-hidden="true" />
+                {isEn ? 'Newly +15 S-Discs' : '新晋 +15 满级 S 盘'}
+              </span>
+              <strong className="import-recap__metric-value" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
+                +{recap.newMaxedSDiscs}
+              </strong>
+            </div>
+          )}
           <div className="import-recap__metric" data-positive={totalChangedAgents > 0 ? 'true' : undefined}>
             <span className="import-recap__metric-label">
               <Users size={13} aria-hidden="true" />

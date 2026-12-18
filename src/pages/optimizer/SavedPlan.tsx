@@ -97,6 +97,7 @@ export function SavedPlan({
           <SavedPortfolioPlan
             warehouse={warehouse}
             plan={plan}
+            deleteAction={deleteAction}
             readOnly={
               readOnly ||
               restoredPlanStale ||

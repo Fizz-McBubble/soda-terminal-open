@@ -10,10 +10,6 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.empty.title': 'No Drive Discs to Analyze Yet',
   'warehouse.empty.description':
     'Scan or import Drive Discs for this account first to see Keep, Watch, and Cleanup recommendations.',
-  'warehouse.empty.noEligibleTitle': 'No S-Rank Drive Discs to Analyze',
-  'warehouse.empty.noEligibleDescription':
-    'Only S-rank Drive Discs are analyzed. You can still view your {count} discs with another or unknown rank in My Assets.',
-  'warehouse.empty.assetsAction': 'View My Assets',
   'warehouse.empty.action': 'Go to Scan & Import',
   'warehouse.retryError': 'Could not finish reading Drive Discs. Please try again.',
   'warehouse.selectionNotice':
@@ -85,9 +81,9 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.before': 'Lock {lock} · Discard {discard}',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    'The scanner locates the first slot once, without a full rescan. Open Drive Disc Storage on PC at 1920 × 1080. Show all discs in default rarity order. Refresh your data if you added, removed, upgraded or swapped discs.',
+    '3 quick steps: (1) Open Drive Disc Storage, clear all filters, sort by default Rarity order and scroll to the top; (2) Keep the game window unobstructed (720p–4K windowed or borderless); (3) Confirm below to auto-focus the game and mark discs — avoid mouse/keyboard input while running. Refresh data first if your discs changed.',
   'warehouse.marks.risk':
-    'The scanner clicks in game, which may put your account at risk. It skips equipped or marked discs and never dismantles discs.',
+    'Auto-marking clicks lock/discard toggles in game, which may carry account risk. Equipped or already marked discs are skipped; discs are never dismantled.',
   'warehouse.marks.scanning': 'Locating the first slot',
   'warehouse.marks.matching': 'Locating selected discs in import order',
   'warehouse.marks.applying': 'Applying marks',
@@ -103,7 +99,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.occupied': 'Scanner busy. Try again when it finishes.',
   'warehouse.marks.update':
     'Marking requires Screen Scan 1.3.8 or later. After updating, reopen the scanner here. Your selection stays in place.',
-  'warehouse.marks.during': 'Keep the game in front. Press Esc to stop.',
+  'warehouse.marks.during':
+    'Game window is focused automatically. Avoid moving the mouse or pressing keys; press Esc to stop anytime.',
   'warehouse.marks.finish': 'Done',
   'warehouse.marks.markLocked': 'Lock',
   'warehouse.marks.markDiscard': 'Discard',

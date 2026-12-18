@@ -8,9 +8,6 @@ export const warehouseMessagesZhCn = {
   'warehouse.empty.title': '还没有可分析的驱动盘',
   'warehouse.empty.description':
     '先扫描或导入当前账户的驱动盘；有数据后，这里会给出保留、观察和清理候选建议。',
-  'warehouse.empty.noEligibleTitle': '暂无可分析的 S 级驱动盘',
-  'warehouse.empty.noEligibleDescription': '当前仅分析 S 级驱动盘。账户中已有 {count} 张非 S 级或品质未确认的驱动盘记录已保留，可在我的资产中查看。',
-  'warehouse.empty.assetsAction': '前往我的资产查看',
   'warehouse.empty.action': '前往扫描与导入',
   'warehouse.retryError': '驱动盘读取未完成，请重试。',
   'warehouse.selectionNotice': '原选择已不在当前结果，已暂时定位到当前排序中的第一张。',
@@ -79,9 +76,9 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.before': '锁定 {lock} 张 · 弃置 {discard} 张',
   'warehouse.marks.confirm': '确认补标',
   'warehouse.marks.setup':
-    '画面扫描只定位一次，无需重扫全仓。打开驱动仓库，显示全部并按稀有度默认排序（1920 × 1080）。导入后若有增减、强化或换装，请先更新资料。',
+    '无需重扫全仓，3 步即可补标：① 打开游戏内「驱动仓库」，清空筛选、按「稀有度」默认排序并滚回顶部首格；② 确保游戏窗口清晰可见（720p–4K 窗口/无边框均可）；③ 点下方确认后会自动将游戏切回前台逐张补标，期间勿动键鼠。如导入后拆过或强化过盘，请先重新读取。',
   'warehouse.marks.risk':
-    '画面扫描会在游戏内选盘并点击标记，有账号风险。已有标记和已装备的盘会跳过。不会拆解。',
+    '补标会自动选盘并点击锁定/弃置标记，请留意账号合规风险；已标记与已装备的盘一律跳过，绝不会拆解驱动盘。',
   'warehouse.marks.scanning': '正在定位仓库首格',
   'warehouse.marks.matching': '正在按导入顺序定位所选盘',
   'warehouse.marks.applying': '正在补标',
@@ -96,7 +93,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.occupied': '画面扫描正在运行，结束后请重试。',
   'warehouse.marks.update':
     '补标需要画面扫描 1.3.8 或更新版。更新后在这里重新打开助手，所选盘会保留。',
-  'warehouse.marks.during': '请保持游戏在前台。按 Esc 可停止。',
+  'warehouse.marks.during': '已自动接管游戏窗口，期间请勿移动鼠标或按键；按 Esc 可随时停止。',
   'warehouse.marks.finish': '完成',
   'warehouse.marks.markLocked': '锁定',
   'warehouse.marks.markDiscard': '弃置',

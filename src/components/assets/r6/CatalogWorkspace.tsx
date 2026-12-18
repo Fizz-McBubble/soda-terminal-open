@@ -14,6 +14,7 @@ import {
 } from './useCatalogBrowseState'
 import { useCatalogPagination } from './useCatalogPagination'
 import { useStateTransitionMotion } from '../../../motion/useStateTransitionMotion'
+import { usePointerSpotlight } from '../../../motion/usePointerSpotlight'
 import type { DiscSortMode } from '../../../domain/discOrdering'
 import {
   buildCatalogFilterOptions,
@@ -105,6 +106,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
   const splitRef = useRef<HTMLDivElement>(null)
   useCatalogBrowseSizing(kind, splitRef, gridRef)
   useCatalogBrowseScroll(browseKey, gridRef)
+  usePointerSpotlight(gridRef, '.object-card.agent, .object-card.wengine, .object-card.bangboo')
   const deleteDialogRef = useRef<HTMLDialogElement>(null)
   const { statusOptions, primaryFilterOptions, secondaryFilterOptions } = buildCatalogFilterOptions(
     kind,

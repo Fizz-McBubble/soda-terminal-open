@@ -1,6 +1,5 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
-import { FormedTeamReference } from './FormedTeamReference'
 import type { FormedTeamReference as Reference } from '../application/publicFormedTeamReference'
 
 import { SavedEquipmentNote } from './SavedEquipmentNote'
@@ -11,7 +10,6 @@ export function PlanEditorSavedStateNotices({
   staleNotice,
   reanalyze,
   luminizeSettlement32,
-  formedTeamReference,
   currentSavedDiscScore = false,
 }: {
   objectiveNote: string | undefined
@@ -25,7 +23,6 @@ export function PlanEditorSavedStateNotices({
   const copy = useSecondarySurfaceCopy()
   return (
     <>
-      <FormedTeamReference reference={formedTeamReference} saved />
       <SavedEquipmentNote note={objectiveNote} settlement={luminizeSettlement32} />
       {needsTeamRecovery && staleNotice ? (
         <section

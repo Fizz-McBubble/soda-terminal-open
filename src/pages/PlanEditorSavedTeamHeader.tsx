@@ -12,6 +12,7 @@ export function PlanEditorSavedTeamHeader({
   teamRatingLabel,
   deleteAction,
   standardReferenceControl,
+  onEditPlan,
   onReviewSavedRating,
 }: {
   backButton: RefObject<HTMLButtonElement | null>
@@ -21,10 +22,11 @@ export function PlanEditorSavedTeamHeader({
   name: string
   teamRatingLabel: string | undefined
   deleteAction: ReactNode
+  onEditPlan?: () => void
   onReviewSavedRating?: () => void
   standardReferenceControl?: ReactNode
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
@@ -36,13 +38,18 @@ export function PlanEditorSavedTeamHeader({
       />
       <div className="optimizer-plan__team-actions">
         {standardReferenceControl}
+        {onEditPlan ? (
+          <button type="button" className="button button--primary" onClick={onEditPlan}>
+            {locale === 'en' ? 'Edit & Re-match' : '编辑 / 修改方案'}
+          </button>
+        ) : null}
         {onReviewSavedRating ? (
           <button type="button" className="button button--secondary" onClick={onReviewSavedRating}>
             {t('planHeader.readCurrentRating')}
           </button>
-        ) : (
+        ) : !onEditPlan ? (
           <span className="optimizer-plan__stale-state">{t('planHeader.savedLoadout')}</span>
-        )}
+        ) : null}
         {deleteAction}
       </div>
     </header>

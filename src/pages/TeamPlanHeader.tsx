@@ -87,7 +87,11 @@ export function TeamPlanHeader({
           </span>
         ) : null}
         <button className="button button--secondary" type="button" onClick={onReanalyze}>
-          {t('planHeader.rematch')}
+          {savedPlanState
+            ? locale === 'en'
+              ? 'Edit & Re-match'
+              : '编辑 / 修改方案'
+            : t('planHeader.rematch')}
         </button>
         <button
           className="button button--primary primary-action"

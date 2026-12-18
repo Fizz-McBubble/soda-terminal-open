@@ -1,8 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
 import { DevelopmentDiscGuide } from './DevelopmentDiscGuide'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
+import { getAgentSignatureHex } from '../../components/share/agentSignatureColors'
+import { usePointerSpotlight } from '../../motion/usePointerSpotlight'
 import { AgentVisualSlot } from './agentVisualSlot'
 import { BackNavigation } from '../../components/BackNavigation'
 import { specialtyIconIds } from './agentDevelopmentWorkbenchPresentation'
@@ -61,6 +63,8 @@ export function Workbench({
   const { locale, t } = useI18n()
   const { agentName, bangbooName, specialtyLabel } = useEntityLocalization()
   const workbenchRef = useRef<HTMLElement>(null)
+  const sceneRef = useRef<HTMLElement>(null)
+  usePointerSpotlight(sceneRef)
   useEffect(() => {
     const owner = workbenchRef.current?.closest<HTMLElement>('[data-f5-scroll-owner]')
     if (owner) owner.scrollTop = 0
@@ -158,7 +162,11 @@ export function Workbench({
       data-agent-element={agentElement}
       aria-labelledby="workbench-title"
     >
-      <aside className="agent-scene">
+      <aside
+        ref={sceneRef}
+        className="agent-scene"
+        style={{ '--agent-sig': getAgentSignatureHex(subject.agentId) } as CSSProperties}
+      >
         <BackNavigation
           label={t('dev.workbench.back')}
           className="back-navigation--overlay"

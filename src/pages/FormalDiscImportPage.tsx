@@ -139,9 +139,13 @@ export function FormalDiscImportPage({
     const importedAudit = (current.batch.importHistory ?? [])
       .filter((event) => event.action === 'imported')
       .at(-1)
+    const formalSDiscCount =
+      typeof (current as { sDiscs?: number }).sDiscs === 'number'
+        ? (current as { sDiscs: number }).sDiscs
+        : current.discs
     return current.items.length === expectedTotal &&
       current.summary.imported === expectedTotal &&
-      current.discs === expectedTotal &&
+      formalSDiscCount === expectedTotal &&
       importedAudit?.importedCount === expectedTotal &&
       importedAudit?.skippedCount === 0
       ? expectedTotal

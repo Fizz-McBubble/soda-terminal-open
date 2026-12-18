@@ -164,19 +164,26 @@
   inset: -1px;
   pointer-events: none;
   background: linear-gradient(
-    114deg,
-    transparent 12%,
-    rgba(228, 222, 255, 0.11) 46%,
-    rgba(196, 184, 255, 0.08) 58%,
-    transparent 88%
+    112deg,
+    transparent 16%,
+    rgba(232, 226, 255, 0.26) 46%,
+    rgba(196, 184, 255, 0.16) 56%,
+    transparent 84%
   );
   opacity: 0;
   transform: translate3d(-115%, 0, 0);
+  transition:
+    transform 920ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .f5v-shell .f5v-navigation a.is-current::after {
-    animation: soda-nav-pill-glint 1200ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+    animation: soda-nav-pill-glint 1450ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  }
+
+  .f5v-shell .f5v-navigation a.is-current:hover::after {
+    animation: soda-nav-pill-glint-hover 1150ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
   }
 }
 
@@ -185,11 +192,25 @@
     opacity: 0;
     transform: translate3d(-115%, 0, 0);
   }
-  28% {
-    opacity: 0.9;
+  26% {
+    opacity: 0.95;
   }
   72% {
-    opacity: 0.65;
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes soda-nav-pill-glint-hover {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0);
+  }
+  30% {
+    opacity: 0.92;
   }
   100% {
     opacity: 0;

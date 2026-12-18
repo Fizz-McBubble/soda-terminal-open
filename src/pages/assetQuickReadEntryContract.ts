@@ -18,6 +18,8 @@ export interface AssetQuickReadPreview {
   compactSummary?: string[]
   issues: string[]
   issueSummary?: string[]
+  removableDiscs?: number
+  removedDiscs?: number
   agents: Array<{
     agentId: string
     name: string
@@ -51,6 +53,8 @@ export interface AssetQuickReadEntryProps {
   onVerifyOriginalFile?: () => void
   canImport?: boolean
   preview?: AssetQuickReadPreview
+  syncMode?: 'full_sync' | 'merge_only'
+  onSyncModeChange?: (mode: 'full_sync' | 'merge_only') => void
   elapsedSeconds?: number
   remainingSeconds?: number
   /** Describes the adapter's actual transaction scope and recovery behavior. */

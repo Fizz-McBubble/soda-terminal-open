@@ -83,10 +83,11 @@ export async function repairCompletedAccountScanStaging(
     [db.settings, db.accountDriveDiscs, db.accountScanImportBatches, db.accountScanImportItems],
     async () => {
       await assertActiveAccountScope(accountId, db)
-      const [batches, formalCount] = await Promise.all([
+      const [batches, allFormalDiscs] = await Promise.all([
         db.accountScanImportBatches.where('accountId').equals(accountId).toArray(),
-        db.accountDriveDiscs.where('accountId').equals(accountId).count(),
+        db.accountDriveDiscs.where('accountId').equals(accountId).toArray(),
       ])
+      const formalCount = allFormalDiscs.filter((disc) => disc.rarity === 'S').length
       const repairable: Array<{
         batch: AccountScanImportBatch
         items: AccountScanImportItem[]

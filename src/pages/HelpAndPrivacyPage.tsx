@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
 import { readAssetDiagnostic } from '../assetQuickRead/feedback'
@@ -40,6 +40,13 @@ const stageKeys = (
 
 export function HelpAndPrivacyPage() {
   const { locale, t } = useI18n()
+  const { hash } = useLocation()
+  useEffect(() => {
+    const id = hash.replace(/^#/, '')
+    if (!id) return
+    const target = document.getElementById(id)
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [hash])
   const disclosure = getCalculationProcessingDisclosure(
     import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true',
     locale,

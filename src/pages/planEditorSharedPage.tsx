@@ -37,7 +37,7 @@ export function PlanEditorSharedTeamHeader({
       deleteAction={props.deleteAction}
       comparisonScenarioControl={props.comparisonScenarioControl}
       standardReferenceControl={
-        props.restored?.solutionContext?.standardReference32 ? (
+        props.restored?.solutionContext?.standardReference32?.status === 'selected' ? (
           <StandardTeamReferenceControl32
             disabled={false}
             savedReference={props.restored.solutionContext.standardReference32}
@@ -80,8 +80,16 @@ export function PlanEditorSharedSavedTeamHeader({
       name={name}
       teamRatingLabel={props.teamRatingLabel}
       deleteAction={props.deleteAction}
+      onEditPlan={
+        props.restored
+          ? () =>
+              navigate(
+                `/loadouts/team?reanalyze=1&rematchPlan=${encodeURIComponent(props.restored!.id)}`,
+              )
+          : undefined
+      }
       standardReferenceControl={
-        props.restored?.solutionContext?.standardReference32 ? (
+        props.restored?.solutionContext?.standardReference32?.status === 'selected' ? (
           <StandardTeamReferenceControl32
             disabled={false}
             savedReference={props.restored.solutionContext.standardReference32}

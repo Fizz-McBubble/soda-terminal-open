@@ -60,9 +60,8 @@ export function SavedPlanRoute() {
   const requested = useRef('')
   const identity = JSON.stringify([accountId, planId])
   const needsReplay =
-    snapshotView &&
     result?.plan?.kind === 'team' &&
-    !result.scoped &&
+    (!snapshotView || !result.scoped) &&
     result.snapshotView === snapshotView &&
     result.planId === planId &&
     result.warehouse?.accountId === accountId
@@ -76,6 +75,9 @@ export function SavedPlanRoute() {
     requested.current = identity
     void world.refresh()
   }, [needsReplay, identity, accountId, world])
+  const readingPlan = (
+    <AppLoadingState heading={copy('已保存方案')} title={copy('正在读取已保存方案')} />
+  )
   if (summary && !summary.hydrating && !accountId)
     return <AccountRequiredState title={copy('先创建或选择账户')} />
   if (
@@ -86,7 +88,7 @@ export function SavedPlanRoute() {
     result.planId !== planId ||
     result.accountId !== accountId
   )
-    return <AppLoadingState title={copy('正在读取已保存方案')} />
+    return readingPlan
   const { plan, warehouse } = result
   if (!plan || plan.accountId !== accountId)
     return <InvalidPlan back="/loadouts/team" label={copy('方案')} />
@@ -99,12 +101,12 @@ export function SavedPlanRoute() {
     ) : (
       <InvalidPlan back="/development" label={copy('方案')} />
     )
-  if (warehouse?.accountId !== accountId) return <AppLoadingState title={copy('正在读取已保存方案')} />
+  if (warehouse?.accountId !== accountId) return readingPlan
   const pending =
     plan.kind === 'team' && !plan.teamPortfolioSnapshot ? (
       <PublicSavedTeamHistory plan={plan} warehouse={warehouse} verifying />
     ) : (
-      <AppLoadingState title={copy('正在读取已保存方案')} />
+      readingPlan
     )
   const run = world.run
   if (

@@ -142,8 +142,14 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
       !value.restoredAt &&
       value.markSnapshot?.bySource &&
       Date.parse(value.markSnapshot.capturedAt) === when
-    )
+    ) {
       quick = value.markSnapshot
+    } else if (!row) {
+      const cached = (
+        await db.settings.get(`asset-quick-read-mark-cache:${accountId}:${batchId}`)
+      )?.value as Recovery['markSnapshot'] | undefined
+      if (cached?.bySource && Date.parse(cached.capturedAt) === when) quick = cached
+    }
   }
   const active = (await db.settings.get(activeScannerResultBatchSettingKey(accountId)))?.value
   const batches = await db.accountScanImportBatches.where('accountId').equals(accountId).toArray()

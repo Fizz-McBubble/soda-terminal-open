@@ -63,16 +63,22 @@ async function assertSnapshotAvailable(
   return existing
 }
 
+export type AssetQuickReadSyncMode = 'merge_only' | 'full_sync'
+
 export type AssetQuickReadImportPlan = {
   accountId: string
   snapshotSha256: string
   candidateHash: string
   beforeHash: string
+  syncMode: AssetQuickReadSyncMode
+  removedDiscScopedIds: string[]
   summary: {
     observedDiscs: number
     newDiscs: number
     updatedDiscs: number
     retainedDiscs: number
+    removedDiscs: number
+    removableDiscs: number
     observedAgents: number
     protectedFields: number
     syncedManualProgressionFields: number
@@ -88,6 +94,7 @@ function createPlan(
   candidate: AssetQuickReadCandidate,
   before: AccountFacts,
   planningDiscIds: Set<string>,
+  syncMode: AssetQuickReadSyncMode = 'merge_only',
 ): AssetQuickReadImportPlan {
   if (
     !Number.isFinite(Date.parse(candidate.capturedAt)) ||
@@ -299,16 +306,40 @@ function createPlan(
       '代理人目录未覆盖本次角色，未写入账户。',
     )
   const merged = mergeAssetQuickReadRoster(current, candidate, sourceToId, before.roster?.updatedAt)
+  const coversAllRarities = candidate.counts.discs > candidate.counts.sDiscs
+  const removable = retained.filter((disc) => coversAllRarities || disc.rarity === 'S')
+  const removed = syncMode === 'full_sync' ? removable : []
+  const removedIdSet = new Set(removed.map((disc) => disc.id))
+  const keptRetained =
+    removedIdSet.size > 0 ? retained.filter((disc) => !removedIdSet.has(disc.id)) : retained
+  const cleanedRoster =
+    removedIdSet.size > 0
+      ? {
+          ...merged.roster,
+          agents: merged.roster.agents.map((agent) =>
+            agent.equippedDiscIds?.some((id) => removedIdSet.has(id))
+              ? {
+                  ...agent,
+                  equippedDiscIds: agent.equippedDiscIds.filter((id) => !removedIdSet.has(id)),
+                }
+              : agent,
+          ),
+        }
+      : merged.roster
   return {
     accountId,
     snapshotSha256: candidate.snapshotSha256,
     candidateHash: contentHash(candidate),
     beforeHash: factHash(before),
+    syncMode,
+    removedDiscScopedIds: removed.map((disc) => disc.scopedId),
     summary: {
       observedDiscs: observed.length,
       newDiscs: observed.length - matchedIds.size,
       updatedDiscs: matchedIds.size,
-      retainedDiscs: retained.length,
+      retainedDiscs: keptRetained.length,
+      removedDiscs: removed.length,
+      removableDiscs: removable.length,
       observedAgents: candidate.agents.length,
       protectedFields: merged.protectedFields,
       syncedManualProgressionFields: merged.syncedManualProgressionFields,
@@ -317,10 +348,10 @@ function createPlan(
     issues: [],
     importable: true,
     next: {
-      discs: [...retained, ...observed],
+      discs: [...keptRetained, ...observed],
       roster: {
         accountId,
-        roster: merged.roster,
+        roster: cleanedRoster,
         updatedAt:
           before.roster && Date.parse(before.roster.updatedAt) > Date.parse(candidate.capturedAt)
             ? before.roster.updatedAt
@@ -335,6 +366,7 @@ export function prepareAssetQuickReadImport(
   accountId: string,
   candidate: AssetQuickReadCandidate,
   db: SodaDatabase = database,
+  options?: { syncMode?: AssetQuickReadSyncMode },
 ) {
   return db.transaction(
     'r',
@@ -354,6 +386,7 @@ export function prepareAssetQuickReadImport(
         candidate,
         await readFacts(accountId, db),
         await readPlanningDiscIds(accountId, db),
+        options?.syncMode ?? 'merge_only',
       )
     },
   )
@@ -367,6 +400,7 @@ export function confirmAssetQuickReadImport(
     snapshotSha256: string
     sameGameAccountAndCounts: true
     observedDiscCount?: number
+    syncMode?: AssetQuickReadSyncMode
   },
   db: SodaDatabase = database,
   beforeCommit?: () => void,
@@ -407,11 +441,18 @@ export function confirmAssetQuickReadImport(
           'import_account_changed',
           '账户在检查后发生了变化，请重新检查，未写入。',
         )
+      const confirmedSyncMode = confirmation.syncMode ?? plan.syncMode
+      if (confirmedSyncMode !== plan.syncMode)
+        throw new AssetQuickReadImportError(
+          'import_scope_changed',
+          '同步方式已变化，请重新核对预览后再确认。',
+        )
       const fresh = createPlan(
         plan.accountId,
         candidate,
         before,
         await readPlanningDiscIds(plan.accountId, db),
+        confirmedSyncMode,
       )
       const key = `asset-quick-read-recovery-${candidate.snapshotSha256.toLowerCase()}`
       const scopedId = getScopedId(plan.accountId, key)
@@ -451,12 +492,15 @@ export function confirmAssetQuickReadImport(
         value: recovery,
         updatedAt: recovery.createdAt,
       })
+      if (fresh.removedDiscScopedIds.length > 0)
+        await db.accountDriveDiscs.bulkDelete(fresh.removedDiscScopedIds)
       await db.accountDriveDiscs.bulkPut(fresh.next.discs)
       await db.accountRosters.put(fresh.next.roster!)
       const after = await readFacts(plan.accountId, db)
       if (
         factHash(after) !== recovery.afterHash ||
-        after.discs.length !== before.discs.length + fresh.summary.newDiscs
+        after.discs.length !==
+          before.discs.length + fresh.summary.newDiscs - fresh.summary.removedDiscs
       )
         throw new AssetQuickReadImportError(
           'import_conservation_failed',
@@ -493,6 +537,18 @@ export async function removeSavedAssetQuickReadRecovery(
     const saved = await db.accountPreferences.get(key)
     if (!saved || saved.accountId !== accountId || contentHash(saved.value) !== expectedHash)
       throw new Error('恢复副本已变化，未移除。')
+    const savedRecovery = saved.value as Partial<Recovery> | undefined
+    if (
+      savedRecovery?.format === 'soda-asset-quick-read-recovery' &&
+      !savedRecovery.restoredAt &&
+      savedRecovery.markSnapshot?.bySource
+    ) {
+      const batchId = `asset-quick-read-${recoveryKey.slice(-64)}`
+      await db.settings.put({
+        key: `asset-quick-read-mark-cache:${accountId}:${batchId}`,
+        value: savedRecovery.markSnapshot,
+      })
+    }
     await db.accountPreferences.delete(key)
   })
 }

@@ -98,6 +98,8 @@ export function AssetQuickReadEntry({
   onVerifyOriginalFile,
   canImport = false,
   preview,
+  syncMode = 'full_sync',
+  onSyncModeChange,
   elapsedSeconds,
   remainingSeconds,
   transactionNotice,
@@ -535,8 +537,8 @@ export function AssetQuickReadEntry({
               </ol>
               <p className="asset-quick-read__muted">
                 {isEn
-                  ? 'The read waits up to 180 seconds and reports when the required data arrives. In-game stat panels are excluded from capture and import.'
-                  : '最长等待 180 秒；所需数据齐全后立即反馈。游戏面板仅用于开发校对，不采集或导入。'}
+                  ? 'The read waits up to 180 seconds and reports as soon as the required data arrives.'
+                  : '最长等待 180 秒；所需数据齐全后立即反馈。'}
               </p>
             </div>
           )}
@@ -646,6 +648,38 @@ export function AssetQuickReadEntry({
                     <li key={index}>{summary}</li>
                   ))}
                 </ul>
+              )}
+              {importAvailable && onSyncModeChange && (preview.removableDiscs ?? 0) > 0 && (
+                <label
+                  className="asset-quick-read__sync-toggle"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    padding: '8px 10px',
+                    borderRadius: 10,
+                    background: 'rgba(88, 73, 168, 0.06)',
+                    border: '1px solid rgba(88, 73, 168, 0.16)',
+                    fontSize: '0.88rem',
+                    lineHeight: 1.45,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={syncMode === 'full_sync'}
+                    disabled={actionBlocked}
+                    onChange={(event) =>
+                      onSyncModeChange(event.target.checked ? 'full_sync' : 'merge_only')
+                    }
+                    style={{ marginTop: 3 }}
+                  />
+                  <span>
+                    {isEn
+                      ? `Sync & remove ${preview.removableDiscs} old discs no longer in game (recommended for accurate counts & in-game order; pre-import recovery copy saved automatically)`
+                      : `同步移除游戏中已拆解的 ${preview.removableDiscs} 张旧盘（推荐开启，保持盘库总数与游戏顺序准确；导入前自动保存恢复副本，可随时撤销）`}
+                  </span>
+                </label>
               )}
               {!importAvailable &&
                 preview.issues.length > 0 &&

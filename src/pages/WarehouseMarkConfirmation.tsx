@@ -155,6 +155,13 @@ export function WarehouseMarkConfirmation({
                 >
                   {t('warehouse.marks.open')}
                 </button>
+                <button
+                  className="button button--primary"
+                  type="button"
+                  onClick={() => void submit()}
+                >
+                  {locale === 'en' ? 'Retry' : '重试连接'}
+                </button>
               </>
             )}
             {issue !== 'update' && issue !== 'offline' && (

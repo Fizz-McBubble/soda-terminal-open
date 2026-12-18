@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -9,10 +10,12 @@ import { SavedPortfolioPlanTeams } from './SavedPortfolioPlanTeams'
 export function SavedPortfolioPlan({
   warehouse,
   plan,
+  deleteAction,
 }: {
   warehouse: CoreWarehouse
   plan: AccountPlanningDraft
   readOnly: boolean
+  deleteAction?: ReactNode
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
@@ -34,6 +37,7 @@ export function SavedPortfolioPlan({
               : `已保存 ${snapshot.requestedTeamCount} 队同时出战方案。`}
           </p>
         </div>
+        {deleteAction ? <div className="optimizer-plan__team-actions">{deleteAction}</div> : null}
       </header>
       {savedAllocation.status === 'incomplete' ? (
         <p role="status">

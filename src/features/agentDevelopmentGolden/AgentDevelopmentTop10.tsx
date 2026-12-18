@@ -3,6 +3,7 @@ import { useBuildGoal } from '../../components/useBuildGoal'
 import { readinessValue } from '../../application/buildReadiness'
 import { ShareButton } from '../../components/share/ShareButton'
 import { useMemo, useRef, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router-dom'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import { useI18n } from '../../i18n'
@@ -46,6 +47,7 @@ function Top10Content({
   onComparisonDetailsOpen?: AgentDevelopmentGoldenProps['onComparisonDetailsOpen']
 }) {
   const { locale, t } = useI18n()
+  const inRouter = useInRouterContext()
   const ready = useBuildGoal(original.agentId)
   const selectable =
     original.statPresentation === 'static_panel' &&
@@ -418,7 +420,11 @@ function Top10Content({
             <p className="development-save-success" role="status" aria-live="polite">
               {saveMessage.message}
               {saveMessage.savedPlanUrl ? (
-                <a href={saveMessage.savedPlanUrl}>{t('compare.viewSavedPlan')}</a>
+                inRouter ? (
+                  <Link to={saveMessage.savedPlanUrl}>{t('compare.viewSavedPlan')}</Link>
+                ) : (
+                  <a href={saveMessage.savedPlanUrl}>{t('compare.viewSavedPlan')}</a>
+                )
               ) : null}
             </p>
           ) : null}

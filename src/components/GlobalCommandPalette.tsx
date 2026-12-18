@@ -90,7 +90,7 @@ export default function GlobalCommandPalette({
         id: 'page-home',
         kind: 'page',
         label: en ? 'Home' : '首页',
-        secondary: '/',
+        secondary: en ? 'Overview & quick start' : '总览与快速入口',
         path: '/',
         keywords: 'home 首页 overview start',
       },
@@ -124,9 +124,17 @@ export default function GlobalCommandPalette({
         id: 'page-assets',
         kind: 'page',
         label: en ? 'My Assets' : '我的资产',
-        secondary: en ? 'Roster, W-Engines, Discs & Backups' : '代理人、音擎、盘库与备份',
+        secondary: en ? 'Agents, W-Engines, Bangboos & Discs' : '代理人、音擎、邦布与驱动盘',
         path: assetsPath,
-        keywords: 'assets account backup 我的资产 账户 备份 恢复',
+        keywords: 'assets roster wengine bangboo 我的资产 代理人 音擎 邦布 图鉴',
+      },
+      {
+        id: 'page-account-backup',
+        kind: 'page',
+        label: en ? 'Account & Backup' : '账户与备份',
+        secondary: en ? 'Switch accounts, export JSON & recovery copies' : '切换账户、导出备份、ZOD 与恢复副本',
+        path: hasAccount ? '/assets/account' : '/assets',
+        keywords: 'account backup restore json zod recovery 账户 备份 恢复 副本 导出',
       },
       {
         id: 'page-scanner',
@@ -280,8 +288,8 @@ export default function GlobalCommandPalette({
                           ? 'Sections'
                           : '板块导航'
                         : en
-                          ? 'Agents (64)'
-                          : '代理人（64）'}
+                          ? `Agents (${releasedAgents.length})`
+                          : `代理人（${releasedAgents.length}）`}
                     </div>
                   ) : null}
                   <button

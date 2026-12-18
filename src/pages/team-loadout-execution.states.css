@@ -54,9 +54,13 @@
   color: var(--soda-accent-ink);
 }
 
+.optimizer-plan__team-heading {
+  padding-top: 4px;
+}
+
 @container soda-viewport (min-width: 1321px) and (min-height: 840px) and (max-height: 940px) {
   .f5v-page-frame:has(.optimizer-plan .team-execution) {
-    padding-block: 0;
+    padding-block: 8px 4px;
   }
   .f5v-page-frame .optimizer-plan:has(.team-execution) {
     gap: 12px;
@@ -73,7 +77,7 @@
     padding-block: 12px;
   }
   .team-execution__member-workspace .development-disc-card {
-    grid-template-rows: 24px 44px 88px 24px;
+    grid-template-rows: auto auto minmax(84px, auto) auto;
   }
 }
 

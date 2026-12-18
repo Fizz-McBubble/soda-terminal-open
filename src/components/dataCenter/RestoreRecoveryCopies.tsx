@@ -11,6 +11,8 @@ import {
   type RestoreRecoverySafetyIssue,
 } from '../../accounts/restoreRecovery'
 import { removeSavedAssetQuickReadRecovery } from '../../assetQuickRead/accountImport'
+
+const quickReadRecoveryQuotaLimit = 10
 import { contentHash } from '../../application/contentHash'
 import { database } from '../../db/databaseCore'
 import { downloadJson } from './dataCenterTypes'
@@ -119,9 +121,11 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
     }
   }, [confirmTarget])
   const restoreCopies = copies.filter((copy) => copy.kind !== 'quick-read')
+  const quickReadCopies = copies.filter((copy) => copy.kind === 'quick-read')
   const damagedCopies = restoreCopies.filter((copy) => copy.kind === 'restore-damaged')
   const unexportableCopies = damagedCopies.filter((copy) => !copy.exportable)
   const quotaReached = restoreCopies.length >= restoreRecoveryLimit
+  const quickReadQuotaReached = quickReadCopies.length >= quickReadRecoveryQuotaLimit
   if (!copies.length && !open) return null
 
   function close() {
@@ -202,8 +206,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
       downloadJson(backup, getAccountBackupFilename(backup.account.id))
       setMessage(
         isEn
-          ? 'Downloading your pre-import Drive Discs and Agent progress. You can restore this file separately in Account & Backup.'
-          : '已开始下载导入前的驱动盘和养成。可在账户与备份中独立恢复这份文件。',
+          ? 'Downloading your pre-import Drive Discs and Agent progress. You can restore this file separately in Account & Backup. To remove this local copy, download the full backup first.'
+          : '已开始下载导入前的驱动盘和养成，可在账户与备份中独立恢复；如需移除本机副本，请先点「下载备份」留存完整归档。',
       )
     } catch (error) {
       setMessage(
@@ -344,6 +348,13 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
         )}
         {quotaReached && (
           <p role="status">{t('recovery.quotaNotice', { limit: restoreRecoveryLimit })}</p>
+        )}
+        {quickReadQuotaReached && (
+          <p role="status">
+            {isEn
+              ? `Quick Read recovery copies have reached the ${quickReadRecoveryQuotaLimit}-copy limit. Download any older copy below and remove it to continue importing.`
+              : `资产快读恢复副本已达 ${quickReadRecoveryQuotaLimit} 份上限；请先下载任意旧副本并移除后再继续快读导入。`}
+          </p>
         )}
         {copies.map((copy) => (
           <div

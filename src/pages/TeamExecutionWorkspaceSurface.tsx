@@ -140,13 +140,26 @@ export function TeamExecutionWorkspaceSurface({
           discs: warehouse.discs,
           wEngines: warehouse.roster.wEngines,
           memberIds: view.members.map((member) => member.agentId),
-          buildDirectionConditions: targetTeamBuildDirectionConditions({
-            memberIds: view.members.map((member) => member.agentId),
-            roster: warehouse.roster,
-            potentialByAgentId:
-              targetTeamFit?.effectiveEquipmentParameters?.potentialByAgentId ??
-              savedPotentialByAgentId,
-          }),
+          buildDirectionConditions: (() => {
+            const memberIds = view.members.map((member) => member.agentId)
+            const baseInput = {
+              memberIds,
+              roster: warehouse.roster,
+              potentialByAgentId:
+                targetTeamFit?.effectiveEquipmentParameters?.potentialByAgentId ??
+                savedPotentialByAgentId,
+            }
+            if (!targetTeamFit?.developmentTeamDirection)
+              return targetTeamBuildDirectionConditions(baseInput)
+            try {
+              return targetTeamBuildDirectionConditions({
+                ...baseInput,
+                developmentTeamDirection: targetTeamFit.developmentTeamDirection,
+              })
+            } catch {
+              return targetTeamBuildDirectionConditions(baseInput)
+            }
+          })(),
         })
       : null
   useStateTransitionMotion({

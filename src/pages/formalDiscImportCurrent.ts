@@ -24,9 +24,11 @@ export async function loadFormalImportCurrent(successSampleMode: boolean) {
   const account = bindingResult.valid
     ? await database.accounts.get(bindingResult.binding.accountId)
     : activeAccount
-  const discs = account
-    ? await database.accountDriveDiscs.where('accountId').equals(account.id).count()
-    : 0
+  const allDiscs = account
+    ? await database.accountDriveDiscs.where('accountId').equals(account.id).toArray()
+    : []
+  const discs = allDiscs.length
+  const sDiscs = allDiscs.filter((disc) => disc.rarity === 'S').length
   if (bindingResult.valid) {
     const bindingValidation = validateScannerTargetAccountBinding({
       binding: bindingResult.binding,
@@ -89,7 +91,7 @@ export async function loadFormalImportCurrent(successSampleMode: boolean) {
         expectedTotal,
         itemCount: items.length,
         importedCount: summary.imported,
-        formalDiscCount: discs,
+        formalDiscCount: sDiscs,
         auditImportedCount: importedAudit?.importedCount,
         auditSkippedCount: importedAudit?.skippedCount,
       })
@@ -102,6 +104,7 @@ export async function loadFormalImportCurrent(successSampleMode: boolean) {
       ? bindingResult.binding
       : createScannerTargetAccountBinding({ account, baselineDiscCount: discs }),
     discs,
+    sDiscs,
     batch: batch ?? null,
     items,
     summary,

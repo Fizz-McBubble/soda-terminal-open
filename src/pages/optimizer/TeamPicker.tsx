@@ -446,12 +446,18 @@ function TeamPickerAccountScope() {
   const exceptionHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousAnalysisKind = useRef(analysis.kind);
 
+  const effectiveReservedPlanIds = useMemo(() => {
+    if (!savedTeamPlans) return reservedPlanIds;
+    const validIds = new Set(savedTeamPlans.map((plan) => plan.id));
+    return reservedPlanIds.filter((id) => validIds.has(id));
+  }, [reservedPlanIds, savedTeamPlans]);
+
   const { startAnalysis, cancelAnalysis, startRemainingBoxAnalysis } =
     useTeamAnalysisFlow({
       accountSummary,
       decisionWorld,
       autoStartOnEntry: false,
-      reservedPlanIds,
+      reservedPlanIds: effectiveReservedPlanIds,
       contextAgentId,
       contextPlanId,
       contextDiscId,
@@ -704,7 +710,7 @@ function TeamPickerAccountScope() {
     <TeamRemainingBoxSelector
       savedTeamPlans={savedTeamPlans}
       decisionWorld={decisionWorld}
-      reservedPlanIds={reservedPlanIds}
+      reservedPlanIds={effectiveReservedPlanIds}
       setReservedPlanIds={setReservedPlanIds}
       remainingBoxOpen={remainingBoxOpen}
       setRemainingBoxOpen={setRemainingBoxOpen}

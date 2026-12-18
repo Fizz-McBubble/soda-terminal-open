@@ -1,14 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
-import { inspectSavedTeamPanelWarehouse } from '../../accounts/savedTeamPanelWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
-import {
-  currentTeamCultivation,
-  formedCultivationGaps,
-} from '../../application/formedCultivationGaps'
 import { savedPlanDisplayName } from '../../application/savedPlanDisplayName'
-import { FormedTeamReference } from '../FormedTeamReference'
 import { PlanEditorSavedTeamHeader } from '../PlanEditorSavedTeamHeader'
 import { PlanEditorSavedStateNotices } from '../PlanEditorSavedStateNotices'
 import { currentSavedTeamRatingLabel } from '../savedTeamRatingPresentation'
@@ -30,14 +24,6 @@ export function SavedPlanPanelView({
   const heading = useRef<HTMLHeadingElement>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const { deleteAction, dialog } = useSavedPlanDeletion(warehouse, plan)
-  const panelStatus = inspectSavedTeamPanelWarehouse(plan, warehouse)
-  const savedFormedTeamReference = plan.solutionContext?.formedTeamReference
-  const currentCultivation = savedFormedTeamReference
-    ? currentTeamCultivation(plan.selection.agentIds, warehouse.roster)
-    : undefined
-  const cultivationGaps = savedFormedTeamReference
-    ? formedCultivationGaps(savedFormedTeamReference, warehouse.roster)
-    : undefined
   useEffect(() => {
     heading.current?.focus()
   }, [plan.scopedId])
@@ -51,9 +37,12 @@ export function SavedPlanPanelView({
         name={savedPlanDisplayName(plan)}
         teamRatingLabel={currentSavedTeamRatingLabel({ plan }) ?? undefined}
         deleteAction={deleteAction}
+        onEditPlan={() =>
+          navigate(`/loadouts/team?reanalyze=1&rematchPlan=${encodeURIComponent(plan.id)}`)
+        }
         onReviewSavedRating={onReview}
         standardReferenceControl={
-          plan.solutionContext?.standardReference32 && (
+          plan.solutionContext?.standardReference32?.status === 'selected' && (
             <StandardTeamReferenceControl32
               disabled={false}
               savedReference={plan.solutionContext.standardReference32}
@@ -67,22 +56,13 @@ export function SavedPlanPanelView({
         warehouse={warehouse}
         savedPotentialByAgentId={plan.teamEquipmentParameters?.potentialByAgentId}
         readOnly
-        savedSnapshot
-      />
-      <FormedTeamReference
-        reference={savedFormedTeamReference}
-        current={currentCultivation}
-        gaps={cultivationGaps}
-        saved
       />
       <PlanEditorSavedStateNotices
-        formedTeamReference={undefined}
+        formedTeamReference={plan.solutionContext?.formedTeamReference}
         objectiveNote={plan.candidateWarehouse?.panelObjectiveNote}
-        needsTeamRecovery={panelStatus.needsTeamRecovery}
-        staleNotice={panelStatus.staleNotice}
-        reanalyze={() =>
-          navigate(`/loadouts/team?reanalyze=1&rematchPlan=${encodeURIComponent(plan.id)}`)
-        }
+        needsTeamRecovery={false}
+        staleNotice={undefined}
+        reanalyze={onReview}
       />
       {dialog}
     </section>

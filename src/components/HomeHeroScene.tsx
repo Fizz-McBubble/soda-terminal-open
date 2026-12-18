@@ -18,6 +18,7 @@ export function HomeHeroScene() {
         alt={t('home.view.heroAlt')}
         draggable="false"
       />
+      <span className="home-scene__spatial-glint" aria-hidden="true" />
     </figure>
   )
 }

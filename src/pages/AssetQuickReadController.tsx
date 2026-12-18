@@ -31,6 +31,7 @@ import {
   prepareAssetQuickReadImport,
   restoreAssetQuickReadImport,
   type AssetQuickReadImportPlan,
+  type AssetQuickReadSyncMode,
 } from '../assetQuickRead/accountImport'
 import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
 import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
@@ -84,6 +85,7 @@ function AccountBoundQuickRead({
     saveAssetQuickReadDirectory(value)
   }
   const [state, setState] = useState<AssetQuickReadState>('idle')
+  const [syncMode, setSyncMode] = useState<AssetQuickReadSyncMode>('full_sync')
   const [job, setJob] = useState<AssetBridgeJob | null>(null)
   const [review, setReview] = useState<Reviewed | null>(null)
   const canVerifyOriginal = state === 'received' && isUnverifiedPendingAssetSnapshot(review?.raw)
@@ -183,6 +185,7 @@ function AccountBoundQuickRead({
     scope: number,
     action: AssetDiagnosticAction = 'start',
     persistPending = true,
+    requestedSyncMode: AssetQuickReadSyncMode = syncMode,
   ) {
     if (generation.current !== scope) return
     const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 })
@@ -201,7 +204,9 @@ function AccountBoundQuickRead({
     let issueFailure: unknown
     if (candidate.importable && targetAccountId) {
       try {
-        plan = await prepareAssetQuickReadImport(targetAccountId, candidate)
+        plan = await prepareAssetQuickReadImport(targetAccountId, candidate, undefined, {
+          syncMode: requestedSyncMode,
+        })
       } catch (failure) {
         issue = message(failure)
         issueFailure = failure
@@ -437,6 +442,7 @@ function AccountBoundQuickRead({
         snapshotSha256: review.candidate.snapshotSha256,
         sameGameAccountAndCounts: true,
         observedDiscCount: review.candidate.counts.discs,
+        syncMode: review.plan.syncMode,
       })
       if (scope !== generation.current) return
       setRecoveryKey(receipt.recoveryKey)
@@ -499,6 +505,7 @@ function AccountBoundQuickRead({
           : '已恢复到这次资产快读导入前，恢复副本继续保留。',
       )
       setRestoreArmed(false)
+      setState('idle')
       onImported?.()
     } catch (failure) {
       if (scope === generation.current) {
@@ -694,6 +701,20 @@ function AccountBoundQuickRead({
             onInspectFile={() => fileInput.current?.click()}
             onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
             preview={preview}
+            syncMode={syncMode}
+            onSyncModeChange={(nextMode) => {
+              setSyncMode(nextMode)
+              if (review) {
+                void inspect(
+                  review.raw,
+                  review.candidate.snapshotSha256,
+                  generation.current,
+                  'start',
+                  false,
+                  nextMode,
+                )
+              }
+            }}
             canImport={accountReady && Boolean(review?.plan?.importable)}
             onImport={importResult}
             onDiscard={discardResult}

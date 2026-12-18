@@ -124,7 +124,42 @@ function Review({
   }
   const rows = groups[direction]
   const eligible = useMemo(() => rows.filter((row) => !row.reason), [rows])
+  const skipBreakdown = useMemo(() => {
+    let marked = 0
+    let protectedCount = 0
+    let reserve = 0
+    let other = 0
+    for (const row of rows) {
+      if (!row.reason) continue
+      if (row.reason === 'marked') marked++
+      else if (row.reason === 'protected') protectedCount++
+      else if (row.reason === 'reserve') reserve++
+      else other++
+    }
+    return { marked, protectedCount, reserve, other }
+  }, [rows])
   const skipped = rows.filter((row) => row.reason && row.reason !== 'reserve').length
+  const skipParts = useMemo(() => {
+    const isEn = locale === 'en'
+    const parts: string[] = []
+    if (skipBreakdown.marked > 0)
+      parts.push(isEn ? `already marked ${skipBreakdown.marked}` : `游戏已标 ${skipBreakdown.marked}`)
+    if (skipBreakdown.protectedCount > 0)
+      parts.push(
+        isEn
+          ? `equipped / in plans ${skipBreakdown.protectedCount}`
+          : `已穿戴/方案占用 ${skipBreakdown.protectedCount}`,
+      )
+    if (skipBreakdown.reserve > 0)
+      parts.push(
+        isEn ? `reserve / DMG slot-5 ${skipBreakdown.reserve}` : `属伤/留底保护 ${skipBreakdown.reserve}`,
+      )
+    if (skipBreakdown.other > 0)
+      parts.push(
+        isEn ? `duplicate / needs review ${skipBreakdown.other}` : `同盘/待复核 ${skipBreakdown.other}`,
+      )
+    return parts
+  }, [locale, skipBreakdown])
   const chosen = useMemo(
     () => eligible.filter((row) => selected.has(row.disc.id)).map((row) => row.disc),
     [eligible, selected],
@@ -279,6 +314,13 @@ function Review({
                   </p>
                 )}
                 {skipped > 0 && <p>{t('warehouse.marks.summary', { count: skipped })}</p>}
+                {skipParts.length > 0 && (
+                  <p>
+                    {locale === 'en'
+                      ? `Alignment breakdown (${rows.length} analyzed → ${eligible.length} eligible): ${skipParts.join(' · ')}.`
+                      : `口径对照（本组分析 ${rows.length} 张 → 可补标 ${eligible.length} 张）：${skipParts.join(' · ')}。`}
+                  </p>
+                )}
               </>
             )}
             {report && !blocked && reviewable > 0 && (
@@ -412,7 +454,11 @@ function Review({
                 />
                 {t('warehouse.marks.selectAll')}
                 <span role="status">
-                  {chosen.length} / {eligible.length}
+                  {lists.keep.selected.size > 0 && lists.cleanup.selected.size > 0
+                    ? locale === 'en'
+                      ? `Lock ${lists.keep.selected.size} · Discard ${lists.cleanup.selected.size}`
+                      : `锁定 ${lists.keep.selected.size} · 弃置 ${lists.cleanup.selected.size}`
+                    : `${chosen.length} / ${eligible.length}`}
                 </span>
               </label>
             ) : (

@@ -1,5 +1,16 @@
 import type { AccountFacts } from '../assetQuickRead/accountImportRecoverySupport'
 import type { RosterAgent } from '../assault/types'
+import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
+import { publicAssetCatalog } from './publicAssetCatalog'
+
+const agentReleaseRank = new Map<string, number>(
+  publicAssetCatalog.agents.map((entry, index) => [entry.stableId, index]),
+)
+
+function releaseOrderRank(agentId: string): number {
+  const canonical = resolveCurrentReleasedIdentity(agentId)
+  return agentReleaseRank.get(canonical) ?? agentReleaseRank.get(agentId) ?? Number.MAX_SAFE_INTEGER
+}
 
 export type ImportNewAgentRecap = {
   agentId: string
@@ -24,6 +35,7 @@ export type ImportIncrementalRecap = {
   newSDiscs: number
   newMaxedSDiscs: number
   upgradedSDiscs: number
+  removedSDiscs?: number
   totalSDiscs: number
   netDiscDelta: number
   newAgents: ImportNewAgentRecap[]
@@ -47,11 +59,17 @@ export function computeImportIncrementalRecap(
   after: AccountFacts,
 ): ImportIncrementalRecap {
   const beforeDiscById = new Map(before.discs.map((disc) => [disc.id, disc]))
+  const afterDiscIds = new Set(after.discs.map((disc) => disc.id))
 
   let newSDiscs = 0
   let newMaxedSDiscs = 0
   let upgradedSDiscs = 0
+  let removedSDiscs = 0
   let totalSDiscs = 0
+
+  for (const disc of before.discs) {
+    if (disc.rarity === 'S' && !afterDiscIds.has(disc.id)) removedSDiscs += 1
+  }
 
   for (const disc of after.discs) {
     if (disc.rarity !== 'S') continue
@@ -126,11 +144,27 @@ export function computeImportIncrementalRecap(
     }
   }
 
+  newAgents.sort(
+    (a, b) =>
+      releaseOrderRank(a.agentId) - releaseOrderRank(b.agentId) ||
+      b.level - a.level ||
+      b.mindscape - a.mindscape ||
+      a.agentId.localeCompare(b.agentId),
+  )
+  upgradedAgents.sort(
+    (a, b) =>
+      releaseOrderRank(a.agentId) - releaseOrderRank(b.agentId) ||
+      b.nextLevel - a.nextLevel ||
+      b.nextMindscape - a.nextMindscape ||
+      a.agentId.localeCompare(b.agentId),
+  )
+
   const netDiscDelta = after.discs.length - before.discs.length
   const hasMeaningfulChanges =
     newSDiscs > 0 ||
     newMaxedSDiscs > 0 ||
     upgradedSDiscs > 0 ||
+    removedSDiscs > 0 ||
     newAgents.length > 0 ||
     upgradedAgents.length > 0
 
@@ -138,6 +172,7 @@ export function computeImportIncrementalRecap(
     newSDiscs,
     newMaxedSDiscs,
     upgradedSDiscs,
+    removedSDiscs,
     totalSDiscs,
     netDiscDelta,
     newAgents,

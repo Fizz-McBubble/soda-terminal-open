@@ -102,6 +102,8 @@ export function previewOf(
   return {
     snapshotId: candidate.snapshotSha256,
     counts: { agents: candidate.counts.importableAgents, discs: candidate.counts.discs },
+    removableDiscs: plan?.summary.removableDiscs ?? 0,
+    removedDiscs: plan?.summary.removedDiscs ?? 0,
     compactSummary: [
       isEn
         ? `S-Rank: ${candidate.counts.sDiscs}. A/B-Rank: ${candidate.counts.discs - candidate.counts.sDiscs}. Builds and analysis use S-Rank discs.`
@@ -111,8 +113,8 @@ export function previewOf(
       ...(plan
         ? [
             isEn
-              ? `Drive Discs: ${plan.summary.newDiscs} new, ${plan.summary.updatedDiscs} updated and ${plan.summary.retainedDiscs} retained.`
-              : `驱动盘新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张、保留 ${plan.summary.retainedDiscs} 张。`,
+              ? `Drive Discs: ${plan.summary.newDiscs} new, ${plan.summary.updatedDiscs} updated${plan.summary.removedDiscs ? `, ${plan.summary.removedDiscs} dismantled removed` : ''}${plan.summary.retainedDiscs ? `, ${plan.summary.retainedDiscs} retained` : ''}.`
+              : `驱动盘新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张${plan.summary.removedDiscs ? `、移除已拆解 ${plan.summary.removedDiscs} 张` : ''}${plan.summary.retainedDiscs ? `、保留 ${plan.summary.retainedDiscs} 张` : ''}。`,
             [
               plan.summary.syncedManualProgressionFields
                 ? isEn
@@ -144,8 +146,8 @@ export function previewOf(
       ...(plan
         ? [
             isEn
-              ? `Drive Discs: add ${plan.summary.newDiscs}, update ${plan.summary.updatedDiscs}, keep ${plan.summary.retainedDiscs}.`
-              : `将新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张驱动盘${plan.summary.retainedDiscs ? `；保留 ${plan.summary.retainedDiscs} 张原有驱动盘` : ''}。`,
+              ? `Drive Discs: add ${plan.summary.newDiscs}, update ${plan.summary.updatedDiscs}${plan.summary.removedDiscs ? `, remove ${plan.summary.removedDiscs} dismantled` : ''}${plan.summary.retainedDiscs ? `, keep ${plan.summary.retainedDiscs}` : ''}.`
+              : `将新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张驱动盘${plan.summary.removedDiscs ? `，并同步移除游戏中已拆解的 ${plan.summary.removedDiscs} 张旧盘` : ''}${plan.summary.retainedDiscs ? `；保留 ${plan.summary.retainedDiscs} 张原有驱动盘` : ''}。`,
             ...(plan.summary.protectedFields
               ? [
                   isEn

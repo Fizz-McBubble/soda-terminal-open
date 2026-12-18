@@ -12,6 +12,7 @@ import { preloadSelectedAgentAvatar } from '../../components/selectedAgentAvatar
 import { SelectMenu } from '../../components/assets/r6/SelectMenu'
 import { createLatestVisualSelection } from '../../assets/visualEntityImageSource'
 import { useSlidingIndicator } from '../../motion/useSlidingIndicator'
+import { usePointerSpotlight } from '../../motion/usePointerSpotlight'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import type { AgentSummary } from './types'
@@ -193,6 +194,8 @@ export function AgentDevelopmentOverview({
     enabled: Boolean(selectedAgent),
     transition: 'result',
   })
+  usePointerSpotlight(gridRef, '.agent-tile-link')
+  usePointerSpotlight(detailRef)
   const selectedAgentForPreloadId = selectedAgent?.agentId
   useEffect(() => {
     if (selectedAgentForPreloadId) preloadRecommendationAvatar(selectedAgentForPreloadId)
