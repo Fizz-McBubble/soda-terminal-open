@@ -2,24 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261217-recap-cmdk-and-tactile-craft',
-  date: '2026-12-17',
-  title: '导入增量复盘、Ctrl+K 全局速达、影画轨迹与全站交互微雕',
-  scope: '导入增量复盘、全局速达、影画参考、离线自愈与全站质感升级',
+  id: '20261218-soda-craft-radio-aggregation-mobile',
+  date: '2026-12-18',
+  title: '汽水格栅控件、透窗角色卡、Soda FM 柔和缓入与多端精修',
+  scope: '界面质感、流畅加载、智能国内镜像、电台体验、核心归组与移动端适配',
   changes: [
-    '资产快读与画面扫描导入完成后新增「本次导入增量复盘」轻卡片，基于本机前后快照自动汇总新增 S 盘、新晋 +15 满级 S 盘与代理人养成提升，并提供直达驱动盘仓库与队伍配装的快捷入口（不改写既有方案）。',
-    '新增懒加载 Ctrl+K / ⌘K 全局命令面板（侧栏底部附可点击的「速达 Ctrl K」键帽入口），支持中英文名称与常用别称一键直达 64 位代理人与 6 大功能板块。',
-    '升级代理人影画参考为 6 节点视觉进度轨迹与等宽投入顺序胶囊，并在「帮助与隐私」新增「刷新离线缓存」一键自愈按钮（仅清理旧版离线壳，零触碰本地账户数据）。',
-    '全站落地按钮三层微光分级、精致滚动条与双环焦点、驱动盘副词条 +1/+2/+3/+4 金属色阶、64 人官方专属色卡片悬停边光、首页 3 层微视差、分享图弹窗 3D 倾角扫光预览、养成加载骨架条与电台硬件细节微雕。',
+    '主/次按钮升级为汽水易拉罐微格栅与碳酸微泡反馈；「我的资产」64 位代理人卡片升级为透窗展示卡（加深底幕保证浅色立绘文字清晰、斜向玻璃反光与微弱呼吸动态）；「代理人养成」列表补齐 6 格专属色影画 LED 刻度条，右侧详情卡恢复顺畅滚动、精简冗余口径框并左对齐技能行。',
+    '顶栏板块胶囊改用纯 GPU 合成过渡消除切页卡顿；收敛首屏后台预热并延后全量图鉴同步减少带宽争抢；Ctrl+K 面板改按代理人官方上线顺序排列；将 CNB 国内高速镜像合并进单一下载按钮，主通道卡顿或慢速时自动无缝切换。',
+    'Soda FM 电台默认进站音量下调至舒适背景声压（48% 感知曲线）并加入 1.6 秒柔和渐入，展开面板新增可记忆的独立音量滑块，同时修复新设备首次访问时的首击起播竞态。',
+    '将「知更鸟 · 卢西娅 · 挽昼」与「赛维里安 · 琉音 · 妮可」归入对应核心分组（评分零变化）；完成首页与侧栏双赞助卡多分辨率像素对齐、侧栏「说明 / Guide」微胶囊居中修复，以及移动端抽屉、顶栏、电台与扫描区同步适配。',
   ],
   english: {
-    title: 'Import incremental recap, Ctrl+K quick jump, Mindscape track and UI craft',
-    scope: 'Import recap, quick jump, Mindscape track, offline self-heal and tactile UI polish',
+    title: 'Soda grille controls, display-window cards, gentle Soda FM fade-in and mobile sync',
+    scope: 'UI craft, smoother loads, smart mirror fallback, Soda FM, team grouping and mobile polish',
     changes: [
-      'Added a local before/after Import Incremental Recap card after Quick Read and Screen Scan imports summarizing new S-Rank discs, newly +15 discs, and Agent progression upgrades with one-click jumps to Warehouse and Team Loadouts.',
-      'Added a lazy-loaded Ctrl+K / ⌘K Global Command Palette with a clickable sidebar keycap trigger to jump directly to any of the 64 Agents or 6 sections by English/Chinese name or nickname.',
-      'Upgraded Agent Mindscape references with a 6-node visual progression track and monospace investment pills, and added a one-click Offline Shell Refresh button in Help & Privacy (clears cached app shells only; local account data stays untouched).',
-      'Refined tactile polish site-wide: 3-tier button lighting, slim accessible scrollbars and dual-ring focus, metallic substat roll tiers (+1/+2/+3/+4), 64-Agent signature-color card rims, 3-layer Home hero parallax, 3D tilt Share Card preview, shimmer loading skeletons and Soda FM hardware touches.',
+      'Upgraded primary/secondary buttons with matte soda-can micro-grille and subtle fizz feedback; redesigned all 64 My Assets agent cards into display-window showcases with higher-contrast scrims, glass sheen and gentle breathing motion; added 6-segment signature-color Mindscape LED bars in Development and restored smooth scrolling and alignment in the right detail card.',
+      'Switched the topbar section pill to GPU-only transitions for stutter-free route changes; trimmed idle preloads and deferred full background catalog sync to keep first clicks fast; sorted Ctrl+K agents by official release order and merged the verified CNB mirror fallback directly into the single installer download buttons.',
+      'Lowered default Soda FM entry loudness to a comfortable ambient curve (48% perceptual slider) with a smooth 1.6s fade-in, added a persisted volume slider in the radio panel and fixed a first-visit gesture race on new devices.',
+      'Grouped Lucia into the Sunbringer-Robin core and Nicole into the Severian-Dialyn core with zero score changes; pixel-aligned the Home and sidebar sponsor cards, optically centered the sidebar Guide micro-pills and synced mobile breakpoints across the drawer, topbar, radio panel and scanner actions.',
     ],
   },
 } as const satisfies ReleaseNote
