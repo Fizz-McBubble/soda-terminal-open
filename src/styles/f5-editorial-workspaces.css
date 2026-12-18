@@ -334,37 +334,9 @@
   border-top: 3px solid var(--soda-ink-shell);
 }
 
-.f5v-shell .ad-golden .overview .agent-tile-link {
-  border: 0;
-  background: #ffffff;
-  color: var(--soda-ink-shell);
-  box-shadow: inset 0 0 0 1.5px rgba(23, 22, 34, 0.1);
-  transition:
-    box-shadow var(--soda-motion-fast) var(--soda-ease-out),
-    background-color var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell .ad-golden .overview .agent-tile-link img {
-  transition: transform 260ms var(--soda-ease-spring);
-}
-
 @container soda-viewport (min-width: 1200px) and (max-width: 1460px) {
   .f5v-shell .ad-golden .overview .agent-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .f5v-shell .ad-golden .overview .agent-tile-link:hover {
-    box-shadow:
-      inset 0 0 0 1.5px rgba(var(--soda-accent-rgb), 0.44),
-      0 6px 16px rgba(23, 22, 34, 0.08);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .f5v-shell .ad-golden .overview .agent-tile-link:hover img {
-    transform: scale(1.055);
   }
 }
 

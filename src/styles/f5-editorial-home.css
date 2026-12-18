@@ -176,25 +176,76 @@
   }
 }
 
-/* 3-layer desktop micro-parallax using independent `translate` so it composes
-   cleanly with .home-version-hero's `transform` float animation. */
+/* 4-layer desktop micro-parallax using independent `translate` so it composes
+   cleanly with .home-version-hero's `transform` float animation without blurring. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .f5v-shell .soda-home--golden .home-scene__orbit--one,
-  .f5v-shell .soda-home--golden .home-scene__orbit--two,
-  .f5v-shell .soda-home--golden .home-version-hero {
+  .f5v-shell .soda-home--golden .home-scene__orbit--two {
     transition: translate 260ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  .f5v-shell .soda-home--golden .home-version-hero {
+    transition:
+      translate 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-scene__orbit--one {
-    translate: calc(var(--spot-nx, 0) * -15px) calc(var(--spot-ny, 0) * -10px) 0;
+    translate: calc(var(--spot-nx, 0) * -16px) calc(var(--spot-ny, 0) * -10px) 0;
   }
 
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-scene__orbit--two {
-    translate: calc(var(--spot-nx, 0) * -26px) calc(var(--spot-ny, 0) * -16px) 0;
+    translate: calc(var(--spot-nx, 0) * -28px) calc(var(--spot-ny, 0) * -16px) 0;
   }
 
   .f5v-shell .soda-home--golden .home-focus[data-spotlight-active='true'] .home-version-hero {
-    translate: calc(var(--spot-nx, 0) * 11px) calc(var(--spot-ny, 0) * 7px) 0;
+    translate: calc(var(--spot-nx, 0) * 14px) calc(var(--spot-ny, 0) * 8px) 0;
+    filter: drop-shadow(
+      calc(var(--spot-nx, 0) * -14px) calc(16px + var(--spot-ny, 0) * -8px) 22px
+        rgba(14, 12, 28, 0.36)
+    );
+  }
+
+  .f5v-shell .soda-home--golden .home-scene__spatial-glint {
+    position: absolute;
+    inset: 12px 18px 18px 26%;
+    z-index: 6;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        circle 7px at 78% 22%,
+        rgba(255, 255, 255, 0.24) 0 42%,
+        rgba(202, 192, 255, 0.3) 48% 64%,
+        transparent 72%
+      ),
+      radial-gradient(
+        circle 4px at 84% 31%,
+        rgba(255, 255, 255, 0.3) 0 58%,
+        transparent 72%
+      ),
+      radial-gradient(
+        circle 5px at 26% 74%,
+        rgba(202, 192, 255, 0.24) 0 52%,
+        transparent 70%
+      );
+    opacity: 0.72;
+    transition:
+      translate 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 260ms ease;
+  }
+
+  .f5v-shell
+    .soda-home--golden
+    .home-focus[data-spotlight-active='true']
+    .home-scene__spatial-glint {
+    translate: calc(var(--spot-nx, 0) * 22px) calc(var(--spot-ny, 0) * 13px) 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .f5v-shell .soda-home--golden .home-scene__spatial-glint {
+    display: none;
   }
 }
 
@@ -453,6 +504,11 @@
     max-height: none;
     object-position: center bottom;
   }
+  .f5v-shell .sponsor-support--home {
+    left: 24px;
+    bottom: 14px;
+    width: min(460px, calc(100% - 322px));
+  }
   .f5v-shell .home-readiness {
     right: 18px;
     bottom: 14px;
@@ -489,6 +545,13 @@
     bottom: auto;
     width: auto;
     margin: 12px 16px 14px;
+  }
+  .f5v-shell .sponsor-support--home {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin: 0 16px 16px;
   }
 }
 

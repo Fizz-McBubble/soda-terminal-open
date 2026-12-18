@@ -40,7 +40,6 @@
   touch-action: manipulation;
 }
 
-.f5v-shell .agent-tile-link::before,
 .f5v-shell .top10 .comparison-candidate::before {
   content: '';
   position: absolute;
@@ -53,7 +52,6 @@
   pointer-events: none;
 }
 
-.f5v-shell .agent-tile-link:is(.selected, [aria-pressed='true'])::before,
 .f5v-shell .top10 .comparison-candidate:is(.is-selected, [aria-pressed='true'])::before {
   opacity: 1;
   transform: scaleY(1);
@@ -172,7 +170,7 @@
   pointer-events: none;
 }
 
-.f5v-shell .team-execution__disc-card:is(.is-expanded, .is-selected)::before {
+.f5v-shell .team-execution__disc-card.is-expanded::before {
   opacity: 1;
   transform: scaleY(1);
 }
@@ -253,7 +251,7 @@
   .f5v-shell .agent-tile-link:is(.selected, [aria-pressed='true'])::before,
   .f5v-shell .top10 .comparison-candidate:is(.is-selected, [aria-pressed='true'])::before,
   .f5v-shell .f5v-box-team-row.is-selected::before,
-  .f5v-shell .team-execution__disc-card:is(.is-expanded, .is-selected)::before,
+  .f5v-shell .team-execution__disc-card.is-expanded::before,
   .f5v-shell .warehouse-action-row:is(.is-selected, [aria-pressed='true'])::before {
     animation: soda-cadence-bar-lock 280ms var(--soda-ease-spring);
   }
@@ -269,7 +267,7 @@
 
   .f5v-shell .warehouse-analysis-running::before,
   .f5v-shell .optimizer-plan__transition-notice::before {
-    animation: soda-cadence-busy-pulse 2.2s ease-in-out infinite;
+    animation: soda-cadence-busy-pulse 1.6s ease-in-out infinite;
     animation-play-state: var(--signal-play-state, running);
   }
 

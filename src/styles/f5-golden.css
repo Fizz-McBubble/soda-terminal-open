@@ -1,5 +1,5 @@
 @import './f5-golden-shell.css';
-@import './f5-golden-shell-workspace.css';
+@import './f5-golden-shell-topbar.css';
 @import './f5-golden-shell-motion.css';
 @import './f5-golden-primitives.css';
 @import './f5-golden-feedback.css';
@@ -23,4 +23,3 @@
 @import './f5-editorial-scanner.css';
 @import './f5-editorial-workspaces.css';
 @import './f5-editorial-workspace-details.css';
-@import './f5-spatial-windows.css';
