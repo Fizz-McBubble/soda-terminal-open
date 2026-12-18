@@ -139,7 +139,12 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.progress': 'Checked {count} / {total}',
   'warehouse.marks.unavailable': 'Cannot read this account. Close and try again.',
   'warehouse.marks.reserve':
-    '{count} set aside. Excludes attribute DMG mains and keeps up to three per supported set, partition and main stat.',
+    '{count} kept as last fallback: at least 1 copy per supported Slot 4–6 set & main stat, aligned with the main list.',
+  'warehouse.marks.staleLockedTab': 'Stale Locks',
+  'warehouse.marks.staleLockedNote':
+    'These discs are still locked in game, but are unequipped, unreferenced and below the cleanup line. Auto-marking never unlocks discs — use the filter hints below to unlock them manually if you need space.',
+  'warehouse.marks.kindKeep': 'Top Roll',
+  'warehouse.marks.kindEmbryo': 'High-Potential',
   'warehouse.marks.subfilter': 'Sub-stats · {names} · Match {count}',
   'warehouse.marks.shared': '{total} local discs match. Compare values individually.',
   'warehouse.review.invested': '+15 Offense Rolls',

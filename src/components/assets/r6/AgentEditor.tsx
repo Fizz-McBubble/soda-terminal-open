@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ExplanationPopover } from '../../ExplanationPopover'
 import {
   applyPublicMindscapeSkillLevelChange as applyMindscapeSkillLevelChange,
   getPublicDefaultAgentSkillLevels as getDefaultAgentSkillLevels,
@@ -78,17 +79,14 @@ export function AgentEditor({
         <div className="asset-editor-heading">{Identity(item, agentMeta)}</div>
         {view === 'edit' ? (
           <>
-            {dirty || (item.rarity === 'A' && draft.owned) ? (
+            {dirty ? (
               <p
                 className="agent-editor-state"
-                data-state={dirty ? 'dirty' : 'current'}
+                data-state="dirty"
                 role="status"
                 aria-live="polite"
               >
-                {dirty ? <span>{t('assets.editor.agentDirty')}</span> : null}
-                {item.rarity === 'A' && draft.owned ? (
-                  <small>{t('assets.editor.agentARankBaseline')}</small>
-                ) : null}
+                <span>{t('assets.editor.agentDirty')}</span>
               </p>
             ) : null}
             {stale && (
@@ -97,7 +95,19 @@ export function AgentEditor({
               </p>
             )}
             <section className="editor-section agent-editor-progress">
-              <h3>{t('assets.editor.agentProgressHeading')}</h3>
+              <div className="agent-editor-section-head">
+                <h3>{t('assets.editor.agentProgressHeading')}</h3>
+                {item.rarity === 'A' && draft.owned ? (
+                  <ExplanationPopover
+                    className="agent-editor-baseline-popover"
+                    label={t('assets.editor.agentARankBaselineLabel')}
+                    title={t('assets.editor.agentARankBaselineTitle')}
+                    align="end"
+                  >
+                    <p>{t('assets.editor.agentARankBaseline')}</p>
+                  </ExplanationPopover>
+                ) : null}
+              </div>
               <div className={`fields${showPotentialImage ? '' : ' three'}`}>
                 <label className="field">
                   <span>{t('assets.editor.agentOwnedLabel')}</span>

@@ -45,11 +45,28 @@
 }
 .warehouse-marks__tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 4px;
   background: #f1f0f7;
   border-radius: 12px;
   padding: 4px;
+}
+.warehouse-marks__kind {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.45;
+  vertical-align: middle;
+  background: rgba(93, 72, 186, 0.1);
+  color: var(--soda-accent-ink, #5744aa);
+}
+.warehouse-marks__kind[data-kind='embryo'] {
+  background: rgba(17, 134, 108, 0.12);
+  color: #0e6f59;
 }
 .f5v-shell .warehouse-marks__tabs .button {
   background: none;

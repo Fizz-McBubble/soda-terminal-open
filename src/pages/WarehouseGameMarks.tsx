@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ListChecks, LockKeyhole, Trash2, X } from 'lucide-react'
+import { ListChecks, LockKeyhole, LockOpen, Trash2, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { readableSetName, statLabel } from './warehouseFactLabels'
@@ -64,17 +64,23 @@ function Review({
   const groups = useMemo(
     () =>
       marks === null
-        ? { keep: [], cleanup: [] }
+        ? { keep: [], cleanup: [], staleLocked: [] }
         : gameMarkGroups({ discs, actions, analyzed, filters, marks }),
     [discs, actions, analyzed, filters, marks],
   )
-  const [tab, setDirection] = useState<MarkDirection>()
-  const direction =
-    tab ??
-    (filters.action === 'cleanup' ||
-    (!groups.keep.some((r) => !r.reason) && groups.cleanup.some((r) => !r.reason))
-      ? 'cleanup'
-      : 'keep')
+  type MarkTab = MarkDirection | 'staleLocked'
+  const [tab, setDirection] = useState<MarkTab>()
+  const activeTab: MarkTab =
+    tab === 'staleLocked' && groups.staleLocked.length > 0
+      ? 'staleLocked'
+      : tab === 'keep' || tab === 'cleanup'
+        ? tab
+        : filters.action === 'cleanup' ||
+            (!groups.keep.some((r) => !r.reason) && groups.cleanup.some((r) => !r.reason))
+          ? 'cleanup'
+          : 'keep'
+  const direction: MarkDirection = activeTab === 'staleLocked' ? 'cleanup' : activeTab
+  const isStaleLockedTab = activeTab === 'staleLocked'
   // Each tab has its own local checklist. Closing or changing account discards both.
   const [lists, setLists] = useState(() => ({ keep: emptyChecklist(), cleanup: emptyChecklist() }))
   useEffect(() => {
@@ -102,10 +108,10 @@ function Review({
     setLists((old) => ({ ...old, [direction]: { ...old[direction], ...patch } }))
   }
   const viewport = useRef<HTMLDivElement>(null)
-  const offsets = useRef({ keep: 0, cleanup: 0 })
+  const offsets = useRef<Record<MarkTab, number>>({ keep: 0, cleanup: 0, staleLocked: 0 })
   useLayoutEffect(() => {
-    if (viewport.current) viewport.current.scrollTop = offsets.current[direction]
-  }, [direction])
+    if (viewport.current) viewport.current.scrollTop = offsets.current[activeTab]
+  }, [activeTab])
   const lookup = useMemo(() => createMarkFilterLookup(discs), [discs])
   const [busy, setBusy] = useState(false)
   const taskRef = useRef<AbortController | null>(null)
@@ -152,7 +158,7 @@ function Review({
       )
     if (skipBreakdown.reserve > 0)
       parts.push(
-        isEn ? `reserve / DMG slot-5 ${skipBreakdown.reserve}` : `属伤/留底保护 ${skipBreakdown.reserve}`,
+        isEn ? `last-copy fallback ${skipBreakdown.reserve}` : `4–6 号位最后 1 件留底 ${skipBreakdown.reserve}`,
       )
     if (skipBreakdown.other > 0)
       parts.push(
@@ -167,7 +173,20 @@ function Review({
   const blocked = report?.state === 'changed' || report?.state === 'unavailable'
   const matched =
     report?.state === 'checked' ? report.rows.filter((row) => row.sequence !== undefined).length : 0
+  const kindByDiscId = useMemo(
+    () => new Map(groups.keep.map((row) => [row.disc.id, row.kind])),
+    [groups.keep],
+  )
   const list = useMemo(() => {
+    if (isStaleLockedTab) {
+      return groups.staleLocked.map(({ disc }) => ({
+        disc,
+        reason: undefined,
+        sequence: undefined,
+        position: undefined,
+        filter: lookup(disc),
+      }))
+    }
     if (blocked) return []
     const entries =
       report?.state === 'checked'
@@ -187,7 +206,7 @@ function Review({
           : undefined,
       filter: report && !reason ? lookup(disc) : null,
     }))
-  }, [blocked, chosen, eligible, lookup, report])
+  }, [blocked, chosen, eligible, groups.staleLocked, isStaleLockedTab, lookup, report])
   const reviewable = report?.state === 'checked' ? matched : list.length
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -257,13 +276,13 @@ function Review({
                 type="button"
                 key={key}
                 className={
-                  key === direction ? 'button button--primary' : 'button button--secondary'
+                  key === activeTab ? 'button button--primary' : 'button button--secondary'
                 }
                 disabled={marks === null || busy || blocked}
-                aria-pressed={key === direction}
+                aria-pressed={key === activeTab}
                 onClick={() => {
-                  if (key === direction) return
-                  offsets.current[direction] = viewport.current?.scrollTop ?? 0
+                  if (key === activeTab) return
+                  offsets.current[activeTab] = viewport.current?.scrollTop ?? 0
                   setDirection(key)
                 }}
               >
@@ -272,9 +291,29 @@ function Review({
                 {groups[key].filter((row) => !row.reason).length}
               </button>
             ))}
+            {groups.staleLocked.length > 0 && (
+              <button
+                type="button"
+                className={
+                  isStaleLockedTab ? 'button button--primary' : 'button button--secondary'
+                }
+                disabled={marks === null || busy || blocked}
+                aria-pressed={isStaleLockedTab}
+                onClick={() => {
+                  if (isStaleLockedTab) return
+                  offsets.current[activeTab] = viewport.current?.scrollTop ?? 0
+                  setDirection('staleLocked')
+                }}
+              >
+                <LockOpen size={15} />
+                {t('warehouse.marks.staleLockedTab')} · {groups.staleLocked.length}
+              </button>
+            )}
           </div>
           <div className="warehouse-marks__note" role="status">
-            {report?.state === 'checked' ? (
+            {isStaleLockedTab ? (
+              <p>{t('warehouse.marks.staleLockedNote')}</p>
+            ) : report?.state === 'checked' ? (
               <>
                 <strong>
                   {t(
@@ -338,24 +377,25 @@ function Review({
           </div>
           <div
             ref={viewport}
-            key={direction + (report?.state ?? '')}
+            key={activeTab + (isStaleLockedTab ? '' : (report?.state ?? ''))}
             className="warehouse-marks__list"
           >
-            {!blocked &&
+            {(!blocked || isStaleLockedTab) &&
               (!list.length ? (
                 <p>{t(marks === null ? 'warehouse.marks.checking' : 'warehouse.marks.empty')}</p>
               ) : (
                 list.map(({ disc, sequence, reason, position, filter }) => {
                   const name = readableSetName(disc.setId)
                   const checked = report ? seen : selected
+                  const kind = activeTab === 'keep' ? kindByDiscId.get(disc.id) : undefined
                   return (
                     <label
                       key={disc.id}
                       className="warehouse-marks__row"
-                      data-selected={!report && selected.has(disc.id)}
-                      data-seen={Boolean(report && seen.has(disc.id))}
+                      data-selected={!isStaleLockedTab && !report && selected.has(disc.id)}
+                      data-seen={Boolean(!isStaleLockedTab && report && seen.has(disc.id))}
                     >
-                      {!reason && (
+                      {!isStaleLockedTab && !reason && (
                         <input
                           type="checkbox"
                           checked={checked.has(disc.id)}
@@ -393,6 +433,15 @@ function Review({
                         <strong>
                           {t('warehouse.marks.slot', { set: name, slot: disc.slot })} · +
                           {disc.level}
+                          {kind && (
+                            <span className="warehouse-marks__kind" data-kind={kind}>
+                              {t(
+                                kind === 'embryo'
+                                  ? 'warehouse.marks.kindEmbryo'
+                                  : 'warehouse.marks.kindKeep',
+                              )}
+                            </span>
+                          )}
                         </strong>
                         <span>
                           {statLabel(disc.mainStat)} {displayDiscMainValue(disc)}
@@ -436,7 +485,16 @@ function Review({
               ))}
           </div>
           <div className="warehouse-marks__foot">
-            {!report && eligible.length > 1 ? (
+            {isStaleLockedTab ? (
+              <>
+                <span role="status">
+                  {t('warehouse.marks.staleLockedTab')} · {groups.staleLocked.length}
+                </span>
+                <button type="button" className="button button--secondary" onClick={close}>
+                  {t('warehouse.marks.close')}
+                </button>
+              </>
+            ) : !report && eligible.length > 1 ? (
               <label className="warehouse-marks__all">
                 <input
                   type="checkbox"
@@ -468,7 +526,7 @@ function Review({
                   : t('warehouse.marks.selection', { count: chosen.length })}
               </span>
             )}
-            {blocked ? (
+            {!isStaleLockedTab && (blocked ? (
               <button type="button" className="button button--secondary" onClick={onClose}>
                 {t('warehouse.marks.close')}
               </button>
@@ -501,7 +559,7 @@ function Review({
                   {t('warehouse.marks.apply', { count: total })}
                 </button>
               </>
-            )}
+            ))}
           </div>
         </>
       )}

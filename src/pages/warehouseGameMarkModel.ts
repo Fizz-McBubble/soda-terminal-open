@@ -15,6 +15,7 @@ import type { FilterState } from './warehouseDiscPresentation'
 export type MarkDirection = 'keep' | 'cleanup'
 export type MarkRow = {
   disc: DriveDisc
+  kind?: 'quality_keep' | 'embryo'
   reason?: 'protected' | 'duplicate' | 'review' | 'reserve' | 'marked' | 'uncertain'
 }
 export type MarkScope = {
@@ -35,22 +36,46 @@ function uniqueBy<T>(entries: readonly T[], key: (entry: T) => string) {
   return index
 }
 
+function isQualifiedEmbryo(item: WarehouseReviewItem) {
+  return (
+    item.action === 'enhance' &&
+    item.recommendationState === 'current' &&
+    item.evidenceState === 'complete' &&
+    item.finalRecommendation?.state === 'current' &&
+    item.finalRecommendation.action === 'enhance' &&
+    item.absoluteRetention?.reasonKind === 'try_next_upgrade' &&
+    item.absoluteRetention.sourceCoverage === 'complete' &&
+    item.nextStep?.kind === 'try_upgrade'
+  )
+}
+
 export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: MarkScope) {
   const byId = uniqueBy(discs, (d) => d.id)
   const byFacts = uniqueBy(discs, driveDiscFactIdentity)
   const before = uniqueBy(analyzed, (d) => d.id)
   const items = uniqueBy(actions, (item) => item.disc.id)
-  // Keep three S pieces for a supported set/partition/main combination, independent
-  // of the view. Known protections, observation and manual-review rows count first.
-  const families = new Map<string, { count: number; supported: boolean; candidates: MarkRow[] }>()
-  const result: Record<MarkDirection, MarkRow[]> = { keep: [], cleanup: [] }
+  // Align with the main list's single-truth reserve: keep at most the last 1 surviving S copy
+  // for supported 4-6 slot set/main combinations, with no extra modal-only 3-copy or slot-5 drift.
+  const families = new Map<string, { surviving: number; supported: boolean; candidates: MarkRow[] }>()
+  const result: { keep: MarkRow[]; cleanup: MarkRow[]; staleLocked: MarkRow[] } = {
+    keep: [],
+    cleanup: [],
+    staleLocked: [],
+  }
+  const factFilters: FilterState = {
+    ...filters,
+    cleanupGroup: undefined,
+    referenced: 'all',
+  }
   for (const item of actions) {
     const { action } = item
     const disc = byId.get(item.disc.id)
     if (!disc || disc.rarity !== 'S') continue
+    const embryo = isQualifiedEmbryo(item)
+    if (action === 'enhance' && !embryo) continue
+    const target: MarkDirection = action === 'cleanup' ? 'cleanup' : 'keep'
     const mark = marks ? (marks.get(disc.id) ?? 'unknown') : undefined
     const inUse = hasWarehouseProtection(item) || disc.favorite
-    if (action === 'enhance') continue
     const familyKey = filterFamily(disc)
     const captured = before.get(disc.id)
     const final = item.finalRecommendation
@@ -64,36 +89,51 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
       item.recommendationState !== 'current' ||
       final?.state !== 'current' ||
       final.action !== action ||
-      final.basis !== 'absolute_quality' ||
       item.evidenceState !== 'complete' ||
       item.statuses.some((s) => s === 'stale' || s === 'needs_review') ||
       needsWarehouseDecisionRecheck(item) ||
-      (action === 'keep'
-        ? item.absoluteRetention?.disposition !== 'keep' ||
-          item.absoluteRetention.sourceCoverage !== 'complete'
-        : currentDiscAction(item, true).action !== 'cleanup')
+      (target === 'keep'
+        ? embryo
+          ? false
+          : final.basis !== 'absolute_quality' ||
+            item.absoluteRetention?.disposition !== 'keep' ||
+            item.absoluteRetention.sourceCoverage !== 'complete'
+        : final.basis !== 'absolute_quality' || currentDiscAction(item, true).action !== 'cleanup')
     )
       reason = 'review'
-    const row: MarkRow = { disc, reason }
+
+    const matchesView = matchesWarehouseDiscFilters(item, { ...factFilters, action })
+    // Surface outdated in-game locked transitional discs as read-only manual unlock hints
+    // (never auto-unlocked, never included in auto-marking selection).
+    if (target === 'cleanup' && !reason && mark === 'locked' && matchesView) {
+      result.staleLocked.push({ disc })
+    }
+
+    const row: MarkRow = {
+      disc,
+      ...(target === 'keep' ? { kind: embryo ? 'embryo' : 'quality_keep' } : {}),
+      reason,
+    }
     if (mark === 'locked' || mark === 'discarded') row.reason = 'marked'
     else if (mark === 'unknown' || mark === 'changed') row.reason = 'uncertain'
-    if (action === 'cleanup' && !row.reason) {
-      if (disc.slot === 5 && disc.mainStat.endsWith('_dmg')) row.reason = 'reserve'
-      else {
-        const family = families.get(familyKey) ?? { count: 0, supported: false, candidates: [] }
-        family.candidates.push(row)
-        families.set(familyKey, family)
-      }
+    if (target === 'cleanup' && !row.reason && disc.slot >= 4) {
+      const family = families.get(familyKey) ?? { surviving: 0, supported: false, candidates: [] }
+      family.candidates.push(row)
+      families.set(familyKey, family)
     }
-    if (matchesWarehouseDiscFilters(item, { ...filters, action })) result[action].push(row)
+    if (matchesView) result[target].push(row)
   }
   for (const d of discs) {
     const family = families.get(filterFamily(d))
     if (!family || d.rarity !== 'S' || !byId.get(d.id)) continue
-    // Discarded or conflicting observations cannot protect the last three copies.
+    const item = items.get(d.id)
     const mark = marks?.get(d.id)
-    if (!marks || mark === 'clear' || mark === 'locked') family.count++
-    const evidence = items.get(d.id)?.absoluteRetention
+    const isCandidate = family.candidates.some((row) => row.disc.id === d.id)
+    // Discarded or conflicting observations cannot count as a surviving last copy.
+    if (!isCandidate && (!marks || mark === 'clear' || mark === 'locked')) {
+      if (item?.action !== 'cleanup' || mark === 'locked') family.surviving++
+    }
+    const evidence = item?.absoluteRetention
     if (
       !evidence ||
       evidence.reasonKind !== 'no_supported_use' ||
@@ -101,16 +141,15 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     )
       family.supported = true
   }
-  for (const { count, supported, candidates } of families.values()) {
-    const reserve = supported ? Math.min(3, count) - (count - candidates.length) : 0
-    if (reserve <= 0) continue
+  for (const { surviving, supported, candidates } of families.values()) {
+    if (!supported || surviving > 0 || !candidates.length) continue
     const score = (row: MarkRow) => items.get(row.disc.id)?.absoluteRetention?.bestUseScore ?? -1
-    // Only withhold additional items. No new cleanup recommendation can arise here.
+    // Keep only the single highest-scoring fallback copy on 4-6 slots, matching the main list.
     candidates.sort(
       (a, b) =>
         score(b) - score(a) || b.disc.level - a.disc.level || a.disc.id.localeCompare(b.disc.id),
     )
-    for (const row of candidates.slice(0, reserve)) row.reason = 'reserve'
+    candidates[0]!.reason = 'reserve'
   }
   return result
 }

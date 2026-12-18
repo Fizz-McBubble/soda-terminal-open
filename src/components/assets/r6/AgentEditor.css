@@ -26,6 +26,27 @@
   border-top: 0;
 }
 
+.r6-golden .agent-editor .agent-editor-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.r6-golden .agent-editor .agent-editor-section-head > h3 {
+  margin: 0;
+}
+
+.r6-golden .agent-editor .agent-editor-baseline-popover .explanation__trigger {
+  font-size: 12px;
+  line-height: 1.25;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(93, 72, 186, 0.08);
+  color: var(--soda-accent-ink, #5744aa);
+}
+
 .r6-golden .agent-editor .agent-editor-progress .fields {
   grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
 }

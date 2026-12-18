@@ -130,6 +130,8 @@ export const assetsMessagesZhCn = {
   'assets.editor.wengineRefinement': '精炼等级',
   'assets.editor.agentNoAccountHint': '创建本机账户后可记录拥有情况与养成进度。',
   'assets.editor.agentDirty': '有未保存的修改',
+  'assets.editor.agentARankBaselineLabel': 'A 级默认规则',
+  'assets.editor.agentARankBaselineTitle': 'A 级代理人默认基线',
   'assets.editor.agentARankBaseline':
     'A 级已拥有代理人默认按 6 影、技能 15 级、核心技 7 级计算；快读或手动修改优先。',
   'assets.editor.agentStale': '账户资料已更新；请刷新后重新确认再保存。',
@@ -314,6 +316,8 @@ export const assetsMessagesEn: Record<AssetsMessageKey, string> = {
   'assets.editor.agentNoAccountHint':
     'Create a local account to track ownership and build progression.',
   'assets.editor.agentDirty': 'Unsaved changes',
+  'assets.editor.agentARankBaselineLabel': 'A-Rank defaults',
+  'assets.editor.agentARankBaselineTitle': 'A-Rank Default Baseline',
   'assets.editor.agentARankBaseline':
     'Owned A-Rank Agents default to M6, Skill 15, Core 7; scanned or manual records always take precedence.',
   'assets.editor.agentStale': 'Account data changed; refresh and review before saving.',

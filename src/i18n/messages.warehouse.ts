@@ -131,7 +131,12 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.progress': '已核对 {count} / {total} 张',
   'warehouse.marks.unavailable': '无法读取当前账户。请关闭后重试。',
   'warehouse.marks.reserve':
-    '另保护 {count} 张。属性伤害盘不列入弃置，有适用主属性的同套同分区至少留 3 张。',
+    '另留底 {count} 张：4–6 号位同套装同主词条至少保留最后 1 张，与主列表口径一致。',
+  'warehouse.marks.staleLockedTab': '过时已锁',
+  'warehouse.marks.staleLockedNote':
+    '以下盘在游戏里仍处于锁定，但已未穿戴、未进方案且评分低于清理线。工具绝不自动解锁，腾仓时可按下方筛选在游戏内手动解锁。',
+  'warehouse.marks.kindKeep': '极品成品',
+  'warehouse.marks.kindEmbryo': '高潜力胚子',
   'warehouse.marks.subfilter': '副属性选 {names}，符合数量选 {count}',
   'warehouse.marks.shared': '本地仍有 {total} 张符合，逐张核对数值。',
   'warehouse.review.invested': '满级含输出词条',
