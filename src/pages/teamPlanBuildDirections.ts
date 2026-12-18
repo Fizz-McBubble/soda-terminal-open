@@ -68,11 +68,18 @@ export function teamPlanBuildDirections(
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
       if (constraint?.reviewedTeamDirectionId !== directionId) return []
       const preferredForTeam = Boolean(direction.requiresExplicitSelection && pair && !different)
-      const directionKindLabel = preferredForTeam
-        ? secondarySurfaceText('本队标准')
-        : direction.requiresExplicitSelection
+      // Directions that alter main-stat / graduation conditions (e.g. Sunbringer 32% PEN in
+      // Rina teams, Miyabi anomaly, M1/M2 playstyle shifts) are explicitly labeled as Special
+      // Playstyles, while pure support-set swaps (Roxy/Trigger Bloodwing) are Team Standard.
+      const changesGraduationCondition = Boolean(direction.mainStats || direction.development)
+      const directionKindLabel =
+        direction.requiresExplicitSelection && changesGraduationCondition
           ? secondarySurfaceText('特殊玩法')
-          : secondarySurfaceText('攻略配装')
+          : preferredForTeam
+            ? secondarySurfaceText('本队标准')
+            : direction.requiresExplicitSelection
+              ? secondarySurfaceText('特殊玩法')
+              : secondarySurfaceText('攻略配装')
       return [
         {
           agentId,
