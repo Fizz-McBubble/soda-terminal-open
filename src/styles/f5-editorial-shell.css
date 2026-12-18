@@ -214,7 +214,7 @@
 }
 
 .f5v-shell .f5v-navigation__testing-row > a {
-  padding-right: 44px;
+  padding-right: 52px;
 }
 
 /* Leave room for the separate, keyboard-accessible guide even at enlarged type. */
@@ -225,31 +225,39 @@
 }
 .f5v-shell:lang(en) .f5v-navigation__testing-row > a {
   gap: 4px;
-  padding-right: 56px;
+  padding-right: 64px;
 }
 .f5v-shell:lang(en) .f5v-navigation__testing-row > a > span {
   font-size: 0.765625rem;
   letter-spacing: -0.015em;
 }
 .f5v-shell .f5v-navigation__testing-row > .testing-badge {
-  right: 6px;
+  right: 8px;
 }
-.f5v-shell .f5v-navigation__testing-row .testing-badge > .explanation__trigger {
-  padding-inline: 4px;
-  font-size: 0.6875rem;
-}
-
-.f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger {
-  color: #f4f2fc !important;
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.34);
+.f5v-shell .f5v-navigation__testing-row .explanation.testing-badge > .explanation__trigger:not(.button) {
+  min-height: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.67rem;
 }
 
-.f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger:hover,
-.f5v-shell .f5v-navigation__testing-row:has(> a.is-current) .explanation__trigger:focus-visible {
-  color: #ffffff !important;
-  background: rgba(var(--soda-accent-rgb), 0.62);
-  border-color: rgba(255, 255, 255, 0.56);
+.f5v-shell
+  .f5v-navigation__testing-row:has(> a.is-current)
+  .explanation.testing-badge
+  > .explanation__trigger:not(.button) {
+  color: #ece8ff;
+  background: rgba(176, 164, 255, 0.14);
+  border: 1px solid rgba(212, 202, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.f5v-shell
+  .f5v-navigation__testing-row:has(> a.is-current)
+  .explanation.testing-badge
+  > .explanation__trigger:not(.button):is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: #ffffff;
+  background: rgba(var(--soda-accent-rgb), 0.68);
+  border-color: rgba(232, 226, 255, 0.58);
 }
 
 .f5v-shell .f5v-navigation a:not(.is-current):is(:hover, :focus-visible) {
