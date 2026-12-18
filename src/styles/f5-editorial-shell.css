@@ -1222,3 +1222,32 @@
     ) !important;
   }
 }
+
+/* Mobile & narrow drawer synchronization for recent desktop shell refinements */
+@media (max-width: 960px) {
+  .f5v-shell .f5v-rail .fizz-card-link {
+    margin-top: 12px;
+    min-height: 48px;
+  }
+  .f5v-shell .f5v-rail .sponsor-rail,
+  .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  .f5v-shell .f5v-rail .f5v-cmdk-bar__keys {
+    display: none;
+  }
+  .f5v-shell .f5v-topbar {
+    overflow: hidden;
+  }
+  .f5v-shell .f5v-route-signal {
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .f5v-shell .f5v-rail .f5v-cmdk-bar__keys {
+    display: none;
+  }
+}

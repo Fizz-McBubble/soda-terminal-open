@@ -21,13 +21,25 @@ let readyStateKey: string | null = null
 let sharedProgress = 0
 let automaticLoadingSuppressed = false
 
-function waitForCatalogWarmup(signal: AbortSignal) {
-  if (typeof window.requestIdleCallback !== 'function') return
-  let handle = 0
-  const idle = new Promise<void>((resolve) => {
-    handle = window.requestIdleCallback(() => resolve(), { timeout: 1500 })
-  })
-  return waitForAbortable(idle, signal).finally(() => window.cancelIdleCallback?.(handle))
+function waitForCatalogWarmup(signal: AbortSignal): Promise<void> | undefined {
+  const needsLoad = typeof document !== 'undefined' && document.readyState !== 'complete'
+  const hasIdle = typeof window.requestIdleCallback === 'function'
+  if (!needsLoad && !hasIdle) return undefined
+
+  return (async () => {
+    if (needsLoad) {
+      const loaded = new Promise<void>((resolve) => {
+        window.addEventListener('load', () => resolve(), { once: true })
+      })
+      await waitForAbortable(loaded, signal)
+    }
+    if (typeof window.requestIdleCallback !== 'function') return
+    let handle = 0
+    const idle = new Promise<void>((resolve) => {
+      handle = window.requestIdleCallback(() => resolve(), { timeout: 2500 })
+    })
+    await waitForAbortable(idle, signal).finally(() => window.cancelIdleCallback?.(handle))
+  })()
 }
 
 export type OfficialCatalogInstallStatus = {
@@ -167,6 +179,7 @@ export async function ensureOfficialCatalogInstalled(
       {
         signal: controller.signal,
         packTimeoutMs: options.timeoutMs ?? 60_000,
+        concurrency: options.verifyCache ? 3 : 2,
       },
     )
     window.dispatchEvent(

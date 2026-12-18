@@ -17,10 +17,7 @@ type RouteModule = keyof typeof routeModules
 const pending = new Map<RouteModule, Promise<unknown>>()
 const idlePrimaryOrder: readonly { path: string; module: RouteModule }[] = [
   { path: '/assets', module: 'assets' },
-  { path: '/development', module: 'development' },
-  { path: '/warehouse/discs', module: 'warehouse' },
   { path: '/system/scanner', module: 'scanner' },
-  { path: '/', module: 'home' },
 ]
 
 function targetForPathname(pathname: string): RouteModule | null {
@@ -105,21 +102,21 @@ export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void 
     const next = queue[index++]!
     preloadPlayerRoute(next.path)
     if (index < queue.length) {
-      timer = window.setTimeout(scheduleNext, 350)
+      timer = window.setTimeout(scheduleNext, 1200)
     }
   }
 
   const scheduleNext = () => {
     if (cancelled) return
     if (typeof window.requestIdleCallback === 'function') {
-      idleHandle = window.requestIdleCallback(step, { timeout: 2500 })
+      idleHandle = window.requestIdleCallback(step, { timeout: 3000 })
     } else {
-      timer = window.setTimeout(step, 900)
+      timer = window.setTimeout(step, 1200)
     }
   }
 
-  // Wait briefly after navigation settles so initial render and media stay uncontended.
-  timer = window.setTimeout(scheduleNext, 2600)
+  // Wait after initial load and media settle so cold entry never competes with idle route chunks.
+  timer = window.setTimeout(scheduleNext, 4200)
 
   return () => {
     cancelled = true

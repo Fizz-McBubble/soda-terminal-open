@@ -648,6 +648,15 @@
     transform: scale(0.93);
   }
 }
+@media (max-width: 960px) {
+  .f5v-shell .f5v-rail .fizz-card-link {
+    margin-top: 12px;
+  }
+  .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
+    margin-top: 10px;
+  }
+}
+
 @media (max-height: 680px) {
   .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
     margin-top: 12px;

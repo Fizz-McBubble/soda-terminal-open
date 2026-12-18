@@ -682,3 +682,29 @@
   position: relative;
   backdrop-filter: blur(10px);
 }
+
+/* Mobile adaptation for display-window cards, development LED strips, and stacked detail panels */
+@media (max-width: 960px) {
+  .f5v-shell .ad-golden .overview .next-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .f5v-shell .r6-golden .object-card.agent > img.visual-entity-image {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .f5v-shell .ad-golden .overview .agent-tile-link::before {
+    width: 24px;
+    top: 6px;
+    right: 6px;
+  }
+  .f5v-shell .ad-golden .overview .agent-tile-link::after {
+    width: 34%;
+  }
+  .f5v-shell .warehouse-action-drawer__substat {
+    padding: 4px 6px;
+  }
+}

@@ -2,11 +2,11 @@ const mutePreference = 'soda-radio-muted-v1'
 const volumePreference = 'soda-radio-volume-v1'
 
 /**
- * Community ambient BGM default: 35% slider -> ~0.15 linear gain (~-16 dB),
- * cozy background loudness without startling headphone listeners on entry.
+ * Community ambient BGM default: 48% slider -> ~0.27 linear gain (~-11.5 dB),
+ * clearly audible yet gentle on first visit without startling headphone listeners.
  */
-export const DEFAULT_RADIO_VOLUME_LEVEL = 0.35
-export const RADIO_ENTRY_FADE_MS = 2200
+export const DEFAULT_RADIO_VOLUME_LEVEL = 0.48
+export const RADIO_ENTRY_FADE_MS = 1600
 export const RADIO_ACTION_FADE_MS = 750
 export const RADIO_MUTE_FADE_MS = 140
 
@@ -136,14 +136,28 @@ export function rampRadioOutputGain({
 // An explicit transport action or unmount cancels every outstanding entry attempt.
 export function playRadioOnEntry(audio: HTMLAudioElement, source: string, unavailable: () => void) {
   let stopped = false
-  function cancel() {
-    stopped = true
-    document.removeEventListener('visibilitychange', enter)
+  let activatedAttempted = false
+
+  function disarmGestureListeners() {
+    document.removeEventListener('pointerdown', activate, true)
     document.removeEventListener('click', activate, true)
     document.removeEventListener('keydown', activate, true)
   }
 
-  function activate(event: MouseEvent | KeyboardEvent) {
+  function armGestureListeners() {
+    document.addEventListener('pointerdown', activate, true)
+    document.addEventListener('click', activate, true)
+    document.addEventListener('keydown', activate, true)
+  }
+
+  function cancel() {
+    stopped = true
+    document.removeEventListener('visibilitychange', enter)
+    disarmGestureListeners()
+  }
+
+  function activate(event: PointerEvent | MouseEvent | KeyboardEvent) {
+    if (stopped || activatedAttempted) return
     if (!event.isTrusted || document.hidden || event.altKey || event.ctrlKey || event.metaKey)
       return
     if (
@@ -152,20 +166,22 @@ export function playRadioOnEntry(audio: HTMLAudioElement, source: string, unavai
     )
       return
     if (event.target instanceof Element && event.target.closest('.soda-radio')) return
-    play(true)
+    activatedAttempted = true
+    disarmGestureListeners()
+    void play(true)
   }
 
   async function play(activated: boolean) {
-    document.removeEventListener('click', activate, true)
-    document.removeEventListener('keydown', activate, true)
+    if (activated) disarmGestureListeners()
     try {
       await audio.play()
+      disarmGestureListeners()
     } catch (error) {
       if (stopped) return
       if (error instanceof DOMException && error.name === 'NotAllowedError') {
         if (!activated) {
-          document.addEventListener('click', activate, true)
-          document.addEventListener('keydown', activate, true)
+          activatedAttempted = false
+          armGestureListeners()
         }
         return
       }
@@ -181,6 +197,9 @@ export function playRadioOnEntry(audio: HTMLAudioElement, source: string, unavai
     }
     document.removeEventListener('visibilitychange', enter)
     audio.src = source
+    // Arm gesture listeners immediately so an early click/tap while initial play() is pending
+    // on a brand-new machine is never missed.
+    armGestureListeners()
     void play(false)
   }
 

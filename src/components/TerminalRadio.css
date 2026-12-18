@@ -493,9 +493,19 @@
   }
   .f5v-shell .f5v-topbar:has(.soda-radio) .release-notes > .explanation__trigger {
     --release-notes-padding: 0;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    min-height: 30px;
+    height: 30px;
     justify-content: center;
+  }
+  .soda-radio .radio-panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+  }
+  .radio-volume {
+    min-height: 32px;
   }
   .f5v-shell .f5v-topbar:has(.soda-radio) .f5v-location {
     height: 30px;

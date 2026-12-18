@@ -572,3 +572,21 @@
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
   padding: 2px 11px 2px 8px !important;
 }
+
+@media (max-width: 600px) {
+  .f5v-shell .scanner-workbench__actions,
+  .f5v-shell .scanner-workbench .asset-quick-read__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .f5v-shell .scanner-workbench__actions > :is(button, a),
+  .f5v-shell .scanner-workbench .asset-quick-read__actions > :is(button, a) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .f5v-shell .scanner-mode-switch__limit {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}

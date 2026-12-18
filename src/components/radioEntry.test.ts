@@ -16,9 +16,10 @@ describe('radioEntry gentle volume & fade-in', () => {
 
   it('defaults to a gentle ambient background level and maps perceptually', () => {
     expect(radioVolumeLevel()).toBe(DEFAULT_RADIO_VOLUME_LEVEL)
-    expect(DEFAULT_RADIO_VOLUME_LEVEL).toBeLessThanOrEqual(0.4)
-    expect(radioPerceptualGain(DEFAULT_RADIO_VOLUME_LEVEL)).toBeGreaterThan(0.1)
-    expect(radioPerceptualGain(DEFAULT_RADIO_VOLUME_LEVEL)).toBeLessThan(0.25)
+    expect(DEFAULT_RADIO_VOLUME_LEVEL).toBeGreaterThanOrEqual(0.4)
+    expect(DEFAULT_RADIO_VOLUME_LEVEL).toBeLessThanOrEqual(0.55)
+    expect(radioPerceptualGain(DEFAULT_RADIO_VOLUME_LEVEL)).toBeGreaterThan(0.2)
+    expect(radioPerceptualGain(DEFAULT_RADIO_VOLUME_LEVEL)).toBeLessThan(0.35)
     expect(radioPerceptualGain(0)).toBe(0)
     expect(radioPerceptualGain(1)).toBe(1)
 
