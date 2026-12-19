@@ -111,7 +111,6 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.confirmChanged':
     'Could not confirm positions. Check sorting and filters. If your inventory changed, use Quick Read or scan again before analysis.',
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
-  'warehouse.marks.summary': 'Skipped · {count}',
   'warehouse.marks.readOnly': 'Only unmarked discs are shown. Existing marks stay as they are.',
   'warehouse.marks.empty': 'No eligible discs match these filters.',
   'warehouse.marks.selection': '{count} selected',
@@ -138,8 +137,6 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.manual': 'Tick matches as you go. Closing clears your progress.',
   'warehouse.marks.progress': 'Checked {count} / {total}',
   'warehouse.marks.unavailable': 'Cannot read this account. Close and try again.',
-  'warehouse.marks.reserve':
-    '{count} kept as last fallback: at least 1 copy per supported Slot 4–6 set & main stat, aligned with the main list.',
   'warehouse.marks.staleLockedTab': 'Review Locks',
   'warehouse.marks.staleLockedNote':
     'These cleanup candidates were locked at the last read. Check them in game before deciding whether to unlock them. Auto-marking leaves them alone.',

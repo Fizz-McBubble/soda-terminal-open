@@ -145,9 +145,8 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
     ) {
       quick = value.markSnapshot
     } else if (!row) {
-      const cached = (
-        await db.settings.get(`asset-quick-read-mark-cache:${accountId}:${batchId}`)
-      )?.value as Recovery['markSnapshot'] | undefined
+      const cached = (await db.settings.get(`asset-quick-read-mark-cache:${accountId}:${batchId}`))
+        ?.value as Recovery['markSnapshot'] | undefined
       if (cached?.bySource && Date.parse(cached.capturedAt) === when) quick = cached
     }
   }
@@ -223,6 +222,22 @@ export async function checkMarkScan(
         return { state: 'changed' } as const
       // A roster or a saved plan can change in another tab without changing the disc.
       const ids = new Set(selected.map((d) => d.id))
+      // A selected panel must still belong to that exact inventory row. A matching
+      // panel on a different disc must not inherit the old disc's protection checks.
+      if (
+        !ids.size ||
+        ids.size !== selected.length ||
+        selected.some((d) => {
+          const saved = inventory.get(d.id)
+          return (
+            !saved ||
+            saved.favorite ||
+            saved.rarity !== 'S' ||
+            driveDiscFactIdentity(saved) !== driveDiscFactIdentity(d)
+          )
+        })
+      )
+        return { state: 'changed' } as const
       const roster = await db.accountRosters.get(accountId)
       const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
       if (

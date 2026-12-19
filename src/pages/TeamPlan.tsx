@@ -71,9 +71,8 @@ export function TeamPlan({
   const targetCandidateId = route?.targetCandidateId ?? null
   const {
     buildDirections,
-    pair,
-    missingBuild,
-    playstylePrompt,
+    trials,
+    best,
     comparingBuilds,
     developmentTeamDirection,
     fitForCandidate,
@@ -317,28 +316,9 @@ export function TeamPlan({
     <TeamPlanBuildSelector
       buildDirections={buildDirections}
       selection={developmentTeamDirection}
-      playstylePrompt={
-        missingBuild || comparingBuilds || (pair && pair.winner !== 'unknown')
-          ? null
-          : playstylePrompt
-      }
       comparingBuilds={comparingBuilds}
-      unavailableBuild={
-        missingBuild && pair?.alternative.developmentTeamDirection
-          ? {
-              directionId: pair.alternative.developmentTeamDirection.directionId,
-              reason: missingBuild,
-            }
-          : undefined
-      }
-      warehouseComparison={
-        pair &&
-        pair.winner !== 'unknown' &&
-        !switchingDirection &&
-        (currentTargetTeamFit === pair.base || currentTargetTeamFit === pair.alternative)
-          ? { winner: pair.winner, difference: pair.difference }
-          : undefined
-      }
+      trials={trials}
+      best={switchingDirection ? undefined : best}
       discChanges={
         sessionMatchesRun && developmentTeamDirection && !switchingDirection
           ? teamPlanDiscChanges(retainedDefaultTargetTeamFit, currentTargetTeamFit)

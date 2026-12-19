@@ -104,7 +104,6 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.confirmChanged':
     '无法确认仓库位置。请检查排序和筛选，盘库有变化时重新快读或扫描后再分析。',
   'warehouse.marks.readAgain': '下次快读或扫描时会更新游戏标记。',
-  'warehouse.marks.summary': '已跳过 {count} 张',
   'warehouse.marks.readOnly': '只列未标记的盘。已锁定或已弃置的盘留给你处理。',
   'warehouse.marks.empty': '当前筛选下没有可核对的盘。',
   'warehouse.marks.selection': '已选 {count} 张',
@@ -130,8 +129,6 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.manual': '核对后勾选，切换分组会保留进度，关闭后清空。',
   'warehouse.marks.progress': '已核对 {count} / {total} 张',
   'warehouse.marks.unavailable': '无法读取当前账户。请关闭后重试。',
-  'warehouse.marks.reserve':
-    '另留底 {count} 张：4–6 号位同套装同主词条至少保留最后 1 张，与主列表口径一致。',
   'warehouse.marks.staleLockedTab': '已锁待复核',
   'warehouse.marks.staleLockedNote':
     '上次读取时已锁定的清理候选。请在游戏内核对后自行决定是否解锁，补标不会改动它们。',

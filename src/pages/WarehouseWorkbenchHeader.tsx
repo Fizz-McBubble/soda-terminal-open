@@ -116,14 +116,11 @@ export function WarehouseWorkbenchHeader({
           calculation={calculation}
           cancelCalculation={cancelCalculation}
         />
-        <button
-          className="button button--primary"
-          type="button"
-          disabled={Boolean(calculation)}
-          onClick={runAnalysis}
-        >
-          <RefreshCw size={17} /> {t('warehouse.header.reanalyze')}
-        </button>
+        {!calculation && (
+          <button className="button button--primary" type="button" onClick={runAnalysis}>
+            <RefreshCw size={17} /> {t('warehouse.header.reanalyze')}
+          </button>
+        )}
       </div>
     </header>
   )

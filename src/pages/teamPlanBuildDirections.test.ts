@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyRoster } from '../assault/catalog'
-import {
-  preferredTeamPlanBuildDirection,
-  teamPlanBuildDirections,
-  teamPlanPlaystylePrompt,
-} from './teamPlanBuildDirections'
+import { preferredTeamPlanBuildDirection, teamPlanBuildDirections } from './teamPlanBuildDirections'
 
 describe('teamPlanBuildDirections', () => {
   it('omits already-active automatic Rina Moonlight direction and labels Sunbringer PEN clearly', () => {
@@ -63,7 +59,7 @@ describe('teamPlanBuildDirections', () => {
     })
   })
 
-  it('surfaces a one-click Penetration prompt only when Rina has M1+ and Weeping Cradle and it is not active', () => {
+  it('tries PEN only for the observed M1+ Rina and Weeping Cradle without a second prompt', () => {
     const base = createEmptyRoster()
     const makeRoster = (rinaMindscape: number, rinaEngineId: string | null) => ({
       ...base,
@@ -91,18 +87,44 @@ describe('teamPlanBuildDirections', () => {
       memberIds: ['agent-robin', 'agent-sunbringer', 'agent-rina'],
       roster: m3SigRoster,
     })
-    const prompt = teamPlanPlaystylePrompt(dirs, m3SigRoster)
-    expect(prompt).toMatchObject({
-      direction: { agentId: 'agent-sunbringer', label: '穿透配装' },
-      label: '丽娜 1影+专武 · 试配穿透配装',
+    expect(dirs.find((x) => x.label === '穿透配装')).toMatchObject({
+      agentId: 'agent-sunbringer',
+      canTrial: true,
     })
-    expect(
-      teamPlanPlaystylePrompt(dirs, m3SigRoster, {
-        agentId: prompt!.direction.agentId,
-        directionId: prompt!.direction.directionId,
-      }),
-    ).toBeNull()
-    expect(teamPlanPlaystylePrompt(dirs, makeRoster(0, 'wengine-14121'))).toBeNull()
-    expect(teamPlanPlaystylePrompt(dirs, makeRoster(3, 'wengine-13103'))).toBeNull()
+    for (const roster of [makeRoster(0, 'wengine-14121'), makeRoster(3, 'wengine-13103')]) {
+      const rows = teamPlanBuildDirections({
+        memberIds: ['agent-robin', 'agent-sunbringer', 'agent-rina'],
+        roster,
+      })
+      expect(rows.find((x) => x.label === '穿透配装')?.canTrial).toBe(false)
+    }
+  })
+  it('uses the whole direction catalogue and keeps manual experiments and teammate conditions distinct', () => {
+    const base = createEmptyRoster()
+    const options = (names: string[], mindscape = 2) => {
+      const memberIds = names.map((x) => 'agent-' + x)
+      const roster = {
+        ...base,
+        agents: base.agents.map((a) => ({ ...a, owned: memberIds.includes(a.agentId), mindscape })),
+      }
+      return teamPlanBuildDirections({ memberIds, roster }).filter((x) => x.canTrial)
+    }
+    expect(options(['ellen', 'rina', 'dialyn']).map((x) => x.label)).toEqual(
+      expect.arrayContaining(['丽娜穿透配装', '琉音终结配装']),
+    )
+    expect(options(['ellen', 'lycaon', 'dialyn']).some((x) => x.label === '丽娜穿透配装')).toBe(
+      false,
+    )
+    for (const [ids, minimum, title] of [
+      [['cissia', 'astra', 'dialyn'], 2, '二影主输出配装'],
+      [['zhu-yuan', 'astra', 'nicole'], 1, '一影站场配装'],
+      [['evelyn', 'astra', 'nicole'], 0, '双支援站场配装'],
+    ] as [string[], number, string][]) {
+      expect(options(ids, minimum).some((x) => x.label === title)).toBe(true)
+      if (minimum) expect(options(ids, minimum - 1).some((x) => x.label === title)).toBe(false)
+    }
+    expect(options(['miyabi', 'remielle', 'yanagi']).some((x) => x.label === '精通异常配装')).toBe(
+      false,
+    )
   })
 })

@@ -144,25 +144,30 @@ function Review({
     }
     return { marked, protectedCount, reserve, other }
   }, [rows])
-  const skipped = rows.filter((row) => row.reason && row.reason !== 'reserve').length
   const skipParts = useMemo(() => {
     const isEn = locale === 'en'
     const parts: string[] = []
     if (skipBreakdown.marked > 0)
-      parts.push(isEn ? `already marked ${skipBreakdown.marked}` : `游戏已标 ${skipBreakdown.marked}`)
+      parts.push(
+        isEn ? `already marked ${skipBreakdown.marked}` : `游戏已标 ${skipBreakdown.marked}`,
+      )
     if (skipBreakdown.protectedCount > 0)
       parts.push(
         isEn
-          ? `equipped / in plans ${skipBreakdown.protectedCount}`
-          : `已穿戴/方案占用 ${skipBreakdown.protectedCount}`,
+          ? `protected ${skipBreakdown.protectedCount}`
+          : `已受保护 ${skipBreakdown.protectedCount}`,
       )
     if (skipBreakdown.reserve > 0)
       parts.push(
-        isEn ? `last-copy fallback ${skipBreakdown.reserve}` : `4–6 号位最后 1 件留底 ${skipBreakdown.reserve}`,
+        isEn
+          ? `last-copy fallback ${skipBreakdown.reserve}`
+          : `4–6 号位最后 1 件留底 ${skipBreakdown.reserve}`,
       )
     if (skipBreakdown.other > 0)
       parts.push(
-        isEn ? `duplicate / needs review ${skipBreakdown.other}` : `同盘/待复核 ${skipBreakdown.other}`,
+        isEn
+          ? `duplicate / needs review ${skipBreakdown.other}`
+          : `同盘/待复核 ${skipBreakdown.other}`,
       )
     return parts
   }, [locale, skipBreakdown])
@@ -294,9 +299,7 @@ function Review({
             {groups.staleLocked.length > 0 && (
               <button
                 type="button"
-                className={
-                  isStaleLockedTab ? 'button button--primary' : 'button button--secondary'
-                }
+                className={isStaleLockedTab ? 'button button--primary' : 'button button--secondary'}
                 disabled={marks === null || busy || blocked}
                 aria-pressed={isStaleLockedTab}
                 onClick={() => {
@@ -345,19 +348,11 @@ function Review({
             ) : (
               <>
                 {t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
-                {direction === 'cleanup' && rows.some((r) => r.reason === 'reserve') && (
-                  <p>
-                    {t('warehouse.marks.reserve', {
-                      count: rows.filter((r) => r.reason === 'reserve').length,
-                    })}
-                  </p>
-                )}
-                {skipped > 0 && <p>{t('warehouse.marks.summary', { count: skipped })}</p>}
                 {skipParts.length > 0 && (
                   <p>
                     {locale === 'en'
-                      ? `Eligible: ${eligible.length} of ${rows.length}. Skipped: ${skipParts.join(' · ')}.`
-                      : `本组 ${rows.length} 张，可补标 ${eligible.length} 张。跳过原因：${skipParts.join(' · ')}。`}
+                      ? `Skipped ${rows.length - eligible.length} (${skipParts.join(' · ')})`
+                      : `跳过 ${rows.length - eligible.length} 张（${skipParts.join(' · ')}）`}
                   </p>
                 )}
               </>
@@ -526,40 +521,44 @@ function Review({
                   : t('warehouse.marks.selection', { count: chosen.length })}
               </span>
             )}
-            {!isStaleLockedTab && (blocked ? (
-              <button type="button" className="button button--secondary" onClick={onClose}>
-                {t('warehouse.marks.close')}
-              </button>
-            ) : report ? (
-              <button
-                type="button"
-                className="button button--secondary"
-                onClick={() => update({ report: null })}
-              >
-                {t('warehouse.marks.back')}
-              </button>
-            ) : (
-              <>
+            {!isStaleLockedTab &&
+              (blocked ? (
+                <button type="button" className="button button--secondary" onClick={onClose}>
+                  {t('warehouse.marks.close')}
+                </button>
+              ) : report ? (
                 <button
                   type="button"
                   className="button button--secondary"
-                  disabled={!chosen.length || busy}
-                  onClick={() => void check()}
+                  onClick={() => update({ report: null })}
                 >
-                  {t(busy ? 'warehouse.marks.checking' : 'warehouse.marks.check')}
+                  {t('warehouse.marks.back')}
                 </button>
-                <button
-                  type="button"
-                  className="button button--primary"
-                  disabled={!total || busy}
-                  onClick={() =>
-                    setConfirmation({ keep: selectedFor('keep'), cleanup: selectedFor('cleanup') })
-                  }
-                >
-                  {t('warehouse.marks.apply', { count: total })}
-                </button>
-              </>
-            ))}
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    disabled={!chosen.length || busy}
+                    onClick={() => void check()}
+                  >
+                    {t(busy ? 'warehouse.marks.checking' : 'warehouse.marks.check')}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    disabled={!total || busy}
+                    onClick={() =>
+                      setConfirmation({
+                        keep: selectedFor('keep'),
+                        cleanup: selectedFor('cleanup'),
+                      })
+                    }
+                  >
+                    {t('warehouse.marks.apply', { count: total })}
+                  </button>
+                </>
+              ))}
           </div>
         </>
       )}

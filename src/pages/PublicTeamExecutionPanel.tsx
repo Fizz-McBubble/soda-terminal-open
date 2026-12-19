@@ -1,3 +1,4 @@
+import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { CoreWarehouse } from '../accounts/coreFlow'
@@ -80,6 +81,13 @@ export function PublicTeamExecutionPanel({
   const selectedMember =
     view.members.find((member) => member.agentId === selectedMemberId) ?? view.members[0]
 
+  const loadoutMotionScope = useRef<HTMLElement>(null)
+  useStateTransitionMotion({
+    scope: loadoutMotionScope,
+    stateKey: JSON.stringify([showWholeTeam, selectedMember?.agentId]),
+    target: '.team-execution__workspace',
+    transition: 'result',
+  })
   const memberIds = view.members.map((member) => member.agentId)
   const currentCultivation = currentTeamCultivation(memberIds, warehouse.roster)
 
@@ -154,7 +162,7 @@ export function PublicTeamExecutionPanel({
   const memberDiscCount = selectedMember.discFacts.length
   return (
     <section className={`team-execution is-${view.status}`} aria-label={copy('队伍配装')}>
-      <section className="team-execution__loadout">
+      <section className="team-execution__loadout" ref={loadoutMotionScope}>
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
             <div

@@ -30,8 +30,13 @@ const comparisonNotes: Readonly<Record<string, string>> = {
     '同副词条投入和出招顺序，按180秒战斗倒计时模拟。两场赤翼夜曲四件的整队伤害均比静听嘉音四件高约7.2%。',
 }
 
-const explicitPlaystyleTitles: Readonly<Record<string, string>> = {
-  'miyoushe-77017654-miyabi-remielle-yanagi-experimental': '精通异常配装',
+// Trial eligibility is UI policy. It never modifies scoring data or the saved team's identity.
+// By default every distinct reviewed guide participates. Only exceptions need metadata.
+const trialRestrictions: Readonly<
+  Record<string, { manual: true; title: string } | { equippedBy: string; minimumMindscape: number }>
+> = {
+  [sunbringerRinaPenetrationDirectionId]: { equippedBy: 'agent-rina', minimumMindscape: 1 },
+  'miyoushe-77017654-miyabi-remielle-yanagi-experimental': { manual: true, title: '精通异常配装' },
 }
 
 const displaySet = (id: string) => resolveDriveDiscSetName(id, getCandidateSetLabels([id])[0] ?? id)
@@ -43,6 +48,7 @@ export function teamPlanBuildDirections(
     Parameters<typeof targetTeamBuildDirectionConditions>[0],
     'developmentTeamDirection'
   > & {
+    roster: Pick<CoreWarehouse['roster'], 'agents' | 'wEngines'>
     ratedTeamPlayId?: string | null
   },
 ) {
@@ -90,17 +96,28 @@ export function teamPlanBuildDirections(
       const directionId = explicitGuideTeamDiscPrefix + direction.id
       const constraint = getCandidateWarehouseConstraintForTeam(agentId, resolved(directionId))
       if (constraint?.reviewedTeamDirectionId !== directionId) return []
-      // Directions that alter main-stat / graduation conditions (e.g. Sunbringer 32% PEN in
-      // Rina teams, Miyabi anomaly, M1/M2 playstyle shifts) are opt-in Special Playstyles
-      // so they never override a player's higher-substat standard set automatically.
-      // Pure support-set swaps with unconditional team gain (Roxy/Trigger Bloodwing, +7.2%)
-      // are Team Standard and auto-apply on entry.
+      // A team standard can be preferred without a damage comparison. Other guides
+      // need a winning fit under the same conditions before they change the default.
+      const restriction = trialRestrictions[direction.id]
+      const partner =
+        restriction && 'equippedBy' in restriction
+          ? input.roster.agents.find((a) => a.owned && a.agentId === restriction.equippedBy)
+          : undefined
+      const canTrial =
+        !restriction ||
+        ('equippedBy' in restriction &&
+          !!partner &&
+          (partner.mindscape ?? 0) >= restriction.minimumMindscape &&
+          (resolveWEngine({ agent: partner, legacyWEngines: input.roster.wEngines }).current
+            ?.engineId ?? partner.wEngineDetails.id) ===
+            match.wEngineIdsByAgentId?.[partner.agentId])
       const changesGraduationCondition = Boolean(direction.mainStats || direction.development)
       const preferredForTeam = Boolean(
         direction.requiresExplicitSelection && pair && !different && !changesGraduationCondition,
       )
       const rawPlaystyleTitle =
-        direction.development?.title ?? explicitPlaystyleTitles[direction.id]
+        direction.development?.title ??
+        (restriction && 'title' in restriction ? restriction.title : undefined)
       const playstyleTitle = rawPlaystyleTitle ? secondarySurfaceText(rawPlaystyleTitle) : undefined
       const primarySetsLabel = [...match.setPlan.primarySetIds].map(displaySet).join(' / ')
       const engineLabels = engines.map(
@@ -123,6 +140,7 @@ export function teamPlanBuildDirections(
           note: comparisonNotes[direction.id] ?? match.boundary,
           different,
           preferredForTeam,
+          canTrial,
         },
       ]
     })
@@ -135,6 +153,7 @@ export function teamPlanBuildDirections(
               label: `${name} · ${secondarySurfaceText('评级实装')} · ${displaySet(pair.four)}`,
               note: undefined,
               preferredForTeam: false,
+              canTrial: false,
             },
           ]
         : []
@@ -146,37 +165,6 @@ export function preferredTeamPlanBuildDirection(
   directions: ReturnType<typeof teamPlanBuildDirections>,
 ) {
   return directions.find((direction) => direction.preferredForTeam)
-}
-
-export function teamPlanPlaystylePrompt(
-  directions: ReturnType<typeof teamPlanBuildDirections>,
-  roster: CoreWarehouse['roster'],
-  selection?: { agentId: string; directionId: string },
-) {
-  const targetDirectionId = explicitGuideTeamDiscPrefix + sunbringerRinaPenetrationDirectionId
-  const target = directions.find(
-    (direction) =>
-      direction.agentId === 'agent-sunbringer' && direction.directionId === targetDirectionId,
-  )
-  if (!target) return null
-  if (selection?.agentId === target.agentId && selection.directionId === target.directionId) {
-    return null
-  }
-  const rina = roster.agents.find((agent) => agent.agentId === 'agent-rina' && agent.owned)
-  if (!rina || (rina.mindscape ?? 0) < 1) return null
-  const rinaEngineId =
-    resolveWEngine({
-      agent: rina,
-      legacyWEngines: roster.wEngines,
-    }).current?.engineId ?? rina.wEngineDetails.id
-  if (rinaEngineId !== 'wengine-14121') return null
-  return {
-    direction: target,
-    label: secondarySurfaceText('丽娜 1影+专武 · 试配穿透配装'),
-    tooltip: secondarySurfaceText(
-      '当前丽娜已达 1 影并装备啜泣摇篮，点击可切换「穿透配装」对比你仓库的 32 穿方案。',
-    ),
-  }
 }
 
 export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryResult) {
@@ -215,13 +203,14 @@ export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryRe
 export function teamPlanDiscChanges(
   base: TargetTeamWarehouseFitQueryResult | undefined,
   selected: TargetTeamWarehouseFitQueryResult | undefined,
+  compareAlternatives = false,
 ) {
   const choice = selected?.developmentTeamDirection
   if (
     !base ||
     !selected ||
     !choice ||
-    base.developmentTeamDirection ||
+    (base.developmentTeamDirection && !compareAlternatives) ||
     !base.candidateId ||
     base.candidateId !== selected.candidateId ||
     base.savedPlanReplay ||

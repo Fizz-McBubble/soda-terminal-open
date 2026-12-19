@@ -2,7 +2,7 @@ import { SavedEditProgress, useSavedEdit } from './optimizer/SavedEditScope'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
-import type { teamPlanBuildDirections, teamPlanPlaystylePrompt } from './teamPlanBuildDirections'
+import type { teamPlanBuildDirections } from './teamPlanBuildDirections'
 import type { RefObject } from 'react'
 import { localizedRosterTitle } from './teamLoadoutI18n'
 import { useI18n } from '../i18n'
@@ -125,15 +125,14 @@ export function TeamPlanHeader({
 }
 
 type TeamPlanBuildDirection = ReturnType<typeof teamPlanBuildDirections>[number]
-type TeamPlanPlaystylePrompt = NonNullable<ReturnType<typeof teamPlanPlaystylePrompt>>
+type BuildTrials = ReturnType<typeof import('./useWarehouseBuildPair').useWarehouseBuilds>
 
 export function TeamPlanBuildSelector({
   buildDirections,
   selection,
-  playstylePrompt,
-  warehouseComparison,
+  trials,
+  best,
   comparingBuilds,
-  unavailableBuild,
   discChanges,
   disabled,
   onSelect,
@@ -141,10 +140,9 @@ export function TeamPlanBuildSelector({
   buildDirections: TeamPlanBuildDirection[]
   selection?: Pick<TeamPlanBuildDirection, 'agentId' | 'directionId'>
   comparingBuilds?: boolean
-  unavailableBuild?: { directionId: string; reason: string }
-  warehouseComparison?: { winner: 'base' | 'pen' | 'tie'; difference: number | null }
+  trials: BuildTrials['trials']
+  best?: BuildTrials['best']
   discChanges?: string | null
-  playstylePrompt?: TeamPlanPlaystylePrompt | null
   disabled: boolean
   onSelect: (direction: TeamPlanBuildDirection | undefined) => void
 }) {
@@ -155,62 +153,40 @@ export function TeamPlanBuildSelector({
     ({ agentId, directionId }) =>
       selection?.agentId === agentId && selection.directionId === directionId,
   )
+  const selected = trials.find((row) => row.option === activeDirection)
+  const fact = selection ? selected : best
+  const comparison = fact?.comparison
+  const positive = comparison?.winner === 'candidate'
+  const label = positive ? fact?.option.label : copy('推荐配装')
+  const prefix = (positive && selected) || (!positive && !selection) ? '' : label + ' · '
+  const unavailable = new Set(trials.filter((row) => row.failure).map((row) => row.option))
+  const missing =
+    !selection && trials.length && trials.every((row) => row.failure) ? trials[0]?.failure : null
+  const status = comparingBuilds
+    ? en
+      ? 'Comparing builds…'
+      : '对比配装中…'
+    : missing ||
+      (!comparison || comparison.winner === 'unknown'
+        ? null
+        : comparison.winner === 'tie'
+          ? comparison.difference === null
+            ? en
+              ? 'Same benchmark'
+              : '同条件持平'
+            : en
+              ? 'Equal rolls'
+              : '有效词条持平'
+          : comparison.difference === null
+            ? label + (en ? ' leads this benchmark' : '同条件更优')
+            : prefix + (en ? 'Effective rolls +' : '有效词条 +') + Math.abs(comparison.difference))
   return buildDirections.length > 0 || selection ? (
     <>
-      {unavailableBuild && (
+      {status && (
         <span role="status" className="optimizer-plan__transition-notice">
-          {unavailableBuild.reason}
+          {status}
         </span>
       )}
-      {comparingBuilds && (
-        <span className="optimizer-plan__transition-notice" role="status">
-          {en ? 'Comparing PEN…' : '对比穿透配装中…'}
-        </span>
-      )}
-      {warehouseComparison && (
-        <span className="optimizer-plan__transition-notice" role="status">
-          {warehouseComparison.winner === 'tie' ? (
-            warehouseComparison.difference === null ? (
-              en ? (
-                'Same benchmark'
-              ) : (
-                '同条件持平'
-              )
-            ) : en ? (
-              'Equal rolls'
-            ) : (
-              '有效词条持平'
-            )
-          ) : (
-            <>
-              {warehouseComparison.winner === 'pen'
-                ? en
-                  ? 'PEN'
-                  : '穿透'
-                : en
-                  ? 'Standard'
-                  : '推荐配装'}
-              {warehouseComparison.difference === null
-                ? en
-                  ? ' leads this benchmark'
-                  : '同条件更优'
-                : (en ? ' · Effective rolls +' : ' · 有效词条 +') +
-                  Math.abs(warehouseComparison.difference)}
-            </>
-          )}
-        </span>
-      )}
-      {playstylePrompt && !activeDirection ? (
-        <button
-          type="button"
-          className="team-playstyle-hint"
-          title={copy(playstylePrompt.tooltip)}
-          disabled={disabled}
-          onClick={() => onSelect(playstylePrompt.direction)}
-        >
-          {copy(playstylePrompt.label)}
-        </button>
-      ) : null}
       <PlayerSelect
         aria-label={copy('队伍配装方案')}
         value={
@@ -235,9 +211,10 @@ export function TeamPlanBuildSelector({
           <option
             key={agentId + ':' + directionId}
             value={index}
-            disabled={unavailableBuild?.directionId === directionId}
+            disabled={unavailable.has(buildDirections[index]!)}
           >
             {copy(label)}
+            {unavailable.has(buildDirections[index]!) ? (en ? ' · Missing discs' : ' · 缺盘') : ''}
           </option>
         ))}
       </PlayerSelect>

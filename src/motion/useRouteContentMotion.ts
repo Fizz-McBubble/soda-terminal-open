@@ -45,6 +45,7 @@ export function useRouteContentMotion(
     )
     const wave = signalRef.current?.querySelector<HTMLElement>('.f5v-terminal-wave')
     let arriving: HTMLElement[] = []
+    let firstFrame: number | undefined
     const hadLoadingSurface = Boolean(frame.querySelector(loadingSelector))
     const observer = hadLoadingSurface ? new MutationObserver(reveal) : null
 
@@ -52,7 +53,13 @@ export function useRouteContentMotion(
       if (!frame || frame.querySelector(loadingSelector)) return
       observer?.disconnect()
       const previousPath = lastReadyPath.current
-      lastReadyPath.current = pathname
+      // A layout effect can be discarded before paint (lazy routes and StrictMode).
+      // Only acknowledge the entry when a frame actually survived.
+      const commit = () => {
+        lastReadyPath.current = pathname
+      }
+      if (typeof requestAnimationFrame === 'function') firstFrame = requestAnimationFrame(commit)
+      else commit()
       // The home scene owns its staged entrance. Other direct entries use the same light transition as navigation.
       if (
         pathname === '/' ||
@@ -115,7 +122,11 @@ export function useRouteContentMotion(
       )
     }
 
-    observer?.observe(frame, { childList: true, subtree: true })
+    observer?.observe(frame, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['data-route-content-loading'],
+    })
     reveal()
     const clear = () => {
       waapiMotion.cancel(arriving)
@@ -128,6 +139,7 @@ export function useRouteContentMotion(
     })
     return () => {
       observer?.disconnect()
+      if (firstFrame !== undefined) cancelAnimationFrame(firstFrame)
       unsubscribe()
       clear()
     }

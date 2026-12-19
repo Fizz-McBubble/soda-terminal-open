@@ -91,6 +91,38 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Standalone tools bypass the app shell. The backup rows remount on tab
+     changes, not when filtering. Its detail view already owns an entrance. */
+  :where(.installer-feedback-card, .backup-reader .br-files, .backup-reader .br-rows) {
+    animation: soda-layer-enter var(--soda-motion-overlay) var(--soda-ease-out);
+  }
+
+  /* Layers are also mounted in the top layer and through body portals.
+     Leave dedicated motion (radio, command palette, drawer and explanations) in charge. */
+  :where(
+    [role='dialog']:not(dialog, [popover], .radio-panel, .explanation-popover, .f5v-cmdk-dialog),
+    [role='alertdialog']:not(dialog)
+  ) {
+    animation: soda-layer-enter var(--soda-motion-overlay) var(--soda-ease-out);
+  }
+
+  @keyframes soda-layer-enter {
+    from {
+      opacity: 0.42;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  :where(
+    [role='menu']:not([popover], .f5v-locale-menu),
+    [role='listbox']:not(.f5v-cmdk-list, .object-grid),
+    [popover]:popover-open:not(.explanation-popover, .radio-panel)
+  ),
+  :root .f5v-locale-menu.is-open,
   :root .f5v-shell .scanner-account-picker__options,
   :root .f5v-select-menu-popover {
     animation: soda-option-surface-in var(--soda-motion-fast) var(--soda-ease-out);
@@ -98,19 +130,19 @@
 
   @keyframes soda-option-surface-in {
     from {
-      opacity: 0.7;
+      opacity: 0.42;
     }
     to {
       opacity: 1;
     }
   }
 
-  :root .f5v-shell [role='tabpanel']:not([hidden]),
+  :where([role='tabpanel']:not([hidden], .team-execution__workspace)),
   :root .f5v-shell :is(.warehouse-calculation-status, .app-loading-status) {
     animation: soda-surface-fade-in var(--soda-motion-overlay) var(--soda-ease-out);
   }
 
-  :root .f5v-shell dialog {
+  :root dialog:not(.soda-share-dialog) {
     opacity: 0;
     transform: translate3d(0, 8px, 0) scale(0.985);
     transition-property: opacity, transform, display, overlay;
@@ -119,24 +151,24 @@
     transition-behavior: allow-discrete;
   }
 
-  :root .f5v-shell dialog:not([open]) {
+  :root dialog:not(.soda-share-dialog):not([open]) {
     pointer-events: none;
     transition-duration: var(--soda-motion-fast);
   }
 
-  :root .f5v-shell dialog[open] {
+  :root dialog:not(.soda-share-dialog)[open] {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 
   @starting-style {
-    :root .f5v-shell dialog[open] {
+    :root dialog:not(.soda-share-dialog)[open] {
       opacity: 0;
       transform: translate3d(0, 8px, 0) scale(0.985);
     }
   }
 
-  :root .f5v-shell dialog::backdrop {
+  :root dialog:not(.soda-share-dialog)::backdrop {
     background-color: rgba(15, 13, 26, 0);
     transition-property: background-color, display, overlay;
     transition-duration: var(--soda-motion-overlay);
@@ -144,12 +176,12 @@
     transition-behavior: allow-discrete;
   }
 
-  :root .f5v-shell dialog[open]::backdrop {
+  :root dialog:not(.soda-share-dialog)[open]::backdrop {
     background-color: rgba(15, 13, 26, 0.44);
   }
 
   @starting-style {
-    :root .f5v-shell dialog[open]::backdrop {
+    :root dialog:not(.soda-share-dialog)[open]::backdrop {
       background-color: rgba(15, 13, 26, 0);
     }
   }
@@ -214,7 +246,7 @@
     scroll-behavior: auto !important;
   }
 
-  :root .f5v-shell dialog,
+  :root dialog:not(.soda-share-dialog),
   :root .explanation-popover[popover] {
     transition-duration: 100ms;
   }

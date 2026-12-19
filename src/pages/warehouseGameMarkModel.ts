@@ -88,6 +88,11 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     else if (!byFacts.get(driveDiscFactIdentity(disc)) || !items.get(disc.id)) reason = 'duplicate'
     else if (
       !captured ||
+      // The action is a summary. Substats and rarity come from the analyzed snapshot.
+      item.disc.setId !== disc.setId ||
+      item.disc.slot !== disc.slot ||
+      item.disc.level !== disc.level ||
+      item.disc.mainStat !== disc.mainStat ||
       driveDiscFactIdentity(captured) !== driveDiscFactIdentity(disc) ||
       item.recommendationState !== 'current' ||
       final?.state !== 'current' ||

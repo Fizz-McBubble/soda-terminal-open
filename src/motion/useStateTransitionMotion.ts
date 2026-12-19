@@ -74,6 +74,7 @@ export function useStateTransitionMotion({
 
     waapiMotion.fromTo(targets, fromKeyframe, toKeyframe, {
       durationMs: timing.durationMs,
+      startOnPaint: true,
       easing: SPRING_OUT_EASING,
       staggerTotalMs: timing.staggerTotalMs,
       ownedProperties,

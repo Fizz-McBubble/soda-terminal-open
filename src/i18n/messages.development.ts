@@ -215,7 +215,6 @@ export const developmentMessagesZhCn = {
   'dev.loadout.generateOnly': '生成推荐搭配',
   'dev.loadout.rematchFromWarehouse': '重新从仓库搭配',
   'dev.loadout.saving': '正在保存…',
-  'dev.loadout.noneToSave': '暂无可保存方案',
   'dev.loadout.continueSave': '继续保存配装',
   'dev.loadout.refreshRecalc': '刷新并重算',
   'dev.loadout.alreadySaved': '这套配装已保存',

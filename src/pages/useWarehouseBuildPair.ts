@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { CalculationQueryClientContext } from '../application/accountDecisionWorldHooks'
 import {
   calculationQueryContractVersion,
@@ -7,22 +7,18 @@ import {
 import { targetTeamEquipmentParametersFingerprint } from '../application/publicTargetTeamEquipmentFingerprint'
 import { compareValueBenchmarkSides } from '../calculation/valueBenchmarkComparison'
 import { standardReferenceContinuation32 } from './standardReferenceContinuation32'
-import { teamPlanDiscChanges } from './teamPlanBuildDirections'
+import { resolveTeamFitDeployment } from './teamPlanFitActions'
+import {
+  teamPlanDiscChanges,
+  teamPlanBuildDirectionFailure,
+  type teamPlanBuildDirections,
+} from './teamPlanBuildDirections'
 
 type Option = { agentId: string; directionId: string }
-type Result = {
-  base: Fit
-  run: string
-  alternative: Fit
-  winner: 'base' | 'pen' | 'tie' | 'unknown'
-  difference: number | null
-}
+type Comparison = { winner: 'base' | 'candidate' | 'tie' | 'unknown'; difference: number | null }
 
 /** Compare the same three agents and actual discs. Never compare two profile-specific scores. */
-export function compareDiscBuilds(
-  base: Fit,
-  alternative: Fit,
-): Pick<Result, 'winner' | 'difference'> {
+export function compareDiscBuilds(base: Fit, alternative: Fit): Comparison {
   const unknown = { winner: 'unknown', difference: null } as const
   if (
     base.status !== 'ready' ||
@@ -30,7 +26,7 @@ export function compareDiscBuilds(
     !base.scenarioIdentity ||
     base.warehousePlan.loadouts.some((x) => x.degraded) ||
     alternative.warehousePlan.loadouts.some((x) => x.degraded) ||
-    !teamPlanDiscChanges(base, alternative) ||
+    !teamPlanDiscChanges(base, alternative, true) ||
     !base.accountBoundBenchmark.sourceInputFingerprint ||
     base.accountBoundBenchmark.sourceInputFingerprint !==
       alternative.accountBoundBenchmark.sourceInputFingerprint
@@ -65,7 +61,7 @@ export function compareDiscBuilds(
   const comparison = compareValueBenchmarkSides({
     baseline: left,
     candidate: right,
-    labels: { baseline: 'base', candidate: 'penetration' },
+    labels: { baseline: 'base', candidate: 'alternative' },
     changedDimensions: ['disc_loadout'],
     independentCounterfactual: true,
   })
@@ -73,7 +69,7 @@ export function compareDiscBuilds(
     return {
       winner:
         comparison.verdict === 'candidate_better'
-          ? 'pen'
+          ? 'candidate'
           : comparison.verdict === 'baseline_better'
             ? 'base'
             : 'tie',
@@ -104,7 +100,7 @@ export function compareDiscBuilds(
   }
   const difference = changes.reduce((a, b) => a + b, 0)
   if (changes.some((x) => x > 0) && changes.some((x) => x < 0)) return unknown
-  return { winner: difference > 0 ? 'pen' : difference < 0 ? 'base' : 'tie', difference }
+  return { winner: difference > 0 ? 'candidate' : difference < 0 ? 'base' : 'tie', difference }
 }
 
 // Passing defaults as an explicit request would turn a suggested loadout into
@@ -126,72 +122,115 @@ export function pairedFitRequest(run: string, base: Fit, direction: Option) {
   }
 }
 
-/** Only the open, eligible team gets a second solve. Reuse the pair on manual switches. */
-export function useWarehouseBuildPair(
+type Direction = ReturnType<typeof teamPlanBuildDirections>[number]
+type Trial = { option: Direction; fit: Fit; failure: string | null; comparison: Comparison }
+type Batch = {
+  base: Fit
+  run: string
+  key: string
+  results: Array<Omit<Trial, 'option'> & { option: Option }>
+}
+
+// A winner must beat the normal build and cannot lose to another eligible build.
+// A mixed gain across teammates is not a team upgrade. Stable ties keep source order.
+export function pickWarehouseBuild(trials: Trial[]) {
+  const contenders = trials.filter((x) => !x.failure && x.comparison.winner === 'candidate')
+  const best = contenders.find((x) =>
+    contenders.every((y) => {
+      if (x === y) return true
+      const c = compareDiscBuilds(y.fit, x.fit)
+      return c.winner === 'candidate' || c.winner === 'tie'
+    }),
+  )
+  if (best) return best
+  if (contenders.length) return undefined
+  const comparable = trials.filter((x) => !x.failure)
+  return comparable.length &&
+    comparable.every((x) => x.comparison.winner === 'base' || x.comparison.winner === 'tie')
+    ? comparable[0]
+    : undefined
+}
+
+/** Compare only the open team's applicable guides, one worker request at a time.
+ * The batch is bound to the exact base object, run, and eligible directions.
+ * A manual selection can reuse a result but never gets replaced by a later one. */
+export function useWarehouseBuilds(
   run: string | null | undefined,
   base: Fit | undefined,
-  option: Option | undefined,
+  options: Direction[],
   enabled: boolean,
 ) {
   const client = useContext(CalculationQueryClientContext)
-  const [attempt, setAttempt] = useState<{
-    base: Fit
-    run: string
-    direction: string
-    result?: Result
-  }>()
-  const agentId = option?.agentId,
-    directionId = option?.directionId
+  const [batch, setBatch] = useState<Batch>()
+  const key = JSON.stringify(
+    options.filter((x) => x.canTrial).map(({ agentId, directionId }) => ({ agentId, directionId })),
+  )
   const completed =
-    attempt && attempt.base === base && attempt.run === run && attempt.direction === directionId
-      ? attempt
+    enabled && batch && batch.base === base && batch.run === run && batch.key === key
+      ? batch
       : undefined
   const pending = Boolean(
-    client &&
     enabled &&
     !completed &&
-    base?.status === 'ready' &&
+    key !== '[]' &&
+    client &&
     run &&
-    agentId &&
-    directionId &&
+    base?.status === 'ready' &&
     !base.savedPlanReplay &&
     !base.developmentTeamDirection &&
     !base.declaredEventBenchmark32,
   )
   useEffect(() => {
-    if (!client || !pending || !base || !run || !agentId || !directionId) return
+    if (!pending || !client || !base || !run) return
     const controller = new AbortController()
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return
-      void client
-        .calculateTargetTeamWarehouseFit(pairedFitRequest(run, base, { agentId, directionId }), {
-          signal: controller.signal,
-        })
-        .then((alternative) => {
-          if (controller.signal.aborted) return
+    const signal = controller.signal
+    const directions: Option[] = JSON.parse(key)
+    void Promise.resolve().then(async () => {
+      const results: Batch['results'] = []
+      for (const direction of directions) {
+        if (signal.aborted) return
+        try {
+          const fit = await client.calculateTargetTeamWarehouseFit(
+            pairedFitRequest(run, base, direction),
+            { signal },
+          )
+          if (signal.aborted) return
           if (
-            alternative.candidateId !== base.candidateId ||
-            alternative.developmentTeamDirection?.agentId !== agentId ||
-            alternative.developmentTeamDirection.directionId !== directionId
-          ) {
-            setAttempt({ base, run, direction: directionId })
-            return
-          }
-          const match = compareDiscBuilds(base, alternative)
-          setAttempt({
-            base,
-            run,
-            direction: directionId,
-            result: { run, base, alternative, ...match },
+            fit.candidateId !== base.candidateId ||
+            fit.developmentTeamDirection?.agentId !== direction.agentId ||
+            fit.developmentTeamDirection.directionId !== direction.directionId ||
+            fit.scenarioIdentity !== base.scenarioIdentity ||
+            !base.accountBoundBenchmark.sourceInputFingerprint ||
+            fit.accountBoundBenchmark.sourceInputFingerprint !==
+              base.accountBoundBenchmark.sourceInputFingerprint ||
+            fit.savedPlanReplay
+          )
+            continue
+          results.push({
+            option: direction,
+            fit: resolveTeamFitDeployment(fit, base, true),
+            failure: teamPlanBuildDirectionFailure(fit),
+            comparison: compareDiscBuilds(base, fit),
           })
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setAttempt({ base, run, direction: directionId })
-        })
+        } catch {
+          // One unavailable guide must not invalidate other results or block a manual retry.
+          if (signal.aborted) return
+        }
+      }
+      if (!signal.aborted) setBatch({ base, run, key, results })
     })
-    return () => {
-      controller.abort()
-    }
-  }, [run, base, agentId, directionId, pending, client])
-  return { pair: completed?.result, pending }
+    return () => controller.abort()
+  }, [client, base, run, key, pending])
+  const trials = useMemo(
+    () =>
+      completed?.results.flatMap((row) => {
+        const option = options.find(
+          (x) => x.agentId === row.option.agentId && x.directionId === row.option.directionId,
+        )
+        return option ? [{ ...row, option }] : []
+      }) ?? [],
+    [completed, options],
+  )
+  const best = useMemo(() => pickWarehouseBuild(trials), [trials])
+  return { trials, best, pending }
 }

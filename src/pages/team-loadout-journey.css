@@ -96,35 +96,6 @@
   font-size: var(--soda-type-meta);
 }
 
-.team-playstyle-hint {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 5px 12px;
-  border: 1px solid rgba(88, 73, 168, 0.24);
-  border-radius: 999px;
-  background: rgba(88, 73, 168, 0.08);
-  color: var(--soda-accent);
-  font-size: 0.78rem;
-  font-weight: 650;
-  line-height: 1.25;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
-}
-
-.team-playstyle-hint:hover:not(:disabled) {
-  background: rgba(88, 73, 168, 0.14);
-  border-color: rgba(88, 73, 168, 0.4);
-}
-
-.team-playstyle-hint:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .optimizer-plan__route-label,
 .optimizer-plan__back-link {
   color: var(--soda-accent);

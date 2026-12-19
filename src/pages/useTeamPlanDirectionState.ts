@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useWarehouseBuildPair } from './useWarehouseBuildPair'
+import { useWarehouseBuilds } from './useWarehouseBuildPair'
 import type { SetURLSearchParams } from 'react-router-dom'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import type { CoreWarehouse } from '../accounts/coreWarehouse'
 import {
   preferredTeamPlanBuildDirection,
-  teamPlanPlaystylePrompt,
   teamPlanBuildDirectionFailure,
   teamPlanBuildDirections,
 } from './teamPlanBuildDirections'
@@ -76,47 +75,39 @@ export function useTeamPlanDirectionState({
     () => preferredTeamPlanBuildDirection(buildDirections),
     [buildDirections],
   )
-  const autoAppliedDirection = useMemo(
-    () =>
-      !explicitDevelopmentTeamDirection &&
-      preferredDirection &&
-      preferredFallback?.key !== candidateScopeKey
-        ? { agentId: preferredDirection.agentId, directionId: preferredDirection.directionId }
-        : undefined,
-    [
-      explicitDevelopmentTeamDirection,
-      preferredDirection,
-      preferredFallback?.key,
-      candidateScopeKey,
-    ],
+  const {
+    trials,
+    best,
+    pending: comparingBuilds,
+  } = useWarehouseBuilds(
+    analysisRunId,
+    fitForCandidate,
+    buildDirections,
+    Boolean(allowComparison && !fitForCandidate?.developmentTeamDirection),
   )
-  const eligible = teamPlanPlaystylePrompt(buildDirections, roster)
+  const preferredTrial = trials.find((x) => x.option === preferredDirection)
   const automatic =
     !explicitDevelopmentTeamDirection && preferredFallback?.key !== candidateScopeKey
-  const { pair, pending: comparingBuilds } = useWarehouseBuildPair(
-    analysisRunId,
-    fitForCandidate?.developmentTeamDirection ? retainedDefaultTargetTeamFit : fitForCandidate,
-    eligible?.direction,
-    Boolean(
-      allowComparison &&
-      (automatic ||
-        (explicitDevelopmentTeamDirection &&
-          explicitDevelopmentTeamDirection.directionId === eligible?.direction.directionId)) &&
-      !preferredDirection &&
-      !fitForCandidate?.developmentTeamDirection,
-    ),
+  const defaultOption =
+    best?.comparison.winner === 'candidate'
+      ? best.option
+      : preferredTrial?.failure
+        ? undefined
+        : preferredDirection
+  const autoAppliedDirection = useMemo(
+    () =>
+      automatic && defaultOption
+        ? { agentId: defaultOption.agentId, directionId: defaultOption.directionId }
+        : undefined,
+    [automatic, defaultOption],
   )
-  const developmentTeamDirection =
-    explicitDevelopmentTeamDirection ??
-    autoAppliedDirection ??
-    (automatic && pair?.winner === 'pen' ? pair.alternative.developmentTeamDirection : undefined)
-  const resolvedFit =
-    pair &&
-    !fitForCandidate?.developmentTeamDirection &&
-    developmentTeamDirection?.agentId === pair.alternative.developmentTeamDirection?.agentId &&
-    developmentTeamDirection?.directionId === pair.alternative.developmentTeamDirection?.directionId
-      ? pair.alternative
-      : fitForCandidate
+  const developmentTeamDirection = explicitDevelopmentTeamDirection ?? autoAppliedDirection
+  const selectedTrial = trials.find(
+    (x) =>
+      x.option.agentId === developmentTeamDirection?.agentId &&
+      x.option.directionId === developmentTeamDirection.directionId,
+  )
+  const resolvedFit = selectedTrial?.fit ?? fitForCandidate
   const fitDirection = resolvedFit?.developmentTeamDirection
   const selectedFit =
     fitDirection?.agentId === developmentTeamDirection?.agentId &&
@@ -177,17 +168,8 @@ export function useTeamPlanDirectionState({
 
   return {
     buildDirections,
-    pair,
-    playstylePrompt:
-      eligible &&
-      developmentTeamDirection?.agentId === eligible.direction.agentId &&
-      developmentTeamDirection.directionId === eligible.direction.directionId
-        ? null
-        : eligible,
-    missingBuild:
-      pair && currentTargetTeamFit === pair.base
-        ? teamPlanBuildDirectionFailure(pair.alternative)
-        : null,
+    trials,
+    best: preferredDirection && best?.comparison.winner !== 'candidate' ? undefined : best,
     comparingBuilds,
     developmentTeamDirection,
     fitForCandidate: resolvedFit,

@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolver'
@@ -26,6 +28,13 @@ export function CandidateWarehouseResult({
   activeIndex: number
   onSelect: (index: number) => void
 }) {
+  const results = useRef<HTMLElement>(null)
+  useStateTransitionMotion({
+    scope: results,
+    stateKey: activeIndex,
+    target: '.candidate-warehouse-loadout',
+    transition: 'result',
+  })
   const active = plans[activeIndex]
   const baseline = plans[0]
   if (!active?.loadouts.length)
@@ -36,7 +45,11 @@ export function CandidateWarehouseResult({
       </section>
     )
   return (
-    <section className="panel candidate-warehouse-result" aria-label="仓库参考匹配方案">
+    <section
+      ref={results}
+      className="panel candidate-warehouse-result"
+      aria-label="仓库参考匹配方案"
+    >
       <h2>{active.scope === 'team' ? '配装依据' : '实际仓库参考方案'}</h2>
       <p>匹配依据为套装、主词条和有效副词条；适配分用于比较仓库方案，不表示伤害提升。</p>
       {plans.length > 1 ? (

@@ -219,7 +219,6 @@ export const developmentMessagesEn: Record<DevelopmentMessageKey, string> = {
   'dev.loadout.generateOnly': 'Generate Loadout',
   'dev.loadout.rematchFromWarehouse': 'Rematch Warehouse',
   'dev.loadout.saving': 'Saving…',
-  'dev.loadout.noneToSave': 'No Plan to Save',
   'dev.loadout.continueSave': 'Continue Saving',
   'dev.loadout.refreshRecalc': 'Refresh & Recalc',
   'dev.loadout.alreadySaved': 'Loadout Saved',
