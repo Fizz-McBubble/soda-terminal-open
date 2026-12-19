@@ -1,4 +1,5 @@
-import { SavedEditProgress, useSavedEdit } from './optimizer/SavedEditScope'
+import { SavedEditProgress } from './optimizer/SavedEditScope'
+import { useSavedEdit } from './optimizer/useSavedEdit'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'

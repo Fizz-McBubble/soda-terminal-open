@@ -1,7 +1,8 @@
 import type { RefObject, ReactNode } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
 import { useI18n } from '../i18n'
-import { SavedEditProgress, useSavedEdit } from './optimizer/SavedEditScope'
+import { SavedEditProgress } from './optimizer/SavedEditScope'
+import { useSavedEdit } from './optimizer/useSavedEdit'
 import { TeamPlanHeaderIdentity } from './TeamPlanHeaderIdentity'
 
 export function PlanEditorSavedTeamHeader({

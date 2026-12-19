@@ -1,4 +1,5 @@
-import { RematchStatus, useSavedEdit } from './SavedEditScope'
+import { RematchStatus } from './SavedEditScope'
+import { useSavedEdit } from './useSavedEdit'
 import {
   lazy,
   Suspense,

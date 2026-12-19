@@ -1,4 +1,4 @@
-import { december17And18Releases } from './december17'
+import { december17To19Releases } from './december17'
 import { december14Releases } from './december14'
 import { earlyDecemberReleases } from './decemberEarly'
 import { latestRelease } from './latest'
@@ -22,45 +22,7 @@ export type ReleaseNote = {
 // Record player-visible changes at their public release date, newest first.
 export const releases = [
   latestRelease,
-  {
-    id: '20261219-inventory-and-agent-guide',
-    date: '2026-12-19',
-    title: '图鉴加载提速，养成和配装更好对照',
-    scope: '图鉴、养成、资产导入与更新',
-    changes: [
-      '图鉴优先加载可见角色的缩略图，查看详情仍用原图。网站更新后，已打开的页面也能继续切换。',
-      '在挽昼和知更鸟的养成页，可以按队友和敌人防御对照下一影的队伍收益。琉音队列出了不同紊乱算法下的变化范围。',
-      '优化代理人的技能培养与影画、音擎投入顺序，补充特殊玩法在同一仓库下的配装对照。',
-      '改进资产导入、备份恢复与驱动盘补标，保留已有标记，减少重复操作。',
-    ],
-    english: {
-      title: 'Faster Agent gallery and clearer upgrade comparisons',
-      scope: 'Gallery, builds, inventory and site updates',
-      changes: [
-        'Visible cards load as smaller previews. Details still use full artwork. Open tabs can keep navigating during site updates.',
-        'Compare the next Mindscape by teammate and enemy DEF for Sunbringer and Robin. Dialyn teams include a range for different Genesis Flare Disorder assumptions.',
-        'Updated skill and investment priorities and compared more playstyles using the same Drive Disc inventory.',
-        'Improved imports, backup recovery and Drive Disc marking. Existing marks stay in place.',
-      ],
-    },
-  },
-  {
-    id: '20261219-discord-community',
-    date: '2026-12-19',
-    title: '英文站新增 Discord 入口',
-    scope: '配队交流与使用反馈',
-    changes: [
-      '在英文站侧栏、帮助页或双队案例页加入 Discord，可以晒配队，也可以告诉我哪一步卡住了。原有的 GitHub 问题反馈入口保留。',
-    ],
-    english: {
-      title: 'Join the Soda Terminal Discord',
-      scope: 'Team advice and support',
-      changes: [
-        'Open Discord from the sidebar, Help & Privacy or the two-team example. Share your lineup in #team-lab or ask a question in #help. You can still report bugs on GitHub.',
-      ],
-    },
-  },
-  ...december17And18Releases,
+  ...december17To19Releases,
   {
     id: '20261216-motion-perf-and-en-polish',
     date: '2026-12-16',

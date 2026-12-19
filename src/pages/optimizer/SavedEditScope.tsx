@@ -1,18 +1,12 @@
-import { createContext, lazy, Suspense, useContext, useMemo, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
+import { EditContext, useSavedEdit } from './useSavedEdit'
 
 const Prepare = lazy(() =>
   import('./TeamPicker').then(({ TeamPicker }) => ({ default: TeamPicker })),
 )
-const EditContext = createContext<{
-  id: string
-  active: boolean
-  set: (active: boolean) => void
-  path: string
-} | null>(null)
-export const useSavedEdit = () => useContext(EditContext)
 
 /** Keep the exact saved view mounted until the validated live fit can replace it. */
 export function SavedEditScope({ id, children }: { id: string; children: ReactNode }) {

@@ -1,4 +1,4 @@
-import { useSavedEdit } from './optimizer/SavedEditScope'
+import { useSavedEdit } from './optimizer/useSavedEdit'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
 import type { FormedTeamReference as Reference } from '../application/publicFormedTeamReference'
