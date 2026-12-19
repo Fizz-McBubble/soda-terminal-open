@@ -1,10 +1,7 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
-import type {
-  teamPlanBuildDirections,
-  teamPlanPlaystylePrompt,
-} from './teamPlanBuildDirections'
+import type { teamPlanBuildDirections, teamPlanPlaystylePrompt } from './teamPlanBuildDirections'
 import type { RefObject } from 'react'
 import { localizedRosterTitle } from './teamLoadoutI18n'
 import { useI18n } from '../i18n'
@@ -122,11 +119,13 @@ export function TeamPlanBuildSelector({
   buildDirections,
   selection,
   playstylePrompt,
+  discChanges,
   disabled,
   onSelect,
 }: {
   buildDirections: TeamPlanBuildDirection[]
   selection?: Pick<TeamPlanBuildDirection, 'agentId' | 'directionId'>
+  discChanges?: string | null
   playstylePrompt?: TeamPlanPlaystylePrompt | null
   disabled: boolean
   onSelect: (direction: TeamPlanBuildDirection | undefined) => void
@@ -175,9 +174,10 @@ export function TeamPlanBuildSelector({
           </option>
         ))}
       </PlayerSelect>
-      {activeDirection?.note ? (
+      {activeDirection && (activeDirection.note || discChanges) ? (
         <ExplanationPopover label={copy('配装说明')} title={copy('配装说明')}>
-          <p>{copy(activeDirection.note)}</p>
+          {discChanges && <p>{discChanges}</p>}
+          {activeDirection.note && <p>{copy(activeDirection.note)}</p>}
         </ExplanationPopover>
       ) : null}
     </>

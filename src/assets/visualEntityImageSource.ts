@@ -23,19 +23,15 @@ const pendingVisibleSources = new Map<
   }
 >()
 
-// Only hand off as many misses as the three pack workers and one foreground
-// slot can serve. Local hits never wait. A tab change can then discard jobs
-// that have no remaining consumer before they enter either download queue.
-// A user-requested share should not wait behind off-screen thumbnails.
-// Reorder the existing work only. The same four slots and verified bytes apply.
-const waitingForImage: { key: string; resume: () => void }[] = []
-let availableSlots = 8
-
-function releaseImageSlot() {
-  const next = waitingForImage.shift()
-  if (next) next.resume()
-  else availableSlots++
+// A queued badge or export may depend on the serial full-image lane. Keep
+// previews moving independently. Both lanes share four network slots downstream.
+function imageLane(available = 4) {
+  const waiting: { key: string; resume: () => void }[] = []
+  return { waiting, available }
 }
+const originals = imageLane()
+// A transfer contains at most four verified thumbnails.
+const cards = imageLane(32)
 
 // A failed consumer must be able to read a fresh blob without revoking a URL
 // that another mounted consumer is still displaying.
@@ -121,14 +117,22 @@ export async function resolveVisibleSessionVisualSource(
   asset: VisualAsset,
   isActive: ImageConsumer,
   foreground = false,
+  cardOriginal?: VisualAsset,
 ) {
   const generation = sourceGeneration
   const cached = await resolveSessionVisualSource(asset, false)
   if (cached || generation !== sourceGeneration || !isActive()) return cached
 
+  if (cardOriginal) {
+    // Use an existing offline pack even if this preview wasn't present in that version.
+    const full = await resolveSessionVisualSource(cardOriginal, false)
+    if (full || generation !== sourceGeneration || !isActive()) return full
+  }
   const key = visualSourceKey(asset)
   const existing = sessionVisualSources.get(key)
   if (existing) return existing
+  const lane = cardOriginal ? cards : originals
+  const waitingForImage = lane.waiting
   const pending = pendingVisibleSources.get(key)
   if (pending) {
     pending.consumers.push(isActive)
@@ -142,13 +146,13 @@ export async function resolveVisibleSessionVisualSource(
   const consumers = [isActive]
   const resolution = (async () => {
     let source: string | null = null
-    const queued = availableSlots === 0
+    const queued = lane.available === 0
     if (queued)
       await new Promise<void>((resume) => {
         if (foreground) waitingForImage.unshift({ key, resume })
         else waitingForImage.push({ key, resume })
       })
-    else availableSlots--
+    else lane.available--
     try {
       if (generation !== sourceGeneration || !consumers.some((active) => active())) return null
       if (queued) {
@@ -157,8 +161,8 @@ export async function resolveVisibleSessionVisualSource(
         if (installed || generation !== sourceGeneration || !consumers.some((active) => active()))
           return installed
       }
-      if (asset.remoteUrl) prioritizeVisualAsset(asset.remoteUrl)
-      const blob = await loadVisibleCatalogImage(asset)
+      if (asset.remoteUrl && !cardOriginal) prioritizeVisualAsset(asset.remoteUrl)
+      const blob = await loadVisibleCatalogImage(asset, Boolean(cardOriginal))
       if (!blob || generation !== sourceGeneration) return null
       source = URL.createObjectURL(blob)
       await decodeVisualSource(source)
@@ -173,7 +177,9 @@ export async function resolveVisibleSessionVisualSource(
       if (source) URL.revokeObjectURL(source)
       return null
     } finally {
-      releaseImageSlot()
+      const next = waitingForImage.shift()
+      if (next) next.resume()
+      else lane.available++
     }
   })()
   pendingVisibleSources.set(key, { consumers, resolution })

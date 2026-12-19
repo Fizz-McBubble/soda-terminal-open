@@ -199,6 +199,8 @@ export function WorkbenchCurrentOverview({
               </div>
             </div>
             <SkillRecommendationTargets
+              agentId={subject.agentId}
+              cinema={subject.graduation.cinema}
               ready={ready && !conditionalTarget}
               skills={skillTargetPresentation.skills}
               priorityGroups={skillTargetPresentation.priorityGroups}

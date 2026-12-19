@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { attemptStaleChunkReload, isStaleChunkError } from './staleChunkRecovery'
+import {
+  attemptStaleChunkReload,
+  installStaleChunkRecovery,
+  isStaleChunkError,
+} from './staleChunkRecovery'
 
 describe('staleChunkRecovery', () => {
   it('detects dynamic import and preload chunk mismatch errors', () => {
@@ -12,6 +16,21 @@ describe('staleChunkRecovery', () => {
     expect(isStaleChunkError(new Error('Unable to preload CSS for /assets/style.css'))).toBe(true)
     expect(isStaleChunkError(new Error('Normal application error'))).toBe(false)
     expect(isStaleChunkError(null)).toBe(false)
+  })
+
+  it('leaves a mounted app alone and never loops without writable storage', () => {
+    const reload = vi.fn()
+    expect(attemptStaleChunkReload({ storage: null, reload })).toBe(false)
+    expect(
+      attemptStaleChunkReload({ storage: { getItem: () => null, setItem: vi.fn() }, reload }),
+    ).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+    installStaleChunkRecovery()
+    const event = Object.assign(new Event('vite:preloadError', { cancelable: true }), {
+      payload: new Error('Unable to preload CSS'),
+    })
+    window.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it('reloads at most once within the 30-second cooldown window', () => {

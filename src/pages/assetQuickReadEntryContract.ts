@@ -52,6 +52,7 @@ export interface AssetQuickReadEntryProps {
   onInspectFile?: () => void | Promise<void>
   onVerifyOriginalFile?: () => void
   canImport?: boolean
+  recoveryManagement?: ReactNode
   preview?: AssetQuickReadPreview
   syncMode?: 'full_sync' | 'merge_only'
   onSyncModeChange?: (mode: 'full_sync' | 'merge_only') => void

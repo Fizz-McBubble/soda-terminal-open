@@ -15,7 +15,7 @@ import {
   QuickReadFilePicker,
 } from './AssetQuickReadController.auxiliaryViews'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
 import { AssetQuickReadEntry, type AssetQuickReadState } from './AssetQuickReadEntry'
 import { AssetQuickReadBridgeClient, type AssetBridgeJob } from '../assetQuickRead/bridgeClient'
@@ -85,7 +85,6 @@ function AccountBoundQuickRead({
     saveAssetQuickReadDirectory(value)
   }
   const [state, setState] = useState<AssetQuickReadState>('idle')
-  const [syncMode, setSyncMode] = useState<AssetQuickReadSyncMode>('full_sync')
   const [job, setJob] = useState<AssetBridgeJob | null>(null)
   const [review, setReview] = useState<Reviewed | null>(null)
   const canVerifyOriginal = state === 'received' && isUnverifiedPendingAssetSnapshot(review?.raw)
@@ -185,7 +184,7 @@ function AccountBoundQuickRead({
     scope: number,
     action: AssetDiagnosticAction = 'start',
     persistPending = true,
-    requestedSyncMode: AssetQuickReadSyncMode = syncMode,
+    requestedSyncMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
   ) {
     if (generation.current !== scope) return
     const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 })
@@ -231,7 +230,16 @@ function AccountBoundQuickRead({
         null,
         action,
       )
-    setReview({ raw, candidate, plan, issue })
+    setReview({
+      raw,
+      candidate,
+      plan,
+      issue,
+      live: requestedSyncMode === 'live',
+      recoveryFull:
+        issueFailure instanceof AssetQuickReadImportError &&
+        issueFailure.diagnosticCode === 'import_recovery_limit_reached',
+    })
     setState('received')
     if (targetAccountId && persistPending) {
       try {
@@ -260,7 +268,7 @@ function AccountBoundQuickRead({
     targetAccountId,
     generation,
     ownedJob,
-    inspect,
+    inspect: (snapshot, hash, scope) => inspect(snapshot, hash, scope, 'start', true, 'live'),
     recordFailure,
     setJob,
     setState,
@@ -701,19 +709,44 @@ function AccountBoundQuickRead({
             onInspectFile={() => fileInput.current?.click()}
             onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
             preview={preview}
-            syncMode={syncMode}
+            recoveryManagement={
+              review?.recoveryFull && targetAccountId ? (
+                <Suspense fallback={null}>
+                  <QuickReadCopies
+                    key={targetAccountId}
+                    accountId={targetAccountId}
+                    onSpaceAvailable={() => {
+                      if (busy) return
+                      setError('')
+                      setDiagnostic(null)
+                      void runOperation('preview', () =>
+                        inspect(
+                          review.raw,
+                          review.candidate.snapshotSha256,
+                          generation.current,
+                          'import',
+                          false,
+                          review.live ? 'live' : 'merge_only',
+                        ),
+                      )
+                    }}
+                  />
+                </Suspense>
+              ) : null
+            }
+            syncMode={review?.plan?.syncMode ?? 'merge_only'}
             onSyncModeChange={(nextMode) => {
-              setSyncMode(nextMode)
-              if (review) {
-                void inspect(
+              if (!review) return
+              void runOperation('preview', () =>
+                inspect(
                   review.raw,
                   review.candidate.snapshotSha256,
                   generation.current,
                   'start',
                   false,
                   nextMode,
-                )
-              }
+                ),
+              )
             }}
             canImport={accountReady && Boolean(review?.plan?.importable)}
             onImport={importResult}
@@ -825,3 +858,9 @@ function AccountBoundQuickRead({
     </QuickReadAuxiliaryViews>
   )
 }
+
+const QuickReadCopies = lazy(() =>
+  import('../components/dataCenter/RestoreRecoveryCopies').then(({ RestoreRecoveryCopies }) => ({
+    default: RestoreRecoveryCopies,
+  })),
+)

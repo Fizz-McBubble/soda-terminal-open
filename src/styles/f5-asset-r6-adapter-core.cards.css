@@ -27,7 +27,7 @@
     box-shadow: var(--soda-shadow-card-hover);
   }
 
-  .r6-golden .object-card:hover img {
+  .r6-golden .object-card.disc:hover img {
     transform: scale(1.055);
   }
 }

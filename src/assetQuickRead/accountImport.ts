@@ -53,12 +53,12 @@ async function assertSnapshotAvailable(
   if (
     !existing &&
     (await db.accountPreferences.where('accountId').equals(accountId).toArray()).filter((row) =>
-      row.key.startsWith('asset-quick-read-recovery-'),
+      /^asset-quick-read-recovery-[a-f0-9]{64}$/.test(row.key),
     ).length >= assetQuickReadRecoveryLimit
   )
     throw new AssetQuickReadImportError(
       'import_recovery_limit_reached',
-      '资产快读恢复副本已达 10 份，请先在账户与备份保管恢复副本后再继续。',
+      `资产快读恢复副本已达 ${assetQuickReadRecoveryLimit} 份，请先下载并保管一份旧副本，再移除本机副本。`,
     )
   return existing
 }
@@ -94,7 +94,7 @@ function createPlan(
   candidate: AssetQuickReadCandidate,
   before: AccountFacts,
   planningDiscIds: Set<string>,
-  syncMode: AssetQuickReadSyncMode = 'merge_only',
+  requestedMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
 ): AssetQuickReadImportPlan {
   if (
     !Number.isFinite(Date.parse(candidate.capturedAt)) ||
@@ -306,8 +306,40 @@ function createPlan(
       '代理人目录未覆盖本次角色，未写入账户。',
     )
   const merged = mergeAssetQuickReadRoster(current, candidate, sourceToId, before.roster?.updatedAt)
-  const coversAllRarities = candidate.counts.discs > candidate.counts.sDiscs
-  const removable = retained.filter((disc) => coversAllRarities || disc.rarity === 'S')
+  // Quick Read has no completeness proof. Absence alone never means dismantled.
+  // Only offer an explicit local reconciliation of older, unannotated S instances.
+  const asOf = Date.parse(candidate.capturedAt)
+  const removable = retained.filter(
+    (disc) =>
+      candidate.counts.sDiscs > 0 &&
+      disc.rarity === 'S' &&
+      disc.importSource?.adapter === 'asset-quick-read' &&
+      /^asset-quick-read:[1-9]\d*$/.test(disc.importSource.sourceId ?? '') &&
+      !!disc.importSource.capturedAt &&
+      Date.parse(disc.importSource.capturedAt) < asOf &&
+      Date.parse(disc.updatedAt) < asOf &&
+      !disc.favorite &&
+      !disc.tags.length &&
+      !planningDiscIds.has(disc.id),
+  )
+  // A live capture may propose reconciliation only with continuity of inventory.
+  // A file, an inferred panel match or a different account never opts the player in.
+  const sameInventory =
+    requestedMode === 'live' &&
+    removable.length > 0 &&
+    observed.some((disc) => {
+      const previous = knownById.get(disc.id)
+      return (
+        previous &&
+        disc.rarity === 'S' &&
+        previous.importSource?.adapter === 'asset-quick-read' &&
+        previous.importSource.sourceId === disc.importSource?.sourceId &&
+        Date.parse(previous.importSource.capturedAt ?? '') < asOf &&
+        driveDiscFactIdentity(previous) === driveDiscFactIdentity(disc)
+      )
+    })
+  const syncMode =
+    requestedMode === 'live' ? (sameInventory ? 'full_sync' : 'merge_only') : requestedMode
   const removed = syncMode === 'full_sync' ? removable : []
   const removedIdSet = new Set(removed.map((disc) => disc.id))
   const keptRetained =
@@ -366,7 +398,7 @@ export function prepareAssetQuickReadImport(
   accountId: string,
   candidate: AssetQuickReadCandidate,
   db: SodaDatabase = database,
-  options?: { syncMode?: AssetQuickReadSyncMode },
+  options?: { syncMode?: AssetQuickReadSyncMode | 'live' },
 ) {
   return db.transaction(
     'r',
@@ -454,6 +486,12 @@ export function confirmAssetQuickReadImport(
         await readPlanningDiscIds(plan.accountId, db),
         confirmedSyncMode,
       )
+      // Planning references can change without changing the asset hash.
+      if (contentHash(fresh.removedDiscScopedIds) !== contentHash(plan.removedDiscScopedIds))
+        throw new AssetQuickReadImportError(
+          'import_account_changed',
+          '待移除的驱动盘已变化，请重新核对后再导入。账户未修改。',
+        )
       const key = `asset-quick-read-recovery-${candidate.snapshotSha256.toLowerCase()}`
       const scopedId = getScopedId(plan.accountId, key)
       await assertSnapshotAvailable(plan.accountId, candidate.snapshotSha256, db)

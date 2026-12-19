@@ -56,7 +56,10 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
   const items = uniqueBy(actions, (item) => item.disc.id)
   // Align with the main list's single-truth reserve: keep at most the last 1 surviving S copy
   // for supported 4-6 slot set/main combinations, with no extra modal-only 3-copy or slot-5 drift.
-  const families = new Map<string, { surviving: number; supported: boolean; candidates: MarkRow[] }>()
+  const families = new Map<
+    string,
+    { surviving: number; supported: boolean; candidates: MarkRow[] }
+  >()
   const result: { keep: MarkRow[]; cleanup: MarkRow[]; staleLocked: MarkRow[] } = {
     keep: [],
     cleanup: [],
@@ -105,10 +108,6 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     const matchesView = matchesWarehouseDiscFilters(item, { ...factFilters, action })
     // Surface outdated in-game locked transitional discs as read-only manual unlock hints
     // (never auto-unlocked, never included in auto-marking selection).
-    if (target === 'cleanup' && !reason && mark === 'locked' && matchesView) {
-      result.staleLocked.push({ disc })
-    }
-
     const row: MarkRow = {
       disc,
       ...(target === 'keep' ? { kind: embryo ? 'embryo' : 'quality_keep' } : {}),
@@ -116,7 +115,9 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     }
     if (mark === 'locked' || mark === 'discarded') row.reason = 'marked'
     else if (mark === 'unknown' || mark === 'changed') row.reason = 'uncertain'
-    if (target === 'cleanup' && !row.reason && disc.slot >= 4) {
+    const manualReview = target === 'cleanup' && !reason && mark === 'locked'
+    if (manualReview && matchesView) result.staleLocked.push(row)
+    if (target === 'cleanup' && (!row.reason || manualReview) && disc.slot >= 4) {
       const family = families.get(familyKey) ?? { surviving: 0, supported: false, candidates: [] }
       family.candidates.push(row)
       families.set(familyKey, family)
@@ -141,16 +142,23 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     )
       family.supported = true
   }
+  const retainedLocks = new Set<string>()
   for (const { surviving, supported, candidates } of families.values()) {
     if (!supported || surviving > 0 || !candidates.length) continue
     const score = (row: MarkRow) => items.get(row.disc.id)?.absoluteRetention?.bestUseScore ?? -1
-    // Keep only the single highest-scoring fallback copy on 4-6 slots, matching the main list.
+    // An existing lock can cover the fallback only if we do not also suggest releasing it.
     candidates.sort(
       (a, b) =>
-        score(b) - score(a) || b.disc.level - a.disc.level || a.disc.id.localeCompare(b.disc.id),
+        Number(b.reason === 'marked') - Number(a.reason === 'marked') ||
+        score(b) - score(a) ||
+        b.disc.level - a.disc.level ||
+        a.disc.id.localeCompare(b.disc.id),
     )
-    candidates[0]!.reason = 'reserve'
+    const fallback = candidates[0]!
+    if (fallback.reason === 'marked') retainedLocks.add(fallback.disc.id)
+    else fallback.reason = 'reserve'
   }
+  result.staleLocked = result.staleLocked.filter((row) => !retainedLocks.has(row.disc.id))
   return result
 }
 

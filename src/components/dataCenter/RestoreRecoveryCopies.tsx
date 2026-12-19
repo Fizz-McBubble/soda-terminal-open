@@ -10,9 +10,10 @@ import {
   type RestoreRecoveryDamageReason,
   type RestoreRecoverySafetyIssue,
 } from '../../accounts/restoreRecovery'
-import { removeSavedAssetQuickReadRecovery } from '../../assetQuickRead/accountImport'
-
-const quickReadRecoveryQuotaLimit = 10
+import {
+  assetQuickReadRecoveryLimit as quickReadRecoveryQuotaLimit,
+  removeSavedAssetQuickReadRecovery,
+} from '../../assetQuickRead/accountImport'
 import { contentHash } from '../../application/contentHash'
 import { database } from '../../db/databaseCore'
 import { downloadJson } from './dataCenterTypes'
@@ -35,7 +36,14 @@ function recoveryFilenameSuffix(key: string) {
   return key.slice(-8).replace(/^-+/, '') || 'record'
 }
 
-export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
+export function RestoreRecoveryCopies({
+  accountId,
+  onSpaceAvailable,
+}: {
+  accountId?: string
+  onSpaceAvailable?: () => void
+}) {
+  const quickOnly = Boolean(onSpaceAvailable)
   const { t, locale } = useI18n()
   const isEn = locale === 'en'
   function displayScope(copy: RecoveryCopy) {
@@ -64,30 +72,31 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
   const confirmDescId = useId()
   const copies = useLiveQuery(
     async () => {
-      const replacements: RecoveryCopy[] = (await readRestoreRecoveryInventory(database)).map(
-        (entry) =>
-          entry.status === 'valid'
-            ? {
-                key: entry.recovery.key,
-                date: entry.recovery.createdAt,
-                scope: entry.recovery.scope,
-                hash: entry.recovery.backupHash,
-                backup: entry.recovery.backup,
-                kind: 'restore-valid',
-                exportable: true,
-              }
-            : {
-                key: entry.key,
-                date: entry.createdAt,
-                scope: entry.scope ?? '',
-                hash: entry.recordHash,
-                backup: entry.rawValue,
-                kind: 'restore-damaged',
-                exportable: entry.exportable,
-                damageReason: entry.reason,
-                safetyIssue: entry.safetyIssue,
-              },
-      )
+      const replacements: RecoveryCopy[] = quickOnly
+        ? []
+        : (await readRestoreRecoveryInventory(database)).map((entry) =>
+            entry.status === 'valid'
+              ? {
+                  key: entry.recovery.key,
+                  date: entry.recovery.createdAt,
+                  scope: entry.recovery.scope,
+                  hash: entry.recovery.backupHash,
+                  backup: entry.recovery.backup,
+                  kind: 'restore-valid',
+                  exportable: true,
+                }
+              : {
+                  key: entry.key,
+                  date: entry.createdAt,
+                  scope: entry.scope ?? '',
+                  hash: entry.recordHash,
+                  backup: entry.rawValue,
+                  kind: 'restore-damaged',
+                  exportable: entry.exportable,
+                  damageReason: entry.reason,
+                  safetyIssue: entry.safetyIssue,
+                },
+          )
       const quickReads: RecoveryCopy[] = accountId
         ? (await database.accountPreferences.where('accountId').equals(accountId).toArray())
             .filter((row) => /^asset-quick-read-recovery-[a-f0-9]{64}$/.test(row.key))
@@ -101,9 +110,12 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
               exportable: true,
             }))
         : []
-      return [...replacements, ...quickReads]
+      return [
+        ...replacements,
+        ...quickReads.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')),
+      ]
     },
-    [accountId],
+    [accountId, quickOnly],
     [],
   )
   useLayoutEffect(() => {
@@ -279,6 +291,10 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             : '已移除本机副本，账户资料未改动。',
       )
       cancelRemoval()
+      if (quickOnly && quickReadCopies.length <= quickReadRecoveryQuotaLimit) {
+        dialogRef.current?.close?.()
+        onSpaceAvailable?.()
+      }
     } catch (error) {
       setConfirmationError(
         assetOperationErrorMessage(
@@ -311,7 +327,11 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
             dialogRef.current?.showModal?.()
           }}
         >
-          {t('recovery.button', { count: copies.length })}
+          {quickOnly
+            ? isEn
+              ? 'Manage Quick Read copies'
+              : '管理快读副本'
+            : t('recovery.button', { count: copies.length })}
         </button>
       )}
       <dialog
@@ -328,7 +348,9 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
         }}
       >
         <header>
-          <h2 id={titleId}>{t('recovery.title')}</h2>
+          <h2 id={titleId}>
+            {quickOnly ? (isEn ? 'Quick Read copies' : '快读恢复副本') : t('recovery.title')}
+          </h2>
           <button
             type="button"
             className="button button--quiet quiet"
@@ -352,8 +374,8 @@ export function RestoreRecoveryCopies({ accountId }: { accountId?: string }) {
         {quickReadQuotaReached && (
           <p role="status">
             {isEn
-              ? `Quick Read recovery copies have reached the ${quickReadRecoveryQuotaLimit}-copy limit. Download any older copy below and remove it to continue importing.`
-              : `资产快读恢复副本已达 ${quickReadRecoveryQuotaLimit} 份上限；请先下载任意旧副本并移除后再继续快读导入。`}
+              ? `All ${quickReadRecoveryQuotaLimit} Quick Read slots are full. The oldest copies are listed first. Download one and confirm its removal to continue.`
+              : `快读副本已满 ${quickReadRecoveryQuotaLimit} 份，最早的排在前面。请先下载一份完整备份，确认保管后再移除本机副本。`}
           </p>
         )}
         {copies.map((copy) => (

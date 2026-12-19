@@ -483,6 +483,25 @@
   font-size: 0.74rem;
   color: var(--muted);
 }
+.f5v-shell .next-cinema__comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.f5v-shell .next-cinema__comparison :is(th, td) {
+  text-align: right;
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(103, 90, 144, 0.1);
+}
+.f5v-shell .next-cinema__comparison th:first-child {
+  text-align: left;
+}
+.f5v-shell .next-cinema__comparison td {
+  color: #504297;
+}
 .f5v-shell .next-cinema__metric {
   font-size: 0.76rem;
   font-weight: 600;
@@ -513,13 +532,20 @@
   flex-wrap: wrap;
 }
 .f5v-shell .next-cinema__steps {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f5v-shell .next-cinema__steps li {
+  white-space: nowrap;
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(88, 73, 168, 0.09);
   color: #3c2f80;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

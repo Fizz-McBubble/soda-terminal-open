@@ -9,6 +9,8 @@ export type Reviewed = {
   raw: unknown
   candidate: AssetQuickReadCandidate
   plan: AssetQuickReadImportPlan | null
+  live?: boolean
+  recoveryFull?: boolean
   issue?: string
 }
 
@@ -113,8 +115,8 @@ export function previewOf(
       ...(plan
         ? [
             isEn
-              ? `Drive Discs: ${plan.summary.newDiscs} new, ${plan.summary.updatedDiscs} updated${plan.summary.removedDiscs ? `, ${plan.summary.removedDiscs} dismantled removed` : ''}${plan.summary.retainedDiscs ? `, ${plan.summary.retainedDiscs} retained` : ''}.`
-              : `驱动盘新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张${plan.summary.removedDiscs ? `、移除已拆解 ${plan.summary.removedDiscs} 张` : ''}${plan.summary.retainedDiscs ? `、保留 ${plan.summary.retainedDiscs} 张` : ''}。`,
+              ? `Drive Discs: ${plan.summary.newDiscs} new, ${plan.summary.updatedDiscs} updated${plan.summary.removedDiscs ? `, ${plan.summary.removedDiscs} removed locally` : ''}${plan.summary.retainedDiscs ? `, ${plan.summary.retainedDiscs} retained` : ''}.`
+              : `驱动盘新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张${plan.summary.removedDiscs ? `、本机移除 ${plan.summary.removedDiscs} 张` : ''}${plan.summary.retainedDiscs ? `、保留 ${plan.summary.retainedDiscs} 张` : ''}。`,
             [
               plan.summary.syncedManualProgressionFields
                 ? isEn
@@ -146,8 +148,8 @@ export function previewOf(
       ...(plan
         ? [
             isEn
-              ? `Drive Discs: add ${plan.summary.newDiscs}, update ${plan.summary.updatedDiscs}${plan.summary.removedDiscs ? `, remove ${plan.summary.removedDiscs} dismantled` : ''}${plan.summary.retainedDiscs ? `, keep ${plan.summary.retainedDiscs}` : ''}.`
-              : `将新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张驱动盘${plan.summary.removedDiscs ? `，并同步移除游戏中已拆解的 ${plan.summary.removedDiscs} 张旧盘` : ''}${plan.summary.retainedDiscs ? `；保留 ${plan.summary.retainedDiscs} 张原有驱动盘` : ''}。`,
+              ? `Drive Discs: add ${plan.summary.newDiscs}, update ${plan.summary.updatedDiscs}${plan.summary.removedDiscs ? `, remove ${plan.summary.removedDiscs} locally` : ''}${plan.summary.retainedDiscs ? `, keep ${plan.summary.retainedDiscs}` : ''}.`
+              : `将新增 ${plan.summary.newDiscs} 张、更新 ${plan.summary.updatedDiscs} 张驱动盘${plan.summary.removedDiscs ? `，从本机移除 ${plan.summary.removedDiscs} 张旧盘` : ''}${plan.summary.retainedDiscs ? `；保留 ${plan.summary.retainedDiscs} 张原有驱动盘` : ''}。`,
             ...(plan.summary.protectedFields
               ? [
                   isEn

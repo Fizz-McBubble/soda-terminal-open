@@ -209,7 +209,15 @@ describe('account-scoped repository', () => {
     await saveAccountPreference('account-alpha', 'assets.last-agent', 'agent-anby', db)
     await saveAccountRoster('account-alpha', createEmptyRoster(), db)
 
+    const markKey = (id: string) =>
+      'asset-quick-read-mark-cache:' + id + ':asset-quick-read-' + 'a'.repeat(64)
+    await db.settings.bulkPut([
+      { key: markKey('account-alpha'), value: 'old' },
+      { key: markKey('account-beta'), value: 'other' },
+    ])
     const result = await deleteAccount('account-alpha', db)
+    expect(await db.settings.get(markKey('account-alpha'))).toBeUndefined()
+    expect((await db.settings.get(markKey('account-beta')))?.value).toBe('other')
 
     expect(result).toMatchObject({
       accountId: 'account-alpha',

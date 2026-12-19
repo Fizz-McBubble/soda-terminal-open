@@ -1,3 +1,4 @@
+import { previewGroup } from './deploy/cloudflare/agent-previews.mjs'
 import { boxStaticAuthority } from './build/boxWorkerStaticAuthority'
 import reviewed32MediaUrls from './src/assets/reviewed32-media-urls.json'
 import { configDefaults, defineConfig } from 'vitest/config'
@@ -147,6 +148,27 @@ function officialCatalogCachePlugin(): Plugin {
     const requestUrl = new URL(request.url ?? '/', 'http://localhost')
     if (requestUrl.pathname !== '/official-catalog-cache') {
       next()
+      return
+    }
+    if (requestUrl.searchParams.has('card')) {
+      if (
+        request.method !== 'GET' ||
+        requestUrl.searchParams.has('source') ||
+        (request.headers['sec-fetch-site'] && request.headers['sec-fetch-site'] !== 'same-origin')
+      ) {
+        response.statusCode = 403
+        response.end()
+        return
+      }
+      const controller = new AbortController()
+      response.once('close', () => controller.abort())
+      const group = await previewGroup(
+        requestUrl.searchParams.getAll('card'),
+        fetch,
+        controller.signal,
+      )
+      response.writeHead(group.status, Object.fromEntries(group.headers))
+      response.end(Buffer.from(await group.arrayBuffer()))
       return
     }
     const source = requestUrl.searchParams.get('source')

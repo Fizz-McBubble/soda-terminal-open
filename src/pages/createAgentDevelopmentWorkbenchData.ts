@@ -234,7 +234,17 @@ export function createAgentDevelopmentWorkbenchData({
     ) {
       return []
     }
-    return direction.exactMemberSets.map((memberIds) => {
+    return direction.exactMemberSets.map((example) => {
+      // A support condition may also match another complete, owned recommendation.
+      // Do not substitute an arbitrary third Agent into a fixed-trio playstyle.
+      const required = direction.requiredMemberIds
+      const memberIds =
+        (required?.length && !example.every((id) => ownedAgentIds.has(id))
+          ? graduationTeams.find(
+              ({ ownedMemberIds: ids }) =>
+                ids?.includes(agentId) && required.every((id) => ids.includes(id)),
+            )?.ownedMemberIds
+          : undefined) ?? example
       const choice =
         roster && memberIds.every((id) => ownedAgentIds.has(id))
           ? teamPlanBuildDirections({ memberIds, roster }).find(
@@ -380,6 +390,7 @@ export function createAgentDevelopmentWorkbenchData({
     selectedCandidateRank: selectedCandidateIndex + 1,
     graduation: {
       ...training,
+      cinema: equipment?.cinema,
       potentialSkillReference: equipment?.potentialSkillReference ?? undefined,
       panel: sunbringerGuide?.panel ?? graduationPanel,
       panelDirection:

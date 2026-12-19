@@ -1,8 +1,6 @@
 import type { DevelopmentWorkbenchFactsInput } from './publicDevelopmentWorkbenchFacts'
-import type {
-  DevelopmentCinemaGuidance,
-  DevelopmentDirectoryDecision,
-} from './publicDevelopmentDirectoryContract'
+import { validCinema } from './publicDevelopmentDirectoryContract'
+import type { DevelopmentDirectoryDecision } from './publicDevelopmentDirectoryContract'
 import { contentHash } from './contentHash'
 import { rosterFingerprintFacts } from './publicRosterFingerprintFacts'
 import { publicDevelopmentDirectoryCatalog } from './publicDevelopmentDirectoryCatalog'
@@ -84,38 +82,6 @@ function validSkill(value: unknown) {
   )
 }
 
-function validCinema(value: DevelopmentCinemaGuidance | null | undefined) {
-  if (value == null) return true
-  if (
-    !Array.isArray(value.key) ||
-    !Array.isArray(value.optional) ||
-    !Array.isArray(value.investment)
-  ) {
-    return false
-  }
-  const milestones = [...value.key, ...value.optional]
-  return (
-    milestones.every(
-      (row) =>
-        row &&
-        Number.isInteger(row.level) &&
-        row.level >= 1 &&
-        row.level <= 6 &&
-        (row.effect === undefined || typeof row.effect === 'string'),
-    ) &&
-    new Set(milestones.map((row) => row.level)).size === milestones.length &&
-    value.investment.every(
-      (row) =>
-        row &&
-        (row.condition === undefined || typeof row.condition === 'string') &&
-        typeof row.sourceUrl === 'string' &&
-        row.sourceUrl.startsWith('https://') &&
-        Array.isArray(row.steps) &&
-        row.steps.length > 1 &&
-        row.steps.every((step: unknown) => typeof step === 'string' && /^[0-6]\+[0-5]$/.test(step)),
-    )
-  )
-}
 export function isCurrentDevelopmentDirectoryFacts(
   value: DevelopmentDirectoryFacts | null | undefined,
   request: DevelopmentDirectoryFactsRequest,

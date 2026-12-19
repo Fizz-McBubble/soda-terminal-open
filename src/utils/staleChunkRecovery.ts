@@ -32,6 +32,13 @@ export function attemptStaleChunkReload(
   } = {},
 ): boolean {
   if (typeof window === 'undefined' && !options.reload) return false
+  // A mounted app may be editing a plan, importing, or downloading an installer.
+  // Let its local error boundary offer an explicit reload, and ignore prefetch failures here.
+  if (
+    !options.reload &&
+    (navigator.onLine === false || !document.querySelector('#root > .soda-startup-hint'))
+  )
+    return false
   const now = options.now ?? Date.now()
   let storage: Pick<Storage, 'getItem' | 'setItem'> | null
   if (options.storage !== undefined) {
@@ -43,12 +50,18 @@ export function attemptStaleChunkReload(
       storage = null
     }
   }
+  if (!storage) return false
   try {
-    const previous = Number(storage?.getItem(STALE_CHUNK_RELOAD_KEY) ?? '')
-    if (Number.isFinite(previous) && previous > 0 && now - previous < RELOAD_COOLDOWN_MS) {
+    const previous = Number(storage.getItem(STALE_CHUNK_RELOAD_KEY) ?? '')
+    if (
+      Number.isFinite(previous) &&
+      previous > 0 &&
+      Math.abs(now - previous) < RELOAD_COOLDOWN_MS
+    ) {
       return false
     }
-    storage?.setItem(STALE_CHUNK_RELOAD_KEY, String(now))
+    storage.setItem(STALE_CHUNK_RELOAD_KEY, String(now))
+    if (storage.getItem(STALE_CHUNK_RELOAD_KEY) !== String(now)) return false
   } catch {
     // Storage unavailable (private mode); avoid unguarded reload loops.
     return false
@@ -62,7 +75,8 @@ export function installStaleChunkRecovery(): void {
   if (listenerInstalled || typeof window === 'undefined') return
   listenerInstalled = true
   window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault()
-    attemptStaleChunkReload()
+    // Cancelling without navigation makes Vite resolve the failed import to undefined.
+    const payload = (event as Event & { payload?: unknown }).payload
+    if (isStaleChunkError(payload) && attemptStaleChunkReload()) event.preventDefault()
   })
 }

@@ -5,7 +5,7 @@ import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TeamPlanBuildSelector } from './TeamPlanHeader'
-import { teamPlanPlaystylePrompt } from './teamPlanBuildDirections'
+import { teamPlanDiscChanges, teamPlanPlaystylePrompt } from './teamPlanBuildDirections'
 import { useTeamPlanDirectionState } from './useTeamPlanDirectionState'
 import { useI18n } from '../i18n'
 import { InvalidPlan } from './InvalidPlan'
@@ -317,6 +317,11 @@ export function TeamPlan({
       buildDirections={buildDirections}
       selection={developmentTeamDirection}
       playstylePrompt={playstylePrompt}
+      discChanges={
+        sessionMatchesRun && developmentTeamDirection && !switchingDirection
+          ? teamPlanDiscChanges(retainedDefaultTargetTeamFit, currentTargetTeamFit)
+          : null
+      }
       disabled={workspaceReadOnly || fitStatus === 'running'}
       onSelect={(direction) => {
         if (explicitFitPending.current) return
@@ -397,7 +402,7 @@ export function TeamPlan({
         teamRatingLabel={teamRatingLabel}
         usingRemainingBox={Boolean(
           currentTeamAnalysisSession?.result.reservations &&
-            currentTeamAnalysisSession.result.analysisRunId === analysisRunId,
+          currentTeamAnalysisSession.result.analysisRunId === analysisRunId,
         )}
         buildSelectionControl={buildSelectionControl}
         onBack={() => navigate('/loadouts/team')}

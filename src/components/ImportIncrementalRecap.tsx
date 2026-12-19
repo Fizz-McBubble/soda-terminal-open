@@ -1,4 +1,4 @@
-import { ArrowUpRight, Award, Disc3, MinusCircle, Sparkles, TrendingUp, Users } from 'lucide-react'
+import { Award, Disc3, MinusCircle, Sparkles, TrendingUp, Users } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { getAgentName as getAgentNameZh } from '../application/publicRosterNames'
@@ -147,7 +147,7 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
             <div className="import-recap__metric">
               <span className="import-recap__metric-label">
                 <MinusCircle size={13} aria-hidden="true" />
-                {isEn ? 'Removed / Dismantled' : '已清理 / 移除 S 盘'}
+                {isEn ? 'S-Rank removed locally' : '本机移除 S 盘'}
               </span>
               <strong className="import-recap__metric-value">
                 -{recap.removedSDiscs}
@@ -219,12 +219,10 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
           {recap.newSDiscs > 0 || recap.newMaxedSDiscs > 0 ? (
             <RecapNavLink to="/warehouse/discs">
               <span>{isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}</span>
-              <ArrowUpRight size={13} aria-hidden="true" />
             </RecapNavLink>
           ) : null}
           <RecapNavLink to="/loadouts/team">
             <span>{isEn ? 'Check Team Loadouts for upgrades' : '去队伍配装核对新盘提升'}</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
           </RecapNavLink>
         </div>
       </div>

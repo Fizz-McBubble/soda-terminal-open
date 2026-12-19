@@ -348,7 +348,7 @@ const coreMessagesZhCn = {
   'import.discs.countFailed': '失败',
   'import.discs.dedupeNote': '去重基于盘面指纹；完全同盘面但实际不同实体的驱动盘可能会被视为重复。',
   'import.discs.zodNotice':
-    '已识别 Zenless Optimizer（ZOD）格式：ZOD 不包含游戏原生驱动盘 UID，后续再次导入将按盘面指纹匹配。',
+    '已识别 Zenless Optimizer（ZOD）格式。文件没有游戏盘编号，按盘面匹配已有记录。多张盘面相同时保留数量，请自行核对装备归属。',
   'import.discs.issueItem': '第 {index} 条：{message}',
   'import.discs.confirmImporting': '正在导入…',
   'import.discs.confirmButton': '确认导入可用驱动盘',

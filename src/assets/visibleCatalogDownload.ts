@@ -19,7 +19,7 @@ export function stopVisibleCatalogDownloads() {
   visibleDownloads = null
 }
 
-export async function loadVisibleCatalogImage(asset: VisualAsset) {
+export async function loadVisibleCatalogImage(asset: VisualAsset, preview = false) {
   const signal = visibleDownloads?.signal
   if (!signal || navigator.onLine === false || !isPersonalCacheableVisualAsset(asset)) return null
 
@@ -39,7 +39,14 @@ export async function loadVisibleCatalogImage(asset: VisualAsset) {
       })
     }
   }
-  const download = downloadVisualAsset(asset, runtime, cacheName, save, signal, true)
+  const download = downloadVisualAsset(
+    asset,
+    runtime,
+    cacheName,
+    save,
+    signal,
+    preview ? 'preview' : true,
+  )
   const response = await waitForAbortable(download.image, signal)
   const blob = await waitForAbortable(response.clone().blob(), signal)
   return blob

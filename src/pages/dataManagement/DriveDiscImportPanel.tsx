@@ -90,10 +90,12 @@ export function DriveDiscImportPanel({
               <dd>{discImportPreflight.summary.failed}</dd>
             </div>
           </dl>
-          <p className="danger-note">
-            <ShieldAlert size={17} />
-            {t('import.discs.dedupeNote')}
-          </p>
+          {!isZodSource && (
+            <p className="danger-note">
+              <ShieldAlert size={17} />
+              {t('import.discs.dedupeNote')}
+            </p>
+          )}
           {discImportPreflight.items.some((item) => item.issues.length > 0) && (
             <ul className="preflight-errors">
               {discImportPreflight.items

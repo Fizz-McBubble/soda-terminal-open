@@ -1,3 +1,4 @@
+import { PairedCinemaComparison } from './PairedCinemaComparison'
 import { selectReviewedMarginalGains } from './reviewedMindscapeMarginalGains'
 import { getReviewedCinemaGuidanceEn } from '../../gameDataPacks/active/reviewedCinemaGuidanceEn'
 import { publicVersionIdentity } from '../../application/publicVersionIdentity'
@@ -7,7 +8,11 @@ import type { AgentSummary } from './types'
 
 const mindscapeLevels = [1, 2, 3, 4, 5, 6] as const
 
-export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
+export function AgentCinemaReference({
+  agent,
+}: {
+  agent: Pick<AgentSummary, 'agentId' | 'mindscape' | 'skillStatus' | 'cinema'>
+}) {
   const { locale, t } = useI18n()
   const sep = locale === 'en' ? ', ' : '、'
   const cinema = agent.skillStatus === 'stale' ? null : agent.cinema
@@ -26,7 +31,12 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
   const en = locale === 'en'
   const enReview = en ? getReviewedCinemaGuidanceEn(agent.agentId) : undefined
   const nextEffectText = nextCinema
-    ? ((en ? enReview?.effects?.[nextCinema.level] : undefined) ?? nextCinema.effect)
+    ? en
+      ? (enReview?.effects?.[nextCinema.level] ??
+        (nextCinema.effect && !/\p{Script=Han}/u.test(nextCinema.effect)
+          ? nextCinema.effect
+          : undefined))
+      : nextCinema.effect
     : undefined
   return (
     <section className="next-cinema" aria-label={t('dev.overview.cinemaHeading')}>
@@ -100,7 +110,9 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                     ? `Current M${currentMindscape} · ${nextKeyCinema ? 'Next key' : 'Next optional'} M${nextCinema.level}`
                     : `当前 ${currentMindscape}影 · ${nextKeyCinema ? '下一关键' : '下一可选'} ${nextCinema.level}影`}
                 </p>
-                {nextEffectText ? <small className="next-cinema__effect">{nextEffectText}</small> : null}
+                {nextEffectText ? (
+                  <small className="next-cinema__effect">{nextEffectText}</small>
+                ) : null}
               </>
             ) : (
               <p className="next-cinema__next-heading">
@@ -110,6 +122,9 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
               </p>
             )}
           </div>
+          {agent.mindscape != null && (
+            <PairedCinemaComparison agentId={agent.agentId} level={currentMindscape} />
+          )}
           {marginalGains.map((comparison) => (
             <details key={comparison.id} className="next-cinema__panel">
               <summary>{en ? comparison.summaryEn : comparison.summaryZh}</summary>
@@ -144,9 +159,15 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                   <p className="next-cinema__metric">
                     {en ? 'First Stun' : '首次失衡'}{' '}
                     {comparison.firstStun
-                      .map((time) => formatLocaleNumber(time, { maximumFractionDigits: 2 }, locale))
-                      .join(' → ')}
-                    {en ? 's' : ' 秒'}
+                      .map(
+                        (time, index) =>
+                          'M' +
+                          (index === 0 ? comparison.fromMindscape : comparison.toMindscape) +
+                          ' ' +
+                          formatLocaleNumber(time, { maximumFractionDigits: 2 }, locale) +
+                          (en ? 's' : ' 秒'),
+                      )
+                      .join(' · ')}
                   </p>
                 ) : null}
                 <small>{en ? comparison.noteEn : comparison.noteZh}</small>
@@ -161,14 +182,15 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
               <div className="next-cinema__panel-body">
                 <small className="next-cinema__caption">
                   {en
-                    ? 'Each pair lists Mindscape and signature W-Engine refinement. 0 means the signature W-Engine is unowned.'
-                    : '每组数字分别表示影画等级和专武精炼，0 表示未持有专武。'}
+                    ? 'Mindscape + signature rank. A second number of 0 means no signature.'
+                    : '影画 + 专武精炼，后一个 0 表示无专武。'}
                 </small>
                 <div className="next-cinema__investment-list">
                   {cinema.investment.map((order) => {
                     const conditionText =
-                      (en && order.condition ? enReview?.conditions?.[order.condition] : undefined) ??
-                      order.condition
+                      (en && order.condition
+                        ? enReview?.conditions?.[order.condition]
+                        : undefined) ?? order.condition
                     return (
                       <div
                         key={`${order.sourceUrl}:${order.condition ?? ''}`}
@@ -178,7 +200,14 @@ export function AgentCinemaReference({ agent }: { agent: AgentSummary }) {
                           <span className="next-cinema__investment-condition">{conditionText}</span>
                         ) : null}
                         <div className="next-cinema__investment-line">
-                          <span className="next-cinema__steps">{order.steps.join(' → ')}</span>
+                          <ol
+                            className="next-cinema__steps"
+                            aria-label={en ? 'Upgrade milestones' : '投入节点'}
+                          >
+                            {order.steps.map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
                         </div>
                       </div>
                     )

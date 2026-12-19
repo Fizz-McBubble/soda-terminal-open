@@ -140,9 +140,9 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.unavailable': 'Cannot read this account. Close and try again.',
   'warehouse.marks.reserve':
     '{count} kept as last fallback: at least 1 copy per supported Slot 4–6 set & main stat, aligned with the main list.',
-  'warehouse.marks.staleLockedTab': 'Stale Locks',
+  'warehouse.marks.staleLockedTab': 'Review Locks',
   'warehouse.marks.staleLockedNote':
-    'These discs are still locked in game, but are unequipped, unreferenced and below the cleanup line. Auto-marking never unlocks discs — use the filter hints below to unlock them manually if you need space.',
+    'These cleanup candidates were locked at the last read. Check them in game before deciding whether to unlock them. Auto-marking leaves them alone.',
   'warehouse.marks.kindKeep': 'Top Roll',
   'warehouse.marks.kindEmbryo': 'High-Potential',
   'warehouse.marks.subfilter': 'Sub-stats · {names} · Match {count}',

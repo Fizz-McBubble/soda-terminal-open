@@ -356,8 +356,8 @@ function Review({
                 {skipParts.length > 0 && (
                   <p>
                     {locale === 'en'
-                      ? `Alignment breakdown (${rows.length} analyzed → ${eligible.length} eligible): ${skipParts.join(' · ')}.`
-                      : `口径对照（本组分析 ${rows.length} 张 → 可补标 ${eligible.length} 张）：${skipParts.join(' · ')}。`}
+                      ? `Eligible: ${eligible.length} of ${rows.length}. Skipped: ${skipParts.join(' · ')}.`
+                      : `本组 ${rows.length} 张，可补标 ${eligible.length} 张。跳过原因：${skipParts.join(' · ')}。`}
                   </p>
                 )}
               </>

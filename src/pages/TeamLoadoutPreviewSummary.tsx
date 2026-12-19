@@ -1,7 +1,10 @@
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { VisualEntityImage } from '../components/VisualEntityImage'
-import { TeamLoadoutMindscapeBadge } from './TeamLoadoutMindscapeBadge'
+import {
+  TeamLoadoutMindscapeBadge,
+  TeamLoadoutMindscapeSuggestion,
+} from './TeamLoadoutMindscapeBadge'
 import { resolveMemberMindscapeDisplay } from './teamMemberMindscapePresentation'
 import {
   presentTeamDecision,
@@ -50,14 +53,7 @@ export function TeamLoadoutPreviewMembers({
               <div>
                 <div className="f5v-box-team-member-name-line">
                   <h3>{agentDisplayName}</h3>
-                  {mindscape.referenceMindscape === undefined ? null : (
-                    <span
-                      className="f5v-box-team-member-reference-mindscape"
-                      title={t('teams.preview.refMindscapeTitle')}
-                    >
-                      {t('teams.preview.refMindscape', { value: mindscape.referenceMindscape })}
-                    </span>
-                  )}
+                  <TeamLoadoutMindscapeSuggestion display={mindscape} preview />
                 </div>
                 {role?.label ? (
                   <span className="f5v-box-team-member-role">

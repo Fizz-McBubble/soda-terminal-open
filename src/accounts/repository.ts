@@ -140,6 +140,8 @@ export async function deleteAccount(
           .delete(),
         preferences: await db.accountPreferences.where('accountId').equals(accountId).delete(),
       }
+      // Removing a Quick Read recovery copy can leave a separate account-scoped mark cache.
+      await db.settings.where('key').startsWith(`asset-quick-read-mark-cache:${accountId}:`).delete()
       await db.accounts.delete(accountId)
 
       let nextActiveAccountId =

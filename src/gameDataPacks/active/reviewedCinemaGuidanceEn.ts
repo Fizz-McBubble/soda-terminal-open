@@ -1,4 +1,4 @@
-// English localization for reviewedCinemaGuidance.ts (all 27 agents, 43 effects, 10 conditions).
+import { investmentConditionsEn34 } from './investmentRoutes'
 export type CinemaReviewEn = {
   effects?: Readonly<Record<number, string>>
   conditions?: Readonly<Record<string, string>>
@@ -7,18 +7,22 @@ export type CinemaReviewEn = {
 const reviewsEn: Readonly<Partial<Record<string, CinemaReviewEn>>> = {
   'agent-sunbringer': {
     effects: {
-      1: 'Gain 120 Wishfire on entry, allowing an immediate Gathering Blades.',
-      2: 'More Sharp DMG builds Ember Marks, and Gathering Blades restores an extra 200 Decibels.',
+      1: 'Start with 120 Wishfire for Gathering Blades. Buildup increases by 10% and attacks ignore 15% Fire RES.',
+      2: 'Other Sharp hits build Ember Marks at 30% of damage. Maim and Sunbringer gain 35% more buildup. Gathering Blades grants 200 extra Decibels and the cap increases by 1,000.',
       4: 'Gain 1,000 Decibels on entry; the first Gathering Blades enhances Ember Mark buildup on the next designated move.',
       6: 'When this Ultimate triggers Ember Detonation, follows up with a Flag-free EX Special Attack that settles Ember Detonation again.',
     },
     conditions: {
       '缺少强力替代音擎，先补专武': 'Lack strong alternative W-Engines; prioritize signature first',
       '已有猩红渴望或高阶血髓秘匣，且预算能到二影':
-        'Already own Crimson Hunger or high-refinement Bloodmarrow Casket with budget for M2',
+        'With Crimson Thirst or a high-refinement Bloodmarrow Coffer and enough pulls for M2',
     },
   },
   'agent-robin': {
+    effects: {
+      1: 'Start with two charges for special shields. Spending an Accent Beat lets the squad ignore 20% DEF for 80s. Each trigger refreshes the duration.',
+      2: 'Aftershocks let the squad ignore 15% All-Attribute RES for 20s. Each trigger refreshes the duration.',
+    },
     conditions: {
       '主要辅助锋御队，缺少高收益替代音擎':
         'Mainly supports Armorer teams without high-value alternative W-Engines',
@@ -188,5 +192,7 @@ const reviewsEn: Readonly<Partial<Record<string, CinemaReviewEn>>> = {
 }
 
 export function getReviewedCinemaGuidanceEn(agentId: string): CinemaReviewEn | undefined {
-  return reviewsEn[agentId]
+  const existing = reviewsEn[agentId]
+  const conditions = investmentConditionsEn34(agentId)
+  return conditions ? { ...existing, conditions } : existing
 }

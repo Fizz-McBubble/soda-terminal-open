@@ -27,8 +27,8 @@ export function NoOwned() {
       <h1>{isEn ? 'No owned Agents recorded yet' : '还没有已拥有角色'}</h1>
       <p>
         {isEn
-          ? 'Mark the Agents you own under My Assets → Agents before generating team recommendations.'
-          : '先在「我的资产 → 代理人」标记已拥有角色，再生成队伍推荐。'}
+          ? 'Select the Agents you own in My Assets to get team recommendations.'
+          : '先在「我的资产」里选好已拥有的代理人，再生成队伍推荐。'}
       </p>
       <Link className="button button--primary primary-action" to="/assets/agents">
         {isEn ? 'Go to Agent Assets' : '前往代理人资产'}

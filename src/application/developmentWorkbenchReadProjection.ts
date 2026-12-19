@@ -1,3 +1,4 @@
+import { projectCinema } from './developmentDirectorySourceTargets'
 import { getPlayerBuildKnowledgeProfile } from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
 import { developmentBuildContext } from './developmentBuildContext'
 import { correctSeverianConditions } from '../gameDataPacks/severianPlayerConditions33'
@@ -373,16 +374,17 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     agentId: selection.agentId,
   }
   const targetPanel = readDevelopmentPanelForDisplay(selection.agentId, targetBuildContext)
-  const displayedEquipment =
-    equipmentResult && targetPanel
-      ? {
-          ...equipmentResult,
-          targetPanel: {
-            ...targetPanel,
-            conditions: [...targetPanel.conditions],
-          },
-        }
-      : equipmentResult
+
+  const displayedEquipment = equipmentResult
+    ? {
+        ...equipmentResult,
+        cinema: projectCinema(selection.agentId),
+        targetPanel: targetPanel
+          ? { ...targetPanel, conditions: [...targetPanel.conditions] }
+          : equipmentResult.targetPanel,
+      }
+    : null
+
   const workbench = createAgentDevelopmentWorkbenchViewModel({
     agent,
     profile: getPlayerBuildKnowledgeProfile(selection.agentId),

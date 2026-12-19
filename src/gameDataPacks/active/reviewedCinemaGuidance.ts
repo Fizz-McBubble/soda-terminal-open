@@ -1,4 +1,5 @@
 // Community investment advice is kept separate from combat and BOX inputs.
+import { investmentRoutes34 } from './investmentRoutes'
 type Review = {
   key?: readonly number[]
   optional?: readonly number[]
@@ -11,8 +12,8 @@ const reviews: Readonly<Partial<Record<string, Review>>> = {
     key: [1, 2],
     optional: [4, 6],
     effects: {
-      1: '入场获得120点愿火，可以直接聚锋。',
-      2: '让更多锐伤积累烬痕，聚锋后额外回复200点喧响。',
+      1: '入场获得120点愿火，可直接聚锋。残痕积蓄效率提高10%，招式无视15%火抗。',
+      2: '其他锐化招式也按伤害的30%积攒烬痕。全队毁伤和挽昼的烬痕积攒量额外提高35%，聚锋多回200点喧响，上限提高1000点。',
       4: '进场获得1000点喧响，首次聚锋后强化下一次指定招式的烬痕积攒。',
       6: '「此愿，重塑万象」触发烬灭后，追加不耗旗令的强化特殊技，再结算一次烬灭。',
     },
@@ -30,6 +31,10 @@ const reviews: Readonly<Partial<Record<string, Review>>> = {
     ],
   },
   'agent-robin': {
+    effects: {
+      1: '入场获得2层协律庇佑，可提供特殊护盾。每次消耗重音节拍，全队无视20%防御力，持续80秒，可刷新。',
+      2: '发动追加攻击后，全队无视15%全属性伤害抗性，持续20秒，可刷新。',
+    },
     key: [1],
     investment: [
       {
@@ -207,5 +212,8 @@ const reviews: Readonly<Partial<Record<string, Review>>> = {
 }
 
 export function getReviewedCinemaGuidance(agentId: string) {
-  return reviews[agentId]
+  const existing = reviews[agentId]
+  if (existing?.investment) return existing
+  const investment = investmentRoutes34(agentId)
+  return investment ? { ...existing, investment } : existing
 }

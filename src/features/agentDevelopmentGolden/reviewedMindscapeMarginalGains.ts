@@ -48,8 +48,8 @@ export const reviewedMarginalGainReferences: readonly ReviewedMarginalGainRefere
       resistance: roxyM1M2.resistance,
       firstStun: [roxyM1M2.firstStun[0], roxyM1M2.firstStun[1]],
       scenes: roxyM1M2.scenes,
-      summaryZh: `M${roxyM1M2.fromMindscape} → M${roxyM1M2.toMindscape} 固定循环参考`,
-      summaryEn: `M${roxyM1M2.fromMindscape} → M${roxyM1M2.toMindscape} fixed-rotation comparison`,
+      summaryZh: `M${roxyM1M2.fromMindscape} 升 M${roxyM1M2.toMindscape} 固定循环参考`,
+      summaryEn: `M${roxyM1M2.fromMindscape} to M${roxyM1M2.toMindscape} fixed-rotation comparison`,
       noteZh:
         '同配装同操作。「小心风寒」失衡值提升 5%，命中后使失衡易伤倍率提高 30 个百分点。本轮自旋期间留场。',
       noteEn:

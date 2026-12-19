@@ -69,15 +69,23 @@ export function formatWorkbenchTeamRatingNote(
 }
 
 const conditionalTitleEn: Readonly<Record<string, string>> = {
+  丽娜穿透配装: 'PEN with Rina',
+  琉音终结配装: 'Ultimates with Dialyn',
   穿透配装: 'Penetration Build',
 }
 
 const conditionalTargetEn: Readonly<Record<string, string>> = {
+  '河豚电音2件，5号位穿透率': '2pc Puffer Electro and PEN Ratio on slot 5',
+  '河豚电音4件，啄木鸟电音2件': '4pc Puffer Electro and 2pc Woodpecker Electro',
   '局外暴击率 124%（满核心技、精1蜃炎梦火、荆棘玫瑰4件）':
     'Out-of-combat CRIT Rate 124% (Max Core, R1 Dragonfire Mirage, 4pc Thorned Rose)',
 }
 
 const conditionalNoteEn: Readonly<Record<string, string>> = {
+  '满级S级穿透盘提供24%，河豚电音再加8%。比较换盘后的双暴，爆发时保持丽娜的人偶在场。':
+    'A maxed S-Rank PEN disc gives 24% and Puffer Electro adds 8%. Compare both CRIT stats and keep Rina’s dolls on the field during burst.',
+  '琉音让艾莲更频繁地施放终结技。把后续输出放在河豚电音的攻击加成期间。':
+    'Dialyn gives Ellen more Ultimates. Follow up while the Puffer Electro ATK buff is active.',
   '挽昼初始防御力达到 1,800 时，荆棘玫瑰提供 16% 暴击率。丽娜一影并带专属音擎时优先比较这套，爆发前让丽娜的人偶留在场上。':
     'Thorned Rose grants 16% CRIT Rate once Sunbringer reaches 1,800 initial DEF. Compare this build first when Rina is M1 with her signature W-Engine, and keep Rina’s dolls active before Sunbringer’s burst.',
 }

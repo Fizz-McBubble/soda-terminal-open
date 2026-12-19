@@ -132,9 +132,9 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.unavailable': '无法读取当前账户。请关闭后重试。',
   'warehouse.marks.reserve':
     '另留底 {count} 张：4–6 号位同套装同主词条至少保留最后 1 张，与主列表口径一致。',
-  'warehouse.marks.staleLockedTab': '过时已锁',
+  'warehouse.marks.staleLockedTab': '已锁待复核',
   'warehouse.marks.staleLockedNote':
-    '以下盘在游戏里仍处于锁定，但已未穿戴、未进方案且评分低于清理线。工具绝不自动解锁，腾仓时可按下方筛选在游戏内手动解锁。',
+    '上次读取时已锁定的清理候选。请在游戏内核对后自行决定是否解锁，补标不会改动它们。',
   'warehouse.marks.kindKeep': '极品成品',
   'warehouse.marks.kindEmbryo': '高潜力胚子',
   'warehouse.marks.subfilter': '副属性选 {names}，符合数量选 {count}',

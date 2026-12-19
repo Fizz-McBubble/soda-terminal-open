@@ -594,10 +594,10 @@
 .f5v-shell .f5v-rail .f5v-cmdk-bar {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   width: 100%;
   min-height: 34px;
-  padding: 5px 8px 5px 10px;
+  padding: 5px 8px;
   margin: 0;
   border: 1px solid rgba(23, 22, 34, 0.14);
   border-radius: 10px;
@@ -672,6 +672,7 @@
 
 .f5v-shell .f5v-rail .f5v-local-status__top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -679,6 +680,7 @@
 
 .f5v-shell .f5v-rail .f5v-local-status__title {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -787,8 +789,10 @@
 }
 
 .f5v-shell .f5v-rail .f5v-discord-link {
+  justify-self: stretch;
   justify-content: center;
-  gap: 5px;
+  border-radius: 9px;
+  border-color: rgba(var(--soda-accent-rgb), 0.18);
   min-height: 32px;
   font-size: 0.76rem;
 }
@@ -1241,6 +1245,10 @@
     [data-spotlight-active='true']:hover:not(
       :disabled,
       .home-focus,
+      .object-card,
+      .agent-tile-link,
+      .agent-scene,
+      .f5v-box-team-row,
       .button,
       .button--primary,
       .primary,

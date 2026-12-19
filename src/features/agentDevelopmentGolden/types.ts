@@ -170,6 +170,7 @@ export type GoldenWorkbenchData = {
       } | null
     }>
     /** Applied to target display only for observed P6; it never changes account data or solver input. */
+    cinema?: DevelopmentCinemaGuidance | null
     potentialSkillReference?: {
       conditionLabel: string
       skills: Array<{ label: string; recommended: string }>

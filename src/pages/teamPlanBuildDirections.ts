@@ -112,12 +112,9 @@ export function teamPlanBuildDirections(
           ? playstyleTitle
           : direction.requiresExplicitSelection
             ? [primarySetsLabel, ...engineLabels].join(' · ')
-            : [
-                name,
-                secondarySurfaceText('攻略配装'),
-                primarySetsLabel,
-                ...engineLabels,
-              ].join(' · ')
+            : [name, secondarySurfaceText('攻略配装'), primarySetsLabel, ...engineLabels].join(
+                ' · ',
+              )
       return [
         {
           agentId,
@@ -205,4 +202,55 @@ export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryRe
   return secondarySurfaceText('{0}暂无符合所选套装与主词条的六张盘，请切换配装或补充对应驱动盘。', [
     getAgentName(selection.agentId),
   ])
+}
+
+/** Both plans must belong to the same live analysis. Compare the actual 18 slots,
+ * never the build scores of two profiles with different stat weights. */
+export function teamPlanDiscChanges(
+  base: TargetTeamWarehouseFitQueryResult | undefined,
+  selected: TargetTeamWarehouseFitQueryResult | undefined,
+) {
+  const choice = selected?.developmentTeamDirection
+  if (
+    !base ||
+    !selected ||
+    !choice ||
+    base.developmentTeamDirection ||
+    !base.candidateId ||
+    base.candidateId !== selected.candidateId ||
+    base.savedPlanReplay ||
+    selected.savedPlanReplay ||
+    base.scenarioIdentity !== selected.scenarioIdentity ||
+    teamPlanBuildDirectionFailure(selected)
+  )
+    return null
+
+  function assignments(fit: TargetTeamWarehouseFitQueryResult) {
+    const ids = new Set<string>()
+    const byMember = new Map<string, Map<number, string>>()
+    for (const { agentId, discs } of fit.warehousePlan.loadouts) {
+      const slots = new Map<number, string>()
+      for (const { disc } of discs) {
+        if (!disc.id || ids.has(disc.id) || slots.has(disc.slot)) return null
+        ids.add(disc.id)
+        slots.set(disc.slot, disc.id)
+      }
+      if (slots.size !== 6 || byMember.has(agentId)) return null
+      byMember.set(agentId, slots)
+    }
+    return byMember.size === 3 ? byMember : null
+  }
+  const previous = assignments(base)
+  const current = assignments(selected)
+  if (!previous || !current || !current.has(choice.agentId)) return null
+  const changes = []
+  for (const [agentId, slots] of current) {
+    const before = previous.get(agentId)
+    if (!before) return null
+    const changed = [...slots.keys()].filter((slot) => before.get(slot) !== slots.get(slot)).sort()
+    if (changed.length) changes.push(getAgentName(agentId) + ' ' + changed.join('/'))
+  }
+  return changes.length
+    ? secondarySurfaceText('与推荐配装相比，换盘号位为 {0}。', [changes.join(' · ')])
+    : secondarySurfaceText('与推荐配装使用相同的18张盘。')
 }

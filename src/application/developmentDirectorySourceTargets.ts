@@ -16,7 +16,7 @@ type CinemaSource = {
   status?: string
 }
 
-function projectCinema(agentId: string): DevelopmentCinemaGuidance | null {
+export function projectCinema(agentId: string): DevelopmentCinemaGuidance | null {
   const field = getCurrentBuildAuthorityProfile(agentId)?.guidance.fields.find(
     (item) => item.fieldId === 'progression.skill_core_cinema',
   )

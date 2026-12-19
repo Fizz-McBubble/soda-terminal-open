@@ -121,7 +121,7 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'shell.openingPage': 'Opening page…',
   'shell.helpAndPrivacy': 'Help & Privacy',
   'shell.status.errorTitle': 'Unable to read local data',
-  'shell.status.publicTitle': 'Saved locally in browser',
+  'shell.status.publicTitle': 'Saved locally',
   'shell.status.localTitle': 'Local Mode',
   'shell.status.errorDesc': 'Check local profile and runtime data',
   'shell.status.loadingDesc': 'Reading local data',
@@ -356,7 +356,7 @@ const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'import.discs.dedupeNote':
     'Deduplication uses stat fingerprints; two distinct discs with identical stats may be treated as duplicates.',
   'import.discs.zodNotice':
-    'Detected Zenless Optimizer (ZOD) format: ZOD exports do not contain native game disc UIDs, so re-imports match by stat fingerprint.',
+    'Detected Zenless Optimizer (ZOD) format. Game disc IDs are unavailable, so we match discs by stats. Check equipment when several discs match.',
   'import.discs.issueItem': 'Row #{index}: {message}',
   'import.discs.confirmImporting': 'Importing…',
   'import.discs.confirmButton': 'Confirm Import Ready Discs',

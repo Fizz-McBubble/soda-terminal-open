@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import type { MemberMindscapeDisplay } from './teamMemberMindscapePresentation'
+import { isMindscapeBaseline, type MemberMindscapeDisplay } from './teamMemberMindscapePresentation'
 
 /** The badge is an account fact. Reference targets stay beside the member, outside the portrait. */
 export function TeamLoadoutMindscapeBadge({ display }: { display: MemberMindscapeDisplay }) {
@@ -22,12 +22,28 @@ export function TeamLoadoutMindscapeBadge({ display }: { display: MemberMindscap
 }
 
 /** Show the formation target directly beside the member; account state stays on the portrait. */
-export function TeamLoadoutMindscapeSuggestion({ display }: { display: MemberMindscapeDisplay }) {
+export function TeamLoadoutMindscapeSuggestion({
+  display,
+  preview = false,
+}: {
+  display: MemberMindscapeDisplay
+  preview?: boolean
+}) {
   const { t } = useI18n()
   if (display.referenceMindscape === undefined) return null
+  const baseline = isMindscapeBaseline(display)
   return (
-    <span className="team-execution__member-mindscape-suggestion">
-      {t('teams.preview.refMindscape', { value: display.referenceMindscape })}
+    <span
+      className={
+        preview
+          ? 'f5v-box-team-member-reference-mindscape'
+          : 'team-execution__member-mindscape-suggestion'
+      }
+      title={baseline ? t('teams.preview.baselineTitle') : t('teams.preview.refMindscapeTitle')}
+    >
+      {baseline
+        ? t('teams.preview.baseline')
+        : t('teams.preview.refMindscape', { value: display.referenceMindscape })}
     </span>
   )
 }

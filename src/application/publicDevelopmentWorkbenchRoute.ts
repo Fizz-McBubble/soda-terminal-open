@@ -1,3 +1,4 @@
+import { validCinema } from './publicDevelopmentDirectoryContract'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 import type { DriveDisc } from '../domain/schemas'
 import type { evaluateDevelopmentRecordedDiscs } from '../pages/developmentRecordedDiscEvaluation'
@@ -162,6 +163,7 @@ export function isCurrentDevelopmentWorkbenchRoute(
     (value.comparisonTarget === undefined || hasValidComparisonTarget(value.comparisonTarget)) &&
     (!expected.selection.requestedPlanId || value.comparisonTarget !== undefined) &&
     value.status === 'ready' &&
+    validCinema(value.equipment?.cinema) &&
     value.selectedDiscFingerprint === fingerprint(expected.selectedDiscs) &&
     Array.isArray(value.setRecommendations) &&
     Array.isArray(value.discFacts) &&

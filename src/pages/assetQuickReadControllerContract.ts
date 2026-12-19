@@ -52,7 +52,7 @@ export function assetQuickReadErrorMessage(error: unknown) {
     const hint = assetFailureGuidance(error.diagnosticCode, null, 'en')
     if (hint) return [hint.problem, hint.nextAction].join(' ')
     if (error.diagnosticCode === 'import_recovery_limit_reached')
-      return 'The recovery copy limit has been reached. Save an older copy in Account & Backup, then remove its local copy.'
+      return 'The recovery copy limit has been reached. Download and keep an older copy, then remove its local copy.'
     if (error.diagnosticCode === 'import_snapshot_reused')
       return 'This result has already been used. Read your latest assets and review them again.'
     return 'Review the target account and the result before confirming import again.'

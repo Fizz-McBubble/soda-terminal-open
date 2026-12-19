@@ -29,7 +29,7 @@ export function F5RailFooter({
         aria-label={locale === 'en' ? 'Quick Jump (Ctrl+K)' : '快速跳转（Ctrl+K）'}
       >
         <Search className="f5v-cmdk-bar__icon" size={13} aria-hidden="true" />
-        <span className="f5v-cmdk-bar__label">{locale === 'en' ? 'Quick jump…' : '快速跳转…'}</span>
+        <span className="f5v-cmdk-bar__label">{locale === 'en' ? 'Jump to' : '快速跳转'}</span>
         <span className="f5v-cmdk-bar__keys" aria-hidden="true">
           <kbd>Ctrl</kbd>
           <kbd>K</kbd>
@@ -42,7 +42,7 @@ export function F5RailFooter({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Join Discord <span aria-hidden="true">↗</span>
+          Join Discord
         </a>
       )}
       <div className="f5v-local-status">

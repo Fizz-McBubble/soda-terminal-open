@@ -579,6 +579,10 @@
     inset 0 1px #fff,
     0 2px 5px #31245e0a;
 }
+:lang(en).f5v-shell .f5v-rail .fizz-card-link {
+  gap: 7px;
+  padding-inline: 8px;
+}
 .f5v-shell .f5v-rail .fizz-card-link + .sponsor-rail {
   margin-top: 29px;
 }

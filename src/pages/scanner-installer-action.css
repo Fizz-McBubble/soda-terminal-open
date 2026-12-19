@@ -117,11 +117,12 @@
   padding: 2px 6px;
   border-radius: 5px;
   color: var(--soda-accent, #5849a8);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  border: 1px solid var(--soda-border, #d9d3ec);
+  background: var(--soda-surface, #fff);
+  text-decoration: none;
   white-space: nowrap;
 }
-.scanner-installer__mirror:hover {
+.scanner-installer__mirror:is(:hover, :focus-visible) {
   background: var(--soda-lavender, #f1edf7);
 }
 .scanner-installer__mirror.is-emphasized {

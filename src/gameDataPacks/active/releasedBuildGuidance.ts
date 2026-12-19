@@ -240,7 +240,71 @@ const cissiaSoloCarry = {
   guide: 'https://www.qbnews.tw/slug-url-zenless-zone-zero-xisifu-build-guide/',
 } as const
 
+// These are alternative warehouse searches. The trios are examples for the
+// development page, while the support is the actual condition in Team Loadouts.
+const ellenAlternatives = [
+  {
+    id: 'reviewed-34-ellen-rina-pen',
+    partner: 'agent-rina',
+    example: 'agent-lycaon',
+    title: '丽娜穿透配装',
+    target: '河豚电音2件，5号位穿透率',
+    note: '满级S级穿透盘提供24%，河豚电音再加8%。比较换盘后的双暴，爆发时保持丽娜的人偶在场。',
+    primary: 'set-woodpecker-electro',
+    secondary: 'set-puffer-electro',
+    slot5: ['pen_ratio'],
+    url: 'https://wiki.biligame.com/zzz/%E4%B8%BD%E5%A8%9C',
+    basis: '丽娜的穿透率支援与输出位堆叠穿透。啄木鸟四件与河豚两件为本站同仓对照组合。',
+  },
+  {
+    id: 'reviewed-34-ellen-dialyn-puffer',
+    partner: 'agent-dialyn',
+    example: 'agent-astra',
+    title: '琉音终结配装',
+    target: '河豚电音4件，啄木鸟电音2件',
+    note: '琉音让艾莲更频繁地施放终结技。把后续输出放在河豚电音的攻击加成期间。',
+    primary: 'set-puffer-electro',
+    secondary: 'set-woodpecker-electro',
+    slot5: ['ice_dmg', 'pen_ratio', 'atk_percent'],
+    url: 'https://www.prydwen.gg/zenless/characters/ellen',
+    basis: 'Drive Disks / Puffer Electro (4-PC) 与 Dialyn 条件。两件套、主词条按本站配装筛选。',
+  },
+] as const
+
+const ellenTeamDirections = ellenAlternatives.map(
+  (claim): ReviewedTeamDiscDirection => ({
+    id: claim.id,
+    agentId: 'agent-ellen',
+    exactMemberSets: [['agent-ellen', claim.partner, claim.example]],
+    requiredMemberIds: [claim.partner],
+    requiresExplicitSelection: true,
+    potentialMinimumByAgentId: {},
+    // Both variants are direct damage and keep Ellen’s ordinary ATK and CRIT targets.
+    development: { title: claim.title, target: claim.target, note: claim.note },
+    mainStats: { '4': ['crit_rate', 'crit_dmg'], '5': [...claim.slot5], '6': ['atk_percent'] },
+    setPlan: {
+      pattern: '4+2',
+      primarySetIds: [claim.primary],
+      secondarySetIds: [claim.secondary],
+      sourceText: claim.title + ' · ' + claim.target,
+    },
+    source: {
+      postId: claim.id,
+      url: claim.url,
+      hashBasis: 'reviewed_claim',
+      contentHash: stableContentHash(claim),
+      sourceVersion: null,
+      targetVersion: '3.4',
+      localReviewVersion: '3.4',
+      localReviewedAt: '2026-12-19',
+      locator: { kind: 'structured_text_span', text: claim.basis },
+    },
+    boundary: claim.note,
+  }),
+)
+
 const teamDiscDirections: readonly ReviewedTeamDiscDirection[] = [
+  ...ellenTeamDirections,
   {
     id: sunbringerRinaPenetrationDirectionId,
     agentId: 'agent-sunbringer',

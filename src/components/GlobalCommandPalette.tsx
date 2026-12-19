@@ -169,7 +169,7 @@ export default function GlobalCommandPalette({
         kind: 'agent',
         agentId: id,
         label: en ? enName : zh,
-        secondary: en ? (zh !== enName ? zh : 'Agent Build') : enName !== zh ? enName : '代理人养成',
+        secondary: en ? 'Agent Build' : '代理人养成',
         path: `/development/${id}`,
         keywords: `${zh} ${enName} ${slug} ${id} 养成 build`.toLowerCase(),
       }

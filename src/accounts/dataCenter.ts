@@ -187,7 +187,11 @@ export async function recognizeDataCenterFile(
       ...scanPreflight.items.flatMap((item) => item.issues.map((issue) => issue.message)),
       ...(zodRoster?.issues ?? []),
     ]
-    const risks = ['盘面完全相同的不同实体可能被指纹识别为重复；请在确认前核对数量。']
+    const risks = zodRoster
+      ? scanPreflight.items.some((item) => item.ambiguousMatch)
+        ? ['多张驱动盘的盘面相同，已按数量核对，请自行确认装备归属。']
+        : []
+      : ['盘面完全相同的不同实体可能被指纹识别为重复；请在确认前核对数量。']
     if (zodRoster?.unmatchedCharacters.length) {
       risks.push(`未匹配代理人（已跳过）：${zodRoster.unmatchedCharacters.join(', ')}`)
     }
@@ -287,8 +291,14 @@ export async function importDriveDiscsToAccount(
       }
       const discIdByZodIndex = new Map<number, string>()
       for (const item of preflight.items) {
-        if (item.fingerprint && incomingFingerprints.get(item.fingerprint) !== 1) continue
-        if (item.status === 'ready' && item.disc) {
+        if (
+          item.ambiguousMatch ||
+          (item.fingerprint && incomingFingerprints.get(item.fingerprint) !== 1)
+        )
+          continue
+        if (item.matchedDiscId) {
+          discIdByZodIndex.set(item.index, item.matchedDiscId)
+        } else if (item.status === 'ready' && item.disc) {
           discIdByZodIndex.set(item.index, item.disc.id)
         } else if (item.status === 'skipped' && item.fingerprint) {
           const existingId = existingByFingerprint.get(item.fingerprint)

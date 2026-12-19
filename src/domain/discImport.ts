@@ -1,5 +1,6 @@
 import type { DriveDisc, DriveDiscDataManifest, DriveDiscSet, StatKey } from './schemas'
 import { driveDiscSchema, statKeySchema } from './schemas'
+import { driveDiscFactIdentity } from './driveDiscFactIdentity'
 import { mainSubStatConflictIndices } from './discStatValidity'
 import { matchesSSubStatValue } from './discScoringInput'
 import { isZodExportInput, normalizeZodDriveDiscs, zodDriveDiscAdapterId } from './zodImportAdapter'
@@ -42,6 +43,8 @@ export type DriveDiscImportItem = {
   status: 'ready' | 'skipped' | 'failed'
   disc?: DriveDisc
   fingerprint?: string
+  matchedDiscId?: string
+  ambiguousMatch?: boolean
   issues: DriveDiscImportIssue[]
 }
 
@@ -394,6 +397,59 @@ function getAdapter(input: unknown) {
   return adapters.find((adapter) => adapter.canParse(input))
 }
 
+// ZOD IDs are local to the exporter. Match exact panels across import sources,
+// never by list position. A panel shared by several copies is a count, not an equipment link.
+function reconcileZodDiscs(items: DriveDiscImportItem[], existing: readonly DriveDisc[]) {
+  const byPanel = new Map<string, DriveDisc[]>()
+  const incomingCounts = new Map<string, number>()
+  const taken = new Set<string>()
+  const usedIds = new Set(existing.map((d) => d.id))
+  for (const disc of existing) {
+    const key = driveDiscFactIdentity(disc)
+    const rows = byPanel.get(key) ?? []
+    rows.push(disc)
+    byPanel.set(key, rows)
+  }
+  for (const { disc } of items) {
+    if (!disc) continue
+    const key = driveDiscFactIdentity(disc)
+    incomingCounts.set(key, (incomingCounts.get(key) ?? 0) + 1)
+  }
+  for (const item of items) {
+    if (!item.disc) continue
+    const key = driveDiscFactIdentity(item.disc)
+    const rows = byPanel.get(key) ?? []
+    const sourceId = item.disc.importSource?.sourceId
+    const sameId = (d: DriveDisc) =>
+      d.importSource?.adapter === zodDriveDiscAdapterId &&
+      !!sourceId &&
+      d.importSource.sourceId === sourceId
+    const match =
+      rows.find(sameId) ??
+      rows.find(
+        (d) =>
+          !taken.has(d.id) &&
+          (!sourceId ||
+            d.importSource?.adapter !== zodDriveDiscAdapterId ||
+            !d.importSource.sourceId),
+      )
+    if (rows.length > 1 || incomingCounts.get(key)! > 1) item.ambiguousMatch = true
+    if (match) {
+      taken.add(match.id)
+      item.status = 'skipped'
+      if (!item.ambiguousMatch) item.matchedDiscId = match.id
+      item.disc = undefined
+      item.issues = [{ index: item.index, message: '检测到重复驱动盘，已跳过。' }]
+      continue
+    }
+    // A second identical, ID-less row in one export represents another physical copy.
+    const baseId = item.disc.id
+    let n = 1
+    while (usedIds.has(item.disc.id)) item.disc.id = baseId + '-' + ++n
+    usedIds.add(item.disc.id)
+  }
+}
+
 export function preflightDriveDiscImport(
   input: unknown,
   context: ImportContext,
@@ -459,6 +515,8 @@ export function preflightDriveDiscImport(
       normalized.source,
       index,
     )
+    if (normalized.source.adapter === zodDriveDiscAdapterId && !item.disc?.importSource?.sourceId)
+      return item
     if (!item.fingerprint || item.status !== 'ready') return item
     if (existingFingerprints.has(item.fingerprint) || seenFingerprints.has(item.fingerprint)) {
       return {
@@ -471,6 +529,8 @@ export function preflightDriveDiscImport(
     seenFingerprints.add(item.fingerprint)
     return item
   })
+  if (normalized.source.adapter === zodDriveDiscAdapterId)
+    reconcileZodDiscs(items, context.existingDiscs ?? [])
   const readyDiscs = items.flatMap((item) =>
     item.status === 'ready' && item.disc ? [item.disc] : [],
   )

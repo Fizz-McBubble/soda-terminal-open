@@ -2,6 +2,7 @@ import radioTracks from '../../src/assets/terminal-radio.json' with { type: 'jso
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import previews from '../../src/assets/agent-card-previews.json' with { type: 'json' }
 import { createEdge, downloadRequestBudgetPerMinute } from './edge.mjs'
 import scannerRelease from '../../public/downloads/scanner-installer-release.v1.json' with { type: 'json' }
 import {
@@ -591,6 +592,38 @@ test('bounded source table rejects new keys without evicting budgets and recover
   assert.equal((await edge.fetch(from('192.0.2.3'), env)).status, 204)
   time = 0
   assert.equal((await edge.fetch(from('192.0.2.4'), env)).status, 204)
+})
+
+test('preview groups preserve missing slots and charge the image budget per card', async () => {
+  const cards = previews.paths.slice(0, 2)
+  const query = (values, headers) =>
+    new Request(
+      origin + '/official-catalog-cache?' + new URLSearchParams(values.map((p) => ['card', p])),
+      { headers },
+    )
+  const calls = []
+  const edge = createEdge({
+    sourceLimits: { image: 2 },
+    fetcher: async (url) => {
+      calls.push(url)
+      if (url.includes(cards[0])) throw new Error('upstream unavailable')
+      return new Response('ok', { headers: { 'content-type': 'image/webp' } })
+    },
+  })
+  assert.equal(
+    (await edge.fetch(query(cards, { 'sec-fetch-site': 'cross-site' }), env)).status,
+    403,
+  )
+  for (const bad of [[cards[0], '../other'], [cards[0], cards[0]], previews.paths.slice(0, 5)])
+    assert.equal((await edge.fetch(query(bad), env)).status, 400)
+  const response = await edge.fetch(query(cards), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(
+    [...new Uint8Array(await response.arrayBuffer())],
+    [0, 0, 0, 0, 0, 0, 0, 2, 111, 107],
+  )
+  assert.equal((await edge.fetch(query(cards), env)).status, 429)
+  assert.equal(calls.length, 2)
 })
 
 const imagePath = `/official-catalog-cache?source=${encodeURIComponent('https://act-upload.mihoyo.com/nap-obc-indep/test.png')}`

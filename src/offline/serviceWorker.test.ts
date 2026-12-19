@@ -13,6 +13,23 @@ import {
 afterEach(() => vi.useRealTimers())
 
 describe('public service worker release cache lifecycle', () => {
+  it('retries stale HTML once on the same asset and never retries a forbidden response', async () => {
+    const worker = createWorker()
+    await worker.dispatch('install')
+    const cache = worker.entries.get(name(current))!
+    cache.delete(workerAsset)
+    worker.fetcher
+      .mockClear()
+      .mockResolvedValueOnce(new Response('<html>', { headers: { 'content-type': 'text/html' } }))
+    expect(await (await worker.asset(workerAsset))?.text()).toBe(`${current}:${workerAsset}`)
+    expect(worker.fetcher).toHaveBeenCalledTimes(2)
+    expect(worker.fetcher.mock.calls[1][1]).toMatchObject({ cache: 'reload' })
+    cache.delete(workerAsset)
+    worker.fetcher.mockClear().mockResolvedValueOnce(new Response(null, { status: 403 }))
+    expect((await worker.asset(workerAsset))?.status).toBe(403)
+    expect(worker.fetcher).toHaveBeenCalledOnce()
+  })
+
   it('verifies immutable downloads reused by a new background install', async () => {
     const worker = createWorker()
     await worker.dispatch('install')

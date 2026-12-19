@@ -1,3 +1,4 @@
+import { requestAgentPreview } from './agentPreviewTransfer'
 import type { VisualAssetCacheRuntime } from './visualAssetBrowserRuntime'
 import { fetchOfficialVisualAsset } from './visualAssetCacheLookup'
 import {
@@ -20,6 +21,25 @@ export function automaticVisualAssetCacheName(prefix: string, manifest: VisualAs
 
 let visibleSlot: Promise<void | undefined> = Promise.resolve()
 
+// Previews don't occur in the original pack. Let them share all four transfer
+// slots ahead of background downloads without increasing the tab's network limit.
+const foreground: Array<() => void> = []
+const background: Array<() => void> = []
+let available = 4
+
+async function inTransferSlot<T>(visible: boolean, signal: AbortSignal, run: () => Promise<T>) {
+  if (available > 0) available--
+  else await new Promise<void>((resume) => (visible ? foreground : background).push(resume))
+  try {
+    throwIfAborted(signal)
+    return await run()
+  } finally {
+    const next = foreground.shift() ?? background.shift()
+    if (next) next()
+    else available++
+  }
+}
+
 /** Share the verified response until its write settles, including across the two queues. */
 export function downloadVisualAsset(
   asset: VisualAsset & { remoteUrl: string },
@@ -27,7 +47,7 @@ export function downloadVisualAsset(
   cacheName: string,
   save: (response: Response) => Promise<void>,
   signal: AbortSignal,
-  visible = false,
+  visible: boolean | 'preview' = false,
 ): Download {
   throwIfAborted(signal)
   let pending = downloadsByFetcher.get(runtime.fetcher)
@@ -42,9 +62,12 @@ export function downloadVisualAsset(
     return existing
   }
 
-  const fetchVerified = async () => {
-    const requestSignal = visible ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : signal
-    const response = await fetchOfficialVisualAsset(asset, runtime, { signal: requestSignal })
+  const fetchVerified = async (preview?: Response) => {
+    const requestSignal = visible
+      ? AbortSignal.any([signal, AbortSignal.timeout(visible === 'preview' ? 4000 : 15_000)])
+      : signal
+    const response =
+      preview ?? (await fetchOfficialVisualAsset(asset, runtime, { signal: requestSignal }))
     const bytes =
       takeFetchedResponseBytes(response) ??
       (await waitForAbortable(response.clone().arrayBuffer(), requestSignal))
@@ -64,7 +87,19 @@ export function downloadVisualAsset(
       if (started) return
       started = true
       signal.removeEventListener('abort', cancelQueued)
-      return fetchVerified().then(resolve, reject)
+      const run = async () => {
+        if (visible === 'preview') {
+          const image = await requestAgentPreview(
+            asset.remoteUrl,
+            runtime.fetcher,
+            signal,
+            (groupSignal, fetchGroup) => inTransferSlot(true, groupSignal, fetchGroup),
+          )
+          if (image) return fetchVerified(image)
+        }
+        return inTransferSlot(Boolean(visible), signal, fetchVerified)
+      }
+      return run().then(resolve, reject)
     }
   })
   const saved = image.then((response) => {
@@ -77,7 +112,7 @@ export function downloadVisualAsset(
   void saved.then(forget, forget)
   // The three library workers can take queued visible work first. The extra slot
   // stays available while they finish existing downloads or check stored images.
-  if (visible) visibleSlot = visibleSlot.then(start)
+  if (visible === true) visibleSlot = visibleSlot.then(start)
   else void start()
   return download
 }

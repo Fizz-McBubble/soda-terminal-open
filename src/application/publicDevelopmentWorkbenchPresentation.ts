@@ -1,3 +1,4 @@
+import { validCinema, type DevelopmentCinemaGuidance } from './publicDevelopmentDirectoryContract'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 
 export type DevelopmentWorkbenchEquipmentDecision = {
@@ -14,6 +15,7 @@ export type DevelopmentWorkbenchEquipmentDecision = {
     >,
     'value' | 'status' | 'conditions'
   > | null
+  cinema?: DevelopmentCinemaGuidance | null
   potentialSkillReference: GoldenWorkbenchData['graduation']['potentialSkillReference'] | null
   hasMechanicsWithoutPriority: boolean
   historicalDiscReferences: string[]
@@ -71,6 +73,7 @@ export function findCurrentDevelopmentWorkbenchEquipment(
   const item = presentation.agents.find((entry) => entry.agentId === expected.agentId)
   if (
     !item ||
+    !validCinema(item.cinema) ||
     typeof item.supportsPotential !== 'boolean' ||
     (item.potential !== null && !Number.isFinite(item.potential)) ||
     typeof item.engine?.name !== 'string' ||

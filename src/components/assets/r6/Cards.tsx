@@ -90,6 +90,7 @@ export function CatalogCard({
       className={`object-card${kind === 'agents' ? ' agent' : kind === 'wengines' ? ' wengine' : kind === 'bangboos' ? ' bangboo' : ''}`}
       data-rarity={item.rarity ?? undefined}
       data-agent-element={kind === 'agents' ? (item.attribute ?? undefined) : undefined}
+      data-portrait={kind === 'agents' ? item.stableId : undefined}
       style={agentSigStyle}
       role="option"
       aria-selected={selected}

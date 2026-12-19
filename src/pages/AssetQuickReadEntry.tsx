@@ -98,7 +98,8 @@ export function AssetQuickReadEntry({
   onVerifyOriginalFile,
   canImport = false,
   preview,
-  syncMode = 'full_sync',
+  syncMode = 'merge_only',
+  recoveryManagement,
   onSyncModeChange,
   elapsedSeconds,
   remainingSeconds,
@@ -649,22 +650,9 @@ export function AssetQuickReadEntry({
                   ))}
                 </ul>
               )}
+              {recoveryManagement}
               {importAvailable && onSyncModeChange && (preview.removableDiscs ?? 0) > 0 && (
-                <label
-                  className="asset-quick-read__sync-toggle"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    padding: '8px 10px',
-                    borderRadius: 10,
-                    background: 'rgba(88, 73, 168, 0.06)',
-                    border: '1px solid rgba(88, 73, 168, 0.16)',
-                    fontSize: '0.88rem',
-                    lineHeight: 1.45,
-                    cursor: 'pointer',
-                  }}
-                >
+                <label className="asset-quick-read__sync-toggle">
                   <input
                     type="checkbox"
                     checked={syncMode === 'full_sync'}
@@ -672,12 +660,11 @@ export function AssetQuickReadEntry({
                     onChange={(event) =>
                       onSyncModeChange(event.target.checked ? 'full_sync' : 'merge_only')
                     }
-                    style={{ marginTop: 3 }}
                   />
                   <span>
                     {isEn
-                      ? `Sync & remove ${preview.removableDiscs} old discs no longer in game (recommended for accurate counts & in-game order; pre-import recovery copy saved automatically)`
-                      : `同步移除游戏中已拆解的 ${preview.removableDiscs} 张旧盘（推荐开启，保持盘库总数与游戏顺序准确；导入前自动保存恢复副本，可随时撤销）`}
+                      ? `Remove ${preview.removableDiscs} missing S-Rank discs locally. Clear this if the game count differs. A recovery copy is saved.`
+                      : `同步移除本次未读到的 ${preview.removableDiscs} 张本机 S 级旧盘。数量与游戏不符时请取消勾选。导入前自动备份。`}
                   </span>
                 </label>
               )}
@@ -727,9 +714,13 @@ export function AssetQuickReadEntry({
                     ? isEn
                       ? 'Importing…'
                       : '导入中…'
-                    : isEn
-                      ? 'Import'
-                      : '导入'}
+                    : syncMode === 'full_sync' && preview?.removableDiscs
+                      ? isEn
+                        ? `Import and remove ${preview.removableDiscs} locally`
+                        : `导入并移除 ${preview.removableDiscs} 张旧盘`
+                      : isEn
+                        ? 'Import'
+                        : '导入'}
                 </button>
                 {onVerifyOriginalFile && !importAvailable && (
                   <button

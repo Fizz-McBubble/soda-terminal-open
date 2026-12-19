@@ -350,6 +350,23 @@
   padding-left: 20px;
 }
 
+.asset-quick-read__task .asset-quick-read__sync-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(88, 73, 168, 0.06);
+  border: 1px solid rgba(88, 73, 168, 0.16);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.asset-quick-read__sync-toggle input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
 .asset-quick-read__task .asset-quick-read__confirmation {
   margin: 10px 0;
 }

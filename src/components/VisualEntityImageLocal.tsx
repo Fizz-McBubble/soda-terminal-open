@@ -1,4 +1,5 @@
 import './visual-entity-image.css'
+import { agentCardPreview } from '../assets/agentCardPreview'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { type VisualAssetEntityType } from '../assets/visualAssets'
@@ -114,11 +115,12 @@ export function VisualEntityImage({
     return observeNearViewport(imageElement, () => setNearViewport(true))
   }, [eager, nearViewport, imageElement])
   const shouldResolve = eager || nearViewport
-  const assetKey = asset ? visualSourceKey(asset) : null
+  const preview = slotId === 'agent.factual-card' && asset ? agentCardPreview(asset) : null
+  const assetKey = asset ? visualSourceKey(preview ?? asset) : null
   const retryKey = `${assetKey ?? ''}:${cacheVersion ?? ''}`
   const retries = useRef({ key: retryKey, count: 0 })
   const currentImage = useRef('')
-  const hasLoadedRef = useRef(false)
+  const retryOnProgress = useRef(false)
   const imageIdentity = `${retryKey}:${runtimeRevision}`
   useLayoutEffect(() => {
     if (retries.current.key !== retryKey) retries.current = { key: retryKey, count: 0 }
@@ -168,16 +170,16 @@ export function VisualEntityImage({
         : 'cache-missing'
 
   useLayoutEffect(() => {
-    hasLoadedRef.current = Boolean(source && !failed)
-  }, [source, failed])
+    retryOnProgress.current = shouldResolve && failed && !resolving
+  }, [shouldResolve, failed, resolving])
 
   useEffect(() => {
     const refreshAlways = () => setRuntimeRevision((value) => value + 1)
     const refreshIfUnloaded = () => {
-      if (!hasLoadedRef.current) setRuntimeRevision((value) => value + 1)
+      if (retryOnProgress.current) setRuntimeRevision((value) => value + 1)
     }
     window.addEventListener('soda-visual-assets-ready', refreshAlways)
-    // Only unloaded slots re-resolve on progress; already-painted images stay mounted without remount churn.
+    // Leave queued consumers attached. Progress can rescue a miss without restarting work in flight.
     window.addEventListener('soda-visual-assets-progress', refreshIfUnloaded)
     window.addEventListener('online', refreshIfUnloaded)
     return () => {
@@ -190,7 +192,13 @@ export function VisualEntityImage({
   useEffect(() => {
     let active = true
     if (asset && !bundledSource && shouldResolve) {
-      void resolveVisibleSessionVisualSource(asset, () => active, eager).then((cachedUrl) => {
+      const primary = preview
+        ? resolveVisibleSessionVisualSource(preview, () => active, false, asset)
+        : resolveVisibleSessionVisualSource(asset, () => active, eager)
+      void primary.then(async (cachedUrl) => {
+        if (!cachedUrl && preview && active) {
+          cachedUrl = await resolveVisibleSessionVisualSource(asset, () => active)
+        }
         if (!active) return
         if (assetKey)
           setCachedSource({ assetKey, retryKey, objectUrl: cachedUrl, revision: runtimeRevision })
@@ -199,7 +207,7 @@ export function VisualEntityImage({
     return () => {
       active = false
     }
-  }, [asset, assetKey, bundledSource, eager, retryKey, runtimeRevision, shouldResolve])
+  }, [asset, assetKey, preview, bundledSource, eager, retryKey, runtimeRevision, shouldResolve])
 
   useEffect(() => {
     // Retry this mounted slot after a transient read, request, or decode failure.
@@ -293,6 +301,7 @@ export function VisualEntityImage({
       onError={() => {
         if (currentImage.current === imageIdentity) {
           if (assetKey) forgetFailedSessionVisualSource(assetKey, source)
+          if (preview && asset) forgetFailedSessionVisualSource(visualSourceKey(asset), source)
           setFailedSource({ assetKey, source, revision: runtimeRevision, cacheVersion })
         }
       }}

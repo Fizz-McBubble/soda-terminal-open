@@ -25,6 +25,15 @@ export type MemberMindscapeDisplay = {
   referencePotential: number | null | undefined
 }
 
+export function isMindscapeBaseline(
+  display: Pick<MemberMindscapeDisplay, 'agentId' | 'referenceMindscape'>,
+) {
+  return (
+    display.referenceMindscape === 0 &&
+    ['agent-sunbringer', 'agent-robin'].includes(display.agentId)
+  )
+}
+
 /** References describe targets; only typed roster facts describe current cultivation. */
 export function resolveMemberMindscapeDisplay(
   agentId: string,
@@ -40,7 +49,13 @@ export function resolveMemberMindscapeDisplay(
   const actual = current?.owned === true && known(current.mindscape) ? current.mindscape! : null
   const actualPotential =
     current?.owned === true && known(current.potential) ? current.potential! : 'unknown'
-  const referenceText = referenceMindscape === undefined ? '' : `，参考 ${referenceMindscape} 影`
+  const baseline = isMindscapeBaseline({ agentId, referenceMindscape })
+  const referenceText =
+    referenceMindscape === undefined
+      ? ''
+      : baseline
+        ? '，测算基准 0 影'
+        : `，参考 ${referenceMindscape} 影`
   let status: MemberMindscapeStatus
   let badgeText: string
   let accessibleLabel: string
@@ -68,7 +83,8 @@ export function resolveMemberMindscapeDisplay(
           ? 'Mindscape not recorded'
           : 'M' + actual
     accessibleLabel = name + ', ' + recorded
-    if (referenceMindscape !== undefined) accessibleLabel += ', target M' + referenceMindscape
+    if (referenceMindscape !== undefined)
+      accessibleLabel += baseline ? ', M0 calculation baseline' : ', target M' + referenceMindscape
     if (referencePotential != null || (current?.owned === true && current.potential != null)) {
       accessibleLabel +=
         ', Potential ' + (actualPotential === 'unknown' ? 'not recorded' : actualPotential)

@@ -34,7 +34,7 @@ export const reviewedWorkbenchEngineGuidanceVersion34 = snapshot34.gameVersion
 export function getReviewedWorkbenchEngineGuidance33(
   agentId: string,
 ): ReviewedWorkbenchEngineGuidance | undefined {
-  return reviewedWorkbenchEngineGuidance34[agentId] ?? reviewedWorkbenchEngineGuidance33[agentId]
+  return reviewedWorkbenchEngineGuidance33[agentId]
 }
 
 export function getReviewedWorkbenchEngineGuidance(

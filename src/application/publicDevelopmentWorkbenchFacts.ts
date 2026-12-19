@@ -1,3 +1,4 @@
+import { validCinema } from './publicDevelopmentDirectoryContract'
 import type { AccountDecisionQueryInput } from './calculationQueryContract'
 import type { DriveDisc } from '../domain/schemas'
 import { contentHash } from './contentHash'
@@ -56,6 +57,7 @@ export function isCurrentDevelopmentWorkbenchFacts(
     value?.contract === 'soda-development-workbench-facts/v1' &&
     value.authority === 'not_evaluated' &&
     value.status === 'ready' &&
+    validCinema(value.equipment?.cinema) &&
     selection.candidateRank === null &&
     selection.candidateLoadoutFingerprint === null &&
     value.accountId === request.input.warehouse.accountId &&

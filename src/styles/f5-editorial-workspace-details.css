@@ -198,34 +198,38 @@
   border-color: rgba(var(--soda-accent-rgb), 0.2) !important;
 }
 
-/* 9.1 角色展示透窗（Display Window）— 深色专属色玻璃底、底部高对比字幕暗幕、斜向玻璃反光与微弱呼吸动态 */
-@keyframes soda-window-breathe {
-  0%,
-  100% {
-    translate: 0 0;
-    scale: 1.015;
-  }
-  50% {
-    translate: 0 -2px;
-    scale: 1.038;
-  }
-}
-
-.f5v-shell .r6-golden .object-card[data-agent-element] {
+/* 9.1 Agent artwork, fixed badge and caption layers. */
+.f5v-shell .r6-golden .object-card.agent[data-portrait] {
   position: relative;
   overflow: hidden;
-  background-color: #1c192b;
-  background-image:
-    radial-gradient(
-      ellipse 88% 66% at 50% 14%,
-      color-mix(in srgb, var(--agent-sig, var(--soda-element-tint)) 34%, transparent),
-      transparent 74%
-    ),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--agent-sig, #5849a8) 20%, #242038) 0%,
-      #161424 100%
-    );
+  background:
+    radial-gradient(ellipse 90% 80% at 60% 15%, white 4%, transparent 84%),
+    linear-gradient(130deg, color-mix(in srgb, var(--agent-sig, #9688ef) 18%, #f2f0fa), #ece9f6);
+}
+
+/* High silhouettes need headroom inside the 84px catalog window.
+   Only move the focal point of the existing crop, never the frame or badges. */
+.f5v-shell
+  .r6-golden
+  .object-card:is(
+    [data-portrait='agent-severian'],
+    [data-portrait='agent-phoenix'],
+    [data-portrait='agent-remielle'],
+    [data-portrait='agent-velina'],
+    [data-portrait='agent-starlight-billy'],
+    [data-portrait='agent-promeia'],
+    [data-portrait='agent-lighter']
+  )
+  > img.visual-entity-image {
+  transform-origin: 50% 7% !important;
+}
+
+.f5v-shell .r6-golden .object-card[data-portrait='agent-aria'] > img.visual-entity-image {
+  transform-origin: 62% 9% !important;
+}
+
+.f5v-shell .r6-golden .object-card[data-portrait='agent-zhao'] > img.visual-entity-image {
+  transform-origin: 50% 26% !important;
 }
 
 /* Keep loading/unloaded agent windows dark-frosted so white labels remain razor-sharp from ms 0 */
@@ -244,7 +248,10 @@
   color: rgba(235, 232, 250, 0.86);
 }
 
-.f5v-shell .r6-golden .object-card.agent:has(> .visual-asset-fallback) :is(.card-name, .card-state) {
+.f5v-shell
+  .r6-golden
+  .object-card.agent:has(> .visual-asset-fallback)
+  :is(.card-name, .card-state) {
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(10, 8, 20, 0.85);
 }
@@ -264,8 +271,8 @@
     180deg,
     rgba(255, 255, 255, 0.08) 0%,
     transparent 24%,
-    transparent 38%,
-    rgba(16, 14, 28, 0.56) 66%,
+    transparent 31%,
+    rgba(16, 14, 28, 0.67) 64%,
     rgba(13, 11, 24, 0.92) 100%
   );
   box-shadow:
@@ -288,116 +295,92 @@
   text-shadow: 0 1px 2px rgba(10, 8, 22, 0.9);
 }
 
-/* Diagonal acrylic window glass pane reflection + hover signature-color sheen */
+/* A small highlight follows the pointer above the print, below the caption. */
 .f5v-shell .r6-golden .object-card.agent::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    124deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.05) 20%,
-    transparent 30%,
-    transparent 36%,
-    color-mix(in srgb, var(--agent-sig, #a796ff) 18%, rgba(255, 255, 255, 0.18)) 50%,
-    transparent 66%
-  );
-  background-size: 240% 100%;
-  background-position: 0% 0%;
-  opacity: 0.72;
+  background:
+    radial-gradient(
+      68px 48px at var(--spot-x, 50%) var(--spot-y, 0%),
+      rgba(255, 255, 255, 0.24),
+      transparent 95%
+    ),
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.14) 46%, transparent 54%);
+  background-size:
+    100% 100%,
+    240% 100%;
+  background-position:
+    0 0,
+    0 0;
+  opacity: 0;
   transition:
-    background-position 1050ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 360ms ease;
+    background-position 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
-/* Subtle living breathing drift inside the display window (independent translate/scale preserves Foundation crop) */
-.f5v-shell .r6-golden .object-card.agent > img.visual-entity-image {
-  transition:
-    scale 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 240ms ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .f5v-shell .r6-golden .object-card.agent > img.visual-entity-image {
-    animation: soda-window-breathe 8.2s ease-in-out infinite;
-  }
-
-  .f5v-shell .r6-golden .object-card.agent:nth-child(3n + 2) > img.visual-entity-image {
-    animation-duration: 7.4s;
-    animation-delay: -2.6s;
-  }
-
-  .f5v-shell .r6-golden .object-card.agent:nth-child(3n) > img.visual-entity-image {
-    animation-duration: 9.1s;
-    animation-delay: -5.3s;
-  }
-
-  .f5v-shell .r6-golden .object-card.agent:nth-child(5n) > img.visual-entity-image {
-    animation-delay: -3.9s;
-  }
-}
-
+/* Keep text and hit targets flat. Only the artwork turns beneath the fixed rim. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .f5v-shell .r6-golden .object-card:is(.agent, .wengine, .bangboo) {
-    backface-visibility: hidden;
+    perspective: 560px;
     transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 220ms ease,
-      border-color 200ms ease;
+      border-color 180ms ease;
+  }
+
+  .f5v-shell .r6-golden .object-card:is(.agent, .wengine, .bangboo) > img.visual-entity-image {
+    /* VisualEntityImage owns transform for its per-slot crop. */
+    rotate: y 0deg;
+    transition:
+      rotate 310ms cubic-bezier(0.2, 0.8, 0.25, 1),
+      translate 310ms cubic-bezier(0.2, 0.8, 0.25, 1),
+      scale 310ms cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+
+  .f5v-shell .r6-golden .object-card:is(.agent, .wengine, .bangboo)[data-spotlight-active='true'] {
+    z-index: 2;
+    box-shadow: calc(var(--spot-nx, 0) * -4px) calc(6px + var(--spot-ny, 0) * -3px) 14px -5px
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 40%, rgba(23, 22, 34, 0.24));
   }
 
   .f5v-shell
     .r6-golden
-    .object-card:is(.agent, .wengine, .bangboo)[data-spotlight-active='true'] {
-    z-index: 4;
-    transform: perspective(920px) rotateY(calc(var(--spot-nx, 0) * 5.5deg))
-      rotateX(calc(var(--spot-ny, 0) * -4.5deg)) translateY(-2.5px);
-  }
-
-  .f5v-shell .r6-golden .object-card.agent[data-spotlight-active='true']::before,
-  .f5v-shell .r6-golden .object-card.agent:hover::before {
-    background-position: 100% 0%;
-    opacity: 0.92;
-  }
-
-  .f5v-shell .r6-golden .object-card.agent[data-spotlight-active='true'] > img.visual-entity-image,
-  .f5v-shell .r6-golden .object-card.agent:hover > img.visual-entity-image {
-    animation-play-state: paused;
+    .object-card:is(.agent, .wengine, .bangboo)[data-spotlight-active='true']
+    > img.visual-entity-image {
+    rotate: y calc(var(--spot-nx, 0) * 5deg);
+    translate: calc(var(--spot-nx, 0) * 2px) calc(var(--spot-ny, 0) * 1.25px);
     scale: 1.06;
-    translate: calc(var(--spot-nx, 0) * -4px) calc(-1.5px + var(--spot-ny, 0) * -3px);
-    filter: brightness(1.03) contrast(1.02);
+    transition-duration: 130ms;
   }
 
   .f5v-shell
     .r6-golden
-    .object-card:is(.wengine, .bangboo)[data-spotlight-active='true']
-    > img.visual-entity-image,
-  .f5v-shell .r6-golden .object-card:is(.wengine, .bangboo):hover > img.visual-entity-image {
-    scale: 1.055;
-    translate: calc(var(--spot-nx, 0) * -3px) calc(-1.5px + var(--spot-ny, 0) * -2.5px);
+    .object-card:is(.agent, .wengine, .bangboo):active
+    > img.visual-entity-image {
+    scale: 1.015;
+    rotate: y 0deg;
+    translate: 0 0;
+    transition-duration: 80ms;
+  }
+
+  .f5v-shell .r6-golden .object-card.agent[data-spotlight-active='true']::before {
+    background-position:
+      100% 0%,
+      100% 0%;
+    opacity: 1;
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .f5v-shell .r6-golden .object-card.agent:hover {
-    border-color: color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 88%, #171622) !important;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.52),
-      0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 48%, transparent),
-      calc(var(--spot-nx, 0) * -9px) calc(12px + var(--spot-ny, 0) * -6px) 22px -6px
-        color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 38%, rgba(23, 22, 34, 0.22));
-  }
-}
-
-.f5v-shell .r6-golden .object-card.agent[aria-selected='true'] {
-  border-color: var(--agent-sig, var(--soda-accent)) !important;
+.f5v-shell .r6-golden .object-card.agent[data-portrait][aria-selected='true'] {
+  border-color: var(--soda-accent) !important;
   box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 74%, #ffffff),
-    0 0 0 2px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 28%, transparent),
-    0 8px 20px -4px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 42%, rgba(23, 22, 34, 0.16));
+    0 0 0 1px var(--soda-accent),
+    0 3px 10px -3px rgba(70, 53, 143, 0.34);
+}
+.f5v-shell .r6-golden .object-card.agent[aria-selected='true']::after {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.86);
 }
 
 /* ZZZ HDD Cassette × Soda Terminal detail craft on Development Overview agent tiles (single canonical owner) */
@@ -487,7 +470,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .f5v-shell .ad-golden .overview .agent-tile-link:hover {
-    transform: translateY(-1.5px);
+    transform: translateY(-1px);
     background: linear-gradient(
       90deg,
       #ffffff 0%,
@@ -497,7 +480,8 @@
     box-shadow:
       inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 72%, #171622),
       inset 3px 0 0 var(--agent-sig, var(--soda-accent)),
-      0 8px 18px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, rgba(23, 22, 34, 0.1));
+      0 8px 18px -6px
+        color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, rgba(23, 22, 34, 0.1));
   }
 
   .f5v-shell .ad-golden .overview .agent-tile-link:hover::before {
@@ -508,10 +492,18 @@
   .f5v-shell .ad-golden .overview .agent-tile-link:hover::after {
     opacity: 1;
   }
+}
 
-  .f5v-shell .ad-golden .overview .agent-tile-link:hover > .agent-avatar > img {
-    scale: 1.06;
-    translate: calc(var(--spot-nx, 0) * -2.5px) calc(-1px + var(--spot-ny, 0) * -2px);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell
+    .ad-golden
+    .overview
+    .agent-tile-link[data-spotlight-active='true']
+    > .agent-avatar
+    > img {
+    scale: 1.07;
+    translate: calc(var(--spot-nx, 0) * 1.4px) calc(var(--spot-ny, 0) * 1.2px);
+    transition-duration: 140ms;
   }
 }
 
@@ -542,7 +534,8 @@
   }
 
   .f5v-shell .ad-golden .workbench .agent-scene[data-spotlight-active='true'] > .agent-art {
-    translate: calc(var(--spot-nx, 0) * 8px) calc(var(--spot-ny, 0) * 5px);
+    translate: calc(var(--spot-nx, 0) * 6px) calc(var(--spot-ny, 0) * 4px);
+    transition-duration: 170ms;
   }
 }
 
@@ -555,7 +548,8 @@
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 80%, #171622),
     inset 4px 0 0 var(--agent-sig, var(--soda-accent)),
-    0 8px 18px -6px color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 24%, rgba(23, 22, 34, 0.1));
+    0 8px 18px -6px
+      color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 24%, rgba(23, 22, 34, 0.1));
 }
 
 .f5v-shell .ad-golden .overview .agent-tile-link:is(.selected, [aria-current='true'])::before {
@@ -632,17 +626,29 @@
 
 /* Selected team rows keep the accent stripe and light texture. */
 .f5v-shell .f5v-box-team-row {
-  background-image: radial-gradient(
-    circle,
-    rgba(23, 22, 34, 0.05) 1px,
-    transparent 1.25px
-  ) !important;
-  background-size: 14px 14px;
+  --team-light: linear-gradient(transparent, transparent);
+  background-image:
+    var(--team-light), radial-gradient(circle, rgba(23, 22, 34, 0.05) 1px, transparent 1.25px) !important;
+  background-size:
+    100% 100%,
+    14px 14px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .f5v-shell .f5v-box-team-row[data-spotlight-active='true'] {
+    --team-light: radial-gradient(
+      150px 92px at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(var(--soda-accent-rgb), 0.09),
+      transparent
+    );
+  }
 }
 
 .f5v-shell .f5v-box-team-row.is-selected {
   border-color: var(--soda-accent) !important;
+  background-size: 100% 100%;
   background-image:
+    var(--team-light),
     repeating-linear-gradient(
       -52deg,
       rgba(var(--soda-accent-rgb), 0.045) 0 4px,
@@ -768,7 +774,9 @@
 
 /* Unmistakable gilded corner glint on peak-tier S-Rank disc cards */
 .f5v-shell
-  .development-disc-card.disc-card:has(.development-disc-card__fullness[data-fullness-tier='peak']) {
+  .development-disc-card.disc-card:has(
+    .development-disc-card__fullness[data-fullness-tier='peak']
+  ) {
   border-color: rgba(208, 146, 28, 0.64);
   box-shadow:
     inset 0 1px 0 rgba(255, 250, 232, 0.96),

@@ -78,6 +78,8 @@ export const teamsMessagesZhCn = {
   'teams.preview.retrySaved': '重试打开方案',
   'teams.preview.retryGear': '重试配装',
   'teams.preview.membersAria': '成员分工',
+  'teams.preview.baseline': '测算 0影',
+  'teams.preview.baselineTitle': '本队按零影测算，关键影画与投入顺序见培养建议',
   'teams.preview.refMindscapeTitle': '成型队伍建议影画',
   'teams.preview.refMindscape': '建议影画 {value}',
   'teams.preview.bangbooUnselected': '本队还没选邦布，进入配装后选择。',
@@ -219,6 +221,9 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.preview.retrySaved': 'Retry opening plan',
   'teams.preview.retryGear': 'Retry loadout',
   'teams.preview.membersAria': 'Squad roles',
+  'teams.preview.baseline': 'M0 baseline',
+  'teams.preview.baselineTitle':
+    'This team was evaluated at M0. See Training for upgrade priorities.',
   'teams.preview.refMindscapeTitle': 'Recommended Mindscape for formed squad',
   'teams.preview.refMindscape': 'Target M{value}',
   'teams.preview.bangbooUnselected':

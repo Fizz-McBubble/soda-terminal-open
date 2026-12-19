@@ -1,3 +1,4 @@
+import { previewGroup, validPreviewGroup } from './agent-previews.mjs'
 import { playRadio } from './radio.mjs'
 import {
   chineseSubRouteEntry,
@@ -211,7 +212,7 @@ export function createEdge({
   // only in this bounded in-memory map, never in logs or persistent storage.
   const sourceRequests = new Map()
   let sourceWindowStart = now()
-  function sourceLimit(request, category) {
+  function sourceLimit(request, category, cost = 1) {
     const time = now()
     if (time < sourceWindowStart || time - sourceWindowStart >= 60_000) {
       sourceRequests.clear()
@@ -223,7 +224,7 @@ export function createEdge({
     // Fail closed for new keys while full; eviction would let a rotating source
     // erase another source's budget. Existing keys retain their own allowance.
     if (
-      count >= sourceLimits[category] ||
+      count + cost > sourceLimits[category] ||
       (!sourceRequests.has(key) && sourceRequests.size >= sourceMaxEntries)
     )
       return reply(
@@ -235,10 +236,10 @@ export function createEdge({
           'retry-after': String(Math.max(1, Math.ceil((sourceWindowStart + 60_000 - time) / 1000))),
         },
       )
-    sourceRequests.set(key, count + 1)
+    sourceRequests.set(key, count + cost)
     return null
   }
-  // Per-isolate bound, NOT a global rate limit. At most 4 buffered images in this isolate.
+  // Per-isolate bound, NOT a global rate limit. Four transfers per isolate. Each is one full image or up to four small previews.
   let active = 0
   let usageActive = 0
   let usageWindowStart = now()
@@ -374,6 +375,20 @@ export function createEdge({
       const en = preferEnglish(request)
       const site = request.headers.get('sec-fetch-site')
       if (site && site !== 'same-origin') return reply(403, 'Forbidden')
+      if (url.searchParams.has('card')) {
+        const cards = url.searchParams.getAll('card')
+        if (request.method !== 'GET' || url.searchParams.has('source') || !validPreviewGroup(cards))
+          return reply(400, 'Invalid preview group')
+        const limited = sourceLimit(request, 'image', cards.length)
+        if (limited) return limited
+        if (active >= concurrency) return reply(429, 'Busy', { 'retry-after': '1' })
+        active++
+        try {
+          return await previewGroup(cards, fetcher, request.signal)
+        } finally {
+          active--
+        }
+      }
       const values = url.searchParams.getAll('source')
       if (values.length !== 1 || values[0].length > 4096)
         return reply(400, en ? 'Invalid asset parameter' : '素材参数无效')

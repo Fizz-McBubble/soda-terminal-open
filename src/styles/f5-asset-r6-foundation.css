@@ -1334,16 +1334,37 @@
   }
 
   .r6-golden .account-range {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .r6-golden .account-management__header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .r6-golden .account-management__header h2,
+  .r6-golden .account-switcher h2 {
+    white-space: normal;
+  }
+
+  .r6-golden .account-switcher {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.8fr);
+    gap: 8px;
   }
 
   .r6-golden .range-facts {
     gap: 12px;
   }
 
+  .r6-golden .range-facts div {
+    min-width: 0;
+    grid-template-rows: 1fr auto;
+  }
+
   .r6-golden .range-facts :is(dt, dd) {
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .r6-golden .backup-create {

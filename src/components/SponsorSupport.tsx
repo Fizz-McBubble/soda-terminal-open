@@ -46,6 +46,7 @@ export function FizzCardLink() {
   return (
     <a
       className="fizz-card-link"
+      aria-label={english ? 'Proxy Soda Card · Personalize and download for free' : undefined}
       href={`${cnSupporterPassUrl}?tier=soda&lang=${english ? 'en' : 'zh-CN'}`}
       target="_blank"
       rel="noopener noreferrer"
@@ -54,8 +55,8 @@ export function FizzCardLink() {
         <i />
       </span>
       <span>
-        <strong>{english ? 'Proxy Soda Card' : '绳匠气泡卡'}</strong>
-        <small>{english ? 'Free custom · Download' : '免费署名 · 下载'}</small>
+        <strong>{english ? 'Soda Card' : '绳匠气泡卡'}</strong>
+        <small>{english ? 'Free download' : '免费署名 · 下载'}</small>
       </span>
     </a>
   )

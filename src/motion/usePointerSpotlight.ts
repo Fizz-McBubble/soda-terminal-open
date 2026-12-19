@@ -31,14 +31,14 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
     function draw() {
       frame = 0
       if (next !== active) reset()
-      if (!next || !scope?.contains(next) || !next.isConnected) return
+      if (!next || !scope?.contains(next) || !next.isConnected) return reset()
       const rect = next.getBoundingClientRect()
       if (!rect.width || !rect.height) return reset()
       active = next
       // DOM coordinates are physical CSS pixels after desktop zoom. Gradients
       // use the local box, so percentages keep the highlight under the pointer.
-      const rx = (x - rect.left) / rect.width
-      const ry = (y - rect.top) / rect.height
+      const rx = Math.min(1, Math.max(0, (x - rect.left) / rect.width))
+      const ry = Math.min(1, Math.max(0, (y - rect.top) / rect.height))
       active.style.setProperty('--spot-x', (100 * rx).toFixed(1) + '%')
       active.style.setProperty('--spot-y', (100 * ry).toFixed(1) + '%')
       active.style.setProperty('--spot-nx', ((rx - 0.5) * 2).toFixed(3))
@@ -60,12 +60,18 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
     const unsubscribe = subscribeMotionPreference(clear)
     scope.addEventListener('pointermove', move, { passive: true })
     scope.addEventListener('pointerleave', clear)
+    scope.addEventListener('pointercancel', clear)
+    window.addEventListener('blur', clear)
+    fine.addEventListener?.('change', clear)
     scope.addEventListener('scroll', clear, true)
     return () => {
       unsubscribe()
       clear()
       scope.removeEventListener('pointermove', move)
       scope.removeEventListener('pointerleave', clear)
+      scope.removeEventListener('pointercancel', clear)
+      window.removeEventListener('blur', clear)
+      fine.removeEventListener?.('change', clear)
       scope.removeEventListener('scroll', clear, true)
     }
   }, [ref, selector])

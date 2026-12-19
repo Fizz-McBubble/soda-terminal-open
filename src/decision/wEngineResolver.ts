@@ -7,10 +7,7 @@ import { getCandidateWarehouseConstraint } from '../gameDataPacks/candidateWareh
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import { getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
 import { getReviewedCurrentWEngineRecommendation33 } from '../gameDataPacks/reviewedCurrentGuidance33'
-import {
-  getReviewedWorkbenchEngineGuidance33,
-  reviewedWorkbenchEngineGuidanceVersion33,
-} from '../gameDataPacks/reviewedWorkbenchEngineGuidance33'
+import { getReviewedWorkbenchEngineGuidance } from '../gameDataPacks/reviewedWorkbenchEngineGuidance33'
 
 export const wEngineResolverContract = 'soda-w-engine-resolver/v1' as const
 
@@ -125,11 +122,10 @@ function currentFact(
 }
 
 function defaultRecommendationIds(agentId: string) {
-  const reviewedGuidance =
-    currentGameDataSelection.gameVersion === reviewedWorkbenchEngineGuidanceVersion33 ||
-    currentGameDataSelection.gameVersion === '3.4'
-      ? getReviewedWorkbenchEngineGuidance33(agentId)
-      : undefined
+  const reviewedGuidance = getReviewedWorkbenchEngineGuidance(
+    agentId,
+    currentGameDataSelection.gameVersion,
+  )
   const reviewedDisplayIds = reviewedGuidance?.displayEngineIds ?? []
   const reviewedOptionIds = reviewedGuidance?.reviewedOptions.map((option) => option.id) ?? []
   const profileDirections =

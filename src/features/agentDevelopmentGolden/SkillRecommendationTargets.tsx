@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { firstTrainingGroup } from '../../application/buildReadiness'
 import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
 import {
@@ -162,7 +163,13 @@ function playerSkillTargetDescription(
     .join(isEn ? '. ' : '；')
 }
 
+const TrainingCinemaReference = lazy(async () => ({
+  default: (await import('./AgentCinemaReference')).AgentCinemaReference,
+}))
+
 export function SkillRecommendationTargets({
+  agentId,
+  cinema,
   skills,
   ready = false,
   currentSkills = [],
@@ -170,6 +177,8 @@ export function SkillRecommendationTargets({
   mindscape,
 }: {
   skills: GoldenWorkbenchData['graduation']['skills']
+  agentId?: string
+  cinema?: GoldenWorkbenchData['graduation']['cinema']
   ready?: boolean
   currentSkills?: GoldenWorkbenchData['skills']
   priorityGroups?: string[][]
@@ -243,7 +252,13 @@ export function SkillRecommendationTargets({
         <ExplanationPopover
           className="skill-comparison__advice"
           label={t('dev.skills.adviceLabel')}
-          title={t('dev.skills.adviceTitle')}
+          title={
+            cinema
+              ? locale === 'en'
+                ? 'Skills and Mindscapes'
+                : '技能与影画培养建议'
+              : t('dev.skills.adviceTitle')
+          }
         >
           <TrainingBudget skills={focus ? [...focus] : skills} ready={ready} />
           <p>{t('dev.skills.adviceIntro')}</p>
@@ -286,7 +301,7 @@ export function SkillRecommendationTargets({
               <span>{t('dev.skills.priorityOrder')}</span>
               {priorityGroups.map((group, index) => (
                 <span className="skill-comparison__priority-group" key={group.join('-')}>
-                  {index > 0 ? <span aria-hidden="true">→</span> : null}
+                  <span aria-hidden="true">{index + 1}.</span>
                   <span>{group.map((label) => skillDisplayLabel({ label })).join(' / ')}</span>
                 </span>
               ))}
@@ -305,6 +320,11 @@ export function SkillRecommendationTargets({
               </div>
             ))}
           </dl>
+          {agentId && cinema && mindscape != null && (
+            <Suspense fallback={null}>
+              <TrainingCinemaReference agent={{ agentId, mindscape, cinema }} />
+            </Suspense>
+          )}
         </ExplanationPopover>
       </header>
       <div>

@@ -7,9 +7,11 @@ import {
 } from '../../accounts/restoreRecovery'
 import {
   createQuickReadBeforeBackup,
+  createAccountBackup,
   getAccountBackupFilename,
   type AccountBackup,
 } from '../../accounts/backup'
+import { removeSavedAssetQuickReadRecovery } from '../../assetQuickRead/accountImport'
 import { contentHash } from '../../application/contentHash'
 import { downloadJson } from './dataCenterTypes'
 import { RestoreRecoveryCopies } from './RestoreRecoveryCopies'
@@ -28,6 +30,7 @@ vi.mock('../../accounts/backup', () => ({
   getAccountBackupFilename: vi.fn(),
 }))
 vi.mock('../../assetQuickRead/accountImport', () => ({
+  assetQuickReadRecoveryLimit: 10,
   removeSavedAssetQuickReadRecovery: vi.fn(),
 }))
 vi.mock('../../db/databaseCore', () => ({
@@ -192,5 +195,37 @@ describe('RestoreRecoveryCopies damaged records', () => {
     expect(getAccountBackupFilename).toHaveBeenCalledWith(copyId)
     expect(downloadJson).toHaveBeenCalledExactlyOnceWith(downloaded, 'before-import.json')
     expect(screen.getByRole('button', { name: '移除本机副本' })).toBeDisabled()
+  })
+  it('frees one Quick Read slot from the blocked preview only after the oldest copy is saved', async () => {
+    const user = userEvent.setup()
+    const released = vi.fn()
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      key: 'asset-quick-read-recovery-' + String(i).repeat(64),
+      updatedAt: new Date(Date.UTC(2026, 10, 10 - i)).toISOString(),
+      value: { index: i },
+    }))
+    const backup = {
+      account: { id: 'synthetic' },
+      data: { preferences: rows },
+    } as unknown as AccountBackup
+    vi.mocked(createAccountBackup).mockResolvedValue(backup)
+    vi.mocked(getAccountBackupFilename).mockReturnValue('account.json')
+    quickReads.mockResolvedValue(rows)
+    render(<RestoreRecoveryCopies accountId="synthetic" onSpaceAvailable={released} />)
+    await user.click(await screen.findByRole('button', { name: '管理快读副本' }))
+    const first = screen.getAllByRole('button', { name: '移除本机副本' })[0]!
+    expect(first).toBeDisabled()
+    await user.click(screen.getAllByRole('button', { name: '下载备份' })[0]!)
+    expect(downloadJson).toHaveBeenCalledWith(backup, 'account.json')
+    await user.click(first)
+    expect(released).not.toHaveBeenCalled()
+    await user.click(await screen.findByRole('button', { name: '确认移除本机副本' }))
+    expect(removeSavedAssetQuickReadRecovery).toHaveBeenCalledWith(
+      'synthetic',
+      rows[9]!.key,
+      contentHash(rows[9]!.value),
+      'downloaded_and_keep_external_copy',
+    )
+    expect(released).toHaveBeenCalledTimes(1)
   })
 })

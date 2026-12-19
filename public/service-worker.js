@@ -138,6 +138,35 @@ async function fetchCriticalAsset(asset, expected, reuseHttpCache) {
   }
 }
 
+// During cutover an edge can briefly return HTML or a miss for a hashed module.
+// Retry only the identical URL, never substitute another release's chunk.
+async function fetchReleaseAsset(request, url, expected) {
+  if (!immutableAsset(url.pathname) || url.search) {
+    const response = await fetch(request)
+    if (response.ok && expected) await verifyAsset(response, expected)
+    return response
+  }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let response
+    try {
+      response = attempt ? await fetch(request, { cache: 'reload' }) : await fetch(request)
+    } catch (error) {
+      if (attempt || request.signal?.aborted || self.navigator?.onLine === false) throw error
+      continue
+    }
+    const html = response.ok && /^text\/html\b/i.test(response.headers.get('content-type') || '')
+    if (html || response.status === 404 || response.status === 408 || response.status >= 500) {
+      if (!attempt) {
+        await response.body?.cancel().catch(() => {})
+        continue
+      }
+      if (html) return Response.error()
+    }
+    if (response.ok && expected) await verifyAsset(response, expected)
+    return response
+  }
+}
+
 async function fetchNavigation(request, pathname) {
   const controller = new AbortController()
   let deadline, grace, recovery, fallback
@@ -556,12 +585,11 @@ self.addEventListener('fetch', (event) => {
         cache = undefined
         manifest = await manifestWithoutCache()
       }
-      const network = await fetch(request)
+      const expected =
+        manifest?.criticalAssetSha256?.[url.pathname] ??
+        manifest?.onDemandAssetSha256?.[url.pathname]
+      const network = await fetchReleaseAsset(request, url, expected)
       if (network.ok) {
-        const expected =
-          manifest?.criticalAssetSha256?.[url.pathname] ??
-          manifest?.onDemandAssetSha256?.[url.pathname]
-        if (expected) await verifyAsset(network, expected)
         if (cache && manifest?.assets.includes(url.pathname)) {
           const key =
             expected &&

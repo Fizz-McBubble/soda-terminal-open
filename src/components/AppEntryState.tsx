@@ -1,14 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+
+import { useState, type ReactNode } from "react";
 import { useAppHealth } from "../appHealthContext";
 import { useI18n } from "../i18n";
 import { HomeLoading } from "./HomeHeroScene";
 import { useLocation, useRouteError } from "react-router-dom";
 import {
-  attemptStaleChunkReload,
   isStaleChunkError,
 } from "../utils/staleChunkRecovery";
 import "./AppEntryState.css";
 import { useDelayedFeedback } from "./useDelayedFeedback";
+
 
 /** Shared empty workbench: one explanation and one compact next action. */
 export function WorkbenchEmptyState({
@@ -197,38 +198,15 @@ export function AppRouteLoading() {
 }
 
 export function AppRouteError() {
-  const { locale, t } = useI18n();
-  const routeError = useRouteError();
-  const staleChunk = isStaleChunkError(routeError);
-  const [reloading, setReloading] = useState(staleChunk);
-  useEffect(() => {
-    if (!staleChunk) return;
-    let active = true;
-    if (!attemptStaleChunkReload()) {
-      queueMicrotask(() => {
-        if (active) setReloading(false);
-      });
-    }
-    return () => {
-      active = false;
-    };
-  }, [staleChunk]);
-  if (reloading) {
-    return (
-      <AppLoadingState
-        title={
-          locale === "en"
-            ? "Syncing latest update…"
-            : "检测到版本更新，正在自动同步…"
-        }
-        delayMs={0}
-      />
-    );
-  }
-  return (
-    <EntryError
-      title={t("ui.entry.routeErrorTitle")}
-      description={t("ui.entry.routeErrorDesc")}
-    />
-  );
+
+  const { locale, t } = useI18n()
+  const routeError = useRouteError()
+  const staleChunk = isStaleChunkError(routeError)
+  const description = staleChunk
+    ? locale === 'en'
+      ? 'Page resources are temporarily unavailable. Reload for the latest version. Saved local data will be kept.'
+      : '页面资源暂时不可用，请重新加载以获取最新版本。已保存的本机资料会保留。'
+    : t('ui.entry.routeErrorDesc')
+  return <EntryError title={t('ui.entry.routeErrorTitle')} description={description} />
+
 }

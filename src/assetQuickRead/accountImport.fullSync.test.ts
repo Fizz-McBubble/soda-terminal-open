@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
+import { saveAccountPlanningDraft } from '../accounts/planningDrafts'
 import { contentHash } from '../application/contentHash'
 import { quickReadGameOrder } from '../domain/discOrdering'
 import {
@@ -14,9 +15,120 @@ import { registerAccountImportTransactionsFixture } from './accountImportTransac
 describe('asset quick read full_sync dismantled disc removal and mark preservation', () => {
   const fixture = registerAccountImportTransactionsFixture()
 
+  function ordinary(id: string, source = 'asset-quick-read:770001') {
+    return { ...storedDisc(id, source), favorite: false, tags: [] }
+  }
+
+  it('only proposes removing stale discs for a live, continuous inventory and honours opt-out', async () => {
+    const { db, apply, facts } = fixture
+    const first = candidate()
+    await apply(first)
+    await db.accountDriveDiscs.put(ordinary('absent'))
+    const next = candidate()
+    next.capturedAt = new Date(Date.parse(first.capturedAt) + 1000).toISOString()
+    next.discs.source.capturedAt = next.capturedAt
+    next.snapshotSha256 = 'b'.repeat(64)
+    const before = await facts()
+    const file = await prepareAssetQuickReadImport(accountId, next, db)
+    const live = await prepareAssetQuickReadImport(accountId, next, db, { syncMode: 'live' })
+    expect(file.syncMode).toBe('merge_only')
+    expect(live.syncMode).toBe('full_sync')
+    expect(live.summary.removedDiscs).toBe(1)
+    expect(await facts()).toEqual(before)
+    const keep = await prepareAssetQuickReadImport(accountId, next, db, { syncMode: 'merge_only' })
+    expect(keep.next.discs.some((d) => d.id === 'absent')).toBe(true)
+    await expect(
+      confirmAssetQuickReadImport(
+        next,
+        live,
+        {
+          accountId,
+          snapshotSha256: next.snapshotSha256,
+          sameGameAccountAndCounts: true,
+          syncMode: 'merge_only',
+        },
+        db,
+      ),
+    ).rejects.toMatchObject({ diagnosticCode: 'import_scope_changed' })
+    expect(await facts()).toEqual(before)
+  })
+
+  it('never interprets an empty disc observation as an empty warehouse', async () => {
+    const { db } = fixture
+    await db.accountDriveDiscs.put(ordinary('absent'))
+    const incoming = candidate()
+    incoming.discs.discs = []
+    incoming.agents[0]!.equippedSourceIds = []
+    incoming.counts.discs = incoming.counts.sDiscs = 0
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db, {
+      syncMode: 'full_sync',
+    })
+    expect(plan.removedDiscScopedIds).toEqual([])
+    expect(plan.summary.removableDiscs).toBe(0)
+    expect(plan.next.discs.map((disc) => disc.id)).toContain('absent')
+  })
+
+  it('keeps protected, newer, other-source and non-S discs even for a mixed-rarity snapshot', async () => {
+    const { db } = fixture
+    const incoming = candidate()
+    incoming.discs.discs.push({
+      ...incoming.discs.discs[0]!,
+      rarity: 'A',
+      slot: 2,
+      sourceId: 'asset-quick-read:880002',
+      mainStat: 'atk_flat',
+      subStats: [
+        { stat: 'hp_flat', value: 79, upgrades: 0 },
+        { stat: 'crit_rate', value: 1.6, upgrades: 0 },
+      ],
+    })
+    incoming.counts.discs++
+    const recent = ordinary('newer')
+    recent.updatedAt = '2026-10-11T00:00:00Z'
+    const old = [
+      recent,
+      { ...ordinary('tagged', 'asset-quick-read:770002'), tags: ['自用'] },
+      { ...ordinary('starred', 'asset-quick-read:770003'), favorite: true },
+      { ...ordinary('lower', 'asset-quick-read:770004'), rarity: 'B' as const },
+      { ...ordinary('scan', 'scanner:12'), level: 3 },
+    ]
+    await db.accountDriveDiscs.bulkPut(old)
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db, {
+      syncMode: 'full_sync',
+    })
+    expect(plan.summary.removableDiscs).toBe(0)
+    expect(plan.summary.retainedDiscs).toBe(old.length)
+  })
+
+  it('does not remove a disc newly referenced by a plan after preview', async () => {
+    const { db, planningInput, facts } = fixture
+    await db.accountDriveDiscs.put(ordinary('planned'))
+    const incoming = candidate()
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db, {
+      syncMode: 'full_sync',
+    })
+    expect(plan.summary.removedDiscs).toBe(1)
+    await saveAccountPlanningDraft(accountId, planningInput('late', ['planned']), db)
+    const before = await facts()
+    await expect(
+      confirmAssetQuickReadImport(
+        incoming,
+        plan,
+        {
+          accountId,
+          snapshotSha256: incoming.snapshotSha256,
+          sameGameAccountAndCounts: true,
+          syncMode: 'full_sync',
+        },
+        db,
+      ),
+    ).rejects.toMatchObject({ diagnosticCode: 'import_account_changed' })
+    expect(await facts()).toEqual(before)
+  })
+
   it('removes dismantled S-rank discs in full_sync, cleans dangling equipped refs, preserves A/B discs, and restores exact order & undo', async () => {
     const { db, facts, patchAgent } = fixture
-    const dismantled = storedDisc('dismantled-s', 'asset-quick-read:770001')
+    const dismantled = ordinary('dismantled-s')
     const keptA = { ...storedDisc('kept-a', 'legacy-a'), rarity: 'A' as const }
     await db.accountDriveDiscs.bulkPut([dismantled, keptA])
     await patchAgent({ equippedDiscIds: [dismantled.id] })
@@ -79,7 +191,12 @@ describe('asset quick read full_sync dismantled disc removal and mark preservati
     const { loadGameMarks } = await import('../pages/warehouseMarkScan')
     expect((await loadGameMarks(accountId, sDiscs, db))?.get('asset-disc-880001')).toBe('locked')
 
-    await restoreAssetQuickReadImport(accountId, receipt.recoveryKey, 'restore_asset_quick_read', db)
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
     expect((await facts()).discs.map((d) => d.id).sort()).toEqual(
       before.discs.map((d) => d.id).sort(),
     )
