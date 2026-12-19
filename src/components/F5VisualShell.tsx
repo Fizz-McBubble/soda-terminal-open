@@ -4,12 +4,11 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { Menu, Search, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n'
@@ -22,7 +21,8 @@ import { useLocationPillMotion } from '../motion/useLocationPillMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
-import { discordInviteUrl } from '../releaseInfo'
+import { F5RailFooter } from './F5RailFooter'
+import { useShellViewport } from './useShellViewport'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { FizzCardLink, SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
@@ -30,45 +30,6 @@ import { TerminalRadio } from './TerminalRadio'
 import { TestingBadge } from './TestingBadge'
 
 const GlobalCommandPalette = lazy(() => import('./GlobalCommandPalette'))
-const narrowNavigationQuery = '(max-width: 960px)'
-const publicBuild = import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true'
-function subscribeNavigationWidth(onChange: () => void) {
-  const media = window.matchMedia?.(narrowNavigationQuery)
-  media?.addEventListener('change', onChange)
-  return () => media?.removeEventListener('change', onChange)
-}
-function isNarrowNavigation() {
-  return window.matchMedia?.(narrowNavigationQuery).matches ?? window.innerWidth <= 960
-}
-
-function subscribeDesktopScale(onChange: () => void) {
-  window.addEventListener('resize', onChange)
-  return () => window.removeEventListener('resize', onChange)
-}
-
-const desktopBaselineWidth = 1920
-const desktopMinScaleWidth = 1280
-const desktopBaselineChromeTolerance = 24
-const desktopMaxScale = 1.5
-
-function desktopScale() {
-  // Use outerWidth (stable across native browser zoom) as the desktop composition baseline.
-  // Never scale from innerWidth, which shrinks under browser zoom and cancels magnification.
-  // Snap within +/-24px of 1920 so OS window borders stay exact 1x without a large discontinuity.
-  const windowWidth = window.outerWidth
-  if (!Number.isFinite(windowWidth) || windowWidth < desktopMinScaleWidth) return 1
-  if (Math.abs(windowWidth - desktopBaselineWidth) <= desktopBaselineChromeTolerance) return 1
-  return Math.min(desktopMaxScale, windowWidth / desktopBaselineWidth)
-}
-
-function desktopTypeViewportUnit() {
-  // Provide a stable 1% desktop width unit from outerWidth so fluid clamp() font sizes
-  // preserve desktop composition at 100% zoom without shrinking under native browser zoom.
-  const windowWidth = window.outerWidth
-  if (!Number.isFinite(windowWidth) || windowWidth <= 0) return undefined
-  return `${Math.round(windowWidth) / 100}px`
-}
-
 function routeSectionFor(path: string) {
   if (path.startsWith('/assets')) return 'assets'
   if (path.startsWith('/development')) return 'development'
@@ -163,9 +124,7 @@ function F5VisualShellContent({
   const menuRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const restoreMenuFocusRef = useRef(false)
-  const narrowNavigation = useSyncExternalStore(subscribeNavigationWidth, isNarrowNavigation)
-  const scale = useSyncExternalStore(subscribeDesktopScale, desktopScale)
-  const typeViewportUnit = useSyncExternalStore(subscribeDesktopScale, desktopTypeViewportUnit)
+  const { narrowNavigation, scale, typeViewportUnit } = useShellViewport()
   const navigationDialogOpen = narrowNavigation && sidebarOpen
   const dismissNavigation = () => {
     restoreMenuFocusRef.current = narrowNavigation
@@ -393,63 +352,11 @@ function F5VisualShellContent({
         </nav>
         <FizzCardLink />
         <SponsorRail />
-        <div className="f5v-rail-footer">
-          <button
-            type="button"
-            className="f5v-cmdk-bar"
-            onClick={openCommandPalette}
-            aria-keyshortcuts="Control+K Meta+K"
-            aria-label={locale === 'en' ? 'Quick Jump (Ctrl+K)' : '快速跳转（Ctrl+K）'}
-          >
-            <Search className="f5v-cmdk-bar__icon" size={13} aria-hidden="true" />
-            <span className="f5v-cmdk-bar__label">
-              {locale === 'en' ? 'Quick jump…' : '快速跳转…'}
-            </span>
-            <span className="f5v-cmdk-bar__keys" aria-hidden="true">
-              <kbd>Ctrl</kbd>
-              <kbd>K</kbd>
-            </span>
-          </button>
-          {locale === 'en' && (
-            <a
-              className="f5v-help-link f5v-discord-link"
-              href={discordInviteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Join Discord <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          <div className="f5v-local-status">
-            <div className="f5v-local-status__top">
-              <span className="f5v-local-status__title" aria-live="polite">
-                <i
-                  className={`f5v-local-status__dot${systemStatus === 'error' ? ' is-error' : ''}`}
-                  aria-hidden="true"
-                />
-                <strong>
-                  {systemStatus === 'error'
-                    ? t('shell.status.errorTitle')
-                    : publicBuild
-                      ? t('shell.status.publicTitle')
-                      : t('shell.status.localTitle')}
-                </strong>
-              </span>
-              <Link className="f5v-help-link" to="/system/help" onClick={closeSidebar}>
-                {t('shell.helpAndPrivacy')}
-              </Link>
-            </div>
-            <small className="f5v-local-status__desc" aria-live="polite">
-              {systemStatus === 'error'
-                ? t('shell.status.errorDesc')
-                : systemStatus === 'loading'
-                  ? t('shell.status.loadingDesc')
-                  : publicBuild
-                    ? t('shell.status.publicDesc')
-                    : t('shell.status.localDesc')}
-            </small>
-          </div>
-        </div>
+        <F5RailFooter
+          openCommandPalette={openCommandPalette}
+          closeSidebar={closeSidebar}
+          systemStatus={systemStatus}
+        />
       </aside>
 
       {navigationDialogOpen ? (

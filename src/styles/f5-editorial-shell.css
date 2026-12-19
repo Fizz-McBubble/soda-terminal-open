@@ -266,7 +266,10 @@
 .f5v-shell .f5v-navigation__testing-row > .testing-badge {
   right: 8px;
 }
-.f5v-shell .f5v-navigation__testing-row .explanation.testing-badge > .explanation__trigger:not(.button) {
+.f5v-shell
+  .f5v-navigation__testing-row
+  .explanation.testing-badge
+  > .explanation__trigger:not(.button) {
   min-height: 20px;
   padding: 2px 8px 1px;
   border-radius: 999px;
@@ -916,17 +919,13 @@
     ),
     /* Can-rim brushed horizontal micro-line along top edge */
     linear-gradient(
-      180deg,
-      rgba(226, 236, 255, 0.22) 0,
-      rgba(226, 236, 255, 0.22) 1.5px,
-      transparent 1.5px
-    ),
+        180deg,
+        rgba(226, 236, 255, 0.22) 0,
+        rgba(226, 236, 255, 0.22) 1.5px,
+        transparent 1.5px
+      ),
     /* Rasterized diagonal micro-grille (industrial soda tin texture) */
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.095) 0 1px,
-      transparent 1px 4.5px
-    ),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.095) 0 1px, transparent 1px 4.5px),
     /* Subtle pixel halftone dot matrix along lower rim */
     radial-gradient(rgba(18, 13, 44, 0.22) 0.9px, transparent 1px);
   background-size:
@@ -984,16 +983,12 @@
     ),
     /* Left-bottom subtle counter-balance fizz pair */
     radial-gradient(
-      circle 2.6px at 14px 78%,
-      rgba(218, 240, 255, 0.16) 0 1.1px,
-      rgba(226, 238, 255, 0.5) 1.3px 2.1px,
-      transparent 2.5px
-    ),
-    radial-gradient(
-      circle 1.4px at 21px 60%,
-      rgba(232, 245, 255, 0.46) 0 1px,
-      transparent 1.4px
-    );
+        circle 2.6px at 14px 78%,
+        rgba(218, 240, 255, 0.16) 0 1.1px,
+        rgba(226, 238, 255, 0.5) 1.3px 2.1px,
+        transparent 2.5px
+      ),
+    radial-gradient(circle 1.4px at 21px 60%, rgba(232, 245, 255, 0.46) 0 1px, transparent 1.4px);
   opacity: 0.72;
   transform: translate3d(0, 1.5px, 0);
   transition:
@@ -1188,7 +1183,16 @@
 /* Crisp dual-ring keyboard focus indicator inside the workstation shell */
 :root
   .f5v-shell
-  :is(button, .button, a[href], summary, [role='tab'], input:not(.f5v-cmdk-input), select, textarea):focus-visible {
+  :is(
+    button,
+    .button,
+    a[href],
+    summary,
+    [role='tab'],
+    input:not(.f5v-cmdk-input),
+    select,
+    textarea
+  ):focus-visible {
   outline: 2px solid var(--soda-accent);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(var(--soda-accent-rgb), 0.16);
