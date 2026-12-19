@@ -2,24 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261219-inventory-and-agent-guide',
-  date: '2026-12-19',
-  title: '图鉴加载提速，养成和配装更好对照',
-  scope: '图鉴、养成、资产导入与更新',
+  id: '20261220-disc-marks-and-loadouts',
+  date: '2026-12-20',
+  title: '补标核对更稳，队伍配装少走一步',
+  scope: '画面扫描 1.4.1、驱动盘与队伍配装',
   changes: [
-    '图鉴优先加载可见角色的缩略图，查看详情仍用原图。网站更新后，已打开的页面也能继续切换。',
-    '在挽昼和知更鸟的养成页，可以按队友和敌人防御对照下一影的队伍收益。琉音队列出了不同紊乱算法下的变化范围。',
-    '优化代理人的技能培养与影画、音擎投入顺序，补充特殊玩法在同一仓库下的配装对照。',
-    '改进资产导入、备份恢复与驱动盘补标，保留已有标记，减少重复操作。',
+    '画面扫描安装包缩小至约 128 MB。本地游戏和 Windows 云绝共用内置识别，云绝遇到画面延迟会多等一会儿。',
+    '在本地客户端补标前会核对目标盘。已有标记和已装备盘会跳过，无法确认时停下并保留进度。请先更新画面扫描。',
+    '从已保存的队伍直接重新搭配。符合条件的特殊配装会用同一仓库试配，手动选择优先。',
+    '减少进站和编辑方案时的闪动，改善页面切换和小图标显示。',
   ],
   english: {
-    title: 'Faster Agent gallery and clearer upgrade comparisons',
-    scope: 'Gallery, builds, inventory and site updates',
+    title: 'More reliable Disc marking and faster loadout comparisons',
+    scope: 'Screen Scan 1.4.1, Drive Discs and Team Loadouts',
     changes: [
-      'Visible cards load as smaller previews. Details still use full artwork. Open tabs can keep navigating during site updates.',
-      'Compare the next Mindscape by teammate and enemy DEF for Sunbringer and Robin. Dialyn teams include a range for different Genesis Flare Disorder assumptions.',
-      'Updated skill and investment priorities and compared more playstyles using the same Drive Disc inventory.',
-      'Improved imports, backup recovery and Drive Disc marking. Existing marks stay in place.',
+      'The installer is now about 128 MB. Local and Windows cloud clients use the same on-device recognition engine. Cloud scans allow more time for delayed frames.',
+      'Update Screen Scan to mark Discs on a local client. It checks each target, skips equipped or marked Discs, and saves progress if a match is uncertain.',
+      'Rematch a saved team directly. Eligible alternate builds use the same inventory for comparison. Your manual selections take priority.',
+      'Reduced flicker on entry and when editing plans. Page transitions and small icons are clearer.',
     ],
   },
 } as const satisfies ReleaseNote

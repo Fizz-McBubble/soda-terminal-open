@@ -30,10 +30,10 @@
       "const": 1
     },
     "runtimeVersion": {
-      "const": "soda-scanner-zzz-next-ppocrv6-18-rc8-32-local-20261215"
+      "const": "soda-scanner-zzz-next-ppocrv6-18-rc8-36-local-20261219"
     },
     "releaseTag": {
-      "const": "scanner-runtime-v18.0.0-rc.8.32-local.20261215"
+      "const": "scanner-runtime-v18.0.0-rc.8.36-local.20261219"
     },
     "releaseState": {
       "enum": [
@@ -42,16 +42,16 @@
       ]
     },
     "assetName": {
-      "const": "soda-scanner-runtime-18-rc8-32-local-20261215-win-x64.zip"
+      "const": "soda-scanner-runtime-18-rc8-36-local-20261219-win-x64.zip"
     },
     "assetUrl": {
-      "const": "https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.32-local.20261215/soda-scanner-runtime-18-rc8-32-local-20261215-win-x64.zip"
+      "const": "https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.36-local.20261219/soda-scanner-runtime-18-rc8-36-local-20261219-win-x64.zip"
     },
     "size": {
-      "const": 131884242
+      "const": 142488695
     },
     "sha256": {
-      "const": "a31a1abe138e47f517cf18a57d499e2c428da3387968d73f012e1556e36050cc"
+      "const": "47b0dd4152e857a98208a6bfda2581227eeed18e5871e6304a35b8278f9c0ed0"
     },
     "platform": {
       "const": "windows"
@@ -66,7 +66,7 @@
       "const": "soda-loopback-http-sse-1"
     },
     "captureVersion": {
-      "const": "ZZZ-Scanner.Next-1.0.49-soda-r46"
+      "const": "ZZZ-Scanner.Next-1.0.49-soda-r48"
     },
     "captureSchemaVersion": {
       "const": "soda.zzz-scanner-next.direct-r4.v1"
