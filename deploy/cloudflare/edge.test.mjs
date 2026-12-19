@@ -604,9 +604,9 @@ test('preview groups preserve missing slots and charge the image budget per card
   const calls = []
   const edge = createEdge({
     sourceLimits: { image: 2 },
-    fetcher: async (url) => {
-      calls.push(url)
-      if (url.includes(cards[0])) throw new Error('upstream unavailable')
+    fetcher: async (url, { redirect }) => {
+      calls.push([url, redirect])
+      if (url.includes(cards[0])) return Response.redirect('https://invalid.example/', 302)
       return new Response('ok', { headers: { 'content-type': 'image/webp' } })
     },
   })
@@ -623,7 +623,13 @@ test('preview groups preserve missing slots and charge the image budget per card
     [0, 0, 0, 0, 0, 0, 0, 2, 111, 107],
   )
   assert.equal((await edge.fetch(query(cards), env)).status, 429)
-  assert.equal(calls.length, 2)
+  assert.deepEqual(
+    calls,
+    cards.map((card) => [
+      'https://fastcdn.hoyoverse.com/content-v2/nap/' + card + previews.variant,
+      'manual',
+    ]),
+  )
 })
 
 const imagePath = `/official-catalog-cache?source=${encodeURIComponent('https://act-upload.mihoyo.com/nap-obc-indep/test.png')}`

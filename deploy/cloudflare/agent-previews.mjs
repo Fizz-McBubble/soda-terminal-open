@@ -19,8 +19,8 @@ async function readPreview(path, fetcher, signal) {
     'https://fastcdn.hoyoverse.com/content-v2/nap/' + path + index.variant,
     {
       signal,
-      redirect: 'error',
-      credentials: 'omit',
+      // workerd supports manual and follow. Reject 3xx below before reading any bytes.
+      redirect: 'manual',
     },
   )
   if (
