@@ -264,7 +264,9 @@ export function AssetQuickReadEntry({
       connectedBridgeVersion={connectedBridgeVersion}
     />
   )
-  const showInstallerStatus = currentStep === 0 && Boolean(installerStatus.text) && !pendingAction && !errorMessage && !actionError
+  // A new failure clears installerStatus above. An older message must not hide a later download.
+  const showInstallerStatus =
+    currentStep === 0 && Boolean(installerStatus.text) && !pendingAction && !actionError
   const compactStatus =
     pendingAction === 'connect'
       ? isEn
@@ -378,14 +380,14 @@ export function AssetQuickReadEntry({
     typeof workbenchExtras === 'function'
       ? workbenchExtras({
           message: compactStatus,
-          role: errorMessage || actionError ? 'alert' : 'status',
+          role: !showInstallerStatus && (errorMessage || actionError) ? 'alert' : 'status',
         })
       : workbenchExtras
   const diagnostic =
     typeof diagnosticAction === 'function'
       ? diagnosticAction({
           message: compactStatus,
-          role: errorMessage || actionError ? 'alert' : 'status',
+          role: !showInstallerStatus && (errorMessage || actionError) ? 'alert' : 'status',
         })
       : diagnosticAction
   const connectionButton = (

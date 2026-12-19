@@ -19,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 it.each([
-  ['game_running', '游戏仍在运行。', '退出游戏，开始读取。看到“已就绪”后再启动游戏并登录。'],
+  ['game_running', '游戏仍在运行。停在登录界面也需退出。', '退出游戏，开始读取。看到“已就绪”后再启动游戏并登录。'],
   [
     'origin_not_allowed',
     '资产快读尚未允许当前站点连接。',

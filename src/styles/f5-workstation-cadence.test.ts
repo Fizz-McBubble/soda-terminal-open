@@ -123,7 +123,7 @@ describe('F5 musical workstation polish and style boundary', () => {
     expect(tokensCss).toContain('--soda-ease-spring: linear(')
     expect(motionCss).toContain('transition-property: opacity, transform, display, overlay;')
     expect(motionCss).toContain('transition-behavior: allow-discrete;')
-    expect(motionCss).toContain('dialog[open]::backdrop')
+    expect(motionCss).toContain('dialog:not(.soda-share-dialog)[open]::backdrop')
     expect(workspacesCss).toContain('.development-disc-card.disc-card > ul > .is-effective em')
     expect(workspacesCss).toContain("b[data-impact-tone='positive']")
     expect(workspacesCss).not.toContain('transform: translateY(-2px);')
