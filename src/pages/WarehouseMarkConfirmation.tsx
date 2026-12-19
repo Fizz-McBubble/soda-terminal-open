@@ -101,7 +101,9 @@ export function WarehouseMarkConfirmation({
                 })}
               </p>
             )}
-            {(phase === 'applying' || phase === 'stopped') && (
+            {(phase === 'applying' ||
+              phase === 'stopped' ||
+              (phase === 'changed' && counts.lock + counts.discard > 0)) && (
               <p>{t('warehouse.marks.partial', counts)}</p>
             )}
             {phase === 'done' && <p>{t('warehouse.marks.readAgain')}</p>}

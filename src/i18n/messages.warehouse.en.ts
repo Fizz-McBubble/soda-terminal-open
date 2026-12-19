@@ -102,14 +102,14 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.open': 'Open scanner',
   'warehouse.marks.occupied': 'Scanner busy. Try again when it finishes.',
   'warehouse.marks.update':
-    'Marking requires Screen Scan 1.3.8 or later. After updating, reopen the scanner here. Your selection stays in place.',
+    'This version of Screen Scan cannot verify moved discs. Update and reopen the scanner. Your selection stays in place.',
   'warehouse.marks.during':
     'Game window is focused automatically. Avoid moving the mouse or pressing keys; press Esc to stop anytime.',
   'warehouse.marks.finish': 'Done',
   'warehouse.marks.markLocked': 'Lock',
   'warehouse.marks.markDiscard': 'Discard',
   'warehouse.marks.confirmChanged':
-    'Could not confirm positions. Check sorting and filters. If your inventory changed, use Quick Read or scan again before analysis.',
+    'Stopped because disc positions could not be verified. Restore default sorting, clear filters and return to the top. If your inventory changed, use Quick Read or scan again.',
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
   'warehouse.marks.readOnly': 'Only unmarked discs are shown. Existing marks stay as they are.',
   'warehouse.marks.empty': 'No eligible discs match these filters.',

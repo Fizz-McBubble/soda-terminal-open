@@ -29,13 +29,52 @@ export function PairedCinemaComparison({ agentId, level }: { agentId: string; le
       },
       locale,
     )
-  function range(pairs: [number, number][], scenarios: number[] = []) {
-    const gains = pairs.flatMap(([before, after]) =>
-      [0, ...scenarios].map((amount) => (after + amount) / (before + amount) - 1),
-    )
-    return [...new Set([format(Math.min(...gains)), format(Math.max(...gains))])].join(' – ')
+  // Vary one shared reaction within an adjacent-rank pair, separately from
+  // the spread between different teammate investments.
+  function compare(team: {
+    batches: (typeof data.rows)[number]['batches']
+    flareScenarios?: number[][]
+  }) {
+    const pairs = team.batches
+      .filter((x) => (sun ? x.sun : x.robin) === level)
+      .map((before) => ({
+        before,
+        after: team.batches.find((x) =>
+          sun
+            ? x.sun === level + 1 && x.robin === before.robin
+            : x.robin === level + 1 && x.sun === before.sun,
+        ),
+      }))
+    return data.defenses.map((_, i) => {
+      const scenarios = team.flareScenarios?.[i] ?? []
+      const gains = pairs.map(({ before, after }) => {
+        if (!after || !(before.damage[i] > 0)) return []
+        return [0, ...scenarios].map(
+          (amount) => (after.damage[i] - before.damage[i]) / (before.damage[i] + amount),
+        )
+      })
+      if (!gains.length || gains.some((values) => !values.length)) return null
+      const values = gains.flat()
+      return {
+        range: [...new Set([format(Math.min(...values)), format(Math.max(...values))])].join(' – '),
+        spread: Math.max(...gains.map((g) => Math.max(...g) - Math.min(...g))),
+      }
+    })
   }
-  const fixedTeams = data.fixedTeams.filter((team) => team.agent === agentId)
+  const rows = data.rows.map((team) => ({ ...team, cells: compare(team) }))
+  const fixedTeams = data.fixedTeams
+    .filter((team) => team.agent === agentId)
+    .map((team) => ({ ...team, cells: compare(team) }))
+    .filter((team) => team.cells.some(Boolean))
+  const spread = Math.max(
+    0,
+    ...[...rows, ...fixedTeams].flatMap(({ cells }) => cells.map((cell) => cell?.spread ?? 0)),
+  )
+  const bound = formatLocaleNumber(
+    Math.ceil(spread * 10000) / 100,
+    { maximumFractionDigits: 2 },
+    locale,
+  )
   return (
     <details className="next-cinema__panel">
       <summary>
@@ -61,40 +100,17 @@ export function PairedCinemaComparison({ agentId, level }: { agentId: string; le
             </tr>
           </thead>
           <tbody>
-            {data.rows.map(({ ally, allyMindscape, batches, partial, flareScenarios }) => {
-              const before = batches.filter((x) => (sun ? x.sun : x.robin) === level)
-              const pairs = before.map(
-                (x) =>
-                  [
-                    x,
-                    batches.find((y) =>
-                      sun
-                        ? y.sun === level + 1 && y.robin === x.robin
-                        : y.robin === level + 1 && y.sun === x.sun,
-                    ),
-                  ] as const,
-              )
-              return (
-                <tr key={ally}>
-                  <th scope="row">
-                    {getAgentName(ally)} M{allyMindscape}
-                    {partial ? ' *' : ''}
-                  </th>
-                  {data.defenses.map((defense, i) => {
-                    const valid = pairs.flatMap<[number, number]>(([a, b]) =>
-                      b && a.damage[i] > 0 ? [[a.damage[i], b.damage[i]]] : [],
-                    )
-                    return (
-                      <td key={defense}>
-                        {valid.length && valid.length === before.length
-                          ? range(valid, flareScenarios?.[i])
-                          : '—'}
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })}
+            {rows.map(({ ally, allyMindscape, cells, partial }) => (
+              <tr key={ally}>
+                <th scope="row">
+                  {getAgentName(ally)} M{allyMindscape}
+                  {partial ? ' *' : ''}
+                </th>
+                {cells.map((cell, i) => (
+                  <td key={data.defenses[i]}>{cell?.range ?? '—'}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
           <tbody>
             <tr>
@@ -102,38 +118,32 @@ export function PairedCinemaComparison({ agentId, level }: { agentId: string; le
                 {en ? 'Fixed teammates' : '固定两位队友'}
               </th>
             </tr>
-            {fixedTeams.map(({ partners, axis, batches, partial, flareScenarios }) => {
-              const at = (rank: number) => batches.find((x) => (sun ? x.sun : x.robin) === rank)
-              const before = at(level)
-              const after = at(level + 1)
-              if (!before || !after) return null
-              return (
-                <tr key={axis}>
-                  <th scope="row">
-                    {partners.map((partner, index) => (
-                      <div key={partner.id}>
-                        {getAgentName(partner.id)} M{partner.mindscape}
-                        {'potential' in partner && partner.potential
-                          ? ` P${partner.potential}`
-                          : ''}
-                        {partial && index === 0 ? ' *' : ''}
-                      </div>
-                    ))}
-                  </th>
-                  {data.defenses.map((defense, i) => (
-                    <td key={defense}>
-                      {range([[before.damage[i], after.damage[i]]], flareScenarios?.[i])}
-                    </td>
+            {fixedTeams.map(({ partners, axis, cells, partial }) => (
+              <tr key={axis}>
+                <th scope="row">
+                  {partners.map((partner, index) => (
+                    <div key={partner.id}>
+                      {getAgentName(partner.id)} M{partner.mindscape}
+                      {'potential' in partner && partner.potential ? ` P${partner.potential}` : ''}
+                      {partial && index === 0 ? ' *' : ''}
+                    </div>
                   ))}
-                </tr>
-              )
-            })}
+                </th>
+                {cells.map((cell, i) => (
+                  <td key={data.defenses[i]}>{cell?.range ?? '—'}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
         <small>
           {en
-            ? '180s of action time, 20% RES. Gear and rotation stay fixed within each team. Ranges reflect ally Mindscapes. * Counting no Disorder on Genesis Flare, base damage only or standard Burn changes the gain by less than 0.05 percentage points.'
-            : '固定各队装备和操作，按180行动秒、20%抗性测算。区间随搭档影画变化。* 燎源紊乱分别按不计、仅计基础伤害和普通灼烧估算，收益相差不到 0.05 个百分点。'}
+            ? '180s of action time, 20% RES. Fixed gear and rotation. Ranges include teammate Mindscapes.'
+            : '固定装备和操作，按 180 行动秒、20% 抗性测算。区间包含队友影画差异。'}
+          {spread > 0 &&
+            (en
+              ? ` * Excluding Genesis Flare Disorder or estimating it with base or regular Burn damage shifts the gain by at most ${bound} percentage points.`
+              : ` * 燎源紊乱按不计、仅计基础伤害或普通灼烧估算，影画收益最多相差 ${bound} 个百分点。`)}
         </small>
       </div>
     </details>

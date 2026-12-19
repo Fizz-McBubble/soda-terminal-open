@@ -96,13 +96,13 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.open': '打开画面扫描',
   'warehouse.marks.occupied': '画面扫描正在运行，结束后请重试。',
   'warehouse.marks.update':
-    '补标需要画面扫描 1.3.8 或更新版。更新后在这里重新打开助手，所选盘会保留。',
+    '当前画面扫描版本无法核对换位后的盘。更新后重新打开助手，所选盘会保留。',
   'warehouse.marks.during': '已自动接管游戏窗口，期间请勿移动鼠标或按键；按 Esc 可随时停止。',
   'warehouse.marks.finish': '完成',
   'warehouse.marks.markLocked': '锁定',
   'warehouse.marks.markDiscard': '弃置',
   'warehouse.marks.confirmChanged':
-    '无法确认仓库位置。请检查排序和筛选，盘库有变化时重新快读或扫描后再分析。',
+    '未能确认盘的位置，已停止。请恢复默认排序、清空筛选并回到首行。盘库有变动时，先重新快读或扫描。',
   'warehouse.marks.readAgain': '下次快读或扫描时会更新游戏标记。',
   'warehouse.marks.readOnly': '只列未标记的盘。已锁定或已弃置的盘留给你处理。',
   'warehouse.marks.empty': '当前筛选下没有可核对的盘。',

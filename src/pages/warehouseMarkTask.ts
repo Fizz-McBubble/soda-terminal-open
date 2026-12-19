@@ -4,6 +4,7 @@ import { resolveScannerHelperSessionToken } from '../scanner/scannerSessionToken
 type Phase = 'scanning' | 'matching' | 'applying' | 'done' | 'changed' | 'stopped'
 export type MarkProgress = { phase: Phase; locked: number; discarded: number; total: number }
 export type MarkSelection = { keep: DriveDisc[]; cleanup: DriveDisc[] }
+const markVersion = 3
 const baseUrl = 'http://127.0.0.1:43127'
 
 async function digest(value: string) {
@@ -52,7 +53,7 @@ export async function createMarkRequest(discs: readonly DriveDisc[], selected: M
   )
     throw Error('changed')
   return {
-    schema: 'soda-disc-marks/2',
+    schema: `soda-disc-marks/${markVersion}`,
     total: discs.length,
     order: hashes,
     id: crypto.randomUUID(),
@@ -114,7 +115,9 @@ export async function runMarkTask(
       cache: 'no-store',
     })
   const health = await get('health')
-  if (!health.ok || (await health.json()).discMarkVersion !== 2) throw Error('update')
+  const capabilities = health.ok ? await health.json() : null
+  // v2 checks the first cell only. Older helpers can still scan and import.
+  if (capabilities?.discMarkVersion !== markVersion) throw Error('update')
   const ordered = await verify()
   if (!ordered) throw Error('changed')
   const request = await createMarkRequest(ordered, selected)
