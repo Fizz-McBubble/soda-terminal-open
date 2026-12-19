@@ -22,17 +22,3 @@ export function HomeHeroScene() {
     </figure>
   )
 }
-
-export function HomeLoading({ title, description }: { title: string; description?: string }) {
-  return (
-    <div className="soda-home soda-home--golden">
-      <section className="home-focus" aria-busy="true">
-        <div className="focus-copy" role="status">
-          <h1>{title}</h1>
-          {description ? <p>{description}</p> : null}
-        </div>
-        <HomeHeroScene />
-      </section>
-    </div>
-  )
-}

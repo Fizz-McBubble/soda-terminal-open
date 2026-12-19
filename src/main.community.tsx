@@ -9,6 +9,9 @@ if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   bootstrapPublicApp(() => import('./AppCommunity'))
   const pathname = window.location.pathname
   const route = pathname.replace(/\/+$/, '')
+  // Start the dashboard alongside the shell. The router remains the sole owner of
+  // loading errors and renders the character scene only once, after account readiness.
+  if (!route) void import('./pages/DashboardPage').catch(() => undefined)
   if (route === '/loadouts/team' || route === '/warehouse/discs') {
     void import('./application/publicBrowserCalculationClient')
       .then(({ preparePublicCalculationForInitialRoute }) =>

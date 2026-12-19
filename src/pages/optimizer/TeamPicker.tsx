@@ -1,3 +1,4 @@
+import { RematchStatus, useSavedEdit } from './SavedEditScope'
 import {
   lazy,
   Suspense,
@@ -127,7 +128,11 @@ function TeamPickerAccountScope() {
   const analysisRequest = useRef(0);
   const remainingRunning = useRef(false);
 
-  const [params] = useSearchParams();
+  const [routeParams] = useSearchParams()
+  const edit = useSavedEdit()
+  const params = useMemo(() => edit?.active
+    ? new URLSearchParams({ reanalyze: '1', rematchPlan: edit.id, edit: '1' })
+    : routeParams, [edit, routeParams])
   const contextAgentId = params.get("agent");
   const contextPlanId = params.get("plan");
   const contextDiscId = params.get("discId");
@@ -502,6 +507,7 @@ function TeamPickerAccountScope() {
   }, [analysis.kind]);
 
   useLayoutEffect(() => {
+    if (edit?.active) return
     const previousKind = previousAnalysisKind.current;
     previousAnalysisKind.current = analysis.kind;
     if (analysis.kind !== "complete" && analysis.kind !== "stale") return;
@@ -518,7 +524,7 @@ function TeamPickerAccountScope() {
         ?.focus();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [analysis.kind]);
+  }, [analysis.kind, edit?.active]);
 
   useLayoutEffect(() => {
     if (!accountSummary || accountSummary.hydrating) return;
@@ -674,7 +680,7 @@ function TeamPickerAccountScope() {
       planId: params.get("rematchPlan"),
       teamId: params.get("rematchTeam"),
     };
-    navigate("/loadouts/team", { replace: true });
+    if (!params.has('edit')) navigate('/loadouts/team', { replace: true });
     const request = analysisRequest.current;
     traceTeamRematch("picker.start.queued", {
       generation: request,
@@ -741,6 +747,7 @@ function TeamPickerAccountScope() {
             ),
           ),
       ));
+  if (edit?.active) return <RematchStatus failed={analysis.kind === 'error' || analysis.kind === 'unable'} message={overviewFeedback} />
   if (analysis.kind === "ready") {
     return (
       <TeamAnalysisReady

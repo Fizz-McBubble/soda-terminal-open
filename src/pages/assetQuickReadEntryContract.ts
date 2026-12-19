@@ -89,3 +89,9 @@ export interface AssetQuickReadEntryProps {
     stageActive: boolean
   }) => ReactNode
 }
+
+export function suppliedSeconds(value: number | undefined) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : undefined
+}

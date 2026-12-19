@@ -1,3 +1,4 @@
+import { useSavedEdit } from './SavedEditScope'
 import { useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { browserCalculationInputFingerprint } from '../../application/browserCalculationInputFingerprint'
 import { loadWorldInput } from '../../application/accountDecisionWorldModel'
@@ -107,7 +108,12 @@ export function useTeamAnalysisFlow({
   }
   // Browser navigation commits before a suspended destination replaces this page. Do not let
   // its still-mounted async work advance while React is waiting to run the effect cleanup.
-  const isCurrentRoute = () => window.location.pathname === '/loadouts/team'
+  const edit = useSavedEdit()
+  const isCurrentRoute = () =>
+    edit?.active
+      ? window.location.pathname === edit.path &&
+        new URLSearchParams(window.location.search).get('edit') === '1'
+      : window.location.pathname === '/loadouts/team'
   const continueRematch = async (result: TeamAnalysisResult, plans: AccountPlanningDraft[]) => {
     const request = rematchRequestRef.current
     traceTeamRematch('continue.enter', {
@@ -195,7 +201,16 @@ export function useTeamAnalysisFlow({
         setOverviewFeedback('这支队伍暂不能生成配装，请重新选择搭配。')
         return
       }
-      const destination = `/loadouts/team/${encodeURIComponent(candidateId)}`
+      const context = plan?.solutionContext
+      const direction = context?.developmentTeamDirection
+      const selection = direction
+        ? '?' +
+          new URLSearchParams({
+            buildAgent: direction.agentId,
+            buildDirection: direction.directionId,
+          })
+        : ''
+      const destination = `/loadouts/team/${encodeURIComponent(candidateId)}${selection}`
       if (!entry.discOnlyCandidate && !entry.team.bangbooId && !entry.automaticBangboo) {
         traceTeamRematch('continue.navigate.choice', { discOnly: Boolean(entry.discOnlyCandidate) })
         navigate(destination, { replace: true })
@@ -210,7 +225,16 @@ export function useTeamAnalysisFlow({
         const fit = await calculateTargetTeamWarehouseFit(
           result.analysisRunId,
           entry.targetCandidateId,
-          match?.effectiveEquipmentParameters,
+          match?.effectiveEquipmentParameters?.source === 'player_confirmed'
+            ? match.effectiveEquipmentParameters
+            : undefined,
+          context?.scenarioSelection,
+          context?.eventConditionDeclarationsByAgentId,
+          undefined,
+          context?.standardReferenceRequest32,
+          undefined,
+          undefined, // signal
+          direction,
         )
         traceTeamRematch('fit.received', { generation, analysisGeneration })
         if (!isCurrentRequest()) {

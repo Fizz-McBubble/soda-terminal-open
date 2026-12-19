@@ -1,3 +1,4 @@
+import { useSavedEdit } from './optimizer/SavedEditScope'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
 import type { FormedTeamReference as Reference } from '../application/publicFormedTeamReference'
@@ -21,6 +22,7 @@ export function PlanEditorSavedStateNotices({
   currentSavedDiscScore?: boolean
 }) {
   const copy = useSecondarySurfaceCopy()
+  const savedEdit = useSavedEdit()
   return (
     <>
       <SavedEquipmentNote note={objectiveNote} settlement={luminizeSettlement32} />
@@ -35,7 +37,7 @@ export function PlanEditorSavedStateNotices({
               ? copy('已按最新资料重算原18张驱动盘，历史记录保持原样。')
               : staleNotice}
           </p>
-          {!currentSavedDiscScore ? (
+          {!currentSavedDiscScore && !savedEdit ? (
             <button className="button button--secondary" type="button" onClick={reanalyze}>
               {copy('重新匹配当前队伍')}
             </button>

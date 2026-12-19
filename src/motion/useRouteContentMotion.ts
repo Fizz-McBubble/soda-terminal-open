@@ -5,8 +5,11 @@ import { waapiMotion } from './waapiRuntime'
 const loadingSelector = '[data-route-content-loading]'
 const properties = ['opacity'] as const
 // Only the section headings move. Scroll owners, popover anchors and result
-// grids retain their geometry. Asset sub-tabs keep their own local transition.
+// grids retain their geometry. The route key includes asset tabs, never filter edits.
 const arrivals = [
+  '.r6-golden .section-head h1',
+  '.optimizer-plan__team-heading h1',
+  '.workbench-empty-state h1',
   '.scanner-workbench__method h3:first-of-type',
   '.workspace .section-head h1',
   '.ad-golden .page-heading h1',
@@ -90,20 +93,22 @@ export function useRouteContentMotion(
       if (arriving.length)
         waapiMotion.fromTo(
           arriving,
-          { translate: '0 7px' },
-          { translate: '0 0' },
+          { translate: '0 10px', opacity: 0.3 },
+          { translate: '0 0', opacity: 1 },
           {
-            durationMs: durationMs + 70,
+            durationMs: durationMs + 110,
+            startOnPaint: true,
             staggerTotalMs: 48,
             easing: style.getPropertyValue('--soda-ease-spring').trim() || easing,
           },
         )
       waapiMotion.fromTo(
         [frame],
-        { opacity: 0.84 },
+        { opacity: 0.32 },
         { opacity: 1 },
         {
-          durationMs,
+          durationMs: durationMs + 65,
+          startOnPaint: true,
           easing,
           ownedProperties: properties,
         },

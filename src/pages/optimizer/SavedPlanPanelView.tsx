@@ -4,7 +4,7 @@ import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
 import { savedPlanDisplayName } from '../../application/savedPlanDisplayName'
 import { PlanEditorSavedTeamHeader } from '../PlanEditorSavedTeamHeader'
-import { PlanEditorSavedStateNotices } from '../PlanEditorSavedStateNotices'
+import { SavedEquipmentNote } from '../SavedEquipmentNote'
 import { currentSavedTeamRatingLabel } from '../savedTeamRatingPresentation'
 import { StandardTeamReferenceControl32 } from '../StandardTeamReferenceControl32'
 import { TeamExecutionPanel } from '../TeamExecutionPanel'
@@ -14,11 +14,9 @@ import { useSavedPlanDeletion } from './useSavedPlanDeletion'
 export function SavedPlanPanelView({
   plan,
   warehouse,
-  onReview,
 }: {
   plan: AccountPlanningDraft
   warehouse: CoreWarehouse
-  onReview: () => void
 }) {
   const navigate = useNavigate()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -40,7 +38,6 @@ export function SavedPlanPanelView({
         onEditPlan={() =>
           navigate(`/loadouts/team?reanalyze=1&rematchPlan=${encodeURIComponent(plan.id)}`)
         }
-        onReviewSavedRating={onReview}
         standardReferenceControl={
           plan.solutionContext?.standardReference32?.status === 'selected' && (
             <StandardTeamReferenceControl32
@@ -57,13 +54,7 @@ export function SavedPlanPanelView({
         savedPotentialByAgentId={plan.teamEquipmentParameters?.potentialByAgentId}
         readOnly
       />
-      <PlanEditorSavedStateNotices
-        formedTeamReference={plan.solutionContext?.formedTeamReference}
-        objectiveNote={plan.candidateWarehouse?.panelObjectiveNote}
-        needsTeamRecovery={false}
-        staleNotice={undefined}
-        reanalyze={onReview}
-      />
+      <SavedEquipmentNote note={plan.candidateWarehouse?.panelObjectiveNote} />
       {dialog}
     </section>
   )

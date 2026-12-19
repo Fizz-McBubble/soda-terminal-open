@@ -76,7 +76,6 @@ export const executionMessagesZhCn = {
   'planHeader.rematch': '重新搭配',
   'planHeader.saveCurrentAria': '保存当前队伍方案',
   'planHeader.saveCurrent': '保存当前方案',
-  'planHeader.readCurrentRating': '读取当前评分',
   'planHeader.backAgentPicker': '返回选择角色',
   'planHeader.agentPlan': '角色方案',
   'planHeader.backTeamPicker': '← 返回选择队伍',

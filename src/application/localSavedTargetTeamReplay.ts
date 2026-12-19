@@ -171,7 +171,10 @@ export function prepareLocalTargetTeamFitRequest(
     query: replay
       ? {
           ...query,
-          equipmentParameters: replay.match.effectiveEquipmentParameters,
+          equipmentParameters:
+            replay.match.effectiveEquipmentParameters?.source === 'player_confirmed'
+              ? replay.match.effectiveEquipmentParameters
+              : undefined,
           scenarioSelection: replay.plan.solutionContext?.scenarioSelection,
           eventConditionDeclarationsByAgentId:
             replay.plan.solutionContext?.eventConditionDeclarationsByAgentId,

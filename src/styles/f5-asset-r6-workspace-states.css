@@ -93,8 +93,18 @@
 }
 .f5v-select-menu .filter-select__visual > .visual-entity-image,
 .f5v-select-menu-popover .filter-select__visual > .visual-entity-image {
+  /* Give the source pixels the full slot. Avoid an extra layer and fractional crop. */
   box-sizing: border-box;
-  padding: 4px;
+  padding: 1px;
+  image-rendering: auto;
+  filter: contrast(1.08);
+}
+.f5v-wengine-assignment .filter-select__trigger:has(.filter-select__visual) {
+  min-height: 48px;
+  padding-block: 1px;
+}
+.f5v-wengine-assignment .filter-select__trigger .filter-select__visual {
+  flex-shrink: 0;
 }
 
 .r6-golden .engine-user-avatar {

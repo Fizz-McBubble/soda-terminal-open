@@ -19,9 +19,9 @@ export function SavedPlanExecutionRefreshStatus({
             : copy('评分暂时无法加载。')}
       </p>
       {detail ? <p>{detail}</p> : null}
-      {state !== 'loading' && onRetry ? (
+      {state === 'error' && onRetry ? (
         <button className="button button--secondary" type="button" onClick={onRetry}>
-          {copy('重试读取当前评分')}
+          {copy('重试分析')}
         </button>
       ) : null}
     </section>

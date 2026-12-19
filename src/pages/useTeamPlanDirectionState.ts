@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useWarehouseBuildPair } from './useWarehouseBuildPair'
 import type { SetURLSearchParams } from 'react-router-dom'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import type { CoreWarehouse } from '../accounts/coreWarehouse'
 import {
   preferredTeamPlanBuildDirection,
+  teamPlanPlaystylePrompt,
   teamPlanBuildDirectionFailure,
   teamPlanBuildDirections,
 } from './teamPlanBuildDirections'
@@ -19,7 +21,9 @@ export function useTeamPlanDirectionState({
   targetCandidateId,
   targetTeamFit,
   retainedDefaultTargetTeamFit,
+  allowComparison,
 }: {
+  allowComparison?: boolean
   params: URLSearchParams
   setParams: SetURLSearchParams
   teamAgentIds?: readonly string[]
@@ -79,14 +83,45 @@ export function useTeamPlanDirectionState({
       preferredFallback?.key !== candidateScopeKey
         ? { agentId: preferredDirection.agentId, directionId: preferredDirection.directionId }
         : undefined,
-    [explicitDevelopmentTeamDirection, preferredDirection, preferredFallback?.key, candidateScopeKey],
+    [
+      explicitDevelopmentTeamDirection,
+      preferredDirection,
+      preferredFallback?.key,
+      candidateScopeKey,
+    ],
   )
-  const developmentTeamDirection = explicitDevelopmentTeamDirection ?? autoAppliedDirection
-  const fitDirection = fitForCandidate?.developmentTeamDirection
+  const eligible = teamPlanPlaystylePrompt(buildDirections, roster)
+  const automatic =
+    !explicitDevelopmentTeamDirection && preferredFallback?.key !== candidateScopeKey
+  const { pair, pending: comparingBuilds } = useWarehouseBuildPair(
+    analysisRunId,
+    fitForCandidate?.developmentTeamDirection ? retainedDefaultTargetTeamFit : fitForCandidate,
+    eligible?.direction,
+    Boolean(
+      allowComparison &&
+      (automatic ||
+        (explicitDevelopmentTeamDirection &&
+          explicitDevelopmentTeamDirection.directionId === eligible?.direction.directionId)) &&
+      !preferredDirection &&
+      !fitForCandidate?.developmentTeamDirection,
+    ),
+  )
+  const developmentTeamDirection =
+    explicitDevelopmentTeamDirection ??
+    autoAppliedDirection ??
+    (automatic && pair?.winner === 'pen' ? pair.alternative.developmentTeamDirection : undefined)
+  const resolvedFit =
+    pair &&
+    !fitForCandidate?.developmentTeamDirection &&
+    developmentTeamDirection?.agentId === pair.alternative.developmentTeamDirection?.agentId &&
+    developmentTeamDirection?.directionId === pair.alternative.developmentTeamDirection?.directionId
+      ? pair.alternative
+      : fitForCandidate
+  const fitDirection = resolvedFit?.developmentTeamDirection
   const selectedFit =
     fitDirection?.agentId === developmentTeamDirection?.agentId &&
     fitDirection?.directionId === developmentTeamDirection?.directionId
-      ? fitForCandidate
+      ? resolvedFit
       : undefined
   const directionFailure = selectedFit ? teamPlanBuildDirectionFailure(selectedFit) : null
   const currentTargetTeamFit = directionFailure ? undefined : selectedFit
@@ -142,8 +177,20 @@ export function useTeamPlanDirectionState({
 
   return {
     buildDirections,
+    pair,
+    playstylePrompt:
+      eligible &&
+      developmentTeamDirection?.agentId === eligible.direction.agentId &&
+      developmentTeamDirection.directionId === eligible.direction.directionId
+        ? null
+        : eligible,
+    missingBuild:
+      pair && currentTargetTeamFit === pair.base
+        ? teamPlanBuildDirectionFailure(pair.alternative)
+        : null,
+    comparingBuilds,
     developmentTeamDirection,
-    fitForCandidate,
+    fitForCandidate: resolvedFit,
     directionFailure: manualDirectionFailure,
     currentTargetTeamFit,
     displayTargetTeamFit,

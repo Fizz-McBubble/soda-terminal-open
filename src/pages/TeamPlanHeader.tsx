@@ -1,3 +1,4 @@
+import { SavedEditProgress, useSavedEdit } from './optimizer/SavedEditScope'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { ExplanationPopover } from '../components/ExplanationPopover'
@@ -52,6 +53,7 @@ export function TeamPlanHeader({
   onReanalyze,
   onSave,
 }: TeamPlanHeaderProps) {
+  const edit = useSavedEdit()
   const { locale, t } = useI18n()
   const copy = useSecondarySurfaceCopy()
   return (
@@ -65,48 +67,58 @@ export function TeamPlanHeader({
         onBack={onBack}
       />
       <div className="optimizer-plan__team-actions">
-        {buildSelectionControl}
-        {comparisonScenarioControl}
-        {standardReferenceControl}
-        {usingRemainingBox ? (
-          <span className="f5v-remaining-box-badge">{t('planHeader.anotherTeam')}</span>
-        ) : null}
-        {savedPlanState && savedPlanState !== 'stale' ? (
-          <span className="optimizer-plan__stale-state">
-            {savedPlanState === 'saved'
-              ? t('planHeader.savedLoadout')
-              : t('planHeader.updatingLoadout')}
-          </span>
-        ) : null}
-        {executionPresentation && !savedPlanState && executionPresentation.status !== 'adjust' ? (
-          <span className={`optimizer-plan__execution-state is-${executionPresentation.status}`}>
-            {copy(executionPresentation.statusLabel)}
-          </span>
-        ) : null}
-        <button className="button button--secondary" type="button" onClick={onReanalyze}>
-          {savedPlanState
-            ? locale === 'en'
-              ? 'Edit & Re-match'
-              : '编辑 / 修改方案'
-            : t('planHeader.rematch')}
-        </button>
-        <button
-          className="button button--primary primary-action"
-          type="button"
-          aria-label={t('planHeader.saveCurrentAria')}
-          title={
-            readOnly
-              ? locale === 'en'
-                ? 'Read-only view. Rematch to save changes.'
-                : '当前为只读状态，重新搭配后可保存'
-              : undefined
-          }
-          disabled={readOnly}
-          onClick={onSave}
-        >
-          {t('planHeader.saveCurrent')}
-        </button>
-        {deleteAction}
+        {edit?.active && savedPlanState ? (
+          <SavedEditProgress />
+        ) : (
+          <>
+            {buildSelectionControl}
+            {comparisonScenarioControl}
+            {standardReferenceControl}
+            {usingRemainingBox ? (
+              <span className="f5v-remaining-box-badge">{t('planHeader.anotherTeam')}</span>
+            ) : null}
+            {savedPlanState && savedPlanState !== 'stale' ? (
+              <span className="optimizer-plan__stale-state">
+                {savedPlanState === 'saved'
+                  ? t('planHeader.savedLoadout')
+                  : t('planHeader.updatingLoadout')}
+              </span>
+            ) : null}
+            {executionPresentation &&
+            !savedPlanState &&
+            executionPresentation.status !== 'adjust' ? (
+              <span
+                className={`optimizer-plan__execution-state is-${executionPresentation.status}`}
+              >
+                {copy(executionPresentation.statusLabel)}
+              </span>
+            ) : null}
+            <button
+              className="button button--secondary"
+              type="button"
+              onClick={edit && savedPlanState ? () => edit.set(true) : onReanalyze}
+            >
+              {t('planHeader.rematch')}
+            </button>
+            <button
+              className="button button--primary primary-action"
+              type="button"
+              aria-label={t('planHeader.saveCurrentAria')}
+              title={
+                readOnly
+                  ? locale === 'en'
+                    ? 'Read-only view. Rematch to save changes.'
+                    : '当前为只读状态，重新搭配后可保存'
+                  : undefined
+              }
+              disabled={readOnly}
+              onClick={onSave}
+            >
+              {t('planHeader.saveCurrent')}
+            </button>
+            {deleteAction}
+          </>
+        )}
       </div>
     </header>
   )
@@ -119,24 +131,75 @@ export function TeamPlanBuildSelector({
   buildDirections,
   selection,
   playstylePrompt,
+  warehouseComparison,
+  comparingBuilds,
+  unavailableBuild,
   discChanges,
   disabled,
   onSelect,
 }: {
   buildDirections: TeamPlanBuildDirection[]
   selection?: Pick<TeamPlanBuildDirection, 'agentId' | 'directionId'>
+  comparingBuilds?: boolean
+  unavailableBuild?: { directionId: string; reason: string }
+  warehouseComparison?: { winner: 'base' | 'pen' | 'tie'; difference: number | null }
   discChanges?: string | null
   playstylePrompt?: TeamPlanPlaystylePrompt | null
   disabled: boolean
   onSelect: (direction: TeamPlanBuildDirection | undefined) => void
 }) {
   const copy = useSecondarySurfaceCopy()
+  const { locale } = useI18n()
+  const en = locale === 'en'
   const activeDirection = buildDirections.find(
     ({ agentId, directionId }) =>
       selection?.agentId === agentId && selection.directionId === directionId,
   )
   return buildDirections.length > 0 || selection ? (
     <>
+      {unavailableBuild && (
+        <span role="status" className="optimizer-plan__transition-notice">
+          {unavailableBuild.reason}
+        </span>
+      )}
+      {comparingBuilds && (
+        <span className="optimizer-plan__transition-notice" role="status">
+          {en ? 'Comparing PEN…' : '对比穿透配装中…'}
+        </span>
+      )}
+      {warehouseComparison && (
+        <span className="optimizer-plan__transition-notice" role="status">
+          {warehouseComparison.winner === 'tie' ? (
+            warehouseComparison.difference === null ? (
+              en ? (
+                'Same benchmark'
+              ) : (
+                '同条件持平'
+              )
+            ) : en ? (
+              'Equal rolls'
+            ) : (
+              '有效词条持平'
+            )
+          ) : (
+            <>
+              {warehouseComparison.winner === 'pen'
+                ? en
+                  ? 'PEN'
+                  : '穿透'
+                : en
+                  ? 'Standard'
+                  : '推荐配装'}
+              {warehouseComparison.difference === null
+                ? en
+                  ? ' leads this benchmark'
+                  : '同条件更优'
+                : (en ? ' · Effective rolls +' : ' · 有效词条 +') +
+                  Math.abs(warehouseComparison.difference)}
+            </>
+          )}
+        </span>
+      )}
       {playstylePrompt && !activeDirection ? (
         <button
           type="button"
@@ -169,7 +232,11 @@ export function TeamPlanBuildSelector({
           </option>
         ) : null}
         {buildDirections.map(({ agentId, directionId, label }, index) => (
-          <option key={agentId + ':' + directionId} value={index}>
+          <option
+            key={agentId + ':' + directionId}
+            value={index}
+            disabled={unavailableBuild?.directionId === directionId}
+          >
             {copy(label)}
           </option>
         ))}

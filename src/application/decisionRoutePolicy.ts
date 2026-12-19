@@ -1,3 +1,8 @@
+function needsLivePlan(search:string) {
+  const query=new URLSearchParams(search)
+  return query.get('review')==='1' || query.get('edit')==='1'
+}
+
 /** Start the expensive account decision only where the visible route consumes it. */
 export function shouldAutoCalculateAccountDecision(
   pathname: string,
@@ -17,7 +22,7 @@ export function shouldAutoCalculateAccountDecision(
     return mode !== 'local' || !personalSessionAvailable
   if (path.startsWith('/development/')) return true
   if (path.startsWith('/loadouts/plans/'))
-    return mode === 'local' && new URLSearchParams(search).get('review') === '1'
+    return mode === 'local' && needsLivePlan(search)
   // TeamPicker owns both the normal BOX action and an explicit URL rematch.
   // An eager provider run here is duplicated by the exact rematch refresh.
   if (path === '/loadouts/team') return false
@@ -79,6 +84,6 @@ export function playerDecisionInputObservation(
   if (mode === 'local' && personalSessionAvailable && /^\/development\/[^/]+\/loadouts$/.test(path))
     return false
   if (mode === 'local' && path.startsWith('/loadouts/plans/'))
-    return new URLSearchParams(search).get('review') === '1'
+    return needsLivePlan(search)
   return path !== '/system/scanner' && path !== '/system/help'
 }

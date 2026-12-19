@@ -283,6 +283,7 @@ export function SelectMenu({
             <span className="filter-select__visual" aria-hidden="true">
               <VisualEntityImage
                 consumer={current.visual.consumer ?? 'box.team-workspace'}
+                eager
                 entityId={current.visual.entityId}
                 entityType="wengine"
                 name={current.visual.name}

@@ -2,8 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { useAppHealth } from "../appHealthContext";
 import { useI18n } from "../i18n";
-import { HomeLoading } from "./HomeHeroScene";
-import { useLocation, useRouteError } from "react-router-dom";
+import { useRouteError } from "react-router-dom";
 import {
   isStaleChunkError,
 } from "../utils/staleChunkRecovery";
@@ -182,19 +181,8 @@ export function AppInitializationGate({
 }
 
 export function AppRouteLoading() {
-  const { locale, t } = useI18n();
-  const atHome = useLocation().pathname === "/";
-  return (
-    <>
-      {atHome ? (
-        <HomeLoading
-          title={locale === "en" ? "Opening Home" : "正在打开首页"}
-        />
-      ) : (
-        <AppLoadingState title={t("ui.entry.openingPage")} delayMs={300} />
-      )}
-    </>
-  );
+  const { t } = useI18n()
+  return <AppLoadingState title={t("ui.entry.openingPage")} delayMs={300} />
 }
 
 export function AppRouteError() {

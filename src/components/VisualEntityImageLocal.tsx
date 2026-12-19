@@ -74,6 +74,7 @@ export function VisualEntityImage({
   cacheVersion,
   slotId,
   consumer,
+  eager: requestedEager = false,
   compactFallback = false,
 }: {
   entityType: VisualAssetEntityType
@@ -85,6 +86,7 @@ export function VisualEntityImage({
   cacheVersion?: string | null
   slotId?: VisualAssetSlotId
   consumer?: VisualAssetConsumer
+  eager?: boolean
   compactFallback?: boolean
 }) {
   const { t } = useI18n()
@@ -109,7 +111,7 @@ export function VisualEntityImage({
   const [nearViewport, setNearViewport] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )
-  const eager = slotId === 'agent.hero' || (!slotId && variant === 'full_body')
+  const eager = requestedEager || slotId === 'agent.hero' || (!slotId && variant === 'full_body')
   useEffect(() => {
     if (eager || nearViewport || !imageElement) return
     return observeNearViewport(imageElement, () => setNearViewport(true))

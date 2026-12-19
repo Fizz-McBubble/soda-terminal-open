@@ -164,9 +164,8 @@ function F5VisualShellContent({
     sectionIndex: currentNavigationIndex,
     locale,
   })
-  // Switching inventories updates the workspace in place, within the same page.
-  const motionPath = currentPath.startsWith('/assets/') ? '/assets' : currentPath
-  useRouteContentMotion(pageFrameRef, motionPath, navigationPending, signalRef)
+  // Include inventory tabs in the entrance, but keep filter changes in place.
+  useRouteContentMotion(pageFrameRef, currentPath, navigationPending, signalRef)
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches('h1[tabindex="-1"]')) return

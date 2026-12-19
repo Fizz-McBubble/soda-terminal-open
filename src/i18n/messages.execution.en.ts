@@ -79,7 +79,6 @@ export const executionMessagesEn: Record<ExecutionMessageKey, string> = {
   'planHeader.rematch': 'Rematch',
   'planHeader.saveCurrentAria': 'Save current team plan',
   'planHeader.saveCurrent': 'Save Team Plan',
-  'planHeader.readCurrentRating': 'Check Current Rating',
   'planHeader.backAgentPicker': 'Back to Agent Picker',
   'planHeader.agentPlan': 'Agent Plan',
   'planHeader.backTeamPicker': '← Back to Team Loadouts',

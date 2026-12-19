@@ -8,6 +8,7 @@ export type WaapiFromToOptions = {
   durationMs: number
   easing?: string
   staggerTotalMs?: number
+  startOnPaint?: boolean
   ownedProperties?: readonly string[]
 }
 
@@ -95,6 +96,14 @@ export const waapiMotion = {
             fill: delay ? 'backwards' : 'none',
           })
           nativeAnimation = animation
+          // A route commit can spend much of its duration laying out a new page.
+          // Keep the first frame in place until the browser can actually paint it.
+          if (options.startOnPaint && typeof requestAnimationFrame === 'function') {
+            animation.pause()
+            requestAnimationFrame(() => {
+              if (!settled && nativeAnimation === animation) animation.play()
+            })
+          }
           animation.addEventListener('finish', () => {
             if (settled) return
             settled = true

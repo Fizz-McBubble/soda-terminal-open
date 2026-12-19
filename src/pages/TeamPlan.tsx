@@ -5,7 +5,7 @@ import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TeamPlanBuildSelector } from './TeamPlanHeader'
-import { teamPlanDiscChanges, teamPlanPlaystylePrompt } from './teamPlanBuildDirections'
+import { teamPlanDiscChanges } from './teamPlanBuildDirections'
 import { useTeamPlanDirectionState } from './useTeamPlanDirectionState'
 import { useI18n } from '../i18n'
 import { InvalidPlan } from './InvalidPlan'
@@ -71,6 +71,10 @@ export function TeamPlan({
   const targetCandidateId = route?.targetCandidateId ?? null
   const {
     buildDirections,
+    pair,
+    missingBuild,
+    playstylePrompt,
+    comparingBuilds,
     developmentTeamDirection,
     fitForCandidate,
     directionFailure,
@@ -90,6 +94,7 @@ export function TeamPlan({
     targetCandidateId,
     targetTeamFit,
     retainedDefaultTargetTeamFit,
+    allowComparison: !readOnly && sessionMatchesRun,
   })
   const calculateTargetTeamWarehouseFit = useCallback<typeof calculateFit>(
     (run, candidate, equipment, scenario, declarations, event, standard, saved, signal) =>
@@ -197,6 +202,7 @@ export function TeamPlan({
   const canRecoverTargetFit =
     Boolean(team && analysisRunId && targetCandidateId) &&
     !currentTargetTeamFit &&
+    !comparingBuilds &&
     !directionFailure &&
     !readOnly &&
     !needsBangbooChoice &&
@@ -289,7 +295,7 @@ export function TeamPlan({
   }
   if (!team)
     return routeStatus === 'loading' ? (
-      <section className="panel result-empty" role="status">
+      <section className="panel result-empty" role="status" data-route-content-loading>
         <h1>{copy('正在读取队伍详情')}</h1>
       </section>
     ) : routeStatus === 'error' ? (
@@ -307,16 +313,32 @@ export function TeamPlan({
     ) : (
       <InvalidPlan back="/loadouts/team" label={copy('队伍')} />
     )
-  const playstylePrompt = teamPlanPlaystylePrompt(
-    buildDirections,
-    warehouse.roster,
-    developmentTeamDirection,
-  )
   const buildSelectionControl = (
     <TeamPlanBuildSelector
       buildDirections={buildDirections}
       selection={developmentTeamDirection}
-      playstylePrompt={playstylePrompt}
+      playstylePrompt={
+        missingBuild || comparingBuilds || (pair && pair.winner !== 'unknown')
+          ? null
+          : playstylePrompt
+      }
+      comparingBuilds={comparingBuilds}
+      unavailableBuild={
+        missingBuild && pair?.alternative.developmentTeamDirection
+          ? {
+              directionId: pair.alternative.developmentTeamDirection.directionId,
+              reason: missingBuild,
+            }
+          : undefined
+      }
+      warehouseComparison={
+        pair &&
+        pair.winner !== 'unknown' &&
+        !switchingDirection &&
+        (currentTargetTeamFit === pair.base || currentTargetTeamFit === pair.alternative)
+          ? { winner: pair.winner, difference: pair.difference }
+          : undefined
+      }
       discChanges={
         sessionMatchesRun && developmentTeamDirection && !switchingDirection
           ? teamPlanDiscChanges(retainedDefaultTargetTeamFit, currentTargetTeamFit)

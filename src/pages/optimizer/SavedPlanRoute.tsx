@@ -1,3 +1,4 @@
+import { SavedEditScope } from './SavedEditScope'
 import { useSecondarySurfaceCopy } from '../secondarySurfaceCopy'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -32,7 +33,7 @@ export function SavedPlanRoute() {
   const copy = useSecondarySurfaceCopy()
   const { planId = '' } = useParams()
   const mode = useOutletContext<'local' | 'remote' | undefined>()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const snapshotView = mode === 'local' && SavedPanel !== null && params.get('review') !== '1'
   const summary = useF5AccountSummary()
   const world = useAccountDecisionWorld()
@@ -115,28 +116,25 @@ export function SavedPlanRoute() {
   )
     return pending
   if (result.scoped && SavedPanel) {
-    const review = () =>
-      setParams((current) => {
-        const next = new URLSearchParams(current)
-        next.set('review', '1')
-        return next
-      })
     return (
       <Suspense fallback={pending}>
-        <SavedPanel key={plan.scopedId} plan={plan} warehouse={warehouse} onReview={review} />
+        <SavedEditScope key={plan.scopedId} id={plan.id}>
+          <SavedPanel plan={plan} warehouse={warehouse} />
+        </SavedEditScope>
       </Suspense>
     )
   }
   return (
     <Suspense fallback={pending}>
-      <Editor
-        key={plan.scopedId}
-        plan={plan}
-        warehouse={warehouse}
-        decision={run?.snapshot}
-        readOnly={!run || world.status !== 'current'}
-        pending={pending}
-      />
+      <SavedEditScope key={plan.scopedId} id={plan.id}>
+        <Editor
+          plan={plan}
+          warehouse={warehouse}
+          decision={run?.snapshot}
+          readOnly={!run || world.status !== 'current'}
+          pending={pending}
+        />
+      </SavedEditScope>
     </Suspense>
   )
 }

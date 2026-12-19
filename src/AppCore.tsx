@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useState,
   type ComponentType,
@@ -15,7 +14,6 @@ import {
 } from "react-router-dom";
 import type { initializeDatabase } from "./db/database";
 import { getActiveAccount } from "./accounts/repository";
-import { ensureOfficialCatalogInstalled } from "./assets/visualAssetInstallCoordinator";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import {
   AppInitializationGate,
@@ -23,7 +21,6 @@ import {
   AppRouteLoading,
 } from "./components/AppEntryState";
 import { AppShell } from "./components/AppShell";
-import { HomeLoading } from "./components/HomeHeroScene";
 import { AccountDecisionWorldProvider } from "./application/accountDecisionWorld";
 import { InstallerSessions } from "./scanner/InstallerSessions";
 import {
@@ -149,13 +146,7 @@ function PlayerDecisionWorld({
       {pendingRoute ? (
         <AppRouteLoading />
       ) : (
-        <AppInitializationGate
-          loadingFallback={
-            pathname === "/" ? (
-              <HomeLoading title="正在读取本地资料" />
-            ) : undefined
-          }
-        >
+        <AppInitializationGate>
           <UsageStatistics />
           <AccountDecisionWorldProvider
             queryClient={queryClient}
@@ -196,16 +187,6 @@ export default function AppCore({
   decisionEnvironment: DecisionEnvironment;
   HealthProvider: HealthProviderComponent;
 }) {
-  useEffect(() => {
-    const loadImages = () => {
-      // Image availability should not gate the player routes.
-      void ensureOfficialCatalogInstalled().catch(() => undefined);
-    };
-    loadImages();
-    window.addEventListener("online", loadImages);
-    return () => window.removeEventListener("online", loadImages);
-  }, []);
-
   const prepareAccountDecision = () => {
     const prepare = decisionEnvironment.prepareTeamDecision;
     if (prepare)

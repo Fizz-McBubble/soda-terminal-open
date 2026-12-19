@@ -182,6 +182,12 @@ export function teamPlanPlaystylePrompt(
 export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryResult) {
   const selection = fit.developmentTeamDirection
   if (!selection) return null
+  // The build owner can have six discs while taking another member's only legal slot.
+  const missing = fit.memberIds?.find(
+    (id) => fit.warehousePlan.loadouts.find((row) => row.agentId === id)?.discs.length !== 6,
+  )
+  if (missing)
+    return secondarySurfaceText('{0}缺少合适的驱动盘，已保留原配装。', [getAgentName(missing)])
   const sourceId = selection.directionId.startsWith(explicitGuideTeamDiscPrefix)
     ? selection.directionId.slice(explicitGuideTeamDiscPrefix.length)
     : selection.directionId

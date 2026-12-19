@@ -1,6 +1,7 @@
 import type { RefObject, ReactNode } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
 import { useI18n } from '../i18n'
+import { SavedEditProgress, useSavedEdit } from './optimizer/SavedEditScope'
 import { TeamPlanHeaderIdentity } from './TeamPlanHeaderIdentity'
 
 export function PlanEditorSavedTeamHeader({
@@ -13,7 +14,6 @@ export function PlanEditorSavedTeamHeader({
   deleteAction,
   standardReferenceControl,
   onEditPlan,
-  onReviewSavedRating,
 }: {
   backButton: RefObject<HTMLButtonElement | null>
   heading: RefObject<HTMLHeadingElement | null>
@@ -23,10 +23,10 @@ export function PlanEditorSavedTeamHeader({
   teamRatingLabel: string | undefined
   deleteAction: ReactNode
   onEditPlan?: () => void
-  onReviewSavedRating?: () => void
   standardReferenceControl?: ReactNode
 }) {
-  const { t, locale } = useI18n()
+  const edit = useSavedEdit()
+  const { t } = useI18n()
   return (
     <header className="optimizer-plan__team-heading">
       <TeamPlanHeaderIdentity
@@ -37,20 +37,25 @@ export function PlanEditorSavedTeamHeader({
         onBack={() => navigate(back)}
       />
       <div className="optimizer-plan__team-actions">
-        {standardReferenceControl}
-        {onEditPlan ? (
-          <button type="button" className="button button--primary" onClick={onEditPlan}>
-            {locale === 'en' ? 'Edit & Re-match' : '编辑 / 修改方案'}
-          </button>
-        ) : null}
-        {onReviewSavedRating ? (
-          <button type="button" className="button button--secondary" onClick={onReviewSavedRating}>
-            {t('planHeader.readCurrentRating')}
-          </button>
-        ) : !onEditPlan ? (
-          <span className="optimizer-plan__stale-state">{t('planHeader.savedLoadout')}</span>
-        ) : null}
-        {deleteAction}
+        {edit?.active ? (
+          <SavedEditProgress />
+        ) : (
+          <>
+            {standardReferenceControl}
+            {onEditPlan ? (
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={edit ? () => edit.set(true) : onEditPlan}
+              >
+                {t('planHeader.rematch')}
+              </button>
+            ) : (
+              <span className="optimizer-plan__stale-state">{t('planHeader.savedLoadout')}</span>
+            )}
+            {deleteAction}
+          </>
+        )}
       </div>
     </header>
   )

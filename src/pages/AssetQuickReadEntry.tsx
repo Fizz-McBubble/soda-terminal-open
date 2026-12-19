@@ -1,5 +1,5 @@
 import { installerConnectionHint } from '../scanner/installerTransferStatus'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCircle2, Folder, Plug, ShieldCheck } from 'lucide-react'
 import './AssetQuickReadEntry.css'
 import { focusScannerWorkspaceTarget } from './scannerWorkbenchNavigation'
@@ -9,12 +9,12 @@ import {
   AssetQuickReadProgress,
   AssetQuickReadScope,
 } from './AssetQuickReadIntroduction'
-import { AssetQuickReadDisclosure } from './AssetQuickReadEntry.disclosure'
+import { AssetQuickReadDisclosure, QuickReadDetail } from './AssetQuickReadEntry.disclosure'
 import { useI18n } from '../i18n'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
-import type { AssetQuickReadEntryProps } from './assetQuickReadEntryContract'
+import { suppliedSeconds, type AssetQuickReadEntryProps } from './assetQuickReadEntryContract'
 export type {
   AssetQuickReadEntryProps,
   AssetQuickReadPreview,
@@ -45,36 +45,6 @@ function actionErrorCopy(isEn: boolean): Record<PendingAction | 'stop', string> 
       ? 'Quick Read could not stop. Check its status or try again.'
       : '停止请求未完成，请重试或检查资产快读状态。',
   }
-}
-
-function suppliedSeconds(value: number | undefined) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-    ? Math.floor(value)
-    : undefined
-}
-
-function QuickReadDetail({
-  compact,
-  label,
-  className,
-  children,
-}: {
-  compact: boolean
-  label: string
-  className: string
-  children: ReactNode
-}) {
-  return compact ? (
-    <section className={`asset-quick-read__detail-entry ${className ?? ''}`} aria-label={label}>
-      <p>{label}</p>
-      {children}
-    </section>
-  ) : (
-    <details className={className}>
-      <summary>{label}</summary>
-      {children}
-    </details>
-  )
 }
 
 export function AssetQuickReadEntry({
@@ -294,7 +264,7 @@ export function AssetQuickReadEntry({
       connectedBridgeVersion={connectedBridgeVersion}
     />
   )
-  const showInstallerStatus = currentStep === 0 && Boolean(installerStatus.text) && !pendingAction
+  const showInstallerStatus = currentStep === 0 && Boolean(installerStatus.text) && !pendingAction && !errorMessage && !actionError
   const compactStatus =
     pendingAction === 'connect'
       ? isEn
@@ -308,7 +278,7 @@ export function AssetQuickReadEntry({
           ? isEn
             ? 'Import in progress.'
             : '正在导入，请等待结果。'
-          : currentStep === 0 && installerStatus.text
+          : showInstallerStatus
             ? installerStatus.text
             : actionError
               ? errorMessage || actionErrorCopy(isEn)[actionError]

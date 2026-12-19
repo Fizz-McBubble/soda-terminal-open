@@ -223,3 +223,27 @@ export function AssetQuickReadDisclosure({
     </div>
   )
 }
+
+export function QuickReadDetail({
+  compact,
+  label,
+  className,
+  children,
+}: {
+  compact: boolean
+  label: string
+  className: string
+  children: ReactNode
+}) {
+  return compact ? (
+    <section className={`asset-quick-read__detail-entry ${className ?? ''}`} aria-label={label}>
+      <p>{label}</p>
+      {children}
+    </section>
+  ) : (
+    <details className={className}>
+      <summary>{label}</summary>
+      {children}
+    </details>
+  )
+}

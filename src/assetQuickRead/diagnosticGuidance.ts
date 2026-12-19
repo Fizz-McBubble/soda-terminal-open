@@ -39,9 +39,9 @@ export function assetFailureGuidance(
     isEn ? { problem, nextAction } : { problem: zhProblem, nextAction: zhAction }
   if (['game_running', 'game_process_running', 'game_must_be_closed'].includes(code))
     return explain(
-      '游戏仍在运行。',
+      '游戏仍在运行。停在登录界面也需退出。',
       '退出游戏，开始读取。看到“已就绪”后再启动游戏并登录。',
-      'The game is still running.',
+      'The game is still running, even at the sign-in screen.',
       'Exit the game and start a read. Launch the game and sign in once Quick Read is ready.',
     )
   if (code === 'uac_declined' || code === 'elevation_denied')
