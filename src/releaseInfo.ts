@@ -1,3 +1,5 @@
+export const discordInviteUrl = 'https://discord.gg/mf6ys8gXRj'
+
 export const releaseInfo = {
   privacy: '数据默认保存在本地浏览器 IndexedDB，不上传账号、仓库或个人数据。',
   unofficial: 'Soda Terminal 是非官方玩家辅助工具，不隶属于或代表游戏官方。',

@@ -2,7 +2,7 @@
 
 **Zenless Zone Zero · Team and Drive Disc planner**
 
-[Open in English](https://sodaterminal.com/?lang=en) · [简体中文](https://sodaterminal.com/?lang=zh-CN) · [Help & Privacy](https://sodaterminal.com/system/help?lang=en)
+[Open in English](https://sodaterminal.com/?lang=en) · [简体中文](https://sodaterminal.com/?lang=zh-CN) · [Help & Privacy](https://sodaterminal.com/system/help?lang=en) · [Join Discord](https://discord.gg/mf6ys8gXRj)
 
 Build teams with the Agents and Drive Discs you own. Save a team, then select it under **Build Another Team** to keep its Agents and Discs out of the next recommendation.
 

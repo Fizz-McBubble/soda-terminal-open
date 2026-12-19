@@ -35,6 +35,16 @@ export const incremental32CommunityTests = Object.freeze([
 ])
 
 export const communityTests = Object.freeze([
+  'src/application/importIncrementalRecap.test.ts',
+  'src/assetQuickRead/accountImport.fullSync.test.ts',
+  'src/components/GlobalCommandPalette.test.tsx',
+  'src/components/ImportIncrementalRecap.test.tsx',
+  'src/components/radioEntry.test.ts',
+  'src/components/share/ShareCard.test.tsx',
+  'src/features/agentDevelopmentGolden/reviewedMindscapeMarginalGains.test.ts',
+  'src/motion/useLocationPillMotion.test.tsx',
+  'src/pages/teamPlanBuildDirections.test.ts',
+  'src/utils/staleChunkRecovery.test.ts',
   'src/decision/reviewedCurrentTeamAnalysis.test.ts',
   'src/application/browserDecisionSummary.test.ts',
   'src/features/agentDevelopmentGolden/SkillRecommendationTargets.test.tsx',

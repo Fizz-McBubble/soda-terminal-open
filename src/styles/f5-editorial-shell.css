@@ -783,6 +783,13 @@
   color: var(--soda-ink-shell);
 }
 
+.f5v-shell .f5v-rail .f5v-discord-link {
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  font-size: 0.76rem;
+}
+
 .f5v-shell .f5v-rail .f5v-help-link:is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.28);
   background: rgba(var(--soda-accent-rgb), 0.13);

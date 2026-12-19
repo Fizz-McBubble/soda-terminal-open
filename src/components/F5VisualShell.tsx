@@ -22,6 +22,7 @@ import { useLocationPillMotion } from '../motion/useLocationPillMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
+import { discordInviteUrl } from '../releaseInfo'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { FizzCardLink, SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
@@ -409,6 +410,16 @@ function F5VisualShellContent({
               <kbd>K</kbd>
             </span>
           </button>
+          {locale === 'en' && (
+            <a
+              className="f5v-help-link f5v-discord-link"
+              href={discordInviteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Join Discord <span aria-hidden="true">↗</span>
+            </a>
+          )}
           <div className="f5v-local-status">
             <div className="f5v-local-status__top">
               <span className="f5v-local-status__title" aria-live="polite">

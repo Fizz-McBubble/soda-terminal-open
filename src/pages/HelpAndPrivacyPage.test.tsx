@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import { HelpAndPrivacyPage } from './HelpAndPrivacyPage'
 import { refreshOfflineAppShell } from '../application/offlineShellRefresh'
 import { useAppHealth } from '../appHealthContext'
@@ -36,7 +37,21 @@ vi.mock('../components/ExplanationPopover', () => ({
   ),
 }))
 
+it('keeps public issue reporting alongside the English Discord invite', () => {
+  setAppLocale('en')
+  render(
+    <MemoryRouter>
+      <HelpAndPrivacyPage />
+    </MemoryRouter>,
+  )
+  const invite = screen.getByRole('link', { name: 'Ask on Discord' })
+  expect(invite).toHaveAttribute('href', 'https://discord.gg/mf6ys8gXRj')
+  expect(invite).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(screen.getByRole('link', { name: 'Report Issue / Feedback' })).toBeInTheDocument()
+})
+
 afterEach(() => {
+  resetAppLocaleForTest()
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.mocked(useAppHealth).mockReturnValue({ currentVersion: null, dataStatus: 'ready' } as never)
@@ -116,6 +131,7 @@ it('opens the public feedback Issues and copies only selected, non-account diagn
     </MemoryRouter>,
   )
 
+  expect(screen.queryByRole('link', { name: /Discord/i })).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: '问题与建议反馈' })).toHaveAttribute(
     'href',
     'https://github.com/Fizz-McBubble/soda-terminal-feedback/issues/new/choose',

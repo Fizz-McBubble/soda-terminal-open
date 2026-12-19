@@ -11,6 +11,7 @@ import { useAppHealth } from '../appHealthContext'
 import { getCalculationProcessingDisclosure } from '../application/calculationProcessingDisclosure'
 import { refreshOfflineAppShell } from '../application/offlineShellRefresh'
 import { useI18n, type MessageKey } from '../i18n'
+import { discordInviteUrl } from '../releaseInfo'
 import './help-and-privacy.css'
 
 const configuredFeedbackUrl = import.meta.env.VITE_SODA_FEEDBACK_URL?.trim()
@@ -327,6 +328,16 @@ export function HelpAndPrivacyPage() {
                 >
                   {t('help.contact.button')}
                 </a>
+                {locale === 'en' && (
+                  <a
+                    className="button button--secondary"
+                    href={discordInviteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ask on Discord
+                  </a>
+                )}
               </div>
             </div>
             <details
