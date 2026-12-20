@@ -103,7 +103,8 @@ it('classifies capture-open evidence and gives actionable recovery guidance', ()
   render(<AssetQuickReadFeedback report={report} />)
   fireEvent.click(screen.getByText('查看诊断'))
   expect(document.body).toHaveTextContent('采集通道 系统资源不可用')
-  expect(document.body).toHaveTextContent('关闭其他抓包或网络驱动工具')
+  expect(document.body).toHaveTextContent('系统返回资源不可用（1450）')
+  expect(document.body).toHaveTextContent('关闭闲置程序和其他采集工具后重启快读')
   expect(report.evidence).toMatchObject({
     captureOpenReason: 'system_resources_unavailable',
     lastAction: 'start',
