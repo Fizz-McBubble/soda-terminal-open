@@ -37,7 +37,7 @@ describe('scanner distribution contract', () => {
     expect(scannerDistributionManifest.runtime.orchestration.entrySha256).toBe(
       scannerDistributionManifest.runtime.nativeCapture.entrySha256,
     )
-    expect(scannerDistributionManifest.runtime.installedSize).toBe(159561176)
+    expect(scannerDistributionManifest.runtime.installedSize).toBe(159572373)
     expect(scannerDistributionManifest.runtime.nativeOcr).toMatchObject({
       runtime: 'onnxruntime-1.23.1',
       selfContained: true,
