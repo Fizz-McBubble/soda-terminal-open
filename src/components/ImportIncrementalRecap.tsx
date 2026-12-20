@@ -12,7 +12,10 @@ import { resolveAgentName } from '../i18n/entityDictionary'
 import { getAgentSignatureHex } from './share/agentSignatureColors'
 import './ImportIncrementalRecap.css'
 
-function resolveLocalizedAgentDisplay(agentId: string, locale: AppLocale): {
+function resolveLocalizedAgentDisplay(
+  agentId: string,
+  locale: AppLocale,
+): {
   canonicalId: string
   name: string
   color: string
@@ -30,7 +33,11 @@ function resolveLocalizedAgentDisplay(agentId: string, locale: AppLocale): {
 function formatUpgradeTags(item: ImportUpgradedAgentRecap, isEn: boolean): string[] {
   const tags: string[] = []
   if (item.nextLevel > item.previousLevel) {
-    tags.push(isEn ? `Lv.${item.previousLevel} → ${item.nextLevel}` : `等级 ${item.previousLevel} → ${item.nextLevel}`)
+    tags.push(
+      isEn
+        ? `Lv.${item.previousLevel} → ${item.nextLevel}`
+        : `等级 ${item.previousLevel} → ${item.nextLevel}`,
+    )
   }
   if (item.nextMindscape > item.previousMindscape) {
     tags.push(
@@ -40,14 +47,23 @@ function formatUpgradeTags(item: ImportUpgradedAgentRecap, isEn: boolean): strin
     )
   }
   if (item.coreDelta > 0) tags.push(isEn ? `Core +${item.coreDelta}` : `核心技 +${item.coreDelta}`)
-  if (item.skillDelta > 0) tags.push(isEn ? `Skills +${item.skillDelta}` : `技能 +${item.skillDelta}`)
+  if (item.skillDelta > 0)
+    tags.push(isEn ? `Skills +${item.skillDelta}` : `技能 +${item.skillDelta}`)
   if (item.wEngineChanged) tags.push(isEn ? 'W-Engine Swapped' : '更换音擎')
   else if (item.wEngineRefinementUp) tags.push(isEn ? 'W-Engine Ref ↑' : '音擎精炼 ↑')
   else if (item.wEngineLevelUp) tags.push(isEn ? 'W-Engine Lv ↑' : '音擎等级 ↑')
   return tags
 }
 
-function RecapNavLink({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+function RecapNavLink({
+  to,
+  className,
+  children,
+}: {
+  to: string
+  className?: string
+  children: ReactNode
+}) {
   const inRouter = useInRouterContext()
   const cls = className ?? 'import-recap__jump'
   if (inRouter) {
@@ -71,7 +87,10 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
 
   if (!recap.hasMeaningfulChanges) {
     return (
-      <section className="import-recap import-recap--steady" aria-label={isEn ? 'Import recap' : '本次导入增量复盘'}>
+      <section
+        className="import-recap import-recap--steady"
+        aria-label={isEn ? 'Import recap' : '本次导入增量复盘'}
+      >
         <p className="import-recap__steady-note">
           {isEn
             ? 'No new S-Rank Drive Discs or Agent upgrades were detected in this import. Your existing inventory and saved plans remain unchanged.'
@@ -128,18 +147,26 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
           <span>{isEn ? 'Import Incremental Recap' : '本次导入增量复盘'}</span>
         </span>
         <span className="import-recap__hint">
-          {isEn ? 'Local before/after diff · saved plans untouched' : '本地前后快照对比 · 不改写既有方案'}
+          {isEn
+            ? 'Local before/after diff · saved plans untouched'
+            : '本地前后快照对比 · 不改写既有方案'}
         </span>
       </summary>
 
       <div className="import-recap__body">
         <div className="import-recap__metrics">
-          <div className="import-recap__metric" data-positive={recap.newSDiscs > 0 ? 'true' : undefined}>
+          <div
+            className="import-recap__metric"
+            data-positive={recap.newSDiscs > 0 ? 'true' : undefined}
+          >
             <span className="import-recap__metric-label">
               <Disc3 size={13} aria-hidden="true" />
               {isEn ? 'New S-Rank Discs' : '新增 S 级驱动盘'}
             </span>
-            <strong className="import-recap__metric-value" data-positive={recap.newSDiscs > 0 ? 'true' : undefined}>
+            <strong
+              className="import-recap__metric-value"
+              data-positive={recap.newSDiscs > 0 ? 'true' : undefined}
+            >
               +{recap.newSDiscs}
             </strong>
           </div>
@@ -149,9 +176,7 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
                 <MinusCircle size={13} aria-hidden="true" />
                 {isEn ? 'S-Rank removed locally' : '本机移除 S 盘'}
               </span>
-              <strong className="import-recap__metric-value">
-                -{recap.removedSDiscs}
-              </strong>
+              <strong className="import-recap__metric-value">-{recap.removedSDiscs}</strong>
             </div>
           )}
           {recap.upgradedSDiscs > 0 && recap.newMaxedSDiscs === 0 ? (
@@ -165,36 +190,54 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
               </strong>
             </div>
           ) : (
-            <div className="import-recap__metric" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
+            <div
+              className="import-recap__metric"
+              data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}
+            >
               <span className="import-recap__metric-label">
                 <Award size={13} aria-hidden="true" />
                 {isEn ? 'Newly +15 S-Discs' : '新晋 +15 满级 S 盘'}
               </span>
-              <strong className="import-recap__metric-value" data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}>
+              <strong
+                className="import-recap__metric-value"
+                data-positive={recap.newMaxedSDiscs > 0 ? 'true' : undefined}
+              >
                 +{recap.newMaxedSDiscs}
               </strong>
             </div>
           )}
-          <div className="import-recap__metric" data-positive={totalChangedAgents > 0 ? 'true' : undefined}>
+          <div
+            className="import-recap__metric"
+            data-positive={totalChangedAgents > 0 ? 'true' : undefined}
+          >
             <span className="import-recap__metric-label">
               <Users size={13} aria-hidden="true" />
               {isEn ? 'Agents Added / Upgraded' : '代理人新增 / 提升'}
             </span>
-            <strong className="import-recap__metric-value" data-positive={totalChangedAgents > 0 ? 'true' : undefined}>
+            <strong
+              className="import-recap__metric-value"
+              data-positive={totalChangedAgents > 0 ? 'true' : undefined}
+            >
               {isEn ? totalChangedAgents : `${totalChangedAgents} 位`}
             </strong>
           </div>
         </div>
 
         {visibleAgents.length > 0 && (
-          <ul className="import-recap__agents" aria-label={isEn ? 'Updated Agents' : '变动代理人明细'}>
+          <ul
+            className="import-recap__agents"
+            aria-label={isEn ? 'Updated Agents' : '变动代理人明细'}
+          >
             {visibleAgents.map((agent) => (
               <li
                 key={agent.key}
                 className={`import-recap__agent-row${agent.isNew ? ' is-new' : ''}`}
                 style={{ '--recap-agent-sig': agent.color } as CSSProperties}
               >
-                <RecapNavLink className="import-recap__agent-link" to={`/development/${agent.canonicalId}`}>
+                <RecapNavLink
+                  className="import-recap__agent-link"
+                  to={`/development/${agent.canonicalId}`}
+                >
                   <span className="import-recap__agent-dot" aria-hidden="true" />
                   <span className="import-recap__agent-name">{agent.name}</span>
                 </RecapNavLink>
@@ -209,7 +252,9 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
             ))}
             {hiddenAgentCount > 0 && (
               <li className="import-recap__agent-more">
-                {isEn ? `+${hiddenAgentCount} more agents updated` : `另有 ${hiddenAgentCount} 位代理人变动`}
+                {isEn
+                  ? `+${hiddenAgentCount} more agents updated`
+                  : `另有 ${hiddenAgentCount} 位代理人变动`}
               </li>
             )}
           </ul>
@@ -218,7 +263,9 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
         <div className="import-recap__jumps">
           {recap.newSDiscs > 0 || recap.newMaxedSDiscs > 0 ? (
             <RecapNavLink to="/warehouse/discs">
-              <span>{isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}</span>
+              <span>
+                {isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}
+              </span>
             </RecapNavLink>
           ) : null}
           <RecapNavLink to="/loadouts/team">

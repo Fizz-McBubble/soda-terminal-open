@@ -35,6 +35,14 @@ export function preservesTeamPanelObjectives(
       right = base.panelObjective
     if (!left || !right) return left === right
     const stat = right.priorityStat ?? 'anomalyProficiency'
+    if (stat === 'source' && right.hpDeficit === undefined)
+      return (
+        left.priorityStat === 'source' &&
+        left.hpDeficit === undefined &&
+        Number.isFinite(left.attackDeficit) &&
+        Number.isFinite(right.attackDeficit) &&
+        left.attackDeficit <= right.attackDeficit
+      )
     if (stat === 'source')
       return (
         left.priorityStat === 'source' &&

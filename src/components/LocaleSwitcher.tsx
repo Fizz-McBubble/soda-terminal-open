@@ -114,8 +114,7 @@ export function LocaleSwitcher() {
       const currentIndex = items.findIndex((item) => item === document.activeElement)
       let nextIndex = 0
       if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1 + items.length) % items.length
-      else if (event.key === 'ArrowUp')
-        nextIndex = (currentIndex - 1 + items.length) % items.length
+      else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length
       else if (event.key === 'Home') nextIndex = 0
       else if (event.key === 'End') nextIndex = items.length - 1
       items[nextIndex]?.focus()

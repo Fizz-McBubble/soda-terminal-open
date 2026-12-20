@@ -26,6 +26,14 @@ export function projectPrivateTeamExecution(
     fit.targetExecution.memberIds.some((id) => !fit.memberIds.includes(id))
   )
     throw new Error('Target fit member identity does not match its execution.')
+  // Resolve once from the exact fit, before projecting any member. A stale
+  // explicit direction must not silently fall back to the default panel.
+  const buildDirectionConditions = targetTeamBuildDirectionConditions({
+    memberIds: fit.targetExecution.memberIds,
+    roster: warehouse.roster,
+    potentialByAgentId: fit.effectiveEquipmentParameters?.potentialByAgentId,
+    developmentTeamDirection: fit.developmentTeamDirection,
+  })
   const attributePanelsByAgent = Object.fromEntries(
     fit.targetExecution.members.flatMap((member) => {
       const agent = warehouse.roster.agents.find((item) => item.agentId === member.agentId)
@@ -39,11 +47,7 @@ export function projectPrivateTeamExecution(
                 discs: warehouse.discs,
                 wEngines: warehouse.roster.wEngines,
                 memberIds: fit.targetExecution.memberIds,
-                buildDirectionConditions: targetTeamBuildDirectionConditions({
-                  memberIds: fit.targetExecution.memberIds,
-                  roster: warehouse.roster,
-                  potentialByAgentId: fit.effectiveEquipmentParameters?.potentialByAgentId,
-                }),
+                buildDirectionConditions,
               }),
             ] as const,
           ]

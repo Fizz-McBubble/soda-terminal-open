@@ -3,14 +3,15 @@ import { reviewedGuideBuildConditions } from './reviewedGuideBuildDirections'
 import { resolveReviewedZhaoHpTarget } from './reviewedZhaoSupportTarget'
 import { reviewedContextualMechanicTargets } from './reviewedContextualTargetPanel'
 
-export const candidatePanelPolicyVersion = 'source-bound-initial-hp-and-attack-priority-r2' as const
+export const candidatePanelPolicyVersion = 'source-bound-conditional-panel-priority-r3' as const
 
-export type CandidatePanelPriorityStat = 'anomalyProficiency' | 'energyRegen' | 'source'
+export type CandidatePanelPriorityStat = 'anomalyProficiency' | 'energyRegen' | 'sharp' | 'source'
 
 export type CandidatePanelPolicy = {
   agentId: string
   minimumAttack: number
   minimumInitialHp?: number
+  sharpWindow?: { critRate: number; fireBonus: number }
   requiresPreciseInitialStats?: boolean
   priorityStat: CandidatePanelPriorityStat
   requiresActualCoreLevel?: boolean

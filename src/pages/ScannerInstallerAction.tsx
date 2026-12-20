@@ -1,3 +1,5 @@
+import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
+import { useInstallerMirrorFallback } from './useInstallerMirrorFallback'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Download, X } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -17,11 +19,7 @@ import './scanner-installer-action.css'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
 import {
   autoMirrorSwitchedMessage,
-  directMirrorDescription,
-  directMirrorLabel,
   selectVerifiedDirectMirror,
-  shouldAutoSwitchToDirectMirror,
-  triggerDirectMirrorDownload,
 } from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
@@ -57,9 +55,7 @@ export function ScannerInstallerAction({
   } = useInstallerTransfer(useInstallerSession().scanner)
   const publishStatus = useContext(ScannerPreparationStatus)
   const [connectionFailed, setConnectionFailed] = useState(false)
-  const [mirrorSwitched, setMirrorSwitched] = useState(false)
-  const downloadStartedAtRef = useRef<number | null>(null)
-  const autoMirrorTriggeredRef = useRef(false)
+
   const connectPending = useRef(false)
   const leftAfterDownload = useRef(false)
   const autoConnectAttempted = useRef(false)
@@ -140,9 +136,7 @@ export function ScannerInstallerAction({
 
   function download() {
     setConnectionFailed(false)
-    setMirrorSwitched(false)
-    downloadStartedAtRef.current = Date.now()
-    autoMirrorTriggeredRef.current = false
+    beginDownload()
     leftAfterDownload.current = false
     autoConnectAttempted.current = false
     const { installerVersion: version, size, sha256 } = scannerDistributionManifest.helper
@@ -187,39 +181,17 @@ export function ScannerInstallerAction({
     size: expectedSize,
     sha256: release?.sha256 ?? scannerDistributionManifest.helper.sha256,
   })
-  const emphasizeMirror = mirrorSwitched || state === 'error' || transfer?.phase === 'retrying'
-  // Merged into the single Download button: only reveal manual mirror fallback link if auto-switch or error/retry occurs
-  const showDirectMirror = Boolean(directMirror && emphasizeMirror)
-
-  useEffect(() => {
-    if (isEn || !directMirror || autoMirrorTriggeredRef.current) return
-    const checkAndSwitch = () => {
-      if (autoMirrorTriggeredRef.current) return
-      const startedAt = downloadStartedAtRef.current
-      if (!startedAt && state !== 'error') return
-      const elapsedMs = startedAt ? Date.now() - startedAt : 0
-      if (
-        shouldAutoSwitchToDirectMirror({
-          elapsedMs,
-          bytes,
-          expectedSize,
-          state,
-          hasTransfer: Boolean(transfer),
-          phase: transfer?.phase,
-          timedOut,
-        })
-      ) {
-        autoMirrorTriggeredRef.current = true
-        setMirrorSwitched(true)
-        if (pending) cancel()
-        triggerDirectMirrorDownload(directMirror)
-      }
-    }
-    checkAndSwitch()
-    if (!pending) return
-    const timer = window.setInterval(checkAndSwitch, 1000)
-    return () => window.clearInterval(timer)
-  }, [isEn, directMirror, pending, state, bytes, expectedSize, transfer, timedOut, cancel])
+  const { mirrorSwitched, showDirectMirror, beginDownload } = useInstallerMirrorFallback({
+    isEn,
+    directMirror,
+    pending,
+    state,
+    bytes,
+    expectedSize,
+    transfer,
+    timedOut,
+    cancel,
+  })
 
   const effectivePreparationMessage =
     mirrorSwitched && directMirror
@@ -302,43 +274,17 @@ export function ScannerInstallerAction({
           {effectivePreparationMessage ? (
             <span className="scanner-installer__notice">{effectivePreparationMessage}</span>
           ) : null}
-          {showDirectMirror && directMirror ? (
-            <a
-              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
-              href={directMirror.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              title={directMirrorDescription(directMirror, locale)}
-            >
-              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
-            </a>
-          ) : null}
-          {feedbackHref ? (
-            <a className="scanner-installer__fallback" href={feedbackHref}>
-              {isEn ? 'Report a download issue' : '报告下载问题'}
-            </a>
-          ) : null}
+          <InstallerFeedbackLinks
+            mirror={showDirectMirror ? directMirror : null}
+            feedbackHref={feedbackHref}
+          />
         </div>
       ) : feedbackHref || showDirectMirror ? (
         <div className="scanner-installer__feedback">
-          {showDirectMirror && directMirror ? (
-            <a
-              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
-              href={directMirror.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              title={directMirrorDescription(directMirror, locale)}
-            >
-              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
-            </a>
-          ) : null}
-          {feedbackHref ? (
-            <a className="scanner-installer__fallback" href={feedbackHref}>
-              {isEn ? 'Report a download issue' : '报告下载问题'}
-            </a>
-          ) : null}
+          <InstallerFeedbackLinks
+            mirror={showDirectMirror ? directMirror : null}
+            feedbackHref={feedbackHref}
+          />
         </div>
       ) : null}
     </div>

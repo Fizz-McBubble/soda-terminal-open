@@ -441,6 +441,14 @@
   align-items: center;
   gap: 7px;
 }
+.br-recorded-directions summary {
+  padding: 10px 12px;
+  border: 1px solid var(--soda-line, #dedbea);
+  border-radius: 10px;
+  background: var(--soda-surface, white);
+  color: var(--soda-accent-ink);
+  cursor: pointer;
+}
 .br-detail h3::before {
   content: '';
   width: 6px;

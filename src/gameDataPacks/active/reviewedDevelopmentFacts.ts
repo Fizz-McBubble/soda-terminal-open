@@ -106,6 +106,17 @@ export function hasReviewedDevelopmentPanel(agentId: string) {
   return reviewablePanelAgents.includes(agentId) && Boolean(reviewedDevelopmentSource(agentId))
 }
 
+export function remielleTeamAttackTarget(members?: readonly string[]) {
+  if (
+    members?.length !== 3 ||
+    new Set(members).size !== 3 ||
+    !members.includes('agent-remielle') ||
+    !members.every((id) => getCurrentAgentEventContract(id)?.identity.specialty === 'anomaly')
+  )
+    return undefined
+  return 1600 / 0.4
+}
+
 export function reviewedDevelopmentPanel(
   agentId: string,
   context?: CurrentBuildTargetPanelContext,
@@ -196,18 +207,14 @@ export function reviewedDevelopmentPanel(
   if (agentId === 'agent-remielle') {
     const gear = reviewedRemielleBuildReference33
     const { id, url, sourceVersion, checkedAt, contentHash } = gear.source
-    const tripleAnomaly =
-      declaredTrio &&
-      members.every(
-        (member) => getCurrentAgentEventContract(member)?.identity.specialty === 'anomaly',
-      )
-    if (tripleAnomaly) {
+    const attackTarget = remielleTeamAttackTarget(members)
+    if (attackTarget) {
       return {
         ...base,
         value: {
-          atk: 4000,
+          atk: attackTarget,
           targetSemantics: { atk: outOfCombat },
-          contextualMechanicTargets: { atk: 4000 },
+          contextualMechanicTargets: { atk: attackTarget },
         },
         conditions: [
           '三名异常代理人时，初始攻击力的40%转成全队攻击力，最多1600点。蕾米埃尔初始攻击力4000时达到上限。',

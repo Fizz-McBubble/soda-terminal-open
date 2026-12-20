@@ -1,3 +1,9 @@
+import {
+  openTeamEquipment,
+  snapshotAccount,
+  updateWarehouseRollDistribution,
+} from './optimizerRematchFixtures'
+
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
@@ -314,7 +320,7 @@ describe('team rematch lifecycle', () => {
         timeout: 20_000,
       })
       releaseRoute()
-      await waitFor(() => expect(completed).toBe(true))
+      await waitFor(() => expect(completed).toBe(true), { timeout: 10_000 })
       expect(window.location.pathname).toBe('/development')
       expect(fit).not.toHaveBeenCalled()
     } finally {

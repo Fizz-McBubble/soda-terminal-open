@@ -1,4 +1,4 @@
-import { december17To19Releases } from './december17'
+import { december17To20Releases } from './december17'
 import { december14Releases } from './december14'
 import { earlyDecemberReleases } from './decemberEarly'
 import { latestRelease } from './latest'
@@ -22,7 +22,7 @@ export type ReleaseNote = {
 // Record player-visible changes at their public release date, newest first.
 export const releases = [
   latestRelease,
-  ...december17To19Releases,
+  ...december17To20Releases,
   {
     id: '20261216-motion-perf-and-en-polish',
     date: '2026-12-16',

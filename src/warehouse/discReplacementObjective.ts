@@ -29,6 +29,16 @@ export function prepareDiscReplacementObjective(
     candidatePanelInputForAgent(agent),
   )
   if (!objective.wantsPanelObjective) return undefined
+  if (objective.requestedTarget?.sharpWindow)
+    return {
+      baseAttack: null,
+      dimensions: [
+        { crit_rate: 1, crit_dmg: 0.35 },
+        { def_percent: 1 },
+        { def_flat: 1 },
+        { fire_dmg: 1 },
+      ],
+    }
   const baseAttack =
     objective.useObjective && Number.isFinite(objective.baseAttack) && objective.baseAttack > 0
       ? objective.baseAttack

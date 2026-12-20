@@ -83,9 +83,10 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.intro': 'No marks recorded. The scanner will skip discs already marked in game.',
   'warehouse.marks.apply': 'Mark {count}',
   'warehouse.marks.before': 'Lock {lock} · Discard {discard}',
+  'warehouse.marks.retryApply': 'Reconnect and apply marks',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    '3 quick steps: (1) Open Drive Disc Storage, clear all filters, sort by default Rarity order and scroll to the top; (2) Keep the game window unobstructed (720p–4K windowed or borderless); (3) Confirm below to auto-focus the game and mark discs — avoid mouse/keyboard input while running. Refresh data first if your discs changed.',
+    'Local game only. Scanner 1.4.3 supports 16:9 fullscreen and windowed mode (720p to 4K). Use 1920×1080 on older versions. Clear filters, restore default Rarity sorting and return to the first disc. Refresh only if your inventory changed.',
   'warehouse.marks.risk':
     'Auto-marking clicks lock/discard toggles in game, which may carry account risk. Equipped or already marked discs are skipped; discs are never dismantled.',
   'warehouse.marks.scanning': 'Locating the first slot',
@@ -95,7 +96,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.result': 'Locked {lock} · Discarded {discard} · Skipped {skip}',
   'warehouse.marks.partial': 'Confirmed · {lock} locked · {discard} discarded',
   'warehouse.marks.stop': 'Stop',
-  'warehouse.marks.stopped': 'Marking interrupted. Check your discs in game.',
+  'warehouse.marks.stopped':
+    'Marking stopped. Check the marks in game before confirming remaining discs. Already marked discs will be skipped.',
   'warehouse.marks.offline':
     'Marking requires the scanner. Open it or visit Scan & Import to install it. Your selection stays here.',
   'warehouse.marks.setupLink': 'Scan & Import',
@@ -105,6 +107,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
     'This version of Screen Scan cannot verify moved discs. Update and reopen the scanner. Your selection stays in place.',
   'warehouse.marks.during':
     'Game window is focused automatically. Avoid moving the mouse or pressing keys; press Esc to stop anytime.',
+  'warehouse.marks.reviewSelection': 'Review selection',
   'warehouse.marks.finish': 'Done',
   'warehouse.marks.markLocked': 'Lock',
   'warehouse.marks.markDiscard': 'Discard',
@@ -120,6 +123,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.back': 'Edit selection',
   'warehouse.marks.slot': '{set} · Slot {slot}',
   'warehouse.marks.noScan': 'No complete Quick Read or scan order. Match the stats manually.',
+  'warehouse.marks.notUnique':
+    'The import order could not uniquely locate the selected discs. Match them manually by their stats.',
   'warehouse.marks.incomplete':
     'The latest scan is incomplete or unverifiable. Compare the stats manually.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',

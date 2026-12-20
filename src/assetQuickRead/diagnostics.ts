@@ -64,6 +64,7 @@ const schema = z
         uiState: listed(rules.evidenceEnums.uiState).optional(),
         lastAction: listed(rules.evidenceEnums.lastAction).optional(),
         connectionStage: listed(rules.evidenceEnums.connectionStage).optional(),
+        identityReason: listed(rules.evidenceEnums.identityReason).optional(),
         captureOpenReason: listed(rules.evidenceEnums.captureOpenReason).optional(),
         jobState: listed(rules.evidenceEnums.jobState).optional(),
         jobPhase: listed(rules.evidenceEnums.jobPhase).optional(),
@@ -217,6 +218,11 @@ export function assetFailureDiagnostic(
   const evidence = {
     ...jobEvidence,
     ...connectionEvidence,
+    ...(actualStage === 'import' &&
+    error instanceof AssetQuickReadImportError &&
+    error.identityReason
+      ? { identityReason: error.identityReason }
+      : {}),
     ...(lastAction ? { lastAction } : {}),
     ...(uiState ? { uiState } : {}),
   }

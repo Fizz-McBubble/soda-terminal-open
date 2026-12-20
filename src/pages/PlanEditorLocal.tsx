@@ -198,6 +198,7 @@ export function PlanEditor(props: PlanEditorProps) {
               team!.agentIds,
               draft.id,
               props.ratedTeamPlayId ?? savedTeamRatedPlayId(draft),
+              targetTeamFit?.developmentTeamDirection,
             )
           : undefined
       if (approved === null) return false

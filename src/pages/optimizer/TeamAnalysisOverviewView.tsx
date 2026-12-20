@@ -1,4 +1,8 @@
-import { useI18n } from "../../i18n";
+import { TeamScopeActions } from './TeamScopeActions'
+
+import { ownedBangbooStars } from './teamOverviewSelection'
+
+import { useI18n } from '../../i18n'
 import {
   useContext,
   useEffect,
@@ -99,10 +103,10 @@ export function TeamAnalysisOverviewView({
     React.SetStateAction<LastCompleteAnalysis | null>
   >;
 }) {
-  const navigate = useNavigate();
-  const { locale, t } = useI18n();
-  const isEn = locale === "en";
-  const calculationClient = useContext(CalculationQueryClientContext);
+  const navigate = useNavigate()
+  const { locale } = useI18n()
+  const isEn = locale === 'en'
+  const calculationClient = useContext(CalculationQueryClientContext)
   useEffect(() => {
     if (!overviewFeedback) return;
     const isDeleteSuccess =
@@ -117,17 +121,7 @@ export function TeamAnalysisOverviewView({
   const preparingRef = useRef<number | null>(null);
   const { result } = analysis;
   const bangbooStarsById = useMemo(
-    () =>
-      Object.fromEntries(
-        result.warehouse.roster.bangboos.flatMap((bangboo) =>
-          bangboo.owned &&
-          bangboo.stars &&
-          bangboo.stars >= 1 &&
-          bangboo.stars <= 5
-            ? [[bangboo.bangbooId, bangboo.stars as 1 | 2 | 3 | 4 | 5]]
-            : [],
-        ),
-      ),
+    () => ownedBangbooStars(result.warehouse.roster.bangboos),
     [result.warehouse.roster.bangboos],
   );
   const { discId, fromDisc, originNote, initialUiState } =
@@ -205,52 +199,15 @@ export function TeamAnalysisOverviewView({
       {resultConstraintPanel}
       <TeamLoadoutOverview
         scopeActions={
-          <div className="f5v-remaining-box-toolbar">
-            {discId && (
-              <button
-                type="button"
-                className="button button--quiet"
-                onClick={() =>
-                  navigate("/warehouse/discs", {
-                    state: {
-                      warehouseReturn: {
-                        accountId: result.warehouse.accountId,
-                        discId,
-                      },
-                    },
-                  })
-                }
-              >
-                {t("warehouse.review.back")}
-              </button>
-            )}
-            {remainingBoxSelector}
-            {runLost && !recommendationBlock && analysis.kind !== "stale" ? (
-              <button
-                className="button button--secondary f5v-box-analysis-entry__secondary-action"
-                type="button"
-                onClick={reanalyze}
-              >
-                {t("warehouse.header.reanalyze")}
-              </button>
-            ) : null}
-            {result.reservations ? (
-              <div className="f5v-remaining-box__status" role="status">
-                <span>
-                  {t("warehouse.review.reserved", {
-                    count: result.reservations.length,
-                  })}
-                </span>
-                <button
-                  className="button button--secondary f5v-box-analysis-entry__secondary-action"
-                  type="button"
-                  onClick={() => startAnalysis()}
-                >
-                  {t("warehouse.review.allAgents")}
-                </button>
-              </div>
-            ) : null}
-          </div>
+          <TeamScopeActions
+            result={result}
+            discId={discId}
+            remainingBoxSelector={remainingBoxSelector}
+            reanalyze={
+              runLost && !recommendationBlock && analysis.kind !== 'stale' ? reanalyze : undefined
+            }
+            startAnalysis={startAnalysis}
+          />
         }
         key={`${result.appSessionId}:${result.warehouse.accountId}:${result.analysisRunId}:${result.capturedAt.getTime()}:${fromDisc ?? ""}`}
         initialUiState={initialUiState}

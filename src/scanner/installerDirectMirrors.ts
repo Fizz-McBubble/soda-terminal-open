@@ -58,19 +58,20 @@ function normalizeVerifiedSource(
  * `(size, sha256)`. Never returns a link for synthetic fixtures or unverified releases.
  */
 export function selectVerifiedDirectMirror(
-  release: {
-    readonly size?: number | null
-    readonly sha256?: string | null
-  } | null | undefined,
+  release:
+    | {
+        readonly size?: number | null
+        readonly sha256?: string | null
+      }
+    | null
+    | undefined,
   catalog: readonly DirectMirrorCatalogEntry[] = rawCatalog,
 ): VerifiedDirectMirror | null {
   const size = release?.size
   const sha256 = typeof release?.sha256 === 'string' ? release.sha256.toLowerCase() : ''
   if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) return null
   if (!/^[a-f0-9]{64}$/u.test(sha256)) return null
-  const entry = catalog.find(
-    (item) => item.size === size && item.sha256.toLowerCase() === sha256,
-  )
+  const entry = catalog.find((item) => item.size === size && item.sha256.toLowerCase() === sha256)
   if (!entry || !Array.isArray(entry.sources) || entry.sources.length === 0) return null
   for (const provider of providerOrder) {
     for (const source of entry.sources) {

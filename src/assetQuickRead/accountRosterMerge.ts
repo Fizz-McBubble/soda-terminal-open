@@ -74,6 +74,7 @@ export function mergeAssetQuickReadRoster(
   candidate: AssetQuickReadCandidate,
   sourceToId: Map<string, string>,
   manualUpdatedAt: string | undefined,
+  confirmedDiscIds: ReadonlySet<string> = new Set(),
 ) {
   if (
     !Number.isFinite(Date.parse(candidate.capturedAt)) ||
@@ -101,13 +102,16 @@ export function mergeAssetQuickReadRoster(
     throw new AssetQuickReadImportError(
       'import_identity_conflict',
       '快照中存在指向同一代理人的多个别名记录，存在歧义未写入账户。',
+      'snapshot_agent_alias',
     )
   const existingIds = current.agents.map((agent) => resolveCurrentReleasedIdentity(agent.agentId))
   if (new Set(existingIds).size !== existingIds.length)
     throw new AssetQuickReadImportError(
       'import_identity_conflict',
       '账户中存在指向同一代理人的多个别名记录，请先核对，未写入账户。',
+      'roster_agent_alias',
     )
+  const observedOwners = new Map<string, string>()
   const roster: AccountRoster = {
     ...current,
     agents: current.agents.map((existing) => {
@@ -207,6 +211,7 @@ export function mergeAssetQuickReadRoster(
           throw new AssetQuickReadImportError(
             'import_identity_conflict',
             '代理人装备盘无法对应到本次账户盘库，未导入。',
+            'unresolved_equipped_disc',
           )
         const [parent, child] = field.split('.')
         if (clearingEngine) {
@@ -292,7 +297,18 @@ export function mergeAssetQuickReadRoster(
         } else if (adoptedSkillFields.length > 0) {
           next.skills = '快读部分实测'
         }
-        if (adoptedFields.has('equippedDiscIds')) next.currentEquipment = 'known'
+        if (adoptedFields.has('equippedDiscIds')) {
+          next.currentEquipment = 'known'
+          for (const id of next.equippedDiscIds ?? []) {
+            if (observedOwners.has(id))
+              throw new AssetQuickReadImportError(
+                'import_identity_conflict',
+                '本次读取的装备归属重复，未导入。',
+                'unresolved_equipped_disc',
+              )
+            observedOwners.set(id, canonicalExistingId)
+          }
+        }
       }
       return next
     }),
@@ -311,6 +327,34 @@ export function mergeAssetQuickReadRoster(
         ? { ...copy, equippedAgentId: null }
         : copy,
     )
+  // A newer, explicit physical UID on another agent proves only that this
+  // disc moved. A missing agent is never evidence for an empty loadout.
+  roster.agents = roster.agents.map((agent) => {
+    const marker = agent.observedFacts?.fields.equippedDiscIds
+    const ids = agent.equippedDiscIds
+    if (
+      !marker ||
+      !ids?.length ||
+      !Number.isFinite(Date.parse(marker.capturedAt)) ||
+      Date.parse(marker.capturedAt) >= Date.parse(candidate.capturedAt) ||
+      explicitlyLocked(agent, 'equippedDiscIds') ||
+      manuallyProtected(agent, 'equippedDiscIds') ||
+      agent.source !== 'asset_quick_read'
+    )
+      return agent
+    const owner = resolveCurrentReleasedIdentity(agent.agentId)
+    if (incoming.get(owner)?.observedFields.includes('equippedDiscIds')) return agent
+    const retained = ids.filter(
+      (id) =>
+        !confirmedDiscIds.has(id) || !observedOwners.has(id) || observedOwners.get(id) === owner,
+    )
+    if (retained.length === ids.length) return agent
+    const revised = structuredClone(agent)
+    revised.equippedDiscIds = retained
+    revised.currentEquipment = 'unknown'
+    delete revised.observedFacts!.fields.equippedDiscIds
+    return revised
+  })
   const physicalOwners = new Map<string, string>()
   for (const agent of roster.agents) {
     const canonicalAgentId = resolveCurrentReleasedIdentity(agent.agentId)
@@ -320,6 +364,7 @@ export function mergeAssetQuickReadRoster(
         throw new AssetQuickReadImportError(
           'import_identity_conflict',
           '本次装备引用与保留的手动或旧装备记录冲突，请先核对该盘的装备归属。',
+          'retained_equipment_conflict',
         )
       physicalOwners.set(id, canonicalAgentId)
     }

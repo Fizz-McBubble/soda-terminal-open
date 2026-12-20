@@ -8,7 +8,6 @@ import {
   useTargetTeamWarehouseFitCalculation,
 } from '../../application/accountDecisionWorldHooks'
 import type { AccountDecisionSnapshot } from '../../application/calculationQueryContract'
-import { savedPlanDisplayName } from '../../application/savedPlanDisplayName'
 import { PlanEditor } from '../PlanEditor'
 import { PlanningProfileContext } from '../planningProfile'
 import { SavedPortfolioPlan } from '../savedPlanPresentation'
@@ -119,7 +118,7 @@ export function SavedPlan({
           team={restoredTeam ?? undefined}
           teamRatingLabel={restoredTeamRatingLabel ?? undefined}
           back={`/loadouts/${plan.kind}`}
-          restored={{ ...plan, name: savedPlanDisplayName(plan) }}
+          restored={plan}
           deleteAction={deleteAction}
           decision={decision}
           targetTeamFit={restoredTargetTeamFit}

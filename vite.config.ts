@@ -494,6 +494,22 @@ export default defineConfig({
         : undefined,
   },
   plugins: [
+    {
+      // Cloudflare serves this directory index. Vite otherwise falls through
+      // to the SPA, which has no route for the standalone English example.
+      name: 'soda-example-directory-index',
+      configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+          if (request.method === 'GET' || request.method === 'HEAD') {
+            request.url = request.url?.replace(
+              /^\/en\/two-teams\/(?=\?|$)/,
+              '/en/two-teams/index.html',
+            )
+          }
+          next()
+        })
+      },
+    },
     scannerReleaseManifests(),
     ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? [boxAuthority('page')] : []),
     {

@@ -46,6 +46,14 @@ export function assetQuickReadErrorMessage(error: unknown) {
     const hint = assetFailureGuidance(error.diagnosticCode, null, locale)
     if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
   }
+  if (error instanceof AssetQuickReadImportError && error.identityReason) {
+    const hint = assetFailureGuidance(
+      error.diagnosticCode,
+      { identityReason: error.identityReason },
+      locale,
+    )
+    if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
+  }
   if (locale !== 'en')
     return playerErrorMessage(error, '无法读取这份结果，请重新读取或选择有效文件。')
   if (error instanceof AssetQuickReadImportError) {

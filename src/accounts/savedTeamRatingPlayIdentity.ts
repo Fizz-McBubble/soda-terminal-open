@@ -29,8 +29,12 @@ export function sameSavedTeam(
   >,
   memberIds: readonly string[],
   playId?: string | null,
+  direction?: { agentId: string; directionId: string },
 ) {
+  const saved = plan.solutionContext?.developmentTeamDirection
   return (
+    saved?.agentId === direction?.agentId &&
+    saved?.directionId === direction?.directionId &&
     plan.kind === 'team' &&
     !plan.teamPortfolioSnapshot &&
     (playId

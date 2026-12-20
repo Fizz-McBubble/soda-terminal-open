@@ -21,6 +21,21 @@ import { AssetQuickReadImportError } from './importErrors'
 import { AssetQuickReadUnavailableError } from './launcher'
 import { failedNativeJob } from './syntheticAssetSnapshotTestFixture'
 
+it('sends only the bounded import conflict reason and accepts older reports without it', () => {
+  const conflict = new AssetQuickReadImportError(
+    'import_identity_conflict',
+    'private',
+    'ambiguous_legacy_match',
+  )
+  const report = assetFailureDiagnostic('import', conflict, failedNativeJob)
+  expect(report.evidence).toEqual({ identityReason: 'ambiguous_legacy_match' })
+  expect(JSON.stringify(report)).not.toContain('private')
+  expect(sanitizeScanFeedbackPayload(report)).toEqual({ ok: true, record: report })
+  const bad = { ...report, evidence: { identityReason: 'private item name' } }
+  expect(sanitizeAssetDiagnostic(bad)).toBeNull()
+  expect(sanitizeScanFeedbackPayload(bad)).toEqual({ status: 400 })
+})
+
 it('retains finite native and candidate evidence through storage and receiver without inventing zero assets', () => {
   const report = assetFailureDiagnostic('startup', undefined, failedNativeJob, '1.0.7')
   expect(report.code).toBe('capture_open_failed')
@@ -130,7 +145,7 @@ it('explains candidate validation without sending users back to the game directo
   expect(assetFailureGuidance('capture_open_failed', { nativeErrorCode: 1450 })).toEqual({
     problem: 'Windows 未能打开采集通道，系统返回资源不可用（1450）。',
     nextAction:
-      '确认本次管理员授权已完成，关闭其他抓包或网络驱动工具，重启资产快读后重试；仍失败时发送诊断。',
+      '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。',
   })
 })
 

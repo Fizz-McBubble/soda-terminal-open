@@ -64,10 +64,16 @@ describe('manual scanner calibration journey', () => {
       writeFileSync(path, JSON.stringify({ ...fixture, account, binding }))
     }
     const before = await database.accounts.toArray()
+    const openReview = async () => {
+      const review = await screen.findByRole(
+        'button',
+        { name: '检查需确认的记录' },
+        { timeout: 10_000 },
+      )
+      await user.click(review)
+    }
     const view = render(<App />)
-    await user.click(
-      await screen.findByRole('button', { name: '检查需确认的记录' }, { timeout: 10_000 }),
-    )
+    await openReview()
     expect(screen.queryByRole('button', { name: '手动校准未识别记录' })).not.toBeInTheDocument()
     const reasonPanel = await screen.findByRole('list', { name: '未通过检查的原因' })
     expect(reasonPanel).toBeVisible()
@@ -130,7 +136,7 @@ describe('manual scanner calibration journey', () => {
     expect(saved[0].evidence).toEqual(fixture.staging.items[0].evidence)
     view.unmount()
     render(<App />)
-    await user.click(await screen.findByRole('button', { name: '检查需确认的记录' }))
+    await openReview()
     const reopenedCalibration = await screen.findByRole(
       'button',
       { name: '校准后确认导入' },

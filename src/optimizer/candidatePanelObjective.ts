@@ -1,3 +1,12 @@
+import { boundedLacerationMultipliers } from '../calculation/dynamic/lacerationProbability'
+import {
+  remielleTeamAttackTarget,
+  reviewedDevelopmentSource,
+} from '../gameDataPacks/active/reviewedDevelopmentFacts'
+import {
+  sunbringerSetCrit,
+  sunbringerSharpWindow,
+} from '../gameDataPacks/active/sunbringerSharpWindow'
 import type { DriveDisc } from '../domain/schemas'
 import {
   projectOutOfCombatMenuPanel,
@@ -17,14 +26,15 @@ import {
 export type CandidatePanelInput = Omit<PanelInput, 'discs' | 'mindscape'> & {
   mindscape?: number | null
   specialLevel?: number
+  memberIds?: readonly string[]
 }
-export const candidatePanelObjectiveVersion =
-  'reviewed-initial-hp-and-attack-threshold-priority-r4' as const
+export const candidatePanelObjectiveVersion = 'reviewed-context-panel-priority-r5' as const
 export type CandidatePanelObjective = {
   attackDeficit: number
   hpDeficit?: number
   anomalyProficiency: number
   energyRegen?: number
+  sharp?: number
   priorityStat?: CandidatePanelPriorityStat
 }
 export type CandidatePanelObjectiveTarget = CandidatePanelPolicy
@@ -49,7 +59,12 @@ function panelInputWithKnownMindscape(
 }
 
 export function hasCandidatePanelObjective(agentId: string) {
-  return getCandidatePanelPolicy(agentId) !== null || hasContextualAttackTargetPolicy(agentId)
+  return (
+    agentId === 'agent-remielle' ||
+    agentId === 'agent-sunbringer' ||
+    getCandidatePanelPolicy(agentId) !== null ||
+    hasContextualAttackTargetPolicy(agentId)
+  )
 }
 
 /** Only adopted executable targets belong here; ordinary guide ranges are not hard gates. */
@@ -58,6 +73,33 @@ export function getCandidatePanelObjectiveTarget(
   panelInput?: CandidatePanelInput,
 ): CandidatePanelObjectiveTarget | null {
   if (panelInput?.mindscape === null) return null
+  if (
+    panelInput?.agentId === agentId &&
+    (agentId === 'agent-remielle' || agentId === 'agent-sunbringer')
+  ) {
+    const source = reviewedDevelopmentSource(agentId)
+    if (!source) return null
+    const sourceId = source.contentHash
+    if (agentId === 'agent-remielle') {
+      const minimumAttack = remielleTeamAttackTarget(panelInput.memberIds)
+      return minimumAttack
+        ? {
+            agentId,
+            sourceId,
+            minimumAttack,
+            priorityStat: 'anomalyProficiency',
+            requiresPreciseInitialStats: true,
+          }
+        : null
+    }
+    const sharpWindow =
+      panelInput.core === 5
+        ? sunbringerSharpWindow(panelInput.wEngine.id, panelInput.wEngine.refinement)
+        : undefined
+    return sharpWindow
+      ? { agentId, sourceId, sharpWindow, priorityStat: 'sharp', minimumAttack: 0 }
+      : null
+  }
   const policy =
     panelInput?.agentId === agentId
       ? getCandidatePanelPolicyForContext(agentId, {
@@ -85,7 +127,9 @@ export function compareCandidatePanelObjective(
 export function candidatePanelObjectiveBeamComparator<
   T extends { attack?: number; priority?: number },
 >(target: CandidatePanelObjectiveTarget, base: number, tieBreak: (a: T, b: T) => number) {
-  const threshold = target.minimumInitialHp ?? target.minimumAttack
+  const threshold = target.sharpWindow
+    ? 200 - target.sharpWindow.critRate - 12
+    : (target.minimumInitialHp ?? target.minimumAttack)
   return (a: T, b: T) =>
     Math.min(threshold, base + b.attack!) - Math.min(threshold, base + a.attack!) ||
     b.priority! - a.priority! ||
@@ -133,6 +177,10 @@ export function candidatePanelObjectiveWarning(
   status: CandidatePanelObjectiveStatus,
   mixedBranches: boolean,
 ) {
+  if (target.sharpWindow)
+    return status === 'unsupported'
+      ? '当前配装缺少可核对的锐暴条件，沿用候选顺序。'
+      : '按极昼期间的防御、火伤和锐暴期望比较，战斗暴击率最多计入200%。'
   if (target.minimumInitialHp !== undefined)
     return status === 'unsupported'
       ? `初始生命目标所需精确面板条件不足，保留来源候选顺序。`
@@ -161,6 +209,21 @@ export function projectCandidatePanelObjective(
       ? projectOutOfCombatMenuPanel(projectionInput)
       : projectOutOfCombatPanel(projectionInput)
   if (panel.status !== 'ok') return undefined
+  if (target.sharpWindow) {
+    const { def, critRate, fireDamageBonus, lacerationDamage, anomalyProficiency } = panel.values
+    const primary = ['set-34300', 'set-34200'].find(
+      (id) => discs.filter((disc) => disc.setId === id).length >= 4,
+    )
+    if (!primary || fireDamageBonus == null) return undefined
+    const setCrit = sunbringerSetCrit(primary, def)
+    if (setCrit == null) return undefined
+    // The projected menu rate already contains the initial CRIT DMG conversion.
+    // Within one four-piece branch, compare only variable sharp factors. No enemy or DPS claim.
+    const rate = (critRate + target.sharpWindow.critRate + setCrit) / 100
+    const crit = boundedLacerationMultipliers(rate, lacerationDamage / 100)
+    const sharp = def * (1 + (fireDamageBonus + target.sharpWindow.fireBonus) / 100) * crit.expected
+    return { priorityStat: 'sharp', attackDeficit: 0, anomalyProficiency, sharp }
+  }
   if (target.minimumInitialHp !== undefined) {
     if (!Number.isFinite(panel.values.hp)) return undefined
     return {
@@ -196,7 +259,13 @@ export function prepareCandidatePanelObjective(
     objectiveTarget?.minimumInitialHp === undefined && !objectiveTarget?.requiresPreciseInitialStats
       ? projectOutOfCombatMenuPanel
       : projectOutOfCombatPanel
-  const thresholdStat = objectiveTarget?.minimumInitialHp === undefined ? 'atk' : 'hp'
+  const sharp = objectiveTarget?.sharpWindow
+  const priorityStat = sharp ? 'def' : objectiveTarget?.priorityStat
+  const thresholdStat = sharp
+    ? 'critRate'
+    : objectiveTarget?.minimumInitialHp === undefined
+      ? 'atk'
+      : 'hp'
   const anchorDiscs = [1, 2, 3, 4, 5, 6].flatMap(
     (slot) => eligible.find((disc) => disc.slot === slot) ?? [],
   )
@@ -209,7 +278,7 @@ export function prepareCandidatePanelObjective(
       .reduce((sum, item) => sum + Number(item.value), 0) ?? 0
   const priorityBase =
     anchor?.trace
-      .filter((item) => item.key === objectiveTarget?.priorityStat && item.operation === 'base')
+      .filter((item) => item.key === priorityStat && item.operation === 'base')
       .reduce((sum, item) => sum + Number(item.value), 0) ?? 0
   const contributions = new Map<string, { attack: number; priority: number }>()
   if (objectiveEnabled && panelInput) {
@@ -228,6 +297,23 @@ export function prepareCandidatePanelObjective(
         break
       }
       const trace = panel.trace.filter((item) => item.source.startsWith(`disc:${disc.id}:`))
+      if (sharp) {
+        // Count only this disc. A two-piece bonus is applied once on the completed set.
+        const sum = (key: 'critRate' | 'critDamage' | 'def') =>
+          trace
+            .filter((item) => item.key === key)
+            .reduce(
+              (total, item) =>
+                total +
+                Number(item.value) * (item.operation === 'percent' ? priorityBase / 100 : 1),
+              0,
+            )
+        contributions.set(disc.id, {
+          attack: sum('critRate') + 0.35 * sum('critDamage'),
+          priority: sum('def'),
+        })
+        continue
+      }
       contributions.set(disc.id, {
         attack: trace
           .filter((item) => item.key === thresholdStat)
@@ -237,7 +323,7 @@ export function prepareCandidatePanelObjective(
             0,
           ),
         priority: trace
-          .filter((item) => item.key === objectiveTarget!.priorityStat)
+          .filter((item) => item.key === priorityStat)
           .reduce(
             (sum, item) =>
               sum + Number(item.value) * (item.operation === 'percent' ? priorityBase / 100 : 1),
@@ -251,7 +337,14 @@ export function prepareCandidatePanelObjective(
     wantsPanelObjective,
     useObjective,
     contributions,
-    baseAttack,
+    baseAttack:
+      sharp && anchor?.status === 'ok' && useObjective
+        ? anchor.values.critRate -
+          anchorDiscs.reduce((n, d) => n + contributions.get(d.id)!.attack, 0) -
+          anchor.trace
+            .filter((x) => x.source.startsWith('set:') && x.key === 'critRate')
+            .reduce((n, x) => n + Number(x.value), 0)
+        : baseAttack,
     objectiveTarget,
     requestedTarget,
   }

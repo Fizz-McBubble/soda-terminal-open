@@ -1,3 +1,5 @@
+import { generatedBuildName } from '../i18n/generatedBuildName'
+import { getAgentName as sourceAgentName } from '../application/publicRosterNames'
 import { Link, useInRouterContext } from 'react-router-dom'
 import type { DriveDisc } from '../domain/schemas'
 import { useI18n } from '../i18n'
@@ -109,31 +111,39 @@ export function WarehouseSavedUsagePopover({ references }: { references: SavedUs
   }
   return (
     <ExplanationPopover label={t('warehouse.drawer.savedUsesLabel', { count: references.length })}>
-      <ul>
-        {references.map(({ plan, team }) => {
-          const name = displayedSavedLoadoutName(plan.name, locale)
-          const members = plan.memberIds ?? team?.memberIds
-          const authority = team?.decisionAuthority
-          return (
-            <li key={plan.id}>
-              <strong>
-                {routed ? (
-                  <Link to={`/loadouts/plans/${encodeURIComponent(plan.id)}`}>{name}</Link>
-                ) : (
-                  name
-                )}
-              </strong>
-              {plan.active
-                ? t('warehouse.compare.activePlan')
-                : !name.includes('已保存配装') && !name.includes('Saved Loadout')
-                  ? t('warehouse.compare.savedLoadout')
-                  : ''}
-              {members?.length ? ` · ${members.map(readableAgentName).join(separator)}` : ''}
-              {authority ? ` · ${priorityLabel(authority.cultivationPriority)}` : ''}
-            </li>
+    <ul>
+      {references.map(({ plan, team }) => {
+        const members = plan.memberIds ?? team?.memberIds
+        const name =
+          locale === 'en' &&
+          members &&
+          generatedBuildName(
+            plan.name,
+            members.map((id) => [sourceAgentName(id), readableAgentName(id)]),
           )
-        })}
-      </ul>
+            ? 'Saved Loadout'
+            : displayedSavedLoadoutName(plan.name, locale)
+        const authority = team?.decisionAuthority
+        return (
+          <li key={plan.id}>
+            <strong>
+              {routed ? (
+                <Link to={`/loadouts/plans/${encodeURIComponent(plan.id)}`}>{name}</Link>
+              ) : (
+                name
+              )}
+            </strong>
+            {plan.active
+              ? t('warehouse.compare.activePlan')
+              : !name.includes('已保存配装') && !name.includes('Saved Loadout')
+                ? t('warehouse.compare.savedLoadout')
+                : ''}
+            {members?.length ? ` · ${members.map(readableAgentName).join(separator)}` : ''}
+            {authority ? ` · ${priorityLabel(authority.cultivationPriority)}` : ''}
+          </li>
+        )
+      })}
+    </ul>
     </ExplanationPopover>
   )
 }

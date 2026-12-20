@@ -156,7 +156,13 @@ export function createAgentDevelopmentWorkbenchData({
       ?.map((owner) => ({ agentId: owner, name: getAgentName(owner) }))
   }
   const graduationPanel = routeProjection?.graduationPanel ?? []
-  const sunbringerGuide = reviewedSunbringerGraduationGuide(agentId, currentEngineId)
+  const guideEngine = routeProjection?.comparisonTarget?.wEngine
+  const currentRefinement = linkedEngine ? linkedEngine.refinement : agent.wEngineDetails.refinement
+  const sunbringerGuide = reviewedSunbringerGraduationGuide(
+    agentId,
+    guideEngine?.engineId ?? currentEngineId,
+    guideEngine ? guideEngine.refinement : currentRefinement,
+  )
   const recommendation = equipment?.skillRecommendation
   const training = developmentTrainingTargets(
     agent,
@@ -366,7 +372,7 @@ export function createAgentDevelopmentWorkbenchData({
       name: currentEngineName,
       currentId: currentEngineId || null,
       level: linkedEngine ? linkedEngine.level : agent.wEngineDetails.level,
-      refinement: linkedEngine ? linkedEngine.refinement : agent.wEngineDetails.refinement,
+      refinement: currentRefinement,
       visual:
         currentEngineId && currentEngineName !== '未记录音擎'
           ? { entityId: currentEngineId, name: currentEngineName }

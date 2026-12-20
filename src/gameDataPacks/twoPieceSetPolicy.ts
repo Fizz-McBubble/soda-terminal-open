@@ -1,3 +1,4 @@
+import { sunbringerSharpWindow, sunbringerSetCrit } from './active/sunbringerSharpWindow'
 import { currentAgentDirectory } from '../assault/catalog'
 import type { CandidateWarehouseConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
 import {
@@ -25,6 +26,7 @@ export type TwoPiecePanelContext = {
   >
   /** Game-facing Core level (1-7); required to activate source-bound Core prerequisites. */
   coreLevel?: number
+  engine?: { engineId: string; refinement: number }
   /** Account Mindscape level (0-6); required for Astra's context-specific ATK target. */
   mindscape?: number
   currentSetIds: readonly string[]
@@ -112,6 +114,42 @@ export function twoPieceRecommendationPriority(
         modifierValue(setId) +
         modifierValue(primarySetId)
       : undefined
+  if (
+    id === 'agent-sunbringer' &&
+    primarySetId === 'set-34300' &&
+    panelContext?.coreLevel === 7 &&
+    panelContext.engine &&
+    panelContext.values.critRate !== undefined
+  ) {
+    const window = sunbringerSharpWindow(
+      panelContext.engine.engineId,
+      panelContext.engine.refinement,
+    )
+    if (window) {
+      // Compare the three pairs against the same discs, removing the old pair first.
+      const withoutPair =
+        panelContext.values.critRate -
+        [...new Set(panelContext.currentSetIds)].reduce(
+          (total, current) =>
+            total +
+            modifierValueForStat(current, 'crit_') +
+            0.35 * modifierValueForStat(current, 'crit_dmg_'),
+          0,
+        )
+      const capped =
+        withoutPair + window.critRate + sunbringerSetCrit(primarySetId, 0)! >= 200 - 1e-8
+      if (stat === 'crit_')
+        return capped
+          ? result(1, '已达标', '换掉暴击两件套仍可满锐暴')
+          : result(0, '暴击不足', '极昼期间仍需两件套补暴击')
+      if (setId === 'set-34200' || setId === 'set-inferno-metal')
+        return result(
+          capped ? 0 : 1,
+          capped ? '已达标' : '暴击不足',
+          capped ? '锐暴已满，按实盘比较防御与火伤' : '换套时注意补足暴击率',
+        )
+    }
+  }
   const projectedAttack =
     panelContext?.values.atk !== undefined && panelContext.baseValues?.atk !== undefined
       ? panelContext.values.atk -

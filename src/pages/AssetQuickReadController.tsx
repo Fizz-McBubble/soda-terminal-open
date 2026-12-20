@@ -1,3 +1,7 @@
+import { renderQuickReadWorkbench } from './renderQuickReadWorkbench'
+
+import { useQuickReadOperations } from './useQuickReadOperations'
+
 import { useQuickReadRecovery } from './useQuickReadRecovery'
 import { useAppLocale } from '../i18n/translate'
 import { useAssetQuickReadPolling } from './useAssetQuickReadPolling'
@@ -13,9 +17,10 @@ import { readAssetDiagnostic, saveAssetDiagnostic } from '../assetQuickRead/feed
 import {
   QuickReadAuxiliaryViews,
   QuickReadFilePicker,
+  QuickReadRecoverySpace,
 } from './AssetQuickReadController.auxiliaryViews'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
 import { AssetQuickReadEntry, type AssetQuickReadState } from './AssetQuickReadEntry'
 import { AssetQuickReadBridgeClient, type AssetBridgeJob } from '../assetQuickRead/bridgeClient'
@@ -123,29 +128,29 @@ function AccountBoundQuickRead({
   const [restoring, setRestoring] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [downloading, setDownloading] = useState(false)
-  const connectionAbort = useRef<AbortController | null>(null)
-  const [operation, setOperation] = useState<string | null>(null)
-  const operationRef = useRef<string | null>(null)
-  const operationId = useRef(0)
+
   const accountReady = Boolean(targetAccountId && targetAccountId === activeAccountId)
   const pending = usePendingAssetResult(targetAccountId, accountReady)
   const pendingBlocksReplacement = Boolean(targetAccountId) && pending.state.status !== 'none'
   const recoveryBusy = state === 'starting' || state === 'capturing' || active(job)
   const generation = useRef(0)
   const ownedJob = useRef<AssetBridgeJob | null>(null)
+  const connectionAbort = useRef<AbortController | null>(null)
+  const { operation, runOperation, runStop, resetOperation } = useQuickReadOperations(
+    generation,
+    blocked || recoveryBusy || downloading,
+  )
   const fileInput = useRef<HTMLInputElement>(null)
   useLayoutEffect(() => {
     generation.current++
     connectionAbort.current?.abort()
     connectionAbort.current = null
-    operationId.current++
     const owned = ownedJob.current
     ownedJob.current = null
     if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined)
-    operationRef.current = null
-    // This externally changed transaction identity must reset before paint, without remounting the shared workbench.
+    resetOperation()
+    // Account-bound state must reset before paint without remounting the workbench.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOperation(null)
     setConnected(false)
     setJob(null)
     setReview(null)
@@ -161,7 +166,7 @@ function AccountBoundQuickRead({
     setRestoreFailure('')
     setRestoring(false)
     setSelecting(false)
-  }, [targetAccountId, client])
+  }, [targetAccountId, client, resetOperation])
   useEffect(() => {
     const guard = generation
     return () => {
@@ -171,6 +176,7 @@ function AccountBoundQuickRead({
       if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined)
     }
   }, [client])
+
   useQuickReadRecovery(
     targetAccountId,
     accountReady && !recoveryBusy && !(state === 'completed' && recoveryKey),
@@ -542,28 +548,15 @@ function AccountBoundQuickRead({
   }
   const busy = recoveryBusy || operation !== null || restoring || selecting || downloading
   const hasTask = state !== 'idle' || Boolean(review) || operation === 'file'
-  async function runOperation(name: string, action: () => Promise<void>) {
-    if (blocked || operationRef.current || recoveryBusy || downloading) return
-    const scope = generation.current
-    const token = ++operationId.current
-    operationRef.current = name
-    setOperation(name)
-    try {
-      await action()
-    } finally {
-      if (operationId.current === token && operationRef.current === name) {
-        operationRef.current = null
-        if (
-          generation.current === scope ||
-          name === 'connect' ||
-          name === 'start' ||
-          name === 'file' ||
-          name === 'discard' ||
-          name === 'restart'
-        )
-          setOperation(null)
-      }
-    }
+
+  function previewMode(
+    item: Reviewed,
+    mode: AssetQuickReadSyncMode | 'live',
+    action: 'start' | 'import',
+  ) {
+    void runOperation('preview', () =>
+      inspect(item.raw, item.candidate.snapshotSha256, generation.current, action, false, mode),
+    )
   }
   const connect = () => runOperation('connect', () => performConnect(true))
   const connectAfterInstallation = () => runOperation('connect', () => performConnect(false))
@@ -572,6 +565,16 @@ function AccountBoundQuickRead({
   const importResult = () => runOperation('import', performImportResult)
   const restore = () => runOperation('restore', performRestore)
   const selectTarget = () => runOperation('select', performSelectTarget)
+  function returnToIdle() {
+    generation.current++
+    ownedJob.current = null
+    setJob(null)
+    setReview(null)
+    setError('')
+    setCompletion('')
+    pending.retry()
+    setState('idle')
+  }
   const discardResult = () =>
     runOperation('discard', async () => {
       if (state !== 'received') return
@@ -579,43 +582,16 @@ function AccountBoundQuickRead({
       if (targetAccountId && review)
         await clearPendingAssetResult(targetAccountId, review.candidate.snapshotSha256)
       if (scope !== generation.current) return
-      generation.current++
-      ownedJob.current = null
-      setJob(null)
-      setReview(null)
-      setError('')
-      setCompletion('')
       setPendingSaveNotice('')
-      pending.retry()
-      setState('idle')
+      returnToIdle()
     })
   const prepareAgain = () =>
     runOperation('restart', async () => {
       if (!['completed', 'error', 'stopped', 'timed_out'].includes(state) || active(job)) return
-      generation.current++
-      ownedJob.current = null
-      setJob(null)
-      setReview(null)
-      setError('')
-      setCompletion('')
       setRestoreArmed(false)
-      pending.retry()
-      setState('idle')
+      returnToIdle()
     })
-  async function stop() {
-    if (operationRef.current === 'stop') return
-    const token = ++operationId.current
-    operationRef.current = 'stop'
-    setOperation('stop')
-    try {
-      await performStop()
-    } finally {
-      if (operationId.current === token && operationRef.current === 'stop') {
-        operationRef.current = null
-        setOperation(null)
-      }
-    }
-  }
+  const stop = () => runStop(performStop)
   const currentStatusDiagnostic = useMemo(
     () => assetQuickReadStatusDiagnostic(state, job, toolVersion),
     [state, job, toolVersion],
@@ -711,42 +687,21 @@ function AccountBoundQuickRead({
             preview={preview}
             recoveryManagement={
               review?.recoveryFull && targetAccountId ? (
-                <Suspense fallback={null}>
-                  <QuickReadCopies
-                    key={targetAccountId}
-                    accountId={targetAccountId}
-                    onSpaceAvailable={() => {
-                      if (busy) return
-                      setError('')
-                      setDiagnostic(null)
-                      void runOperation('preview', () =>
-                        inspect(
-                          review.raw,
-                          review.candidate.snapshotSha256,
-                          generation.current,
-                          'import',
-                          false,
-                          review.live ? 'live' : 'merge_only',
-                        ),
-                      )
-                    }}
-                  />
-                </Suspense>
+                <QuickReadRecoverySpace
+                  key={targetAccountId}
+                  accountId={targetAccountId}
+                  onSpaceAvailable={() => {
+                    if (busy) return
+                    setError('')
+                    setDiagnostic(null)
+                    previewMode(review, review.live ? 'live' : 'merge_only', 'import')
+                  }}
+                />
               ) : null
             }
             syncMode={review?.plan?.syncMode ?? 'merge_only'}
-            onSyncModeChange={(nextMode) => {
-              if (!review) return
-              void runOperation('preview', () =>
-                inspect(
-                  review.raw,
-                  review.candidate.snapshotSha256,
-                  generation.current,
-                  'start',
-                  false,
-                  nextMode,
-                ),
-              )
+            onSyncModeChange={(next) => {
+              if (review) previewMode(review, next, 'start')
             }}
             canImport={accountReady && Boolean(review?.plan?.importable)}
             onImport={importResult}
@@ -814,38 +769,17 @@ function AccountBoundQuickRead({
             }
             workbenchExtras={workbench ? taskExtras : undefined}
             pendingInspection={Boolean(workbench && operation === 'file')}
-            renderParts={
-              workbench
-                ? (parts) =>
-                    workbench({
-                      ...parts,
-                      task:
-                        hasTask || parts.stageActive ? (
-                          <>
-                            {parts.task ??
-                              (operation === 'file' ? (
-                                <p role="status">
-                                  {isEn
-                                    ? 'Checking the local Quick Read file. Your account is unchanged.'
-                                    : '正在检查本机资产快读文件，账户尚未修改。'}
-                                </p>
-                              ) : null)}
-                          </>
-                        ) : null,
-                      recovery: null,
-                      importHistory: recoveryNotice ? (
-                        <>
-                          <p>{recoveryNotice}</p>
-                          {recovery}
-                        </>
-                      ) : null,
-                      state,
-                      busy,
-                      hasTask: hasTask || parts.stageActive,
-                      inspectFile,
-                    })
-                : undefined
-            }
+            renderParts={renderQuickReadWorkbench({
+              workbench,
+              hasTask,
+              operation,
+              isEn,
+              recoveryNotice,
+              recovery,
+              state,
+              busy,
+              inspectFile,
+            })}
           />
           {!workbench && (
             <>
@@ -858,9 +792,3 @@ function AccountBoundQuickRead({
     </QuickReadAuxiliaryViews>
   )
 }
-
-const QuickReadCopies = lazy(() =>
-  import('../components/dataCenter/RestoreRecoveryCopies').then(({ RestoreRecoveryCopies }) => ({
-    default: RestoreRecoveryCopies,
-  })),
-)

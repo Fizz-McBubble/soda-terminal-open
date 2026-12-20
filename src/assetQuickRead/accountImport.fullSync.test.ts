@@ -53,6 +53,50 @@ describe('asset quick read full_sync dismantled disc removal and mark preservati
     expect(await facts()).toEqual(before)
   })
 
+  it('updates one enhanced physical disc in place and restores the player annotations', async () => {
+    const { db, apply } = fixture
+    await apply()
+    const discs = () => db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
+    const [original] = await discs()
+    const annotated = { ...original!, favorite: true, tags: ['保留'] }
+    await db.accountDriveDiscs.put(annotated)
+    const next = candidate()
+    next.capturedAt = new Date(Date.parse(next.capturedAt) + 1000).toISOString()
+    next.discs.source.capturedAt = next.capturedAt
+    next.snapshotSha256 = 'c'.repeat(64)
+    const upgraded = next.discs.discs[0]!
+    upgraded.level = 3
+    upgraded.subStats.push({ stat: 'crit_dmg', value: 4.8, upgrades: 0 })
+    const plan = await prepareAssetQuickReadImport(accountId, next, db, { syncMode: 'live' })
+    // No unchanged panel remains to prove inventory continuity. We can still
+    // update an exact instance in merge mode without offering removals.
+    expect(plan.syncMode).toBe('merge_only')
+    expect(plan.summary).toMatchObject({ newDiscs: 0, removedDiscs: 0 })
+    expect(await discs()).toEqual([annotated])
+    const receipt = await confirmAssetQuickReadImport(
+      next,
+      plan,
+      {
+        accountId,
+        snapshotSha256: next.snapshotSha256,
+        sameGameAccountAndCounts: true,
+        syncMode: plan.syncMode,
+      },
+      db,
+    )
+    expect(receipt.recap.upgradedSDiscs).toBe(1)
+    expect(await discs()).toMatchObject([
+      { id: annotated.id, level: 3, subStats: upgraded.subStats, favorite: true, tags: ['保留'] },
+    ])
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
+    expect(await discs()).toEqual([annotated])
+  })
+
   it('never interprets an empty disc observation as an empty warehouse', async () => {
     const { db } = fixture
     await db.accountDriveDiscs.put(ordinary('absent'))

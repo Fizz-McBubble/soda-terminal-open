@@ -104,7 +104,14 @@ const reviewedSlotOverrides = [
     familyId: 'core-severian-dialyn',
     coreAgentIds: ['agent-severian', 'agent-dialyn'],
     // 已发表的同核心打法，分别保留对应出招和配装。
-    replacements: ['agent-sunna', 'agent-yuzuha', 'agent-astra', 'agent-zhao', 'agent-roxy', 'agent-nicole'],
+    replacements: [
+      'agent-sunna',
+      'agent-yuzuha',
+      'agent-astra',
+      'agent-zhao',
+      'agent-roxy',
+      'agent-nicole',
+    ],
   },
   {
     familyId: 'core-phoenix-velina',

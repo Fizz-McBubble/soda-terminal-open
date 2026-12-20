@@ -3,10 +3,11 @@
  * Explicitly never touches IndexedDB or localStorage so player accounts, Drive Discs,
  * and saved plans remain intact.
  */
-export async function refreshOfflineAppShell(
-  reload: () => void = () => window.location.reload(),
-) {
-  if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+export async function refreshOfflineAppShell(reload: () => void = () => window.location.reload()) {
+  if (
+    'serviceWorker' in navigator &&
+    typeof navigator.serviceWorker.getRegistrations === 'function'
+  ) {
     const registrations = await navigator.serviceWorker.getRegistrations()
     await Promise.all(registrations.map((registration) => registration.unregister()))
   }

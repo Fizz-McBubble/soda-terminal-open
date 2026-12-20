@@ -76,7 +76,12 @@ export function draftFromProfiles(
   team?: DecisionTeamViewModel,
 ): PlanningDraftInput {
   const first = profiles[0]!
-  const direction = directionFor(first)
+  // Team execution owns the recommendations per member. A solo profile, often
+  // the first alphabetical id rather than slot 1, is not a team-wide override.
+  const direction =
+    kind === 'agent'
+      ? directionFor(first)
+      : { wEngineDirection: '', discDirection: '', progressionDirection: '' }
   return {
     kind,
     name: localizedAgentNames(

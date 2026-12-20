@@ -1,4 +1,6 @@
-import {SquadShareButton} from '../components/share/SquadShareButton'
+import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
+
+import { SquadShareButton } from '../components/share/SquadShareButton'
 import type { TeamExecutionWorkspaceSurfaceProps } from './teamExecutionWorkspaceTypes'
 import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
@@ -14,10 +16,9 @@ import {
   TeamLoadoutMindscapeBadge,
   TeamLoadoutMindscapeSuggestion,
 } from './TeamLoadoutMindscapeBadge'
-import { incompleteTeamLoadoutMessage, isSpecificTeamDiscReason } from './teamExecutionPresentation'
+
 import { createTeamExecutionAttributePanel } from './teamExecutionAttributePanel'
-import { teamDiscCompletion } from '../domain/teamDiscCompletion'
-import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
+
 import { resolveAgentElement } from '../application/agentElementAtmosphere'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { substitutesForMember } from './teamExecutionWorkspaceSubstitutes'
@@ -55,7 +56,7 @@ export function TeamExecutionWorkspaceSurface({
   evidence,
   readOnly = false,
 }: TeamExecutionWorkspaceSurfaceProps) {
-  const { locale, t } = useI18n()
+  const { t } = useI18n()
   const copy = useSecondarySurfaceCopy()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [loadoutView, setLoadoutView] = useState<'member' | 'team'>('member')
@@ -94,26 +95,9 @@ export function TeamExecutionWorkspaceSurface({
   const bangbooStarLabel = execution?.bangbooStar
     ? t('teamExec.starSuffix', { star: execution.bangbooStar })
     : ''
-  const expectedDiscCount = 18
-  const completion = teamDiscCompletion(
-    targetTeamFit?.memberIds ?? view.members.map((member) => member.agentId),
-    view.members,
-    warehouse.discs,
-  )
-  const displayedDiscCount = completion.matchedSlots
-  const hasCompleteTeamLoadout = completion.complete
-  const specificTeamDiscReasons = [
-    ...new Set(
-      (targetTeamFit?.warehousePlan.gaps ?? []).filter((reason) =>
-        isSpecificTeamDiscReason(reason),
-      ),
-    ),
-  ]
-  const loadoutProgressLabel = hasCompleteTeamLoadout
-    ? t('teamExec.progressComplete', { matched: displayedDiscCount, total: expectedDiscCount })
-    : specificTeamDiscReasons.length
-      ? specificTeamDiscReasons.join(locale === 'en' ? '; ' : '；')
-      : incompleteTeamLoadoutMessage
+  const memberIds = view.members.map((member) => member.agentId)
+  const { expectedDiscCount, hasCompleteTeamLoadout, loadoutProgressLabel } =
+    useTeamExecutionProgress(view, warehouse, targetTeamFit, memberIds)
   const schemeSelection = targetTeamFit
     ? equipmentParameterSelection({
         memberIds: targetTeamFit.memberIds,
@@ -139,27 +123,11 @@ export function TeamExecutionWorkspaceSurface({
           equippedDiscIds: readOnly ? (selectedAccountAgent.equippedDiscIds ?? []) : undefined,
           discs: warehouse.discs,
           wEngines: warehouse.roster.wEngines,
-          memberIds: view.members.map((member) => member.agentId),
-          buildDirectionConditions: (() => {
-            const memberIds = view.members.map((member) => member.agentId)
-            const baseInput = {
-              memberIds,
-              roster: warehouse.roster,
-              potentialByAgentId:
-                targetTeamFit?.effectiveEquipmentParameters?.potentialByAgentId ??
-                savedPotentialByAgentId,
-            }
-            if (!targetTeamFit?.developmentTeamDirection)
-              return targetTeamBuildDirectionConditions(baseInput)
-            try {
-              return targetTeamBuildDirectionConditions({
-                ...baseInput,
-                developmentTeamDirection: targetTeamFit.developmentTeamDirection,
-              })
-            } catch {
-              return targetTeamBuildDirectionConditions(baseInput)
-            }
-          })(),
+          memberIds: memberIds,
+          buildDirectionConditions: executionBuildConditions(
+            { warehouse, targetTeamFit, savedPotentialByAgentId },
+            memberIds,
+          ),
         })
       : null
   useStateTransitionMotion({

@@ -37,7 +37,10 @@ export function candidatePanelInputsForScheme(
         agent && engine
           ? candidatePanelInputForSchemeAgent(agent, engine, agentStateById?.[agentId])
           : undefined
-      return input ? [[agentId, input]] : []
+      if (!input) return []
+      return [
+        [agentId, agentId === 'agent-remielle' ? { ...input, memberIds: [...memberIds] } : input],
+      ]
     }),
   )
   return Object.keys(inputs).length ? inputs : undefined

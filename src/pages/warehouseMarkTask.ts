@@ -114,6 +114,26 @@ export async function runMarkTask(
       signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
       cache: 'no-store',
     })
+  // A single dropped loopback poll must not cancel an otherwise healthy
+  // native task. Never replay /marks, retry a stale receipt or ignore abort.
+  const poll = async () => {
+    try {
+      const current = await get('snapshot')
+      if (![502, 503, 504].includes(current.status)) return current
+    } catch (error) {
+      if (
+        !(
+          error instanceof TypeError ||
+          (error instanceof DOMException && error.name === 'TimeoutError')
+        )
+      )
+        throw error
+    }
+    signal.throwIfAborted()
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    signal.throwIfAborted()
+    return get('snapshot')
+  }
   const health = await get('health')
   const capabilities = health.ok ? await health.json() : null
   // v2 checks the first cell only. Older helpers can still scan and import.
@@ -145,6 +165,9 @@ export async function runMarkTask(
     for (;;) {
       if (!response.ok) throw Error('stopped')
       const status = readMarkReceipt(await response.json(), request)
+      signal.throwIfAborted()
+      if (previous && (status.locked < previous.locked || status.discarded < previous.discarded))
+        throw Error('stopped')
       // A receipt also arrives on every scroll. Only changes visible to the
       // player need to update the confirmation dialog.
       if (
@@ -158,7 +181,7 @@ export async function runMarkTask(
       if (['done', 'stopped', 'changed'].includes(status.phase)) return
       await new Promise((resolve) => setTimeout(resolve, 1000))
       signal.throwIfAborted()
-      response = await get('snapshot')
+      response = await poll()
     }
   } catch (error) {
     if (!signal.aborted) stop()

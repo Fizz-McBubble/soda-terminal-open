@@ -1,4 +1,5 @@
 import type { SavedLuminizeReplay32 } from '../application/savedLuminizeReplay32'
+import { panelAdviceEnglish } from '../i18n/panelAdvice'
 import { useI18n } from '../i18n'
 
 export function SavedEquipmentNote({
@@ -28,7 +29,11 @@ export function SavedEquipmentNote({
       role={result ? 'status' : undefined}
       title={settlement?.boundary}
     >
-      {text ? (isEn ? `Saved loadout note: ${text}` : `保存时的配装说明：${text}`) : ''}
+      {text
+        ? isEn
+          ? `Saved loadout note: ${panelAdviceEnglish(text)}`
+          : `保存时的配装说明：${text}`
+        : ''}
       {text && result ? (isEn ? '; ' : '；') : ''}
       {result}
     </p>

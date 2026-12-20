@@ -313,6 +313,7 @@ export function projectDevelopmentWorkbenchReadProjection<T extends ReadBase>({
     coreLevel: agent.skillLevels.core,
     mindscape: agent.mindscape,
     panelProjection,
+    engine: resolvedTargetEngine,
     hasComparablePlan,
     candidateChoices,
     savedDiscIds: savedIds,

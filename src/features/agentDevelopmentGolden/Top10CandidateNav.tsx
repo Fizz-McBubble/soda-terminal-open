@@ -195,17 +195,17 @@ export function Top10CandidateNav({
   return (
     <nav className="comparison-candidates" aria-label={t('compare.nav.aria')} tabIndex={0}>
       <div className="comparison-candidates-heading">
-        {!data.currentLoadout && !data.currentPlan ? (
+        {!baselineAvailable ? (
+          <div className="comparison-baseline">
+            <small>{t('compare.noBaselineSubnote')}</small>
+          </div>
+        ) : !data.currentLoadout && !data.currentPlan ? (
           <div className="comparison-baseline">
             <span title={baselineLabel}>{baselineDisplay}</span>
             <strong>
-              <SetSummary
-                text={baselineAvailable ? data.baseline.sets : t('compare.baseline.none')}
-              />
+              <SetSummary text={data.baseline.sets} />
             </strong>
-            {!baselineAvailable ? (
-              <small>{t('compare.nav.noBaselineHint')}</small>
-            ) : /^\d+(?:\.\d+)?$/.test(data.baseline.effective) ? (
+            {/^\d+(?:\.\d+)?$/.test(data.baseline.effective) ? (
               <small>{effectiveHitLabel(data.baseline.effective, locale)}</small>
             ) : null}
           </div>

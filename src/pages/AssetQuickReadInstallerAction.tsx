@@ -1,3 +1,5 @@
+import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
+import { useInstallerMirrorFallback } from './useInstallerMirrorFallback'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -21,11 +23,7 @@ import './AssetQuickReadInstallerAction.css'
 import { assetQuickReadUpgradeNotice } from '../assetQuickRead/upgradeNotice'
 import {
   autoMirrorSwitchedMessage,
-  directMirrorDescription,
-  directMirrorLabel,
   selectVerifiedDirectMirror,
-  shouldAutoSwitchToDirectMirror,
-  triggerDirectMirrorDownload,
 } from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
@@ -63,9 +61,7 @@ export function AssetQuickReadInstallerAction({
   } = useInstallerTransfer(useInstallerSession().quick)
   const publishStatus = useContext(ScannerPreparationStatus)
   const [notice, setNotice] = useState<'' | 'connection'>('')
-  const [mirrorSwitched, setMirrorSwitched] = useState(false)
-  const downloadStartedAtRef = useRef<number | null>(null)
-  const autoMirrorTriggeredRef = useRef(false)
+
   const [connecting, setConnecting] = useState(false)
   const mounted = useRef(false)
   const left = useRef(false)
@@ -131,9 +127,7 @@ export function AssetQuickReadInstallerAction({
     left.current = false
     attempted.current = false
     setNotice('')
-    setMirrorSwitched(false)
-    downloadStartedAtRef.current = Date.now()
-    autoMirrorTriggeredRef.current = false
+    beginDownload()
     return start(
       'asset_quick_read_installer',
       activeRelease,
@@ -174,49 +168,17 @@ export function AssetQuickReadInstallerAction({
         sha256: activeRelease.sha256,
       })
     : null
-  const emphasizeMirror = mirrorSwitched || state === 'error' || transfer?.phase === 'retrying'
-  // Merged into the single Download button: only reveal manual mirror fallback link if auto-switch or error/retry occurs
-  const showDirectMirror = Boolean(directMirror && emphasizeMirror)
-
-  useEffect(() => {
-    if (isEn || !directMirror || autoMirrorTriggeredRef.current) return
-    const checkAndSwitch = () => {
-      if (autoMirrorTriggeredRef.current) return
-      const startedAt = downloadStartedAtRef.current
-      if (!startedAt && state !== 'error') return
-      const elapsedMs = startedAt ? Date.now() - startedAt : 0
-      if (
-        shouldAutoSwitchToDirectMirror({
-          elapsedMs,
-          bytes,
-          expectedSize: activeRelease.size ?? 0,
-          state,
-          hasTransfer: Boolean(transfer),
-          phase: transfer?.phase,
-          timedOut,
-        })
-      ) {
-        autoMirrorTriggeredRef.current = true
-        setMirrorSwitched(true)
-        if (pending) cancel()
-        triggerDirectMirrorDownload(directMirror)
-      }
-    }
-    checkAndSwitch()
-    if (!pending) return
-    const timer = window.setInterval(checkAndSwitch, 1000)
-    return () => window.clearInterval(timer)
-  }, [
+  const { mirrorSwitched, showDirectMirror, beginDownload } = useInstallerMirrorFallback({
     isEn,
     directMirror,
     pending,
     state,
     bytes,
-    activeRelease.size,
+    expectedSize: activeRelease.size ?? 0,
     transfer,
     timedOut,
     cancel,
-  ])
+  })
 
   const effectiveFeedback =
     mirrorSwitched && directMirror
@@ -289,44 +251,18 @@ export function AssetQuickReadInstallerAction({
       {(effectiveFeedback || showDirectMirror) && !publishStatus && (
         <div className="asset-quick-read-installer__feedback" role="status">
           {effectiveFeedback}
-          {showDirectMirror && directMirror ? (
-            <a
-              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
-              href={directMirror.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              title={directMirrorDescription(directMirror, locale)}
-            >
-              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
-            </a>
-          ) : null}
-          {feedbackHref ? (
-            <a className="scanner-installer__fallback" href={feedbackHref}>
-              {isEn ? 'Report download issue' : '报告下载问题'}
-            </a>
-          ) : null}
+          <InstallerFeedbackLinks
+            mirror={showDirectMirror ? directMirror : null}
+            feedbackHref={feedbackHref}
+          />
         </div>
       )}
       {(feedbackHref || showDirectMirror) && publishStatus ? (
         <div className="scanner-installer__feedback">
-          {showDirectMirror && directMirror ? (
-            <a
-              className={`scanner-installer__mirror${emphasizeMirror ? ' is-emphasized' : ''}`}
-              href={directMirror.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              title={directMirrorDescription(directMirror, locale)}
-            >
-              {directMirrorLabel(directMirror.provider, locale, emphasizeMirror)}
-            </a>
-          ) : null}
-          {feedbackHref ? (
-            <a className="scanner-installer__fallback" href={feedbackHref}>
-              {isEn ? 'Report download issue' : '报告下载问题'}
-            </a>
-          ) : null}
+          <InstallerFeedbackLinks
+            mirror={showDirectMirror ? directMirror : null}
+            feedbackHref={feedbackHref}
+          />
         </div>
       ) : null}
     </div>

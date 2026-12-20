@@ -100,7 +100,11 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
     rememberRadioMute(mute)
     const targetGain = mute ? 0 : radioPerceptualGain(volumeLevelRef.current)
     audio.muted = !graph.current && mute
-    applyOutputGain(targetGain, mute ? RADIO_MUTE_FADE_MS : RADIO_ACTION_FADE_MS, mute ? undefined : 0)
+    applyOutputGain(
+      targetGain,
+      mute ? RADIO_MUTE_FADE_MS : RADIO_ACTION_FADE_MS,
+      mute ? undefined : 0,
+    )
     setMuted(mute)
   }
 

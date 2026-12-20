@@ -359,6 +359,11 @@ it.each([
     elapsedMs: 507,
     scrollbarDeltaPixels: 3,
     scrollbarPixelsPerRowMilli: 6500,
+    positionFound: true,
+    expectedThumbStart: 120,
+    expectedThumbEnd: 147,
+    actualThumbStart: 123,
+    actualThumbEnd: 150,
     scrollbarDirection: 'down',
     reason,
   }

@@ -202,6 +202,7 @@ export function PlanEditor(props: PlanEditorProps) {
               (import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true'
                 ? props.ratedTeamPlayId
                 : undefined) ?? savedTeamRatedPlayId(draft),
+              targetTeamFit?.developmentTeamDirection,
             )
           : undefined
       if (approved === null) return false

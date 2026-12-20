@@ -1,4 +1,8 @@
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
+import {
+  sunbringerSetCrit,
+  sunbringerSharpWindow,
+} from '../gameDataPacks/active/sunbringerSharpWindow'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 
 type GraduationGuide = GoldenWorkbenchData['graduation']
@@ -87,12 +91,23 @@ const engineAlternatives: GraduationGuide['engines'] = [
 export function reviewedSunbringerGraduationGuide(
   agentId: string,
   currentEngineId?: string | null,
+  refinement?: number | null,
 ) {
   if (agentId !== 'agent-sunbringer' || currentVersionProjection.gameVersion !== '3.4')
     return undefined
-  const nonSignatureEngine = Boolean(currentEngineId && currentEngineId !== 'wengine-14160')
-  const dynamicPanel: GraduationGuide['panel'] = nonSignatureEngine
-    ? panel.map((item) => (item.key === 'critRate' ? { ...item, value: '148%' } : item))
-    : panel
+  const window = sunbringerSharpWindow(currentEngineId ?? '', refinement ?? 0)
+  // This is the standard four-piece guide. The PEN tab has its own conditional target.
+  const rate = window
+    ? Math.round(200 - window.critRate - sunbringerSetCrit('set-34300', 0)!)
+    : undefined
+  const dynamicPanel: GraduationGuide['panel'] = !currentEngineId
+    ? panel
+    : panel.flatMap((item) =>
+        item.key !== 'critRate'
+          ? [item]
+          : rate !== undefined
+            ? [{ ...item, value: String(rate) + '%' }]
+            : [],
+      )
   return { panel: dynamicPanel, conditions, mainStatAlternatives, engineAlternatives }
 }

@@ -164,6 +164,8 @@ function Details({ entry, index }: { entry: Entry; index: Index }) {
       </dl>
     )
   const { plan } = entry
+  const { notes, ...directions } = plan.manualOverrides
+  const recorded = Object.values(directions).filter(Boolean)
   const teams =
     plan.teamPortfolioSnapshot?.executions ??
     (plan.teamExecutionSnapshot ? [plan.teamExecutionSnapshot] : [])
@@ -205,11 +207,22 @@ function Details({ entry, index }: { entry: Entry; index: Index }) {
           {!!plan.warehouseRefs.length && <DiscList index={index} ids={plan.warehouseRefs} />}
         </>
       )}
-      {Object.values(plan.manualOverrides)
-        .filter(Boolean)
-        .map((line, i) => (
-          <p key={i}>{line}</p>
-        ))}
+      {notes && <p>{notes}</p>}
+      {recorded.length > 0 && (
+        <details className="br-recorded-directions">
+          <summary>{en ? 'Saved guidance · original text' : '保存时的参考原文'}</summary>
+          {plan.kind === 'team' && (
+            <p>
+              {en
+                ? 'This text may refer to just one Agent. Check each member’s saved equipment above.'
+                : '旧记录可能只描述一名代理人。各成员的配装见上方。'}
+            </p>
+          )}
+          {recorded.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </details>
+      )}
     </>
   )
 }

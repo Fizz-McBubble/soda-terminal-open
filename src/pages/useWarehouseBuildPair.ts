@@ -89,7 +89,14 @@ export function compareDiscBuilds(base: Fit, alternative: Fit): Comparison {
     if (
       before &&
       after &&
-      (before.attackDeficit !== after.attackDeficit || before.hpDeficit !== after.hpDeficit)
+      (before.attackDeficit !== after.attackDeficit ||
+        before.hpDeficit !== after.hpDeficit ||
+        // Never use raw rolls to overrule a change of buff capacity or compare two sharp windows.
+        before.priorityStat !== after.priorityStat ||
+        before.priorityStat === 'sharp' ||
+        (before.priorityStat !== 'source' &&
+          before[before.priorityStat ?? 'anomalyProficiency'] !==
+            after[before.priorityStat ?? 'anomalyProficiency']))
     )
       return unknown
     const count = (loadout: typeof prior) =>
@@ -126,9 +133,26 @@ type Direction = ReturnType<typeof teamPlanBuildDirections>[number]
 type Trial = { option: Direction; fit: Fit; failure: string | null; comparison: Comparison }
 type Batch = {
   base: Fit
+  client: unknown
   run: string
   key: string
   results: Array<Omit<Trial, 'option'> & { option: Option }>
+}
+
+// A retained analysis keeps its base fit by identity. Reopening the team
+// should not resubmit successful trials. Never cache a failed request or a
+// partial batch, nor share trials across clients, accounts or analysis runs.
+const completedTrials = new WeakMap<Fit, Batch>()
+
+export function automaticBuildChoice(
+  trials: Trial[],
+  best: Trial | undefined,
+  preferred: Direction | undefined,
+) {
+  if (best?.comparison.winner === 'candidate') return best.option
+  const standard = trials.find((x) => x.option === preferred)
+  if (standard?.failure || standard?.comparison.winner === 'base') return undefined
+  return preferred
 }
 
 // A winner must beat the normal build and cannot lose to another eligible build.
@@ -165,10 +189,19 @@ export function useWarehouseBuilds(
   const key = JSON.stringify(
     options.filter((x) => x.canTrial).map(({ agentId, directionId }) => ({ agentId, directionId })),
   )
+  const cached = base && enabled ? completedTrials.get(base) : undefined
+  const retained = cached?.client === client ? cached : undefined
   const completed =
-    enabled && batch && batch.base === base && batch.run === run && batch.key === key
+    enabled &&
+    batch &&
+    batch.base === base &&
+    batch.run === run &&
+    batch.key === key &&
+    batch.client === client
       ? batch
-      : undefined
+      : retained && retained.run === run && retained.key === key
+        ? retained
+        : undefined
   const pending = Boolean(
     enabled &&
     !completed &&
@@ -217,7 +250,11 @@ export function useWarehouseBuilds(
           if (signal.aborted) return
         }
       }
-      if (!signal.aborted) setBatch({ base, run, key, results })
+      if (!signal.aborted) {
+        const next = { base, run, key, results, client }
+        if (results.length === directions.length) completedTrials.set(base, next)
+        setBatch(next)
+      }
     })
     return () => controller.abort()
   }, [client, base, run, key, pending])

@@ -24,6 +24,9 @@ export default function App({
             readRuntimeSelection: readCurrentGameDataRuntimeSelection,
           })
         : localCalculationQueryClient,
+      prepareTeamDecision: onlineMode
+        ? undefined
+        : localCalculationQueryClient.prepareAccountDecision,
       runtimeSelectionReader: readCurrentGameDataRuntimeSelection,
       repairRuntimeSelection: onlineMode ? null : repairCurrentGameDataOnDemand,
     }),

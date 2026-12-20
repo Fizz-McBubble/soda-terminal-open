@@ -75,9 +75,7 @@ export type RemainingBoxReservation = ReturnType<typeof remainingBoxPlanReservat
 /** A detached query input. Historical alternatives never reserve resources implicitly. */
 export function prepareRemainingBox(input: AccountDecisionQueryInput, planIds: readonly string[]) {
   if (!planIds.length)
-    throw new Error(
-      isEn() ? 'Select saved teams to keep first.' : '先选择要保留配装的已保存队伍。',
-    )
+    throw new Error(isEn() ? 'Select saved teams to keep first.' : '先选择要保留配装的已保存队伍。')
   const reservations = [...new Set(planIds)].map((id) => {
     const plan = input.drafts.find((item) => item.id === id)
     if (!plan)

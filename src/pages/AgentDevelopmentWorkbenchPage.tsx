@@ -1,3 +1,5 @@
+import { countDiscReplacements } from './workbenchDiscComparison'
+
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { workbenchCandidateIsStale } from './workbenchCandidateFreshness'
 import { PersonalWorkbenchReadError } from './PersonalWorkbenchReadError'
@@ -322,24 +324,13 @@ export function AgentDevelopmentWorkbenchPage() {
   const currentCandidateSnapshot = candidateSnapshotStale ? null : candidateSnapshot
   const analysisRequested = Boolean(currentCandidateSnapshot)
   const candidates = currentCandidateSnapshot?.candidates ?? []
-  const selectedCandidateIndex = Math.min(
-    Math.max(selectedCandidateRank - 1, 0),
-    Math.max(candidates.length - 1, 0),
-  )
+  const selectedCandidateIndex = Math.max(0, Math.min(selectedCandidateRank, candidates.length) - 1)
   const selectedCandidate = candidates[selectedCandidateIndex]
   const candidateLoadout = selectedCandidate?.loadouts[0]
   const candidateChoices = candidateLoadout?.discs ?? []
   const hasComparablePlan = candidateChoices.length === 6
   const currentDiscIds = agent.equippedDiscIds ?? []
-  const currentDiscs = discs.filter((disc) => currentDiscIds.includes(disc.id))
-  const replacementCount =
-    hasComparablePlan &&
-    currentDiscIds.length === 6 &&
-    new Set(currentDiscIds).size === 6 &&
-    currentDiscs.length === 6 &&
-    new Set(currentDiscs.map((disc) => disc.slot)).size === 6
-      ? candidateChoices.filter((choice) => !currentDiscIds.includes(choice.disc.id)).length
-      : undefined
+  const replacementCount = countDiscReplacements(currentDiscIds, discs, candidateChoices)
   const selectedDiscIds = hasComparablePlan
     ? candidateChoices.map((choice) => choice.disc.id)
     : ((savedAgentBuild

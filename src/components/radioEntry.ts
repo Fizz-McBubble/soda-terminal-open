@@ -106,7 +106,11 @@ export function rampRadioOutputGain({
 
   // Native fallback when Web Audio is not attached yet.
   const startVal = from !== undefined ? Math.max(0, Math.min(1, from)) : audio.volume
-  if (durationMs <= 0 || Math.abs(target - startVal) < 0.0005 || typeof requestAnimationFrame !== 'function') {
+  if (
+    durationMs <= 0 ||
+    Math.abs(target - startVal) < 0.0005 ||
+    typeof requestAnimationFrame !== 'function'
+  ) {
     audio.volume = target
     return () => undefined
   }

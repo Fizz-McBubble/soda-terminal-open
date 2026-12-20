@@ -78,9 +78,10 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.intro': '这份资料未记录标记。补标前会在游戏内核对，已有标记一律跳过。',
   'warehouse.marks.apply': '补标 {count} 张',
   'warehouse.marks.before': '锁定 {lock} 张 · 弃置 {discard} 张',
+  'warehouse.marks.retryApply': '重新连接并补标',
   'warehouse.marks.confirm': '确认补标',
   'warehouse.marks.setup':
-    '无需重扫全仓，3 步即可补标：① 打开游戏内「驱动仓库」，清空筛选、按「稀有度」默认排序并滚回顶部首格；② 确保游戏窗口清晰可见（720p–4K 窗口/无边框均可）；③ 点下方确认后会自动将游戏切回前台逐张补标，期间勿动键鼠。如导入后拆过或强化过盘，请先重新读取。',
+    '自动补标仅支持本地客户端。扫描器 1.4.3 支持 16:9 全屏或窗口（720p 至 4K），旧版请用 1920×1080。打开驱动仓库，清空筛选，按稀有度默认排序回到首格。盘库未变无需重扫全仓。',
   'warehouse.marks.risk':
     '补标会自动选盘并点击锁定/弃置标记，请留意账号合规风险；已标记与已装备的盘一律跳过，绝不会拆解驱动盘。',
   'warehouse.marks.scanning': '正在定位仓库首格',
@@ -90,7 +91,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.result': '已锁定 {lock} 张 · 已弃置 {discard} 张 · 跳过 {skip} 张',
   'warehouse.marks.partial': '已确认锁定 {lock} 张 · 已确认弃置 {discard} 张',
   'warehouse.marks.stop': '停止',
-  'warehouse.marks.stopped': '补标中断，请在游戏内检查标记。',
+  'warehouse.marks.stopped': '补标中断。先检查游戏里的标记，再确认剩余目标。已有标记会跳过。',
   'warehouse.marks.offline': '补标需要画面扫描。未安装可前往「扫描与导入」，本页会保留选择。',
   'warehouse.marks.setupLink': '扫描与导入',
   'warehouse.marks.open': '打开画面扫描',
@@ -98,6 +99,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.update':
     '当前画面扫描版本无法核对换位后的盘。更新后重新打开助手，所选盘会保留。',
   'warehouse.marks.during': '已自动接管游戏窗口，期间请勿移动鼠标或按键；按 Esc 可随时停止。',
+  'warehouse.marks.reviewSelection': '核对已选盘',
   'warehouse.marks.finish': '完成',
   'warehouse.marks.markLocked': '锁定',
   'warehouse.marks.markDiscard': '弃置',
@@ -113,6 +115,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.back': '重新选择',
   'warehouse.marks.slot': '{set} · {slot} 号位',
   'warehouse.marks.noScan': '缺少完整的快读或扫描顺序，可按盘面手动查找。',
+  'warehouse.marks.notUnique': '无法按导入顺序唯一定位所选盘，请按盘面手动核对。',
   'warehouse.marks.incomplete': '最近一次扫描不完整或无法核验。请按盘面手动比对。',
   'warehouse.marks.changed': '账户、仓库或用盘情况已变化，请关闭后重新分析。',
   'warehouse.marks.quickChecked': '{date} 快读 · 已定位 {matched}/{total}',

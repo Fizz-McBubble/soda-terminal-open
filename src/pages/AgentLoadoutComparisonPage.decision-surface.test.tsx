@@ -225,7 +225,7 @@ describe('golden warehouse comparison adapter', () => {
         onSavePlan={save}
       />,
     )
-    expect(screen.getByText('尚无完整六盘比较基准，可先查看仓库方案。')).toBeInTheDocument()
+    expect(screen.getByText('缺少完整六盘对照，可先查看并保存仓库方案。')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '方案 1 · 六盘明细' })).toBeInTheDocument()
     expect(screen.getByRole('table', { name: '副词条合计' })).toHaveTextContent('14.4%')
     expect(screen.queryByText('当前实装')).not.toBeInTheDocument()
@@ -455,9 +455,9 @@ describe('golden warehouse comparison adapter', () => {
     )
 
     expect(screen.getByRole('navigation', { name: '仓库方案比较' })).toHaveTextContent(
-      '可先查看并保存生成方案。',
+      '缺少完整六盘对照，可先查看并保存仓库方案。',
     )
-    expect(screen.getByText('尚无完整六盘比较基准，可先查看仓库方案。')).toBeInTheDocument()
+    expect(screen.getAllByText('缺少完整六盘对照，可先查看并保存仓库方案。')).toHaveLength(1)
     expect(screen.getByLabelText('当前方案操作')).not.toHaveTextContent('待核对')
     expect(screen.queryByText('预计收益暂不可比较')).not.toBeInTheDocument()
     expect(

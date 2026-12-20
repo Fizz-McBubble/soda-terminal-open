@@ -94,7 +94,7 @@ export function F5HomeGoldenView({
             {recoveryAction && locale === 'en' && (
               <>
                 {' '}
-                <a className="home-example-link" href="/en/two-teams/">
+                <a className="button button--secondary home-example-link" href="/en/two-teams/">
                   See two teams built from 36 Discs
                 </a>
               </>

@@ -1,3 +1,4 @@
+import { generatedBuildName } from '../../i18n/generatedBuildName'
 import { preflightAccountBackup, preflightVaultBackup } from '../../accounts/backupPreflight'
 import { vaultBackupFormat, type AccountBackup } from '../../accounts/backupSchemas'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
@@ -175,13 +176,20 @@ export function indexBackup(data: import('./localAssets').Assets, locale: AppLoc
       plan.teamPortfolioSnapshot?.executions.flatMap((e) => e.deploymentOrder ?? e.memberIds) ??
       plan.teamExecutionSnapshot?.deploymentOrder ??
       plan.selection.agentIds
+    const generated =
+      en &&
+      !plan.teamPortfolioSnapshot &&
+      generatedBuildName(
+        plan.name,
+        members.map((id) => [catalog.get(id)?.playerName ?? id, name(id)]),
+      )
     add(
       { type: 'plans', plan },
-      plan.name,
+      generated ? (members.length === 1 ? 'Agent Build' : 'Team Loadout') : plan.name,
       members.map(name).join(' · '),
       plan.state === 'draft' ? (en ? 'Draft' : '草稿') : en ? 'Saved' : '已保存',
       members[0],
-      plan.selection.bangbooId ? name(plan.selection.bangbooId) : '',
+      [plan.name, plan.selection.bangbooId ? name(plan.selection.bangbooId) : ''].join(' '),
     )
   }
   return { entries, discMap, equippedBy, catalog, name, slot, stat, main, subs, rank, missing, en }

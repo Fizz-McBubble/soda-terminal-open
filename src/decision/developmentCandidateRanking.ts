@@ -67,7 +67,7 @@ export type DevelopmentCandidateRankingBasis =
     }
   | {
       kind: 'panel_target'
-      priorityStat: 'anomalyProficiency' | 'energyRegen' | 'source'
+      priorityStat: 'anomalyProficiency' | 'energyRegen' | 'sharp' | 'source'
       attackDeficit: number
       targetValue: number | null
       direction: 'ascending_deficit_then_descending_priority'

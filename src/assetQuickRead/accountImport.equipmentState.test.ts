@@ -69,6 +69,9 @@ describe('observed current equipment transitions through conversion, import and 
       db,
     )
   }
+  function restoreReceipt(recoveryKey: string) {
+    return restoreAssetQuickReadImport(accountId, recoveryKey, 'restore_asset_quick_read', db)
+  }
   async function oldEngine() {
     const record = (await db.accountRosters.get(accountId))!
     Object.assign(record.roster.agents.find((row) => row.agentId === agentId)!, {
@@ -127,15 +130,65 @@ describe('observed current equipment transitions through conversion, import and 
         mainStat: prior.mainStat,
         subStats: prior.subStats,
       })
-    await restoreAssetQuickReadImport(
-      accountId,
-      receipt.recoveryKey,
-      'restore_asset_quick_read',
-      db,
-    )
+    await restoreReceipt(receipt.recoveryKey)
     expect((await facts()).rosters).toEqual(before.rosters)
     expect((await facts()).discs).toEqual(before.discs)
   })
+
+  it('moves only a verified physical disc if the old owner is missing and restores both records', async () => {
+    const input = snapshot()
+    await apply(input, 'a')
+    const before = await facts()
+    input.assets.agents[0].catalog_id = present(1101)
+    input.assets.agents[0].weapon_uid = omitted()
+    const receipt = await apply(input, 'b', later)
+    const result = await roster()
+    const old = result.agents.find((row) => row.agentId === agentId)!
+    expect(old.equippedDiscIds).toEqual([])
+    expect(old.currentEquipment).toBe('unknown')
+    expect(hasObservedAgentField(old, 'equippedDiscIds')).toBe(false)
+    expect(result.agents.find((row) => row.agentId === 'agent-koleda')!.equippedDiscIds).toEqual([
+      'asset-disc-990001',
+    ])
+    expect((await facts()).discs).toHaveLength(before.discs.length)
+    await restoreReceipt(receipt.recoveryKey)
+    const restored = await facts()
+    const history = restored.preferences.filter((row) => row.key === receipt.recoveryKey)
+    expect(history).toMatchObject([{ value: { restoredAt: expect.any(String) } }])
+    const preferences = restored.preferences.filter((row) => row.key !== receipt.recoveryKey)
+    expect({ ...restored, preferences }).toEqual(before)
+  })
+
+  it.each(['locked', 'manual', 'inferred'])(
+    'keeps a %s binding on an omitted owner and leaves all accounts untouched',
+    async (mode) => {
+      const input = snapshot()
+      await apply(input, 'a')
+      const record = (await db.accountRosters.get(accountId))!
+      const old = record.roster.agents.find((row) => row.agentId === agentId)!
+      if (mode === 'locked') old.lockedFields = ['equippedDiscIds']
+      if (mode === 'manual') old.manualSource = 'manual_override'
+      if (mode === 'inferred') {
+        const disc = (await db.accountDriveDiscs.where('accountId').equals(accountId).first())!
+        await db.accountDriveDiscs.put({
+          ...disc,
+          importSource: {
+            ...disc.importSource!,
+            adapter: 'synthetic-scanner',
+            sourceId: 'scanner:other',
+          },
+        })
+      }
+      await db.accountRosters.put(record)
+      const before = await facts()
+      input.assets.agents[0].catalog_id = present(1101)
+      input.assets.agents[0].weapon_uid = omitted()
+      await expect(apply(input, 'b', later)).rejects.toMatchObject({
+        identityReason: 'retained_equipment_conflict',
+      })
+      expect(await facts()).toEqual(before)
+    },
+  )
 
   it('clears an explicitly unequipped engine as one state without legacy resurrection or inventory deletion', async () => {
     await oldEngine()
@@ -160,12 +213,7 @@ describe('observed current equipment transitions through conversion, import and 
     expect(current.wEngines).toEqual(
       before.rosters[0].roster.wEngines!.map((copy) => ({ ...copy, equippedAgentId: null })),
     )
-    await restoreAssetQuickReadImport(
-      accountId,
-      receipt.recoveryKey,
-      'restore_asset_quick_read',
-      db,
-    )
+    await restoreReceipt(receipt.recoveryKey)
     expect((await facts()).rosters).toEqual(before.rosters)
     expect((await facts()).discs).toEqual(before.discs)
   })

@@ -17,7 +17,9 @@ describe('installerDirectMirrors', () => {
     ]
     expect(selectVerifiedDirectMirror({ size: 151823915, sha256: sha }, emptyCatalog)).toBeNull()
     expect(selectVerifiedDirectMirror({ size: 100, sha256: sha }, emptyCatalog)).toBeNull()
-    expect(selectVerifiedDirectMirror({ size: 151823915, sha256: '0'.repeat(64) }, emptyCatalog)).toBeNull()
+    expect(
+      selectVerifiedDirectMirror({ size: 151823915, sha256: '0'.repeat(64) }, emptyCatalog),
+    ).toBeNull()
   })
 
   it('prefers verified CNB mirror over AtomGit and rejects unapproved origins or query strings', () => {
@@ -46,7 +48,10 @@ describe('installerDirectMirrors', () => {
         ],
       },
     ]
-    const picked = selectVerifiedDirectMirror({ size: 151823915, sha256: sha.toUpperCase() }, catalog)
+    const picked = selectVerifiedDirectMirror(
+      { size: 151823915, sha256: sha.toUpperCase() },
+      catalog,
+    )
     expect(picked).toEqual({
       provider: 'cnb',
       url: 'https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.3.9/Soda-Scanner-Setup.exe',

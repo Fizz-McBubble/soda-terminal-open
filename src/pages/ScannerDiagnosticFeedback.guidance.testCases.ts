@@ -131,6 +131,14 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
     const english = scannerDiagnosticGuidance(report, 'en')
     expect(cn.problem).toContain(zh)
     expect(english.problem).toContain(en)
+    if (reason === 'scroll_no_movement_after_max_ticks') {
+      expect(cn.nextAction).toContain('滚轮')
+      expect(english.nextAction).toContain('wheel')
+    }
+    if (reason === 'scrollbar_grid_movement_conflict') {
+      expect(cn.nextAction).toContain('右侧滚动条')
+      expect(english.nextAction).toContain('right scrollbar')
+    }
     expect(cn.nextAction).toContain('仓库顶部')
     expect(english.nextAction).toContain('top')
     expect(scannerDiagnosticGuidance({ ...report, evidence: {} }).problem).not.toContain(zh)
@@ -178,6 +186,23 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
     ).toBe('请反馈此问题；准备好后可重新扫描。')
   })
 
+  it('does not blame the player for a missing scrollbar at the top', () => {
+    const report = sanitizeScanDiagnostic({
+      ...makeReport(),
+      code: 'scan_navigation_failed',
+      stage: 'scroll',
+      counts: { processed: 0, total: null },
+      evidence: {
+        diagnosticSource: 'terminal_details',
+        phase: 'reset_to_top',
+        positionFound: false,
+        reason: 'scroll_top_position_unconfirmed',
+        resetThumbReferenceKnown: false,
+      },
+    })!
+    expect(scannerDiagnosticGuidance(report).nextAction).toContain('无需反复上滑')
+    expect(scannerDiagnosticGuidance(report, 'en').problem).toContain('scrollbar')
+  })
   it('explains reset_to_top phase with manual scroll guidance for terminal_details', () => {
     const report = sanitizeScanDiagnostic({
       ...makeReport(),

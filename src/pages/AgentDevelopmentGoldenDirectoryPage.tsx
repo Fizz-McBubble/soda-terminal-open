@@ -360,10 +360,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
       (directoryProjection.sourceTargetsDeferred && facts.value && !sourceTargetsMatchRun))
   )
     return (
-      <AgentDevelopmentReadError
-        message={t('devDir.adviceStale')}
-        onRetry={() => void refresh()}
-      />
+      <AgentDevelopmentReadError message={t('devDir.adviceStale')} onRetry={() => void refresh()} />
     )
 
   if (!directoryAgentsForDisplay.length && (!data || !catalogJoin.unmappedOwnedAgentIds.length)) {

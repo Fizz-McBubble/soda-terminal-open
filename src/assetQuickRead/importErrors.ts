@@ -15,11 +15,28 @@ export type AssetQuickReadImportCode =
   | 'import_restore_conflict'
   | 'import_restore_conservation_failed'
 
-/** The local explanation stays in the UI; diagnostics contain only this fixed code. */
+type IdentityConflictReason =
+  | 'snapshot_instance_invalid'
+  | 'existing_instance_conflict'
+  | 'new_instance_collision'
+  | 'ambiguous_legacy_match'
+  | 'snapshot_agent_alias'
+  | 'roster_agent_alias'
+  | 'unresolved_equipped_disc'
+  | 'retained_equipment_conflict'
+
+/** Never include local explanations or identifiers in a diagnostic. */
 export class AssetQuickReadImportError extends Error {
   readonly diagnosticCode: AssetQuickReadImportCode
-  constructor(diagnosticCode: AssetQuickReadImportCode, message: string) {
+  readonly identityReason?: IdentityConflictReason
+  constructor(
+    diagnosticCode: AssetQuickReadImportCode,
+    message: string,
+    identityReason?: IdentityConflictReason,
+  ) {
     super(message)
     this.diagnosticCode = diagnosticCode
+    if (diagnosticCode === 'import_identity_conflict' && identityReason)
+      this.identityReason = identityReason
   }
 }

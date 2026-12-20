@@ -80,12 +80,7 @@ export function AgentEditor({
         {view === 'edit' ? (
           <>
             {dirty ? (
-              <p
-                className="agent-editor-state"
-                data-state="dirty"
-                role="status"
-                aria-live="polite"
-              >
+              <p className="agent-editor-state" data-state="dirty" role="status" aria-live="polite">
                 <span>{t('assets.editor.agentDirty')}</span>
               </p>
             ) : null}

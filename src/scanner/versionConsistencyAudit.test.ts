@@ -209,7 +209,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
   }
 
   it('accepts released and candidate scanner installer feedback through browser and receiver validation', () => {
-    expect(installerReport.installerVersion).toBe('1.4.1')
+    expect(installerReport.installerVersion).toBe('1.4.3')
     expect(sanitizeInstallerFeedback(installerReport)).toEqual(installerReport)
     expect(sanitizeScanFeedbackPayload(installerReport)).toEqual({
       ok: true,
@@ -228,6 +228,8 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
       '1.3.8',
       '1.3.9',
       '1.4.0',
+      '1.4.1',
+      '1.4.2',
     ]) {
       const previousReport = { ...installerReport, installerVersion }
       expect(sanitizeInstallerFeedback(previousReport)).toEqual(previousReport)
@@ -241,7 +243,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
   it.each([
     { installerVersion: '1.0.9' },
     { installerVersion: '1.3.10' },
-    { installerVersion: '1.4.2' },
+    { installerVersion: '1.4.4' },
     { installerVersion: '2.0.0' },
     { installerVersion: '01.3.0' },
     { installerVersion: '1.3.0+unreviewed' },

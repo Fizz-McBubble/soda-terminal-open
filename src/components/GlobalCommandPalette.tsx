@@ -132,7 +132,9 @@ export default function GlobalCommandPalette({
         id: 'page-account-backup',
         kind: 'page',
         label: en ? 'Account & Backup' : '账户与备份',
-        secondary: en ? 'Switch accounts, export JSON & recovery copies' : '切换账户、导出备份、ZOD 与恢复副本',
+        secondary: en
+          ? 'Switch accounts, export JSON & recovery copies'
+          : '切换账户、导出备份、ZOD 与恢复副本',
         path: hasAccount ? '/assets/account' : '/assets',
         keywords: 'account backup restore json zod recovery 账户 备份 恢复 副本 导出',
       },

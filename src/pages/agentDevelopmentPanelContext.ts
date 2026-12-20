@@ -8,6 +8,7 @@ export function createDevelopmentPanelContext({
   savedDiscIds,
   currentDiscIds,
   data,
+  engine,
   coreLevel,
   mindscape,
 }: {
@@ -17,11 +18,13 @@ export function createDevelopmentPanelContext({
   savedDiscIds?: readonly string[] | null
   currentDiscIds: readonly string[]
   data: { discs: DriveDisc[] }
+  engine?: { engineId: string; refinement: number } | null
   coreLevel?: number | null
   mindscape?: number
 }) {
   return panelProjection.result.status === 'ok'
     ? {
+        ...(engine ? { engine: { engineId: engine.engineId, refinement: engine.refinement } } : {}),
         coreLevel: coreLevel ?? undefined,
         mindscape,
         values: panelProjection.result.values,

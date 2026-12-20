@@ -49,46 +49,29 @@ function Top10Content({
   const { locale, t } = useI18n()
   const inRouter = useInRouterContext()
   const ready = useBuildGoal(original.agentId)
-  const selectable =
-    original.statPresentation === 'static_panel' &&
-    original.allStats.some((s) => s.target && s.readiness)
-  const data = useMemo(
-    () =>
-      !ready || !selectable
-        ? original
-        : {
-            ...original,
-            allStats: original.allStats.map((stat) =>
-              stat.readiness && stat.target
-                ? { ...stat, target: readinessValue(stat.readiness) }
-                : stat,
-            ),
-          },
-    [original, ready, selectable],
-  )
-  const candidateGroups = useMemo(() => orderTop10Candidates(data), [data])
+  const candidateGroups = useMemo(() => orderTop10Candidates(original), [original])
   const preferredRank =
-    data.selectedCandidateRank ??
-    (scenario === 'conflict' ? data.candidates[2]?.rank : undefined) ??
+    original.selectedCandidateRank ??
+    (scenario === 'conflict' ? original.candidates[2]?.rank : undefined) ??
     candidateGroups[0]?.rows[0]?.rank ??
     0
   const [selection, setSelection] = useState({
-    externalRank: data.selectedCandidateRank,
+    externalRank: original.selectedCandidateRank,
     rank: preferredRank,
   })
   // A saved/recomputed candidate can move to a new rank without remounting this view.
-  const changedSelection = selection.externalRank !== data.selectedCandidateRank
+  const changedSelection = selection.externalRank !== original.selectedCandidateRank
   const selected = changedSelection ? preferredRank : selection.rank
   if (changedSelection) {
     setSelection({
-      externalRank: data.selectedCandidateRank,
+      externalRank: original.selectedCandidateRank,
       rank: preferredRank,
     })
   }
   const resultRef = useRef<HTMLElement>(null)
-  const agentElement = resolveAgentElement(data.agentId, data.agentName)
+  const agentElement = resolveAgentElement(original.agentId, original.agentName)
   const setSelected = (rank: number) => {
-    setSelection({ externalRank: data.selectedCandidateRank, rank })
+    setSelection({ externalRank: original.selectedCandidateRank, rank })
     if (resultRef.current) resultRef.current.scrollTop = 0
   }
   const [reanalyzing, setReanalyzing] = useState(false)
@@ -98,13 +81,38 @@ function Top10Content({
     .flatMap(({ rows }) => rows)
     .filter((row) => !conflictFreeOnly || !row.conflict)
 
-  const retainedCurrent = data.currentLoadout ?? data.currentPlan
+  const retainedCurrent = original.currentLoadout ?? original.currentPlan
   const selectedRow =
     selected === 0 && retainedCurrent && (!conflictFreeOnly || !retainedCurrent.conflict)
       ? retainedCurrent
-      : selected === -1 && data.currentPlan && (!conflictFreeOnly || !data.currentPlan.conflict)
-        ? data.currentPlan
+      : selected === -1 &&
+          original.currentPlan &&
+          (!conflictFreeOnly || !original.currentPlan.conflict)
+        ? original.currentPlan
         : (visibleCandidates.find((row) => row.rank === selected) ?? visibleCandidates[0])
+
+  const rowTargets = selectedRow && original.targetsByRank?.[selectedRow.rank]
+  const contextual = useMemo(
+    () => (rowTargets ? { ...original, ...rowTargets } : original),
+    [original, rowTargets],
+  )
+  const selectable =
+    contextual.statPresentation === 'static_panel' &&
+    contextual.allStats.some((s) => s.target && s.readiness)
+  const data = useMemo(
+    () =>
+      !ready || !selectable
+        ? contextual
+        : {
+            ...contextual,
+            allStats: contextual.allStats.map((stat) =>
+              stat.readiness && stat.target
+                ? { ...stat, target: readinessValue(stat.readiness) }
+                : stat,
+            ),
+          },
+    [contextual, ready, selectable],
+  )
   const { save, saving, saveError, saveMessage, saveScope } = useTop10SaveFeedback(
     data,
     selected,
@@ -235,10 +243,7 @@ function Top10Content({
           />
           <div className="comparison-heading__text">
             <h1 id="top10-title">{t('compare.title')}</h1>
-            <p>{t('compare.subtitle')}</p>
-            {!actualBaseline && !baselineAvailable ? (
-              <p className="comparison-heading__subnote">{t('compare.noBaselineSubnote')}</p>
-            ) : null}
+            {baselineAvailable ? <p>{t('compare.subtitle')}</p> : null}
           </div>
         </div>
         <div className="comparison-heading__actions">

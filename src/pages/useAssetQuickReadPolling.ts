@@ -1,3 +1,4 @@
+import { AssetQuickReadUnavailableError } from '../assetQuickRead/launcher'
 import { getAppLocale } from '../i18n/locale'
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
@@ -54,7 +55,20 @@ export function useAssetQuickReadPolling({
       void (async () => {
         try {
           const isEn = getAppLocale() === 'en'
-          const latest = await client.status(currentJob.jobId)
+          // The native job can outlive a dropped loopback response. Retry only the
+          // read-only status GET, once, while this account still owns the same job.
+          const latest = await client.status(currentJob.jobId).catch(async (error: unknown) => {
+            if (!(error instanceof AssetQuickReadUnavailableError)) throw error
+            await new Promise((resolve) => setTimeout(resolve, 250))
+            if (
+              !valid() ||
+              ownedJob.current?.jobId !== currentJob.jobId ||
+              ownedJob.current.targetAccountId !== targetAccountId
+            )
+              return null
+            return client.status(currentJob.jobId)
+          })
+          if (!latest) return
           if (!valid()) return
           if (latest.jobId !== currentJob.jobId || latest.targetAccountId !== targetAccountId)
             throw new Error(

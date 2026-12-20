@@ -153,7 +153,7 @@ export function teamPlanBuildDirections(
               label: `${name} · ${secondarySurfaceText('评级实装')} · ${displaySet(pair.four)}`,
               note: undefined,
               preferredForTeam: false,
-              canTrial: false,
+              canTrial: guides.some((guide) => guide.canTrial && guide.different),
             },
           ]
         : []
@@ -182,9 +182,15 @@ export function teamPlanBuildDirectionFailure(fit: TargetTeamWarehouseFitQueryRe
   const source = reviewedTeamDiscDirections.find(
     (entry) => entry.id === sourceId && entry.agentId === selection.agentId,
   )
-  if (!source) return null
   const loadout = fit.warehousePlan.loadouts.find((entry) => entry.agentId === selection.agentId)
-  if (
+  if (!source) {
+    if (!selection.directionId.startsWith('rated-disc:')) return null
+    const [pair] = resolveReviewedTeamDiscDirections(selection.agentId, {
+      memberIds: fit.memberIds,
+      selectedDirectionIdByAgentId: { [selection.agentId]: selection.directionId },
+    })
+    if (pair && candidateLoadoutMatchesSetPlan(loadout, pair.setPlan)) return null
+  } else if (
     candidateLoadoutMatchesSetPlan(loadout, source.setPlan) &&
     Object.entries(source.mainStats ?? {}).every(([slot, stats]) =>
       loadout?.discs.some(

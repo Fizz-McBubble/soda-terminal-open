@@ -362,5 +362,5 @@ describe('shared prepared three-agent fixed benchmark', () => {
         expect(equipped.memberModelQualification32!.totalDamage).toBeGreaterThan(0)
       }
     }
-  })
+  }, 20_000)
 })

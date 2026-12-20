@@ -240,7 +240,9 @@ export function createLocalCalculationQueryClient(
 
 // Use the existing whole-Query Worker in a browser. Standard-reference search must
 // not freeze editing, account navigation or saved-plan recovery on the UI thread.
-export const localCalculationQueryClient =
+export const localCalculationQueryClient: CalculationQueryClient & {
+  prepareAccountDecision?: () => void
+} =
   typeof window !== 'undefined' && typeof Worker !== 'undefined'
     ? createBrowserCalculationQueryClient({
         readRuntimeSelection: readCurrentGameDataRuntimeSelection,

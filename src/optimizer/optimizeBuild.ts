@@ -366,11 +366,11 @@ export function optimizeBuild(
     .filter(([, value]) => value! > 0)
     .sort(([left], [right]) => left.localeCompare(right))
   const stateKey = (counts: Record<string, number>, discs: DiscContribution[]) => {
-    const sets = countKey(counts)
+    // Keep fire and DEF main stats in separate frontiers until the complete panel is projected.
+    const sets =
+      countKey(counts) + (objectiveTarget?.sharpWindow ? (discs[4]?.disc.mainStat ?? '') : '')
     if (!minimumTargets.length) return sets
-    // Only actual hard constraints belong here. Values beyond a minimum are
-    // equivalent for feasibility; a deficient prefix is not score-dominated by
-    // another prefix with different progress toward that requirement.
+    // Cap each hard minimum separately; a lower-scoring feasible prefix must survive.
     return JSON.stringify([
       sets,
       minimumTargets.map(([stat, minimum]) =>
@@ -464,8 +464,7 @@ export function optimizeBuild(
             attack: (partial.attack ?? 0) + contributions.get(candidate.disc.id)!.attack,
             priority: (partial.priority ?? 0) + contributions.get(candidate.disc.id)!.priority,
           })
-          // Same set counts imply identical eventual set modifiers. ATK/priority/score dominance is
-          // conservative for this monotone capped-ATK objective; keep topK equivalent identities.
+          // Only compare prefixes with the same set and threshold effects.
           const added = bucket[bucket.length - 1]!
           const dominates = (a: PartialBuild, b: PartialBuild) =>
             a.attack! >= b.attack! &&

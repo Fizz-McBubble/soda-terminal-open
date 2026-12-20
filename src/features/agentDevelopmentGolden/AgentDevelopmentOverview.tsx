@@ -1,3 +1,5 @@
+import { getSkillProgress } from './skillProgress'
+
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { useBuildGoal } from '../../components/useBuildGoal'
 import { AgentCinemaReference } from './AgentCinemaReference'
@@ -24,46 +26,11 @@ import {
   getAttributeFilterOptions,
   getSpecialtyFilterOptions,
 } from './agentDevelopmentOverviewHelpers'
-import {
-  getAppLocale,
-  resolveAgentName,
-  translate,
-  useEntityLocalization,
-  useI18n,
-} from '../../i18n'
+import { resolveAgentName, useEntityLocalization, useI18n } from '../../i18n'
 import './styles.overview-scroll.css'
 
 function preloadRecommendationAvatar(agentId: string) {
   void preloadSelectedAgentAvatar(agentId, 'agent-development.overview')
-}
-
-function getSkillProgress(agent: AgentSummary) {
-  const locale = getAppLocale()
-  const gaps = agent.nextTrainingSteps?.length ?? 0
-  switch (agent.skillStatus) {
-    case 'pending':
-      return translate('dev.skillProgress.pending', undefined, locale)
-    case 'stale':
-      return translate('dev.skillProgress.stale', undefined, locale)
-    case 'unknown':
-      return gaps
-        ? translate('dev.skillProgress.unknownWithGaps', { gaps }, locale)
-        : translate('dev.skillProgress.unknown', undefined, locale)
-    case 'target-unknown':
-      return gaps
-        ? translate('dev.skillProgress.targetUnknownWithGaps', { gaps }, locale)
-        : translate('dev.skillProgress.targetUnknown', undefined, locale)
-    case 'complete':
-      return translate('dev.skillProgress.complete', undefined, locale)
-    case 'has-gaps':
-      return translate('dev.skillProgress.hasGaps', { gaps }, locale)
-    case 'no-target':
-      return translate('dev.skillProgress.noTarget', undefined, locale)
-    default:
-      return gaps
-        ? translate('dev.skillProgress.hasGaps', { gaps }, locale)
-        : translate('dev.skillProgress.fallback', undefined, locale)
-  }
 }
 
 export function AgentDevelopmentOverview({
@@ -373,7 +340,10 @@ export function AgentDevelopmentOverview({
                       </small>
                       <span className="agent-tile-mbar" aria-hidden="true">
                         {[1, 2, 3, 4, 5, 6].map((slot) => (
-                          <i key={slot} data-lit={slot <= (agent.mindscape ?? 0) ? 'true' : undefined} />
+                          <i
+                            key={slot}
+                            data-lit={slot <= (agent.mindscape ?? 0) ? 'true' : undefined}
+                          />
                         ))}
                       </span>
                     </div>
@@ -407,9 +377,7 @@ export function AgentDevelopmentOverview({
             ref={detailRef}
             className="next-panel"
             data-agent-element={resolveAgentElement(selectedAgent.agentId, selectedAgent.name)}
-            style={
-              { '--agent-sig': getAgentSignatureHex(selectedAgent.agentId) } as CSSProperties
-            }
+            style={{ '--agent-sig': getAgentSignatureHex(selectedAgent.agentId) } as CSSProperties}
             aria-live="polite"
           >
             {selectedAgent.plan && onDeleteAgentPlan ? (

@@ -45,13 +45,7 @@ export type ImportIncrementalRecap = {
 
 function sumActiveSkills(agent: RosterAgent): number {
   const s = agent.skillLevels
-  return (
-    (s.basic ?? 0) +
-    (s.dodge ?? 0) +
-    (s.assist ?? 0) +
-    (s.special ?? 0) +
-    (s.chain ?? 0)
-  )
+  return (s.basic ?? 0) + (s.dodge ?? 0) + (s.assist ?? 0) + (s.special ?? 0) + (s.chain ?? 0)
 }
 
 export function computeImportIncrementalRecap(

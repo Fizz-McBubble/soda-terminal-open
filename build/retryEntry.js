@@ -1,13 +1,32 @@
-// An async companion can finish before or after a failed module. The load
-// event also waits for the module graph, unlike a wall-clock watchdog.
-window.addEventListener(
-  'load',
-  () => {
+// An entry failure can arrive before a slow stylesheet or image finishes.
+// If this companion loads later, window.load still covers the missed event.
+;(() => {
+  let attempted = false
+  let waitingOnline = false
+  function onError(event) {
+    if (event.target instanceof HTMLScriptElement) recover(event.target)
+  }
+  function recover(failed) {
+    if (attempted || waitingOnline) return
     const hint = document.querySelector('#root > .soda-startup-hint[data-await-entry]')
     const entry = document.querySelector('script[type="module"][src^="/assets/index-"]')
-    if (!hint || !entry || navigator.onLine === false) return
+    if (!hint || !entry || (failed && failed !== entry)) return
     const url = new URL(entry.src)
     if (url.origin !== location.origin || url.search || url.hash) return
+    window.removeEventListener('error', onError, true)
+    if (navigator.onLine === false) {
+      waitingOnline = true
+      window.addEventListener(
+        'online',
+        () => {
+          waitingOnline = false
+          recover(entry)
+        },
+        { once: true },
+      )
+      return
+    }
+    attempted = true
     // Bypass the document's cached module rejection. Keep the same release,
     // URL fragment and document. Never remount a started account or retry twice.
     url.search = 'retry=1'
@@ -41,6 +60,14 @@ window.addEventListener(
       { once: true },
     )
     document.head.append(retry)
-  },
-  { once: true },
-)
+  }
+  window.addEventListener('error', onError, true)
+  window.addEventListener(
+    'load',
+    () => {
+      window.removeEventListener('error', onError, true)
+      recover()
+    },
+    { once: true },
+  )
+})()

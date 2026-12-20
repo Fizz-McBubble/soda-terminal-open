@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useWarehouseBuilds } from './useWarehouseBuildPair'
+import { automaticBuildChoice, useWarehouseBuilds } from './useWarehouseBuildPair'
 import type { SetURLSearchParams } from 'react-router-dom'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import type { CoreWarehouse } from '../accounts/coreWarehouse'
@@ -85,15 +85,14 @@ export function useTeamPlanDirectionState({
     buildDirections,
     Boolean(allowComparison && !fitForCandidate?.developmentTeamDirection),
   )
-  const preferredTrial = trials.find((x) => x.option === preferredDirection)
   const automatic =
     !explicitDevelopmentTeamDirection && preferredFallback?.key !== candidateScopeKey
+  // Establish the common team first. A guide must not preempt the only
+  // unmodified baseline, or override it after losing the actual comparison.
   const defaultOption =
-    best?.comparison.winner === 'candidate'
-      ? best.option
-      : preferredTrial?.failure
-        ? undefined
-        : preferredDirection
+    allowComparison && (!fitForCandidate || comparingBuilds)
+      ? undefined
+      : automaticBuildChoice(trials, best, preferredDirection)
   const autoAppliedDirection = useMemo(
     () =>
       automatic && defaultOption
@@ -169,7 +168,7 @@ export function useTeamPlanDirectionState({
   return {
     buildDirections,
     trials,
-    best: preferredDirection && best?.comparison.winner !== 'candidate' ? undefined : best,
+    best,
     comparingBuilds,
     developmentTeamDirection,
     fitForCandidate: resolvedFit,

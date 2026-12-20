@@ -1,3 +1,5 @@
+import { useScannerActions } from './useScannerActions'
+
 import { readLocalInput, localInputIssue } from './scannerLocalDataFile'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -17,8 +19,6 @@ import {
   saveCompletedScannerImport,
   getCompletedScannerImportCount,
   shouldPrepareAnotherScannerRun,
-  scannerActionIssueCode,
-  scannerActionErrorMessage,
   getScannerPreparationBody,
   getScannerPresentedStateCopy,
   getScannerStateCopy,
@@ -52,7 +52,7 @@ import { createPrepareChecks } from './scannerPrepareChecks'
 import { ScannerScanningSection } from './ScannerScanningSection'
 import { useScannerTargetBinding } from './useScannerTargetBinding'
 import { useScannerJsonReadIdentity } from './useScannerJsonReadIdentity'
-import { beginUsageOperation } from '../usageStatistics/client'
+
 import { useForwardLocalDataFile } from '../application/useLocalDataFileHandoff'
 import { useScannerDataFileHandoff } from '../scanner/useScannerDataFileHandoff'
 import { setPublicScannerActiveAccount } from '../accounts/publicScannerAccountCreation'
@@ -101,11 +101,16 @@ function HydratedScannerAssistantPage({
   const [newAccountName, setNewAccountName] = useState('')
   const [accountMessage, setAccountMessage] = useState('')
   const [historyMode, setHistoryMode] = useState<'list' | 'scanner-confirm' | null>(null)
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null)
-  const [actionIssueCode, setActionIssueCode] = useState<string | null>(null)
+  const {
+    actionFeedback,
+    actionIssueCode,
+    actionPending,
+    runScannerAction,
+    connectScanner,
+    stageFocusRequestedRef,
+  } = useScannerActions(locale)
   const snapshot = useScannerHelperAction(runtimeSnapshot, actionIssueCode)
-  const [actionPending, setActionPending] = useState(false)
-  const actionPendingRef = useRef(false)
+
   const [inlineImportOpen, setInlineImportOpen] = useState(false)
   const [importedThisVisit, setImportedThisVisit] = useState(false)
   const [scannerImportRecap, setScannerImportRecap] = useState<ImportIncrementalRecapData | null>(
@@ -118,7 +123,7 @@ function HydratedScannerAssistantPage({
     readCompletedScannerImport,
   )
   const stageHeadingRef = useRef<HTMLHeadingElement>(null)
-  const stageFocusRequestedRef = useRef(false)
+
   const automaticResultChecksRef = useRef(new Set<string>())
   const distribution = snapshot.distribution ?? initialDistributionSnapshot
   const canOpenInstalledHelper =
@@ -152,43 +157,7 @@ function HydratedScannerAssistantPage({
       return
     focusScannerWorkspaceTarget(stageHeadingRef.current, true)
     stageFocusRequestedRef.current = false
-  }, [snapshot.state])
-
-  async function runScannerAction(
-    action: () => void | Promise<void>,
-    issueCode = 'scanner_failure',
-  ) {
-    stageFocusRequestedRef.current = true
-    setActionFeedback(null)
-    setActionIssueCode(null)
-    try {
-      await action()
-    } catch (error) {
-      setActionIssueCode(scannerActionIssueCode(error, issueCode))
-      setActionFeedback(scannerActionErrorMessage(error, locale))
-    }
-  }
-
-  async function connectScanner(action: () => void | Promise<void>) {
-    if (actionPendingRef.current) return
-    actionPendingRef.current = true
-    setActionPending(true)
-    const finishUsage = beginUsageOperation('scanner_connection')
-    try {
-      await runScannerAction(async () => {
-        try {
-          await action()
-          finishUsage('success')
-        } catch (error) {
-          finishUsage('failure')
-          throw error
-        }
-      }, 'helper_unavailable')
-    } finally {
-      actionPendingRef.current = false
-      setActionPending(false)
-    }
-  }
+  }, [snapshot.state, stageFocusRequestedRef])
 
   const {
     binding: {

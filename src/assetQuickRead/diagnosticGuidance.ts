@@ -18,6 +18,7 @@ const compatibilityProblems = (isEn: boolean): Record<string, string> => ({
 
 type AssetFailureEvidence = {
   nativeErrorCode?: number
+  identityReason?: string
 }
 
 /** Choose recovery text only from reviewed codes; never display child output. */
@@ -250,6 +251,59 @@ export function assetFailureGuidance(
         ? 'Review the import changes again before confirming.'
         : '请重新检查导入影响，再确认导入。',
     }
+  if (code === 'import_identity_conflict' && evidence?.identityReason) {
+    const reason = evidence.identityReason
+    if (reason === 'retained_equipment_conflict')
+      return {
+        problem: isEn
+          ? 'One disc has two different owners. Nothing was imported.'
+          : '同一张盘在新旧记录里装备给了不同代理人，未导入。',
+        nextAction: isEn
+          ? 'Check saved equipment and locked fields in My Assets before retrying.'
+          : '请到「我的资产」核对当前装备和手动保留的记录，再重试。',
+      }
+    if (reason === 'ambiguous_legacy_match')
+      return {
+        problem: isEn
+          ? 'Several discs share the same stats. Quick Read cannot tell which copy to update.'
+          : '有多张盘的属性相同，无法确认该更新哪一张。',
+        nextAction: isEn
+          ? 'Keep the original inventory. You can review this result in a new account.'
+          : '请保留原仓库。想先查看这次结果，可新建账户单独导入。',
+      }
+    if (reason === 'snapshot_agent_alias' || reason === 'roster_agent_alias')
+      return {
+        problem: isEn
+          ? 'Two Agent records point to the same Agent. Nothing was imported.'
+          : '同一位代理人有两条记录，未导入。',
+        nextAction:
+          reason === 'snapshot_agent_alias'
+            ? isEn
+              ? 'Check your game version and run Quick Read again.'
+              : '请核对游戏版本，重新快读。'
+            : isEn
+              ? 'Back up your account and send diagnostics. Keep both Agent records.'
+              : '请保留两条记录，备份账户后发送诊断。',
+      }
+    if (reason === 'snapshot_instance_invalid' || reason === 'unresolved_equipped_disc')
+      return {
+        problem: isEn
+          ? 'Disc identifiers or equipment links are incomplete. Nothing was imported.'
+          : '读取结果里的盘编号或装备对应关系不完整，未导入。',
+        nextAction: isEn
+          ? 'Run Quick Read again and check the disc count before importing.'
+          : '请重新快读，核对盘数后再导入。',
+      }
+    if (reason === 'existing_instance_conflict' || reason === 'new_instance_collision')
+      return {
+        problem: isEn
+          ? 'A disc ID conflicts with your existing inventory. Nothing was imported.'
+          : '盘编号与本地仓库记录冲突，未导入。',
+        nextAction: isEn
+          ? 'Check the target account. Keep the original discs and send diagnostics if the account is correct.'
+          : '请先确认目标账户。账户无误时保留原盘，发送诊断。',
+      }
+  }
   if (code === 'import_identity_conflict')
     return {
       problem: isEn
@@ -351,8 +405,8 @@ export function assetFailureGuidance(
         ? 'Windows could not open the capture channel. System resources are unavailable (1450).'
         : 'Windows 未能打开采集通道，系统返回资源不可用（1450）。',
       nextAction: isEn
-        ? 'Confirm the Windows permission prompt and close other tools using the network driver. Restart Quick Read and retry. If it fails again, send the diagnostics.'
-        : '确认本次管理员授权已完成，关闭其他抓包或网络驱动工具，重启资产快读后重试；仍失败时发送诊断。',
+        ? 'Close unused apps and other capture tools, then restart Quick Read. If the error persists, restart Windows or use Screen Scan for discs.'
+        : '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。',
     }
   if (code === 'capture_open_failed' || code === 'capture_receive_failed')
     return {

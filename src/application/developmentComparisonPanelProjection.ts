@@ -1,3 +1,5 @@
+import { developmentBuildContext } from './developmentBuildContext'
+import { getPlayerBuildTargetPanel } from '../gameDataPacks/currentPlayerDevelopmentGuidance33'
 import { buildReadinessTargets } from './buildReadiness'
 import { contentHash } from './contentHash'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -37,29 +39,38 @@ export function projectDevelopmentComparisonPanels(input: {
   >
 }): DevelopmentComparisonPanels {
   const agent = input.warehouse.roster.agents.find((item) => item.agentId === input.agentId)
-  const targetPanel = getCurrentBuildTargetPanel(input.agentId, {
-    coreLevel: agent?.skillLevels.core,
-    specialLevel: agent?.skillLevels.special,
-    engineId: agent?.wEngineDetails?.id,
-    engineRefinement: agent?.wEngineDetails?.refinement,
-    mindscape: agent?.mindscape,
-  })
-  const targetPresentations = characterPanelLabels.map((label) => ({
-    label,
-    reference: targetPanelPresentation(targetPanel, label),
-  }))
-  const targetDisplayByLabel = Object.fromEntries(
-    targetPresentations.flatMap(({ label, reference }) =>
-      canDisplayStaticPanelTarget(targetPanel, label) && reference.value
-        ? [[label, reference.value]]
-        : [],
-    ),
-  )
-  const targetConditionsByLabel = Object.fromEntries(
-    targetPresentations.flatMap(({ label, reference }) =>
-      reference.conditions.length ? [[label, [...reference.conditions]]] : [],
-    ),
-  )
+  const targetContext = agent ? developmentBuildContext(agent) : {}
+  const targets = (engine?: { engineId: string; refinement: number }) => {
+    const targetPanel = engine
+      ? getPlayerBuildTargetPanel(input.agentId, {
+          ...targetContext,
+          engineId: engine.engineId,
+          engineRefinement: engine.refinement,
+        })
+      : getCurrentBuildTargetPanel(input.agentId, targetContext)
+    const targetPresentations = characterPanelLabels.map((label) => ({
+      label,
+      reference: targetPanelPresentation(targetPanel, label),
+    }))
+    const targetDisplayByLabel = Object.fromEntries(
+      targetPresentations.flatMap(({ label, reference }) =>
+        canDisplayStaticPanelTarget(targetPanel, label) && reference.value
+          ? [[label, reference.value]]
+          : [],
+      ),
+    )
+    const targetConditionsByLabel = Object.fromEntries(
+      targetPresentations.flatMap(({ label, reference }) =>
+        reference.conditions.length ? [[label, [...reference.conditions]]] : [],
+      ),
+    )
+
+    return {
+      targetDisplayByLabel,
+      targetConditionsByLabel,
+      readinessTargets: buildReadinessTargets(input.agentId, targetPanel),
+    }
+  }
   const savedDiscSets = input.drafts
     .filter(
       (draft) =>
@@ -146,6 +157,11 @@ export function projectDevelopmentComparisonPanels(input: {
       entries.push({
         discFingerprint,
         ...(parameterFingerprint ? { parameterFingerprint } : {}),
+        ...(engine &&
+        (engine.engineId !== targetContext.engineId ||
+          engine.refinement !== targetContext.engineRefinement)
+          ? { targets: targets(engine) }
+          : {}),
         status: result.status,
         values: result.values,
         ...(discScore ? { discScore } : {}),
@@ -156,9 +172,7 @@ export function projectDevelopmentComparisonPanels(input: {
     contract: developmentComparisonPanelsContract,
     agentId: input.agentId,
     entries,
-    targetDisplayByLabel,
-    readinessTargets: buildReadinessTargets(input.agentId, targetPanel),
-    targetConditionsByLabel,
+    ...targets(),
     saveKnowledge: projectDevelopmentSaveKnowledge(input.warehouse, input.agentId),
   }
 }

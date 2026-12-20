@@ -1,3 +1,6 @@
+import { candidateDiscRecommendations } from './candidateDiscRecommendations'
+import { getCandidateWarehouseConstraint } from '../gameDataPacks/candidateWarehouseConstraints'
+import { candidateSetPlansForConstraint } from '../gameDataPacks/candidateWarehouseDiscProfile'
 import { expect, it } from 'vitest'
 import { createEmptyRoster } from '../accounts/rosterHydration'
 import { publicDevelopmentDirectoryCatalog } from '../application/publicDevelopmentDirectoryCatalog'
@@ -27,14 +30,14 @@ const equipment = projectDevelopmentWorkbenchEquipmentFacts(
   },
   actor.agentId,
 )!
-function project(agent: RosterAgent, activeRoster?: typeof roster) {
+function project(agent: RosterAgent, activeRoster?: typeof roster, facts = equipment) {
   return createAgentDevelopmentWorkbenchData({
     agentId: agent.agentId,
     agent,
     roster: activeRoster,
     catalog: publicDevelopmentDirectoryCatalog.find((row) => row.stableId === agent.agentId)!,
     legacyCatalog: undefined,
-    equipment,
+    equipment: facts,
     routeProjection: null,
     selectedDiscs: [],
     planningDrafts: [],
@@ -125,6 +128,39 @@ it('keeps Sunbringer penetration visible with its own target and selects the exa
   expect(penetration?.note).toContain('1,800')
   expect(penetration?.selectableDirectionId).toMatch(/sunbringer-robin-rina-penetration$/u)
   expect(guide.panel[0]?.value).toContain('128%')
+  const constraint = getCandidateWarehouseConstraint(memberIds[0])!
+  const order = (critRate: number) =>
+    candidateDiscRecommendations(candidateSetPlansForConstraint(constraint), constraint, {
+      values: { critRate },
+      currentSetIds: ['set-34300', 'set-woodpecker-electro'],
+      coreLevel: 7,
+      engine: { engineId: 'wengine-14160', refinement: 1 },
+    }).map((set) => [set.twoPiece?.name, set.twoPiecePriority?.order])
+  expect(order(129)).toContainEqual(['炎狱重金属', 1])
+  expect(order(136)).toContainEqual(['炎狱重金属', 0])
+  expect(order(136)).toContainEqual(['啄木鸟电音', 1])
+  const upgraded = project(
+    {
+      ...sunbringer,
+      wEngineDetails: { id: 'wengine-14160', name: '蜃炎梦火', level: 60, refinement: 5 },
+    },
+    activeRoster,
+  ).graduation
+  expect(upgraded.panel[0]?.value).toBe('120%')
+  const copyOnly = project(
+    {
+      ...sunbringer,
+      wEngineCopyId: 'linked-mirage',
+      wEngineDetails: { id: '', name: '', level: null, ascension: null, refinement: null },
+    },
+    activeRoster,
+    {
+      ...equipment,
+      engine: { ...equipment.engine, currentId: 'wengine-14160', name: '蜃炎梦火', refinement: 4 },
+    },
+  )
+  expect(copyOnly.engine.refinement).toBe(4)
+  expect(copyOnly.graduation.panel[0]?.value).toBe('122%')
 })
 
 it('shows the Zhu Yuan station build with a target and lets a one-cinema roster select it', () => {

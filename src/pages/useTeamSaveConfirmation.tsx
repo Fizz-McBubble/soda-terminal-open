@@ -22,7 +22,12 @@ export async function verifyTeamSaveChoice(
       approved.accountId !== accountId ||
       !current ||
       current.revision !== approved.revision ||
-      !sameSavedTeam(current, memberIds, approved.solutionContext?.ratedTeamPlayId)
+      !sameSavedTeam(
+        current,
+        memberIds,
+        approved.solutionContext?.ratedTeamPlayId,
+        approved.solutionContext?.developmentTeamDirection,
+      )
     )
       throw new Error('已保存方案发生变化，请重新保存并确认。')
   }
@@ -49,10 +54,11 @@ export function useTeamSaveConfirmation() {
     memberIds: readonly string[],
     preferredId?: string,
     playId?: string | null,
+    direction?: { agentId: string; directionId: string },
   ) => {
     const isCurrentPage = capturePageScope()
     const matches = (await listAccountPlanningDrafts(accountId)).filter((plan) =>
-      sameSavedTeam(plan, memberIds, playId),
+      sameSavedTeam(plan, memberIds, playId, direction),
     )
     if (!isCurrentPage()) return null
     const existing = matches.find((plan) => plan.id === preferredId) ?? matches.at(-1)

@@ -261,6 +261,40 @@ function rowScrollProblem(reason: ScanDiagnosticReport['evidence'][string], en: 
   }
 }
 
+function rowScrollAction(reason: ScanDiagnosticReport['evidence'][string], en: boolean) {
+  const top = en ? 'Return to the top of Drive Disc Storage. ' : '回到驱动仓库顶部。'
+  switch (reason) {
+    case 'scroll_no_movement_after_max_ticks':
+      return en
+        ? 'Check that the wheel scrolls the disc list, then return to the top of Drive Disc Storage and retry.'
+        : '确认滚轮能滚动盘列表，再回到驱动仓库顶部重试。'
+    case 'scrollbar_grid_movement_conflict':
+    case 'scrollbar_row_structure_conflict':
+      return (
+        top +
+        (en
+          ? 'Keep the full grid and its right scrollbar visible. Close overlays before retrying.'
+          : '让整张盘列表和右侧滚动条完整露出，关闭遮挡的浮窗后重试。')
+      )
+    case 'scrollbar_moved_opposite_direction':
+    case 'scrollbar_advanced_more_than_two_rows':
+    case 'scrollbar_overshot_above_single_row_limit':
+      return (
+        top +
+        (en
+          ? 'Let the list settle and leave the mouse and wheel untouched while scanning.'
+          : '等列表完全停稳后重试，扫描时请勿移动鼠标或滚动滚轮。')
+      )
+    default:
+      return (
+        top +
+        (en
+          ? 'Let the list settle before retrying. If this recurs, send this report.'
+          : '等列表停稳后重试。若在同一位置再次停止，请直接反馈本次诊断。')
+      )
+  }
+}
+
 export function scannerDiagnosticGuidance(
   report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
   locale: AppLocale = 'zh-CN',
@@ -272,11 +306,28 @@ export function scannerDiagnosticGuidance(
   ) {
     return {
       problem: rowScrollProblem(report.evidence.reason, locale === 'en'),
-      nextAction:
-        locale === 'en'
-          ? 'Return to the top of Drive Disc Storage and wait for the list to settle before retrying. If this recurs, send this report.'
-          : '回到驱动仓库顶部，等列表停稳后重试。若在同一位置再次停止，请直接反馈本次诊断。',
+      nextAction: rowScrollAction(report.evidence.reason, locale === 'en'),
     }
+  }
+  if (
+    report.code === 'scan_navigation_failed' &&
+    report.evidence.diagnosticSource === 'terminal_details' &&
+    report.evidence.phase === 'reset_to_top' &&
+    report.evidence.positionFound === false &&
+    report.evidence.resetThumbReferenceKnown === false
+  ) {
+    return locale === 'en'
+      ? {
+          problem:
+            'Screen Scan could not detect the scrollbar, even if you were already at the top.',
+          nextAction:
+            'Keep the right edge of Drive Disc Storage visible and close any overlays. If the scrollbar is visible, send this report instead of scrolling again.',
+        }
+      : {
+          problem: '扫描器没有识别到滚动条，即使仓库已在顶部也可能出现。',
+          nextAction:
+            '请确认驱动盘列表右侧没有被浮窗遮挡。滚动条清晰可见时，直接反馈本次诊断即可，无需反复上滑。',
+        }
   }
   if (locale === 'en') return englishScannerDiagnosticGuidance(report)
   if (report.code === 'visual_preflight_failed') {

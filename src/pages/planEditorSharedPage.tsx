@@ -1,4 +1,5 @@
 import { PlanEditorSavedStateNotices } from './PlanEditorSavedStateNotices'
+import { savedPlanDisplayName } from '../application/savedPlanDisplayName'
 import type { RefObject } from 'react'
 import type { NavigateFunction } from 'react-router-dom'
 import { useI18n } from '../i18n'
@@ -77,7 +78,7 @@ export function PlanEditorSharedSavedTeamHeader({
       heading={heading}
       navigate={navigate}
       back={props.back}
-      name={name}
+      name={props.restored ? savedPlanDisplayName(props.restored) : name}
       teamRatingLabel={props.teamRatingLabel}
       deleteAction={props.deleteAction}
       onEditPlan={

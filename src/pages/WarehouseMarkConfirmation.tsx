@@ -7,6 +7,17 @@ import { readableSetName, statLabel } from './warehouseFactLabels'
 import { displayDiscMainValue } from './publicDiscFacts'
 import type { MarkProgress, MarkSelection } from './warehouseMarkTask'
 
+const markIssues = [
+  'offline',
+  'occupied',
+  'update',
+  'changed',
+  'noScan',
+  'incomplete',
+  'notUnique',
+  'unavailable',
+  'stopped',
+] as const
 type Props = {
   accountId: string
   discs: readonly DriveDisc[]
@@ -15,6 +26,20 @@ type Props = {
   taskRef: RefObject<AbortController | null>
   onBack: () => void
   onClose: () => void
+}
+
+export function MarkSetupLink() {
+  const { t, locale } = useI18n()
+  return (
+    <a
+      className="button button--secondary"
+      href={locale === 'en' ? '/system/scanner?lang=en' : '/system/scanner?lang=zh-CN'}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t('warehouse.marks.setupLink')}
+    </a>
+  )
 }
 
 export function WarehouseMarkConfirmation({
@@ -26,15 +51,20 @@ export function WarehouseMarkConfirmation({
   onBack,
   onClose,
 }: Props) {
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   const [status, setStatus] = useState<MarkProgress | null>(null)
-  const [issue, setIssue] = useState<
-    'offline' | 'occupied' | 'update' | 'changed' | 'stopped' | null
-  >(null)
+  const [issue, setIssue] = useState<(typeof markIssues)[number] | null>(null)
   const total = selected.keep.length + selected.cleanup.length
   const phase = issue ?? status?.phase
   const running = phase === 'scanning' || phase === 'matching' || phase === 'applying'
-  const finished = phase === 'done' || phase === 'stopped' || phase === 'changed'
+  const canRecheck = !issue && (phase === 'changed' || phase === 'stopped')
+  const finished =
+    phase !== null &&
+    phase !== undefined &&
+    !running &&
+    phase !== 'offline' &&
+    phase !== 'occupied' &&
+    phase !== 'update'
   useEffect(() => () => taskRef.current?.abort(), [taskRef])
   async function submit() {
     if (taskRef.current || finished) return
@@ -50,24 +80,25 @@ export function WarehouseMarkConfirmation({
       await runMarkTask(
         selected,
         async () => {
+          // Recheck account and plan use before a game task can start.
           const check = await checkMarkScan(
             accountId,
             discs,
             [...selected.keep, ...selected.cleanup],
             marks,
-          )
-          return check.state === 'checked' ? check.ordered : undefined
+          ).catch(() => {
+            throw Error('unavailable')
+          })
+          if (check.state !== 'checked') throw Error(check.state)
+          if (!check.ordered) throw Error('notUnique')
+          return check.ordered
         },
         setStatus,
         handle.signal,
       )
     } catch (error) {
       const code = error instanceof Error ? error.message : ''
-      setIssue(
-        code === 'offline' || code === 'occupied' || code === 'update' || code === 'changed'
-          ? code
-          : 'stopped',
-      )
+      setIssue(markIssues.find((issue) => issue === code) ?? 'stopped')
     } finally {
       taskRef.current = null
     }
@@ -86,10 +117,9 @@ export function WarehouseMarkConfirmation({
           <>
             <strong>
               {t(
-                phase === 'changed'
+                phase === 'changed' && issue === null
                   ? 'warehouse.marks.confirmChanged'
-                  : (('warehouse.marks.' +
-                      phase) as `warehouse.marks.${Exclude<typeof phase, 'changed'>}`),
+                  : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
               )}
             </strong>
             {running && <p>{t('warehouse.marks.during')}</p>}
@@ -125,6 +155,15 @@ export function WarehouseMarkConfirmation({
           >
             {t('warehouse.marks.stop')}
           </button>
+        ) : canRecheck ? (
+          <>
+            <button type="button" className="button button--secondary" onClick={onClose}>
+              {t('warehouse.marks.finish')}
+            </button>
+            <button type="button" className="button button--primary" onClick={onBack}>
+              {t('warehouse.marks.reviewSelection')}
+            </button>
+          </>
         ) : finished ? (
           <button type="button" className="button button--primary" onClick={onClose}>
             {t('warehouse.marks.finish')}
@@ -136,14 +175,7 @@ export function WarehouseMarkConfirmation({
             </button>
             {(issue === 'offline' || issue === 'update') && (
               <>
-                <a
-                  className="button button--secondary"
-                  href={locale === 'en' ? '/system/scanner?lang=en' : '/system/scanner?lang=zh-CN'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t('warehouse.marks.setupLink')}
-                </a>
+                <MarkSetupLink />
                 <button
                   className="button button--secondary"
                   type="button"
@@ -162,7 +194,7 @@ export function WarehouseMarkConfirmation({
                   type="button"
                   onClick={() => void submit()}
                 >
-                  {locale === 'en' ? 'Retry' : '重试连接'}
+                  {t('warehouse.marks.retryApply')}
                 </button>
               </>
             )}

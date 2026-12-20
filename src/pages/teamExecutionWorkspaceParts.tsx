@@ -16,6 +16,7 @@ import {
   playerFacingExecutionBlocker,
 } from '@soda/team-execution-blocker-presentation'
 import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
+import { panelAdviceEnglish } from '../i18n/panelAdvice'
 import { playerFacingTeamSchemeNote } from './teamExecutionPlayerText'
 
 export { TeamExecutionDiscCard } from './teamExecutionDiscCard'
@@ -150,7 +151,9 @@ export function TeamExecutionLoadoutSummary({
       <div className="team-execution__summary-followup">
         {notes.length ? (
           <p className="team-execution__scheme-note">
-            <span>{notes.join(locale === 'en' ? '; ' : '；')}</span>
+            <span>
+              {locale === 'en' ? notes.map(panelAdviceEnglish).join(' ') : notes.join('；')}
+            </span>
           </p>
         ) : null}
       </div>

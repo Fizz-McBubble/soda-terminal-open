@@ -138,6 +138,28 @@ export function registerAccountImportTransactionsCases2(fixture: AccountImportTr
     expect(mergedClaret.agentId).toBe('candidate-3.2-agent-claret')
   })
 
+  it('uses a unique registered agent alias throughout preview, confirm and restore', async () => {
+    const { db, facts, apply } = fixture
+    const input = candidate()
+    input.agents[0].agentId = 'candidate-3.2-agent-claret'
+    const before = await facts()
+    const receipt = await apply(input)
+    const roster = (await db.accountRosters.get(accountId))!.roster
+    expect(
+      roster.agents.find((agent) => agent.agentId === 'agent-claret')!.equippedDiscIds,
+    ).toEqual(['asset-disc-880001'])
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
+    const restored = await facts()
+    const history = restored.preferences.filter((row) => row.key === receipt.recoveryKey)
+    expect(history).toMatchObject([{ value: { restoredAt: expect.any(String) } }])
+    const preferences = restored.preferences.filter((row) => row.key !== receipt.recoveryKey)
+    expect({ ...restored, preferences }).toEqual(before)
+  })
   it('refuses guessing metadata ownership among identical legacy physical copies', async () => {
     const { db, facts, apply } = fixture
 

@@ -168,7 +168,12 @@ export async function saveAccountPlanningDraft(
         // The prepared input is available here, inside the write transaction.
         // Two different plays of the same trio may both be saved.
         const matches = (row: AccountPlanningDraft) =>
-          sameSavedTeam(row, input.selection.agentIds, input.solutionContext?.ratedTeamPlayId)
+          sameSavedTeam(
+            row,
+            input.selection.agentIds,
+            input.solutionContext?.ratedTeamPlayId,
+            input.solutionContext?.developmentTeamDirection,
+          )
         if (existing && !matches(existing))
           throw new Error('已保存方案的成员或打法已变化，请重新保存并确认。')
         if (!existing && (await listAccountPlanningDrafts(accountId, db)).some(matches))

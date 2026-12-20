@@ -17,6 +17,12 @@ export function HomeHeroScene() {
         referrerPolicy="no-referrer"
         alt={t('home.view.heroAlt')}
         draggable="false"
+        onError={({ currentTarget }) => {
+          currentTarget.style.visibility = 'hidden'
+        }}
+        onLoad={({ currentTarget }) => {
+          currentTarget.style.removeProperty('visibility')
+        }}
       />
       <span className="home-scene__spatial-glint" aria-hidden="true" />
     </figure>

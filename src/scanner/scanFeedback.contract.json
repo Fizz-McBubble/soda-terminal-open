@@ -507,6 +507,16 @@
       ],
       "lastAction": ["connect", "start", "inspect_file", "import", "restore", "status_feedback"],
       "connectionStage": ["health_probe", "protocol_launch", "connect_exchange"],
+      "identityReason": [
+        "snapshot_instance_invalid",
+        "existing_instance_conflict",
+        "new_instance_collision",
+        "ambiguous_legacy_match",
+        "snapshot_agent_alias",
+        "roster_agent_alias",
+        "unresolved_equipped_disc",
+        "retained_equipment_conflict"
+      ],
       "captureOpenReason": [
         "file_not_found",
         "access_denied",
@@ -700,7 +710,7 @@
     "maxAttempts": 0,
     "maxItemIndex": 0,
     "durationMaxMs": 3600000,
-    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[01])$"
+    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[0123])$"
   },
   "installerDownload": {
     "versionPattern": "^(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})$",

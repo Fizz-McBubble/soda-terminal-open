@@ -173,12 +173,51 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
   }
 }
 
-export function loadGameMarks(accountId: string, discs: readonly DriveDisc[], db = database) {
+function resolveObservedOrder(
+  discs: readonly DriveDisc[],
+  equipped: ReadonlySet<string>,
+  { batch, index, quickTime }: Awaited<ReturnType<typeof readEvidence>>,
+) {
+  if (batch && !index && Date.parse(batch.createdAt) >= quickTime)
+    return { state: 'incomplete' } as const
+  const map = resolveMarkOrder(
+    discs,
+    equipped,
+    index && { config: batch?.manifest?.scanConfigIdentity, index },
+  )
+  return map ? ({ state: 'checked', map } as const) : ({ state: 'noScan' } as const)
+}
+
+// The preview and the last check share the same eligibility rules. Never reuse
+// a previously calculated order for a write: the roster or plans may have changed.
+export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], db = database) {
   return db.transaction(
     'r',
-    [db.settings, db.accountPreferences, db.accountScanImportBatches, db.accountScanImportItems],
-    async () => (await readEvidence(accountId, discs, db)).marks,
+    [
+      db.settings,
+      db.accountPreferences,
+      db.accountScanImportBatches,
+      db.accountScanImportItems,
+      db.accountRosters,
+    ],
+    async () => {
+      const evidence = await readEvidence(accountId, discs, db)
+      const roster = await db.accountRosters.get(accountId)
+      const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
+      const order = resolveObservedOrder(discs, equipped, evidence)
+      const manual =
+        order.state !== 'checked'
+          ? order.state
+          : !order.map.ordered
+            ? ('incomplete' as const)
+            : undefined
+      return { marks: evidence.marks, manual }
+    },
   )
+}
+
+export async function loadGameMarks(accountId: string, discs: readonly DriveDisc[], db = database) {
+  return (await loadMarkReview(accountId, discs, db)).marks
 }
 
 export async function checkMarkScan(
@@ -248,21 +287,17 @@ export async function checkMarkScan(
       )
         return { state: 'changed' } as const
 
-      const { batch, index, marks, quickTime } = await readEvidence(accountId, live)
+      const evidence = await readEvidence(accountId, live)
+      const { batch, index, marks, quickTime } = evidence
       if (
         live.some((d) => expected?.get(d.id) !== marks?.get(d.id)) ||
         (marks && selected.some((d) => marks.get(d.id) !== 'clear'))
       )
         return { state: 'changed' } as const
-      if (batch && !index && Date.parse(batch.createdAt) >= quickTime)
-        return { state: 'incomplete' } as const
       const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
-      const map = resolveMarkOrder(
-        live,
-        equipped,
-        index && { config: batch?.manifest?.scanConfigIdentity, index },
-      )
-      if (!map) return { state: 'noScan' } as const
+      const order = resolveObservedOrder(live, equipped, evidence)
+      if (order.state !== 'checked') return order
+      const { map } = order
       const rows = matchMarkRows(selected, map.index)
       return {
         state: 'checked',

@@ -104,7 +104,6 @@ export function TeamPlanHeader({
             <button
               className="button button--primary primary-action"
               type="button"
-              aria-label={t('planHeader.saveCurrentAria')}
               title={
                 readOnly
                   ? locale === 'en'

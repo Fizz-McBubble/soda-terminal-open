@@ -347,6 +347,9 @@ export type GoldenWorkbenchData = {
 }
 
 export type GoldenTop10Data = {
+  targetsByRank?: Readonly<
+    Record<number, Pick<GoldenTop10Data, 'allStats' | 'targetConditionsByLabel'>>
+  >
   agentId?: string
   /** Full source applicability for the short values in allStats, keyed by player-facing label. */
   targetConditionsByLabel?: Readonly<Record<string, readonly string[]>>

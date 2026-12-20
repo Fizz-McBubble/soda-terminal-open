@@ -1,3 +1,4 @@
+import { panelAdviceEnglish } from '../../i18n/panelAdvice'
 import { useSecondarySurfaceCopy } from '../../pages/secondarySurfaceCopy'
 import { useId, useState, type ReactNode } from 'react'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
@@ -21,7 +22,7 @@ const playerGuideText = (value: string) => {
     .replace(/[；;]{2,}/gu, '；')
 }
 const playerDiscPriorityText = (value: string) =>
-  playerGuideText(value)
+  playerGuideText(getAppLocale() === 'en' ? panelAdviceEnglish(value) : value)
     .replace(
       /(?:换套后攻击约\s*([\d.]+)[；;]\s*)?(\d+)仅为配装参考值，可优先补攻击，但不作为已验证硬门槛[。.]?/gu,
       (_, projected, target) =>

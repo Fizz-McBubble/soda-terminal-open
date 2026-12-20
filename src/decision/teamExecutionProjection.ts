@@ -1,3 +1,5 @@
+import { savedDiscAgentIds } from '../warehouse/discWarehousePlanAssignments'
+import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { AccountRoster } from '../assault/types'
 import { captureTeamCultivation, type SavedTeamCultivation } from './savedTeamCultivation'
@@ -178,22 +180,34 @@ function impactsForDiscs(
   }
   for (const draft of drafts) {
     if (draft.savedRole === 'history') continue
-    const borrowed = draft.warehouseRefs.filter((discId) => discIds.includes(discId))
+    const borrowed = resolvePlanningDiscReferences(draft).referenceIds.filter((discId) =>
+      discIds.includes(discId),
+    )
     if (!borrowed.length) continue
     const active =
       draft.savedRole === 'current_reference' || Object.values(activePlanIds).includes(draft.id)
-    impacts.push({
-      kind: active ? 'active_plan' : 'saved_plan',
-      equipment: 'drive_disc',
-      assetIds: borrowed,
-      agentId:
-        draft.kind === 'agent' && draft.selection.agentIds.length === 1
-          ? draft.selection.agentIds[0]!
-          : null,
-      planId: draft.id,
-      planName:
-        draft.kind === 'agent' && draft.savedRole === 'current_reference' ? '当前方案' : draft.name,
-    })
+    // Only a recorded assignment can identify the other wearer. Unresolved
+    // references still protect the disc but never make the entire team owners.
+    const owners = new Map<string | null, string[]>()
+    for (const discId of borrowed) {
+      const owner = (draft.selection ? savedDiscAgentIds(draft, discId)[0] : undefined) ?? null
+      if (owner === agentId) continue
+      const ids = owners.get(owner) ?? []
+      ids.push(discId)
+      owners.set(owner, ids)
+    }
+    for (const [owner, assetIds] of owners)
+      impacts.push({
+        kind: active ? 'active_plan' : 'saved_plan',
+        equipment: 'drive_disc',
+        assetIds,
+        agentId: owner,
+        planId: draft.id,
+        planName:
+          draft.kind === 'agent' && draft.savedRole === 'current_reference'
+            ? '当前方案'
+            : draft.name,
+      })
   }
   return impacts
 }

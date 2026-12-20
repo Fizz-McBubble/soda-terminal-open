@@ -318,6 +318,52 @@ export function projectDevelopmentComparisonView(input: {
     snapshotStale,
     staleReason,
   })
+  const displayStats = (
+    targets?: import('../application/publicDevelopmentComparisonPanels').DevelopmentPanelTargets,
+  ) =>
+    allStats.map((stat) => {
+      return {
+        ...stat,
+        readiness: hasStaticPanels
+          ? targets?.readinessTargets?.[
+              stat.key as import('../application/buildReadiness').ReadinessTarget['key']
+            ]
+          : undefined,
+        target: (() => {
+          const displayed = staticPanelTargetDisplay(
+            hasStaticPanels && targetPanelMetricKeys.has(stat.key)
+              ? targets?.targetDisplayByLabel[stat.label]
+              : undefined,
+          )
+          return displayed && getAppLocale() === 'en'
+            ? localizeTargetDisplayValueEn(displayed)
+            : displayed
+        })(),
+      }
+    })
+  const targetsByRank: NonNullable<GoldenTop10Data['targetsByRank']> = Object.fromEntries(
+    (hasStaticPanels
+      ? [
+          ...candidatePanels.map((panel, i) => [i + 1, panel] as const),
+          ...(currentPlan
+            ? [[baselineComplete ? -1 : 0, panelFor(currentPlanDiscs, -1)] as const]
+            : []),
+        ]
+      : []
+    ).flatMap(([rank, panel]) =>
+      panel?.targets
+        ? [
+            [
+              rank,
+              {
+                allStats: displayStats(panel.targets),
+                targetConditionsByLabel: panel.targets.targetConditionsByLabel,
+              },
+            ],
+          ]
+        : [],
+    ),
+  )
   const top10: GoldenTop10Data = {
     panelScopeKey: JSON.stringify([accountId, agentId]),
     saveScopeKey: displayedSaveScope,
@@ -340,26 +386,8 @@ export function projectDevelopmentComparisonView(input: {
     targetConditionsByLabel: hasStaticPanels
       ? currentComparisonConditions(candidateSnapshot.panelPresentation)
       : undefined,
-    allStats: allStats.map((stat) => {
-      return {
-        ...stat,
-        readiness: hasStaticPanels
-          ? candidateSnapshot.panelPresentation?.readinessTargets?.[
-              stat.key as import('../application/buildReadiness').ReadinessTarget['key']
-            ]
-          : undefined,
-        target: (() => {
-          const displayed = staticPanelTargetDisplay(
-            hasStaticPanels && targetPanelMetricKeys.has(stat.key)
-              ? candidateSnapshot.panelPresentation?.targetDisplayByLabel[stat.label]
-              : undefined,
-          )
-          return displayed && getAppLocale() === 'en'
-            ? localizeTargetDisplayValueEn(displayed)
-            : displayed
-        })(),
-      }
-    }),
+    allStats: displayStats(candidateSnapshot.panelPresentation),
+    targetsByRank,
     statPresentation: hasStaticPanels ? 'static_panel' : 'disc_contribution',
     baselineAvailability: baselineKind === 'none' ? 'unavailable' : 'available',
     baselineKind,

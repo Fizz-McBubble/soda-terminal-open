@@ -322,6 +322,50 @@ describe('private team presentation Query result', () => {
     localCalculationQueryClient.releaseAccountDecisionRun?.(run.runId)
   }, 60_000)
 
+  it('projects the picked double-support direction into the public panel without changing the default', async () => {
+    const members = ['agent-evelyn', 'agent-astra', 'agent-nicole'] as const
+    await seedTeamWarehouse({ memberIds: members, includePlanningDraft: false })
+    const request = query(`team-direction-${crypto.randomUUID()}`)
+    request.input.warehouse = await loadCoreWarehouse()
+    const run = await localCalculationQueryClient.calculateAccountDecision(request)
+    try {
+      const candidate = authorityConsumerRecommendations(run.snapshot.decisionAuthority).find(
+        (item) => [...item.memberIds].sort().join('|') === [...members].sort().join('|'),
+      )
+      if (!candidate) throw new Error('Double-support trio is missing from the seeded BOX.')
+      const direction = {
+        agentId: members[0],
+        directionId: 'reviewed-34-evelyn-astra-nicole-on-field',
+      }
+      const fit = await localCalculationQueryClient.calculateTargetTeamWarehouseFit({
+        contractVersion: request.contractVersion,
+        kind: 'target_team_warehouse_fit',
+        runId: run.runId,
+        candidateId: candidate.candidateId,
+        developmentTeamDirection: direction,
+      })
+      expect(fit.developmentTeamDirection).toEqual(direction)
+      const panel = projectPrivateTeamExecution(run, fit).attributePanelsByAgent?.[members[0]]
+      const source = 'reviewed-team-disc-' + direction.directionId
+      expect(panel?.source.recommendation.sourceIds).toContain(source)
+      const standard = projectPrivateTeamExecution(run, {
+        ...fit,
+        developmentTeamDirection: undefined,
+      })
+      expect(
+        standard.attributePanelsByAgent?.[members[0]]?.source.recommendation.sourceIds,
+      ).not.toContain(source)
+      expect(() =>
+        projectPrivateTeamExecution(run, {
+          ...fit,
+          developmentTeamDirection: { ...direction, directionId: 'stale' },
+        }),
+      ).toThrow(/阵容或养成条件已变化/)
+    } finally {
+      localCalculationQueryClient.releaseAccountDecisionRun?.(run.runId)
+    }
+  }, 60_000)
+
   it('keeps the ready 18-disc chain 3x6 end to end and fails closed when the presentation loses discs', async () => {
     const materialized = await seedTeamWarehouse()
     const request = query(`team-presentation-chain-${crypto.randomUUID()}`)

@@ -47,9 +47,7 @@ export function graduationConditionPresentation(conditions: readonly string[]): 
         ),
     ),
   ]
-  const lines = [
-    ...new Set(playerConditionLines(displaySources, 'zh-CN').map((line) => line.text)),
-  ]
+  const lines = [...new Set(playerConditionLines(displaySources, 'zh-CN').map((line) => line.text))]
   const output = [...lines]
   const replaceCovered = (anchor: string, covered: string, replacement: string) => {
     const anchorIndex = output.indexOf(anchor)

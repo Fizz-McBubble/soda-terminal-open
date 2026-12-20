@@ -254,7 +254,8 @@ const coreMessagesZhCn = {
 
   'home.next.noAccount.eyebrow': '从首次扫描开始',
   'home.next.noAccount.title': '创建账户并扫描',
-  'home.next.noAccount.desc': '本机离线分析真实 BOX：导入后立刻看练谁、配 18 盘与可安心清理的驱动盘。',
+  'home.next.noAccount.desc':
+    '本机离线分析真实 BOX：导入后立刻看练谁、配 18 盘与可安心清理的驱动盘。',
   'home.next.noAccount.label': '前往扫描与导入',
   'home.next.stagingLoading.eyebrow': '正在读取扫描结果',
   'home.next.stagingLoading.title': '等待扫描结果',

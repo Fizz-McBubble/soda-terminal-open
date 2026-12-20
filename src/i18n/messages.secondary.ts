@@ -24,7 +24,7 @@ export const secondaryMessagesZhCn = {
   'compare.backToDev': '返回养成',
   'compare.title': '方案比较',
   'compare.subtitle': '比较驱动盘搭配和属性，选择适合的方案保存。',
-  'compare.noBaselineSubnote': '尚无完整六盘比较基准，可先查看仓库方案。',
+  'compare.noBaselineSubnote': '缺少完整六盘对照，可先查看并保存仓库方案。',
   'compare.emptyTitle': '暂时没有匹配方案',
   'compare.emptyDesc': '{name}暂时没有完整方案。未记录当前装备，可从仓库搭配方案。',
   'compare.matchFromWarehouse': '从仓库搭配方案',
@@ -72,7 +72,6 @@ export const secondaryMessagesZhCn = {
   'compare.baseline.plan1': '方案 1',
 
   'compare.nav.aria': '仓库方案比较',
-  'compare.nav.noBaselineHint': '可先查看并保存生成方案。',
   'compare.nav.baselinePrefix': '比较基准 · {baseline}',
   'compare.nav.keepCurrentHint': '无需换盘，可继续查看当前六盘。',
   'compare.nav.conflictFreeOnly': '仅无方案冲突',

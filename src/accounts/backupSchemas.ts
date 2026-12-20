@@ -221,7 +221,7 @@ const candidateRankingBasisSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('panel_target'),
-      priorityStat: z.enum(['anomalyProficiency', 'energyRegen', 'source']),
+      priorityStat: z.enum(['anomalyProficiency', 'energyRegen', 'sharp', 'source']),
       attackDeficit: z.number(),
       targetValue: z.number().nullable(),
       direction: z.literal('ascending_deficit_then_descending_priority'),

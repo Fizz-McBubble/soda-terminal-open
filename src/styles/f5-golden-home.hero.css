@@ -136,12 +136,17 @@ html[lang='en'] .f5v-shell .home-focus__lead {
   max-width: 23rem;
 }
 
-.f5v-shell .home-example-link {
-  display: inline-block;
-  color: var(--soda-accent-ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.f5v-shell .button.home-example-link {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  margin-top: var(--soda-space-2);
+  padding: 4px 10px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-decoration: none;
 }
 
 .f5v-shell .home-focus__actions {

@@ -1,36 +1,23 @@
+import { useRecoveryCopies, type RecoveryCopy } from './useRecoveryCopies'
+
 import { assetOperationErrorMessage } from '../../application/assetOperationPresentation'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n'
-import { useLiveQuery } from 'dexie-react-hooks'
+
 import {
-  readRestoreRecoveryInventory,
   removeDamagedRestoreRecovery,
   removeSavedRestoreRecovery,
   restoreRecoveryLimit,
-  type RestoreRecoveryDamageReason,
-  type RestoreRecoverySafetyIssue,
 } from '../../accounts/restoreRecovery'
 import {
   assetQuickReadRecoveryLimit as quickReadRecoveryQuotaLimit,
   removeSavedAssetQuickReadRecovery,
 } from '../../assetQuickRead/accountImport'
 import { contentHash } from '../../application/contentHash'
-import { database } from '../../db/databaseCore'
+
 import { downloadJson } from './dataCenterTypes'
 import { damageReasonLabel, safetyIssueLabel } from './RestoreRecoveryCopies.labels'
 import './restore-recovery.css'
-
-type RecoveryCopy = {
-  key: string
-  date: string | null
-  scope: string
-  hash: string | null
-  backup: unknown
-  kind: 'restore-valid' | 'restore-damaged' | 'quick-read'
-  exportable: boolean
-  damageReason?: RestoreRecoveryDamageReason
-  safetyIssue?: RestoreRecoverySafetyIssue | null
-}
 
 function recoveryFilenameSuffix(key: string) {
   return key.slice(-8).replace(/^-+/, '') || 'record'
@@ -70,54 +57,7 @@ export function RestoreRecoveryCopies({
   const titleId = useId()
   const confirmTitleId = useId()
   const confirmDescId = useId()
-  const copies = useLiveQuery(
-    async () => {
-      const replacements: RecoveryCopy[] = quickOnly
-        ? []
-        : (await readRestoreRecoveryInventory(database)).map((entry) =>
-            entry.status === 'valid'
-              ? {
-                  key: entry.recovery.key,
-                  date: entry.recovery.createdAt,
-                  scope: entry.recovery.scope,
-                  hash: entry.recovery.backupHash,
-                  backup: entry.recovery.backup,
-                  kind: 'restore-valid',
-                  exportable: true,
-                }
-              : {
-                  key: entry.key,
-                  date: entry.createdAt,
-                  scope: entry.scope ?? '',
-                  hash: entry.recordHash,
-                  backup: entry.rawValue,
-                  kind: 'restore-damaged',
-                  exportable: entry.exportable,
-                  damageReason: entry.reason,
-                  safetyIssue: entry.safetyIssue,
-                },
-          )
-      const quickReads: RecoveryCopy[] = accountId
-        ? (await database.accountPreferences.where('accountId').equals(accountId).toArray())
-            .filter((row) => /^asset-quick-read-recovery-[a-f0-9]{64}$/.test(row.key))
-            .map((row) => ({
-              key: row.key,
-              date: row.updatedAt,
-              scope: '',
-              hash: contentHash(row.value),
-              backup: row.value,
-              kind: 'quick-read' as const,
-              exportable: true,
-            }))
-        : []
-      return [
-        ...replacements,
-        ...quickReads.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')),
-      ]
-    },
-    [accountId, quickOnly],
-    [],
-  )
+  const copies = useRecoveryCopies(accountId, quickOnly)
   useLayoutEffect(() => {
     if (!confirmTarget) return
     const modal = confirmDialogRef.current

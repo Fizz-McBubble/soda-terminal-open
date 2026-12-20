@@ -28,7 +28,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'compare.title': 'Loadout Comparison',
   'compare.subtitle': 'Compare Drive Disc sets and stats, then save the build that fits best.',
   'compare.noBaselineSubnote':
-    'No complete 6-disc baseline yet — browsing warehouse candidates directly.',
+    'No complete six-disc comparison yet. You can still review and save builds.',
   'compare.emptyTitle': 'No matching loadouts yet',
   'compare.emptyDesc':
     '{name} does not have a complete loadout yet. No current discs recorded — match from your inventory.',
@@ -79,7 +79,6 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'compare.baseline.plan1': 'Option 1',
 
   'compare.nav.aria': 'Warehouse loadout comparison',
-  'compare.nav.noBaselineHint': 'Inspect and save generated candidates directly.',
   'compare.nav.baselinePrefix': 'Baseline · {baseline}',
   'compare.nav.keepCurrentHint': '0 swaps — keep inspecting your current 6 discs.',
   'compare.nav.conflictFreeOnly': 'No Plan Conflicts',

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import {
   bridge,
@@ -45,7 +45,7 @@ it.each([
   [
     'capture_open_failed',
     'Windows 未能打开采集通道，系统返回资源不可用（1450）。',
-    '确认本次管理员授权已完成，关闭其他抓包或网络驱动工具，重启资产快读后重试；仍失败时发送诊断。',
+    '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。',
     {
       nativeErrorCode: 1450,
       childExitCode: 1,
@@ -151,7 +151,7 @@ it('uses the same native 1450 evidence in the status-poll failure and diagnostic
   expectVisibleMainError('Windows 未能打开采集通道，系统返回资源不可用（1450）。')
   const diagnostic = diagnosticRegion()
   const nextAction =
-    '确认本次管理员授权已完成，关闭其他抓包或网络驱动工具，重启资产快读后重试；仍失败时发送诊断。'
+    '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。'
   expect(within(diagnostic).getByText(nextAction)).not.toBeVisible()
   fireEvent.click(within(diagnostic).getByText('查看诊断'))
   const guidance = diagnostic.querySelector<HTMLElement>('.scanner-diagnostic-feedback__guidance')
@@ -474,4 +474,20 @@ it('records unavailable transport during startup as a connection failure code', 
     evidence: {},
     durationMs: null,
   })
+})
+
+it.each([false, true])('retry status GET (closed %s)', async (closed) => {
+  const client = bridge()
+  client.status.mockRejectedValueOnce(new AssetQuickReadUnavailableError('offline'))
+  mount(client)
+  await startAndReceive()
+  expect(client.status).toHaveBeenCalledOnce()
+  if (closed) cleanup()
+  await act(async () => vi.advanceTimersByTimeAsync(250))
+  expect(client.status).toHaveBeenCalledTimes(closed ? 1 : 2)
+  expect(client.status).toHaveBeenLastCalledWith(job.jobId)
+  expect(client.start).toHaveBeenCalledOnce()
+  expect(client.result).toHaveBeenCalledTimes(closed ? 0 : 1)
+  if (!closed) expect(client.cancel).not.toHaveBeenCalled()
+  expect(persistence.confirm).not.toHaveBeenCalled()
 })

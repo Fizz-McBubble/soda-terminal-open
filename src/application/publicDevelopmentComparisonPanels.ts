@@ -19,7 +19,14 @@ export const developmentPanelKeys = [
   'energyRegen',
 ] as const
 
+export type DevelopmentPanelTargets = Pick<
+  DevelopmentComparisonPanels,
+  'targetDisplayByLabel' | 'targetConditionsByLabel' | 'readinessTargets'
+>
+
 export type DevelopmentComparisonPanel = {
+  /** Only an explicitly parameterized build may override the account targets. */
+  targets?: DevelopmentPanelTargets
   discFingerprint: string
   parameterFingerprint?: string
   status: 'ok' | 'unsupported'
@@ -79,14 +86,9 @@ export function developmentPanelDiscFingerprint(discs: DriveDisc[]) {
   )
 }
 
-export function hasDevelopmentComparisonPanels(
-  value: DevelopmentComparisonPanels | undefined,
-  agentId: string,
-): value is DevelopmentComparisonPanels {
+function validTargets(value: DevelopmentPanelTargets) {
   return Boolean(
-    value?.contract === developmentComparisonPanelsContract &&
-    value.agentId === agentId &&
-    Array.isArray(value.entries) &&
+    value &&
     value.targetDisplayByLabel != null &&
     typeof value.targetDisplayByLabel === 'object' &&
     !Array.isArray(value.targetDisplayByLabel) &&
@@ -114,7 +116,19 @@ export function hasDevelopmentComparisonPanels(
           (conditions) =>
             Array.isArray(conditions) &&
             conditions.every((condition) => typeof condition === 'string'),
-        ))) &&
+        ))),
+  )
+}
+
+export function hasDevelopmentComparisonPanels(
+  value: DevelopmentComparisonPanels | undefined,
+  agentId: string,
+): value is DevelopmentComparisonPanels {
+  return Boolean(
+    value?.contract === developmentComparisonPanelsContract &&
+    value.agentId === agentId &&
+    Array.isArray(value.entries) &&
+    validTargets(value) &&
     typeof value.saveKnowledge?.scenario === 'string' &&
     typeof value.saveKnowledge.profileId === 'string' &&
     ['formal', 'candidate', 'missing'].includes(value.saveKnowledge.status) &&
@@ -129,6 +143,8 @@ export function hasDevelopmentComparisonPanels(
     value.entries.every(
       (entry) =>
         typeof entry.discFingerprint === 'string' &&
+        (entry.targets === undefined ||
+          (typeof entry.parameterFingerprint === 'string' && validTargets(entry.targets))) &&
         (entry.status === 'ok' || entry.status === 'unsupported') &&
         (entry.reason === undefined || typeof entry.reason === 'string') &&
         (entry.values?.lacerationDamage === undefined ||

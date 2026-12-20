@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import type { AssetDiagnosticReport } from '../assetQuickRead/diagnostics'
 import type { AssetQuickReadState } from './assetQuickReadEntryContract'
@@ -173,4 +174,17 @@ export function QuickReadAuxiliaryViews({
       />
     ) : null
   return children({ diagnosticFeedback, taskExtras, recovery })
+}
+
+const QuickReadCopies = lazy(() =>
+  import('../components/dataCenter/RestoreRecoveryCopies').then(({ RestoreRecoveryCopies }) => ({
+    default: RestoreRecoveryCopies,
+  })),
+)
+export function QuickReadRecoverySpace(props: { accountId: string; onSpaceAvailable: () => void }) {
+  return (
+    <Suspense fallback={null}>
+      <QuickReadCopies {...props} />
+    </Suspense>
+  )
 }
