@@ -40,12 +40,11 @@ export function specifiedPair(sets: WarehouseFit['sets']): CandidateSetPlan | un
 
 // A player-selected combination scopes this search only. Never replace the
 // published guide, claim its conditional effects, or change the saved baseline.
-export function bindPair(
-  { fingerprint: _old, ...intent }: AgentIndependentBuildIntent,
-  pair: CandidateSetPlan,
-) {
+export function bindPair(source: AgentIndependentBuildIntent, pair: CandidateSetPlan) {
+  const { fingerprint: previous, ...intent } = source
   const next = { ...intent, recommendations: forSpecifiedPair(intent.recommendations, pair) }
-  return { ...next, fingerprint: computeBuildIntentFingerprint(next) }
+  const fingerprint = computeBuildIntentFingerprint(next)
+  return fingerprint === previous ? source : { ...next, fingerprint }
 }
 function forSpecifiedPair(source: BuildIntentRecommendation[], pair: CandidateSetPlan) {
   return source.map((rec) => {

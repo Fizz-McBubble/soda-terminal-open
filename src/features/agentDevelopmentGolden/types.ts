@@ -112,6 +112,7 @@ export type LoadoutRow = {
 export type GoldenWorkbenchData = {
   panelScopeKey?: string
   saveScopeKey?: string
+  justSavedPlanId?: string
   agentId: string
   name: string
   rarity: string

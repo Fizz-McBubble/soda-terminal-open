@@ -185,7 +185,7 @@
     "../decision/teamStrengthTypedAnomalyCapacity.ts": "fnv1a-617da3b5",
     "../decision/teamSystemDeclaredPrimaryEventCapacity.ts": "fnv1a-8b3d48f3",
     "../decision/teamSystemRankingContract.ts": "fnv1a-de450d67",
-    "../decision/warehouseFit.ts": "fnv1a-97e2e8ac",
+    "../decision/warehouseFit.ts": "fnv1a-51821219",
     "../decision/wEngineResolver.ts": "fnv1a-10c07f3",
     "../domain/anomalySnapshotStatsSchema.ts": "fnv1a-7d4273a8",
     "../domain/characterPanelStats.ts": "fnv1a-f242a10e",

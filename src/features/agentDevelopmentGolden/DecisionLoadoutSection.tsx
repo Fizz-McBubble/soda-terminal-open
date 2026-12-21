@@ -121,7 +121,15 @@ function DecisionLoadoutSectionContent({
   const captureSaveScope = usePageOperationScope(planKey)
   const savingPlan = savingPlanScope === planKey
   const savePlanError = savePlanErrorState?.scope === planKey ? savePlanErrorState.message : null
-  const planSaved = savedPlanKey === planKey
+  // A successful save reopens the inventory under a new session. Only the
+  // verified matching candidate may inherit the previous save confirmation.
+  const savedNotice =
+    savePlanNotice?.planKey === planKey
+      ? savePlanNotice
+      : subject.justSavedPlanId && !changed
+        ? { savedPlanId: subject.justSavedPlanId, message: t('dev.loadout.savedSuccess') }
+        : null
+  const planSaved = savedPlanKey === planKey || !!savedNotice
   const warehouseActionState =
     warehouseAction.agentId === subject.agentId ? warehouseAction.state : 'idle'
   const warehouseActionError =
@@ -412,14 +420,14 @@ function DecisionLoadoutSectionContent({
             {savePlanError}
           </span>
         ) : null}
-        {savePlanNotice?.planKey === planKey ? (
+        {savedNotice ? (
           <span className="development-save-success" role="status" aria-live="polite">
-            {savePlanNotice.message}
-            {savePlanNotice.savedPlanId && routed ? (
+            {savedNotice.message}
+            {savedNotice.savedPlanId && routed ? (
               <>
                 {' '}
                 <Link
-                  to={`/development/${subject.agentId}?plan=${encodeURIComponent(savePlanNotice.savedPlanId)}`}
+                  to={`/development/${subject.agentId}?plan=${encodeURIComponent(savedNotice.savedPlanId)}`}
                 >
                   {t('dev.loadout.viewSavedPlan')}
                 </Link>

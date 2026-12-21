@@ -53,6 +53,7 @@ export function AgentDevelopmentWorkbenchView({
   const navigate = useNavigate()
   const personalClient = useContext(CalculationQueryClientContext)
   const location = useLocation()
+  const saved = location.state?.savedPersonal
   const currentEditReturnFocus = useRef<HTMLElement | null>(null)
   const candidateQueryAbort = useRef<AbortController | null>(null)
   const factsRequest = facts?.request
@@ -402,6 +403,15 @@ export function AgentDevelopmentWorkbenchView({
         }
         workbench={{
           ...displayedWorkbenchData,
+          justSavedPlanId:
+            personalCapture &&
+            saved?.sessionId === personalCapture.session.sessionId &&
+            saved.rank === displayedWorkbenchData.selectedCandidateRank &&
+            personalCapture.input.drafts.some(
+              (plan) => plan.id === saved.id && plan.accountId === accountId,
+            )
+              ? saved.id
+              : undefined,
           saveScopeKey: personalCapture
             ? contentHash([
                 personalCapture.session.sessionId,

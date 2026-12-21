@@ -130,7 +130,14 @@ export function createPersonalWorkbenchActions(
             setAnalysisVersion((version) => version + 1)
             navigate(`/development/${agentId}?candidate=${refreshed.rank}`, {
               replace: true,
-              state: { preserveWorkbenchPosition: true },
+              state: {
+                preserveWorkbenchPosition: true,
+                savedPersonal: {
+                  id: saved.id,
+                  sessionId: refreshed.capture.session.sessionId,
+                  rank: refreshed.rank,
+                },
+              },
             })
           } catch {
             if (isCurrent()) setSaveRefresh(null)
