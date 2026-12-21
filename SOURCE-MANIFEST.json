@@ -1395,7 +1395,7 @@
     "src/features/agentDevelopmentGolden/ComparisonDiscResult.tsx": "514a3974c9e69ccb42b8e5b0d16a3675f9e51757377ae3d0d0a7d8632083da60",
     "src/features/agentDevelopmentGolden/comparisonImpactTone.ts": "6a42e1ae81f43ddcb3bd3afcf879887378de2841129b4158c035e600eb3d59d3",
     "src/features/agentDevelopmentGolden/DecisionLoadoutSection.css": "9b4a99539141a85cd4d732c10c747b1129619291e5b284e736599bd6ef988b4c",
-    "src/features/agentDevelopmentGolden/DecisionLoadoutSection.tsx": "465e813389b88337c753edb428d010c1ceecddbf194196df4f3adca58b220149",
+    "src/features/agentDevelopmentGolden/DecisionLoadoutSection.tsx": "02960f0f13124c4fc2861c56009063f983ef1568890de47ee80d02071fc5a985",
     "src/features/agentDevelopmentGolden/development-disc-card.css": "dfbbf2052808b207a8e65b44c56385462a13405ec3765554048024b198852cd9",
     "src/features/agentDevelopmentGolden/DevelopmentDirectionAction.tsx": "ea7bfbfeb607ad76f94c67e79959141213f7d36d85347f2010890cd09a6478d1",
     "src/features/agentDevelopmentGolden/DevelopmentDiscCard.tsx": "6deb5c63f145865f2b10f18dc513787cd3cab497909cc67409cafba896787983",

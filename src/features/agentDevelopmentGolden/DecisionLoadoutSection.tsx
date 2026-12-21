@@ -80,7 +80,7 @@ function DecisionLoadoutSectionContent({
   const { locale, t } = useI18n()
   const { driveDiscSetName } = useEntityLocalization()
   const routed = useInRouterContext()
-  const [savedPlanKey, setSavedPlanKey] = useState<string | null>(null)
+  const [dismissedPlanId, setDismissedPlanId] = useState<string | null>(null)
   const [savingPlanScope, setSavingPlanScope] = useState<string | null>(null)
   const [savePlanErrorState, setSavePlanError] = useState<{
     scope: string
@@ -126,10 +126,10 @@ function DecisionLoadoutSectionContent({
   const savedNotice =
     savePlanNotice?.planKey === planKey
       ? savePlanNotice
-      : subject.justSavedPlanId && !changed
+      : subject.justSavedPlanId && subject.justSavedPlanId !== dismissedPlanId && !changed
         ? { savedPlanId: subject.justSavedPlanId, message: t('dev.loadout.savedSuccess') }
         : null
-  const planSaved = savedPlanKey === planKey || !!savedNotice
+  const planSaved = !!savedNotice
   const warehouseActionState =
     warehouseAction.agentId === subject.agentId ? warehouseAction.state : 'idle'
   const warehouseActionError =
@@ -156,7 +156,8 @@ function DecisionLoadoutSectionContent({
     const token = Symbol()
     warehouseRequestRunning.current = { agentId: subject.agentId, token }
     setWarehouseAction({ agentId: subject.agentId, state: 'running', error: null })
-    setSavedPlanKey(null)
+    setSavePlanNotice(null)
+    setDismissedPlanId(subject.justSavedPlanId ?? null)
     setSavePlanError(null)
     try {
       await onAnalyzeWarehouse(intent, {
@@ -190,7 +191,6 @@ function DecisionLoadoutSectionContent({
     try {
       const result = await onSavePlan(subject.selectedCandidateRank)
       if (!isCurrentAction()) return
-      setSavedPlanKey(planKey)
       setSavePlanNotice({
         planKey,
         message:
