@@ -86,7 +86,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.retryApply': 'Reconnect and apply marks',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    'Local game only. Scanner 1.4.3 supports 16:9 fullscreen and windowed mode (720p to 4K). Use 1920×1080 on older versions. Clear filters, restore default Rarity sorting and return to the first disc. Refresh only if your inventory changed.',
+    'Scanner 1.4.3+ supports the local game at 16:9 (720p to 4K), fullscreen or windowed. Use 1.4.4+ for the Windows cloud client. Clear filters, restore default Rarity sorting and return to the first disc. Refresh only if your inventory changed.',
   'warehouse.marks.risk':
     'Auto-marking clicks lock/discard toggles in game, which may carry account risk. Equipped or already marked discs are skipped; discs are never dismantled.',
   'warehouse.marks.scanning': 'Locating the first slot',

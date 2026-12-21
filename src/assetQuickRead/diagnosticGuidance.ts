@@ -19,6 +19,7 @@ const compatibilityProblems = (isEn: boolean): Record<string, string> => ({
 type AssetFailureEvidence = {
   nativeErrorCode?: number
   identityReason?: string
+  reviewReason?: string
 }
 
 /** Choose recovery text only from reviewed codes; never display child output. */
@@ -194,13 +195,65 @@ export function assetFailureGuidance(
         ? 'Confirm the directory belongs to your current game installation. If the check still fails, send the diagnostics.'
         : '确认所选目录是当前游戏的实际安装目录；仍失败时请发送诊断以便核对兼容性。',
     }
-  if (code === 'import_review_required')
-    return explain(
-      '尚未确认本次导入变更。',
-      '先检查目标账户、驱动盘与装备变更，再确认导入。',
-      'The import still needs review.',
-      'Check the target account, Drive Discs and equipment changes before confirming.',
-    )
+  if (code === 'import_review_required') {
+    switch (evidence?.reviewReason) {
+      case 'public_disc_catalog_unavailable':
+        return explain(
+          '驱动盘资料暂时不可用。',
+          '保留读取结果，刷新页面后继续上次读取。',
+          'The Drive Disc catalog is unavailable.',
+          'Keep the result, reload the page and resume your last read.',
+        )
+      case 'unknown_disc_catalog':
+      case 'unsupported_disc_catalog':
+        return explain(
+          '有驱动盘的套装、品级或号位暂未识别。',
+          '请保留这份结果并发送诊断，不用反复读取。',
+          'A Drive Disc set, rank or slot was not recognized.',
+          'Keep the result and send diagnostics. You do not need to read again.',
+        )
+      case 'unknown_main_stat':
+      case 'invalid_main_stat_value':
+      case 'invalid_substat':
+      case 'invalid_substat_progression':
+      case 'invalid_standard_disc_import':
+        return explain(
+          '有驱动盘未通过词条或强化校验。',
+          '请查看预览中的问题并发送诊断，原有驱动盘已保留。',
+          'A Drive Disc failed a stat or upgrade check.',
+          'Check the preview and send diagnostics. Your existing discs are unchanged.',
+        )
+      case 'native_decode_issues':
+      case 'invalid_response_observation':
+      case 'duplicate_uid':
+      case 'count_mismatch':
+      case 'rarity_count_mismatch':
+      case 'empty_observation':
+      case 'invalid_asset_field':
+        return explain(
+          '读取结果有缺失、重复或不一致的记录。',
+          '请重新读取。如果仍然失败，请发送诊断。',
+          'The result contains missing, duplicate or inconsistent records.',
+          'Read again. If the problem persists, send diagnostics.',
+        )
+      case 'invalid_snapshot_hash':
+      case 'invalid_capture_time':
+      case 'invalid_snapshot':
+        return explain(
+          '这份读取结果的格式、时间或完整性未通过检查。',
+          '请使用原始快读文件，或用最新版快读重新读取。',
+          'The file format, timestamp or integrity check failed.',
+          'Use the original result file or run the latest Quick Read again.',
+        )
+      default:
+        return explain(
+          '读取结果未通过检查，暂时无法导入。',
+          '请核对目标账户和预览中的问题，原有资料已保留。',
+          'This result failed validation and cannot be imported yet.',
+          'Check the target account and the issues in the preview. Your data is unchanged.',
+        )
+    }
+  }
   if (code === 'import_data_unavailable' || code === 'result_read_failed')
     return explain(
       '未能取得这次读取结果。',

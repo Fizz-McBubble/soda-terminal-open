@@ -90,7 +90,7 @@ export function convertAssetSnapshot(
     for (const error of parsed.error.issues.slice(0, 30))
       issue(
         'invalid_snapshot',
-        '快照结构、版本或读取范围不符合已支持的国服适配合同。',
+        '当前快读不支持这份文件的格式、版本或读取范围。',
         'snapshot',
         undefined,
         error.path.join('.'),

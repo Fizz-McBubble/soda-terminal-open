@@ -1,3 +1,4 @@
+import { personalGoalOrder } from './personalGoalOrder'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { CurrentPlanningScenarioSelection32 } from '../application/publicPlanningScenarioContract'
 import { stableContentHash } from '../gameDataPacks/types'
@@ -162,30 +163,24 @@ export function rankDevelopmentCandidates(input: {
   rankingSource?: DevelopmentCandidateRankingSource
   preparedCandidateRanking?: PreparedAnomalyCandidateRanking
 }) {
+  const goalOrder = personalGoalOrder(input.warehouse, input.agentId, input.parameters)
   const rankingSource = input.rankingSource ?? 'source_and_local_refinement'
   const comparisonParametersIdentity = input.parameters ? stableContentHash(input.parameters) : null
   const records = (plan: CandidateWarehousePlan) =>
     plan.loadouts[0]?.discs.map((row) => row.disc) ?? []
-  const key = (plan: CandidateWarehousePlan) =>
-    JSON.stringify(
-      records(plan)
-        .toSorted((a, b) => a.slot - b.slot)
-        .map((disc) => [disc.slot, disc.id]),
-    )
+  const slots = (plan: CandidateWarehousePlan) =>
+    records(plan)
+      .toSorted((a, b) => a.slot - b.slot)
+      .map((d) => [d.slot, d.id])
+  const key = (plan: CandidateWarehousePlan) => JSON.stringify(slots(plan))
   const candidateIdentity = (plan: CandidateWarehousePlan) =>
-    stableContentHash({
-      agentId: input.agentId,
-      discs: records(plan)
-        .toSorted((left, right) => left.slot - right.slot)
-        .map((disc) => [disc.slot, disc.id]),
-    })
+    stableContentHash({ agentId: input.agentId, discs: slots(plan) })
   const constraint = input.buildIntent.recommendations.find(
     (row) => row.agentId === input.agentId,
   )?.constraint
   const sourcePlans = constraint ? candidateSetPlansForConstraint(constraint) : []
   // The numeric loadout field may be a historical or unqualified candidate
-  // score. Re-evaluate the physical discs under the same frozen source before
-  // allowing it to break an otherwise equal comparison.
+  // score. Re-evaluate the physical discs under the frozen source before breaking ties.
   const scores = new WeakMap<
     CandidateWarehousePlan,
     ReturnType<typeof evaluateDevelopmentRecordedDiscs>
@@ -353,6 +348,8 @@ export function rankDevelopmentCandidates(input: {
         )
       },
       compare: (a, b) => {
+        const goal = goalOrder?.(a, b)
+        if (goal) return goal
         const left = trustedPreparedEntries.get(candidateIdentity(a))!
         const right = trustedPreparedEntries.get(candidateIdentity(b))!
         const epsilon =
@@ -752,6 +749,8 @@ export function rankDevelopmentCandidates(input: {
         if (targetOrder) return targetOrder
         return swaps(a) - swaps(b)
       }
+      const goal = goalOrder?.(a, b)
+      if (goal) return goal
       const before = side(a).totalDamage!,
         after = side(b).totalDamage!
       const epsilon = Number.EPSILON * 32 * Math.max(1, Math.abs(before), Math.abs(after))

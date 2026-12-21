@@ -9,6 +9,16 @@ export function warehouseMatchFeedback(
   fallback?: string,
 ): WarehouseMatchFeedback {
   const isEn = getAppLocale() === 'en'
+  const preferences: Record<string, string> = {
+    '闲置盘凑不齐指定的 4+2。':
+      'Not enough unequipped discs for this 4+2. Change the sets or include equipped discs.',
+    '仓库凑不齐指定的 4+2。': 'No matching 4+2. Choose different sets or use Auto sets.',
+    '闲置盘凑不齐六个号位。':
+      'No complete build with unequipped discs. Include equipped discs or add more discs.',
+  }
+  const reason = gaps[0]
+  if (reason && Object.hasOwn(preferences, reason))
+    return { summary: isEn ? preferences[reason]! : reason, details: [] }
   const defaultFallback =
     fallback ??
     (isEn

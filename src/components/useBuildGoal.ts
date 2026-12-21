@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { ReadinessTarget } from '../application/buildReadiness'
-// Transient display preferences, keyed by agent. No roster writes or solver invalidation.
+// Session preferences, keyed by agent. No roster writes or solver invalidation.
 const pref = 'soda.build-goals.v1'
 function readGoals(): ReadonlySet<string> {
   try {
@@ -30,6 +30,9 @@ export function useReadyAgents() {
     () => ready,
     () => ready,
   )
+}
+export function selectedBuildGoal(agentId: string) {
+  return ready.has(agentId) ? ('ready' as const) : ('graduation' as const)
 }
 export function useBuildGoal(agentId?: string) {
   const selected = useReadyAgents()

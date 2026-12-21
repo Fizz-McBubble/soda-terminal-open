@@ -89,7 +89,8 @@ export function createLocalDevelopmentCandidateQuery({
     if (cachedResult) return cachedResult
     const evaluator = createDevelopmentValueBenchmarkEvaluator()
     const explicit = parseDevelopmentParametersByRank(query.candidateParametersByRank)
-    const initialDirectionParameters = explicit[1]?.independentDirection ? explicit[1] : undefined
+    const initialDirectionParameters =
+      explicit[1]?.independentDirection || explicit[1]?.warehouseFit ? explicit[1] : undefined
     const baseProjection = projectDevelopmentCandidateAlternatives(
       run.input,
       query.agentId,

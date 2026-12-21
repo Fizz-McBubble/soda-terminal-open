@@ -341,6 +341,7 @@ export type GoldenWorkbenchData = {
   mode?: 'current' | 'saved'
   /** Saved target facts stay separate from the current account state above. */
   comparisonTarget?: import('../../application/publicDevelopmentWorkbenchRoute').DevelopmentComparisonTarget
+  warehouseFit?: import('../../accounts/developmentComparisonParametersSchema').WarehouseFit
   activeDirection?: import('../../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection
   discSource: '当前方案' | '当前已装备' | '仓库候选' | '未关联实体盘'
   discs: DiscFact[]

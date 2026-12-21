@@ -18,6 +18,19 @@ export const developmentDirectionSelectionSchema = z
 
 export type DevelopmentDirectionSelection = z.infer<typeof developmentDirectionSelectionSchema>
 
+const setId = z.string().regex(/^set-[a-z0-9-]{1,72}$/)
+export const warehouseFitSchema = z
+  .object({
+    idleOnly: z.boolean(),
+    sets: z
+      .tuple([setId, setId])
+      .refine(([four, two]) => four !== two)
+      .optional(),
+    goal: z.enum(['ready', 'graduation']),
+  })
+  .strict()
+export type WarehouseFit = z.infer<typeof warehouseFitSchema>
+
 /** The existing personal comparison snapshot; old snapshots need no new fields. */
 export const developmentComparisonParametersSchema = z.object({
   wEngine: z
@@ -30,6 +43,7 @@ export const developmentComparisonParametersSchema = z.object({
     .optional(),
   potential: z.number().int().min(0).max(6).optional(),
   independentDirection: developmentDirectionSelectionSchema.optional(),
+  warehouseFit: warehouseFitSchema.optional(),
 })
 
 /** Validate each explicit scenario while preserving the rank keys for the solver's range check. */

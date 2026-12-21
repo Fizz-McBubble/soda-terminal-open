@@ -39,7 +39,7 @@ import {
   type AssetQuickReadSyncMode,
 } from '../assetQuickRead/accountImport'
 import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
-import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
+import { AssetQuickReadImportError, AssetReviewError } from '../assetQuickRead/importErrors'
 import { AssetQuickReadPendingResult } from './AssetQuickReadPendingResult'
 import { ImportIncrementalRecap } from '../components/ImportIncrementalRecap'
 import type { ImportIncrementalRecap as ImportIncrementalRecapData } from '../application/importIncrementalRecap'
@@ -112,7 +112,7 @@ function AccountBoundQuickRead({
       toolVersion,
       Date.now(),
       action,
-      state,
+      failure instanceof AssetReviewError ? 'received' : state,
     )
     saveAssetDiagnostic(report)
     setDiagnostic(report)
@@ -225,14 +225,11 @@ function AccountBoundQuickRead({
       recordFailure(
         'import',
         issueFailure ??
-          new AssetQuickReadImportError(
-            !targetAccountId
-              ? 'import_scope_changed'
-              : candidate.issues.some((item) => item.code === 'snapshot_update_required')
-                ? 'import_snapshot_update_required'
-                : 'import_review_required',
-            issue ?? '',
-          ),
+          (!targetAccountId
+            ? new AssetQuickReadImportError('import_scope_changed', issue ?? '')
+            : candidate.issues.some((item) => item.code === 'snapshot_update_required')
+              ? new AssetQuickReadImportError('import_snapshot_update_required', issue ?? '')
+              : new AssetReviewError(candidate.issues)),
         null,
         action,
       )

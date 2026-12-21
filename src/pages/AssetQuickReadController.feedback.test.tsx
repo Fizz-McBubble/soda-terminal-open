@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { beforeEach, expect, it, vi } from 'vitest'
 import {
   bridge,
+  converted,
   health,
   job,
   persistence,
@@ -9,6 +10,11 @@ import {
   startAndReceive,
   targetAccountId,
 } from './assetQuickReadControllerTestFixture'
+import {
+  mount,
+  diagnosticRegion,
+  expectVisibleMainError,
+} from './assetQuickReadFeedbackTestFixture'
 import { AssetQuickReadController } from './AssetQuickReadController'
 import { AssetQuickReadRequestError } from '../assetQuickRead/diagnostics'
 import { readAssetDiagnostic } from '../assetQuickRead/feedback'
@@ -18,29 +24,6 @@ import { AssetQuickReadUnavailableError } from '../assetQuickRead/launcher'
 
 vi.mock('../components/ExplanationPopover', () => import('../testing/ExplanationPopoverStub'))
 beforeEach(() => localStorage.clear())
-function mount(client = bridge()) {
-  render(
-    <AssetQuickReadController
-      client={client}
-      targetAccountId={targetAccountId}
-      activeAccountId={targetAccountId}
-      targetAccountName="合成账户"
-    />,
-  )
-  return client
-}
-function expectVisibleMainError(problem: string) {
-  const mainStatus = document.querySelector('.asset-quick-read__status')
-  expect(mainStatus).not.toBeNull()
-  expect(mainStatus).toBeVisible()
-  expect(mainStatus).toHaveAttribute('role', 'status')
-  expect(mainStatus).toHaveAttribute('aria-live', 'polite')
-  expect(mainStatus).toHaveTextContent(problem)
-}
-function diagnosticRegion() {
-  return screen.getByRole('region', { name: '资产快读诊断' })
-}
-
 it.each([
   [
     'capture_open_failed',
@@ -313,6 +296,24 @@ it('preserves the same safe connection code on a fresh failed retry instead of t
   expect(document.body).not.toHaveTextContent('private response')
   expect(document.body).not.toHaveTextContent('请确认工具已运行')
 })
+it('explains an unrecognized disc without asking the player to confirm a blocked import', async () => {
+  converted.candidate.importable = false
+  converted.candidate.issues = [
+    { code: 'unknown_disc_catalog', kind: 'discs', message: '驱动盘套装尚未识别。' },
+  ]
+  mount()
+  await startAndReceive()
+  expect(readAssetDiagnostic()).toMatchObject({
+    code: 'import_review_required',
+    stage: 'import',
+    evidence: { reviewReason: 'unknown_disc_catalog', uiState: 'received' },
+  })
+  expect(document.body).toHaveTextContent('请保留这份结果并发送诊断，不用反复读取。')
+  expect(document.body).not.toHaveTextContent('再确认导入')
+  expect(persistence.prepare).not.toHaveBeenCalled()
+  expect(persistence.confirm).not.toHaveBeenCalled()
+})
+
 it('returns from a rejected result to preparation without appending the old diagnostic', async () => {
   persistence.prepare.mockRejectedValueOnce(new Error('snapshot_already_imported'))
   const client = mount()

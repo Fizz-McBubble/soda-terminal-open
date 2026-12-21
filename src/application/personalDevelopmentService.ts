@@ -162,9 +162,8 @@ export function createPersonalDevelopmentService() {
       }
       if (!generated) {
         const evaluator = createDevelopmentValueBenchmarkEvaluator()
-        const initialDirectionParameters = explicit[1]?.independentDirection
-          ? explicit[1]
-          : undefined
+        const initialDirectionParameters =
+          explicit[1]?.independentDirection || explicit[1]?.warehouseFit ? explicit[1] : undefined
         // Rebinding one rank must not rerun the unchanged base search. Cache each
         // exact parameter search separately from the assembled rank projection.
         const generate = (parameters?: typeof initialDirectionParameters) => {

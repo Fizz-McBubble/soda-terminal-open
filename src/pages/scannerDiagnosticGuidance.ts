@@ -1,3 +1,4 @@
+import { discPositionProblem } from './discPositionIssue'
 import type { AppLocale } from '../i18n'
 import type { ScanDiagnosticReport } from '../scanner/diagnostics'
 import { englishScannerDiagnosticGuidance } from './scannerDiagnosticEnglishCopy'
@@ -304,6 +305,20 @@ export function scannerDiagnosticGuidance(
     report.evidence.phase === 'row_scroll' &&
     ['scan_navigation_failed', 'scanner_failure', 'unknown'].includes(report.code)
   ) {
+    const en = locale === 'en'
+    const cause = report.evidence.releaseCause
+    const problem = discPositionProblem(cause, en)
+    if (problem) {
+      const outline = typeof cause === 'string' && cause.startsWith('outline_')
+      const nextAction = outline
+        ? en
+          ? 'Keep the selected disc fully visible. Move overlays off the grid and retry from the first disc.'
+          : '让选中框完整可见，移开遮挡盘面的悬浮窗，回到首张盘重试。'
+        : en
+          ? 'Return to the first disc, let the list settle and retry without scrolling.'
+          : '回到首张盘，等列表停稳后重试，期间不要滚动。'
+      return { problem, nextAction }
+    }
     return {
       problem: rowScrollProblem(report.evidence.reason, locale === 'en'),
       nextAction: rowScrollAction(report.evidence.reason, locale === 'en'),

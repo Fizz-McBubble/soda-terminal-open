@@ -1,8 +1,15 @@
+import { isDiscPositionIssue, type DiscPositionIssue } from './discPositionIssue'
 import type { DriveDisc } from '../domain/schemas'
 import { resolveScannerHelperSessionToken } from '../scanner/scannerSessionToken'
 
 type Phase = 'scanning' | 'matching' | 'applying' | 'done' | 'changed' | 'stopped'
-export type MarkProgress = { phase: Phase; locked: number; discarded: number; total: number }
+export type MarkProgress = {
+  phase: Phase
+  issue?: DiscPositionIssue
+  locked: number
+  discarded: number
+  total: number
+}
 export type MarkSelection = { keep: DriveDisc[]; cleanup: DriveDisc[] }
 const markVersion = 3
 const baseUrl = 'http://127.0.0.1:43127'
@@ -84,6 +91,7 @@ export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgre
   )
     throw Error('stopped')
   return {
+    ...(r.phase === 'changed' && isDiscPositionIssue(r.issue) ? { issue: r.issue } : {}),
     locked: r.locked,
     discarded: r.discarded,
     total: r.total,

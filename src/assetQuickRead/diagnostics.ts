@@ -6,7 +6,7 @@ import {
   AssetQuickReadUnavailableError,
   type AssetQuickReadUnavailableDiagnostic,
 } from './launcher'
-import { AssetQuickReadImportError } from './importErrors'
+import { AssetQuickReadImportError, AssetReviewError } from './importErrors'
 
 const rules = contract.assetQuickRead
 const listed = (values: string[]) => z.string().refine((value) => values.includes(value))
@@ -64,6 +64,7 @@ const schema = z
         uiState: listed(rules.evidenceEnums.uiState).optional(),
         lastAction: listed(rules.evidenceEnums.lastAction).optional(),
         connectionStage: listed(rules.evidenceEnums.connectionStage).optional(),
+        reviewReason: listed(rules.evidenceEnums.reviewReason).optional(),
         identityReason: listed(rules.evidenceEnums.identityReason).optional(),
         captureOpenReason: listed(rules.evidenceEnums.captureOpenReason).optional(),
         jobState: listed(rules.evidenceEnums.jobState).optional(),
@@ -222,6 +223,9 @@ export function assetFailureDiagnostic(
     error instanceof AssetQuickReadImportError &&
     error.identityReason
       ? { identityReason: error.identityReason }
+      : {}),
+    ...(actualStage === 'import' && error instanceof AssetReviewError && error.reviewReason
+      ? { reviewReason: error.reviewReason }
       : {}),
     ...(lastAction ? { lastAction } : {}),
     ...(uiState ? { uiState } : {}),

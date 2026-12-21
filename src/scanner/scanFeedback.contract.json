@@ -97,6 +97,26 @@
   "captureModes": ["gdi", "dxgi", "unknown"],
   "browsers": ["edge", "chrome", "firefox", "safari", "other", "unknown"],
   "evidenceLimits": {
+    "releaseSamples": 12,
+    "releaseElapsedMs": 120000,
+    "releaseBestStreak": 12,
+    "releaseBaselineRow": 4,
+    "releaseBaselineColumn": 9,
+    "releaseObservedRow": 4,
+    "releaseObservedColumn": 9,
+    "releaseBandDistance": 65535,
+    "releaseFrame1": 7,
+    "releaseFrame2": 7,
+    "releaseFrame3": 7,
+    "releaseFrame4": 7,
+    "releaseFrame5": 7,
+    "releaseFrame6": 7,
+    "releaseFrame7": 7,
+    "releaseFrame8": 7,
+    "releaseFrame9": 7,
+    "releaseFrame10": 7,
+    "releaseFrame11": 7,
+    "releaseFrame12": 7,
     "detailWidth": 20000,
     "detailHeight": 20000,
     "requiredDetailWidth": 20000,
@@ -169,6 +189,8 @@
     "frameDistance": 100000
   },
   "evidenceBooleans": [
+    "releaseHadConflict",
+    "baselineConfirmed",
     "resetThumbReferenceKnown",
     "sawPanelChange",
     "selectionChanged",
@@ -188,6 +210,7 @@
     "sawMovement"
   ],
   "evidenceEnums": {
+    "releaseCause": ["outline_missing", "outline_multiple", "outline_displaced", "position_conflict", "grid_moving", "position_unclear", "incomplete"],
     "clientKind": ["local", "cloud"],
     "geometryFailure": [
       "profile_mismatch",
@@ -507,6 +530,26 @@
       ],
       "lastAction": ["connect", "start", "inspect_file", "import", "restore", "status_feedback"],
       "connectionStage": ["health_probe", "protocol_launch", "connect_exchange"],
+      "reviewReason": [
+        "invalid_snapshot_hash",
+        "invalid_capture_time",
+        "invalid_snapshot",
+        "public_disc_catalog_unavailable",
+        "native_decode_issues",
+        "invalid_response_observation",
+        "count_mismatch",
+        "invalid_asset_field",
+        "duplicate_uid",
+        "unknown_disc_catalog",
+        "unsupported_disc_catalog",
+        "unknown_main_stat",
+        "invalid_main_stat_value",
+        "invalid_substat",
+        "invalid_substat_progression",
+        "rarity_count_mismatch",
+        "invalid_standard_disc_import",
+        "empty_observation"
+      ],
       "identityReason": [
         "snapshot_instance_invalid",
         "existing_instance_conflict",
@@ -658,7 +701,7 @@
     "maxAttempts": 16,
     "maxItemIndex": 2,
     "durationMaxMs": 3600000,
-    "versionPattern": "^(?:1\\.[01]\\.\\d{1,3}|1\\.2\\.[01234567]|1\\.3\\.0)$"
+    "versionPattern": "^(?:1\\.[01]\\.\\d{1,3}|1\\.2\\.[012345678]|1\\.3\\.0)$"
   },
   "screenScannerInstaller": {
     "stages": [
@@ -710,7 +753,7 @@
     "maxAttempts": 0,
     "maxItemIndex": 0,
     "durationMaxMs": 3600000,
-    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[0123])$"
+    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[01234])$"
   },
   "installerDownload": {
     "versionPattern": "^(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})$",

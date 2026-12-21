@@ -75,6 +75,7 @@ export type DevelopmentComparisonParameters = {
   }
   potential?: number
   independentDirection?: import('./buildIntent').IndependentDirectionSelection
+  warehouseFit?: import('../accounts/developmentComparisonParametersSchema').WarehouseFit
 }
 
 /** Project personal effect omissions and source completeness without changing numeric runtime. */

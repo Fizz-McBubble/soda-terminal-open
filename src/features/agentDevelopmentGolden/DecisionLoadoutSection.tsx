@@ -1,3 +1,5 @@
+import { WarehouseFitControls, type FitDraft } from './WarehouseFitControls'
+import { useBuildGoal } from '../../components/useBuildGoal'
 import { useRef, useState } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
@@ -99,7 +101,22 @@ function DecisionLoadoutSectionContent({
   const discResultsRef = useRef<HTMLDivElement>(null)
   const { state: loadoutState, label: loadoutStateLabel } = loadoutPresentation(subject)
   const isSavedView = subject.mode === 'saved'
-  const canCompare = subject.hasComparablePlan
+  const ready = useBuildGoal(subject.agentId)
+  const goal = ready ? 'ready' : 'graduation'
+  const installed = subject.warehouseFit
+  const [draft, setDraft] = useState<FitDraft | null>(null)
+  const fit = draft ?? {
+    idleOnly: !!installed?.idleOnly,
+    four: installed?.sets?.[0] ?? '',
+    two: installed?.sets?.[1] ?? '',
+  }
+  const incomplete = !!fit.four && !fit.two
+  const changed =
+    fit.idleOnly !== !!installed?.idleOnly ||
+    fit.four !== (installed?.sets?.[0] ?? '') ||
+    fit.two !== (installed?.sets?.[1] ?? '') ||
+    goal !== (installed?.goal ?? 'graduation')
+  const canCompare = subject.hasComparablePlan && !changed
   const planKey = planIdentity(subject)
   const captureSaveScope = usePageOperationScope(planKey)
   const savingPlan = savingPlanScope === planKey
@@ -134,8 +151,15 @@ function DecisionLoadoutSectionContent({
     setSavedPlanKey(null)
     setSavePlanError(null)
     try {
-      await onAnalyzeWarehouse(intent)
+      await onAnalyzeWarehouse(intent, {
+        warehouseFit: {
+          idleOnly: fit.idleOnly,
+          goal,
+          ...(fit.four ? { sets: [fit.four, fit.two] as [string, string] } : {}),
+        },
+      })
       if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
+      setDraft(null)
       setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
       return true
     } catch (error) {
@@ -275,6 +299,16 @@ function DecisionLoadoutSectionContent({
             )}
           </div>
         )}
+        {(onAnalyzeWarehouse || warehouseActionState === 'running') && (
+          <WarehouseFitControls
+            value={fit}
+            disabled={savingPlan || warehouseActionState === 'running'}
+            change={(v) => {
+              setDraft(v)
+              setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
+            }}
+          />
+        )}
         <div className="disc-workbench-actions decision-loadout-result__actions">
           {isSavedView && (
             <button
@@ -293,13 +327,14 @@ function DecisionLoadoutSectionContent({
             disabled={
               savingPlan ||
               warehouseActionState === 'running' ||
+              incomplete ||
               (!canCompare && !onAnalyzeWarehouse)
             }
             onClick={async () => {
               if (canCompare || (await runWarehouseAnalysis('compare'))) toTop10()
             }}
           >
-            {canCompare || isSavedView
+            {(canCompare || isSavedView) && !changed
               ? t('dev.loadout.compareOthers')
               : subject.warehouseAnalysis.status === 'idle'
                 ? t('dev.loadout.matchAndCompare')
@@ -323,7 +358,7 @@ function DecisionLoadoutSectionContent({
             <button
               className="warehouse-action warehouse-action--secondary"
               type="button"
-              disabled={!onAnalyzeWarehouse || warehouseActionState === 'running'}
+              disabled={incomplete || !onAnalyzeWarehouse || warehouseActionState === 'running'}
               onClick={() => void runWarehouseAnalysis('generate')}
             >
               {warehouseActionState === 'running'

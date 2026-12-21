@@ -1,3 +1,4 @@
+import { selectedBuildGoal } from '../components/useBuildGoal'
 import type { CalculationQueryClient } from '../application/calculationQueryContract'
 import { calculationQueryContractVersion } from '../application/calculationQueryContract'
 import { loadPersonalDevelopmentInput } from '../application/personalDevelopmentInput'
@@ -151,12 +152,18 @@ export async function recalculatePersonalComparison(input: {
     )
     const declarationIdentity = reviewedEventConditionDeclarationsIdentity32(declarations)
     const prior = capture.result.candidateParametersByRank
+    const fit = prior?.[1]?.warehouseFit
+    const uniform =
+      !!fit && Object.values(prior ?? {}).every((p) => contentHash(p) === contentHash(prior![1]))
+    const seed = uniform
+      ? { ...prior![1], warehouseFit: { ...fit, goal: selectedBuildGoal(capture.result.agentId) } }
+      : undefined
     const hasDirection =
       !!capture.result.buildIntent.independentDirection ||
       Object.values(prior ?? {}).some((row) => row.independentDirection)
     if (hasDirection && !Object.values(prior ?? {}).some((row) => row.independentDirection))
       throw new Error('个人方向参数缺失，请重新搭配。')
-    const first = hasDirection ? prior : undefined
+    const first = seed ? { 1: seed } : hasDirection || fit ? prior : undefined
     const request = (parameters: ParametersByRank) =>
       queryPersonalComparison({
         client,
@@ -169,13 +176,16 @@ export async function recalculatePersonalComparison(input: {
       })
     let result = await request(first)
     if (!isCurrent()) return null
-    const rebound = rebindComparisonParameters(capture.result, result)
+    const rebound = seed
+      ? Object.fromEntries(result.candidates.map((_, i) => [i + 1, seed]))
+      : rebindComparisonParameters(capture.result, result)
     if (
+      !seed &&
       (input.declarations !== undefined || hasDirection) &&
       Object.keys(rebound).length !== Object.keys(prior ?? {}).length
     )
       throw new Error('原方案参数无法绑定到当前候选，请重新比较。')
-    if (Object.keys(rebound).length && contentHash(first ?? {}) !== contentHash(rebound))
+    if (!seed && Object.keys(rebound).length && contentHash(first ?? {}) !== contentHash(rebound))
       result = await request(rebound)
     signal.throwIfAborted()
     if (!isCurrent()) return null
@@ -196,7 +206,7 @@ export async function recalculatePersonalComparison(input: {
     if (
       result.scenarioSelection?.id !== input.scenarioSelection.id ||
       !result.scenarioIdentity ||
-      ((input.declarations !== undefined || hasDirection) && !parametersMatch) ||
+      ((input.declarations !== undefined || hasDirection || !!fit) && !parametersMatch) ||
       result.eventConditionDeclarationsIdentity !== declarationIdentity ||
       reviewedEventConditionDeclarationsIdentity32(result.eventConditionDeclarationsByAgentId) !==
         declarationIdentity ||
@@ -214,7 +224,7 @@ export async function recalculatePersonalComparison(input: {
       session,
       input: capturedInput,
       result,
-      generationParameters: Object.keys(rebound).length ? rebound : first,
+      generationParameters: seed ? first : Object.keys(rebound).length ? rebound : first,
     }
     rememberPersonalDevelopmentCapture(next, client)
     retained = true

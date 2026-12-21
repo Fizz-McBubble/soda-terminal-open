@@ -1,3 +1,71 @@
+.decision-loadout-result__header > .warehouse-fit {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  flex: none;
+  width: 284px;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline-start: auto;
+  font-size: var(--soda-type-meta);
+}
+.warehouse-fit:has(.warehouse-fit__set + .warehouse-fit__set) {
+  width: 474px;
+}
+.warehouse-fit__idle {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--soda-text-2);
+  font-weight: 600;
+}
+.warehouse-fit__idle input {
+  margin: 0;
+  accent-color: var(--soda-accent-ink);
+  width: 15px;
+  height: 15px;
+}
+.warehouse-fit__idle:has(:checked) {
+  color: var(--soda-accent-ink);
+}
+.warehouse-fit__set {
+  flex: 1 1 144px;
+  min-width: 0;
+}
+.warehouse-fit__set .filter-select,
+.warehouse-fit__set button {
+  width: 100%;
+  min-height: 32px;
+  height: 32px;
+}
+.f5v-shell .workbench--single-page .decision-loadout-result__header:has(.warehouse-fit) {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  margin-bottom: 6px;
+}
+.decision-loadout-result__header:has(.warehouse-fit) .decision-loadout-result__actions {
+  flex-wrap: wrap;
+}
+@container disc-result (max-width: 1199px) {
+  .decision-loadout-result__header > .warehouse-fit {
+    margin-inline-start: 0;
+  }
+  .decision-loadout-result__header:has(.warehouse-fit) .decision-loadout-result__actions {
+    margin-inline-start: auto;
+  }
+}
+@container disc-result (max-width: 540px) {
+  .decision-loadout-result__header > .warehouse-fit {
+    gap: 4px;
+  }
+  .warehouse-fit__set {
+    flex: 1 1 148px;
+  }
+}
 /* One layout owner for the workbench's six recorded or selected physical discs. */
 .f5v-shell .workbench--single-page .decision-loadout-result {
   container: disc-result / inline-size;

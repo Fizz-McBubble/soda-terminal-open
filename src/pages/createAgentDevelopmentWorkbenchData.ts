@@ -467,6 +467,13 @@ export function createAgentDevelopmentWorkbenchData({
       : [],
     mode: requestedPlanId ? 'saved' : 'current',
     comparisonTarget: routeProjection?.comparisonTarget,
+    warehouseFit:
+      currentCandidateSnapshot?.candidateParametersByRank?.[selectedCandidateIndex + 1]
+        ?.warehouseFit ??
+      (savedAgentBuild
+        ? readSavedAgentComparisonContext(savedAgentBuild, agentId).comparisonParameters
+            ?.warehouseFit
+        : undefined),
     activeDirection:
       currentCandidateSnapshot?.buildIntent?.independentDirection ??
       (savedAgentBuild &&

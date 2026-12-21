@@ -1,3 +1,5 @@
+import contract from '../scanner/scanFeedback.contract.json'
+
 export type AssetQuickReadImportCode =
   | 'import_review_required'
   | 'import_recovery_limit_reached'
@@ -38,5 +40,16 @@ export class AssetQuickReadImportError extends Error {
     this.diagnosticCode = diagnosticCode
     if (diagnosticCode === 'import_identity_conflict' && identityReason)
       this.identityReason = identityReason
+  }
+}
+
+// Only a known blocking rule can leave this device, never the raw field or value.
+export class AssetReviewError extends AssetQuickReadImportError {
+  readonly reviewReason?: string
+  constructor(issues: readonly { code: string }[]) {
+    super('import_review_required', '读取结果未通过检查，未写入目标账户。')
+    const first = issues[0]?.code
+    if (first && contract.assetQuickRead.evidenceEnums.reviewReason.includes(first))
+      this.reviewReason = first
   }
 }

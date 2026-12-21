@@ -14,7 +14,7 @@ import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleased
 import { driveDiscSchema } from '../domain/schemas'
 import { type AccountFacts, factHash } from './accountImportRecoverySupport'
 import { mergeAssetQuickReadRoster } from './accountRosterMerge'
-import { AssetQuickReadImportError } from './importErrors'
+import { AssetQuickReadImportError, AssetReviewError } from './importErrors'
 import type { AssetQuickReadCandidate } from './snapshotAdapter'
 export type AssetQuickReadSyncMode = 'merge_only' | 'full_sync'
 
@@ -70,11 +70,7 @@ export function createPlan(
       'import_snapshot_invalid',
       '驱动盘或快照时间无效，无法核对数据顺序，未写入账户。',
     )
-  if (!candidate.importable || candidate.issues.length)
-    throw new AssetQuickReadImportError(
-      'import_review_required',
-      '资产快读结果存在未解决的问题，不能导入。',
-    )
+  if (!candidate.importable || candidate.issues.length) throw new AssetReviewError(candidate.issues)
   const data = publicScannerDriveDiscData
   if (!data)
     throw new AssetQuickReadImportError(

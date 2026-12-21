@@ -179,6 +179,7 @@ export function projectRemoteAccountDecisionInput(
             comparisonParameters: draft.solutionContext.comparisonParameters
               ? {
                   potential: draft.solutionContext.comparisonParameters.potential,
+                  warehouseFit: draft.solutionContext.comparisonParameters.warehouseFit,
                   independentDirection: draft.solutionContext.comparisonParameters
                     .independentDirection
                     ? {

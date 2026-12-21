@@ -466,6 +466,12 @@
     "../gameDataPacks/active/reviewedDevelopmentFacts.ts",
     "../gameDataPacks/active/sunbringerSharpWindow.ts",
     "../optimizer/candidatePanelInputsForScheme.ts",
-    "../gameDataPacks/active/releasedTeamDiscDirections.ts"
+    "../gameDataPacks/active/releasedTeamDiscDirections.ts",
+    "../decision/personalGoalOrder.ts",
+    "../decision/warehouseFit.ts",
+    "../application/developmentParameterizedCandidates.ts",
+    "../application/developmentBuildContext.ts",
+    "../pages/agentDevelopmentPanelProjection.ts",
+    "../accounts/developmentComparisonParametersSchema.ts"
   ]
 }

@@ -1,3 +1,4 @@
+import { WarehouseMatchError } from '../application/warehouseMatchFeedback'
 import type { CalculationQueryClient } from '../application/calculationQueryContract'
 import { calculationQueryContractVersion } from '../application/calculationQueryContract'
 import { loadPersonalDevelopmentInput } from '../application/personalDevelopmentInput'
@@ -112,7 +113,9 @@ export async function preparePersonalDevelopmentCapture(input: {
       result.status !== 'ready' ||
       result.eventConditionDeclarationsIdentity !== declarationIdentity
     )
-      throw new Error(result.gaps.join('；') || '仓库搭配暂不可用。')
+      throw result.gaps.length
+        ? new WarehouseMatchError(result.gaps)
+        : new Error('仓库搭配暂不可用。')
     if (
       input.mode === 'compare' &&
       (result.mode !== 'compare' ||

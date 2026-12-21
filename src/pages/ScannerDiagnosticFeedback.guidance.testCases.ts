@@ -112,6 +112,34 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
     },
   )
 
+  it('preserves the final release history separately from the wheel samples', () => {
+    const evidence = {
+      phase: 'row_scroll',
+      diagnosticSource: 'terminal_details',
+      clientKind: 'cloud',
+      reason: 'cursor_release_unconfirmed',
+      releaseCause: 'outline_displaced',
+      releaseFrame1: 2,
+      releaseFrame12: 4,
+      releaseSamples: 12,
+      releaseElapsedMs: 684,
+      releaseBaselineColumn: 9,
+      releaseObservedColumn: 8,
+      releaseHadConflict: true,
+      baselineConfirmed: true,
+      releaseBestStreak: 1,
+      releaseBandDistance: 2,
+    }
+    const report = sanitizeScanDiagnostic({
+      ...makeReport(),
+      code: 'scan_navigation_failed',
+      evidence,
+    })!
+    expect(report.evidence).toMatchObject(evidence)
+    expect(scannerDiagnosticGuidance(report).problem).toContain('预期行列')
+    expect(scannerDiagnosticGuidance(report, 'en').problem).toContain('expected cell')
+  })
+
   it.each([
     ['scrollbar_position_between_rows', '两行之间', 'between rows'],
     ['scrollbar_grid_movement_conflict', '盘面', 'visible discs'],

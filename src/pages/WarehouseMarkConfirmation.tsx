@@ -1,3 +1,4 @@
+import { discPositionProblem } from './discPositionIssue'
 import { memo, useEffect, useState, type RefObject } from 'react'
 import { LockKeyhole, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -51,7 +52,7 @@ export function WarehouseMarkConfirmation({
   onBack,
   onClose,
 }: Props) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [status, setStatus] = useState<MarkProgress | null>(null)
   const [issue, setIssue] = useState<(typeof markIssues)[number] | null>(null)
   const total = selected.keep.length + selected.cleanup.length
@@ -116,11 +117,14 @@ export function WarehouseMarkConfirmation({
         {phase ? (
           <>
             <strong>
-              {t(
-                phase === 'changed' && issue === null
-                  ? 'warehouse.marks.confirmChanged'
-                  : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
-              )}
+              {(phase === 'changed' &&
+                !issue &&
+                discPositionProblem(status?.issue, locale === 'en')) ||
+                t(
+                  phase === 'changed' && issue === null
+                    ? 'warehouse.marks.confirmChanged'
+                    : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
+                )}
             </strong>
             {running && <p>{t('warehouse.marks.during')}</p>}
             {phase === 'done' && (

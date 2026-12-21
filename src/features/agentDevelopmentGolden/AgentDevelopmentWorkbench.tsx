@@ -114,7 +114,12 @@ export function Workbench({
             : t('dev.workbench.teamScopeRefCount', { count: recommendedTeams.length })
   const analyzeDirection: AgentDevelopmentGoldenProps['onAnalyzeWarehouse'] = selectedBuild
     ? onAnalyzeWarehouse && selectedBuild.selection
-      ? (intent) => onAnalyzeWarehouse(intent, { independentDirection: selectedBuild.selection })
+      ? (intent, parameters, declarations) =>
+          onAnalyzeWarehouse(
+            intent,
+            { ...parameters, independentDirection: selectedBuild.selection },
+            declarations,
+          )
       : undefined
     : onAnalyzeWarehouse
   const buildGuideRef = useRef<HTMLElement>(null)
@@ -397,6 +402,11 @@ export function Workbench({
       </div>
 
       <DecisionLoadoutSection
+        key={JSON.stringify([
+          subject.panelScopeKey ?? subject.agentId,
+          selectedBuild?.id,
+          subject.mode,
+        ])}
         subject={subject}
         scenario={scenario}
         toTop10={toTop10}

@@ -81,7 +81,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.retryApply': '重新连接并补标',
   'warehouse.marks.confirm': '确认补标',
   'warehouse.marks.setup':
-    '自动补标仅支持本地客户端。扫描器 1.4.3 支持 16:9 全屏或窗口（720p 至 4K），旧版请用 1920×1080。打开驱动仓库，清空筛选，按稀有度默认排序回到首格。盘库未变无需重扫全仓。',
+    '本地客户端支持 16:9 全屏或窗口（720p 至 4K，扫描器 1.4.3 起）。Windows 云绝请用 1.4.4 或更新版本。打开驱动仓库，清空筛选，按稀有度默认排序回到首格。盘库未变无需重扫全仓。',
   'warehouse.marks.risk':
     '补标会自动选盘并点击锁定/弃置标记，请留意账号合规风险；已标记与已装备的盘一律跳过，绝不会拆解驱动盘。',
   'warehouse.marks.scanning': '正在定位仓库首格',

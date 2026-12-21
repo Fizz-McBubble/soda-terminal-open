@@ -46,11 +46,16 @@ export function readSavedAgentComparisonContext(plan: AccountPlanningDraft, agen
     const result = developmentComparisonParametersSchema.shape.potential.safeParse(raw)
     return result.success ? result.data : undefined
   })
+  const warehouseFit = field('warehouseFit', (raw) => {
+    const result = developmentComparisonParametersSchema.shape.warehouseFit.safeParse(raw)
+    return result.success ? result.data : undefined
+  })
   const independentDirection = field('independentDirection', (raw) => {
     const result = developmentComparisonParametersSchema.shape.independentDirection.safeParse(raw)
     return result.success ? result.data : undefined
   })
   const comparisonParameters: DevelopmentComparisonParameters = {
+    ...(warehouseFit.state === 'recorded' ? { warehouseFit: warehouseFit.value } : {}),
     ...(wEngine.state === 'recorded' ? { wEngine: wEngine.value } : {}),
     ...(potential.state === 'recorded' ? { potential: potential.value } : {}),
     ...(independentDirection.state === 'recorded'
@@ -139,8 +144,14 @@ export function readSavedAgentComparisonContext(plan: AccountPlanningDraft, agen
       : undefined,
     replayBlocked:
       !subjectMatches ||
-      [wEngine, potential, independentDirection, eventDeclarations, scenario, resourceGrant].some(
-        (item) => item.state === 'invalid',
-      ),
+      [
+        wEngine,
+        potential,
+        independentDirection,
+        warehouseFit,
+        eventDeclarations,
+        scenario,
+        resourceGrant,
+      ].some((item) => item.state === 'invalid'),
   }
 }

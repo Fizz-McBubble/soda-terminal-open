@@ -54,6 +54,22 @@ export function projectDevelopmentParameterizedCandidates({
       initialDirectionParameters ? { ...initialDirectionParameters, ...parameters } : parameters,
     ]),
   )
+  // A shared warehouse search is a single ranked population. Only per-row
+  // scenarios invalidate the ranking of the base projection.
+  if (
+    initialDirectionParameters?.warehouseFit &&
+    Object.values(effectiveOverrides).every(
+      (params) => stableContentHash(params) === initialDirectionKey,
+    )
+  ) {
+    return {
+      projection,
+      candidateSearchByRank,
+      effectiveParametersByRank: Object.fromEntries(
+        projection.candidates.map((_, index) => [index + 1, initialDirectionParameters]),
+      ) as Record<number, DevelopmentComparisonParameters>,
+    }
+  }
   for (const [rank, parameters] of Object.entries(effectiveOverrides)) {
     const key = stableContentHash(parameters)
     if (!generated.has(key)) generated.set(key, generate(parameters))

@@ -1,5 +1,6 @@
 import { refineDevelopmentCandidates } from './developmentCandidateRefinement'
 import { developmentCandidateEventObjective32 } from './developmentCandidateEventObjective32'
+import { matchingInventory, specifiedPair, bindPair, matchesSpecifiedPair } from './warehouseFit'
 import { candidateLoadoutMatchesSetPlan } from '../optimizer/candidateWarehouseAlternativeRanking'
 import type { DevelopmentSearchDiagnostics } from './developmentSearchDiagnostics'
 import type { DynamicObjectiveSearchStatus } from '../optimizer/dynamicObjectiveSearch'
@@ -118,7 +119,7 @@ export function projectDevelopmentCandidateAlternatives(
     scenarioSelection,
     eventConditionDeclaration,
   })
-  const buildIntent = compileAgentBuildIntent({
+  const compiled = compileAgentBuildIntent({
     agentId,
     independentDirection: parameters?.independentDirection,
     developmentPriorityAgentIds: input.developmentPriorityAgentIds,
@@ -135,6 +136,9 @@ export function projectDevelopmentCandidateAlternatives(
         }
       : {}),
   })
+  const fit = parameters?.warehouseFit
+  const pair = specifiedPair(fit?.sets)
+  const buildIntent = pair ? bindPair(compiled, pair) : compiled
   if (!agent?.owned)
     return {
       status: 'unavailable',
@@ -148,18 +152,20 @@ export function projectDevelopmentCandidateAlternatives(
   const baseline = input.warehouse.discs
     .filter((disc) => baselineIds.includes(disc.id))
     .toSorted((left, right) => left.slot - right.slot)
+  const warehouse = matchingInventory(input.warehouse, fit)
   let candidates = solveCandidateAgentAlternatives(
-    input.warehouse.discs,
+    warehouse.discs,
     agentId,
     10,
     optimizerOptionsFromBuildIntent(buildIntent),
     buildIntent.recommendations,
   )
+  const initialPairs = pair ? candidates.filter((plan) => matchesSpecifiedPair(plan, pair)) : []
   candidates = refineDevelopmentCandidates({
     evaluator,
     scenarioSelection,
     eventConditionDeclaration,
-    warehouse: input.warehouse,
+    warehouse,
     agentId,
     candidates,
     buildIntent,
@@ -169,13 +175,25 @@ export function projectDevelopmentCandidateAlternatives(
     evaluator,
     scenarioSelection,
     eventConditionDeclaration,
-    warehouse: input.warehouse,
+    warehouse,
     agentId,
     candidates,
     buildIntent,
     parameters,
   })
   candidates = dynamic.candidates
+  if (pair) {
+    const seen = new Set<string>()
+    candidates = [...candidates, ...initialPairs]
+      .filter((plan) => {
+        if (!matchesSpecifiedPair(plan, pair)) return false
+        const key = JSON.stringify(plan.loadouts[0]!.discs.map((row) => row.disc.id).sort())
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .slice(0, 10)
+  }
   if (route) {
     const guide = buildIntent.recommendations[0]?.constraint
     candidates = candidates.filter((candidate) => {
@@ -194,12 +212,16 @@ export function projectDevelopmentCandidateAlternatives(
   const preparedSearch =
     'preparedAnomalySearch' in dynamic ? dynamic.preparedAnomalySearch : undefined
   const preparedCandidateRanking =
-    !route && 'preparedCandidateRanking' in dynamic ? dynamic.preparedCandidateRanking : undefined
-  const rankingSource = preparedSearch
-    ? ('prepared_anomaly_settlement' as const)
-    : dynamic.rankingApplied
-      ? ('dynamic_objective' as const)
-      : ('source_and_local_refinement' as const)
+    !pair && !route && 'preparedCandidateRanking' in dynamic
+      ? dynamic.preparedCandidateRanking
+      : undefined
+  const rankingSource = pair
+    ? ('source_and_local_refinement' as const)
+    : preparedSearch
+      ? ('prepared_anomaly_settlement' as const)
+      : dynamic.rankingApplied
+        ? ('dynamic_objective' as const)
+        : ('source_and_local_refinement' as const)
   const ranked = rankDevelopmentCandidates({
     ...input,
     evaluator,
@@ -233,12 +255,12 @@ export function projectDevelopmentCandidateAlternatives(
     status: trace?.status ?? 'not_run',
     nodes: trace?.nodes ?? 0,
     evaluations: trace?.evaluations ?? 0,
-    exactWithinDeclaredModel: trace?.exactWithinDeclaredModel ?? false,
+    exactWithinDeclaredModel: !pair && (trace?.exactWithinDeclaredModel ?? false),
     productionGameAccuracyCertified: false,
   }
   if (!candidates.length) {
     const diagnostic = solveCandidateWarehouse(
-      input.warehouse.discs,
+      warehouse.discs,
       [agentId],
       'agent',
       optimizerOptionsFromBuildIntent(buildIntent),
@@ -250,11 +272,15 @@ export function projectDevelopmentCandidateAlternatives(
       baseline: [],
       candidates: [],
       buildIntent,
-      gaps: route
-        ? ['仓库暂时凑不齐此路线要求的六张驱动盘，请核对套装与主词条。']
-        : diagnostic.gaps.length
-          ? diagnostic.gaps
-          : ['仓库中暂未找到符合建议的完整六盘配装。'],
+      gaps: pair
+        ? [fit?.idleOnly ? '闲置盘凑不齐指定的 4+2。' : '仓库凑不齐指定的 4+2。']
+        : fit?.idleOnly
+          ? ['闲置盘凑不齐六个号位。']
+          : route
+            ? ['仓库暂时凑不齐此路线要求的六张驱动盘，请核对套装与主词条。']
+            : diagnostic.gaps.length
+              ? diagnostic.gaps
+              : ['仓库中暂未找到符合建议的完整六盘配装。'],
     }
   }
   return {
