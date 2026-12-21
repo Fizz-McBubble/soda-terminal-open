@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import type {
   TeamExecutionDiscPresentation,
   TeamExecutionPresentation,
@@ -52,6 +52,25 @@ export function useTeamDiscAttributeLinkage(
   const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
   const pendingMemberFocus = useRef<string | null>(null)
 
+  const focusPendingMember = useCallback((agentId?: string) => {
+    if (!agentId || pendingMemberFocus.current !== agentId) return false
+    pendingMemberFocus.current = null
+    memberTabRefs.current.get(agentId)?.focus()
+    return true
+  }, [])
+
+  function memberTabProps(headingId: string, agentId: string) {
+    return {
+      id: headingId + '-' + agentId,
+      type: 'button' as const,
+      role: 'tab',
+      ref(element: HTMLButtonElement | null) {
+        if (element) memberTabRefs.current.set(agentId, element)
+        else memberTabRefs.current.delete(agentId)
+      },
+    }
+  }
+
   function handleMemberTabKey(
     event: KeyboardEvent<HTMLButtonElement>,
     members: readonly { agentId: string }[],
@@ -85,8 +104,8 @@ export function useTeamDiscAttributeLinkage(
     return true
   }
   return {
-    memberTabRefs,
-    pendingMemberFocus,
+    memberTabProps,
+    focusPendingMember,
     handleMemberTabKey,
     selectedDiscId,
     selectedAttributeKey,

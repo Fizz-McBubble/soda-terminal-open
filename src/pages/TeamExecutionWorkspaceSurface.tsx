@@ -71,6 +71,8 @@ export function TeamExecutionWorkspaceSurface({
   const selectedMember =
     view.members.find((member) => member.agentId === selectedMemberId) ?? view.members[0]
 
+  const linkage = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
+  const { memberTabProps, focusPendingMember, handleMemberTabKey } = linkage
   const {
     selectedDiscId,
     selectedAttributeKey,
@@ -79,10 +81,7 @@ export function TeamExecutionWorkspaceSurface({
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
-    memberTabRefs,
-    pendingMemberFocus,
-    handleMemberTabKey,
-  } = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
+  } = linkage
   const currentCultivation = currentTeamCultivation(
     view.members.map((member) => member.agentId),
     warehouse.roster,
@@ -140,15 +139,14 @@ export function TeamExecutionWorkspaceSurface({
     transition: 'result',
   })
   useLayoutEffect(() => {
-    const memberId = pendingMemberFocus.current
-    if (memberId && memberId === selectedMember?.agentId) {
-      pendingMemberFocus.current = null
-      memberTabRefs.current.get(memberId)?.focus()
-    } else if (previousLoadoutView.current !== loadoutView) {
+    if (
+      !focusPendingMember(selectedMember?.agentId) &&
+      previousLoadoutView.current !== loadoutView
+    ) {
       loadoutHeadingRef.current?.focus()
     }
     previousLoadoutView.current = loadoutView
-  }, [selectedMember?.agentId, loadoutView])
+  }, [focusPendingMember, selectedMember?.agentId, loadoutView])
   const shareTeam = (
     <SquadShareButton
       view={view}
@@ -180,13 +178,7 @@ export function TeamExecutionWorkspaceSurface({
                 return (
                   <div className="team-execution__member-slot" key={member.agentId}>
                     <button
-                      ref={(element) => {
-                        if (element) memberTabRefs.current.set(member.agentId, element)
-                        else memberTabRefs.current.delete(member.agentId)
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`${headingId}-${member.agentId}`}
+                      {...memberTabProps(headingId, member.agentId)}
                       aria-controls={`${headingId}-panel`}
                       tabIndex={selectedMember.agentId === member.agentId ? 0 : -1}
                       aria-selected={selectedMember.agentId === member.agentId}

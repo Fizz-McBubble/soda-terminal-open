@@ -99,8 +99,8 @@ export function PublicTeamExecutionPanel({
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
-    memberTabRefs,
-    pendingMemberFocus,
+    memberTabProps,
+    focusPendingMember,
     handleMemberTabKey,
   } = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
   const expectedDiscCount = 18
@@ -133,11 +133,8 @@ export function PublicTeamExecutionPanel({
   const orderedNames = currentOrder.map(getAgentName)
 
   useLayoutEffect(() => {
-    const memberId = pendingMemberFocus.current
-    if (!memberId || memberId !== selectedMember?.agentId) return
-    pendingMemberFocus.current = null
-    memberTabRefs.current.get(memberId)?.focus()
-  }, [selectedMember?.agentId, showWholeTeam])
+    focusPendingMember(selectedMember?.agentId)
+  }, [focusPendingMember, selectedMember?.agentId, showWholeTeam])
 
   const apply = async (next: TargetTeamEquipmentParameterSelection) => {
     if (!onConfirmEquipmentParameters || pending || readOnly) return
@@ -184,13 +181,7 @@ export function PublicTeamExecutionPanel({
                 return (
                   <div className="team-execution__member-slot" key={member.agentId}>
                     <button
-                      ref={(element) => {
-                        if (element) memberTabRefs.current.set(member.agentId, element)
-                        else memberTabRefs.current.delete(member.agentId)
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`${headingId}-${member.agentId}`}
+                      {...memberTabProps(headingId, member.agentId)}
                       aria-selected={selectedMember.agentId === member.agentId}
                       aria-controls={`${headingId}-panel`}
                       tabIndex={selectedMember.agentId === member.agentId ? 0 : -1}
