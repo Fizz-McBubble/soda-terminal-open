@@ -273,7 +273,7 @@ export function projectDevelopmentCandidateAlternatives(
       candidates: [],
       buildIntent,
       gaps: pair
-        ? [fit?.idleOnly ? '闲置盘凑不齐指定的 4+2。' : '仓库凑不齐指定的 4+2。']
+        ? [(fit?.idleOnly ? '闲置盘' : '仓库') + '凑不齐指定的 ' + pair.pattern + '。']
         : fit?.idleOnly
           ? ['闲置盘凑不齐六个号位。']
           : route

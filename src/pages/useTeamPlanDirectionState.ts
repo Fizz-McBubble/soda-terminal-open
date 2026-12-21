@@ -75,6 +75,9 @@ export function useTeamPlanDirectionState({
     () => preferredTeamPlanBuildDirection(buildDirections),
     [buildDirections],
   )
+  const customSets = Boolean(
+    Object.keys(fitForCandidate?.effectiveEquipmentParameters?.discFit?.byAgent ?? {}).length,
+  )
   const {
     trials,
     best,
@@ -83,10 +86,10 @@ export function useTeamPlanDirectionState({
     analysisRunId,
     fitForCandidate,
     buildDirections,
-    Boolean(allowComparison && !fitForCandidate?.developmentTeamDirection),
+    Boolean(!customSets && allowComparison && !fitForCandidate?.developmentTeamDirection),
   )
   const automatic =
-    !explicitDevelopmentTeamDirection && preferredFallback?.key !== candidateScopeKey
+    !customSets && !explicitDevelopmentTeamDirection && preferredFallback?.key !== candidateScopeKey
   // Establish the common team first. A guide must not preempt the only
   // unmodified baseline, or override it after losing the actual comparison.
   const defaultOption =
@@ -171,6 +174,7 @@ export function useTeamPlanDirectionState({
     best,
     comparingBuilds,
     developmentTeamDirection,
+    automaticDirectionActive: Boolean(autoAppliedDirection),
     fitForCandidate: resolvedFit,
     directionFailure: manualDirectionFailure,
     currentTargetTeamFit,

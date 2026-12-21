@@ -106,15 +106,19 @@ export function squadCard(root: Element, source: SquadSource, locale: AppLocale)
         // Compact active set-bonus chip next to agent name (e.g., 4+2 / 2+2+2)
         const activeSets = summarizeActiveDiscSets(m.discs)
         if (activeSets.length) {
-          const setSummary = activeSets
-            .slice(0, 2)
-            .map((set) => {
-              const setName = set.entityId
-                ? resolveDriveDiscSetName(set.entityId, set.name, locale)
-                : set.name
-              return `${set.count}×${setName}`
-            })
-            .join(' + ')
+          // The six slots below already identify each set. Three names do not fit
+          // between the Agent and W-Engine labels, so keep the complete pattern.
+          const setSummary =
+            activeSets.length === 3
+              ? '2 + 2 + 2'
+              : activeSets
+                  .map((set) => {
+                    const setName = set.entityId
+                      ? resolveDriveDiscSetName(set.entityId, set.name, locale)
+                      : set.name
+                    return `${set.count}×${setName}`
+                  })
+                  .join(' + ')
           pill(setSummary, 490, y + 27, {
             height: 32,
             size: 16,

@@ -98,6 +98,18 @@ export function prepareRemainingBox(input: AccountDecisionQueryInput, planIds: r
   const reservedDiscs = new Set(discs)
   const next = structuredClone(input)
   next.warehouse.discs = next.warehouse.discs.filter((disc) => !reservedDiscs.has(disc.id))
+  // A reserved plan may differ from what its members wear today. Those other
+  // discs can be borrowed normally, but must not become "unequipped".
+  const worn = new Set(
+    input.warehouse.roster.agents
+      .filter((agent) => reservedMembers.has(agent.agentId))
+      .flatMap((agent) => agent.equippedDiscIds ?? []),
+  )
+  const retainedWorn = next.warehouse.discs
+    .filter((disc) => worn.has(disc.id))
+    .map((disc) => disc.id)
+    .sort()
+  if (retainedWorn.length) next.warehouse.reservedWearerDiscIds = retainedWorn
   next.warehouse.roster.agents = next.warehouse.roster.agents.filter(
     (agent) => !reservedMembers.has(agent.agentId),
   )

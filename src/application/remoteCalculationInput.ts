@@ -33,6 +33,9 @@ export function projectRemoteAccountDecisionInput(
   return {
     warehouse: {
       accountId: input.warehouse.accountId,
+      ...(input.warehouse.reservedWearerDiscIds?.length
+        ? { reservedWearerDiscIds: [...input.warehouse.reservedWearerDiscIds].sort() }
+        : {}),
       account: null,
       discs: input.warehouse.discs.map((disc) => ({
         id: disc.id,

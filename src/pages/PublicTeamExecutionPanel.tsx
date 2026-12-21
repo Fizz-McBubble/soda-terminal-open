@@ -1,3 +1,5 @@
+import { discFitUnavailableMessage } from './teamEquipmentSelectionFeedback'
+import { TeamDiscFit } from './TeamDiscFit'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -142,11 +144,13 @@ export function PublicTeamExecutionPanel({
     setError('')
     try {
       await onConfirmEquipmentParameters({ ...next, koledaFixedEventConditions32: undefined })
-    } catch {
+    } catch (failure) {
       setError(
-        locale === 'en'
-          ? 'Failed to apply plan parameters. Please try again.'
-          : '方案参数未应用，请重试。',
+        failure instanceof Error && failure.message === 'disc_fit_unavailable'
+          ? discFitUnavailableMessage()
+          : locale === 'en'
+            ? 'Failed to apply plan parameters. Please try again.'
+            : '方案参数未应用，请重试。',
       )
     } finally {
       setPending(false)
@@ -293,11 +297,22 @@ export function PublicTeamExecutionPanel({
           <div className="team-execution__main">
             <header className="team-execution__loadout-heading">
               <div>
-                <h2>
-                  {showWholeTeam
-                    ? copy('全队配装')
-                    : copy('{0}的方案配装', [selectedMember.agentName])}
-                </h2>
+                <div className="team-disc-title">
+                  <h2>
+                    {showWholeTeam
+                      ? copy('全队配装')
+                      : copy('{0}的方案配装', [selectedMember.agentName])}
+                  </h2>
+                  {!showWholeTeam && !readOnly && onConfirmEquipmentParameters && selection && (
+                    <TeamDiscFit
+                      key={selectedMember.agentId + JSON.stringify(selection.discFit)}
+                      agentId={selectedMember.agentId}
+                      selection={selection}
+                      disabled={pending}
+                      apply={apply}
+                    />
+                  )}
+                </div>
                 <p>
                   {completion.complete
                     ? copy('本次方案 {0}/{1} 张已匹配驱动盘', [actualDiscCount, expectedDiscCount])

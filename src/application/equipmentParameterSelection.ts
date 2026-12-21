@@ -73,6 +73,7 @@ export function equipmentParameterSelection({
     recommendations.bangboo.options[0]
   const selection: TargetTeamEquipmentParameterSelection = {
     wEngines,
+    ...(effectiveParameters?.discFit ? { discFit: effectiveParameters.discFit } : {}),
     ...(effectiveParameters?.potentialByAgentId === undefined
       ? {}
       : {

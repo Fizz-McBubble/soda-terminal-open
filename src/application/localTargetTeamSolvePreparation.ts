@@ -1,3 +1,4 @@
+import { bindTeamDiscFit } from '../decision/warehouseFit'
 import type { BangbooStar, TeamEngineCandidate } from '../teamEngine/contracts'
 import { normalizeReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
 import { compileTeamBuildIntent } from '../decision/buildIntent'
@@ -66,7 +67,7 @@ export function prepareLocalTargetTeamSolve({
     directionConditions.agentStateById,
   )
   const review = findReviewedDiscPlay(candidate.memberIds, ratedPlayId)
-  const buildIntent = compileTeamBuildIntent({
+  const compiled = compileTeamBuildIntent({
     reviewedDiscPlay: review && { playId: review.playId, evidence: review.evidence },
     candidateId: candidate.candidateId,
     memberIds: candidate.memberIds,
@@ -76,6 +77,7 @@ export function prepareLocalTargetTeamSolve({
     ...directionConditions,
   })
 
+  const buildIntent = bindTeamDiscFit(compiled, run.input.warehouse, schemeParameters?.discFit)
   return { schemeParameters, eventConditionDeclarationsByAgentId, buildIntent }
 }
 

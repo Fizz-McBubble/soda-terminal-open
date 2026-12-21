@@ -3,6 +3,7 @@ import type { TargetTeamWarehouseFitQueryResult } from '../application/calculati
 import type { useTargetTeamWarehouseFitCalculation } from '../application/accountDecisionWorldHooks'
 import { currentTeamAnalysisSession, setCurrentTeamAnalysisSession } from './teamAnalysisSession'
 import { standardReferenceContinuation32 } from './standardReferenceContinuation32'
+import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 
 export function useTeamTargetFitRecovery({
@@ -14,7 +15,8 @@ export function useTeamTargetFitRecovery({
   recoveryInputHash,
   recoveryTeamId,
   targetCandidateId,
-  retainedTargetTeamFit,
+  fitForCandidate,
+  confirmedEquipment,
   targetFitRequestGenerationRef,
   setTargetFitState,
   setFitStatus,
@@ -28,7 +30,8 @@ export function useTeamTargetFitRecovery({
   recoveryInputHash: string | null
   recoveryTeamId: string | null
   targetCandidateId: string | null
-  retainedTargetTeamFit?: TargetTeamWarehouseFitQueryResult
+  fitForCandidate?: TargetTeamWarehouseFitQueryResult
+  confirmedEquipment?: TargetTeamWarehouseFitQueryResult['effectiveEquipmentParameters']
   targetFitRequestGenerationRef: MutableRefObject<number>
   setTargetFitState: Dispatch<
     SetStateAction<{
@@ -58,11 +61,11 @@ export function useTeamTargetFitRecovery({
       void calculateTargetTeamWarehouseFit(
         analysisRunId,
         targetCandidateId,
+        confirmedEquipment ?? undefined,
+        fitForCandidate?.scenarioSelection,
+        fitForCandidate?.eventConditionDeclarationsByAgentId,
         undefined,
-        retainedTargetTeamFit?.scenarioSelection,
-        retainedTargetTeamFit?.eventConditionDeclarationsByAgentId,
-        undefined,
-        standardReferenceContinuation32(retainedTargetTeamFit, targetCandidateId),
+        standardReferenceContinuation32(fitForCandidate, targetCandidateId),
         undefined,
         controller.signal,
       )
@@ -73,6 +76,10 @@ export function useTeamTargetFitRecovery({
             generation !== targetFitRequestGenerationRef.current
           )
             return
+          const order = fitForCandidate?.targetExecution.deploymentOrder
+          const recoveredFit: TargetTeamWarehouseFitQueryResult = isTeamDeploymentOrder(order, fit.memberIds)
+            ? { ...fit, targetExecution: { ...fit.targetExecution, deploymentOrder: [...order] } }
+            : fit
           const session = currentTeamAnalysisSession
           if (
             recoveryTeamId &&
@@ -84,10 +91,10 @@ export function useTeamTargetFitRecovery({
               ...session,
               result: {
                 ...session.result,
-                targetTeamFits: { ...session.result.targetTeamFits, [recoveryTeamId]: fit },
+                targetTeamFits: { ...session.result.targetTeamFits, [recoveryTeamId]: recoveredFit },
               },
             })
-          setTargetFitState({ runId: analysisRunId, fit })
+          setTargetFitState({ runId: analysisRunId, fit: recoveredFit })
           setFitStatus('idle')
         })
         .catch((error: unknown) => {
@@ -115,7 +122,8 @@ export function useTeamTargetFitRecovery({
     recoveryInputHash,
     recoveryTeamId,
     targetCandidateId,
-    retainedTargetTeamFit,
+    fitForCandidate,
+    confirmedEquipment,
     targetFitRequestGenerationRef,
     setTargetFitState,
     setFitStatus,

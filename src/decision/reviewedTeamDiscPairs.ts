@@ -23,6 +23,7 @@ export function compareReviewedDiscAssignment(
   warehouse: CoreWarehouse,
   options: CandidateWarehouseOptions,
 ): TargetTeamWarehouseFitSourceResult {
+  if (intent.exactTeam.customDiscSets) return source
   const binding = intent.exactTeam.reviewedDiscPlay
   const review = findReviewedDiscPlay(intent.agentIds, binding?.playId)
   if (!review || review.evidence !== binding?.evidence || options.teamAssignmentObjective)

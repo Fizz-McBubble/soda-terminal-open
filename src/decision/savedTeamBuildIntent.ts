@@ -1,3 +1,4 @@
+import { bindTeamDiscFit } from './warehouseFit'
 import type { AccountPlanningDraft } from '../accounts/types'
 import { savedTeamRatedPlayId } from '../accounts/savedTeamRatingPlayIdentity'
 import { findReviewedDiscPlay } from './reviewedTeamDiscPairs'
@@ -223,23 +224,27 @@ export function currentSavedTeamBuildIntent(
     return undefined
   const review = findReviewedDiscPlay(candidate.memberIds, savedTeamRatedPlayId(plan))
   return {
-    buildIntent: compileTeamBuildIntent({
-      reviewedDiscPlay: review && { playId: review.playId, evidence: review.evidence },
-      optimizerOptions: {
-        panelInputsByAgent: candidatePanelInputsForScheme(
-          warehouse.roster.agents,
-          candidate.memberIds,
-          plan.teamEquipmentParameters.wEngines,
-          directionConditions.agentStateById,
-        ),
-      },
-      candidateId: candidate.candidateId,
-      memberIds: [firstAgentId, secondAgentId, thirdAgentId],
-      bangbooId: plan.teamEquipmentParameters.bangbooId,
-      // Tags come from the current exact producer; saved historical tags never supply them.
-      scenarioTags: engineCandidate?.scenarioTags,
-      ...directionConditions,
-    }),
+    buildIntent: bindTeamDiscFit(
+      compileTeamBuildIntent({
+        reviewedDiscPlay: review && { playId: review.playId, evidence: review.evidence },
+        optimizerOptions: {
+          panelInputsByAgent: candidatePanelInputsForScheme(
+            warehouse.roster.agents,
+            candidate.memberIds,
+            plan.teamEquipmentParameters.wEngines,
+            directionConditions.agentStateById,
+          ),
+        },
+        candidateId: candidate.candidateId,
+        memberIds: [firstAgentId, secondAgentId, thirdAgentId],
+        bangbooId: plan.teamEquipmentParameters.bangbooId,
+        // Tags come from the current exact producer; saved historical tags never supply them.
+        scenarioTags: engineCandidate?.scenarioTags,
+        ...directionConditions,
+      }),
+      warehouse,
+      plan.teamEquipmentParameters.discFit,
+    ),
     effectiveEquipmentParameters: plan.teamEquipmentParameters,
     accountFactBinding: undefined,
   }

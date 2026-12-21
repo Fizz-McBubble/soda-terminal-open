@@ -19,13 +19,25 @@ export const developmentDirectionSelectionSchema = z
 export type DevelopmentDirectionSelection = z.infer<typeof developmentDirectionSelectionSchema>
 
 const setId = z.string().regex(/^set-[a-z0-9-]{1,72}$/)
+// Two ordered IDs mean 4+2. Three distinct IDs always mean two pieces each.
+export const discSetSelectionSchema = z
+  .union([z.tuple([setId, setId]), z.tuple([setId, setId, setId])])
+  .refine((ids) => new Set(ids).size === ids.length)
+export type DiscSetSelection = z.infer<typeof discSetSelectionSchema>
+export const teamDiscFitSchema = z
+  .object({
+    idleOnly: z.boolean(),
+    byAgent: z
+      .record(z.string().regex(/^agent-[a-z0-9-]{1,80}$/), discSetSelectionSchema)
+      .refine((entries) => Object.keys(entries).length <= 3),
+  })
+  .strict()
+export type TeamDiscFit = z.infer<typeof teamDiscFitSchema>
+
 export const warehouseFitSchema = z
   .object({
     idleOnly: z.boolean(),
-    sets: z
-      .tuple([setId, setId])
-      .refine(([four, two]) => four !== two)
-      .optional(),
+    sets: discSetSelectionSchema.optional(),
     goal: z.enum(['ready', 'graduation']),
   })
   .strict()

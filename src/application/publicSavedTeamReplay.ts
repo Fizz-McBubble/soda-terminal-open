@@ -29,6 +29,9 @@ export function savedTeamReplayPlanHash(plan: AccountPlanningDraft) {
             ...(engine.level === undefined ? {} : { level: engine.level }),
             ...(engine.ascension === undefined ? {} : { ascension: engine.ascension }),
           })),
+          ...(plan.teamEquipmentParameters.discFit
+            ? { discFit: plan.teamEquipmentParameters.discFit }
+            : {}),
           potentialByAgentId: plan.teamEquipmentParameters.potentialByAgentId,
           koledaFixedEventConditions32: plan.teamEquipmentParameters.koledaFixedEventConditions32,
           luminizeComparison32: plan.teamEquipmentParameters.luminizeComparison32,

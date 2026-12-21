@@ -65,6 +65,7 @@ export type TeamJointBuildIntent = {
     /** Optional only for historical snapshots; new intents always preserve unknown as null. */
     agentMindscapeById?: Record<string, number | null>
     selectedDirectionIdByAgentId?: Record<string, string>
+    customDiscSets?: true
     reviewedDiscPlay?: { playId: string; evidence: string }
   }
   recommendations: BuildIntentRecommendation[]

@@ -84,6 +84,9 @@ export function buildAccountDecisionInputFingerprint({
     // snapshot immediately stale. Explicit roster changes still alter their semantic fields.
     rosterHash: contentHash(rosterFingerprintFacts(warehouse.roster)),
     planningHash: contentHash({
+      ...(warehouse.reservedWearerDiscIds?.length
+        ? { reservedWearerDiscIds: [...warehouse.reservedWearerDiscIds].sort() }
+        : {}),
       drafts: [...drafts].sort((left, right) => left.id.localeCompare(right.id)),
       activePlanIds: sortedRecord(activePlanIds),
       developmentPriorityAgentIds: [...developmentPriorityAgentIds].sort((left, right) =>

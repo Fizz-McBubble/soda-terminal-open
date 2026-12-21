@@ -1,4 +1,8 @@
 import {
+  teamDiscFitSchema,
+  type TeamDiscFit,
+} from '../accounts/developmentComparisonParametersSchema'
+import {
   koledaFixedEventConditionsInputSchema32,
   type KoledaFixedEventConditionsInput32,
 } from './publicKoledaFixedEventConditions32'
@@ -20,6 +24,7 @@ export type TargetTeamEquipmentDisplayParameters = {
     level?: number
     ascension?: number
   }>
+  discFit?: TeamDiscFit
   potentialByAgentId?: Record<string, number>
   koledaFixedEventConditions32?: KoledaFixedEventConditionsInput32
   luminizeComparison32?: LuminizeEquipmentComparisonOptions32
@@ -32,6 +37,8 @@ export type TargetTeamEquipmentDisplayParameters = {
 export function normalizeTargetTeamEquipmentParameters<
   T extends TargetTeamEquipmentDisplayParameters,
 >(parameters: T): TargetTeamEquipmentDisplayParameters {
+  const fit = parameters.discFit && teamDiscFitSchema.parse(parameters.discFit)
+  const entries = Object.entries(fit?.byAgent ?? {}).sort(([a], [b]) => a.localeCompare(b))
   const conditions =
     parameters.koledaFixedEventConditions32 === undefined
       ? undefined
@@ -45,6 +52,9 @@ export function normalizeTargetTeamEquipmentParameters<
       ? undefined
       : resourceTimelineDeclarationSchema32.parse(parameters.resourceTimelineDeclaration32)
   return {
+    ...(fit && (fit.idleOnly || entries.length)
+      ? { discFit: { idleOnly: fit.idleOnly, byAgent: Object.fromEntries(entries) } }
+      : {}),
     wEngines: parameters.wEngines
       .map((item) => ({
         agentId: item.agentId,

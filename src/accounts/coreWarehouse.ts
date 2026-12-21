@@ -14,6 +14,8 @@ export type CoreDataScope = {
 }
 
 export type CoreWarehouse = CoreDataScope & {
+  /** Detached remaining-BOX runs only. Physical wearers omitted from this roster. */
+  reservedWearerDiscIds?: string[]
   discs: DriveDisc[]
   roster: AccountRoster
 }

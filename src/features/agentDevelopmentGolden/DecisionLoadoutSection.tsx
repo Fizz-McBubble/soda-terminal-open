@@ -1,4 +1,5 @@
-import { WarehouseFitControls, type FitDraft } from './WarehouseFitControls'
+import { WarehouseFitControls } from './WarehouseFitControls'
+import { type FitDraft, fitDraft, fitChanged } from './warehouseFitDraft'
 import { useBuildGoal } from '../../components/useBuildGoal'
 import { useRef, useState } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
@@ -105,17 +106,11 @@ function DecisionLoadoutSectionContent({
   const goal = ready ? 'ready' : 'graduation'
   const installed = subject.warehouseFit
   const [draft, setDraft] = useState<FitDraft | null>(null)
-  const fit = draft ?? {
-    idleOnly: !!installed?.idleOnly,
-    four: installed?.sets?.[0] ?? '',
-    two: installed?.sets?.[1] ?? '',
-  }
-  const incomplete = !!fit.four && !fit.two
-  const changed =
-    fit.idleOnly !== !!installed?.idleOnly ||
-    fit.four !== (installed?.sets?.[0] ?? '') ||
-    fit.two !== (installed?.sets?.[1] ?? '') ||
-    goal !== (installed?.goal ?? 'graduation')
+  const initial = fitDraft(installed?.idleOnly, installed?.sets)
+  const fit = draft ?? initial
+  const sets = fit.sets
+  const [incomplete, setIncomplete] = useState(false)
+  const changed = fitChanged(fit, initial) || goal !== (installed?.goal ?? 'graduation')
   const canCompare = subject.hasComparablePlan && !changed
   const planKey = planIdentity(subject)
   const captureSaveScope = usePageOperationScope(planKey)
@@ -164,7 +159,7 @@ function DecisionLoadoutSectionContent({
         warehouseFit: {
           idleOnly: fit.idleOnly,
           goal,
-          ...(fit.four ? { sets: [fit.four, fit.two] as [string, string] } : {}),
+          ...(sets ? { sets } : {}),
         },
       })
       if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
@@ -309,6 +304,7 @@ function DecisionLoadoutSectionContent({
         )}
         {(onAnalyzeWarehouse || warehouseActionState === 'running') && (
           <WarehouseFitControls
+            onEditing={setIncomplete}
             value={fit}
             disabled={savingPlan || warehouseActionState === 'running'}
             change={(v) => {
@@ -372,7 +368,11 @@ function DecisionLoadoutSectionContent({
               {warehouseActionState === 'running'
                 ? t('dev.loadout.matchingLong')
                 : subject.warehouseAnalysis.status === 'idle'
-                  ? t('dev.loadout.generateOnly')
+                  ? sets
+                    ? locale === 'en'
+                      ? 'Build loadout'
+                      : '生成搭配'
+                    : t('dev.loadout.generateOnly')
                   : t('dev.loadout.rematchFromWarehouse')}
             </button>
           ) : null}

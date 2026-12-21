@@ -419,9 +419,11 @@ export function calculateTargetTeamWarehouseFit(input: {
   teamAssignmentObjective?: TeamAssignmentObjective
 }) {
   const { buildIntent } = input
-  const hasExplicitDiscChoice = Object.values(
-    buildIntent.exactTeam.selectedDirectionIdByAgentId ?? {},
-  ).some(isExplicitTeamDiscChoice)
+  const hasExplicitDiscChoice =
+    buildIntent.exactTeam.customDiscSets ||
+    Object.values(buildIntent.exactTeam.selectedDirectionIdByAgentId ?? {}).some(
+      isExplicitTeamDiscChoice,
+    )
   const objective = input.teamAssignmentObjective
   const options = {
     ...optimizerOptionsFromBuildIntent(buildIntent),

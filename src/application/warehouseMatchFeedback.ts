@@ -13,6 +13,9 @@ export function warehouseMatchFeedback(
     '闲置盘凑不齐指定的 4+2。':
       'Not enough unequipped discs for this 4+2. Change the sets or include equipped discs.',
     '仓库凑不齐指定的 4+2。': 'No matching 4+2. Choose different sets or use Auto sets.',
+    '闲置盘凑不齐指定的 2+2+2。':
+      'Not enough unequipped discs for this 2+2+2. Change the sets or include equipped discs.',
+    '仓库凑不齐指定的 2+2+2。': 'No matching 2+2+2. Change the sets or use Auto.',
     '闲置盘凑不齐六个号位。':
       'No complete build with unequipped discs. Include equipped discs or add more discs.',
   }

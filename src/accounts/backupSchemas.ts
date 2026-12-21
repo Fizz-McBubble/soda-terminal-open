@@ -12,7 +12,10 @@ import {
   planningEventDeclarationsMetadataGaps32,
 } from '../application/publicPlanningEventDeclarations32'
 import { z } from 'zod'
-import { developmentComparisonParametersSchema } from './developmentComparisonParametersSchema'
+import {
+  developmentComparisonParametersSchema,
+  teamDiscFitSchema,
+} from './developmentComparisonParametersSchema'
 import { rosterSnapshotSchema } from './publicRosterSnapshot'
 import { databaseSchemaVersion } from '../db/databaseCore'
 import { scanImportBatchMetaSchema, scanImportItemSchema } from '../domain/scanImportStaging'
@@ -503,6 +506,7 @@ const candidateWarehouseSchema = z.object({
 
 const teamEquipmentParameterSelectionSchema = z
   .object({
+    discFit: teamDiscFitSchema.optional(),
     wEngines: z.array(
       z
         .object({

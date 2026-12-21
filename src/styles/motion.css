@@ -52,13 +52,23 @@
     transform var(--soda-motion-fast) var(--soda-ease-out);
 }
 
-/* Only action controls move. Selection rows and tabs retain their hit geometry. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* A field is also the anchor for its menu. Keep it on the input baseline. */
+@media (hover: hover) and (pointer: fine) {
   :root
     .f5v-shell
-    :is(.button, .filter-select__trigger, .scanner-account-picker__trigger):not(:disabled):not(
-      [aria-disabled='true']
+    :is(.filter-select__trigger, .scanner-account-picker__trigger):not(
+      :disabled,
+      [aria-disabled='true'],
+      [aria-expanded='true'],
+      :focus-visible
     ):hover {
+    border-color: var(--soda-accent);
+  }
+}
+
+/* Only action controls move. Selection rows and tabs retain their hit geometry. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root .f5v-shell .button:not(:disabled):not([aria-disabled='true']):hover {
     transform: translateY(-1.5px);
     box-shadow: var(--soda-shadow-card);
   }
@@ -74,11 +84,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root
-    .f5v-shell
-    :is(.button, .filter-select__trigger, .scanner-account-picker__trigger):not(:disabled):not(
-      [aria-disabled='true']
-    ):active {
+  :root .f5v-shell .button:not(:disabled):not([aria-disabled='true']):active {
     transform: scale(0.982);
   }
 }

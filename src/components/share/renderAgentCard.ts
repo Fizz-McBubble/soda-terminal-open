@@ -88,7 +88,7 @@ export function agentCard(sheet: Sheet, info: ReturnType<typeof agentFacts>, en:
         size: 18,
         weight: isFour ? 800 : 700,
         padX: 14,
-        maxWidth: 320,
+        maxWidth: info.activeSets.length === 3 ? 246 : 320,
         fill: isFour ? accentSoft : fog,
         border: isFour ? accentBorder : dark ? '#343050' : '#dfdbf0',
         color: isFour ? violet : ink,

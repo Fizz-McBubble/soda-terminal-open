@@ -1,3 +1,4 @@
+import { matchesTeamDiscSelection } from './teamDiscPreferences'
 import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import type { RefObject } from 'react'
 import {
@@ -140,6 +141,7 @@ export function createTeamPlanFitActions(getOptions: () => TeamPlanFitActionOpti
         finishUsage('cancelled')
         return
       }
+      if (!matchesTeamDiscSelection(fit, selection)) throw new Error('disc_fit_unavailable')
       finishUsage(fit.status === 'ready' ? 'success' : 'incomplete')
       setTargetTeamFit(fit)
       setEquipmentParametersRequireRefresh(false)

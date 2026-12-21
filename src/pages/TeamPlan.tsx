@@ -1,8 +1,9 @@
+import { equipmentForDirection } from './teamDiscPreferences'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { createTeamPlanFitActions, resolveTeamFitDeployment } from './teamPlanFitActions'
 import { TeamPlanRecoveryView } from './TeamPlanRecoveryView'
 import { setCurrentTeamAnalysisSession } from './teamAnalysisSession'
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TeamPlanBuildSelector } from './TeamPlanHeader'
 import { teamPlanDiscChanges } from './teamPlanBuildDirections'
@@ -75,6 +76,7 @@ export function TeamPlan({
     best,
     comparingBuilds,
     developmentTeamDirection,
+    automaticDirectionActive,
     fitForCandidate,
     directionFailure,
     currentTargetTeamFit,
@@ -107,9 +109,14 @@ export function TeamPlan({
         standard,
         saved,
         signal,
-        developmentTeamDirection,
+        developmentTeamDirection &&
+          equipment?.discFit &&
+          (equipment.discFit.byAgent[developmentTeamDirection.agentId] ||
+            (automaticDirectionActive && Object.keys(equipment.discFit.byAgent).length > 0))
+          ? undefined
+          : developmentTeamDirection,
       ),
-    [calculateFit, developmentTeamDirection],
+    [calculateFit, developmentTeamDirection, automaticDirectionActive],
   )
   const retainedTargetTeamFit = !developmentTeamDirection ? retainedDefaultTargetTeamFit : undefined
   const setTargetTeamFit = (result: TargetTeamWarehouseFitQueryResult, keepDeployment = true) => {
@@ -121,7 +128,7 @@ export function TeamPlan({
     const fit = resolveTeamFitDeployment(result, previous, keepDeployment)
     if (
       team &&
-      !developmentTeamDirection &&
+      !fit.developmentTeamDirection &&
       currentTeamAnalysisSession &&
       currentTeamAnalysisSession?.result.analysisRunId === analysisRunId &&
       currentTeamAnalysisSession.result.decisionSnapshot.fingerprint.inputHash ===
@@ -188,6 +195,10 @@ export function TeamPlan({
     fitForCandidate?.effectiveEquipmentParameters?.source === 'player_confirmed'
       ? fitForCandidate.effectiveEquipmentParameters
       : undefined
+  const recoveryEquipment = useMemo(
+    () => equipmentForDirection(confirmedEquipment, developmentTeamDirection?.agentId),
+    [confirmedEquipment, developmentTeamDirection?.agentId],
+  )
   const needsBangbooChoice =
     Boolean(targetCandidateId) &&
     playerConfirmableBangbooOptions.length > 0 &&
@@ -243,7 +254,8 @@ export function TeamPlan({
     recoveryInputHash,
     recoveryTeamId: developmentTeamDirection ? null : recoveryTeamId,
     targetCandidateId,
-    retainedTargetTeamFit,
+    fitForCandidate,
+    confirmedEquipment: recoveryEquipment,
     targetFitRequestGenerationRef: targetFitRequestGeneration,
     setTargetFitState,
     setFitStatus,
@@ -445,7 +457,15 @@ export function TeamPlan({
     calculateTargetTeamWarehouseFit,
     setFitStatus,
     setEquipmentParametersRequireRefresh,
-    setTargetTeamFit,
+    setTargetTeamFit: (fit, keep) => {
+      if (
+        developmentTeamDirection &&
+        !fit.developmentTeamDirection &&
+        fit.effectiveEquipmentParameters?.discFit?.byAgent[developmentTeamDirection.agentId]
+      )
+        selectBuildDirection(undefined)
+      setTargetTeamFit(fit, keep)
+    },
     setAlternativeError,
   }))
   const autoFallbackNotice = autoFallbackActive

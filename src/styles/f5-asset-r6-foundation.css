@@ -275,6 +275,9 @@
   color: var(--ink);
   padding: 0 10px;
 }
+.r6-golden .filterbar > input {
+  min-height: var(--soda-control-height);
+}
 .r6-golden .filterbar details {
   position: relative;
 }
@@ -396,6 +399,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Dense scrolling cards use tinted surfaces, not one backdrop filter per badge. */
 .r6-golden .badge {
   position: absolute;
   z-index: 3;
@@ -410,7 +414,6 @@
   place-items: center;
   font-size: var(--soda-font-caption);
   font-weight: 800;
-  backdrop-filter: blur(4px);
   box-shadow: 0 1px 5px rgba(52, 43, 74, 0.08);
 }
 .r6-golden .badge.left {
@@ -427,7 +430,6 @@
   padding: 2px;
   border-radius: var(--soda-radius-control);
   background: rgba(244, 241, 249, 0.24);
-  backdrop-filter: blur(2px);
   box-shadow: 0 1px 4px rgba(52, 43, 74, 0.04);
   opacity: 0.76;
 }
@@ -474,7 +476,7 @@
   overflow: hidden;
   padding: 0 5px;
   border-radius: var(--soda-radius-tag);
-  background: rgba(250, 249, 253, 0.66);
+  background: rgba(250, 249, 253, 0.92);
   color: #534969;
   font-size: var(--soda-font-caption);
   font-weight: 800;
@@ -483,7 +485,6 @@
   white-space: nowrap;
   display: grid;
   place-items: center;
-  backdrop-filter: blur(4px);
 }
 .r6-golden .disc-rarity {
   left: 5px;
@@ -546,12 +547,11 @@
   width: 19px;
   height: 19px;
   border-radius: var(--soda-radius-control);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.94);
   display: grid;
   place-items: center;
   color: #7561ab;
   font-size: var(--soda-font-body);
-  backdrop-filter: blur(4px);
 }
 .r6-golden .disc.is-bulk .disc-protection {
   display: none;
@@ -670,8 +670,15 @@
 .r6-golden .field > .filter-select {
   width: 100%;
 }
-.r6-golden :is(.agent-editor-progress, .agent-editor-skills) .field > input,
+.r6-golden .agent-editor :is(.fields, .wengine-assignment-field__levels) > .field {
+  min-width: 0;
+  align-content: end;
+}
+.r6-golden .agent-editor .field > input[type='number'],
 .r6-golden .agent-editor-progress .field > .filter-select > .filter-select__trigger {
+  font-size: var(--soda-font-body);
+  line-height: 1.5;
+  font-weight: 700;
   box-sizing: border-box;
   width: 100%;
   height: var(--soda-control-height);

@@ -1,3 +1,4 @@
+import { TeamDiscFit } from './TeamDiscFit'
 import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
 
 import { SquadShareButton } from '../components/share/SquadShareButton'
@@ -344,9 +345,20 @@ export function TeamExecutionWorkspaceSurface({
             >
               <header className="team-execution__loadout-heading">
                 <div>
-                  <h2 ref={loadoutHeadingRef} id={headingId} tabIndex={-1}>
-                    {t('teamExec.memberLoadoutTitle', { name: selectedMember.agentName })}
-                  </h2>
+                  <div className="team-disc-title">
+                    <h2 ref={loadoutHeadingRef} id={headingId} tabIndex={-1}>
+                      {t('teamExec.memberLoadoutTitle', { name: selectedMember.agentName })}
+                    </h2>
+                    {!readOnly && onConfirmEquipmentParameters && schemeSelection && (
+                      <TeamDiscFit
+                        key={selectedMember.agentId + JSON.stringify(schemeSelection.discFit)}
+                        agentId={selectedMember.agentId}
+                        selection={schemeSelection}
+                        disabled={equipmentPending}
+                        apply={applyEquipmentEdit}
+                      />
+                    )}
+                  </div>
                   <div className="team-execution__heading-meta">
                     {hasCompleteTeamLoadout ? null : (
                       <p id={descriptionId}>{loadoutProgressLabel}</p>
