@@ -65,8 +65,6 @@ export function TeamExecutionWorkspaceSurface({
   const [equipmentError, setEquipmentError] = useState('')
   const loadoutHeadingRef = useRef<HTMLHeadingElement>(null)
   const loadoutMotionScope = useRef<HTMLElement>(null)
-  const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
-  const pendingMemberFocus = useRef<string | null>(null)
   const headingId = useId()
   const descriptionId = useId()
   const previousLoadoutView = useRef(loadoutView)
@@ -81,6 +79,9 @@ export function TeamExecutionWorkspaceSurface({
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
+    memberTabRefs,
+    pendingMemberFocus,
+    handleMemberTabKey,
   } = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
   const currentCultivation = currentTeamCultivation(
     view.members.map((member) => member.agentId),
@@ -148,7 +149,16 @@ export function TeamExecutionWorkspaceSurface({
     }
     previousLoadoutView.current = loadoutView
   }, [selectedMember?.agentId, loadoutView])
-  const shareTeam=(<SquadShareButton view={view} bangbooId={bangbooId} bangbooLabel={bangbooLabel} execution={execution} schemeSelection={schemeSelection} equipmentPending={equipmentPending}/>)
+  const shareTeam = (
+    <SquadShareButton
+      view={view}
+      bangbooId={bangbooId}
+      bangbooLabel={bangbooLabel}
+      execution={execution}
+      schemeSelection={schemeSelection}
+      equipmentPending={equipmentPending}
+    />
+  )
   if (!selectedMember) return null
   return (
     <section className={`team-execution is-${view.status}`} aria-labelledby={headingId}>
@@ -181,26 +191,8 @@ export function TeamExecutionWorkspaceSurface({
                       tabIndex={selectedMember.agentId === member.agentId ? 0 : -1}
                       aria-selected={selectedMember.agentId === member.agentId}
                       onKeyDown={(event) => {
-                        const index = view.members.findIndex(
-                          (entry) => entry.agentId === member.agentId,
-                        )
-                        const next =
-                          event.key === 'Home'
-                            ? 0
-                            : event.key === 'End'
-                              ? view.members.length - 1
-                              : event.key === 'ArrowRight'
-                                ? (index + 1) % view.members.length
-                                : event.key === 'ArrowLeft'
-                                  ? (index + view.members.length - 1) % view.members.length
-                                  : null
-                        if (next === null) return
-                        event.preventDefault()
-                        pendingMemberFocus.current = view.members[next].agentId
-                        memberTabRefs.current.get(view.members[next].agentId)?.focus()
-                        handleDeselect()
-                        setSelectedMemberId(view.members[next].agentId)
-                        setLoadoutView('member')
+                        if (handleMemberTabKey(event, view.members, position))
+                          setLoadoutView('member')
                       }}
                       className={selectedMember.agentId === member.agentId ? 'is-selected' : ''}
                       onClick={() => {
@@ -405,13 +397,16 @@ export function TeamExecutionWorkspaceSurface({
                     <TeamExecutionStaticWEngine member={selectedMember} />
                   )}
                 </div>
-                <div className="soda-squad-actions">{shareTeam}<TeamExecutionViewToggle
-                  activeView="member"
-                  activeKey={`${loadoutView}:${selectedMember.agentId}`}
-                  expectedDiscCount={expectedDiscCount}
-                  onSelectMemberView={() => setLoadoutView('member')}
-                  onSelectTeamView={() => setLoadoutView('team')}
-                /></div>
+                <div className="soda-squad-actions">
+                  {shareTeam}
+                  <TeamExecutionViewToggle
+                    activeView="member"
+                    activeKey={`${loadoutView}:${selectedMember.agentId}`}
+                    expectedDiscCount={expectedDiscCount}
+                    onSelectMemberView={() => setLoadoutView('member')}
+                    onSelectTeamView={() => setLoadoutView('team')}
+                  />
+                </div>
               </header>
               {evidence && hasCompleteTeamLoadout ? (
                 <div className="team-execution__evidence">{evidence}</div>
@@ -441,7 +436,8 @@ export function TeamExecutionWorkspaceSurface({
               <MissingTeamDiscsNotice count={selectedMember.missingDiscIds.length} />
             </article>
           ) : (
-            <TeamExecutionAllMembersView shareTeam={shareTeam}
+            <TeamExecutionAllMembersView
+              shareTeam={shareTeam}
               view={view}
               headingId={headingId}
               descriptionId={descriptionId}

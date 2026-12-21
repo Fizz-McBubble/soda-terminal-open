@@ -78,8 +78,6 @@ export function PublicTeamExecutionPanel({
   })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
-  const pendingMemberFocus = useRef<string | null>(null)
   const selectedMember =
     view.members.find((member) => member.agentId === selectedMemberId) ?? view.members[0]
 
@@ -101,6 +99,9 @@ export function PublicTeamExecutionPanel({
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
+    memberTabRefs,
+    pendingMemberFocus,
+    handleMemberTabKey,
   } = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
   const expectedDiscCount = 18
   const completion = teamDiscCompletion(
@@ -195,23 +196,8 @@ export function PublicTeamExecutionPanel({
                       tabIndex={selectedMember.agentId === member.agentId ? 0 : -1}
                       className={selectedMember.agentId === member.agentId ? 'is-selected' : ''}
                       onKeyDown={(event) => {
-                        const next =
-                          event.key === 'Home'
-                            ? 0
-                            : event.key === 'End'
-                              ? orderedMembers.length - 1
-                              : event.key === 'ArrowRight'
-                                ? (index + 1) % orderedMembers.length
-                                : event.key === 'ArrowLeft'
-                                  ? (index + orderedMembers.length - 1) % orderedMembers.length
-                                  : null
-                        if (next === null) return
-                        event.preventDefault()
-                        pendingMemberFocus.current = orderedMembers[next].agentId
-                        memberTabRefs.current.get(orderedMembers[next].agentId)?.focus()
-                        handleDeselect()
-                        setSelectedMemberId(orderedMembers[next].agentId)
-                        setShowWholeTeam(false)
+                        if (handleMemberTabKey(event, orderedMembers, index))
+                          setShowWholeTeam(false)
                       }}
                       onClick={() => {
                         setSelectedMemberId(member.agentId)
