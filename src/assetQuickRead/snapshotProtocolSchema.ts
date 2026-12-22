@@ -1,3 +1,4 @@
+import { globalSnapshotRegions } from './gameRegion'
 import { z } from 'zod'
 import { discGameMarkSchema } from '../domain/discGameMark'
 
@@ -63,7 +64,7 @@ export const assetSnapshotProtocols = {
   },
 } as const
 export type AssetSnapshotProtocolVersion = keyof typeof assetSnapshotProtocols
-const supportedSnapshotSourceSchema = z.discriminatedUnion('protocol_version', [
+const mainlandSnapshotSourceSchema = z.discriminatedUnion('protocol_version', [
   snapshotSourceSchema.extend({
     protocol_version: z.literal('3.2'),
     upstream_commit: z.literal(assetSnapshotProtocols['3.2'].upstreamCommit),
@@ -73,6 +74,16 @@ const supportedSnapshotSourceSchema = z.discriminatedUnion('protocol_version', [
     upstream_commit: z.literal(assetSnapshotProtocols['3.3'].upstreamCommit),
   }),
   snapshotSourceSchema.extend({
+    protocol_version: z.literal('3.4'),
+    upstream_commit: z.literal(assetSnapshotProtocols['3.4'].upstreamCommit),
+  }),
+])
+// Local saved files only. The installed Bridge still returns mainland jobs.
+const supportedSnapshotSourceSchema = z.union([
+  mainlandSnapshotSourceSchema,
+  snapshotSourceSchema.extend({
+    requested_game_region: z.enum(globalSnapshotRegions),
+    mode: z.literal('live_copy_only'),
     protocol_version: z.literal('3.4'),
     upstream_commit: z.literal(assetSnapshotProtocols['3.4'].upstreamCommit),
   }),

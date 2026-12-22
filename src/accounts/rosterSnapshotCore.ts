@@ -1,3 +1,4 @@
+import { globalSnapshotRegions } from '../assetQuickRead/gameRegion'
 import { z } from 'zod'
 import type { AccountRoster } from '../assault/types'
 import {
@@ -12,6 +13,7 @@ import { normalizeCoreSkillLevel } from './coreSkillLevel'
 export const rosterSnapshotSchema = z.object({
   format: z.literal('soda-terminal-roster'),
   schemaVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  quickReadRegion: z.enum(globalSnapshotRegions).optional(),
   exportedAt: z.string().datetime(),
   source: z.enum(['manual', 'local', 'showcase', 'external_export']),
   completeness: z.enum(['complete', 'partial', 'showcase']),
@@ -163,6 +165,7 @@ export function createRosterSnapshotAdapter({
     return {
       format: 'soda-terminal-roster',
       schemaVersion: 3,
+      ...(roster.quickReadRegion ? { quickReadRegion: roster.quickReadRegion } : {}),
       exportedAt: new Date().toISOString(),
       source: 'local',
       completeness: roster.sourceCompleteness,

@@ -1,0 +1,101 @@
+import 'fake-indexeddb/auto'
+import { describe, expect, it } from 'vitest'
+import { exportRosterSnapshot, rosterSnapshotSchema } from '../accounts/publicRosterSnapshot'
+import { restoreBackupRoster } from '../accounts/restoreBackupRoster'
+import { prepareAssetQuickReadImport, restoreAssetQuickReadImport } from './accountImport'
+import { accountId } from './accountImport.fixtures'
+import { registerAccountImportTransactionsFixture } from './accountImportTransactionsFixture'
+import { globalSnapshotRegions } from './gameRegion'
+import { AssetQuickReadRegionError } from './importErrors'
+import { convertAssetSnapshot } from './snapshotAdapter'
+import { prepareAssetSnapshotExport } from './snapshotRecovery'
+import {
+  syntheticAssetSnapshot33,
+  syntheticAssetSnapshot34,
+} from './syntheticAssetSnapshotTestFixture'
+
+function localFile(region: string) {
+  const file = syntheticAssetSnapshot34()
+  file.source.requested_game_region = region
+  file.source.mode = 'live_copy_only'
+  return file
+}
+const convert = (file: unknown, digest = 'a') =>
+  convertAssetSnapshot(file, { snapshotSha256: digest.repeat(64) })
+
+describe('saved regional 3.4 results', () => {
+  const fixture = registerAccountImportTransactionsFixture()
+  it.each(globalSnapshotRegions)(
+    'reviews, merges, backs up and restores a %s file',
+    async (region) => {
+      const { db, facts, apply } = fixture
+      const exported = prepareAssetSnapshotExport(localFile(region))
+      expect(exported?.pendingUpdate).toBe(false)
+      const result = convert(exported?.snapshot)
+      expect(result.issues).toEqual([])
+      expect(result.gameRegion).toBe(region)
+      expect(result.counts).toMatchObject({ discs: 1, importableAgents: 1, engines: 1 })
+      const before = await facts()
+      const plan = await prepareAssetQuickReadImport(accountId, result, db)
+      expect(plan.syncMode).toBe('merge_only')
+      expect(
+        (await prepareAssetQuickReadImport(accountId, result, db, { syncMode: 'full_sync' }))
+          .syncMode,
+      ).toBe('merge_only')
+      expect(await facts()).toEqual(before)
+      const receipt = await apply(result)
+      const after = await facts()
+      const roster = after.rosters[0]!.roster
+      expect(roster.quickReadRegion).toBe(region)
+      const imported = after.discs.filter((disc) => disc.accountId === accountId)
+      expect(imported).toHaveLength(1)
+      expect(after.discs.filter((disc) => disc.accountId !== accountId)).toEqual(before.discs)
+      expect(roster.agents.some((agent) => agent.equippedDiscIds?.includes(imported[0]!.id))).toBe(
+        true,
+      )
+      const backup = rosterSnapshotSchema.parse(exportRosterSnapshot(roster))
+      expect(restoreBackupRoster(backup).quickReadRegion).toBe(region)
+      const different = convert(localFile(region === 'Asia' ? 'Europe' : 'Asia'), 'b')
+      await expect(prepareAssetQuickReadImport(accountId, different, db)).rejects.toThrow(
+        AssetQuickReadRegionError,
+      )
+      await expect(
+        prepareAssetQuickReadImport(accountId, convert(syntheticAssetSnapshot34(), 'c'), db),
+      ).rejects.toThrow(AssetQuickReadRegionError)
+      expect(await facts()).toEqual(after)
+      await restoreAssetQuickReadImport(
+        accountId,
+        receipt.recoveryKey,
+        'restore_asset_quick_read',
+        db,
+      )
+      const restored = await facts()
+      expect(restored.discs).toEqual(before.discs)
+      expect(restored.rosters).toEqual(before.rosters)
+    },
+  )
+  it('preserves a legacy mainland account with overlapping instance IDs', async () => {
+    await fixture.apply(convert(syntheticAssetSnapshot34()))
+    const before = await fixture.facts()
+    await expect(fixture.apply(convert(localFile('Asia'), 'b'))).rejects.toThrow(
+      AssetQuickReadRegionError,
+    )
+    expect(await fixture.facts()).toEqual(before)
+  })
+  it('rejects wrong region, mode, revision, incomplete and counts-only results', () => {
+    const older = syntheticAssetSnapshot33()
+    older.source.requested_game_region = 'Asia'
+    older.source.mode = 'live_copy_only'
+    const file = localFile('Asia')
+    for (const invalid of [
+      localFile('GLOBAL'),
+      localFile('CN'),
+      older,
+      { ...file, source: { ...file.source, upstream_commit: 'b'.repeat(40) } },
+      { ...file, source: { ...file.source, mode: syntheticAssetSnapshot34().source.mode } },
+      { ...file, coverage: { ...file.coverage, agent_load_received: false } },
+      { ...file, assets: { discs: [], engines: [], agents: [] } },
+    ])
+      expect(convert(invalid).importable).toBe(false)
+  })
+})

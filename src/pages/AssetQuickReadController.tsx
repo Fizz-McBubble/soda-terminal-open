@@ -39,7 +39,11 @@ import {
   type AssetQuickReadSyncMode,
 } from '../assetQuickRead/accountImport'
 import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
-import { AssetQuickReadImportError, AssetReviewError } from '../assetQuickRead/importErrors'
+import {
+  AssetQuickReadImportError,
+  AssetQuickReadRegionError,
+  AssetReviewError,
+} from '../assetQuickRead/importErrors'
 import { AssetQuickReadPendingResult } from './AssetQuickReadPendingResult'
 import { ImportIncrementalRecap } from '../components/ImportIncrementalRecap'
 import type { ImportIncrementalRecap as ImportIncrementalRecapData } from '../application/importIncrementalRecap'
@@ -244,7 +248,8 @@ function AccountBoundQuickRead({
         issueFailure.diagnosticCode === 'import_recovery_limit_reached',
     })
     setState('received')
-    if (targetAccountId && persistPending) {
+    // A file for another server must not become this account's resumable read.
+    if (targetAccountId && persistPending && !(issueFailure instanceof AssetQuickReadRegionError)) {
       try {
         const saved = await savePendingAssetResult(targetAccountId, raw, sha256)
         if (generation.current === scope)

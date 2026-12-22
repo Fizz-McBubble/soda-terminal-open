@@ -5,6 +5,7 @@ import {
   publicScannerSetIdentities,
 } from '../application/publicScannerCatalog'
 import { usePageOperationScope } from '../components/usePageOperationScope'
+import { zodPreviewMessages } from '../accounts/zodPreviewMessages'
 import { isZodExportInput } from '../domain/zodImportAdapter'
 import { useI18n } from '../i18n'
 
@@ -39,6 +40,7 @@ export function ScannerZodImport({
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
   const [pending, setPending] = useState(false)
   const hasBlockingIssues = (preview?.counts.failed ?? 0) > 0
+  const messages = zodPreviewMessages(preview, english)
   const pendingRef = useRef(false)
   const context = zodContext
   useEffect(() => {
@@ -101,11 +103,18 @@ export function ScannerZodImport({
       )
       if (!isCurrent()) return
       setPreview(null)
+      const roster = result.zodRosterStats
+      const agents = roster ? roster.agentsAdded + roster.agentsUpdated : 0
       setFeedback({
         kind: 'success',
-        text: english
-          ? `Import complete. Added ${result.readyDiscs.length} Drive Discs.`
-          : `导入完成，新增 ${result.readyDiscs.length} 张驱动盘。`,
+        text:
+          roster && !result.readyDiscs.length && (agents || roster.wEnginesImported)
+            ? english
+              ? `Imported · Agents ${agents} · W-Engines ${roster.wEnginesImported}`
+              : `导入完成，代理人 ${agents} 名 · 音擎 ${roster.wEnginesImported} 件`
+            : english
+              ? `Import complete. Added ${result.readyDiscs.length} Drive Discs.`
+              : `导入完成，新增 ${result.readyDiscs.length} 张驱动盘。`,
       })
       onImported()
     } catch {
@@ -146,18 +155,13 @@ export function ScannerZodImport({
             </p>
             {hasBlockingIssues ? (
               <p role="alert">
-                {english
-                  ? 'Some records failed validation. Correct the export before importing.'
-                  : '部分记录未通过校验。请修正导出文件后再导入。'}
+                {messages?.errors.join(' · ')}
+                {english ? '. Nothing was imported.' : '。未导入任何记录。'}
               </p>
             ) : null}
-            {preview.risks.length ? (
-              <p>
-                {english
-                  ? 'Some entries are unmatched or need review.'
-                  : '部分字段未匹配或需要检查。'}
-              </p>
-            ) : null}
+            {messages?.risks.map((risk) => (
+              <p key={risk}>{risk}</p>
+            ))}
           </section>
         ) : null}
         {feedback ? (

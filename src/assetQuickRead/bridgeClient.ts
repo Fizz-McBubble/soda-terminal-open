@@ -324,7 +324,15 @@ export class AssetQuickReadBridgeClient {
       .object({
         jobId: z.string().uuid(),
         targetAccountId: z.string(),
-        snapshot: z.unknown(),
+        // File compatibility does not expand the live region of Bridge 1.1.3.
+        snapshot: z.unknown().refine((value) => {
+          const source =
+            value && typeof value === 'object' && 'source' in value ? value.source : null
+          return (
+            !(source && typeof source === 'object' && 'requested_game_region' in source) ||
+            source.requested_game_region === 'CN'
+          )
+        }),
         sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
         capturedAt: z.string(),
       })

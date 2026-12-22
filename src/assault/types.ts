@@ -1,3 +1,4 @@
+import type { GlobalSnapshotRegion } from '../assetQuickRead/gameRegion'
 import type { DriveDisc } from '../domain/schemas'
 
 export type OptimizationScope =
@@ -126,6 +127,7 @@ export type RosterAgent = {
 }
 
 export type AccountRoster = {
+  quickReadRegion?: GlobalSnapshotRegion
   schemaVersion: 3
   sourceCompleteness: 'complete' | 'partial' | 'showcase'
   agents: RosterAgent[]

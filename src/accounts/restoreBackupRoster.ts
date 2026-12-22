@@ -18,6 +18,7 @@ export function restoreBackupRoster(
   const knownBangboos = new Set(baseRoster.bangboos.map((bangboo) => bangboo.bangbooId))
   const restoreBase: AccountRoster = {
     ...baseRoster,
+    ...(snapshot.quickReadRegion ? { quickReadRegion: snapshot.quickReadRegion } : {}),
     agents: [
       ...baseRoster.agents,
       ...snapshot.agents

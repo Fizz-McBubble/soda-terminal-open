@@ -98,6 +98,8 @@ export function convertAssetSnapshot(
     return result
   }
   const snapshot = parsed.data
+  const region = snapshot.source.requested_game_region
+  if (region !== 'CN') result.gameRegion = region
   const discData = publicScannerDriveDiscData
   if (!discData) {
     issue('public_disc_catalog_unavailable', '公开驱动盘目录或规则校验失败，无法安全转换。')

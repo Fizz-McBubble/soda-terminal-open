@@ -1,7 +1,12 @@
 import type { SodaDatabase } from '../db/database'
 import { database } from '../db/database'
-import { preflightDriveDiscImport, type DriveDiscImportPreflight } from '../domain/discImport'
-import { zodDriveDiscAdapterId } from '../domain/zodImportAdapter'
+import {
+  driveDiscImportFormat,
+  driveDiscImportFormatVersion,
+  preflightDriveDiscImport,
+  type DriveDiscImportPreflight,
+} from '../domain/discImport'
+import { isZodExportInput, zodDriveDiscAdapterId } from '../domain/zodImportAdapter'
 import {
   mergeZodRosterIntoAccountRoster,
   preflightZodAccountRoster,
@@ -89,6 +94,36 @@ function topLevelFormat(input: unknown) {
     : null
 }
 
+// ZOD allows independent Agent, W-Engine and disc sections. Only a recognized
+// roster may omit discs. Keep ordinary scanner files and malformed discs strict.
+function preflightAccountAssets(
+  input: unknown,
+  context: Parameters<typeof preflightDriveDiscImport>[1],
+) {
+  const zodRoster = preflightZodAccountRoster(input) ?? undefined
+  if (
+    zodRoster?.hasRosterData &&
+    isZodExportInput(input) &&
+    (input.discs === undefined || (Array.isArray(input.discs) && input.discs.length === 0))
+  ) {
+    const preflight: DriveDiscImportPreflight = {
+      format: driveDiscImportFormat,
+      formatVersion: driveDiscImportFormatVersion,
+      batchId: context.batchId ?? 'zod-roster-only',
+      sourceAdapter: zodDriveDiscAdapterId,
+      items: [],
+      readyDiscs: [],
+      summary: { total: 0, ready: 0, skipped: 0, failed: 0 },
+    }
+    return { preflight, zodRoster }
+  }
+  const preflight = preflightDriveDiscImport(input, context)
+  return {
+    preflight,
+    zodRoster: preflight.sourceAdapter === zodDriveDiscAdapterId ? zodRoster : undefined,
+  }
+}
+
 export async function recognizeDataCenterFile(
   input: unknown,
   context: RecognitionContext,
@@ -174,7 +209,7 @@ export async function recognizeDataCenterFile(
   const existingDiscs = context.accountId
     ? await db.accountDriveDiscs.where('accountId').equals(context.accountId).toArray()
     : []
-  const scanPreflight = preflightDriveDiscImport(input, {
+  const { preflight: scanPreflight, zodRoster } = preflightAccountAssets(input, {
     driveDiscSets: context.driveDiscSets,
     driveDiscSetIdentities: context.driveDiscSetIdentities,
     driveDiscRules: context.rules,
@@ -182,10 +217,6 @@ export async function recognizeDataCenterFile(
     existingDiscs,
   })
   if (scanPreflight.sourceAdapter !== 'unknown') {
-    const zodRoster =
-      scanPreflight.sourceAdapter === zodDriveDiscAdapterId
-        ? (preflightZodAccountRoster(input) ?? undefined)
-        : undefined
     const errors = [
       ...scanPreflight.items.flatMap((item) => item.issues.map((issue) => issue.message)),
       ...(zodRoster?.issues ?? []),
@@ -248,7 +279,7 @@ export async function importDriveDiscsToAccount(
   return db.transaction('rw', [db.accounts, db.accountDriveDiscs, db.accountRosters], async () => {
     if (!(await db.accounts.get(accountId))) throw new Error('目标账号不存在。')
     const existingDiscs = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
-    const preflight = preflightDriveDiscImport(input, {
+    const { preflight, zodRoster } = preflightAccountAssets(input, {
       driveDiscSets: context.driveDiscSets,
       driveDiscSetIdentities: context.driveDiscSetIdentities,
       driveDiscRules: context.rules,
@@ -261,8 +292,6 @@ export async function importDriveDiscsToAccount(
     if (preflight.sourceAdapter === 'unknown' || preflight.summary.failed > 0) {
       throw new Error('文件仍有无法识别或校验失败的记录；请修正后重新预检，未写入任何驱动盘。')
     }
-    const zodRoster =
-      preflight.sourceAdapter === zodDriveDiscAdapterId ? preflightZodAccountRoster(input) : null
     if (zodRoster?.issues.length) {
       throw new Error('ZOD 角色或音擎数据存在校验错误；请修正后重新预检，未写入账户。')
     }

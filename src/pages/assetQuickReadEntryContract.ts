@@ -13,6 +13,7 @@ export type AssetQuickReadState =
 export interface AssetQuickReadPreview {
   /** Identifies this exact candidate (the adapter may use the snapshot SHA-256). */
   snapshotId: string
+  regionLabel?: string
   counts: { agents: number; discs: number }
   validSummary: string[]
   compactSummary?: string[]

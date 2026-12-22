@@ -1,3 +1,4 @@
+import { snapshotRegionLabel } from '../assetQuickRead/gameRegion'
 import { getAppLocale, type AppLocale } from '../i18n/locale'
 import { resolveAgentName, resolveWEngineName } from '../i18n/entityDictionary'
 import type { AssetQuickReadPreview } from './AssetQuickReadEntry'
@@ -103,6 +104,9 @@ export function previewOf(
     : []
   return {
     snapshotId: candidate.snapshotSha256,
+    ...(candidate.gameRegion
+      ? { regionLabel: snapshotRegionLabel(candidate.gameRegion, isEn) }
+      : {}),
     counts: { agents: candidate.counts.importableAgents, discs: candidate.counts.discs },
     removableDiscs: plan?.summary.removableDiscs ?? 0,
     removedDiscs: plan?.summary.removedDiscs ?? 0,

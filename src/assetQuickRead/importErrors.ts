@@ -43,6 +43,12 @@ export class AssetQuickReadImportError extends Error {
   }
 }
 
+export class AssetQuickReadRegionError extends AssetQuickReadImportError {
+  constructor() {
+    super('import_scope_changed', '区服与此前的快读记录不同，请切换到对应的本机账户。')
+  }
+}
+
 // Only a known blocking rule can leave this device, never the raw field or value.
 export class AssetReviewError extends AssetQuickReadImportError {
   readonly reviewReason?: string

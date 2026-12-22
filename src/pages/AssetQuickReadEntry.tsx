@@ -262,6 +262,7 @@ export function AssetQuickReadEntry({
     <AssetQuickReadScope
       renderParts={Boolean(renderParts)}
       connectedBridgeVersion={connectedBridgeVersion}
+      regionalFile={state === 'received' && Boolean(preview?.regionLabel)}
     />
   )
   // A new failure clears installerStatus above. An older message must not hide a later download.
@@ -588,7 +589,13 @@ export function AssetQuickReadEntry({
       {state === 'received' && (
         <div className="asset-quick-read__panel asset-quick-read__result-panel">
           <h3 ref={resultHeading} tabIndex={-1}>
-            {isEn ? 'Read result' : '本次读取结果'}
+            {preview?.regionLabel
+              ? isEn
+                ? 'File preview'
+                : '文件预览'
+              : isEn
+                ? 'Read result'
+                : '本次读取结果'}
           </h3>
           {resultSaveNotice && <p role="alert">{resultSaveNotice}</p>}
           {preview ? (
@@ -598,6 +605,12 @@ export function AssetQuickReadEntry({
                 <strong>
                   {targetAccountName || (isEn ? 'No target account selected' : '尚未选择目标账户')}
                 </strong>
+                {preview.regionLabel && (
+                  <span>
+                    {isEn ? ' · File region: ' : ' · 文件区服：'}
+                    {preview.regionLabel}
+                  </span>
+                )}
               </p>
               <dl className="asset-quick-read__counts">
                 <div>

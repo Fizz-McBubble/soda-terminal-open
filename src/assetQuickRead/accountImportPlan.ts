@@ -14,7 +14,11 @@ import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleased
 import { driveDiscSchema } from '../domain/schemas'
 import { type AccountFacts, factHash } from './accountImportRecoverySupport'
 import { mergeAssetQuickReadRoster } from './accountRosterMerge'
-import { AssetQuickReadImportError, AssetReviewError } from './importErrors'
+import {
+  AssetQuickReadImportError,
+  AssetQuickReadRegionError,
+  AssetReviewError,
+} from './importErrors'
 import type { AssetQuickReadCandidate } from './snapshotAdapter'
 export type AssetQuickReadSyncMode = 'merge_only' | 'full_sync'
 
@@ -71,6 +75,17 @@ export function createPlan(
       '驱动盘或快照时间无效，无法核对数据顺序，未写入账户。',
     )
   if (!candidate.importable || candidate.issues.length) throw new AssetReviewError(candidate.issues)
+  // Legacy snapshots have mainland instance IDs. Manual and ZOD-only accounts
+  // have no Quick Read region yet, so the first confirmed file can establish it.
+  const storedRoster = before.roster?.roster
+  const previousRegion =
+    storedRoster?.quickReadRegion ??
+    (before.discs.some((disc) => disc.importSource?.adapter === 'asset-quick-read') ||
+    storedRoster?.agents.some((agent) => agent.observedFacts?.source === 'asset_quick_read')
+      ? 'CN'
+      : undefined)
+  if (previousRegion && previousRegion !== (candidate.gameRegion ?? 'CN'))
+    throw new AssetQuickReadRegionError()
   const data = publicScannerDriveDiscData
   if (!data)
     throw new AssetQuickReadImportError(
@@ -298,6 +313,7 @@ export function createPlan(
   const asOf = Date.parse(candidate.capturedAt)
   const removable = retained.filter(
     (disc) =>
+      !candidate.gameRegion &&
       candidate.counts.sDiscs > 0 &&
       disc.rarity === 'S' &&
       disc.importSource?.adapter === 'asset-quick-read' &&
@@ -325,8 +341,13 @@ export function createPlan(
         driveDiscFactIdentity(previous) === driveDiscFactIdentity(disc)
       )
     })
-  const syncMode =
-    requestedMode === 'live' ? (sameInventory ? 'full_sync' : 'merge_only') : requestedMode
+  const syncMode = candidate.gameRegion
+    ? 'merge_only'
+    : requestedMode === 'live'
+      ? sameInventory
+        ? 'full_sync'
+        : 'merge_only'
+      : requestedMode
   const removed = syncMode === 'full_sync' ? removable : []
   const removedIdSet = new Set(removed.map((disc) => disc.id))
   const keptRetained =
@@ -370,7 +391,9 @@ export function createPlan(
       discs: [...keptRetained, ...observed],
       roster: {
         accountId,
-        roster: cleanedRoster,
+        roster: candidate.gameRegion
+          ? { ...cleanedRoster, quickReadRegion: candidate.gameRegion }
+          : cleanedRoster,
         updatedAt:
           before.roster && Date.parse(before.roster.updatedAt) > Date.parse(candidate.capturedAt)
             ? before.roster.updatedAt

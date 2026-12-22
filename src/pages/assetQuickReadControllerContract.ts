@@ -1,5 +1,8 @@
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
-import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
+import {
+  AssetQuickReadImportError,
+  AssetQuickReadRegionError,
+} from '../assetQuickRead/importErrors'
 import { getAppLocale, type AppLocale } from '../i18n/locale'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import type { ReactNode } from 'react'
@@ -46,6 +49,10 @@ export function assetQuickReadErrorMessage(error: unknown) {
     const hint = assetFailureGuidance(error.diagnosticCode, null, locale)
     if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
   }
+  if (error instanceof AssetQuickReadRegionError)
+    return locale === 'en'
+      ? 'The region differs from previous Quick Reads. Select the matching local account.'
+      : error.message
   if (error instanceof AssetQuickReadImportError && error.identityReason) {
     const hint = assetFailureGuidance(
       error.diagnosticCode,

@@ -43,6 +43,23 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('independent asset bridge client', () => {
+  it('keeps regional file support separate from mainland-only live jobs', async () => {
+    const response = (region: string) => ({
+      body: {
+        jobId,
+        targetAccountId: 'account-synthetic',
+        capturedAt: job.startedAt,
+        snapshot: { source: { requested_game_region: region } },
+        sha256: 'a'.repeat(64),
+      },
+    })
+    const client = new AssetQuickReadBridgeClient(
+      transport([{ body: health }, { body: session }, response('Asia'), response('CN')]),
+    )
+    await client.connect()
+    await expect(client.result(jobId)).rejects.toThrow()
+    await expect(client.result(jobId)).resolves.toMatchObject(response('CN').body)
+  })
   it('preserves reviewed candidate evidence and strips raw status or issue output from the job DTO', async () => {
     const details = {
       nativeErrorCode: 1450,

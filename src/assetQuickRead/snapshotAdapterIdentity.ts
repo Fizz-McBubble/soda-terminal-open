@@ -1,3 +1,4 @@
+import type { GlobalSnapshotRegion } from './gameRegion'
 import { z } from 'zod'
 import type { ObservedAgentField, RosterAgent } from '../assault/types'
 import { standardDriveDiscImportSchema } from '../domain/discImport'
@@ -20,6 +21,7 @@ export type AssetQuickReadAgentCandidate = {
   equippedSourceIds: string[]
 }
 export type AssetQuickReadCandidate = {
+  gameRegion?: GlobalSnapshotRegion
   /** Snapshot observations only. Never become Disc.locked or scoring input. */
   gameMarks?: Record<string, import('../domain/discGameMark').DiscGameMark>
   capturedAt: string

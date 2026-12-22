@@ -135,6 +135,13 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
   const rawDiscs = Array.isArray(input.discs) ? (input.discs as Record<string, unknown>[]) : []
 
   const issues: string[] = []
+  for (const field of ['characters', 'wengines', 'wEngines']) {
+    if (input[field] !== undefined && !Array.isArray(input[field]))
+      issues.push(`Invalid ZOD ${field} list.`)
+  }
+  // ZZZ Packet Capture v1 serializes a constant zero for every Agent (zod.rs).
+  // A real zero from other exporters remains an explicit observation.
+  const placeholderPotential = input.source === 'ZZZ Packet Capture' && input.version === 1
   const agents: ZodRosterAgentRecord[] = []
   const seenAgentIds = new Set<string>()
   const unmatchedCharacters: string[] = []
@@ -173,7 +180,9 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
       issues,
     )
     const potentialRaw = parseOptionalInt(
-      raw.potential ?? raw.potentialImage,
+      placeholderPotential && raw.potential === 0
+        ? raw.potentialImage
+        : (raw.potential ?? raw.potentialImage),
       0,
       6,
       `${sourceKey}.potential`,
@@ -217,7 +226,7 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
       unmatchedWEngines.push(sourceKey)
       continue
     }
-    const level = parseDefaultedInt(raw.level, 1, 1, 60, `${sourceKey}.level`, issues)
+    const level = parseDefaultedInt(raw.level, 1, 0, 60, `${sourceKey}.level`, issues)
     const ascension = parseOptionalInt(
       raw.modification ?? raw.ascension ?? raw.promotion,
       0,
@@ -225,6 +234,8 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
       `${sourceKey}.modification`,
       issues,
     )
+    if (level === 0 && ascension !== null && ascension !== 0)
+      issues.push(`${sourceKey}.modification must be zero at level zero.`)
     const refinement = parseDefaultedInt(
       raw.phase ?? raw.refinement,
       1,
