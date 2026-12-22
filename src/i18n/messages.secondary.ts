@@ -203,7 +203,7 @@ export const secondaryMessagesZhCn = {
   'scanner.methods.quickScopeSuffix': '。',
   'scanner.methods.quickAfter':
     '养成页会使用本次读到的养成和装备，可查看换装前后的面板。配装与分析使用 S 级盘，读到的 A/B 级盘也会保存在仓库。',
-  'scanner.methods.quickLimit1': '仅限国服 Windows 客户端，需重新登录。国际服请在本页导入 ZOD 文件。',
+  'scanner.methods.quickLimit1': '仅限国服 Windows 客户端，需要重新登录。国际服请在本页导入 ZOD 文件。',
   'scanner.methods.quickLimit2NoMouse': '不操作鼠标',
   'scanner.methods.quickLimit2Mid': '，',
   'scanner.methods.quickLimit2NoFlip': '无需逐个翻阅代理人和驱动盘',
