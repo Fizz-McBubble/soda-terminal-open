@@ -203,7 +203,7 @@ export const secondaryMessagesZhCn = {
   'scanner.methods.quickScopeSuffix': '。',
   'scanner.methods.quickAfter':
     '养成页会使用本次读到的养成和装备，可查看换装前后的面板。配装与分析使用 S 级盘，读到的 A/B 级盘也会保存在仓库。',
-  'scanner.methods.quickLimit1': '仅支持本机游戏，需要重新登录。',
+  'scanner.methods.quickLimit1': '仅限国服 Windows 客户端，需重新登录。国际服请在本页导入 ZOD 文件。',
   'scanner.methods.quickLimit2NoMouse': '不操作鼠标',
   'scanner.methods.quickLimit2Mid': '，',
   'scanner.methods.quickLimit2NoFlip': '无需逐个翻阅代理人和驱动盘',
@@ -230,7 +230,7 @@ export const secondaryMessagesZhCn = {
   'quickRead.guide.close': '关闭资产快读指南',
   'quickRead.guide.firstTitle': '首次使用',
   'quickRead.guide.firstBody':
-    '安装后返回本页连接工具，并填写游戏安装目录。不确定位置时点“如何查找”。当前发行已验证国服 Windows 客户端。国际服可导入 ZOD JSON。',
+    '资产快读仅限国服 Windows 客户端。安装后连接工具，填写游戏目录。不确定位置时点“如何查找”。国际服可直接导入 ZOD 文件，无需安装快读。',
   'quickRead.guide.orderTitle': '读取顺序',
   'quickRead.guide.orderBody':
     '退出游戏后点“一键读取”并允许权限。看到“已就绪”再启动并登录游戏，等待读取完成。',

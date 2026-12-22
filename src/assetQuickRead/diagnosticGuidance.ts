@@ -114,9 +114,9 @@ export function assetFailureGuidance(
   if (code === 'public_cn_bootstrap_requires_cn_region')
     return explain(
       '当前配置仅适用于国服客户端。',
-      '核对客户端与区服。国际服可改用匹配的配置或导入 ZOD 文件。',
+      '国际服请在「扫描与导入」选择 ZOD 文件，无需安装快读。国服请检查游戏目录。',
       'This configuration requires the mainland China client.',
-      'Check the game client and region. For a global client use the matching configuration or import a ZOD file.',
+      'For the Global client, import a ZOD file without installing Quick Read. For the mainland China client, check the game directory.',
     )
   if (code === 'public_region_selection_ambiguous' || code === 'public_region_list_invalid')
     return explain(

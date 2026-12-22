@@ -106,14 +106,14 @@ export function AssetQuickReadScope({
                 : `国服 ${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`}
             </span>
           ) : (
-            <span className="scanner-workbench__metric">{isEn ? 'One-Click' : '一键读取'}</span>
+            <span className="scanner-workbench__metric">{isEn ? 'CN only' : '仅限国服'}</span>
           )}
         </p>
       ) : (
         <p>
           {isEn
-            ? 'Captures owned Agent builds, equipped gear, and Drive Disc inventory. Analysis uses S-Rank discs while keeping A/B-Rank discs in inventory.'
-            : '读取已拥有代理人的真实养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。'}
+            ? 'Quick Read requires the mainland China Windows client. It reads Agent builds, equipped gear and Drive Discs. Analysis uses S-Rank discs while keeping A/B-Rank discs in inventory.'
+            : '仅限国服 Windows 客户端。读取已拥有代理人的养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。'}
           {bridgeProtocolVersion
             ? isEn
               ? ` Connected to local Quick Read. CN client v${bridgeProtocolVersion} supported.`
