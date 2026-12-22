@@ -135,7 +135,7 @@
     "scripts/graduated-score-source-identity.mjs": "134035f2f624a7c50f36eaa694a409de9f8e1c5014b631df1c5f62f3bd63630c",
     "scripts/materialize-asset-quick-read-installer.d.mts": "3e8628edc089f8e44d9cbe43392dec4ee0d7f87f303727630b64b632937cce62",
     "scripts/materialize-asset-quick-read-installer.mjs": "153fd3193856ac84474da476243c28e98e22393418cf8734420a4fe0b91a33d5",
-    "scripts/materialize-scanner-distribution.mjs": "0b0b73d5e985e8b674fbf4a4a71689cdec9176544c17a5ef8f68911dd493963e",
+    "scripts/materialize-scanner-distribution.mjs": "deaccb161ab9360dabb389d86be2e70b02127a6d8b4f6527f0a0a030b19f4e27",
     "scripts/prepare-community-shell.mjs": "03b782b3706efdc03678c06bcba627d65b7b349cdbbd3783e77079ca55919baf",
     "scripts/prepare-community-shell.test.ts": "90fd0acc6277ac2f0ba72f4c74ba0475996e5ef92f564c54530f74e9eb8ac30b",
     "scripts/production-chain-contract.mjs": "3bcfb07fbbe8f2d2c30c95848c390a50a7e6552dacb3f069a547a7c41608d1cb",
