@@ -40,7 +40,27 @@ export function packBrowserWarehouseGraph(
   let nextNode = 0
   const objectRefs = new WeakMap<object, number>()
   const shapes: string[][] = []
-  const shapeRefs = new Map<string, number>()
+  // A large warehouse repeats the same few ordered record shapes. Intern keys
+  // directly instead of allocating and hashing a long joined signature per record.
+  type Shape = { id?: number; children?: Map<string, Shape> }
+  const rootShape: Shape = {}
+  function layoutFor(keys: string[]) {
+    let shape = rootShape
+    for (const key of keys) {
+      const children = (shape.children ??= new Map<string, Shape>())
+      let next = children.get(key)
+      if (!next) {
+        next = {}
+        children.set(key, next)
+      }
+      shape = next
+    }
+    if (shape.id === undefined) {
+      shape.id = shapes.length
+      shapes.push(keys)
+    }
+    return shape.id
+  }
   const strings: string[] = []
   const stringRefs = new Map<string, number>()
   const numbers: number[] = []
@@ -95,16 +115,10 @@ export function packBrowserWarehouseGraph(
       const prototype: unknown = Object.getPrototypeOf(record)
       if (prototype !== null && prototype !== Object.prototype) throw invalidGraph()
       const keys = Object.keys(record)
-      const signature = keys.some((key) => key.includes('\u0000'))
-        ? JSON.stringify(keys)
-        : '\u0000' + keys.length + '\u0000' + keys.join('\u0000')
-      let layout = shapeRefs.get(signature)
-      if (layout === undefined) {
-        layout = shapes.length
-        shapes.push(keys)
-        shapeRefs.set(signature, layout)
-      }
-      ref = appendRecord(layout, keys.map((key) => encode(record[key])))
+      const layout = layoutFor(keys)
+      const refs = new Array<number>(keys.length)
+      for (let i = 0; i < keys.length; i++) refs[i] = encode(record[keys[i]!])
+      ref = appendRecord(layout, refs)
     }
     objectRefs.set(value, ref)
     return ref

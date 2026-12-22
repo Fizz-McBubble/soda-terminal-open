@@ -1,5 +1,6 @@
 import { previewGroup } from './deploy/cloudflare/agent-previews.mjs'
 import { boxStaticAuthority } from './build/boxWorkerStaticAuthority'
+import { parallelWorkerImports } from './build/workerStaticImports'
 import reviewed32MediaUrls from './src/assets/reviewed32-media-urls.json'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { createHash } from 'node:crypto'
@@ -383,7 +384,7 @@ export default defineConfig({
     // projection there or large guide catalogs can bypass the public locator scrub.
     plugins: () =>
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
-        ? [...workerSourcePlugins(), boxAuthority('worker')]
+        ? [...workerSourcePlugins(), boxAuthority('worker'), parallelWorkerImports()]
         : workerSourcePlugins(),
     rolldownOptions:
       process.env.VITE_SODA_COMMUNITY_BUILD === 'true'

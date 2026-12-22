@@ -7,13 +7,9 @@ import { useI18n } from '../i18n'
 
 // Load the full recommendation only alongside the warehouse calculation. The inventory
 // can render and take selections without waiting for team-specific retention guidance.
-const loadDrawer = () => import('./WarehouseActionDrawer')
 const Drawer = lazy(() =>
-  loadDrawer().then(({ WarehouseActionDrawer }) => ({ default: WarehouseActionDrawer })),
+  import('./WarehouseActionDrawer').then(({ WarehouseActionDrawer }) => ({ default: WarehouseActionDrawer })),
 )
-export function prepareWarehouseDrawer() {
-  void loadDrawer().catch(() => undefined)
-}
 
 type ProjectionActionItem = NonNullable<
   ReturnType<typeof displayWarehouseActionProjection>

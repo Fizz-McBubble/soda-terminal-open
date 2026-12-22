@@ -2,22 +2,22 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261222-import-recovery-scan147',
+  id: '20261222-development-warehouse',
   date: '2026-12-22',
-  title: '扫描更稳，快读安装可复用本机资料',
-  scope: '画面扫描 1.4.7、资产快读 1.2.9、图鉴',
+  title: '养成和驱动盘分析加载优化',
+  scope: '代理人养成、驱动盘分析、我的资产',
   changes: [
-    '扫描和补标回到仓库顶部时会核对盘面。选中框闪动或滚动条短暂偏移时，先等画面恢复再继续。',
-    '快读升级会优先使用已校验的本机资料。下载超时可从安装反馈页获取 ZIP，原名放在安装包旁再重试。',
-    '快读连接失败时会给出更具体的处理建议。多个页面打开图鉴时会共用图片缓存，遇到限流后按提示时间重试。',
+    '打开养成和切换代理人时，优先加载当前需要的资料。',
+    '盘库可以先查看，完整分析在后台继续。分析时复用相同的套装判断，保留原有评分和建议规则。',
+    '查看资产时按需准备各页资料，减少与离线下载争用带宽。',
   ],
   english: {
-    title: 'Steadier scanning and easier Quick Read setup',
-    scope: 'Screen Scan 1.4.7, Asset Quick Read 1.2.9 and the catalog',
+    title: 'Faster Agent and Drive Disc views',
+    scope: 'Agent Development, Drive Disc Analysis and My Assets',
     changes: [
-      'Scanning and marking now check the inventory view at the top and wait for brief selection or scrollbar movement to settle.',
-      'Quick Read setup reuses verified local files. If a download times out, get the ZIP from the feedback page, keep its original name beside the installer and retry.',
-      'Quick Read offers more specific troubleshooting steps. Catalog tabs share cached images and respect the retry time when downloads are limited.',
+      'Opening Development or switching Agents now prioritizes the data you need first.',
+      'Browse your inventory while analysis runs. Repeated set checks are reused without changing the scoring or recommendation rules.',
+      'My Assets loads data on demand and gives the current view priority over offline downloads.',
     ],
   },
 } as const satisfies ReleaseNote

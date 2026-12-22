@@ -160,7 +160,12 @@ export function history(disc: Disc, rules: GameRules) {
     throw new Error('inconsistent_enhancement_history')
   const remainingNodes = Math.floor(native.maxLevel / rules.enhancementInterval) - spent
   const unlocks = Math.min(rules.maxSubStats - lines.length, remainingNodes)
-  return { native, remainingNodes, unlocks, upgradesRemaining: remainingNodes - unlocks }
+  return {
+    native,
+    remainingNodes,
+    unlocks,
+    upgradesRemaining: remainingNodes - unlocks,
+  }
 }
 function combinations<T>(values: readonly T[], count: number): T[][] {
   if (!count) return [[]]
@@ -200,6 +205,16 @@ function validCutoffs(x: Cutoffs | undefined): x is Cutoffs {
     x.premiumFrom <= 100,
   )
 }
+// Set eligibility is independent of level and rolled stats. Reuse it only for
+// the exact immutable set and branch within this assessment.
+function profileSetFit(profile: Profile, set: SetFacts | undefined, setId: string) {
+  const twoPieceFit = set ? twoPieceApplicability(set, profile) : 'conditional'
+  const fourPieceFit = profile.fourPieceUses?.[setId] ?? 'incompatible'
+  const recommendationFit = recommendationSetFit(profile, setId, twoPieceFit, fourPieceFit)
+  const setFit = anyFit([twoPieceFit, allFit([profile.availability ?? 'valid', fourPieceFit])])
+  return { twoPieceFit, fourPieceFit, recommendationFit, setFit }
+}
+
 function scorePreparedProfile(
   disc: Disc,
   profile: Profile,
@@ -210,6 +225,7 @@ function scorePreparedProfile(
   possibleUnlocks: readonly string[][],
   normalization: ReturnType<typeof fixedQualityNormalization>,
   applicableEvidenceOnly: boolean,
+  fit: ReturnType<typeof profileSetFit>,
 ): QualityEvidence | null {
   const standard = rules.rarities[rules.standardRarity]!
   // Fixed per role/slot rules, never adjusted to this disc's initial 3/4 lines or the inventory.
@@ -226,9 +242,7 @@ function scorePreparedProfile(
       : (profile.mainStatsBySlot[String(disc.slot)]?.[disc.mainStat] ?? 'conditional'),
     profile.mainAvailability ?? 'valid',
   ])
-  const twoPieceFit = set ? twoPieceApplicability(set, profile) : 'conditional'
-  const fourPieceFit = profile.fourPieceUses?.[disc.setId] ?? 'incompatible'
-  const recommendationFit = recommendationSetFit(profile, disc.setId, twoPieceFit, fourPieceFit)
+  const { twoPieceFit, fourPieceFit, recommendationFit, setFit } = fit
   if (
     applicableEvidenceOnly &&
     (mainFit === 'incompatible' || recommendationFit === 'incompatible')
@@ -245,9 +259,11 @@ function scorePreparedProfile(
   }
   const asScore = (raw: number) =>
     noSubstatGoal ? 0 : Math.min(100, Math.max(0, (raw / maximumRaw) * 100))
+  let raw = 0
   const contributors = disc.subStats.map((line) => {
     const standardRollUnits = line.value / standard.steps[line.stat]!
     const weight = profile.weights[line.stat] ?? 0
+    raw += standardRollUnits * weight
     return {
       stat: line.stat,
       standardRollUnits: round(standardRollUnits),
@@ -255,11 +271,6 @@ function scorePreparedProfile(
       points: round(asScore(standardRollUnits * weight)),
     }
   })
-  const raw = disc.subStats.reduce(
-    (sum, line) =>
-      sum + (line.value / standard.steps[line.stat]!) * (profile.weights[line.stat] ?? 0),
-    0,
-  )
   let lower = Infinity,
     upper = -Infinity
   const increment = (stat: string) =>
@@ -284,7 +295,6 @@ function scorePreparedProfile(
   }
   // Effect utility only: setFit does not prove a complete six-disc composition,
   // a second copy of this set, or that any set effect is currently active.
-  const setFit = anyFit([twoPieceFit, allFit([profile.availability ?? 'valid', fourPieceFit])])
   const cutoffs = policy.byProfile[profile.id]?.[String(disc.slot)]
   return {
     profileId: profile.id,
@@ -330,12 +340,15 @@ function scorePreparedProfile(
 
 /** Scope normalization reuse to one assessment's rule and profile objects. */
 export function createRetentionProfileScorer(rules: GameRules) {
+  const setFits = new Map<SetFacts, Map<Profile, ReturnType<typeof profileSetFit>>>()
   const normalizations = new Map<
     Profile,
     Map<string, ReturnType<typeof fixedQualityNormalization>>
   >()
   return (disc: Disc) => {
     const enhancementHistory = history(disc, rules)
+    let lastSet: SetFacts | undefined
+    let byProfile: Map<Profile, ReturnType<typeof profileSetFit>> | undefined
     const unseenStats = Object.keys(enhancementHistory.native.steps).filter(
       (stat) => stat !== disc.mainStat && !disc.subStats.some((line) => line.stat === stat),
     )
@@ -356,6 +369,20 @@ export function createRetentionProfileScorer(rules: GameRules) {
         normalization = fixedQualityNormalization(profile, rules, disc.mainStat)
         byMain.set(disc.mainStat, normalization)
       }
+      if (set && set.id === disc.setId && lastSet !== set) {
+        lastSet = set
+        byProfile = setFits.get(set)
+        if (!byProfile) {
+          byProfile = new Map()
+          setFits.set(set, byProfile)
+        }
+      }
+      const shared = set && set === lastSet ? byProfile : undefined
+      let fit = shared?.get(profile)
+      if (!fit) {
+        fit = profileSetFit(profile, set, disc.setId)
+        shared?.set(profile, fit)
+      }
       return scorePreparedProfile(
         disc,
         profile,
@@ -366,6 +393,7 @@ export function createRetentionProfileScorer(rules: GameRules) {
         possibleUnlocks,
         normalization,
         applicableEvidenceOnly,
+        fit,
       )
     }
   }

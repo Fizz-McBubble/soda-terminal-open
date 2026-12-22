@@ -1,3 +1,4 @@
+import { additionalWorkerImports } from './workerStaticImports'
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import teamScores from '../src/gameDataPacks/generated/graduated-team-scores.v1.json'
@@ -118,4 +119,20 @@ describe('workerRuntimePayloadSlimming payload projections', () => {
       })
     }
   })
+})
+
+it('only promotes large static dependencies of this worker entry, once and without cycles', () => {
+  const large = { data: { renderedLength: 110000 } }
+  const graph = {
+    entry: { imports: ['direct'], modules: {} },
+    direct: {
+      imports: ['entry', 'small', 'table', 'external'],
+      modules: large,
+    },
+    small: { imports: ['table', 'other'], modules: {} },
+    table: { imports: ['direct'], modules: large },
+    other: { imports: [], modules: large },
+    lazy: { imports: [], modules: large },
+  }
+  expect(additionalWorkerImports('entry', graph)).toEqual(['table', 'other'])
 })

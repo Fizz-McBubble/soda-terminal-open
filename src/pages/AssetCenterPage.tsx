@@ -190,9 +190,12 @@ export function AssetCenterPage() {
     })
   }, [locale, propsData.discs, propsData.planningDrafts, propsData.roster])
 
-  const setMessage = useCallback((text: string, transient = false) => {
-    setMessageState((current) => ({ text, transient, revision: current.revision + 1 }))
-  }, [])
+  const setMessage = useCallback(
+    (text: string, transient = false) => {
+      setMessageState((current) => ({ text, transient, revision: current.revision + 1 }))
+    },
+    [setMessageState],
+  )
   const queueRestoreRefresh = useBackupRestoreRefresh(setMessage)
 
   useEffect(() => {
