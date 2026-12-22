@@ -23,6 +23,7 @@ import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
 import { AssetQuickReadEntry, type AssetQuickReadState } from './AssetQuickReadEntry'
+import { useQuickReadClientEdition } from './useQuickReadClientEdition'
 import { AssetQuickReadBridgeClient, type AssetBridgeJob } from '../assetQuickRead/bridgeClient'
 import { convertAssetSnapshot } from '../assetQuickRead/snapshotAdapter'
 import {
@@ -89,6 +90,9 @@ function AccountBoundQuickRead({
   const [connected, setConnected] = useState(false)
   const [toolVersion, setToolVersion] = useState<string | undefined>()
   const [directory, setDirectory] = useState(readAssetQuickReadDirectory)
+  const [supportsEdition, setSupportsEdition] = useState(false)
+  const clientInfo = useQuickReadClientEdition(client, directory, connected && supportsEdition)
+  const unsupportedGlobal = clientInfo?.edition === 'global' && clientInfo.liveSupported === false
   const changeDirectory = (value: string) => {
     setDirectory(value)
     saveAssetQuickReadDirectory(value)
@@ -293,9 +297,13 @@ function AccountBoundQuickRead({
     connectionAbort.current = controller
     setError('')
     try {
-      const health = await client.connect({ launchIfMissing, signal: controller.signal })
+      const health = await client.connect({
+        launchIfMissing,
+        signal: controller.signal,
+      })
       if (scope === generation.current) {
         setToolVersion(health.version)
+        setSupportsEdition(health.capabilities?.includes('client_edition') ?? false)
         setConnected(true)
         setState('idle')
       }
@@ -307,6 +315,7 @@ function AccountBoundQuickRead({
     }
   }
   async function performStart() {
+    if (unsupportedGlobal) return
     if (pendingBlocksReplacement) return
     if (!targetAccountId || !directory.trim())
       throw new Error(
@@ -640,6 +649,7 @@ function AccountBoundQuickRead({
           <AssetQuickReadEntry
             targetRequired
             liveReadAvailable={liveReadAvailable}
+            clientInfo={clientInfo}
             preparationCondensed={preparationCondensed}
             resumeAvailable={pending.state.status === 'available'}
             pendingResultStatus={targetAccountId ? pending.state.status : 'none'}
@@ -676,6 +686,7 @@ function AccountBoundQuickRead({
             targetAccountName={targetAccountName}
             onStart={
               liveReadAvailable &&
+              !unsupportedGlobal &&
               accountReady &&
               !pendingBlocksReplacement &&
               directory.trim() &&

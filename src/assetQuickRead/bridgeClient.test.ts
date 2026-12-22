@@ -43,6 +43,27 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('independent asset bridge client', () => {
+  it('checks only the selected directory through the paired local bridge, without starting a job', async () => {
+    const version = '1.1.4'
+    const reply = { edition: 'global', liveSupported: false }
+    const fetcher = transport([
+      { body: { ...health, version, capabilities: [...health.capabilities, 'client_edition'] } },
+      { body: { ...session, version } },
+      { body: reply },
+      { body: { edition: 'Asia', liveSupported: true } },
+    ])
+    const client = new AssetQuickReadBridgeClient(fetcher)
+    await client.connect()
+    const signal = new AbortController().signal
+    await expect(client.clientEdition(' F:/Synthetic ', signal)).resolves.toEqual(reply)
+    expect(fetcher.mock.calls[2]?.[0]).toBe(assetQuickReadBridgeUrl + '/client-edition')
+    expect(fetcher.mock.calls[2]?.[1]?.body).toBe(
+      JSON.stringify({ clientDirectory: 'F:/Synthetic' }),
+    )
+    await expect(client.clientEdition('F:/Synthetic', signal)).rejects.toThrow()
+    expect(fetcher.mock.calls.every(([url]) => !String(url).includes('/jobs'))).toBe(true)
+  })
+
   it('keeps regional file support separate from mainland-only live jobs', async () => {
     const response = (region: string) => ({
       body: {
@@ -104,7 +125,7 @@ describe('independent asset bridge client', () => {
     await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow()
   })
 
-  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2', '1.1.3'])(
+  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2', '1.1.3', '1.1.4'])(
     'pairs with supported bridge %s',
     async (version) => {
       const fetcher = transport([
@@ -117,7 +138,7 @@ describe('independent asset bridge client', () => {
       await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).resolves.toEqual(job)
     },
   )
-  it.each(['1.1.4', '1.1.9', '1.2.0', '2.0.0'])(
+  it.each(['1.1.5', '1.1.9', '1.2.0', '2.0.0'])(
     'rejects unsupported bridge %s before pairing',
     async (version) => {
       const fetcher = transport([{ body: { ...health, version } }])

@@ -30,13 +30,13 @@ test('asset receiver strictly rejects raw/private facts and cross-tool whitelist
     assert.equal(sanitizeScanFeedbackPayload({ ...report, ...fields }).status, 400)
 })
 
-test('runtime Bridge candidate is 1.1.3 (preserving 1.1.1) while unknown versions and game protocol substitutions stay rejected', () => {
-  for (const version of ['1.1.1', '1.1.2', '1.1.3']) {
+test('runtime Bridge candidate is 1.1.4 (preserving 1.1.1) while unknown versions and game protocol substitutions stay rejected', () => {
+  for (const version of ['1.1.1', '1.1.2', '1.1.3', '1.1.4']) {
     const candidate = { ...report, versions: { bridge: version, protocol: '1' } }
     assert.deepEqual(sanitizeScanFeedbackPayload(candidate), { ok: true, record: candidate })
   }
   for (const versions of [
-    { bridge: '1.1.4', protocol: '1' },
+    { bridge: '1.1.5', protocol: '1' },
     { bridge: '1.2.0', protocol: '1' },
     { bridge: '1.2.1', protocol: '1' },
     { bridge: '1.3.0', protocol: '1' },

@@ -51,6 +51,7 @@ export function AssetQuickReadEntry({
   capability = 'unavailable',
   connectedBridgeVersion,
   liveReadAvailable = true,
+  clientInfo,
   state = 'idle',
   onConnect,
   installationDirectory = '',
@@ -114,7 +115,10 @@ export function AssetQuickReadEntry({
     text: '',
     pending: false,
   })
-  const [reportedFailure, setReportedFailure] = useState({ message: errorMessage, state })
+  const [reportedFailure, setReportedFailure] = useState({
+    message: errorMessage,
+    state,
+  })
   if (reportedFailure.message !== errorMessage || reportedFailure.state !== state) {
     setReportedFailure({ message: errorMessage, state })
     if (errorMessage || ['error', 'timed_out', 'stopped'].includes(state))
@@ -258,10 +262,16 @@ export function AssetQuickReadEntry({
 
   const heading = <AssetQuickReadHeading headingId={headingId} renderParts={Boolean(renderParts)} />
   const steps = <AssetQuickReadProgress currentStep={currentStep} />
+  const unsupportedGlobal =
+    state === 'idle' && clientInfo?.edition === 'global' && clientInfo.liveSupported === false
+  const globalAdvice = isEn
+    ? 'Live reading is unavailable for this client. Import a ZOD file above or use Screen Scan for Drive Discs.'
+    : '此版本暂不支持国际服直读。可在上方导入 ZOD 文件，也可用画面扫描导入驱动盘。'
   const scope = (
     <AssetQuickReadScope
       renderParts={Boolean(renderParts)}
       connectedBridgeVersion={connectedBridgeVersion}
+      clientEdition={state === 'idle' ? clientInfo?.edition : undefined}
       regionalFile={state === 'received' && Boolean(preview?.regionLabel)}
     />
   )
@@ -344,6 +354,8 @@ export function AssetQuickReadEntry({
           ) : (
             (completionMessage ?? t('quickRead.state.completed'))
           )
+        ) : unsupportedGlobal ? (
+          globalAdvice
         ) : renderParts && state === 'idle' && capability === 'ready' ? (
           isEn ? (
             'Quick Read is connected and ready for setup.'
@@ -923,21 +935,28 @@ export function AssetQuickReadEntry({
                     </>
                   ) : liveReadAvailable ? (
                     <>
-                      <div className="asset-quick-read__game-preparation">
-                        <h4>{isEn ? 'Prepare the Game' : '准备游戏'}</h4>
-                        <ul>
-                          <li>
-                            {isEn
-                              ? 'Finish game updates and shader compilation, then exit the game client completely.'
-                              : '完成游戏更新及首次着色器编译，然后完全退出客户端。'}
-                          </li>
-                          <li>
-                            {isEn
-                              ? `Select ${t('quickRead.actions.start')} and wait for Ready. Then launch the game and sign in.`
-                              : '点击读取，等页面显示“已就绪”后再启动游戏并登录。'}
-                          </li>
-                        </ul>
-                      </div>
+                      {unsupportedGlobal ? (
+                        <div className="asset-quick-read__game-preparation" role="status">
+                          <h4>{isEn ? 'Import options' : '可用导入方式'}</h4>
+                          <p>{globalAdvice}</p>
+                        </div>
+                      ) : (
+                        <div className="asset-quick-read__game-preparation">
+                          <h4>{isEn ? 'Prepare the Game' : '准备游戏'}</h4>
+                          <ul>
+                            <li>
+                              {isEn
+                                ? 'Finish game updates and shader compilation, then exit the game client completely.'
+                                : '完成游戏更新及首次着色器编译，然后完全退出客户端。'}
+                            </li>
+                            <li>
+                              {isEn
+                                ? `Select ${t('quickRead.actions.start')} and wait for Ready. Then launch the game and sign in.`
+                                : '点击读取，等页面显示“已就绪”后再启动游戏并登录。'}
+                            </li>
+                          </ul>
+                        </div>
+                      )}
                       {preparationTools}
                       <div className="asset-quick-read__connection-summary">{status}</div>
                       {preparationActions}

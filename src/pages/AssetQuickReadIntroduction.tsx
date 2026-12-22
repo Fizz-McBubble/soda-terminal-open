@@ -76,10 +76,12 @@ export function AssetQuickReadScope({
   renderParts,
   connectedBridgeVersion,
   regionalFile = false,
+  clientEdition,
 }: {
   renderParts: boolean
   connectedBridgeVersion?: string
   regionalFile?: boolean
+  clientEdition?: 'cn' | 'global' | 'unknown'
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
@@ -103,6 +105,10 @@ export function AssetQuickReadScope({
           {isEn ? 'Drive Discs · Agent Builds ' : '驱动盘 · 代理人养成 '}
           {regionalFile ? (
             <span className="scanner-workbench__metric">{isEn ? 'Local file' : '本机文件'}</span>
+          ) : clientEdition === 'global' ? (
+            <span className="scanner-workbench__metric">
+              {isEn ? 'Global client' : '国际服客户端'}
+            </span>
           ) : needsUpdate ? (
             <span>
               {isEn
@@ -112,19 +118,31 @@ export function AssetQuickReadScope({
           ) : (
             <span className="scanner-workbench__metric">
               {isEn ? 'Live read · ' : '一键读取'}
-              <span>{isEn ? 'CN only' : '仅限国服'}</span>
+              <span>
+                {clientEdition === 'cn'
+                  ? isEn
+                    ? 'CN detected'
+                    : '已识别国服'
+                  : isEn
+                    ? 'CN only'
+                    : '仅限国服'}
+              </span>
             </span>
           )}
         </p>
       ) : (
         <p>
-          {regionalFile
+          {clientEdition === 'global' && !regionalFile
             ? isEn
-              ? 'Review the file region and target account before importing.'
-              : '导入前请核对文件区服和目标账户。'
-            : isEn
-              ? 'Quick Read requires the mainland China Windows client. It reads Agent builds, equipped gear and Drive Discs. Analysis uses S-Rank discs while keeping A/B-Rank discs in inventory.'
-              : '仅限国服 Windows 客户端。读取已拥有代理人的养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。'}
+              ? 'Global client detected.'
+              : '已识别国际服客户端。'
+            : regionalFile
+              ? isEn
+                ? 'Review the file region and target account before importing.'
+                : '导入前请核对文件区服和目标账户。'
+              : isEn
+                ? 'Quick Read requires the mainland China Windows client. It reads Agent builds, equipped gear and Drive Discs. Analysis uses S-Rank discs while keeping A/B-Rank discs in inventory.'
+                : '仅限国服 Windows 客户端。读取已拥有代理人的养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。'}
           {!regionalFile && bridgeProtocolVersion
             ? isEn
               ? ` Connected to local Quick Read. CN client v${bridgeProtocolVersion} supported.`

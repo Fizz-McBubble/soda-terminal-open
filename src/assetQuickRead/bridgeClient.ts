@@ -300,6 +300,24 @@ export class AssetQuickReadBridgeClient {
     return health
   }
 
+  async clientEdition(clientDirectory: string, signal: AbortSignal) {
+    return z
+      .object({
+        edition: z.enum(['cn', 'global', 'unknown']),
+        liveSupported: z.boolean().nullish(),
+      })
+      .parse(
+        await this.request(
+          '/client-edition',
+          'POST',
+          { clientDirectory: clientDirectory.trim() },
+          true,
+          signal,
+          1800,
+        ),
+      )
+  }
+
   async start(clientDirectory: string, targetAccountId: string) {
     if (!clientDirectory.trim() || !targetAccountId)
       throw new Error('请先选择目标账户并填写游戏安装目录。')
@@ -324,7 +342,7 @@ export class AssetQuickReadBridgeClient {
       .object({
         jobId: z.string().uuid(),
         targetAccountId: z.string(),
-        // File compatibility does not expand the live region of Bridge 1.1.3.
+        // File compatibility does not expand the live region of the connected Bridge.
         snapshot: z.unknown().refine((value) => {
           const source =
             value && typeof value === 'object' && 'source' in value ? value.source : null

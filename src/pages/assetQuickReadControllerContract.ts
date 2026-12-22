@@ -17,7 +17,8 @@ import { AssetQuickReadUnavailableError } from '../assetQuickRead/launcher'
 export type Bridge = Pick<
   AssetQuickReadBridgeClient,
   'connect' | 'start' | 'status' | 'cancel' | 'result'
->
+> &
+  Partial<Pick<AssetQuickReadBridgeClient, 'clientEdition'>>
 export type AssetQuickReadWorkbenchView = {
   preparation: ReactNode
   task: ReactNode | null

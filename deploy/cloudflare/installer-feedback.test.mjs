@@ -84,7 +84,7 @@ test('same-version repair and classified service failures survive reception and 
   }
 })
 
-test('installer receiver accepts the reviewed 1.2.9 candidate and historical versions only', () => {
+test('installer receiver accepts the reviewed 1.3.0 candidate and historical versions only', () => {
   for (const installerVersion of [
     '1.0.9',
     '1.1.0',

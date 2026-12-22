@@ -36,6 +36,10 @@ export interface AssetQuickReadEntryProps {
   connectedBridgeVersion?: string
   capability?: 'unavailable' | 'ready'
   liveReadAvailable?: boolean
+  clientInfo?: {
+    edition: 'cn' | 'global' | 'unknown'
+    liveSupported?: boolean | null
+  }
   /** Controlled by the adapter; this component never simulates capture or a deadline. */
   state?: AssetQuickReadState
   onConnect?: () => void | Promise<void>
