@@ -65,7 +65,7 @@ export function DiagnosticPopover({
   title: string
   label?: string
   problem: string
-  nextAction: string
+  nextAction: ReactNode
   metadata?: string[]
   metadataLabel?: string
   receiptId?: string

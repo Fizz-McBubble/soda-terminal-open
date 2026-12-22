@@ -1,23 +1,23 @@
 [
   {
-    "version": "1.2.8",
-    "size": 100437703,
-    "sha256": "432ca4c823633048e97b6eda6a8900d32f289430df74c0bdf90f5899d235fe58",
+    "version": "1.2.9",
+    "size": 100321456,
+    "sha256": "440fd3cf4e2388fc150c432d11e64f0e1e683c7778b64bbc399ee95218aa2c04",
     "sources": [
       {
         "provider": "cnb",
-        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/asset-quick-read-v1.2.8/SodaTerminal-AssetReader-Setup-1.2.8.exe"
+        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/asset-quick-read-v1.2.9/SodaTerminal-AssetReader-Setup-1.2.9.exe"
       }
     ]
   },
   {
-    "version": "1.4.6",
-    "size": 128199531,
-    "sha256": "825381a6cc9e4a312bf5d35ce8f181425f4635f9ec40410163c15916e9d346c7",
+    "version": "1.4.7",
+    "size": 128198208,
+    "sha256": "715e52ddc41e30930de7567e0ed582080dd3ca8035cdb5aa5f3ec7c95a5a5d86",
     "sources": [
       {
         "provider": "cnb",
-        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.4.6/Soda-Scanner-Setup.exe"
+        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.4.7/Soda-Scanner-Setup.exe"
       }
     ]
   }

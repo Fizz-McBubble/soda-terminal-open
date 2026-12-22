@@ -119,6 +119,12 @@ function InstallerReport({
 
   const { problem, nextAction } = copy.guidance(report)
   const download = report.download
+  // Only this setup build accepts the pinned ZIP next to the original installer.
+  const canUseArchive =
+    report.tool === 'asset_quick_read_installer' &&
+    report.installerVersion === '1.2.9' &&
+    (report.code === 'protocol_download_connection_failed' ||
+      report.code === 'protocol_download_timeout')
 
   async function handleSend() {
     if (!report || isSending || receipt) return
@@ -189,7 +195,23 @@ function InstallerReport({
           </p>
           <p>
             <strong>{label('next')}</strong>
-            <span>{nextAction}</span>
+            <span>
+              {canUseArchive
+                ? locale === 'en'
+                  ? 'Save the ZIP next to the installer without renaming or extracting it. Return to setup and select Retry.'
+                  : '下载 ZIP，保留原名放在安装包旁，无需解压。回到安装器点「重试」。'
+                : nextAction}
+            </span>
+            {canUseArchive && (
+              <a
+                className="button"
+                href="https://codeload.github.com/AleXu224/zzz_packet_capture/zip/f86c1876ae03b2ffe6ccd4b043a944d11c8dfb8d"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {locale === 'en' ? 'Download data ZIP from GitHub' : '从 GitHub 下载资料包'}
+              </a>
+            )}
           </p>
         </div>
 

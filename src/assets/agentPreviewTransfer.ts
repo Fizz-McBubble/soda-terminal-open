@@ -1,3 +1,4 @@
+import { catalogRequest } from './catalogTraffic'
 import index from './agent-card-previews.json'
 
 type Fetcher = typeof fetch
@@ -29,10 +30,16 @@ export function requestAgentPreview(
         void schedule(signal, async () => {
           const params = new URLSearchParams()
           for (const job of jobs) params.append('card', job.path)
-          const response = await fetcher('/official-catalog-cache?' + params, {
-            credentials: 'omit',
-            signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
-          })
+          const send = () =>
+            fetcher('/official-catalog-cache?' + params, {
+              credentials: 'omit',
+              signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
+            })
+          let response = await catalogRequest(fetcher, signal, send)
+          if (response.status === 429) {
+            await response.body?.cancel()
+            response = await catalogRequest(fetcher, signal, send, 2)
+          }
           if (
             !response.ok ||
             !response.headers.get('content-type')?.startsWith('application/octet-stream')

@@ -2,6 +2,7 @@ import { resetAppLocaleForTest, setAppLocale } from '../i18n/locale'
 import { act, fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
+import { AssetQuickReadImportError } from '../assetQuickRead/importErrors'
 import {
   assetFailureDiagnostic,
   assetQuickReadStatusDiagnostic,
@@ -17,7 +18,41 @@ afterEach(() => {
   cleanup()
   resetAppLocaleForTest()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
+
+it.each([
+  ['soda-open-current', true, false],
+  ['soda-open-updated', false, false],
+  ['soda-open-updated', true, true],
+] as const)(
+  'offers a refresh only on verified version drift %s %s',
+  async (releaseId, separated, changed) => {
+    vi.stubEnv('VITE_SODA_RELEASE_ID', 'soda-open-current')
+    vi.stubEnv('VITE_SODA_PUBLIC_BUILD', 'true')
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(Response.json({ releaseId, publicCoreSeparated: separated }))
+    vi.stubGlobal('fetch', fetcher)
+    const report = assetFailureDiagnostic(
+      'import',
+      new AssetQuickReadImportError('import_identity_conflict', ''),
+    )
+    render(<AssetQuickReadFeedback report={report} />)
+    fireEvent.click(screen.getByText('查看诊断'))
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1))
+    expect(fetcher).toHaveBeenCalledWith(
+      '/offline-shell-manifest.json',
+      expect.objectContaining({ credentials: 'omit' }),
+    )
+    await waitFor(() =>
+      expect(document.body).toHaveTextContent(
+        changed ? '继续上次读取' : '不要通过删除旧盘消除冲突',
+      ),
+    )
+  },
+)
+
 it.each([
   ['game_running', '游戏仍在运行。停在登录界面也需退出。', '退出游戏，开始读取。看到“已就绪”后再启动游戏并登录。'],
   [

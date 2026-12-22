@@ -452,6 +452,15 @@ export function assetFailureGuidance(
         ? 'Keep the diagnostics and report the runtime file issue.'
         : '请保留诊断并反馈工具运行文件问题。',
     }
+  if (code === 'capture_open_failed' && evidence?.nativeErrorCode === 2)
+    return {
+      problem: isEn
+        ? 'Windows could not find a file or device needed to open the capture channel (2).'
+        : '打开采集通道时，Windows 找不到所需文件或设备（2）。',
+      nextAction: isEn
+        ? 'Check Windows protection history for blocked Quick Read files. Repair Quick Read with the official installer and retry.'
+        : '查看 Windows 保护历史中是否拦截了快读文件，用官网安装包修复资产快读后重试。',
+    }
   if (code === 'capture_open_failed' && evidence?.nativeErrorCode === 1450)
     return {
       problem: isEn

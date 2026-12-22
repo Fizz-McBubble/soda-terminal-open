@@ -212,6 +212,7 @@ export const communityTests = Object.freeze([
   'src/application/assetOperationPresentation.test.ts',
   'src/application/warehouseMatchFeedback.test.ts',
   'src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.feedback.test.tsx',
+  'src/assets/catalogTraffic.test.ts',
   'src/assets/publicVisualAssets.test.ts',
   'src/application/browserCalculationQueryClient.test.ts',
   'src/application/browserCalculationInputFingerprint.test.ts',

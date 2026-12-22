@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { sanitizeAssetDiagnostic, type AssetDiagnosticReport } from '../assetQuickRead/diagnostics'
 import {
   assetFeedbackFailureMessage,
@@ -11,6 +11,46 @@ import { assetQuickReadConnectionGuidance } from './assetQuickReadControllerCont
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import './scanner-guide.css'
 import './scanner-diagnostic-feedback.css'
+
+// Only used for current failures without a specific identity reason. A different public release is a recovery
+// option, never evidence that an identity conflict can be ignored.
+function IdentityRecovery({ fallback }: { fallback: string }) {
+  const { locale } = useI18n()
+  const [changed, setChanged] = useState(false)
+  useEffect(() => {
+    const current = import.meta.env.VITE_SODA_RELEASE_ID
+    const community = import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true'
+    if (!current || (!community && import.meta.env.VITE_SODA_PUBLIC_BUILD !== 'true')) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 3500)
+    void fetch('/offline-shell-manifest.json', {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((manifest) => {
+        if (
+          !controller.signal.aborted &&
+          typeof manifest?.releaseId === 'string' &&
+          /^[a-zA-Z0-9._-]{8,80}$/.test(manifest.releaseId) &&
+          manifest.releaseId !== current &&
+          (community ? manifest.browserCompute : manifest.publicCoreSeparated) === true
+        )
+          setChanged(true)
+      })
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timer))
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [])
+  if (!changed) return fallback
+  return locale === 'en'
+    ? 'The site has changed. Keep your inventory and read result. Save your edits, refresh, then resume the last read and check the target account.'
+    : '网站版本已变化。保留库存和读取结果，保存编辑后刷新，再点「继续上次读取」核对目标账户。'
+}
 
 export function AssetQuickReadFeedback({
   report,
@@ -327,7 +367,16 @@ export function AssetQuickReadFeedback({
         key={key}
         title={title}
         problem={(!detailedFailureHint && workspaceMessage) || `${prefix}${hint.problem}`}
-        nextAction={hint.nextAction}
+        nextAction={
+          !statusOnly &&
+          !previous &&
+          safe.code === 'import_identity_conflict' &&
+          !safe.evidence.identityReason ? (
+            <IdentityRecovery fallback={hint.nextAction} />
+          ) : (
+            hint.nextAction
+          )
+        }
         metadata={metadata}
         receiptId={receivedAt ? safe.reportId : undefined}
         message={

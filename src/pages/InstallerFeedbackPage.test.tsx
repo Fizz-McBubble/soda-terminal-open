@@ -35,6 +35,32 @@ const mockReport: InstallerFeedbackReport = {
 }
 
 describe('InstallerFeedbackPage component', () => {
+  it.each([
+    ['1.2.9', 'protocol_download_connection_failed', true],
+    ['1.2.9', 'protocol_download_timeout', true],
+    ['1.2.8', 'protocol_download_timeout', false],
+    ['1.2.9', 'protocol_download_hash_mismatch', false],
+  ] as const)(
+    'limits the ZIP route to supported setup and network failures %s %s',
+    (installerVersion, code, available) => {
+      const hash =
+        '#' + encodeURIComponent(JSON.stringify({ ...mockReport, installerVersion, code }))
+      const report = consumeInstallerFeedbackFragment(
+        { hash, pathname: '/installer-feedback' },
+        { replaceState: vi.fn() },
+      )
+      expect(report).not.toBeNull()
+      render(<InstallerFeedbackPage initialReport={report} />)
+      const link = screen.queryByRole('link', { name: /GitHub/ })
+      if (available) {
+        expect(link).toHaveAttribute(
+          'href',
+          'https://codeload.github.com/AleXu224/zzz_packet_capture/zip/f86c1876ae03b2ffe6ccd4b043a944d11c8dfb8d',
+        )
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      } else expect(link).toBeNull()
+    },
+  )
   it('uses actual repair operation and native code without diagnosing an ACL fault', () => {
     render(
       <InstallerFeedbackPage

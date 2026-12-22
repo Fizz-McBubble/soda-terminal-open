@@ -233,6 +233,7 @@ export function createEdge({
           ? 'Too many requests. Please try again shortly.'
           : '请求过于频繁，请稍后重试。',
         {
+          'x-soda-limit': 'source',
           'retry-after': String(Math.max(1, Math.ceil((sourceWindowStart + 60_000 - time) / 1000))),
         },
       )
@@ -310,7 +311,10 @@ export function createEdge({
         }
         // These bounds apply to this isolate only, never a global abuse or quota guarantee.
         if (usageActive >= usageConcurrency || usageLogs >= usageLogsPerMinute)
-          return reply(429, 'Usage collection busy', { 'retry-after': '60' })
+          return reply(429, 'Usage collection busy', {
+            'retry-after': '60',
+            'x-soda-limit': 'usage',
+          })
         usageActive += 1
         try {
           const body = await readUsageBody(request, usageTimeoutMs)
@@ -319,7 +323,10 @@ export function createEdge({
           if (!record) return reply(400, 'Invalid usage event')
           if (record.status) return reply(record.status, 'Usage release mismatch')
           if (usageLogs >= usageLogsPerMinute)
-            return reply(429, 'Usage collection busy', { 'retry-after': '60' })
+            return reply(429, 'Usage collection busy', {
+              'retry-after': '60',
+              'x-soda-limit': 'usage',
+            })
           usageLogs += 1
           usageLogger(record)
           return reply(204, null)
@@ -381,7 +388,8 @@ export function createEdge({
           return reply(400, 'Invalid preview group')
         const limited = sourceLimit(request, 'image', cards.length)
         if (limited) return limited
-        if (active >= concurrency) return reply(429, 'Busy', { 'retry-after': '1' })
+        if (active >= concurrency)
+          return reply(429, 'Busy', { 'retry-after': '1', 'x-soda-limit': 'concurrency' })
         active++
         try {
           return await previewGroup(cards, fetcher, request.signal)
@@ -403,7 +411,10 @@ export function createEdge({
       const limited = sourceLimit(request, 'image')
       if (limited) return limited
       if (active >= concurrency)
-        return reply(429, en ? 'Asset cache is busy' : '素材请求繁忙', { 'retry-after': '1' })
+        return reply(429, en ? 'Asset cache is busy' : '素材请求繁忙', {
+          'retry-after': '1',
+          'x-soda-limit': 'concurrency',
+        })
       active += 1
       try {
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)])

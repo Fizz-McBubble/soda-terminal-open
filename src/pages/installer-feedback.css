@@ -155,6 +155,17 @@ body:has(.installer-feedback-page),
   color: var(--soda-text-2);
 }
 
+.installer-feedback-attempt-item > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.installer-feedback-attempt-item > :last-child {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .installer-feedback-receipt {
   display: flex;
   flex-direction: column;
@@ -174,6 +185,16 @@ body:has(.installer-feedback-page),
   margin-top: 4px;
 }
 
+.installer-feedback-guidance .button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.installer-feedback-guidance .button,
 .installer-feedback-actions .button {
   flex: 0 0 auto;
   padding: 8px 16px;
@@ -189,6 +210,7 @@ body:has(.installer-feedback-page),
     border-color 0.15s ease;
 }
 
+.installer-feedback-guidance .button:hover,
 .installer-feedback-actions .button:hover:not(:disabled) {
   background: var(--soda-surface-raised);
   border-color: var(--soda-line-strong);
@@ -232,6 +254,7 @@ body:has(.installer-feedback-page),
   font-weight: 500;
 }
 
+.installer-feedback-guidance .button:focus-visible,
 .installer-feedback-actions .button:focus-visible,
 .installer-feedback-attempts-title:focus-visible {
   outline: 2px solid var(--soda-accent);

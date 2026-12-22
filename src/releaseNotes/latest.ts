@@ -2,24 +2,22 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261221-team-sets-scan146',
-  date: '2026-12-21',
-  title: '单人和队伍都能自选套装',
-  scope: '代理人养成、队伍配装、我的资产、画面扫描 1.4.6',
+  id: '20261222-import-recovery-scan147',
+  date: '2026-12-22',
+  title: '扫描更稳，快读安装可复用本机资料',
+  scope: '画面扫描 1.4.7、资产快读 1.2.9、图鉴',
   changes: [
-    '个人和队伍配装都能选自动、4+2 或 2+2+2。仓库凑不齐时会保留原方案。',
-    '「再组一队」自动避开勾选方案的成员和驱动盘。想保留其他角色的装备，可在套装选择里勾选「全队只用闲置盘」。',
-    '资产编辑框对齐了，滚动时头像和音擎图标会跟随内容移动。',
-    '扫描和补标回到仓库顶部时会检查滚动进度，避免卡住后反复滚动。',
+    '扫描和补标回到仓库顶部时会核对盘面。选中框闪动或滚动条短暂偏移时，先等画面恢复再继续。',
+    '快读升级会优先使用已校验的本机资料。下载超时可从安装反馈页获取 ZIP，原名放在安装包旁再重试。',
+    '快读连接失败时会给出更具体的处理建议。多个页面打开图鉴时会共用图片缓存，遇到限流后按提示时间重试。',
   ],
   english: {
-    title: 'Choose Drive Disc sets for one Agent or the whole squad',
-    scope: 'Agent builds, team loadouts, assets and Screen Scan 1.4.6',
+    title: 'Steadier scanning and easier Quick Read setup',
+    scope: 'Screen Scan 1.4.7, Asset Quick Read 1.2.9 and the catalog',
     changes: [
-      'Choose Auto, 4+2 or 2+2+2 for personal and team builds. If you lack the discs for a set, your existing build stays in place.',
-      'Building another squad excludes the Agents and discs in the plans you select. To leave other Agents’ gear untouched, choose unequipped discs only in the set picker.',
-      'Asset fields now line up, and portraits and W-Engine icons scroll with their rows.',
-      'Screen Scan and marking check for progress when returning to the top of the inventory to avoid repeating a stalled scroll.',
+      'Scanning and marking now check the inventory view at the top and wait for brief selection or scrollbar movement to settle.',
+      'Quick Read setup reuses verified local files. If a download times out, get the ZIP from the feedback page, keep its original name beside the installer and retry.',
+      'Quick Read offers more specific troubleshooting steps. Catalog tabs share cached images and respect the retry time when downloads are limited.',
     ],
   },
 } as const satisfies ReleaseNote

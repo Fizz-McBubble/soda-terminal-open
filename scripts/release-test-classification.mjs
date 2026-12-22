@@ -714,6 +714,7 @@ export const currentVitest = [
   'src/assault/catalog.test.ts',
   'src/assault/rosterAdapters.test.ts',
   'src/assault/rosterSnapshot.test.ts',
+  'src/assets/catalogTraffic.test.ts',
   'src/assets/visualAssets.test.ts',
   'src/assets/visualAssets.cache-integrity.test.ts',
   'src/gameDataPacks/currentAssetProjection.media.test.ts',

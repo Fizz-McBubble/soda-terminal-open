@@ -1,3 +1,4 @@
+import { withCatalogLock } from './catalogTraffic'
 import {
   synchronizeVisualAssetPack,
   removePersonalVisualAssetCaches,
@@ -140,13 +141,7 @@ export async function ensureOfficialCatalogInstalled(
     }
   }
 
-  sharedInstall = (async () => {
-    publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
-    throwIfAborted(controller.signal)
-    if (!options.verifyCache && options.timeoutMs === undefined) {
-      const idle = waitForCatalogWarmup(controller.signal)
-      if (idle) await idle
-    }
+  const fill = async () => {
     if (options.verifyCache) invalidateVisualAssetPackVerification()
     if (
       await waitForAbortable(
@@ -242,6 +237,16 @@ export async function ensureOfficialCatalogInstalled(
     }
     readyStateKey = currentCatalogStateKey()
     publishStatus({ kind: 'ready', completed: result.total, total: result.total, failed: 0 })
+  }
+
+  sharedInstall = (async () => {
+    publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
+    throwIfAborted(controller.signal)
+    if (!options.verifyCache && options.timeoutMs === undefined) {
+      const idle = waitForCatalogWarmup(controller.signal)
+      if (idle) await idle
+    }
+    return withCatalogLock(controller.signal, fill)
   })()
     .catch((error: unknown) => {
       if (controller.signal.aborted) {
