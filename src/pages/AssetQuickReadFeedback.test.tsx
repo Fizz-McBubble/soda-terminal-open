@@ -29,10 +29,13 @@ it.each([
   'offers a refresh only on verified version drift %s %s',
   async (releaseId, separated, changed) => {
     vi.stubEnv('VITE_SODA_RELEASE_ID', 'soda-open-current')
-    vi.stubEnv('VITE_SODA_PUBLIC_BUILD', 'true')
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(Response.json({ releaseId, publicCoreSeparated: separated }))
+    const community = import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true'
+    vi.stubEnv('VITE_SODA_PUBLIC_BUILD', community ? 'false' : 'true')
+    // A marker from the other deployment must not unlock recovery.
+    const mode = community
+      ? { browserCompute: separated, publicCoreSeparated: !separated }
+      : { publicCoreSeparated: separated, browserCompute: !separated }
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ releaseId, ...mode }))
     vi.stubGlobal('fetch', fetcher)
     const report = assetFailureDiagnostic(
       'import',
