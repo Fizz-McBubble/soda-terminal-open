@@ -12,7 +12,11 @@ if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   // Start the dashboard alongside the shell. The router remains the sole owner of
   // loading errors and renders the character scene only once, after account readiness.
   if (!route) void import('./pages/DashboardPage').catch(() => undefined)
-  if (route === '/loadouts/team' || route === '/warehouse/discs') {
+  if (
+    route === '/loadouts/team' ||
+    route === '/warehouse/discs' ||
+    /^\/development(?:\/[^/]+)?$/.test(route)
+  ) {
     void import('./application/publicBrowserCalculationClient')
       .then(({ preparePublicCalculationForInitialRoute }) =>
         preparePublicCalculationForInitialRoute(pathname),

@@ -428,12 +428,40 @@ export function evidenceModules(source: string) {
   }
 }
 
+const teamScoreFile = 'generated/graduated-team-scores.v1.json'
+
+// The verified release retains the settlement archive. Browser consumers need the
+// rating rows, evidence, identities and exact default order, not the offline receipt.
+export function teamScoreRuntimeModule(input: Record<string, unknown>) {
+  const runtime = { ...input }
+  delete runtime.reviewedSettlement
+  const fallback = () => `export default ${serialize(runtime)};`
+  if (!Array.isArray(runtime.rows) || !Array.isArray(runtime.defaultPlays)) return fallback()
+  const rows = runtime.rows
+  const positions = new Map(rows.map((row, index) => [row.playId, index]))
+  const defaults: number[] = []
+  for (const item of runtime.defaultPlays) {
+    const index = positions.get(item.playId)
+    if (index === undefined || rows[index].members !== item.members || Object.keys(item).length !== 2)
+      return fallback()
+    defaults.push(index)
+  }
+  runtime.defaultPlays = []
+  const code = [
+    `const scores = ${serialize(runtime)};`,
+    `scores.defaultPlays = ${serialize(defaults)}.map(i => {`,
+    '  const {members, playId} = scores.rows[i]; return {members, playId};',
+    '}); export default scores;',
+  ].join('\n')
+  return code
+}
+
 export function catalogCodeSplitting(
   projectSource?: (source: string, file: string) => string,
 ): Plugin {
   const modules = new Map<string, string>()
   const entries = new Map<string, string>()
-  const names = projectSource ? [...catalogNames, intrinsicFile, rankingFile] : catalogNames
+  const names = projectSource ? [...catalogNames, intrinsicFile, rankingFile, teamScoreFile] : catalogNames
   let root = ''
   return {
     name: 'soda-catalog-code-splitting',
@@ -456,6 +484,13 @@ export function catalogCodeSplitting(
       if (!entry) {
         const source = readFileSync(file, 'utf8')
         const data = JSON.parse(projectSource ? projectSource(source, file) : source)
+        if (name === teamScoreFile) {
+          entry = prefix + 'team-scores:runtime.js'
+          modules.set(entry, teamScoreRuntimeModule(data))
+          entries.set(file, entry)
+          this.addWatchFile(file)
+          return entry
+        }
         const generated =
           name === intrinsicFile || name === rankingFile
             ? rankingModules(data, name === intrinsicFile)
@@ -472,6 +507,23 @@ export function catalogCodeSplitting(
     },
     transform(code, id) {
       const normalized = resolve(id)
+      // The snapshot contract only reads this re-export. Skip the effective-crit solver
+      // on read-only pages, retaining the original version binding and normal solver imports.
+      if (normalized === resolve(root, 'src/decision/buildIntent.ts')) {
+        const binding = "import { candidatePanelObjectiveVersion } from '../optimizer/optimizeBuild'"
+        if (!code.includes(binding)) return null
+        const barrel = resolve(root, 'src/optimizer/optimizeBuild.ts')
+        this.addWatchFile(barrel)
+        if (
+          !/export\s*\{[^}]*\bcandidatePanelObjectiveVersion\s*,[^}]*\}\s*from ['"]\.\/candidatePanelObjective['"]/u.test(
+            readFileSync(barrel, 'utf8'),
+          )
+        ) return null
+        return {
+          code: code.replace(binding, binding.replace('/optimizeBuild', '/candidatePanelObjective')),
+          map: null,
+        }
+      }
       if (!normalized.startsWith(resolve(root)) || !evidenceFilePattern.test(normalized))
         return null
       const generated = evidenceModules(projectSource ? projectSource(code, id) : code)

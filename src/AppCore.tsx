@@ -79,6 +79,7 @@ export type DecisionEnvironment = {
   mode: "local" | "remote";
   queryClient: CalculationQueryClient;
   prepareTeamDecision?: () => void;
+  prepareDevelopmentFacts?: () => void;
   runtimeSelectionReader: RuntimeSelectionReader;
   repairRuntimeSelection: (() => Promise<unknown>) | null;
 };
@@ -187,8 +188,7 @@ export default function AppCore({
   decisionEnvironment: DecisionEnvironment;
   HealthProvider: HealthProviderComponent;
 }) {
-  const prepareAccountDecision = () => {
-    const prepare = decisionEnvironment.prepareTeamDecision;
+  const prepareForAccount = (prepare?: () => void) => {
     if (prepare)
       void getActiveAccount().then(
         (account) => account && prepare(),
@@ -220,18 +220,24 @@ export default function AppCore({
           },
           {
             path: "development/:agentId",
-            lazy: async () => ({
-              Component: (await import("./pages/AgentDevelopmentWorkbenchPage"))
-                .AgentDevelopmentWorkbenchPage,
-            }),
+            lazy: async () => {
+              prepareForAccount(decisionEnvironment.prepareDevelopmentFacts);
+              return {
+                Component: (await import("./pages/AgentDevelopmentWorkbenchPage"))
+                  .AgentDevelopmentWorkbenchPage,
+              };
+            },
           },
           {
             path: "development",
-            lazy: async () => ({
-              Component: (
-                await import("./pages/AgentDevelopmentGoldenDirectoryPage")
-              ).AgentDevelopmentGoldenDirectoryPage,
-            }),
+            lazy: async () => {
+              prepareForAccount(decisionEnvironment.prepareDevelopmentFacts);
+              return {
+                Component: (
+                  await import("./pages/AgentDevelopmentGoldenDirectoryPage")
+                ).AgentDevelopmentGoldenDirectoryPage,
+              };
+            },
           },
           {
             index: true,
@@ -254,7 +260,7 @@ export default function AppCore({
           {
             path: "warehouse/discs",
             lazy: async () => {
-              prepareAccountDecision();
+              prepareForAccount(decisionEnvironment.prepareTeamDecision);
               return {
                 Component: (await import("./pages/WarehouseDiscsPage"))
                   .WarehouseDiscsPage,
@@ -280,7 +286,7 @@ export default function AppCore({
           {
             path: "loadouts/team",
             lazy: async () => {
-              prepareAccountDecision();
+              prepareForAccount(decisionEnvironment.prepareTeamDecision);
               return {
                 Component: (await import("./pages/optimizer/TeamPicker"))
                   .TeamPicker,

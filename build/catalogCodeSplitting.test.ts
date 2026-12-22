@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
+import teamScores from '../src/gameDataPacks/generated/graduated-team-scores.v1.json'
 import preparedBoxStartup from '../src/gameDataPacks/generated/box-startup-prepared.v1.json'
 import { packPreparedTemplates } from './boxStartupIndexAliases'
 import encyclopedia from '../src/gameDataPacks/data/current-encyclopedia-display.3.3.json'
@@ -7,10 +8,18 @@ import qualification from '../src/gameDataPacks/data/reviewed-planning-event-set
 import { reviewedPlanningEventSetIdentity32 } from '../src/gameDataPacks/reviewedPlanningEventSetIdentity32'
 import { stableContentHash } from '../src/gameDataPacks/types'
 import {
+  teamScoreRuntimeModule,
   slimWorkerEncyclopediaPayload,
   slimWorkerPlanningEventSetIdentityPayload,
   slimWorkerPlanningEventSetQualificationPayload,
 } from './catalogCodeSplitting'
+
+it('preserves every rating field, row and ordered default without the offline settlement receipt', () => {
+  const { reviewedSettlement, ...expected } = teamScores
+  expect(reviewedSettlement).toBeDefined()
+  const actual = runInNewContext(teamScoreRuntimeModule(teamScores).replace('export default ', ''))
+  expect(JSON.stringify(actual) === JSON.stringify(expected)).toBe(true)
+})
 
 describe('workerRuntimePayloadSlimming payload projections', () => {
   it('round-trips every prepared BOX ranking and Bangboo row in the public Worker payload', () => {

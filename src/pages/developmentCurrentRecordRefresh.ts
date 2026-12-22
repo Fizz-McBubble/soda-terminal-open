@@ -9,9 +9,8 @@ import type { DevelopmentWorkbenchRoutePresentation } from '../application/publi
 import { developmentPanelDiscFingerprint } from '../application/publicDevelopmentComparisonPanels'
 import {
   developmentAnalysisRecoveryDisplay,
-  developmentCommittedCurrentDisplay,
   developmentCommittedCurrentDisplayFailure,
-} from './developmentCommittedCurrentDisplay'
+} from './developmentRefreshDisplay'
 import { rememberDevelopmentWorkbenchRoute } from './developmentWorkbenchRouteCache'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 import type { Props } from './agentDevelopmentWorkbenchViewState'
@@ -79,6 +78,9 @@ export function createDevelopmentCurrentRecordRefresh({
       candidateLoadoutFingerprint: null,
     }
     try {
+      const { developmentCommittedCurrentDisplay } =
+        await import('./developmentCommittedCurrentDisplay')
+      if (!isCurrentPage()) return
       committedPresentation = developmentCommittedCurrentDisplay(displayedWorkbenchData, savedAgent)
       setSaveRefresh({
         accountId,

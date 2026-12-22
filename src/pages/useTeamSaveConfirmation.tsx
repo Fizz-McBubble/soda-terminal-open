@@ -1,6 +1,6 @@
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useEffect, useRef, useState } from 'react'
-import { listAccountPlanningDrafts, getAccountPlanningDraft } from '../accounts/planningDrafts'
+import { listAccountPlanningDrafts, getAccountPlanningDraft } from '../accounts/planningDraftReads'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { SodaDatabase } from '../db/database'
 import { sameSavedTeam } from '../accounts/savedTeamRatingPlayIdentity'

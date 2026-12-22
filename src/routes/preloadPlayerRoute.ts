@@ -72,20 +72,31 @@ export function preloadPlayerRoute(path: string): void {
   pending.set(target, request)
 }
 
-/** Low-priority idle warmup for lightweight primary routes (skips Save-Data / slow connections). */
-export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void {
-  if (typeof window === 'undefined') return () => undefined
+function allowRouteWarmup() {
   const connection = (
     navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
   ).connection
-  if (
-    connection?.saveData ||
-    connection?.effectiveType === 'slow-2g' ||
-    connection?.effectiveType === '2g' ||
-    connection?.effectiveType === '3g'
-  ) {
-    return () => undefined
+  return !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
+}
+
+/** Only the visible, populated directory has a predictable next step. Warm code, never an account. */
+export function scheduleWorkbenchWarmup(agentId: string) {
+  if (!allowRouteWarmup() || pending.has('workbench')) return
+  const warm = () => {
+    if (document.visibilityState === 'visible') preloadPlayerRoute('/development/' + agentId)
   }
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(warm, { timeout: 600 })
+    return () => window.cancelIdleCallback(handle)
+  }
+  const timer = window.setTimeout(warm, 160)
+  return () => window.clearTimeout(timer)
+}
+
+/** Low-priority idle warmup for lightweight primary routes (skips Save-Data / slow connections). */
+export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void {
+  if (typeof window === 'undefined') return () => undefined
+  if (!allowRouteWarmup()) return () => undefined
   const currentTarget = targetForPathname(currentPath.split(/[?#]/, 1)[0] ?? '')
   const queue = idlePrimaryOrder.filter(
     (entry) => entry.module !== currentTarget && !pending.has(entry.module),

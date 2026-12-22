@@ -70,7 +70,7 @@ describe('warehouse favorite and actual usage presentation', () => {
       </MemoryRouter>,
     )
     await userEvent.click(screen.getAllByRole('button', { name: /查看 .*详情，/ })[0]!)
-    const references = screen.getByRole('list', { name: '适用角色' })
+    const references = await screen.findByRole('list', { name: '适用角色' })
     expect(within(references).getByRole('button', { name: /妮可/ })).toHaveTextContent('已拥有')
     expect(within(references).getByRole('button', { name: /莱卡恩/ })).toHaveTextContent('未拥有')
     expect({ actions, roster }).toEqual(before)

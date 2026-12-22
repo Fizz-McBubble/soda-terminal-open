@@ -29,7 +29,6 @@ import type {
   PersonalDevelopmentRoute,
 } from '../application/publicPersonalDevelopment'
 import { agentDevelopmentMainStatDifferences } from './agentDevelopmentMainStatDifferences'
-import { resolveWEngine } from '../decision/wEngineResolver'
 import { getReviewedWorkbenchDiscReference33 } from '../gameDataPacks/reviewedWorkbenchDiscReferences33'
 import { candidateDiscRecommendations } from './candidateDiscRecommendations'
 import { reviewedSunbringerGraduationGuide } from './sunbringerGraduationGuide'
@@ -121,18 +120,16 @@ export function createAgentDevelopmentWorkbenchData({
   analysisRequested: boolean
   savedAgentBuild: AccountPlanningDraft | undefined
 }): GoldenWorkbenchData {
-  const resolvedCurrentEngine = resolveWEngine({ agent }).current
   // Fresh local edits (including explicit unknowns/removal) outrank an older
   // captured route. Only an existing copy link may use its resolved inventory
   // facts; recommended defaults never fill the current equipment slot.
   const linkedEngine =
     !agent.wEngineDetails.id && agent.wEngineCopyId ? equipment?.engine : undefined
-  const currentEngineId =
-    agent.wEngineDetails.id || resolvedCurrentEngine?.engineId || linkedEngine?.currentId
+  const currentEngineId = agent.wEngineDetails.id || linkedEngine?.currentId
   const currentEngineName =
     recordedWEngineLabel(
       currentEngineId,
-      resolvedCurrentEngine?.name || agent.wEngineDetails.name || linkedEngine?.name,
+      agent.wEngineDetails.name || linkedEngine?.name,
     ) ?? '未记录音擎'
   const targetPanel = equipment?.targetPanel ?? null
   const panelSourceNotes = equipment?.panelSourceNotes ?? []

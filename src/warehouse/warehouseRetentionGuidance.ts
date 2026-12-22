@@ -259,14 +259,7 @@ function sourceLink(source: PlayerBuildSource): RetentionSourceLink | null {
   }
 }
 
-/** Project the exact scored branch; never merge another build's stat preferences. */
-export function retentionUseGuidance(
-  disc: DriveDisc,
-  use: QualityEvidence,
-  profile: Profile | undefined,
-  policy: QualityPolicy,
-): WarehouseRetentionGuidance | undefined {
-  if (!profile) return undefined
+function profileGuidance(profile: Profile) {
   const constraint = getCandidateWarehouseConstraint(profile.agentId)
   const sources = [
     ...(constraint?.sources ?? []),
@@ -275,17 +268,42 @@ export function retentionUseGuidance(
     .filter((source) => profile.sourceIds.some((id) => id.startsWith(`${source.id}:`)))
     .map(sourceLink)
     .filter((source): source is RetentionSourceLink => source !== null)
+  return {
+    sources: [...new Map(sources.map((source) => [source.url, source])).values()],
+    semantics: retentionProfileSemantics(profile),
+    branchSetPlan: branchSetPlanGuidance(profile),
+  }
+}
+
+// A projection owns this map for one analysis only. No account or disc survives the run.
+export type RetentionGuidanceCache = Map<Profile, ReturnType<typeof profileGuidance>>
+
+/** Project the exact scored branch; never merge another build's stat preferences. */
+export function retentionUseGuidance(
+  disc: DriveDisc,
+  use: QualityEvidence,
+  profile: Profile | undefined,
+  policy: QualityPolicy,
+  cache?: RetentionGuidanceCache,
+): WarehouseRetentionGuidance | undefined {
+  if (!profile) return undefined
+  let template = cache?.get(profile)
+  if (!template) {
+    template = profileGuidance(profile)
+    cache?.set(profile, template)
+  }
   const set = getCurrentDriveDiscRecommendation(disc.setId)
   const threshold = policy.investment?.meaningfulWeightFrom ?? 0.5
-  const semantics = retentionProfileSemantics(profile, use)
-  const branchSetPlan = branchSetPlanGuidance(profile)
+  const { semantics, branchSetPlan } = template
   const weighted = Object.entries(profile.weights).filter(
     ([stat, weight]) => weight > 0 && stat !== disc.mainStat,
   )
   const matched = use.contributors.filter((entry) => entry.points > 0).map((entry) => entry.stat)
   return {
     profileLabel: semantics.label,
-    profileDimensions: semantics.dimensions,
+    profileDimensions: use.functionDetail
+      ? [...new Set([...semantics.dimensions, `功能：${semanticText(use.functionDetail)}`])]
+      : semantics.dimensions,
     currentSet: {
       id: disc.setId,
       name: set?.name ?? null,
@@ -313,6 +331,6 @@ export function retentionUseGuidance(
       use.investment.minimumCoreLines ?? policy.investment?.minimumCoreLines ?? null,
     twoPieceEffect: set?.twoPieceEffect ?? null,
     fourPieceEffect: set?.fourPieceEffect ?? null,
-    sources: [...new Map(sources.map((source) => [source.url, source])).values()],
+    sources: template.sources,
   }
 }

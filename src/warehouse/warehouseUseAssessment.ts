@@ -205,6 +205,18 @@ export function assessWarehouseUses(
 ) {
   const qualities = new Map<string, WarehouseContextQuality[]>()
   const byContext = new Map<string, Entry[]>()
+  // Compatibility requires a matching set. Preserve the original context order within it.
+  const bySet = new Map<string, WarehouseDemandContext[]>()
+  const unweighted = new Set<WarehouseDemandContext>()
+  for (const context of contexts) {
+    for (const setId of new Set(context.constraint.setIds)) {
+      const list = bySet.get(setId)
+      if (list) list.push(context)
+      else bySet.set(setId, [context])
+    }
+    if (!Object.values(context.constraint.subStatWeights).some((w) => Number.isFinite(w) && w > 0))
+      unweighted.add(context)
+  }
   const unknownQualityDiscIds = new Set<string>()
   const capturedCounts = new Map<string, number>()
   for (const disc of discs) capturedCounts.set(disc.id, (capturedCounts.get(disc.id) ?? 0) + 1)
@@ -213,25 +225,21 @@ export function assessWarehouseUses(
       qualities.set(disc.id, [])
       continue
     }
-    const matched = contexts.flatMap((context) => {
+    const matched: WarehouseContextQuality[] = []
+    for (const context of bySet.get(disc.setId) ?? []) {
       const quality = assessWarehouseContextQuality(disc, context)
-      if (
-        !quality &&
-        !Object.values(context.constraint.subStatWeights).some(
-          (weight) => Number.isFinite(weight) && weight > 0,
-        ) &&
-        isConstraintCompatible(disc, context.constraint)
-      )
-        unknownQualityDiscIds.add(disc.id)
-      return quality ? [quality] : []
-    })
-    qualities.set(disc.id, matched)
-    for (const quality of matched.filter(warehouseQualityIsAdmitted)) {
-      byContext.set(quality.context.id, [
-        ...(byContext.get(quality.context.id) ?? []),
-        { disc, quality },
-      ])
+      if (!quality) {
+        if (unweighted.has(context) && isConstraintCompatible(disc, context.constraint))
+          unknownQualityDiscIds.add(disc.id)
+        continue
+      }
+      matched.push(quality)
+      if (!warehouseQualityIsAdmitted(quality)) continue
+      const list = byContext.get(context.id)
+      if (list) list.push({ disc, quality })
+      else byContext.set(context.id, [{ disc, quality }])
     }
+    qualities.set(disc.id, matched)
   }
   const retained = new Map<string, WarehouseContextQuality[]>()
   const completeBuildUses = new Map<string, WarehouseCompleteBuildImprovement[]>()

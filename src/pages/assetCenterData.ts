@@ -21,7 +21,7 @@ export async function loadAssetData(rosterOnly = false) {
       planningDrafts: [] as AccountPlanningDraft[],
       lastSelectedAgentId: null,
     }
-  // The three catalogs show a count in their navigation. Only disc management needs the rows.
+  // Account and catalog views only need a count. Only disc management needs the rows.
   const discRecords = database.accountDriveDiscs.where('accountId').equals(account.id)
   const [roster, discRead, planningDrafts, preferredAgent] = await Promise.all([
     getAccountRoster(account.id),

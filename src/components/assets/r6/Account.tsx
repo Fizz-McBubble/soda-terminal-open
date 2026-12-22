@@ -307,7 +307,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
                 </div>
                 <div>
                   <dt>{t('account.range.recordedDiscs')}</dt>
-                  <dd>{t('account.range.recordedDiscsCount', { count: props.discs.length })}</dd>
+                  <dd>{t('account.range.recordedDiscsCount', { count: props.discCount ?? props.discs.length })}</dd>
                 </div>
               </dl>
             </section>

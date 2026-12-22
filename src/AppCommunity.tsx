@@ -14,6 +14,7 @@ export default function AppCommunity() {
       mode: 'local',
       queryClient: publicBrowserCalculationClient,
       prepareTeamDecision: publicBrowserCalculationClient.prepareAccountDecision,
+      prepareDevelopmentFacts: publicBrowserCalculationClient.prepareDevelopmentFacts,
       runtimeSelectionReader: readCurrentGameDataRuntimeSelection,
       repairRuntimeSelection: repairBundledCurrentGameData,
     }

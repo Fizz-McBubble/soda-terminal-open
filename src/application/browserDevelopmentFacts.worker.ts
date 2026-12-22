@@ -11,6 +11,14 @@ const scope = self as unknown as {
   postMessage(message: BrowserCalculationQueryResponse): void
 }
 
+// The dedicated lane is created only for development. Start loading code while the
+// directory reads the roster. Preparing it does not post a query or touch account data.
+void Promise.all([
+  import('./publicVersionIdentity'),
+  import('./developmentDirectoryFactsProjection'),
+  import('./publicPersonalDevelopmentTransport'),
+]).catch(() => undefined)
+
 // The facts lane has no captured runs or sessions to release.
 scope.onmessage = async ({ data: request }) => {
   if (request.kind !== 'query') return

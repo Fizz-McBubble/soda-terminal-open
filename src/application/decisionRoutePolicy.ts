@@ -62,8 +62,9 @@ export function shouldAutoCalculatePlayerDecisionWorld({
   )
 }
 
+// Account export and restore preflight read the full database independently on demand.
 export function usesAssetRosterSummary(tab?: string) {
-  return tab === 'agents' || tab === 'wengines' || tab === 'bangboos'
+  return tab === 'account' || tab === 'agents' || tab === 'wengines' || tab === 'bangboos'
 }
 
 export function playerDecisionInputObservation(
@@ -74,7 +75,7 @@ export function playerDecisionInputObservation(
   search = '',
 ) {
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/'
-  if (usesAssetRosterSummary(/^\/assets\/([^/]+)$/.exec(path)?.[1])) return 'disabled' as const
+  if (path === '/assets' || usesAssetRosterSummary(/^\/assets\/([^/]+)$/.exec(path)?.[1])) return 'disabled' as const
   if (
     mode === 'local' &&
     personalFactsAvailable &&

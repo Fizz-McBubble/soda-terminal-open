@@ -1,8 +1,19 @@
-import { WarehouseActionDrawer } from './WarehouseActionDrawer'
+import { lazy, Suspense } from 'react'
+import { readableSetName, statLabel } from './warehouseFactLabels'
 import { statusText, warehouseActionStrengthLabel } from './warehouseDiscPresentation'
 import type { displayWarehouseActionProjection } from '../application/warehouseActionContract'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { useI18n } from '../i18n'
+
+// Load the full recommendation only alongside the warehouse calculation. The inventory
+// can render and take selections without waiting for team-specific retention guidance.
+const loadDrawer = () => import('./WarehouseActionDrawer')
+const Drawer = lazy(() =>
+  loadDrawer().then(({ WarehouseActionDrawer }) => ({ default: WarehouseActionDrawer })),
+)
+export function prepareWarehouseDrawer() {
+  void loadDrawer().catch(() => undefined)
+}
 
 type ProjectionActionItem = NonNullable<
   ReturnType<typeof displayWarehouseActionProjection>
@@ -54,36 +65,56 @@ export function WarehouseActionDrawerSection({
   const { t } = useI18n()
   if (detailItem && detailDisc) {
     return (
-      <WarehouseActionDrawer
-        key={`${accountId}:${selectedDiscId}`}
-        navigation={
-          !comparisonId
-            ? {
-                index: selectedIndex,
-                total: totalRows,
-                onPrevious: () => onMoveSelection(-1),
-                onNext: () => onMoveSelection(1),
-              }
-            : undefined
+      <Suspense
+        fallback={
+          <aside className="warehouse-action-drawer warehouse-pending-detail" aria-busy="true">
+            <h2 id="warehouse-action-drawer-title" tabIndex={-1}>
+              {t('warehouse.pending.drawerTitle', {
+                set: readableSetName(detailDisc.setId),
+                slot: detailDisc.slot,
+              })}
+            </h2>
+            <p>
+              {t('warehouse.pending.drawerMeta', {
+                level: detailDisc.level,
+                stat: statLabel(detailDisc.mainStat),
+              })}
+            </p>
+            <p>{warehouseActionStrengthLabel(detailItem)}</p>
+          </aside>
         }
-        onReturnToList={comparisonId ? undefined : onReturnToSelectedDisc}
-        onSelectAlternative={onSelectAlternative}
-        onReturnToOriginal={comparisonId ? onReturnToOriginal : undefined}
-        comparisonOrigin={
-          comparisonId && !comparisonFact && selectedItem && selectedDisc
-            ? { item: selectedItem, disc: selectedDisc }
-            : undefined
-        }
-        comparisonFact={comparisonFact ?? undefined}
-        item={detailItem}
-        ownedAgentIds={ownedAgentIds}
-        disc={detailDisc}
-        discs={discs}
-        decisionLabel={warehouseActionStrengthLabel(detailItem)}
-        alternativeRecommendations={alternativeRecommendations}
-        relations={statusText(detailItem)}
-        onReanalyze={onReanalyze}
-      />
+      >
+        <Drawer
+          key={`${accountId}:${selectedDiscId}`}
+          navigation={
+            !comparisonId
+              ? {
+                  index: selectedIndex,
+                  total: totalRows,
+                  onPrevious: () => onMoveSelection(-1),
+                  onNext: () => onMoveSelection(1),
+                }
+              : undefined
+          }
+          onReturnToList={comparisonId ? undefined : onReturnToSelectedDisc}
+          onSelectAlternative={onSelectAlternative}
+          onReturnToOriginal={comparisonId ? onReturnToOriginal : undefined}
+          comparisonOrigin={
+            comparisonId && !comparisonFact && selectedItem && selectedDisc
+              ? { item: selectedItem, disc: selectedDisc }
+              : undefined
+          }
+          comparisonFact={comparisonFact ?? undefined}
+          item={detailItem}
+          ownedAgentIds={ownedAgentIds}
+          disc={detailDisc}
+          discs={discs}
+          decisionLabel={warehouseActionStrengthLabel(detailItem)}
+          alternativeRecommendations={alternativeRecommendations}
+          relations={statusText(detailItem)}
+          onReanalyze={onReanalyze}
+        />
+      </Suspense>
     )
   }
 

@@ -10,6 +10,9 @@ import {
   type DevelopmentDirectoryFactsRequest,
 } from '../application/publicDevelopmentDirectoryFacts'
 
+// A remount still reads Dexie. Reuse only the last successful, verified projection for this client.
+const latest = new WeakMap<object, DevelopmentDirectoryFacts>()
+
 export function useDevelopmentDirectoryFacts() {
   const client = useContext(CalculationQueryClientContext)
   const query = client?.queryDevelopmentDirectoryFacts
@@ -40,6 +43,9 @@ export function useDevelopmentDirectoryFacts() {
   const execute = useCallback(
     async (next: DevelopmentDirectoryFactsRequest, signal: AbortSignal) => {
       if (!query) throw new Error('当前目录资料服务不可用。')
+      const previous = latest.get(query)
+      if (!revision && previous && isCurrentDevelopmentDirectoryFacts(previous, next))
+        return structuredClone(previous)
       const value = await query(
         {
           ...next,
@@ -51,9 +57,10 @@ export function useDevelopmentDirectoryFacts() {
       )
       if (!isCurrentDevelopmentDirectoryFacts(value, next))
         throw new Error('目录资料已变化，请重新读取。')
+      if (!signal.aborted) latest.set(query, structuredClone(value))
       return value
     },
-    [query],
+    [query, revision],
   )
   useEffect(() => {
     if (!request) return

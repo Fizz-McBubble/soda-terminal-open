@@ -440,6 +440,23 @@ describe('public service worker release cache lifecycle', () => {
     expect(worker.entries.has(name(r1))).toBe(false)
   })
 
+  it('shares the release lookup and manifest across a burst of uncached route chunks', async () => {
+    const worker = createWorker({ old: [r2] })
+    await worker.dispatch('install')
+    await worker.tag('new', current)
+    worker.cacheApi.keys.mockClear()
+    const reads = vi.spyOn(worker.entries.get(name(current))!, 'get')
+    const files = Array.from({ length: 8 }, (_, i) => `/assets/route-${i}-deadbeef.js`)
+    const results = await Promise.all(files.map((file) => worker.asset(file)))
+    expect(await Promise.all(results.map((result) => result?.text()))).toEqual(
+      files.map((file) => current + ':' + file),
+    )
+    expect(worker.cacheApi.keys).toHaveBeenCalledTimes(1)
+    expect(reads.mock.calls.filter(([key]) => key === '/offline-shell-manifest.json')).toHaveLength(
+      1,
+    )
+  })
+
   it('serves untagged immutable current hits without searching old releases or tabs', async () => {
     const worker = createWorker({ old: [r1, r2], tabs: [{ id: 'unknown' }] })
     await worker.dispatch('install')

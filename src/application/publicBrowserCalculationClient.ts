@@ -8,6 +8,7 @@ export const publicBrowserCalculationClient = createBrowserCalculationQueryClien
 })
 
 export async function preparePublicCalculationForInitialRoute(pathname: string) {
-  if ((await resolveActiveAccount()) && window.location.pathname === pathname)
-    publicBrowserCalculationClient.prepareAccountDecision()
+  if (!(await resolveActiveAccount()) || window.location.pathname !== pathname) return
+  if (pathname.startsWith('/development')) publicBrowserCalculationClient.prepareDevelopmentFacts()
+  else publicBrowserCalculationClient.prepareAccountDecision()
 }

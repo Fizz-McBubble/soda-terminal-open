@@ -39,7 +39,7 @@ import { AgentDevelopmentWorkbenchView } from './AgentDevelopmentWorkbenchView'
 import {
   developmentAnalysisRecoveryDisplay,
   warehouseRefreshFor,
-} from './developmentCommittedCurrentDisplay'
+} from './developmentRefreshDisplay'
 import type {
   AnalysisRefresh,
   SaveRefresh,

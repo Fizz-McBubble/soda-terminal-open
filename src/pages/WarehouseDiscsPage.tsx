@@ -11,7 +11,7 @@ import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { useWarehouseActions } from '../application/useWarehouseActions'
 import { deriveAlternativeRecommendations } from './warehouseActionAlternatives'
 import { WarehouseErrorState } from './WarehouseErrorState'
-import { WarehouseActionDrawerSection } from './WarehouseActionDrawerSection'
+import { prepareWarehouseDrawer, WarehouseActionDrawerSection } from './WarehouseActionDrawerSection'
 import {
   defaultWarehouseActionListOrder,
   projectWarehouseActionListJoin,
@@ -61,6 +61,10 @@ function WarehouseDiscsWorkbench({
     () => accountDiscs?.filter((disc) => disc.rarity === 'S') ?? [],
     [accountDiscs],
   )
+  const hasAnalysisDiscs = analysisDiscs.length > 0
+  useEffect(() => {
+    if (hasAnalysisDiscs) prepareWarehouseDrawer()
+  }, [hasAnalysisDiscs])
   const [listElement, setListElement] = useState<HTMLElement | null>(null)
   const rowHeight = useWarehouseRowHeight(listElement)
   const projection = useMemo(

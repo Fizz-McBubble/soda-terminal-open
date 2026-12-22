@@ -130,6 +130,9 @@ describe('warehouse factual inventory before analysis', () => {
     expect(screen.getByText('驱动盘 · 1 张')).toBeInTheDocument()
     await choosePlayerSelect(screen.getByRole('combobox', { name: '号位' }), '4')
 
+    // The inventory above is usable before the detail module or the analysis has finished.
+    // Complete the real lazy import before supplying the finished S-only analysis.
+    await import('./WarehouseActionDrawer')
     const actions = supported.map((disc) => ({
       disc,
       action: 'keep',
@@ -163,7 +166,7 @@ describe('warehouse factual inventory before analysis', () => {
     )
     expect(screen.getByText('已分析 3 张驱动盘（S 级）')).toBeInTheDocument()
     expect(screen.getByText(/另有 4 张非 S 级或品质未确认的记录已保留/)).toBeInTheDocument()
-    const comparable = screen.getByRole('list', { name: '可比较盘' })
+    const comparable = await screen.findByRole('list', { name: '可比较盘' })
     expect(comparable.querySelector('[data-alternative-id="s-peer"]')).toBeInTheDocument()
     expect(comparable.querySelector('[data-alternative-id="a-same"]')).not.toBeInTheDocument()
     expect(JSON.stringify(liveInput)).toBe(before)

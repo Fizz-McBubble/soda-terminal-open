@@ -1,7 +1,7 @@
 import { useReadyAgents } from '../components/useBuildGoal'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { preloadPlayerRoute } from '../routes/preloadPlayerRoute'
+import { preloadPlayerRoute, scheduleWorkbenchWarmup } from '../routes/preloadPlayerRoute'
 import { AppLoadingState, WorkbenchEmptyState } from '../components/AppEntryState'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
 import { useI18n } from '../i18n'
@@ -318,6 +318,10 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     scaffoldDirectoryAgents.length > 0
   const displayAccountId = data?.accountId ?? (usingScaffold ? scaffold?.accountId : undefined)
   const directoryAgentsForDisplay = data ? directoryAgents : scaffoldDirectoryAgents
+  const visibleAgentId = displayAccountId && directoryAgentsForDisplay[0]?.agentId
+  useEffect(() => {
+    if (visibleAgentId) return scheduleWorkbenchWarmup(visibleAgentId)
+  }, [visibleAgentId])
 
   if (decisionWorld.status === 'error' && !facts.enabled)
     return <AgentDevelopmentReadError message={decisionWorld.message} />

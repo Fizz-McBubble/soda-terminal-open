@@ -3,11 +3,14 @@ import { registerPublicOfflineShell } from './registerPublicOfflineShell'
 const recoverableRetryDelayMs = 2000
 const foregroundWaitMs = 30_000
 const foregroundResultEvent = 'soda-public-foreground-result'
-const foregroundResults = new Set<'team_overview_presentation' | 'warehouse_actions'>()
+type ForegroundResult =
+  | 'team_overview_presentation'
+  | 'warehouse_actions'
+  | 'development_directory_facts'
+  | 'development_workbench_facts'
+const foregroundResults = new Set<ForegroundResult>()
 
-export function notePublicOfflineForegroundResult(
-  kind: 'team_overview_presentation' | 'warehouse_actions',
-) {
+export function notePublicOfflineForegroundResult(kind: ForegroundResult) {
   foregroundResults.add(kind)
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(foregroundResultEvent))
 }
@@ -15,6 +18,9 @@ export function notePublicOfflineForegroundResult(
 function pendingInitialResult() {
   const path = window.location.pathname.replace(/\/+$/, '')
   if (path === '/loadouts/team') return !foregroundResults.has('team_overview_presentation')
+  if (path === '/development') return !foregroundResults.has('development_directory_facts')
+  if (/^\/development\/[^/]+$/.test(path))
+    return !foregroundResults.has('development_workbench_facts')
   if (path === '/warehouse/discs') return !foregroundResults.has('warehouse_actions')
   return false
 }

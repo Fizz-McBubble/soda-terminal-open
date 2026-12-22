@@ -17,6 +17,31 @@ function frames() {
 }
 
 describe('public offline installation scheduling', () => {
+  it('gives the selected detail priority over a late directory result', async () => {
+    vi.resetModules()
+    const { notePublicOfflineForegroundResult, schedulePublicOfflineShell } =
+      await import('./schedulePublicOfflineShell')
+    window.history.replaceState(null, '', '/development/agent-rina')
+    vi.useFakeTimers()
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete')
+    vi.stubGlobal('requestIdleCallback', undefined)
+    const nextFrame = frames()
+    const register = vi.fn().mockResolvedValue(true)
+    const cancel = schedulePublicOfflineShell(register)
+    try {
+      nextFrame()
+      nextFrame()
+      await vi.advanceTimersByTimeAsync(1000)
+      notePublicOfflineForegroundResult('development_directory_facts')
+      expect(register).not.toHaveBeenCalled()
+      notePublicOfflineForegroundResult('development_workbench_facts')
+      expect(register).toHaveBeenCalledOnce()
+    } finally {
+      cancel()
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
   it('gives the warehouse its foreground result before starting the background install', async () => {
     vi.resetModules()
     const { notePublicOfflineForegroundResult, schedulePublicOfflineShell } =

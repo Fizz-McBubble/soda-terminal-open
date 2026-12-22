@@ -139,7 +139,7 @@ export function AssetCenterPage() {
   const [revision, setRevision] = useState(0)
   const [message, setMessageState] = useState({ text: '', transient: false, revision: 0 })
   const [acceptanceRecoveryAvailable, setAcceptanceRecoveryAvailable] = useState(false)
-  const reads = useAssetCenterData(revision, usesAssetRosterSummary(params.assetType))
+  const reads = useAssetCenterData(revision, usesAssetRosterSummary(activeTab(params.assetType)))
   const currentData = reads.assets.data
   const data = currentData ?? reads.assets.retainedData
   const accountOptions = reads.accounts.data

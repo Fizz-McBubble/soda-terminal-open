@@ -68,7 +68,8 @@ it('does not subscribe utility routes to the full account decision input', () =>
     expect(playerDecisionInputObservation('/assets/' + tab)).toBe('disabled')
   }
   expect(playerDecisionInputObservation('/assets/discs')).toBe(true)
-  expect(playerDecisionInputObservation('/assets/account')).toBe(true)
+  expect(playerDecisionInputObservation('/assets/account')).toBe('disabled')
+  expect(playerDecisionInputObservation('/assets')).toBe('disabled')
   expect(playerDecisionInputObservation('/loadouts/team')).toBe(true)
 })
 

@@ -15,7 +15,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useI18n } from "../../i18n";
 import { loadCoreWarehouse } from "../../accounts/coreWarehouse";
-import { listAccountPlanningDrafts } from "../../accounts/planningDrafts";
+import { listAccountPlanningDrafts } from "../../accounts/planningDraftReads";
 import {
   CalculationQueryClientContext,
   useAccountDecisionWorld,

@@ -312,7 +312,7 @@ export default defineConfig({
       output: {
         strictExecutionOrder: true,
         codeSplitting: {
-          ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? { minSize: 24_000 } : {}),
+          ...(process.env.VITE_SODA_COMMUNITY_BUILD === 'true' ? { minSize: 65_536 } : {}),
           maxSize: 400_000,
           groups: [
             // Keep modules already required on every first visit together. In particular,

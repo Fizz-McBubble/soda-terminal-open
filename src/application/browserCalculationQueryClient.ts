@@ -59,7 +59,10 @@ type BrowserQueryClientOptions = {
   resultProjection?: 'local' | 'public-development'
 }
 
-type BrowserQueryClient = CalculationQueryClient & { prepareAccountDecision(): void }
+type BrowserQueryClient = CalculationQueryClient & {
+  prepareAccountDecision(): void
+  prepareDevelopmentFacts(): void
+}
 
 /** Independent channels share the same queue implementation, without sharing run state. */
 export function createBrowserCalculationQueryClient(
@@ -88,7 +91,7 @@ function createBrowserCalculationQueryChannel(
   let active: { id: number; request: PendingRequest } | null = null
   let watchingDeadlines = false
   let nextRequestId = 1
-  let factsClient: CalculationQueryClient | undefined
+  let factsClient: BrowserQueryClient | undefined
   let personalClient: CalculationQueryClient | undefined
 
   function notifyRunChange() {
@@ -264,7 +267,10 @@ function createBrowserCalculationQueryChannel(
             const kind = request.query.kind
             if (
               options.resultProjection === 'public-development' &&
-              (kind === 'team_overview_presentation' || kind === 'warehouse_actions')
+              (kind === 'team_overview_presentation' ||
+              kind === 'warehouse_actions' ||
+              kind === 'development_directory_facts' ||
+              kind === 'development_workbench_facts')
             )
               notePublicOfflineForegroundResult(kind)
           } else {
@@ -506,6 +512,15 @@ function createBrowserCalculationQueryChannel(
 
   return {
     prepareAccountDecision,
+    prepareDevelopmentFacts() {
+      if (personalLane || !options.resultProjection) return
+      try {
+        if (factsLane) ensureWorker()
+        else getFactsClient().prepareDevelopmentFacts()
+      } catch {
+        // Optional startup only. The normal query still owns errors, validation and retries.
+      }
+    },
     releaseAccountDecisionRun: release,
     hasAccountDecisionRun: (runId) => liveRuns.has(runId),
     subscribeAccountDecisionRuns(listener) {

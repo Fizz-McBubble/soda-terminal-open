@@ -4,7 +4,7 @@ import { useTeamSaveConfirmation } from './useTeamSaveConfirmation'
 import type { AccountPlanningDraft } from '../accounts/types'
 
 const list = vi.hoisted(() => vi.fn())
-vi.mock('../accounts/planningDrafts', () => ({
+vi.mock('../accounts/planningDraftReads', () => ({
   listAccountPlanningDrafts: list,
   getAccountPlanningDraft: vi.fn(),
 }))

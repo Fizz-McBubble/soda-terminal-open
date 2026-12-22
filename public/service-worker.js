@@ -290,13 +290,48 @@ async function retainedReleaseCaches() {
   return { names, keep: new Set([cacheName, previous, ...active].filter(Boolean)), previous }
 }
 
+// The manifest is immutable for this worker. Share reads across parallel module requests.
+// Do not retain a missing entry or a rejected read after eviction.
+let installedManifest
+function readInstalledManifest(cache) {
+  if (!installedManifest) {
+    installedManifest = cache
+      .match('/offline-shell-manifest.json')
+      .then(async (response) => {
+        const manifest = await response?.json()
+        if (!manifest || manifest.releaseId !== releaseId) installedManifest = undefined
+        return manifest
+      })
+      .catch((error) => {
+        installedManifest = undefined
+        throw error
+      })
+  }
+  return installedManifest
+}
+
+// Coalesce lookups for a burst, but never use a snapshot for pruning or across a tab update.
+let lookup
+function previousReleasesForRead() {
+  if (!lookup || lookup.until <= Date.now()) {
+    const pending = retainedReleaseCaches()
+    lookup = { until: Date.now() + 1000, pending }
+    pending.catch(() => {
+      if (lookup?.pending === pending) lookup = undefined
+    })
+  }
+  return lookup.pending
+}
+
 async function pruneReleaseCaches() {
+  lookup = undefined
   const { names, keep } = await retainedReleaseCaches()
   for (const name of names) if (!keep.has(name)) await caches.delete(name)
+  lookup = undefined
 }
 
 async function matchingOldAsset(request, clientId) {
-  const { names, keep, previous } = await retainedReleaseCaches()
+  const { names, keep, previous } = await previousReleasesForRead()
   const tagged = clientReleases.get(clientId)
   const ordered =
     validRelease(tagged) && tagged !== releaseId
@@ -547,8 +582,7 @@ self.addEventListener('fetch', (event) => {
         cache = await caches.open(cacheName)
         const cached = await cache.match(request)
         if (cached) return cached
-        const stored = await cache.match('/offline-shell-manifest.json')
-        manifest = await stored?.json()
+        manifest = await readInstalledManifest(cache)
         // Precache uses a URL, while module requests can include Origin. Some
         // static servers vary on that header. Reuse only the pinned same-origin
         // bytes, never a query variant or a response varying on other headers.

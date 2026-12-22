@@ -1,6 +1,6 @@
 import { targetTeamBuildDirectionConditions } from '../application/targetTeamEffectivePotentialConditions'
 import type { CoreWarehouse } from '../accounts/coreWarehouse'
-import { resolveWEngine } from '../decision/wEngineResolver'
+import { recordedWEngineId } from '../decision/currentWEngineFact'
 import { getAgentName } from '../i18n/localizedRosterNames'
 import { resolveDriveDiscSetName, resolveWEngineName } from '../i18n/entityDictionary'
 import { secondarySurfaceText } from './secondarySurfaceCopy'
@@ -108,8 +108,7 @@ export function teamPlanBuildDirections(
         ('equippedBy' in restriction &&
           !!partner &&
           (partner.mindscape ?? 0) >= restriction.minimumMindscape &&
-          (resolveWEngine({ agent: partner, legacyWEngines: input.roster.wEngines }).current
-            ?.engineId ?? partner.wEngineDetails.id) ===
+          recordedWEngineId(partner, input.roster.wEngines) ===
             match.wEngineIdsByAgentId?.[partner.agentId])
       const changesGraduationCondition = Boolean(direction.mainStats || direction.development)
       const preferredForTeam = Boolean(

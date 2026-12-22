@@ -82,6 +82,25 @@ function harness(autoReady = true) {
 }
 
 describe('browser Query Worker lifecycle', () => {
+  it('opens one facts lane without submitting an account decision or a query', () => {
+    const worker = new FakeQueryWorker()
+    const createFactsWorker = vi.fn(() => worker)
+    const createWorker = vi.fn(() => new FakeQueryWorker())
+    const readRuntimeSelection = vi.fn(async () => current)
+    const client = createBrowserCalculationQueryClient({
+      createFactsWorker,
+      createWorker,
+      readRuntimeSelection,
+      resultProjection: 'public-development',
+    })
+    client.prepareDevelopmentFacts()
+    client.prepareDevelopmentFacts()
+    expect(createFactsWorker).toHaveBeenCalledTimes(1)
+    expect(createWorker).not.toHaveBeenCalled()
+    expect(readRuntimeSelection).not.toHaveBeenCalled()
+    expect(worker.requests).toEqual([])
+  })
+
   it('requests a full local projection explicitly and retains its local recommendation fields', async () => {
     const worker = new FakeQueryWorker()
     const client = createBrowserCalculationQueryClient({
