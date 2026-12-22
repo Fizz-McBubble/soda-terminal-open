@@ -1,6 +1,9 @@
 import { useRef, useState, useEffect } from 'react'
 import type { DataCenterFileRecognition } from '../accounts/dataCenter'
-import { publicScannerDriveDiscData } from '../application/publicScannerCatalog'
+import {
+  publicScannerDriveDiscData,
+  publicScannerSetIdentities,
+} from '../application/publicScannerCatalog'
 import { usePageOperationScope } from '../components/usePageOperationScope'
 import { isZodExportInput } from '../domain/zodImportAdapter'
 import { useI18n } from '../i18n'
@@ -9,6 +12,7 @@ type ZodPreview = Extract<DataCenterFileRecognition, { kind: 'scan_data' }>
 const data = publicScannerDriveDiscData
 const zodContext = data && {
   driveDiscSets: data.driveDiscSets,
+  driveDiscSetIdentities: publicScannerSetIdentities,
   rules: data.rules,
   gameDataVersion: data.dataVersion,
 }

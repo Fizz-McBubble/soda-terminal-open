@@ -278,6 +278,12 @@ function profileGuidance(profile: Profile) {
 // A projection owns this map for one analysis only. No account or disc survives the run.
 export type RetentionGuidanceCache = Map<Profile, ReturnType<typeof profileGuidance>>
 
+export function createGuidanceLookup(profiles: ReadonlyMap<string, Profile>, policy: QualityPolicy) {
+  const cache: RetentionGuidanceCache = new Map()
+  return (disc: DriveDisc, use: QualityEvidence) =>
+    retentionUseGuidance(disc, use, profiles.get(use.profileId), policy, cache)
+}
+
 /** Project the exact scored branch; never merge another build's stat preferences. */
 export function retentionUseGuidance(
   disc: DriveDisc,

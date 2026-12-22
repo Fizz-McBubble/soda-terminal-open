@@ -4,7 +4,7 @@ import {
   compareDiscLevelOrder,
   quickReadGameOrder,
 } from '../domain/discOrdering'
-import { useMemo, useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import type { RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import { useRevealLinkedDisc } from './useWarehouseRowHeight'
@@ -52,6 +52,10 @@ export function WarehousePendingDiscList({
   onScrollTop?: (value: number) => void
 }) {
   const { t } = useI18n()
+  const hasDiscs = discs.length > 0
+  useEffect(() => {
+    if (hasDiscs) void import('./WarehouseActionDrawer').catch(() => undefined)
+  }, [hasDiscs])
   const [scrollTop, setScrollTop] = useState(initialScrollTop)
   const initialPosition = useRef(initialScrollTop)
   const [activeIndex, setActiveIndex] = useState(0)

@@ -61,10 +61,6 @@ function WarehouseDiscsWorkbench({
     () => accountDiscs?.filter((disc) => disc.rarity === 'S') ?? [],
     [accountDiscs],
   )
-  const hasAnalysisDiscs = analysisDiscs.length > 0
-  useEffect(() => {
-    if (hasAnalysisDiscs) void import('./WarehouseActionDrawer').catch(() => undefined)
-  }, [hasAnalysisDiscs])
   const [listElement, setListElement] = useState<HTMLElement | null>(null)
   const rowHeight = useWarehouseRowHeight(listElement)
   const projection = useMemo(

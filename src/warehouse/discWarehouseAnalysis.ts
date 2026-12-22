@@ -6,8 +6,7 @@ import { warehouseUsePolicyVersion } from './warehouseDiscQuality'
 import { warehouseAnalysisRuleVersion } from './warehousePolicyVersion'
 import { assessWarehouse } from './absoluteDiscRetentionKernel'
 import {
-  retentionUseGuidance,
-  type RetentionGuidanceCache,
+  createGuidanceLookup,
   retentionUseMatchesRecommendedSet,
 } from './warehouseRetentionGuidance'
 import {
@@ -174,7 +173,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
     }))
   const investmentContexts = eligibleInvestmentContextsByBranch(demand.contexts)
   const evaluateEnhancement = createDiscEnhancementEvaluator(eligibleDiscs)
-  const guidanceCache: RetentionGuidanceCache = new Map()
+  const guidanceFor = createGuidanceLookup(retentionProfiles, absoluteDiscRetentionPolicy)
   const decisions = eligibleDiscs.map<WarehouseDiscDecision>((disc, discIndex) => {
     const retention = absoluteRetention[discIndex]!
     const useAssessment = uses.get(disc.id)!
@@ -301,14 +300,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
           left.profileId.localeCompare(right.profileId),
       )
       .map((evidence) => {
-        const profile = retentionProfiles.get(evidence.profileId)
-        const guidance = retentionUseGuidance(
-          disc,
-          evidence,
-          profile,
-          absoluteDiscRetentionPolicy,
-          guidanceCache,
-        )
+        const guidance = guidanceFor(disc, evidence)
         return {
           profileId: evidence.profileId,
           profileLabel: guidance?.profileLabel ?? null,

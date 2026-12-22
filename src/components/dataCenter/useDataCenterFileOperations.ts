@@ -14,6 +14,7 @@ import {
 } from '../../accounts/backup'
 import { restoreBackup } from '../../domain/backup'
 import { persistScanImportStaging, reassessScanImportBatch } from '../../db/database'
+import { publicScannerSetIdentities } from '../../application/publicScannerCatalog'
 import type { useAppHealth } from '../../appHealthContext'
 import type { driveDiscData } from '../../data/gameData'
 import {
@@ -86,6 +87,7 @@ export function useDataCenterFileOperations({
         accountId: accountState?.active?.id ?? null,
         accountName: accountState?.active?.displayName ?? null,
         driveDiscSets: data.driveDiscSets,
+        driveDiscSetIdentities: publicScannerSetIdentities,
         rules: discData.rules,
         gameDataVersion: discData.dataVersion,
       })
@@ -130,6 +132,7 @@ export function useDataCenterFileOperations({
       if (recognition.kind === 'scan_data') {
         const result = await importRecognizedScanDataToActiveAccount(recognition, accountId, {
           driveDiscSets: data.driveDiscSets,
+          driveDiscSetIdentities: publicScannerSetIdentities,
           rules: discData.rules,
           gameDataVersion: discData.dataVersion,
         })
@@ -149,11 +152,13 @@ export function useDataCenterFileOperations({
         if (recognition.counts.confirm > 0) {
           await persistScanImportStaging(recognition.staging, {
             driveDiscSets: data.driveDiscSets,
+            driveDiscSetIdentities: publicScannerSetIdentities,
             rules: discData.rules,
             dataVersion: discData.dataVersion,
           })
           await reassessScanImportBatch(recognition.staging.batch.id, {
             driveDiscSets: data.driveDiscSets,
+            driveDiscSetIdentities: publicScannerSetIdentities,
             rules: discData.rules,
             dataVersion: discData.dataVersion,
           })

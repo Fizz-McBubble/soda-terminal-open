@@ -71,6 +71,7 @@ type RecognitionContext = {
   accountId: string | null
   accountName: string | null
   driveDiscSets: DriveDiscSet[]
+  driveDiscSetIdentities?: ScanImportAssessmentContext['driveDiscSetIdentities']
   rules: DriveDiscDataManifest['rules']
   gameDataVersion: string
 }
@@ -140,6 +141,7 @@ export async function recognizeDataCenterFile(
   if (stagingResult.success) {
     const assessmentContext: ScanImportAssessmentContext = {
       driveDiscSets: context.driveDiscSets,
+      driveDiscSetIdentities: context.driveDiscSetIdentities,
       rules: context.rules,
       dataVersion: context.gameDataVersion,
     }
@@ -174,6 +176,7 @@ export async function recognizeDataCenterFile(
     : []
   const scanPreflight = preflightDriveDiscImport(input, {
     driveDiscSets: context.driveDiscSets,
+    driveDiscSetIdentities: context.driveDiscSetIdentities,
     driveDiscRules: context.rules,
     gameDataVersion: context.gameDataVersion,
     existingDiscs,
@@ -247,6 +250,7 @@ export async function importDriveDiscsToAccount(
     const existingDiscs = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
     const preflight = preflightDriveDiscImport(input, {
       driveDiscSets: context.driveDiscSets,
+      driveDiscSetIdentities: context.driveDiscSetIdentities,
       driveDiscRules: context.rules,
       gameDataVersion: context.gameDataVersion,
       existingDiscs,

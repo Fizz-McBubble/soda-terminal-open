@@ -1,3 +1,4 @@
+import '../accounts/dataCenter'
 import { deferred } from '../testing/deferred'
 import {
   showPage,
@@ -93,6 +94,39 @@ beforeEach(async () => {
 afterEach(async () => {
   await cleanupScannerPageTestDatabase()
   vi.unstubAllGlobals()
+})
+
+it('previews and commits overlay sets from ZOD using the same scanner catalog', async () => {
+  await showPage()
+  const keys = ['FeatheredFate', 'ThornedRose', 'MonumentOfTheStar', 'BloodwingNocturne']
+  const discs = keys.map((setKey) => ({
+    setKey,
+    slotKey: '4',
+    level: 0,
+    rarity: 'S',
+    mainStatKey: 'crit_dmg_',
+    substats: ['crit_', 'atk_', 'atk'].map((key) => ({ key, upgrades: 1 })),
+  }))
+  const text = JSON.stringify({ format: 'ZOD', version: 1, source: 'Zenless Optimizer', discs })
+  selectWorkbenchFile(
+    Object.assign(new File([text], 'sets.json', { type: 'application/json' }), {
+      text: async () => text,
+      arrayBuffer: async () => new TextEncoder().encode(text).buffer,
+    }),
+  )
+  const confirm = await screen.findByRole('button', { name: '确认 ZOD 导入' }, { timeout: 4000 })
+  expect(confirm).toBeEnabled()
+  expect(await database.accountDriveDiscs.count()).toBe(0)
+  fireEvent.click(confirm)
+  await screen.findByText('导入完成，新增 4 张驱动盘。')
+  const rows = await database.accountDriveDiscs.toArray()
+  expect(rows.every((row) => row.accountId === accountId)).toBe(true)
+  expect(rows.map((row) => row.setId).sort()).toEqual([
+    'set-34100',
+    'set-34200',
+    'set-34300',
+    'set-34400',
+  ])
 })
 
 it('uses the top-level account selection for quick read without another confirmation', async () => {
