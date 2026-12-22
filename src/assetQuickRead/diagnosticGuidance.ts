@@ -453,23 +453,19 @@ export function assetFailureGuidance(
         : '请保留诊断并反馈工具运行文件问题。',
     }
   if (code === 'capture_open_failed' && evidence?.nativeErrorCode === 2)
-    return {
-      problem: isEn
-        ? 'Windows could not find a file or device needed to open the capture channel (2).'
-        : '打开采集通道时，Windows 找不到所需文件或设备（2）。',
-      nextAction: isEn
-        ? 'Check Windows protection history for blocked Quick Read files. Repair Quick Read with the official installer and retry.'
-        : '查看 Windows 保护历史中是否拦截了快读文件，用官网安装包修复资产快读后重试。',
-    }
+    return explain(
+      '打开采集通道时，Windows 找不到所需文件或设备（2）。',
+      '查看 Windows 保护历史中是否拦截了快读文件，用官网安装包修复资产快读后重试。',
+      'Windows could not find a file or device needed to open the capture channel (2).',
+      'Check Windows protection history for blocked Quick Read files. Repair Quick Read with the official installer and retry.',
+    )
   if (code === 'capture_open_failed' && evidence?.nativeErrorCode === 1450)
-    return {
-      problem: isEn
-        ? 'Windows could not open the capture channel. System resources are unavailable (1450).'
-        : 'Windows 未能打开采集通道，系统返回资源不可用（1450）。',
-      nextAction: isEn
-        ? 'Close unused apps and other capture tools, then restart Quick Read. If the error persists, restart Windows or use Screen Scan for discs.'
-        : '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。',
-    }
+    return explain(
+      'Windows 未能打开采集通道，系统返回资源不可用（1450）。',
+      '请关闭闲置程序和其他采集工具后重启快读。若仍失败，可重启电脑或用画面扫描导入驱动盘。',
+      'Windows could not open the capture channel. System resources are unavailable (1450).',
+      'Close unused apps and other capture tools, then restart Quick Read. If the error persists, restart Windows or use Screen Scan for discs.',
+    )
   if (code === 'capture_open_failed' || code === 'capture_receive_failed')
     return {
       problem:

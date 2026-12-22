@@ -1,4 +1,4 @@
-import { december17To20Releases } from './december17'
+import { december17To21Releases } from './december17'
 import { december14Releases } from './december14'
 import { earlyDecemberReleases } from './decemberEarly'
 import { latestRelease } from './latest'
@@ -22,51 +22,7 @@ export type ReleaseNote = {
 // Record player-visible changes at their public release date, newest first.
 export const releases = [
   latestRelease,
-  {
-    id: '20261221-team-sets-scan146',
-    date: '2026-12-21',
-    title: '单人和队伍都能自选套装',
-    scope: '代理人养成、队伍配装、我的资产、画面扫描 1.4.6',
-    changes: [
-      '个人和队伍配装都能选自动、4+2 或 2+2+2。仓库凑不齐时会保留原方案。',
-      '「再组一队」自动避开勾选方案的成员和驱动盘。想保留其他角色的装备，可在套装选择里勾选「全队只用闲置盘」。',
-      '资产编辑框对齐了，滚动时头像和音擎图标会跟随内容移动。',
-      '扫描和补标回到仓库顶部时会检查滚动进度，避免卡住后反复滚动。',
-    ],
-    english: {
-      title: 'Choose Drive Disc sets for one Agent or the whole squad',
-      scope: 'Agent builds, team loadouts, assets and Screen Scan 1.4.6',
-      changes: [
-        'Choose Auto, 4+2 or 2+2+2 for personal and team builds. If you lack the discs for a set, your existing build stays in place.',
-        'Building another squad excludes the Agents and discs in the plans you select. To leave other Agents’ gear untouched, choose unequipped discs only in the set picker.',
-        'Asset fields now line up, and portraits and W-Engine icons scroll with their rows.',
-        'Screen Scan and marking check for progress when returning to the top of the inventory to avoid repeating a stalled scroll.',
-      ],
-    },
-  },
-  {
-    id: '20261221-warehouse-fit-scan145',
-    date: '2026-12-21',
-    title: '按指定套装配盘，扫描翻行更稳',
-    scope: '代理人养成、画面扫描 1.4.5、资产快读 1.2.8',
-    changes: [
-      '仓库搭配可以只用未装备的驱动盘，也可以自己选定四件套和两件套。凑不齐会提示，不会换掉你选的套装。',
-      '重新匹配时按所选的达标线或毕业线比较面板。达到目标后，继续比较角色需要的词条和已有收益。',
-      '扫描和补标会等待翻行画面稳定。Windows 云绝可在驱动仓库补标，位置不明时会停下，不会拆解驱动盘。',
-      '快读导入受阻时会提示怎样处理，两个安装器也修正了按钮显示。',
-    ],
-    english: {
-      title: 'Pick your Drive Disc sets and scan rows more reliably',
-      scope: 'Agent builds, Screen Scan 1.4.5 and Quick Read 1.2.8',
-      changes: [
-        'Use only unequipped discs or choose your own 4-piece and 2-piece sets. If a combination is unavailable, you’ll see a message instead of a different set.',
-        'Rematching uses your Ready or Endgame targets. Once those are met, builds are compared by relevant stats and benefits.',
-        'Screen Scan and disc marking now wait for rows to settle. Marking supports the Windows cloud client. It stops if the position is unclear and never dismantles discs.',
-        'Quick Read explains blocked imports. Both Windows installers have clearer buttons.',
-      ],
-    },
-  },
-  ...december17To20Releases,
+  ...december17To21Releases,
   {
     id: '20261216-motion-perf-and-en-polish',
     date: '2026-12-16',
