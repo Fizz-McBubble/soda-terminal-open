@@ -1,5 +1,7 @@
 import { useWorkbenchAnalysisRefresh } from './useWorkbenchAnalysisRefresh'
 import { renderHook } from '@testing-library/react'
+// Compile the real lazy view before timing state transitions on cold test workers.
+import './developmentCommittedCurrentDisplay'
 import { mocks, type Props, type RouteResult } from './agentDevelopmentWorkbenchViewLifecycleMocks'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -49,6 +51,8 @@ it('does not publish a saved edit refresh into an account the player switched to
   await act(async () => {
     pending = mocks.editor!.onSaved(initial.roster)
   })
+  // The committed panel loads lazily. Switch accounts while its refresh is in flight.
+  await waitFor(() => expect(initial.decisionWorld.refresh).toHaveBeenCalledOnce())
   view.rerender(<AgentDevelopmentWorkbenchView {...initial} accountId="isolated-b" />)
   await act(async () => {
     resolve(initial.decisionWorld.run)

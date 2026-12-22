@@ -1980,7 +1980,7 @@
     "src/pages/agentDevelopmentWorkbenchEngines.ts": "2472a80bda733756e635a06e98f28d1eaad3897f8491e9dd286c38113005b5f3",
     "src/pages/agentDevelopmentWorkbenchModel.ts": "e4ef07a5c9d8549f9cfef74cdaf3c177ec0f63f0be923da2b384bea60927d0df",
     "src/pages/AgentDevelopmentWorkbenchPage.tsx": "d8d129e8bf9fee5caf7bca053f2b0de661cf73f72a9415c6ff849d23ff1b60a2",
-    "src/pages/AgentDevelopmentWorkbenchView.lifecycle.test.tsx": "0b88164e8dbb58dcb7d0badfe5766036b4f081b0b0d0eef9a68017c3daf8ecd5",
+    "src/pages/AgentDevelopmentWorkbenchView.lifecycle.test.tsx": "a7858c5a3ca3a0841f6e83c6fbc6e5ef87a2e4476fb25b3c017ae4276cf287fb",
     "src/pages/AgentDevelopmentWorkbenchView.tsx": "2f4d82269d43f7100b0fa69dad68ffd750a2a59d1f836fc7a5cecfdcfd8ae167",
     "src/pages/agentDevelopmentWorkbenchViewLifecycleMocks.ts": "0526a1a436054a7dec5539e97542e8084cd5e43efb402447c921da5e6c346993",
     "src/pages/agentDevelopmentWorkbenchViewModel.ts": "1d8b074d041f3d3fd0bb4c48c06315e3073f2f02bba287b158bb5fa8b13311e3",
