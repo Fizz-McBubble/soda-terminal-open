@@ -226,7 +226,7 @@ export function registerScannerRecoveryTests({
     try {
       fireEvent.click(confirm)
       expect(await screen.findByRole('button', { name: '反馈此问题' })).toBeEnabled()
-      expect(readLastScanDiagnostic()?.code).toBe('scan_import_failed')
+      await waitFor(() => expect(readLastScanDiagnostic()?.code).toBe('scan_import_failed'))
       expect(JSON.stringify(readLastScanDiagnostic())).not.toContain('synthetic write rejected')
       expect(screen.queryByLabelText('扫描技术诊断内容')).not.toBeInTheDocument()
       expect(await database.accountDriveDiscs.toArray()).toEqual(before)

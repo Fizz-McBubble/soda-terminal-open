@@ -39,6 +39,7 @@ export interface AssetQuickReadEntryProps {
   clientInfo?: {
     edition: 'cn' | 'global' | 'unknown'
     liveSupported?: boolean | null
+    pending?: boolean
   }
   /** Controlled by the adapter; this component never simulates capture or a deadline. */
   state?: AssetQuickReadState
