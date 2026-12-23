@@ -218,9 +218,7 @@
         "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.3.2/vc-runtime-14.44.35211-x64.zip"
       }
     ],
-    "chunks": [
-      "0724c20bb5ca05d3d5e502761b1e161b10442b25857c106c8223a293443c8148"
-    ]
+    "chunks": ["0724c20bb5ca05d3d5e502761b1e161b10442b25857c106c8223a293443c8148"]
   },
   {
     "version": "1.2.5",
@@ -881,6 +879,43 @@
       "66066e2c53d0c3a13339043e5188518c139142ae4f1e0dd174c07ae9874423c6",
       "e2e01d68aa0b6691e85f4aca1bd4045ad4e7c2f5f2355d862473fdb12951e70b",
       "c934302a2b9d6cdcc3df0e522d825fc49769f28e66a326090c0911a84f594533"
+    ]
+  },
+  {
+    "version": "1.3.0",
+    "size": 100401240,
+    "sha256": "9c5f7eaa5f754558db247ae898ea4fdea5baf2cea2864d78a3fa8e7029994e7a",
+    "sources": [
+      {
+        "provider": "cnb",
+        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/asset-quick-read-v1.3.0/SodaTerminal-AssetReader-Setup-1.3.0.exe"
+      }
+    ],
+    "chunks": [
+      "01e3ad69b6217fb81c587cbbc7a6dd79e4dc53e659dd84c6d64c9b616d576b77",
+      "412ace881660286484610c2c6e828f303cbef1322a605f1f1bc4d448ba4c778f",
+      "b7c7e696e7918ac399a17eaf30324a17245a6d7014c5d9e49eb2eb40655986ab",
+      "b5144a1b9aa0707db588ff1abfa5724279fe8aa25247a116b3858d1423cdaa05",
+      "7c7426ead58431dd8092280453df42941ecc326acb99fdac7cc722f23b8ee7c9",
+      "d8d540e33b17f421a5b9be4530d13079afd408c4ad0968caf231575a28bc8bc1",
+      "66ffb57f98e73cb41fab8d117e5e72c6a62b11985c46012487df9ba42832023a",
+      "1fa19d7d64146c1698cfad57c5b0ec87a941c6c2fc5c02a4b4bdfe9c52bba065",
+      "3ac8ddf4a9627322319c0fce28054cef563e57c0d6b715fd043771498bf80569",
+      "2922be1d30061feb0138010e67183d9a0c3a092bf11cc55cba7d5d36c88a48b4",
+      "97fbc69b5dcb920cb1e3e65f3446545ee13353f2e53deeba40d804908d3a826e",
+      "dbbc848741c4cbcc55595ad0cfe143036b8485706046e82c4e4ed0a9e067fb33",
+      "93d552d7edaf7664bdff64c347c2caab69ecb24ee0ebb52398c59041192382c2",
+      "2f6fece379c372de9da814b49eeb81d6ee2c3f84718a7955e1bc4b7bc4fa0e11",
+      "1beb189ed4c3a27224c3cd52e0e2630573f7a8fd90a9537a7dd4c92937b68a43",
+      "75cf09496e00a14ec95df1c8c4fd2fc0dd6b89db7bd2165a2bdde941bfe999d6",
+      "d148bc5213529b0f75894e76a9710273aa0a0cdca0d0590d14320fa9c6718d9c",
+      "8e8d85e266930e01945b8fcc882b5bfda85c3057e939e9f254389bc1d06eb244",
+      "3cd70208adca7fb134a7d724c3c9e3ea0da2e8661a8956df822ac4653da5ccd5",
+      "f2a020160d393fcdeb6334d740e30ebadb0649bd99b2817e76d0c1ba11706278",
+      "5a27f6b0e71b9689f9a9af04de45f5f91bb68893f64b21ad4baa729dfa4756e6",
+      "0c3b1a09b44ea876e086c25c20bec29e6131e5d47708ce04b8ae28ae9ea3f50f",
+      "b035ad4d4a1f478a9256260d944022b62bdb2a3f7df21ae967a19de5db15f721",
+      "0cd48e053be8b09ac185b46376022da13d71d2ca78dde0ff1fa86b124ed968b1"
     ]
   }
 ]

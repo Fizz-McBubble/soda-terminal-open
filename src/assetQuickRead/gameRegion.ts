@@ -2,12 +2,12 @@
 export const globalSnapshotRegions = ['America', 'Asia', 'Europe', 'TW,HK,MO'] as const
 export type GlobalSnapshotRegion = (typeof globalSnapshotRegions)[number]
 
-// A client edition flag cannot widen the result contract accepted by the current site.
+// Live support is determined by the connected Bridge capability/probe, never guessed from UI language.
 export function quickReadClientUnavailable(info?: {
   edition: 'cn' | 'global' | 'unknown'
   liveSupported?: boolean | null
 }) {
-  return info?.edition === 'global' || info?.liveSupported === false
+  return info?.liveSupported === false
 }
 
 export function snapshotRegionLabel(region: GlobalSnapshotRegion, english: boolean) {

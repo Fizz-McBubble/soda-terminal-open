@@ -227,7 +227,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.methods.quickAfter':
     'Agent Builds uses captured levels and gear for before/after stat comparisons. Analysis uses S-Rank discs while A/B-Rank discs remain saved in inventory.',
   'scanner.methods.quickLimit1':
-    'Quick Read requires the mainland China Windows client and a new login. Global players can import a ZOD file.',
+    'Supports CN and Global Windows clients (auto-detects region on login) and requires a new login. ZOD JSON import is also supported.',
   'scanner.methods.quickLimit2NoMouse': 'No mouse automation',
   'scanner.methods.quickLimit2Mid': ', ',
   'scanner.methods.quickLimit2NoFlip': 'no manual paging through Agents or discs',
@@ -256,7 +256,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'quickRead.guide.close': 'Close Quick Read Guide',
   'quickRead.guide.firstTitle': 'First-time Setup',
   'quickRead.guide.firstBody':
-    'Quick Read supports only the mainland China Windows client. Connect the helper and enter the Game Install Directory. Select “How to find” for help. For the Global client, import a ZOD JSON file without installing Quick Read.',
+    'Quick Read supports both CN and Global Windows clients. Connect the helper and enter the Game Install Directory; your server region is detected automatically on login. Select “How to find” for help, or import a ZOD JSON file directly.',
   'quickRead.guide.orderTitle': 'Start a Read',
   'quickRead.guide.orderBody':
     'Exit the game, select “Start Quick Read”, and allow the permission prompt. When you see “Ready”, launch the game, sign in, and wait for the read to finish.',

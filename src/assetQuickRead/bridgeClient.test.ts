@@ -64,7 +64,7 @@ describe('independent asset bridge client', () => {
     expect(fetcher.mock.calls.every(([url]) => !String(url).includes('/jobs'))).toBe(true)
   })
 
-  it('keeps regional file support separate from mainland-only live jobs', async () => {
+  it('accepts CN and all four Global live regions while rejecting unresolved region labels', async () => {
     const response = (region: string) => ({
       body: {
         jobId,
@@ -75,11 +75,22 @@ describe('independent asset bridge client', () => {
       },
     })
     const client = new AssetQuickReadBridgeClient(
-      transport([{ body: health }, { body: session }, response('Asia'), response('CN')]),
+      transport([
+        { body: { ...health, capabilities: [...health.capabilities, 'global_regions'] } },
+        { body: session },
+        response('Global'),
+        response('Asia'),
+        response('America'),
+        response('Europe'),
+        response('TW,HK,MO'),
+        response('CN'),
+      ]),
     )
     await client.connect()
     await expect(client.result(jobId)).rejects.toThrow()
-    await expect(client.result(jobId)).resolves.toMatchObject(response('CN').body)
+    for (const region of ['Asia', 'America', 'Europe', 'TW,HK,MO', 'CN']) {
+      await expect(client.result(jobId)).resolves.toMatchObject(response(region).body)
+    }
   })
   it('preserves reviewed candidate evidence and strips raw status or issue output from the job DTO', async () => {
     const details = {

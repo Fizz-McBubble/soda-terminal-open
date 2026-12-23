@@ -21,6 +21,7 @@ const protocolByInstaller = new Map([
   ['1.2.7', '3.4'],
   ['1.2.8', '3.4'],
   ['1.2.9', '3.4'],
+  ['1.3.0', '3.4'],
 ])
 export const assetQuickReadReleaseProtocol = protocolByInstaller.get(assetQuickReadRelease.version)
 

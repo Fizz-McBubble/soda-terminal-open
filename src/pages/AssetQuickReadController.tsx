@@ -1,63 +1,75 @@
-import { renderQuickReadWorkbench } from './renderQuickReadWorkbench'
+import { renderQuickReadWorkbench } from "./renderQuickReadWorkbench";
 
-import { useQuickReadOperations } from './useQuickReadOperations'
+import { useQuickReadOperations } from "./useQuickReadOperations";
 
-import { useQuickReadRecovery } from './useQuickReadRecovery'
-import { useAppLocale } from '../i18n/translate'
-import { useAssetQuickReadPolling } from './useAssetQuickReadPolling'
-import { downloadAssetQuickReadSnapshot } from './assetQuickReadSnapshotDownload'
+import { useQuickReadRecovery } from "./useQuickReadRecovery";
+import { useAppLocale } from "../i18n/translate";
+import { useAssetQuickReadPolling } from "./useAssetQuickReadPolling";
+import { downloadAssetQuickReadSnapshot } from "./assetQuickReadSnapshotDownload";
 import {
   AssetQuickReadRequestError,
   assetFailureDiagnostic,
   assetQuickReadStatusDiagnostic,
   type AssetDiagnosticAction,
   type AssetDiagnosticReport,
-} from '../assetQuickRead/diagnostics'
-import { readAssetDiagnostic, saveAssetDiagnostic } from '../assetQuickRead/feedback'
+} from "../assetQuickRead/diagnostics";
+import {
+  readAssetDiagnostic,
+  saveAssetDiagnostic,
+} from "../assetQuickRead/feedback";
 import {
   QuickReadAuxiliaryViews,
   QuickReadFilePicker,
   QuickReadRecoverySpace,
-} from './AssetQuickReadController.auxiliaryViews'
-import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { inspectAssetQuickReadFile } from '../assetQuickRead/fileInspection'
-import { AssetQuickReadEntry, type AssetQuickReadState } from './AssetQuickReadEntry'
-import { useQuickReadClientEdition } from './useQuickReadClientEdition'
-import { quickReadClientUnavailable } from '../assetQuickRead/gameRegion'
-import { AssetQuickReadBridgeClient, type AssetBridgeJob } from '../assetQuickRead/bridgeClient'
-import { convertAssetSnapshot } from '../assetQuickRead/snapshotAdapter'
+} from "./AssetQuickReadController.auxiliaryViews";
+import { assetFailureGuidance } from "../assetQuickRead/diagnosticGuidance";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { inspectAssetQuickReadFile } from "../assetQuickRead/fileInspection";
+import {
+  AssetQuickReadEntry,
+  type AssetQuickReadState,
+} from "./AssetQuickReadEntry";
+import { useQuickReadClientEdition } from "./useQuickReadClientEdition";
+import { quickReadClientUnavailable } from "../assetQuickRead/gameRegion";
+import {
+  AssetQuickReadBridgeClient,
+  type AssetBridgeJob,
+} from "../assetQuickRead/bridgeClient";
+import { convertAssetSnapshot } from "../assetQuickRead/snapshotAdapter";
 import {
   prepareAssetSnapshotExport,
   assetCompatibilityMessage,
   isUnverifiedPendingAssetSnapshot,
   restorePendingSnapshotByOriginalDigest,
-} from '../assetQuickRead/snapshotRecovery'
+} from "../assetQuickRead/snapshotRecovery";
 import {
   confirmAssetQuickReadImport,
   prepareAssetQuickReadImport,
   restoreAssetQuickReadImport,
   type AssetQuickReadImportPlan,
   type AssetQuickReadSyncMode,
-} from '../assetQuickRead/accountImport'
-import { previewOf, type Reviewed } from './assetQuickReadControllerPreview'
+} from "../assetQuickRead/accountImport";
+import { previewOf, type Reviewed } from "./assetQuickReadControllerPreview";
 import {
   AssetQuickReadImportError,
   AssetQuickReadRegionError,
   AssetReviewError,
-} from '../assetQuickRead/importErrors'
-import { AssetQuickReadPendingResult } from './AssetQuickReadPendingResult'
-import { ImportIncrementalRecap } from '../components/ImportIncrementalRecap'
-import type { ImportIncrementalRecap as ImportIncrementalRecapData } from '../application/importIncrementalRecap'
-import { usePendingAssetResult } from './usePendingAssetResult'
-import { savePendingAssetResult, clearPendingAssetResult } from '../assetQuickRead/pendingResult'
-import { AssetQuickReadInstallerAction } from './AssetQuickReadInstallerAction'
-import { assetQuickReadDownloadAvailable } from '../assetQuickRead/distribution'
-import { setPublicScannerActiveAccount } from '../accounts/publicScannerAccountCreation'
+} from "../assetQuickRead/importErrors";
+import { AssetQuickReadPendingResult } from "./AssetQuickReadPendingResult";
+import { ImportIncrementalRecap } from "../components/ImportIncrementalRecap";
+import type { ImportIncrementalRecap as ImportIncrementalRecapData } from "../application/importIncrementalRecap";
+import { usePendingAssetResult } from "./usePendingAssetResult";
+import {
+  savePendingAssetResult,
+  clearPendingAssetResult,
+} from "../assetQuickRead/pendingResult";
+import { AssetQuickReadInstallerAction } from "./AssetQuickReadInstallerAction";
+import { assetQuickReadDownloadAvailable } from "../assetQuickRead/distribution";
+import { setPublicScannerActiveAccount } from "../accounts/publicScannerAccountCreation";
 import {
   readAssetQuickReadDirectory,
   saveAssetQuickReadDirectory,
-} from '../assetQuickRead/directoryPreference'
+} from "../assetQuickRead/directoryPreference";
 import {
   assetQuickReadErrorMessage as message,
   assetQuickReadConnectionErrorMessage,
@@ -65,11 +77,11 @@ import {
   assetQuickReadJobActive as active,
   type Bridge,
   type AssetQuickReadControllerProps as Props,
-} from './assetQuickReadControllerContract'
-export type { AssetQuickReadWorkbenchView } from './assetQuickReadControllerContract'
+} from "./assetQuickReadControllerContract";
+export type { AssetQuickReadWorkbenchView } from "./assetQuickReadControllerContract";
 // Keep the workbench DOM stable; the account binding below invalidates owned work synchronously.
 export function AssetQuickReadController(props: Props) {
-  return <AccountBoundQuickRead {...props} />
+  return <AccountBoundQuickRead {...props} />;
 }
 function AccountBoundQuickRead({
   targetAccountId,
@@ -86,40 +98,58 @@ function AccountBoundQuickRead({
   riskNoticeHref,
   workbench,
 }: Props) {
-  const locale = useAppLocale()
-  const isEn = locale === 'en'
-  const [client] = useState<Bridge>(() => suppliedClient ?? new AssetQuickReadBridgeClient())
-  const [connected, setConnected] = useState(false)
-  const [toolVersion, setToolVersion] = useState<string | undefined>()
-  const [directory, setDirectory] = useState(readAssetQuickReadDirectory)
-  const [supportsEdition, setSupportsEdition] = useState(false)
-  const liveReadAvailable = supportedVersion && !targetRegion
-  const clientInfo = useQuickReadClientEdition(
+  const locale = useAppLocale();
+  const isEn = locale === "en";
+  const [client] = useState<Bridge>(
+    () => suppliedClient ?? new AssetQuickReadBridgeClient(),
+  );
+  const [connected, setConnected] = useState(false);
+  const [toolVersion, setToolVersion] = useState<string | undefined>();
+  const [directory, setDirectory] = useState(readAssetQuickReadDirectory);
+  const [supportsEdition, setSupportsEdition] = useState(false);
+  const [supportsGlobalRegions, setSupportsGlobalRegions] = useState(false);
+  const liveReadAvailable = supportedVersion;
+  const probedClientInfo = useQuickReadClientEdition(
     client,
     directory,
     liveReadAvailable && connected && supportsEdition,
-  )
+  );
+  const clientInfo =
+    connected &&
+    !supportsGlobalRegions &&
+    (probedClientInfo?.edition === "global" || Boolean(targetRegion))
+      ? {
+          edition: "global" as const,
+          liveSupported: false,
+          pending: probedClientInfo?.pending ?? false,
+        }
+      : probedClientInfo;
   const canReadClient =
-    liveReadAvailable && !quickReadClientUnavailable(clientInfo) && !clientInfo?.pending
+    liveReadAvailable &&
+    !quickReadClientUnavailable(clientInfo) &&
+    !clientInfo?.pending;
   const changeDirectory = (value: string) => {
-    setDirectory(value)
-    saveAssetQuickReadDirectory(value)
-  }
-  const [state, setState] = useState<AssetQuickReadState>('idle')
-  const [job, setJob] = useState<AssetBridgeJob | null>(null)
-  const [review, setReview] = useState<Reviewed | null>(null)
-  const canVerifyOriginal = state === 'received' && isUnverifiedPendingAssetSnapshot(review?.raw)
+    setDirectory(value);
+    saveAssetQuickReadDirectory(value);
+  };
+  const [state, setState] = useState<AssetQuickReadState>("idle");
+  const [job, setJob] = useState<AssetBridgeJob | null>(null);
+  const [review, setReview] = useState<Reviewed | null>(null);
+  const canVerifyOriginal =
+    state === "received" && isUnverifiedPendingAssetSnapshot(review?.raw);
   const safeExport = useMemo(
     () => (review ? prepareAssetSnapshotExport(review.raw) : null),
     [review],
-  )
-  const [error, setError] = useState('')
-  const [diagnostic, setDiagnostic] = useState<AssetDiagnosticReport | null>(readAssetDiagnostic)
+  );
+  const [error, setError] = useState("");
+  const [diagnostic, setDiagnostic] = useState<AssetDiagnosticReport | null>(
+    readAssetDiagnostic,
+  );
   const recordFailure = (
     stage: Parameters<typeof assetFailureDiagnostic>[0],
     failure?: unknown,
     failedJob?: AssetBridgeJob | null,
-    action: AssetDiagnosticAction = 'status_feedback',
+    action: AssetDiagnosticAction = "status_feedback",
   ) => {
     const report = assetFailureDiagnostic(
       stage,
@@ -128,157 +158,182 @@ function AccountBoundQuickRead({
       toolVersion,
       Date.now(),
       action,
-      failure instanceof AssetReviewError ? 'received' : state,
-    )
-    saveAssetDiagnostic(report)
-    setDiagnostic(report)
-  }
-  const [completion, setCompletion] = useState('')
-  const [importRecap, setImportRecap] = useState<ImportIncrementalRecapData | null>(null)
-  const [pendingSaveNotice, setPendingSaveNotice] = useState('')
-  const [recoveryKey, setRecoveryKey] = useState('')
-  const [recoveryNotice, setRecoveryNotice] = useState('')
-  const [recoveryAvailable, setRecoveryAvailable] = useState(false)
-  const [restoreArmed, setRestoreArmed] = useState(false)
-  const [restoreFailure, setRestoreFailure] = useState('')
-  const [restoring, setRestoring] = useState(false)
-  const [selecting, setSelecting] = useState(false)
-  const [downloading, setDownloading] = useState(false)
+      failure instanceof AssetReviewError ? "received" : state,
+    );
+    saveAssetDiagnostic(report);
+    setDiagnostic(report);
+  };
+  const [completion, setCompletion] = useState("");
+  const [importRecap, setImportRecap] =
+    useState<ImportIncrementalRecapData | null>(null);
+  const [pendingSaveNotice, setPendingSaveNotice] = useState("");
+  const [recoveryKey, setRecoveryKey] = useState("");
+  const [recoveryNotice, setRecoveryNotice] = useState("");
+  const [recoveryAvailable, setRecoveryAvailable] = useState(false);
+  const [restoreArmed, setRestoreArmed] = useState(false);
+  const [restoreFailure, setRestoreFailure] = useState("");
+  const [restoring, setRestoring] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
-  const accountReady = Boolean(targetAccountId && targetAccountId === activeAccountId)
-  const pending = usePendingAssetResult(targetAccountId, accountReady)
-  const pendingBlocksReplacement = Boolean(targetAccountId) && pending.state.status !== 'none'
-  const recoveryBusy = state === 'starting' || state === 'capturing' || active(job)
-  const generation = useRef(0)
-  const ownedJob = useRef<AssetBridgeJob | null>(null)
-  const connectionAbort = useRef<AbortController | null>(null)
-  const { operation, runOperation, runStop, resetOperation } = useQuickReadOperations(
-    generation,
-    blocked || recoveryBusy || downloading,
-  )
-  const fileInput = useRef<HTMLInputElement>(null)
+  const accountReady = Boolean(
+    targetAccountId && targetAccountId === activeAccountId,
+  );
+  const pending = usePendingAssetResult(targetAccountId, accountReady);
+  const pendingBlocksReplacement =
+    Boolean(targetAccountId) && pending.state.status !== "none";
+  const recoveryBusy =
+    state === "starting" || state === "capturing" || active(job);
+  const generation = useRef(0);
+  const ownedJob = useRef<AssetBridgeJob | null>(null);
+  const connectionAbort = useRef<AbortController | null>(null);
+  const { operation, runOperation, runStop, resetOperation } =
+    useQuickReadOperations(generation, blocked || recoveryBusy || downloading);
+  const fileInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
-    generation.current++
-    connectionAbort.current?.abort()
-    connectionAbort.current = null
-    const owned = ownedJob.current
-    ownedJob.current = null
-    if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined)
-    resetOperation()
+    generation.current++;
+    connectionAbort.current?.abort();
+    connectionAbort.current = null;
+    const owned = ownedJob.current;
+    ownedJob.current = null;
+    if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined);
+    resetOperation();
     // Account-bound state must reset before paint without remounting the workbench.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setConnected(false)
-    setJob(null)
-    setReview(null)
-    setState('idle')
-    setError('')
-    setPendingSaveNotice('')
-    setCompletion('')
-    setImportRecap(null)
-    setRecoveryKey('')
-    setRecoveryAvailable(false)
-    setRecoveryNotice('')
-    setRestoreArmed(false)
-    setRestoreFailure('')
-    setRestoring(false)
-    setSelecting(false)
-  }, [targetAccountId, client, resetOperation])
+    setConnected(false);
+    setJob(null);
+    setReview(null);
+    setState("idle");
+    setError("");
+    setPendingSaveNotice("");
+    setCompletion("");
+    setImportRecap(null);
+    setRecoveryKey("");
+    setRecoveryAvailable(false);
+    setRecoveryNotice("");
+    setRestoreArmed(false);
+    setRestoreFailure("");
+    setRestoring(false);
+    setSelecting(false);
+  }, [targetAccountId, client, resetOperation]);
   useEffect(() => {
-    const guard = generation
+    const guard = generation;
     return () => {
-      guard.current++
-      connectionAbort.current?.abort()
-      const owned = ownedJob.current
-      if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined)
-    }
-  }, [client])
+      guard.current++;
+      connectionAbort.current?.abort();
+      const owned = ownedJob.current;
+      if (active(owned))
+        void client.cancel(owned!.jobId).catch(() => undefined);
+    };
+  }, [client]);
 
   useQuickReadRecovery(
     targetAccountId,
-    accountReady && !recoveryBusy && !(state === 'completed' && recoveryKey),
+    accountReady && !recoveryBusy && !(state === "completed" && recoveryKey),
     setRecoveryKey,
     setRecoveryAvailable,
     setRecoveryNotice,
-  )
+  );
   async function inspect(
     raw: unknown,
     sha256: string,
     scope: number,
-    action: AssetDiagnosticAction = 'start',
+    action: AssetDiagnosticAction = "start",
     persistPending = true,
-    requestedSyncMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
+    requestedSyncMode: AssetQuickReadSyncMode | "live" = "merge_only",
   ) {
-    if (generation.current !== scope) return
-    const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 })
-    if (!candidate.importable && prepareAssetSnapshotExport(raw)?.pendingUpdate) {
+    if (generation.current !== scope) return;
+    const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 });
+    if (
+      !candidate.importable &&
+      prepareAssetSnapshotExport(raw)?.pendingUpdate
+    ) {
       candidate.issues = [
         {
-          code: 'snapshot_update_required',
-          kind: 'snapshot',
+          code: "snapshot_update_required",
+          kind: "snapshot",
           message:
-            '这份结果的版本与当前资产快读适配不一致，请等待适配更新后重新检查。可先导出待适配资产文件；账户未修改。',
+            "这份结果的版本与当前资产快读适配不一致，请等待适配更新后重新检查。可先导出待适配资产文件；账户未修改。",
         },
-      ]
+      ];
     }
-    let plan: AssetQuickReadImportPlan | null = null
-    let issue: string | undefined
-    let issueFailure: unknown
+    let plan: AssetQuickReadImportPlan | null = null;
+    let issue: string | undefined;
+    let issueFailure: unknown;
     if (candidate.importable && targetAccountId) {
       try {
-        plan = await prepareAssetQuickReadImport(targetAccountId, candidate, undefined, {
-          syncMode: requestedSyncMode,
-        })
+        plan = await prepareAssetQuickReadImport(
+          targetAccountId,
+          candidate,
+          undefined,
+          {
+            syncMode: requestedSyncMode,
+          },
+        );
       } catch (failure) {
-        issue = message(failure)
-        issueFailure = failure
+        issue = message(failure);
+        issueFailure = failure;
       }
     } else if (!targetAccountId)
       issue = isEn
-        ? 'Select a target account at the top of the page before reviewing this file.'
-        : '请先在页面顶部选择目标账户，再检查这份文件。'
-    if (generation.current !== scope) return
+        ? "Select a target account at the top of the page before reviewing this file."
+        : "请先在页面顶部选择目标账户，再检查这份文件。";
+    if (generation.current !== scope) return;
     if (issue || !candidate.importable)
       recordFailure(
-        'import',
+        "import",
         issueFailure ??
           (!targetAccountId
-            ? new AssetQuickReadImportError('import_scope_changed', issue ?? '')
-            : candidate.issues.some((item) => item.code === 'snapshot_update_required')
-              ? new AssetQuickReadImportError('import_snapshot_update_required', issue ?? '')
+            ? new AssetQuickReadImportError("import_scope_changed", issue ?? "")
+            : candidate.issues.some(
+                  (item) => item.code === "snapshot_update_required",
+                )
+              ? new AssetQuickReadImportError(
+                  "import_snapshot_update_required",
+                  issue ?? "",
+                )
               : new AssetReviewError(candidate.issues)),
         null,
         action,
-      )
+      );
     setReview({
       raw,
       candidate,
       plan,
       issue,
-      live: requestedSyncMode === 'live',
+      live: requestedSyncMode === "live",
       recoveryFull:
         issueFailure instanceof AssetQuickReadImportError &&
-        issueFailure.diagnosticCode === 'import_recovery_limit_reached',
-    })
-    setState('received')
+        issueFailure.diagnosticCode === "import_recovery_limit_reached",
+    });
+    setState("received");
     // A file for another server must not become this account's resumable read.
-    if (targetAccountId && persistPending && !(issueFailure instanceof AssetQuickReadRegionError)) {
+    if (
+      targetAccountId &&
+      persistPending &&
+      !(issueFailure instanceof AssetQuickReadRegionError)
+    ) {
       try {
-        const saved = await savePendingAssetResult(targetAccountId, raw, sha256)
+        const saved = await savePendingAssetResult(
+          targetAccountId,
+          raw,
+          sha256,
+        );
         if (generation.current === scope)
           setPendingSaveNotice(
             saved
-              ? ''
+              ? ""
               : isEn
-                ? 'The result could not be saved locally. Export it before refreshing or you may need to run another read.'
-                : '结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。',
-          )
+                ? "The result could not be saved locally. Export it before refreshing or you may need to run another read."
+                : "结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。",
+          );
       } catch {
         if (generation.current === scope)
           setPendingSaveNotice(
             isEn
-              ? 'The result could not be saved locally. Export it before refreshing or you may need to run another read.'
-              : '结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。',
-          )
+              ? "The result could not be saved locally. Export it before refreshing or you may need to run another read."
+              : "结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。",
+          );
       }
     }
   }
@@ -288,226 +343,252 @@ function AccountBoundQuickRead({
     targetAccountId,
     generation,
     ownedJob,
-    inspect: (snapshot, hash, scope) => inspect(snapshot, hash, scope, 'start', true, 'live'),
+    inspect: (snapshot, hash, scope) =>
+      inspect(snapshot, hash, scope, "start", true, "live"),
     recordFailure,
     setJob,
     setState,
     setError,
-  })
-  function connectionFailed(failure: unknown, action: 'connect' | 'start') {
-    setConnected(false)
-    recordFailure('connection', failure, null, action)
-    setError(assetQuickReadConnectionErrorMessage(failure))
+  });
+  function connectionFailed(failure: unknown, action: "connect" | "start") {
+    setConnected(false);
+    recordFailure("connection", failure, null, action);
+    setError(assetQuickReadConnectionErrorMessage(failure));
   }
   async function performConnect(launchIfMissing = true) {
-    const scope = generation.current
-    const controller = new AbortController()
-    connectionAbort.current = controller
-    setError('')
+    const scope = generation.current;
+    const controller = new AbortController();
+    connectionAbort.current = controller;
+    setError("");
     try {
       const health = await client.connect({
         launchIfMissing,
         signal: controller.signal,
-      })
+      });
       if (scope === generation.current) {
-        setToolVersion(health.version)
-        setSupportsEdition(health.capabilities?.includes('client_edition') ?? false)
-        setConnected(true)
-        setState('idle')
+        setToolVersion(health.version);
+        setSupportsEdition(
+          health.capabilities?.includes("client_edition") ?? false,
+        );
+        setSupportsGlobalRegions(
+          health.capabilities?.includes("global_regions") ?? false,
+        );
+        setConnected(true);
+        setState("idle");
       }
     } catch (failure) {
-      if (scope === generation.current) connectionFailed(failure, 'connect')
-      throw failure
+      if (scope === generation.current) connectionFailed(failure, "connect");
+      throw failure;
     } finally {
-      if (connectionAbort.current === controller) connectionAbort.current = null
+      if (connectionAbort.current === controller)
+        connectionAbort.current = null;
     }
   }
   async function performStart() {
-    if (!canReadClient) return
-    if (pendingBlocksReplacement) return
+    if (!canReadClient) return;
+    if (pendingBlocksReplacement) return;
     if (!targetAccountId || !directory.trim())
       throw new Error(
         isEn
-          ? 'Select an account and enter the game installation directory.'
-          : '请先选择账户并填写游戏安装目录。',
-      )
-    const scope = ++generation.current
-    onTaskStart?.()
-    setError('')
-    setReview(null)
-    setRecoveryKey('')
-    setRecoveryAvailable(false)
-    setRecoveryNotice('')
-    setRestoreArmed(false)
-    setCompletion('')
-    setDiagnostic(null)
-    setState('starting')
+          ? "Select an account and enter the game installation directory."
+          : "请先选择账户并填写游戏安装目录。",
+      );
+    const scope = ++generation.current;
+    onTaskStart?.();
+    setError("");
+    setReview(null);
+    setRecoveryKey("");
+    setRecoveryAvailable(false);
+    setRecoveryNotice("");
+    setRestoreArmed(false);
+    setCompletion("");
+    setDiagnostic(null);
+    setState("starting");
     try {
-      const started = await client.start(directory, targetAccountId)
+      const started = await client.start(directory, targetAccountId);
       if (scope !== generation.current) {
-        if (active(started)) await client.cancel(started.jobId)
-        return
+        if (active(started)) await client.cancel(started.jobId);
+        return;
       }
       if (started.targetAccountId !== targetAccountId)
         throw new Error(
           isEn
-            ? 'The tool is not connected to the selected account. The read did not start.'
-            : '工具未绑定到所选账户，未开始本次读取。',
-        )
-      ownedJob.current = started
-      setJob(started)
-      setState(started.state)
-      if (started.state === 'error' || started.state === 'timed_out') {
+            ? "The tool is not connected to the selected account. The read did not start."
+            : "工具未绑定到所选账户，未开始本次读取。",
+        );
+      ownedJob.current = started;
+      setJob(started);
+      setState(started.state);
+      if (started.state === "error" || started.state === "timed_out") {
         recordFailure(
-          started.state === 'timed_out' ? 'waiting' : 'startup',
+          started.state === "timed_out" ? "waiting" : "startup",
           undefined,
           started,
-          'start',
-        )
-        if (started.state === 'error')
+          "start",
+        );
+        if (started.state === "error")
           setError(
             assetCompatibilityMessage(started.code) ??
-              assetFailureGuidance(started.code, started.diagnostics)?.problem ??
+              assetFailureGuidance(started.code, started.diagnostics)
+                ?.problem ??
               (isEn
-                ? 'Quick Read could not finish this read. Check the tool status and retry.'
-                : '资产快读未完成本次读取，请核对准备状态后再试。'),
-          )
+                ? "Quick Read could not finish this read. Check the tool status and retry."
+                : "资产快读未完成本次读取，请核对准备状态后再试。"),
+          );
       }
     } catch (failure) {
       if (scope === generation.current) {
         if (
           failure instanceof AssetQuickReadRequestError &&
-          failure.diagnosticCode === 'session_invalid'
+          failure.diagnosticCode === "session_invalid"
         ) {
           // The bridge rejected the request before creating a job. Reconnect without replaying it.
-          ownedJob.current = null
-          setJob(null)
-          connectionFailed(failure, 'start')
-          setState('idle')
+          ownedJob.current = null;
+          setJob(null);
+          connectionFailed(failure, "start");
+          setState("idle");
         } else {
-          recordFailure('startup', failure, null, 'start')
-          setError(message(failure))
-          setState('error')
+          recordFailure("startup", failure, null, "start");
+          setError(message(failure));
+          setState("error");
         }
       }
-      throw failure
+      throw failure;
     }
   }
   async function performStop() {
-    const scope = ++generation.current
-    const owned = ownedJob.current
+    const scope = ++generation.current;
+    const owned = ownedJob.current;
     try {
       if (active(owned)) {
-        const stopped = await client.cancel(owned!.jobId)
-        if (scope !== generation.current) return
-        ownedJob.current = stopped
-        setJob(stopped)
+        const stopped = await client.cancel(owned!.jobId);
+        if (scope !== generation.current) return;
+        ownedJob.current = stopped;
+        setJob(stopped);
       }
-      if (scope === generation.current) setState('stopped')
+      if (scope === generation.current) setState("stopped");
     } catch (failure) {
       if (scope === generation.current) {
-        setError(message(failure))
-        setState('error')
+        setError(message(failure));
+        setState("error");
       }
-      throw failure
+      throw failure;
     }
   }
   async function performInspectFile(file: File) {
-    if (pending.state.status === 'error') return
-    const scope = ++generation.current
-    onTaskStart?.()
-    setError('')
-    const verifyingOriginal = canVerifyOriginal
-    setPendingSaveNotice('')
+    if (pending.state.status === "error") return;
+    const scope = ++generation.current;
+    onTaskStart?.();
+    setError("");
+    const verifyingOriginal = canVerifyOriginal;
+    setPendingSaveNotice("");
     try {
       if (!targetAccountId || !accountReady)
-        throw new Error(isEn ? 'Select the target account first.' : '请先选择当前接收账户。')
+        throw new Error(
+          isEn ? "Select the target account first." : "请先选择当前接收账户。",
+        );
       const result = await inspectAssetQuickReadFile(
         file,
         targetAccountId,
         () => generation.current === scope,
         verifyingOriginal ? review?.candidate.snapshotSha256 : undefined,
-      )
-      if (!result || generation.current !== scope) return
-      if (result.kind === 'blocked') {
-        if (result.refreshPending) pending.retry()
-        if (verifyingOriginal) setPendingSaveNotice(result.message)
+      );
+      if (!result || generation.current !== scope) return;
+      if (result.kind === "blocked") {
+        if (result.refreshPending) pending.retry();
+        if (verifyingOriginal) setPendingSaveNotice(result.message);
         else {
-          setReview(null)
-          setError(result.message)
-          setState('idle')
+          setReview(null);
+          setError(result.message);
+          setState("idle");
         }
-        return
+        return;
       }
       if (!result.fromPending) {
-        setReview(null)
-        setRecoveryKey('')
-        setRecoveryAvailable(false)
-        setRecoveryNotice('')
-        setRestoreArmed(false)
-        setCompletion('')
-        setImportRecap(null)
+        setReview(null);
+        setRecoveryKey("");
+        setRecoveryAvailable(false);
+        setRecoveryNotice("");
+        setRestoreArmed(false);
+        setCompletion("");
+        setImportRecap(null);
       }
-      await inspect(result.raw, result.sha256, scope, 'inspect_file', !result.fromPending)
+      await inspect(
+        result.raw,
+        result.sha256,
+        scope,
+        "inspect_file",
+        !result.fromPending,
+      );
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure('result', failure, null, 'inspect_file')
+        recordFailure("result", failure, null, "inspect_file");
         const fileError =
           failure instanceof SyntaxError
             ? isEn
-              ? 'This file is not valid JSON and could not be read.'
-              : '文件不是有效的 JSON，未读取。'
-            : message(failure)
-        if (verifyingOriginal) setPendingSaveNotice(fileError)
+              ? "This file is not valid JSON and could not be read."
+              : "文件不是有效的 JSON，未读取。"
+            : message(failure);
+        if (verifyingOriginal) setPendingSaveNotice(fileError);
         else {
-          setError(fileError)
-          setState('error')
+          setError(fileError);
+          setState("error");
         }
       }
     }
   }
   async function performImportResult() {
-    if (!review?.plan || !targetAccountId) return
-    const scope = generation.current
+    if (!review?.plan || !targetAccountId) return;
+    const scope = generation.current;
     try {
-      const receipt = await confirmAssetQuickReadImport(review.candidate, review.plan, {
-        accountId: targetAccountId,
-        snapshotSha256: review.candidate.snapshotSha256,
-        sameGameAccountAndCounts: true,
-        observedDiscCount: review.candidate.counts.discs,
-        ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
-      })
-      if (scope !== generation.current) return
-      setRecoveryKey(receipt.recoveryKey)
-      setRecoveryAvailable(true)
+      const receipt = await confirmAssetQuickReadImport(
+        review.candidate,
+        review.plan,
+        {
+          accountId: targetAccountId,
+          snapshotSha256: review.candidate.snapshotSha256,
+          sameGameAccountAndCounts: true,
+          observedDiscCount: review.candidate.counts.discs,
+          ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
+        },
+      );
+      if (scope !== generation.current) return;
+      setRecoveryKey(receipt.recoveryKey);
+      setRecoveryAvailable(true);
       setRecoveryNotice(
         isEn
-          ? 'The pre-import recovery copy is saved on this device. You can reopen this page to view it.'
-          : '本次导入前的恢复副本已保存在本机，重新进入本页仍可查看。',
-      )
+          ? "The pre-import recovery copy is saved on this device. You can reopen this page to view it."
+          : "本次导入前的恢复副本已保存在本机，重新进入本页仍可查看。",
+      );
       setCompletion(
         isEn
           ? `Processed ${receipt.observedAgents} Agents and ${receipt.observedDiscs} Drive Discs. Your account now has ${receipt.totalDiscs} discs. The pre-import recovery copy is saved locally.`
           : `已处理 ${receipt.observedAgents} 位代理人和 ${receipt.observedDiscs} 张驱动盘。账户盘库共 ${receipt.totalDiscs} 张；本次导入前的恢复副本已保存在本机。`,
-      )
-      setImportRecap(receipt.recap ?? null)
-      setState('completed')
-      void clearPendingAssetResult(targetAccountId, review.candidate.snapshotSha256).catch(
-        () => undefined,
-      )
-      onImported?.()
+      );
+      setImportRecap(receipt.recap ?? null);
+      setState("completed");
+      void clearPendingAssetResult(
+        targetAccountId,
+        review.candidate.snapshotSha256,
+      ).catch(() => undefined);
+      onImported?.();
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure('import', failure, null, 'import')
-        setError(message(failure))
-        await inspect(review.raw, review.candidate.snapshotSha256, scope, 'import')
+        recordFailure("import", failure, null, "import");
+        setError(message(failure));
+        await inspect(
+          review.raw,
+          review.candidate.snapshotSha256,
+          scope,
+          "import",
+        );
       }
-      throw failure
+      throw failure;
     }
   }
-  const exportResult = () => downloadAssetQuickReadSnapshot(safeExport)
+  const exportResult = () => downloadAssetQuickReadSnapshot(safeExport);
   async function performRestore() {
-    const scope = generation.current
+    const scope = generation.current;
     if (
       !restoreArmed ||
       !accountReady ||
@@ -517,107 +598,133 @@ function AccountBoundQuickRead({
       !recoveryAvailable ||
       restoring
     )
-      return
-    setRestoring(true)
-    setError('')
-    setRestoreFailure('')
+      return;
+    setRestoring(true);
+    setError("");
+    setRestoreFailure("");
     try {
-      await restoreAssetQuickReadImport(targetAccountId, recoveryKey, 'restore_asset_quick_read')
-      if (scope !== generation.current) return
+      await restoreAssetQuickReadImport(
+        targetAccountId,
+        recoveryKey,
+        "restore_asset_quick_read",
+      );
+      if (scope !== generation.current) return;
       setCompletion(
         isEn
-          ? 'Your pre-import data was restored. The recovery copy is still available.'
-          : '已恢复到本次导入前，恢复副本继续保留。',
-      )
-      setImportRecap(null)
-      setRecoveryKey('')
-      setRecoveryAvailable(false)
+          ? "Your pre-import data was restored. The recovery copy is still available."
+          : "已恢复到本次导入前，恢复副本继续保留。",
+      );
+      setImportRecap(null);
+      setRecoveryKey("");
+      setRecoveryAvailable(false);
       setRecoveryNotice(
         isEn
-          ? 'Your data from before the Quick Read import was restored. The recovery copy is still available.'
-          : '已恢复到这次资产快读导入前，恢复副本继续保留。',
-      )
-      setRestoreArmed(false)
-      setState('idle')
-      onImported?.()
+          ? "Your data from before the Quick Read import was restored. The recovery copy is still available."
+          : "已恢复到这次资产快读导入前，恢复副本继续保留。",
+      );
+      setRestoreArmed(false);
+      setState("idle");
+      onImported?.();
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure('import', failure, null, 'restore')
-        setRestoreFailure(message(failure))
+        recordFailure("import", failure, null, "restore");
+        setRestoreFailure(message(failure));
       }
     } finally {
-      if (scope === generation.current) setRestoring(false)
+      if (scope === generation.current) setRestoring(false);
     }
   }
   async function performSelectTarget() {
-    if (!targetAccountId || selecting || active(ownedJob.current)) return
-    const scope = generation.current
-    setSelecting(true)
-    setError('')
+    if (!targetAccountId || selecting || active(ownedJob.current)) return;
+    const scope = generation.current;
+    setSelecting(true);
+    setError("");
     try {
-      await setPublicScannerActiveAccount(targetAccountId)
-      if (scope !== generation.current) return
-      onImported?.()
-      if (review) await inspect(review.raw, review.candidate.snapshotSha256, scope)
+      await setPublicScannerActiveAccount(targetAccountId);
+      if (scope !== generation.current) return;
+      onImported?.();
+      if (review)
+        await inspect(review.raw, review.candidate.snapshotSha256, scope);
     } catch (failure) {
-      if (scope === generation.current) setError(message(failure))
+      if (scope === generation.current) setError(message(failure));
     } finally {
-      if (scope === generation.current) setSelecting(false)
+      if (scope === generation.current) setSelecting(false);
     }
   }
-  const busy = recoveryBusy || operation !== null || restoring || selecting || downloading
-  const hasTask = state !== 'idle' || Boolean(review) || operation === 'file'
+  const busy =
+    recoveryBusy || operation !== null || restoring || selecting || downloading;
+  const hasTask = state !== "idle" || Boolean(review) || operation === "file";
 
   function previewMode(
     item: Reviewed,
-    mode: AssetQuickReadSyncMode | 'live',
-    action: 'start' | 'import',
+    mode: AssetQuickReadSyncMode | "live",
+    action: "start" | "import",
   ) {
-    void runOperation('preview', () =>
-      inspect(item.raw, item.candidate.snapshotSha256, generation.current, action, false, mode),
-    )
+    void runOperation("preview", () =>
+      inspect(
+        item.raw,
+        item.candidate.snapshotSha256,
+        generation.current,
+        action,
+        false,
+        mode,
+      ),
+    );
   }
-  const connect = () => runOperation('connect', () => performConnect(true))
-  const connectAfterInstallation = () => runOperation('connect', () => performConnect(false))
-  const start = () => runOperation('start', performStart)
-  const inspectFile = (file: File) => runOperation('file', () => performInspectFile(file))
-  const importResult = () => runOperation('import', performImportResult)
-  const restore = () => runOperation('restore', performRestore)
-  const selectTarget = () => runOperation('select', performSelectTarget)
+  const connect = () => runOperation("connect", () => performConnect(true));
+  const connectAfterInstallation = () =>
+    runOperation("connect", () => performConnect(false));
+  const start = () => runOperation("start", performStart);
+  const inspectFile = (file: File) =>
+    runOperation("file", () => performInspectFile(file));
+  const importResult = () => runOperation("import", performImportResult);
+  const restore = () => runOperation("restore", performRestore);
+  const selectTarget = () => runOperation("select", performSelectTarget);
   function returnToIdle() {
-    generation.current++
-    ownedJob.current = null
-    setJob(null)
-    setReview(null)
-    setError('')
-    setCompletion('')
-    pending.retry()
-    setState('idle')
+    generation.current++;
+    ownedJob.current = null;
+    setJob(null);
+    setReview(null);
+    setError("");
+    setCompletion("");
+    pending.retry();
+    setState("idle");
   }
   const discardResult = () =>
-    runOperation('discard', async () => {
-      if (state !== 'received') return
-      const scope = generation.current
+    runOperation("discard", async () => {
+      if (state !== "received") return;
+      const scope = generation.current;
       if (targetAccountId && review)
-        await clearPendingAssetResult(targetAccountId, review.candidate.snapshotSha256)
-      if (scope !== generation.current) return
-      setPendingSaveNotice('')
-      returnToIdle()
-    })
+        await clearPendingAssetResult(
+          targetAccountId,
+          review.candidate.snapshotSha256,
+        );
+      if (scope !== generation.current) return;
+      setPendingSaveNotice("");
+      returnToIdle();
+    });
   const prepareAgain = () =>
-    runOperation('restart', async () => {
-      if (!['completed', 'error', 'stopped', 'timed_out'].includes(state) || active(job)) return
-      setRestoreArmed(false)
-      returnToIdle()
-    })
-  const stop = () => runStop(performStop)
+    runOperation("restart", async () => {
+      if (
+        !["completed", "error", "stopped", "timed_out"].includes(state) ||
+        active(job)
+      )
+        return;
+      setRestoreArmed(false);
+      returnToIdle();
+    });
+  const stop = () => runStop(performStop);
   const currentStatusDiagnostic = useMemo(
     () => assetQuickReadStatusDiagnostic(state, job, toolVersion),
     [state, job, toolVersion],
-  )
+  );
   const filePicker = (
-    <QuickReadFilePicker isEn={isEn} fileInput={fileInput} inspectFile={inspectFile} />
-  )
+    <QuickReadFilePicker
+      isEn={isEn}
+      fileInput={fileInput}
+      inspectFile={inspectFile}
+    />
+  );
   const auxiliaryViews = {
     isEn,
     state,
@@ -643,12 +750,15 @@ function AccountBoundQuickRead({
     restoring,
     restoreFailure,
     onRestoreToggle: (armed: boolean) => {
-      setRestoreFailure('')
-      setRestoreArmed(armed)
+      setRestoreFailure("");
+      setRestoreArmed(armed);
     },
     restore,
-  }
-  const preview = useMemo(() => (review ? previewOf(review, locale) : undefined), [review, locale])
+  };
+  const preview = useMemo(
+    () => (review ? previewOf(review, locale) : undefined),
+    [review, locale],
+  );
   return (
     <QuickReadAuxiliaryViews {...auxiliaryViews}>
       {({ diagnosticFeedback, taskExtras, recovery }) => (
@@ -660,8 +770,10 @@ function AccountBoundQuickRead({
             clientInfo={clientInfo}
             targetRegion={targetRegion}
             preparationCondensed={preparationCondensed}
-            resumeAvailable={pending.state.status === 'available'}
-            pendingResultStatus={targetAccountId ? pending.state.status : 'none'}
+            resumeAvailable={pending.state.status === "available"}
+            pendingResultStatus={
+              targetAccountId ? pending.state.status : "none"
+            }
             onViewAssets={onViewAssets}
             downloadAvailable={assetQuickReadDownloadAvailable()}
             diagnosticAction={workbench ? diagnosticFeedback : undefined}
@@ -673,7 +785,7 @@ function AccountBoundQuickRead({
                   blocked={
                     blocked ||
                     recoveryBusy ||
-                    state === 'received' ||
+                    state === "received" ||
                     operation !== null ||
                     restoring ||
                     selecting
@@ -685,8 +797,14 @@ function AccountBoundQuickRead({
               ) : undefined
             }
             riskNoticeHref={riskNoticeHref}
-            blocked={blocked || operation !== null || restoring || selecting || downloading}
-            capability={connected ? 'ready' : 'unavailable'}
+            blocked={
+              blocked ||
+              operation !== null ||
+              restoring ||
+              selecting ||
+              downloading
+            }
+            capability={connected ? "ready" : "unavailable"}
             state={state}
             installationDirectory={directory}
             onDirectoryChange={changeDirectory}
@@ -704,7 +822,9 @@ function AccountBoundQuickRead({
             }
             onStop={stop}
             onInspectFile={() => fileInput.current?.click()}
-            onVerifyOriginalFile={canVerifyOriginal ? () => fileInput.current?.click() : undefined}
+            onVerifyOriginalFile={
+              canVerifyOriginal ? () => fileInput.current?.click() : undefined
+            }
             preview={preview}
             recoveryManagement={
               review?.recoveryFull && targetAccountId ? (
@@ -712,17 +832,21 @@ function AccountBoundQuickRead({
                   key={targetAccountId}
                   accountId={targetAccountId}
                   onSpaceAvailable={() => {
-                    if (busy) return
-                    setError('')
-                    setDiagnostic(null)
-                    previewMode(review, review.live ? 'live' : 'merge_only', 'import')
+                    if (busy) return;
+                    setError("");
+                    setDiagnostic(null);
+                    previewMode(
+                      review,
+                      review.live ? "live" : "merge_only",
+                      "import",
+                    );
                   }}
                 />
               ) : null
             }
-            syncMode={review?.plan?.syncMode ?? 'merge_only'}
+            syncMode={review?.plan?.syncMode ?? "merge_only"}
             onSyncModeChange={(next) => {
-              if (review) previewMode(review, next, 'start')
+              if (review) previewMode(review, next, "start");
             }}
             canImport={accountReady && Boolean(review?.plan?.importable)}
             onImport={importResult}
@@ -734,62 +858,74 @@ function AccountBoundQuickRead({
                 ? Math.max(0, 180 - job.remainingSeconds)
                 : undefined
             }
-            remainingSeconds={job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined}
+            remainingSeconds={
+              job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined
+            }
             resultSaveNotice={pendingSaveNotice}
             transactionNotice={
               isEn
-                ? 'Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards.'
-                : '导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。'
+                ? "Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards."
+                : "导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。"
             }
             errorMessage={
-              (workbench ? assetQuickReadConnectionStatus(error, diagnostic) : error) ||
+              (workbench
+                ? assetQuickReadConnectionStatus(error, diagnostic)
+                : error) ||
               (connected && !targetAccountId
                 ? isEn
-                  ? 'Select a target account at the top of the page.'
-                  : '请先在页面顶部选择目标账户。'
-                : connected && !directory.trim() && state === 'idle'
+                  ? "Select a target account at the top of the page."
+                  : "请先在页面顶部选择目标账户。"
+                : connected && !directory.trim() && state === "idle"
                   ? isEn
-                    ? 'Enter the game installation directory to prepare Quick Read.'
-                    : '请填写游戏安装目录后准备资产快读。'
-                  : '')
+                    ? "Enter the game installation directory to prepare Quick Read."
+                    : "请填写游戏安装目录后准备资产快读。"
+                  : "")
             }
             completionMessage={completion}
             completionRecap={
-              state === 'completed' && importRecap ? (
+              state === "completed" && importRecap ? (
                 <ImportIncrementalRecap recap={importRecap} />
               ) : undefined
             }
-            completionActions={workbench && state === 'completed' ? recovery : undefined}
+            completionActions={
+              workbench && state === "completed" ? recovery : undefined
+            }
             preparationRecovery={
-              state === 'idle' && accountReady && targetAccountId ? (
+              state === "idle" && accountReady && targetAccountId ? (
                 <AssetQuickReadPendingResult
                   key={targetAccountId}
                   state={pending.state}
                   onRetry={pending.retry}
                   disabled={blocked || busy}
                   onContinue={(saved) => {
-                    const scope = generation.current
-                    void runOperation('continue', async () => {
-                      onTaskStart?.()
+                    const scope = generation.current;
+                    void runOperation("continue", async () => {
+                      onTaskStart?.();
                       const snapshot = restorePendingSnapshotByOriginalDigest(
                         saved.snapshot,
                         saved.snapshotSha256,
-                      )
-                      await inspect(snapshot, saved.snapshotSha256, scope, 'start', false)
+                      );
+                      await inspect(
+                        snapshot,
+                        saved.snapshotSha256,
+                        scope,
+                        "start",
+                        false,
+                      );
                     }).catch(() => {
                       if (scope === generation.current)
                         setError(
                           isEn
-                            ? 'The previous result could not be checked. It is still saved. Please retry.'
-                            : '上次结果暂时无法检查，原记录保留，请重试。',
-                        )
-                    })
+                            ? "The previous result could not be checked. It is still saved. Please retry."
+                            : "上次结果暂时无法检查，原记录保留，请重试。",
+                        );
+                    });
                   }}
                 />
               ) : undefined
             }
             workbenchExtras={workbench ? taskExtras : undefined}
-            pendingInspection={Boolean(workbench && operation === 'file')}
+            pendingInspection={Boolean(workbench && operation === "file")}
             renderParts={renderQuickReadWorkbench({
               workbench,
               hasTask,
@@ -804,12 +940,12 @@ function AccountBoundQuickRead({
           />
           {!workbench && (
             <>
-              {taskExtras({ message: '', role: 'status' })}
+              {taskExtras({ message: "", role: "status" })}
               {recovery}
             </>
           )}
         </>
       )}
     </QuickReadAuxiliaryViews>
-  )
+  );
 }

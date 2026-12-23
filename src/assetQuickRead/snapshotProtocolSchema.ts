@@ -78,7 +78,7 @@ const mainlandSnapshotSourceSchema = z.discriminatedUnion('protocol_version', [
     upstream_commit: z.literal(assetSnapshotProtocols['3.4'].upstreamCommit),
   }),
 ])
-// Local saved files only. The installed Bridge still returns mainland jobs.
+// Supported for both local saved files and live Bridge 1.1.4+ captures (global_regions).
 const supportedSnapshotSourceSchema = z.union([
   mainlandSnapshotSourceSchema,
   snapshotSourceSchema.extend({
@@ -136,8 +136,16 @@ export const assetSnapshotSchema = z.object({
 
 /** Recovery only: bounded identity metadata, with the same field whitelist as import. */
 export const pendingAssetSnapshotSchema = assetSnapshotSchema.extend({
-  source: snapshotSourceSchema.extend({
-    upstream_commit: z.string().regex(/^[a-f0-9]{40}$/),
-    protocol_version: z.string().regex(/^[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?$/),
-  }),
+  source: z.union([
+    snapshotSourceSchema.extend({
+      upstream_commit: z.string().regex(/^[a-f0-9]{40}$/),
+      protocol_version: z.string().regex(/^[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?$/),
+    }),
+    snapshotSourceSchema.extend({
+      requested_game_region: z.enum(globalSnapshotRegions),
+      mode: z.literal('live_copy_only'),
+      upstream_commit: z.string().regex(/^[a-f0-9]{40}$/),
+      protocol_version: z.string().regex(/^[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?$/),
+    }),
+  ]),
 })

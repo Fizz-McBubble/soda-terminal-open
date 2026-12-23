@@ -117,6 +117,15 @@ describe('saved regional 3.4 results', () => {
     )
     expect(await fixture.facts()).toEqual(before)
   })
+  it('exports pending-adaptation Global snapshots cleanly without dropping region metadata', () => {
+    const future = localFile('Asia')
+    future.source.protocol_version = '3.5'
+    future.source.upstream_commit = 'c'.repeat(40)
+    const exported = prepareAssetSnapshotExport(future)
+    expect(exported?.pendingUpdate).toBe(true)
+    expect(exported?.snapshot.source.requested_game_region).toBe('Asia')
+    expect(exported?.snapshot.ready_for_account_import).toBe(false)
+  })
   it('rejects wrong region, mode, revision, incomplete and counts-only results', () => {
     const older = syntheticAssetSnapshot33()
     older.source.requested_game_region = 'Asia'

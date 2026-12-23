@@ -1,6 +1,7 @@
 import { AssetQuickReadRequestError } from './diagnostics'
 import diagnosticContract from '../scanner/scanFeedback.contract.json'
 import { z } from 'zod'
+import { globalSnapshotRegions } from './gameRegion'
 import { AssetQuickReadUnavailableError, awaitAssetQuickReadService } from './launcher'
 
 export const assetQuickReadBridgeUrl = 'http://127.0.0.1:50609'
@@ -342,13 +343,17 @@ export class AssetQuickReadBridgeClient {
       .object({
         jobId: z.string().uuid(),
         targetAccountId: z.string(),
-        // File compatibility does not expand the live region of the connected Bridge.
+        // Live captures must carry either CN or one of the four cryptographically matched Global regions.
         snapshot: z.unknown().refine((value) => {
           const source =
             value && typeof value === 'object' && 'source' in value ? value.source : null
+          if (!(source && typeof source === 'object' && 'requested_game_region' in source))
+            return true
+          const region = source.requested_game_region
           return (
-            !(source && typeof source === 'object' && 'requested_game_region' in source) ||
-            source.requested_game_region === 'CN'
+            region === 'CN' ||
+            (typeof region === 'string' &&
+              (globalSnapshotRegions as readonly string[]).includes(region))
           )
         }),
         sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
