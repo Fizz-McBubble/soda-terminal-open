@@ -102,6 +102,7 @@ export function projectRemoteAccountDecisionInput(
             },
             wEngineCopyId: currentEngineKnown ? agent.wEngineCopyId : null,
             equippedDiscIds: agent.equippedDiscIds ? [...agent.equippedDiscIds] : null,
+            ...(agent.discSetGoal ? { discSetGoal: agent.discSetGoal } : {}),
           }
         }),
         bangboos: input.warehouse.roster.bangboos.map((bangboo) => ({

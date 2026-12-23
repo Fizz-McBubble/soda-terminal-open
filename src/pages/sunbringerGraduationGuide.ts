@@ -24,6 +24,7 @@ const panel: GraduationGuide['panel'] = [
     name: '防御力',
     key: 'def',
     value: '~2,605',
+    placement: 'reference',
     semantic: {
       requirement: 'required',
       observation: 'reference',

@@ -19,9 +19,9 @@ export const developmentDirectionSelectionSchema = z
 export type DevelopmentDirectionSelection = z.infer<typeof developmentDirectionSelectionSchema>
 
 const setId = z.string().regex(/^set-[a-z0-9-]{1,72}$/)
-// Two ordered IDs mean 4+2. Three distinct IDs always mean two pieces each.
+// One ID fixes four pieces with an automatic pair. Two mean 4+2, three mean 2+2+2.
 export const discSetSelectionSchema = z
-  .union([z.tuple([setId, setId]), z.tuple([setId, setId, setId])])
+  .union([z.tuple([setId]), z.tuple([setId, setId]), z.tuple([setId, setId, setId])])
   .refine((ids) => new Set(ids).size === ids.length)
 export type DiscSetSelection = z.infer<typeof discSetSelectionSchema>
 export const teamDiscFitSchema = z

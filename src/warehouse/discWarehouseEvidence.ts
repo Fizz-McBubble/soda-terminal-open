@@ -86,7 +86,14 @@ export const warehouseCategoryLabels: Record<WarehouseDiscCategory, string> = {
   cleanup_candidate: '清理复核候选',
 }
 
+export type SavedDiscUse = {
+  agentId: string
+  scope: 'agent' | 'team'
+  reason: 'replacement' | 'gap' | 'potential'
+}
+
 export type WarehouseDiscDecision = {
+  savedSetUses?: SavedDiscUse[]
   discId: string
   category: WarehouseDiscCategory
   absoluteRetention?: WarehouseAbsoluteRetentionEvidence

@@ -139,6 +139,15 @@ const discSetCompactIndex = buildCompactReverseIndex(entityNamesEn.driveDiscSets
 const wEngineCompactIndex = buildCompactReverseIndex(entityNamesEn.wengines)
 const agentCompactIndex = buildCompactReverseIndex(entityNamesEn.agents)
 
+// Zenless Optimizer 5ef2a363, dm/wengine/wengineIdMap.json. These three
+// export identifiers differ from the current English display names.
+for (const [key, id] of Object.entries({
+  CandlelitScheme: 'wengine-13022',
+  IncarceratingGrip: 'wengine-14163',
+  PlumeOfRebirth: 'wengine-14164',
+}))
+  wEngineCompactIndex.set(compactIdentityKey(key), id)
+
 const extraAgentShortAliases: Readonly<Record<string, string>> = {
   miyabi: 'agent-miyabi',
   harumasa: 'agent-harumasa',
@@ -266,6 +275,16 @@ function normalizeZodSubStat(
 
 export function normalizeZodDriveDiscs(input: Record<string, unknown>): StandardDriveDiscImport {
   const rawDiscs = Array.isArray(input.discs) ? (input.discs as Record<string, unknown>[]) : []
+  // ZZZ Packet Capture v1 can include a per-item u32. Never substitute the
+  // account UID, an array index, or a possibly unrelated exporter's numeric key.
+  const occurrences = new Map<number, number>()
+  if (input.format === 'ZOD' && input.version === 1 && input.source === 'ZZZ Packet Capture') {
+    for (const row of rawDiscs) {
+      const uid = row?.uid
+      if (typeof uid === 'number' && Number.isInteger(uid) && uid > 0 && uid <= 0xffffffff)
+        occurrences.set(uid, (occurrences.get(uid) ?? 0) + 1)
+    }
+  }
   return standardDriveDiscImportSchema.parse({
     format: driveDiscImportFormat,
     formatVersion: driveDiscImportFormatVersion,
@@ -287,7 +306,12 @@ export function normalizeZodDriveDiscs(input: Record<string, unknown>): Standard
           ? (disc.subStats as Record<string, unknown>[])
           : []
       return {
-        id: typeof disc.id === 'string' && disc.id.trim() ? disc.id : undefined,
+        id:
+          typeof disc.id === 'string' && disc.id.trim()
+            ? disc.id
+            : typeof disc.uid === 'number' && occurrences.get(disc.uid) === 1
+              ? 'zod-item:' + disc.uid
+              : undefined,
         setId,
         setName: rawSetKey || undefined,
         slot: normalizeZodSlot(disc.slotKey ?? disc.slot),

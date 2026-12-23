@@ -1,4 +1,5 @@
 import { installerConnectionHint } from '../scanner/installerTransferStatus'
+import { quickReadClientUnavailable, snapshotRegionLabel } from '../assetQuickRead/gameRegion'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCircle2, Folder, Plug, ShieldCheck } from 'lucide-react'
 import './AssetQuickReadEntry.css'
@@ -52,6 +53,7 @@ export function AssetQuickReadEntry({
   connectedBridgeVersion,
   liveReadAvailable = true,
   clientInfo,
+  targetRegion,
   state = 'idle',
   onConnect,
   installationDirectory = '',
@@ -149,8 +151,16 @@ export function AssetQuickReadEntry({
   const stageActive = hasTask || consentOpen || pendingInspection
   const preparationBlocked = actionBlocked || state === 'received'
   const targetMissing = targetRequired && !targetAccountId
+  const unsupportedClient = quickReadClientUnavailable(clientInfo)
   const available =
-    capability === 'ready' && Boolean(onStart) && !targetMissing && !pendingBlocksReplacement
+    liveReadAvailable &&
+    !targetRegion &&
+    !unsupportedClient &&
+    !clientInfo?.pending &&
+    capability === 'ready' &&
+    Boolean(onStart) &&
+    !targetMissing &&
+    !pendingBlocksReplacement
   const currentStep =
     state === 'completed'
       ? 3
@@ -260,18 +270,25 @@ export function AssetQuickReadEntry({
     }
   }
 
-  const heading = <AssetQuickReadHeading headingId={headingId} renderParts={Boolean(renderParts)} />
-  const steps = <AssetQuickReadProgress currentStep={currentStep} />
-  const unsupportedGlobal =
-    state === 'idle' && clientInfo?.edition === 'global' && clientInfo.liveSupported === false
+  const showReadSteps = stageActive || showSavedResult || (!targetRegion && !unsupportedClient)
+  const heading = (
+    <AssetQuickReadHeading
+      headingId={headingId}
+      renderParts={Boolean(renderParts)}
+      showGuide={showReadSteps}
+    />
+  )
+  const checkingClient = state === 'idle' && clientInfo?.pending
+  const checkingLabel = isEn ? 'Checking the selected client…' : '正在核对游戏目录…'
   const globalAdvice = isEn
-    ? 'Live reading is unavailable for this client. Import a ZOD file above or use Screen Scan for Drive Discs.'
-    : '此版本暂不支持国际服直读。可在上方导入 ZOD 文件，也可用画面扫描导入驱动盘。'
+    ? 'Live reading is for the CN client only. No need to exit the game. Import JSON above or use Screen Scan for Drive Discs.'
+    : '一键读取目前仅限国服，无需退出游戏。可在上方导入 JSON，或用画面扫描录入驱动盘。'
   const scope = (
     <AssetQuickReadScope
       renderParts={Boolean(renderParts)}
       connectedBridgeVersion={connectedBridgeVersion}
       clientEdition={state === 'idle' ? clientInfo?.edition : undefined}
+      targetRegionLabel={targetRegion ? snapshotRegionLabel(targetRegion, isEn) : undefined}
       regionalFile={state === 'received' && Boolean(preview?.regionLabel)}
     />
   )
@@ -296,6 +313,7 @@ export function AssetQuickReadEntry({
             : actionError
               ? errorMessage || actionErrorCopy(isEn)[actionError]
               : errorMessage ||
+                (checkingClient && checkingLabel) ||
                 (state === 'completed'
                   ? completionMessage?.split(isEn ? '. ' : '。', 1)[0] ||
                     t('quickRead.state.completed')
@@ -354,7 +372,9 @@ export function AssetQuickReadEntry({
           ) : (
             (completionMessage ?? t('quickRead.state.completed'))
           )
-        ) : unsupportedGlobal ? (
+        ) : checkingClient ? (
+          checkingLabel
+        ) : state === 'idle' && (unsupportedClient || targetRegion) ? (
           globalAdvice
         ) : renderParts && state === 'idle' && capability === 'ready' ? (
           isEn ? (
@@ -498,7 +518,7 @@ export function AssetQuickReadEntry({
               </p>
             )}
           </div>
-          {!renderParts && (
+          {!renderParts && !checkingClient && !unsupportedClient && !targetRegion && (
             <div className="asset-quick-read__panel">
               <h3>
                 <ShieldCheck aria-hidden="true" size={20} />
@@ -910,7 +930,7 @@ export function AssetQuickReadEntry({
             >
               {heading}
               {scope}
-              <ScannerMethodSteps method="读取" currentStep={currentStep} />
+              {showReadSteps && <ScannerMethodSteps method="读取" currentStep={currentStep} />}
               {!stageActive && (
                 <div className="scanner-workbench__body scanner-workbench__body--prepare">
                   {showSavedResult ? (
@@ -933,13 +953,26 @@ export function AssetQuickReadEntry({
                         {diagnostic}
                       </div>
                     </>
+                  ) : targetRegion ? (
+                    <>
+                      <div className="asset-quick-read__resume-summary" role="status">
+                        <h4>{isEn ? 'Import options' : '可用导入方式'}</h4>
+                        <p>{globalAdvice}</p>
+                      </div>
+                      <div className="asset-quick-read__actions asset-quick-read__resume-actions">
+                        {preparationRecovery}
+                        {diagnostic}
+                      </div>
+                    </>
                   ) : liveReadAvailable ? (
                     <>
-                      {unsupportedGlobal ? (
+                      {unsupportedClient ? (
                         <div className="asset-quick-read__game-preparation" role="status">
                           <h4>{isEn ? 'Import options' : '可用导入方式'}</h4>
                           <p>{globalAdvice}</p>
                         </div>
+                      ) : checkingClient ? (
+                        <div className="asset-quick-read__game-preparation" aria-hidden="true" />
                       ) : (
                         <div className="asset-quick-read__game-preparation">
                           <h4>{isEn ? 'Prepare the Game' : '准备游戏'}</h4>
@@ -1030,13 +1063,13 @@ export function AssetQuickReadEntry({
   return (
     <section className="asset-quick-read" aria-labelledby={headingId}>
       {heading}
-      {steps}
+      {showReadSteps && <AssetQuickReadProgress currentStep={currentStep} />}
       {scope}
       {state !== 'completed' && status}
-      {preparation}
+      {!targetRegion && preparation}
       {state === 'idle' && preparationRecovery}
       {taskContent}
-      {disclosure}
+      {!targetRegion && disclosure}
       {stopButton}
     </section>
   )

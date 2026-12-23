@@ -498,6 +498,7 @@ export function AgentDevelopmentWorkbenchPage() {
     routeProjection,
     selectedDiscs,
     planningDrafts: currentInput.drafts,
+    activePlanId: currentInput.activePlanIds[agentId],
     accountId: account.id,
     requestedPlanId,
     candidateSnapshot,
@@ -525,6 +526,7 @@ export function AgentDevelopmentWorkbenchPage() {
       accountId={account.id}
       agentName={legacyCatalog?.[1] ?? catalog.playerName}
       roster={roster}
+      supplyInput={!requestedPlanId && !savedAgentBuild && !analysisRequested && !analysisRefresh && !match ? currentInput : undefined}
       workbenchData={workbenchData}
       savingThisAgent={savingThisAgent}
       editingThisAgent={editingThisAgent}

@@ -4,6 +4,10 @@ import {
   hydrateRosterDefaults,
 } from '../accounts/rosterHydration'
 import type { WEngineCopy } from '../accounts/wEngineInstanceRules'
+import {
+  getMindscapeSkillLevelBonus,
+  type RegularAgentSkillField,
+} from '../accounts/agentProgressionRules'
 import { publicAssetCatalog } from '../application/publicAssetCatalog'
 import type { AccountRoster, RosterAgent } from '../assault/types'
 import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
@@ -142,6 +146,13 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
   // ZZZ Packet Capture v1 serializes a constant zero for every Agent (zod.rs).
   // A real zero from other exporters remains an explicit observation.
   const placeholderPotential = input.source === 'ZZZ Packet Capture' && input.version === 1
+  // Both v1 writers store paid levels. The optimizer's own database export
+  // includes dbVersion. Legacy hand-edited files can already contain bonuses.
+  const paidSkills =
+    placeholderPotential ||
+    (input.source === 'Zenless Optimizer' &&
+      input.version === 1 &&
+      Number.isInteger(input.dbVersion))
   const agents: ZodRosterAgentRecord[] = []
   const seenAgentIds = new Set<string>()
   const unmatchedCharacters: string[] = []
@@ -179,6 +190,17 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
       `${sourceKey}.mindscape`,
       issues,
     )
+    function skill(key: RegularAgentSkillField) {
+      const level = parseOptionalInt(
+        raw[key],
+        1,
+        paidSkills ? 12 : 16,
+        `${sourceKey}.${key}`,
+        issues,
+      )
+      if (level === null || !paidSkills) return level
+      return level + getMindscapeSkillLevelBonus(key, mindscape)
+    }
     const potentialRaw = parseOptionalInt(
       placeholderPotential && raw.potential === 0
         ? raw.potentialImage
@@ -203,11 +225,11 @@ export function preflightZodAccountRoster(input: unknown): ZodRosterPreflight | 
       mindscape,
       ...(potentialRaw !== null ? { potentialImage: potentialRaw } : {}),
       skillLevels: {
-        basic: parseOptionalInt(raw.basic, 1, 16, `${sourceKey}.basic`, issues),
-        dodge: parseOptionalInt(raw.dodge, 1, 16, `${sourceKey}.dodge`, issues),
-        assist: parseOptionalInt(raw.assist, 1, 16, `${sourceKey}.assist`, issues),
-        special: parseOptionalInt(raw.special, 1, 16, `${sourceKey}.special`, issues),
-        chain: parseOptionalInt(raw.chain, 1, 16, `${sourceKey}.chain`, issues),
+        basic: skill('basic'),
+        dodge: skill('dodge'),
+        assist: skill('assist'),
+        special: skill('special'),
+        chain: skill('chain'),
         core: explicitCoreLevel,
       },
     })

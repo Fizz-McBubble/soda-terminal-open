@@ -56,6 +56,10 @@ describe('saved regional 3.4 results', () => {
       const backup = rosterSnapshotSchema.parse(exportRosterSnapshot(roster))
       expect(restoreBackupRoster(backup).quickReadRegion).toBe(region)
       const different = convert(localFile(region === 'Asia' ? 'Europe' : 'Asia'), 'b')
+      await expect(prepareAssetQuickReadImport(accountId, different, db)).rejects.toMatchObject({
+        accountRegion: region,
+        fileRegion: region === 'Asia' ? 'Europe' : 'Asia',
+      })
       await expect(prepareAssetQuickReadImport(accountId, different, db)).rejects.toThrow(
         AssetQuickReadRegionError,
       )
@@ -74,6 +78,37 @@ describe('saved regional 3.4 results', () => {
       expect(restored.rosters).toEqual(before.rosters)
     },
   )
+  it.each(globalSnapshotRegions)(
+    'keeps idle discs separate from worn discs and adds only regular skill bonuses in %s',
+    async (region) => {
+      const file = localFile(region)
+      file.assets.agents[0]!.mindscape = { presence: 'present', value: 6 }
+      const second = structuredClone(file.assets.discs[0]!)
+      second.uid.value += 1
+      file.assets.discs.push(second)
+      file.counts.discs = 2
+      file.counts.s_discs = 2
+      const result = convert(file)
+      expect(result.issues).toEqual([])
+      await fixture.apply(result)
+      const after = await fixture.facts()
+      const discs = after.discs.filter((d) => d.accountId === accountId)
+      expect(discs).toHaveLength(2)
+      const roster = after.rosters.find((r) => r.accountId === accountId)!.roster
+      const actor = roster.agents.find((a) => a.equippedDiscIds?.length)
+      expect(actor?.equippedDiscIds).toHaveLength(1)
+      expect(discs.filter((d) => !actor?.equippedDiscIds?.includes(d.id))).toHaveLength(1)
+      expect(actor?.skillLevels).toMatchObject({
+        basic: 15,
+        dodge: 15,
+        special: 15,
+        assist: 15,
+        chain: 15,
+        core: 7,
+      })
+    },
+  )
+
   it('preserves a legacy mainland account with overlapping instance IDs', async () => {
     await fixture.apply(convert(syntheticAssetSnapshot34()))
     const before = await fixture.facts()

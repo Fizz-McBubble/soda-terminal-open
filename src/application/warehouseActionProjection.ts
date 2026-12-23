@@ -317,6 +317,8 @@ export function projectWarehouseActions(world: {
       decision.cleanupSafety.activePlanReferenced ||
       decision.cleanupSafety.savedPlanReferenced ||
       decision.cleanupSafety.portfolioReferenced
+    const savedSetUses = stale ? undefined : decision.savedSetUses
+    const savedUseAgents = savedSetUses?.map((use) => use.agentId) ?? []
     const action =
       stale || explicitlyProtected || completeBuildUseAgentIds.length
         ? 'keep'
@@ -329,11 +331,16 @@ export function projectWarehouseActions(world: {
       ? 'explicit_protection'
       : completeBuildUseAgentIds.length
         ? 'recorded_use'
-        : needsReview
-          ? 'evidence_review'
-          : decision.absoluteRetention
-            ? 'absolute_quality'
-            : 'unresolved'
+        : savedSetUses?.length &&
+            (action === 'keep'
+              ? decision.absoluteRetention?.disposition !== 'keep'
+              : decision.absoluteRetention?.disposition === 'cleanup_candidate')
+          ? 'saved_set'
+          : needsReview
+            ? 'evidence_review'
+            : decision.absoluteRetention
+              ? 'absolute_quality'
+              : 'unresolved'
     const finalRecommendation = stale
       ? null
       : {
@@ -402,6 +409,7 @@ export function projectWarehouseActions(world: {
           mainStat: disc.mainStat,
         },
         action,
+        ...(savedSetUses ? { savedSetUses } : {}),
         ...(decision.absoluteRetention ? { absoluteRetention: decision.absoluteRetention } : {}),
         cleanupAssessment: decision.cleanupSafety,
         ...(retentionBasis ? { retentionBasis } : {}),
@@ -427,6 +435,7 @@ export function projectWarehouseActions(world: {
         reasons: uniqueInOrder(decision.reasons),
         statuses: affectedPlanStatuses,
         compatibleAgentIds: uniqueInOrder([
+          ...savedUseAgents,
           ...completeBuildUseAgentIds,
           ...(decision.absoluteRetention
             ? [
@@ -439,6 +448,7 @@ export function projectWarehouseActions(world: {
         retentionAgentIds: stale
           ? []
           : uniqueInOrder([
+              ...(action === 'keep' ? savedUseAgents : []),
               ...completeBuildUseAgentIds,
               ...(!decision.absoluteRetention || decision.absoluteRetention.disposition === 'keep'
                 ? decision.fitAgentIds

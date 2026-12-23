@@ -98,6 +98,7 @@ export function currentDiscAction(
     }
   if (
     unchanged &&
+    !item.savedSetUses?.length &&
     safety?.complete &&
     safety.cleanupEvidenceComplete &&
     safety.deleteAfterFeasible &&

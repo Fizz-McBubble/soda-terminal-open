@@ -137,6 +137,18 @@ export function registerMarkOrderCases() {
       'd6',
     ])
     expect(quick?.index).toHaveLength(9)
+    expect(quick?.estimated).toBe(true)
+    const calibrated = quick!.ordered!.map((d, i) => ({
+      ...d,
+      importSource: {
+        ...d.importSource!,
+        ...(d.rarity === 'S' ? { scanSequence: i + 1 } : {}),
+      },
+    }))
+    expect(resolveMarkOrder(calibrated.toReversed(), equipped)?.estimated).toBe(false)
+    // The filtered list may still be displayed, never renumber it into a full mark plan.
+    expect(resolveMarkOrder(calibrated.slice(1), equipped)).toBeUndefined()
+    expect(resolveMarkOrder([...calibrated.slice(0, -2), pool[3]!], equipped)).toBeUndefined()
     const scan = { config: fullScanConfig, index: quick!.index.toReversed() }
     expect(resolveMarkOrder(pool, equipped, scan)?.ordered?.map(driveDiscFactIdentity)).toEqual(
       quick!.ordered!.map(driveDiscFactIdentity),

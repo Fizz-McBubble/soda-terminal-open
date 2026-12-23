@@ -13,6 +13,7 @@ import { useI18n } from '../i18n'
 export function WarehouseWorkbenchHeader({
   discs,
   analyzed,
+  targetIdentity,
   discCount,
   excludedDiscCount,
   accountId,
@@ -28,6 +29,7 @@ export function WarehouseWorkbenchHeader({
 }: {
   discs: readonly DriveDisc[]
   analyzed: readonly DriveDisc[]
+  targetIdentity?: string
   discCount: number
   excludedDiscCount: number
   accountId: string
@@ -95,6 +97,7 @@ export function WarehouseWorkbenchHeader({
             filters={filters}
             discs={discs}
             analyzed={analyzed}
+            targetIdentity={targetIdentity}
           />
         )}
         <DiscWorkspaceModeSwitch

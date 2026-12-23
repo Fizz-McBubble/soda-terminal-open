@@ -1,3 +1,4 @@
+import { discSetPatterns } from '../accounts/discSetTarget'
 import type {
   TargetTeamWarehouseFitQueryResult as Fit,
   TargetTeamEquipmentParameterSelection as Selection,
@@ -44,7 +45,9 @@ export function matchesTeamDiscSelection(
     if (
       sets &&
       (applied.byAgent[agentId]?.join('|') !== sets.join('|') ||
-        !sets.every((id, i) => counts.get(id) === (sets.length === 2 && i === 0 ? 4 : 2)))
+        !discSetPatterns(sets).some((pattern) =>
+          pattern.every(({ entityId, count }) => counts.get(entityId) === count),
+        ))
     )
       return false
   }

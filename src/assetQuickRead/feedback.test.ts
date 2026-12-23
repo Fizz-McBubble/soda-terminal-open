@@ -138,6 +138,15 @@ it('rejects malformed native evidence and raw or filename-suffixed failure strin
 })
 
 it('explains candidate validation without sending users back to the game directory', () => {
+  expect(
+    assetFailureGuidance('candidate_validation_issues', { candidateIssueCount: 1 }, 'en')?.problem,
+  ).toContain('1 validation issue.')
+  expect(
+    assetFailureGuidance('candidate_validation_issues', { candidateIssueCount: 1 })?.nextAction,
+  ).toContain('ZOD')
+  expect(
+    assetFailureGuidance('candidate_validation_issues', { candidateIssueCount: 101 })?.problem,
+  ).not.toContain('101')
   expect(assetFailureGuidance('candidate_validation_issues')).toEqual({
     problem: '本次读取结果未通过校验。',
     nextAction: '请保留诊断和当前库存；不要据此导入未校验结果。',

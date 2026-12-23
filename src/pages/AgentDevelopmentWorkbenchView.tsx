@@ -1,3 +1,4 @@
+import { useTrainingDiscSupply } from './useTrainingDiscSupply'
 import { DevelopmentComparisonConditions } from './DevelopmentComparisonConditions'
 import { hasDevelopmentComparisonConditions } from './developmentComparisonConditionAvailability'
 import { normalizeReviewedEventConditionDeclarations32 } from '../calculation/reviewedEventConditionDeclarations32'
@@ -35,6 +36,7 @@ export function AgentDevelopmentWorkbenchView({
   decisionWorld,
   queryDevelopmentCandidateAlternatives,
   queryDevelopmentWorkbenchRoute,
+  supplyInput,
   facts,
   candidates,
   candidateSnapshot,
@@ -371,6 +373,12 @@ export function AgentDevelopmentWorkbenchView({
     selectedBuild?.ownEngine?.entityId,
   ]
   const conditionsAvailable = hasDevelopmentComparisonConditions(agentId, engineIds)
+  const trainingSupply = useTrainingDiscSupply(
+    displayedWorkbenchData,
+    accountId,
+    supplyInput,
+    supplyInput === facts?.input,
+  )
   return (
     <>
       <AgentDevelopmentGolden
@@ -403,6 +411,7 @@ export function AgentDevelopmentWorkbenchView({
         }
         workbench={{
           ...displayedWorkbenchData,
+          trainingSupply,
           justSavedPlanId:
             personalCapture &&
             saved?.sessionId === personalCapture.session.sessionId &&

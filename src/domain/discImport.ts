@@ -47,6 +47,7 @@ export type DriveDiscImportItem = {
   fingerprint?: string
   matchedDiscId?: string
   ambiguousMatch?: boolean
+  unchangedPanelIds?: readonly string[]
   issues: DriveDiscImportIssue[]
 }
 
@@ -339,10 +340,11 @@ function getAdapter(input: unknown) {
 }
 
 // ZOD IDs are local to the exporter. Match exact panels across import sources,
-// never by list position. A panel shared by several copies is a count, not an equipment link.
+// never by list position. Only new copies carry their own source row directly.
 function reconcileZodDiscs(items: DriveDiscImportItem[], existing: readonly DriveDisc[]) {
   const byPanel = new Map<string, DriveDisc[]>()
   const incomingCounts = new Map<string, number>()
+  const unchangedPanels = new Map<string, string[]>()
   const taken = new Set<string>()
   const usedIds = new Set(existing.map((d) => d.id))
   for (const disc of existing) {
@@ -374,7 +376,16 @@ function reconcileZodDiscs(items: DriveDiscImportItem[], existing: readonly Driv
             d.importSource?.adapter !== zodDriveDiscAdapterId ||
             !d.importSource.sourceId),
       )
-    if (rows.length > 1 || incomingCounts.get(key)! > 1) item.ambiguousMatch = true
+    const incoming = incomingCounts.get(key)!
+    if (rows.length && (rows.length > 1 || incoming > 1)) {
+      item.ambiguousMatch = true
+      // A repeat of an ID-less group can preserve a known wearer, never pick a new one.
+      if (!sourceId && rows.length === incoming) {
+        const ids = unchangedPanels.get(key) ?? rows.map((d) => d.id)
+        unchangedPanels.set(key, ids)
+        item.unchangedPanelIds = ids
+      }
+    }
     if (match) {
       taken.add(match.id)
       item.status = 'skipped'

@@ -47,6 +47,7 @@ export interface AssetQuickReadEntryProps {
   onDirectoryChange?: (value: string) => void
   targetAccountId?: string
   targetAccountName?: string
+  targetRegion?: import('../assetQuickRead/gameRegion').GlobalSnapshotRegion
   targetRequired?: boolean
   onStart?: () => void | Promise<void>
   onStop?: () => void | Promise<void>

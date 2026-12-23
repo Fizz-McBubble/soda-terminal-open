@@ -1,3 +1,4 @@
+import type { GlobalSnapshotRegion } from './gameRegion'
 import contract from '../scanner/scanFeedback.contract.json'
 
 export type AssetQuickReadImportCode =
@@ -44,8 +45,12 @@ export class AssetQuickReadImportError extends Error {
 }
 
 export class AssetQuickReadRegionError extends AssetQuickReadImportError {
-  constructor() {
+  readonly accountRegion: GlobalSnapshotRegion | 'CN'
+  readonly fileRegion: GlobalSnapshotRegion | 'CN'
+  constructor(accountRegion: GlobalSnapshotRegion | 'CN', fileRegion: GlobalSnapshotRegion | 'CN') {
     super('import_scope_changed', '区服与此前的快读记录不同，请切换到对应的本机账户。')
+    this.accountRegion = accountRegion
+    this.fileRegion = fileRegion
   }
 }
 

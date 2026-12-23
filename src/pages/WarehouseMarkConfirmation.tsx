@@ -21,6 +21,7 @@ const markIssues = [
 ] as const
 type Props = {
   accountId: string
+  targetIdentity?: string
   discs: readonly DriveDisc[]
   marks?: ReadonlyMap<string, ReviewedGameMark>
   selected: MarkSelection
@@ -45,6 +46,7 @@ export function MarkSetupLink() {
 
 export function WarehouseMarkConfirmation({
   accountId,
+  targetIdentity,
   discs,
   marks,
   selected,
@@ -53,12 +55,16 @@ export function WarehouseMarkConfirmation({
   onClose,
 }: Props) {
   const { t, locale } = useI18n()
-  const [status, setStatus] = useState<MarkProgress | null>(null)
+  const [status, setStatus] = useState<
+    (Omit<MarkProgress, 'phase'> & { phase: MarkProgress['phase'] | 'preparing' }) | null
+  >(null)
   const [issue, setIssue] = useState<(typeof markIssues)[number] | null>(null)
   const total = selected.keep.length + selected.cleanup.length
   const phase = issue ?? status?.phase
-  const running = phase === 'scanning' || phase === 'matching' || phase === 'applying'
-  const canRecheck = !issue && (phase === 'changed' || phase === 'stopped')
+  const running =
+    phase === 'preparing' || phase === 'scanning' || phase === 'matching' || phase === 'applying'
+  const canRecheck = phase === 'stopped' || (!issue && phase === 'changed')
+  const needsSetup = issue === 'offline' || issue === 'update'
   const finished =
     phase !== null &&
     phase !== undefined &&
@@ -72,12 +78,13 @@ export function WarehouseMarkConfirmation({
     const handle = new AbortController()
     taskRef.current = handle
     setIssue(null)
-    setStatus({ phase: 'scanning', locked: 0, discarded: 0, total })
+    setStatus({ phase: 'preparing', locked: 0, discarded: 0, total })
     try {
       const [{ runMarkTask }, { checkMarkScan }] = await Promise.all([
         import('./warehouseMarkTask'),
         import('./warehouseMarkScan'),
       ])
+      handle.signal.throwIfAborted()
       await runMarkTask(
         selected,
         async () => {
@@ -87,6 +94,7 @@ export function WarehouseMarkConfirmation({
             discs,
             [...selected.keep, ...selected.cleanup],
             marks,
+            targetIdentity,
           ).catch(() => {
             throw Error('unavailable')
           })
@@ -99,7 +107,11 @@ export function WarehouseMarkConfirmation({
       )
     } catch (error) {
       const code = error instanceof Error ? error.message : ''
-      setIssue(markIssues.find((issue) => issue === code) ?? 'stopped')
+      setIssue(
+        handle.signal.aborted
+          ? 'stopped'
+          : (markIssues.find((issue) => issue === code) ?? 'stopped'),
+      )
     } finally {
       taskRef.current = null
     }
@@ -117,16 +129,19 @@ export function WarehouseMarkConfirmation({
         {phase ? (
           <>
             <strong>
-              {(phase === 'changed' &&
-                !issue &&
-                discPositionProblem(status?.issue, locale === 'en')) ||
+              {(phase === 'applying' &&
+                status?.topRow &&
+                t('warehouse.marks.viewport', { row: status.topRow })) ||
+                (phase === 'changed' &&
+                  !issue &&
+                  discPositionProblem(status?.issue, locale === 'en')) ||
                 t(
                   phase === 'changed' && issue === null
                     ? 'warehouse.marks.confirmChanged'
                     : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
                 )}
             </strong>
-            {running && <p>{t('warehouse.marks.during')}</p>}
+            {running && phase !== 'preparing' && <p>{t('warehouse.marks.during')}</p>}
             {phase === 'done' && (
               <p>
                 {t('warehouse.marks.result', {
@@ -138,7 +153,12 @@ export function WarehouseMarkConfirmation({
             {(phase === 'applying' ||
               phase === 'stopped' ||
               (phase === 'changed' && counts.lock + counts.discard > 0)) && (
-              <p>{t('warehouse.marks.partial', counts)}</p>
+              <p>
+                {phase === 'applying' && status?.visited !== undefined && (
+                  <>{t('warehouse.marks.progress', { count: status.visited, total })} · </>
+                )}
+                {t('warehouse.marks.partial', counts)}
+              </p>
             )}
             {phase === 'done' && <p>{t('warehouse.marks.readAgain')}</p>}
           </>
@@ -150,7 +170,7 @@ export function WarehouseMarkConfirmation({
         )}
       </div>
       <MarkTargets selected={selected} />
-      <div className="warehouse-marks__foot">
+      <div className="warehouse-marks__foot" data-recovery={needsSetup}>
         {running ? (
           <button
             type="button"
@@ -177,7 +197,7 @@ export function WarehouseMarkConfirmation({
             <button type="button" className="button button--secondary" onClick={onBack}>
               {t('warehouse.marks.back')}
             </button>
-            {(issue === 'offline' || issue === 'update') && (
+            {needsSetup && (
               <>
                 <MarkSetupLink />
                 <button
@@ -202,7 +222,7 @@ export function WarehouseMarkConfirmation({
                 </button>
               </>
             )}
-            {issue !== 'update' && issue !== 'offline' && (
+            {!needsSetup && (
               <button
                 type="button"
                 className="button button--primary"

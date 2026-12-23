@@ -68,6 +68,7 @@ export function restoreBackupRoster(
       const restoredAgent = {
         ...agent,
         source: saved.source ?? agent.source,
+        ...(saved.discSetGoal ? { discSetGoal: saved.discSetGoal } : {}),
         observedFacts: normalizeObservedAgentFacts(saved.observedFacts),
         wEngine: saved.wEngine,
         refinement: saved.refinement,

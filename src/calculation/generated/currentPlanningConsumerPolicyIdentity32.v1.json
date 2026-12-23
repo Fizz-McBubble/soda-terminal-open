@@ -1,7 +1,8 @@
 {
   "contract": "installed-prepared-and-functional-consumer-policy/v1",
   "sourceHashes": {
-    "../accounts/developmentComparisonParametersSchema.ts": "fnv1a-62445316",
+    "../accounts/developmentComparisonParametersSchema.ts": "fnv1a-e94b58c9",
+    "../accounts/discSetTarget.ts": "fnv1a-b80281f5",
     "../accounts/luminizePlanPersistence32.ts": "fnv1a-13c52dce",
     "../accounts/luminizeSavedContract32.ts": "fnv1a-7d05602c",
     "../accounts/observedAgentFacts.ts": "fnv1a-7ed02665",
@@ -48,7 +49,7 @@
     "../application/publicSavedTeamReplay.ts": "fnv1a-6c8a929a",
     "../application/publicTeamReferenceScore.ts": "fnv1a-349b3d72",
     "../application/publicTriggerAftershockWindow32.ts": "fnv1a-1b5cdd8c",
-    "../application/remoteCalculationInput.ts": "fnv1a-18e280fc",
+    "../application/remoteCalculationInput.ts": "fnv1a-3894922e",
     "../application/remoteCalculationProtocol.ts": "fnv1a-c8c23d07",
     "../application/targetTeamEffectivePotentialConditions.ts": "fnv1a-3b6d2bf8",
     "../application/targetTeamStandardReference32.ts": "fnv1a-d8cdfcd8",
@@ -185,7 +186,7 @@
     "../decision/teamStrengthTypedAnomalyCapacity.ts": "fnv1a-617da3b5",
     "../decision/teamSystemDeclaredPrimaryEventCapacity.ts": "fnv1a-8b3d48f3",
     "../decision/teamSystemRankingContract.ts": "fnv1a-de450d67",
-    "../decision/warehouseFit.ts": "fnv1a-b7d70dba",
+    "../decision/warehouseFit.ts": "fnv1a-441ca138",
     "../decision/wEngineResolver.ts": "fnv1a-10c07f3",
     "../domain/anomalySnapshotStatsSchema.ts": "fnv1a-7d4273a8",
     "../domain/characterPanelStats.ts": "fnv1a-f242a10e",

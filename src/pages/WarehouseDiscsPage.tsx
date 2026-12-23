@@ -1,3 +1,4 @@
+import { discTargetIdentity } from '../accounts/savedDiscTargets'
 import { useRevealLinkedDisc, useWarehouseRowHeight } from './useWarehouseRowHeight'
 import { WarehouseInitialReadState } from './WarehouseInitialReadState'
 import { WarehousePendingDiscList } from './WarehousePendingDiscList'
@@ -390,6 +391,14 @@ function WarehouseDiscsWorkbench({
       <WarehouseWorkbenchHeader
         discs={data.discs}
         analyzed={decisionWorld.run?.input.warehouse.discs ?? []}
+        targetIdentity={
+          decisionWorld.run
+            ? discTargetIdentity(
+                decisionWorld.run.input.warehouse.roster,
+                decisionWorld.run.input.drafts,
+              )
+            : undefined
+        }
         discCount={analysisDiscs.length}
         excludedDiscCount={excludedDiscCount}
         accountId={data.account.id}

@@ -284,6 +284,11 @@ export function PublicTeamExecutionPanel({
                     <TeamDiscFit
                       key={selectedMember.agentId + JSON.stringify(selection.discFit)}
                       agentId={selectedMember.agentId}
+                      collection={
+                        warehouse.roster.agents.find(
+                          (a) => a.agentId === selectedMember.agentId && a.owned,
+                        )?.discSetGoal
+                      }
                       selection={selection}
                       disabled={pending}
                       apply={apply}

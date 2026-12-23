@@ -1,3 +1,4 @@
+import { readableAgentName } from './warehouseFactLabels'
 import { cleanupGroupLabel } from './warehouseCleanupReview'
 import type { WarehouseReviewItem } from './warehouseCleanupReview'
 import type { WarehouseActionNextStep as WarehouseActionNextStepContract } from '../application/warehouseActionContract'
@@ -22,7 +23,7 @@ export function WarehouseActionNextStep({
   discLevel: number
   onReanalyze?: () => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const group = item.cleanupGroup
   const hits = item.cleanupPairHits ?? 0
   const pairHint =
@@ -73,15 +74,45 @@ export function WarehouseActionNextStep({
               : nextStep?.kind === 'manual_cleanup'
                 ? t('warehouse.guidance.nextManualCleanup')
                 : t('warehouse.guidance.nextKeep')
-  const reason = stale
-    ? decisionFreshnessPresentation('stale').detail
-    : !protectedFavorite &&
-        item.absoluteRetention &&
-        item.finalRecommendation?.basis !== 'explicit_protection'
-      ? playerRetentionCopy(item.absoluteRetention, discLevel).explanation
-      : nextStep
-        ? readableDetail(nextStep.detail)
-        : ''
+  const picked =
+    !stale &&
+    item.savedSetUses
+      ?.slice()
+      .sort((a, b) => Number(a.reason === 'potential') - Number(b.reason === 'potential'))[0]
+  const en = locale === 'en'
+  const custom =
+    picked &&
+    (en
+      ? picked.scope === 'team'
+        ? 'Team setup'
+        : 'Custom sets'
+      : picked.scope === 'team'
+        ? '队伍自选'
+        : '个人自选') +
+      ' · ' +
+      readableAgentName(picked.agentId) +
+      (en
+        ? picked.reason === 'gap'
+          ? ' · Fills a gap'
+          : picked.reason === 'replacement'
+            ? ' · Better substats'
+            : ' · Upgrade potential'
+        : picked.reason === 'gap'
+          ? ' · 可补缺位'
+          : picked.reason === 'replacement'
+            ? ' · 同位词条更优'
+            : ' · 有强化潜力')
+  const reason =
+    custom ||
+    (stale
+      ? decisionFreshnessPresentation('stale').detail
+      : !protectedFavorite &&
+          item.absoluteRetention &&
+          item.finalRecommendation?.basis !== 'explicit_protection'
+        ? playerRetentionCopy(item.absoluteRetention, discLevel).explanation
+        : nextStep
+          ? readableDetail(nextStep.detail)
+          : '')
   const stop = stopInstruction(nextStep)
 
   return (

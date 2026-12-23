@@ -24,6 +24,7 @@ export type WarehouseActionStatus =
 export type WarehouseActionRecommendationState = 'current' | 'needs_review' | 'stale'
 export type WarehouseActionRecommendationBasis =
   | 'absolute_quality'
+  | 'saved_set'
   | 'explicit_protection'
   | 'recorded_use'
   | 'evidence_review'
@@ -68,6 +69,7 @@ export type WarehouseActionUsageEvidence = {
 export type WarehouseActionEvidenceState = 'complete' | 'partial' | 'needs_review' | 'stale'
 
 export type WarehouseActionItem = {
+  savedSetUses?: WarehouseDiscDecision['savedSetUses']
   disc: { id: string; setId: string; slot: number; level: number; mainStat: string }
   /**
    * Legacy presentation fallback. Current authority and the player-facing

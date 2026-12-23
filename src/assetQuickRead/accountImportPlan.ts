@@ -13,6 +13,7 @@ import { preflightDriveDiscImport } from '../domain/discImport'
 import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
 import { driveDiscSchema } from '../domain/schemas'
 import { type AccountFacts, factHash } from './accountImportRecoverySupport'
+import { bindObservedDiscOrder } from './observedDiscOrder'
 import { mergeAssetQuickReadRoster } from './accountRosterMerge'
 import {
   AssetQuickReadImportError,
@@ -85,7 +86,7 @@ export function createPlan(
       ? 'CN'
       : undefined)
   if (previousRegion && previousRegion !== (candidate.gameRegion ?? 'CN'))
-    throw new AssetQuickReadRegionError()
+    throw new AssetQuickReadRegionError(previousRegion, candidate.gameRegion ?? 'CN')
   const data = publicScannerDriveDiscData
   if (!data)
     throw new AssetQuickReadImportError(
@@ -388,7 +389,15 @@ export function createPlan(
     issues: [],
     importable: true,
     next: {
-      discs: [...keptRetained, ...observed],
+      discs: [
+        ...keptRetained,
+        ...bindObservedDiscOrder(
+          candidate,
+          observed,
+          before.discs,
+          new Set(current.agents.flatMap((a) => a.equippedDiscIds ?? [])),
+        ),
+      ],
       roster: {
         accountId,
         roster: candidate.gameRegion

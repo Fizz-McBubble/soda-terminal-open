@@ -586,6 +586,11 @@ function HydratedScannerAssistantPage({
       targetAccountId={selectedAccount?.id}
       targetAccountName={selectedAccount?.displayName}
       activeAccountId={accountState.activeAccount?.id}
+      targetRegion={
+        selectedAccount?.id === accountState.activeAccount?.id
+          ? accountState.quickReadRegion
+          : undefined
+      }
       onImported={refreshAccounts}
       onTaskStart={() => {
         setZodFile(null)

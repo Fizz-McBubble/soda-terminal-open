@@ -126,6 +126,11 @@
   font-size: var(--soda-type-meta);
   text-wrap: pretty;
 }
+.f5v-shell .panel-snapshot--menu .build-panel-progress[data-advice-only] > span {
+  white-space: normal;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
 .f5v-shell .next-progress .goal-progress-heading strong {
   white-space: nowrap;
 }

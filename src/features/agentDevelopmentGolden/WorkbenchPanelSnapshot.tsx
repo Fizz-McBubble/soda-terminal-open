@@ -1,10 +1,7 @@
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { useBuildGoal, readinessReason } from '../../components/useBuildGoal'
-import {
-  assessTrainingDiscs,
-  buildGoalGaps,
-  readinessValue,
-} from '../../application/buildReadiness'
+import { readinessValue } from '../../application/buildReadiness'
+import { assessTrainingDiscs, prioritizedGoalGaps } from '../../application/trainingDiscSupply'
 import { useMemo, useRef, type ReactNode } from 'react'
 import type { GoldenWorkbenchData } from './types'
 import {
@@ -17,6 +14,8 @@ import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
 import { computeTargetBulletMeter } from './targetProgressMeter'
 import './WorkbenchPanelSnapshot.css'
+import { getCandidateSetLabels, getPublicStatLabel } from '../../application/publicCandidateLabels'
+import { trainingAdvice } from './trainingAdvice'
 import { useEntityLocalization, useI18n } from '../../i18n'
 import {
   localizeTargetConditionEn,
@@ -48,7 +47,7 @@ export function WorkbenchPanelSnapshot({
 }) {
   const { t, locale } = useI18n()
   const ready = useBuildGoal(subject.agentId)
-  const { displayStatLabel } = useEntityLocalization()
+  const { displayStatLabel, driveDiscSetName } = useEntityLocalization()
   const refreshState = subject.currentPanel.refreshState
   const facts = workbenchPanelPresentation(subject)
   const targetPresentation = workbenchTargetPresentation(subject)
@@ -59,7 +58,7 @@ export function WorkbenchPanelSnapshot({
     targetPresentation.main.map((item) => item.name.replace(/（.*?）|\(.*?\)/g, '').trim()),
   )
   const available = subject.currentPanel.availability === 'available'
-  const progress = buildGoalGaps(subject, targetPresentation.comparable, ready)
+  const progress = prioritizedGoalGaps(subject, targetPresentation.comparable, ready)
   const disc = assessTrainingDiscs(subject)
   const en = locale === 'en'
   const summary = subject.currentPanel.summary
@@ -79,23 +78,25 @@ export function WorkbenchPanelSnapshot({
   const gapText = first
     ? what + (en ? ' needs ' : '还差 ') + deficit + (first.goal.unit === 'percent' ? '%' : '')
     : null
-  const statProgress = progress.total
-    ? [
-        (en ? 'Stats ' : '面板 ') + progress.done + '/' + progress.total,
-        gapText,
-        progress.unknown ? (en ? 'Check records' : '有待确认项') : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : null
-  const status = disc.missing.length
-    ? (en ? 'Missing slots ' : '待补盘位 ') + disc.missing.join(' / ')
-    : (statProgress ??
-      (disc.check.length
-        ? (en ? 'Check main stats in ' : '核对主词条 ') + disc.check.join(' / ')
-        : en
-          ? '6/6 discs · Check the set'
-          : '六盘已齐 · 核对套装条件'))
+  const advice = conditionalTarget
+    ? null
+    : trainingAdvice(subject, disc, progress, gapText, ready, en, {
+        set: (id) => driveDiscSetName(id, getCandidateSetLabels([id])[0] ?? ''),
+        stat: (key) =>
+          displayStatLabel(getPublicStatLabel(key) ?? key, { statKey: key, compact: true }),
+      })
+  const hasCap = targetPresentation.main.some((item) => item.semantic?.boundary === 'cap')
+  const progressLabel =
+    progress.total && available
+      ? (hasCap ? (en ? 'Minimums ' : '面板下限 ') : en ? 'Stats ' : '面板 ') +
+        progress.done +
+        '/' +
+        progress.total
+      : null
+  const status = [
+    progressLabel,
+    advice ?? gapText ?? (progress.unknown ? (en ? 'Check records' : '有待确认项') : null),
+  ].filter(Boolean)
   const mainGridRef = useRef<HTMLDListElement>(null)
   const highlightedValues = useMemo(
     () =>
@@ -188,16 +189,20 @@ export function WorkbenchPanelSnapshot({
                   : t('dev.panel.refreshFailedEmpty')
                 : summaryLabel}
             </span>
-          ) : !available ? (
+          ) : !available && !(needsDiscs && disc.missing.length && !disc.check.length && advice) ? (
             <span className="panel-snapshot__unavailable" title={summaryLabel}>
               {summaryLabel}
             </span>
           ) : usesInheritedConditions &&
             (subject.mode === 'saved' || subject.discSource === '当前方案') ? (
             <small className="panel-snapshot__context">{t('dev.panel.inheritedContext')}</small>
-          ) : !conditionalTarget ? (
-            <span aria-live="polite" className="build-panel-progress">
-              {status.split(' · ').map((item, i) => (
+          ) : !conditionalTarget && status.length ? (
+            <span
+              aria-live="polite"
+              className="build-panel-progress"
+              data-advice-only={!progressLabel || undefined}
+            >
+              {status.map((item, i) => (
                 <span key={i}>{item}</span>
               ))}
             </span>
@@ -246,13 +251,14 @@ function WorkbenchGraduationTargets({
   const { t, locale } = useI18n()
   const ready = useBuildGoal(subject.agentId)
   const en = locale === 'en'
-  const { displayStatLabel, wEngineName } = useEntityLocalization()
+  const { displayStatLabel, wEngineName, driveDiscSetName } = useEntityLocalization()
   const targetEngine = subject.comparisonTarget?.wEngine
   const { main, reference, referenceOnly, optionalOnly } = workbenchTargetPresentation(subject)
   const hasPanelTargets = main.length > 0
-  const point = main.find((item) => item.readiness)?.readiness
+  const point = subject.graduation.panel.find((item) => item.readiness)?.readiness
   const { missing, check, setStatus } = assessTrainingDiscs(subject)
   const common = main.some((item) => item.minimum !== undefined) && !point
+  const exampleOnly = subject.agentId === 'agent-sunbringer' && !common && !point
   const hint = point
     ? readinessReason(point.basis, en, subject.agentId)
     : common
@@ -302,13 +308,17 @@ function WorkbenchGraduationTargets({
                 ? en
                   ? 'Stats'
                   : '面板目标'
-                : optionalOnly
-                  ? t('dev.panel.kindOptional')
-                  : referenceOnly
-                    ? t('dev.panel.kindConditional')
-                    : hasPanelTargets
-                      ? t('dev.panel.kindReference')
-                      : t('dev.panel.kindSubstats')}
+                : exampleOnly
+                  ? en
+                    ? 'Max Core example'
+                    : '满核心参考'
+                  : optionalOnly
+                    ? t('dev.panel.kindOptional')
+                    : referenceOnly
+                      ? t('dev.panel.kindConditional')
+                      : hasPanelTargets
+                        ? t('dev.panel.kindReference')
+                        : t('dev.panel.kindSubstats')}
           </small>
         </div>
         {point ||
@@ -325,8 +335,27 @@ function WorkbenchGraduationTargets({
           >
             <p>{hint}</p>
             <p>{slots}</p>
+            {subject.trainingSupply?.action === 'farm' &&
+            subject.trainingSupply.pairedSetId &&
+            !subject.currentPanel.refreshState ? (
+              <p>
+                {en ? 'Same stage also drops ' : '同一巡防关卡还掉落'}
+                {driveDiscSetName(
+                  subject.trainingSupply.pairedSetId,
+                  getCandidateSetLabels([subject.trainingSupply.pairedSetId])[0] ?? '',
+                )}
+              </p>
+            ) : null}
             {setStatus === 'match' ? (
-              <p>{en ? 'Matched a recommended set combination.' : '套装件数符合推荐搭配。'}</p>
+              <p>
+                {subject.warehouseFit?.sets
+                  ? en
+                    ? 'Matches your selected sets.'
+                    : '套装件数符合自选搭配。'
+                  : en
+                    ? 'Matched a recommended set combination.'
+                    : '套装件数符合推荐搭配。'}
+              </p>
             ) : setStatus === 'review' ? (
               <p>
                 {en ? 'Check the set combination for this build.' : '再核对这套配装的套装组合。'}

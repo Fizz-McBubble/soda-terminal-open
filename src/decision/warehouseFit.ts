@@ -5,7 +5,7 @@ import {
 } from '../accounts/developmentComparisonParametersSchema'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { CandidateSetPlan } from '../gameDataPacks/candidateSetPlans'
-import { currentDriveDiscRecommendationCatalog } from '../gameDataPacks/currentDriveDiscRecommendationCatalog'
+import { discSetTarget } from '../accounts/discSetTarget'
 import {
   candidateRecommendationForSetPlan,
   type CandidateWarehousePlan,
@@ -32,20 +32,17 @@ export function matchingInventory(warehouse: CoreWarehouse, fit?: WarehouseFit) 
   return {
     ...warehouse,
     discs: warehouse.discs.filter(
-      (disc) => !worn.has(disc.id) && (!fit.sets || fit.sets.includes(disc.setId)),
+      (disc) =>
+        !worn.has(disc.id) && (!fit.sets || fit.sets.length === 1 || fit.sets.includes(disc.setId)),
     ),
   }
 }
 
 export function specifiedPair(sets: WarehouseFit['sets']): CandidateSetPlan | undefined {
   if (!sets) return
-  if (
-    new Set(sets).size !== sets.length ||
-    !sets.every((id) => currentDriveDiscRecommendationCatalog.some((set) => set.id === id))
-  )
-    throw new Error('请选择不同的驱动盘套装。')
-  if (sets.length === 3) return { pattern: '2+2+2', primarySetIds: [...sets], secondarySetIds: [] }
-  return { pattern: '4+2', primarySetIds: [sets[0]], secondarySetIds: [sets[1]] }
+  const target = discSetTarget(sets)
+  if (!target) throw new Error('请选择不同的驱动盘套装。')
+  return target
 }
 
 // A player-selected combination scopes this search only. Never replace the

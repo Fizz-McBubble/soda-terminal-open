@@ -19,6 +19,31 @@ describe('asset quick read full_sync dismantled disc removal and mark preservati
     return { ...storedDisc(id, source), favorite: false, tags: [] }
   }
 
+  it('reuses a real scan sequence on refresh and restores its previous source after rollback', async () => {
+    const { db, apply, facts } = fixture
+    const before = ordinary('observed', 'sha256:' + 'e'.repeat(64) + ':0001')
+    before.importBatchId = 'scan-synthetic'
+    before.importSource!.adapter = 'soda-terminal-scan-staging'
+    await db.accountDriveDiscs.put(before)
+    const file = candidate()
+    file.agents[0]!.equippedSourceIds = []
+    const result = await apply(file)
+    const row = await db.accountDriveDiscs.get(before.scopedId)
+    expect(row?.importSource).toMatchObject({
+      adapter: 'asset-quick-read',
+      equippedAtRead: false,
+      scanSequence: 1,
+    })
+    const { createAccountBackup } = await import('../accounts/backup')
+    const backup = await createAccountBackup(accountId, db)
+    expect(backup.data.driveDiscs[0]?.importSource).toMatchObject({
+      equippedAtRead: false,
+      scanSequence: 1,
+    })
+    await restoreAssetQuickReadImport(accountId, result.recoveryKey, 'restore_asset_quick_read', db)
+    expect((await facts()).discs.find((d) => d.id === before.id)).toEqual(before)
+  }, 15000)
+
   it('only proposes removing stale discs for a live, continuous inventory and honours opt-out', async () => {
     const { db, apply, facts } = fixture
     const first = candidate()

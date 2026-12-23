@@ -195,8 +195,18 @@ function Top10Content({
     setReanalyzing(true)
     setReanalyzeMessage(t('compare.rematchingMsg'))
     try {
-      await onReanalyzeWarehouse()
-      setReanalyzeMessage(t('compare.rematchDoneMsg'))
+      const outcome = await onReanalyzeWarehouse()
+      setReanalyzeMessage(
+        outcome === 'cancelled'
+          ? null
+          : t(
+              outcome === 'equipped'
+                ? 'compare.rematchEquipped'
+                : outcome === 'same'
+                  ? 'compare.rematchSame'
+                  : 'compare.rematchDoneMsg',
+            ),
+      )
     } catch (error) {
       setReanalyzeMessage(playerErrorMessage(error, t('compare.rematchFailMsg')))
     } finally {

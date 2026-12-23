@@ -1,3 +1,4 @@
+import { snapshotRegionLabel } from '../assetQuickRead/gameRegion'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import {
   AssetQuickReadImportError,
@@ -39,6 +40,7 @@ export type AssetQuickReadControllerProps = {
   workbench?: (view: AssetQuickReadWorkbenchView) => ReactNode
   targetAccountId?: string
   targetAccountName?: string
+  targetRegion?: import('../assetQuickRead/gameRegion').GlobalSnapshotRegion
   activeAccountId?: string
   onImported?: () => void
   onTaskStart?: () => void
@@ -50,10 +52,16 @@ export function assetQuickReadErrorMessage(error: unknown) {
     const hint = assetFailureGuidance(error.diagnosticCode, null, locale)
     if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
   }
-  if (error instanceof AssetQuickReadRegionError)
-    return locale === 'en'
-      ? 'The region differs from previous Quick Reads. Select the matching local account.'
-      : error.message
+  if (error instanceof AssetQuickReadRegionError) {
+    const en = locale === 'en'
+    const label = (r: typeof error.accountRegion) =>
+      r === 'CN' ? (en ? 'CN' : '国服') : snapshotRegionLabel(r, en)
+    const from = label(error.fileRegion)
+    const target = label(error.accountRegion)
+    return en
+      ? `This result is for ${from}. The selected account is for ${target}. Select or create a ${from} account above. Nothing was imported.`
+      : `结果来自${from}，当前账户为${target}。请在顶部选择或新建${from}账户，本次未导入。`
+  }
   if (error instanceof AssetQuickReadImportError && error.identityReason) {
     const hint = assetFailureGuidance(
       error.diagnosticCode,

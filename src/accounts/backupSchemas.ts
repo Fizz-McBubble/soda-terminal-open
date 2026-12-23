@@ -19,6 +19,7 @@ import {
 import { rosterSnapshotSchema } from './publicRosterSnapshot'
 import { databaseSchemaVersion } from '../db/databaseCore'
 import { scanImportBatchMetaSchema, scanImportItemSchema } from '../domain/scanImportStaging'
+import { storedDiscSchema } from '../domain/discOrderSource'
 import { discEvaluationSchema, driveDiscSchema } from '../domain/schemas'
 import { accountIdSchema, accountProfileSchema } from './types'
 import { ratedTeamPlayIdPattern } from './savedTeamRatingPlayIdentity'
@@ -655,7 +656,7 @@ const planningDraftSchema = z
   })
 
 const accountBackupDataSchema = z.object({
-  driveDiscs: z.array(driveDiscSchema.extend(accountScopeShape)),
+  driveDiscs: z.array(storedDiscSchema.extend(accountScopeShape)),
   discEvaluations: z.array(discEvaluationSchema.extend(accountScopeShape)),
   scanBatches: z.array(scanImportBatchMetaSchema.extend(accountScopeShape)),
   scanItems: z.array(scanImportItemSchema.extend(accountScopeShape)),

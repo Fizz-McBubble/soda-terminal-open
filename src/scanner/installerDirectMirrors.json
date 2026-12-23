@@ -11,13 +11,13 @@
     ]
   },
   {
-    "version": "1.4.7",
-    "size": 128198208,
-    "sha256": "715e52ddc41e30930de7567e0ed582080dd3ca8035cdb5aa5f3ec7c95a5a5d86",
+    "version": "1.4.8",
+    "size": 128199524,
+    "sha256": "aca5d661cad94aa6fd042d852f125aba9fec42624ba98999ebe212c8c71cffef",
     "sources": [
       {
         "provider": "cnb",
-        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.4.7/Soda-Scanner-Setup.exe"
+        "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.4.8/Soda-Scanner-Setup.exe"
       }
     ]
   }

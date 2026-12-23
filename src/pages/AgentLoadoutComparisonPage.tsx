@@ -1,4 +1,5 @@
-import { projectDevelopmentComparisonView } from "./projectDevelopmentComparisonView";
+import { rematchOutcome } from './developmentComparisonSnapshot'
+import { projectDevelopmentComparisonView } from './projectDevelopmentComparisonView'
 import {
   createComparisonPlanSave,
   createPersonalComparisonPlanSave,
@@ -257,19 +258,16 @@ export function AgentLoadoutComparisonPage() {
           signal: controller.signal,
           isCurrent: active,
           readCurrentFingerprint: () =>
-            readPersonalDevelopmentCapture(accountId, agentId)?.result
-              .comparisonFingerprint,
-        });
-        if (!next || !active()) return;
-        setSnapshotVersion((value) => value + 1);
-        return;
+            readPersonalDevelopmentCapture(accountId, agentId)?.result.comparisonFingerprint,
+        })
+        if (!next || !active()) return 'cancelled' as const
+        setSnapshotVersion((value) => value + 1)
+        return rematchOutcome(candidateSnapshot, next.result)
       }
       const currentRun =
-        decisionWorld.status === "stale"
-          ? await decisionWorld.refresh()
-          : decisionWorld.run;
-      if (!active()) return;
-      if (!currentRun) throw new Error("当前账户无法重新分析；请稍后重试。");
+        decisionWorld.status === 'stale' ? await decisionWorld.refresh() : decisionWorld.run
+      if (!active()) return 'cancelled' as const
+      if (!currentRun) throw new Error('当前账户无法重新分析；请稍后重试。')
       const result = await recalculateDevelopmentComparison({
         snapshot: candidateSnapshot,
         run: currentRun,
@@ -284,15 +282,16 @@ export function AgentLoadoutComparisonPage() {
         query: queryDevelopmentCandidateAlternatives,
         signal: controller.signal,
         isCurrent: active,
-      });
-      if (!result || !active()) return;
+      })
+      if (!result || !active()) return 'cancelled' as const
       if (!cacheDevelopmentCandidateSnapshot(result))
-        throw new Error(result.gaps[0] ?? "当前账户无法生成完整的六张候选盘。");
-      setSnapshotVersion((version) => version + 1);
+        throw new Error(result.gaps[0] ?? '当前账户无法生成完整的六张候选盘。')
+      setSnapshotVersion((version) => version + 1)
+      return rematchOutcome(candidateSnapshot, result)
     } catch (error) {
-      if (!active()) return;
-      setComparisonError(playerErrorMessage(error, "场景计算失败，请重试。"));
-      throw error;
+      if (!active()) return 'cancelled' as const
+      setComparisonError(playerErrorMessage(error, '场景计算失败，请重试。'))
+      throw error
     } finally {
       if (active()) setComparisonPending(false);
       if (candidateQueryAbort.current === controller)

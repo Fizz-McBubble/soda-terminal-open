@@ -1,5 +1,6 @@
 import { driveDiscFactIdentity } from '../db/discReplacementFacts'
 import { quickReadGameOrder } from '../domain/discOrdering'
+import type { OrderedDiscImportSource } from '../domain/discOrderSource'
 import type { DriveDisc } from '../domain/schemas'
 
 export const fullScanConfig = 'zzz-scanner-next-1.0.49-r10c-ppocrv6'
@@ -17,18 +18,25 @@ export function resolveMarkOrder(
   if (!scan) {
     const ordered = quickReadGameOrder(discs, (d) => ({ ...d, equipped: equipped.has(d.id) }))
     if (!ordered) return
-    const index = ordered
-      .filter((d) => d.rarity === 'S')
-      .map((disc, i) => ({
-        facts: driveDiscFactIdentity(disc),
-        sequence: i + 1,
-        reviewed: true,
-      }))
-    return { ordered, index, config: quickConfig }
+    const prefix = ordered.filter((d) => d.rarity === 'S')
+    // A filtered view may have gaps. An automatic mark plan must never
+    // compact those gaps into different game positions.
+    const positions = prefix.map((d) => {
+      const source: OrderedDiscImportSource | undefined = d.importSource
+      return source?.scanSequence
+    })
+    const estimated = positions.every((n) => n === undefined)
+    if (!estimated && positions.some((n, i) => n !== i + 1)) return
+    const index = prefix.map((disc, i) => ({
+      facts: driveDiscFactIdentity(disc),
+      sequence: i + 1,
+      reviewed: true,
+    }))
+    return { ordered, index, config: quickConfig, estimated }
   }
 
   const { config, index } = scan
-  const manual = { config, index, ordered: undefined }
+  const manual = { config, index, ordered: undefined, estimated: false }
   if (config !== fullScanConfig || !index.length) return manual
   const byPanel = new Map<string, DriveDisc[]>()
   const lower: DriveDisc[] = []
@@ -49,5 +57,5 @@ export function resolveMarkOrder(
     if (!disc || entry.sequence !== ordered.length + 1) return manual
     ordered.push(disc)
   }
-  return { ordered: ordered.concat(lower), index, config }
+  return { ...manual, ordered: ordered.concat(lower) }
 }

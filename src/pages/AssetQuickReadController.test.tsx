@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 // Install the fixture's Vitest module mocks before loading the controller.
 import {
   bridge,
+  health,
   converted,
   job,
   jobId,
@@ -12,6 +13,7 @@ import {
   targetAccountId,
 } from './assetQuickReadControllerTestFixture'
 import { readPendingAssetResult } from '../assetQuickRead/pendingResult'
+import { globalSnapshotRegions, snapshotRegionLabel } from '../assetQuickRead/gameRegion'
 import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
 import { AssetQuickReadController } from './AssetQuickReadController'
 import { registerAssetQuickReadControllerIdentityCases } from './AssetQuickReadController.testCases'
@@ -23,6 +25,79 @@ beforeEach(() => {
 })
 
 vi.mock('../components/ExplanationPopover', () => import('../testing/ExplanationPopoverStub'))
+
+it('keeps regional accounts out of the CN-only restart flow and restores it on account change', async () => {
+  const client = bridge()
+  const workbench = workbenchHarness().render
+  const view = render(<AssetQuickReadController client={client} workbench={workbench} />)
+  for (const region of globalSnapshotRegions) {
+    view.rerender(
+      <AssetQuickReadController
+        client={client}
+        targetAccountId={region}
+        activeAccountId={region}
+        targetRegion={region}
+        workbench={workbench}
+      />,
+    )
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText(snapshotRegionLabel(region, false) + '账户')).toBeVisible()
+    expect(screen.getByText(/无需退出游戏/)).toBeVisible()
+    expect(screen.queryByText('资产快读指南')).toBeNull()
+    expect(screen.queryByRole('list', { name: '读取步骤' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /连接资产快读|下载资产快读|一键读取/ })).toBeNull()
+    expect(screen.queryByText('准备游戏')).toBeNull()
+  }
+  expect(client.connect).not.toHaveBeenCalled()
+  expect(client.start).not.toHaveBeenCalled()
+  view.rerender(
+    <AssetQuickReadController
+      client={client}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      workbench={workbench}
+    />,
+  )
+  await prepareStart()
+  expect(screen.getByText('资产快读指南')).toBeVisible()
+  expect(screen.getByRole('list', { name: '读取步骤' })).toBeVisible()
+  expect(screen.getByRole('button', { name: '一键读取' })).toBeEnabled()
+})
+
+it('does not promise a global read that the connected result contract cannot accept', async () => {
+  const client = {
+    ...bridge(),
+    clientEdition: vi
+      .fn()
+      .mockResolvedValueOnce({ edition: 'global', liveSupported: true })
+      .mockResolvedValueOnce({ edition: 'cn', liveSupported: true }),
+  }
+  client.connect.mockResolvedValue({
+    ...health,
+    capabilities: [...health.capabilities, 'client_edition'],
+  })
+  render(
+    <AssetQuickReadController
+      client={client}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      workbench={workbenchHarness().render}
+    />,
+  )
+  await prepareStart()
+  expect(
+    screen.getByText('正在核对游戏目录…', { selector: '.asset-quick-read__tool-status' }),
+  ).toBeVisible()
+  expect(screen.queryByText('准备游戏')).toBeNull()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+  expect(screen.getByText('国际服客户端')).toBeVisible()
+  expect(screen.queryByRole('button', { name: '更新资产快读' })).toBeNull()
+  expect(screen.getByRole('button', { name: '一键读取' })).toBeDisabled()
+  expect(client.start).not.toHaveBeenCalled()
+  fireEvent.change(screen.getByLabelText('游戏安装目录'), { target: { value: 'D:\\Other Game' } })
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+  expect(screen.getByRole('button', { name: '一键读取' })).toBeEnabled()
+})
 
 it('shows the wait-for-update message for the native client compatibility rejection', async () => {
   const client = bridge()

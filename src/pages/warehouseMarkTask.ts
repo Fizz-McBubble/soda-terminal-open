@@ -6,12 +6,14 @@ type Phase = 'scanning' | 'matching' | 'applying' | 'done' | 'changed' | 'stoppe
 export type MarkProgress = {
   phase: Phase
   issue?: DiscPositionIssue
+  topRow?: number
+  visited?: number
   locked: number
   discarded: number
   total: number
 }
 export type MarkSelection = { keep: DriveDisc[]; cleanup: DriveDisc[] }
-const markVersion = 3
+const markVersion = 4
 const baseUrl = 'http://127.0.0.1:43127'
 
 async function digest(value: string) {
@@ -92,6 +94,20 @@ export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgre
     throw Error('stopped')
   return {
     ...(r.phase === 'changed' && isDiscPositionIssue(r.issue) ? { issue: r.issue } : {}),
+    ...(r.phase === 'applying' &&
+    state !== 'connection_failed' &&
+    typeof r.topRow === 'number' &&
+    Number.isSafeInteger(r.topRow) &&
+    r.topRow > 0 &&
+    r.topRow <= Math.ceil(request.total / 9)
+      ? { topRow: r.topRow }
+      : {}),
+    ...(typeof r.visited === 'number' &&
+    Number.isSafeInteger(r.visited) &&
+    r.visited >= r.locked + r.discarded &&
+    r.visited <= r.total
+      ? { visited: r.visited }
+      : {}),
     locked: r.locked,
     discarded: r.discarded,
     total: r.total,
@@ -144,7 +160,7 @@ export async function runMarkTask(
   }
   const health = await get('health')
   const capabilities = health.ok ? await health.json() : null
-  // v2 checks the first cell only. Older helpers can still scan and import.
+  // v3 only checks membership. Older helpers can still scan and import.
   if (capabilities?.discMarkVersion !== markVersion) throw Error('update')
   const ordered = await verify()
   if (!ordered) throw Error('changed')
@@ -166,7 +182,13 @@ export async function runMarkTask(
       headers,
       method: 'POST',
       body: JSON.stringify(request),
-      signal,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    }).catch((error: unknown) => {
+      signal.throwIfAborted()
+      // The helper may already own this request. Only read its receipt. The
+      // request ID check below rejects a snapshot from any other marking job.
+      if (error instanceof DOMException && error.name === 'TimeoutError') return poll()
+      throw error
     })
     if (response.status === 409) throw Error('occupied')
     let previous: MarkProgress | undefined
@@ -180,6 +202,8 @@ export async function runMarkTask(
       // player need to update the confirmation dialog.
       if (
         previous?.phase !== status.phase ||
+        previous.topRow !== status.topRow ||
+        previous.visited !== status.visited ||
         previous.locked !== status.locked ||
         previous.discarded !== status.discarded
       ) {

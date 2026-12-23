@@ -53,6 +53,10 @@ export type RouteProjection = {
 }
 
 export type Props = {
+  supplyInput?: Pick<
+    import('../application/developmentWorkbenchFactsInput').DevelopmentWorkbenchFactsInput,
+    'warehouse' | 'drafts'
+  >
   agentId: string
   accountId: string
   agentName: string

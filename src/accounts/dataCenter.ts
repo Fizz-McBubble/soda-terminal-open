@@ -322,12 +322,24 @@ export async function importDriveDiscsToAccount(
           incomingFingerprints.set(fingerprint, (incomingFingerprints.get(fingerprint) ?? 0) + 1)
         }
       }
+      const existingRosterRow = await db.accountRosters.get(accountId)
       const discIdByZodIndex = new Map<number, string>()
       for (const item of preflight.items) {
-        if (
-          item.ambiguousMatch ||
-          (item.fingerprint && incomingFingerprints.get(item.fingerprint) !== 1)
-        )
+        if (item.ambiguousMatch) {
+          const owner = zodRoster.discLocationsByIndex.get(item.index)
+          const ids = item.unchangedPanelIds
+          if (owner && ids && item.status === 'skipped') {
+            const worn = existingRosterRow?.roster.agents
+              .find((a) => a.agentId === owner)
+              ?.equippedDiscIds?.filter((id) => ids.includes(id))
+            if (worn?.length === 1) discIdByZodIndex.set(item.index, worn[0]!)
+          }
+          continue
+        }
+        // New ID-less copies are created one per source row in this transaction.
+        // They need no fingerprint join, even when two panels happen to be identical.
+        const freshCopy = item.status === 'ready' && item.disc && !item.disc.importSource?.sourceId
+        if (!freshCopy && item.fingerprint && incomingFingerprints.get(item.fingerprint) !== 1)
           continue
         if (item.matchedDiscId) {
           discIdByZodIndex.set(item.index, item.matchedDiscId)
@@ -338,7 +350,6 @@ export async function importDriveDiscsToAccount(
           if (existingId) discIdByZodIndex.set(item.index, existingId)
         }
       }
-      const existingRosterRow = await db.accountRosters.get(accountId)
       const merged = mergeZodRosterIntoAccountRoster(existingRosterRow?.roster, zodRoster, {
         syncedAt: context.now ?? new Date().toISOString(),
         gameVersion: context.gameDataVersion,

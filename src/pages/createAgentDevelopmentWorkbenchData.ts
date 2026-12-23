@@ -1,3 +1,5 @@
+import { discSetTarget } from '../accounts/discSetTarget'
+import { savedDiscTarget } from '../accounts/savedDiscTargets'
 import { developmentTrainingTargets } from './developmentTrainingTargets'
 import type { AccountPlanningDraft } from '../accounts/types'
 import type { AccountRoster, RosterAgent } from '../assault/types'
@@ -78,6 +80,7 @@ export function createAgentDevelopmentWorkbenchData({
   routeProjection,
   selectedDiscs,
   planningDrafts,
+  activePlanId,
   accountId,
   requestedPlanId,
   candidateSnapshot,
@@ -105,6 +108,7 @@ export function createAgentDevelopmentWorkbenchData({
     | null
   selectedDiscs: DriveDisc[]
   planningDrafts: AccountPlanningDraft[]
+  activePlanId?: string | null
   accountId: string
   requestedPlanId: string | null
   candidateSnapshot: DisplaySnapshot | null
@@ -140,8 +144,12 @@ export function createAgentDevelopmentWorkbenchData({
   const visibleDiscSource: GoldenWorkbenchData['discSource'] = hasComparablePlan
     ? '仓库候选'
     : (workbench?.discSource ?? '未关联实体盘')
+  const projectedDiscs = routeProjection?.discFacts
   const visibleDiscs = (
-    routeProjection?.discFacts ?? developmentRecordedDiscFacts(agentId, selectedDiscs)
+    projectedDiscs &&
+    (hasComparablePlan || savedAgentBuild || projectedDiscs.length === selectedDiscs.length)
+      ? projectedDiscs
+      : developmentRecordedDiscFacts(agentId, selectedDiscs)
   ).map((disc) => ({ ...disc }))
   const discConflicts = independentDiscConflicts(
     currentIndependentPlans(planningDrafts, accountId),
@@ -348,8 +356,14 @@ export function createAgentDevelopmentWorkbenchData({
     replacementCount,
     gap: selectedCandidate?.gaps[0],
   })
+  const activeDraft = planningDrafts.find((d) => d.id === activePlanId)
+  const storedGoal =
+    agent.discSetGoal && discSetTarget(agent.discSetGoal) ? agent.discSetGoal : undefined
+  const target =
+    storedGoal ?? (activeDraft && savedDiscTarget(activeDraft, agentId, accountId, activePlanId))
   return {
     panelScopeKey: JSON.stringify([accountId, agentId]),
+    ...(!requestedPlanId ? { discGoalAccount: accountId, discSetGoal: storedGoal } : {}),
     agentId,
     name: legacyCatalog?.[1] ?? catalog.playerName,
     rarity: legacyCatalog?.[4] ?? catalog.rarity ?? '',
@@ -470,7 +484,9 @@ export function createAgentDevelopmentWorkbenchData({
       (savedAgentBuild
         ? readSavedAgentComparisonContext(savedAgentBuild, agentId).comparisonParameters
             ?.warehouseFit
-        : undefined),
+        : !currentCandidateSnapshot && target
+          ? { idleOnly: false, goal: 'graduation', sets: target }
+          : undefined),
     activeDirection:
       currentCandidateSnapshot?.buildIntent?.independentDirection ??
       (savedAgentBuild &&

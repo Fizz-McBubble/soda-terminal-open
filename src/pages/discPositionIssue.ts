@@ -8,7 +8,22 @@ const issues = {
   position_unclear: ['无法确认翻过一整行', 'Could not confirm one full row'],
   incomplete: ['确认帧不足', 'Too few consistent frames'],
   row_uncertain: ['翻行位置未确认', 'Could not confirm the new row'],
-  identity_uncertain: ['当前盘与所选清单不匹配', 'The disc does not match the selection'],
+  identity_uncertain: [
+    '未识别出当前盘，请保持详情完整可见',
+    'Could not read this disc. Keep the details visible.',
+  ],
+  order_mismatch: [
+    '盘位不符，已停止。恢复稀有度默认排序并清除筛选，仍不符时用画面扫描更新顺序。',
+    'Disc order mismatch. Restore default rarity sorting and clear filters. If it persists, refresh the order with Screen Scan.',
+  ],
+  inventory_changed: [
+    '仓库数量已变，请更新库存后重新分析。',
+    'Inventory size changed. Refresh your inventory and analyze again.',
+  ],
+  panel_unstable: [
+    '详情画面未稳定，请等画面流畅后重试。',
+    'Disc details did not settle. Retry when the image is stable.',
+  ],
   readback_uncertain: [
     '标记后状态未确认，请先检查游戏内标记',
     'Could not confirm the mark. Check it in the game first',

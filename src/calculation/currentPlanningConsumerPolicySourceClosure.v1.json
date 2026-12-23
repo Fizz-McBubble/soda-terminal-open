@@ -1,6 +1,7 @@
 {
   "contract": "installed-prepared-and-functional-consumer-policy/v1",
   "selectors": [
+    "../accounts/discSetTarget.ts",
     "../accounts/luminizePlanPersistence32.ts",
     "../accounts/luminizeSavedContract32.ts",
     "../accounts/observedAgentFacts.ts",

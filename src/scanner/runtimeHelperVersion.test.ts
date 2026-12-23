@@ -30,7 +30,7 @@ describe('scanner Helper version and update policy', () => {
     { ...nativeIdentity, version: '2.2.0' },
     { ...nativeIdentity, version: '99.0.0' },
     { ...nativeIdentity, version: '2.3.0' },
-    { ...nativeIdentity, version: '2.5.4' },
+    { ...nativeIdentity, version: '2.5.5' },
     { ...nativeIdentity, version: ['2.3.9'] },
     { ...nativeIdentity, transport: 'node-compatibility' },
     { ...nativeIdentity, protocolVersion: 4 },
@@ -71,6 +71,7 @@ describe('scanner Helper version and update policy', () => {
     '2.5.1',
     '2.5.2',
     '2.5.3',
+    '2.5.4',
     scannerDistributionManifest.helper.version,
   ])('connects to known Helper %s for updating and result recovery', async (version) => {
     const otherRequests = helperFetch()

@@ -83,14 +83,16 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.intro': 'No marks recorded. The scanner will skip discs already marked in game.',
   'warehouse.marks.apply': 'Mark {count}',
   'warehouse.marks.before': 'Lock {lock} · Discard {discard}',
-  'warehouse.marks.retryApply': 'Reconnect and apply marks',
+  'warehouse.marks.retryApply': 'Retry marking',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    'Scanner 1.4.3+ supports the local game at 16:9 (720p to 4K), fullscreen or windowed. Use 1.4.4+ for the Windows cloud client. Clear filters, restore default Rarity sorting and return to the first disc. Refresh only if your inventory changed.',
+    'Use Screen Scan 1.4.8+ for the local or Windows cloud client, at 16:9 (720p to 4K), fullscreen or windowed. Clear filters, sort by default Rarity and return to the first disc. No full rescan is needed if your inventory is unchanged.',
   'warehouse.marks.risk':
     'Auto-marking clicks lock/discard toggles in game, which may carry account risk. Equipped or already marked discs are skipped; discs are never dismantled.',
+  'warehouse.marks.preparing': 'Connecting to Screen Scan and checking your selection…',
   'warehouse.marks.scanning': 'Locating the first slot',
   'warehouse.marks.matching': 'Locating selected discs in import order',
+  'warehouse.marks.viewport': 'Marking · Top visible row {row}',
   'warehouse.marks.applying': 'Applying marks',
   'warehouse.marks.done': 'Marking complete',
   'warehouse.marks.result': 'Locked {lock} · Discarded {discard} · Skipped {skip}',
@@ -104,7 +106,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.open': 'Open scanner',
   'warehouse.marks.occupied': 'Scanner busy. Try again when it finishes.',
   'warehouse.marks.update':
-    'This version of Screen Scan cannot verify moved discs. Update and reopen the scanner. Your selection stays in place.',
+    'Screen Scan cannot verify moved discs. Update to 1.4.8 or later and reopen it. Your selection will be kept.',
   'warehouse.marks.during':
     'Game window is focused automatically. Avoid moving the mouse or pressing keys; press Esc to stop anytime.',
   'warehouse.marks.reviewSelection': 'Review selection',
@@ -128,15 +130,17 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.incomplete':
     'The latest scan is incomplete or unverifiable. Compare the stats manually.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',
-  'warehouse.marks.quickChecked': 'Quick Read from {date} · {matched}/{total} located',
-  'warehouse.marks.quickLocation': 'Disc #{index}',
+  'warehouse.marks.quickChecked': 'Quick Read · {date} · Scan order {matched}/{total}',
+  'warehouse.marks.estimated': 'Quick Read · {date} · Estimated positions {matched}/{total}',
+  'warehouse.marks.estimatedLocation': 'Estimated #{index}',
   'warehouse.marks.checked': 'Scan from {date} · {matched}/{total} matched',
   'warehouse.marks.location': 'Scan #{index}',
   'warehouse.marks.missing': 'No match',
   'warehouse.marks.duplicate': 'Duplicate · skipped',
   'warehouse.marks.review': 'Needs review',
   'warehouse.marks.position': 'Row {row} · Col {column}',
-  'warehouse.marks.hint': 'Keep the original order and filters. Skip marked or equipped discs.',
+  'warehouse.marks.hint':
+    'Clear filters and check from the first disc in default Rarity order. Skip marked or equipped discs.',
   'warehouse.marks.find':
     'Filter by S-Rank and Other, then set, partition and main stat. Skip equipped, locked or discarded discs.',
   'warehouse.marks.manual': 'Tick matches as you go. Closing clears your progress.',

@@ -1,4 +1,5 @@
 import type { ObservedAgentField, RosterAgent } from '../assault/types'
+import { getMindscapeSkillLevelBonus } from '../accounts/agentProgressionRules'
 import type { SnapshotAgentRecord, SnapshotObservation } from './snapshotProtocolSchema'
 
 // Protocol enum, not the positional indices used by upstream ZOD export.
@@ -46,8 +47,7 @@ export function convertSnapshotAgentSkills(
     seen.add(key)
     const base = value(skill.level, key === 'core' ? 7 : 12, `skills.${key}`)
     if (base !== undefined && (key === 'core' || mindscape !== undefined)) {
-      levels[key] =
-        base + (key === 'core' ? 0 : (mindscape! >= 3 ? 2 : 0) + (mindscape! >= 5 ? 2 : 0))
+      levels[key] = base + (key === 'core' ? 0 : getMindscapeSkillLevelBonus(key, mindscape!))
       observedFields.push(`skillLevels.${key}`)
       successfullyObserved.add(key)
     }

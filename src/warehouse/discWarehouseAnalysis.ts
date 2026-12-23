@@ -1,5 +1,6 @@
 import { buildWarehouseCopyDemandCounts, copyGroupKey } from './warehouseCopyDemandCounts'
 import { deriveSubStatHistory } from '../evaluation/subStatHistory'
+import { savedDiscUses } from './savedDiscUses'
 import { resolveWarehouseDemandContexts } from './warehouseDemandContexts'
 import { assessWarehouseUses } from './warehouseUseAssessment'
 import { warehouseUsePolicyVersion } from './warehouseDiscQuality'
@@ -153,6 +154,11 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
       new Set(equippedDiscIds).size !== equippedDiscIds.length,
     simultaneousNeedsReview: !protectedDemandCoverageComplete || !currentDemandSafe,
   }
+  const customUses = savedDiscUses(
+    input,
+    eligibleDiscs,
+    new Set([...equipped, ...refs.keys(), ...protectedPortfolioDiscIds]),
+  )
   const demand = resolveWarehouseDemandContexts(input)
   const completeFitCoverage =
     demand.coverageComplete && input.roster.agents.some((agent) => agent.owned)
@@ -207,6 +213,8 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
         investmentContexts,
       ),
     })
+    const savedSetUses = customUses.get(disc.id)
+    const savedKeep = savedSetUses?.some((use) => use.reason !== 'potential')
     const proposedAction = directlyProtected
       ? {
           kind: 'keep' as const,
@@ -238,15 +246,29 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
                 : '已核对完整配装的同槽替换收益，作为该方案的备选盘保留。',
               stopWhen: '此用途只适用于对应配装与条件，不改变盘面品质，也不作为其他盘的清理依据。',
             }
-          : retention.nextAction.kind === 'try_upgrade' &&
-              enhancementPotential.investmentContextCanImprove !== true
+          : savedKeep && retention.qualityDisposition !== 'keep'
             ? {
-                kind: 'check_condition' as const,
+                kind: 'keep' as const,
                 targetLevel: null,
-                detail: '此盘先作为储备观察。当前构筑还没有确认可改善的装备缺口。',
-                stopWhen: '核对角色、构筑条件和同槽装备后，再决定是否尝试下一强化节点。',
+                detail: '符合已保存的自选套装需求。',
+                stopWhen: '方案改变后重新分析。',
               }
-            : retention.nextAction
+            : savedSetUses && retention.qualityDisposition === 'cleanup_candidate'
+              ? {
+                  kind: 'check_condition' as const,
+                  targetLevel: null,
+                  detail: '自选套装有强化潜力，先观察。',
+                  stopWhen: '换盘或强化后重新分析。',
+                }
+              : retention.nextAction.kind === 'try_upgrade' &&
+                  enhancementPotential.investmentContextCanImprove !== true
+                ? {
+                    kind: 'check_condition' as const,
+                    targetLevel: null,
+                    detail: '此盘先作为储备观察。当前构筑还没有确认可改善的装备缺口。',
+                    stopWhen: '核对角色、构筑条件和同槽装备后，再决定是否尝试下一强化节点。',
+                  }
+                : retention.nextAction
     const copyKey = copyGroupKey(disc)
     const physicalCopyCount = physicalCopiesByKey.get(copyKey) ?? 0
     const protectedDemandCount = protectedDemandByKey.get(copyKey) ?? 0
@@ -254,6 +276,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
     const deleteAfterFeasible =
       protectedDemandCoverageComplete &&
       currentDemandSafe &&
+      !savedSetUses &&
       !directlyProtected &&
       protectedDemandReferencesResolved
     const complete =
@@ -269,7 +292,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
         ? 'current_plan_key'
         : directlyProtected
           ? 'targeted_keep'
-          : useAssessment.completeBuildImprovements?.length
+          : useAssessment.completeBuildImprovements?.length || savedKeep
             ? 'targeted_keep'
             : retention.qualityDisposition === 'cleanup_candidate' &&
                 complete &&
@@ -327,7 +350,11 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
         }
       })
     const fitAgentIds = [
-      ...new Set([...retention.ownedUseAgentIds, ...retention.unownedUseAgentIds]),
+      ...new Set([
+        ...retention.ownedUseAgentIds,
+        ...retention.unownedUseAgentIds,
+        ...(savedSetUses?.map((u) => u.agentId) ?? []),
+      ]),
     ]
     const unresolvedFitAgentIds = [
       ...new Set(
@@ -339,6 +366,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
     return {
       discId: disc.id,
       category,
+      ...(savedSetUses ? { savedSetUses } : {}),
       absoluteRetention: {
         disposition: retention.qualityDisposition,
         policyId: retention.policyId,
@@ -424,6 +452,7 @@ export function analyzeAccountWarehouse(input: WarehouseAnalysisInput): Warehous
         noCurrentAccountFit:
           retention.sourceCoverage === 'complete' &&
           Boolean(retention.reviewedUseScope) &&
+          !savedSetUses &&
           retention.ownedUseAgentIds.length === 0,
         nonViableEmbryo: retention.qualityDisposition === 'cleanup_candidate',
         badEmbryoCleanupSafe: category === 'cleanup_candidate',

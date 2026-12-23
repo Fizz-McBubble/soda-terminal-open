@@ -1,3 +1,5 @@
+import { sameOrderSource } from '../domain/discOrderSource'
+import { discTargetIdentity } from '../accounts/savedDiscTargets'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
 import { getScopedId } from '../accounts/types'
 import type { Recovery } from '../assetQuickRead/accountImportRecoverySupport'
@@ -225,6 +227,7 @@ export async function checkMarkScan(
   discs: readonly DriveDisc[],
   selected: readonly DriveDisc[],
   expected?: ReadonlyMap<string, ReviewedGameMark>,
+  targetIdentity = '',
 ) {
   const db = database
   return db.transaction(
@@ -253,6 +256,7 @@ export async function checkMarkScan(
             previous.importBatchId !== d.importBatchId ||
             previous.importSource?.sourceId !== d.importSource?.sourceId ||
             previous.importSource?.capturedAt !== d.importSource?.capturedAt ||
+            !sameOrderSource(previous.importSource, d.importSource) ||
             previous.favorite !== d.favorite ||
             driveDiscFactIdentity(previous) !== driveDiscFactIdentity(d)
           )
@@ -280,6 +284,7 @@ export async function checkMarkScan(
       const roster = await db.accountRosters.get(accountId)
       const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
       if (
+        discTargetIdentity(roster?.roster, drafts) !== targetIdentity ||
         roster?.roster.agents.some((a) => a.equippedDiscIds?.some((id) => ids.has(id))) ||
         drafts.some((draft) =>
           resolvePlanningDiscReferences(draft).referenceIds.some((id) => ids.has(id)),
@@ -303,6 +308,7 @@ export async function checkMarkScan(
         state: 'checked',
         capturedAt: index ? batch!.createdAt : new Date(quickTime).toISOString(),
         config: map.config,
+        estimated: map.estimated,
         rows,
         ordered: rows.every((row) => row.sequence !== undefined) ? map.ordered : undefined,
       } as const

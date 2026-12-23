@@ -68,3 +68,62 @@ it.each(['changed', 'stopped'] as const)(
     }
   },
 )
+
+it('lets players stop during setup without showing takeover or asking to install', async () => {
+  const run = vi
+    .spyOn(task, 'runMarkTask')
+    .mockImplementationOnce(async (_, _verify, _progress, signal) => {
+      await new Promise<void>((_, reject) =>
+        signal.addEventListener('abort', () => reject(Error('offline')), { once: true }),
+      )
+    })
+  const back = vi.fn()
+  try {
+    render(
+      <WarehouseMarkConfirmation
+        accountId={accountId}
+        discs={[disc]}
+        selected={{ keep: [disc], cleanup: [] }}
+        taskRef={{ current: null }}
+        onBack={back}
+        onClose={vi.fn()}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: '确认补标' }))
+    expect(await screen.findByText(/正在连接画面扫描/)).toBeVisible()
+    expect(screen.queryByText(/已自动接管/)).toBeNull()
+    await vi.waitFor(() => expect(run).toHaveBeenCalledOnce())
+    await userEvent.click(screen.getByRole('button', { name: '停止' }))
+    await userEvent.click(await screen.findByRole('button', { name: '核对已选盘' }))
+    expect(screen.queryByText(/未安装/)).toBeNull()
+    expect(back).toHaveBeenCalledOnce()
+    expect(run).toHaveBeenCalledOnce()
+  } finally {
+    run.mockRestore()
+  }
+})
+
+it('shows the actual viewport row and a recovery action when a quick-read cell is wrong', async () => {
+  const run = vi.spyOn(task, 'runMarkTask').mockImplementationOnce(async (_, _verify, progress) => {
+    progress({ phase: 'applying', topRow: 12, locked: 0, discarded: 0, total: 1 })
+    expect(await screen.findByText(/第 12 行/)).toBeVisible()
+    progress({ phase: 'changed', issue: 'order_mismatch', locked: 0, discarded: 0, total: 1 })
+  })
+  try {
+    render(
+      <WarehouseMarkConfirmation
+        accountId={accountId}
+        discs={[disc]}
+        selected={{ keep: [disc], cleanup: [] }}
+        taskRef={{ current: null }}
+        onBack={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: '确认补标' }))
+    expect(await screen.findByText(/盘位不符.*画面扫描更新顺序/)).toBeVisible()
+    expect(screen.queryByText(/第 12 行/)).toBeNull()
+  } finally {
+    run.mockRestore()
+  }
+})

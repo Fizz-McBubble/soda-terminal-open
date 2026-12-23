@@ -1,5 +1,6 @@
 import { globalSnapshotRegions } from '../assetQuickRead/gameRegion'
 import { z } from 'zod'
+import { discSetSelectionSchema } from './developmentComparisonParametersSchema'
 import type { AccountRoster } from '../assault/types'
 import {
   getObservedAgentFieldValue,
@@ -78,6 +79,7 @@ export const rosterSnapshotSchema = z.object({
         .optional(),
       wEngineCopyId: z.string().min(1).nullable().optional(),
       equippedDiscIds: z.array(z.string().min(1)).max(6).nullable().optional(),
+      discSetGoal: discSetSelectionSchema.optional(),
       damageInput: z
         .object({
           attack: z.number().positive(),
@@ -148,6 +150,7 @@ function toSnapshotAgent(agent: AccountRoster['agents'][number]): RosterSnapshot
     wEngineDetails: agent.wEngineDetails,
     wEngineCopyId: agent.wEngineCopyId,
     equippedDiscIds: agent.equippedDiscIds,
+    ...(agent.discSetGoal ? { discSetGoal: agent.discSetGoal } : {}),
     damageInput: agent.damageInput,
   }
 }
@@ -215,6 +218,7 @@ export function createRosterSnapshotAdapter({
         const allowed = Object.entries(next).filter(
           ([field]) =>
             !existing.lockedFields.includes(field) &&
+            field !== 'discSetGoal' &&
             field !== 'wEngineDetails' &&
             field !== 'wEngineCopyId' &&
             field !== 'wEngine' &&

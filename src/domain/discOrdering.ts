@@ -1,3 +1,4 @@
+import type { OrderedDiscImportSource } from './discOrderSource'
 import identities from '../assetQuickRead/catalogIdentityProjection.json'
 
 export type DiscOrderKey = {
@@ -7,7 +8,7 @@ export type DiscOrderKey = {
   mainStat: string
   level: number
   importBatchId?: string
-  importSource?: { adapter: string; sourceId?: string; capturedAt?: string }
+  importSource?: OrderedDiscImportSource
 }
 
 export type DiscOrderContext = {
@@ -48,6 +49,8 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
   )
     return
   const seen = new Set<number>()
+  const positions = new Set<number>()
+  let calibrated = true
   const rows = []
   for (const item of items) {
     const d = describe(item)
@@ -66,19 +69,35 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
     )
       return
     seen.add(uid)
+    const position = source.scanSequence ?? 0
+    if (d.rarity === 'S') {
+      if (
+        !Number.isSafeInteger(position) ||
+        position < 1 ||
+        position > 3000 ||
+        positions.has(position)
+      )
+        calibrated = false
+      positions.add(position)
+    }
     rows.push({
+      position,
       item,
       grade: { S: 0, A: 1, B: 2 }[d.rarity],
       rank,
       uid,
       level: d.level,
       slot: d.slot,
-      equipped: Number(d.equipped),
+      // A local plan or an edited roster must not move an observed game cell.
+      equipped: Number(
+        typeof source.equippedAtRead === 'boolean' ? source.equippedAtRead : d.equipped,
+      ),
     })
   }
   rows.sort(
     (a, b) =>
       a.grade - b.grade ||
+      (calibrated && a.grade === 0 ? a.position - b.position : 0) ||
       b.level - a.level ||
       a.rank - b.rank ||
       a.slot - b.slot ||
@@ -88,7 +107,7 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
   return rows.map((row) => row.item)
 }
 
-function scanPosition(disc: DiscOrderKey) {
+export function scanPosition(disc: DiscOrderKey) {
   if (disc.importSource?.adapter !== 'soda-terminal-scan-staging' || !disc.importBatchId)
     return null
   // The native R4 identity carries the captured sequence after the image hash.

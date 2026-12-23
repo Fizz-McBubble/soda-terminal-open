@@ -36,6 +36,8 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'compare.matching': 'Matching…',
   'compare.rematch': 'Rematch',
   'compare.rematchingMsg': 'Rematching from current inventory…',
+  'compare.rematchEquipped': 'Your equipped discs still match the top pick. No swaps needed.',
+  'compare.rematchSame': 'The top pick still uses the same six discs.',
   'compare.rematchDoneMsg': 'Matching complete — loadouts refreshed.',
   'compare.rematchFailMsg': 'Rematch failed. Please try again later.',
   'compare.baselineOnlyDesc':

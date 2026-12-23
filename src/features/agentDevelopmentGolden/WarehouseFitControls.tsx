@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Layers } from 'lucide-react'
+import { Bookmark, Layers } from 'lucide-react'
+import { saveDiscSetGoal } from '../../accounts/discSetGoal'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { useEntityLocalization, useI18n } from '../../i18n'
@@ -13,12 +14,16 @@ export function WarehouseFitControls({
   change,
   disabled,
   team = false,
+  goal,
+  collection,
   onEditing,
 }: {
   value: FitDraft
   change: (draft: FitDraft) => void
   disabled: boolean
   team?: boolean
+  collection?: DiscSetSelection
+  goal?: { accountId: string; agentId: string; sets?: DiscSetSelection }
   onEditing?: (incomplete: boolean) => void
 }) {
   const en = useI18n().locale === 'en'
@@ -28,13 +33,24 @@ export function WarehouseFitControls({
   // A scope change midway through selecting sets belongs to that same edit.
   const [pendingIdle, setPendingIdle] = useState<boolean>()
   const selected = value.sets
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(false)
+  const pinned = !!goal?.sets && selected?.join('|') === goal.sets.join('|')
+  const clear = pinned || !selected
+  const goalLabel = en
+    ? clear
+      ? 'Remove collection target'
+      : 'Keep discs for this setup'
+    : clear
+      ? '取消留盘目标'
+      : '将这套设为留盘目标'
   const pattern = selected?.length === 3 ? '2+2+2' : selected ? '4+2' : en ? 'Auto' : '自动'
   const title = en ? 'Drive Disc sets' : '驱动盘套装'
   const names = selected?.map((id) =>
     driveDiscSetName(id, sets.find((s) => s.id === id)?.name ?? id),
   )
   const scope = team && value.idleOnly ? (en ? 'Team idle' : '全队限闲置') : en ? 'Sets' : '套装'
-  const label = scope + ' · ' + pattern
+  const label = scope + ' · ' + (selected?.length === 1 ? (en ? '4 + Auto' : '4 + 自动') : pattern)
   function commit(draft: FitDraft) {
     setOpen(false)
     setPendingIdle(undefined)
@@ -72,7 +88,7 @@ export function WarehouseFitControls({
         triggerIcon={<Layers size={15} aria-hidden="true" />}
         triggerAriaLabel={names ? label + ' · ' + names.join(' / ') : label}
         className="disc-set-picker"
-        disabled={disabled}
+        disabled={disabled || saving}
         closeSignal={revision}
         onOpenChange={(visible) => {
           setOpen(visible)
@@ -85,6 +101,7 @@ export function WarehouseFitControls({
         {open && (
           <DiscSetPicker
             selected={selected}
+            collection={collection}
             onEditing={(incomplete) => {
               if (team && incomplete) setPendingIdle((idle) => idle ?? value.idleOnly)
               onEditing?.(incomplete)
@@ -94,24 +111,68 @@ export function WarehouseFitControls({
           />
         )}
       </ExplanationPopover>
+      {goal && (selected || goal.sets) && (
+        <button
+          type="button"
+          className="button button--quiet disc-set-goal"
+          aria-pressed={pinned}
+          disabled={disabled || saving || open}
+          title={goalLabel}
+          aria-label={goalLabel}
+          onClick={async () => {
+            setError(false)
+            setSaving(true)
+            try {
+              await saveDiscSetGoal(
+                goal.accountId,
+                goal.agentId,
+                goal.sets,
+                clear ? undefined : selected,
+              )
+            } catch {
+              setError(true)
+            } finally {
+              setSaving(false)
+            }
+          }}
+        >
+          <Bookmark aria-hidden="true" size={14} fill={pinned ? 'currentColor' : 'none'} />
+          {saving
+            ? '…'
+            : en
+              ? pinned
+                ? 'Tracked'
+                : !selected
+                  ? 'Untrack'
+                  : 'Track'
+              : pinned
+                ? '已留盘'
+                : !selected
+                  ? '取消留盘'
+                  : '留盘'}
+        </button>
+      )}
+      {error && <span role="alert">{en ? 'Refresh and retry.' : '请刷新后重试'}</span>}
     </div>
   )
 }
 
 function DiscSetPicker({
   selected,
+  collection,
   teamOption,
   choose,
   onEditing,
 }: {
   teamOption: ReactNode
+  collection?: DiscSetSelection
   selected?: DiscSetSelection
   choose: (sets?: DiscSetSelection) => void
   onEditing?: (incomplete: boolean) => void
 }) {
   const en = useI18n().locale === 'en'
   const { driveDiscSetName } = useEntityLocalization()
-  const [size, setSize] = useState(selected?.length ?? 2)
+  const [size, setSize] = useState(selected?.length === 3 ? 3 : 2)
   const [ids, setIds] = useState<string[]>(selected ?? [])
   const [cursor, focus] = useState(0)
   const names = new Map(sets.map((s) => [s.id, driveDiscSetName(s.id, s.name)]))
@@ -157,7 +218,16 @@ function DiscSetPicker({
         {(size === 2 ? [4, 2] : [2, 2, 2]).map((count, i) => (
           <button type="button" key={i} aria-pressed={cursor === i} onClick={() => focus(i)}>
             <b>{count}×</b>
-            <span>{names.get(ids[i] ?? '') ?? (en ? 'Select' : '待选')}</span>
+            <span>
+              {names.get(ids[i] ?? '') ??
+                (i === 1 && selected?.length === 1 && size === 2 && selected[0] === ids[0]
+                  ? en
+                    ? 'Auto'
+                    : '自动'
+                  : en
+                    ? 'Select'
+                    : '待选')}
+            </span>
           </button>
         ))}
       </div>
@@ -166,6 +236,30 @@ function DiscSetPicker({
         role="group"
         aria-label={en ? 'Available sets' : '可选套装'}
       >
+        {collection && collection.join('|') !== selected?.join('|') && (
+          <button
+            type="button"
+            className="disc-set-picker__goal"
+            onClick={() => choose(collection)}
+          >
+            <Bookmark size={14} aria-hidden="true" />
+            <span>
+              {en ? 'Use tracked sets' : '沿用个人留盘'} ·{' '}
+              {collection.map((id) => names.get(id)).join(' + ')}
+              {collection.length === 1 ? (en ? ' + Auto' : ' + 自动') : ''}
+            </span>
+          </button>
+        )}
+        {size === 2 && cursor === 1 && ids[0] && (
+          <button
+            type="button"
+            aria-pressed={selected?.length === 1 && selected[0] === ids[0]}
+            onClick={() => choose([ids[0]!])}
+          >
+            <Layers size={18} aria-hidden="true" />
+            <span>{en ? 'Auto pair' : '自动补两件'}</span>
+          </button>
+        )}
         {sets.map((set) => (
           <button
             type="button"

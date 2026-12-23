@@ -305,6 +305,15 @@ function DecisionLoadoutSectionContent({
         {(onAnalyzeWarehouse || warehouseActionState === 'running') && (
           <WarehouseFitControls
             onEditing={setIncomplete}
+            goal={
+              subject.discGoalAccount && !isSavedView
+                ? {
+                    accountId: subject.discGoalAccount,
+                    agentId: subject.agentId,
+                    sets: subject.discSetGoal,
+                  }
+                : undefined
+            }
             value={fit}
             disabled={savingPlan || warehouseActionState === 'running'}
             change={(v) => {

@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-2dc058a2",
+  "mechanicDataFingerprint": "fnv1a-20fa160d",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -547,8 +547,8 @@
     "src/calculation/currentPlanningAnomalyLifecycle32.ts": "3f8cb2ca5bba1fe545abd2a342ffb98995bb3174b2b2218d37bdb82fd5b5b054",
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
-    "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "2c7ef35e382ae127c555231d44191bcbd7b1e0e97a4c8beab3f70c322b9fe5c2",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "2d1759d404b975603afb51c9101a34f25755ade6551d2074ff5454bebacd4758",
+    "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "1473f965f7a0a6e3a2fd96a99958c0341133ade9f16e0b70e79c89eceed29b39",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "aa13864b7c192d3c1cdd0d6a4f00d50e88abac9ae898d0dff0c870183337acc1",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -958,7 +958,7 @@
     "src/application/localTargetTeamStandardReferenceReplay.ts": "ae9bc6410fbd46ff40b61418b985b0ae7d96c8a1f6510efb6eb54ffb8a3075d0",
     "src/application/publicCalculationTransport.ts": "ba2d93c7ac539de1489d44f70aa621c43e75faf512c4b709826a400b0a67fa6b",
     "src/application/publicCalculationPlanTransport.ts": "7607363664571f8848336eb94ee5ba088b33edaaec0c942922ad4b17c06d8de8",
-    "src/application/remoteCalculationInput.ts": "9d0219ddec4ef9a5350756cfe9743c84760b71f8777cfbf7a2e91b4aa85599ae",
+    "src/application/remoteCalculationInput.ts": "2214e42f4eed6c337c40daa3d84bde7615abb3e833c35a2f534d73d3834e83b8",
     "src/application/remoteCalculationProtocol.ts": "71b027fe1514cbf6fb2c0f1c054b901b9b623c44cd55e078dc441d5d7614ea83",
     "src/application/publicSavedTeamReplay.ts": "483a8be251c01020499d9d46905ee9033939bd0105b33740a895a479b0cbe1e3",
     "src/application/accountDecisionWorldHooks.ts": "4adc1055947964ea09151663b7c4248f2964ca387878f41db66ba62d7408add7",

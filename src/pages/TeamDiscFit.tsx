@@ -1,14 +1,18 @@
+import type { DiscSetSelection } from '../accounts/developmentComparisonParametersSchema'
+import { discSetTarget } from '../accounts/discSetTarget'
 import type { TargetTeamEquipmentParameterSelection as Selection } from '../application/calculationQueryContract'
 import { WarehouseFitControls } from '../features/agentDevelopmentGolden/WarehouseFitControls'
 import { fitDraft, type FitDraft } from '../features/agentDevelopmentGolden/warehouseFitDraft'
 
 export function TeamDiscFit({
   selection,
+  collection,
   agentId,
   disabled,
   apply,
 }: {
   selection: Selection
+  collection?: DiscSetSelection
   agentId: string
   disabled: boolean
   apply: (next: Selection) => void
@@ -26,7 +30,13 @@ export function TeamDiscFit({
   }
   return (
     <div className="team-disc-fit">
-      <WarehouseFitControls value={initial} change={submit} disabled={disabled} team />
+      <WarehouseFitControls
+        value={initial}
+        change={submit}
+        disabled={disabled}
+        team
+        collection={collection && discSetTarget(collection) ? collection : undefined}
+      />
     </div>
   )
 }

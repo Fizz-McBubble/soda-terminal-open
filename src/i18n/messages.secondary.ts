@@ -31,6 +31,8 @@ export const secondaryMessagesZhCn = {
   'compare.matching': '正在搭配…',
   'compare.rematch': '重新搭配',
   'compare.rematchingMsg': '正在重新搭配当前仓库…',
+  'compare.rematchEquipped': '本次首选与当前装备相同，无需换盘。',
+  'compare.rematchSame': '已重新搭配，首选仍是上次的六张盘。',
   'compare.rematchDoneMsg': '搭配完成，方案已刷新。',
   'compare.rematchFailMsg': '重新搭配失败，请稍后重试。',
   'compare.baselineOnlyDesc': '这份方案已配齐 6 张驱动盘，暂时没有其他匹配方案。',

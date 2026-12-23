@@ -337,6 +337,9 @@ export function TeamExecutionWorkspaceSurface({
                       <TeamDiscFit
                         key={selectedMember.agentId + JSON.stringify(schemeSelection.discFit)}
                         agentId={selectedMember.agentId}
+                        collection={
+                          selectedAccountAgent?.owned ? selectedAccountAgent.discSetGoal : undefined
+                        }
                         selection={schemeSelection}
                         disabled={equipmentPending}
                         apply={applyEquipmentEdit}

@@ -14,7 +14,7 @@ import { MarkSetupLink, WarehouseMarkConfirmation } from './WarehouseMarkConfirm
 import type { MarkSelection } from './warehouseMarkTask'
 import '../styles/warehouse-game-marks.css'
 
-type Scope = MarkScope & { accountId: string }
+type Scope = MarkScope & { accountId: string; targetIdentity?: string }
 type Report = Awaited<ReturnType<typeof checkMarkScan>> | { state: 'unavailable' }
 
 function emptyChecklist() {
@@ -26,6 +26,7 @@ export function WarehouseGameMarks(props: Scope) {
   const [snapshot, setSnapshot] = useState<Scope | null>(null)
   const open =
     snapshot?.accountId === props.accountId &&
+    snapshot.targetIdentity === props.targetIdentity &&
     snapshot.actions === props.actions &&
     snapshot.discs === props.discs &&
     snapshot.analyzed === props.analyzed
@@ -47,6 +48,7 @@ export function WarehouseGameMarks(props: Scope) {
 
 function Review({
   accountId,
+  targetIdentity,
   discs,
   actions,
   analyzed,
@@ -107,19 +109,23 @@ function Review({
     setLists((old) => ({ ...old, [direction]: { ...old[direction], ...patch } }))
   }
   const viewport = useRef<HTMLDivElement>(null)
-  const offsets = useRef<Record<MarkTab, number>>({ keep: 0, cleanup: 0, staleLocked: 0 })
-  useLayoutEffect(() => {
-    if (viewport.current) viewport.current.scrollTop = offsets.current[activeTab]
-  }, [activeTab])
+  const offsets = useRef(new Map<string, number>())
+  const listKey = activeTab + (!isStaleLockedTab && report ? ':review' : '')
 
   const [busy, setBusy] = useState(false)
   const taskRef = useRef<AbortController | null>(null)
   const [confirmation, setConfirmation] = useState<MarkSelection | null>(null)
+  useLayoutEffect(() => {
+    if (viewport.current) viewport.current.scrollTop = offsets.current.get(listKey) ?? 0
+  }, [listKey, confirmation])
   const selectedFor = (key: MarkDirection) =>
     groups[key]
       .filter((row) => !row.reason && lists[key].selected.has(row.disc.id))
       .map((row) => row.disc)
-  const total = lists.keep.selected.size + lists.cleanup.selected.size
+  const lock = lists.keep.selected.size
+  const discard = lists.cleanup.selected.size
+  const total = lock + discard
+  const otherChosen = direction === 'keep' ? discard : lock
   function close() {
     if (taskRef.current) {
       taskRef.current.abort()
@@ -136,11 +142,18 @@ function Review({
     return () => el.close?.()
   }, [])
   const check = async () => {
+    offsets.current.delete(direction + ':review')
     update({ seen: new Set() })
     setBusy(true)
     try {
       const { checkMarkScan } = await import('./warehouseMarkScan')
-      const result = await checkMarkScan(accountId, discs, chosen, marks ?? undefined)
+      const result = await checkMarkScan(
+        accountId,
+        discs,
+        chosen,
+        marks ?? undefined,
+        targetIdentity,
+      )
       update({ report: result })
     } catch {
       update({ report: { state: 'unavailable' } })
@@ -188,6 +201,7 @@ function Review({
           accountId={accountId}
           discs={discs}
           marks={marks ?? undefined}
+          targetIdentity={targetIdentity}
           selected={confirmation}
           taskRef={taskRef}
           onClose={onClose}
@@ -207,7 +221,6 @@ function Review({
                 aria-pressed={key === activeTab}
                 onClick={() => {
                   if (key === activeTab) return
-                  offsets.current[activeTab] = viewport.current?.scrollTop ?? 0
                   setDirection(key)
                 }}
               >
@@ -224,7 +237,6 @@ function Review({
                 aria-pressed={isStaleLockedTab}
                 onClick={() => {
                   if (isStaleLockedTab) return
-                  offsets.current[activeTab] = viewport.current?.scrollTop ?? 0
                   setDirection('staleLocked')
                 }}
               >
@@ -240,9 +252,11 @@ function Review({
               <>
                 <strong>
                   {t(
-                    report.config === quickConfig
-                      ? 'warehouse.marks.quickChecked'
-                      : 'warehouse.marks.checked',
+                    report.estimated
+                      ? 'warehouse.marks.estimated'
+                      : report.config === quickConfig
+                        ? 'warehouse.marks.quickChecked'
+                        : 'warehouse.marks.checked',
                     {
                       date: new Date(report.capturedAt).toLocaleString(locale, {
                         dateStyle: 'short',
@@ -298,7 +312,8 @@ function Review({
           </div>
           <div
             ref={viewport}
-            key={activeTab + (isStaleLockedTab ? '' : (report?.state ?? ''))}
+            key={listKey}
+            onScroll={(event) => offsets.current.set(listKey, event.currentTarget.scrollTop)}
             className="warehouse-marks__list"
           >
             {(!blocked || isStaleLockedTab) &&
@@ -342,8 +357,8 @@ function Review({
                           <span className="warehouse-marks__location">
                             <b>
                               {t(
-                                report?.state === 'checked' && report.config === quickConfig
-                                  ? 'warehouse.marks.quickLocation'
+                                report?.state === 'checked' && report.estimated
+                                  ? 'warehouse.marks.estimatedLocation'
                                   : 'warehouse.marks.location',
                                 { index: sequence },
                               )}
@@ -433,10 +448,8 @@ function Review({
                 />
                 {t('warehouse.marks.selectAll')}
                 <span role="status">
-                  {lists.keep.selected.size > 0 && lists.cleanup.selected.size > 0
-                    ? locale === 'en'
-                      ? `Lock ${lists.keep.selected.size} · Discard ${lists.cleanup.selected.size}`
-                      : `锁定 ${lists.keep.selected.size} · 弃置 ${lists.cleanup.selected.size}`
+                  {otherChosen
+                    ? t('warehouse.marks.before', { lock, discard })
                     : `${chosen.length} / ${eligible.length}`}
                 </span>
               </label>
@@ -444,7 +457,9 @@ function Review({
               <span role="status">
                 {report && !blocked
                   ? t('warehouse.marks.progress', { count: seen.size, total: reviewable })
-                  : t('warehouse.marks.selection', { count: chosen.length })}
+                  : otherChosen
+                    ? t('warehouse.marks.before', { lock, discard })
+                    : t('warehouse.marks.selection', { count: chosen.length })}
               </span>
             )}
             {!isStaleLockedTab &&

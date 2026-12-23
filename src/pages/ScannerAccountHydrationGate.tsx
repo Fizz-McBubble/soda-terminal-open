@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
+import { globalSnapshotRegions } from '../assetQuickRead/gameRegion'
 import { useDelayedFeedback } from '../components/useDelayedFeedback'
 import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -8,10 +9,14 @@ import { readEntryState } from '../application/entryReadState'
 import { useI18n } from '../i18n'
 
 async function loadScannerAccountState() {
-  const activeAccount = await getPublicFormalImportActiveAccount(database)
-  const accounts = await database.accounts.where('status').equals('active').sortBy('createdAt')
-  const discCounts = new Map(
-    await Promise.all(
+  const [activeAccount, accounts] = await Promise.all([
+    getPublicFormalImportActiveAccount(database),
+    database.accounts.where('status').equals('active').sortBy('createdAt'),
+  ])
+  // This label belongs to a confirmed local account, never to a game installation.
+  const [roster, counts] = await Promise.all([
+    activeAccount ? database.accountRosters.get(activeAccount.id) : undefined,
+    Promise.all(
       accounts.map(
         async (account) =>
           [
@@ -20,8 +25,14 @@ async function loadScannerAccountState() {
           ] as const,
       ),
     ),
-  )
-  return { activeAccount, accounts, discCounts }
+  ])
+  const region = roster?.roster.quickReadRegion
+  return {
+    activeAccount,
+    accounts,
+    discCounts: new Map(counts),
+    ...(region && globalSnapshotRegions.includes(region) ? { quickReadRegion: region } : {}),
+  }
 }
 
 export type ScannerAccounts = Awaited<ReturnType<typeof loadScannerAccountState>>

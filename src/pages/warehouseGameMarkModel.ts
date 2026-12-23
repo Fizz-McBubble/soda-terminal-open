@@ -38,6 +38,7 @@ function uniqueBy<T>(entries: readonly T[], key: (entry: T) => string) {
 
 function isQualifiedEmbryo(item: WarehouseReviewItem) {
   return (
+    !item.savedSetUses?.length &&
     item.action === 'enhance' &&
     item.recommendationState === 'current' &&
     item.evidenceState === 'complete' &&
@@ -103,10 +104,15 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
       (target === 'keep'
         ? embryo
           ? false
-          : final.basis !== 'absolute_quality' ||
-            item.absoluteRetention?.disposition !== 'keep' ||
-            item.absoluteRetention.sourceCoverage !== 'complete'
-        : final.basis !== 'absolute_quality' || currentDiscAction(item, true).action !== 'cleanup')
+          : final.basis === 'saved_set'
+            ? !item.savedSetUses?.some((use) => use.reason !== 'potential') ||
+              !item.cleanupAssessment?.complete
+            : final.basis !== 'absolute_quality' ||
+              item.absoluteRetention?.disposition !== 'keep' ||
+              item.absoluteRetention.sourceCoverage !== 'complete'
+        : !!item.savedSetUses?.length ||
+          final.basis !== 'absolute_quality' ||
+          currentDiscAction(item, true).action !== 'cleanup')
     )
       reason = 'review'
 

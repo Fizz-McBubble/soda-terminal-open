@@ -18,6 +18,7 @@ const compatibilityProblems = (isEn: boolean): Record<string, string> => ({
 
 type AssetFailureEvidence = {
   nativeErrorCode?: number
+  candidateIssueCount?: number
   identityReason?: string
   reviewReason?: string
 }
@@ -29,13 +30,31 @@ export function assetFailureGuidance(
   locale: AppLocale = getAppLocale(),
 ) {
   const isEn = locale === 'en'
-  if (code === 'candidate_validation_issues')
+  if (code === 'candidate_validation_issues') {
+    const count = evidence?.candidateIssueCount
+    if (
+      typeof count === 'number' &&
+      Number.isSafeInteger(count) &&
+      count > 0 &&
+      count <= contract.assetQuickRead.evidenceLimits.candidateIssueCount
+    )
+      return isEn
+        ? {
+            problem: `Quick Read found ${count} validation ${count === 1 ? 'issue' : 'issues'}. Nothing was imported.`,
+            nextAction:
+              'Send diagnostics from this page. For Drive Discs, use Screen Scan or import a ZOD file.',
+          }
+        : {
+            problem: `快读有 ${count} 项校验未通过，未导入账户。`,
+            nextAction: '请从本页发送诊断。只需驱动盘时，可用画面扫描或导入 ZOD 文件。',
+          }
     return {
       problem: isEn ? 'The Quick Read result failed validation.' : '本次读取结果未通过校验。',
       nextAction: isEn
         ? 'Keep the diagnostics and your current inventory. Import requires a verified result.'
         : '请保留诊断和当前库存；不要据此导入未校验结果。',
     }
+  }
   if (!code || !contract.assetQuickRead.codes.includes(code)) return undefined
   const explain = (zhProblem: string, zhAction: string, problem: string, nextAction: string) =>
     isEn ? { problem, nextAction } : { problem: zhProblem, nextAction: zhAction }

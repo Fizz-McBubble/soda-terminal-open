@@ -342,7 +342,10 @@ export type GoldenWorkbenchData = {
   mode?: 'current' | 'saved'
   /** Saved target facts stay separate from the current account state above. */
   comparisonTarget?: import('../../application/publicDevelopmentWorkbenchRoute').DevelopmentComparisonTarget
+  trainingSupply?: import('../../application/trainingDiscSupply').TrainingSupply
   warehouseFit?: import('../../accounts/developmentComparisonParametersSchema').WarehouseFit
+  discGoalAccount?: string
+  discSetGoal?: import('../../accounts/developmentComparisonParametersSchema').DiscSetSelection
   activeDirection?: import('../../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection
   discSource: '当前方案' | '当前已装备' | '仓库候选' | '未关联实体盘'
   discs: DiscFact[]
@@ -452,7 +455,7 @@ export type AgentDevelopmentGoldenProps = {
   selectedBuildId?: string | null
   onSelectBuild?: (buildId: string | null) => void
   /** Replaces a prior frozen candidate snapshot with a fresh bounded, read-only solve. */
-  onReanalyzeWarehouse?: () => void | Promise<void>
+  onReanalyzeWarehouse?: () => void | Promise<void | 'equipped' | 'same' | 'cancelled'>
   comparisonScenarioControl?: import('react').ReactNode
   comparisonEquipmentControl?: import('react').ReactNode
   onComparisonDetailsOpen?: (candidateRank: number) => void
