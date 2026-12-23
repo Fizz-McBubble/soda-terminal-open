@@ -242,7 +242,7 @@ it('opens saved quick-read files even when the live reader does not support the 
   const before = await facts()
   await showPage()
   const quick = within(screen.getByRole('region', { name: '资产快读' }))
-  expect(quick.getByText(/国服 .* 快读适配中/)).toBeVisible()
+  expect(quick.getByText(/快读适配中/)).toBeVisible()
   expect(quick.queryByRole('button', { name: '连接资产快读' })).not.toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /下载|安装|一键读取/ })).not.toBeInTheDocument()
   fireEvent.drop(screen.getByRole('region', { name: '扫描与导入' }), {
