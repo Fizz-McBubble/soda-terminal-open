@@ -1,7 +1,8 @@
 import { FilingLink } from './FilingLink'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { notePublicOfflineForegroundResult } from '../offline/schedulePublicOfflineShell'
 import { Link } from 'react-router-dom'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { HomeGuide } from './HomeGuide'
 import { SponsorSupport } from './SponsorSupport'
@@ -68,6 +69,9 @@ export function F5HomeGoldenView({
   const heroFocusRef = useRef<HTMLElement>(null)
   usePointerSpotlight(heroFocusRef)
 
+  useEffect(() => {
+    notePublicOfflineForegroundResult('home_action')
+  }, [])
   const agentCountLabel = t('home.readiness.agentCount', { count: readiness.agentCount })
   const discCountLabel = t('home.readiness.discCount', { count: readiness.discCount })
 

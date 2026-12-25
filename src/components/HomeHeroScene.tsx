@@ -1,5 +1,5 @@
 import { homeHeroImage } from '../assets/homeHeroImage'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 
 export function HomeHeroScene() {
   const { t } = useI18n()

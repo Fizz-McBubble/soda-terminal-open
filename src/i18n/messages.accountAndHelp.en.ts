@@ -132,10 +132,6 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.data.inlineWarning':
     'If an old URL can no longer be reached, keep the original browser site data intact so recovery stays possible.',
 
-  'help.usage.desc':
-    'Anonymous usage metrics are sent to Cloudflare (page category, operation outcome, and duration only — never account data, inventory, or plans).',
-  'help.usage.allow': 'Allow anonymous usage statistics',
-  'help.usage.privacyBlocked': 'Respecting your browser Do Not Track / privacy setting.',
   'help.shellRefresh.title': 'Refresh Cached App Files',
   'help.shellRefresh.desc':
     'If the app stays on an older build or cached assets fail to load, clear the offline cache and reload (never deletes local accounts, Drive Discs, or saved plans).',
@@ -248,12 +244,6 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.footer.thirdParty': 'Third-Party Notices',
   'help.footer.free': 'All features are free; voluntary support is available on Home.',
 
-  'consent.dialogAria': 'Online calculation notice',
-  'consent.title': 'First-Time Online Calculation',
-  'consent.privacyLink': 'View Data & Privacy Details',
-  'consent.decline': 'Not Now, Back to Home',
-  'consent.allow': 'Understand & Start Online Calculation',
-
   'ui.jsonPicker.inputLabel': 'Choose local file (JSON)',
   'ui.jsonPicker.titleChecking': 'Checking file — you can select another JSON file',
   'ui.jsonPicker.zod': 'ZOD supported',
@@ -265,28 +255,11 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'ui.jsonDrop.jsonOnly':
     'Please choose a JSON file; dropped files are inspected before writing to your account.',
 
-  'ui.back.default': 'Back',
   'ui.notFound.title': 'Page Not Found',
   'ui.notFound.desc':
     'This link is invalid. Check the URL, return to Home, or jump directly to Scan & Import.',
   'ui.notFound.backHome': 'Back to Home',
   'ui.notFound.openScanner': 'Scan & Import',
-  'ui.entry.reload': 'Reload',
-  'ui.entry.backHome': 'Back to Home',
-  'ui.entry.repairError':
-    'Recovery did not finish. Please retry — this never clears your accounts, Drive Discs, or saved plans.',
-  'ui.entry.dbErrorTitle': 'Unable to open local archive safely',
-  'ui.entry.dbErrorDesc':
-    'Reload the page. If the issue persists, keep your browser site data intact (do not clear or reset) and retry or contact support.',
-  'ui.entry.retryDb': 'Retry Opening Archive',
-  'ui.entry.dataErrorTitle': 'Unable to load game data safely',
-  'ui.entry.dataErrorDesc': 'Please reload the page and try again.',
-  'ui.entry.repairingData': 'Restoring bundled data…',
-  'ui.entry.repairData': 'Restore Bundled v{version} Data',
-  'ui.entry.readingLocal': 'Reading local data',
-  'ui.entry.openingPage': 'Opening page',
-  'ui.entry.routeErrorTitle': 'Unable to open this page right now',
-  'ui.entry.routeErrorDesc': 'Please reload the page or return to Home and try again.',
   ...visualMessages['en'],
   'ui.invalidPlan.savedTitle': 'Saved plan unavailable',
   'ui.invalidPlan.targetTitle': 'Select a loadout target first',

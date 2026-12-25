@@ -482,11 +482,5 @@
   "持续秒数": "duration in seconds",
   "快照时间": "snapshot time",
   "赤翼夜曲施放时间": "Bloodwing Nocturne cast time",
-  "施放时额外暴击率": "extra CRIT Rate at cast",
-  "浏览器存储空间不足，未能缓存全部素材，已保留已成功图片。请清理空间后重试。": "Browser storage is full, so not all artwork could be cached. Already downloaded images were kept; free up space and try again.",
-  "素材下载超时，已保留已成功图片。请稍后点击“补齐图片”重试。": "Artwork download timed out. Already downloaded images were kept; try “Complete images” later.",
-  "已取消素材下载，已保留已成功图片。可随时继续下载。": "Artwork download canceled. Already downloaded images were kept; you can resume anytime.",
-  "官方图鉴素材内容校验未通过，已保留原有本机素材。请稍后重试。": "Official catalog artwork failed verification. Existing local images were kept; please try again later.",
-  "无法连接官方图鉴素材，已保留原有本机素材。请检查网络后重试。": "Could not reach the official artwork host. Existing local images were kept; check your connection and retry.",
-  "官方图鉴素材未能写入本机缓存，已保留原有本机素材。请稍后重试。": "Could not write official catalog artwork to local cache. Existing local images were kept; please try again later."
+  "施放时额外暴击率": "extra CRIT Rate at cast"
 }

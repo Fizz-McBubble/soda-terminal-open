@@ -1,4 +1,4 @@
-import { getAppLocale, type AppLocale } from '../i18n'
+import { getAppLocale, type AppLocale } from '../i18n/locale'
 
 export type CalculationProcessingDisclosure = {
   mode: 'local' | 'online'

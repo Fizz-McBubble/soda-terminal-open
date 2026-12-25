@@ -6,7 +6,7 @@ import { type AccountDecisionRun, type CalculationQueryClient } from './calculat
 import { getActiveAccount } from '../accounts/repository'
 import type { AccountProfile } from '../accounts/types'
 import { AppLoadingState } from '../components/AppEntryState'
-import { useI18n } from '../i18n'
+import { useAppLocale } from '../i18n/useAppLocale'
 import { useAccountDecisionCalculation } from './useAccountDecisionCalculation'
 import { useAccountDecisionRunLiveness } from './useAccountDecisionRunLiveness'
 import { useAccountDecisionObservation } from './useAccountDecisionObservation'
@@ -70,7 +70,7 @@ export function AccountDecisionWorldProvider({
   observeInput = true,
   enableDevelopmentDirectoryScaffold = false,
 }: AccountDecisionWorldProviderProps) {
-  const { locale } = useI18n()
+  const locale = useAppLocale()
   const isEn = locale === 'en'
   const [identityAttempt, setIdentityAttempt] = useState(0)
   const [identityTimedOutAttempt, setIdentityTimedOutAttempt] = useState<number | null>(null)

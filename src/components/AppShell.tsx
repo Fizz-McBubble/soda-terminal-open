@@ -16,8 +16,8 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { BackNavigation } from './BackNavigation'
 
 import { useAppHealth } from '../appHealthContext'
-import { syncDocumentLocale, useAppLocale } from '../i18n'
-import { syncUrlLocaleParam } from '../i18n/locale'
+import { useAppLocale } from '../i18n/useAppLocale'
+import { syncDocumentLocale, syncUrlLocaleParam } from '../i18n/locale'
 import {
   getRouteMeta,
   isPrimaryNavigationCurrent,

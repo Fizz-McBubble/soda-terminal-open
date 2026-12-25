@@ -121,10 +121,6 @@ export const accountAndHelpMessagesZhCn = {
     '。浏览器按网址分别保存资料，更换地址不会自动迁移；若旧地址仍能打开，请先在那里导出备份。',
   'help.data.inlineWarning': '旧地址无法打开时，请保留原浏览器的站点数据，避免清除后失去恢复机会。',
 
-  'help.usage.desc':
-    '匿名使用统计发送至 Cloudflare，仅含页面类别、操作结果与耗时，不含账户、资产或方案内容。',
-  'help.usage.allow': '允许匿名使用统计',
-  'help.usage.privacyBlocked': '已遵循浏览器的禁止跟踪设置。',
   'help.shellRefresh.title': '清理页面缓存并刷新',
   'help.shellRefresh.desc':
     '遇到页面停留在旧版本或静态资源加载异常时，可清理离线缓存并重新载入（绝不删除本地账户、驱动盘或已保存方案）。',
@@ -228,12 +224,6 @@ export const accountAndHelpMessagesZhCn = {
   'help.footer.thirdParty': '第三方软件声明',
   'help.footer.free': '所有功能免费，可在首页自愿支持。',
 
-  'consent.dialogAria': '在线计算说明',
-  'consent.title': '首次使用在线计算',
-  'consent.privacyLink': '查看数据与隐私说明',
-  'consent.decline': '暂不使用，返回首页',
-  'consent.allow': '了解并开始在线计算',
-
   'ui.jsonPicker.inputLabel': '选择本机文件（JSON）',
   'ui.jsonPicker.titleChecking': '正在检查，可重新选择一个 JSON 文件',
   'ui.jsonPicker.zod': '兼容 ZOD',
@@ -244,27 +234,11 @@ export const accountAndHelpMessagesZhCn = {
   'ui.jsonDrop.singleFileOnly': '请一次拖入一个 JSON 文件。',
   'ui.jsonDrop.jsonOnly': '请选择 JSON 文件；拖入后会先检查，不会直接写入账户。',
 
-  'ui.back.default': '返回上一级',
   'ui.notFound.title': '页面不存在',
   'ui.notFound.desc':
     '这个链接无效，请检查地址是否完整。你也可以从首页继续，或直接打开扫描与导入。',
   'ui.notFound.backHome': '返回首页',
   'ui.notFound.openScanner': '扫描与导入',
-  'ui.entry.reload': '重新加载',
-  'ui.entry.backHome': '返回首页',
-  'ui.entry.repairError': '恢复未完成。请重试；此操作不会清除账户、驱动盘或已保存方案。',
-  'ui.entry.dbErrorTitle': '本地档案库未能安全打开',
-  'ui.entry.dbErrorDesc':
-    '请重新加载页面。若仍无法打开，请保留当前浏览器数据，勿清除或重置账户，并重试打开或联系支持恢复。',
-  'ui.entry.retryDb': '重试打开档案库',
-  'ui.entry.dataErrorTitle': '游戏数据未能安全加载',
-  'ui.entry.dataErrorDesc': '请重新加载页面后再试。',
-  'ui.entry.repairingData': '正在恢复应用自带资料…',
-  'ui.entry.repairData': '恢复应用自带 {version} 资料',
-  'ui.entry.readingLocal': '正在读取本地资料',
-  'ui.entry.openingPage': '正在打开页面',
-  'ui.entry.routeErrorTitle': '页面暂时无法打开',
-  'ui.entry.routeErrorDesc': '请重新加载页面，或返回首页后再试。',
   ...visualMessages['zh-CN'],
   'ui.invalidPlan.savedTitle': '这份已保存方案不可用',
   'ui.invalidPlan.targetTitle': '需要先选择配装对象',

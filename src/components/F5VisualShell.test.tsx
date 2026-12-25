@@ -11,7 +11,6 @@ vi.mock('../motion/useStateTransitionMotion', () => ({ useStateTransitionMotion:
 vi.mock('../routes/preloadPlayerRoute', () => ({
   preloadPlayerRoute: vi.fn(),
   preloadPlayerRouteIntent: vi.fn(),
-  scheduleIdlePrimaryRouteWarmup: vi.fn(() => () => undefined),
 }))
 
 function mockWidth(initial: boolean) {

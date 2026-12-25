@@ -1,4 +1,4 @@
-import { useI18n, type MessageKey } from '../i18n'
+import { useI18n, type MessageKey } from '../i18n/core'
 import { ExplanationPopover } from './ExplanationPopover'
 import './TestingBadge.css'
 

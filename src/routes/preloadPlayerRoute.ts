@@ -15,10 +15,6 @@ const routeModules = {
 
 type RouteModule = keyof typeof routeModules
 const pending = new Map<RouteModule, Promise<unknown>>()
-const idlePrimaryOrder: readonly { path: string; module: RouteModule }[] = [
-  { path: '/assets', module: 'assets' },
-  { path: '/system/scanner', module: 'scanner' },
-]
 
 function targetForPathname(pathname: string): RouteModule | null {
   if (pathname === '/' || pathname === '') return 'home'
@@ -91,49 +87,4 @@ export function scheduleWorkbenchWarmup(agentId: string) {
   }
   const timer = window.setTimeout(warm, 160)
   return () => window.clearTimeout(timer)
-}
-
-/** Low-priority idle warmup for lightweight primary routes (skips Save-Data / slow connections). */
-export function scheduleIdlePrimaryRouteWarmup(currentPath: string): () => void {
-  if (typeof window === 'undefined') return () => undefined
-  if (!allowRouteWarmup()) return () => undefined
-  const currentTarget = targetForPathname(currentPath.split(/[?#]/, 1)[0] ?? '')
-  const queue = idlePrimaryOrder.filter(
-    (entry) => entry.module !== currentTarget && !pending.has(entry.module),
-  )
-  if (!queue.length) return () => undefined
-
-  let cancelled = false
-  let timer: number | undefined
-  let idleHandle: number | undefined
-  let index = 0
-
-  const step = () => {
-    if (cancelled || index >= queue.length) return
-    const next = queue[index++]!
-    preloadPlayerRoute(next.path)
-    if (index < queue.length) {
-      timer = window.setTimeout(scheduleNext, 1200)
-    }
-  }
-
-  const scheduleNext = () => {
-    if (cancelled) return
-    if (typeof window.requestIdleCallback === 'function') {
-      idleHandle = window.requestIdleCallback(step, { timeout: 3000 })
-    } else {
-      timer = window.setTimeout(step, 1200)
-    }
-  }
-
-  // Wait after initial load and media settle so cold entry never competes with idle route chunks.
-  timer = window.setTimeout(scheduleNext, 4200)
-
-  return () => {
-    cancelled = true
-    if (timer !== undefined) window.clearTimeout(timer)
-    if (idleHandle !== undefined && typeof window.cancelIdleCallback === 'function') {
-      window.cancelIdleCallback(idleHandle)
-    }
-  }
 }

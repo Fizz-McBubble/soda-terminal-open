@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { Archive, House, ScanLine, ShieldCheck, Sparkles, Users } from 'lucide-react'
-import { translate, type AppLocale } from './i18n'
+import { translate, type AppLocale } from './i18n/core'
 
 export type NavigationItem = {
   label: string

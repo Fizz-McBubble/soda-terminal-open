@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import type { MouseEventHandler } from 'react'
 import { Link, type To } from 'react-router-dom'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 
 type BackNavigationBase = {
   /** Omit the label to use the product-wide parent-route wording. */

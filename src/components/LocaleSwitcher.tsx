@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Globe } from 'lucide-react'
-import { useI18n, type AppLocale } from '../i18n'
+import { useI18n, type AppLocale } from '../i18n/core'
 import { syncUrlLocaleParam } from '../i18n/locale'
 import { fitFloatingLayer, getEffectiveZoom } from './floatingLayerGeometry'
 import './LocaleSwitcher.css'

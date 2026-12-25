@@ -18,8 +18,7 @@ import { HomeAssetDialog } from './HomeAssetDialog'
 import { F5HomeGoldenView } from '../components/F5GoldenViews'
 import { database } from '../db/databaseCore'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
-import { useI18n } from '../i18n'
-import { secondarySurfaceText } from './secondarySurfaceCopy'
+import { useI18n } from '../i18n/core'
 import {
   deriveDashboardDevelopmentGap,
   deriveDashboardHeadline,
@@ -28,6 +27,22 @@ import {
   deriveDashboardNextSignal,
   type PendingStagingRead,
 } from './dashboardPresentation'
+
+// Only these six catalog errors are needed on Home. Keep the other page copy lazy.
+const installErrorsEn: Record<ReturnType<typeof getVisualAssetInstallErrorMessage>, string> = {
+  '浏览器存储空间不足，未能缓存全部素材，已保留已成功图片。请清理空间后重试。':
+    'Browser storage is full, so not all artwork could be cached. Already downloaded images were kept; free up space and try again.',
+  '素材下载超时，已保留已成功图片。请稍后点击“补齐图片”重试。':
+    'Artwork download timed out. Already downloaded images were kept; try “Complete images” later.',
+  '已取消素材下载，已保留已成功图片。可随时继续下载。':
+    'Artwork download canceled. Already downloaded images were kept; you can resume anytime.',
+  '官方图鉴素材内容校验未通过，已保留原有本机素材。请稍后重试。':
+    'Official catalog artwork failed verification. Existing local images were kept; please try again later.',
+  '无法连接官方图鉴素材，已保留原有本机素材。请检查网络后重试。':
+    'Could not reach the official artwork host. Existing local images were kept; check your connection and retry.',
+  '官方图鉴素材未能写入本机缓存，已保留原有本机素材。请稍后重试。':
+    'Could not write official catalog artwork to local cache. Existing local images were kept; please try again later.',
+}
 
 export function DashboardPage() {
   const { locale, t } = useI18n()
@@ -107,7 +122,15 @@ export function DashboardPage() {
   const [discArtUrls, setDiscArtUrls] = useState<string[]>([])
   const [retryingAccountRead, setRetryingAccountRead] = useState(false)
   const [removingImages, setRemovingImages] = useState(false)
-  const [assetManagementError, setAssetManagementError] = useState<string | null>(null)
+  const [assetFailure, setAssetFailure] = useState<
+    ReturnType<typeof getVisualAssetInstallErrorMessage> | 'remove' | null
+  >(null)
+  const assetManagementError =
+    assetFailure === 'remove'
+      ? t('home.assets.removeError')
+      : assetFailure && locale === 'en'
+        ? installErrorsEn[assetFailure]
+        : assetFailure
   const assetDialog = useRef<HTMLDialogElement>(null)
   const assetOperationPending = assetCacheStatus.kind === 'loading' || removingImages
 
@@ -124,23 +147,23 @@ export function DashboardPage() {
 
   async function downloadVisualAssets() {
     if (assetOperationPending) return
-    setAssetManagementError(null)
+    setAssetFailure(null)
     try {
       await ensureOfficialCatalogInstalled({ verifyCache: true })
     } catch (error) {
-      setAssetManagementError(secondarySurfaceText(getVisualAssetInstallErrorMessage(error)))
+      setAssetFailure(getVisualAssetInstallErrorMessage(error))
     }
   }
 
   async function removeVisualAssets() {
     if (assetOperationPending) return
     setRemovingImages(true)
-    setAssetManagementError(null)
+    setAssetFailure(null)
     try {
       await removeOfficialCatalogImages()
       setAssetCacheStatus(getOfficialCatalogInstallStatus())
     } catch {
-      setAssetManagementError(t('home.assets.removeError'))
+      setAssetFailure('remove')
     } finally {
       setDiscArtUrls([])
       setRemovingImages(false)
@@ -320,7 +343,10 @@ export function DashboardPage() {
         recoveryAction={
           home.account
             ? undefined
-            : { label: t('home.recovery.restoreBackup'), route: '/assets/account#restore-backup' }
+            : {
+                label: t('home.recovery.restoreBackup'),
+                route: '/assets/account#restore-backup',
+              }
         }
         discArtUrls={discArtUrls}
         readiness={{

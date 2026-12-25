@@ -1,4 +1,4 @@
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 
 export function SodaMark({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n()

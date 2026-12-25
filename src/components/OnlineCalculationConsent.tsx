@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { getCalculationProcessingDisclosure } from '../application/calculationProcessingDisclosure'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 import './online-calculation-consent.css'
 
 export function OnlineCalculationConsent({ onAllow }: { onAllow: () => void }) {

@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import tracks from '../assets/terminal-radio.json'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 import { getEffectiveZoom } from './floatingLayerGeometry'
 import { connectRadio, followRadio } from './radioWave'
 import {

@@ -11,7 +11,12 @@ if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   const route = pathname.replace(/\/+$/, '')
   // Start the dashboard alongside the shell. The router remains the sole owner of
   // loading errors and renders the character scene only once, after account readiness.
-  if (!route) void import('./pages/DashboardPage').catch(() => undefined)
+  if (!route) {
+    void import('./pages/DashboardPage').catch(() => undefined)
+    // Start fetching the required manifest with the shell. Database initialization
+    // still owns validation errors, migration and all writes.
+    void import('./gameDataPacks/repositoryInitialization').catch(() => undefined)
+  }
   if (
     route === '/loadouts/team' ||
     route === '/warehouse/discs' ||

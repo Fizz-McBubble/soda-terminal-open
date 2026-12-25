@@ -1,7 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { schedulePublicOfflineShell } from './schedulePublicOfflineShell'
 
+// Timing and recovery tests below start on a route without a foreground result.
+beforeEach(() => {
+  window.history.replaceState(null, '', '/system/help')
+})
+
 afterEach(() => {
+  window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -17,6 +23,37 @@ function frames() {
 }
 
 describe('public offline installation scheduling', () => {
+  it.each([false, true])(
+    'waits for the Home action even when idle (already shown: %s)',
+    async (early) => {
+      vi.resetModules()
+      const { notePublicOfflineForegroundResult, schedulePublicOfflineShell } =
+        await import('./schedulePublicOfflineShell')
+      window.history.replaceState(null, '', '/?lang=en')
+      vi.useFakeTimers()
+      vi.spyOn(document, 'readyState', 'get').mockReturnValue('complete')
+      vi.stubGlobal('requestIdleCallback', undefined)
+      const nextFrame = frames()
+      const register = vi.fn().mockResolvedValue(true)
+      if (early) notePublicOfflineForegroundResult('home_action')
+      const cancel = schedulePublicOfflineShell(register)
+      try {
+        nextFrame()
+        nextFrame()
+        await vi.advanceTimersByTimeAsync(6000)
+        if (!early) {
+          notePublicOfflineForegroundResult('warehouse_actions')
+          expect(register).not.toHaveBeenCalled()
+          notePublicOfflineForegroundResult('home_action')
+        }
+        notePublicOfflineForegroundResult('home_action')
+        expect(register).toHaveBeenCalledOnce()
+      } finally {
+        cancel()
+      }
+    },
+  )
+
   it('gives the selected detail priority over a late directory result', async () => {
     vi.resetModules()
     const { notePublicOfflineForegroundResult, schedulePublicOfflineShell } =

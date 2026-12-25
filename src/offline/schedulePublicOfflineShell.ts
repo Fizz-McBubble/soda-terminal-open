@@ -4,6 +4,7 @@ const recoverableRetryDelayMs = 2000
 const foregroundWaitMs = 30_000
 const foregroundResultEvent = 'soda-public-foreground-result'
 type ForegroundResult =
+  | 'home_action'
   | 'team_overview_presentation'
   | 'warehouse_actions'
   | 'development_directory_facts'
@@ -17,6 +18,7 @@ export function notePublicOfflineForegroundResult(kind: ForegroundResult) {
 
 function pendingInitialResult() {
   const path = window.location.pathname.replace(/\/+$/, '')
+  if (!path) return !foregroundResults.has('home_action')
   if (path === '/loadouts/team') return !foregroundResults.has('team_overview_presentation')
   if (path === '/development') return !foregroundResults.has('development_directory_facts')
   if (/^\/development\/[^/]+$/.test(path))

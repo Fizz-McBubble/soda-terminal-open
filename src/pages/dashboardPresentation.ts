@@ -2,7 +2,7 @@ import { Database, RefreshCw, ScanLine, ShieldCheck, Sparkles, Users } from 'luc
 import type { LucideIcon } from 'lucide-react'
 import { hasRecordedCurrentWEngine } from './dashboardCurrentWEngine'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
-import { translate, type AppLocale, type MessageKey } from '../i18n'
+import { translate, type AppLocale, type MessageKey } from '../i18n/core'
 
 export type PendingStagingRead =
   | { status: 'ready'; accountId: string | null; count: number }

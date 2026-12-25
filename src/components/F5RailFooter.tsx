@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 import { discordInviteUrl } from '../releaseInfo'
 
 const publicBuild = import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true'

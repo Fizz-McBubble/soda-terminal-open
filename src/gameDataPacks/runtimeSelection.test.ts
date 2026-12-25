@@ -218,6 +218,86 @@ describe('current game-data runtime selection', () => {
     })
   })
 
+  it.each([
+    'external',
+    'modified',
+    'damaged',
+    'expired',
+    'rolled-back',
+    'damaged-target',
+    'already-current',
+  ])(
+    'preserves the %s selection on startup even without legacy migration markers',
+    async (mode) => {
+      const db = createDatabase()
+      const previous =
+        mode === 'external'
+          ? createManifest({ ...gameBase33Current, id: 'game-base-external' })
+          : mode === 'modified'
+            ? createManifest({ ...gameBase33Current, migrationNotes: ['unknown revision'] })
+            : mode === 'damaged'
+              ? { ...gameBase33Current, contentHash: 'damaged' }
+              : mode === 'already-current'
+                ? compiledCurrentGameBase
+                : gameBase33Current
+      await db.gameDataPacks.put(previous)
+      if (mode === 'damaged-target') {
+        await db.gameDataPacks.put({ ...compiledCurrentGameBase, contentHash: 'damaged' })
+      }
+      const expired =
+        mode === 'expired'
+          ? [previous.id]
+          : mode === 'rolled-back'
+            ? [compiledCurrentGameBase.id]
+            : []
+      const state = {
+        id: stateId,
+        activeFormalByKind: { 'game-base': previous.id, rotation: 'keep-rotation' },
+        expiredCalculationPackageIds: expired,
+        updatedAt: '2026-11-11T00:00:00.000Z',
+      } as const
+      await db.gameDataPackState.put(state)
+      for (let run = 0; run < 2; run++) {
+        await ensureBundledGameDataPacks(db)
+        expect(await db.gameDataPackState.get(stateId)).toEqual(state)
+        expect(await db.gameDataPacks.get(previous.id)).toEqual(previous)
+        if (mode === 'damaged-target')
+          expect((await db.gameDataPacks.get(compiledCurrentGameBase.id))?.contentHash).toBe(
+            'damaged',
+          )
+        expect(await readCurrentGameDataRuntimeSelection(db)).toMatchObject({
+          status: mode === 'already-current' ? 'compiled_current' : 'unbound',
+        })
+      }
+    },
+  )
+
+  it.each([gameBase32Current, gameBase33Current])(
+    'upgrades reviewed $id once even without old markers',
+    async (previous) => {
+      const db = createDatabase()
+      await db.gameDataPacks.put(previous)
+      await db.gameDataPackState.put({
+        id: stateId,
+        activeFormalByKind: { 'game-base': previous.id, rotation: 'keep-rotation' },
+        expiredCalculationPackageIds: [],
+        updatedAt: '2026-11-11T00:00:00.000Z',
+      })
+      await ensureBundledGameDataPacks(db)
+      const state = await db.gameDataPackState.get(stateId)
+      expect(state).toMatchObject({
+        activeFormalByKind: { 'game-base': compiledCurrentGameBase.id, rotation: 'keep-rotation' },
+        expiredCalculationPackageIds: [previous.id],
+      })
+      await ensureBundledGameDataPacks(db)
+      expect(await db.gameDataPackState.get(stateId)).toEqual(state)
+      expect(await db.gameDataPacks.get(previous.id)).toEqual(previous)
+      expect(await readCurrentGameDataRuntimeSelection(db)).toMatchObject({
+        status: 'compiled_current',
+      })
+    },
+  )
+
   it('accepts only the selected, valid compiled formal package and fails closed for all other states', async () => {
     const db = createDatabase()
     await db.open()

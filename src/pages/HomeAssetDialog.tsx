@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import type { RefObject } from 'react'
-import { useI18n } from '../i18n'
+import { useI18n } from '../i18n/core'
 
 export function HomeAssetDialog({
   assetDialog,

@@ -1,7 +1,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useAppHealth } from "../appHealthContext";
-import { useI18n } from "../i18n";
+import { useI18n } from "../i18n/core";
 import { useRouteError } from "react-router-dom";
 import {
   isStaleChunkError,

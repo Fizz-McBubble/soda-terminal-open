@@ -1,7 +1,7 @@
 import { database, type SodaDatabase } from '../db/databaseCore'
 import bundledProjection from './generated/bundledInitializationManifests.json'
 import compiledCurrentGameBase from './generated/compiledRuntimeManifestIdentity.json'
-import { type GameDataPackState, validateManifest } from './types'
+import { type GameDataPackageManifest, type GameDataPackState, validateManifest } from './types'
 
 export const stateId = 'active-game-data-packs' as const
 const current31MigrationKey = 'game-data-pack-current-3.1-migrated'
@@ -69,18 +69,77 @@ export function initialState(now = new Date().toISOString()): GameDataPackState 
   }
 }
 
+// Upgrade directly from the actual selection. Replaying older transitions can
+// manufacture a 3.2 selection when a browser is missing its early markers.
+const migrationKeys: Partial<Record<string, readonly string[]>> = {
+  '3.2': [current32MigrationKey],
+  '3.3': [current32MigrationKey, current33MigrationKey],
+  '3.4': [current32MigrationKey, current33MigrationKey, current34MigrationKey],
+}
+
+function reviewedPredecessor(
+  id: string,
+  previous: GameDataPackageManifest | undefined,
+  completed: ReadonlySet<string>,
+) {
+  // A legacy 3.0.0 selection predates the bundled manifest table.
+  const legacy = !completed.size
+  if (id === 'game-base-3.0.0' && !previous) return legacy
+  if (!previous || previous.id !== id || !validateManifest(previous).success) return false
+  if (id === 'game-base-3.0.1')
+    return legacy && previous.contentHash === required(id, 'game-base').contentHash
+  if (id === gameBase31Current.id)
+    return (
+      !completed.has(current32MigrationKey) &&
+      !completed.has(current33MigrationKey) &&
+      previous.contentHash === gameBase31Current.contentHash
+    )
+  if (id === gameBase32Current.id)
+    return (
+      current.gameVersion !== '3.2' &&
+      !completed.has(current33MigrationKey) &&
+      previous.contentHash === gameBase32Current.contentHash
+    )
+  return (
+    current.gameVersion === '3.4' &&
+    id === gameBase33Current.id &&
+    current33ManifestRevisions.some(
+      ([version, hash]) => previous.packageVersion === version && previous.contentHash === hash,
+    )
+  )
+}
+
 export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
   await db.transaction('rw', db.gameDataPacks, db.gameDataPackState, db.settings, async () => {
     const state = await db.gameDataPackState.get(stateId)
+    const selected = state?.activeFormalByKind['game-base']
+    const keys = migrationKeys[current.gameVersion] ?? []
+    const marker = keys.at(-1)
+    const markers = await db.settings.bulkGet([current31MigrationKey, ...keys])
+    const completed = new Set(markers.flatMap((item) => (item?.value ? [item.key] : [])))
+    const migrating = marker && !completed.has(marker)
+    // Read before seeding missing rows. A newly inserted copy cannot prove
+    // the identity of a previously selected, missing or external package.
+    const previous =
+      migrating && selected && selected !== current.id
+        ? await db.gameDataPacks.get(selected)
+        : undefined
+    let targetReady = true
     for (const pack of bundledGameDataPacks) {
       const existing = await db.gameDataPacks.get(pack.id)
-      if (!existing) await db.gameDataPacks.add(pack)
-      // Upgrade only a validated, selected release in this package's known lineage.
+      if (!existing) {
+        await db.gameDataPacks.add(pack)
+        continue
+      }
+      if (pack.id !== current.id) continue
+      if (migrating && selected && selected !== current.id)
+        targetReady =
+          existing.contentHash === current.contentHash && validateManifest(existing).success
       if (
-        pack.id === current.id &&
-        state?.activeFormalByKind['game-base'] === pack.id &&
+        state &&
+        selected === pack.id &&
         !state.expiredCalculationPackageIds.includes(pack.id) &&
-        existing?.id === pack.id &&
+        existing.id === pack.id &&
         current33Predecessors.some(
           ([version, hash]) => existing.packageVersion === version && existing.contentHash === hash,
         ) &&
@@ -88,106 +147,26 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
       )
         await db.gameDataPacks.put(pack)
     }
-    if (!state) {
-      await db.gameDataPackState.add(initialState())
-      await db.settings.put({ key: current32MigrationKey, value: true })
-      if (
-        compiledCurrentGameBase.gameVersion === '3.3' ||
-        compiledCurrentGameBase.gameVersion === '3.4'
-      )
-        await db.settings.put({ key: current33MigrationKey, value: true })
-      if (compiledCurrentGameBase.gameVersion === '3.4')
-        await db.settings.put({ key: current34MigrationKey, value: true })
-      return
-    }
-    // One-time migration to the installed current-version view. The marker prevents a deliberate
-    // rollback to 3.0 from being silently undone on the next startup.
-    const migrated = Boolean((await db.settings.get(current32MigrationKey))?.value)
-    if (!migrated) {
-      const previousSelection = state.activeFormalByKind['game-base']
-      const previouslyMigrated31 = Boolean((await db.settings.get(current31MigrationKey))?.value)
-      // Preserve a deliberate rollback or external selection; only the known
-      // previous current package (or an unmigrated legacy install) advances.
-      if (
-        previousSelection !== gameBase31Current.id &&
-        previousSelection !== gameBase32Current.id &&
-        previouslyMigrated31
-      ) {
-        await db.settings.put({ key: current32MigrationKey, value: true })
-        return
-      }
-      const previousId = state.activeFormalByKind['game-base']
-      const activeFormalByKind = { ...state.activeFormalByKind, 'game-base': gameBase32Current.id }
+    if (!state) await db.gameDataPackState.add(initialState())
+    if (!migrating) return
+    if (
+      state &&
+      selected &&
+      selected !== current.id &&
+      targetReady &&
+      !state.expiredCalculationPackageIds.includes(selected) &&
+      !state.expiredCalculationPackageIds.includes(current.id) &&
+      reviewedPredecessor(selected, previous, completed)
+    ) {
       await db.gameDataPackState.put({
         ...state,
-        activeFormalByKind,
-        expiredCalculationPackageIds:
-          previousId && previousId !== gameBase32Current.id
-            ? [...new Set([...state.expiredCalculationPackageIds, previousId])]
-            : state.expiredCalculationPackageIds,
+        activeFormalByKind: { ...state.activeFormalByKind, 'game-base': current.id },
+        expiredCalculationPackageIds: [...state.expiredCalculationPackageIds, selected],
         updatedAt: new Date().toISOString(),
       })
-      await db.settings.put({ key: current32MigrationKey, value: true })
     }
-    if (
-      compiledCurrentGameBase.gameVersion === '3.3' &&
-      !(await db.settings.get(current33MigrationKey))?.value
-    ) {
-      const selected = await db.gameDataPackState.get(stateId)
-      const previousId = selected?.activeFormalByKind['game-base']
-      // Only the known previous current package advances automatically. A
-      // deliberate older rollback or external selection remains untouched.
-      if (selected && previousId === gameBase32Current.id) {
-        await db.gameDataPackState.put({
-          ...selected,
-          activeFormalByKind: {
-            ...selected.activeFormalByKind,
-            'game-base': compiledCurrentGameBase.id,
-          },
-          expiredCalculationPackageIds: [
-            ...new Set([...selected.expiredCalculationPackageIds, previousId]),
-          ],
-          updatedAt: new Date().toISOString(),
-        })
-      }
-      await db.settings.put({ key: current33MigrationKey, value: true })
-    }
-    if (
-      compiledCurrentGameBase.gameVersion === '3.4' &&
-      !(await db.settings.get(current34MigrationKey))?.value
-    ) {
-      const selected = await db.gameDataPackState.get(stateId)
-      const previousId = selected?.activeFormalByKind['game-base']
-      const previous = previousId ? await db.gameDataPacks.get(previousId) : undefined
-      const reviewedPredecessor =
-        previous &&
-        validateManifest(previous).success &&
-        ((previous.id === gameBase33Current.id &&
-          current33ManifestRevisions.some(
-            ([version, hash]) => previous.packageVersion === version && previous.contentHash === hash,
-          )) ||
-          (previous.id === gameBase32Current.id &&
-            previous.contentHash === gameBase32Current.contentHash))
-      if (
-        selected &&
-        previousId &&
-        reviewedPredecessor &&
-        !selected.expiredCalculationPackageIds.includes(previousId)
-      ) {
-        await db.gameDataPackState.put({
-          ...selected,
-          activeFormalByKind: {
-            ...selected.activeFormalByKind,
-            'game-base': compiledCurrentGameBase.id,
-          },
-          expiredCalculationPackageIds: [
-            ...new Set([...selected.expiredCalculationPackageIds, previousId]),
-          ],
-          updatedAt: new Date().toISOString(),
-        })
-      }
-      await db.settings.put({ key: current33MigrationKey, value: true })
-      await db.settings.put({ key: current34MigrationKey, value: true })
+    for (const key of keys) {
+      if (!completed.has(key)) await db.settings.put({ key, value: true })
     }
   })
 }

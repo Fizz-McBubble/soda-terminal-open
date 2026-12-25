@@ -11,11 +11,8 @@ import {
 import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
-import { syncDocumentLocale, useI18n } from '../i18n'
-import {
-  preloadPlayerRouteIntent,
-  scheduleIdlePrimaryRouteWarmup,
-} from '../routes/preloadPlayerRoute'
+import { syncDocumentLocale, useI18n } from '../i18n/core'
+import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
 import { useLocationPillMotion } from '../motion/useLocationPillMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
@@ -92,10 +89,6 @@ function F5VisualShellContent({
     }
   }, [navigationPending])
   const showPendingTrack = navigationPending && pendingVisible
-  useEffect(() => {
-    if (import.meta.env.MODE === 'test') return
-    return scheduleIdlePrimaryRouteWarmup(currentPath)
-  }, [currentPath])
   useEffect(() => {
     syncDocumentLocale(locale)
   }, [locale])
