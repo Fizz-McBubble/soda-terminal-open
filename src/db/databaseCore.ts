@@ -24,7 +24,7 @@ import { getLegacyDriveDiscVersion, migrateLegacyDiscEvaluation } from './legacy
 
 export type Setting = { key: string; value: unknown }
 
-export const databaseSchemaVersion = 9
+export { databaseSchemaVersion } from './databaseName'
 
 export class SodaDatabase extends Dexie {
   driveDiscs!: EntityTable<DriveDisc, 'id'>

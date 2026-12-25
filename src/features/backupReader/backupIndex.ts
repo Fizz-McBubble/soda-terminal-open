@@ -3,7 +3,8 @@ import { generatedBuildName } from '../../i18n/generatedBuildName'
 import { preflightAccountBackup, preflightVaultBackup } from '../../accounts/backupPreflight'
 import { vaultBackupFormat, type AccountBackup } from '../../accounts/backupSchemas'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
-import { type AppLocale, resolveEntityName, resolveStatLabel } from '../../i18n'
+import type { AppLocale } from '../../i18n/locale'
+import { catalog, conditionLabels, type PreferenceRow } from './savedConditions'
 import { displayDiscMainValue, formatDiscStatValue } from '../../pages/publicDiscFacts'
 
 export function readBackup(data: unknown) {
@@ -13,14 +14,6 @@ export function readBackup(data: unknown) {
   return backup ? [backup] : undefined
 }
 
-const catalog = new Map(
-  [
-    ...publicAssetCatalog.agents,
-    ...publicAssetCatalog.wengines,
-    ...publicAssetCatalog.bangboos,
-    ...publicAssetCatalog.driveDiscSets,
-  ].map((item) => [item.stableId, item]),
-)
 const enginesByName = new Map(
   publicAssetCatalog.wengines.map((item) => [item.playerName, item.stableId]),
 )
@@ -36,7 +29,6 @@ type Item =
   | { type: 'discs'; disc: Disc }
   | { type: 'plans'; plan: Plan }
   | { type: 'bangboos'; boo: Boo }
-export type PreferenceRow = { label: string; value: string }
 export type Entry = Item & {
   choices: { agentId: string; rows: PreferenceRow[] }[]
   key: string
@@ -51,11 +43,7 @@ export type Category = Entry['type']
 export function indexBackup(data: import('./localAssets').Assets, locale: AppLocale) {
   const en = locale === 'en'
   const missing = en ? 'Not recorded' : '未记录'
-  const name = (id: string) => {
-    const item = catalog.get(id)
-    return item ? resolveEntityName(item.entityType, id, item.playerName, locale) : id
-  }
-  const stat = (key: Disc['mainStat']) => resolveStatLabel(key, { locale })
+  const { name, stat, conditions } = conditionLabels(locale)
   const discMap = new Map(data.driveDiscs.map((d) => [d.id, d]))
   const agents = (data.roster?.agents ?? [])
     .filter((a) => a.owned)
@@ -99,28 +87,7 @@ export function indexBackup(data: import('./localAssets').Assets, locale: AppLoc
   function choicesFor(item: Item) {
     const saved = (agentId: string, fit?: DiscPreference) => {
       if (!fit) return []
-      const rows: PreferenceRow[] = []
-      const { sets, secondarySetIds, mainStats } = fit
-      const either = (values: string[]) => values.join(en ? ' or ' : ' 或 ')
-      if (sets?.length === 3) {
-        rows.push({ label: '2+2+2', value: sets.map(name).join(' + ') })
-      } else if (sets?.length) {
-        const alternatives = sets.length === 2 ? [sets[1]] : (secondarySetIds ?? [])
-        rows.push({ label: en ? '4-piece' : '四件套', value: name(sets[0]) })
-        rows.push({
-          label: en ? '2-piece' : '两件套',
-          value: alternatives.length
-            ? either(alternatives.map(name))
-            : en
-              ? 'Any other set'
-              : '其余套装任选',
-        })
-      }
-      for (const n of ['4', '5', '6'] as const) {
-        const stats = mainStats?.[n]
-        if (stats?.length)
-          rows.push({ label: en ? 'Slot ' + n : n + ' 号位', value: either(stats.map(stat)) })
-      }
+      const rows = conditions(fit)
       return rows.length ? [{ agentId, rows }] : []
     }
     if (item.type === 'agents')

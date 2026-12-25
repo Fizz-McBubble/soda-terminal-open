@@ -3,7 +3,8 @@ import { Bookmark, Layers } from 'lucide-react'
 import { saveDiscSetGoal } from '../../accounts/discSetGoal'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
-import { useEntityLocalization, useI18n } from '../../i18n'
+import { useEntityLocalization } from '../../i18n/entityDictionary'
+import { useAppLocale } from '../../i18n/useAppLocale'
 import { currentDriveDiscRecommendationCatalog as sets } from '../../gameDataPacks/currentDriveDiscRecommendationCatalog'
 import type { DiscSetSelection } from '../../accounts/developmentComparisonParametersSchema'
 import { discTwoPieceGroups } from './discTwoPieceGroups'
@@ -31,7 +32,7 @@ export function WarehouseFitControls({
   goal?: { accountId: string; agentId: string; target?: DiscGoal }
   onEditing?: (incomplete: boolean) => void
 }) {
-  const en = useI18n().locale === 'en'
+  const en = useAppLocale() === 'en'
   const { driveDiscSetName } = useEntityLocalization()
   const [open, setOpen] = useState(false)
   const [revision, close] = useState(0)
@@ -171,7 +172,7 @@ function DiscFitEditor({
   disabled: boolean
   commit: (draft: FitDraft) => void
 }) {
-  const en = useI18n().locale === 'en'
+  const en = useAppLocale() === 'en'
   const { driveDiscSetName } = useEntityLocalization()
   const [stats, showStats] = useState(!!value.mainStats && !value.sets)
   const [idleOnly, setIdle] = useState(value.idleOnly)

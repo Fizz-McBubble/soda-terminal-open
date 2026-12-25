@@ -17,6 +17,41 @@ import { projectCommunitySourceText } from './build/communitySourceProjection.mj
 import { resolveBuildStorage } from './scripts/derived-build-storage.mjs'
 import { assetQuickReadInstallerMiddleware } from './scripts/materialize-asset-quick-read-installer.mjs'
 
+// The desktop entry and the file viewer both need catalog data and validation.
+// Partition by their actual static imports. Lazy database, trial and calculation
+// code should not be charged to opening a file, nor file parsing to desktop startup.
+function splitBackupView() {
+  type Graph = { getModuleInfo(id: string): { importedIds: readonly string[] } | null }
+  const chunks = new Map<string, string>()
+  let ready = false
+  return (id: string, graph: Graph) => {
+    if (!ready) {
+      ready = true
+      function imports(file: string) {
+        const root = fileURLToPath(new URL('./src/' + file, import.meta.url)).replaceAll('\\', '/')
+        const files = new Set([root])
+        for (const item of files) {
+          for (const child of graph.getModuleInfo(item)?.importedIds ?? []) files.add(child)
+        }
+        return files
+      }
+      const desktop = imports('AppCommunity.tsx')
+      const query = imports('application/publicBrowserCalculationClient.ts')
+      function group(path: string, key: string) {
+        for (const file of imports(path)) {
+          if (chunks.has(file)) continue
+          const scope = query.has(file) ? 'query' : desktop.has(file) ? 'desktop' : 'view'
+          chunks.set(file, key + '-' + scope)
+        }
+      }
+      group('features/backupReader/BackupContents.tsx', 'backup')
+      group('features/scheduledTraining/ScheduledTraining.tsx', 'training')
+      group('features/scheduledTraining/TeamTrial.tsx', 'trial')
+    }
+    return chunks.get(id) ?? null
+  }
+}
+
 function selectedBoundaryAliases() {
   const isRemotePublic = process.env.VITE_SODA_PUBLIC_BUILD === 'true'
   const isCommunity = process.env.VITE_SODA_COMMUNITY_BUILD === 'true'
@@ -340,6 +375,12 @@ export default defineConfig({
                     name: 'startup-guide',
                     minSize: 0,
                     test: /[/\\]src[/\\]components[/\\](?:JourneyGuide|FilingLink)\.tsx$/u,
+                    priority: 9,
+                    includeDependenciesRecursively: false,
+                  },
+                  {
+                    name: splitBackupView(),
+                    minSize: 0,
                     priority: 9,
                     includeDependenciesRecursively: false,
                   },

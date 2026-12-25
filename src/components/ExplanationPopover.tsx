@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { useI18n } from '../i18n'
+import { useVisualMessage } from '../i18n/visualMessages'
 import { fitFloatingLayer, getEffectiveZoom } from './floatingLayerGeometry'
 import './ExplanationPopover.css'
 
@@ -36,7 +36,7 @@ export function ExplanationPopover({
   disabled?: boolean
   closeSignal?: unknown
 }) {
-  const { t } = useI18n()
+  const t = useVisualMessage()
   const resolvedCloseLabel = closeLabel ?? t('ui.popover.closeDefault')
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)

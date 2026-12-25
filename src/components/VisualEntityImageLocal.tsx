@@ -1,7 +1,7 @@
 import './visual-entity-image.css'
 import { agentCardPreview } from '../assets/agentCardPreview'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useI18n } from '../i18n'
+import { useVisualMessage } from '../i18n/visualMessages'
 import { type VisualAssetEntityType } from '../assets/visualAssets'
 import {
   resolveVisibleSessionVisualSource,
@@ -89,7 +89,7 @@ export function VisualEntityImage({
   eager?: boolean
   compactFallback?: boolean
 }) {
-  const { t } = useI18n()
+  const t = useVisualMessage()
   const [runtimeRevision, setRuntimeRevision] = useState(0)
   const { asset, slot, bundledSource } = resolveVisualEntityImageAsset({
     entityType,

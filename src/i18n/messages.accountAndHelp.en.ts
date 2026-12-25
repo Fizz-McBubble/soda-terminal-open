@@ -1,3 +1,4 @@
+import { visualMessages } from './visualMessages'
 import type { AccountAndHelpMessageKey } from './messages.accountAndHelp'
 
 export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> = {
@@ -265,7 +266,6 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Please choose a JSON file; dropped files are inspected before writing to your account.',
 
   'ui.back.default': 'Back',
-  'ui.popover.closeDefault': 'Close details',
   'ui.notFound.title': 'Page Not Found',
   'ui.notFound.desc':
     'This link is invalid. Check the URL, return to Home, or jump directly to Scan & Import.',
@@ -287,12 +287,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'ui.entry.openingPage': 'Opening page',
   'ui.entry.routeErrorTitle': 'Unable to open this page right now',
   'ui.entry.routeErrorDesc': 'Please reload the page or return to Home and try again.',
-  'ui.visual.loading': 'Loading image',
-  'ui.visual.error': 'Image failed',
-  'ui.visual.cacheMissing': 'Not cached',
-  'ui.visual.sourceMissing': 'No image',
-  'ui.visual.ariaLabel': '{name}, {status}',
-  'ui.visual.alt': '{name} catalog image',
+  ...visualMessages['en'],
   'ui.invalidPlan.savedTitle': 'Saved plan unavailable',
   'ui.invalidPlan.targetTitle': 'Select a loadout target first',
   'ui.invalidPlan.savedDesc':

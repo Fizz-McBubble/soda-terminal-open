@@ -92,7 +92,7 @@ export async function buildCompatibilityRecovery(env = process.env) {
     )
     const schema = Number(
       /databaseSchemaVersion = (\d+)/u.exec(
-        readFileSync(resolve(app, 'src/db/databaseCore.ts'), 'utf8'),
+        readFileSync(resolve(app, 'src/db/databaseName.ts'), 'utf8'),
       )?.[1],
     )
     if (!Number.isSafeInteger(schema) || schema <= 0)

@@ -17,7 +17,7 @@ import {
   teamDiscFitSchema,
 } from './developmentComparisonParametersSchema'
 import { rosterSnapshotSchema } from './publicRosterSnapshot'
-import { databaseSchemaVersion } from '../db/databaseCore'
+import { databaseSchemaVersion } from '../db/databaseName'
 import { scanImportBatchMetaSchema, scanImportItemSchema } from '../domain/scanImportStaging'
 import { storedDiscSchema } from '../domain/discOrderSource'
 import { discEvaluationSchema, driveDiscSchema } from '../domain/schemas'

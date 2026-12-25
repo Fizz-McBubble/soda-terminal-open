@@ -1,3 +1,4 @@
+import { visualMessages } from './visualMessages'
 export const accountAndHelpMessagesZhCn = {
   'account.error.fileTooLarge': '请选择不超过 32 MiB 的 JSON 文件。',
   'account.error.inspectBackup': '无法检查这份备份。',
@@ -244,7 +245,6 @@ export const accountAndHelpMessagesZhCn = {
   'ui.jsonDrop.jsonOnly': '请选择 JSON 文件；拖入后会先检查，不会直接写入账户。',
 
   'ui.back.default': '返回上一级',
-  'ui.popover.closeDefault': '关闭说明',
   'ui.notFound.title': '页面不存在',
   'ui.notFound.desc':
     '这个链接无效，请检查地址是否完整。你也可以从首页继续，或直接打开扫描与导入。',
@@ -265,12 +265,7 @@ export const accountAndHelpMessagesZhCn = {
   'ui.entry.openingPage': '正在打开页面',
   'ui.entry.routeErrorTitle': '页面暂时无法打开',
   'ui.entry.routeErrorDesc': '请重新加载页面，或返回首页后再试。',
-  'ui.visual.loading': '图片加载中',
-  'ui.visual.error': '图片加载失败',
-  'ui.visual.cacheMissing': '图片未加载',
-  'ui.visual.sourceMissing': '此图暂缺',
-  'ui.visual.ariaLabel': '{name}，{status}',
-  'ui.visual.alt': '{name}图鉴图像',
+  ...visualMessages['zh-CN'],
   'ui.invalidPlan.savedTitle': '这份已保存方案不可用',
   'ui.invalidPlan.targetTitle': '需要先选择配装对象',
   'ui.invalidPlan.savedDesc': '请回到配装页，从当前账户的已保存方案中重新选择。',

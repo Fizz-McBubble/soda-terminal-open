@@ -1,5 +1,7 @@
+import { PreviousPlans } from '../scheduledTraining/PreviousPlans'
+import { usePreviousPreviews } from '../scheduledTraining/usePreviousPreviews'
 import { ScheduledAgentCard } from '../scheduledTraining/ScheduledAgentCard'
-import { scheduledAgents } from '../scheduledTraining/scheduledAgents'
+import { scheduledAgents, matchPrevious } from '../scheduledTraining/scheduledAgents'
 import { GameRank } from '../../components/GameRank'
 import { getSkillProgress } from './skillProgress'
 
@@ -154,6 +156,16 @@ export function AgentDevelopmentOverview({
   )
   const upcoming =
     filter === 'recommendations' ? scheduledAgents({ query, rarity, attribute, specialty }) : []
+  const history = usePreviousPreviews(browseAccountId)
+  const previousPlans =
+    filter === 'recommendations'
+      ? history.filter(
+          (row) =>
+            ((rarity === 'all' && attribute === 'all' && specialty === 'all') ||
+              filtered.some((a) => a.agentId === row.agentId)) &&
+            matchPrevious(row, query),
+        )
+      : []
   const selectedAgent =
     filtered.find((agent) => agent.agentId === selectedAgentId) ?? filtered[0] ?? null
   const isReadyGoal = useBuildGoal(selectedAgent?.agentId)
@@ -356,7 +368,7 @@ export function AgentDevelopmentOverview({
                 </li>
               )
             })}
-            {!filtered.length && !upcoming.length ? (
+            {!filtered.length && !upcoming.length && !previousPlans.length ? (
               <li className="catalog-empty" role="status">
                 <strong>
                   {filter === 'plans' && !ordered.some((agent) => agent.plan)
@@ -376,12 +388,21 @@ export function AgentDevelopmentOverview({
               </li>
             ) : null}
           </ul>
-          {upcoming.length > 0 && (
+          {(upcoming.length > 0 || previousPlans.length > 0) && (
             <div
               className="scheduled-directory"
               role="group"
-              aria-label={locale === 'en' ? 'Upcoming' : '即将登场'}
+              aria-label={
+                previousPlans.length
+                  ? locale === 'en'
+                    ? 'Previews'
+                    : '养成预案'
+                  : locale === 'en'
+                    ? 'Upcoming'
+                    : '即将登场'
+              }
             >
+              <PreviousPlans plans={previousPlans} en={locale === 'en'} />
               {upcoming.map((agent) => (
                 <ScheduledAgentCard key={agent.stableId} agent={agent} />
               ))}

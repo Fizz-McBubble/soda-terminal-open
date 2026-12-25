@@ -2,6 +2,15 @@ import { paidUpgradeCosts } from '../../calculation/paidUpgradeCosts'
 import source from '../../gameDataPacks/data/scheduled-training.3.4.kafka.json'
 import type { ScheduledAgent } from './scheduledAgents'
 
+export const skillNames = {
+  basic: ['普攻', 'Basic'],
+  dodge: ['闪避', 'Dodge'],
+  assist: ['支援', 'Assist'],
+  special: ['特殊技', 'Special'],
+  chain: ['连携技', 'Chain'],
+}
+export const coreNames = ['—', 'A', 'B', 'C', 'D', 'E', 'F']
+
 export const moves = ['basic', 'dodge', 'assist', 'special', 'chain'] as const
 export type TrainingTargets = {
   cap: number

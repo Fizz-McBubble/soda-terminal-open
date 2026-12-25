@@ -1,11 +1,13 @@
+import { PreviousPlans } from '../scheduledTraining/PreviousPlans'
+import { previousPreviews } from '../scheduledTraining/previewValues'
 import { ScheduledAgentCard } from '../scheduledTraining/ScheduledAgentCard'
-import { scheduledAgents } from '../scheduledTraining/scheduledAgents'
+import { scheduledAgents, matchPrevious } from '../scheduledTraining/scheduledAgents'
 import {
   enableVisibleCatalogDownloads,
   stopVisibleCatalogDownloads,
 } from '../../assets/visibleCatalogDownload'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useAppLocale } from '../../i18n'
+import { useAppLocale } from '../../i18n/useAppLocale'
 import { indexBackup, type Category } from './backupIndex'
 import type { Assets } from './localAssets'
 import { BackupDetails, Portrait } from './BackupDetails'
@@ -47,6 +49,8 @@ export function BackupContents({ data }: { data: Assets }) {
   const active = matches.find((row) => row.key === key)
   const current = active ?? matches[0]
   const upcoming = tab === 'agents' ? scheduledAgents({ query }) : []
+  const history = useMemo(() => previousPreviews(data.preferences ?? []), [data])
+  const previousPlans = tab === 'agents' ? history.filter((row) => matchPrevious(row, query)) : []
   const reset = () => {
     if (list.current) list.current.scrollTop = 0
     setLimit(size)
@@ -160,8 +164,14 @@ export function BackupContents({ data }: { data: Assets }) {
           {(query || slot) && (
             <div className="br-results">
               <span role="status">
-                {upcoming.length ? (en ? 'In backup' : '备份内') : en ? 'Matches' : '筛选结果'} ·{' '}
-                {matches.length} / {entries[tab].length}
+                {upcoming.length || previousPlans.length
+                  ? en
+                    ? 'In backup'
+                    : '备份内'
+                  : en
+                    ? 'Matches'
+                    : '筛选结果'}{' '}
+                · {matches.length} / {entries[tab].length}
               </span>
               <button
                 type="button"
@@ -176,6 +186,7 @@ export function BackupContents({ data }: { data: Assets }) {
             </div>
           )}
           <div className="br-rows" ref={list} key={tab}>
+            <PreviousPlans plans={previousPlans} en={en} />
             {matches.slice(0, limit).map((row) => (
               <button
                 type="button"
@@ -198,7 +209,7 @@ export function BackupContents({ data }: { data: Assets }) {
               upcoming.map((agent) => (
                 <ScheduledAgentCard key={agent.stableId} agent={agent} backup={data} />
               ))}
-            {!matches.length && !upcoming.length && (
+            {!matches.length && !upcoming.length && !previousPlans.length && (
               <p role="status">
                 {entries[tab].length
                   ? en

@@ -3,7 +3,7 @@ import publicAssetStatLabels from '../application/publicAssetStatLabels.data.jso
 import type { StatKey } from '../domain/schemas'
 import entityNamesEn from './data/entity-names.en.json'
 import { getAppLocale, type AppLocale } from './locale'
-import { useAppLocale } from './translate'
+import { useAppLocale } from './useAppLocale'
 
 export type LocalizableEntityDomain = 'agent' | 'wengine' | 'bangboo' | 'drive_disc_set'
 

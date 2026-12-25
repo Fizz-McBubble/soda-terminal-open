@@ -1,21 +1,15 @@
+import { interpolate, type TranslationParams } from './interpolate'
 import { useCallback } from 'react'
 import { useAppLocale } from './useAppLocale'
 import { getAppLocale, setAppLocale, type AppLocale } from './locale'
 import { messagesEn } from './messages.en'
 import { messagesZhCn, type MessageKey } from './messages.zh-CN'
 
-export type TranslationParams = Record<string, string | number>
+export type { TranslationParams } from './interpolate'
 
 const catalogs: Record<AppLocale, Readonly<Record<MessageKey, string>>> = {
   'zh-CN': messagesZhCn,
   en: messagesEn,
-}
-
-function interpolate(template: string, params?: TranslationParams): string {
-  if (!params) return template
-  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (token, key: string) =>
-    Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : token,
-  )
 }
 
 export function translate(

@@ -1,4 +1,4 @@
-import { previewPrefix } from '../scheduledTraining/previewKey'
+import { previewPreferences } from '../scheduledTraining/previewKey'
 import Dexie from 'dexie'
 import { resolveActiveAccount } from '../../accounts/accountSelectionDiagnostic'
 import { accountBackupSchema } from '../../accounts/backupSchemas'
@@ -37,10 +37,7 @@ export async function localAssets(id: string) {
         database.accountRosters.get(id),
         database.accountDriveDiscs.where('accountId').equals(id).toArray(),
         database.accountPlanningDrafts.where('accountId').equals(id).toArray(),
-        database.accountPreferences
-          .where('[accountId+key]')
-          .between([id, previewPrefix], [id, previewPrefix + '\uffff'])
-          .toArray(),
+        previewPreferences(id, database),
       ])
       return {
         ...visible.parse({

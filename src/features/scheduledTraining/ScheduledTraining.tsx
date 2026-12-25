@@ -18,20 +18,13 @@ import type { ScheduledAgent } from './scheduledAgents'
 import {
   getTrainingSource,
   moves,
+  coreNames,
+  skillNames,
   materialLabels,
   shortfall,
   trainingBudget,
   type TrainingTargets,
 } from './trainingBudget'
-
-const skillNames = {
-  basic: ['普攻', 'Basic'],
-  dodge: ['闪避', 'Dodge'],
-  assist: ['支援', 'Assist'],
-  special: ['特殊技', 'Special'],
-  chain: ['连携技', 'Chain'],
-}
-const coreNames = ['—', 'A', 'B', 'C', 'D', 'E', 'F']
 
 export type TrainingProps = {
   agent: ScheduledAgent

@@ -1,4 +1,4 @@
-import { database, type SodaDatabase } from '../db/databaseCore'
+import type { SodaDatabase } from '../db/databaseCore'
 import {
   accountBackupSchema,
   vaultBackupSchema,
@@ -7,7 +7,7 @@ import {
   type AccountBackupPreflight,
 } from './backupSchemas'
 import { resolvePlanningDiscReferences } from './planningDiscReferences'
-import { validateTeamPortfolioPlanningDraft } from './teamPortfolioPlanning'
+import { validateTeamPortfolioPlanningDraft } from './teamPortfolioPlanningValidation'
 import { getScopedId } from './types'
 import { getAppLocale } from '../i18n/locale'
 import { backupFieldLabel, backupValidationMessage } from './backupValidationMessage'
@@ -166,13 +166,11 @@ export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
   }
 }
 
-export async function preflightAccountBackupAgainstDatabase(
-  input: unknown,
-  db: SodaDatabase = database,
-) {
+export async function preflightAccountBackupAgainstDatabase(input: unknown, db?: SodaDatabase) {
   const preflight = preflightAccountBackup(input)
   if (!preflight.backup) return preflight
   const accountId = preflight.backup.account.id
+  db ??= (await import('../db/databaseCore')).database
   const existing = await db.accounts.get(accountId)
   const sameName = await db.accounts
     .filter(
@@ -224,12 +222,10 @@ export function preflightVaultBackup(input: unknown) {
   }
 }
 
-export async function preflightVaultBackupAgainstDatabase(
-  input: unknown,
-  db: SodaDatabase = database,
-) {
+export async function preflightVaultBackupAgainstDatabase(input: unknown, db?: SodaDatabase) {
   const preflight = preflightVaultBackup(input)
   if (!preflight.backup) return { ...preflight, conflicts: [], affectedAccounts: [] }
+  db ??= (await import('../db/databaseCore')).database
   const existing = await db.accounts.toArray()
   const existingIds = new Set(existing.map((account) => account.id))
   const incomingIds = new Set(preflight.backup.accounts.map((item) => item.account.id))

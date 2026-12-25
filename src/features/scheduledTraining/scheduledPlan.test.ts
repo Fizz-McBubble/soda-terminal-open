@@ -1,3 +1,4 @@
+import { previousPreviews } from './previewValues'
 import { describe, it, expect } from 'vitest'
 import { createAccount, setActiveAccount } from '../../accounts/repository'
 import { createAccountBackup, restoreAccountBackupIndependently } from '../../accounts/backup'
@@ -136,4 +137,44 @@ describe('upcoming plan protection', () => {
     ])
       expect(readPreview(agent, [{ ...row, value: { ...value, ...delta } }])).toBe('invalid')
   })
+})
+
+it('keeps older previews readable by exact identity without reviving a released or withdrawn agent', () => {
+  function fixture(id: string, version: string) {
+    const plan = blankPlan(agent)
+    plan.team.members[0].agentId = id
+    plan.targets.cap = 40
+    plan.stock = { '10': '123' }
+    return {
+      key: previewKey({ stableId: id, version, phase: agent.phase }),
+      value: {
+        schema: 1,
+        agentId: id,
+        version,
+        phase: agent.phase,
+        revision: 1,
+        source: 'prior',
+        plan,
+        placements: [],
+      },
+    }
+  }
+  const active = fixture(agent.stableId, agent.version)
+  const changed = fixture(agent.stableId, '3.3')
+  const released = fixture('agent-vivian', '1.7')
+  const removed = fixture('agent-previous', '3.1')
+  const saved = [active, changed, released, removed]
+  const before = structuredClone(saved)
+  expect(previousPreviews(saved)).toEqual([changed.value, removed.value, released.value])
+  expect(previousPreviews([changed, changed])).toEqual([])
+  expect(
+    previousPreviews([
+      { ...removed, value: released.value },
+      { ...changed, value: { ...changed.value, revision: 0 } },
+      { ...released, key: released.key.replace(':cn:', ':other:') },
+      fixture('agent-bad', '1:3'),
+    ]),
+  ).toEqual([])
+  expect(readPreview(agent, saved)).toEqual(active.value)
+  expect(saved).toEqual(before)
 })

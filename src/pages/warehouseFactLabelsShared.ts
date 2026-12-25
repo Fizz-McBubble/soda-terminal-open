@@ -1,10 +1,10 @@
 import type { DriveDisc } from '../domain/schemas'
 import {
-  getAppLocale,
   resolveAgentName,
   resolveDisplayStatLabel,
   resolveDriveDiscSetName,
-} from '../i18n'
+} from '../i18n/entityDictionary'
+import { getAppLocale } from '../i18n/locale'
 import { readableWarehouseReasonEn } from './warehouseFactLabelsEn'
 
 /**

@@ -9,7 +9,7 @@ import {
 } from '../../accounts/developmentComparisonParametersSchema'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import { resolveSpecialAttributePanelMapping } from '../../application/publicAssetIdentityLabels'
-import { useI18n } from '../../i18n'
+import { useAppLocale } from '../../i18n/useAppLocale'
 import { statLabel } from '../../pages/warehouseFactLabels'
 
 const slotConfigs = [
@@ -85,7 +85,7 @@ export function WarehouseFitMainStats({
   change: (next?: CustomMainStats) => void
   agentId?: string
 }) {
-  const en = useI18n().locale === 'en'
+  const en = useAppLocale() === 'en'
   const [showOtherElements, setShowOtherElements] = useState(false)
   const activeSlots = slotConfigs.filter(({ slot }) => value?.[slot]?.length).map((s) => s.slot)
   function toggleStat(slot: '4' | '5' | '6', stat: string) {

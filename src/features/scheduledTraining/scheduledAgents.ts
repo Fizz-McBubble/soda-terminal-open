@@ -1,4 +1,8 @@
-import { getPendingReleaseAgentSearchAliases } from '../../application/agentSearchAliases'
+import { resolveAgentName } from '../../i18n/entityDictionary'
+import {
+  getPendingReleaseAgentSearchAliases,
+  matchesAgentSearchQuery,
+} from '../../application/agentSearchAliases'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { activeReleaseSourceIdentities } from '../../gameDataPacks/active/currentReleaseIdentities'
 
@@ -42,3 +46,16 @@ export function scheduledAgents({
 }
 
 export type ScheduledAgent = ReturnType<typeof scheduledAgents>[number]
+
+// Bind names only by stable id. A missing catalog entry is never evidence of ownership.
+export function matchPrevious(plan: { agentId: string }, query: string) {
+  if (!query.trim()) return true
+  const item = publicAssetCatalog.agents.find((a) => a.stableId === plan.agentId)
+  if (!item) return scheduledAgents({ query }).some((a) => a.stableId === plan.agentId)
+  return (
+    matchesAgentSearchQuery(plan.agentId, item.playerName, query) ||
+    resolveAgentName(plan.agentId, item.playerName, 'en')
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  )
+}
