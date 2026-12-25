@@ -31,7 +31,6 @@ import { SodaMark } from './SodaMark'
 import { F5VisualShell } from './F5VisualShell'
 import { F5AccountSummaryProvider } from './f5AccountSummaryContext'
 import { OnlineCalculationConsent } from './OnlineCalculationConsent'
-import { ensureOfficialCatalogInstalled } from '../assets/visualAssetInstallCoordinator'
 import { prioritizeAccountVisualAssets } from '../assets/visualAssetDownloadOrder'
 
 export function AppShell({
@@ -70,8 +69,30 @@ export function AppShell({
   const accountSummary = accountRead?.status === 'ready' ? accountRead.data : undefined
   const catalogPriority = accountSummary?.catalogPriority
   useEffect(() => {
-    prioritizeAccountVisualAssets(catalogPriority ?? [])
-    return () => prioritizeAccountVisualAssets([])
+    if (!catalogPriority) return
+    let active = true
+    // Image lookups run outside the account transaction. Never publish an old
+    // account's priorities if the selection changes while the catalog loads.
+    void import('../assets/visualAssetManifestView')
+      .then(({ getVisualAsset, officialCatalogAssets }) => {
+        if (!active) return
+        const assets = [
+          ...catalogPriority.agents.map((id) => getVisualAsset('agent', id)),
+          ...catalogPriority.bangboos.map((id) => getVisualAsset('bangboo', id)),
+          ...catalogPriority.engines.map((id) => getVisualAsset('wengine', id)),
+          ...(catalogPriority.includeDiscs
+            ? officialCatalogAssets.filter(({ entityType }) => entityType === 'drive_disc_set')
+            : []),
+        ]
+        prioritizeAccountVisualAssets(
+          assets.flatMap((asset) => (asset?.remoteUrl ? [asset.remoteUrl] : [])),
+        )
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+      prioritizeAccountVisualAssets([])
+    }
   }, [catalogPriority])
   const accountStatus: 'loading' | 'ready' | 'error' =
     databaseStatus === 'error' || accountRead?.status === 'error'
@@ -129,14 +150,20 @@ export function AppShell({
   )
 
   useEffect(() => {
+    if (databaseStatus !== 'ready') return
+    let active = true
     const loadImages = () => {
-      // Images enhance every route; a cache or network failure must not gate the app.
-      void ensureOfficialCatalogInstalled().catch(() => undefined)
+      void import('../assets/visualAssetInstallCoordinator')
+        .then((catalog) => (active ? catalog.ensureOfficialCatalogInstalled() : undefined))
+        .catch(() => undefined)
     }
     loadImages()
     window.addEventListener('online', loadImages)
-    return () => window.removeEventListener('online', loadImages)
-  }, [])
+    return () => {
+      active = false
+      window.removeEventListener('online', loadImages)
+    }
+  }, [databaseStatus])
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('soda-f5-scrollbarless', isF5Slice)

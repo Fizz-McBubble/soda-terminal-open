@@ -1,19 +1,38 @@
 import { additionalWorkerImports } from './workerStaticImports'
 import { describe, expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
+import { gzipSync } from 'node:zlib'
+import startupManifests from '../src/gameDataPacks/generated/bundledInitializationManifests.json'
 import teamScores from '../src/gameDataPacks/generated/graduated-team-scores.v1.json'
 import preparedBoxStartup from '../src/gameDataPacks/generated/box-startup-prepared.v1.json'
 import { packPreparedTemplates } from './boxStartupIndexAliases'
 import encyclopedia from '../src/gameDataPacks/data/current-encyclopedia-display.3.3.json'
 import qualification from '../src/gameDataPacks/data/reviewed-planning-event-set32.v1.json'
 import { reviewedPlanningEventSetIdentity32 } from '../src/gameDataPacks/reviewedPlanningEventSetIdentity32'
-import { stableContentHash } from '../src/gameDataPacks/types'
+import { stableContentHash, validateManifest } from '../src/gameDataPacks/types'
 import {
   teamScoreRuntimeModule,
+  startupManifestModule,
   slimWorkerEncyclopediaPayload,
   slimWorkerPlanningEventSetIdentityPayload,
   slimWorkerPlanningEventSetQualificationPayload,
 } from './catalogCodeSplitting'
+
+it('preserves all startup manifests byte for byte before the database checks them', () => {
+  const before = JSON.stringify(startupManifests)
+  const source = startupManifestModule(startupManifests)
+  const decoded = runInNewContext(source.replace('export default data;', 'data;'))
+  expect(JSON.stringify(decoded)).toBe(before)
+  expect(JSON.stringify(startupManifests)).toBe(before)
+  expect(decoded.packs).toHaveLength(8)
+  expect(decoded.packs.every((pack: unknown) => validateManifest(pack).success)).toBe(true)
+  expect(gzipSync(source).length).toBeLessThan(gzipSync(before).length * 0.7)
+})
+
+it('rejects inconsistent fields instead of dropping part of a startup record', () => {
+  const pack = { coverage: [{ name: 'one' }], missing: [{ name: 'two', extra: 1 }] }
+  expect(() => startupManifestModule({ packs: [pack] })).toThrow(/manifest fields/)
+})
 
 it('preserves every rating field, row and ordered default without the offline settlement receipt', () => {
   const { reviewedSettlement, ...expected } = teamScores

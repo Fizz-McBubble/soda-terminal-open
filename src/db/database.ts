@@ -14,16 +14,15 @@ import {
   getNextTemplateVersion,
   validateTemplateReferences,
 } from '../domain/templates'
-import { replaceRuntimeProfiles } from '../evaluation/rules'
+import { syncRuntimeTemplates } from './databaseInitialization'
 import { evaluateDisc } from '../evaluation/evaluateDisc'
 import type { EvaluationSnapshot } from '../evaluation/types'
 
-export type DatabaseMetadata = {
-  schemaVersion: number
-  gameVersion: string | null
-  initializedAt: string
-}
-
+export {
+  ensureBuiltInTemplates,
+  initializeDatabase,
+  type DatabaseMetadata,
+} from './databaseInitialization'
 export { database, databaseSchemaVersion, SodaDatabase } from './databaseCore'
 export type { Setting } from './databaseCore'
 
@@ -32,33 +31,6 @@ export class DiscNotFoundError extends Error {
     super('目标档案不存在，可能已在其他页面被删除。')
     this.name = 'DiscNotFoundError'
   }
-}
-
-export async function initializeDatabase(metadata: Omit<DatabaseMetadata, 'initializedAt'>) {
-  await database.open()
-  await ensureBuiltInTemplates()
-  const { ensureBundledGameDataPacks } = await import('../gameDataPacks/repositoryInitialization')
-  await ensureBundledGameDataPacks()
-  await database.settings.put({
-    key: 'app-metadata',
-    value: { ...metadata, initializedAt: new Date().toISOString() } satisfies DatabaseMetadata,
-  })
-}
-
-async function syncRuntimeTemplates() {
-  replaceRuntimeProfiles(await database.buildProfiles.toArray())
-}
-
-export async function ensureBuiltInTemplates() {
-  const builtIns = getBuiltInTemplates()
-  await database.transaction('rw', database.buildProfiles, async () => {
-    for (const builtIn of builtIns) {
-      const existing = await database.buildProfiles.get(builtIn.id)
-      if (!existing || existing.isDefault) await database.buildProfiles.put(builtIn)
-    }
-  })
-  await syncRuntimeTemplates()
-  return builtIns
 }
 
 export async function restoreBuiltInTemplates() {

@@ -2,18 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AppLoadingState } from '../components/AppEntryState'
 import { homeHeroImage } from '../assets/homeHeroImage'
-import {
-  getVisualAssetInstallErrorMessage,
-  officialCatalogAssets,
-  resolveCachedVisualAsset,
-} from '../assets/visualAssets'
-import {
-  ensureOfficialCatalogInstalled,
-  cancelOfficialCatalogInstall,
-  removeOfficialCatalogImages,
-  getOfficialCatalogInstallStatus,
-  subscribeOfficialCatalogInstallStatus,
-} from '../assets/visualAssetInstallCoordinator'
+import { getVisualAssetInstallErrorMessage } from '../assets/visualAssetCacheRuntimeSupport'
+import type { OfficialCatalogInstallStatus } from '../assets/visualAssetInstallCoordinator'
 import { HomeAssetDialog } from './HomeAssetDialog'
 import { F5HomeGoldenView } from '../components/F5GoldenViews'
 import { database } from '../db/databaseCore'
@@ -118,7 +108,15 @@ export function DashboardPage() {
     pendingStagingRead?.status === 'ready' && pendingStagingRead.accountId === currentAccountId
       ? pendingStagingRead.count
       : null
-  const [assetCacheStatus, setAssetCacheStatus] = useState(getOfficialCatalogInstallStatus)
+  const homeReady = home !== undefined
+  const [installer, setInstaller] =
+    useState<typeof import('../assets/visualAssetInstallCoordinator')>()
+  const [assetCacheStatus, setAssetCacheStatus] = useState<OfficialCatalogInstallStatus>({
+    kind: 'loading',
+    completed: 0,
+    total: 0,
+    failed: 0,
+  })
   const [discArtUrls, setDiscArtUrls] = useState<string[]>([])
   const [retryingAccountRead, setRetryingAccountRead] = useState(false)
   const [removingImages, setRemovingImages] = useState(false)
@@ -135,21 +133,45 @@ export function DashboardPage() {
   const assetOperationPending = assetCacheStatus.kind === 'loading' || removingImages
 
   useEffect(() => {
+    if (!homeReady || installer) return
     let active = true
-    const unsubscribe = subscribeOfficialCatalogInstallStatus(setAssetCacheStatus)
-    // The shell may have begun loading before this route subscribed.
-    queueMicrotask(() => active && setAssetCacheStatus(getOfficialCatalogInstallStatus()))
+    const connect = () => {
+      void import('../assets/visualAssetInstallCoordinator').then(
+        (module) => {
+          if (active) setInstaller(module)
+        },
+        () => {
+          if (active) setAssetCacheStatus((status) => ({ ...status, kind: 'error' }))
+        },
+      )
+    }
+    connect()
+    window.addEventListener('online', connect)
+    return () => {
+      active = false
+      window.removeEventListener('online', connect)
+    }
+  }, [homeReady, installer])
+
+  useEffect(() => {
+    if (!installer) return
+    let active = true
+    const unsubscribe = installer.subscribeOfficialCatalogInstallStatus(setAssetCacheStatus)
+    // The shell can finish a fast cache check before the home page subscribes.
+    queueMicrotask(() => active && setAssetCacheStatus(installer.getOfficialCatalogInstallStatus()))
     return () => {
       active = false
       unsubscribe()
     }
-  }, [])
+  }, [installer])
 
   async function downloadVisualAssets() {
     if (assetOperationPending) return
     setAssetFailure(null)
     try {
-      await ensureOfficialCatalogInstalled({ verifyCache: true })
+      const catalog = installer ?? (await import('../assets/visualAssetInstallCoordinator'))
+      setInstaller(catalog)
+      await catalog.ensureOfficialCatalogInstalled({ verifyCache: true })
     } catch (error) {
       setAssetFailure(getVisualAssetInstallErrorMessage(error))
     }
@@ -160,8 +182,10 @@ export function DashboardPage() {
     setRemovingImages(true)
     setAssetFailure(null)
     try {
-      await removeOfficialCatalogImages()
-      setAssetCacheStatus(getOfficialCatalogInstallStatus())
+      const catalog = installer ?? (await import('../assets/visualAssetInstallCoordinator'))
+      setInstaller(catalog)
+      await catalog.removeOfficialCatalogImages()
+      setAssetCacheStatus(catalog.getOfficialCatalogInstallStatus())
     } catch {
       setAssetFailure('remove')
     } finally {
@@ -174,16 +198,20 @@ export function DashboardPage() {
     if (assetCacheStatus.kind !== 'ready' && assetCacheStatus.kind !== 'partial') return
     let active = true
     let resolvedUrls: string[] = []
-    const discAssets = officialCatalogAssets
-      .filter((asset) => asset.entityType === 'drive_disc_set')
-      .slice(0, 2)
-    void Promise.all(
-      discAssets.map((asset) => resolveCachedVisualAsset(asset).catch(() => null)),
-    ).then((urls) => {
-      resolvedUrls = urls.filter((url): url is string => Boolean(url))
-      if (active) setDiscArtUrls(resolvedUrls)
-      else resolvedUrls.forEach((url) => URL.revokeObjectURL(url))
-    })
+    void import('../assets/visualAssets')
+      .then(async ({ officialCatalogAssets, resolveCachedVisualAsset }) => {
+        if (!active) return
+        const discAssets = officialCatalogAssets
+          .filter((asset) => asset.entityType === 'drive_disc_set')
+          .slice(0, 2)
+        const urls = await Promise.all(
+          discAssets.map((asset) => resolveCachedVisualAsset(asset).catch(() => null)),
+        )
+        resolvedUrls = urls.filter((url): url is string => Boolean(url))
+        if (active) setDiscArtUrls(resolvedUrls)
+        else resolvedUrls.forEach((url) => URL.revokeObjectURL(url))
+      })
+      .catch(() => undefined)
     return () => {
       active = false
       resolvedUrls.forEach((url) => URL.revokeObjectURL(url))
@@ -306,10 +334,12 @@ export function DashboardPage() {
   const assetCacheLabel =
     assetManagementError ??
     (assetCacheStatus.kind === 'loading'
-      ? t('home.assets.loading', {
-          completed: assetCacheStatus.completed,
-          total: assetCacheStatus.total,
-        })
+      ? assetCacheStatus.total > 0
+        ? t('home.assets.loading', {
+            completed: assetCacheStatus.completed,
+            total: assetCacheStatus.total,
+          })
+        : t('home.assets.actionLoading')
       : assetCacheStatus.kind === 'ready'
         ? t('home.assets.ready')
         : assetCacheStatus.kind === 'idle'
@@ -378,10 +408,10 @@ export function DashboardPage() {
         removingImages={removingImages}
         downloadVisualAssets={downloadVisualAssets}
         assetDownloadLabel={assetDownloadLabel}
-        isDownloading={assetCacheStatus.kind === 'loading'}
+        isDownloading={Boolean(installer) && assetCacheStatus.kind === 'loading'}
         cancelDownloadVisualAssets={() => {
-          cancelOfficialCatalogInstall()
-          setAssetCacheStatus(getOfficialCatalogInstallStatus())
+          if (installer?.cancelOfficialCatalogInstall())
+            setAssetCacheStatus(installer.getOfficialCatalogInstallStatus())
         }}
       />
     </>

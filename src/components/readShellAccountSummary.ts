@@ -5,7 +5,6 @@ import {
 } from '../accounts/repository'
 import { database } from '../db/databaseCore'
 
-import { getVisualAsset, officialCatalogAssets } from '../assets/visualAssets'
 import { readEntryState } from '../application/entryReadState'
 export function readShellAccountSummary() {
   return readEntryState(
@@ -26,23 +25,21 @@ export function readShellAccountSummary() {
               agentCount: 0,
               hasAccount: false,
               accountDiagnostic,
-              catalogPriority: [],
+              catalogPriority: null,
             }
           const [discCount, roster] = await Promise.all([
             database.accountDriveDiscs.where('accountId').equals(account.id).count(),
             getAccountRoster(account.id),
           ])
           const ownedAgents = roster.agents.filter((agent) => agent.owned)
-          const catalogPriority = [
-            ...ownedAgents.map(({ agentId }) => getVisualAsset('agent', agentId)),
-            ...roster.bangboos
+          const catalogPriority = {
+            agents: ownedAgents.map(({ agentId }) => agentId),
+            bangboos: roster.bangboos
               .filter(({ owned }) => owned)
-              .map(({ bangbooId }) => getVisualAsset('bangboo', bangbooId)),
-            ...(roster.wEngines ?? []).map(({ engineId }) => getVisualAsset('wengine', engineId)),
-            ...(discCount > 0
-              ? officialCatalogAssets.filter(({ entityType }) => entityType === 'drive_disc_set')
-              : []),
-          ].flatMap((asset) => (asset?.remoteUrl ? [asset.remoteUrl] : []))
+              .map(({ bangbooId }) => bangbooId),
+            engines: (roster.wEngines ?? []).map(({ engineId }) => engineId),
+            includeDiscs: discCount > 0,
+          }
           return {
             accountId: account.id,
             name: account.displayName,

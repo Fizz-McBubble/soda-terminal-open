@@ -33,7 +33,7 @@ export function HomeAssetDialog({
       aria-describedby="home-asset-dialog-note"
       aria-busy={assetOperationPending || undefined}
       onCancel={(event) => {
-        if (assetOperationPending) event.preventDefault()
+        if (removingImages) event.preventDefault()
       }}
     >
       <header>
@@ -42,7 +42,7 @@ export function HomeAssetDialog({
           type="button"
           className="button button--quiet home-asset-dialog__close"
           aria-label={t('home.assets.dialogCloseAria')}
-          disabled={assetOperationPending}
+          disabled={removingImages}
           onClick={() => assetDialog.current?.close()}
         >
           <X size={18} aria-hidden="true" />

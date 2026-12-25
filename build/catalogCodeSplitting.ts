@@ -428,6 +428,45 @@ export function evidenceModules(source: string) {
   }
 }
 
+const startupManifestFile = 'generated/bundledInitializationManifests.json'
+
+// Group like fields for HTTP compression. Reconstruct the original rows, including
+// key order and independent object identities, before normal manifest validation.
+export function startupManifestModule(input: Record<string, unknown>) {
+  const columns: unknown[][] = []
+  let keys: string[] | undefined
+  function count(rows: Record<string, unknown>[]) {
+    for (const row of rows) {
+      const fields = Object.keys(row)
+      keys ??= fields
+      if (fields.length !== keys.length || fields.some((field, i) => field !== keys![i]))
+        throw new Error('Inconsistent initialization manifest fields')
+      fields.forEach((field, i) => (columns[i] ??= []).push(row[field]))
+    }
+    return rows.length
+  }
+  type Pack = Record<'coverage' | 'missing', Record<string, unknown>[]>
+  const packs = (input.packs as Pack[]).map((pack) => ({
+    ...pack,
+    coverage: count(pack.coverage),
+    missing: count(pack.missing),
+  }))
+  const payload = JSON.stringify([{ ...input, packs }, keys, columns])
+  return `const [data, keys, columns] = JSON.parse(${JSON.stringify(payload)});
+let index = 0;
+function read(count) {
+  return Array.from({ length: count }, () => {
+    const position = index++;
+    return Object.fromEntries(keys.map((key, i) => [key, columns[i][position]]));
+  });
+}
+for (const pack of data.packs) {
+  pack.coverage = read(pack.coverage);
+  pack.missing = read(pack.missing);
+}
+export default data;`
+}
+
 const teamScoreFile = 'generated/graduated-team-scores.v1.json'
 
 // The verified release retains the settlement archive. Browser consumers need the
@@ -461,7 +500,9 @@ export function catalogCodeSplitting(
 ): Plugin {
   const modules = new Map<string, string>()
   const entries = new Map<string, string>()
-  const names = projectSource ? [...catalogNames, intrinsicFile, rankingFile, teamScoreFile] : catalogNames
+  const names = projectSource
+    ? [...catalogNames, intrinsicFile, rankingFile, teamScoreFile, startupManifestFile]
+    : catalogNames
   let root = ''
   return {
     name: 'soda-catalog-code-splitting',
@@ -484,9 +525,10 @@ export function catalogCodeSplitting(
       if (!entry) {
         const source = readFileSync(file, 'utf8')
         const data = JSON.parse(projectSource ? projectSource(source, file) : source)
-        if (name === teamScoreFile) {
-          entry = prefix + 'team-scores:runtime.js'
-          modules.set(entry, teamScoreRuntimeModule(data))
+        if (name === teamScoreFile || name === startupManifestFile) {
+          const startup = name === startupManifestFile
+          entry = prefix + (startup ? 'initialization.js' : 'team-scores:runtime.js')
+          modules.set(entry, startup ? startupManifestModule(data) : teamScoreRuntimeModule(data))
           entries.set(file, entry)
           this.addWatchFile(file)
           return entry

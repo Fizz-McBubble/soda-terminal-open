@@ -36,11 +36,21 @@ function splitBackupView() {
         return files
       }
       const desktop = imports('AppCommunity.tsx')
+      // Home uses the catalog error labels, but does not need the image manifest
+      // or the backup parser to render. Keep all three dependency groups separate.
+      for (const file of imports('pages/DashboardPage.tsx')) desktop.add(file)
+      const gallery = imports('assets/visualAssetInstallCoordinator.ts')
       const query = imports('application/publicBrowserCalculationClient.ts')
       function group(path: string, key: string) {
         for (const file of imports(path)) {
           if (chunks.has(file)) continue
-          const scope = query.has(file) ? 'query' : desktop.has(file) ? 'desktop' : 'view'
+          const scope = query.has(file)
+            ? 'query'
+            : desktop.has(file)
+              ? 'desktop'
+              : gallery.has(file)
+                ? 'gallery'
+                : 'view'
           chunks.set(file, key + '-' + scope)
         }
       }

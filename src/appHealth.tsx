@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AppHealthContext, type AppHealth, type HealthStatus } from './appHealthContext'
 import { gameData, gameDataResult } from './data/gameData'
-import { databaseSchemaVersion, initializeDatabase } from './db/database'
+import { databaseSchemaVersion } from './db/databaseCore'
+import { initializeDatabase } from './db/databaseInitialization'
 import { publicVersionIdentity } from './application/publicVersionIdentity'
 import { readCurrentGameDataRuntimeSelection } from './gameDataPacks/runtimeSelection'
 
