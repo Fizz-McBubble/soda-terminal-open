@@ -1,3 +1,4 @@
+import { browserRelease } from '../offline/browserRelease'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { candidateIssueCountLabel } from '../assetQuickRead/candidateIssueGuidance'
 import { sanitizeAssetDiagnostic, type AssetDiagnosticReport } from '../assetQuickRead/diagnostics'
@@ -19,7 +20,7 @@ function IdentityRecovery({ fallback }: { fallback: string }) {
   const { locale } = useI18n()
   const [changed, setChanged] = useState(false)
   useEffect(() => {
-    const current = import.meta.env.VITE_SODA_RELEASE_ID
+    const current = browserRelease()
     const community = import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true'
     if (!current || (!community && import.meta.env.VITE_SODA_PUBLIC_BUILD !== 'true')) return
     const controller = new AbortController()

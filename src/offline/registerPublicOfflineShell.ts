@@ -1,3 +1,5 @@
+import { browserRelease } from './browserRelease'
+
 const taggedContainers = new WeakMap<object, Set<string>>()
 
 /** Registration is deliberately dormant in local/internal builds. */
@@ -15,7 +17,7 @@ export async function registerPublicOfflineShell(
     options.publicBuild ??
     (import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true' ||
       import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true')
-  const releaseId = options.releaseId ?? import.meta.env.VITE_SODA_RELEASE_ID
+  const releaseId = options.releaseId ?? browserRelease()
   if (!publicBuild || !releaseId || !/^[a-zA-Z0-9._-]{8,80}$/.test(releaseId)) return false
   if (typeof window === 'undefined' || !window.isSecureContext) return false
   const serviceWorker = options.serviceWorker ?? navigator.serviceWorker

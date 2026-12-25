@@ -4,6 +4,9 @@ import './styles/base.css'
 import { bootstrapPublicApp } from './main.publicBootstrap'
 import { mountInstallerFeedbackIfRequested } from './main.installerFeedback'
 import { mountBackupReaderIfRequested } from './main.backupReader'
+import { bindPageRelease } from './offline/browserRelease'
+
+bindPageRelease(import.meta.env.VITE_SODA_RELEASE_ID)
 
 if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   bootstrapPublicApp(() => import('./AppCommunity'))

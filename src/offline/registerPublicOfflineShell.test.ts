@@ -17,6 +17,25 @@ afterEach(() => {
 })
 
 describe('public offline shell registration', () => {
+  it('binds each production tab once and never takes its identity from a newer manifest', async () => {
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('VITE_SODA_COMMUNITY_BUILD', 'true')
+    vi.stubEnv('VITE_SODA_RELEASE_ID', 'unrelated-newest-release')
+    const { bindPageRelease, browserRelease } = await import('./browserRelease')
+    expect(browserRelease()).toBeUndefined()
+    bindPageRelease(releaseId)
+    expect(browserRelease()).toBe(releaseId)
+    expect(() => bindPageRelease('another-public-release')).toThrow('page_release_changed')
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true })
+    const register = vi.fn()
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(Response.json(validManifest('another-public-release')))
+    expect(await registerPublicOfflineShell({ fetcher, serviceWorker: { register } })).toBe(false)
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(register).not.toHaveBeenCalled()
+  })
+
   it.each([408, 429, 502, 503, 404])(
     'marks only transient manifest HTTP %s failures for online recovery',
     async (status) => {

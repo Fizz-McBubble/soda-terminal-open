@@ -1,3 +1,4 @@
+import { browserRelease } from '../offline/browserRelease'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { PlayerSelect } from '../components/PlayerSelect'
@@ -20,7 +21,6 @@ const defaultFeedbackUrl =
 const feedbackUrl = configuredFeedbackUrl?.startsWith('https://')
   ? configuredFeedbackUrl
   : defaultFeedbackUrl
-const releaseId = import.meta.env.VITE_SODA_RELEASE_ID || 'local-development'
 const currentEntryUrl = window.location.origin
 
 type DiagnosticStageCode = 'startup' | 'calculation' | 'image' | 'scanner' | 'backup'
@@ -89,7 +89,7 @@ export function HelpAndPrivacyPage() {
     )
   const currentStage = stages.find(([code]) => code === stageCode) ?? stages[0]
   const diagnostic = [
-    t('help.diag.line.version', { releaseId }),
+    t('help.diag.line.version', { releaseId: browserRelease() || 'local-development' }),
     ...versions,
     t('help.diag.line.stage', { stage: currentStage[1] }),
     t('help.diag.line.retryHint', { hint: currentStage[2] }),

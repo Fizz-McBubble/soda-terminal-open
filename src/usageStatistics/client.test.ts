@@ -48,6 +48,23 @@ describe('Cloudflare anonymous usage boundary', () => {
       expect(fetch.mock.calls[0][0]).toBe('/_soda/usage')
     },
   )
+  it('reads the tab release when reporting even if statistics loaded before the entry', () => {
+    const { runtime, fetch } = setup()
+    let release = ''
+    const stats = createUsageStatistics({
+      enabled: true,
+      get release() {
+        return release
+      },
+      runtime: () => runtime,
+    })
+    expect(stats.configured()).toBe(false)
+    release = 'soda-open-bound-usage'
+    stats.page('/')
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(JSON.parse(fetch.mock.calls[0][1].body).release).toBe(release)
+  })
+
   it('does not send usage from the retired workers.dev entry', () => {
     const { runtime, create, fetch } = setup()
     runtime.location.origin = 'https://app.sodaterminal.workers.dev'

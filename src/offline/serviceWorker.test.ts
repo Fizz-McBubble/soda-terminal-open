@@ -124,6 +124,103 @@ describe('public service worker release cache lifecycle', () => {
     )
   })
 
+  it('carries verified fragments independently across two upgrades, even with a broken sibling', async () => {
+    const fragment = (i: number) => '/assets/worker-team-details-' + i + '-abcd1234.js'
+    const paths = [0, 1, 2, 3, 4].map(fragment)
+    const pins = Object.fromEntries(
+      paths.map((p) => [
+        p,
+        createHash('sha256')
+          .update('valid:' + p)
+          .digest('hex'),
+      ]),
+    )
+    const withIndex = (id: string) => ({
+      ...manifest(id),
+      assets: [...manifest(id).assets, ...paths],
+      onDemandAssetSha256: pins,
+    })
+    const first = createWorker({ release: r2, old: [r1] })
+    const old = first.entries.get(name(r1))!
+    const oldPins = { ...pins, [fragment(1)]: createHash('sha256').update('old').digest('hex') }
+    old.set(
+      '/offline-shell-manifest.json',
+      Response.json({ ...withIndex(r1), onDemandAssetSha256: oldPins }),
+    )
+    old.set(fragment(0), new Response('corrupt'))
+    old.set(fragment(1), new Response('old'))
+    // Fragment 2 was never opened. Fragment 3 is valid and was already cached.
+    old.set(fragment(3), new Response('valid:' + fragment(3)))
+    old.set(fragment(4), new Response('valid:' + fragment(4)))
+    first.fetcher.mockResolvedValueOnce(Response.json(withIndex(r2)))
+    await first.dispatch('install')
+    const carried = first.entries.get(name(r2))!
+    expect(paths.filter((p) => carried.has(p))).toEqual([fragment(3), fragment(4)])
+    expect(await old.get(fragment(0))!.clone().text()).toBe('corrupt')
+    const next = createWorker()
+    next.entries.set(name(r2), carried)
+    next.fetcher.mockResolvedValueOnce(Response.json(withIndex(current)))
+    await next.dispatch('install')
+    for (const worker of [first, next]) {
+      expect(
+        worker.fetcher.mock.calls.some(([p]) => typeof p === 'string' && paths.includes(p)),
+      ).toBe(false)
+    }
+    expect(paths.filter((p) => next.entries.get(name(current))!.has(p))).toEqual([
+      fragment(3),
+      fragment(4),
+    ])
+    next.setOnline(false)
+    expect(await (await next.asset(fragment(3)))?.text()).toBe('valid:' + fragment(3))
+    await expect(next.asset(fragment(1))).rejects.toThrow('network_unavailable')
+  })
+
+  it('keeps at most six install requests active and starts the next file while a slow peer is pending', async () => {
+    const worker = createWorker()
+    const base = manifest(current)
+    const paths = Array.from({ length: 9 }, (_, i) => '/assets/mod-' + i + '-abcd1234.js')
+    const all = [...base.criticalAssets, ...paths]
+    const criticalAssetSha256 = Object.fromEntries(
+      all.map((p) => [p, createHash('sha256').update(p).digest('hex')]),
+    )
+    const pending: Array<() => void> = []
+    const seen: string[] = []
+    let controlled = true
+    let active = 0
+    let peak = 0
+    worker.fetcher
+      .mockResolvedValueOnce(
+        Response.json({
+          ...base,
+          assets: all,
+          criticalAssets: all,
+          criticalAssetSha256,
+        }),
+      )
+      .mockImplementation(async (p) => {
+        if (typeof p !== 'string') throw new Error('unexpected request')
+        seen.push(p)
+        peak = Math.max(peak, ++active)
+        if (controlled) await new Promise<void>((done) => pending.push(done))
+        active--
+        return new Response(p)
+      })
+    const installing = worker.dispatch('install')
+    try {
+      await vi.waitFor(() => expect(seen).toHaveLength(6))
+      pending.shift()!()
+      await vi.waitFor(() => expect(seen).toHaveLength(7))
+      expect(peak).toBe(6)
+      expect(worker.skipWaiting).not.toHaveBeenCalled()
+    } finally {
+      controlled = false
+      for (const finish of pending) finish()
+      await installing
+    }
+    expect(seen).toEqual(all)
+    expect(worker.skipWaiting).toHaveBeenCalledOnce()
+  })
+
   it('checks prior bytes against the new digest before reusing them and never alters the previous cache', async () => {
     const worker = createWorker({ old: [r2] })
     const previous = worker.entries.get(name(r2))!

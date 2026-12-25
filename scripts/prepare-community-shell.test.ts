@@ -98,6 +98,28 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
     expect(JSON.parse(readFileSync(join(root, 'offline-shell-manifest.json'), 'utf8'))).toEqual(
       manifest,
     )
+    // A modulepreload is shared by many pages and must not carry the tab's
+    // release ID, even if the actual module entry is also correct.
+    const marker = 'soda-open-0123456789abcdef-usage'
+    const shared = 'assets/startup-test1234.js'
+    writeFileSync(
+      join(root, 'index.html'),
+      files['index.html'] + '<link rel="modulepreload" href="/' + shared + '">',
+    )
+    writeFileSync(join(root, shared), files[shared] + '; export const id = "' + releaseId + '"')
+    writeFileSync(
+      join(root, 'assets/entry-test.js'),
+      files['assets/entry-test.js'].replace(releaseId, marker),
+    )
+    expect(() => prepareCommunityShell({ dist: root, releaseId })).toThrow(
+      'community_build_release_id_missing',
+    )
+    writeFileSync(join(root, shared), files[shared] + '; export const id = "' + marker + '"')
+    expect(() => prepareCommunityShell({ dist: root, releaseId: marker })).toThrow(
+      'community_release_in_shared_module:/' + shared,
+    )
+    writeFileSync(join(root, shared), files[shared])
+    writeFileSync(join(root, 'assets/entry-test.js'), files['assets/entry-test.js'])
     for (const group of ['desktop-query', 'desktop-shell']) {
       writeFileSync(
         join(root, 'index.html'),

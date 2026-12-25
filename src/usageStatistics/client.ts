@@ -1,3 +1,5 @@
+import { browserRelease } from '../offline/browserRelease'
+
 export type UsageAction = 'scanner_connection' | 'disc_import' | 'team_loadout' | 'plan_save'
 export type UsageOutcome = 'success' | 'failure' | 'cancelled' | 'incomplete'
 export type UsagePage =
@@ -42,15 +44,12 @@ type UsageRuntime = Pick<Window, 'fetch' | 'localStorage' | 'setTimeout' | 'clea
   performance: Pick<Performance, 'now'> & Partial<Pick<Performance, 'getEntriesByType'>>
 }
 
-export function createUsageStatistics({
-  enabled,
-  release,
-  runtime,
-}: {
+export function createUsageStatistics(options: {
   enabled: boolean
   release: string
   runtime: () => UsageRuntime | null
 }) {
+  const { enabled, runtime } = options
   const pending = new Set<AbortController>()
   let lastPage: UsagePage | null = null
   let startupReported = false
@@ -62,7 +61,7 @@ export function createUsageStatistics({
   }
   const configured = () =>
     enabled &&
-    /^[A-Za-z0-9._-]{8,80}$/u.test(release) &&
+    /^[A-Za-z0-9._-]{8,80}$/u.test(options.release) &&
     configuredOrigins.has(runtime()?.location.origin ?? '')
   const allowed = () => {
     const current = runtime()
@@ -92,7 +91,7 @@ export function createUsageStatistics({
         .fetch('/_soda/usage', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...event, release }),
+          body: JSON.stringify({ ...event, release: options.release }),
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
           cache: 'no-store',
@@ -167,7 +166,10 @@ export function createUsageStatistics({
 
 export const usageStatistics = createUsageStatistics({
   enabled: import.meta.env.PROD && import.meta.env.VITE_SODA_USAGE_STATISTICS === 'enabled',
-  release: import.meta.env.VITE_SODA_RELEASE_ID ?? '',
+  // Static imports can run before the entry binds its release.
+  get release() {
+    return browserRelease() ?? ''
+  },
   runtime: () => (typeof window === 'undefined' ? null : window),
 })
 export const beginUsageOperation = (action: UsageAction) => usageStatistics.begin(action)

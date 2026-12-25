@@ -1,3 +1,4 @@
+import { browserRelease } from '../offline/browserRelease'
 import type { ScanImportItem } from '../domain/scanImportStaging'
 import { browserDiagnostic, diagnosticFromSnapshot, sanitizeScanDiagnostic } from './diagnostics'
 import type { ScannerAssistantSnapshot } from './runtime'
@@ -111,7 +112,7 @@ export function createImportReviewDiagnostic(
     ...native,
     schema: 1,
     reportId: native?.reportId ?? reportId,
-    release: import.meta.env.VITE_SODA_RELEASE_ID || 'local-development',
+    release: browserRelease() || 'local-development',
     // Schema 1 records the blocked import outcome. This code identifies a
     // protective review gate, not evidence that scanning itself failed.
     outcome: 'failed',

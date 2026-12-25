@@ -92,6 +92,15 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
       (match) => match[1],
     ),
   )
+  const entryModules = new Set(
+    [...index.matchAll(/<script\b[^>]*>/giu)]
+      .map(
+        ([tag]) =>
+          /\stype=["']module["']/iu.test(tag) &&
+          tag.match(/\ssrc=["'](\/assets\/[^"']+\.js)["']/iu)?.[1],
+      )
+      .filter(Boolean),
+  )
   // This HTML also starts the lightweight mobile reader. Only a selected
   // desktop route may import its account database and calculation client.
   if ([...entryFiles].some((path) => /^\/assets\/desktop-(?:query|shell)-/u.test(path)))
@@ -117,7 +126,13 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
         throw new Error('private_locator_in_community_artifact')
       if (extname(path) === '.js' && path !== serviceWorkerPath && asset !== computeWorker) {
         workerReferenced ||= text.includes(computeWorker.slice('/assets/'.length))
-        releaseReferenced ||= text.includes(releaseId)
+        if (text.includes(releaseId)) {
+          if (entryModules.has(asset)) releaseReferenced = true
+          // Only generated public IDs are unique enough for this negative check.
+          // A short local build label can occur in arbitrary bundled text.
+          else if (/^soda-open-[a-f0-9]{16}/u.test(releaseId))
+            throw new Error('community_release_in_shared_module:' + asset)
+        }
       }
     }
     if (installed.has(asset)) {

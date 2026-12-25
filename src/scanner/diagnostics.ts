@@ -1,3 +1,4 @@
+import { browserRelease } from '../offline/browserRelease'
 import contract from './scanFeedback.contract.json'
 import type { ScannerAssistantSnapshot } from './runtime'
 
@@ -162,7 +163,7 @@ export function diagnosticFromSnapshot(
     ...raw,
     schema: 1,
     reportId: !issueCode && isReportId(raw.reportId) ? raw.reportId : attemptId,
-    release: import.meta.env.VITE_SODA_RELEASE_ID || 'local-development',
+    release: browserRelease() || 'local-development',
     outcome: connectionIssue
       ? 'failed'
       : (raw.outcome ?? (snapshot.state === 'completed' ? 'completed' : 'failed')),

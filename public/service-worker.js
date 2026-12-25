@@ -2,7 +2,7 @@
 const releaseId = new URL(self.location.href).searchParams.get('release')
 const cachePrefix = 'soda-public-shell-'
 const cacheName = `${cachePrefix}${releaseId}`
-const installBatchSize = 6
+const installConcurrency = 6
 const navigationNetworkTimeoutMs = 8000
 const installedPageGraceMs = 1500
 const criticalDownloadTimeoutMs = 60000
@@ -374,22 +374,60 @@ async function previousInstall(names) {
   }
 }
 
-// Keep a previously used, unchanged full index across more than one update.
-// Never download it during install or block the shell on optional data.
-async function reuseTeamIndex(cache, previous, manifest) {
-  const optional = Object.entries(manifest.onDemandAssetSha256 ?? {})
-  if (!previous || !optional.length) return
-  if (!optional.every(([asset, hash]) => previous.digests[asset] === hash)) return
+// Match the new release's path AND digest. An evicted or damaged entry only
+// invalidates that entry, including when another part of the index changed.
+async function previousAsset(previous, asset, expected) {
+  if (!immutableAsset(asset) || previous?.digests[asset] !== expected) return
   try {
-    const available = new Set((await previous.cache.keys()).map((key) => new URL(key.url).pathname))
-    if (!optional.every(([asset]) => available.has(asset))) return
-    for (const [asset, expected] of optional) {
-      const response = await verifyAsset(await previous.cache.match(asset), expected)
-      await cache.put(asset, response)
-    }
+    const stored = await previous.cache.match(asset)
+    if (stored) return await verifyAsset(stored, expected)
   } catch {
-    // Eviction, quota pressure or a damaged fragment must not invalidate a usable startup set.
+    // Leave the previous tab's cache untouched.
   }
+}
+
+async function reuseTeamIndex(cache, previous, manifest) {
+  if (!previous) return
+  for (const [asset, expected] of Object.entries(manifest.onDemandAssetSha256 ?? {})) {
+    const response = await previousAsset(previous, asset, expected)
+    // Optional data is never fetched at install time. Storage pressure must
+    // not prevent activation of an otherwise complete offline shell.
+    if (response) await cache.put(asset, response).catch(() => {})
+  }
+}
+
+async function installCriticalAssets(cache, previous, manifest, existed) {
+  const repairs = []
+  let next = 0
+  let stopped = false
+  // Refill one slot at a time so a single slow module cannot stall all six.
+  async function run() {
+    while (!stopped && next < manifest.criticalAssets.length) {
+      const asset = manifest.criticalAssets[next++]
+      const expected = manifest.criticalAssetSha256[asset]
+      if (existed) {
+        try {
+          await verifyAsset(await cache.match(asset), expected)
+          continue
+        } catch {
+          // Stage same-release repairs without modifying the active cache.
+        }
+      }
+      const reused = await previousAsset(previous, asset, expected)
+      if (stopped) return
+      const response =
+        reused ?? (await fetchCriticalAsset(asset, expected, !existed && immutableAsset(asset)))
+      if (stopped) return
+      if (existed) repairs.push([asset, response])
+      else await cache.put(asset, response)
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: installConcurrency }, run))
+  } finally {
+    stopped = true
+  }
+  for (const [asset, repaired] of repairs) await cache.put(asset, repaired)
 }
 
 self.addEventListener('install', (event) => {
@@ -401,43 +439,7 @@ self.addEventListener('install', (event) => {
       const previous = existed ? undefined : await previousInstall(names)
       try {
         const cache = await caches.open(cacheName)
-        const repairs = []
-        for (let offset = 0; offset < manifest.criticalAssets.length; offset += installBatchSize) {
-          const assets = manifest.criticalAssets.slice(offset, offset + installBatchSize)
-          const responses = await Promise.all(
-            assets.map(async (asset) => {
-              const expected = manifest.criticalAssetSha256[asset]
-              if (existed) {
-                try {
-                  return await verifyAsset(await cache.match(asset), expected)
-                } catch {
-                  // Interrupted installs and browser eviction can leave missing/damaged entries.
-                  // Collect verified replacements, but do not mutate until the entire set passes.
-                }
-              }
-              if (immutableAsset(asset) && previous?.digests[asset] === expected) {
-                try {
-                  return await verifyAsset(await previous.cache.match(asset), expected)
-                } catch {
-                  // Only this file needs a fresh copy. Leave the old tab's cache alone.
-                }
-              }
-              // Reuse immutable downloads from the foreground after checking their exact bytes.
-              // Reinstall repairs and unhashed resources still bypass the HTTP cache.
-              const fetched = await fetchCriticalAsset(
-                asset,
-                expected,
-                !existed && immutableAsset(asset),
-              )
-              if (existed) repairs.push([asset, fetched])
-              return fetched
-            }),
-          )
-          if (!existed)
-            for (let index = 0; index < assets.length; index += 1)
-              await cache.put(assets[index], responses[index])
-        }
-        for (const [asset, repaired] of repairs) await cache.put(asset, repaired)
+        await installCriticalAssets(cache, previous, manifest, existed)
         await cache.put('/offline-shell-manifest.json', response)
         await reuseTeamIndex(cache, previous, manifest)
         await self.skipWaiting()

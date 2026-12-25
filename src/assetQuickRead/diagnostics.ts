@@ -1,3 +1,4 @@
+import { browserRelease } from '../offline/browserRelease'
 import { z } from 'zod'
 import contract from '../scanner/scanFeedback.contract.json'
 import type { AssetBridgeJob } from './bridgeClient'
@@ -243,7 +244,7 @@ export function assetFailureDiagnostic(
     schema: 1,
     tool: 'asset_quick_read',
     reportId: crypto.randomUUID(),
-    release: import.meta.env.VITE_SODA_RELEASE_ID || 'local-development',
+    release: browserRelease() || 'local-development',
     outcome: 'failed',
     stage: actualStage,
     code,
