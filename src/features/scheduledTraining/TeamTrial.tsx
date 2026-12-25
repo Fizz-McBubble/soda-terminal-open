@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, type RefObject } from 'react'
+import { discRevision, type TrialChoices, type TrialPlacement } from './scheduledPlan'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getActiveAccount } from '../../accounts/repository'
 import { loadCoreWarehouseForAccount } from '../../accounts/coreWarehouse'
@@ -20,6 +21,10 @@ export type TrialProps = {
   backup?: Assets
   accountId: string | null
   active: boolean
+  choices: TrialChoices
+  update: (next: TrialChoices) => void
+  previous?: TrialPlacement[]
+  snapshotRef: RefObject<{ choices: TrialChoices; placements: TrialPlacement[] } | null>
 }
 
 const names = new Map(
@@ -30,14 +35,26 @@ const names = new Map(
   ].map((item) => [item.stableId, item]),
 )
 const empty: DiscPreference = {}
-export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) {
+export function TeamTrial({
+  agent,
+  en,
+  backup,
+  accountId,
+  active,
+  choices,
+  update,
+  previous,
+  snapshotRef,
+}: TrialProps) {
   const locale = en ? 'en' : 'zh-CN'
   const source = getTrainingSource(agent)
   const presets = useMemo(() => trialPresets(agent), [agent])
-  const [partners, setPartners] = useState(['', ''])
-  const [preferences, setPreferences] = useState<Record<string, DiscPreference>>({})
-  const [copies, setCopies] = useState<Record<string, string>>({})
-  const [idle, setIdle] = useState(false)
+  const idle = choices.idleOnly
+  function change(i: number, member: TrialChoices['members'][number], idleOnly = idle) {
+    const next: TrialChoices['members'] = [...choices.members]
+    next[i] = member
+    update({ members: next, idleOnly })
+  }
   const live = useLiveQuery(async () => {
     if (backup || !active || !accountId) return null
     try {
@@ -65,17 +82,34 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
   }, [data])
   const members: TrialMember[] = useMemo(
     () =>
-      [agent.stableId, ...partners].map((agentId, i) => ({
+      choices.members.map(({ agentId, preference, engine }, i) => ({
         agentId,
-        preference: preferences[agentId] ?? (i === 0 ? presets[0] : undefined) ?? empty,
-        copyId: copies[agentId],
+        preference: preference ?? (i === 0 ? presets[0] : undefined) ?? empty,
+        ...engine,
       })),
-    [agent.stableId, partners, preferences, presets, copies],
+    [choices, presets],
   )
   const result = useMemo(
     () => (active && data ? fitTrial(agent, members, data, idle) : null),
     [agent, members, data, idle, active],
   )
+  useLayoutEffect(() => {
+    if (!active || !data || !result) return
+    const placements =
+      result.kind === 'ready'
+        ? result.selected.flatMap(({ agentId, discs }) =>
+            discs.map(({ disc }) => ({
+              agentId,
+              slot: disc.slot,
+              id: disc.id,
+              facts: discRevision(disc),
+              level: disc.level,
+              wearer: data.wearers.get(disc.id),
+            })),
+          )
+        : []
+    snapshotRef.current = { choices, placements }
+  }, [choices, active, data, result, snapshotRef])
   function name(id?: string) {
     if (id === agent.stableId) return en ? agent.englishName : agent.displayName
     const item = id && names.get(id)
@@ -102,11 +136,23 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
               : '请核对当前账户后重新打开试配。'}
       </p>
     )
-  const changePartner = (i: number, id: string) => {
-    const old = partners[i]
-    setPartners((prev) => prev.map((x, j) => (i === j ? id : x)))
-    if (old) setCopies((prev) => ({ ...prev, [old]: '' }))
-  }
+  const wearLabel = (id?: string) => (id ? name(id) : en ? 'Idle' : '闲置')
+  const changed = (previous ?? []).flatMap((row) => {
+    const disc = data.pool.find((d) => d.id === row.id)
+    const owner = data.wearers.get(row.id)
+    const changes: string[] = []
+    if (!disc) changes.push(en ? 'Unavailable' : '原盘不可用')
+    else {
+      if (row.level !== disc.level) changes.push('+' + row.level + ' → +' + disc.level)
+      else if (row.facts !== discRevision(disc))
+        changes.push(en ? 'Stats or set changed' : '词条或套装已变')
+      if (row.wearer !== owner) changes.push(wearLabel(row.wearer) + ' → ' + wearLabel(owner))
+    }
+    if (!changes.length) return []
+    return [
+      [name(row.agentId), en ? 'Slot ' + row.slot : row.slot + ' 号位', ...changes].join(' · '),
+    ]
+  })
   function setSummary(choice: DiscPreference) {
     if (!choice.sets) return
     const parts = choice.sets.map(
@@ -185,6 +231,18 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
         {status}
       </div>
       <div className="scheduled-training__body trial-scroll">
+        {changed.length > 0 && (
+          <details className="trial-changes">
+            <summary>
+              {en
+                ? 'Saved Discs changed · ' + changed.length + ' slots checked again'
+                : '原盘有变化 · 已重新核对 ' + changed.length + ' 个盘位'}
+            </summary>
+            {changed.map((row) => (
+              <p key={row}>{row}</p>
+            ))}
+          </details>
+        )}
         <p>
           {en
             ? 'Pre-release · Checks eligible S-Rank Discs only. Gear and saved plans stay unchanged.'
@@ -197,7 +255,10 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
             const available = data.engines.filter(
               (e) => person?.specialty && e.engine.specialty === person.specialty,
             )
-            const choice = available.find((e) => e.copyId === copyId)
+            const selectedMember = choices.members[i]!
+            const choice = available.find(
+              (e) => e.copyId === copyId && e.engineId === selectedMember.engine?.engineId,
+            )
             const preset = presets.findIndex((p) => preferenceKey(p) === preferenceKey(preference))
             return (
               <section key={i} aria-label={slotName}>
@@ -211,7 +272,7 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
                     className="trial-agent"
                     aria-label={slotName}
                     value={agentId}
-                    onChange={(e) => changePartner(i - 1, e.target.value)}
+                    onChange={(e) => change(i, { agentId: e.target.value })}
                   >
                     <option value="">{(en ? 'Select ' : '选择') + slotName}</option>
                     {agentId && !person && (
@@ -240,7 +301,15 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
                       {en ? 'W-Engine · optional' : '音擎 · 可选'}
                       <select
                         value={copyId ?? ''}
-                        onChange={(e) => setCopies({ ...copies, [agentId]: e.target.value })}
+                        onChange={(e) => {
+                          const item = available.find((x) => x.copyId === e.target.value)
+                          change(i, {
+                            ...selectedMember,
+                            engine: item
+                              ? { copyId: item.copyId, engineId: item.engineId }
+                              : undefined,
+                          })
+                        }}
                       >
                         <option value="">
                           {available.length
@@ -254,18 +323,20 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
                         {copyId && !choice && (
                           <option value={copyId}>{en ? 'Unavailable' : '副本不可用'}</option>
                         )}
-                        {available.map((e, n) => (
-                          <option
-                            key={e.copyId}
-                            value={e.copyId}
-                            disabled={members.some((m, j) => i !== j && m.copyId === e.copyId)}
-                          >
-                            {name(e.engineId)} · Lv.{e.level} ·{' '}
-                            {en ? 'P' + e.refinement : e.refinement + '阶'} ·{' '}
-                            {worn(e.wearer, agentId)}
-                            {(counts.get(e.engineId) ?? 0) > 1 ? ' #' + (n + 1) : ''}
-                          </option>
-                        ))}
+                        {available
+                          .filter((e) => e.copyId !== copyId || !!choice)
+                          .map((e, n) => (
+                            <option
+                              key={e.copyId}
+                              value={e.copyId}
+                              disabled={members.some((m, j) => i !== j && m.copyId === e.copyId)}
+                            >
+                              {name(e.engineId)} · Lv.{e.level} ·{' '}
+                              {en ? 'P' + e.refinement : e.refinement + '阶'} ·{' '}
+                              {worn(e.wearer, agentId)}
+                              {(counts.get(e.engineId) ?? 0) > 1 ? ' #' + (n + 1) : ''}
+                            </option>
+                          ))}
                       </select>
                     </label>
                     {en && choice && choice.wearer && choice.wearer !== agentId && (
@@ -280,9 +351,9 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
                           <select
                             value={preset}
                             onChange={(e) =>
-                              setPreferences({
-                                ...preferences,
-                                [agentId]: presets[Number(e.target.value)] ?? empty,
+                              change(i, {
+                                ...selectedMember,
+                                preference: presets[Number(e.target.value)] ?? empty,
                               })
                             }
                           >
@@ -317,8 +388,7 @@ export function TeamTrial({ agent, en, backup, accountId, active }: TrialProps) 
                         disabled={false}
                         value={{ ...preference, idleOnly: idle }}
                         change={({ idleOnly, ...fit }) => {
-                          setIdle(idleOnly)
-                          setPreferences({ ...preferences, [agentId]: fit })
+                          change(i, { ...selectedMember, preference: fit }, idleOnly)
                         }}
                       />
                     </div>

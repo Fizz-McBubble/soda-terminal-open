@@ -1,4 +1,17 @@
-import { useState } from 'react'
+import { useMemo, useState, useRef, type ComponentType } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import type { Assets } from '../backupReader/localAssets'
+import type { TrialProps } from './TeamTrial'
+import {
+  blankPlan,
+  loadPreview,
+  previewRevision,
+  readPreview,
+  savePreview,
+  type SavedPreview,
+  type ScheduledPlan,
+  type TrialPlacement,
+} from './scheduledPlan'
 import { ArrowUpRight } from 'lucide-react'
 import { activeReleaseOfficialEventUrl } from '../../gameDataPacks/active/currentReleaseIdentities'
 import type { ScheduledAgent } from './scheduledAgents'
@@ -20,14 +33,218 @@ const skillNames = {
 }
 const coreNames = ['—', 'A', 'B', 'C', 'D', 'E', 'F']
 
-export function ScheduledTraining({ agent, en }: { agent: ScheduledAgent; en: boolean }) {
+export type TrainingProps = {
+  agent: ScheduledAgent
+  en: boolean
+  backup?: Assets
+  accountId?: string | null
+  team?: boolean
+  visible?: boolean
+  Trial?: ComponentType<TrialProps> | null
+  trialError?: boolean
+  changeTeam?: (team: boolean) => void
+}
+
+export function ScheduledTraining({
+  agent,
+  en,
+  backup,
+  accountId = null,
+  team = false,
+  visible = true,
+  Trial,
+  trialError,
+  changeTeam,
+}: TrainingProps) {
+  const live = useLiveQuery(async () => {
+    if (!accountId || backup) return null
+    try {
+      return await loadPreview(accountId, agent)
+    } catch {
+      return 'invalid' as const
+    }
+  }, [accountId, agent.stableId, agent.version, agent.phase, backup])
+  const file = useMemo(
+    () => (backup ? readPreview(agent, backup.preferences ?? []) : null),
+    [agent, backup],
+  )
+  const saved = backup ? file : accountId ? live : null
+  const base = saved === 'invalid' ? null : (saved ?? null)
+  const [edit, setEdit] = useState<{ original: SavedPreview | null; plan: ScheduledPlan } | null>(
+    null,
+  )
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error' | 'conflict'>('idle')
+  const lastTrial = useRef<{ choices: ScheduledPlan['team']; placements: TrialPlacement[] } | null>(
+    null,
+  )
+  const initial = useMemo(() => blankPlan(agent), [agent])
+  const previous = edit ? edit.original : base
+  const plan = edit?.plan ?? base?.plan ?? initial
+  const conflict =
+    state === 'conflict' || (edit && JSON.stringify(edit.original) !== JSON.stringify(base))
+  const sourceChanged = previous && previewRevision(agent) !== previous.source
+  const canSave = accountId && !backup && saved !== 'invalid' && !!getTrainingSource(agent)
+  const invalid = Object.values(plan.stock).some((v) => shortfall(0, v) === 'invalid')
+  const pending = state === 'saving'
+  const update = (next: ScheduledPlan) => {
+    if (pending) return
+    setEdit({ original: previous, plan: next })
+    setState('idle')
+  }
+  async function save() {
+    if (!accountId || !canSave || pending || invalid || conflict) return
+    setState('saving')
+    try {
+      await savePreview(
+        accountId,
+        agent,
+        previous,
+        plan,
+        lastTrial.current?.choices === plan.team
+          ? lastTrial.current.placements
+          : (previous?.placements ?? []),
+      )
+      setEdit(null)
+      setState('saved')
+    } catch (e) {
+      setState(
+        e instanceof Error && ['preview_account_changed', 'preview_changed'].includes(e.message)
+          ? 'conflict'
+          : 'error',
+      )
+    }
+  }
+  if (accountId && !backup && saved === undefined)
+    return (
+      <div className="scheduled-training__wait" role="status">
+        {en ? 'Opening preview…' : '正在打开前瞻…'}
+      </div>
+    )
+  const message =
+    saved === 'invalid'
+      ? en
+        ? 'The saved preview could not be read. It has been preserved.'
+        : '原预案暂时无法读取，已保留，当前仅预览。'
+      : conflict
+        ? en
+          ? 'The account or plan changed. Your edits have not replaced it.'
+          : '账户或预案已更新，当前修改未覆盖原记录。'
+        : state === 'error'
+          ? en
+            ? 'Could not save. Your edits are still here.'
+            : '未能保存，当前修改仍在。'
+          : sourceChanged
+            ? en
+              ? 'Source updated. Review costs and gear against the new data.'
+              : '预载资料已更新，请复核材料和选盘条件。'
+            : state === 'saved'
+              ? en
+                ? 'Preview saved locally. Equipped gear is unchanged.'
+                : '已保存本机预案，装备保持不变。'
+              : backup && base
+                ? en
+                  ? 'Saved preview from this backup · Read only'
+                  : '已读取备份中的预案 · 仅预览'
+                : invalid && canSave
+                  ? en
+                    ? 'Enter whole numbers for stock before saving.'
+                    : '已有数量需填非负整数或留空，才能保存。'
+                  : ''
+  return (
+    <>
+      {(accountId || backup) && (
+        <div className="scheduled-sections" role="group" aria-label={en ? 'Preview' : '前瞻'}>
+          <button type="button" aria-pressed={!team} onClick={() => changeTeam?.(false)}>
+            {en ? 'Materials' : '材料预估'}
+          </button>
+          <button type="button" aria-pressed={team} onClick={() => changeTeam?.(true)}>
+            {en ? 'Team' : '队伍试配'}
+          </button>
+          {canSave &&
+            (conflict ? (
+              <button
+                type="button"
+                className="scheduled-save"
+                onClick={() => {
+                  setEdit(null)
+                  setState('idle')
+                  lastTrial.current = null
+                }}
+              >
+                {en ? 'Reload saved' : '重读已存预案'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="scheduled-save"
+                disabled={pending || invalid}
+                onClick={save}
+              >
+                {pending
+                  ? en
+                    ? 'Saving…'
+                    : '保存中…'
+                  : base
+                    ? en
+                      ? 'Update plan'
+                      : '更新预案'
+                    : en
+                      ? 'Save plan'
+                      : '保存预案'}
+              </button>
+            ))}
+        </div>
+      )}
+      {message && (
+        <p className="scheduled-note" role="status">
+          {message}
+        </p>
+      )}
+      <div hidden={team} className="scheduled-section" inert={pending}>
+        <MaterialEstimate en={en} agent={agent} plan={plan} update={update} />
+      </div>
+      {team && (
+        <div className="scheduled-section" inert={pending}>
+          {Trial ? (
+            <Trial
+              en={en}
+              agent={agent}
+              active={visible}
+              accountId={accountId}
+              backup={backup}
+              choices={plan.team}
+              update={(next) => update({ ...plan, team: next })}
+              previous={previous?.placements}
+              snapshotRef={lastTrial}
+            />
+          ) : (
+            <div role="status" className="scheduled-training__wait">
+              {trialError ? (
+                <button className="button" type="button" onClick={() => changeTeam?.(true)}>
+                  {en ? 'Retry' : '重试'}
+                </button>
+              ) : en ? (
+                'Checking inventory…'
+              ) : (
+                '正在核对仓库…'
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
+function MaterialEstimate({
+  agent,
+  en,
+  plan,
+  update,
+}: TrainingProps & { plan: ScheduledPlan; update: (plan: ScheduledPlan) => void }) {
   const data = getTrainingSource(agent)
-  const [targets, setTargets] = useState<TrainingTargets>({
-    cap: 60,
-    core: 6,
-    skills: { basic: 1, dodge: 1, assist: 1, special: 1, chain: 1 },
-  })
-  const [stock, setStock] = useState<Record<string, string>>({})
+  const { targets, stock } = plan
+  const setTargets = (next: TrainingTargets) => update({ ...plan, targets: next })
+  const setStock = (next: ScheduledPlan['stock']) => update({ ...plan, stock: next })
   const budget = data && trainingBudget(data, targets)
   const fmt = (n: number) => n.toLocaleString(en ? 'en-US' : 'zh-CN')
   if (!budget || !data)
@@ -163,10 +380,8 @@ export function ScheduledTraining({ agent, en }: { agent: ScheduledAgent; en: bo
       </table>
       <footer>
         {en
-          ? 'Checked ' +
-            data.reviewedOn +
-            '. Inputs apply to this estimate and never change your account.'
-          : '核对于 ' + data.reviewedOn + '。填写内容仅用于本次预估，不改动账户。'}
+          ? 'Checked ' + data.reviewedOn + '. This estimate does not affect live training.'
+          : '核对于 ' + data.reviewedOn + '。预估不会改变正式养成计划。'}
       </footer>
     </div>
   )

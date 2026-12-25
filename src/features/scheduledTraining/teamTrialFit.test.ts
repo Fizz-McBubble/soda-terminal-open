@@ -1,8 +1,12 @@
+import { dynamicRecommendableInventory } from '../../optimizer/teamDynamicDomain'
+import { absoluteDiscRetentionCatalog } from '../../warehouse/absoluteDiscRetentionCatalog'
+import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { describe, expect, it } from 'vitest'
 import { driveDiscSchema } from '../../domain/schemas'
 import { scheduledAgents } from './scheduledAgents'
 import {
   fitTrial,
+  trialDiscRules,
   trialInventory,
   trialPresets,
   type TrialMember,
@@ -135,6 +139,8 @@ describe('roster-free trial of an upcoming agent in a real inventory layout', ()
     const chosen = team.map((m, i) => (i === 0 ? { ...m, copyId: engine.copyId } : m))
     expect(data.engines[0]?.wearer).toBe('agent-vivian')
     expect(fitTrial(kafka, chosen, data, false).kind).toBe('ready')
+    const rebound = [{ ...chosen[0]!, engineId: 'wengine-13008' }, ...chosen.slice(1)]
+    expect(fitTrial(kafka, rebound, data, false).kind).toBe('engine')
     expect(
       fitTrial(
         kafka,
@@ -172,4 +178,31 @@ describe('roster-free trial of an upcoming agent in a real inventory layout', ()
       'incomplete',
     )
   })
+})
+
+it('selects the same physical S discs as live loadouts across the released catalog', () => {
+  const live = absoluteDiscRetentionCatalog.rules
+  expect(trialDiscRules).toMatchObject({
+    standardRarity: live.standardRarity,
+    enhancementInterval: live.enhancementInterval,
+    maxSubStats: live.maxSubStats,
+    mainStatsBySlot: live.mainStatsBySlot,
+    rarities: { S: live.rarities.S },
+  })
+  const source = publicAssetCatalog.driveDiscSets.flatMap((set) =>
+    discs.slice(0, 6).map((d) => ({ ...d, setId: set.stableId, id: set.stableId + '-' + d.id })),
+  )
+  const broken = [
+    { ...discs[0]!, id: 'bad-level', level: 15 },
+    { ...discs[0]!, id: 'bad-sub', subStats: [] },
+    { ...discs[1]!, id: 'bad-main', mainStat: 'hp_flat' as const },
+    { ...discs[2]!, id: 'unknown', rarity: undefined },
+    { ...discs[3]!, id: 'other-set', setId: 'unknown' },
+    discs[1]!,
+    { ...discs[1]!, rarity: 'A' as const },
+  ]
+  const all = [...source, ...broken]
+  const valid = trialInventory({ discs: all, roster }).pool
+  expect(valid).toEqual(source)
+  expect(valid).toEqual(dynamicRecommendableInventory(all))
 })

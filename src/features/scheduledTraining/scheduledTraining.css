@@ -385,3 +385,33 @@ dialog.scheduled-training--team {
   width: min(100%, 480px);
   margin-top: 14px;
 }
+
+.scheduled-sections .scheduled-save {
+  margin-left: auto;
+  color: white;
+  background: #51439e;
+}
+.scheduled-sections .scheduled-save:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.scheduled-note {
+  margin: 0;
+  padding: 6px 20px;
+  background: #faf9fd;
+  color: #504775;
+  font-size: 13px;
+}
+@media (max-width: 460px) {
+  .scheduled-sections {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .scheduled-sections button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .scheduled-note {
+    padding: 5px 12px;
+  }
+}

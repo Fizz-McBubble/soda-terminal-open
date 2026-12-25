@@ -186,3 +186,18 @@
     font-size: 13px;
   }
 }
+
+.trial-changes {
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #794913;
+  background: #fff6e6;
+  margin-bottom: 10px;
+}
+.trial-changes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.trial-changes p {
+  margin: 5px 0 0;
+}

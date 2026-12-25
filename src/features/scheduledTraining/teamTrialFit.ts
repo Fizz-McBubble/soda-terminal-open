@@ -1,12 +1,12 @@
 import type { DiscPreference } from '../../accounts/discPreference'
-import { matchingInventory } from '../../decision/warehouseFit'
-import { dynamicRecommendableInventory } from '../../optimizer/teamDynamicDomain'
+import { history } from '../../warehouse/absoluteDiscRetentionScoring'
+import discData from '../../data/drive-disc-data.v1.json'
 import { discSetPatterns, discSetTarget } from '../../accounts/discSetTarget'
 import {
   customMainStatsSchema,
   discSetSelectionSchema,
 } from '../../accounts/developmentComparisonParametersSchema'
-import { publicAssetCatalog } from '../../application/publicAssetCatalog'
+import { publicAssetCatalog, publicAssetDiscSetById } from '../../application/publicAssetCatalog'
 import type { DriveDisc } from '../../domain/schemas'
 import { teamDiscCompletion } from '../../domain/teamDiscCompletion'
 import {
@@ -34,7 +34,12 @@ export type TrialRoster = {
   }[]
 }
 export type TrialInventory = { roster: TrialRoster | null; discs: readonly DriveDisc[] }
-export type TrialMember = { agentId: string; preference: DiscPreference; copyId?: string }
+export type TrialMember = {
+  agentId: string
+  preference: DiscPreference
+  copyId?: string
+  engineId?: string
+}
 export function trialPresets(agent: ScheduledAgent): DiscPreference[] {
   const source = getTrainingSource(agent)
   const stats = customMainStatsSchema.safeParse(source?.mainStats)
@@ -57,6 +62,25 @@ function uniqueIds(ids: string[]) {
   return seen
 }
 
+// Feed the shared enhancement-history validator only the S-rank rules already
+// shipped for displaying discs. No build profiles or damage models are needed.
+const rules = discData.rules
+export const trialDiscRules = {
+  sourceIds: discData.sources.map((source) => source.id),
+  standardRarity: 'S',
+  enhancementInterval: 3,
+  maxSubStats: 4,
+  mainStatsBySlot: rules.mainStatsBySlot,
+  rarities: {
+    S: {
+      maxLevel: rules.maxLevelByRarity.S,
+      initialLineCounts: [3, 4],
+      steps: Object.fromEntries(
+        rules.subStatStepsByRarity.S.map((row) => [row.stat, row.baseValue]),
+      ),
+    },
+  },
+}
 export function trialInventory({ discs, roster }: TrialInventory) {
   const uniqueAgents = uniqueIds(roster?.agents.map((a) => a.agentId) ?? [])
   const agents = new Set(
@@ -80,7 +104,17 @@ export function trialInventory({ discs, roster }: TrialInventory) {
     if (row.equippedAgentId) record(engineWearers, row.copyId, row.equippedAgentId)
     return [{ ...row, copyId: row.copyId, engine, wearer: engineWearers.get(row.copyId) }]
   })
-  const pool = dynamicRecommendableInventory(discs)
+  const discIds = uniqueIds(discs.map((d) => d.id))
+  const pool = discs.filter((disc) => {
+    if (disc.rarity !== 'S' || !discIds.has(disc.id) || !publicAssetDiscSetById.has(disc.setId))
+      return false
+    try {
+      history({ ...disc, rarity: disc.rarity }, trialDiscRules)
+      return true
+    } catch {
+      return false
+    }
+  })
   return {
     pool,
     wearers,
@@ -107,14 +141,20 @@ export function fitTrial(
     return { kind: 'members' } as const
   const reserved = new Set<string>()
   const domains: TeamSearchDomain<PhysicalAssignment>[] = []
-  for (const { agentId, preference, copyId } of members) {
+  for (const { agentId, preference, copyId, engineId } of members) {
     if (copyId) {
       const item = data.engines.find((e) => e.copyId === copyId)
       const specialty =
         agentId === agent.stableId
           ? agent.specialty
           : data.agents.find((a) => a.stableId === agentId)?.specialty
-      if (!item || reserved.has(copyId) || !specialty || item.engine.specialty !== specialty)
+      if (
+        !item ||
+        (engineId && engineId !== item.engineId) ||
+        reserved.has(copyId) ||
+        !specialty ||
+        item.engine.specialty !== specialty
+      )
         return { kind: 'engine' } as const
       reserved.add(copyId)
     }
@@ -125,26 +165,18 @@ export function fitTrial(
           Object.fromEntries(p.map((row) => [row.entityId, row.count])),
         )
       : undefined
-    // Use the same detached warehouse shape as a remaining-team search. Omitted
-    // wearers still reserve their discs, including those not on this team.
-    const inventory = matchingInventory(
-      {
-        account: null,
-        accountId: null,
-        discs: data.pool,
-        reservedWearerDiscIds: [...data.wearers.keys()],
-        roster: {
-          schemaVersion: 3,
-          sourceCompleteness: 'partial',
-          agents: [],
-          bangboos: [],
-          updatedAt: data.pool[0]?.updatedAt ?? '',
-        },
-      },
-      { ...preference, idleOnly, goal: 'ready' },
-    )
+    // Derive the allowed union from the same patterns the search must fulfill.
+    const allowed = patterns && new Set(patterns.flatMap(Object.keys))
     const slots: DriveDisc[][] = Array.from({ length: 6 }, () => [])
-    for (const disc of inventory.discs) slots[disc.slot - 1]!.push(disc)
+    for (const disc of data.pool) {
+      if ((idleOnly && data.wearers.has(disc.id)) || (allowed && !allowed.has(disc.setId))) continue
+      const slot = disc.slot
+      if (slot === 4 || slot === 5 || slot === 6) {
+        const choices: readonly string[] | undefined = preference.mainStats?.[slot]
+        if (choices?.length && !choices.includes(disc.mainStat)) continue
+      }
+      slots[slot - 1]!.push(disc)
+    }
     const rank = (d: DriveDisc) =>
       data.wearers.get(d.id) === agentId ? 0 : data.wearers.has(d.id) ? 2 : 1
     const preferredOrder = (a: DriveDisc, b: DriveDisc) => rank(a) - rank(b) || b.level - a.level

@@ -74,6 +74,7 @@ export const communityTests = Object.freeze([
   'src/calculation/skillInvestmentMaterials.test.ts',
   'src/features/scheduledTraining/scheduledTraining.test.tsx',
   'src/features/scheduledTraining/teamTrialFit.test.ts',
+  'src/features/scheduledTraining/scheduledPlan.test.ts',
   'src/calculation/skillInvestmentNextLevel.test.ts',
   'src/decision/skillInvestmentProjection.test.ts',
   'src/components/SelectedAgentAvatar.test.tsx',

@@ -1,3 +1,4 @@
+import type { TrainingProps } from './ScheduledTraining'
 import type { Assets } from '../backupReader/localAssets'
 import { useF5AccountSummary } from '../../components/f5AccountSummaryContext'
 import type { TrialProps } from './TeamTrial'
@@ -46,9 +47,7 @@ export function ScheduledAgentCard({
   const name = en ? agent.englishName : agent.displayName
   const ref = useRef<HTMLDialogElement>(null)
   const title = useId()
-  const [View, setView] = useState<ComponentType<{ agent: ScheduledAgent; en: boolean }> | null>(
-    null,
-  )
+  const [View, setView] = useState<ComponentType<TrainingProps> | null>(null)
   const [failed, setFailed] = useState(false)
   function load() {
     setFailed(false)
@@ -65,7 +64,7 @@ export function ScheduledAgentCard({
         onClick={() => {
           setVisible(true)
           if (team) openTeam()
-          else if (!View) load()
+          if (!View) load()
           ref.current?.querySelector('.scheduled-training__body')?.scrollTo(0, 0)
           ref.current?.showModal()
         }}
@@ -118,63 +117,33 @@ export function ScheduledAgentCard({
                 <X size={18} aria-hidden="true" />
               </button>
             </header>
-            {canPlan && (
-              <div className="scheduled-sections" role="group" aria-label={en ? 'Preview' : '前瞻'}>
-                <button
-                  type="button"
-                  aria-pressed={!team}
-                  onClick={() => {
-                    setShowTeam(false)
-                    if (!View) load()
-                  }}
-                >
-                  {en ? 'Materials' : '材料预估'}
-                </button>
-                <button type="button" aria-pressed={team} onClick={openTeam}>
-                  {en ? 'Team' : '队伍试配'}
-                </button>
-              </div>
-            )}
-            <div hidden={team} className="scheduled-section">
-              {View ? (
-                <View agent={agent} en={en} />
-              ) : (
-                <div className="scheduled-training__wait" role="status">
-                  {failed ? (
-                    <button className="button" type="button" onClick={load}>
-                      {en ? 'Retry loading materials' : '重新加载材料'}
-                    </button>
-                  ) : en ? (
-                    'Loading materials…'
-                  ) : (
-                    '正在读取材料…'
-                  )}
-                </div>
-              )}
-            </div>
-            {canPlan && (team || Trial) && (
-              <div hidden={!team} className="scheduled-section">
-                {Trial ? (
-                  <Trial
-                    key={backup ? 'file' : JSON.stringify([account?.appSessionId, accountId])}
-                    agent={agent}
-                    en={en}
-                    backup={backup}
-                    accountId={accountId}
-                    active={visible && team}
-                  />
+            {View ? (
+              <View
+                key={
+                  backup
+                    ? 'file'
+                    : JSON.stringify([account?.appSessionId, accountId, agent.stableId])
+                }
+                agent={agent}
+                en={en}
+                team={team}
+                visible={visible}
+                Trial={Trial}
+                trialError={trialError}
+                accountId={accountId}
+                backup={backup}
+                changeTeam={(next) => (next ? openTeam() : setShowTeam(false))}
+              />
+            ) : (
+              <div className="scheduled-training__wait" role="status">
+                {failed ? (
+                  <button className="button" type="button" onClick={load}>
+                    {en ? 'Retry' : '重新加载'}
+                  </button>
+                ) : en ? (
+                  'Opening preview…'
                 ) : (
-                  <div role="status" className="scheduled-training__wait">
-                    {trialError ? (
-                      <button className="button" type="button" onClick={openTeam}>
-                        {en ? 'Retry' : '重试'}
-                      </button>
-                    ) : en ? (
-                      'Reading inventory…'
-                    ) : (
-                      '正在核对仓库…'
-                    )}
-                  </div>
+                  '正在打开前瞻…'
                 )}
               </div>
             )}
