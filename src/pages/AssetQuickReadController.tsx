@@ -240,7 +240,9 @@ function AccountBoundQuickRead({
     scope: number,
     action: AssetDiagnosticAction = "start",
     persistPending = true,
-    requestedSyncMode: AssetQuickReadSyncMode | "live" = "merge_only",
+    requestedSyncMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
+    liveCapture = requestedSyncMode === 'live',
+
   ) {
     if (generation.current !== scope) return;
     const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 });
@@ -257,19 +259,19 @@ function AccountBoundQuickRead({
         },
       ];
     }
-    let plan: AssetQuickReadImportPlan | null = null;
-    let issue: string | undefined;
-    let issueFailure: unknown;
+    let plan: AssetQuickReadImportPlan | null = null
+    let issue: string | undefined, issueFailure: unknown
+
     if (candidate.importable && targetAccountId) {
+      const liveGlobal = Boolean(
+        candidate.gameRegion && liveCapture && requestedSyncMode !== 'live',
+      )
       try {
-        plan = await prepareAssetQuickReadImport(
-          targetAccountId,
-          candidate,
-          undefined,
-          {
-            syncMode: requestedSyncMode,
-          },
-        );
+        plan = await prepareAssetQuickReadImport(targetAccountId, candidate, undefined, {
+          syncMode: requestedSyncMode,
+          ...(liveGlobal ? { liveCapture: true } : {}),
+        })
+
       } catch (failure) {
         issue = message(failure);
         issueFailure = failure;
@@ -295,18 +297,13 @@ function AccountBoundQuickRead({
               : new AssetReviewError(candidate.issues)),
         null,
         action,
-      );
-    setReview({
-      raw,
-      candidate,
-      plan,
-      issue,
-      live: requestedSyncMode === "live",
-      recoveryFull:
-        issueFailure instanceof AssetQuickReadImportError &&
-        issueFailure.diagnosticCode === "import_recovery_limit_reached",
-    });
-    setState("received");
+      )
+    const recoveryFull =
+      issueFailure instanceof AssetQuickReadImportError &&
+      issueFailure.diagnosticCode === 'import_recovery_limit_reached'
+    setReview({ raw, candidate, plan, issue, live: liveCapture, recoveryFull })
+    setState('received')
+
     // A file for another server must not become this account's resumable read.
     if (
       targetAccountId &&
@@ -541,20 +538,18 @@ function AccountBoundQuickRead({
     if (!review?.plan || !targetAccountId) return;
     const scope = generation.current;
     try {
-      const receipt = await confirmAssetQuickReadImport(
-        review.candidate,
-        review.plan,
-        {
-          accountId: targetAccountId,
-          snapshotSha256: review.candidate.snapshotSha256,
-          sameGameAccountAndCounts: true,
-          observedDiscCount: review.candidate.counts.discs,
-          ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
-        },
-      );
-      if (scope !== generation.current) return;
-      setRecoveryKey(receipt.recoveryKey);
-      setRecoveryAvailable(true);
+      const receipt = await confirmAssetQuickReadImport(review.candidate, review.plan, {
+        accountId: targetAccountId,
+        snapshotSha256: review.candidate.snapshotSha256,
+        sameGameAccountAndCounts: true,
+        observedDiscCount: review.candidate.counts.discs,
+        ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
+        ...(review.candidate.gameRegion && review.live ? { liveCapture: true } : {}),
+      })
+      if (scope !== generation.current) return
+      setRecoveryKey(receipt.recoveryKey)
+      setRecoveryAvailable(true)
+
       setRecoveryNotice(
         isEn
           ? "The pre-import recovery copy is saved on this device. You can reopen this page to view it."
@@ -574,14 +569,19 @@ function AccountBoundQuickRead({
       onImported?.();
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure("import", failure, null, "import");
-        setError(message(failure));
+        recordFailure('import', failure, null, 'import')
+        setError(message(failure))
+
         await inspect(
           review.raw,
           review.candidate.snapshotSha256,
           scope,
-          "import",
-        );
+          'import',
+          false,
+          'merge_only',
+          review.live,
+        )
+
       }
       throw failure;
     }
@@ -640,11 +640,20 @@ function AccountBoundQuickRead({
     setSelecting(true);
     setError("");
     try {
-      await setPublicScannerActiveAccount(targetAccountId);
-      if (scope !== generation.current) return;
-      onImported?.();
+      await setPublicScannerActiveAccount(targetAccountId)
+      if (scope !== generation.current) return
+      onImported?.()
       if (review)
-        await inspect(review.raw, review.candidate.snapshotSha256, scope);
+        await inspect(
+          review.raw,
+          review.candidate.snapshotSha256,
+          scope,
+          'start',
+          true,
+          'merge_only',
+          review.live,
+        )
+
     } catch (failure) {
       if (scope === generation.current) setError(message(failure));
     } finally {
@@ -660,16 +669,12 @@ function AccountBoundQuickRead({
     mode: AssetQuickReadSyncMode | "live",
     action: "start" | "import",
   ) {
-    void runOperation("preview", () =>
-      inspect(
-        item.raw,
-        item.candidate.snapshotSha256,
-        generation.current,
-        action,
-        false,
-        mode,
-      ),
-    );
+    const { raw, candidate } = item
+    const live = Boolean(item.live || mode === 'live')
+    void runOperation('preview', () =>
+      inspect(raw, candidate.snapshotSha256, generation.current, action, false, mode, live),
+    )
+
   }
   const connect = () => runOperation("connect", () => performConnect(true));
   const connectAfterInstallation = () =>

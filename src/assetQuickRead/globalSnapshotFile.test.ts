@@ -2,7 +2,11 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { exportRosterSnapshot, rosterSnapshotSchema } from '../accounts/publicRosterSnapshot'
 import { restoreBackupRoster } from '../accounts/restoreBackupRoster'
-import { prepareAssetQuickReadImport, restoreAssetQuickReadImport } from './accountImport'
+import {
+  confirmAssetQuickReadImport,
+  prepareAssetQuickReadImport,
+  restoreAssetQuickReadImport,
+} from './accountImport'
 import { accountId } from './accountImport.fixtures'
 import { registerAccountImportTransactionsFixture } from './accountImportTransactionsFixture'
 import { globalSnapshotRegions } from './gameRegion'
@@ -108,6 +112,60 @@ describe('saved regional 3.4 results', () => {
       })
     },
   )
+
+  it('supports full_sync removal and recovery restore on subsequent live Global captures', async () => {
+    const { db, facts } = fixture
+    const first = localFile('Asia')
+    const dismantled = structuredClone(first.assets.discs[0]!)
+    dismantled.uid.value += 1
+    first.assets.discs.push(dismantled)
+    first.counts.discs = 2
+    first.counts.s_discs = 2
+    first.source.capture_started_unix_seconds = 1796000000
+    await fixture.apply(convert(first, 'a'))
+    const afterFirst = await facts()
+    expect(afterFirst.discs.filter((d) => d.accountId === accountId)).toHaveLength(2)
+
+    const second = localFile('Asia')
+    second.source.capture_started_unix_seconds = 1796003600
+    const nextCandidate = convert(second, 'b')
+    // Saved file import stays merge_only for Global.
+    const filePlan = await prepareAssetQuickReadImport(accountId, nextCandidate, db, {
+      syncMode: 'full_sync',
+    })
+    expect(filePlan.syncMode).toBe('merge_only')
+    expect(filePlan.summary.removedDiscs).toBe(0)
+
+    // Live Bridge 1.1.4+ capture reconciles dismantled S discs cleanly and keeps recovery.
+    const livePlan = await prepareAssetQuickReadImport(accountId, nextCandidate, db, {
+      syncMode: 'live',
+      liveCapture: true,
+    })
+    expect(livePlan.syncMode).toBe('full_sync')
+    expect(livePlan.summary.removableDiscs).toBe(1)
+    expect(livePlan.summary.removedDiscs).toBe(1)
+    const receipt = await confirmAssetQuickReadImport(
+      nextCandidate,
+      livePlan,
+      {
+        accountId,
+        snapshotSha256: nextCandidate.snapshotSha256,
+        sameGameAccountAndCounts: true,
+        observedDiscCount: nextCandidate.counts.discs,
+        syncMode: 'full_sync',
+        liveCapture: true,
+      },
+      db,
+    )
+    expect((await facts()).discs.filter((d) => d.accountId === accountId)).toHaveLength(1)
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
+    expect((await facts()).discs.filter((d) => d.accountId === accountId)).toHaveLength(2)
+  })
 
   it('preserves a legacy mainland account with overlapping instance IDs', async () => {
     await fixture.apply(convert(syntheticAssetSnapshot34()))

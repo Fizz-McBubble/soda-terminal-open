@@ -332,18 +332,19 @@ export function AssetQuickReadEntry({
     ? "Checking the selected client…"
     : "正在核对游戏目录…";
   const globalAdvice = isEn
-    ? "Update Quick Read to the latest version for Global live reading, or import a ZOD JSON file above / use Screen Scan."
-    : "当前连接的旧版资产快读仅支持国服；请更新至新版资产快读以启用国际服一键读取，也可在上方导入 ZOD JSON 或使用画面扫描。";
+    ? 'Update Quick Read to the latest version for Global live reading, or import a ZOD JSON file above / use Screen Scan.'
+    : '当前连接的旧版资产快读仅支持国服；请更新至新版资产快读以启用国际服一键读取，也可在上方导入 ZOD JSON 或使用画面扫描。'
+  const regionalFile =
+    state === 'received' && Boolean(preview?.regionLabel) && !preview?.liveCapture
   const scope = (
     <AssetQuickReadScope
       renderParts={Boolean(renderParts)}
       connectedBridgeVersion={connectedBridgeVersion}
-      clientEdition={state === "idle" ? clientInfo?.edition : undefined}
-      unsupportedClient={state === "idle" && unsupportedClient}
-      targetRegionLabel={
-        targetRegion ? snapshotRegionLabel(targetRegion, isEn) : undefined
-      }
-      regionalFile={state === "received" && Boolean(preview?.regionLabel)}
+      clientEdition={state === 'idle' ? clientInfo?.edition : undefined}
+      unsupportedClient={state === 'idle' && unsupportedClient}
+      targetRegionLabel={targetRegion ? snapshotRegionLabel(targetRegion, isEn) : undefined}
+      regionalFile={regionalFile}
+
     />
   );
   // A new failure clears installerStatus above. An older message must not hide a later download.
@@ -717,7 +718,7 @@ export function AssetQuickReadEntry({
       {state === "received" && (
         <div className="asset-quick-read__panel asset-quick-read__result-panel">
           <h3 ref={resultHeading} tabIndex={-1}>
-            {preview?.regionLabel
+            {regionalFile
               ? isEn
                 ? "File preview"
                 : "文件预览"
@@ -736,7 +737,14 @@ export function AssetQuickReadEntry({
                 </strong>
                 {preview.regionLabel && (
                   <span>
-                    {isEn ? " · File region: " : " · 文件区服："}
+                    {regionalFile
+                      ? isEn
+                        ? ' · File region: '
+                        : ' · 文件区服：'
+                      : isEn
+                        ? ' · Server: '
+                        : ' · 区服：'}
+
                     {preview.regionLabel}
                   </span>
                 )}

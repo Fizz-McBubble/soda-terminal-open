@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
+import releases from './installer-mirrors.json' with { type: 'json' }
+import { installerMirrorRelease } from './installer-mirrors.mjs'
 import { createPinnedInstallerDownload } from './scanner-installer.mjs'
 
 const url = 'https://sodaterminal.com/downloads/Soda-Scanner-Setup.exe'
@@ -43,6 +45,33 @@ const worker = (fetcher, options = {}) =>
     fileName: 'test.exe',
     ...options,
   })
+
+test('only exact size and SHA-256 select a server release', () => {
+  const release = releases[0]
+  assert.equal(installerMirrorRelease(release), release)
+  assert.equal(installerMirrorRelease({ ...release, size: release.size + 1 }), undefined)
+  assert.equal(installerMirrorRelease({ ...release, sha256: '0'.repeat(64) }), undefined)
+})
+
+test('unapproved origins and unpinned URL parameters never reach the downloader', async () => {
+  const sources = [
+    'https://other.invalid/file.exe',
+    cnb + '?source=other',
+    cnb + '#fragment',
+    'https://name@cnb.cool/other.exe',
+  ].map((url) => ({ provider: 'cnb', url }))
+  const calls = []
+  const handler = worker(
+    async (target) => {
+      calls.push(target)
+      return target === cnb ? Response.redirect(cnbStorage) : payload()
+    },
+    { mirrorRelease: { ...mirrorRelease, sources: [...sources, ...mirrorRelease.sources] } },
+  )
+  const response = await handler(request())
+  assert.equal(response.status, 206)
+  assert.deepEqual(calls, [cnb, cnbStorage])
+})
 
 test('an approved CNB redirect serves the verified chunk before GitHub', async () => {
   const calls = []

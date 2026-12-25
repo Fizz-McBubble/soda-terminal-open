@@ -1,8 +1,13 @@
 import type { AccountPlanningDraft } from './types'
 import type { AccountRoster } from '../assault/types'
 import { isPersonalCurrentReference } from './personalCurrentReference'
-import type { DiscSetSelection } from './developmentComparisonParametersSchema'
-import { discSetTarget } from './discSetTarget'
+import {
+  discGoal,
+  memberPreference,
+  preferenceOf,
+  preferenceKey,
+  type DiscGoal,
+} from './discPreference'
 
 /** Derive intent from the saved selection, never from the six discs alone.
  * Deleting/replacing a plan therefore also retires its target on restore and reimport. */
@@ -11,7 +16,7 @@ export function savedDiscTarget(
   agentId: string,
   accountId: string,
   activePlanId?: string | null,
-): DiscSetSelection | undefined {
+): DiscGoal | undefined {
   if (
     draft.accountId !== accountId ||
     draft.state !== 'saved' ||
@@ -19,17 +24,18 @@ export function savedDiscTarget(
     !draft.selection?.agentIds?.includes(agentId)
   )
     return
-  const sets =
-    draft.kind === 'agent'
-      ? activePlanId === draft.id && isPersonalCurrentReference(draft, agentId)
-        ? draft.solutionContext?.comparisonParameters?.warehouseFit?.sets
-        : undefined
-      : draft.kind === 'team' &&
-          draft.selection.agentIds.length === 3 &&
-          new Set(draft.selection.agentIds).size === 3
-        ? draft.teamEquipmentParameters?.discFit?.byAgent[agentId]
-        : undefined
-  return sets && discSetTarget(sets) ? sets : undefined
+  if (
+    draft.kind === 'agent' &&
+    activePlanId === draft.id &&
+    isPersonalCurrentReference(draft, agentId)
+  )
+    return discGoal(draft.solutionContext?.comparisonParameters?.warehouseFit ?? {})
+  if (
+    draft.kind === 'team' &&
+    draft.selection.agentIds.length === 3 &&
+    new Set(draft.selection.agentIds).size === 3
+  )
+    return discGoal(memberPreference(draft.teamEquipmentParameters?.discFit, agentId))
 }
 
 // Compare at preview and immediately before starting a mark task. An unchanged
@@ -40,25 +46,20 @@ export function discTargetIdentity(
 ) {
   const goals =
     roster?.agents.flatMap((a) =>
-      a.owned && a.discSetGoal ? [[a.agentId, ...a.discSetGoal]] : [],
+      a.owned && a.discSetGoal ? [[a.agentId, preferenceKey(preferenceOf(a.discSetGoal))]] : [],
     ) ?? []
   const choices = drafts.flatMap((d) => {
     if (d.state !== 'saved' || d.savedRole === 'history' || !d.selection?.agentIds?.length)
       return []
-    const sets =
-      d.kind === 'agent'
-        ? d.solutionContext?.comparisonParameters?.warehouseFit?.sets
-        : d.teamEquipmentParameters?.discFit?.byAgent
-    if (!sets || !Object.keys(sets).length) return []
-    return [
-      JSON.stringify([
-        d.id,
-        d.revision,
-        d.savedRole,
-        ...d.selection.agentIds,
-        Object.entries(sets).sort(([a], [b]) => a.localeCompare(b)),
-      ]),
-    ]
+    const targets = d.selection.agentIds.flatMap((agentId) => {
+      const fit =
+        d.kind === 'agent'
+          ? d.solutionContext?.comparisonParameters?.warehouseFit
+          : memberPreference(d.teamEquipmentParameters?.discFit, agentId)
+      return fit?.sets || fit?.mainStats ? [[agentId, preferenceKey(fit)]] : []
+    })
+    if (!targets.length) return []
+    return [JSON.stringify([d.id, d.revision, d.savedRole, ...d.selection.agentIds, targets])]
   })
   if (!goals.length && !choices.length) return ''
   const agents = roster?.agents

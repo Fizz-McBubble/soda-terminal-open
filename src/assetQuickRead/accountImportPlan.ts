@@ -53,6 +53,7 @@ export function createPlan(
   before: AccountFacts,
   planningDiscIds: Set<string>,
   requestedMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
+  options?: { liveCapture?: boolean },
 ): AssetQuickReadImportPlan {
   if (
     !Number.isFinite(Date.parse(candidate.capturedAt)) ||
@@ -311,10 +312,14 @@ export function createPlan(
   )
   // Quick Read has no completeness proof. Absence alone never means dismantled.
   // Only offer an explicit local reconciliation of older, unannotated S instances.
+  // Saved Global files stay merge_only; live Bridge 1.1.4+ captures may reconcile
+  // the same inventory just like CN live reads.
+  const canFullSync =
+    !candidate.gameRegion || requestedMode === 'live' || options?.liveCapture === true
   const asOf = Date.parse(candidate.capturedAt)
   const removable = retained.filter(
     (disc) =>
-      !candidate.gameRegion &&
+      canFullSync &&
       candidate.counts.sDiscs > 0 &&
       disc.rarity === 'S' &&
       disc.importSource?.adapter === 'asset-quick-read' &&
@@ -342,7 +347,7 @@ export function createPlan(
         driveDiscFactIdentity(previous) === driveDiscFactIdentity(disc)
       )
     })
-  const syncMode = candidate.gameRegion
+  const syncMode = !canFullSync
     ? 'merge_only'
     : requestedMode === 'live'
       ? sameInventory

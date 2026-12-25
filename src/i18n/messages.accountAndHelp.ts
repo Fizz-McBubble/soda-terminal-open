@@ -155,9 +155,11 @@ export const accountAndHelpMessagesZhCn = {
   'help.scanner.riskDesc': '存在账号处罚风险，且没有官方书面授权。',
   'help.scanner.methodsAria': '扫描方式',
   'help.scanner.screenScanTitle': '画面扫描',
-  'help.scanner.screenScanDesc': '支持本机和云游戏，只扫描 S 级驱动盘。',
+  'help.scanner.screenScanDesc':
+    '只需 S 级驱动盘、无需重新登录。支持 Windows 本地游戏与官方 Windows 版云·绝区零，不支持网页云游戏。',
   'help.scanner.quickReadTitle': '资产快读',
-  'help.scanner.quickReadDesc': '在本机游戏登录时读取代理人养成、已装备的音擎和驱动盘，以及盘库。',
+  'help.scanner.quickReadDesc':
+    '在本机游戏登录时读取代理人养成、已装备的音擎和驱动盘，以及盘库。支持国服和国际服 Windows 客户端。',
   'help.scanner.importTitle': '结果先检查，再由你确认导入',
   'help.scanner.importDesc':
     '先选择要更新的 Soda 账户，核对结果后再确认导入。需要回退时，打开“导入记录”查看可撤销的上次导入。',

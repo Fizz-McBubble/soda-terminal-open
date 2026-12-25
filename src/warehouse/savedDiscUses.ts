@@ -1,6 +1,6 @@
 import { savedDiscTarget } from '../accounts/savedDiscTargets'
 import type { AccountPlanningDraft } from '../accounts/types'
-import type { DiscSetSelection } from '../accounts/developmentComparisonParametersSchema'
+import { discGoal, preferenceKey, preferenceOf, type DiscGoal } from '../accounts/discPreference'
 import { discSetTarget } from '../accounts/discSetTarget'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
 import type { DriveDisc } from '../domain/schemas'
@@ -28,41 +28,39 @@ export function savedDiscUses(
 ) {
   const uses = new Map<string, SavedDiscUse[]>()
   const owned = new Set(input.roster.agents.filter((a) => a.owned).map((a) => a.agentId))
-  const requests: { agentId: string; draft?: AccountPlanningDraft; sets: DiscSetSelection }[] =
+  const requests: { agentId: string; draft?: AccountPlanningDraft; goal: DiscGoal }[] =
     input.drafts.flatMap((draft) => {
       if (draft.state !== 'saved' || !draft.selection?.agentIds?.length) return []
       const members = draft.selection.agentIds
       if (!members.every((id) => owned.has(id))) return []
       return members.flatMap((agentId) => {
-        const sets = savedDiscTarget(
+        const goal = savedDiscTarget(
           draft,
           agentId,
           input.accountId,
           input.activePlanIds?.[agentId],
         )
-        return sets ? [{ draft, agentId, sets }] : []
+        return goal ? [{ draft, agentId, goal }] : []
       })
     })
   for (const { agentId, discSetGoal } of input.roster.agents) {
-    if (!owned.has(agentId) || !discSetGoal || !discSetTarget(discSetGoal)) continue
+    if (!owned.has(agentId) || !discSetGoal || !discGoal(preferenceOf(discSetGoal))) continue
     if (
       !requests.some(
         (r) =>
           r.agentId === agentId &&
           r.draft?.kind === 'agent' &&
-          r.sets.join('|') === discSetGoal.join('|'),
+          preferenceKey(preferenceOf(r.goal)) === preferenceKey(preferenceOf(discSetGoal)),
       )
     )
-      requests.push({ agentId, sets: discSetGoal })
+      requests.push({ agentId, goal: discSetGoal })
   }
   if (!requests.length) return uses
   const byId = new Map<string, DriveDisc | null>()
   for (const disc of input.discs) byId.set(disc.id, byId.has(disc.id) ? null : disc)
   const bySet = new Map<string, DriveDisc[]>()
-  const requested = new Set(requests.flatMap((r) => r.sets))
   for (const disc of eligible) {
     if (
-      !requested.has(disc.setId) ||
       busy.has(disc.id) ||
       disc.favorite ||
       !byId.get(disc.id) ||
@@ -73,7 +71,8 @@ export function savedDiscUses(
     rows.push(disc)
     bySet.set(disc.setId, rows)
   }
-  for (const { draft, agentId, sets } of requests) {
+  for (const { draft, agentId, goal } of requests) {
+    const { sets: chosen, secondarySetIds, mainStats } = preferenceOf(goal)
     const team = draft?.kind === 'team'
     const refs = draft && resolvePlanningDiscReferences(draft)
     if (refs && !refs.consistent) continue
@@ -83,7 +82,10 @@ export function savedDiscUses(
       []
     const baseline = ids.flatMap((id) => {
       const d = byId.get(id)
-      return d && (draft ? savedDiscAgentIds(draft, id).includes(agentId) : sets.includes(d.setId))
+      return d &&
+        (draft
+          ? savedDiscAgentIds(draft, id).includes(agentId)
+          : !chosen || chosen.includes(d.setId) || secondarySetIds?.includes(d.setId))
         ? [d]
         : []
     })
@@ -96,7 +98,11 @@ export function savedDiscUses(
         })
       : getCandidateWarehouseConstraint(agentId)
     if (base?.status !== 'candidate') continue
-    const plan = discSetTarget(sets)!
+    // A main-stat-only preference can narrow the recommended sets, never claim
+    // the whole warehouse. A multi-pair choice is one demand, not N saved plans.
+    const plan = chosen ? discSetTarget(chosen, secondarySetIds) : base.setPlans?.[0]
+    if (!plan) continue
+    const allowed = chosen ? [...chosen, ...(secondarySetIds ?? [])] : base.setIds
     const context: WarehouseDemandContext = {
       id: (draft?.id ?? 'goal') + ':' + agentId,
       groupId: draft?.id ?? agentId,
@@ -105,23 +111,58 @@ export function savedDiscUses(
       demand: 'active',
       eligibility: 'eligible',
       setPlan: plan,
-      constraint: { ...base, setPlans: [plan], setIds: [...sets] },
+      constraint: {
+        ...base,
+        mainStats: { ...base.mainStats, ...mainStats },
+        setPlans: [plan],
+        setIds: [...allowed],
+      },
+    }
+    const sets: string[] = [...(chosen ?? allowed)]
+    if (secondarySetIds) {
+      const pairs = secondarySetIds
+        .map((id) => {
+          const worn = baseline.filter((d) => d.setId === id)
+          const slots = new Map<number, number>()
+          for (const disc of bySet.get(id) ?? []) {
+            if (baseline.some((d) => d.slot === disc.slot)) continue
+            const q = assessWarehouseContextQuality(disc, context)
+            if (!q || q.stopReason || !(q.viableNow || q.worthInvestment)) continue
+            slots.set(disc.slot, Math.max(slots.get(disc.slot) ?? 0, q.weightedRolls))
+          }
+          const best = [...slots.values()]
+            .sort((a, b) => b - a)
+            .slice(0, Math.max(0, 2 - worn.length))
+          return {
+            id,
+            worn: worn.length,
+            count: worn.length + best.length,
+            score: best.reduce((a, b) => a + b, 0),
+          }
+        })
+        .sort(
+          (a, b) =>
+            b.count - a.count || b.worn - a.worn || b.score - a.score || a.id.localeCompare(b.id),
+        )
+      if (pairs[0]) sets.push(pairs[0].id)
     }
     const complete =
       baseline.length === 6 &&
-      sets.every(
-        (id, i) =>
-          baseline.filter((d) => d.setId === id).length === (sets.length < 3 && i === 0 ? 4 : 2),
-      )
+      (!chosen ||
+        sets.every(
+          (id, i) =>
+            baseline.filter((d) => d.setId === id).length === (sets.length < 3 && i === 0 ? 4 : 2),
+        ))
     const selected = new Set<number>()
     const ranked: Candidate[] = []
     for (const id of sets) {
       const count = sets.length < 3 && id === sets[0] ? 4 : 2
       const filled = baseline.filter((d) => d.setId === id)
       for (const disc of bySet.get(id) ?? []) {
+        if (!chosen && !mainStats?.[String(disc.slot) as '4' | '5' | '6']) continue
         const before = baseline.find((d) => d.slot === disc.slot)
         if (before && before.setId !== id) continue
-        if (!before && filled.length >= count) continue
+        if (chosen && !before && filled.length >= count) continue
         const quality = assessWarehouseContextQuality(disc, context)
         if (!quality || quality.stopReason) continue
         const prior =
@@ -170,7 +211,7 @@ export function savedDiscUses(
         a.disc.id.localeCompare(b.disc.id),
     )) {
       if (selected.has(disc.slot)) continue
-      if (!baseline.some((d) => d.slot === disc.slot)) {
+      if (chosen && !baseline.some((d) => d.slot === disc.slot)) {
         const free = remaining.get(disc.setId) ?? 0
         if (free <= 0) continue
         remaining.set(disc.setId, free - 1)

@@ -107,6 +107,7 @@ export function previewOf(
     ...(candidate.gameRegion
       ? { regionLabel: snapshotRegionLabel(candidate.gameRegion, isEn) }
       : {}),
+    ...(review.live ? { liveCapture: true } : {}),
     counts: { agents: candidate.counts.importableAgents, discs: candidate.counts.discs },
     removableDiscs: plan?.summary.removableDiscs ?? 0,
     removedDiscs: plan?.summary.removedDiscs ?? 0,

@@ -76,6 +76,7 @@ export async function readAssetQuickReadInstallerRelease(
   const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(60_000)])
   const responsePromise = fetch(assetQuickReadInstallerReleaseUrl, {
     credentials: 'omit',
+    priority: 'high',
     cache: 'no-store',
     mode: 'same-origin',
     redirect: 'error',

@@ -10,7 +10,7 @@ const visualAssetFetchTimeoutMs = 15_000
 export async function fetchOfficialVisualAsset(
   asset: VisualAsset & { remoteUrl: string },
   runtime: VisualAssetCacheRuntime,
-  options?: { signal?: AbortSignal },
+  options?: { signal?: AbortSignal; priority?: RequestPriority },
 ) {
   let lastError: unknown
   for (let attempt = 1; attempt <= 5; attempt += 1) {
@@ -26,7 +26,7 @@ export async function fetchOfficialVisualAsset(
           fetchWithTimeout(
             runtime.fetcher,
             getOfficialVisualAssetDownloadUrl(asset),
-            { credentials: 'omit', signal: options?.signal },
+            { credentials: 'omit', signal: options?.signal, priority: options?.priority ?? 'auto' },
             visualAssetFetchTimeoutMs,
           ),
         attempt,

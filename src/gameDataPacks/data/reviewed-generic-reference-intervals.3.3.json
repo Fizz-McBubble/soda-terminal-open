@@ -1,0 +1,750 @@
+{
+  "schema": "soda-reviewed-generic-reference-intervals/v1",
+  "targetVersion": "3.3",
+  "reviewedAt": "2026-10-24",
+  "authority": "local_editorial_estimate",
+  "confidence": "low",
+  "scope": "formed_generic_reference_only",
+  "quality": "not_independently_measured",
+  "analysis": {
+    "path": "docs/plans/BOX-TEAM-RANKING-WORKED-SAMPLES-20261024.md",
+    "sha256": "44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46",
+    "purpose": "Reused local mechanism judgements; original proposal and finite-output scope kept distinct. No new source tier or label fitting."
+  },
+  "records": [
+    {
+      "id": "local-formed-reference-20261024-T1",
+      "memberIds": ["agent-alice", "agent-corin", "agent-nicole"],
+      "interval": {
+        "lower": "A",
+        "upper": "A"
+      },
+      "actors": [
+        {
+          "agentId": "agent-alice",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "8387F008FE972025AC5FAE619EBD40F8971119568C4DEA0048D798E0241F82E5",
+          "equipmentContentHash": "fnv1a-3c4bd30f"
+        },
+        {
+          "agentId": "agent-corin",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "92F8EB727836FD7769F645BEBC1F52A71D11753F955770C5B40A06A7E96D51AD",
+          "equipmentContentHash": "fnv1a-1a1fdf7c"
+        },
+        {
+          "agentId": "agent-nicole",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "0BEDD990502F54EAA094997FE1998A0B50C7B9C5924D0F4A18C433FCC93A880C",
+          "equipmentContentHash": "fnv1a-4fe92e04"
+        }
+      ],
+      "rationale": "有减防和物理补充，但异属性异常/资源供给、可琳站场与异常归属存在取舍；F2P标签只说明可获得性。沿既有来源确认可用，不把它当一线资源引擎。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Alice.ts#8387F008FE972025AC5FAE619EBD40F8971119568C4DEA0048D798E0241F82E5",
+        "libs/zzz/formula/src/data/char/sheets/Corin.ts#92F8EB727836FD7769F645BEBC1F52A71D11753F955770C5B40A06A7E96D51AD",
+        "Corin.ts:187",
+        "libs/zzz/formula/src/data/char/sheets/Nicole.ts#0BEDD990502F54EAA094997FE1998A0B50C7B9C5924D0F4A18C433FCC93A880C",
+        "Nicole.ts:269",
+        "Nicole.ts:234",
+        "https://hoyobuild.com/en/zzz/characters/alice",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T1"
+      ],
+      "analysisLocator": "T1",
+      "priorProposal": "**A，low**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T2",
+      "memberIds": ["agent-lycaon", "agent-miyabi", "agent-soukaku"],
+      "interval": {
+        "lower": "A+",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-lycaon",
+          "mindscape": 1,
+          "potential": 6,
+          "formulaSha256": "693E61F9CF5C463C1BDAE3F655052691275C8CB60AD50D5F7EB43EF09E4300D9",
+          "equipmentContentHash": "fnv1a-62612c58"
+        },
+        {
+          "agentId": "agent-miyabi",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "7C7E1F1AEDA1D38976D4C0B47C111EB0B4FC76DFE0E6554B567D8260DF8127F3",
+          "equipmentContentHash": "fnv1a-6737b6aa"
+        },
+        {
+          "agentId": "agent-soukaku",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "2BC7C02BCB4AA77F80E173A3D11B8371198E73D8024D3D98C8A31F5814D5D2CB",
+          "equipmentContentHash": "fnv1a-1e183ef9"
+        }
+      ],
+      "rationale": "冰积蓄、紊乱回霜、冰系增益与失衡爆发有明确协同；攻略特别区分高熟练玩法。旧“低成本所以保守B”的理由不足。范围是本地建议，不能把专家操作效果默认给普通玩家。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Miyabi.ts#7C7E1F1AEDA1D38976D4C0B47C111EB0B4FC76DFE0E6554B567D8260DF8127F3",
+        "libs/zzz/formula/src/data/char/sheets/Lycaon.ts#693E61F9CF5C463C1BDAE3F655052691275C8CB60AD50D5F7EB43EF09E4300D9",
+        "Lycaon.ts:245",
+        "Lycaon.ts:275",
+        "libs/zzz/formula/src/data/char/sheets/Soukaku.ts#2BC7C02BCB4AA77F80E173A3D11B8371198E73D8024D3D98C8A31F5814D5D2CB",
+        "Soukaku.ts:152",
+        "Soukaku.ts:167",
+        "Soukaku.ts:180",
+        "https://www.icy-veins.com/zenless-zone-zero/hoshimi-miyabi-teams",
+        "https://www.icy-veins.com/zenless-zone-zero/von-lycaon-teams",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T2"
+      ],
+      "analysisLocator": "T2",
+      "priorProposal": "**A+～S，low；进阶冰异常/失衡玩法单列**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T3",
+      "memberIds": ["agent-piper", "agent-velina", "agent-yuzuha"],
+      "interval": {
+        "lower": "A+",
+        "upper": "A+"
+      },
+      "actors": [
+        {
+          "agentId": "agent-piper",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "71601E28CB2202D7B95B9486C79B761AC0EA299605598896645B595FF50AFAC2",
+          "equipmentContentHash": "fnv1a-7b4443ef"
+        },
+        {
+          "agentId": "agent-velina",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "159122E6D3D10D58E3311F1FD44E193A430343BF58986BD725A3006BBACA20EA",
+          "equipmentContentHash": "fnv1a-8bf207fb"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+          "equipmentContentHash": "fnv1a-cc101ba0"
+        }
+      ],
+      "rationale": "高积蓄触发涡流，维琳娜提供后台/风异常协同，柚叶服务积蓄与异常收益；不按A级主核限制档位。现有资料支持玩法与协同，A+仍是本地参考，不是作者给这三人的统一成绩。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Piper.ts#71601E28CB2202D7B95B9486C79B761AC0EA299605598896645B595FF50AFAC2",
+        "libs/zzz/formula/src/data/char/sheets/Velina.ts#159122E6D3D10D58E3311F1FD44E193A430343BF58986BD725A3006BBACA20EA",
+        "libs/zzz/formula/src/data/char/sheets/Yuzuha.ts#61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+        "Yuzuha.ts:149",
+        "Yuzuha.ts:133",
+        "Yuzuha.ts:170",
+        "Yuzuha.ts:207",
+        "Yuzuha.ts:118",
+        "Yuzuha.ts:129",
+        "Yuzuha.ts:197",
+        "Yuzuha.ts:191",
+        "https://www.prydwen.gg/zenless/characters/velina",
+        "https://www.icy-veins.com/zenless-zone-zero/velina-teams",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T3"
+      ],
+      "analysisLocator": "T3",
+      "priorProposal": "**A+，low**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T4",
+      "memberIds": ["agent-aria", "agent-nangong", "agent-sunna"],
+      "interval": {
+        "lower": "S",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-aria",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "3164FA902E16366CCDBBBF2F41660D77DA72168F95E618157B51CE2A28E3A7F3",
+          "equipmentContentHash": "fnv1a-5ee17cc2"
+        },
+        {
+          "agentId": "agent-nangong",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "A3B2721A8FB50EE083A94163616803D09C7E6BAA6968E620F05F886715176A54",
+          "equipmentContentHash": "fnv1a-cac5b2cd"
+        },
+        {
+          "agentId": "agent-sunna",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+          "equipmentContentHash": "fnv1a-2bd098f9"
+        }
+      ],
+      "rationale": "阵营联动、输出资源和异常/失衡配合有据；保留一线参考方向，不靠“全员五星”定档。不据此推出必胜T5。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Aria.ts#3164FA902E16366CCDBBBF2F41660D77DA72168F95E618157B51CE2A28E3A7F3",
+        "libs/zzz/formula/src/data/char/sheets/NangongYu.ts#A3B2721A8FB50EE083A94163616803D09C7E6BAA6968E620F05F886715176A54",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#sha256=CE26FC80D874F70E5F9B1FEAA103A401771739D9208F32E8561F393DD34DD923",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/core/desc/0..6/6",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#retained-file-sha256=191AE529186874799B9CF4EA147926E1A14A51BF7AB93F1334A4B369F4051CF0",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/ability/desc/5",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/mindscapes/2/desc",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1511.json#fnv1a-9a462749",
+        "libs/zzz/formula/src/data/char/sheets/Sunna.ts#90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#sha256=494AFF0E833A8210A688831A384501380D58DFBF4452861EDFE15060AFE305C6",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/core/desc/0..6/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/special/EXSpecialAttackBubblegumBarrage/desc/2",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#retained-file-sha256=3C95C73514FD97C7C84B1EB0E3E1D7A32F1BE4135EF88787C8D659D8DE69EACF",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/mindscapes/1/desc",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/1",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1491.json#fnv1a-37544d4a",
+        "https://www.icy-veins.com/zenless-zone-zero/aria-teams",
+        "https://www.icy-veins.com/zenless-zone-zero/deadly-assault",
+        "https://www.prydwen.gg/zenless/shiyu-defense",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T4"
+      ],
+      "analysisLocator": "T4",
+      "priorProposal": "**S，参考保留**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T5",
+      "memberIds": ["agent-nangong", "agent-promeia", "agent-yuzuha"],
+      "interval": {
+        "lower": "A+",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-nangong",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "A3B2721A8FB50EE083A94163616803D09C7E6BAA6968E620F05F886715176A54",
+          "equipmentContentHash": "fnv1a-2ab3d447"
+        },
+        {
+          "agentId": "agent-promeia",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "4BAA6F6B37A325AD72CBD628805F8BA55BB7AC3589E78BE8E28244826320FD66",
+          "equipmentContentHash": "fnv1a-c859c9b3"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+          "equipmentContentHash": "fnv1a-cc101ba0"
+        }
+      ],
+      "rationale": "队友异放/紊乱等补充寒蚀资源，南宫羽失衡期与普罗米娅站场相容，柚叶染色/积蓄服务输出；资源实际兑现影响上界。强协同不能单独证明比T4高或低。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Promeia.ts#4BAA6F6B37A325AD72CBD628805F8BA55BB7AC3589E78BE8E28244826320FD66",
+        "libs/zzz/formula/src/data/char/sheets/NangongYu.ts#A3B2721A8FB50EE083A94163616803D09C7E6BAA6968E620F05F886715176A54",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#sha256=CE26FC80D874F70E5F9B1FEAA103A401771739D9208F32E8561F393DD34DD923",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/core/desc/0..6/6",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#retained-file-sha256=191AE529186874799B9CF4EA147926E1A14A51BF7AB93F1334A4B369F4051CF0",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/ability/desc/5",
+        "libs/zzz/dm-localization/assets/locales/en/char_NangongYu_gen.json#/mindscapes/2/desc",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1511.json#fnv1a-9a462749",
+        "libs/zzz/formula/src/data/char/sheets/Yuzuha.ts#61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+        "Yuzuha.ts:149",
+        "Yuzuha.ts:133",
+        "Yuzuha.ts:170",
+        "Yuzuha.ts:207",
+        "Yuzuha.ts:118",
+        "Yuzuha.ts:129",
+        "Yuzuha.ts:197",
+        "Yuzuha.ts:191",
+        "https://hoyobuild.com/en/zzz/characters/promeia",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T5"
+      ],
+      "analysisLocator": "T5",
+      "priorProposal": "**A+～S，low**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T6",
+      "memberIds": ["agent-aria", "agent-sunna", "agent-yuzuha"],
+      "interval": {
+        "lower": "A+",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-aria",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "3164FA902E16366CCDBBBF2F41660D77DA72168F95E618157B51CE2A28E3A7F3",
+          "equipmentContentHash": "fnv1a-5ee17cc2"
+        },
+        {
+          "agentId": "agent-sunna",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+          "equipmentContentHash": "fnv1a-2bd098f9"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+          "equipmentContentHash": "fnv1a-cc101ba0"
+        }
+      ],
+      "rationale": "双支援能保留站场与增益；没有专职击破不等于不可用。与T5比较须区分持续输出与失衡集中爆发，不因职业配比自动降档。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Aria.ts#3164FA902E16366CCDBBBF2F41660D77DA72168F95E618157B51CE2A28E3A7F3",
+        "libs/zzz/formula/src/data/char/sheets/Sunna.ts#90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#sha256=494AFF0E833A8210A688831A384501380D58DFBF4452861EDFE15060AFE305C6",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/core/desc/0..6/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/special/EXSpecialAttackBubblegumBarrage/desc/2",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#retained-file-sha256=3C95C73514FD97C7C84B1EB0E3E1D7A32F1BE4135EF88787C8D659D8DE69EACF",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/mindscapes/1/desc",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/1",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1491.json#fnv1a-37544d4a",
+        "libs/zzz/formula/src/data/char/sheets/Yuzuha.ts#61F637F03E82BCE0B22F1FE85D3EEB4BD9ACA00B0787C74137F3ED94737CA8F6",
+        "Yuzuha.ts:149",
+        "Yuzuha.ts:133",
+        "Yuzuha.ts:170",
+        "Yuzuha.ts:207",
+        "Yuzuha.ts:118",
+        "Yuzuha.ts:129",
+        "Yuzuha.ts:197",
+        "Yuzuha.ts:191",
+        "https://www.icy-veins.com/zenless-zone-zero/aria-teams",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T6"
+      ],
+      "analysisLocator": "T6",
+      "priorProposal": "**A+～S，low**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T7",
+      "memberIds": ["agent-astra", "agent-qingyi", "agent-zhu-yuan"],
+      "interval": {
+        "lower": "A+",
+        "upper": "A+"
+      },
+      "actors": [
+        {
+          "agentId": "agent-astra",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "C56619ADA67799562AB8E48CB15419421B1C15DB7AE49E04C9E6D302802C5846",
+          "equipmentContentHash": "fnv1a-ac180288"
+        },
+        {
+          "agentId": "agent-qingyi",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "C0BD406F2AE6972D70B4D2695CEBC7CAA16F7032AE0CBD86E8447C312EEF926D",
+          "equipmentContentHash": "fnv1a-711ec110"
+        },
+        {
+          "agentId": "agent-zhu-yuan",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "A85922CD98A29243BE040AC16D0F359A6D24147968BF9BAD8EF5391FE74DB640",
+          "equipmentContentHash": "fnv1a-2c0318e5"
+        }
+      ],
+      "rationale": "失衡集中输出与支援分工明确；现有A+有来源映射，但没有本轮统一装备/执行下的独立整队结果。不能把角色榜当额外证书。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/ZhuYuan.ts#A85922CD98A29243BE040AC16D0F359A6D24147968BF9BAD8EF5391FE74DB640",
+        "libs/zzz/formula/src/data/char/sheets/AstraYao.ts#C56619ADA67799562AB8E48CB15419421B1C15DB7AE49E04C9E6D302802C5846",
+        "AstraYao.ts:167",
+        "frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4:libs/zzz/dm-localization/assets/locales/en/char_AstraYao_gen.json:core.desc[6],mindscapes.2.desc",
+        "localization-sha256:52A776C7F2FF782BC54B517E282ED533043396341DD9CA71ADE4174B4DC5FF68",
+        "R2-source-reconciliation:core-coefficient-plus-M2-0.19;not-live-combat-proof",
+        "source-text-bound-initial-stat-reconciliation-r1",
+        "AstraYao.ts:159",
+        "AstraYao.ts:151",
+        "AstraYao.ts:182",
+        "libs/zzz/formula/src/data/char/sheets/Qingyi.ts#C0BD406F2AE6972D70B4D2695CEBC7CAA16F7032AE0CBD86E8447C312EEF926D",
+        "Qingyi.ts:201",
+        "Qingyi.ts:166",
+        "https://gamevika.com/en/zzz/teams",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T7"
+      ],
+      "analysisLocator": "T7",
+      "priorProposal": "**A+，low，暂保留参考**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T8",
+      "memberIds": ["agent-dialyn", "agent-sunna", "agent-ye-shunguang"],
+      "interval": {
+        "lower": "S",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-dialyn",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "AA6BA963833BFFC7B82C29A6EF227209E80FCD57E7FF98F6AAD2055ACA68982C",
+          "equipmentContentHash": "fnv1a-7a8b890b"
+        },
+        {
+          "agentId": "agent-sunna",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+          "equipmentContentHash": "fnv1a-2bd098f9"
+        },
+        {
+          "agentId": "agent-ye-shunguang",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+          "equipmentContentHash": "fnv1a-d99bb301"
+        }
+      ],
+      "rationale": "终结技转换、帷幕资源与有效支援属于整体价值；不只看单次动作增益。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/YeShunguang.ts#C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+        "libs/zzz/formula/src/data/char/sheets/Dialyn.ts#AA6BA963833BFFC7B82C29A6EF227209E80FCD57E7FF98F6AAD2055ACA68982C",
+        "Dialyn.ts:157",
+        "Dialyn.ts:195",
+        "Dialyn.ts:179",
+        "Dialyn.ts:145",
+        "Dialyn.ts:189",
+        "libs/zzz/formula/src/data/char/sheets/Sunna.ts#90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#sha256=494AFF0E833A8210A688831A384501380D58DFBF4452861EDFE15060AFE305C6",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/core/desc/0..6/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/special/EXSpecialAttackBubblegumBarrage/desc/2",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#retained-file-sha256=3C95C73514FD97C7C84B1EB0E3E1D7A32F1BE4135EF88787C8D659D8DE69EACF",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/mindscapes/1/desc",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/1",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1491.json#fnv1a-37544d4a",
+        "https://www.icy-veins.com/zenless-zone-zero/ye-shunguang-teams",
+        "https://www.prydwen.gg/zenless/shiyu-defense",
+        "https://www.prydwen.gg/zenless/deadly-assault",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T8"
+      ],
+      "analysisLocator": "T8",
+      "priorProposal": "**S，参考保留**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T9",
+      "memberIds": ["agent-sunna", "agent-ye-shunguang", "agent-zhao"],
+      "interval": {
+        "lower": "S",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-sunna",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+          "equipmentContentHash": "fnv1a-2bd098f9"
+        },
+        {
+          "agentId": "agent-ye-shunguang",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+          "equipmentContentHash": "fnv1a-d99bb301"
+        },
+        {
+          "agentId": "agent-zhao",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "D371D769E3EFA7F079DE26EE86762F7001B1025655CAF767D596F79FEF434B15",
+          "equipmentContentHash": "fnv1a-e1c50d51"
+        }
+      ],
+      "rationale": "成型双支援/帷幕方向成立；与T8的终结技/失衡取舍单列，不强制内部全序。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/YeShunguang.ts#C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+        "libs/zzz/formula/src/data/char/sheets/Sunna.ts#90EFAD8D4E9D765E16739629DA3B8FAEC1964C20D0EBAA15F7A9292F520A414B",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#sha256=494AFF0E833A8210A688831A384501380D58DFBF4452861EDFE15060AFE305C6",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/core/desc/0..6/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/special/EXSpecialAttackBubblegumBarrage/desc/2",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#retained-file-sha256=3C95C73514FD97C7C84B1EB0E3E1D7A32F1BE4135EF88787C8D659D8DE69EACF",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/mindscapes/1/desc",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/0",
+        "libs/zzz/dm-localization/assets/locales/en/char_Sunna_gen.json#/ability/desc/1",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1491.json#fnv1a-37544d4a",
+        "libs/zzz/formula/src/data/char/sheets/Zhao.ts#D371D769E3EFA7F079DE26EE86762F7001B1025655CAF767D596F79FEF434B15",
+        "libs/zzz/dm-localization/assets/locales/en/char_Zhao_gen.json#sha256=F596684A31ADBB4AC0F9C1DA61CF81B69C11A9872897FED5C7D067562F2CAE94",
+        "libs/zzz/dm-localization/assets/locales/en/char_Zhao_gen.json#/core/desc/0..6/6",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1341.json#fnv1a-e27d7cba",
+        "https://www.icy-veins.com/zenless-zone-zero/ye-shunguang-teams",
+        "https://www.prydwen.gg/zenless/shiyu-defense",
+        "https://www.prydwen.gg/zenless/deadly-assault",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T9"
+      ],
+      "analysisLocator": "T9",
+      "priorProposal": "**S，参考保留**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T10",
+      "memberIds": ["agent-caesar", "agent-jane", "agent-seth"],
+      "interval": {
+        "lower": "A",
+        "upper": "A+"
+      },
+      "actors": [
+        {
+          "agentId": "agent-caesar",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "3F8882797C2D056CB9548B431209D6535C1B4BB3E3435D305C3C970EAF241125",
+          "equipmentContentHash": "fnv1a-877da55e"
+        },
+        {
+          "agentId": "agent-jane",
+          "mindscape": 2,
+          "potential": 6,
+          "formulaSha256": "95F6A36CB88F44EA406EF193DE3D0CF295498F693561D717A3B270D34D5F55E8",
+          "equipmentContentHash": "fnv1a-708ed80d"
+        },
+        {
+          "agentId": "agent-seth",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "499F9B3BE93358AE03618096258CC6FCB1E95E3AEEAE4052F27C3DEF436FDCD6",
+          "equipmentContentHash": "fnv1a-8189904c"
+        }
+      ],
+      "rationale": "简与赛斯的异常增益/触发、护盾与抗打断有实际用途，双防护不构成禁配；失去更强异常引擎是取舍。资料不足以直接证明成型总伤胜过T11。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Jane.ts#95F6A36CB88F44EA406EF193DE3D0CF295498F693561D717A3B270D34D5F55E8",
+        "libs/zzz/formula/src/data/char/sheets/Caesar.ts#3F8882797C2D056CB9548B431209D6535C1B4BB3E3435D305C3C970EAF241125",
+        "Caesar.ts:100",
+        "Caesar.ts:116",
+        "Caesar.ts:129",
+        "libs/zzz/formula/src/data/char/sheets/Seth.ts#499F9B3BE93358AE03618096258CC6FCB1E95E3AEEAE4052F27C3DEF436FDCD6",
+        "Seth.ts:189",
+        "Seth.ts:183",
+        "https://wiki.biligame.com/zzz/%E7%AE%80%C2%B7%E6%9D%9C",
+        "https://www.prydwen.gg/zenless/characters/seth",
+        "https://www.icy-veins.com/zenless-zone-zero/caesar-king-teams",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T10"
+      ],
+      "analysisLocator": "T10",
+      "priorProposal": "**A～A+，low；舒适方向明确**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T11",
+      "memberIds": ["agent-nicole", "agent-promeia", "agent-soukaku"],
+      "interval": {
+        "lower": "A",
+        "upper": "A"
+      },
+      "actors": [
+        {
+          "agentId": "agent-nicole",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "0BEDD990502F54EAA094997FE1998A0B50C7B9C5924D0F4A18C433FCC93A880C",
+          "equipmentContentHash": "fnv1a-4fe92e04"
+        },
+        {
+          "agentId": "agent-promeia",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "4BAA6F6B37A325AD72CBD628805F8BA55BB7AC3589E78BE8E28244826320FD66",
+          "equipmentContentHash": "fnv1a-c859c9b3"
+        },
+        {
+          "agentId": "agent-soukaku",
+          "mindscape": 6,
+          "potential": 0,
+          "formulaSha256": "2BC7C02BCB4AA77F80E173A3D11B8371198E73D8024D3D98C8A31F5814D5D2CB",
+          "equipmentContentHash": "fnv1a-1e183ef9"
+        }
+      ],
+      "rationale": "减防、攻击/冰系支持可用于短爆发；队友异放等资源供给较少，不能沿用T5的资源兑现。低预算不单独证明弱，仍保留可用方向。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/Promeia.ts#4BAA6F6B37A325AD72CBD628805F8BA55BB7AC3589E78BE8E28244826320FD66",
+        "libs/zzz/formula/src/data/char/sheets/Nicole.ts#0BEDD990502F54EAA094997FE1998A0B50C7B9C5924D0F4A18C433FCC93A880C",
+        "Nicole.ts:269",
+        "Nicole.ts:234",
+        "libs/zzz/formula/src/data/char/sheets/Soukaku.ts#2BC7C02BCB4AA77F80E173A3D11B8371198E73D8024D3D98C8A31F5814D5D2CB",
+        "Soukaku.ts:152",
+        "Soukaku.ts:167",
+        "Soukaku.ts:180",
+        "https://hoyobuild.com/en/zzz/characters/promeia",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T11"
+      ],
+      "analysisLocator": "T11",
+      "priorProposal": "**A，low**"
+    },
+    {
+      "id": "local-formed-reference-20261024-T12",
+      "memberIds": ["agent-trigger", "agent-ye-shunguang", "agent-zhao"],
+      "interval": {
+        "lower": "A+",
+        "upper": "S"
+      },
+      "actors": [
+        {
+          "agentId": "agent-trigger",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "C24093AAEF041B0CA582F19729665387060E64C6CDDC9DAF7B338DA37075B0A6",
+          "equipmentContentHash": "fnv1a-dca90bd6"
+        },
+        {
+          "agentId": "agent-ye-shunguang",
+          "mindscape": 2,
+          "potential": 0,
+          "formulaSha256": "C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+          "equipmentContentHash": "fnv1a-d99bb301"
+        },
+        {
+          "agentId": "agent-zhao",
+          "mindscape": 1,
+          "potential": 0,
+          "formulaSha256": "D371D769E3EFA7F079DE26EE86762F7001B1025655CAF767D596F79FEF434B15",
+          "equipmentContentHash": "fnv1a-e1c50d51"
+        }
+      ],
+      "rationale": "后台击破与照的支援并非无效替代；失衡倍率边际和终结技/帷幕来源须分开。旧B缺乏足以支撑两档差距的同条件依据。",
+      "conditions": [
+        "仅适用于本条锁定的成型影画、潜能与现有来源化48词条参考；不是账户观测。",
+        "关键支援与所选输出资源须实际兑现；未证明完整循环、触发次数或持续覆盖。"
+      ],
+      "limitations": [
+        "本地机制与玩法参考，不是独立准确率标签。",
+        "区间重叠不能得出整队胜负；准备态片段只用于相应条件选择。"
+      ],
+      "sourceRefs": [
+        "https://github.com/frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4",
+        "libs/zzz/formula/src/data/char/sheets/YeShunguang.ts#C9B8003134CB45D551D4F4583B1D468FEB0BB4F2C3FAF708EFE06F9966B222FD",
+        "libs/zzz/formula/src/data/char/sheets/Trigger.ts#C24093AAEF041B0CA582F19729665387060E64C6CDDC9DAF7B338DA37075B0A6",
+        "Trigger.ts:139",
+        "Trigger.ts:166",
+        "frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4:libs/zzz/formula/src/data/char/sheets/Trigger.ts:167-171",
+        "frzyc/genshin-optimizer@3456cd0f6f5bea10e168074502460dac2fcd6df4:libs/zzz/dm-localization/assets/locales/en/char_Trigger_gen.json:/core/desc/6,/mindscapes/1/desc",
+        "localization-sha256:7f2afba79c80a441dd59427e40c6b1c2a7365dfeccabfe97be4f6e5d6b52c03e",
+        "independent-corroboration:https://www.prydwen.gg/zenless/characters/trigger#review;M1-core-debuff-35-to-55-percent-for-the-whole-party;checked-2026-10-19",
+        "source-semantic-contract:Aftershock-hit-activates-the-enemy-debuff;M1-adds20-percent-to-the-same-core-debuff;retain-M0-gate-and-unknown-hit-state",
+        "source-text-bound-initial-stat-reconciliation-r1",
+        "libs/zzz/formula/src/data/char/sheets/Zhao.ts#D371D769E3EFA7F079DE26EE86762F7001B1025655CAF767D596F79FEF434B15",
+        "libs/zzz/dm-localization/assets/locales/en/char_Zhao_gen.json#sha256=F596684A31ADBB4AC0F9C1DA61CF81B69C11A9872897FED5C7D067562F2CAE94",
+        "libs/zzz/dm-localization/assets/locales/en/char_Zhao_gen.json#/core/desc/0..6/6",
+        "reviewed-template-component32:partial-mechanism-no-uptime-or-dps",
+        "https://static.nanoka.cc/zzz/3.1/zh/character/1341.json#fnv1a-e27d7cba",
+        "https://www.icy-veins.com/zenless-zone-zero/ye-shunguang-teams",
+        "https://www.prydwen.gg/zenless/deadly-assault",
+        "local-analysis:44184c78975641cb6e7285a00c69acc8f4944a47302c13b4a60c3837285d4d46:T12"
+      ],
+      "analysisLocator": "T12",
+      "priorProposal": "**A+～S，low，取决于目标/构筑**"
+    }
+  ]
+}

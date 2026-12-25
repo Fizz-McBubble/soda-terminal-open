@@ -1,5 +1,4 @@
 import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
-import { useInstallerMirrorFallback } from './useInstallerMirrorFallback'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -21,10 +20,6 @@ import {
 import './scanner-installer-action.css'
 import './AssetQuickReadInstallerAction.css'
 import { assetQuickReadUpgradeNotice } from '../assetQuickRead/upgradeNotice'
-import {
-  autoMirrorSwitchedMessage,
-  selectVerifiedDirectMirror,
-} from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
 export function AssetQuickReadInstallerAction({
@@ -127,7 +122,6 @@ export function AssetQuickReadInstallerAction({
     left.current = false
     attempted.current = false
     setNotice('')
-    beginDownload()
     return start(
       'asset_quick_read_installer',
       activeRelease,
@@ -162,34 +156,11 @@ export function AssetQuickReadInstallerAction({
   const feedbackHref = feedbackReport
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
-  const directMirror = available
-    ? selectVerifiedDirectMirror({
-        size: activeRelease.size,
-        sha256: activeRelease.sha256,
-      })
-    : null
-  const { mirrorSwitched, showDirectMirror, beginDownload } = useInstallerMirrorFallback({
-    isEn,
-    directMirror,
-    pending,
-    state,
-    bytes,
-    expectedSize: activeRelease.size ?? 0,
-    transfer,
-    timedOut,
-    cancel,
-  })
-
-  const effectiveFeedback =
-    mirrorSwitched && directMirror
-      ? autoMirrorSwitchedMessage(directMirror.provider, locale)
-      : feedback
   useEffect(() => {
-    publishStatus?.({ text: effectiveFeedback, pending })
+    publishStatus?.({ text: feedback, pending })
     return () => publishStatus?.({ text: '', pending: false })
-  }, [publishStatus, effectiveFeedback, pending])
-  if (connected && !upgradeNotice && !pending && !showOutcome && !feedbackReport && !mirrorSwitched)
-    return null
+  }, [publishStatus, feedback, pending])
+  if (connected && !upgradeNotice && !pending && !showOutcome && !feedbackReport) return null
   return (
     <div className="scanner-installer asset-quick-read-installer">
       <div className={`scanner-installer__control${pending ? ' is-pending' : ''}`}>
@@ -248,21 +219,13 @@ export function AssetQuickReadInstallerAction({
           </>
         )}
       </div>
-      {(effectiveFeedback || showDirectMirror) && !publishStatus && (
-        <div className="asset-quick-read-installer__feedback" role="status">
-          {effectiveFeedback}
-          <InstallerFeedbackLinks
-            mirror={showDirectMirror ? directMirror : null}
-            feedbackHref={feedbackHref}
-          />
-        </div>
-      )}
-      {(feedbackHref || showDirectMirror) && publishStatus ? (
-        <div className="scanner-installer__feedback">
-          <InstallerFeedbackLinks
-            mirror={showDirectMirror ? directMirror : null}
-            feedbackHref={feedbackHref}
-          />
+      {feedbackHref || (feedback && !publishStatus) ? (
+        <div
+          className="asset-quick-read-installer__feedback"
+          role={publishStatus ? undefined : 'status'}
+        >
+          {!publishStatus && feedback ? feedback : null}
+          <InstallerFeedbackLinks feedbackHref={feedbackHref} />
         </div>
       ) : null}
     </div>

@@ -67,7 +67,11 @@ export function downloadVisualAsset(
       ? AbortSignal.any([signal, AbortSignal.timeout(visible === 'preview' ? 4000 : 15_000)])
       : signal
     const response =
-      preview ?? (await fetchOfficialVisualAsset(asset, runtime, { signal: requestSignal }))
+      preview ??
+      (await fetchOfficialVisualAsset(asset, runtime, {
+        signal: requestSignal,
+        priority: visible ? 'high' : 'low',
+      }))
     const bytes =
       takeFetchedResponseBytes(response) ??
       (await waitForAbortable(response.clone().arrayBuffer(), requestSignal))

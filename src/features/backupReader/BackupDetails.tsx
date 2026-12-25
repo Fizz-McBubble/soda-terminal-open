@@ -1,8 +1,13 @@
+import { GameRank } from '../../components/GameRank'
 import type { Entry, Index } from './backupIndex'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 
-export function Portrait({ index, id }: { index: Index; id?: string }) {
+export function Portrait({ index, entry }: { index: Index; entry: Entry }) {
+  const id = entry.icon
   const item = id ? index.catalog.get(id) : undefined
+  // A set icon and a plan's lead Agent do not describe the grade of a disc or team.
+  const rarity =
+    entry.type === 'discs' ? entry.disc.rarity : entry.type === 'plans' ? undefined : item?.rarity
   // Compact asset identities reuse the same square portraits as desktop account details.
   const slot =
     item?.entityType === 'agent'
@@ -13,8 +18,8 @@ export function Portrait({ index, id }: { index: Index; id?: string }) {
           ? 'bangboo.catalog-card'
           : 'drive-disc-set.icon'
   return (
-    <span className="br-avatar" aria-hidden="true" data-rarity={item?.rarity}>
-      <b>{item ? index.name(item.stableId).slice(0, 1) : 'S'}</b>
+    <span className="br-avatar" aria-hidden="true" data-rarity={rarity}>
+      <b>{item ? index.name(item.stableId).slice(0, 1) : '—'}</b>
       {item && (
         <VisualEntityImage
           entityType={item.entityType}
@@ -24,6 +29,11 @@ export function Portrait({ index, id }: { index: Index; id?: string }) {
           name={index.name(item.stableId)}
           compactFallback
         />
+      )}
+      {(rarity === 'S' || rarity === 'A') && (
+        <span className="br-grade">
+          <GameRank rank={rarity} />
+        </span>
       )}
     </span>
   )
@@ -81,6 +91,36 @@ function DiscList({ index, ids }: { index: Index; ids?: string[] | null }) {
   )
 }
 
+function SavedChoices({ entry, index }: { entry: Entry; index: Index }) {
+  if (!entry.choices.length) return null
+  const en = index.en
+  return (
+    <details className="br-choices">
+      <summary>
+        {entry.type === 'agents'
+          ? en
+            ? 'Personal Disc targets'
+            : '个人留盘条件'
+          : en
+            ? 'Saved Disc preferences'
+            : '保存时的选盘条件'}
+      </summary>
+      {entry.choices.map(({ agentId, rows }) => (
+        <div key={agentId}>
+          {entry.type === 'plans' && <h3>{index.name(agentId)}</h3>}
+          <dl>
+            {rows.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </details>
+  )
+}
 function Details({ entry, index }: { entry: Entry; index: Index }) {
   const { en, name, rank, missing } = index
   if (entry.type === 'agents') {
@@ -125,6 +165,7 @@ function Details({ entry, index }: { entry: Entry; index: Index }) {
           {en ? 'Drive Discs' : '驱动盘'}{' '}
           {agent.equippedDiscIds?.length ? ' · ' + agent.equippedDiscIds.length + '/6' : ''}
         </h3>
+        <SavedChoices entry={entry} index={index} />
         <DiscList index={index} ids={agent.equippedDiscIds} />
       </>
     )
@@ -175,6 +216,7 @@ function Details({ entry, index }: { entry: Entry; index: Index }) {
         {new Date(plan.updatedAt).toLocaleDateString(en ? 'en' : 'zh-CN')} ·{' '}
         {en ? 'Saved snapshot' : '方案记录'}
       </p>
+      <SavedChoices entry={entry} index={index} />
       {teams.length ? (
         teams.map((team, n) => (
           <section key={n}>
@@ -242,7 +284,7 @@ export function BackupDetails({
         <button type="button" onClick={close}>
           {index.en ? 'Back to list' : '返回列表'}
         </button>
-        <Portrait index={index} id={entry.icon} />
+        <Portrait index={index} entry={entry} />
         <div>
           <h2>{entry.title}</h2>
           <small>{entry.meta}</small>

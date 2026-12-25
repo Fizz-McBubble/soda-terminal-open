@@ -1,8 +1,7 @@
-import type { DiscSetSelection } from '../accounts/developmentComparisonParametersSchema'
-import { discSetTarget } from '../accounts/discSetTarget'
+import { memberPreference, type DiscGoal } from '../accounts/discPreference'
 import type { TargetTeamEquipmentParameterSelection as Selection } from '../application/calculationQueryContract'
 import { WarehouseFitControls } from '../features/agentDevelopmentGolden/WarehouseFitControls'
-import { fitDraft, type FitDraft } from '../features/agentDevelopmentGolden/warehouseFitDraft'
+import { type FitDraft } from '../features/agentDevelopmentGolden/warehouseFitDraft'
 
 export function TeamDiscFit({
   selection,
@@ -12,20 +11,39 @@ export function TeamDiscFit({
   apply,
 }: {
   selection: Selection
-  collection?: DiscSetSelection
+  collection?: DiscGoal
   agentId: string
   disabled: boolean
   apply: (next: Selection) => void
 }) {
-  const initial = fitDraft(selection.discFit?.idleOnly, selection.discFit?.byAgent[agentId])
+  const initial = {
+    idleOnly: !!selection.discFit?.idleOnly,
+    ...memberPreference(selection.discFit, agentId),
+  }
   function submit(fit: FitDraft) {
     if (disabled) return
     const sets = fit.sets
     const byAgent = { ...selection.discFit?.byAgent }
     if (sets) byAgent[agentId] = sets
     else delete byAgent[agentId]
+    const secondarySetIdsByAgent = { ...selection.discFit?.secondarySetIdsByAgent }
+    if (fit.secondarySetIds?.length && sets?.length === 1)
+      secondarySetIdsByAgent[agentId] = fit.secondarySetIds
+    else delete secondarySetIdsByAgent[agentId]
+    const mainStatsByAgent = { ...selection.discFit?.mainStatsByAgent }
+    if (fit.mainStats) mainStatsByAgent[agentId] = fit.mainStats
+    else delete mainStatsByAgent[agentId]
+    const hasSecondary = Object.keys(secondarySetIdsByAgent).length > 0
+    const hasMainStats = Object.keys(mainStatsByAgent).length > 0
     const discFit =
-      fit.idleOnly || Object.keys(byAgent).length ? { byAgent, idleOnly: fit.idleOnly } : undefined
+      fit.idleOnly || Object.keys(byAgent).length || hasSecondary || hasMainStats
+        ? {
+            byAgent,
+            idleOnly: fit.idleOnly,
+            ...(hasSecondary ? { secondarySetIdsByAgent } : {}),
+            ...(hasMainStats ? { mainStatsByAgent } : {}),
+          }
+        : undefined
     apply({ ...selection, discFit })
   }
   return (
@@ -35,7 +53,8 @@ export function TeamDiscFit({
         change={submit}
         disabled={disabled}
         team
-        collection={collection && discSetTarget(collection) ? collection : undefined}
+        agentId={agentId}
+        collection={collection}
       />
     </div>
   )

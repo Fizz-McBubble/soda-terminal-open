@@ -207,7 +207,7 @@
     "source_support_anomaly_buildup_resistance_reduction",
     "source_support_secondary_recipient_first_provider_gain"
   ],
-  "mechanicDataFingerprint": "fnv1a-20fa160d",
+  "mechanicDataFingerprint": "fnv1a-34595925",
   "referenceConditionsIdentity": "fnv1a-410a0dd5",
   "conditionAlignment": {
     "status": "declared_standard_reference",
@@ -548,7 +548,7 @@
     "src/calculation/currentPlanningAnomalyLifecycleIdentity32.ts": "8d41b30b222c59ab639512800f9b21cf13cf423bef9d609f8ccafcf9415acc0c",
     "src/calculation/currentPlanningConsumerPolicyIdentity32.ts": "c1b2e2514ce1a0c599b832b04fe9b9ce190fd22f227a9af1c392eea629eb497e",
     "src/calculation/currentPlanningConsumerPolicySourceClosure.v1.json": "1473f965f7a0a6e3a2fd96a99958c0341133ade9f16e0b70e79c89eceed29b39",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "aa13864b7c192d3c1cdd0d6a4f00d50e88abac9ae898d0dff0c870183337acc1",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "0ab1222042f220efdfd096f5d1d697a2d7ecb9583bd834f8d2619096c9a8f97b",
     "src/calculation/reviewedTemplateEventConditions32.ts": "0db149789f4871ca328ffe39b12f2ad13ce76180ae8aca2c0ddcf52fd763a539",
     "src/calculation/currentPlanningScenario32.ts": "7b5e6e220031fcb364230f12547ce1b6cd5d1b7213ce00d8d93e5c5bc695021f",
     "src/application/publicPlanningScenarioContract.ts": "5cf8a38ef6b3cf4b4bbbe4113deb0befd487d001dc7d91b240b4bb5b5ef6d618",
@@ -872,7 +872,7 @@
     "src/decision/developmentCandidateEventObjective32.ts": "18fad17433e35e0c3e59e34490c3a0eabf4658bbcaba091fa9dd408356e5ccda",
     "src/decision/buildIntent.ts": "7037e8c85a8f8b89b1c53c2d61a3db816bee1ef3eac3b5702ef8c74e004c60fa",
     "src/decision/developmentCandidateRefinement.ts": "0a22fc3cbf97be4bc1c1c33e4a0eeea860c59c5407ea7de856c894d7d7a0a805",
-    "src/decision/developmentCandidateAlternatives.ts": "f0b25032041230838b294ebffcf1e5107c02f138d4be13a72990d5dec1503b84",
+    "src/decision/developmentCandidateAlternatives.ts": "d46cb8671cee541031e8b5652c2ad62a4a4068751f6c09aa42e7409ea35b08f9",
     "src/decision/developmentCandidateRanking.ts": "72736cb1d8ae2d1cadf1ecc561e60cf011bce2f3462109a545127a0a6c9571fe",
     "src/application/buildTargetPresentation.ts": "52e19630c3a8cba2a403bbce7d9c7f4031a34390cf41f905fa472896c8715a20",
     "src/application/developmentCandidateLoadoutCache.ts": "43680ec0ffa4d3c3ad40291c68f21c5abde4412f31a9877c0c1a5ce04274f4e0",

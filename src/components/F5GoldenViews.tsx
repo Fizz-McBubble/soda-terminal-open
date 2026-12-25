@@ -1,7 +1,9 @@
+import { FilingLink } from './FilingLink'
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
+import { HomeGuide } from './JourneyGuide'
 import { SponsorSupport } from './SponsorSupport'
 import { HomeHeroScene } from './HomeHeroScene'
 
@@ -62,8 +64,10 @@ export function F5HomeGoldenView({
 }: F5HomeGoldenViewProps) {
   const { t, locale } = useI18n()
   const signalState = nextSignal.alert ? 'alert' : nextSignal.busy ? 'busy' : 'idle'
+  const journeyRef = useRef<HTMLOListElement>(null)
   const heroFocusRef = useRef<HTMLElement>(null)
   usePointerSpotlight(heroFocusRef)
+
   const agentCountLabel = t('home.readiness.agentCount', { count: readiness.agentCount })
   const discCountLabel = t('home.readiness.discCount', { count: readiness.discCount })
 
@@ -210,8 +214,15 @@ export function F5HomeGoldenView({
           <div>
             <h2 id="journey-title">{t('home.view.journeyTitle')}</h2>
           </div>
+          <HomeGuide
+            list={journeyRef}
+            steps={journey}
+            primary={primaryAction}
+            agentCount={readiness.agentCount}
+            discCount={readiness.discCount}
+          />
         </header>
-        <ol className="journey-list--five">
+        <ol className="journey-list--five" ref={journeyRef}>
           {journey.map((step, index) => (
             <li
               className={`journey-item is-${step.state === 'ready' ? 'complete' : step.state === 'recovery' ? 'current' : step.state}`}
@@ -230,6 +241,9 @@ export function F5HomeGoldenView({
           ))}
         </ol>
       </section>
+      <footer className="home-filing" lang="zh-CN">
+        <FilingLink />
+      </footer>
     </div>
   )
 }

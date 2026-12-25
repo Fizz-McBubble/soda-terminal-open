@@ -39,7 +39,7 @@ export function usagePage(pathname: string): UsagePage | null {
 type UsageRuntime = Pick<Window, 'fetch' | 'localStorage' | 'setTimeout' | 'clearTimeout'> & {
   location: Pick<Location, 'origin'>
   navigator: Pick<Navigator, 'onLine' | 'doNotTrack'> & { globalPrivacyControl?: boolean }
-  performance: Pick<Performance, 'now'>
+  performance: Pick<Performance, 'now'> & Partial<Pick<Performance, 'getEntriesByType'>>
 }
 
 export function createUsageStatistics({
@@ -140,6 +140,9 @@ export function createUsageStatistics({
     startup() {
       if (startupReported) return
       startupReported = true
+      // A first frame can wait for a background tab to be activated. Never send visibility data.
+      const history = runtime()?.performance.getEntriesByType?.('visibility-state')
+      if (history?.some((entry) => entry.name === 'hidden')) return
       send({ schema: 1, event: 'performance', category: 'startup', durationMs: duration(0) })
     },
     begin(action: UsageAction) {

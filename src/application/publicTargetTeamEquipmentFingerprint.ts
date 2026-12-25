@@ -39,6 +39,25 @@ export function normalizeTargetTeamEquipmentParameters<
 >(parameters: T): TargetTeamEquipmentDisplayParameters {
   const fit = parameters.discFit && teamDiscFitSchema.parse(parameters.discFit)
   const entries = Object.entries(fit?.byAgent ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  const secondaryEntries = Object.entries(fit?.secondarySetIdsByAgent ?? {})
+    .map(([id, ids]) => [id, [...ids].sort()] as const)
+    .sort(([a], [b]) => a.localeCompare(b))
+  const mainStatEntries = Object.entries(fit?.mainStatsByAgent ?? {})
+    .map(
+      ([id, stats]) =>
+        [
+          id,
+          {
+            ...(stats['4']?.length ? { '4': [...stats['4']].sort() } : {}),
+            ...(stats['5']?.length ? { '5': [...stats['5']].sort() } : {}),
+            ...(stats['6']?.length ? { '6': [...stats['6']].sort() } : {}),
+          },
+        ] as const,
+    )
+    .sort(([a], [b]) => a.localeCompare(b))
+  const hasDiscFit = Boolean(
+    fit && (fit.idleOnly || entries.length || secondaryEntries.length || mainStatEntries.length),
+  )
   const conditions =
     parameters.koledaFixedEventConditions32 === undefined
       ? undefined
@@ -52,8 +71,19 @@ export function normalizeTargetTeamEquipmentParameters<
       ? undefined
       : resourceTimelineDeclarationSchema32.parse(parameters.resourceTimelineDeclaration32)
   return {
-    ...(fit && (fit.idleOnly || entries.length)
-      ? { discFit: { idleOnly: fit.idleOnly, byAgent: Object.fromEntries(entries) } }
+    ...(hasDiscFit
+      ? {
+          discFit: {
+            idleOnly: fit!.idleOnly,
+            byAgent: Object.fromEntries(entries),
+            ...(secondaryEntries.length
+              ? { secondarySetIdsByAgent: Object.fromEntries(secondaryEntries) }
+              : {}),
+            ...(mainStatEntries.length
+              ? { mainStatsByAgent: Object.fromEntries(mainStatEntries) }
+              : {}),
+          },
+        }
       : {}),
     wEngines: parameters.wEngines
       .map((item) => ({

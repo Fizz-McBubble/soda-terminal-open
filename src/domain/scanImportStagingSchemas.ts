@@ -18,6 +18,11 @@ const scanBatchManifestBaseShape = {
   expectedTotal: z.number().int().positive(),
   capturedTotal: z.number().int().nonnegative(),
   uniqueItemCount: z.number().int().nonnegative(),
+  // Selected records and physical cells differ for an S-only full scan.
+  markLayout: z
+    .object({ warehouseTotal: z.number().int().min(1).max(3000), sPrefix: z.boolean() })
+    .strict()
+    .optional(),
   gameVersion: z.string().min(1),
   scanConfigIdentity: z.string().min(1),
   viewport: z.string().min(1).nullable(),

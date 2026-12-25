@@ -1,3 +1,4 @@
+import { preferenceOf, memberPreference, type DiscPreference } from '../../accounts/discPreference'
 import { generatedBuildName } from '../../i18n/generatedBuildName'
 import { preflightAccountBackup, preflightVaultBackup } from '../../accounts/backupPreflight'
 import { vaultBackupFormat, type AccountBackup } from '../../accounts/backupSchemas'
@@ -35,7 +36,9 @@ type Item =
   | { type: 'discs'; disc: Disc }
   | { type: 'plans'; plan: Plan }
   | { type: 'bangboos'; boo: Boo }
+export type PreferenceRow = { label: string; value: string }
 export type Entry = Item & {
+  choices: { agentId: string; rows: PreferenceRow[] }[]
   key: string
   title: string
   note: string
@@ -91,6 +94,57 @@ export function indexBackup(data: import('./localAssets').Assets, locale: AppLoc
     bangboos: [],
     plans: [],
   }
+  // Only show the conditions saved with this entry. Team members must never
+  // inherit a later personal goal or another member's actual equipment.
+  function choicesFor(item: Item) {
+    const saved = (agentId: string, fit?: DiscPreference) => {
+      if (!fit) return []
+      const rows: PreferenceRow[] = []
+      const { sets, secondarySetIds, mainStats } = fit
+      const either = (values: string[]) => values.join(en ? ' or ' : ' 或 ')
+      if (sets?.length === 3) {
+        rows.push({ label: '2+2+2', value: sets.map(name).join(' + ') })
+      } else if (sets?.length) {
+        const alternatives = sets.length === 2 ? [sets[1]] : (secondarySetIds ?? [])
+        rows.push({ label: en ? '4-piece' : '四件套', value: name(sets[0]) })
+        rows.push({
+          label: en ? '2-piece' : '两件套',
+          value: alternatives.length
+            ? either(alternatives.map(name))
+            : en
+              ? 'Any other set'
+              : '其余套装任选',
+        })
+      }
+      for (const n of ['4', '5', '6'] as const) {
+        const stats = mainStats?.[n]
+        if (stats?.length)
+          rows.push({ label: en ? 'Slot ' + n : n + ' 号位', value: either(stats.map(stat)) })
+      }
+      return rows.length ? [{ agentId, rows }] : []
+    }
+    if (item.type === 'agents')
+      return saved(item.agent.agentId, preferenceOf(item.agent.discSetGoal))
+    if (item.type !== 'plans') return []
+    const { plan } = item
+    if (plan.kind === 'agent' && plan.selection.agentIds.length === 1)
+      return saved(
+        plan.selection.agentIds[0]!,
+        plan.solutionContext?.comparisonParameters?.warehouseFit,
+      )
+    if (plan.kind !== 'team') return []
+    if (plan.teamPortfolioSnapshot) {
+      const byTeam = plan.teamPortfolioBuildIntent?.equipmentParametersByCandidateId
+      return plan.teamPortfolioSnapshot.executions.flatMap((team) =>
+        (team.deploymentOrder ?? team.memberIds).flatMap((id) =>
+          saved(id, memberPreference(byTeam?.[team.candidateId]?.discFit, id)),
+        ),
+      )
+    }
+    return plan.selection.agentIds.flatMap((id) =>
+      saved(id, memberPreference(plan.teamEquipmentParameters?.discFit, id)),
+    )
+  }
   const add = (
     item: Item,
     title: string,
@@ -100,14 +154,23 @@ export function indexBackup(data: import('./localAssets').Assets, locale: AppLoc
     extra = '',
   ) => {
     const group = entries[item.type]
+    const choices = choicesFor(item)
     group.push({
+      choices,
       ...item,
       title,
       note,
       meta,
       icon,
       key: item.type + group.length,
-      search: [title, note, meta, extra, icon && catalog.get(icon)?.playerName]
+      search: [
+        title,
+        note,
+        meta,
+        extra,
+        ...choices.flatMap((c) => c.rows.map((row) => row.value)),
+        icon && catalog.get(icon)?.playerName,
+      ]
         .join(' ')
         .toLocaleLowerCase(),
     })

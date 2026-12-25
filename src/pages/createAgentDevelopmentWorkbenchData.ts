@@ -1,4 +1,4 @@
-import { discSetTarget } from '../accounts/discSetTarget'
+import { discGoal, preferenceOf } from '../accounts/discPreference'
 import { savedDiscTarget } from '../accounts/savedDiscTargets'
 import { developmentTrainingTargets } from './developmentTrainingTargets'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -357,8 +357,7 @@ export function createAgentDevelopmentWorkbenchData({
     gap: selectedCandidate?.gaps[0],
   })
   const activeDraft = planningDrafts.find((d) => d.id === activePlanId)
-  const storedGoal =
-    agent.discSetGoal && discSetTarget(agent.discSetGoal) ? agent.discSetGoal : undefined
+  const storedGoal = discGoal(preferenceOf(agent.discSetGoal))
   const target =
     storedGoal ?? (activeDraft && savedDiscTarget(activeDraft, agentId, accountId, activePlanId))
   return {
@@ -485,7 +484,7 @@ export function createAgentDevelopmentWorkbenchData({
         ? readSavedAgentComparisonContext(savedAgentBuild, agentId).comparisonParameters
             ?.warehouseFit
         : !currentCandidateSnapshot && target
-          ? { idleOnly: false, goal: 'graduation', sets: target }
+          ? { idleOnly: false, goal: 'graduation', ...preferenceOf(target) }
           : undefined),
     activeDirection:
       currentCandidateSnapshot?.buildIntent?.independentDirection ??

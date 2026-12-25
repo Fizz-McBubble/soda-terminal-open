@@ -345,7 +345,7 @@ export type GoldenWorkbenchData = {
   trainingSupply?: import('../../application/trainingDiscSupply').TrainingSupply
   warehouseFit?: import('../../accounts/developmentComparisonParametersSchema').WarehouseFit
   discGoalAccount?: string
-  discSetGoal?: import('../../accounts/developmentComparisonParametersSchema').DiscSetSelection
+  discSetGoal?: import('../../accounts/discPreference').DiscGoal
   activeDirection?: import('../../accounts/developmentComparisonParametersSchema').DevelopmentDirectionSelection
   discSource: '当前方案' | '当前已装备' | '仓库候选' | '未关联实体盘'
   discs: DiscFact[]

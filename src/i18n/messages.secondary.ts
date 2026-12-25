@@ -245,7 +245,7 @@ export const secondaryMessagesZhCn = {
   "quickRead.guide.close": "关闭资产快读指南",
   "quickRead.guide.firstTitle": "首次使用",
   "quickRead.guide.firstBody":
-    "资产快读支持国服与国际服四区（美/亚/欧/台港澳）Windows 客户端。安装后连接工具并填写游戏目录，登录时自动识别对应区服。不确定位置时点“如何查找”。国际服也可直接导入 ZOD 文件。",
+    "资产快读支持国服与国际服四区（美/亚/欧/台港澳）Windows 客户端。安装后连接工具并填写游戏目录，登录时自动识别对应区服。找不到目录时点“如何查找”。已有 ZOD 文件可在“选择文件”中打开。",
   "quickRead.guide.orderTitle": "读取顺序",
   "quickRead.guide.orderBody":
     "退出游戏后点“一键读取”并允许权限。看到“已就绪”再启动并登录游戏，等待读取完成。",
@@ -297,5 +297,6 @@ export const secondaryMessagesZhCn = {
   "scanner.workbench.ocrConnected": "画面扫描已连接",
   "scanner.workbench.ocrDisconnected": "画面扫描未连接",
 } as const;
+
 
 export type SecondaryMessageKey = keyof typeof secondaryMessagesZhCn;

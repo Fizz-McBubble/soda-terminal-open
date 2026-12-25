@@ -106,9 +106,16 @@ function DecisionLoadoutSectionContent({
   const goal = ready ? 'ready' : 'graduation'
   const installed = subject.warehouseFit
   const [draft, setDraft] = useState<FitDraft | null>(null)
-  const initial = fitDraft(installed?.idleOnly, installed?.sets)
+  const initial = fitDraft(
+    installed?.idleOnly,
+    installed?.sets,
+    installed?.secondarySetIds,
+    installed?.mainStats,
+  )
   const fit = draft ?? initial
   const sets = fit.sets
+  const secondarySetIds = fit.secondarySetIds
+  const mainStats = fit.mainStats
   const [incomplete, setIncomplete] = useState(false)
   const changed = fitChanged(fit, initial) || goal !== (installed?.goal ?? 'graduation')
   const canCompare = subject.hasComparablePlan && !changed
@@ -160,6 +167,8 @@ function DecisionLoadoutSectionContent({
           idleOnly: fit.idleOnly,
           goal,
           ...(sets ? { sets } : {}),
+          ...(secondarySetIds ? { secondarySetIds } : {}),
+          ...(mainStats ? { mainStats } : {}),
         },
       })
       if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
@@ -305,12 +314,13 @@ function DecisionLoadoutSectionContent({
         {(onAnalyzeWarehouse || warehouseActionState === 'running') && (
           <WarehouseFitControls
             onEditing={setIncomplete}
+            agentId={subject.agentId}
             goal={
               subject.discGoalAccount && !isSavedView
                 ? {
                     accountId: subject.discGoalAccount,
                     agentId: subject.agentId,
-                    sets: subject.discSetGoal,
+                    target: subject.discSetGoal,
                   }
                 : undefined
             }

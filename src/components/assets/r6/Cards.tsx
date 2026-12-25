@@ -1,3 +1,4 @@
+import { GameRank } from '../../GameRank'
 import type { CSSProperties } from 'react'
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { getAgentSignatureHex } from '../../share/agentSignatureColors'
@@ -121,7 +122,11 @@ export function CatalogCard({
         className="object-image"
         compactFallback
       />
-      {item.rarity ? <span className="badge left">{item.rarity}</span> : null}
+      {item.rarity ? (
+        <span className="badge left">
+          <GameRank rank={item.rarity} />
+        </span>
+      ) : null}
       <span className="card-name" style={facts ? undefined : { bottom: 5 }}>
         {displayName}
       </span>
@@ -263,11 +268,11 @@ export function DiscCard({
       />
 
       <span className="disc-fact disc-rarity" aria-hidden="true">
-        {item.rarity
-          ? locale === 'en'
-            ? item.rarity
-            : rarityLabel
-          : t('assets.card.rarityUnknown')}
+        {item.rarity ? (
+          <GameRank rank={item.rarity} label={locale === 'en' ? item.rarity : rarityLabel} />
+        ) : (
+          t('assets.card.rarityUnknown')
+        )}
       </span>
       <span className="disc-fact disc-slot" aria-hidden="true">
         {t('assets.card.slotShort', { slot: item.slot })}

@@ -120,6 +120,12 @@
       "sha256": "fef4790981d8f80a6b5619e3ca1c6c64e377de98e0b5a18974f6e4ee986c90aa",
       "rightsBasis": "owner_authorization",
       "evidence": "User-provided static sponsor QR for the already approved public support UI; 2026-09-26 scope reaffirmed."
+    },
+    {
+      "path": "/assets/soda-guide-can-hQfKD8da.webp",
+      "sha256": "7af65950844c3bcf731e4480dd52f1639d50914ecb7348c2372b06490e047fe1",
+      "rightsBasis": "project_original",
+      "evidence": "Soda Terminal POP R7 original 3D can, 2026-12-13 project render at 0.267 s. Guide still only, no game artwork or audio."
     }
   ]
 }

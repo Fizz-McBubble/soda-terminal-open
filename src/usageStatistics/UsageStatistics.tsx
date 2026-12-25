@@ -13,13 +13,23 @@ export function UsageStatistics() {
     usageStatistics.page(pathname)
   }, [pathname])
   useEffect(() => {
-    const frame = requestAnimationFrame(() => usageStatistics.startup())
+    // Also guard browsers without visibility entries on the performance timeline.
+    let backgrounded = document.hidden
+    const onVisibilityChange = () => {
+      backgrounded ||= document.hidden
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    const frame = requestAnimationFrame(() => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      if (!backgrounded && !document.hidden) usageStatistics.startup()
+    })
     const preferenceChange = () => {
       if (!usageStatistics.allowed()) usageStatistics.suspend()
     }
     window.addEventListener('storage', preferenceChange)
     return () => {
       cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('storage', preferenceChange)
     }
   }, [])

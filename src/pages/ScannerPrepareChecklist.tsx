@@ -129,11 +129,16 @@ export function PrepareChecklist({
     isEn && snapshot.error
       ? scannerSnapshotErrorGuidance(snapshot, locale).nextAction
       : snapshot.error?.remedy
-  const currentBody = compact
-    ? snapshot.state === 'connection_failed'
-      ? remedy || body
-      : gateExplanation
-    : body
+  const currentBody =
+    actionPending && needsConnection && !['checking', 'awaiting_elevation'].includes(snapshot.state)
+      ? isEn
+        ? 'Open Screen Scan on this PC. If your browser asks, allow this site to connect to the local app.'
+        : '请在这台电脑上打开画面扫描。若浏览器询问本地网络权限，请允许本站连接。'
+      : compact
+        ? snapshot.state === 'connection_failed'
+          ? remedy || body
+          : gateExplanation
+        : body
 
   return (
     <ScannerPreparationStatus.Provider value={compact ? setInstallerStatus : null}>

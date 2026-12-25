@@ -47,7 +47,13 @@ export function markScanIndex(batch: ScanImportBatchMeta, items: ScanImportItem[
   )
     return null
   const { manifest } = resolveScanBatchManifest(batch, items)
-  if (manifest.capturedTotal !== items.length) return null
+  if (manifest.capturedTotal !== items.length || manifest.markLayout?.sPrefix === false) return null
+  if (
+    manifest.markLayout &&
+    (manifest.scanConfigIdentity !== fullScanConfig ||
+      items.some((item) => item.candidate.rarity !== 'S'))
+  )
+    return null
   const context = {
     ...publicScannerDriveDiscData,
     driveDiscSetIdentities: publicScannerSetIdentities,
@@ -309,6 +315,7 @@ export async function checkMarkScan(
         capturedAt: index ? batch!.createdAt : new Date(quickTime).toISOString(),
         config: map.config,
         estimated: map.estimated,
+        warehouseTotal: index ? batch?.manifest?.markLayout?.warehouseTotal : undefined,
         rows,
         ordered: rows.every((row) => row.sequence !== undefined) ? map.ordered : undefined,
       } as const

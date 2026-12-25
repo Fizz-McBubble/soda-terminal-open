@@ -602,3 +602,27 @@ it('keeps the last disc outstanding until the actual count arrives', () => {
   )
   expect(screen.getByText('100%', { selector: 'b' })).toBeVisible()
 })
+
+it('explains import methods on demand and only focuses the selected control', async () => {
+  await showPage()
+  const start = await screen.findByRole('button', { name: '怎么选？' })
+  const tour = document.querySelector<HTMLDialogElement>('.journey-guide')!
+  tour.showModal = () => tour.setAttribute('open', '')
+  tour.close = () => {
+    tour.removeAttribute('open')
+    tour.dispatchEvent(new Event('close'))
+  }
+  expect(tour.open).toBe(false)
+  fireEvent.click(start)
+  expect(tour).toHaveTextContent('一起读代理人和装备')
+  fireEvent.click(within(tour).getByRole('button', { name: '下一步' }))
+  expect(tour).toHaveTextContent('只读 S 级驱动盘')
+  fireEvent.click(within(tour).getByRole('button', { name: '下一步' }))
+  const picker = document.querySelector<HTMLButtonElement>('.soda-json-file-picker')!
+  const pick = vi.fn()
+  picker.addEventListener('click', pick)
+  fireEvent.click(within(tour).getByRole('button', { name: '去这里' }))
+  expect(picker).toHaveFocus()
+  expect(pick).not.toHaveBeenCalled()
+  expect(bridge.start).not.toHaveBeenCalled()
+})

@@ -552,3 +552,17 @@
   border-radius: var(--soda-radius-surface);
   box-shadow: var(--soda-shadow-panel);
 }
+
+.f5v-shell .home-filing {
+  text-align: center;
+  font-size: 12px;
+  line-height: 2;
+  padding-bottom: 8px;
+}
+.f5v-shell .home-filing a {
+  color: var(--soda-text-2);
+  text-decoration: none;
+}
+.f5v-shell .home-filing a:hover {
+  text-decoration: underline;
+}

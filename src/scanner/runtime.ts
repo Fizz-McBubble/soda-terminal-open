@@ -443,6 +443,10 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
           if (isAuthenticationFailure(error) || isCompatibilityFailure(error)) throw error
           token = ''
           tokenResolved = false
+          nativeIdentityVerified = false
+          // The polling loop has already used its entire deadline. A second
+          // full loop would leave the retry button disabled for another 30 s.
+          if (error instanceof Error && error.name === 'ScannerHelperTimeoutError') throw error
           await retryUntilConnected()
         }
         reconnectActiveSubscription()

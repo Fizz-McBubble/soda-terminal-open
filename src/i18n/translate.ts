@@ -1,5 +1,6 @@
-import { useCallback, useSyncExternalStore } from 'react'
-import { getAppLocale, setAppLocale, subscribeAppLocale, type AppLocale } from './locale'
+import { useCallback } from 'react'
+import { useAppLocale } from './useAppLocale'
+import { getAppLocale, setAppLocale, type AppLocale } from './locale'
 import { messagesEn } from './messages.en'
 import { messagesZhCn, type MessageKey } from './messages.zh-CN'
 
@@ -62,9 +63,7 @@ export function formatLocaleDate(
   }
 }
 
-export function useAppLocale(): AppLocale {
-  return useSyncExternalStore(subscribeAppLocale, getAppLocale, () => 'zh-CN')
-}
+export { useAppLocale }
 
 export function useI18n() {
   const locale = useAppLocale()

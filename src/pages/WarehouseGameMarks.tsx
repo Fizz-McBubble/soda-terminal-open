@@ -267,6 +267,7 @@ function Review({
                     },
                   )}
                 </strong>
+                {report.estimated && <p>{t('warehouse.marks.estimatedHint')}</p>}
               </>
             ) : report ? (
               t(

@@ -81,7 +81,7 @@ function scanSourceIdentity(
   batch: ScanManifestBatchIdentity,
   manifest: Pick<
     ScanBatchManifest,
-    'gameVersion' | 'scanConfigIdentity' | 'viewport' | 'legacyAdapter'
+    'gameVersion' | 'scanConfigIdentity' | 'viewport' | 'legacyAdapter' | 'markLayout'
   >,
 ) {
   return {
@@ -96,6 +96,7 @@ function scanSourceIdentity(
     scanConfigIdentity: manifest.scanConfigIdentity,
     viewport: manifest.viewport,
     legacyAdapter: manifest.legacyAdapter ?? null,
+    ...(manifest.markLayout ? { markLayout: manifest.markLayout } : {}),
   }
 }
 
@@ -104,6 +105,7 @@ export function createScanBatchManifest(
   items: ScanImportItem[],
   input: {
     expectedTotal: number
+    markLayout?: ScanBatchManifest['markLayout']
     gameVersion: string
     scanConfigIdentity: string
     viewport?: string | null
@@ -116,6 +118,7 @@ export function createScanBatchManifest(
     scanConfigIdentity: input.scanConfigIdentity,
     viewport: input.viewport ?? null,
     legacyAdapter: input.legacyAdapter,
+    ...(input.markLayout ? { markLayout: input.markLayout } : {}),
   }
   return scanBatchManifestSchema.parse({
     schemaVersion: 2,
@@ -151,6 +154,14 @@ export function resolveScanBatchManifest(
   const parsed = scanBatchManifestSchema.parse(manifest)
   if (parsed.schemaVersion === 1 && !options.allowManifestV1ReadOnly)
     throw new Error('扫描批次 manifest v1 仅允许显式只读审计，不能进入正式暂存或导入。')
+  if (
+    parsed.markLayout &&
+    (parsed.schemaVersion !== 2 ||
+      parsed.legacyAdapter ||
+      isIncrementalPrefixScanBatch(batch) ||
+      parsed.markLayout.warehouseTotal < parsed.expectedTotal)
+  )
+    throw new Error('扫描批次的仓库总数与采集范围不符。')
   if (parsed.batchId !== batch.id) throw new Error('扫描批次 manifest 的 batchId 不一致。')
   if (batch.total !== parsed.expectedTotal)
     throw new Error('扫描批次声明数量与 manifest 预期总数不一致。')

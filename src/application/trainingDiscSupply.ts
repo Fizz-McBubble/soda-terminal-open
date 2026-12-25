@@ -7,7 +7,7 @@ import { assessTrainingDiscs as assessStandardDiscs, buildGoalGaps } from './bui
 
 export function recommendedDiscPatterns(subject: Pick<Build, 'graduation' | 'warehouseFit'>) {
   const sets = subject.warehouseFit?.sets
-  if (sets) return discSetPatterns(sets)
+  if (sets) return discSetPatterns(sets, subject.warehouseFit?.secondarySetIds)
   return subject.graduation.discs.sets.flatMap((row) => {
     if (
       row.recommendationConditionHint ||
@@ -30,20 +30,35 @@ export function recommendedDiscPatterns(subject: Pick<Build, 'graduation' | 'war
 // The selection belongs to this inventory preview only, never to the rating inputs.
 export function assessTrainingDiscs(subject: Build) {
   const status = assessStandardDiscs(subject)
+  const customMain = subject.warehouseFit?.mainStats
+  let check = status.check
+  if (customMain) {
+    const nextCheck = new Set(status.check)
+    for (const slot of [4, 5, 6] as const) {
+      const allowed = customMain[String(slot) as '4' | '5' | '6']
+      if (!allowed?.length) continue
+      const found = subject.discs.filter((d) => d.slot === slot)
+      if (found.length !== 1) continue
+      const key = found[0]?.recordedStatKeys?.[0]
+      if (key && (allowed as readonly string[]).includes(key)) nextCheck.delete(slot)
+      else nextCheck.add(slot)
+    }
+    check = [...nextCheck].sort((a, b) => a - b)
+  }
   if (
     !subject.warehouseFit?.sets ||
     status.missing.length ||
     subject.discs.length !== 6 ||
     subject.discs.some((d) => !d.visual?.entityId)
   )
-    return status
+    return check === status.check ? status : { ...status, check }
   const matched = recommendedDiscPatterns(subject).some((selected) =>
     selected.every(
       (piece) =>
         subject.discs.filter((d) => d.visual?.entityId === piece.entityId).length === piece.count,
     ),
   )
-  return { ...status, setStatus: matched ? 'match' : 'review' }
+  return { ...status, check, setStatus: matched ? 'match' : 'review' }
 }
 
 // Keep the score inputs independent of how the workbench chooses the next action.
@@ -130,11 +145,12 @@ export function trainingDiscSupply(
 ): TrainingSupply | undefined {
   const { discs, graduation } = subject
   const patterns = recommendedDiscPatterns(subject)
-  const stats = Array.from({ length: 6 }, (_, i) =>
-    i < 3
-      ? ['']
-      : (graduation.discs.mainStats.find((item) => item.slotNumber === i + 1)?.statKeys ?? []),
-  )
+  const stats = Array.from({ length: 6 }, (_, i) => {
+    if (i < 3) return ['']
+    const custom = subject.warehouseFit?.mainStats?.[String(i + 1) as '4' | '5' | '6']
+    if (custom?.length) return [...custom]
+    return graduation.discs.mainStats.find((item) => item.slotNumber === i + 1)?.statKeys ?? []
+  })
   if (stats.some((s) => !s.length) || new Set(discs.map((d) => d.slot)).size !== discs.length)
     return
   const current = stats.map((keys, index) => {
@@ -187,7 +203,9 @@ export function trainingDiscSupply(
   // An automatic pair is an inventory choice, not a specific set to farm.
   const custom = subject.warehouseFit?.sets
   const gap = choose(
-    custom?.length === 1 ? best.missing.filter((row) => row.setId === custom[0]) : best.missing,
+    custom?.length === 1 && !subject.warehouseFit?.secondarySetIds?.length
+      ? best.missing.filter((row) => row.setId === custom[0])
+      : best.missing,
   )
   if (!gap) return
   const alts = graduation.discs.mainStatAlternatives ?? []

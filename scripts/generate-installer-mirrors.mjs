@@ -55,13 +55,3 @@ await writeFile(
   new URL('../deploy/cloudflare/installer-mirrors.json', import.meta.url),
   JSON.stringify(releases, null, 2) + '\n',
 )
-const directMirrors = releases.map(({ version, size, sha256, sources }) => ({
-  version,
-  size,
-  sha256,
-  sources,
-}))
-await writeFile(
-  new URL('../src/scanner/installerDirectMirrors.json', import.meta.url),
-  JSON.stringify(directMirrors, null, 2) + '\n',
-)

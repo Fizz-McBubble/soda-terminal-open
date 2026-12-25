@@ -33,6 +33,9 @@ describe('scanner connection recovery', () => {
         name: 'ScannerHelperTimeoutError',
       })
       expect((stalledSignal as AbortSignal | null)?.aborted).toBe(true)
+      expect(
+        fetchImpl.mock.calls.filter(([url]) => new URL(String(url)).pathname === stalledPath),
+      ).toHaveLength(1)
       expect(fetchImpl.mock.calls.some(([url]) => String(url).includes('/api/start'))).toBe(false)
     },
   )

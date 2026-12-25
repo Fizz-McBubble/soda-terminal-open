@@ -191,6 +191,17 @@ test('packaged CSP covers every quick-read port without unrelated origins or wil
   }
 })
 
+test('only versioned Inter font paths receive the long font cache policy', async () => {
+  const headers = await readFile(new URL('./static-headers.txt', import.meta.url), 'utf8')
+  const rules = headers.replaceAll('\r', '').split('\n\n')
+  assert.deepEqual(
+    rules
+      .filter((rule) => rule.startsWith('/assets/') && rule.includes('woff2'))
+      .map((rule) => rule.trim()),
+    ['/assets/inter-latin-*.woff2\n  Cache-Control: public, max-age=31536000, immutable'],
+  )
+})
+
 test('explicit production switch enables custom logs without invocation logs/traces or CSP expansion', async () => {
   const root = await mkdtemp(join(tmpdir(), 'soda-usage-package-'))
   try {

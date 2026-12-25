@@ -816,3 +816,27 @@ it("keeps diagnostics in workbench actions and moves undo into import history", 
 });
 
 registerAssetQuickReadControllerIdentityCases();
+
+it('keeps live Global provenance on a failed confirmation without replaying a removal', async () => {
+  converted.candidate.gameRegion = 'Asia'
+  const harness = workbenchHarness()
+  render(
+    <AssetQuickReadController
+      client={bridge()}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      targetAccountName="合成账户"
+      workbench={harness.render}
+    />,
+  )
+  await startAndReceive()
+  persistence.confirm.mockRejectedValueOnce(new Error('synthetic changed plan'))
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '导入' })))
+  expect(persistence.confirm).toHaveBeenCalledTimes(1)
+  expect(persistence.prepare).toHaveBeenLastCalledWith(
+    targetAccountId,
+    converted.candidate,
+    undefined,
+    { syncMode: 'merge_only', liveCapture: true },
+  )
+})

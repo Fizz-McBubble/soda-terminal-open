@@ -1,7 +1,7 @@
 import { normalizeAlias, resolveStat } from './discImportStats'
 
 import type { DriveDisc, DriveDiscDataManifest, DriveDiscSet } from './schemas'
-import { driveDiscSchema } from './schemas'
+import { storedDiscSchema } from './discOrderSource'
 import { driveDiscFactIdentity } from './driveDiscFactIdentity'
 import { mainSubStatConflictIndices } from './discStatValidity'
 import { matchesSSubStatValue } from './discScoringInput'
@@ -218,7 +218,7 @@ function toDriveDisc(
     },
   } satisfies Omit<DriveDisc, 'id' | 'createdAt' | 'updatedAt' | 'dataVersion'>
   const fingerprint = createFingerprint(base)
-  const parsed = driveDiscSchema.safeParse({
+  const parsed = storedDiscSchema.safeParse({
     ...base,
     id: `imported-disc-${fingerprint}`,
     importFingerprint: fingerprint,

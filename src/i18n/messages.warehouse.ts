@@ -122,6 +122,8 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.changed': '账户、仓库或用盘情况已变化，请关闭后重新分析。',
   'warehouse.marks.quickChecked': '{date} 快读 · 沿用实扫顺序 {matched}/{total}',
   'warehouse.marks.estimated': '{date} 快读 · 推算位置 {matched}/{total}',
+  'warehouse.marks.estimatedHint':
+    '快读推算的盘位可能与游戏不同。若盘位不符，可用画面扫描更新顺序，无需删除账户。',
   'warehouse.marks.estimatedLocation': '预计第 {index} 张',
   'warehouse.marks.checked': '{date} 扫描 · 盘面一致 {matched}/{total}',
   'warehouse.marks.location': '扫描第 {index} 张',

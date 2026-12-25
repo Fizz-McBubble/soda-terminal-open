@@ -100,7 +100,9 @@ export function WarehouseMarkConfirmation({
           })
           if (check.state !== 'checked') throw Error(check.state)
           if (!check.ordered) throw Error('notUnique')
-          return check.ordered
+          return check.warehouseTotal !== undefined
+            ? { discs: check.ordered, warehouseTotal: check.warehouseTotal }
+            : check.ordered
         },
         setStatus,
         handle.signal,

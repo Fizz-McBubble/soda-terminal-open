@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { hasAnyDiscPreference } from './teamDiscPreferences'
 import { automaticBuildChoice, useWarehouseBuilds } from './useWarehouseBuildPair'
 import type { SetURLSearchParams } from 'react-router-dom'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
@@ -75,9 +76,7 @@ export function useTeamPlanDirectionState({
     () => preferredTeamPlanBuildDirection(buildDirections),
     [buildDirections],
   )
-  const customSets = Boolean(
-    Object.keys(fitForCandidate?.effectiveEquipmentParameters?.discFit?.byAgent ?? {}).length,
-  )
+  const customSets = hasAnyDiscPreference(fitForCandidate?.effectiveEquipmentParameters?.discFit)
   const {
     trials,
     best,

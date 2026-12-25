@@ -98,6 +98,15 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
     expect(JSON.parse(readFileSync(join(root, 'offline-shell-manifest.json'), 'utf8'))).toEqual(
       manifest,
     )
+    for (const group of ['desktop-query', 'desktop-shell']) {
+      writeFileSync(
+        join(root, 'index.html'),
+        files['index.html'] + '<link rel="modulepreload" href="/assets/' + group + '-test.js">',
+      )
+      expect(() => prepareCommunityShell({ dist: root, releaseId })).toThrow(
+        'desktop_module_in_shared_entry',
+      )
+    }
   } finally {
     rmSync(root, { recursive: true })
   }

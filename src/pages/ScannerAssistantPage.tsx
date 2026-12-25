@@ -36,7 +36,7 @@ import { ScannerNewAccountForm } from './ScannerNewAccountForm'
 import { ScannerTargetAccountSummary } from './ScannerTargetAccountSummary'
 import { PrepareChecklist } from './ScannerPrepareChecklist'
 import { ScannerGuide } from './ScannerGuide'
-import { ScannerWorkbenchNavigation } from './ScannerWorkbenchGuides'
+import { ScannerMethodGuide, ScannerWorkbenchNavigation } from './ScannerWorkbenchGuides'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { ScannerImportHistory, ScannerUndoImportAction } from './ScannerImportHistory'
@@ -732,6 +732,14 @@ function HydratedScannerAssistantPage({
                   </div>
                   <div className="scanner-workbench__new-account">{newAccountForm}</div>
                   <div className="scanner-workbench__file-tools">
+                    {!methodActive && !fileLocked && !accountLocked && !zodFile && (
+                      <ScannerMethodGuide
+                        hasAccount={!!selectedAccount}
+                        quickAvailable={assetQuickReadSupportsGameVersion(
+                          currentGameDataSelection.gameVersion,
+                        )}
+                      />
+                    )}
                     <JsonFilePicker
                       disabled={fileLocked}
                       onFile={(file) => inspectJson(file, quick.inspectFile)}

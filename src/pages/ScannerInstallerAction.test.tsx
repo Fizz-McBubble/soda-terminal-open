@@ -169,6 +169,7 @@ it('replaces prepared-download feedback after a new connection fails and accepts
   expect(
     screen.queryByText('文件已准备，请在下载列表打开安装包，安装后点击连接。'),
   ).not.toBeInTheDocument()
+  expect(screen.getByText(/若浏览器询问本地网络权限/)).toBeVisible()
   const failed: ScannerAssistantSnapshot = {
     ...snapshot,
     state: 'connection_failed',
@@ -305,6 +306,7 @@ it('starts fetching in the click task without calling an exposed non-settling sa
     }),
   )
   expect(picker).not.toHaveBeenCalled()
+  expect(document.querySelector('a[target="_blank"]')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: /下载中/ }))
   expect(fetcher).toHaveBeenCalledOnce()
   await act(async () => {

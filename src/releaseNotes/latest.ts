@@ -2,22 +2,24 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261223-quick-read-130-global',
-  date: '2026-12-23',
-  title: '资产快读 1.3.0 上线，支持国服与国际服四区一键读取',
-  scope: '资产快读 1.3.0（Bridge 1.1.4）、扫描与导入',
+  id: '20261225-disc-preferences',
+  date: '2026-12-25',
+  title: '个人和队伍共用选盘条件',
+  scope: '新手导览、养成、队伍、仓库与导入',
   changes: [
-    '资产快读 1.3.0 现支持国服与国际服四区（美服、亚服、欧服、台港澳服）Windows 客户端一键读取。连接后按所填游戏目录本地识别版本，登录时按固定 3.4 协议自动核对对应区服，国际服不发额外网络请求。',
-    '所有四个国际服区服账户均已接入资产快读工作台；若本机仍运行旧版资产快读（1.2.9 及更早），网页会自动提示更新工具，同时保留 ZOD 文件导入与画面扫描路径。',
-    '修复暂存待导入结果对国际服四区快照的校验放行，确保读取、预览、确认导入与备份恢复全链路贯通。',
+    '新手导览会按已有资料推荐下一步，可随时直达。扫描与导入页点「怎么选？」可逐项查看读取方式。资产和养成卡片用橙色 S、紫色 A 标识稀有度。',
+    '手机上可以查看备份里的个人留盘和队伍选盘条件。查驱动盘时可输入 S、A 或 B，再选号位。切换分类保留筛选和列表位置。',
+    '打开「选盘条件」可一次选好套装和 4、5、6 号位主词条。四件套之外可选多套两件套，满足其中一套即可。队伍可沿用个人留盘目标。',
+    '国际服实时快读支持在确认前检查可同步移除的旧盘，导入国际服文件仍只合并。补标停止时会区分盘位不符与画面变化，无需删除账户。',
   ],
   english: {
-    title: 'Asset Quick Read 1.3.0 adds live reading for all four global regions',
-    scope: 'Asset Quick Read 1.3.0 (Bridge 1.1.4), Scan & Import',
+    title: 'One set of Disc preferences for Agents and teams',
+    scope: 'Quick tour, builds, teams, inventory and imports',
     changes: [
-      'Asset Quick Read 1.3.0 now supports live reading for both CN and all four Global Windows regions (America, Asia, Europe, and TW, HK, MO). The client edition is detected locally from your game folder and the exact region is verified automatically on login with zero extra network requests for Global.',
-      'All four Global account regions now work directly in the Quick Read workbench. If an older Quick Read version (1.2.9 or earlier) is connected, the page prompts you to update while keeping ZOD JSON import and Screen Scan available.',
-      'Aligned pending-result recovery checks for Global snapshots across read, preview, import confirmation, and local undo.',
+      'Quick tour adapts to your inventory. Use “Which method?” in Scan & Import to explore your options. Orange S and purple A marks show rarity on asset and Agent cards.',
+      'View saved Disc preferences on your phone. Search by rank and slot, then switch categories without losing your filters or place in the list.',
+      'Choose sets and Slot 4–6 main stats together. A four-piece set can pair with any one of several selected two-piece sets. Teams can reuse a personal collection target.',
+      'Review eligible removals before confirming a live Global Quick Read. Global files still merge only. Marking now distinguishes mismatched positions from a changed screen. Keep your account.',
     ],
   },
 } as const satisfies ReleaseNote

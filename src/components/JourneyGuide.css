@@ -1,0 +1,222 @@
+.journey-guide-start,
+.journey-guide__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  background: none;
+  border: 0;
+  color: var(--soda-accent);
+  padding: 6px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.journey-guide-start:hover,
+.journey-guide__close:hover {
+  background: var(--soda-accent-soft-tint);
+}
+dialog.journey-guide {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  overflow: hidden;
+  color: var(--soda-text);
+  box-shadow: none;
+  overscroll-behavior: contain;
+}
+body dialog.journey-guide[open]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.journey-guide__spot {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid #d9cdff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 200vmax rgb(13 12 25 / 68%);
+}
+.journey-guide__card {
+  position: absolute;
+  width: min(394px, calc(100% - 24px));
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--soda-surface);
+  box-shadow: 0 16px 52px #0d0c194d;
+}
+.journey-guide__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  min-height: 72px;
+  background:
+    radial-gradient(ellipse at 34% 120%, #6244a4, transparent 65%),
+    repeating-linear-gradient(125deg, transparent 0 6px, #fff1 6px 7px), #211c35;
+  border-bottom: 3px solid #beb0fe;
+}
+.journey-guide__header img {
+  display: block;
+  max-width: 32%;
+  object-fit: cover;
+  object-position: 44% center;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+}
+.journey-guide__progress {
+  flex: 1;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.journey-guide__ticks {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  transform: skew(-16deg);
+  max-width: 114px;
+}
+.journey-guide__ticks span {
+  flex: 1;
+  height: 5px;
+  background: #ffffff45;
+  border-radius: 1px;
+}
+.journey-guide__ticks .is-lit {
+  background: #adf5e6;
+  box-shadow: 0 0 7px #a6ffea60;
+}
+.journey-guide__body {
+  padding: 16px 20px 0;
+}
+.journey-guide__card h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.journey-guide__card p {
+  color: var(--soda-text-2);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.65;
+}
+.journey-guide__header .journey-guide__close {
+  color: white;
+  background: #161328bf;
+  border: 1px solid #ffffff55;
+  padding: 7px 9px;
+  gap: 3px;
+  font-size: 13px;
+  border-radius: 20px;
+  min-height: 36px;
+}
+.journey-guide__header .journey-guide__close:hover {
+  background: #554287;
+}
+.journey-guide :focus-visible {
+  outline: 2px solid #7762cc;
+  outline-offset: 2px;
+}
+.journey-guide__header :focus-visible {
+  outline-color: #adf5e6;
+}
+.journey-guide__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 16px 16px 18px;
+}
+.journey-guide__controls .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid var(--soda-line);
+  border-radius: 9px;
+  padding: 6px 10px;
+  color: var(--soda-accent);
+  background: var(--soda-surface);
+
+  gap: 4px;
+  text-decoration: none;
+  min-height: 38px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.journey-guide__controls .button--primary {
+  background: var(--soda-accent);
+  color: white;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-guide__spot {
+    transition:
+      left 0.15s ease,
+      top 0.15s ease,
+      width 0.15s ease,
+      height 0.15s ease;
+  }
+}
+
+@media (max-height: 500px), (max-width: 360px) {
+  .journey-guide__header {
+    min-height: 44px;
+    gap: 7px;
+    padding-right: 8px;
+  }
+  .journey-guide__header img {
+    height: 48px;
+    width: 86px;
+  }
+  .journey-guide__progress {
+    font-size: 12px;
+  }
+  .journey-guide__ticks {
+    margin-top: 4px;
+  }
+  .journey-guide__card h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .journey-guide__card p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .journey-guide__body {
+    padding: 10px 14px 0;
+  }
+  .journey-guide__controls {
+    padding: 10px;
+    gap: 6px;
+  }
+  .journey-guide__controls .button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+}
+
+@media (pointer: coarse) {
+  .journey-guide__controls .button,
+  .journey-guide__header .journey-guide__close {
+    min-height: 44px;
+  }
+}

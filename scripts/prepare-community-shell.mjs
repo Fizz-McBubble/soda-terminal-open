@@ -11,7 +11,7 @@ const allowedAsset =
   /^\/assets\/[A-Za-z0-9._~/-]+\.(?:avif|css|gif|jpe?g|js|json|png|svg|wasm|webp|woff2?)$/u
 // Only split the full ranking graph. The startup tables and the worker that
 // consumes them must remain usable on the very first offline visit.
-const fullIndexChunk =
+export const fullIndexChunk =
   /^\/assets\/(?:worker-|ui-|_soda-catalog_)(?:team-intrinsic-index|generic-team-ranking|team-details(?:-\d+)?|team-evidence)-[A-Za-z0-9_-]+\.js$/u
 const indexLoader = /^\/assets\/loadFullTeamIndexes-[A-Za-z0-9_-]+\.js$/u
 
@@ -92,6 +92,10 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
       (match) => match[1],
     ),
   )
+  // This HTML also starts the lightweight mobile reader. Only a selected
+  // desktop route may import its account database and calculation client.
+  if ([...entryFiles].some((path) => /^\/assets\/desktop-(?:query|shell)-/u.test(path)))
+    throw new Error('desktop_module_in_shared_entry')
   const digests = new Map()
   const sizesByAsset = new Map()
   const installed = new Set(executable)

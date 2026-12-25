@@ -97,6 +97,57 @@ describe('public offline shell registration', () => {
     expect(register).not.toHaveBeenCalled()
   })
 
+  it('tags a returning tab once without pulling the install list again', async () => {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true })
+    const controller = {
+      postMessage: vi.fn(),
+      state: 'activated',
+      scriptURL: window.location.origin + '/service-worker.js?release=' + releaseId,
+    }
+    const register = vi.fn()
+    const fetcher = vi.fn()
+    const serviceWorker = { register, controller } as unknown as ServiceWorkerContainer
+    expect(
+      await registerPublicOfflineShell({ publicBuild: true, releaseId, fetcher, serviceWorker }),
+    ).toBe(true)
+    expect(controller.postMessage).toHaveBeenCalledWith({
+      type: 'soda-offline-release-tag',
+      releaseId,
+    })
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(register).not.toHaveBeenCalled()
+  })
+
+  it.each(['old', 'activating', 'changed', 'another-script'])(
+    'checks the manifest for a %s controller',
+    async (condition) => {
+      Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true })
+      const controller = {
+        postMessage: vi.fn(),
+        state: condition === 'activating' ? 'activating' : 'activated',
+        scriptURL:
+          window.location.origin +
+          (condition === 'another-script' ? '/other.js' : '/service-worker.js') +
+          '?release=' +
+          (condition === 'old' ? 'previous' : releaseId),
+      }
+      if (condition === 'changed')
+        controller.postMessage.mockImplementationOnce(() => {
+          throw new Error('redundant')
+        })
+      const register = vi.fn()
+      const fetcher = vi
+        .fn()
+        .mockResolvedValue({ ok: true, json: async () => validManifest('different-release') })
+      const serviceWorker = { register, controller } as unknown as ServiceWorkerContainer
+      expect(
+        await registerPublicOfflineShell({ publicBuild: true, releaseId, fetcher, serviceWorker }),
+      ).toBe(false)
+      expect(fetcher).toHaveBeenCalledTimes(1)
+      expect(register).not.toHaveBeenCalled()
+    },
+  )
+
   it('requires the same audited release before registration', async () => {
     Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true })
     const active = { postMessage: vi.fn() }

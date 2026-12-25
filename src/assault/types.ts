@@ -114,7 +114,7 @@ export type RosterAgent = {
   wEngineCopyId: string | null
   equippedDiscIds: string[] | null
   /** Player-selected collection target; independent of equipped discs and observed stats. */
-  discSetGoal?: import('../accounts/developmentComparisonParametersSchema').DiscSetSelection
+  discSetGoal?: import('../accounts/discPreference').DiscGoal
   damageInput?: {
     attack: number
     multiplier: number

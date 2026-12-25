@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-5c53fa71",
+  "catalogHash": "fnv1a-ebedcf9a",
   "standardIdentity": "185c1888c9664195ce65ad909b40b0c63045b1e28111d6b49c56161dd8cb1d7a",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -30904,6 +30904,6 @@
       "teams": 1360
     }
   },
-  "algorithmSourceHash": "b908f82d0fe27ab475ed85637181fe66c131f94f91717cc608716183a17b065f",
-  "ratingSourceHash": "90ff1e9f6d45b17f045ec775f301930688155d2b2d7c3161084871eb4b6d6c64"
+  "algorithmSourceHash": "c68e1dc1bac5c50a85be4c56d1ed49505bf04771614505ff84e8937204a2b69f",
+  "ratingSourceHash": "479fca039866d2dbdbc6a9ed94c6e11efbd4b4e8688adb13a78456722292bdef"
 }

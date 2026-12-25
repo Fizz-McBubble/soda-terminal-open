@@ -7,6 +7,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'r
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { TeamPlanBuildSelector } from './TeamPlanHeader'
 import { teamPlanDiscChanges } from './teamPlanBuildDirections'
+import { hasAgentDiscPreference, hasAnyDiscPreference } from './teamDiscPreferences'
 import { useTeamPlanDirectionState } from './useTeamPlanDirectionState'
 import { useI18n } from '../i18n'
 import { InvalidPlan } from './InvalidPlan'
@@ -111,8 +112,8 @@ export function TeamPlan({
         signal,
         developmentTeamDirection &&
           equipment?.discFit &&
-          (equipment.discFit.byAgent[developmentTeamDirection.agentId] ||
-            (automaticDirectionActive && Object.keys(equipment.discFit.byAgent).length > 0))
+          (hasAgentDiscPreference(equipment.discFit, developmentTeamDirection.agentId) ||
+            (automaticDirectionActive && hasAnyDiscPreference(equipment.discFit)))
           ? undefined
           : developmentTeamDirection,
       ),
@@ -461,7 +462,10 @@ export function TeamPlan({
       if (
         developmentTeamDirection &&
         !fit.developmentTeamDirection &&
-        fit.effectiveEquipmentParameters?.discFit?.byAgent[developmentTeamDirection.agentId]
+        hasAgentDiscPreference(
+          fit.effectiveEquipmentParameters?.discFit,
+          developmentTeamDirection.agentId,
+        )
       )
         selectBuildDirection(undefined)
       setTargetTeamFit(fit, keep)

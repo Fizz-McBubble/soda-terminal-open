@@ -177,7 +177,10 @@ it('keeps the local data, methodology, and confirmed-import boundaries in a conc
   expect(screen.getByRole('heading', { name: '评分与计算口径' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '扫描与风险' })).toBeInTheDocument()
   const methods = screen.getByLabelText('扫描方式')
-  expect(methods).toHaveTextContent('支持本机和云游戏，只扫描 S 级驱动盘')
+  expect(methods).toHaveTextContent('只需 S 级驱动盘')
+  expect(methods).toHaveTextContent(
+    '支持 Windows 本地游戏与官方 Windows 版云·绝区零，不支持网页云游戏',
+  )
   expect(methods).toHaveTextContent('在本机游戏登录时读取代理人养成')
   expect(screen.getByText(/先选择要更新的 Soda 账户/)).toHaveTextContent('打开“导入记录”')
   expect(screen.getByText('画面扫描指南').closest('details')).not.toHaveAttribute('open')

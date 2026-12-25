@@ -32,6 +32,23 @@ export async function registerPublicOfflineShell(
     taggedContainers.set(serviceWorker, taggedReleases)
   }
 
+  const script = '/service-worker.js?release=' + encodeURIComponent(releaseId)
+  const tag = { type: 'soda-offline-release-tag', releaseId }
+  const current = serviceWorker.controller
+  // This exact worker already completed the audited install. Keep the tab tagged
+  // without downloading the entire manifest and registering again on each visit.
+  if (
+    current?.state === 'activated' &&
+    current.scriptURL === new URL(script, window.location.origin).href
+  ) {
+    try {
+      current.postMessage(tag)
+      return true
+    } catch {
+      // The controlling worker can become redundant during a release change.
+    }
+  }
+
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
@@ -68,14 +85,10 @@ export async function registerPublicOfflineShell(
         : manifest.publicCoreSeparated !== true)
     )
       return false
-    const registration = await serviceWorker.register(
-      `/service-worker.js?release=${encodeURIComponent(releaseId)}`,
-      {
-        scope: '/',
-        updateViaCache: 'none',
-      },
-    )
-    const tag = { type: 'soda-offline-release-tag', releaseId }
+    const registration = await serviceWorker.register(script, {
+      scope: '/',
+      updateViaCache: 'none',
+    })
     registration?.active?.postMessage(tag)
     if (serviceWorker.controller !== registration?.active)
       serviceWorker.controller?.postMessage(tag)

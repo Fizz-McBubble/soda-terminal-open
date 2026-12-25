@@ -168,10 +168,10 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.scanner.methodsAria': 'Capture methods',
   'help.scanner.screenScanTitle': 'Screen Scan',
   'help.scanner.screenScanDesc':
-    'Supports local PC and cloud gaming; scans S-Rank Drive Discs only.',
+    'Scan S-Rank Discs without signing in again. Works with the local Windows game or the official Windows cloud client. Browser cloud gaming is unsupported.',
   'help.scanner.quickReadTitle': 'Asset Quick Read',
   'help.scanner.quickReadDesc':
-    'Reads Agent builds, equipped W-Engines and Drive Discs, and disc inventory when launching the local PC game.',
+    'Read Agent builds, equipped gear and Disc inventory when signing in to a local CN or Global Windows client.',
   'help.scanner.importTitle': 'Review results before confirming import',
   'help.scanner.importDesc':
     'Select the target Soda account and verify counts before confirming. To roll back, open Import History to undo the last import.',

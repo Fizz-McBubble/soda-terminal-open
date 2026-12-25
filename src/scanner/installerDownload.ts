@@ -75,6 +75,7 @@ async function receiveRange(
     observe({ attempt: true })
     const promise = fetch(url, {
       credentials: 'omit',
+      priority: 'high',
       cache: 'no-store',
       mode: 'same-origin',
       redirect: 'error',
@@ -231,12 +232,14 @@ export async function downloadScannerInstaller({
       bytesPerSecond = 0,
       phase: InstallerTransferProgress['phase'] = 'downloading',
       retryAttempt = 0,
+      receivedBytes = bytes,
     ) =>
       onTransfer?.({
         bytes,
         total: expectedSize,
         bytesPerSecond,
         resumedBytes,
+        receivedBytes,
         phase,
         retryAttempt,
       })
@@ -273,14 +276,22 @@ export async function downloadScannerInstaller({
         }
         return Math.min(expectedSize, bytes)
       }
+      // Keep per-range counters through the batch, including already checkpointed ranges.
+      const receivedBytes = () =>
+        Math.min(
+          expectedSize,
+          batchStart + Array.from(loaded.values()).reduce((sum, n) => sum + n, 0),
+        )
       const reportLoaded = (retryAttempt = 0) => {
         const bytes = aggregateBytes()
+        const received = receivedBytes()
         reportProgress(bytes)
         notify(
           bytes,
-          ((bytes - batchStart) * 1000) / Math.max(1, performance.now() - started),
+          ((received - batchStart) * 1000) / Math.max(1, performance.now() - started),
           'downloading',
           retryAttempt,
+          received,
         )
       }
       const commitReady = () => {
@@ -288,7 +299,6 @@ export async function downloadScannerInstaller({
           const index = nextCommit++
           const bytes = results.get(index)!
           results.delete(index)
-          loaded.delete(offsets[index])
           commitChain = commitChain
             .then(async () => {
               phase = 'storage'
@@ -354,7 +364,7 @@ export async function downloadScannerInstaller({
               return
             }
             failures++
-            notify(aggregateBytes(), 0, 'retrying', failures)
+            notify(aggregateBytes(), 0, 'retrying', failures, receivedBytes())
             await retryPause(error.retryAfter ?? 1000 * 2 ** (failures - 1), batchSignal)
           }
         }

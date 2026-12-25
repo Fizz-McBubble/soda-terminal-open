@@ -21,6 +21,7 @@ let activeInstallAbortController: AbortController | null = null
 let readyStateKey: string | null = null
 let sharedProgress = 0
 let automaticLoadingSuppressed = false
+const offlinePause = new DOMException('网络已断开，联网后继续补齐图片。', 'AbortError')
 
 function waitForCatalogWarmup(signal: AbortSignal): Promise<void> | undefined {
   const needsLoad = typeof document !== 'undefined' && document.readyState !== 'complete'
@@ -115,6 +116,9 @@ export async function ensureOfficialCatalogInstalled(
   } = {},
 ) {
   if (sharedRemoval) await sharedRemoval
+  // An online event can arrive while the previous cache writer is settling.
+  if (sharedInstall && activeInstallAbortController?.signal.reason === offlinePause)
+    await sharedInstall.catch(() => undefined)
   if (automaticLoadingSuppressed && !options.verifyCache) return
   if (options.verifyCache) automaticLoadingSuppressed = false
   enableVisibleCatalogDownloads()
@@ -129,6 +133,11 @@ export async function ensureOfficialCatalogInstalled(
     )
   }, options.timeoutMs ?? 60_000)
 
+  const pauseOffline = () => {
+    stopVisibleCatalogDownloads()
+    controller.abort(offlinePause)
+  }
+  window.addEventListener('offline', pauseOffline)
   const onExternalAbort = () => {
     stopVisibleCatalogDownloads()
     controller.abort(options.signal?.reason ?? new DOMException('用户取消素材下载', 'AbortError'))
@@ -161,6 +170,9 @@ export async function ensureOfficialCatalogInstalled(
       if (options.verifyCache) window.dispatchEvent(new Event('soda-visual-assets-ready'))
       return
     }
+    // Reading a complete local cache is valid even without a connection.
+    if (navigator.onLine === false) pauseOffline()
+    throwIfAborted(controller.signal)
     const result = await synchronizeVisualAssetPack(
       visualAssetManifest,
       undefined,
@@ -212,13 +224,14 @@ export async function ensureOfficialCatalogInstalled(
 
     if (result.cancelled) {
       readyStateKey = null
-      automaticLoadingSuppressed = true
+      if (controller.signal.reason !== offlinePause) automaticLoadingSuppressed = true
       publishStatus({
         kind: result.installed ? 'partial' : 'idle',
         completed: result.installed,
         total: result.total,
         failed: result.failed,
       })
+      if (controller.signal.reason === offlinePause) throw offlinePause
       throw new DOMException(
         `已取消素材下载，已保留 ${result.installed} 张成功图片；可随时继续下载。`,
         'AbortError',
@@ -250,7 +263,7 @@ export async function ensureOfficialCatalogInstalled(
   })()
     .catch((error: unknown) => {
       if (controller.signal.aborted) {
-        automaticLoadingSuppressed = true
+        if (controller.signal.reason !== offlinePause) automaticLoadingSuppressed = true
         readyStateKey = null
         invalidateVisualAssetPackVerification()
       }
@@ -264,9 +277,11 @@ export async function ensureOfficialCatalogInstalled(
           publishStatus({ ...sharedStatus, kind: 'error' })
         }
       }
+      if (controller.signal.reason === offlinePause && !options.verifyCache) return
       throw error
     })
     .finally(() => {
+      window.removeEventListener('offline', pauseOffline)
       clearTimeout(deadline)
       if (options.signal) options.signal.removeEventListener('abort', onExternalAbort)
       activeInstallAbortController = null

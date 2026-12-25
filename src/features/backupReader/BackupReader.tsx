@@ -1,18 +1,62 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AccountBackup } from '../../accounts/backupSchemas'
-import { setAppLocale, useAppLocale } from '../../i18n'
-import { localAccounts, localAssets, type Assets } from './localAssets'
-import { readBackup } from './backupIndex'
-import { BackupContents } from './BackupContents'
+import { setAppLocale } from '../../i18n/locale'
+import { useAppLocale } from '../../i18n/useAppLocale'
+import { databaseName } from '../../db/databaseName'
+import type { Assets } from './localAssets'
+import { FilingLink } from '../../components/FilingLink'
+import { ReaderHelp, ReaderTransfer } from './ReaderHelp'
 import './backup-reader.css'
 
 type Profile = { id: string; displayName: string }
-type Current = { profile: Profile; data: Assets; file?: AccountBackup; revision: number }
-type State = 'ready' | 'reading' | 'invalid' | 'unavailable' | 'localError' | 'saving' | 'saveError'
+type Viewer = typeof import('./BackupContents').BackupContents
+type Current = {
+  profile: Profile
+  data: Assets
+  file?: AccountBackup
+  revision: number
+  View: Viewer
+}
+
+// A first visit with no on-device data needs neither the catalog nor the backup parser.
+// Older browsers can still use Dexie's existence check without creating a database.
+async function localAccounts() {
+  if (typeof indexedDB.databases === 'function') {
+    const known = await indexedDB.databases().catch(() => undefined)
+    if (known && !known.some(({ name }) => name === databaseName)) return []
+  }
+  return (await import('./localAssets')).localAccounts()
+}
+type State =
+  | 'ready'
+  | 'reading'
+  | 'invalid'
+  | 'loadError'
+  | 'unavailable'
+  | 'localError'
+  | 'saving'
+  | 'saveError'
 
 export default function BackupReader() {
   const locale = useAppLocale()
   const en = locale === 'en'
+  const root = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const resize = () => {
+      const el = root.current
+      if (!el) return
+      // Keep native pinch zoom. Only shrink the reader for the software keyboard.
+      const keyboard = viewport.scale === 1 && window.innerHeight - viewport.height > 100
+      if (keyboard) el.style.setProperty('--br-available', viewport.height + 'px')
+      else el.style.removeProperty('--br-available')
+      el.toggleAttribute('data-keyboard', keyboard)
+    }
+    resize()
+    viewport.addEventListener('resize', resize)
+    return () => viewport.removeEventListener('resize', resize)
+  }, [])
   const picker = useRef<HTMLInputElement>(null)
   const sequence = useRef(0)
   const [profiles, setProfiles] = useState<Profile[]>([])
@@ -24,11 +68,15 @@ export default function BackupReader() {
   const panel = show || !opened
   const file = opened?.file
   const account = opened?.profile
+  const alreadyLocal = file && profiles.some((p) => p.id === file.account.id)
   const local = async (profile: Profile, revision: number) => {
     try {
-      const data = await localAssets(profile.id)
+      const [data, { BackupContents }] = await Promise.all([
+        import('./localAssets').then(({ localAssets }) => localAssets(profile.id)),
+        import('./BackupContents'),
+      ])
       if (sequence.current !== revision) return
-      setOpened({ profile, data, revision })
+      setOpened({ profile, data, revision, View: BackupContents })
       setFiles([])
       setShow(false)
       setState('ready')
@@ -54,8 +102,8 @@ export default function BackupReader() {
       active = false
     }
   }, [])
-  const preview = (item: AccountBackup, revision: number) => {
-    setOpened({ profile: item.account, data: item.data, file: item, revision })
+  const preview = (item: AccountBackup, revision: number, View: Viewer) => {
+    setOpened({ profile: item.account, data: item.data, file: item, revision, View })
     setState('ready')
     setShow(false)
   }
@@ -70,6 +118,15 @@ export default function BackupReader() {
       return
     }
     if (revision !== sequence.current) return
+    const modules = await Promise.all([import('./backupIndex'), import('./BackupContents')]).catch(
+      () => undefined,
+    )
+    if (revision !== sequence.current) return
+    if (!modules) {
+      setState('loadError')
+      return
+    }
+    const [{ readBackup }, { BackupContents }] = modules
     try {
       const accounts = readBackup(JSON.parse(text.replace(/^\uFEFF/, '')))
       if (!accounts?.length) {
@@ -77,12 +134,17 @@ export default function BackupReader() {
         return
       }
       setFiles(accounts)
-      preview(accounts.find((item) => item.account.isDefault) ?? accounts[0], revision)
+      preview(
+        accounts.find((item) => item.account.isDefault) ?? accounts[0],
+        revision,
+        BackupContents,
+      )
     } catch {
       setState('invalid')
     }
   }
   async function saveCopy(source: AccountBackup) {
+    if (!opened || opened.file !== source) return
     const revision = ++sequence.current
     setState('saving')
     try {
@@ -93,7 +155,7 @@ export default function BackupReader() {
       })
       setProfiles((previous) => [copy, ...previous])
       setFiles([])
-      setOpened({ profile: copy, data: source.data, revision })
+      setOpened({ profile: copy, data: source.data, revision, View: opened.View })
       setShow(false)
       setState('ready')
     } catch {
@@ -101,6 +163,9 @@ export default function BackupReader() {
     }
   }
   const errors = {
+    loadError: en
+      ? 'Could not load the reader. Reconnect and reload. No data was changed.'
+      : '未能加载查阅工具。请联网后重新加载，本机数据未变。',
     invalid: en
       ? 'Select a complete Soda account or vault backup (.json).'
       : '请选择完整的 Soda 账户或保险库备份文件（.json）。',
@@ -115,7 +180,7 @@ export default function BackupReader() {
       : '未能保存副本，请检查设备空间或同一账户是否已存在。',
   }
   return (
-    <main className={'backup-reader' + (opened ? ' br-loaded' : '')} lang={locale}>
+    <main ref={root} className={'backup-reader' + (opened ? ' br-loaded' : '')} lang={locale}>
       <header className="br-bar">
         <div>
           <img src="/assets/soda-brand-icon.png" alt="" width="30" height="30" />
@@ -135,11 +200,13 @@ export default function BackupReader() {
           {opened && (
             <button
               type="button"
+              disabled={busy}
               onClick={() => {
                 setShow((p) => !p)
-                if (!busy) setState('ready')
+                setState('ready')
               }}
               aria-expanded={panel}
+              aria-controls={panel ? 'reader-files' : undefined}
             >
               {panel ? (en ? 'Done' : '收起') : en ? 'Account & backup' : '账户与备份'}
             </button>
@@ -159,15 +226,8 @@ export default function BackupReader() {
           )}
         </header>
         {panel && (
-          <section className="br-files">
-            {!opened && (
-              <div className="br-file-art" aria-hidden="true">
-                <i />
-                <b />
-                <em />
-              </div>
-            )}
-            <h2>{en ? 'Account & backup' : '账户与备份'}</h2>
+          <section id="reader-files" className="br-files" aria-busy={busy}>
+            <ReaderHelp empty={!opened} en={en} />
             {profiles.length > 0 && (
               <label>
                 {en ? 'On this device' : '本机账户'}
@@ -201,7 +261,7 @@ export default function BackupReader() {
                   value={file.account.id}
                   onChange={(e) => {
                     const selected = files.find((a) => a.account.id === e.target.value)
-                    if (selected) preview(selected, ++sequence.current)
+                    if (selected && opened) preview(selected, ++sequence.current, opened.View)
                   }}
                 >
                   {files.map((item, i) => (
@@ -214,8 +274,8 @@ export default function BackupReader() {
             )}
             <p>
               {en
-                ? 'Choose a Soda backup from Downloads. Your file stays on this device.'
-                : '从「下载」选择 Soda 备份，文件仅在本机读取。'}
+                ? 'Preview an account or vault backup (.json) here. The file stays on your device.'
+                : '选择账户或保险库备份（.json）先预览。文件只在本机读取。'}
             </p>
             <input
               hidden
@@ -237,20 +297,29 @@ export default function BackupReader() {
             >
               {en ? 'Choose local file' : '选择本机文件'}
             </button>
-            {file &&
-              file.account.status === 'active' &&
-              !profiles.some((p) => p.id === file.account.id) && (
-                <div className="br-save">
-                  <p>
-                    {en
-                      ? 'A separate copy becomes your active account on this device.'
-                      : '保存后将切换到独立副本，原账户保留。'}
-                  </p>
-                  <button type="button" disabled={busy} onClick={() => void saveCopy(file)}>
-                    {en ? 'Save as local copy' : '保存为本机副本'}
-                  </button>
-                </div>
-              )}
+            {file && (alreadyLocal || file.account.status !== 'active') && (
+              <p>
+                {alreadyLocal
+                  ? en
+                    ? 'This account is already on this device. Select it above to return to your local data.'
+                    : '这份账户在本机已有记录。可在上方切回本机账户，预览不会覆盖它。'
+                  : en
+                    ? 'This archived account is available for preview only.'
+                    : '已归档的账户仅供预览。'}
+              </p>
+            )}
+            {file && file.account.status === 'active' && !alreadyLocal && (
+              <div className="br-save">
+                <p>
+                  {en
+                    ? 'A separate copy becomes your active account on this device.'
+                    : '保存后将切换到独立副本，原账户保留。'}
+                </p>
+                <button type="button" disabled={busy} onClick={() => void saveCopy(file)}>
+                  {en ? 'Save as local copy' : '保存为本机副本'}
+                </button>
+              </div>
+            )}
             {state !== 'ready' && (
               <p role={busy ? 'status' : 'alert'}>
                 {state === 'reading'
@@ -264,6 +333,7 @@ export default function BackupReader() {
                     : errors[state]}
               </p>
             )}
+            <ReaderTransfer en={en} />
             <footer>
               <a href={'/?view=desktop&lang=' + locale}>{en ? 'Desktop site' : '电脑版'}</a>
               <a href={'/system/help?lang=' + locale}>{en ? 'Help & privacy' : '帮助与隐私'}</a>
@@ -272,10 +342,15 @@ export default function BackupReader() {
         )}
         {opened && (
           <div className="br-body" hidden={panel}>
-            <BackupContents key={opened.revision} data={opened.data} />
+            <opened.View key={opened.revision} data={opened.data} />
           </div>
         )}
       </div>
+      {panel && (
+        <div className="br-filing">
+          <FilingLink />
+        </div>
+      )}
     </main>
   )
 }

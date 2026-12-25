@@ -33,6 +33,7 @@ export function requestAgentPreview(
           const send = () =>
             fetcher('/official-catalog-cache?' + params, {
               credentials: 'omit',
+              priority: 'high',
               signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
             })
           let response = await catalogRequest(fetcher, signal, send)

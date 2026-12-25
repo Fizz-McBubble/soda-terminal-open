@@ -134,25 +134,6 @@
     2px 2px 0 rgba(23, 22, 34, 0.2);
 }
 
-/* 7.6 稀有度 S/A 徽章切角化，与资产页黑曜石香槟金/靛紫印章保持绝对统一 */
-.f5v-shell .ad-golden .rarity {
-  font-family: var(--soda-font-display);
-  font-weight: 800;
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
-  border-radius: 4px 0 4px 4px;
-  box-shadow: 1.5px 1.5px 0 rgba(23, 22, 34, 0.22);
-}
-
-.f5v-shell .ad-golden .rarity.rarity--s {
-  background: rgba(23, 22, 34, 0.9) !important;
-  color: #e8cf8e !important;
-}
-
-.f5v-shell .ad-golden .rarity.rarity--a {
-  background: rgba(var(--soda-accent-rgb), 0.92) !important;
-  color: #ffffff !important;
-}
-
 /* ============================================================================
  * 8. 养成工作台驱动盘信息
  * ============================================================================ */
@@ -564,24 +545,6 @@
     color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 12%, transparent),
     transparent 76%
   );
-}
-
-.f5v-shell .r6-golden .object-card .badge.left {
-  font-family: var(--soda-font-display);
-  font-weight: 800;
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
-  border-radius: 3px 0 3px 3px !important;
-  box-shadow: 1px 1px 0 rgba(23, 22, 34, 0.22);
-}
-
-.f5v-shell .r6-golden .object-card[data-rarity='S'] .badge.left {
-  background: rgba(23, 22, 34, 0.88) !important;
-  color: #e8cf8e !important;
-}
-
-.f5v-shell .r6-golden .object-card[data-rarity='A'] .badge.left {
-  background: rgba(var(--soda-accent-rgb), 0.9) !important;
-  color: #ffffff !important;
 }
 
 /* 资产卡片内的白色官方属性/特性图标使用轻柔半透明暗墨圆底，保持清晰又不喧宾夺主 */

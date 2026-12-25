@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import artifact from '../gameDataPacks/generated/generic-team-ranking.v1.json'
+import historicalReferences from '../gameDataPacks/data/reviewed-generic-reference-intervals.3.3.json'
+import { currentScopeManifest } from '../gameDataPacks/currentScopeManifest'
 import {
   createGenericTeamRankingReader,
   currentGenericTeamRankingStatus,
@@ -10,43 +13,121 @@ import { projectGenericTeamRating, compareGenericTeamReferences } from './teamGe
 import { originalTeamRankingCases } from './originalTeamRankingCases'
 import { seal } from './teamGenericRanking.compact.testFixture'
 import type { TeamRatingResult } from './teamDecisionAuthority'
-// The exact original nine remain adopted-artifact regressions; current
-// method-only evidence does not replace this batch-six promotion gate.
-const pairs = originalTeamRankingCases.map(
-  (c) => [c.left, c.right, c.referencePreference, c.id] as const,
-)
+import { preparedBoxFormationRanking } from './preparedBoxFormationRanking'
+import { teamReferenceIntervalSchema } from './teamReferenceInterval'
+
+// Fixed outputs for the nine original pairs from the published 3.4 baseline (38e22ba32).
+const currentGraduatedScores = {
+  'original-1': [
+    [26, 'C'],
+    [63, 'B+'],
+  ],
+  'original-2': [
+    [26, 'C'],
+    [79, 'A'],
+  ],
+  'original-3': [
+    [86, 'A+'],
+    [91, 'S'],
+  ],
+  'original-4': [
+    [94, 'S'],
+    [91, 'S'],
+  ],
+  'original-5': [
+    [55, 'B'],
+    [93, 'S'],
+  ],
+  'original-6': [
+    [55, 'B'],
+    [90, 'S'],
+  ],
+  'original-7': [
+    [57, 'B'],
+    [56, 'B'],
+  ],
+  'original-8': [
+    [93, 'S'],
+    [84, 'A+'],
+  ],
+  'original-9': [
+    [56, 'B'],
+    [79, 'A'],
+  ],
+} as const
+
+function historicalReference(memberIds: readonly string[]) {
+  const key = [...memberIds].sort().join('|')
+  const record = historicalReferences.records.find(
+    (row) => [...row.memberIds].sort().join('|') === key,
+  )!
+  const interval = teamReferenceIntervalSchema.parse({
+    claimId: record.id,
+    ...record.interval,
+    scope: 'formed_generic_reference',
+    confidence: historicalReferences.confidence,
+    sourceRefs: record.sourceRefs,
+    conditions: record.conditions,
+    limitations: record.limitations,
+    rationale: record.rationale,
+    referenceIdentity: historicalReferences.analysis.sha256,
+  })
+  return { status: 'recommended' as const, band: interval.lower, referenceInterval: interval }
+}
+
 const ids = (team: readonly string[]) => team.map((id) => 'agent-' + id)
 describe('adopted generic ranking and consumer', () => {
   it('provides one current full-domain product authority', () => {
     expect(currentGenericTeamRankingStatus.status).toBe('ready')
-    expect(currentGenericTeamRankingStatus.coverage?.total).toBe(37_820)
+    const releasedIds = currentScopeManifest.entries
+      .filter(
+        (row) => row.domain === 'agent' && row.releaseState === 'released' && row.accountOwnable,
+      )
+      .map((row) => row.stableId)
+      .sort()
+    expect([...artifact.agentIds].sort()).toEqual(releasedIds)
+    expect(releasedIds).toHaveLength(64)
+    expect(currentGenericTeamRankingStatus.coverage?.total).toBe(41664)
     expect(currentGenericTeamRankingStatus.coverage?.recommended).toBeGreaterThan(100)
+    expect(createHash('sha256').update(JSON.stringify(historicalReferences)).digest('hex')).toBe(
+      'b724b3ade33e7ca8b0aa479026fcd0b0c66c50da421b5855f3ab6b46958fd8d3',
+    )
   })
-  it.each(pairs)(
-    'preserves the applicable coarse judgement for %j versus %j',
-    (a, b, expected, caseId) => {
-      const left = lookupCurrentGenericTeamRanking(ids(a))
-      const right = lookupCurrentGenericTeamRanking(ids(b))
-      expect(left?.genericOrder?.status).toBe('recommended')
-      expect(right?.genericOrder?.status).toBe('recommended')
-      const asReference = (value: NonNullable<typeof left>) => ({
-        key: '',
-        status: value.genericOrder!.status,
-        band: value.genericOrder!.band,
-        confidence: value.genericOrder!.confidence,
-        authority: value.genericOrder!.sourceAuthority,
-        displayOrder: value.genericOrder!.displayOrder,
-        referenceInterval: value.genericOrder!.referenceInterval,
-        reason: null,
-      })
-      const leftReference = asReference(left!)
-      const rightReference = asReference(right!)
-      if (caseId === 'original-3' || caseId === 'original-4') {
-        expect(rightReference).toMatchObject({ band: null, referenceInterval: null })
-        expect(compareGenericTeamReferences(leftReference, rightReference)).toBe('unrated')
-      } else {
-        expect(compareGenericTeamReferences(leftReference, rightReference)).toBe(expected)
+  it.each(originalTeamRankingCases)(
+    '$id keeps historical calibration separate from adopted 3.4 ratings',
+    (sample) => {
+      const leftMembers = ids(sample.left)
+      const rightMembers = ids(sample.right)
+      const left = lookupCurrentGenericTeamRanking(leftMembers)
+      const right = lookupCurrentGenericTeamRanking(rightMembers)
+      const historicalLeft = historicalReference(leftMembers)
+      const historicalRight = historicalReference(rightMembers)
+      expect(compareGenericTeamReferences(historicalLeft, historicalRight)).toBe(
+        sample.referencePreference,
+      )
+      // The archived T5 proposal never qualified as an adopted interval.
+      if (sample.id === 'original-3' || sample.id === 'original-4') {
+        expect(historicalRight.referenceInterval.claimId).toBe('local-formed-reference-20261024-T5')
       }
+      for (const result of [left, right]) {
+        expect(result?.genericOrder).toMatchObject({
+          status: 'recommended',
+          referenceInterval: null,
+        })
+      }
+      expect(compareGenericTeamReferences(left!.genericOrder!, right!.genericOrder!)).toBe(
+        'unrated',
+      )
+      const catalogHash = currentGenericTeamRankingStatus.contentHash
+      const [leftScore, rightScore] = currentGraduatedScores[sample.id]
+      expect(preparedBoxFormationRanking(leftMembers, catalogHash)?.graduatedScore).toMatchObject({
+        score: leftScore[0],
+        band: leftScore[1],
+      })
+      expect(preparedBoxFormationRanking(rightMembers, catalogHash)?.graduatedScore).toMatchObject({
+        score: rightScore[0],
+        band: rightScore[1],
+      })
     },
   )
   it('retains reviewed directions without inventing a conventional damage owner', () => {

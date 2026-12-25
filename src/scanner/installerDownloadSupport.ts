@@ -7,6 +7,8 @@ export type InstallerTransferProgress = {
   bytes: number
   total: number
   bytesPerSecond: number
+  /** Includes out-of-order data that cannot be checkpointed yet. */
+  receivedBytes?: number
   resumedBytes: number
   phase: 'downloading' | 'retrying'
   retryAttempt: number

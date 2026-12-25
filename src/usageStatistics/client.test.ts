@@ -104,6 +104,20 @@ describe('Cloudflare anonymous usage boundary', () => {
     })
   })
 
+  it('skips starts interrupted by a hidden tab but counts equally slow visible starts', () => {
+    const { runtime, create, fetch, setNow } = setup()
+    const history = [{ name: 'hidden' }, { name: 'visible' }]
+    Object.assign(runtime.performance, { getEntriesByType: () => history })
+    setNow(410004)
+    const interrupted = create()
+    interrupted.startup()
+    history.length = 0
+    interrupted.startup()
+    expect(fetch).not.toHaveBeenCalled()
+    create().startup()
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ durationMs: 410004 })
+  })
+
   it('does not send in local/preview builds, recovery, invalid release, or on a foreign origin', () => {
     const { create, runtime, fetch } = setup()
     create(false).page('/')

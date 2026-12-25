@@ -51,6 +51,7 @@ export async function readInstallerRelease(signal: AbortSignal): Promise<Install
   signal.throwIfAborted()
   const responsePromise = fetch(installerReleaseUrl, {
     credentials: 'omit',
+    priority: 'high',
     cache: 'no-store',
     mode: 'same-origin',
     redirect: 'error',

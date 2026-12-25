@@ -467,7 +467,15 @@ export function createStandardImportFromStaging(
       adapter: 'soda-terminal-scan-staging',
       sourceFile: batch.sourceReport,
       capturedAt: batch.createdAt,
-      detailPanel: { resolution: batch.manifest?.viewport ?? undefined, region: 'DETAIL' },
+      detailPanel: {
+        resolution: batch.manifest?.viewport ?? undefined,
+        region: 'DETAIL',
+        // A rarity-filtered traversal can have compacted out A/B between S cells.
+        // Preserve panel identity for import and recovery, never reuse that ordinal.
+        ...(batch.manifest?.markLayout?.sPrefix === false
+          ? { scanOrderBlocked: true as const }
+          : {}),
+      },
     },
     batch: { id: batch.id, note: `识别版本 ${batch.recognitionVersion}` },
     discs: ready.map((item) => ({

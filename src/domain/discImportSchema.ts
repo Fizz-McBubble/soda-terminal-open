@@ -1,3 +1,4 @@
+import { observedDetailPanelSchema } from './discOrderSource'
 import { z } from 'zod'
 import { discSlotSchema } from './schemas'
 
@@ -19,12 +20,7 @@ export const standardDriveDiscImportSchema = z.object({
       adapter: z.string().min(1).default('soda-terminal-standard'),
       sourceFile: z.string().min(1).optional(),
       capturedAt: z.string().datetime().optional(),
-      detailPanel: z
-        .object({
-          resolution: z.string().min(1).optional(),
-          region: z.string().min(1).optional(),
-        })
-        .optional(),
+      detailPanel: observedDetailPanelSchema,
     })
     .default({ adapter: 'soda-terminal-standard' }),
   batch: z

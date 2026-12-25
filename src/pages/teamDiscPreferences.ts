@@ -1,21 +1,76 @@
 import { discSetPatterns } from '../accounts/discSetTarget'
+import { matchesCustomMainStats } from '../decision/warehouseFit'
 import type {
   TargetTeamWarehouseFitQueryResult as Fit,
   TargetTeamEquipmentParameterSelection as Selection,
 } from '../application/calculationQueryContract'
+import type {
+  CustomMainStats,
+  TeamDiscFit,
+} from '../accounts/developmentComparisonParametersSchema'
 
-/** Choosing a specific guide again replaces just that wearer's custom sets. */
+export function hasAgentDiscPreference(discFit: TeamDiscFit | undefined, agentId?: string) {
+  if (!discFit || !agentId) return false
+  return Boolean(
+    discFit.byAgent[agentId] ||
+    discFit.secondarySetIdsByAgent?.[agentId]?.length ||
+    discFit.mainStatsByAgent?.[agentId],
+  )
+}
+
+export function hasAnyDiscPreference(discFit: TeamDiscFit | undefined) {
+  if (!discFit) return false
+  return Boolean(
+    Object.keys(discFit.byAgent).length ||
+    Object.keys(discFit.secondarySetIdsByAgent ?? {}).length ||
+    Object.keys(discFit.mainStatsByAgent ?? {}).length,
+  )
+}
+
+function sameMainStats(a?: CustomMainStats, b?: CustomMainStats) {
+  return (['4', '5', '6'] as const).every(
+    (slot) => [...(a?.[slot] ?? [])].sort().join('|') === [...(b?.[slot] ?? [])].sort().join('|'),
+  )
+}
+
+/** Choosing a specific guide again replaces just that wearer's custom sets and main stats. */
 export function equipmentForDirection<T extends Selection>(
   equipment: T | undefined,
   agentId?: string,
 ): T | undefined {
-  if (!equipment?.discFit || !agentId || !equipment.discFit.byAgent[agentId]) return equipment
-  const { idleOnly, byAgent: all } = equipment.discFit
+  if (
+    !equipment?.discFit ||
+    !agentId ||
+    (!equipment.discFit.byAgent[agentId] &&
+      !equipment.discFit.secondarySetIdsByAgent?.[agentId] &&
+      !equipment.discFit.mainStatsByAgent?.[agentId])
+  )
+    return equipment
+  const {
+    idleOnly,
+    byAgent: all,
+    secondarySetIdsByAgent: allSecondary,
+    mainStatsByAgent: allMainStats,
+  } = equipment.discFit
   const byAgent = { ...all }
   delete byAgent[agentId]
+  const secondarySetIdsByAgent = allSecondary ? { ...allSecondary } : undefined
+  if (secondarySetIdsByAgent) delete secondarySetIdsByAgent[agentId]
+  const mainStatsByAgent = allMainStats ? { ...allMainStats } : undefined
+  if (mainStatsByAgent) delete mainStatsByAgent[agentId]
+  const hasSecondary = Boolean(secondarySetIdsByAgent && Object.keys(secondarySetIdsByAgent).length)
+  const hasMainStats = Boolean(mainStatsByAgent && Object.keys(mainStatsByAgent).length)
   return {
     ...equipment,
-    discFit: idleOnly || Object.keys(byAgent).length ? { idleOnly, byAgent } : undefined,
+    discFit:
+      idleOnly || Object.keys(byAgent).length || hasSecondary || hasMainStats
+        ? {
+            idleOnly,
+            byAgent,
+            ...(hasSecondary ? { secondarySetIdsByAgent } : {}),
+            ...(hasMainStats ? { mainStatsByAgent } : {}),
+          }
+        : undefined,
   }
 }
 
@@ -42,14 +97,30 @@ export function matchesTeamDiscSelection(
     }
     if (slots.size !== 6) return false
     const sets = wanted.byAgent[agentId]
+    const secondary = wanted.secondarySetIdsByAgent?.[agentId]
+    const appliedSecondary = applied.secondarySetIdsByAgent?.[agentId]
     if (
       sets &&
       (applied.byAgent[agentId]?.join('|') !== sets.join('|') ||
-        !discSetPatterns(sets).some((pattern) =>
+        [...(appliedSecondary ?? [])].sort().join('|') !==
+          [...(secondary ?? [])].sort().join('|') ||
+        !discSetPatterns(sets, secondary).some((pattern) =>
           pattern.every(({ entityId, count }) => counts.get(entityId) === count),
         ))
     )
       return false
+    const mainStats = wanted.mainStatsByAgent?.[agentId]
+    if (
+      mainStats &&
+      (!sameMainStats(applied.mainStatsByAgent?.[agentId], mainStats) ||
+        !matchesCustomMainStats({ discs }, mainStats))
+    )
+      return false
   }
-  return Object.keys(wanted.byAgent).every((id) => rows.some((row) => row.agentId === id))
+  const expectedAgents = new Set([
+    ...Object.keys(wanted.byAgent),
+    ...Object.keys(wanted.secondarySetIdsByAgent ?? {}),
+    ...Object.keys(wanted.mainStatsByAgent ?? {}),
+  ])
+  return [...expectedAgents].every((id) => rows.some((row) => row.agentId === id))
 }

@@ -113,6 +113,15 @@ export function registerInstallerDownloadRangeCases(context: {
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(fetcher).toHaveBeenCalledTimes(installerDownloadConcurrency)
     expect(input.onProgress).not.toHaveBeenCalled()
+    await vi.waitFor(() =>
+      expect(input.onTransfer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          bytes: 0,
+          receivedBytes: installerDownloadChunkSize * 2,
+        }),
+      ),
+    )
+    expect(fetcher.mock.calls[0]![1]).toMatchObject({ priority: 'high' })
 
     pending.get(0)!(segment(bytes, input.expectedSha256))
     pending.get(installerDownloadChunkSize)!(
@@ -120,6 +129,12 @@ export function registerInstallerDownloadRangeCases(context: {
     )
     await vi.waitFor(() =>
       expect(input.onProgress).toHaveBeenLastCalledWith(installerDownloadChunkSize * 4),
+    )
+    expect(input.onTransfer).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        bytes: installerDownloadChunkSize * 4,
+        receivedBytes: installerDownloadChunkSize * 4,
+      }),
     )
     for (let index = 4; index < installerDownloadConcurrency; index += 1)
       pending.get(installerDownloadChunkSize * index)!(

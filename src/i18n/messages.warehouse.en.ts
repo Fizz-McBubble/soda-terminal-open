@@ -132,6 +132,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',
   'warehouse.marks.quickChecked': 'Quick Read · {date} · Scan order {matched}/{total}',
   'warehouse.marks.estimated': 'Quick Read · {date} · Estimated positions {matched}/{total}',
+  'warehouse.marks.estimatedHint':
+    'Quick Read estimates disc positions. If the order differs, use Screen Scan to update it. Keep your account.',
   'warehouse.marks.estimatedLocation': 'Estimated #{index}',
   'warehouse.marks.checked': 'Scan from {date} · {matched}/{total} matched',
   'warehouse.marks.location': 'Scan #{index}',

@@ -1,0 +1,38 @@
+.game-rank {
+  display: block;
+  width: 100%;
+  max-width: 22px;
+  height: auto;
+  aspect-ratio: 1;
+  position: relative;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px #08071742);
+}
+.game-rank svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.r6-golden .object-card :is(.badge.left, .disc-rarity):has(> .game-rank) {
+  min-width: 0;
+  width: clamp(16px, 24%, 19px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .game-rank svg {
+    display: none;
+  }
+  .game-rank .sr-only {
+    position: static;
+    clip-path: none;
+    clip: auto;
+    width: auto;
+    height: auto;
+  }
+}

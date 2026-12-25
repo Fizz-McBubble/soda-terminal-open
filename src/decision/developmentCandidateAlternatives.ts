@@ -137,8 +137,10 @@ export function projectDevelopmentCandidateAlternatives(
       : {}),
   })
   const fit = parameters?.warehouseFit
-  const pair = specifiedPair(fit?.sets)
-  const buildIntent = pair ? bindPair(compiled, pair) : compiled
+  const pair = specifiedPair(fit?.sets, fit?.secondarySetIds)
+  const customMainStats = fit?.mainStats
+  const hasCustomFit = Boolean(pair || customMainStats)
+  const buildIntent = hasCustomFit ? bindPair(compiled, pair, customMainStats) : compiled
   if (!agent?.owned)
     return {
       status: 'unavailable',
@@ -160,7 +162,9 @@ export function projectDevelopmentCandidateAlternatives(
     optimizerOptionsFromBuildIntent(buildIntent),
     buildIntent.recommendations,
   )
-  const initialPairs = pair ? candidates.filter((plan) => matchesSpecifiedPair(plan, pair)) : []
+  const initialPairs = hasCustomFit
+    ? candidates.filter((plan) => matchesSpecifiedPair(plan, pair, customMainStats))
+    : []
   candidates = refineDevelopmentCandidates({
     evaluator,
     scenarioSelection,
@@ -182,11 +186,11 @@ export function projectDevelopmentCandidateAlternatives(
     parameters,
   })
   candidates = dynamic.candidates
-  if (pair) {
+  if (hasCustomFit) {
     const seen = new Set<string>()
     candidates = [...candidates, ...initialPairs]
       .filter((plan) => {
-        if (!matchesSpecifiedPair(plan, pair)) return false
+        if (!matchesSpecifiedPair(plan, pair, customMainStats)) return false
         const key = JSON.stringify(plan.loadouts[0]!.discs.map((row) => row.disc.id).sort())
         if (seen.has(key)) return false
         seen.add(key)
@@ -212,10 +216,10 @@ export function projectDevelopmentCandidateAlternatives(
   const preparedSearch =
     'preparedAnomalySearch' in dynamic ? dynamic.preparedAnomalySearch : undefined
   const preparedCandidateRanking =
-    !pair && !route && 'preparedCandidateRanking' in dynamic
+    !hasCustomFit && !route && 'preparedCandidateRanking' in dynamic
       ? dynamic.preparedCandidateRanking
       : undefined
-  const rankingSource = pair
+  const rankingSource = hasCustomFit
     ? ('source_and_local_refinement' as const)
     : preparedSearch
       ? ('prepared_anomaly_settlement' as const)
@@ -255,7 +259,7 @@ export function projectDevelopmentCandidateAlternatives(
     status: trace?.status ?? 'not_run',
     nodes: trace?.nodes ?? 0,
     evaluations: trace?.evaluations ?? 0,
-    exactWithinDeclaredModel: !pair && (trace?.exactWithinDeclaredModel ?? false),
+    exactWithinDeclaredModel: !hasCustomFit && (trace?.exactWithinDeclaredModel ?? false),
     productionGameAccuracyCertified: false,
   }
   if (!candidates.length) {
@@ -266,6 +270,7 @@ export function projectDevelopmentCandidateAlternatives(
       optimizerOptionsFromBuildIntent(buildIntent),
       buildIntent.recommendations,
     )
+    const poolLabel = fit?.idleOnly ? '闲置盘' : '仓库'
     return {
       status: 'unavailable',
       candidateSearch,
@@ -273,14 +278,16 @@ export function projectDevelopmentCandidateAlternatives(
       candidates: [],
       buildIntent,
       gaps: pair
-        ? [(fit?.idleOnly ? '闲置盘' : '仓库') + '凑不齐指定的 ' + pair.pattern + '。']
-        : fit?.idleOnly
-          ? ['闲置盘凑不齐六个号位。']
-          : route
-            ? ['仓库暂时凑不齐此路线要求的六张驱动盘，请核对套装与主词条。']
-            : diagnostic.gaps.length
-              ? diagnostic.gaps
-              : ['仓库中暂未找到符合建议的完整六盘配装。'],
+        ? [poolLabel + '凑不齐指定的 ' + pair.pattern + (customMainStats ? ' 与主词条' : '') + '。']
+        : customMainStats
+          ? [poolLabel + '凑不齐指定的主词条。']
+          : fit?.idleOnly
+            ? ['闲置盘凑不齐六个号位。']
+            : route
+              ? ['仓库暂时凑不齐此路线要求的六张驱动盘，请核对套装与主词条。']
+              : diagnostic.gaps.length
+                ? diagnostic.gaps
+                : ['仓库中暂未找到符合建议的完整六盘配装。'],
     }
   }
   return {

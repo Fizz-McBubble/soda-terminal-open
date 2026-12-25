@@ -1,5 +1,4 @@
 import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
-import { useInstallerMirrorFallback } from './useInstallerMirrorFallback'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Download, X } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -17,10 +16,6 @@ import {
 import { readInstallerRelease } from '../scanner/installerRelease'
 import './scanner-installer-action.css'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
-import {
-  autoMirrorSwitchedMessage,
-  selectVerifiedDirectMirror,
-} from '../scanner/installerDirectMirrors'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
 export function ScannerInstallerAction({
@@ -136,7 +131,6 @@ export function ScannerInstallerAction({
 
   function download() {
     setConnectionFailed(false)
-    beginDownload()
     leftAfterDownload.current = false
     autoConnectAttempted.current = false
     const { installerVersion: version, size, sha256 } = scannerDistributionManifest.helper
@@ -177,30 +171,10 @@ export function ScannerInstallerAction({
   const feedbackHref = feedbackReport
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
-  const directMirror = selectVerifiedDirectMirror({
-    size: expectedSize,
-    sha256: release?.sha256 ?? scannerDistributionManifest.helper.sha256,
-  })
-  const { mirrorSwitched, showDirectMirror, beginDownload } = useInstallerMirrorFallback({
-    isEn,
-    directMirror,
-    pending,
-    state,
-    bytes,
-    expectedSize,
-    transfer,
-    timedOut,
-    cancel,
-  })
-
-  const effectivePreparationMessage =
-    mirrorSwitched && directMirror
-      ? autoMirrorSwitchedMessage(directMirror.provider, locale)
-      : preparationMessage
   useEffect(() => {
-    publishStatus?.({ text: effectivePreparationMessage, pending })
+    publishStatus?.({ text: preparationMessage, pending })
     return () => publishStatus?.({ text: '', pending: false })
-  }, [publishStatus, effectivePreparationMessage, pending])
+  }, [publishStatus, preparationMessage, pending])
   if (hidden) return null
 
   return (
@@ -269,22 +243,12 @@ export function ScannerInstallerAction({
           </>
         ) : null}
       </div>
-      {(feedbackHref || effectivePreparationMessage || showDirectMirror) && !publishStatus ? (
-        <div className="scanner-installer__feedback" role="status">
-          {effectivePreparationMessage ? (
-            <span className="scanner-installer__notice">{effectivePreparationMessage}</span>
+      {feedbackHref || (preparationMessage && !publishStatus) ? (
+        <div className="scanner-installer__feedback" role={publishStatus ? undefined : 'status'}>
+          {!publishStatus && preparationMessage ? (
+            <span className="scanner-installer__notice">{preparationMessage}</span>
           ) : null}
-          <InstallerFeedbackLinks
-            mirror={showDirectMirror ? directMirror : null}
-            feedbackHref={feedbackHref}
-          />
-        </div>
-      ) : feedbackHref || showDirectMirror ? (
-        <div className="scanner-installer__feedback">
-          <InstallerFeedbackLinks
-            mirror={showDirectMirror ? directMirror : null}
-            feedbackHref={feedbackHref}
-          />
+          <InstallerFeedbackLinks feedbackHref={feedbackHref} />
         </div>
       ) : null}
     </div>

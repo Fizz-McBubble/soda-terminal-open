@@ -1,3 +1,4 @@
+import { GameRank } from '../../components/GameRank'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
@@ -181,7 +182,7 @@ export function Workbench({
         <div className="agent-identity">
           <div className="agent-identity__name-line">
             <span className={`rarity rarity--${subject.rarity.toLowerCase()} large`}>
-              {subject.rarity}
+              <GameRank rank={subject.rarity} />
             </span>
             <h1 id="workbench-title">{displayName}</h1>
           </div>

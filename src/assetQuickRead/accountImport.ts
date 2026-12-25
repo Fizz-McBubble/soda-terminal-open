@@ -67,7 +67,7 @@ export function prepareAssetQuickReadImport(
   accountId: string,
   candidate: AssetQuickReadCandidate,
   db: SodaDatabase = database,
-  options?: { syncMode?: AssetQuickReadSyncMode | 'live' },
+  options?: { syncMode?: AssetQuickReadSyncMode | 'live'; liveCapture?: boolean },
 ) {
   return db.transaction(
     'r',
@@ -88,6 +88,7 @@ export function prepareAssetQuickReadImport(
         await readFacts(accountId, db),
         await readPlanningDiscIds(accountId, db),
         options?.syncMode ?? 'merge_only',
+        { liveCapture: options?.liveCapture },
       )
     },
   )
@@ -102,6 +103,7 @@ export function confirmAssetQuickReadImport(
     sameGameAccountAndCounts: true
     observedDiscCount?: number
     syncMode?: AssetQuickReadSyncMode
+    liveCapture?: boolean
   },
   db: SodaDatabase = database,
   beforeCommit?: () => void,
@@ -154,6 +156,7 @@ export function confirmAssetQuickReadImport(
         before,
         await readPlanningDiscIds(plan.accountId, db),
         confirmedSyncMode,
+        { liveCapture: Boolean(confirmation.liveCapture) },
       )
       // Planning references can change without changing the asset hash.
       if (contentHash(fresh.removedDiscScopedIds) !== contentHash(plan.removedDiscScopedIds))

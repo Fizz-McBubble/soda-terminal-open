@@ -108,7 +108,11 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
 }
 
 export function scanPosition(disc: DiscOrderKey) {
-  if (disc.importSource?.adapter !== 'soda-terminal-scan-staging' || !disc.importBatchId)
+  if (
+    disc.importSource?.adapter !== 'soda-terminal-scan-staging' ||
+    disc.importSource.detailPanel?.scanOrderBlocked ||
+    !disc.importBatchId
+  )
     return null
   // The native R4 identity carries the captured sequence after the image hash.
   // Arbitrary external IDs must not be interpreted as a position in the game.

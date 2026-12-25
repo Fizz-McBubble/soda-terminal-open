@@ -34,7 +34,11 @@ export function discMarkKey(disc: DriveDisc) {
 
 // Hash the verified game ordering once. No UID, account, panel details,
 // coordinates or actions other than the two selected marks leave the browser.
-export async function createMarkRequest(discs: readonly DriveDisc[], selected: MarkSelection) {
+export async function createMarkRequest(
+  discs: readonly DriveDisc[],
+  selected: MarkSelection,
+  warehouseTotal = discs.length,
+) {
   // Cache by the exact panel, never by a mutable local ID. Keep duplicate
   // positions in the order so ambiguous selections still fail the count check.
   const digests = new Map<string, Promise<string>>()
@@ -55,6 +59,9 @@ export async function createMarkRequest(discs: readonly DriveDisc[], selected: M
   if (
     !keys.length ||
     discs.length > 3000 ||
+    !Number.isSafeInteger(warehouseTotal) ||
+    warehouseTotal < hashes.length ||
+    warehouseTotal > 3000 ||
     [...selected.keep, ...selected.cleanup].some((d) => d.rarity !== 'S') ||
     keys.length > 3000 ||
     new Set(keys).size !== keys.length ||
@@ -63,7 +70,7 @@ export async function createMarkRequest(discs: readonly DriveDisc[], selected: M
     throw Error('changed')
   return {
     schema: `soda-disc-marks/${markVersion}`,
-    total: discs.length,
+    total: warehouseTotal,
     order: hashes,
     id: crypto.randomUUID(),
     confirmed: true,
@@ -117,7 +124,9 @@ export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgre
 
 export async function runMarkTask(
   selected: MarkSelection,
-  verify: () => Promise<readonly DriveDisc[] | undefined>,
+  verify: () => Promise<
+    readonly DriveDisc[] | { discs: readonly DriveDisc[]; warehouseTotal: number } | undefined
+  >,
   progress: (value: MarkProgress) => void,
   signal: AbortSignal,
 ) {
@@ -164,7 +173,10 @@ export async function runMarkTask(
   if (capabilities?.discMarkVersion !== markVersion) throw Error('update')
   const ordered = await verify()
   if (!ordered) throw Error('changed')
-  const request = await createMarkRequest(ordered, selected)
+  const request =
+    'discs' in ordered
+      ? await createMarkRequest(ordered.discs, selected, ordered.warehouseTotal)
+      : await createMarkRequest(ordered, selected)
   signal.throwIfAborted()
   // Only the explicit confirmation invokes this POST. Never retry a write
   // on timeout, stale receipt, remount or transport failure.

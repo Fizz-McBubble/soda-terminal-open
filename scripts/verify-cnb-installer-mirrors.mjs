@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Verify published Scanner and Asset Quick Read installers on CNB (cnb.cool) and optionally
- * update both `deploy/cloudflare/installer-mirrors.json` and `src/scanner/installerDirectMirrors.json`.
+ * update the server-side installer catalog.
  *
  * Usage:
  *   node scripts/verify-cnb-installer-mirrors.mjs          # dry-run probe (anonymous 302 + Range 206)
@@ -136,15 +136,5 @@ if (!results.every((entry) => entry.ok)) {
     new URL('../deploy/cloudflare/installer-mirrors.json', import.meta.url),
     JSON.stringify(updated, null, 2) + '\n',
   )
-  const direct = targets.map((target) => ({
-    version: target.manifest.version,
-    size: target.manifest.size,
-    sha256: target.manifest.sha256,
-    sources: [{ provider: 'cnb', url: target.url }],
-  }))
-  await writeFile(
-    new URL('../src/scanner/installerDirectMirrors.json', import.meta.url),
-    JSON.stringify(direct, null, 2) + '\n',
-  )
-  console.log('Updated installer-mirrors.json and installerDirectMirrors.json with verified CNB sources.')
+  console.log('Updated installer-mirrors.json with verified CNB sources.')
 }

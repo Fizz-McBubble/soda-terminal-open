@@ -1,6 +1,6 @@
 import { globalSnapshotRegions } from '../assetQuickRead/gameRegion'
 import { z } from 'zod'
-import { discSetSelectionSchema } from './developmentComparisonParametersSchema'
+import { discGoalSchema } from './discPreference'
 import type { AccountRoster } from '../assault/types'
 import {
   getObservedAgentFieldValue,
@@ -79,7 +79,7 @@ export const rosterSnapshotSchema = z.object({
         .optional(),
       wEngineCopyId: z.string().min(1).nullable().optional(),
       equippedDiscIds: z.array(z.string().min(1)).max(6).nullable().optional(),
-      discSetGoal: discSetSelectionSchema.optional(),
+      discSetGoal: discGoalSchema.optional(),
       damageInput: z
         .object({
           attack: z.number().positive(),

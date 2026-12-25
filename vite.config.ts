@@ -327,8 +327,30 @@ export default defineConfig({
                   },
                   {
                     name: 'startup-shared',
-                    test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\]locale|offline[/\\]schedulePublicOfflineShell|styles[/\\]routeStyles|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
+                    test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\](?:locale|useAppLocale)|db[/\\]databaseName|utils[/\\]staleChunkRecovery|offline[/\\]schedulePublicOfflineShell|styles[/\\]routeStyles|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
                     priority: 15,
+                  },
+                  // Shared entry points stay independent of the desktop account graph.
+                  // Recursively group static imports only. The Worker and lazy routes
+                  // keep their own imports, including the full team ranking tables.
+                  {
+                    name: 'startup-guide',
+                    minSize: 0,
+                    test: /[/\\]src[/\\]components[/\\](?:JourneyGuide|FilingLink)\.tsx$/u,
+                    priority: 9,
+                    includeDependenciesRecursively: false,
+                  },
+                  {
+                    name: 'desktop-query',
+                    test: /[/\\]src[/\\]application[/\\]publicBrowserCalculationClient\.ts$/u,
+                    priority: 8,
+                    includeDependenciesRecursively: true,
+                  },
+                  {
+                    name: 'desktop-shell',
+                    test: /[/\\]src[/\\]AppCommunity\.tsx$/u,
+                    priority: 7,
+                    includeDependenciesRecursively: true,
                   },
                   {
                     name: 'startup-validation',

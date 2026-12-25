@@ -1,3 +1,4 @@
+import { databaseName } from './databaseName'
 import Dexie, { type EntityTable } from 'dexie'
 import { normalizeDiscTags } from '../domain/discTags'
 import type { BuildProfile, DiscEvaluation, DriveDisc } from '../domain/schemas'
@@ -44,7 +45,7 @@ export class SodaDatabase extends Dexie {
   gameDataPacks!: EntityTable<GameDataPackageManifest, 'id'>
   gameDataPackState!: EntityTable<GameDataPackState, 'id'>
 
-  constructor(name = 'soda-terminal') {
+  constructor(name = databaseName) {
     super(name)
     this.version(1).stores({
       driveDiscs: 'id, setId, slot, level, locked, favorite, updatedAt',

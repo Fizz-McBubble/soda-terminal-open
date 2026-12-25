@@ -13,8 +13,8 @@ const issues = {
     'Could not read this disc. Keep the details visible.',
   ],
   order_mismatch: [
-    '盘位不符，已停止。恢复稀有度默认排序并清除筛选，仍不符时用画面扫描更新顺序。',
-    'Disc order mismatch. Restore default rarity sorting and clear filters. If it persists, refresh the order with Screen Scan.',
+    '盘位不符，已停止。恢复稀有度默认排序、清空筛选并回到顶部。仍不符时用画面扫描更新顺序，再重新分析。无需删除账户。',
+    'Order mismatch. Clear filters, restore default rarity sorting and return to the top. If it persists, run Screen Scan and analyze again. Keep your account.',
   ],
   inventory_changed: [
     '仓库数量已变，请更新库存后重新分析。',
@@ -28,7 +28,10 @@ const issues = {
     '标记后状态未确认，请先检查游戏内标记',
     'Could not confirm the mark. Check it in the game first',
   ],
-  panel_changed: ['点击前盘面或标记已变化', 'Disc or mark changed before the click'],
+  panel_changed: [
+    '点击前盘面或标记已变化，已停止。先核对游戏内标记，保持详情可见、画面稳定后再试。无需删除账户。',
+    'The disc or mark changed before the click. Check in-game marks first. Keep details visible and the screen steady when retrying. Keep your account.',
+  ],
 } as const
 
 export type DiscPositionIssue = keyof typeof issues

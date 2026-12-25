@@ -1,3 +1,4 @@
+import { GameRank } from '../../components/GameRank'
 import { getSkillProgress } from './skillProgress'
 
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
@@ -324,7 +325,7 @@ export function AgentDevelopmentOverview({
                   >
                     <AgentAvatar agent={agent} />
                     <span className={`rarity rarity--${agent.rarity.toLowerCase()}`}>
-                      {agent.rarity}
+                      <GameRank rank={agent.rarity} />
                     </span>
                     <div className="agent-tile-copy">
                       <div>

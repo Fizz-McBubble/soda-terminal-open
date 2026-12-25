@@ -2,7 +2,7 @@ import {
   enableVisibleCatalogDownloads,
   stopVisibleCatalogDownloads,
 } from '../../assets/visibleCatalogDownload'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppLocale } from '../../i18n'
 import { indexBackup, type Category } from './backupIndex'
 import type { Assets } from './localAssets'
@@ -24,6 +24,9 @@ export function BackupContents({ data }: { data: Assets }) {
   const [slot, setSlot] = useState('')
   const [limit, setLimit] = useState(size)
   const [key, setKey] = useState('')
+  const saved = useRef(
+    new Map<Category, { query: string; slot: string; limit: number; top: number }>(),
+  )
   const pane = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const onPhoneDetail = useRef(false)
@@ -32,7 +35,11 @@ export function BackupContents({ data }: { data: Assets }) {
     return entries[tab].filter(
       (row) =>
         (!slot || row.type !== 'discs' || String(row.disc.slot) === slot) &&
-        terms.every((word) => row.search.includes(word)),
+        terms.every((word) =>
+          row.type === 'discs' && /^[sab]$/.test(word)
+            ? row.disc.rarity === word.toUpperCase()
+            : row.search.includes(word),
+        ),
     )
   }, [entries, query, slot, tab])
   const active = matches.find((row) => row.key === key)
@@ -42,6 +49,19 @@ export function BackupContents({ data }: { data: Assets }) {
     setLimit(size)
     setKey('')
   }
+  function selectTab(next: Category) {
+    if (next === tab) return
+    saved.current.set(tab, { query, slot, limit, top: list.current?.scrollTop ?? 0 })
+    const previous = saved.current.get(next)
+    setQuery(previous?.query ?? '')
+    setSlot(previous?.slot ?? '')
+    setLimit(previous?.limit ?? size)
+    setKey('')
+    setTab(next)
+  }
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = saved.current.get(tab)?.top ?? 0
+  }, [tab])
   function close() {
     if (onPhoneDetail.current && window.history.state?.sodaReader) window.history.back()
     else setKey('')
@@ -67,25 +87,24 @@ export function BackupContents({ data }: { data: Assets }) {
   }, [])
   useEffect(() => {
     if (!key) return
-    pane.current
-      ?.querySelector<HTMLButtonElement>('.br-detail header button')
-      ?.focus({ preventScroll: true })
+    const media = window.matchMedia(wide)
+    function syncWidth() {
+      if (media.matches) return
+      if (!window.history.state?.sodaReader) window.history.pushState({ sodaReader: true }, '')
+      onPhoneDetail.current = true
+      pane.current
+        ?.querySelector<HTMLButtonElement>('.br-detail header button')
+        ?.focus({ preventScroll: true })
+    }
+    syncWidth()
+    media.addEventListener?.('change', syncWidth)
+    return () => media.removeEventListener?.('change', syncWidth)
   }, [key])
   return (
     <section className="br-browser" data-detail={!!active} ref={pane}>
       <nav aria-label={en ? 'Asset categories' : '资产分类'}>
         {tabs.map((t, i) => (
-          <button
-            type="button"
-            key={t}
-            aria-pressed={t === tab}
-            onClick={() => {
-              setTab(t)
-              setQuery('')
-              setSlot('')
-              reset()
-            }}
-          >
+          <button type="button" key={t} aria-pressed={t === tab} onClick={() => selectTab(t)}>
             {titles[i]}
             <b>{entries[t].length}</b>
           </button>
@@ -96,12 +115,17 @@ export function BackupContents({ data }: { data: Assets }) {
           <div className="br-filters">
             <input
               type="search"
+              autoComplete="off"
+              enterKeyHint="search"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+              }}
               aria-label={en ? 'Search' : '搜索'}
               placeholder={
                 tab === 'discs'
                   ? en
-                    ? 'Set, stat or Agent'
-                    : '搜索套装、词条或代理人'
+                    ? 'Set, stat, Agent or rank'
+                    : '套装、词条、代理人或 S/A/B'
                   : en
                     ? 'Search ' + titles[tabs.indexOf(tab)]
                     : '搜索' + titles[tabs.indexOf(tab)]
@@ -130,6 +154,23 @@ export function BackupContents({ data }: { data: Assets }) {
               </select>
             )}
           </div>
+          {(query || slot) && (
+            <div className="br-results">
+              <span role="status">
+                {en ? 'Matches' : '筛选结果'} · {matches.length} / {entries[tab].length}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  setSlot('')
+                  reset()
+                }}
+              >
+                {en ? 'Clear filters' : '清空筛选'}
+              </button>
+            </div>
+          )}
           <div className="br-rows" ref={list} key={tab}>
             {matches.slice(0, limit).map((row) => (
               <button
@@ -138,17 +179,12 @@ export function BackupContents({ data }: { data: Assets }) {
                 className="br-row"
                 aria-pressed={current === row}
                 onClick={(e) => {
-                  if (!window.matchMedia(wide).matches) {
-                    if (!window.history.state?.sodaReader)
-                      window.history.pushState({ sodaReader: true }, '')
-                    onPhoneDetail.current = true
-                    list.current?.querySelector('[data-last]')?.removeAttribute('data-last')
-                    e.currentTarget.dataset.last = 'true'
-                  }
+                  list.current?.querySelector('[data-last]')?.removeAttribute('data-last')
+                  e.currentTarget.dataset.last = 'true'
                   setKey(row.key)
                 }}
               >
-                <Portrait index={index} id={row.icon} />
+                <Portrait index={index} entry={row} />
                 <strong>{row.title}</strong>
                 <small>{row.meta}</small>
                 <span>{row.note}</span>
