@@ -162,3 +162,111 @@ test('non-aligned legacy range keeps the original response contract', async () =
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), fixture.slice(0, 2))
   assert.deepEqual(calls, [github])
 })
+
+test('a changed primary slice never reaches the client or either cache when mirrors fail', async () => {
+  const keys = []
+  const store = new Map()
+  const tasks = []
+  const ctx = { waitUntil: (task) => tasks.push(task) }
+  let damaged = true
+  const handler = worker(
+    async (target) => {
+      if (target !== github) return new Response(null, { status: 503 })
+      return payload(damaged ? Uint8Array.of(0x4d, 0x5a, 0x11, 0x0a) : fixture)
+    },
+    {
+      cache: {
+        match(key) {
+          keys.push(key.url)
+          return store.get(key.url)?.clone()
+        },
+        put(key, response) {
+          store.set(key.url, response)
+        },
+      },
+    },
+  )
+  const changed = await handler(request(), ctx)
+  assert.equal(changed.status, 503)
+  await Promise.all(tasks)
+  assert.equal(store.size, 0)
+  assert.equal((await handler(request())).status, 503)
+  damaged = false
+  const valid = await handler(request(), ctx)
+  assert.equal(valid.status, 206)
+  assert.deepEqual(new Uint8Array(await valid.arrayBuffer()), fixture)
+  await Promise.all(tasks)
+  assert.equal(store.size, 1)
+  const cached = await handler(request(), ctx)
+  assert.equal(cached.headers.get('x-soda-download-source'), 'verified-cache')
+  assert.deepEqual(new Uint8Array(await cached.arrayBuffer()), fixture)
+  assert(keys.every((key) => key.includes('/__soda-installer-chunks/v2/')))
+})
+
+test('concurrent requests share a cold fill without passing a response between requests', async () => {
+  const pending = []
+  const ctx = { waitUntil: (task) => pending.push(task) }
+  let fetched = 0,
+    writes = 0,
+    stored
+  const handler = worker(
+    async () => {
+      fetched++
+      return payload()
+    },
+    {
+      cache: {
+        match: () => stored?.clone(),
+        async put(key, response) {
+          writes++
+          await new Promise((resolve) => setTimeout(resolve, 30))
+          stored = response
+        },
+      },
+    },
+  )
+  const responses = await Promise.all(Array.from({ length: 24 }, () => handler(request(), ctx)))
+  for (const response of responses) {
+    assert.equal(response.status, 206)
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), fixture)
+  }
+  await Promise.all(pending)
+  assert.equal(fetched, 1)
+  assert.equal(writes, 1)
+  assert.equal(
+    responses.filter((r) => r.headers.get('x-soda-download-source') === 'verified-cache').length,
+    23,
+  )
+})
+
+test('a full verification pool bounds memory and cancellation stops only the waiting request', async () => {
+  let opened = 0
+  let unlock
+  const gate = new Promise((resolve) => {
+    unlock = resolve
+  })
+  const handler = worker(async (target) => {
+    assert.equal(target, cnb)
+    opened++
+    await gate
+    return payload()
+  })
+  const inFlight = Array.from({ length: 8 }, () => handler(request()))
+  await new Promise((resolve) => setImmediate(resolve))
+  const abort = new AbortController()
+  const waiting = handler(new Request(request(), { signal: abort.signal }))
+  const remaining = handler(request())
+  try {
+    abort.abort()
+    assert.equal((await waiting).status, 503)
+    assert.equal(opened, 8)
+  } finally {
+    unlock()
+  }
+  for (const response of await Promise.all([...inFlight, remaining])) {
+    assert.equal(response.status, 206)
+    assert.equal(response.headers.get('x-soda-download-source'), 'cnb')
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), fixture)
+  }
+  assert.equal(opened, 9)
+})

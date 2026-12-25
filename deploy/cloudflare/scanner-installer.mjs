@@ -5,6 +5,7 @@ import {
   matchInstallerChunk,
   putInstallerChunk,
   readInstallerChunk,
+  reserveVerifiedChunk,
 } from './installer-chunk-cache.mjs'
 import {
   installerMirrorChunkPin,
@@ -103,11 +104,8 @@ export function createPinnedInstallerDownload({
         status: 416,
         headers: { 'content-range': `bytes */${manifest.size}` },
       })
-    if (active >= concurrency)
-      return new Response(null, {
-        status: 429,
-        headers: { 'retry-after': '3' },
-      })
+    const busy = () => new Response(null, { status: 429, headers: { 'retry-after': '3' } })
+    if (active >= concurrency) return busy()
     active += 1
     let reader,
       upstream,
@@ -139,6 +137,8 @@ export function createPinnedInstallerDownload({
         'referrer-policy': 'no-referrer',
         ...(range.partial ? { 'content-range': contentRange } : {}),
       }
+      const pin =
+        request.method === 'GET' && installerMirrorChunkPin(mirrorRelease, range, manifest.size)
       let chunkCache, chunkKey
       try {
         chunkCache =
@@ -147,83 +147,68 @@ export function createPinnedInstallerDownload({
           chunkCache &&
           typeof chunkCache.match === 'function' &&
           typeof chunkCache.put === 'function'
-            ? installerChunkKey(request, manifest, range)
+            ? installerChunkKey(request, manifest, range, pin ? 'v2' : 'v1')
             : null
       } catch {
         chunkKey = null
       }
-      const mirrorPin =
-        request.method === 'GET' && installerMirrorChunkPin(mirrorRelease, range, manifest.size)
-      let releaseMirror = mirrorPin ? acquireInstallerChunkBuffer(8) : null
-      if (releaseMirror) {
-        try {
-          const verifiedKey = chunkKey && installerChunkKey(request, manifest, range, 'v2')
-          const cached = verifiedKey
-            ? await matchInstallerChunk(chunkCache, verifiedKey, length, signal)
-            : null
-          signal.throwIfAborted()
-          if (cached && (await matchesInstallerChunk(cached, mirrorPin))) {
-            finish()
-            return new Response(cached, {
-              status: 206,
-              headers: {
-                ...headers,
-                'x-soda-download-source': 'verified-cache',
-              },
-            })
-          }
-          const mirrored = await readVerifiedInstallerMirror({
-            release: mirrorRelease,
-            range,
-            size: manifest.size,
-            sha256: mirrorPin,
-            fetcher,
-            signal,
-            cooldowns: mirrorCooldowns,
-          })
-          if (mirrored) {
-            if (verifiedKey) {
-              void putInstallerChunk(
-                chunkCache,
-                ctx,
-                verifiedKey,
-                mirrored.bytes,
-                releaseMirror,
-                cacheWriteTimeoutMs,
-              )
-              releaseMirror = null
-            }
-            finish()
-            return new Response(mirrored.bytes, {
-              status: 206,
-              headers: {
-                ...headers,
-                'x-soda-download-source': mirrored.source,
-              },
-            })
-          }
-        } finally {
-          releaseMirror?.()
+      if (pin) {
+        releaseChunkBuffer = await reserveVerifiedChunk(chunkKey, signal)
+        if (!releaseChunkBuffer) {
+          finish()
+          return busy()
         }
-      }
-      if (chunkKey) {
+      } else if (chunkKey) {
         releaseChunkBuffer = acquireInstallerChunkBuffer()
         if (!releaseChunkBuffer) chunkKey = null
       }
       if (chunkKey) {
         const bytes = await matchInstallerChunk(chunkCache, chunkKey, length, signal)
-        if (signal.aborted) throw new Error('installer_aborted')
-        if (bytes) {
+        signal.throwIfAborted()
+        if (bytes && (!pin || (await matchesInstallerChunk(bytes, pin)))) {
+          if (pin) headers['x-soda-download-source'] = 'verified-cache'
           finish()
           return new Response(bytes, { status: 206, headers })
         }
       }
+      // One verified cache for every provider. A published digest applies to
+      // this slice even when a mirror is unavailable or the cache is busy.
+      const verifiedResponse = (bytes, source) => {
+        signal.throwIfAborted()
+        if (chunkKey) {
+          void putInstallerChunk(
+            chunkCache,
+            ctx,
+            chunkKey,
+            bytes,
+            releaseChunkBuffer,
+            cacheWriteTimeoutMs,
+          )
+          releaseChunkBuffer = null
+        }
+        if (source) headers['x-soda-download-source'] = source
+        finish()
+        return new Response(bytes, { status: 206, headers })
+      }
+      if (pin) {
+        const mirrored = await readVerifiedInstallerMirror({
+          release: mirrorRelease,
+          range,
+          size: manifest.size,
+          sha256: pin,
+          fetcher,
+          signal,
+          cooldowns: mirrorCooldowns,
+        })
+        if (mirrored) return verifiedResponse(mirrored.bytes, mirrored.source)
+      }
+      const originSignal = pin ? AbortSignal.any([signal, AbortSignal.timeout(25_000)]) : signal
       let url = new URL(manifest.assetUrl)
       for (let hop = 0; hop <= 3; hop += 1) {
         upstream = await fetcher(url.href, {
           method: request.method,
           redirect: 'manual',
-          signal,
+          signal: originSignal,
           headers: range.partial ? { range: `bytes=${range.start}-${range.end}` } : {},
         })
         if (![301, 302, 303, 307, 308].includes(upstream.status)) break
@@ -259,6 +244,11 @@ export function createPinnedInstallerDownload({
         })
       }
       if (!upstream.body) throw new Error('installer_body')
+      if (pin) {
+        const bytes = await readInstallerChunk(upstream.body, length, originSignal)
+        if (!(await matchesInstallerChunk(bytes, pin))) throw new Error('installer_chunk_changed')
+        return verifiedResponse(bytes)
+      }
       if (chunkKey) {
         const [clientBody, cacheBody] = upstream.body.tee()
         cacheAbort = new AbortController()

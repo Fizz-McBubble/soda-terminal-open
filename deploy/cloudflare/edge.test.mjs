@@ -1,5 +1,6 @@
 import radioTracks from '../../src/assets/terminal-radio.json' with { type: 'json' }
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import previews from '../../src/assets/agent-card-previews.json' with { type: 'json' }
@@ -118,22 +119,26 @@ test('edge forwards waitUntil for both pinned published installer chunk caches a
     const calls = []
     const start = Math.floor((release.size - 1) / installerChunkSize) * installerChunkSize
     const data = new Uint8Array(release.size - start)
-    const edge = createEdge({
-      fetcher: async (target) => {
-        calls.push(target)
-        return new Response(data, {
-          status: 206,
-          headers: {
-            'content-length': String(data.length),
-            'content-range': `bytes ${start}-${release.size - 1}/${release.size}`,
-            'content-type': 'application/octet-stream',
-          },
-        })
-      },
-    })
-    for (let n = 0; n < 2; n++) {
-      const response = await edge.fetch(
-        new Request(`${origin}${path}`, {
+    const mirror = installerMirrorRelease(release)
+    const primary =
+      release.assetUrl ??
+      `https://github.com/${release.repo}/releases/download/${release.releaseTag}/${release.fileName}`
+    const fetcher = async (target) => {
+      calls.push(target)
+      if (target !== primary) return new Response(null, { status: 503 })
+      return new Response(data, {
+        status: 206,
+        headers: {
+          'content-length': String(data.length),
+          'content-range': `bytes ${start}-${release.size - 1}/${release.size}`,
+          'content-type': 'application/octet-stream',
+        },
+      })
+    }
+    let edge = createEdge({ fetcher })
+    const download = () =>
+      edge.fetch(
+        new Request(origin + path, {
           headers: {
             range: `bytes=${start}-${release.size - 1}`,
             'if-range': `"${release.sha256}"`,
@@ -142,14 +147,31 @@ test('edge forwards waitUntil for both pinned published installer chunk caches a
         env,
         ctx,
       )
+    assert.ok(mirror)
+    const slot = start / installerChunkSize
+    const published = mirror.chunks[slot]
+    assert.match(published, /^[a-f0-9]{64}$/)
+    const previousEntries = entries.size
+    // A size-correct synthetic response must fail against the real package.
+    assert.equal((await download()).status, 503)
+    await Promise.all(pending)
+    assert.equal(entries.size, previousEntries)
+    assert.deepEqual(calls, [...mirror.sources.map(({ url }) => url), primary])
+    calls.length = 0
+    // Use a known test digest for the positive path in this isolated test process.
+    // A new edge also starts with fresh mirror availability.
+    mirror.chunks[slot] = createHash('sha256').update(data).digest('hex')
+    t.after(() => {
+      mirror.chunks[slot] = published
+    })
+    edge = createEdge({ fetcher })
+    for (let n = 0; n < 2; n++) {
+      const response = await download()
+      if (n === 1) assert.equal(response.headers.get('x-soda-download-source'), 'verified-cache')
       assert.equal(response.status, 206)
       assert.equal((await response.arrayBuffer()).byteLength, data.length)
       await Promise.all(pending)
     }
-    const mirror = installerMirrorRelease(release)
-    const primary =
-      release.assetUrl ??
-      `https://github.com/${release.repo}/releases/download/${release.releaseTag}/${release.fileName}`
     assert.deepEqual(calls, [...(mirror?.sources.map(({ url }) => url) ?? []), primary])
   }
   assert.equal(entries.size, 2)

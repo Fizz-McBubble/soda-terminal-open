@@ -14,6 +14,35 @@ export function acquireInstallerChunkBuffer(limit = 4) {
   }
 }
 
+// A burst of clients often starts at exactly the same offset. Only keep a
+// marker for the current cache fill, never another request's I/O or payload.
+// Waiters use their own cache read and recheck the digest before responding.
+const fills = new Map()
+export async function reserveVerifiedChunk(key, signal) {
+  const id = key?.url
+  let existing
+  const deadline = Date.now() + 10_000
+  for (let delay = 20; ; delay = Math.min(160, delay * 2)) {
+    signal.throwIfAborted()
+    existing ??= id && fills.get(id)
+    const expired = Date.now() >= deadline
+    if (!existing || fills.get(id) !== existing || expired) {
+      const release = acquireInstallerChunkBuffer(8)
+      if (release) {
+        if (!id || fills.has(id)) return release
+        const marker = Symbol()
+        fills.set(id, marker)
+        return () => {
+          if (fills.get(id) === marker) fills.delete(id)
+          release()
+        }
+      }
+    }
+    if (expired) return null
+    await new Promise((resolve) => setTimeout(resolve, delay))
+  }
+}
+
 // Only the finite, manifest-sized chunk grid is cacheable, never arbitrary ranges.
 export function installerChunkKey(request, manifest, range, cacheVersion = 'v1') {
   if (
