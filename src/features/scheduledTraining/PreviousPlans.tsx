@@ -1,3 +1,4 @@
+import { PreviewCostChanges } from './PreviewCostChanges'
 import { useState } from 'react'
 import { catalog, conditionLabels } from '../backupReader/savedConditions'
 import { scheduledAgents } from './scheduledAgents'
@@ -6,8 +7,10 @@ import type { SavedPreview } from './previewValues'
 
 export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolean }) {
   const { name, conditions } = conditionLabels(en ? 'en' : 'zh-CN')
+  const [expanded, setExpanded] = useState(false)
   const [selection, choose] = useState('')
-  const options = plans.map(({ version, phase, agentId, plan }) => {
+  const options = plans.map((row) => {
+    const { version, phase, agentId, plan } = row
     const item = catalog.get(agentId)
     const upcoming = item ? null : scheduledAgents().find((a) => a.stableId === agentId)
     const title = item
@@ -21,6 +24,7 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
           : '排期待核对'
     const phaseLabel = phase === 'phase_i' ? (en ? 'Phase 1' : '上半') : en ? 'Phase 2' : '下半'
     return {
+      row,
       key: [version, phase, agentId].join(':'),
       label: title + ' · ' + version + ' ' + phaseLabel,
       title,
@@ -36,7 +40,7 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
   const owned = Object.entries(plan.stock).filter(([, n]) => n.trim())
   const multiple = options.length > 1
   return (
-    <details className="previous-preview">
+    <details className="previous-preview" onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>
         <strong>
           {en ? 'Saved previews' : '历史预案'}
@@ -63,8 +67,8 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
             <p>
               {item
                 ? en
-                  ? 'Released. Check the current guide before using this plan.'
-                  : '已实装。请按当前养成资料复核这份预案。'
+                  ? 'Released · Original training targets'
+                  : '已实装 · 原养成目标'
                 : en
                   ? 'Schedule changed. This is a read-only snapshot.'
                   : '原排期已变更，仅供回看。'}
@@ -72,27 +76,32 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
             <strong>
               Lv. {targets.cap} · {en ? 'Core' : '核心技'} {coreNames[targets.core]}
             </strong>
-            <p>
-              {moves
-                .map((key) => skillNames[key][en ? 1 : 0] + ' ' + targets.skills[key])
-                .join(' · ')}
+            <p className="previous-preview__items">
+              {moves.map((key) => (
+                <span key={key}>
+                  {skillNames[key][en ? 1 : 0]} {targets.skills[key]}
+                </span>
+              ))}
             </p>
             {owned.length > 0 && (
-              <p>
-                {en ? 'Stock when saved' : '保存时库存'} ·{' '}
-                {owned
-                  .map(
-                    ([id, v]) =>
-                      (id === 'xp'
+              <>
+                <strong>{en ? 'Stock when saved' : '保存时库存'}</strong>
+                <p className="previous-preview__items">
+                  {owned.map(([id, value]) => (
+                    <span key={id}>
+                      {id === 'xp'
                         ? en
                           ? 'Agent EXP'
                           : '代理人经验'
-                        : materialLabels[id]?.[en ? 1 : 0]) +
-                      ' ' +
-                      v,
-                  )
-                  .join(' · ')}
-              </p>
+                        : materialLabels[id]?.[en ? 1 : 0]}{' '}
+                      {value}
+                    </span>
+                  ))}
+                </p>
+              </>
+            )}
+            {expanded && item && (
+              <PreviewCostChanges key={JSON.stringify(current.row)} row={current.row} en={en} />
             )}
           </div>
           <div>
@@ -141,9 +150,13 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
           </div>
         </div>
         <p>
-          {en
-            ? 'Read only. No equipment or saved builds were changed.'
-            : '仅供回看，未占用装备或改动正式方案。'}
+          {item && team.members.every((m) => catalog.get(m.agentId)?.entityType === 'agent')
+            ? en
+              ? 'Once you own all three, open this team in Team Loadouts on desktop to review changes.'
+              : '集齐三人后，在电脑端「队伍配装」打开这支队伍，即可核对有变化的条件。'
+            : en
+              ? 'Read only. No equipment or saved builds were changed.'
+              : '仅供回看，未占用装备或改动正式方案。'}
         </p>
       </div>
     </details>

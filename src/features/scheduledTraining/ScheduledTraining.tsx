@@ -1,3 +1,4 @@
+import { resolvePreviewDefaults } from './previewValues'
 import { useMemo, useState, useRef, type ComponentType } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Assets } from '../backupReader/localAssets'
@@ -72,7 +73,8 @@ export function ScheduledTraining({
   )
   const initial = useMemo(() => blankPlan(agent), [agent])
   const previous = edit ? edit.original : base
-  const plan = edit?.plan ?? base?.plan ?? initial
+  const restored = useMemo(() => (base ? resolvePreviewDefaults(base) : initial), [base, initial])
+  const plan = edit?.plan ?? restored
   const conflict =
     state === 'conflict' || (edit && JSON.stringify(edit.original) !== JSON.stringify(base))
   const sourceChanged = previous && previewRevision(agent) !== previous.source
@@ -95,7 +97,9 @@ export function ScheduledTraining({
         plan,
         lastTrial.current?.choices === plan.team
           ? lastTrial.current.placements
-          : (previous?.placements ?? []),
+          : plan.team === restored.team
+            ? (previous?.placements ?? [])
+            : [],
       )
       setEdit(null)
       setState('saved')

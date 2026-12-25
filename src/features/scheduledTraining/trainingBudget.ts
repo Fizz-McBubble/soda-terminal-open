@@ -1,3 +1,4 @@
+import { stableContentHash } from '../../domain/stableContentHash'
 import { paidUpgradeCosts } from '../../calculation/paidUpgradeCosts'
 import source from '../../gameDataPacks/data/scheduled-training.3.4.kafka.json'
 import type { ScheduledAgent } from './scheduledAgents'
@@ -33,8 +34,26 @@ type TrainingSource = {
   mainStats: Record<string, string[]>
 }
 
+// Preserve reviewed pre-release rows across promotion. An updated table for the
+// same character cannot be used to explain what a previous save meant.
+const reviewedPreviews = [source]
+export function savedTrainingSource(record: {
+  agentId: string
+  version: string
+  phase: string
+  source: string
+}): TrainingSource | undefined {
+  return reviewedPreviews.find(
+    (row) =>
+      row.agentId === record.agentId &&
+      row.version === record.version &&
+      row.phase === record.phase &&
+      stableContentHash(row) === record.source,
+  )
+}
+
 export function getTrainingSource(agent: ScheduledAgent): TrainingSource | undefined {
-  return [source].find(
+  return reviewedPreviews.find(
     (row) =>
       agent.releaseState === 'scheduled' &&
       agent.stableId === row.agentId &&

@@ -101,7 +101,10 @@ export function createTeamPlanFitActions(getOptions: () => TeamPlanFitActionOpti
         setEquipmentParametersRequireRefresh(false)
     }
   }
-  const confirmEquipmentParameters = async (selection: TargetTeamEquipmentParameterSelection) => {
+  const confirmEquipmentParameters = async (
+    selection: TargetTeamEquipmentParameterSelection,
+    accept?: (fit: TargetTeamWarehouseFitQueryResult) => boolean,
+  ) => {
     const {
       analysisRunId,
       targetCandidateId,
@@ -142,6 +145,7 @@ export function createTeamPlanFitActions(getOptions: () => TeamPlanFitActionOpti
         return
       }
       if (!matchesTeamDiscSelection(fit, selection)) throw new Error('disc_fit_unavailable')
+      if (accept && !accept(fit)) throw new Error('preview_not_confirmed')
       finishUsage(fit.status === 'ready' ? 'success' : 'incomplete')
       setTargetTeamFit(fit)
       setEquipmentParametersRequireRefresh(false)

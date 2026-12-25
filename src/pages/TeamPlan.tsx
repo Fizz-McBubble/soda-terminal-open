@@ -1,3 +1,4 @@
+import { TeamPreview } from '../features/scheduledTraining/TeamPreview'
 import { equipmentForDirection } from './teamDiscPreferences'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { createTeamPlanFitActions, resolveTeamFitDeployment } from './teamPlanFitActions'
@@ -483,7 +484,23 @@ export function TeamPlan({
       warehouse={warehouse}
       kind="team"
       team={resolvedTeam}
-      buildSelectionControl={buildSelectionControl}
+      buildSelectionControl={
+        <>
+          {buildSelectionControl}
+          {!workspaceReadOnly &&
+            sessionMatchesRun &&
+            targetCandidateId === activeFit.candidateId && (
+              <TeamPreview
+                warehouse={warehouse}
+                fit={activeFit}
+                disabled={
+                  switchingDirection || fitStatus === 'running' || equipmentParametersRequireRefresh
+                }
+                confirm={fitActions.confirmEquipmentParameters}
+              />
+            )}
+        </>
+      }
       teamRatingLabel={teamRatingLabel}
       ratedTeamPlayId={
         route?.targetCandidateId === activeFit?.candidateId ? route?.ratedTeamPlayId : undefined

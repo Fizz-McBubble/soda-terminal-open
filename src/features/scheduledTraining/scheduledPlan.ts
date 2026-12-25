@@ -1,5 +1,6 @@
 import {
   stored,
+  resolvePreviewDefaults,
   previewKey,
   readPreview,
   type SavedPreview,
@@ -72,7 +73,7 @@ export function savePreview(
       throw new Error('preview_changed')
     const source = previewRevision(agent)
     if (!source) throw new Error('preview_not_available')
-    const row = stored.parse({
+    const proposed: SavedPreview = {
       schema: 1,
       agentId: agent.stableId,
       version: agent.version,
@@ -81,7 +82,8 @@ export function savePreview(
       plan,
       placements,
       revision: (previous?.revision ?? 0) + 1,
-    })
+    }
+    const row = stored.parse({ ...proposed, plan: resolvePreviewDefaults(proposed) })
     await saveAccountPreference(accountId, previewKey(agent), row, db)
     return row
   })

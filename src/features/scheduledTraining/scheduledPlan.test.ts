@@ -1,4 +1,4 @@
-import { previousPreviews } from './previewValues'
+import { previousPreviews, resolvePreviewDefaults, trialPresets } from './previewValues'
 import { describe, it, expect } from 'vitest'
 import { createAccount, setActiveAccount } from '../../accounts/repository'
 import { createAccountBackup, restoreAccountBackupIndependently } from '../../accounts/backup'
@@ -50,6 +50,15 @@ describe('upcoming plan protection', () => {
       expect(readPreview(agent, before.data.preferences)).toBeNull()
       const { plan, rows } = example()
       const value = await savePreview(id, agent, null, plan, rows, db)
+      expect(value.plan.team.members[0].preference).toEqual(trialPresets(agent)[0])
+      expect(plan.team.members[0].preference).toBeUndefined()
+      expect(resolvePreviewDefaults({ ...value, plan })).toEqual(value.plan)
+      expect(
+        resolvePreviewDefaults({ ...value, plan, source: 'changed' }).team.members[0].preference,
+      ).toEqual({})
+      const cleared = structuredClone(plan)
+      cleared.team.members[0].preference = {}
+      expect(resolvePreviewDefaults({ ...value, plan: cleared })).toBe(cleared)
       expect(await loadPreview(id, agent, db)).toEqual(value)
       const after = await createAccountBackup(id, db)
       expect(await db.accountRosters.get(id)).toEqual(originalRoster)

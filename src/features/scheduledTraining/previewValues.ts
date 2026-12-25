@@ -1,3 +1,4 @@
+import type { DiscPreference } from '../../accounts/discPreference'
 import { previewPrefix } from './previewKey'
 
 import { z } from 'zod'
@@ -7,8 +8,21 @@ import {
   secondarySetIdsSchema,
 } from '../../accounts/developmentComparisonParametersSchema'
 import { discSetTarget } from '../../accounts/discSetTarget'
-import { shortfall, materialLabels } from './trainingBudget'
+import { shortfall, materialLabels, getTrainingSource, savedTrainingSource } from './trainingBudget'
 import { scheduledAgents, type ScheduledAgent } from './scheduledAgents'
+
+export function trialPresets(agent: ScheduledAgent): DiscPreference[] {
+  return validatedPresets(getTrainingSource(agent))
+}
+function validatedPresets(source: ReturnType<typeof getTrainingSource>): DiscPreference[] {
+  const stats = customMainStatsSchema.safeParse(source?.mainStats)
+  if (!source || !stats.success) return []
+  return source.discOptions.flatMap((option) => {
+    const parsed = discSetSelectionSchema.safeParse(option)
+    if (!parsed.success || !discSetTarget(parsed.data)) return []
+    return [{ sets: parsed.data, mainStats: stats.data }]
+  })
+}
 
 const agentId = z.string().regex(/^agent-[a-z0-9-]{1,80}$/)
 const key = z.string().min(1).max(512)
@@ -98,6 +112,17 @@ export const stored = z
     )
   })
 export type SavedPreview = z.infer<typeof stored>
+// Older saves omitted the first agent's implicit set choice. Only restore it
+// from the exact reviewed revision. An explicit empty choice means unrestricted.
+export function resolvePreviewDefaults(row: SavedPreview): ScheduledPlan {
+  const { plan } = row
+  const [lead, second, third] = plan.team.members
+  if (lead.preference !== undefined || !(second.agentId || third.agentId || lead.engine))
+    return plan
+  const preference = validatedPresets(savedTrainingSource(row))[0] ?? {}
+  return { ...plan, team: { ...plan.team, members: [{ ...lead, preference }, second, third] } }
+}
+
 export const previewKey = (agent: { version: string; phase: string; stableId: string }) =>
   previewPrefix + [agent.version, agent.phase, agent.stableId].join(':')
 export type PreviewRecord = { key: string; value: unknown }
@@ -133,7 +158,12 @@ export function previousPreviews(rows: readonly PreviewRecord[]) {
     if (!parsed.success) continue
     const { version, phase, agentId } = parsed.data
     if (!/^\d{1,3}\.\d{1,3}$/u.test(version) || !/^phase_i{1,2}$/u.test(phase)) continue
-    if (key === previewKey({ version, phase, stableId: agentId })) result.push(parsed.data)
+    if (key === previewKey({ version, phase, stableId: agentId }))
+      result.push(
+        savedTrainingSource(parsed.data)
+          ? { ...parsed.data, plan: resolvePreviewDefaults(parsed.data) }
+          : parsed.data,
+      )
   }
   return result.sort(
     (a, b) =>

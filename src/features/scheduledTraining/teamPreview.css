@@ -1,0 +1,70 @@
+.team-preview {
+  width: min(540px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ddd8f2;
+  border-radius: 18px;
+  color: #252239;
+  background: #fff;
+  text-align: left;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.team-preview[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 36px);
+}
+.team-preview::backdrop {
+  background: rgb(21 19 48 / 48%);
+}
+.team-preview header,
+.team-preview footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 20px;
+  background: #f7f6ff;
+}
+.team-preview header h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.team-preview header span {
+  color: #544592;
+}
+.team-preview section {
+  overflow: auto;
+  padding: 12px 20px;
+  overflow-wrap: anywhere;
+}
+.team-preview p {
+  margin: 4px 0 12px;
+}
+.team-preview__row {
+  padding: 10px 0;
+  border-top: 1px solid #e7e4f3;
+}
+.team-preview__row div {
+  color: #48378d;
+}
+.team-preview__row div > span:first-child {
+  color: #656276;
+}
+.team-preview__condition {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: pretty;
+}
+.team-preview header select {
+  max-width: 100%;
+}
+.team-preview [role='alert'] {
+  color: #a03025;
+}
+.team-preview footer {
+  justify-content: flex-end;
+}

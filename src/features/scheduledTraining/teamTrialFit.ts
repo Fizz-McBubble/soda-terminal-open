@@ -2,10 +2,6 @@ import type { DiscPreference } from '../../accounts/discPreference'
 import { history } from '../../warehouse/discEnhancementHistory'
 import discData from '../../data/drive-disc-data.v1.json'
 import { discSetPatterns, discSetTarget } from '../../accounts/discSetTarget'
-import {
-  customMainStatsSchema,
-  discSetSelectionSchema,
-} from '../../accounts/developmentComparisonParametersSchema'
 import { publicAssetCatalog, publicAssetDiscSetById } from '../../application/publicAssetCatalog'
 import type { DriveDisc } from '../../domain/schemas'
 import { teamDiscCompletion } from '../../domain/teamDiscCompletion'
@@ -40,16 +36,7 @@ export type TrialMember = {
   copyId?: string
   engineId?: string
 }
-export function trialPresets(agent: ScheduledAgent): DiscPreference[] {
-  const source = getTrainingSource(agent)
-  const stats = customMainStatsSchema.safeParse(source?.mainStats)
-  if (!source || !stats.success) return []
-  return source.discOptions.flatMap((option) => {
-    const parsed = discSetSelectionSchema.safeParse(option)
-    if (!parsed.success || !discSetTarget(parsed.data)) return []
-    return [{ sets: parsed.data, mainStats: stats.data }]
-  })
-}
+export { trialPresets } from './previewValues'
 
 function uniqueIds(ids: string[]) {
   const seen = new Set<string>(),

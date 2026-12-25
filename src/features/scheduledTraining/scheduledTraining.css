@@ -450,9 +450,16 @@ dialog.scheduled-training--team {
 }
 .previous-preview p,
 .br-rows .previous-preview p {
+  text-align: start;
+  text-wrap: pretty;
   padding: 0;
   margin: 0 0 10px;
   color: #56516a;
+}
+.previous-preview p.previous-preview__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
 }
 .previous-preview__member {
   padding: 8px 0;
