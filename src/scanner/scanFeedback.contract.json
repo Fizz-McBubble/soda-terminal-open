@@ -516,6 +516,17 @@
       "protocolLaunchAttempted"
     ],
     "evidenceEnums": {
+      "candidateIssueGroup": [
+        "item_identity",
+        "agent_identity",
+        "engine_reference",
+        "disc_reference",
+        "equipped_slot",
+        "repeated_load",
+        "session",
+        "incomplete",
+        "multiple"
+      ],
       "candidateStatus": [
         "validation_failed",
         "staged_for_field_review",

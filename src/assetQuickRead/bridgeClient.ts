@@ -1,4 +1,5 @@
 import { AssetQuickReadRequestError } from './diagnostics'
+import { validCandidateJob } from './candidateIssueContext.mjs'
 import diagnosticContract from '../scanner/scanFeedback.contract.json'
 import { z } from 'zod'
 import { globalSnapshotRegions } from './gameRegion'
@@ -10,48 +11,51 @@ export const assetQuickReadBridgeUrls = [
   'http://127.0.0.1:46009',
   'http://127.0.0.1:46010',
 ] as const
-const jobSchema = z.object({
-  jobId: z.string().uuid(),
-  targetAccountId: z.string().min(1),
-  state: z.enum(['starting', 'capturing', 'received', 'timed_out', 'stopped', 'error']),
-  phase: z.string(),
-  code: z.string().nullable().optional(),
-  startedAt: z.string(),
-  readyAt: z.string().nullable(),
-  deadline: z.string().nullable(),
-  remainingSeconds: z.number().nonnegative().nullable(),
-  counts: z.object({
-    discs: z.number().int().nonnegative(),
-    engines: z.number().int().nonnegative(),
-    agents: z.number().int().nonnegative(),
-  }),
-  candidateAvailable: z.boolean(),
-  diagnostics: z
-    .object({
-      nativeErrorCode: z.number().int().min(0).max(4294967295).optional(),
-      childExitCode: z.number().int().min(0).max(4294967295).optional(),
-      candidateStatus: z
-        .enum(
-          diagnosticContract.assetQuickRead.evidenceEnums.candidateStatus as [
-            'validation_failed',
-            'staged_for_field_review',
-            'response_semantics_unverified',
-            'load_responses_observed',
-            'timed_out',
-            'cancelled',
-            'unknown',
-          ],
-        )
-        .optional(),
-      candidateIssueCount: z
-        .number()
-        .int()
-        .min(0)
-        .max(diagnosticContract.assetQuickRead.evidenceLimits.candidateIssueCount)
-        .optional(),
-    })
-    .nullish(),
-})
+const jobSchema = z
+  .object({
+    jobId: z.string().uuid(),
+    targetAccountId: z.string().min(1),
+    state: z.enum(['starting', 'capturing', 'received', 'timed_out', 'stopped', 'error']),
+    phase: z.string(),
+    code: z.string().nullable().optional(),
+    startedAt: z.string(),
+    readyAt: z.string().nullable(),
+    deadline: z.string().nullable(),
+    remainingSeconds: z.number().nonnegative().nullable(),
+    counts: z.object({
+      discs: z.number().int().nonnegative(),
+      engines: z.number().int().nonnegative(),
+      agents: z.number().int().nonnegative(),
+    }),
+    candidateAvailable: z.boolean(),
+    diagnostics: z
+      .object({
+        nativeErrorCode: z.number().int().min(0).max(4294967295).optional(),
+        childExitCode: z.number().int().min(0).max(4294967295).optional(),
+        candidateStatus: z
+          .enum(
+            diagnosticContract.assetQuickRead.evidenceEnums.candidateStatus as [
+              'validation_failed',
+              'staged_for_field_review',
+              'response_semantics_unverified',
+              'load_responses_observed',
+              'timed_out',
+              'cancelled',
+              'unknown',
+            ],
+          )
+          .optional(),
+        candidateIssueGroup: z.string().optional(),
+        candidateIssueCount: z
+          .number()
+          .int()
+          .min(0)
+          .max(diagnosticContract.assetQuickRead.evidenceLimits.candidateIssueCount)
+          .optional(),
+      })
+      .nullish(),
+  })
+  .refine(validCandidateJob)
 export type AssetBridgeJob = z.infer<typeof jobSchema>
 const bridgeVersionSchema = z
   .string()

@@ -92,6 +92,39 @@ describe('independent asset bridge client', () => {
       await expect(client.result(jobId)).resolves.toMatchObject(response(region).body)
     }
   })
+  it('accepts only a blocked result with a known issue group from the bridge', async () => {
+    const diagnostics = {
+      candidateStatus: 'validation_failed',
+      candidateIssueCount: 1,
+      candidateIssueGroup: 'disc_reference',
+    }
+    const blocked = {
+      ...job,
+      state: 'error',
+      phase: 'validation',
+      code: 'candidate_validation_issues',
+      diagnostics,
+    }
+    const malformed = [
+      { ...blocked, candidateAvailable: true },
+      { ...blocked, phase: 'capture' },
+      { ...blocked, state: 'received' },
+      { ...blocked, diagnostics: { ...diagnostics, candidateIssueGroup: 'private input' } },
+      { ...blocked, diagnostics: { ...diagnostics, candidateIssueCount: 0 } },
+    ]
+    const client = new AssetQuickReadBridgeClient(
+      transport([
+        { body: health },
+        { body: session },
+        { body: blocked },
+        ...malformed.map((body) => ({ body })),
+      ]),
+    )
+    await client.connect()
+    expect((await client.status(jobId)).diagnostics).toEqual(diagnostics)
+    for (let i = 0; i < malformed.length; i++)
+      await expect(client.status(jobId)).rejects.toThrow()
+  })
   it('preserves reviewed candidate evidence and strips raw status or issue output from the job DTO', async () => {
     const details = {
       nativeErrorCode: 1450,

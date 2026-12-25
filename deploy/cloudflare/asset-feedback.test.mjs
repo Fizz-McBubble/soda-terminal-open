@@ -52,6 +52,32 @@ test('runtime Bridge candidate is 1.1.4 (preserving 1.1.1) while unknown version
     record: { ...report, versions: {} },
   })
 })
+test('limits candidate groups to failed Quick Read validation with no result available', () => {
+  const blocked = {
+    ...report,
+    stage: 'result',
+    code: 'candidate_validation_issues',
+    outcome: 'failed',
+    evidence: {
+      candidateStatus: 'validation_failed',
+      candidateIssueCount: 1,
+      candidateIssueGroup: 'equipped_slot',
+      candidateAvailable: false,
+      jobPhase: 'validation',
+      jobState: 'error',
+    },
+  }
+  assert.deepEqual(sanitizeScanFeedbackPayload(blocked), { ok: true, record: blocked })
+  for (const changed of [
+    { stage: 'waiting' },
+    { code: 'candidate_schema_invalid' },
+    { outcome: 'completed' },
+    { evidence: { ...blocked.evidence, candidateIssueGroup: 'private' } },
+    { evidence: { ...blocked.evidence, candidateIssueCount: 0 } },
+    { evidence: { ...blocked.evidence, candidateAvailable: true } },
+  ])
+    assert.equal(sanitizeScanFeedbackPayload({ ...blocked, ...changed }).status, 400)
+})
 test('retains reviewed candidate evidence through receiver storage and Owner readback', async () => {
   const candidateReport = {
     ...report,

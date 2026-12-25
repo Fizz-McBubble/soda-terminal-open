@@ -21,6 +21,52 @@ import { AssetQuickReadImportError } from './importErrors'
 import { AssetQuickReadUnavailableError } from './launcher'
 import { failedNativeJob } from './syntheticAssetSnapshotTestFixture'
 
+it('scopes the group to its failed result, across local restore, submission and status changes', () => {
+  const job = {
+    ...failedNativeJob,
+    phase: 'validation',
+    code: 'candidate_validation_issues',
+    diagnostics: {
+      candidateStatus: 'validation_failed' as const,
+      candidateIssueCount: 1,
+      candidateIssueGroup: 'repeated_load',
+    },
+  }
+  const report = assetFailureDiagnostic('waiting', undefined, job)
+  expect(report).toMatchObject({
+    stage: 'result',
+    evidence: { candidateIssueGroup: 'repeated_load' },
+  })
+  saveAssetDiagnostic(report)
+  expect(readAssetDiagnostic()).toEqual(report)
+  expect(sanitizeScanFeedbackPayload(report)).toEqual({ ok: true, record: report })
+  expect(assetFailureGuidance(report.code, report.evidence, 'en')?.nextAction).toContain('sign in once')
+  expect(assetFailureGuidance(report.code, { candidateIssueCount: 100 })?.problem).toContain('100+')
+  expect(JSON.stringify(report)).not.toContain('private')
+  for (const other of [
+    assetQuickReadStatusDiagnostic('error', job),
+    assetFailureDiagnostic('connection', undefined, job),
+    assetFailureDiagnostic('import', undefined, job),
+    assetFailureDiagnostic('result', new AssetQuickReadRequestError('result_invalid', 'private'), job),
+  ]) {
+    expect(other.evidence).not.toHaveProperty('candidateIssueGroup')
+    expect(sanitizeAssetDiagnostic(other)).toEqual(other)
+  }
+  for (const change of [
+    { candidateIssueGroup: 'private value' },
+    { candidateIssueGroup: 'multiple' },
+    { candidateIssueCount: 0 },
+    { candidateAvailable: true },
+    { candidateStatus: 'unknown' },
+    { jobPhase: 'complete' },
+    { jobState: 'received' },
+  ]) {
+    const bad = { ...report, evidence: { ...report.evidence, ...change } }
+    expect(sanitizeAssetDiagnostic(bad)).toBeNull()
+    expect(sanitizeScanFeedbackPayload(bad)).toEqual({ status: 400 })
+  }
+})
+
 it('sends only the bounded import conflict reason and accepts older reports without it', () => {
   const conflict = new AssetQuickReadImportError(
     'import_identity_conflict',

@@ -1,3 +1,4 @@
+import { validCandidateReport } from '../../src/assetQuickRead/candidateIssueContext.mjs'
 import baseContract from '../../src/scanner/scanFeedback.contract.json' with { type: 'json' }
 import { sanitizeInstallerFeedbackPayload } from '../../src/scanner/installerFeedbackPayload.mjs'
 
@@ -213,6 +214,9 @@ export function sanitizeScanFeedbackPayload(payload, expectedRelease) {
       return { status: 400 }
     }
   }
+
+  if (isAsset && !validCandidateReport({ ...payload, evidence: sanitizedEvidence }))
+    return { status: 400 }
 
   const record = {
     schema: 1,

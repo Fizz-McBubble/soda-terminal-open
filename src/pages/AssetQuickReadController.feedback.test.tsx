@@ -110,6 +110,34 @@ it.each([
     }
   },
 )
+it('shows the same blocked equipment link in the status and report without importing', async () => {
+  const client = bridge()
+  client.status.mockResolvedValue({
+    ...job,
+    state: 'error',
+    phase: 'validation',
+    code: 'candidate_validation_issues',
+    candidateAvailable: false,
+    diagnostics: {
+      candidateIssueGroup: 'disc_reference',
+      candidateStatus: 'validation_failed',
+      candidateIssueCount: 1,
+    },
+  })
+  mount(client)
+  await startAndReceive()
+  const problem = '驱动盘与代理人的穿戴记录对不上，未导入。'
+  expectVisibleMainError(problem)
+  const diagnostic = diagnosticRegion()
+  fireEvent.click(within(diagnostic).getByText('查看诊断'))
+  const guidance = diagnostic.querySelector<HTMLElement>('.scanner-diagnostic-feedback__guidance')
+  expect(guidance).not.toBeNull()
+  expect(within(guidance!).getByText(problem)).toBeVisible()
+  expect(within(guidance!).getByText(/补标前先核对盘位/)).toBeVisible()
+  expect(readAssetDiagnostic()?.evidence.candidateIssueGroup).toBe('disc_reference')
+  expect(client.result).not.toHaveBeenCalled()
+  expect(persistence.confirm).not.toHaveBeenCalled()
+})
 it('uses the same native 1450 evidence in the status-poll failure and diagnostic popover', async () => {
   const client = bridge()
   const diagnostics = {

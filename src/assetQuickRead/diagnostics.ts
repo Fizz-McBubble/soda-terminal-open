@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import contract from '../scanner/scanFeedback.contract.json'
 import type { AssetBridgeJob } from './bridgeClient'
+import { validCandidateJob, validCandidateReport } from './candidateIssueContext.mjs'
 import { browserDiagnostic } from '../scanner/diagnostics'
 import {
   AssetQuickReadUnavailableError,
@@ -47,6 +48,7 @@ const schema = z
         remainingSeconds: z.number().int().min(0).max(180).optional(),
         candidateAvailable: z.boolean().optional(),
         candidateStatus: listed(rules.evidenceEnums.candidateStatus).optional(),
+        candidateIssueGroup: listed(rules.evidenceEnums.candidateIssueGroup).optional(),
         candidateIssueCount: z
           .number()
           .int()
@@ -122,6 +124,7 @@ export function sanitizeAssetDiagnostic(value: unknown): AssetDiagnosticReport |
   const parsed = schema.safeParse(value)
   if (
     !parsed.success ||
+    !validCandidateReport(parsed.data) ||
     new TextEncoder().encode(JSON.stringify(parsed.data)).length > contract.maxBytes
   )
     return null
@@ -186,6 +189,12 @@ export function assetFailureDiagnostic(
   const jobEvidence = scopedJob
     ? {
         candidateAvailable: scopedJob.candidateAvailable,
+        ...(scopedJob.diagnostics?.candidateIssueGroup &&
+        scopedJob.code === code &&
+        lastAction !== 'status_feedback' &&
+        validCandidateJob(scopedJob)
+          ? { candidateIssueGroup: scopedJob.diagnostics.candidateIssueGroup }
+          : {}),
         jobState: scopedJob.state,
         ...(rules.evidenceEnums.jobPhase.includes(scopedJob.phase)
           ? { jobPhase: scopedJob.phase }

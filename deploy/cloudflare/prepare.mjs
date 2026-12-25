@@ -459,6 +459,7 @@ export async function prepare({
       'src/assets/reviewed32-media-urls.json',
       'src/scanner/scanFeedback.contract.json',
       'src/scanner/installerFeedbackPayload.mjs',
+      'src/assetQuickRead/candidateIssueContext.mjs',
     ]) {
       await mkdir(dirname(resolve(output, path)), { recursive: true })
       await cp(resolve(here, '../..', path), resolve(output, path), {

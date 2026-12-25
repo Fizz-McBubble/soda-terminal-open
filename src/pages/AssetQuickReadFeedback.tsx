@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { candidateIssueCountLabel } from '../assetQuickRead/candidateIssueGuidance'
 import { sanitizeAssetDiagnostic, type AssetDiagnosticReport } from '../assetQuickRead/diagnostics'
 import {
   assetFeedbackFailureMessage,
@@ -332,12 +333,10 @@ export function AssetQuickReadFeedback({
         : `候选状态 ${candidateStatuses[safe.evidence.candidateStatus]}`,
     )
   }
-  if (typeof safe.evidence.candidateIssueCount === 'number')
-    metadata.push(
-      isEn
-        ? `Validation issues: ${safe.evidence.candidateIssueCount}`
-        : `校验问题 ${safe.evidence.candidateIssueCount} 项`,
-    )
+  if (typeof safe.evidence.candidateIssueCount === 'number') {
+    const label = candidateIssueCountLabel(safe.evidence.candidateIssueCount)
+    metadata.push(isEn ? `Validation issues: ${label}` : `校验问题 ${label} 项`)
+  }
   if (safe.evidence.captureOpenReason) {
     const reasons: Record<string, string> = {
       file_not_found: isEn ? 'Component missing' : '采集组件缺失',
