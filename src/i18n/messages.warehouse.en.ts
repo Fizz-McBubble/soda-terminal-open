@@ -118,6 +118,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
   'warehouse.marks.layout':
     'S-Rank discs occupy {count} of {total} slots. A/B discs only affect positioning.',
+  'warehouse.marks.quickLayout':
+    'Quick Read found {total} discs, including {count} S-Rank. Older A/B discs kept locally ({retained}) do not count toward these slots.',
   'warehouse.marks.readOnly': 'Only unmarked discs are shown. Existing marks stay as they are.',
   'warehouse.marks.empty': 'No eligible discs match these filters.',
   'warehouse.marks.selection': '{count} selected',
@@ -130,9 +132,9 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.notUnique':
     'The import order could not uniquely locate the selected discs. Match them manually by their stats.',
   'warehouse.marks.incomplete':
-    'The latest scan is incomplete or unverifiable. Compare the stats manually.',
+    'Disc count or order could not be verified. Match the stats manually, run Quick Read again or do a full scan.',
   'warehouse.marks.scanChanged':
-    'Scan results changed. Reopen disc marking and check the positions again.',
+    'Inventory records changed. Reopen disc marking and check the positions again.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',
   'warehouse.marks.quickChecked': 'Quick Read · {date} · Scan order {matched}/{total}',
   'warehouse.marks.estimated': 'Quick Read · {date} · Estimated positions {matched}/{total}',

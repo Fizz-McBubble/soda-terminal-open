@@ -34,6 +34,7 @@ import type {
 } from '../components/assets/r6/types'
 import { database } from '../db/databaseCore'
 import { getAppLocale, translate, useI18n, type AppLocale } from '../i18n'
+import { discOrderSource } from '../domain/discOrdering'
 import type { DriveDisc } from '../domain/schemas'
 import { normalizeDiscTags } from '../domain/discTags'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -83,13 +84,7 @@ function asDiscItem(
     mainStat: publicAssetStatLabel(disc.mainStat),
     mainStatKey: disc.mainStat,
     importBatchId: disc.importBatchId,
-    importSource: disc.importSource
-      ? {
-          adapter: disc.importSource.adapter,
-          sourceId: disc.importSource.sourceId,
-          capturedAt: disc.importSource.capturedAt,
-        }
-      : undefined,
+    importSource: discOrderSource(disc.importSource),
     mainValue: displayDiscMainValue(disc),
     subStats: disc.subStats.map((item) => ({
       stat: publicAssetStatLabel(item.stat),

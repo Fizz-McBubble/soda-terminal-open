@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { compareDiscGameOrder, type DiscOrderKey } from './discOrdering'
+import {
+  discOrderSource,
+  scanPosition,
+  compareDiscGameOrder,
+  type DiscOrderKey,
+} from './discOrdering'
 
 const hash = 'a'.repeat(64)
 const scanned = (
@@ -71,6 +76,23 @@ describe('captured game disc order', () => {
     const unsupported = scanned('unknown', 1, { level: 15, ...patch })
     const known = scanned('known', 9, { level: 0 })
     expect([unsupported, known].sort(compareDiscGameOrder)[0]).toBe(known)
+  })
+
+  it('keeps scan gaps and equipment-at-read without forwarding capture metadata', () => {
+    const source = discOrderSource({
+      ...scanned('first', 1).importSource!,
+      detailPanel: { scanOrderBlocked: true, resolution: 'test', region: 'test' },
+      sourceFile: 'private-path',
+    })
+    expect(source?.detailPanel).toEqual({ scanOrderBlocked: true })
+    expect(source).not.toHaveProperty('sourceFile')
+    expect(scanPosition(scanned('first', 1, { importSource: source }))).toBeNull()
+    expect(
+      discOrderSource({ adapter: 'asset-quick-read', equippedAtRead: false, scanSequence: 3 }),
+    ).toMatchObject({
+      equippedAtRead: false,
+      scanSequence: 3,
+    })
   })
 
   it('uses level then catalog order for records that have no captured sequence', () => {

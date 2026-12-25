@@ -36,18 +36,66 @@ type QuickKey = Pick<
   equipped: boolean
 }
 
+// The asset catalog only needs ordering provenance. Do not expose the
+// original file, resolution or capture region to display components.
+export function discOrderSource(source: OrderedDiscImportSource | undefined) {
+  if (!source) return
+  const { adapter, sourceId, capturedAt, equippedAtRead, scanSequence } = source
+  return {
+    adapter,
+    sourceId,
+    capturedAt,
+    equippedAtRead,
+    scanSequence,
+    ...(source.detailPanel?.scanOrderBlocked
+      ? { detailPanel: { scanOrderBlocked: true as const } }
+      : {}),
+  }
+}
+
+const quickBatch = /^asset-quick-read-[a-f0-9]{64}$/
+function quickUid(source?: OrderedDiscImportSource) {
+  const id = Number(/^asset-quick-read:([1-9]\d{0,9})$/.exec(source?.sourceId ?? '')?.[1])
+  return Number.isSafeInteger(id) && id <= 0xffffffff ? id : undefined
+}
+
+// Preserve every local record. Only older A/B from a known Quick Read may
+// follow the current grid. A viewer can use this partition for ordering;
+// marking must also match the receipt, observed count and panel facts.
+export function splitQuickReadHistory<
+  T extends Pick<QuickKey, 'rarity' | 'importSource' | 'importBatchId'>,
+>(discs: readonly T[], batch: string, capturedAt: string) {
+  if (!quickBatch.test(batch) || !Number.isFinite(Date.parse(capturedAt))) return
+  const current: T[] = []
+  const retained: T[] = []
+  const seen = new Set<number>()
+  for (const disc of discs) {
+    const source = disc.importSource
+    const uid = quickUid(source)
+    if (source?.adapter !== 'asset-quick-read' || !uid || seen.has(uid)) return
+    seen.add(uid)
+    if (disc.importBatchId === batch) {
+      if (source.capturedAt !== capturedAt) return
+      current.push(disc)
+    } else {
+      if (
+        (disc.rarity !== 'A' && disc.rarity !== 'B') ||
+        !quickBatch.test(disc.importBatchId ?? '') ||
+        !(Date.parse(source.capturedAt ?? '') < Date.parse(capturedAt))
+      )
+        return
+      retained.push(disc)
+    }
+  }
+  return { current, retained }
+}
+
 export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) => QuickKey) {
   if (!items.length) return
   const first = describe(items[0]!)
   const batch = first.importBatchId
   const time = first.importSource?.capturedAt
-  if (
-    !batch ||
-    !/^asset-quick-read-[a-f0-9]{64}$/.test(batch) ||
-    !time ||
-    !Number.isFinite(Date.parse(time))
-  )
-    return
+  if (!batch || !quickBatch.test(batch) || !time || !Number.isFinite(Date.parse(time))) return
   const seen = new Set<number>()
   const positions = new Set<number>()
   let calibrated = true
@@ -56,15 +104,14 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
     const d = describe(item)
     const source = d.importSource
     const rank = setRank.get(d.setId)
-    const uid = Number(/^asset-quick-read:([1-9]\d{0,9})$/.exec(source?.sourceId ?? '')?.[1])
+    const uid = quickUid(source)
     if (
       d.importBatchId !== batch ||
       source?.adapter !== 'asset-quick-read' ||
       source.capturedAt !== time ||
       !d.rarity ||
       rank === undefined ||
-      !Number.isSafeInteger(uid) ||
-      uid > 0xffffffff ||
+      !uid ||
       seen.has(uid)
     )
       return

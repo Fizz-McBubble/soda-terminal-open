@@ -9,7 +9,7 @@ import * as source from './warehouseMarkScan'
 it.each([
   ['changed', /账户、仓库或用盘情况已变化/],
   ['noScan', /缺少完整的快读或扫描顺序/],
-  ['incomplete', /最近一次扫描不完整/],
+  ['incomplete', /仓库格数或盘序无法核验。请按盘面手动比对/],
 ] as const)('distinguishes a local %s check from a failed game position', async (state, notice) => {
   const check = vi.spyOn(source, 'checkMarkScan').mockResolvedValueOnce({ state })
   const run = vi.spyOn(task, 'runMarkTask').mockImplementationOnce(async (_, verify) => {

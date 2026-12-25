@@ -20,6 +20,7 @@ export type Recovery = {
   afterHash: string
   markSnapshot?: {
     capturedAt: string
+    warehouseTotal?: number
     bySource: Record<string, { mark: import('../domain/discGameMark').DiscGameMark; facts: string }>
   }
   restoredAt?: string

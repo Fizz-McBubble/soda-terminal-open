@@ -294,6 +294,9 @@ function Review({
                     )
                   : t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
                 {review?.layout && <p>{t('warehouse.marks.layout', review.layout)}</p>}
+                {review?.quickLayout && (
+                  <p>{t('warehouse.marks.quickLayout', review.quickLayout)}</p>
+                )}
                 {skipParts.length > 0 && (
                   <p>
                     {locale === 'en'

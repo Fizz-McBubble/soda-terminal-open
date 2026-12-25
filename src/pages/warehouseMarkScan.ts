@@ -1,3 +1,4 @@
+import { splitQuickReadHistory } from '../domain/discOrdering'
 import { sameOrderSource } from '../domain/discOrderSource'
 import { discTargetIdentity } from '../accounts/savedDiscTargets'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
@@ -124,6 +125,28 @@ export function reconcileMarkSources(
   return observed
 }
 
+// A retained lower-rarity record is still a local asset, but not a cell in
+// this capture. Never infer omissions from a legacy receipt or from age alone.
+function quickReadGrid(
+  discs: readonly DriveDisc[],
+  batchId: string | undefined,
+  quick: Recovery['markSnapshot'],
+) {
+  if (!batchId || quick?.warehouseTotal === undefined) return discs
+  const total = quick.warehouseTotal
+  if (!Number.isSafeInteger(total) || total < 1 || total > 3000) return
+  const groups = splitQuickReadHistory(discs, batchId, quick.capturedAt)
+  if (!groups || groups.current.length !== total) return
+  if (groups.retained.length) {
+    if (Object.keys(quick.bySource).length !== total) return
+    for (const disc of groups.current) {
+      const uid = disc.importSource?.sourceId
+      if (!uid || quick.bySource[uid]?.facts !== driveDiscFactIdentity(disc)) return
+    }
+  }
+  return groups.current
+}
+
 async function readEvidence(accountId: string, discs: readonly DriveDisc[], db = database) {
   // Only the newest observed Quick Read may contribute. Never search older
   // recoveries when this one is missing, undone or predates mark collection.
@@ -185,24 +208,24 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
     batch,
     index,
     quickTime: when,
+    grid: index ? discs : quickReadGrid(discs, batchId, quick),
     unresolved: !Number.isFinite(latest) || (newest.length > 0 && !index),
     // Bind both the physical layout and ordered panels. These identifiers
     // stay in the local review and never become part of a helper request.
     sourceIdentity: index
       ? JSON.stringify([batch!.manifest!.sourceHash, batch!.manifest!.payloadHash])
-      : JSON.stringify([batchId, when]),
+      : JSON.stringify([batchId, when, quick?.warehouseTotal]),
     marks: reconcileMarkSources(discs, quick, batchId, index),
   }
 }
 
 function resolveObservedOrder(
-  discs: readonly DriveDisc[],
   equipped: ReadonlySet<string>,
-  { batch, index, unresolved }: Awaited<ReturnType<typeof readEvidence>>,
+  { batch, index, unresolved, grid }: Awaited<ReturnType<typeof readEvidence>>,
 ) {
-  if (unresolved) return { state: 'incomplete' } as const
+  if (unresolved || !grid) return { state: 'incomplete' } as const
   const map = resolveMarkOrder(
-    discs,
+    grid,
     equipped,
     index && { config: batch?.manifest?.scanConfigIdentity, index },
   )
@@ -225,7 +248,7 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
       const evidence = await readEvidence(accountId, discs, db)
       const roster = await db.accountRosters.get(accountId)
       const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
-      const order = resolveObservedOrder(discs, equipped, evidence)
+      const order = resolveObservedOrder(equipped, evidence)
       const manual =
         order.state !== 'checked'
           ? order.state
@@ -239,6 +262,18 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
         manual,
         sourceIdentity: evidence.sourceIdentity,
         layout: !manual && total && count && total > count ? { total, count } : undefined,
+        quickLayout:
+          !manual &&
+          order.state === 'checked' &&
+          !evidence.index &&
+          evidence.grid &&
+          evidence.grid.length < discs.length
+            ? {
+                total: evidence.grid.length,
+                count: order.map.index.length,
+                retained: discs.length - evidence.grid.length,
+              }
+            : undefined,
       }
     },
   )
@@ -329,7 +364,7 @@ export async function checkMarkScan(
       const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
       if (expectedSource !== undefined && expectedSource !== evidence.sourceIdentity)
         return { state: 'scanChanged' } as const
-      const order = resolveObservedOrder(live, equipped, evidence)
+      const order = resolveObservedOrder(equipped, evidence)
       if (order.state !== 'checked') return order
       const { map } = order
       const rows = matchMarkRows(selected, map.index)

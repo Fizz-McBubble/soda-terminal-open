@@ -179,6 +179,8 @@ export function confirmAssetQuickReadImport(
           ? {
               markSnapshot: {
                 capturedAt: candidate.capturedAt,
+                // The player confirmed the observed count, not the merged local inventory.
+                warehouseTotal: candidate.counts.discs,
                 bySource: Object.fromEntries(
                   fresh.next.discs.flatMap((d) => {
                     const source = d.importSource?.sourceId
