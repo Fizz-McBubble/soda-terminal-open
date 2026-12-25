@@ -1,3 +1,5 @@
+import { ScheduledAgentCard } from '../scheduledTraining/ScheduledAgentCard'
+import { scheduledAgents } from '../scheduledTraining/scheduledAgents'
 import { GameRank } from '../../components/GameRank'
 import { getSkillProgress } from './skillProgress'
 
@@ -150,6 +152,8 @@ export function AgentDevelopmentOverview({
         (attribute === 'ice' && developmentDirectoryAttribute(agent) === 'frost')) &&
       (specialty === 'all' || agent.specialty === specialty),
   )
+  const upcoming =
+    filter === 'recommendations' ? scheduledAgents({ query, rarity, attribute, specialty }) : []
   const selectedAgent =
     filtered.find((agent) => agent.agentId === selectedAgentId) ?? filtered[0] ?? null
   const isReadyGoal = useBuildGoal(selectedAgent?.agentId)
@@ -259,7 +263,7 @@ export function AgentDevelopmentOverview({
                 onChange={setSpecialty}
               />
             </label>
-            {hasFilters && filtered.length ? (
+            {hasFilters && (filtered.length > 0 || upcoming.length > 0) ? (
               <button type="button" onClick={resetFilters}>
                 {t('dev.overview.clearFilters')}
               </button>
@@ -352,7 +356,7 @@ export function AgentDevelopmentOverview({
                 </li>
               )
             })}
-            {!filtered.length ? (
+            {!filtered.length && !upcoming.length ? (
               <li className="catalog-empty" role="status">
                 <strong>
                   {filter === 'plans' && !ordered.some((agent) => agent.plan)
@@ -372,6 +376,17 @@ export function AgentDevelopmentOverview({
               </li>
             ) : null}
           </ul>
+          {upcoming.length > 0 && (
+            <div
+              className="scheduled-directory"
+              role="group"
+              aria-label={locale === 'en' ? 'Upcoming' : '即将登场'}
+            >
+              {upcoming.map((agent) => (
+                <ScheduledAgentCard key={agent.stableId} agent={agent} />
+              ))}
+            </div>
+          )}
         </section>
         {selectedAgent && selectedProgress ? (
           <aside

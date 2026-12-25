@@ -6,7 +6,7 @@ export const developmentMessagesEn: Record<DevelopmentMessageKey, string> = {
   'dev.overview.favoritedCount': 'Favorites',
   'dev.overview.savedPlansCount': 'Saved Plans',
   'dev.overview.catalogAria': 'Agent directory',
-  'dev.overview.searchLabel': 'Search owned Agents',
+  'dev.overview.searchLabel': 'Search Agents',
   'dev.overview.searchPlaceholder': 'Search name or alias (e.g. Miyabi / Ellen)',
   'dev.overview.scopeAria': 'Roster scope',
   'dev.overview.scopeAll': 'All Agents',

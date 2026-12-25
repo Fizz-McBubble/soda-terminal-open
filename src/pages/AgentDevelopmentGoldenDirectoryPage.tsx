@@ -1,3 +1,4 @@
+import { ScheduledBeforeImport } from '../features/scheduledTraining/ScheduledAgentCard'
 import { useReadyAgents } from '../components/useBuildGoal'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -327,7 +328,13 @@ export function AgentDevelopmentGoldenDirectoryPage() {
     return <AgentDevelopmentReadError message={decisionWorld.message} />
   if (facts.enabled && facts.error && readSourceTargets)
     return <AgentDevelopmentReadError message={t('devDir.incompleteRead')} onRetry={facts.retry} />
-  if (facts.enabled && facts.noAccount && !currentInput) return <AccountRequiredState />
+  if (facts.enabled && facts.noAccount && !currentInput)
+    return (
+      <>
+        <AccountRequiredState />
+        <ScheduledBeforeImport />
+      </>
+    )
   if (data === undefined && directoryScaffold?.status === 'failed')
     return (
       <section className="panel" role="alert">
@@ -346,7 +353,12 @@ export function AgentDevelopmentGoldenDirectoryPage() {
       />
     )
   if (data === null) {
-    return <AccountRequiredState />
+    return (
+      <>
+        <AccountRequiredState />
+        <ScheduledBeforeImport />
+      </>
+    )
   }
   if (!advicePending && !projectionRun && !facts.value && !facts.noOwnedAgents)
     return (
@@ -377,15 +389,18 @@ export function AgentDevelopmentGoldenDirectoryPage() {
         />
       )
     return (
-      <WorkbenchEmptyState
-        title={t('devDir.emptyTitle')}
-        description={t('devDir.emptyDesc')}
-        action={
-          <Link className="button button--primary" to="/assets/agents">
-            {t('devDir.goAssets')}
-          </Link>
-        }
-      />
+      <>
+        <WorkbenchEmptyState
+          title={t('devDir.emptyTitle')}
+          description={t('devDir.emptyDesc')}
+          action={
+            <Link className="button button--primary" to="/assets/agents">
+              {t('devDir.goAssets')}
+            </Link>
+          }
+        />
+        <ScheduledBeforeImport />
+      </>
     )
   }
 

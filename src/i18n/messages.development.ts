@@ -4,7 +4,7 @@ export const developmentMessagesZhCn = {
   'dev.overview.favoritedCount': '已收藏',
   'dev.overview.savedPlansCount': '已有方案',
   'dev.overview.catalogAria': '代理人目录',
-  'dev.overview.searchLabel': '搜索已拥有代理人',
+  'dev.overview.searchLabel': '搜索代理人',
   'dev.overview.searchPlaceholder': '输入名称、英文或俗称（如 大安比）',
   'dev.overview.scopeAria': '角色范围',
   'dev.overview.scopeAll': '全部角色',

@@ -83,6 +83,7 @@ const AGENT_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
 
 export type PendingReleaseAgentAliasEntry = Readonly<{
   plannedStableId: string
+  englishName: string
   displayName: string
   targetVersion: '3.4'
   phase: 'phase_i' | 'phase_ii'
@@ -100,6 +101,7 @@ export const PENDING_RELEASE_AGENT_SEARCH_ALIASES: Readonly<
 > = Object.freeze({
   'agent-kafka': Object.freeze({
     plannedStableId: 'agent-kafka',
+    englishName: 'Kafka',
     displayName: '卡芙卡',
     targetVersion: '3.4',
     phase: 'phase_ii',

@@ -1,3 +1,4 @@
+import { paidUpgradeCosts } from './paidUpgradeCosts'
 import { resolveSkillInvestmentMaterials } from './skillInvestmentMaterials'
 import type { SkillKey } from './skillInvestmentPolicy'
 
@@ -35,15 +36,9 @@ export function resolveSkillInvestmentMaterialBudget(input: {
   }
   if (current >= target) return { status: 'achieved' }
 
-  const totals = new Map<string, SkillInvestmentMaterial>()
-  for (let level = current; level < target; level++) {
+  const materials = paidUpgradeCosts(current, target, (level) => {
     const step = resolveSkillInvestmentMaterials({ agentId, skill, currentBaseLevel: level })
-    if (step.status === 'unknown') return { status: 'unknown', reason: 'materials' }
-    for (const item of step.materials) {
-      const quantity = (totals.get(item.itemId)?.quantity ?? 0) + item.quantity
-      if (!Number.isSafeInteger(quantity)) return { status: 'unknown', reason: 'materials' }
-      totals.set(item.itemId, { ...item, quantity })
-    }
-  }
-  return { status: 'supported', materials: [...totals.values()] }
+    return step.status === 'unknown' ? null : step.materials
+  })
+  return materials ? { status: 'supported', materials } : { status: 'unknown', reason: 'materials' }
 }

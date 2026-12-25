@@ -1,3 +1,5 @@
+import { ScheduledAgentCard } from '../scheduledTraining/ScheduledAgentCard'
+import { scheduledAgents } from '../scheduledTraining/scheduledAgents'
 import {
   enableVisibleCatalogDownloads,
   stopVisibleCatalogDownloads,
@@ -44,6 +46,7 @@ export function BackupContents({ data }: { data: Assets }) {
   }, [entries, query, slot, tab])
   const active = matches.find((row) => row.key === key)
   const current = active ?? matches[0]
+  const upcoming = tab === 'agents' ? scheduledAgents({ query }) : []
   const reset = () => {
     if (list.current) list.current.scrollTop = 0
     setLimit(size)
@@ -157,7 +160,8 @@ export function BackupContents({ data }: { data: Assets }) {
           {(query || slot) && (
             <div className="br-results">
               <span role="status">
-                {en ? 'Matches' : '筛选结果'} · {matches.length} / {entries[tab].length}
+                {upcoming.length ? (en ? 'In backup' : '备份内') : en ? 'Matches' : '筛选结果'} ·{' '}
+                {matches.length} / {entries[tab].length}
               </span>
               <button
                 type="button"
@@ -190,7 +194,9 @@ export function BackupContents({ data }: { data: Assets }) {
                 <span>{row.note}</span>
               </button>
             ))}
-            {!matches.length && (
+            {limit >= matches.length &&
+              upcoming.map((agent) => <ScheduledAgentCard key={agent.stableId} agent={agent} />)}
+            {!matches.length && !upcoming.length && (
               <p role="status">
                 {entries[tab].length
                   ? en

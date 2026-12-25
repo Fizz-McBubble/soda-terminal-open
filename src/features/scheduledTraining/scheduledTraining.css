@@ -1,0 +1,345 @@
+.scheduled-before-import {
+  max-width: 540px;
+  margin: 14px 0 0 28px;
+}
+.f5v-shell .overview .agent-catalog:has(> .scheduled-directory) {
+  display: flex;
+  flex-direction: column;
+}
+.f5v-shell .overview .agent-catalog:has(> .scheduled-directory) > .agent-grid {
+  flex: 0 1 auto;
+}
+.f5v-shell .overview .agent-catalog:has(> .scheduled-directory) > .agent-grid:empty {
+  display: none;
+}
+.scheduled-directory {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+button.scheduled-card,
+.backup-reader button.scheduled-card {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #ded8f3;
+  border-radius: 13px;
+  background: linear-gradient(100deg, #f2efff, #faf9ff);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #242137;
+  text-align: left;
+  cursor: pointer;
+}
+button.scheduled-card:is(:hover, :focus-visible) {
+  border-color: #7260bd;
+}
+.scheduled-card__tag,
+.scheduled-card__action {
+  font-size: 12px;
+  color: #5849a8;
+  font-weight: 650;
+}
+.scheduled-card__action {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+.scheduled-card > .game-rank {
+  width: 18px;
+  flex: none;
+}
+.scheduled-card strong {
+  overflow-wrap: anywhere;
+}
+dialog.scheduled-training {
+  width: min(640px, 100vw - 24px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: #242137;
+  background: #fff;
+  line-height: 1.5;
+  box-shadow: 0 22px 90px #15112845;
+}
+.scheduled-training::backdrop {
+  background: #14122b9c;
+}
+.scheduled-training__frame {
+  display: flex;
+  flex-direction: column;
+  max-height: min(92dvh, 850px);
+  overflow: hidden;
+}
+.scheduled-training__frame > header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  background: linear-gradient(115deg, #252043, #5849a8);
+  color: white;
+}
+.scheduled-training__frame > header small {
+  font-size: 12px;
+  color: #dfd9ff;
+}
+.scheduled-training__frame > header h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 23px;
+  line-height: 1.4;
+  margin: 3px 0 0;
+  color: white;
+}
+.scheduled-training__frame > header h2 span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.scheduled-training__frame > header button {
+  display: grid;
+  place-items: center;
+  color: white;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  cursor: pointer;
+  background: #ffffff12;
+  border: 1px solid #ffffff67;
+  border-radius: 50%;
+}
+.scheduled-training__frame > header button:focus-visible {
+  outline: 2px solid white;
+}
+.scheduled-training__wait,
+.scheduled-training__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 16px 22px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  scroll-padding-top: 44px;
+}
+.scheduled-training__source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #5849a8;
+  font-size: 13px;
+}
+.scheduled-training__source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  text-decoration: underline;
+  color: inherit;
+}
+.scheduled-training__targets {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.scheduled-training__targets legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.scheduled-training__targets label {
+  font-size: 13px;
+  min-width: 0;
+  color: #45415a;
+}
+.scheduled-training__targets select,
+.scheduled-training tbody input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 6px;
+  height: 36px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #d2cee1;
+  border-radius: 8px;
+  background: white;
+  color: #242137;
+}
+.scheduled-training__targets select {
+  margin-top: 4px;
+}
+.scheduled-training__body p,
+.scheduled-training__body footer {
+  margin: 0;
+  color: #615d78;
+  font-size: 12px;
+}
+.scheduled-training__body footer {
+  margin-top: 14px;
+}
+.scheduled-training table {
+  margin-top: 16px;
+  border-spacing: 0;
+  width: 100%;
+  table-layout: fixed;
+  color: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+.scheduled-training caption {
+  font-size: 13px;
+  text-align: left;
+  margin-bottom: 8px;
+}
+.scheduled-training :is(th, td) {
+  padding: 5px 7px;
+  border-bottom: 1px solid #eae7f3;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.scheduled-training th:first-child {
+  text-align: left;
+  width: 40%;
+}
+.scheduled-card__identity {
+  display: grid;
+  gap: 2px;
+}
+.scheduled-card__identity small {
+  color: #615d78;
+  font-size: 12px;
+}
+.scheduled-training thead {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  background: #f5f3fc;
+}
+.scheduled-training thead th {
+  background: #f5f3fc;
+  color: #5849a8;
+  font-size: 13px;
+}
+.scheduled-training tbody th {
+  font-weight: 500;
+}
+.scheduled-training tbody input {
+  margin: 0 0 0 auto;
+  max-width: 100px;
+  text-align: right;
+}
+.scheduled-training tbody input[aria-invalid='true'] {
+  border-color: #a4394e;
+}
+.scheduled-training tbody td:last-child {
+  font-weight: 650;
+  color: #5849a8;
+}
+.scheduled-training tbody td.is-enough:last-child {
+  color: #0d7053;
+}
+.scheduled-training :is(input, select):focus-visible {
+  outline: 2px solid #5849a8;
+  outline-offset: 1px;
+}
+@media (max-width: 580px) {
+  .scheduled-training__frame > header,
+  .scheduled-training__body {
+    padding: 12px;
+  }
+  .scheduled-training__targets {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .scheduled-training__targets label {
+    grid-column: span 2;
+  }
+  .scheduled-training__targets label:nth-of-type(-n + 2) {
+    grid-column: span 5;
+  }
+  .scheduled-training__targets select,
+  .scheduled-training tbody input {
+    font-size: 16px;
+    padding: 3px;
+    height: 40px;
+  }
+  .scheduled-training table,
+  .scheduled-training__targets label,
+  .scheduled-training thead th {
+    font-size: 12px;
+  }
+  .scheduled-training :is(th, td) {
+    padding: 4px 2px;
+  }
+  .scheduled-training th:first-child {
+    width: 31%;
+  }
+  .scheduled-training thead th:nth-child(3) {
+    width: 25%;
+  }
+  .scheduled-training__source {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 580px) {
+  .scheduled-training thead {
+    top: -12px;
+  }
+}
+@media (max-width: 439px) {
+  .scheduled-training :is(table, thead, tbody) {
+    display: block;
+  }
+  .scheduled-training caption {
+    display: block;
+  }
+  .scheduled-training tr {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    align-items: center;
+    gap: 0 5px;
+  }
+  .scheduled-training thead th:nth-child(3) {
+    width: auto;
+  }
+  .scheduled-training thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .scheduled-training tbody th:first-child {
+    grid-column: 1/-1;
+    width: auto;
+    padding: 8px 2px 0;
+    font-weight: 650;
+  }
+  .scheduled-training tbody tr {
+    border-bottom: 1px solid #eae7f3;
+    padding-bottom: 3px;
+  }
+  .scheduled-training tbody :is(th, td) {
+    border: 0;
+    font-size: 13px;
+  }
+  .scheduled-training tbody td:first-of-type,
+  .scheduled-training thead th:nth-child(2) {
+    text-align: left;
+  }
+}

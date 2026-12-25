@@ -72,6 +72,7 @@ export const communityTests = Object.freeze([
   'src/calculation/currentBangbooPreparedBatch.test.ts',
   'src/calculation/currentBangbooSourceFormula.test.ts',
   'src/calculation/skillInvestmentMaterials.test.ts',
+  'src/features/scheduledTraining/scheduledTraining.test.tsx',
   'src/calculation/skillInvestmentNextLevel.test.ts',
   'src/decision/skillInvestmentProjection.test.ts',
   'src/components/SelectedAgentAvatar.test.tsx',
