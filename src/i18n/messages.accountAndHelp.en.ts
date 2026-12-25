@@ -191,7 +191,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Check Protection History in Windows Security or your security software logs for the detection name and blocked file. Report the security software, detection name, and tool version. Leave the file in quarantine and keep protection enabled. Avoid excluding the entire folder.',
   'help.toolBlock.installOrLaunchTitle': 'Installation or launch failed.',
   'help.toolBlock.installOrLaunchBody':
-    'Check the failing stage in the installer details. If file verification or extraction failed, download the official installer again. For access denied errors, check folder permissions and whether another program is using the folder or file. Copy or download diagnostics from the installer feedback page. A launch failure alone does not identify an antivirus block.',
+    'Check the installer message. If a file is in use, retry shortly. If extraction stalled, check free disk space and reopen the same installer. If a file failed its integrity check, download the official installer again. For access errors, check folder permissions and file use. Check protection history before attributing launch problems to antivirus software. Copy or download diagnostics on the feedback page.',
   'help.toolBlock.connectionTitle': 'The tool is running but the website cannot connect.',
   'help.toolBlock.connectionBody':
     'Return to Prepare, confirm the tool is still running, and check the connection status and diagnostics. If you use a proxy, check whether local addresses are routed through it. A connection failure alone does not indicate quarantine. Report the diagnostics before reinstalling again or removing saved results.',

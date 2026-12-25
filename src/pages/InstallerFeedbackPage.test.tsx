@@ -64,6 +64,60 @@ describe('InstallerFeedbackPage component', () => {
       } else expect(link).toBeNull()
     },
   )
+  it.each(['zh-CN', 'en'] as const)(
+    'uses the original installer for a verify lock in %s',
+    (locale) => {
+      if (locale === 'en') setAppLocale('en', { persist: false })
+      render(
+        <InstallerFeedbackPage
+          initialReport={{
+            ...mockReport,
+            installerVersion: '1.3.0',
+            stage: 'verify',
+            code: 'installer_local_operation_failed',
+            failure: { operation: 'verify', kind: 'sharing_violation', nativeErrorCode: 32 },
+          }}
+        />,
+      )
+      expect(screen.getByText(/校验时安装文件被占用|in use during verification/)).toBeVisible()
+      expect(screen.getByText(/无需重新下载安装包|use the same download/)).toBeVisible()
+      expect(screen.queryByRole('link', { name: /GitHub/ })).toBeNull()
+    },
+  )
+
+  it('explains automatic extraction only when setup was waiting for its local payload', () => {
+    render(
+      <InstallerFeedbackPage
+        initialReport={{
+          ...mockReport,
+          installerVersion: '1.3.0',
+          stage: 'prepare',
+          code: 'offline_payload_unavailable',
+          failure: { operation: 'payload_wait', kind: 'io_error' },
+          attempts: [],
+        }}
+      />,
+    )
+    expect(screen.getByText(/重新打开原安装包。组件会自动解压/)).toBeVisible()
+    expect(screen.queryByRole('link', { name: /GitHub/ })).toBeNull()
+  })
+
+  it('keeps integrity failures distinct from transient file contention', () => {
+    render(
+      <InstallerFeedbackPage
+        initialReport={{
+          ...mockReport,
+          installerVersion: '1.3.0',
+          stage: 'verify',
+          code: 'installed_hash_mismatch',
+          failure: { operation: 'verify', kind: 'io_error' },
+        }}
+      />,
+    )
+    expect(screen.queryByText(/无需重新下载安装包/)).toBeNull()
+    expect(screen.getByText('安装文件可能在下载过程中损坏，请重新下载官方安装程序。')).toBeVisible()
+  })
+
   it('uses actual repair operation and native code without diagnosing an ACL fault', () => {
     render(
       <InstallerFeedbackPage

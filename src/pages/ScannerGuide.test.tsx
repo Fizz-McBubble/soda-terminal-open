@@ -39,7 +39,10 @@ describe('ScannerGuide component', () => {
     expect(screen.getByText(/先保留隔离状态/)).toBeInTheDocument()
 
     // 4. Permission / integrity / launch failure check
-    expect(screen.getByText(/完整性或解压错误可重新下载官方安装包/)).toBeInTheDocument()
+    const installHelp = screen.getByText(/完整性校验失败时重新下载官方安装包/)
+    expect(installHelp).toHaveTextContent('解压未完成时检查磁盘空间，再打开原安装包')
+    expect(installHelp).toHaveTextContent('文件被占用时稍后重试')
+    expect(installHelp).toHaveTextContent('访问被拒绝时核对目录权限与文件占用')
 
     // 5. Connection failure check
     expect(screen.getByText(/工具已启动但网页连接失败/)).toBeInTheDocument()

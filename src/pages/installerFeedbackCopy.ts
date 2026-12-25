@@ -370,6 +370,26 @@ function reportGuidance({ code, failure }: InstallerFeedbackReport, tool: Locali
       REPAIR_RETRY,
     ]
   }
+  if (
+    code === 'installer_local_operation_failed' &&
+    failure?.operation === 'verify' &&
+    failure.kind === 'sharing_violation'
+  )
+    return [
+      ['校验时安装文件被占用。', 'An installation file was in use during verification.'],
+      [
+        '稍后回到安装器点“重试”，无需重新下载安装包。',
+        'Wait a moment and select Retry in the installer. You can use the same download.',
+      ],
+    ]
+  if (code === 'offline_payload_unavailable' && failure?.operation === 'payload_wait')
+    return [
+      ['安装器未能完成本机解压。', 'The installer could not finish unpacking files on this PC.'],
+      [
+        '检查系统盘的可用空间，关闭安装窗口后重新打开原安装包。组件会自动解压。',
+        'Check free space on your system drive, close setup and reopen the same installer. It unpacks the files automatically.',
+      ],
+    ]
   if (failure?.operation === 'delete_preflight' && failure.kind === 'read_only')
     return [
       [
