@@ -34,6 +34,7 @@ function isCompatibleScannerHelper(version: string) {
     version === '2.5.2' ||
     version === '2.5.3' ||
     version === '2.5.4' ||
+    version === '2.5.5' ||
     /^2\.3\.[1-9]\d*$/u.test(version)
   )
 }
@@ -56,6 +57,19 @@ export function verifyScannerHelperIdentity(value: unknown): string {
       '画面扫描未就绪：扫描助手版本或连接协议不兼容，请更新扫描助手后重新连接。',
     )
   return identity.version
+}
+
+// Scanning and marking must verify the same native endpoint before pairing.
+export async function readScannerHelperIdentity(
+  baseUrl: string,
+  fetchImpl: typeof fetch,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted()
+  const response = await fetchImpl(`${baseUrl}/`, signal ? { signal } : undefined)
+  const identity = response.ok ? await response.json() : null
+  signal?.throwIfAborted()
+  return { version: verifyScannerHelperIdentity(identity), identity }
 }
 
 export function requireCurrentScannerHelper(version: string | null) {

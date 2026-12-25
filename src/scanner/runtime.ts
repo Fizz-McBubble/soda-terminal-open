@@ -6,7 +6,7 @@ import { presentRuntimeConnectionFailure } from './runtimeFailureSnapshot'
 import {
   presentScannerHelperSnapshot,
   requireCurrentScannerHelper,
-  verifyScannerHelperIdentity,
+  readScannerHelperIdentity,
 } from './runtimeHelperVersion'
 import { createResultEvidenceReader } from './runtimeResultEvidenceReader'
 import { connectingSnapshot } from './runtimeSnapshots'
@@ -211,11 +211,8 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
 
   async function verifyNativeHelper(signal?: AbortSignal) {
     connectionStep = 'identity'
-    signal?.throwIfAborted()
-    const response = await fetchImpl(`${baseUrl}/`, signal ? { signal } : undefined)
-    const identity = response.ok ? await response.json() : null
-    signal?.throwIfAborted()
-    nativeHelperVersion = verifyScannerHelperIdentity(identity)
+    const { version, identity } = await readScannerHelperIdentity(baseUrl, fetchImpl, signal)
+    nativeHelperVersion = version
     nativeInstallerVersion =
       typeof identity.installerVersion === 'string' &&
       /^\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(identity.installerVersion)

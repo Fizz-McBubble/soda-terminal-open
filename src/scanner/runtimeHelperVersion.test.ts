@@ -30,7 +30,8 @@ describe('scanner Helper version and update policy', () => {
     { ...nativeIdentity, version: '2.2.0' },
     { ...nativeIdentity, version: '99.0.0' },
     { ...nativeIdentity, version: '2.3.0' },
-    { ...nativeIdentity, version: '2.5.5' },
+    { ...nativeIdentity, version: '2.5.6' },
+    { ...nativeIdentity, version: '2.5.5', protocolVersion: 4 },
     { ...nativeIdentity, version: ['2.3.9'] },
     { ...nativeIdentity, transport: 'node-compatibility' },
     { ...nativeIdentity, protocolVersion: 4 },
@@ -72,6 +73,7 @@ describe('scanner Helper version and update policy', () => {
     '2.5.2',
     '2.5.3',
     '2.5.4',
+    '2.5.5',
     scannerDistributionManifest.helper.version,
   ])('connects to known Helper %s for updating and result recovery', async (version) => {
     const otherRequests = helperFetch()
@@ -182,6 +184,30 @@ describe('scanner Helper version and update policy', () => {
     expect(
       fetchImpl.mock.calls.some(([url]) => new URL(String(url)).pathname === '/api/start'),
     ).toBe(true)
+  })
+
+  it('starts with the reviewed 1.4.9 helper without advertising a downgrade', async () => {
+    const requests = helperFetch()
+    const fetchImpl = vi.fn<typeof fetch>((input, init) =>
+      new URL(String(input)).pathname === '/'
+        ? Promise.resolve(
+            Response.json({ ...nativeIdentity, version: '2.5.5', installerVersion: '1.4.9' }),
+          )
+        : requests(input, init),
+    )
+    const runtime = createScannerAssistantRuntime({ fetchImpl })
+    await expect(runtime.commands.startScan()).resolves.toBeUndefined()
+    expect(fetchImpl.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      '/',
+      '/token',
+      '/api/start',
+    ])
+    const snapshot = presentScannerHelperSnapshot(readySnapshot, '2.5.5', {
+      installer: '1.4.9',
+      scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r58',
+      runtime: 'soda-scanner-zzz-next-ppocrv6-18-rc8-46-local-20261226',
+    })
+    expect(snapshot.distribution?.state).not.toBe('update_available')
   })
 
   it('classifies an old helper payload failure as repair, independently of its version', () => {

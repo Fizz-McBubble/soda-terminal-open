@@ -1,5 +1,7 @@
 import { isDiscPositionIssue, type DiscPositionIssue } from './discPositionIssue'
 import type { DriveDisc } from '../domain/schemas'
+import { compareToolVersion } from '../scanner/toolUpgradeNotice'
+import { readScannerHelperIdentity } from '../scanner/runtimeHelperVersion'
 import { resolveScannerHelperSessionToken } from '../scanner/scannerSessionToken'
 
 type Phase = 'scanning' | 'matching' | 'applying' | 'done' | 'changed' | 'stopped'
@@ -81,7 +83,11 @@ export async function createMarkRequest(
 }
 
 type Request = Awaited<ReturnType<typeof createMarkRequest>>
-export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgress {
+export function readMarkReceipt(
+  snapshot: unknown,
+  request: Request,
+  checkedTargets = true,
+): MarkProgress {
   const { discMarks: r, state } = snapshot as {
     discMarks?: MarkProgress & { id: string }
     state?: string
@@ -96,6 +102,7 @@ export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgre
     !Number.isSafeInteger(r.discarded) ||
     r.discarded < 0 ||
     r.discarded > request.discard.length ||
+    (checkedTargets && r.phase === 'done' && r.visited !== r.total) ||
     !['scanning', 'matching', 'applying', 'done', 'changed', 'stopped'].includes(r.phase)
   )
     throw Error('stopped')
@@ -109,7 +116,8 @@ export function readMarkReceipt(snapshot: unknown, request: Request): MarkProgre
     r.topRow <= Math.ceil(request.total / 9)
       ? { topRow: r.topRow }
       : {}),
-    ...(typeof r.visited === 'number' &&
+    ...(checkedTargets &&
+    typeof r.visited === 'number' &&
     Number.isSafeInteger(r.visited) &&
     r.visited >= r.locked + r.discarded &&
     r.visited <= r.total
@@ -130,13 +138,27 @@ export async function runMarkTask(
   progress: (value: MarkProgress) => void,
   signal: AbortSignal,
 ) {
+  const connect = AbortSignal.any([signal, AbortSignal.timeout(4500)])
+  const { version } = await readScannerHelperIdentity(baseUrl, fetch, connect).catch((error) => {
+    signal.throwIfAborted()
+    throw Error(
+      error instanceof Error && error.name === 'ScannerHelperCompatibilityError'
+        ? 'update'
+        : 'offline',
+    )
+  })
+  // Helper 2.5.4 supports v4 but counts scrolls in visited. Keep verified
+  // writes and positions, without presenting row movements as checked discs.
+  const revision = compareToolVersion(version, '2.5.4')
+  if (revision === null || revision < 0) throw Error('update')
+  const checkedTargets = revision > 0
   const token = await resolveScannerHelperSessionToken({
     baseUrl,
     origin: location.origin,
     initialToken: '',
     fetchImpl: fetch,
     fallbackErrorCode: 'offline',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]),
+    signal: connect,
   }).catch(() => {
     throw Error('offline')
   })
@@ -206,9 +228,16 @@ export async function runMarkTask(
     let previous: MarkProgress | undefined
     for (;;) {
       if (!response.ok) throw Error('stopped')
-      const status = readMarkReceipt(await response.json(), request)
+      const status = readMarkReceipt(await response.json(), request, checkedTargets)
       signal.throwIfAborted()
-      if (previous && (status.locked < previous.locked || status.discarded < previous.discarded))
+      if (
+        previous &&
+        (status.locked < previous.locked ||
+          status.discarded < previous.discarded ||
+          (status.visited !== undefined &&
+            previous.visited !== undefined &&
+            status.visited < previous.visited))
+      )
         throw Error('stopped')
       // A receipt also arrives on every scroll. Only changes visible to the
       // player need to update the confirmation dialog.
