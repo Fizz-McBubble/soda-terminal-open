@@ -160,9 +160,17 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
   }
   const active = (await db.settings.get(activeScannerResultBatchSettingKey(accountId)))?.value
   const batches = await db.accountScanImportBatches.where('accountId').equals(accountId).toArray()
-  const batch = batches.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+  // UTC input may omit milliseconds. Compare instants, and never let storage
+  // order break a tie between two captures of the same warehouse.
+  const latest = batches.reduce((time, row) => Math.max(time, Date.parse(row.createdAt)), when)
+  const newest = batches.filter((row) => Date.parse(row.createdAt) === latest)
+  const batch = active
+    ? newest.find((row) => row.id === active)
+    : newest.length === 1
+      ? newest[0]
+      : undefined
   let index: ScanIndex | undefined
-  if (batch && (!active || active === batch.id) && Date.parse(batch.createdAt) >= when) {
+  if (batch) {
     const items = await db.accountScanImportItems
       .where('[accountId+batchId]')
       .equals([accountId, batch.id])
@@ -177,6 +185,12 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
     batch,
     index,
     quickTime: when,
+    unresolved: !Number.isFinite(latest) || (newest.length > 0 && !index),
+    // Bind both the physical layout and ordered panels. These identifiers
+    // stay in the local review and never become part of a helper request.
+    sourceIdentity: index
+      ? JSON.stringify([batch!.manifest!.sourceHash, batch!.manifest!.payloadHash])
+      : JSON.stringify([batchId, when]),
     marks: reconcileMarkSources(discs, quick, batchId, index),
   }
 }
@@ -184,10 +198,9 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
 function resolveObservedOrder(
   discs: readonly DriveDisc[],
   equipped: ReadonlySet<string>,
-  { batch, index, quickTime }: Awaited<ReturnType<typeof readEvidence>>,
+  { batch, index, unresolved }: Awaited<ReturnType<typeof readEvidence>>,
 ) {
-  if (batch && !index && Date.parse(batch.createdAt) >= quickTime)
-    return { state: 'incomplete' } as const
+  if (unresolved) return { state: 'incomplete' } as const
   const map = resolveMarkOrder(
     discs,
     equipped,
@@ -219,7 +232,14 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
           : !order.map.ordered
             ? ('incomplete' as const)
             : undefined
-      return { marks: evidence.marks, manual }
+      const total = evidence.batch?.manifest?.markLayout?.warehouseTotal
+      const count = evidence.index?.length
+      return {
+        marks: evidence.marks,
+        manual,
+        sourceIdentity: evidence.sourceIdentity,
+        layout: !manual && total && count && total > count ? { total, count } : undefined,
+      }
     },
   )
 }
@@ -234,6 +254,7 @@ export async function checkMarkScan(
   selected: readonly DriveDisc[],
   expected?: ReadonlyMap<string, ReviewedGameMark>,
   targetIdentity = '',
+  expectedSource?: string,
 ) {
   const db = database
   return db.transaction(
@@ -306,6 +327,8 @@ export async function checkMarkScan(
       )
         return { state: 'changed' } as const
       const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
+      if (expectedSource !== undefined && expectedSource !== evidence.sourceIdentity)
+        return { state: 'scanChanged' } as const
       const order = resolveObservedOrder(live, equipped, evidence)
       if (order.state !== 'checked') return order
       const { map } = order

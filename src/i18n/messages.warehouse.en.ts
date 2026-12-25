@@ -88,7 +88,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.setup':
     'Use Screen Scan 1.4.8+ for the local or Windows cloud client, at 16:9 (720p to 4K), fullscreen or windowed. Clear filters, sort by default Rarity and return to the first disc. No full rescan is needed if your inventory is unchanged.',
   'warehouse.marks.risk':
-    'Auto-marking clicks lock/discard toggles in game, which may carry account risk. Equipped or already marked discs are skipped; discs are never dismantled.',
+    'Automated clicks to lock or mark discs for discard may put your account at risk. Equipped and marked discs are skipped. No discs are dismantled.',
   'warehouse.marks.preparing': 'Connecting to Screen Scan and checking your selection…',
   'warehouse.marks.scanning': 'Locating the first slot',
   'warehouse.marks.matching': 'Locating selected discs in import order',
@@ -116,6 +116,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.confirmChanged':
     'Stopped because disc positions could not be verified. Restore default sorting, clear filters and return to the top. If your inventory changed, use Quick Read or scan again.',
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
+  'warehouse.marks.layout':
+    'S-Rank discs occupy {count} of {total} slots. A/B discs only affect positioning.',
   'warehouse.marks.readOnly': 'Only unmarked discs are shown. Existing marks stay as they are.',
   'warehouse.marks.empty': 'No eligible discs match these filters.',
   'warehouse.marks.selection': '{count} selected',
@@ -129,6 +131,8 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
     'The import order could not uniquely locate the selected discs. Match them manually by their stats.',
   'warehouse.marks.incomplete':
     'The latest scan is incomplete or unverifiable. Compare the stats manually.',
+  'warehouse.marks.scanChanged':
+    'Scan results changed. Reopen disc marking and check the positions again.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',
   'warehouse.marks.quickChecked': 'Quick Read · {date} · Scan order {matched}/{total}',
   'warehouse.marks.estimated': 'Quick Read · {date} · Estimated positions {matched}/{total}',

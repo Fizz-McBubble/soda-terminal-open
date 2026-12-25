@@ -76,7 +76,10 @@ export function useMarkReviewRows({
     () => eligible.filter((row) => selected.has(row.disc.id)).map((row) => row.disc),
     [eligible, selected],
   )
-  const blocked = report?.state === 'changed' || report?.state === 'unavailable'
+  const blocked =
+    report?.state === 'changed' ||
+    report?.state === 'scanChanged' ||
+    report?.state === 'unavailable'
   const matched =
     report?.state === 'checked' ? report.rows.filter((row) => row.sequence !== undefined).length : 0
   const kindByDiscId = useMemo(

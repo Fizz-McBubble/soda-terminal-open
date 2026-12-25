@@ -83,7 +83,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.setup':
     '本地客户端和 Windows 云绝均需画面扫描 1.4.8 或更新版本。使用 16:9 全屏或窗口（720p 至 4K）。清空筛选，按稀有度默认排序回到首格。盘库未变时无需重扫全仓。',
   'warehouse.marks.risk':
-    '补标会自动选盘并点击锁定/弃置标记，请留意账号合规风险；已标记与已装备的盘一律跳过，绝不会拆解驱动盘。',
+    '补标会在游戏内自动点击锁定或弃置标记，可能带来账号风险。跳过已标记或已装备的盘，不会拆解驱动盘。',
   'warehouse.marks.preparing': '正在连接画面扫描并核对所选盘…',
   'warehouse.marks.scanning': '正在定位仓库首格',
   'warehouse.marks.matching': '正在按导入顺序定位所选盘',
@@ -108,6 +108,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.confirmChanged':
     '未能确认盘的位置，已停止。请恢复默认排序、清空筛选并回到首行。盘库有变动时，先重新快读或扫描。',
   'warehouse.marks.readAgain': '下次快读或扫描时会更新游戏标记。',
+  'warehouse.marks.layout': '扫描共 {total} 格，前 {count} 张是 S 级。A/B 只参与定位。',
   'warehouse.marks.readOnly': '只列未标记的盘。已锁定或已弃置的盘留给你处理。',
   'warehouse.marks.empty': '当前筛选下没有可核对的盘。',
   'warehouse.marks.selection': '已选 {count} 张',
@@ -119,6 +120,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.noScan': '缺少完整的快读或扫描顺序，可按盘面手动查找。',
   'warehouse.marks.notUnique': '无法按导入顺序唯一定位所选盘，请按盘面手动核对。',
   'warehouse.marks.incomplete': '最近一次扫描不完整或无法核验。请按盘面手动比对。',
+  'warehouse.marks.scanChanged': '扫描结果已更新，请重新打开补标并核对盘位。',
   'warehouse.marks.changed': '账户、仓库或用盘情况已变化，请关闭后重新分析。',
   'warehouse.marks.quickChecked': '{date} 快读 · 沿用实扫顺序 {matched}/{total}',
   'warehouse.marks.estimated': '{date} 快读 · 推算位置 {matched}/{total}',

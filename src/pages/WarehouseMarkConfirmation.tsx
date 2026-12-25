@@ -13,6 +13,7 @@ const markIssues = [
   'occupied',
   'update',
   'changed',
+  'scanChanged',
   'noScan',
   'incomplete',
   'notUnique',
@@ -22,6 +23,7 @@ const markIssues = [
 type Props = {
   accountId: string
   targetIdentity?: string
+  sourceIdentity?: string
   discs: readonly DriveDisc[]
   marks?: ReadonlyMap<string, ReviewedGameMark>
   selected: MarkSelection
@@ -47,6 +49,7 @@ export function MarkSetupLink() {
 export function WarehouseMarkConfirmation({
   accountId,
   targetIdentity,
+  sourceIdentity,
   discs,
   marks,
   selected,
@@ -95,6 +98,7 @@ export function WarehouseMarkConfirmation({
             [...selected.keep, ...selected.cleanup],
             marks,
             targetIdentity,
+            sourceIdentity,
           ).catch(() => {
             throw Error('unavailable')
           })
@@ -166,8 +170,8 @@ export function WarehouseMarkConfirmation({
           </>
         ) : (
           <>
-            {t('warehouse.marks.setup')}
-            <p>{t('warehouse.marks.risk')}</p>
+            {t('warehouse.marks.risk')}
+            <p>{t('warehouse.marks.setup')}</p>
           </>
         )}
       </div>

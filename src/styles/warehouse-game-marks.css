@@ -233,6 +233,13 @@
     max-height: 23dvh;
     overflow-y: auto;
   }
+  /* Keep a target row visible and give the instructions the remaining space. */
+  .f5v-shell dialog.warehouse-marks[open]:has(.warehouse-marks__totals) {
+    grid-template-rows: auto auto minmax(0, auto) minmax(4.5rem, 1fr) auto;
+  }
+  .warehouse-marks__totals + .warehouse-marks__note {
+    max-height: none;
+  }
   .warehouse-marks__foot {
     padding-block-start: 6px;
   }

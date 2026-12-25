@@ -9,7 +9,7 @@ import { displayDiscMainValue } from './publicDiscFacts'
 import { formatRecordedDiscStatValue } from './discStatPresentation'
 import { gameMarkGroups, type MarkDirection, type MarkScope } from './warehouseGameMarkModel'
 import { quickConfig } from './warehouseMarkOrder'
-import type { checkMarkScan } from './warehouseMarkScan'
+import type { checkMarkScan, loadMarkReview } from './warehouseMarkScan'
 import { MarkSetupLink, WarehouseMarkConfirmation } from './WarehouseMarkConfirmation'
 import type { MarkSelection } from './warehouseMarkTask'
 import '../styles/warehouse-game-marks.css'
@@ -58,7 +58,8 @@ function Review({
 }: Scope & { onClose: () => void }) {
   const { t, locale } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
-  const [manual, setManual] = useState<'noScan' | 'incomplete'>()
+  const [review, setReview] = useState<Awaited<ReturnType<typeof loadMarkReview>>>()
+  const manual = review?.manual
   const [marks, setMarks] = useState<MarkScope['marks'] | null>(initialMarks ?? null)
   const groups = useMemo(
     () =>
@@ -89,7 +90,7 @@ function Review({
       .then(({ loadMarkReview }) => loadMarkReview(accountId, discs))
       .then((observed) => {
         if (!active) return
-        setManual(observed.manual)
+        setReview(observed)
         setMarks(observed.marks)
       })
       .catch(() => {
@@ -153,6 +154,7 @@ function Review({
         chosen,
         marks ?? undefined,
         targetIdentity,
+        review?.sourceIdentity,
       )
       update({ report: result })
     } catch {
@@ -202,6 +204,7 @@ function Review({
           discs={discs}
           marks={marks ?? undefined}
           targetIdentity={targetIdentity}
+          sourceIdentity={review?.sourceIdentity}
           selected={confirmation}
           taskRef={taskRef}
           onClose={onClose}
@@ -276,6 +279,7 @@ function Review({
                     unavailable: 'warehouse.marks.unavailable',
                     noScan: 'warehouse.marks.noScan',
                     changed: 'warehouse.marks.changed',
+                    scanChanged: 'warehouse.marks.scanChanged',
                     incomplete: 'warehouse.marks.incomplete',
                   } as const
                 )[report.state],
@@ -289,6 +293,7 @@ function Review({
                         : 'warehouse.marks.noScan',
                     )
                   : t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
+                {review?.layout && <p>{t('warehouse.marks.layout', review.layout)}</p>}
                 {skipParts.length > 0 && (
                   <p>
                     {locale === 'en'
