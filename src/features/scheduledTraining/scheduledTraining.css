@@ -343,3 +343,45 @@ dialog.scheduled-training {
     text-align: left;
   }
 }
+
+dialog.scheduled-training--team {
+  width: min(980px, 100vw - 24px);
+}
+.scheduled-section:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.scheduled-section[hidden] {
+  display: none;
+}
+.scheduled-sections {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  padding: 8px 16px;
+  background: #f5f4f9;
+}
+.scheduled-sections button {
+  background: none;
+  cursor: pointer;
+  color: #554e71;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 7px 16px;
+  min-height: 40px;
+}
+.scheduled-sections button[aria-pressed='true'] {
+  background: white;
+  color: #4934ac;
+  border-color: #ddd8f5;
+  box-shadow: 0 1px 3px #25195b0a;
+}
+
+.f5v-box-analysis-entry__content > button.scheduled-card {
+  width: min(100%, 480px);
+  margin-top: 14px;
+}

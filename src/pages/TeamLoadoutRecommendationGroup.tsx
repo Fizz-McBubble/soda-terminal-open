@@ -1,3 +1,5 @@
+import { ScheduledAgentCard } from '../features/scheduledTraining/ScheduledAgentCard'
+import { scheduledAgents } from '../features/scheduledTraining/scheduledAgents'
 import { memo, type ReactNode } from 'react'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { PlayerSelect } from '../components/PlayerSelect'
@@ -67,6 +69,8 @@ export const TeamGroup = memo(function TeamGroup({
 }) {
   const { locale, t } = useI18n()
   const isRecommended = group.kind === 'recommended'
+  const upcoming =
+    isRecommended && recommendedQuery?.trim() ? scheduledAgents({ query: recommendedQuery }) : []
   const groupLabel = localizedTeamGroupLabel(group)
   const groupDescription = localizedTeamGroupDescription(group)
   const activeOutputSystemLabel =
@@ -212,7 +216,10 @@ export const TeamGroup = memo(function TeamGroup({
           onPageChange={(page) => onRecommendedPageChange?.(page)}
         />
       ) : null}
-      {isRecommended && group.items.length === 0 ? (
+      {upcoming.map((agent) => (
+        <ScheduledAgentCard key={agent.stableId} agent={agent} teamFirst />
+      ))}
+      {isRecommended && group.items.length === 0 && upcoming.length === 0 ? (
         <div className="f5v-box-team-recommendation-empty" role="status">
           <p>
             {recommendedQuery?.trim()

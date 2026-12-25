@@ -195,7 +195,9 @@ export function BackupContents({ data }: { data: Assets }) {
               </button>
             ))}
             {limit >= matches.length &&
-              upcoming.map((agent) => <ScheduledAgentCard key={agent.stableId} agent={agent} />)}
+              upcoming.map((agent) => (
+                <ScheduledAgentCard key={agent.stableId} agent={agent} backup={data} />
+              ))}
             {!matches.length && !upcoming.length && (
               <p role="status">
                 {entries[tab].length

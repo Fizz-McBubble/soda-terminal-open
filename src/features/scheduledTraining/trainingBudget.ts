@@ -20,6 +20,8 @@ type TrainingSource = {
   ascensionCosts: Costs
   coreCosts: Costs
   combatCosts: Costs
+  discOptions: string[][]
+  mainStats: Record<string, string[]>
 }
 
 export function getTrainingSource(agent: ScheduledAgent): TrainingSource | undefined {

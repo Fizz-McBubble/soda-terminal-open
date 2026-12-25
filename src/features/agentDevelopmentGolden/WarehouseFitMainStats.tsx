@@ -1,3 +1,4 @@
+import { activeReleaseSourceIdentities } from '../../gameDataPacks/active/currentReleaseIdentities'
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import {
@@ -34,7 +35,12 @@ const slot5UniversalKeys: ReadonlyArray<string> = [
 ]
 
 function splitSlot5Keys(agentId: string | undefined, chosen: readonly string[]) {
-  const rawElement = resolveAgentElement(agentId)
+  const rawElement =
+    resolveAgentElement(agentId) ??
+    activeReleaseSourceIdentities.find(
+      (row) =>
+        row.domain === 'agent' && row.stableId === agentId && row.releaseState === 'scheduled',
+    )?.attribute
   if (!rawElement) {
     return {
       primary: [...slot5MainStatKeys] as string[],

@@ -1,3 +1,5 @@
+import { ScheduledAgentCard } from '../../features/scheduledTraining/ScheduledAgentCard'
+import { scheduledAgents } from '../../features/scheduledTraining/scheduledAgents'
 import { AppLoadingState } from '../../components/AppEntryState'
 import { lazy, Suspense, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
@@ -140,6 +142,11 @@ export function TeamAnalysisReady({
               </button>
             </div>
           )}
+          {!saveStatus &&
+            accountSummary.agentCount >= 2 &&
+            scheduledAgents().map((agent) => (
+              <ScheduledAgentCard key={agent.stableId} agent={agent} teamFirst />
+            ))}
           <TeamSavedPlanList
             plans={savedTeamPlans ?? []}
             publicItems={currentSavedPlanItems}

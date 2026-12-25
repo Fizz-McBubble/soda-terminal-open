@@ -1,10 +1,9 @@
 import type { DriveDisc } from '../domain/schemas'
-import type { AccountLoadout } from './optimizeAccountBuilds'
-import type { TeamSearchDomain } from './searchTeamAssignments'
+import type { PhysicalAssignment, TeamSearchDomain } from './searchTeamAssignments'
 import { compareCandidateDiscFacts } from './candidateSearchFacts'
 
 /** Atomic multi-disc proposals; these are visitation seeds, never pruning rules. */
-export function* teamDynamicNeighborhood<T extends AccountLoadout>(
+export function* teamDynamicNeighborhood<T extends PhysicalAssignment>(
   selected: readonly T[],
   domains: readonly TeamSearchDomain<T>[],
   visitHint?: (disc: DriveDisc, agentId: string) => number,

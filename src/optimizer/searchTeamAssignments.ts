@@ -9,12 +9,19 @@ import {
   type TeamAssignmentObjective,
 } from './selectTeamObjectiveAssignment'
 
-export type TeamSearchDomain<T extends AccountLoadout> = {
+// A feasibility-only caller supplies the physical choices without fabricating scores.
+export type PhysicalAssignment = Pick<AccountLoadout, 'agentId' | 'panelObjective'> & {
+  discs: { disc: DriveDisc }[]
+}
+
+export type TeamSearchDomain<T extends PhysicalAssignment> = {
   agentId: string
   slots: DriveDisc[][]
   /** Undefined means game-legal scattered combinations, not a missing source pattern. */
   patterns?: Record<string, number>[]
   compile: (discs: DriveDisc[]) => T | null
+  /** Used only for unscored feasibility. Keep current gear first, then try unworn discs. */
+  preferredOrder?: (left: DriveDisc, right: DriveDisc) => number
 }
 
 export type TeamSearchEvidence = {
@@ -34,7 +41,9 @@ export type TeamInventoryShortage = {
   available: number
 } & ({ kind: 'set'; setId: string } | { kind: 'slot'; slot: number })
 
-function provenInventoryShortages<T extends AccountLoadout>(domains: TeamSearchDomain<T>[]) {
+export function provenInventoryShortages<T extends PhysicalAssignment>(
+  domains: TeamSearchDomain<T>[],
+) {
   const shortages: TeamInventoryShortage[] = []
   // At most seven nonempty member subsets for a three-person team. Looking at
   // subsets also catches two members competing for one slot while the third
@@ -84,10 +93,12 @@ function provenInventoryShortages<T extends AccountLoadout>(domains: TeamSearchD
 
 /** Improve the incumbent with bounded legal exchanges, then visit the raw
  * domain. The objective alone accepts moves. No heuristic is used for pruning. */
-export function searchTeamAssignments<T extends AccountLoadout>(
+export function searchTeamAssignments<T extends PhysicalAssignment>(
   baseline: T[],
   domains: TeamSearchDomain<T>[],
-  objective?: TeamAssignmentObjective,
+  objective?: Omit<TeamAssignmentObjective, 'evaluate'> & {
+    evaluate: (loadouts: readonly NoInfer<T>[]) => number | null
+  },
   budget = { evaluations: 64, nodes: 20000 },
   seeds?: readonly (readonly T[])[],
 ): { selected: T[]; evidence: TeamSearchEvidence } {
@@ -121,13 +132,13 @@ export function searchTeamAssignments<T extends AccountLoadout>(
       }
     }
   }
-  const key = (items: readonly AccountLoadout[]) =>
+  const key = (items: readonly T[]) =>
     JSON.stringify(
       items
         .map((item) => [item.agentId, item.discs.map((choice) => choice.disc.id).sort()])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     )
-  const isLegalAssignment = (assignment: readonly AccountLoadout[]) =>
+  const isLegalAssignment = (assignment: readonly T[]) =>
     assignment.length === 3 &&
     new Set(assignment.flatMap((row) => row.discs.map((item) => item.disc.id))).size === 18 &&
     domains.every((domain) => {
@@ -257,6 +268,7 @@ export function searchTeamAssignments<T extends AccountLoadout>(
               Number(incumbentByAgent.get(domain.agentId)?.has(a.id) ?? false) ||
             (objective?.visitHint?.(b, domain.agentId) ?? 0) -
               (objective?.visitHint?.(a, domain.agentId) ?? 0) ||
+            (!objective && domain.preferredOrder?.(a, b)) ||
             compareCandidateDiscFacts(a, b),
         ),
       })),

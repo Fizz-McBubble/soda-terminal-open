@@ -108,5 +108,26 @@
       "100133": 15,
       "100941": 1
     }
+  },
+  "discOptions": [
+    [
+      "set-freedom-blues",
+      "set-moonlight-lullaby"
+    ],
+    [
+      "set-chaos-jazz",
+      "set-swing-jazz"
+    ]
+  ],
+  "mainStats": {
+    "4": [
+      "anomaly_proficiency"
+    ],
+    "5": [
+      "electric_dmg"
+    ],
+    "6": [
+      "energy_regen"
+    ]
   }
 }
