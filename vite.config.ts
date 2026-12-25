@@ -327,6 +327,9 @@ export default defineConfig({
                   },
                   {
                     name: 'startup-shared',
+                    // Below the global merge threshold, locale and feedback helpers
+                    // would otherwise bring the desktop account graph into mobile.
+                    minSize: 0,
                     test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\](?:locale|useAppLocale)|db[/\\]databaseName|utils[/\\]staleChunkRecovery|offline[/\\]schedulePublicOfflineShell|styles[/\\]routeStyles|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
                     priority: 15,
                   },

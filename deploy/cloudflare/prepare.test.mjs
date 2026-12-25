@@ -397,6 +397,11 @@ test('scan-feedback packaging configures KV binding and copies handler/contract 
         'utf8',
       )
       assert(feedbackContent.includes('createScanFeedbackReceiver'))
+      const installerValidator = await readFile(
+        join(out, 'src/scanner/installerFeedbackPayload.mjs'),
+        'utf8',
+      )
+      assert(installerValidator.includes('sanitizeInstallerFeedbackPayload'))
       const contractContent = await readFile(
         join(out, 'src/scanner/scanFeedback.contract.json'),
         'utf8',

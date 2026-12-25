@@ -40,6 +40,20 @@ const sampleReport: InstallerFeedbackReport = {
 }
 
 describe('installerFeedback sanitization and fragment consumption', () => {
+  it('requires owned fields and keeps nested private details out of the accepted report', () => {
+    for (const raw of [
+      Object.create(sampleReport),
+      { ...sampleReport, attempts: [{ ...sampleReport.attempts[0], url: 'private' }] },
+      { ...sampleReport, failure: Object.create({ operation: 'copy', kind: 'access_denied' }) },
+    ]) {
+      expect(sanitizeInstallerFeedback(raw)).toBeNull()
+      expect(sanitizeScanFeedbackPayload(raw)).toEqual({ status: 400 })
+    }
+    const clean = sanitizeInstallerFeedback(sampleReport)
+    expect(clean).toEqual(sampleReport)
+    expect(clean?.attempts[0]).not.toBe(sampleReport.attempts[0])
+  })
+
   it('keeps dynamic download versions and identity strict on both sides without promoting them to native releases', () => {
     const report = createInstallerDownloadFeedbackReport({
       tool: 'asset_quick_read_installer',

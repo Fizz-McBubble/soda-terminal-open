@@ -458,6 +458,7 @@ export async function prepare({
       'public/downloads/scanner-installer-release.v1.json',
       'src/assets/reviewed32-media-urls.json',
       'src/scanner/scanFeedback.contract.json',
+      'src/scanner/installerFeedbackPayload.mjs',
     ]) {
       await mkdir(dirname(resolve(output, path)), { recursive: true })
       await cp(resolve(here, '../..', path), resolve(output, path), {

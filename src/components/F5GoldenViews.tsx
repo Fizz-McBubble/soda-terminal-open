@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
-import { HomeGuide } from './JourneyGuide'
+import { HomeGuide } from './HomeGuide'
 import { SponsorSupport } from './SponsorSupport'
 import { HomeHeroScene } from './HomeHeroScene'
 
