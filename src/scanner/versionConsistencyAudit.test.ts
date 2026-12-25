@@ -180,6 +180,19 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     expect(sanitizeScanDiagnostic(report)).toEqual(report)
     expect(sanitizeScanFeedbackPayload(report)).toEqual({ ok: true, record: report })
 
+    const scanner149 = {
+      ...report,
+      versions: {
+        ...report.versions,
+        installer: '1.4.9',
+        helper: '2.5.5',
+        scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r58',
+        runtime: 'soda-scanner-zzz-next-ppocrv6-18-rc8-46-local-20261226',
+      },
+    }
+    expect(sanitizeScanDiagnostic(scanner149)).toEqual(scanner149)
+    expect(sanitizeScanFeedbackPayload(scanner149)).toEqual({ ok: true, record: scanner149 })
+
     const candidateReport = {
       ...report,
       versions: {
@@ -236,6 +249,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
       '1.4.6',
       '1.4.7',
       '1.4.8',
+      '1.4.9',
     ]) {
       const previousReport = { ...installerReport, installerVersion }
       expect(sanitizeInstallerFeedback(previousReport)).toEqual(previousReport)
@@ -249,7 +263,8 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
   it.each([
     { installerVersion: '1.0.9' },
     { installerVersion: '1.3.10' },
-    { installerVersion: '1.4.9' },
+    { installerVersion: '1.4.10' },
+    { installerVersion: '1.5.0' },
     { installerVersion: '2.0.0' },
     { installerVersion: '01.3.0' },
     { installerVersion: '1.3.0+unreviewed' },
