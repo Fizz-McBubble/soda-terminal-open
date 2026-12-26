@@ -261,6 +261,41 @@ check('redirect loop is bounded', async () => {
   }).fetch(assetReq(), env)
   assert.equal(calls, 4)
 })
+check('permanent failures stop transfers without reflecting upstream metadata', async () => {
+  for (const status of [403, 404, 410, 200, 408, 425, 503]) {
+    const response = await createEdge({
+      fetcher: async () =>
+        new Response('untrusted', {
+          status,
+          headers: { 'content-type': 'text/html', 'x-test': 'foreign' },
+        }),
+    }).fetch(assetReq(), env)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('x-soda-asset-error'), 'upstream-unavailable')
+    assert.equal(
+      response.headers.get('x-soda-asset-retry'),
+      [408, 425, 503].includes(status) ? null : 'no',
+    )
+    assert.equal(response.headers.get('x-test'), null)
+    assert.ok(!(await response.text()).includes('untrusted'))
+  }
+})
+check('upstream throttling shares a sanitized delay and respects HEAD', async () => {
+  for (const [input, expected] of [
+    ['7', '7'],
+    ['invalid', '1'],
+    ['0', '1'],
+  ]) {
+    const response = await createEdge({
+      fetcher: async () =>
+        new Response('foreign', { status: 429, headers: { 'retry-after': input } }),
+    }).fetch(new Request(assetReq(), { method: 'HEAD' }), env)
+    assert.equal(response.status, 429)
+    assert.equal(response.headers.get('retry-after'), expected)
+    assert.equal(response.headers.get('x-soda-limit'), 'upstream')
+    assert.equal(await response.text(), '')
+  }
+})
 check('non-image upstream response rejected', async () => {
   const response = await createEdge({
     fetcher: async () =>

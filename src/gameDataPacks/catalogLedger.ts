@@ -1,4 +1,4 @@
-import { getVisualAsset } from '../assets/visualAssets'
+import { getVisualAsset } from '../assets/visualAssetManifestView'
 import { agentCatalog, bangbooCatalog } from '../assault/catalogData'
 import wEngineCatalog from '../assault/data/wEngineCatalog.3.0.json'
 import { driveDiscData } from '../data/gameData'

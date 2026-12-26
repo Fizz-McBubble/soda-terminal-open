@@ -1,6 +1,6 @@
 import { visualAssetSlots, type VisualAssetSlotId } from '../assets/visualAssetSlots'
 import { getAgentCapability } from '../assault/agentCapabilities'
-import { getVisualAsset } from '../assets/visualAssets'
+import { getVisualAsset } from '../assets/visualAssetManifestView'
 import sourceLedger from './assetSourceLedger.v1.json'
 import { gameCurrent31CatalogLedger } from './catalogLedger'
 import { type GameData31CatalogEntity } from './gameData31CatalogIntake'

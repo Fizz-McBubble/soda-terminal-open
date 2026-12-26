@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "51de5a91b69741fe770f60a06a64a80beb03a10cc6d5b785b02f635833626fd7",
+              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43490,25 +43490,14 @@
     "src/assault/currentBuildProfiles.ts": "02060f6fd88da355fa7a0a415ba82c30af6c3ecead9cffe1e78bb94d4d6cc677",
     "src/assault/data/wEngineCatalog.3.0.json": "d11566382240b2addd0e3bc5cd1c2c11f2f478a2c3a6f5f544fcf840765adea4",
     "src/assault/teamTemplates.ts": "b7e7e83927b2355671bcb318e4d0d9a8687bc13db5b2566675cf1551f937779f",
-    "src/assets/agent-card-previews.json": "c4404a0303ebcd7305d6f6d05848604ee63ed374f945401c5c4fad744a89f267",
-    "src/assets/agentPreviewTransfer.ts": "313f348477807013425bbadb3eaf2058816f78625e13fad331f860b673b200e6",
-    "src/assets/catalogTraffic.ts": "422840073dd610d375bcc6cc87041b2f33e35c3275a1d5d0b5376043bb533f9c",
     "src/assets/reviewed32-media-urls.json": "474c94c365d4b50cb89d58d385ee01612ace6e4179b854192278f3c94e1cde7a",
     "src/assets/reviewed32CommunityMedia.ts": "c0c6cbc40f973e1183efbc05e99c6780e9a2069def8af4409831bed708b8f559",
-    "src/assets/visualAssetBrowserRuntime.ts": "4f129063b99e65cde1b65305f962572c3afdc176f10667b6cfbbfd4aee0104d9",
-    "src/assets/visualAssetCacheLookup.ts": "7f6dca9f82bf31d14f1db33377b9cd6196de29896e2dbd4539a8b9aaf03933ca",
-    "src/assets/visualAssetCacheRuntimeSupport.ts": "d6b5947794f214798df9a5ce30b6a9b8631b566ccb9410d5a125b4c3ad7b12dd",
     "src/assets/visualAssetCatalogSupport.ts": "bfdf7bf33f2cc42003d65dee7ec410c370fdb65d19b2c1876fcf51c3484b1b16",
-    "src/assets/visualAssetDownloadOrder.ts": "a7e2409454a98cd3f6f280d7b3c1064482a85a706cd1e396f890be053378e25b",
-    "src/assets/visualAssetDownloadSupport.ts": "a6949a737b133621d41806a2c34bf89b8724e2afa88f6e03c3f3dbfffd08343d",
     "src/assets/visualAssetIndexSupport.ts": "51bfd9942fd4210e81557adfc14dbab10eb53ff2f2737f2d82aded0d327b6c41",
     "src/assets/visualAssetManifestLocal.ts": "b6646a5c68085da746a19a2320a4ed52cedc78d739a88630f47ed98e9049d207",
     "src/assets/visualAssetManifestView.ts": "64c4c509564a7791513fd52d842027de3869edd67240182b467932ae07a8cf06",
-    "src/assets/visualAssetPackSynchronization.ts": "eb04154d5aae404ff3dbeb3f68af6517ef7b029554e973f9d57422191b9167c8",
     "src/assets/visualAssetSchemas.ts": "46e6988dd5977b294556eaeb954931d9f7af8adbbd2c25fa7f8668fbc405494b",
-    "src/assets/visualAssetSharedDownload.ts": "919836dd2500c4442b7999ff222f7ae4a284fce2831c26f3bb34a1915d4b8992",
     "src/assets/visualAssetSlots.ts": "886af10008c5d50ca4821f96b5039c2e892a37f0b59ce718d1b53bfdb36c1ecb",
-    "src/assets/visualAssets.ts": "17603dc763ce6399eb25124bc2c6beb361f74ec26dfa12d45ce83db3c637788e",
     "src/calculation/agentMechanicCalculationIdentity.ts": "0214b151dd54c4fce61ae57d95855690e24c379e3682de690751d80df921dc3a",
     "src/calculation/anomalyDamageCore.ts": "81dcb032eee0207e5cc3377a53f13bf660fda3a6974cb280f545f7b7c1e77e4b",
     "src/calculation/calculationContext.ts": "9f9d698abc5e8d38f05a47dd20a2b647b4e87298e28cdfc223110cf282a96f09",
@@ -43717,10 +43706,10 @@
     "src/gameDataPacks/candidateWarehouseGuidanceApplicability.ts": "8492ff5edfdc2ef142ee9218fcb1c6c6074bdf9eddb611199d99203896031e4e",
     "src/gameDataPacks/canonicalBaseline.ts": "f0cccab3486b63f0fb37e1bf382470abbecfdd7eceddf3cc4374ca418ebfc03b",
     "src/gameDataPacks/canonicalPack.ts": "6118650314cf2f6a38387fab55e7da364c0fa73a310954162789601c76b18eb3",
-    "src/gameDataPacks/catalogLedger.ts": "57f00010fd929ba7c428a89852ee247c11eaba77e393707421790ee2b66e052d",
+    "src/gameDataPacks/catalogLedger.ts": "38be0e983bfb90cf3d50089003c19dabadce21cc7b80448960bce2edd88f5441",
     "src/gameDataPacks/combatFieldIntake.ts": "d2b0ef0f984d79c18f30906dc56039e3a879f348e097a188b4d0d5ce0e6fde92",
     "src/gameDataPacks/currentAssetCatalog.ts": "8d2bf25676610ec357962e6b661ce62475adbb89e82004ce25ec511489392318",
-    "src/gameDataPacks/currentAssetProjection.ts": "200bae31403bc2a708edf919c4a3fe1af13dc13a3f9bd5bc512e931bc15496d3",
+    "src/gameDataPacks/currentAssetProjection.ts": "b8b81fd901c0c460ab23473f745ca6ad2dd340f6ba6daef9cd7bb86887981c5f",
     "src/gameDataPacks/currentBangbooNumericCatalog.ts": "f1476b115892681fcaefab6179593c422dd2c384c80b375691b9e01f107a73bc",
     "src/gameDataPacks/currentCalculationCandidate.ts": "e4c3cc35307313fa96a0ad76423ed04f38ee322f97b532504bba5b2d959c40e9",
     "src/gameDataPacks/currentCatalogIntake.ts": "b0b3f9f082de1244c38ca25f69080871eb3ab080278d0741bf443a6da44f1faf",
@@ -43868,7 +43857,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "22ee1f0e31d1172f3e10421cdf38a1aa16b9bccaa81984249a7ab5f2c4dbf17a",
+      "baselineContentSha256": "6854a3abe6c6ef4c1929ab2391f1aedfb2c94a74942295face5b268fe9c5f081",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -43880,28 +43869,82 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
+          "file": "src/assets/agent-card-previews.json",
+          "before": "c4404a0303ebcd7305d6f6d05848604ee63ed374f945401c5c4fad744a89f267",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
           "file": "src/assets/agentPreviewTransfer.ts",
-          "before": "32e92ccfb184b5a8fedd15a265445e4bdbc369ce918413af79bebb4c4c868a2a",
-          "after": "313f348477807013425bbadb3eaf2058816f78625e13fad331f860b673b200e6",
-          "reason": "Only fetch priority is passed to foreground and background artwork requests. This has no effect on combat inputs, equations, or timing. Check the retained case and source identities."
+          "before": "313f348477807013425bbadb3eaf2058816f78625e13fad331f860b673b200e6",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/catalogTraffic.ts",
+          "before": "422840073dd610d375bcc6cc87041b2f33e35c3275a1d5d0b5376043bb533f9c",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssetBrowserRuntime.ts",
+          "before": "4f129063b99e65cde1b65305f962572c3afdc176f10667b6cfbbfd4aee0104d9",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
         },
         {
           "file": "src/assets/visualAssetCacheLookup.ts",
-          "before": "f842ed2512514ec6aa0140a59e9a44f46d4727ec00f72df75493cae5716e100e",
-          "after": "7f6dca9f82bf31d14f1db33377b9cd6196de29896e2dbd4539a8b9aaf03933ca",
-          "reason": "Only fetch priority is passed to foreground and background artwork requests. This has no effect on combat inputs, equations, or timing. Check the retained case and source identities."
+          "before": "7f6dca9f82bf31d14f1db33377b9cd6196de29896e2dbd4539a8b9aaf03933ca",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssetCacheRuntimeSupport.ts",
+          "before": "d6b5947794f214798df9a5ce30b6a9b8631b566ccb9410d5a125b4c3ad7b12dd",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssetDownloadOrder.ts",
+          "before": "a7e2409454a98cd3f6f280d7b3c1064482a85a706cd1e396f890be053378e25b",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssetDownloadSupport.ts",
+          "before": "a6949a737b133621d41806a2c34bf89b8724e2afa88f6e03c3f3dbfffd08343d",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssetPackSynchronization.ts",
+          "before": "eb04154d5aae404ff3dbeb3f68af6517ef7b029554e973f9d57422191b9167c8",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
+        },
+        {
+          "file": "src/assets/visualAssets.ts",
+          "before": "17603dc763ce6399eb25124bc2c6beb361f74ec26dfa12d45ce83db3c637788e",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
         },
         {
           "file": "src/assets/visualAssetSharedDownload.ts",
-          "before": "e2afd21c0b3f0d9790a49224145d5d2e7871b72f257615238654a32c662ab20a",
-          "after": "919836dd2500c4442b7999ff222f7ae4a284fce2831c26f3bb34a1915d4b8992",
-          "reason": "Only fetch priority is passed to foreground and background artwork requests. This has no effect on combat inputs, equations, or timing. Check the retained case and source identities."
+          "before": "919836dd2500c4442b7999ff222f7ae4a284fce2831c26f3bb34a1915d4b8992",
+          "after": null,
+          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
         },
         {
-          "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "aa13864b7c192d3c1cdd0d6a4f00d50e88abac9ae898d0dff0c870183337acc1",
-          "after": "0ab1222042f220efdfd096f5d1d697a2d7ecb9583bd834f8d2619096c9a8f97b",
-          "reason": "Reviewed optional two-piece pools and main-stat filters in discSetTarget, developmentComparisonParametersSchema, warehouseFit and developmentCandidateAlternatives. This changes candidate selection and the policy cache identity. The qualification operates on fixed equipment, not a warehouse search. Verify identical operands and literal-oracle results against the retained cohort."
+          "file": "src/gameDataPacks/catalogLedger.ts",
+          "before": "57f00010fd929ba7c428a89852ee247c11eaba77e393707421790ee2b66e052d",
+          "after": "38be0e983bfb90cf3d50089003c19dabadce21cc7b80448960bce2edd88f5441",
+          "reason": "Only getVisualAsset import narrowed to its original manifest module. Same symbol, catalog contents, and game calculations."
+        },
+        {
+          "file": "src/gameDataPacks/currentAssetProjection.ts",
+          "before": "200bae31403bc2a708edf919c4a3fe1af13dc13a3f9bd5bc512e931bc15496d3",
+          "after": "b8b81fd901c0c460ab23473f745ca6ad2dd340f6ba6daef9cd7bb86887981c5f",
+          "reason": "Only getVisualAsset import narrowed to its original manifest module. Same symbol, catalog contents, and game calculations."
         }
       ]
     },
@@ -44147,5 +44190,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "6854a3abe6c6ef4c1929ab2391f1aedfb2c94a74942295face5b268fe9c5f081"
+  "contentSha256": "ac1784c4786152a88ae2ef245f44045d92fd6152c9a02fcd285898d9d1aad377"
 }

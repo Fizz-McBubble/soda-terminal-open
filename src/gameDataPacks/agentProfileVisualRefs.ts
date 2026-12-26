@@ -1,7 +1,8 @@
 import { bangbooCatalog } from '../assault/catalog'
 import wEngineCatalog from '../assault/data/wEngineCatalog.3.0.json'
 import { driveDiscData } from '../data/gameData'
-import { getVisualAsset, type VisualAssetEntityType } from '../assets/visualAssets'
+import { getVisualAsset } from '../assets/visualAssetManifestView'
+import type { VisualAssetEntityType } from '../assets/visualAssetSchemas'
 import { getCandidateWarehouseConstraint } from './candidateWarehouseConstraints'
 import type { AgentProfileVisualRef } from './agentProfileFieldProjection'
 function visualRef(

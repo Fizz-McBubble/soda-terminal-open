@@ -27,8 +27,20 @@ export async function withCatalogLock(signal: AbortSignal, fill: () => Promise<v
   return fill()
 }
 
+export async function waitForCatalogRetry(remaining: number, signal?: AbortSignal) {
+  let timer: ReturnType<typeof setTimeout>
+  const delay = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, remaining)
+  })
+  try {
+    await (signal ? waitForAbortable(delay, signal) : delay)
+  } finally {
+    clearTimeout(timer!)
+  }
+}
+
 type State = { until: number; probe?: Promise<void> }
-const cooldowns = new WeakMap<typeof fetch, State>()
+const cooldowns = new WeakMap<typeof fetch, Map<string, State>>()
 
 // Coordinate pack, foreground and batched requests. After a 429 let one
 // request test the route before the other callers resume.
@@ -37,26 +49,37 @@ export async function catalogRequest(
   signal: AbortSignal | undefined,
   send: () => Promise<Response>,
   attempt = 1,
+  origin = '',
 ) {
-  let state = cooldowns.get(fetcher)
-  if (!state) {
-    state = { until: 0 }
-    cooldowns.set(fetcher, state)
+  let states = cooldowns.get(fetcher)
+  if (!states) {
+    states = new Map()
+    cooldowns.set(fetcher, states)
   }
+  const stateFor = (key: string) => {
+    const state = states.get(key) ?? { until: 0 }
+    states.set(key, state)
+    return state
+  }
+  // Site limits apply to every request. A vendor throttle only affects
+  // that origin and must not hold the shared probe while it waits.
+  const site = () => throughCooldown(stateFor(''), signal, send, attempt, false)
+  return origin ? throughCooldown(stateFor(origin), signal, site, attempt, true) : site()
+}
+
+async function throughCooldown(
+  state: State,
+  signal: AbortSignal | undefined,
+  send: () => Promise<Response>,
+  attempt: number,
+  upstream: boolean,
+) {
   let release: (() => void) | undefined
   while (state.until) {
     if (signal) throwIfAborted(signal)
     const remaining = state.until - Date.now()
     if (remaining > 0) {
-      let timer: ReturnType<typeof setTimeout>
-      const delay = new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, remaining)
-      })
-      try {
-        await (signal ? waitForAbortable(delay, signal) : delay)
-      } finally {
-        clearTimeout(timer!)
-      }
+      await waitForCatalogRetry(remaining, signal)
     } else if (state.probe) {
       await (signal ? waitForAbortable(state.probe, signal) : state.probe)
     } else {
@@ -69,7 +92,10 @@ export async function catalogRequest(
   try {
     if (signal) throwIfAborted(signal)
     const response = await send()
-    if (response.status === 429) {
+    if (
+      response.status === 429 &&
+      (response.headers.get('x-soda-limit') === 'upstream') === upstream
+    ) {
       const seconds = Number(response.headers.get('retry-after'))
       const delay =
         Number.isFinite(seconds) && seconds > 0

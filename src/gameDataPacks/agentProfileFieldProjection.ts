@@ -3,7 +3,7 @@ import {
   getGameData32BuildGuidance,
   getGameData32BuildGuidanceFields,
 } from './gameData32BuildGuidance'
-import { type VisualAssetEntityType } from '../assets/visualAssets'
+import type { VisualAssetEntityType } from '../assets/visualAssetSchemas'
 import type { canonicalFieldConflictLedger } from './canonicalBaseline'
 import { type BuildKnowledgeProfile } from './buildKnowledge'
 import type { getCandidateWarehouseConstraint } from './candidateWarehouseConstraints'

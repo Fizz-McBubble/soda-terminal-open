@@ -1,4 +1,4 @@
-import { catalogRequest } from './catalogTraffic'
+import { catalogRequest, waitForCatalogRetry } from './catalogTraffic'
 import type { VisualAsset, VisualAssetManifest } from './visualAssetSchemas'
 import type { VisualAssetCacheRuntime, VisualAssetPackState } from './visualAssets'
 import { getOfficialVisualAssetDownloadUrl } from './visualAssetDownloadSupport'
@@ -12,12 +12,15 @@ export async function fetchOfficialVisualAsset(
   runtime: VisualAssetCacheRuntime,
   options?: { signal?: AbortSignal; priority?: RequestPriority },
 ) {
+  const url = getOfficialVisualAssetDownloadUrl(asset)
+  const origin = new URL(asset.remoteUrl).origin
   let lastError: unknown
+  let retriedFailure = false
   for (let attempt = 1; attempt <= 5; attempt += 1) {
     if (options?.signal?.aborted) {
       throw options.signal.reason ?? new DOMException('The operation was aborted', 'AbortError')
     }
-    let response: Response
+    let response: Response | undefined
     try {
       response = await catalogRequest(
         runtime.fetcher,
@@ -25,11 +28,12 @@ export async function fetchOfficialVisualAsset(
         () =>
           fetchWithTimeout(
             runtime.fetcher,
-            getOfficialVisualAssetDownloadUrl(asset),
+            url,
             { credentials: 'omit', signal: options?.signal, priority: options?.priority ?? 'auto' },
             visualAssetFetchTimeoutMs,
           ),
         attempt,
+        origin,
       )
     } catch (error) {
       if (options?.signal?.aborted) {
@@ -40,20 +44,26 @@ export async function fetchOfficialVisualAsset(
         (error.name === 'AbortError' || error.name === 'TimeoutError')
           ? new Error(`${asset.name} 下载失败（请求超时）`)
           : error
-      if (attempt === 5) throw lastError
-      continue
     }
-    const proxyError = response.headers.get('x-soda-asset-error')
-    if (proxyError) {
-      const upstreamStatus = response.headers.get('x-soda-upstream-status') ?? '502'
-      lastError = new Error(`${asset.name} 下载失败（HTTP ${upstreamStatus}）`)
-      if (attempt === 5) throw lastError
-      continue
+    if (response) {
+      const proxyError = response.headers.get('x-soda-asset-error')
+      if (!proxyError && response.ok) return response
+      const status = proxyError
+        ? (response.headers.get('x-soda-upstream-status') ?? '502')
+        : response.status
+      lastError = new Error(`${asset.name} 下载失败（HTTP ${status}）`)
+      if (response.status === 429) continue // catalogRequest coordinates the next probe
+      if (
+        response.headers.get('x-soda-asset-retry') === 'no' ||
+        (!proxyError && response.status < 500)
+      )
+        throw lastError
     }
-    if (response.ok) return response
-    lastError = new Error(`${asset.name} 下载失败（HTTP ${response.status}）`)
-    if (response.status === 429 && attempt < 5) continue
-    if (response.status < 500 || attempt === 5) throw lastError
+    // One shared, staggered retry for a network fault or a transient upstream
+    // error. A bad image must not monopolize the serial foreground queue.
+    if (retriedFailure || attempt === 5) throw lastError
+    retriedFailure = true
+    await waitForCatalogRetry(300 + Math.floor(Math.random() * 300), options?.signal)
   }
   throw lastError
 }

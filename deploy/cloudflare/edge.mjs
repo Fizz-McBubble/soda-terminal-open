@@ -54,7 +54,7 @@ function reply(status, body, headers = {}) {
     },
   })
 }
-function unavailable(method = 'GET', en = false) {
+function unavailable(method = 'GET', en = false, retryable = true) {
   // Existing image client understands this envelope and retains its retry/fallback UI.
   return reply(
     200,
@@ -66,6 +66,7 @@ function unavailable(method = 'GET', en = false) {
     {
       'x-soda-asset-error': 'upstream-unavailable',
       'x-soda-upstream-status': '502',
+      ...(!retryable && { 'x-soda-asset-retry': 'no' }),
     },
   )
 }
@@ -415,6 +416,7 @@ export function createEdge({
           'retry-after': '1',
           'x-soda-limit': 'concurrency',
         })
+      const rejectedImage = () => unavailable(request.method, en, false)
       active += 1
       try {
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)])
@@ -424,20 +426,40 @@ export function createEdge({
           if (![301, 302, 303, 307, 308].includes(upstream.status)) break
           const location = upstream.headers.get('location')
           await upstream.body?.cancel()
-          if (reviewedImageUrls.has(remote.href)) return unavailable(request.method, en)
-          if (!location || hop === 3) return unavailable(request.method, en)
+          if (reviewedImageUrls.has(remote.href)) return rejectedImage()
+          if (!location || hop === 3) return rejectedImage()
+          if (!URL.canParse(location, remote)) return rejectedImage()
           remote = new URL(location, remote)
-          if (!allowedImage(remote)) return unavailable(request.method, en)
+          if (!allowedImage(remote)) return rejectedImage()
+        }
+        // Preserve the existing failure envelope for old tabs. A source
+        // throttle goes through the same cooldown as our own image limits.
+        if (!upstream.ok) {
+          await upstream.body?.cancel()
+          const status = upstream.status
+          if (status === 429) {
+            const raw = upstream.headers.get('retry-after') ?? ''
+            const seconds = /^\d+$/u.test(raw)
+              ? Number(raw)
+              : Math.ceil((Date.parse(raw) - Date.now()) / 1000)
+            return reply(429, request.method === 'HEAD' ? null : 'Busy', {
+              'retry-after': String(Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 1),
+              'x-soda-limit': 'upstream',
+            })
+          }
+          if (status >= 400 && status < 500 && status !== 408 && status !== 425)
+            return rejectedImage()
+          return unavailable(request.method, en)
         }
         const mime = (upstream.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
-        if (!upstream.ok || !/^image\/(?:png|jpeg|webp|gif|avif|svg\+xml|x-icon)$/u.test(mime)) {
+        if (!/^image\/(?:png|jpeg|webp|gif|avif|svg\+xml|x-icon)$/u.test(mime)) {
           await upstream.body?.cancel()
-          return unavailable(request.method, en)
+          return rejectedImage()
         }
         const length = Number(upstream.headers.get('content-length'))
         if (Number.isFinite(length) && length > byteLimit) {
           await upstream.body?.cancel()
-          return unavailable(request.method, en)
+          return rejectedImage()
         }
         const chunks = []
         let size = 0
@@ -450,7 +472,7 @@ export function createEdge({
               size += value.byteLength
               if (size > byteLimit) {
                 await reader.cancel()
-                return unavailable(request.method, en)
+                return rejectedImage()
               }
               chunks.push(value)
             }
@@ -458,7 +480,7 @@ export function createEdge({
             reader.releaseLock()
           }
         }
-        if (size === 0) return unavailable(request.method, en)
+        if (size === 0) return rejectedImage()
         const bytes = new Uint8Array(size)
         let offset = 0
         for (const chunk of chunks) {
