@@ -2,7 +2,7 @@
    recommendation matches never change its columns, rows or height. */
 .f5v-shell .workbench--single-page .current-engine-plan {
   display: grid;
-  grid-template-rows: minmax(24px, auto) 49px;
+  grid-template-rows: minmax(24px, auto) auto;
   row-gap: 5px;
   column-gap: 0;
   min-width: 0;
@@ -54,17 +54,18 @@
 
 .f5v-shell .current-engine-plan__heading > small,
 .f5v-shell .current-engine-plan__heading > div > small,
-.f5v-shell .current-engine-plan__detail,
+.f5v-shell .current-engine-plan__actual > .current-engine-plan__detail,
 .f5v-shell .current-engine-plan__options li > small {
   font-size: 0.75rem;
-  line-height: 15px;
+  line-height: 18px;
 }
 
 .f5v-shell .current-engine-plan__actual,
 .f5v-shell .current-engine-plan__options li {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
-  grid-template-rows: 15px 34px;
+  grid-template-rows: auto 34px;
+  row-gap: 4px;
   align-items: start;
   column-gap: 6px;
   min-width: 0;
@@ -97,8 +98,10 @@
 
 .f5v-shell .current-engine-plan__options li > small {
   grid-column: 2;
+  align-self: end;
   color: var(--soda-accent);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .f5v-shell .current-engine-plan b {
@@ -117,8 +120,14 @@
 .f5v-shell .current-engine-plan__detail {
   grid-column: 2;
   grid-row: 1;
+  align-self: end;
   color: var(--soda-text-3);
   white-space: nowrap;
+}
+
+.f5v-shell .current-engine-plan__options li > :first-child + b {
+  grid-row: 1 / -1;
+  align-self: center;
 }
 
 .f5v-shell .current-engine-plan__actual > b {
@@ -135,7 +144,7 @@
 
 @container current-state (max-width: 490px) {
   .f5v-shell .workbench--single-page .current-engine-plan {
-    grid-template-rows: minmax(30px, auto) 106px;
+    grid-template-rows: minmax(30px, auto) auto;
     gap: 4px;
   }
 
@@ -153,7 +162,7 @@
   }
 
   .f5v-shell .current-engine-plan__strip {
-    grid-auto-rows: 49px;
+    grid-template-rows: repeat(2, minmax(56px, auto));
     row-gap: 8px;
   }
 
@@ -172,6 +181,18 @@
     width: 26px;
     height: 26px;
     min-width: 26px;
+  }
+  .f5v-shell
+    .current-engine-plan__strip:lang(en)
+    :is(li, .current-engine-plan__actual)
+    > small {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .f5v-shell
+    .current-engine-plan__strip:lang(en)
+    :is(li, .current-engine-plan__actual)
+    > :first-child {
+    grid-row: 2;
   }
   .f5v-shell .current-engine-plan b {
     font-size: var(--soda-type-meta);
