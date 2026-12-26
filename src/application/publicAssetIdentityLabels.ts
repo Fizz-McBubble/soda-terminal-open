@@ -59,3 +59,15 @@ export function resolveSpecialAttributePanelMapping(
   if (!attribute) return null
   return SPECIAL_ATTRIBUTE_PANEL_MAPPINGS[attribute] ?? null
 }
+
+export function matchesAgentAttributeFilter(
+  agentAttribute: string | null | undefined,
+  selectedFilter: string,
+): boolean {
+  if (selectedFilter === 'all') return true
+  if (!agentAttribute) return false
+  return (
+    agentAttribute === selectedFilter ||
+    resolveSpecialAttributePanelMapping(agentAttribute)?.parentElement === selectedFilter
+  )
+}

@@ -26,6 +26,7 @@ import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
+import { matchesAgentAttributeFilter } from '../../application/publicAssetIdentityLabels'
 import {
   developmentDirectoryAttribute,
   getDirectoryProgress,
@@ -150,9 +151,7 @@ export function AgentDevelopmentOverview({
       // would contradict the explicit missing-target state above the grid.
       (filter === 'recommendations' || Boolean(agent.plan)) &&
       (rarity === 'all' || agent.rarity === rarity) &&
-      (attribute === 'all' ||
-        developmentDirectoryAttribute(agent) === attribute ||
-        (attribute === 'ice' && developmentDirectoryAttribute(agent) === 'frost')) &&
+      matchesAgentAttributeFilter(developmentDirectoryAttribute(agent), attribute) &&
       (specialty === 'all' || agent.specialty === specialty),
   )
   const upcoming =
