@@ -947,7 +947,6 @@ export function AssetQuickReadEntry({
         type="button"
         aria-expanded={false}
         aria-controls={disclosureId}
-        data-quick-read-action={capability === "ready" ? "read" : undefined}
         disabled={
           preparationBlocked || targetMissing || pendingBlocksReplacement
         }

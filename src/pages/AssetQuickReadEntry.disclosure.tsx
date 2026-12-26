@@ -184,6 +184,7 @@ export function AssetQuickReadDisclosure({
             ) : (
               <button
                 ref={startTriggerRef}
+                data-quick-read-action="read"
                 className="button button--primary"
                 type="button"
                 disabled={!available || preparationBlocked}

@@ -544,7 +544,7 @@ function AccountBoundQuickRead({
       );
       setCompletion(
         isEn
-          ? `Processed ${receipt.observedAgents} Agents and ${receipt.observedDiscs} Drive Discs. Your account now has ${receipt.totalDiscs} discs. The pre-import recovery copy is saved locally.`
+          ? `Processed ${receipt.observedAgents} ${receipt.observedAgents === 1 ? 'Agent' : 'Agents'} and ${receipt.observedDiscs} ${receipt.observedDiscs === 1 ? 'Drive Disc' : 'Drive Discs'}. Your account now has ${receipt.totalDiscs} ${receipt.totalDiscs === 1 ? 'disc' : 'discs'}. The pre-import recovery copy is saved locally.`
           : `已处理 ${receipt.observedAgents} 位代理人和 ${receipt.observedDiscs} 张驱动盘。账户盘库共 ${receipt.totalDiscs} 张；本次导入前的恢复副本已保存在本机。`,
       );
       setImportRecap(receipt.recap ?? null);

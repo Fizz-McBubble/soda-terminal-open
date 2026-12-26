@@ -31,7 +31,15 @@ export function ScannerMethodGuide({
     const action = en ? 'Show me' : '去这里'
     const quick = {
       target: target('#scanner-quick-read .asset-quick-read__heading'),
-      destination: target('#scanner-quick-read button[data-quick-read-action]:enabled'),
+      destination: () =>
+        document.querySelector<HTMLElement>(
+          '#scanner-quick-read button[data-quick-read-action]:enabled',
+        ) ??
+        document.querySelector<HTMLElement>(
+          hasAccount
+            ? '#scanner-quick-read .asset-quick-read__input:enabled:not([readonly])'
+            : '#scanner-target .scanner-workbench__new-account input:enabled',
+        ),
       label: en ? 'Agents and gear' : '一起读代理人和装备',
       description: en
         ? 'Use Asset Quick Read for a local Windows installation. Select your game folder, check the region, then review the result before importing.'
