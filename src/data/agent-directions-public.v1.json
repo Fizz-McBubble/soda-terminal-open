@@ -4419,7 +4419,7 @@
         "gameVersion": "3.1",
         "packageVersion": "3.4.0-current.1-agent-projected",
         "status": "candidate",
-        "updatedAt": "2026-12-02T06:00:00.000Z",
+        "updatedAt": "2026-12-20T07:50:00.000Z",
         "scenario": "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。；挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。；挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。；挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。；挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。",
         "assumptions": [
           "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
@@ -4446,7 +4446,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-17efef94",
+        "contentHash": "fnv1a-415b8b28",
         "sources": [
           {
             "label": "nanoka-3.4-fairy-recommend:1601",
@@ -4454,8 +4454,8 @@
             "kind": "community_candidate"
           },
           {
-            "label": "nanoka-3.4-fairy-recommend:1601",
-            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "label": "taptap-877438319435186852-sunbringer-fire-pair",
+            "updatedAt": "2026-12-20T07:50:00.000Z",
             "kind": "community_candidate"
           },
           {
@@ -4464,8 +4464,28 @@
             "kind": "community_candidate"
           },
           {
+            "label": "taptap-877438319435186852-sunbringer-fire-pair",
+            "updatedAt": "2026-12-20T07:50:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
             "label": "nanoka-3.4-fairy-recommend:1601",
             "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "taptap-877438319435186852-sunbringer-fire-pair",
+            "updatedAt": "2026-12-20T07:50:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1601",
+            "updatedAt": "2026-12-02T06:00:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "taptap-877438319435186852-sunbringer-fire-pair",
+            "updatedAt": "2026-12-20T07:50:00.000Z",
             "kind": "community_candidate"
           },
           {
