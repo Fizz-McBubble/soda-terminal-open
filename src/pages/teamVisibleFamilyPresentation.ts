@@ -1,5 +1,6 @@
 import { matchesAgentSearchQuery } from '../application/agentSearchAliases'
-import { agentCatalog, getAgentName } from '../i18n/localizedRosterNames'
+import { publicAssetCatalog } from '../application/publicAssetCatalog'
+import { getAgentName } from '../i18n/localizedRosterNames'
 import { resolveAgentName } from '../i18n'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { orderRankedTeamItems, orderTeamRecommendations } from './teamRecommendationOrdering'
@@ -101,9 +102,9 @@ export function memberSearchTerms(query: string) {
 function matchingAgents(term: string) {
   const exact = new Set<string>()
   const partial = new Set<string>()
-  for (const [id, name] of agentCatalog) {
+  for (const { stableId: id, playerName } of publicAssetCatalog.agents) {
     if (
-      name.toLocaleLowerCase() === term ||
+      playerName.toLocaleLowerCase() === term ||
       resolveAgentName(id, '', 'en').toLocaleLowerCase() === term
     )
       exact.add(id)

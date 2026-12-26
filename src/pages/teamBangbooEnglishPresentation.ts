@@ -1,11 +1,11 @@
 import { localizedSkill, effectValueLabels } from '../i18n/bangbooSkillText'
-import { getAgentName as sourceAgentName, agentCatalog } from '../application/publicRosterNames'
+import { getAgentName as sourceAgentName } from '../application/publicRosterNames'
+import { publicAssetCatalog } from '../application/publicAssetCatalog'
 import type {
   BangbooConditionPresentation,
   BangbooConditionRequirement,
 } from '../application/publicBangbooConditionPresentation'
 import type { AppLocale } from '../i18n'
-import { currentReleasedIdentityMap } from '../gameDataPacks/currentReleasedIdentityMap'
 import {
   resolveAgentName,
   resolveAttributeLabel,
@@ -133,16 +133,10 @@ export function localizedBangbooDetails(
   }
 }
 
-const agentIds = [
-  ...agentCatalog.map(([id]) => id),
-  ...currentReleasedIdentityMap.entries
-    .filter(
-      ({ releaseState, stableId }) => releaseState === 'released' && stableId.startsWith('agent-'),
-    )
-    .map(({ stableId }) => stableId),
-]
+const releasedAgentIds = publicAssetCatalog.agents.map((a) => a.stableId)
+
 function englishAgentNames(value: string, memberIds: readonly string[]) {
-  const ids = memberIds.length ? memberIds : agentIds
+  const ids = memberIds.length ? memberIds : releasedAgentIds
   return englishList.format(
     value.split('、').map((name) => {
       const id = ids.find((candidate) => sourceAgentName(candidate) === name)

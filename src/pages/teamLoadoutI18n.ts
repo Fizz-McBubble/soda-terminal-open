@@ -1,5 +1,6 @@
 import { teamPresentationOrder } from './teamPresentationOrder'
-import { agentCatalog, getAgentName as sourceAgentName } from '../application/publicRosterNames'
+import { getAgentName as sourceAgentName } from '../application/publicRosterNames'
+import { publicAssetCatalog } from '../application/publicAssetCatalog'
 import { getAgentName, getBangbooName } from '../i18n/localizedRosterNames'
 import { getAppLocale, translate, type AppLocale } from '../i18n'
 import type {
@@ -237,7 +238,7 @@ const teamReasonPatterns: [RegExp, (agent: string, recipient?: string) => string
   ],
 ]
 
-const catalogAgentIds = agentCatalog.map(([id]) => id)
+const releasedAgentIds = publicAssetCatalog.agents.map((a) => a.stableId)
 
 /** Localize reviewed clauses and the finite play’s generated role sentences. */
 export function localizedTeamDecisionLine(
@@ -246,7 +247,7 @@ export function localizedTeamDecisionLine(
   memberIds: readonly string[] = [],
 ): string {
   if (getAppLocale() !== 'en' || !/\p{Script=Han}/u.test(text)) return text
-  const ids = memberIds.length ? memberIds : catalogAgentIds
+  const ids = memberIds.length ? memberIds : releasedAgentIds
   const name = (label: string) => {
     const id = ids.find(
       (candidate) => sourceAgentName(candidate) === label || getAgentName(candidate) === label,
