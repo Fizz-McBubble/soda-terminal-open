@@ -1,5 +1,8 @@
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
-import { assetAttributeIcons } from '../../application/publicAssetIdentityLabels'
+import {
+  assetAttributeIcons,
+  resolveSpecialAttributePanelMapping,
+} from '../../application/publicAssetIdentityLabels'
 import { getAppLocale, resolveAttributeLabel, resolveSpecialtyLabel } from '../../i18n'
 import type { AgentSummary } from './types'
 
@@ -9,6 +12,18 @@ const directoryAttributes = new Map(
 
 export function developmentDirectoryAttribute(agent: AgentSummary) {
   return directoryAttributes.get(agent.agentId) ?? agent.attribute
+}
+
+export function matchesAgentAttributeFilter(
+  agentAttribute: string | null | undefined,
+  selectedFilter: string,
+): boolean {
+  if (selectedFilter === 'all') return true
+  if (!agentAttribute) return false
+  return (
+    agentAttribute === selectedFilter ||
+    resolveSpecialAttributePanelMapping(agentAttribute)?.parentElement === selectedFilter
+  )
 }
 
 export const attributeIcons: Record<string, { id: string; label: string }> = {

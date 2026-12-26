@@ -1,5 +1,5 @@
 import { publicAssetCatalog } from './publicAssetCatalog'
-import { matchesAgentAttributeFilter } from './publicAssetIdentityLabels'
+import { matchesAgentAttributeFilter } from '../features/agentDevelopmentGolden/agentDevelopmentOverviewHelpers'
 import { describe, expect, it } from 'vitest'
 import { matchesAgentSearchQuery } from './agentSearchAliases'
 

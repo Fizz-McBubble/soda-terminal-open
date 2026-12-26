@@ -26,9 +26,9 @@ import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import type { AgentSummary } from './types'
 import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
-import { matchesAgentAttributeFilter } from '../../application/publicAssetIdentityLabels'
 import {
   developmentDirectoryAttribute,
+  matchesAgentAttributeFilter,
   getDirectoryProgress,
   getAttributeFilterOptions,
   getSpecialtyFilterOptions,
