@@ -254,8 +254,9 @@ export function createEdge({
     rateLimitPerMinute: feedbackPerMinute,
     feedbackStore,
   })
-  const installerDownload = createInstallerDownload({ fetcher })
-  const assetQuickReadDownload = createAssetQuickReadInstallerDownload({ fetcher })
+  const installerOptions = { fetcher, requireChunkPins: true }
+  const installerDownload = createInstallerDownload(installerOptions)
+  const assetQuickReadDownload = createAssetQuickReadInstallerDownload(installerOptions)
   const assetQuickReadReleaseDownload = createAssetQuickReadInstallerReleaseDownload()
   return {
     async fetch(request, env, ctx) {

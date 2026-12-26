@@ -44,14 +44,16 @@ export async function reserveVerifiedChunk(key, signal) {
 }
 
 // Only the finite, manifest-sized chunk grid is cacheable, never arbitrary ranges.
-export function installerChunkKey(request, manifest, range, cacheVersion = 'v1') {
-  if (
-    request.method !== 'GET' ||
-    !range.partial ||
-    range.start % installerChunkSize !== 0 ||
-    range.end !== Math.min(range.start + installerChunkSize, manifest.size) - 1
+export function isInstallerChunk(range, size) {
+  return (
+    range.partial &&
+    range.start % installerChunkSize === 0 &&
+    range.end === Math.min(range.start + installerChunkSize, size) - 1
   )
-    return null
+}
+
+export function installerChunkKey(request, manifest, range, cacheVersion = 'v1') {
+  if (request.method !== 'GET' || !isInstallerChunk(range, manifest.size)) return null
   const url = new URL(request.url)
   url.pathname = `/__soda-installer-chunks/${cacheVersion}${url.pathname}/${manifest.size}/${manifest.sha256}/${range.start}-${range.end}`
   url.search = ''

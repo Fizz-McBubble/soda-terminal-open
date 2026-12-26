@@ -5,11 +5,15 @@
  *
  * Usage:
  *   node scripts/verify-cnb-installer-mirrors.mjs          # dry-run probe (anonymous 302 + Range 206)
- *   node scripts/verify-cnb-installer-mirrors.mjs --write  # full SHA-256 verification + sync both JSONs
+ *   node scripts/verify-cnb-installer-mirrors.mjs --write  # full SHA-256 verification + update the server catalog
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
+import {
+  assertInstallerCatalog,
+  installerMirrorRelease,
+} from '../deploy/cloudflare/installer-mirrors.mjs'
 import { installerChunkSize } from '../deploy/cloudflare/installer-chunk-cache.mjs'
 
 const writeMode = process.argv.includes('--write')
@@ -48,7 +52,11 @@ async function probeTarget(target) {
     return { key: target.key, version: manifest.version, url, ok: false, status: first.status }
   }
   const resolved = new URL(location, url)
-  assert.equal(resolved.origin, 'https://asset.cnb.cool', `Unexpected redirect origin: ${resolved.origin}`)
+  assert.equal(
+    resolved.origin,
+    'https://asset.cnb.cool',
+    `Unexpected redirect origin: ${resolved.origin}`,
+  )
   const partial = await fetch(resolved.href, {
     method: 'GET',
     redirect: 'error',
@@ -119,9 +127,7 @@ if (!results.every((entry) => entry.ok)) {
   const updated = existingMirrors.map((entry) => ({ ...entry }))
   for (const target of targets) {
     const verified = await verifyFullSha256(target)
-    const idx = updated.findIndex(
-      (entry) => entry.sha256 === target.manifest.sha256 && entry.size === target.manifest.size,
-    )
+    const existing = installerMirrorRelease(target.manifest, updated)
     const record = {
       version: target.manifest.version,
       size: target.manifest.size,
@@ -129,9 +135,10 @@ if (!results.every((entry) => entry.ok)) {
       sources: [{ provider: 'cnb', url: target.url }],
       chunks: verified.chunks,
     }
-    if (idx >= 0) updated[idx] = record
+    if (existing) updated[updated.indexOf(existing)] = record
     else updated.push(record)
   }
+  assertInstallerCatalog([scannerManifest, quickManifest], updated)
   await writeFile(
     new URL('../deploy/cloudflare/installer-mirrors.json', import.meta.url),
     JSON.stringify(updated, null, 2) + '\n',

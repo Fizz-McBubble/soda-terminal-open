@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import test from 'node:test'
-import { assertBrowserBuildReceipt, prepare } from './prepare.mjs'
+import { assertBrowserBuildReceipt, assertScannerDistribution, prepare } from './prepare.mjs'
 import { assetQuickReadInstallerRelease } from './asset-quick-read-release.mjs'
 import { assetQuickReadInstallerReleasePath } from './asset-quick-read-installer.mjs'
 
@@ -598,4 +598,34 @@ test('binds a reused browser bundle to the current source, flavor and inventory'
     () => assertBrowserBuildReceipt(receipt, report, source, false),
     /browser_build_usage_mode_mismatch/,
   )
+})
+
+test('web installer, Worker release and bootstrap runtime must agree before packaging', async () => {
+  const load = async (name) =>
+    JSON.parse(await readFile(new URL('../../public/downloads/' + name, import.meta.url), 'utf8'))
+  const installer = await load('scanner-installer-release.v1.json')
+  const runtime = await load('scanner-runtime-release.v1.json')
+  assertScannerDistribution(installer, runtime)
+  assert.throws(
+    () => assertScannerDistribution(null, runtime),
+    /scanner_installer_manifest_missing/,
+  )
+  assert.throws(
+    () => assertScannerDistribution({ ...installer, helperVersion: '9.9.9' }, runtime),
+    /scanner_installer_identity_mismatch/,
+  )
+  for (const patch of [
+    { captureVersion: 'unreviewed' },
+    { sha256: 'a'.repeat(64) },
+    { runtimeVersion: 'other' },
+    { releaseState: 'unknown' },
+    { importAccess: true },
+    { extra: true },
+    { arch: undefined },
+  ]) {
+    assert.throws(
+      () => assertScannerDistribution(installer, { ...runtime, ...patch }),
+      /scanner_release_template_invalid/,
+    )
+  }
 })

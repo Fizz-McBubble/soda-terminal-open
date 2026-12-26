@@ -1,5 +1,9 @@
 import releases from './installer-mirrors.json' with { type: 'json' }
-import { installerChunkSize, readInstallerChunk } from './installer-chunk-cache.mjs'
+import {
+  installerChunkSize,
+  isInstallerChunk,
+  readInstallerChunk,
+} from './installer-chunk-cache.mjs'
 
 const redirects = {
   cnb: 'https://asset.cnb.cool',
@@ -10,21 +14,41 @@ const origins = {
   atomgit: 'https://atomgit.com',
 }
 
-export function installerMirrorRelease(manifest) {
-  return releases.find(
-    (release) => release.sha256 === manifest?.sha256 && release.size === manifest?.size,
-  )
+const isDigest = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
+const matchesRelease = (release, manifest) =>
+  release.version === manifest.version &&
+  release.sha256 === manifest.sha256 &&
+  release.size === manifest.size
+
+export function installerMirrorRelease(manifest, catalog = releases) {
+  return manifest && catalog.find((release) => matchesRelease(release, manifest))
 }
 
-export function installerMirrorChunkPin(release, range, size) {
-  if (
-    !release ||
-    !range.partial ||
-    range.start % installerChunkSize !== 0 ||
-    range.end !== Math.min(range.start + installerChunkSize, size) - 1
-  )
-    return undefined
-  return release.chunks[range.start / installerChunkSize]
+// The pins authenticate the primary and the cache even when there are no regional sources.
+export function assertInstallerCatalog(manifests, catalog = releases) {
+  for (const manifest of manifests) {
+    const matches = catalog.filter((release) => matchesRelease(release, manifest))
+    const [release] = matches
+    if (
+      matches.length !== 1 ||
+      !/^\d+\.\d+\.\d+$/u.test(manifest.version) ||
+      !isDigest(manifest.sha256) ||
+      !Number.isSafeInteger(manifest.size) ||
+      manifest.size <= 0 ||
+      !Array.isArray(release.sources) ||
+      !Array.isArray(release.chunks) ||
+      release.chunks.length !== Math.ceil(manifest.size / installerChunkSize) ||
+      !Array.from(release.chunks).every(isDigest)
+    )
+      throw new Error('installer_chunk_catalog_invalid:' + manifest.version)
+  }
+}
+
+export function installerMirrorChunkPin(release, range, size, required = false) {
+  if (!isInstallerChunk(range, size) || (!release && !required)) return undefined
+  const pin = release?.chunks?.[range.start / installerChunkSize]
+  if (!isDigest(pin)) throw new Error('installer_chunk_pin_missing')
+  return pin
 }
 
 export async function matchesInstallerChunk(bytes, pin) {

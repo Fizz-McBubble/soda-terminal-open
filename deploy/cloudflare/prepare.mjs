@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import scannerInstallerRelease from '../../public/downloads/scanner-installer-release.v1.json' with { type: 'json' }
+import { assertInstallerCatalog } from './installer-mirrors.mjs'
 import { execFileSync } from 'node:child_process'
 import { deriveBuildReleaseIdentity } from '../../scripts/build-release-identity.mjs'
 import { verifySourceManifest } from '../../scripts/source-manifest.mjs'
@@ -6,6 +9,7 @@ import { cp, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/prom
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
+  assertScannerRuntimeManifest,
   materializeScannerDistribution,
   validatePublicOrigin,
 } from '../../scripts/materialize-scanner-distribution.mjs'
@@ -107,6 +111,15 @@ function browserMarker(html) {
       /\bcontent\s*=\s*['"]browser['"]/iu.test(tag),
   )
 }
+export function assertScannerDistribution(installer, runtime) {
+  if (!installer) throw new Error('scanner_installer_manifest_missing')
+  if (!isDeepStrictEqual(installer, scannerInstallerRelease))
+    throw new Error('scanner_installer_identity_mismatch')
+  assertScannerRuntimeManifest(runtime)
+  if (runtime.runtimeVersion !== installer.runtimeVersion)
+    throw new Error('scanner_installer_runtime_mismatch')
+}
+
 export async function inspectDist(
   dist,
   { allowScannerTemplate = false, allowAssetQuickReadInstaller = false, origin } = {},
@@ -124,6 +137,15 @@ export async function inspectDist(
   const present = scannerFiles.filter((path) => files.some((file) => file.path === path))
   if (present.length && present.length !== scannerFiles.length)
     throw new Error('scanner_distribution_incomplete')
+  const installerPath = 'downloads/scanner-installer-release.v1.json'
+  const hasInstaller = files.some((file) => file.path === installerPath)
+  if (present.length || hasInstaller) {
+    const readManifest = async (path) => JSON.parse(await readFile(resolve(root, path), 'utf8'))
+    assertScannerDistribution(
+      hasInstaller ? await readManifest(installerPath) : null,
+      present.length ? await readManifest(scannerFiles[3]) : null,
+    )
+  }
   if (present.length) {
     const command = await readFile(resolve(root, scannerFiles[0]), 'utf8')
     if (!allowScannerTemplate) {
@@ -329,6 +351,7 @@ export async function prepare({
   if (within(output, input) || within(input, output) || within(output, here))
     throw new Error('output_overlaps_input_or_tools')
   if (!validAssetQuickReadRelease()) throw new Error('asset_quick_read_release_invalid')
+  assertInstallerCatalog([scannerInstallerRelease, assetQuickReadInstallerRelease])
   const report = await inspectDist(input, {
     allowScannerTemplate: true,
     allowAssetQuickReadInstaller: true,

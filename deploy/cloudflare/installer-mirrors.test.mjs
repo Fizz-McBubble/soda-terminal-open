@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import releases from './installer-mirrors.json' with { type: 'json' }
-import { installerMirrorRelease } from './installer-mirrors.mjs'
+import { assertInstallerCatalog, installerMirrorRelease } from './installer-mirrors.mjs'
 import { createPinnedInstallerDownload } from './scanner-installer.mjs'
 
 const url = 'https://sodaterminal.com/downloads/Soda-Scanner-Setup.exe'
@@ -46,7 +46,8 @@ const worker = (fetcher, options = {}) =>
     ...options,
   })
 
-test('only exact size and SHA-256 select a server release', () => {
+test('only exact version, size and SHA-256 select a server release', () => {
+  assert.equal(installerMirrorRelease({ ...releases[0], version: '9.9.9' }), undefined)
   const release = releases[0]
   assert.equal(installerMirrorRelease(release), release)
   assert.equal(installerMirrorRelease({ ...release, size: release.size + 1 }), undefined)
@@ -269,4 +270,56 @@ test('a full verification pool bounds memory and cancellation stops only the wai
     assert.deepEqual(new Uint8Array(await response.arrayBuffer()), fixture)
   }
   assert.equal(opened, 9)
+})
+
+test('each deployment needs one complete grid per package even without regional sources', () => {
+  const entry = { ...releases.at(-1), sources: [] }
+  const pins = entry.chunks
+  const sparse = pins.slice()
+  delete sparse[0]
+  assertInstallerCatalog([entry], [entry])
+  for (const catalog of [
+    [],
+    [entry, entry],
+    [{ ...entry, version: '9.9.9' }],
+    [{ ...entry, size: entry.size + 1 }],
+    [{ ...entry, sha256: '0'.repeat(64) }],
+    [{ ...entry, chunks: pins.slice(0, -1) }],
+    [{ ...entry, chunks: [...pins, pin] }],
+    [{ ...entry, chunks: sparse }],
+    [{ ...entry, chunks: [pin.toUpperCase(), ...pins.slice(1)] }],
+    [{ ...entry, chunks: null }],
+    [{ ...entry, sources: null }],
+  ]) {
+    assert.throws(() => assertInstallerCatalog([entry], catalog), /installer_chunk_catalog_invalid/)
+  }
+})
+
+test('a missing aligned pin cannot fall through to an unverified cache or primary', async () => {
+  let attempts = 0
+  for (const release of [null, { chunks: [] }, { chunks: [''] }, { chunks: [42] }]) {
+    const download = worker(
+      async () => {
+        attempts++
+        return payload()
+      },
+      {
+        mirrorRelease: release,
+        requireChunkPins: true,
+        cache: {
+          match() {
+            attempts++
+            return payload()
+          },
+          put() {
+            attempts++
+          },
+        },
+      },
+    )
+    const response = await download(request(), { waitUntil() {} })
+    assert.equal(response.status, 503)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+  }
+  assert.equal(attempts, 0)
 })

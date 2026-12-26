@@ -4,6 +4,7 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import runtimeSchema from '../src/scanner/runtimeReleaseManifest.schema.json' with { type: 'json' }
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'downloads')
 const files = [
@@ -12,316 +13,121 @@ const files = [
   'scanner-runtime-release.v1.json',
 ]
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
-export const pinnedScannerAssetUrl =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.6/soda-scanner-runtime-18-rc6-win-x64.zip'
-export const pinnedScannerAssetUrlRc7 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.7/soda-scanner-runtime-18-rc7-win-x64.zip'
-export const pinnedScannerAssetUrlRc8 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8/soda-scanner-runtime-18-rc8-win-x64.zip'
-export const pinnedScannerAssetUrlRc81 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.1/soda-scanner-runtime-18-rc8-1-win-x64.zip'
-export const pinnedScannerAssetUrlRc82 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.2/soda-scanner-runtime-18-rc8-2-win-x64.zip'
-export const pinnedScannerAssetUrlRc83 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.3/soda-scanner-runtime-18-rc8-3-win-x64.zip'
-export const pinnedScannerAssetUrlRc84 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.4/soda-scanner-runtime-18-rc8-4-win-x64.zip'
-export const pinnedScannerAssetUrlRc85 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.5/soda-scanner-runtime-18-rc8-5-win-x64.zip'
-export const pinnedScannerAssetUrlRc86 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.6/soda-scanner-runtime-18-rc8-6-win-x64.zip'
-export const pinnedScannerAssetUrlRc87 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.7/soda-scanner-runtime-18-rc8-7-win-x64.zip'
-export const pinnedScannerAssetUrlRc88 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.8/soda-scanner-runtime-18-rc8-8-win-x64.zip'
-export const pinnedScannerAssetUrlRc89 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.9-local.20261011/soda-scanner-runtime-18-rc8-9-local-20261011-win-x64.zip'
-export const pinnedScannerAssetUrlRc810 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.10-local.20261011/soda-scanner-runtime-18-rc8-10-local-20261011-win-x64.zip'
-export const pinnedScannerAssetUrlRc811 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.11-local.20261011/soda-scanner-runtime-18-rc8-11-local-20261011-win-x64.zip'
-export const pinnedScannerAssetUrlRc812 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.12-local.20261011/soda-scanner-runtime-18-rc8-12-local-20261011-win-x64.zip'
-export const pinnedScannerAssetUrlRc813 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.13-local.20261011/soda-scanner-runtime-18-rc8-13-local-20261011-win-x64.zip'
+const githubRoot = 'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/'
+const tagPrefix = 'scanner-runtime-v18.0.0-rc.'
 
-export const pinnedScannerAssetUrlRc814 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.14-local.20261011/soda-scanner-runtime-18-rc8-14-local-20261011-win-x64.zip'
-export const pinnedScannerAssetUrlRc815 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.15-local.20261015/soda-scanner-runtime-18-rc8-15-local-20261015-win-x64.zip'
-export const pinnedScannerAssetUrlRc816 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.16-local.20261016/soda-scanner-runtime-18-rc8-16-local-20261016-win-x64.zip'
-export const pinnedScannerAssetUrlRc817 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.17-local.20261017/soda-scanner-runtime-18-rc8-17-local-20261017-win-x64.zip'
+function runtimeUrl(revision) {
+  const file = 'soda-scanner-runtime-18-rc' + revision.replaceAll('.', '-') + '-win-x64.zip'
+  return githubRoot + tagPrefix + revision + '/' + file
+}
 
-export const pinnedScannerAssetUrlRc818 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.18-local.20261019/soda-scanner-runtime-18-rc8-18-local-20261019-win-x64.zip'
+// Preserve exactly the previously reviewed bootstrap locations, including gaps between RCs.
+export const pinnedScannerAssetUrl = runtimeUrl('6')
+export const pinnedScannerAssetUrlRc7 = runtimeUrl('7')
+export const pinnedScannerAssetUrlRc8 = runtimeUrl('8')
+export const pinnedScannerAssetUrlRc81 = runtimeUrl('8.1')
+export const pinnedScannerAssetUrlRc82 = runtimeUrl('8.2')
+export const pinnedScannerAssetUrlRc83 = runtimeUrl('8.3')
+export const pinnedScannerAssetUrlRc84 = runtimeUrl('8.4')
+export const pinnedScannerAssetUrlRc85 = runtimeUrl('8.5')
+export const pinnedScannerAssetUrlRc86 = runtimeUrl('8.6')
+export const pinnedScannerAssetUrlRc87 = runtimeUrl('8.7')
+export const pinnedScannerAssetUrlRc88 = runtimeUrl('8.8')
+export const pinnedScannerAssetUrlRc89 = runtimeUrl('8.9-local.20261011')
+export const pinnedScannerAssetUrlRc810 = runtimeUrl('8.10-local.20261011')
+export const pinnedScannerAssetUrlRc811 = runtimeUrl('8.11-local.20261011')
+export const pinnedScannerAssetUrlRc812 = runtimeUrl('8.12-local.20261011')
+export const pinnedScannerAssetUrlRc813 = runtimeUrl('8.13-local.20261011')
+export const pinnedScannerAssetUrlRc814 = runtimeUrl('8.14-local.20261011')
+export const pinnedScannerAssetUrlRc815 = runtimeUrl('8.15-local.20261015')
+export const pinnedScannerAssetUrlRc816 = runtimeUrl('8.16-local.20261016')
+export const pinnedScannerAssetUrlRc817 = runtimeUrl('8.17-local.20261017')
+export const pinnedScannerAssetUrlRc818 = runtimeUrl('8.18-local.20261019')
+export const pinnedScannerAssetUrlRc819 = runtimeUrl('8.19-local.20261021')
+export const pinnedScannerAssetUrlRc825 = runtimeUrl('8.25-local.20261027')
+export const pinnedScannerAssetUrlRc826 = runtimeUrl('8.26-local.20261027')
+const locations = new Set([
+  pinnedScannerAssetUrl,
+  pinnedScannerAssetUrlRc7,
+  pinnedScannerAssetUrlRc8,
+  pinnedScannerAssetUrlRc81,
+  pinnedScannerAssetUrlRc82,
+  pinnedScannerAssetUrlRc83,
+  pinnedScannerAssetUrlRc84,
+  pinnedScannerAssetUrlRc85,
+  pinnedScannerAssetUrlRc86,
+  pinnedScannerAssetUrlRc87,
+  pinnedScannerAssetUrlRc88,
+  pinnedScannerAssetUrlRc89,
+  pinnedScannerAssetUrlRc810,
+  pinnedScannerAssetUrlRc811,
+  pinnedScannerAssetUrlRc812,
+  pinnedScannerAssetUrlRc813,
+  pinnedScannerAssetUrlRc814,
+  pinnedScannerAssetUrlRc815,
+  pinnedScannerAssetUrlRc816,
+  pinnedScannerAssetUrlRc817,
+  pinnedScannerAssetUrlRc818,
+  pinnedScannerAssetUrlRc819,
+  pinnedScannerAssetUrlRc825,
+  pinnedScannerAssetUrlRc826,
+  runtimeUrl('8.27-local.20261128'),
+  runtimeUrl('8.28-local.20261202'),
+  runtimeUrl('8.29-local.20261211'),
+  runtimeUrl('8.30-local.20261213'),
+  runtimeUrl('8.31-local.20261213'),
+  runtimeUrl('8.32-local.20261215'),
+  runtimeUrl('8.36-local.20261219'),
+  runtimeUrl('8.40-local.20261220'),
+  runtimeUrl('8.41-local.20261221'),
+  runtimeUrl('8.42-local.20261221'),
+  runtimeUrl('8.43-local.20261221'),
+  runtimeUrl('8.44-local.20261222'),
+  runtimeUrl('8.45-local.20261223'),
+])
 
-export const pinnedScannerAssetUrlRc819 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.19-local.20261021/soda-scanner-runtime-18-rc8-19-local-20261021-win-x64.zip'
-
-// Reviewed local candidate routing; the public manifest remains independently adopted.
-export const pinnedScannerAssetUrlRc825 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.25-local.20261027/soda-scanner-runtime-18-rc8-25-local-20261027-win-x64.zip'
-
-export const pinnedScannerAssetUrlRc826 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.26-local.20261027/soda-scanner-runtime-18-rc8-26-local-20261027-win-x64.zip'
-
-const pinnedScannerAssetUrlRc827 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.27-local.20261128/soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip'
-const pinnedScannerAssetUrlRc828 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.28-local.20261202/soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip'
-const pinnedScannerAssetUrlRc829 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.29-local.20261211/soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip'
-const pinnedScannerAssetUrlRc830 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.30-local.20261213/soda-scanner-runtime-18-rc8-30-local-20261213-win-x64.zip'
-const pinnedScannerAssetUrlRc831 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.31-local.20261213/soda-scanner-runtime-18-rc8-31-local-20261213-win-x64.zip'
-
-const pinnedScannerAssetUrlRc832 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.32-local.20261215/soda-scanner-runtime-18-rc8-32-local-20261215-win-x64.zip'
-const pinnedScannerAssetUrlRc836 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.36-local.20261219/soda-scanner-runtime-18-rc8-36-local-20261219-win-x64.zip'
-const pinnedScannerAssetUrlRc840 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.40-local.20261220/soda-scanner-runtime-18-rc8-40-local-20261220-win-x64.zip'
-const pinnedScannerAssetUrlRc841 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.41-local.20261221/soda-scanner-runtime-18-rc8-41-local-20261221-win-x64.zip'
-const pinnedScannerAssetUrlRc842 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.42-local.20261221/soda-scanner-runtime-18-rc8-42-local-20261221-win-x64.zip'
-const pinnedScannerAssetUrlRc843 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.43-local.20261221/soda-scanner-runtime-18-rc8-43-local-20261221-win-x64.zip'
-const pinnedScannerAssetUrlRc844 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.44-local.20261222/soda-scanner-runtime-18-rc8-44-local-20261222-win-x64.zip'
-const pinnedScannerAssetUrlRc845 =
-  'https://github.com/Fizz-McBubble/soda-terminal-scanner/releases/download/scanner-runtime-v18.0.0-rc.8.45-local.20261223/soda-scanner-runtime-18-rc8-45-local-20261223-win-x64.zip'
+// New releases come only from the reviewed schema. Never derive trust from an input manifest.
+const current = runtimeSchema.properties
+const revision = current.releaseTag.const.slice(tagPrefix.length)
+if (
+  !/^8\.\d+-local\.\d{8}$/u.test(revision) ||
+  current.releaseTag.const !== tagPrefix + revision ||
+  current.assetUrl.const !== runtimeUrl(revision) ||
+  current.assetUrl.const !==
+    githubRoot + current.releaseTag.const + '/' + current.assetName.const ||
+  current.runtimeVersion.const !==
+    'soda-scanner-zzz-next-ppocrv6-18-rc' + revision.replaceAll('.', '-')
+)
+  throw new Error('scanner_runtime_schema_identity_invalid')
+locations.add(current.assetUrl.const)
 
 export function scannerAssetLocation(manifest) {
   if (typeof manifest?.assetName !== 'string' || !/^[A-Za-z0-9._-]+\.zip$/.test(manifest.assetName))
     throw new Error('scanner_release_asset_invalid')
-  if (manifest.assetUrl === `/downloads/${manifest.assetName}`) return 'same-origin'
+  if (manifest.assetUrl === '/downloads/' + manifest.assetName) return 'same-origin'
   if (
-    manifest.assetUrl === pinnedScannerAssetUrl &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc6-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.6'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc7 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc7-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.7'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc8 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc81 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-1-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.1'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc82 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-2-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.2'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc83 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-3-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.3'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc84 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-4-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.4'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc85 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-5-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.5'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc86 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-6-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.6'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc87 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-7-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.7'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc88 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-8-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.8'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc89 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-9-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.9-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc810 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-10-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.10-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc811 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-11-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.11-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc812 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-12-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.12-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc813 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-13-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.13-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc814 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-14-local-20261011-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.14-local.20261011'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc815 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-15-local-20261015-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.15-local.20261015'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc816 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-16-local-20261016-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.16-local.20261016'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc817 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-17-local-20261017-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.17-local.20261017'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc818 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-18-local-20261019-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.18-local.20261019'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc819 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-19-local-20261021-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.19-local.20261021'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc825 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-25-local-20261027-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.25-local.20261027'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc826 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-26-local-20261027-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.26-local.20261027'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc827 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-27-local-20261128-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.27-local.20261128'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc828 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-28-local-20261202-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.28-local.20261202'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc829 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-29-local-20261211-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.29-local.20261211'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc830 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-30-local-20261213-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.30-local.20261213'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc831 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-31-local-20261213-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.31-local.20261213'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc832 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-32-local-20261215-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.32-local.20261215'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc836 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-36-local-20261219-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.36-local.20261219'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc840 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-40-local-20261220-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.40-local.20261220'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc841 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-41-local-20261221-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.41-local.20261221'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc842 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-42-local-20261221-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.42-local.20261221'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc844 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-44-local-20261222-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.44-local.20261222'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc845 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-45-local-20261223-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.45-local.20261223'
-  )
-    return 'github-release'
-  if (
-    manifest.assetUrl === pinnedScannerAssetUrlRc843 &&
-    manifest.assetName === 'soda-scanner-runtime-18-rc8-43-local-20261221-win-x64.zip' &&
-    manifest.releaseTag === 'scanner-runtime-v18.0.0-rc.8.43-local.20261221'
+    typeof manifest.releaseTag === 'string' &&
+    locations.has(manifest.assetUrl) &&
+    manifest.assetUrl === githubRoot + manifest.releaseTag + '/' + manifest.assetName
   )
     return 'github-release'
   throw new Error('scanner_release_asset_invalid')
+}
+
+/** Historical locations remain readable, but only the reviewed runtime can ship. */
+export function assertScannerRuntimeManifest(manifest) {
+  if (
+    !manifest ||
+    Object.keys(manifest).length !== runtimeSchema.required.length ||
+    !runtimeSchema.required.every((key) => {
+      if (!Object.hasOwn(manifest, key)) return false
+      const rule = current[key]
+      return Object.hasOwn(rule, 'const')
+        ? manifest[key] === rule.const
+        : rule.enum.includes(manifest[key])
+    })
+  )
+    throw new Error('scanner_release_template_invalid')
 }
 
 async function sha256File(path) {
@@ -372,6 +178,7 @@ export async function materializeScannerDistribution({
   let assetLocation
   try {
     assetLocation = scannerAssetLocation(manifest)
+    if (assetLocation === 'github-release') assertScannerRuntimeManifest(manifest)
   } catch {
     throw new Error('scanner_release_template_invalid')
   }
@@ -399,6 +206,13 @@ export async function materializeScannerDistribution({
     )
       throw new Error('scanner_runtime_archive_mismatch')
   }
+  // Embed exact, reviewed URLs, never data supplied by the template's manifest.
+  const script = payloads[0].toString('utf8')
+  const marker = "'__SODA_RUNTIME_URLS__'"
+  if (script.split(marker).length !== 2) throw new Error('scanner_runtime_urls_template_invalid')
+  const newline = script.includes('\r\n') ? '\r\n' : '\n'
+  const pins = Array.from(locations, (url) => "'" + url + "'").join(',' + newline + '    ')
+  payloads[0] = Buffer.from(script.replace(marker, pins), 'utf8')
   const values = new Map([
     ['__SODA_PUBLIC_ORIGIN__', origin],
     ['__SODA_BOOTSTRAP_SHA256__', sha256(payloads[0])],

@@ -78,6 +78,7 @@ export function createPinnedInstallerDownload({
   cache,
   cacheWriteTimeoutMs = 5000,
   mirrorRelease = installerMirrorRelease(manifest),
+  requireChunkPins = false,
 } = {}) {
   let active = 0
   const mirrorCooldowns = new Map()
@@ -138,7 +139,8 @@ export function createPinnedInstallerDownload({
         ...(range.partial ? { 'content-range': contentRange } : {}),
       }
       const pin =
-        request.method === 'GET' && installerMirrorChunkPin(mirrorRelease, range, manifest.size)
+        request.method === 'GET' &&
+        installerMirrorChunkPin(mirrorRelease, range, manifest.size, requireChunkPins)
       let chunkCache, chunkKey
       try {
         chunkCache =
