@@ -8,9 +8,10 @@ import './JourneyGuide.css'
 
 type GuideStep = {
   target: () => HTMLElement | null
+  destination?: () => HTMLElement | null
   label: string
   description: string
-  action: string
+  action?: string
   link?: { component: typeof Link; to: string }
 }
 
@@ -131,11 +132,12 @@ export function JourneyGuide({ steps, label }: { steps: GuideStep[]; label: stri
           onClose={(event) => {
             if (event.currentTarget.open) return
             setIndex(null)
-            const destination = focusAfter.current ?? opener.current
+            const selected = focusAfter.current
+            const destination = selected?.isConnected ? selected : opener.current
             focusAfter.current = null
             destination?.focus({ preventScroll: true })
             destination?.scrollIntoView?.({
-              block: 'nearest',
+              block: selected?.isConnected ? 'center' : 'nearest',
               inline: 'nearest',
               behavior: 'instant',
             })
@@ -177,26 +179,27 @@ export function JourneyGuide({ steps, label }: { steps: GuideStep[]; label: stri
                       {en ? 'Back' : '上一步'}
                     </button>
                   )}
-                  {step.link ? (
-                    <step.link.component {...appearance} to={step.link.to} onClick={close}>
-                      {step.action}
-                    </step.link.component>
-                  ) : (
-                    <button
-                      type="button"
-                      {...appearance}
-                      onClick={() => {
-                        const destination = step.target()
-                        if (destination) {
-                          if (destination.tabIndex < 0) destination.tabIndex = -1
-                          focusAfter.current = destination
-                        }
-                        close()
-                      }}
-                    >
-                      {step.action}
-                    </button>
-                  )}
+                  {step.action &&
+                    (step.link ? (
+                      <step.link.component {...appearance} to={step.link.to} onClick={close}>
+                        {step.action}
+                      </step.link.component>
+                    ) : (
+                      <button
+                        type="button"
+                        {...appearance}
+                        onClick={() => {
+                          const destination = step.destination?.() ?? step.target()
+                          if (destination) {
+                            if (destination.tabIndex < 0) destination.tabIndex = -1
+                            focusAfter.current = destination
+                          }
+                          close()
+                        }}
+                      >
+                        {step.action}
+                      </button>
+                    ))}
                   {index + 1 < steps.length && (
                     <button
                       type="button"

@@ -81,6 +81,7 @@ export function AssetQuickReadEntry({
   targetRegion,
   state = "idle",
   onConnect,
+  onCancelConnect,
   installationDirectory = "",
   onDirectoryChange,
   targetAccountId,
@@ -508,14 +509,18 @@ export function AssetQuickReadEntry({
             : "button button--quiet"
         }
         type="button"
-        disabled={!onConnect || preparationBlocked}
+        data-quick-read-action={capability !== "ready" ? "connect" : undefined}
+        disabled={!onCancelConnect && (!onConnect || preparationBlocked)}
         onClick={() => {
+          if (onCancelConnect) return onCancelConnect();
           if (onConnect && !preparationBlocked) {
             void runAction("connect", onConnect);
           }
         }}
       >
-        {pendingAction === "connect"
+        {onCancelConnect
+          ? isEn ? "Cancel connection" : "取消连接"
+          : pendingAction === "connect"
           ? isEn
             ? "Connecting…"
             : "正在连接资产快读"
@@ -942,6 +947,7 @@ export function AssetQuickReadEntry({
         type="button"
         aria-expanded={false}
         aria-controls={disclosureId}
+        data-quick-read-action={capability === "ready" ? "read" : undefined}
         disabled={
           preparationBlocked || targetMissing || pendingBlocksReplacement
         }

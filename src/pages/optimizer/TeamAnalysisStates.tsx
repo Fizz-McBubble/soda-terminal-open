@@ -73,8 +73,8 @@ export function TeamAnalysisReady({
           title={isEn ? 'Import Drive Discs to build teams' : '导入驱动盘后搭配装备'}
           description={
             isEn
-              ? 'Browse team references and saved plans while you prepare your inventory.'
-              : '可以先查看成型队伍与历史方案。'
+              ? 'Import S-Rank Drive Discs for this account to see which pieces each Agent can use.'
+              : '为当前账户导入 S 级驱动盘，就能按队员分配装备。'
           }
           action={
             <Link className="button button--primary" to="/system/scanner">
@@ -84,9 +84,11 @@ export function TeamAnalysisReady({
         />
         {warehouse ? (
           <section className="f5v-box-analysis-entry">
-            <Suspense fallback={null}>
-              <EmptyInventoryTeamReference warehouse={warehouse} isEn={isEn} />
-            </Suspense>
+            {accountSummary.agentCount >= 3 && (
+              <Suspense fallback={null}>
+                <EmptyInventoryTeamReference warehouse={warehouse} isEn={isEn} />
+              </Suspense>
+            )}
             <TeamSavedPlanList
               plans={savedTeamPlans ?? []}
               publicItems={currentSavedPlanItems}

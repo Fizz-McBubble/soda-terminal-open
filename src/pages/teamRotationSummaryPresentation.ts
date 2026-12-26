@@ -163,13 +163,30 @@ export function presentTeamStructuredRhythm(
   const anomaly = play.roles.find((r) => r.role === 'ordinary_anomaly' && r.agentId !== primary)
   const partner = stun ? playerFacingAgentLabel(stun.agentId) : ''
   const name = playerFacingAgentLabel(primary)
-  const main = opener === primary ? name : move(primary)
-  const burst =
-    opener === primary
-      ? en
-        ? 'Once the team is set up, bring ' + main + ' back for the burst.'
-        : '队友铺垫好后，切回' + main + '集中输出。'
-      : main + (en ? '.' : '。')
+  const primaryEvents = play.roles.find(
+    (r) => r.agentId === primary && r.role === 'primary_output',
+  )?.eventIds
+  // Use only a single evidenced move family. A Chain hit does not guarantee a Stun.
+  const singleMove = (prefix: string) =>
+    Boolean(primaryEvents?.length && primaryEvents.every((id) => id.startsWith(prefix)))
+  function returningAction() {
+    if (singleMove('chain.ChainAttack'))
+      return en
+        ? `Return to ${name}. If a Chain Attack becomes available, select ${name}.`
+        : `切回${name}，有连携机会时让${name}接招。`
+    if (singleMove('special.EXSpecialAttack'))
+      return en
+        ? `Return to ${name} and use EX Special when Energy allows.`
+        : `切回${name}，能量够时接强化特殊技。`
+    if (singleMove('basic.BasicAttack'))
+      return en
+        ? `Return to ${name} and continue the Basic Attack sequence.`
+        : `切回${name}，继续普攻连段。`
+    return en
+      ? `Once the team is set up, bring ${name} back for the burst.`
+      : `队友铺垫好后，切回${name}集中输出。`
+  }
+  const burst = opener === primary ? returningAction() : move(primary) + (en ? '.' : '。')
   let loop: string
   switch (play.outputSystem) {
     case 'attribute_anomaly':

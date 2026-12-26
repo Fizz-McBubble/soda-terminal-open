@@ -31,13 +31,17 @@ export type VisualAssetSyncResult = {
   timedOut?: boolean
 }
 
+export type VisualAssetSyncOptions = VisualAssetInstallOptions & {
+  backgroundConcurrency?: 1 | 2 | 3
+}
+
 /** Fill the complete personal cache without discarding successful entries on an unrelated failure.
  * Offline personal-pack imports retain their separate all-or-nothing installation contract. */
 export async function synchronizeVisualAssetPackIntoCache(
   manifest: VisualAssetManifest,
   runtime: VisualAssetCacheRuntime,
   onProgress: ((progress: VisualAssetInstallProgress) => void) | undefined,
-  options: VisualAssetInstallOptions,
+  options: VisualAssetSyncOptions,
   cachePrefix: string,
   invalidateVisualAssetPackVerification: () => void,
 ): Promise<VisualAssetSyncResult> {
@@ -91,7 +95,7 @@ export async function synchronizeVisualAssetPackIntoCache(
     })
     await runBoundedConcurrentTasks(
       visualAssetDownloadOrder(assets),
-      3,
+      options.backgroundConcurrency ?? 3,
       async (asset) => {
         if (signal.aborted) return
         try {

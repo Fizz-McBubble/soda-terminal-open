@@ -821,3 +821,11 @@
     max-width: 100%;
   }
 }
+
+.br-files .br-account-name {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}

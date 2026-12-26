@@ -187,6 +187,7 @@ function AccountBoundQuickRead({
   const generation = useRef(0);
   const ownedJob = useRef<AssetBridgeJob | null>(null);
   const connectionAbort = useRef<AbortController | null>(null);
+  const [cancellable, setCancellable] = useState(false);
   const { operation, runOperation, runStop, resetOperation } =
     useQuickReadOperations(generation, blocked || recoveryBusy || downloading);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -356,13 +357,17 @@ function AccountBoundQuickRead({
     const scope = generation.current;
     const controller = new AbortController();
     connectionAbort.current = controller;
+    setCancellable(false);
+    const delay = window.setTimeout(() => {
+      if (scope === generation.current && !controller.signal.aborted) setCancellable(true);
+    }, 1200);
     setError("");
     try {
       const health = await client.connect({
         launchIfMissing,
         signal: controller.signal,
       });
-      if (scope === generation.current) {
+      if (scope === generation.current && !controller.signal.aborted) {
         setToolVersion(health.version);
         setSupportsEdition(
           health.capabilities?.includes("client_edition") ?? false,
@@ -374,11 +379,15 @@ function AccountBoundQuickRead({
         setState("idle");
       }
     } catch (failure) {
+      if (controller.signal.aborted) return;
       if (scope === generation.current) connectionFailed(failure, "connect");
       throw failure;
     } finally {
-      if (connectionAbort.current === controller)
+      window.clearTimeout(delay);
+      if (connectionAbort.current === controller) {
         connectionAbort.current = null;
+        if (scope === generation.current) setCancellable(false);
+      }
     }
   }
   async function performStart() {
@@ -814,6 +823,14 @@ function AccountBoundQuickRead({
             installationDirectory={directory}
             onDirectoryChange={changeDirectory}
             onConnect={liveReadAvailable && !active(job) ? connect : undefined}
+            onCancelConnect={
+              operation === "connect" && cancellable
+                ? () => {
+                    connectionAbort.current?.abort();
+                    setConnected(false);
+                  }
+                : undefined
+            }
             targetAccountId={targetAccountId}
             targetAccountName={targetAccountName}
             onStart={

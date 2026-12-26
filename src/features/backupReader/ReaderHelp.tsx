@@ -29,15 +29,14 @@ export function ReaderHelp({ empty, en }: { empty: boolean; en: boolean }) {
               description: en
                 ? 'On your PC, export a backup under My Assets → Account & backup. Save that JSON on this device and open it here. A scan result alone won’t work.'
                 : '在电脑版「我的资产 → 账户与备份」导出备份文件，传到手机后在这里选择。扫描结果和快读文件需要先在电脑导入。',
-              action: en ? 'Go to file picker' : '去选文件',
             },
             {
-              target: target('.br-help-heading h2'),
+              target: target('.br-file-button'),
               label: en ? 'Preview first' : '先查看，再决定是否保存',
               description: en
                 ? 'Browse Agents, equipment and plans without changing any accounts. To keep the preview, open Account & backup and save a local copy.'
                 : '预览里可以查代理人、装备和方案。想留在手机上，再从「账户与备份」保存为本机副本。原账户会保留。',
-              action: en ? 'Done' : '知道了',
+              action: en ? 'Go to file picker' : '去选文件',
             },
           ]}
         />

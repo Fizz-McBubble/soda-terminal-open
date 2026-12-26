@@ -31,6 +31,7 @@ export function ScannerMethodGuide({
     const action = en ? 'Show me' : '去这里'
     const quick = {
       target: target('#scanner-quick-read .asset-quick-read__heading'),
+      destination: target('#scanner-quick-read button[data-quick-read-action]:enabled'),
       label: en ? 'Agents and gear' : '一起读代理人和装备',
       description: en
         ? 'Use Asset Quick Read for a local Windows installation. Select your game folder, check the region, then review the result before importing.'
@@ -53,6 +54,7 @@ export function ScannerMethodGuide({
       ...(quickAvailable ? [quick] : []),
       {
         target: target('#scanner-ocr .scanner-workbench__method-heading'),
+        destination: target('#scanner-ocr .scanner-web__primary-action:enabled'),
         label: en ? 'S-Rank Discs only' : '只读 S 级驱动盘',
         description: en
           ? 'Use Screen Scan on Windows. Open the in-game Disc inventory and follow the checklist. Add your Agent under Assets afterwards.'

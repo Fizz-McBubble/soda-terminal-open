@@ -117,6 +117,16 @@ export function assetQuickReadConnectionGuidance(
 ) {
   const isEn = locale === 'en'
   if (code === 'bridge_unavailable' && loopbackAccessBlocked()) return loopbackGuidance(isEn)
+  if (code === 'bridge_unavailable' && connectionStage === 'connect_exchange') {
+    return {
+      problem: isEn
+        ? 'Quick Read responded, but pairing did not finish.'
+        : '已找到资产快读，连接未完成。',
+      nextAction: isEn
+        ? 'Keep the tool open and reconnect. No read has started.'
+        : '请保持工具运行，重新连接。本次尚未开始读取。',
+    }
+  }
   if (code === 'bridge_unavailable' && connectionStage === 'protocol_launch') {
     return {
       problem: isEn ? 'The connection to Quick Read timed out.' : '等待资产快读连接超时。',

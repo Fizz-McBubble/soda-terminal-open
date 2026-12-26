@@ -169,7 +169,7 @@ describe('independent asset bridge client', () => {
     await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow()
   })
 
-  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2', '1.1.3', '1.1.4'])(
+  it.each(['1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.1.1', '1.1.2', '1.1.3', '1.1.4', '1.1.5'])(
     'pairs with supported bridge %s',
     async (version) => {
       const fetcher = transport([
@@ -182,7 +182,7 @@ describe('independent asset bridge client', () => {
       await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).resolves.toEqual(job)
     },
   )
-  it.each(['1.1.5', '1.1.9', '1.2.0', '2.0.0'])(
+  it.each(['1.1.6', '1.1.9', '1.2.0', '2.0.0'])(
     'rejects unsupported bridge %s before pairing',
     async (version) => {
       const fetcher = transport([{ body: { ...health, version } }])
@@ -354,7 +354,7 @@ it('accepts 1500ms health on the last port when earlier refusals leave the budge
         ),
       )
     }
-    return Promise.resolve(new Response(JSON.stringify(session)))
+    return Promise.resolve(new Response(JSON.stringify({ ...session, version: '1.0.4' })))
   })
   const client = new AssetQuickReadBridgeClient(fetcher)
   const pending = client.connect()
@@ -437,4 +437,48 @@ it('bounds the last health request by the remaining connection deadline and neve
   expect(launch).toHaveBeenCalledOnce()
   expect(attempts).toBe(assetQuickReadBridgeUrls.length * 2)
   await expect(client.start('D:\\Synthetic Game', 'account-synthetic')).rejects.toThrow('先连接')
+})
+
+it('shares one deadline between service discovery and pairing even if the second request hangs', async () => {
+  vi.useFakeTimers()
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) =>
+          setTimeout(() => resolve(new Response(JSON.stringify(health))), 200),
+        ),
+    )
+    .mockImplementationOnce(() => new Promise<Response>(() => {}))
+  const client = new AssetQuickReadBridgeClient(fetcher)
+  const failed = expect(client.connect({ timeoutMs: 900 })).rejects.toMatchObject({
+    diagnostic: { connectionStage: 'connect_exchange' },
+  })
+  await vi.advanceTimersByTimeAsync(900)
+  await failed
+  expect(fetcher.mock.calls[1]?.[1]?.signal?.aborted).toBe(true)
+  await expect(client.start('X:/Game', 'synthetic')).rejects.toThrow('先连接')
+  expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('does not carry a session across a version change during pairing', async () => {
+  const fetcher = transport([{ body: health }, { body: { ...session, version: '1.1.4' } }])
+  const client = new AssetQuickReadBridgeClient(fetcher)
+  await expect(client.connect()).rejects.toMatchObject({
+    diagnostic: { connectionStage: 'connect_exchange' },
+  })
+  await expect(client.start('X:/Game', 'synthetic')).rejects.toThrow('先连接')
+  expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('cannot redirect an existing session when an independent probe finds a second port', async () => {
+  const fetcher = transport([{ body: health }, { body: session }, { body: health }, { body: job }])
+  const client = new AssetQuickReadBridgeClient(fetcher)
+  await client.connect()
+  fetcher.mockRejectedValueOnce(new TypeError('offline'))
+  await client.probe()
+  await client.start('X:/Game', 'synthetic')
+  expect(fetcher.mock.calls[3]?.[0]).toBe(assetQuickReadBridgeUrls[1] + '/health')
+  expect(fetcher.mock.calls[3]?.[1]?.headers).not.toHaveProperty('Authorization')
+  expect(String(fetcher.mock.calls[4]?.[0]).startsWith(assetQuickReadBridgeUrl + '/')).toBe(true)
 })

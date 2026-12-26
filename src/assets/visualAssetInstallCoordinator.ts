@@ -1,4 +1,5 @@
 import { withCatalogLock } from './catalogTraffic'
+import { waitForStartupTraffic, catalogConcurrency } from './catalogStartup'
 import {
   synchronizeVisualAssetPack,
   removePersonalVisualAssetCaches,
@@ -17,6 +18,7 @@ import {
 
 let sharedInstall: Promise<void> | null = null
 let sharedRemoval: Promise<void> | null = null
+let promoteStartup: (() => void) | undefined
 let activeInstallAbortController: AbortController | null = null
 let readyStateKey: string | null = null
 let sharedProgress = 0
@@ -111,6 +113,7 @@ export function cancelOfficialCatalogInstall(): boolean {
 export async function ensureOfficialCatalogInstalled(
   options: {
     verifyCache?: boolean
+    startup?: boolean
     signal?: AbortSignal
     timeoutMs?: number
   } = {},
@@ -123,17 +126,25 @@ export async function ensureOfficialCatalogInstalled(
   if (options.verifyCache) automaticLoadingSuppressed = false
   enableVisibleCatalogDownloads()
   if (!options.verifyCache && readyStateKey && readyStateKey === currentCatalogStateKey()) return
-  if (sharedInstall) return sharedInstall
+  if (sharedInstall) {
+    if (options.verifyCache) promoteStartup?.()
+    return sharedInstall
+  }
 
   const isBackgroundWarmup = !options.verifyCache
   const effectiveTimeoutMs = options.timeoutMs ?? (isBackgroundWarmup ? 120_000 : 60_000)
   const controller = new AbortController()
   activeInstallAbortController = controller
-  const deadline = setTimeout(() => {
-    controller.abort(
-      new DOMException('素材加载超时，已保留成功图片；请稍后点击“补齐图片”重试。', 'TimeoutError'),
-    )
-  }, effectiveTimeoutMs)
+  let deadline: ReturnType<typeof setTimeout> | undefined
+  const beginDeadline = () =>
+    setTimeout(() => {
+      controller.abort(
+        new DOMException(
+          '素材加载超时，已保留成功图片；请稍后点击“补齐图片”重试。',
+          'TimeoutError',
+        ),
+      )
+    }, effectiveTimeoutMs)
 
   const pauseOffline = () => {
     stopVisibleCatalogDownloads()
@@ -197,6 +208,9 @@ export async function ensureOfficialCatalogInstalled(
       {
         signal: controller.signal,
         packTimeoutMs: effectiveTimeoutMs,
+        ...(options.startup && isBackgroundWarmup
+          ? { backgroundConcurrency: catalogConcurrency() }
+          : {}),
       },
     )
     if (options.verifyCache) window.dispatchEvent(new Event('soda-visual-assets-ready'))
@@ -263,8 +277,26 @@ export async function ensureOfficialCatalogInstalled(
   }
 
   sharedInstall = (async () => {
-    publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
     throwIfAborted(controller.signal)
+    if (
+      options.startup &&
+      isBackgroundWarmup &&
+      options.timeoutMs === undefined &&
+      navigator.onLine !== false
+    ) {
+      // Keep visible images live. Do not hold the cross-tab writer lock or spend
+      // the pack's network deadline while the app and offline shell are starting.
+      const priority = new AbortController()
+      promoteStartup = () => priority.abort()
+      try {
+        await waitForStartupTraffic(controller.signal, priority.signal)
+      } finally {
+        promoteStartup = undefined
+      }
+      throwIfAborted(controller.signal)
+    }
+    deadline = beginDeadline()
+    publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
     if (isBackgroundWarmup && options.timeoutMs === undefined) {
       const idle = waitForCatalogWarmup(controller.signal)
       if (idle) await idle

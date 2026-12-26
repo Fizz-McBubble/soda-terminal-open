@@ -1,5 +1,6 @@
 import {
   synchronizeVisualAssetPackIntoCache,
+  type VisualAssetSyncOptions,
   type VisualAssetSyncResult,
 } from './visualAssetPackSynchronization'
 import {
@@ -261,7 +262,7 @@ export async function synchronizeVisualAssetPack(
   manifest: VisualAssetManifest = visualAssetManifest,
   runtime: VisualAssetCacheRuntime = createBrowserVisualAssetRuntime(),
   onProgress?: (progress: VisualAssetInstallProgress) => void,
-  options: VisualAssetInstallOptions = {},
+  options: VisualAssetSyncOptions = {},
 ): Promise<VisualAssetSyncResult> {
   return synchronizeVisualAssetPackIntoCache(
     manifest,

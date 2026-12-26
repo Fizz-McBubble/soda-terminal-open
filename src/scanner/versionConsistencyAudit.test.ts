@@ -250,6 +250,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
       '1.4.7',
       '1.4.8',
       '1.4.9',
+      '1.5.0',
     ]) {
       const previousReport = { ...installerReport, installerVersion }
       expect(sanitizeInstallerFeedback(previousReport)).toEqual(previousReport)
@@ -264,7 +265,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     { installerVersion: '1.0.9' },
     { installerVersion: '1.3.10' },
     { installerVersion: '1.4.10' },
-    { installerVersion: '1.5.0' },
+    { installerVersion: '1.5.1' },
     { installerVersion: '2.0.0' },
     { installerVersion: '01.3.0' },
     { installerVersion: '1.3.0+unreviewed' },

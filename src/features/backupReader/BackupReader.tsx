@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { BackupReadError, readBackupInput } from '../../application/readBackupInput'
 import type { AccountBackup } from '../../accounts/backupSchemas'
 import { setAppLocale } from '../../i18n/locale'
 import { useAppLocale } from '../../i18n/useAppLocale'
@@ -59,6 +60,7 @@ export default function BackupReader() {
   }, [])
   const picker = useRef<HTMLInputElement>(null)
   const sequence = useRef(0)
+  const activeReader = useRef<AbortController | null>(null)
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [files, setFiles] = useState<AccountBackup[]>([])
   const [opened, setOpened] = useState<Current>()
@@ -100,6 +102,7 @@ export default function BackupReader() {
     )
     return () => {
       active = false
+      activeReader.current?.abort()
     }
   }, [])
   const preview = (item: AccountBackup, revision: number, View: Viewer) => {
@@ -110,11 +113,19 @@ export default function BackupReader() {
   const choose = async (selected: File) => {
     const revision = ++sequence.current
     setState('reading')
-    let text: string
+    activeReader.current?.abort()
+    const reader = new AbortController()
+    activeReader.current = reader
+    let data: unknown
     try {
-      text = await selected.text()
-    } catch {
-      if (revision === sequence.current) setState('unavailable')
+      data = await readBackupInput(selected, reader.signal)
+    } catch (error) {
+      if (revision === sequence.current && !reader.signal.aborted)
+        setState(
+          error instanceof BackupReadError && error.issue !== 'unavailable'
+            ? 'invalid'
+            : 'unavailable',
+        )
       return
     }
     if (revision !== sequence.current) return
@@ -128,7 +139,7 @@ export default function BackupReader() {
     }
     const [{ readBackup }, { BackupContents }] = modules
     try {
-      const accounts = readBackup(JSON.parse(text.replace(/^\uFEFF/, '')))
+      const accounts = readBackup(data)
       if (!accounts?.length) {
         setState('invalid')
         return
@@ -213,7 +224,7 @@ export default function BackupReader() {
           )}
           {account && (
             <p>
-              <strong>{account.displayName}</strong>
+              <strong title={account.displayName}>{account.displayName}</strong>
               <small>
                 {file
                   ? (en ? 'Preview · ' : '预览 · ') +
@@ -228,6 +239,7 @@ export default function BackupReader() {
         {panel && (
           <section id="reader-files" className="br-files" aria-busy={busy}>
             <ReaderHelp empty={!opened} en={en} />
+            {account && <p className="br-account-name">{account.displayName}</p>}
             {profiles.length > 0 && (
               <label>
                 {en ? 'On this device' : '本机账户'}

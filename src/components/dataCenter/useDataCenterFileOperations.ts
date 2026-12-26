@@ -1,3 +1,4 @@
+import { readBackupInput } from '../../application/readBackupInput'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { usePageOperationScope } from '../usePageOperationScope'
@@ -45,6 +46,7 @@ export function useDataCenterFileOperations({
   )
   const [restoreDisplayName, setRestoreDisplayName] = useState('')
   const inspectionGeneration = useRef(0)
+  const activeReader = useRef<AbortController | null>(null)
   const accountId = accountState?.active?.id ?? null
   const capturePageScope = usePageOperationScope(accountId ?? 'no-account')
   useEffect(() => {
@@ -57,6 +59,7 @@ export function useDataCenterFileOperations({
     })
     return () => {
       active = false
+      activeReader.current?.abort()
     }
   }, [accountId])
 
@@ -73,7 +76,10 @@ export function useDataCenterFileOperations({
     })
     setMessage('')
     try {
-      const parsed = JSON.parse(await file.text()) as unknown
+      activeReader.current?.abort()
+      const reader = new AbortController()
+      activeReader.current = reader
+      const parsed = await readBackupInput(file, reader.signal)
       if (!isCurrentInspection()) return
       if (!data || !discData) throw new Error('游戏数据尚未加载，暂时无法安全预检。')
       setFileState({

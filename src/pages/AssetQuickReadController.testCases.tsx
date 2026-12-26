@@ -377,6 +377,35 @@ export function registerAssetQuickReadControllerIdentityCases() {
     expect(persistence.restore).not.toHaveBeenCalled()
   })
 
+  it('cancels a slow connection in place and allows a clean retry without a read', async () => {
+    const harness = workbenchHarness()
+    const client = bridge()
+    client.connect.mockImplementationOnce(
+      ({ signal } = {}) =>
+        new Promise((_, reject) =>
+          signal?.addEventListener('abort', () => reject(signal.reason), { once: true }),
+        ),
+    )
+    render(<AssetQuickReadController client={client} workbench={harness.render} />)
+    fireEvent.click(screen.getByRole('button', { name: '连接资产快读' }))
+    expect(screen.getByRole('button', { name: '正在连接资产快读' })).toBeDisabled()
+    await act(async () => vi.advanceTimersByTimeAsync(1200))
+    const cancel = screen.getByRole('button', { name: '取消连接' })
+    await act(async () => {
+      fireEvent.click(cancel)
+    })
+    expect(client.connect.mock.calls[0]?.[0]?.signal?.aborted).toBe(true)
+    expect(harness.read().busy).toBe(false)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^未能连接资产快读/)).not.toBeInTheDocument()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '连接资产快读' }))
+    })
+    expect(client.connect).toHaveBeenCalledTimes(2)
+    expect(client.start).not.toHaveBeenCalled()
+    expect(client.cancel).not.toHaveBeenCalled()
+  })
+
   it('connects an installed tool on explicit click without an account or game directory and aborts an old binding', async () => {
     const harness = workbenchHarness()
     const client = bridge()

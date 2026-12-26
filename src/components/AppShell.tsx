@@ -154,7 +154,9 @@ export function AppShell({
     let active = true
     const loadImages = () => {
       void import('../assets/visualAssetInstallCoordinator')
-        .then((catalog) => (active ? catalog.ensureOfficialCatalogInstalled() : undefined))
+        .then((catalog) =>
+          active ? catalog.ensureOfficialCatalogInstalled({ startup: true }) : undefined,
+        )
         .catch(() => undefined)
     }
     loadImages()

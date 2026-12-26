@@ -45,6 +45,7 @@ export interface AssetQuickReadEntryProps {
   /** Controlled by the adapter; this component never simulates capture or a deadline. */
   state?: AssetQuickReadState
   onConnect?: () => void | Promise<void>
+  onCancelConnect?: () => void
   installationDirectory?: string
   onDirectoryChange?: (value: string) => void
   targetAccountId?: string

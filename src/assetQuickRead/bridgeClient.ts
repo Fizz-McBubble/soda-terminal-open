@@ -181,6 +181,11 @@ export class AssetQuickReadBridgeClient {
   }
 
   async probe(signal?: AbortSignal, timeoutMs = 3000) {
+    return (await this.findService(signal, timeoutMs)).health
+  }
+
+  // Discovery is read-only. An overlapping probe must never move an existing session.
+  private async findService(signal?: AbortSignal, timeoutMs = 3000) {
     const deadline = Date.now() + timeoutMs
     void observeLoopbackAccess()
     let lastUnavailable: AssetQuickReadUnavailableError | null = null
@@ -213,8 +218,7 @@ export class AssetQuickReadBridgeClient {
             'bridge_incompatible',
             '资产快读版本不兼容，请更新工具。',
           )
-        this.activeBaseUrl = baseUrl
-        return parsed.data
+        return { baseUrl, health: parsed.data }
       } catch (error) {
         if (!(error instanceof AssetQuickReadUnavailableError)) throw error
         signal?.throwIfAborted()
@@ -249,12 +253,13 @@ export class AssetQuickReadBridgeClient {
     this.token = null
     const connectId = crypto.randomUUID()
     this.activeConnectId = connectId
-    const health = await awaitAssetQuickReadService({
+    const deadline = Date.now() + timeoutMs
+    const { baseUrl, health } = await awaitAssetQuickReadService({
       probe: (probeSignal, requestTimeoutMs) => {
         if (this.activeConnectId !== connectId) {
           throw new DOMException('Aborted', 'AbortError')
         }
-        return this.probe(probeSignal ?? signal, requestTimeoutMs)
+        return this.findService(probeSignal ?? signal, requestTimeoutMs)
       },
       launchIfMissing,
       protocolLauncher: this.protocolLauncher,
@@ -267,13 +272,27 @@ export class AssetQuickReadBridgeClient {
     }
     let session: { token: string; version: string; expiresAt: string }
     try {
+      const remaining = deadline - Date.now()
+      if (remaining <= 0) throw new AssetQuickReadUnavailableError('连接超时。')
       session = z
         .object({
           token: z.string().min(32).max(256),
           version: bridgeVersionSchema,
           expiresAt: z.string(),
         })
-        .parse(await this.request('/connect', 'POST', {}, false, signal))
+        .parse(
+          await this.request(
+            '/connect',
+            'POST',
+            {},
+            false,
+            signal,
+            Math.min(10000, remaining),
+            baseUrl,
+          ),
+        )
+      if (session.version !== health.version || Date.now() >= deadline)
+        throw new AssetQuickReadUnavailableError('本次连接未完成，请重新连接。')
     } catch (error) {
       if (error instanceof AssetQuickReadUnavailableError)
         throw new AssetQuickReadUnavailableError(error.message, {
@@ -306,6 +325,7 @@ export class AssetQuickReadBridgeClient {
     if (this.activeConnectId !== connectId) {
       throw new DOMException('Aborted', 'AbortError')
     }
+    this.activeBaseUrl = baseUrl
     this.token = session.token
     return health
   }

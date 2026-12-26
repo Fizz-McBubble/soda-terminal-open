@@ -249,6 +249,16 @@
   padding-right: 52px;
 }
 
+@media (min-width: 961px) and (max-width: 1199px) {
+  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a {
+    padding-inline: 8px 44px;
+    gap: 5px;
+  }
+  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > .testing-badge {
+    right: 4px;
+  }
+}
+
 /* Leave room for the separate, keyboard-accessible guide even at enlarged type. */
 .f5v-shell .f5v-navigation__testing-row > a > span {
   white-space: normal;
@@ -270,8 +280,8 @@
   .f5v-navigation__testing-row
   .explanation.testing-badge
   > .explanation__trigger:not(.button) {
-  min-height: 20px;
-  padding: 2px 8px 1px;
+  min-height: 24px;
+  padding: 2px 7px;
   border-radius: 999px;
   font-size: 0.67rem;
   line-height: 1;
