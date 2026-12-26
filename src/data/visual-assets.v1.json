@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.21",
+  "packVersion": "zzz-visual-assets-3.1.22",
   "gameVersion": "3.4",
   "publishedAt": "2026-07-05T00:00:00.000Z",
-  "updatedAt": "2026-12-02T06:34:51.062Z",
-  "verifiedAt": "2026-12-02T06:34:51.062Z",
+  "updatedAt": "2026-12-26T17:29:55.718Z",
+  "verifiedAt": "2026-12-26T17:29:55.718Z",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
     "agent",
@@ -6406,7 +6406,23 @@
       "verifiedAt": "2026-12-02T06:34:51.062Z",
       "status": "verified",
       "contentHash": "sha256-1a0d616a209569f279b66f39f565b0c15ec727bc74fc77086dc2ee63e009c93e"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "interknot",
+      "remoteUrl": "https://enka.network/ui/zzz/IconInterKnotRole1651.png",
+      "localCache": null,
+      "sourcePage": "https://enka.network/",
+      "sourceType": "community",
+      "license": "reference-only-no-redistribution",
+      "attribution": "Enka Network Inter-Knot icon for 3.4 Agent 1651. HoYoverse game art. Personal cache only.",
+      "cachePolicy": "explicit-personal-cache",
+      "verifiedAt": "2026-12-26T17:29:55.718Z",
+      "status": "verified",
+      "contentHash": "sha256-ee7ad6a406b8da0a9658a2dd7a0ba8629d6613f12cba8ad688140ea8d2a4d16e"
     }
   ],
-  "contentHash": "sha256-f58d1a5a1028427dcb62b2fb5fe01a6b5d56414d1506140a1bd8c8275146bfb9"
+  "contentHash": "sha256-512cd1ba0ba00425c6b46618f912efef5acd13f038def50e589d17936afc0820"
 }

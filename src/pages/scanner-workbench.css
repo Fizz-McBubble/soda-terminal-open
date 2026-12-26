@@ -199,6 +199,20 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   min-width: 0;
 }
 
+.f5v-shell .scanner-workbench__compatibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0 0 10px;
+  color: #56506a;
+  font-size: var(--soda-font-caption);
+  line-height: 1.5;
+}
+.f5v-shell .scanner-workbench__compatibility strong {
+  color: var(--soda-ink-shell);
+}
+
 .f5v-shell .scanner-workbench__acquisition > h2,
 .f5v-shell .scanner-workbench__task-heading > h2 {
   margin: 0 0 14px;

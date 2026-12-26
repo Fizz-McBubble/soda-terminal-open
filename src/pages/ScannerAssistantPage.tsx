@@ -664,6 +664,9 @@ function HydratedScannerAssistantPage({
             createTargetAccount={createTargetAccount}
           />
         )
+        const quickAvailable = assetQuickReadSupportsGameVersion(
+          currentGameDataSelection.gameVersion,
+        )
         const fileLocked =
           scannerBusy ||
           selectingAccount ||
@@ -735,9 +738,7 @@ function HydratedScannerAssistantPage({
                     {!methodActive && !fileLocked && !accountLocked && !zodFile && (
                       <ScannerMethodGuide
                         hasAccount={!!selectedAccount}
-                        quickAvailable={assetQuickReadSupportsGameVersion(
-                          currentGameDataSelection.gameVersion,
-                        )}
+                        quickAvailable={quickAvailable}
                       />
                     )}
                     <JsonFilePicker
@@ -808,6 +809,18 @@ function HydratedScannerAssistantPage({
                   className="scanner-workbench__acquisition"
                   aria-label={t('scanner.workbench.acquisitionAria')}
                 >
+                  {!methodActive && (
+                    <p className="scanner-workbench__compatibility">
+                      <strong>
+                        {t(
+                          quickAvailable
+                            ? 'scanner.workbench.bothRegions'
+                            : 'scanner.workbench.scanRegions',
+                        )}
+                      </strong>
+                      <span>{t('scanner.workbench.scanLanguage')}</span>
+                    </p>
+                  )}
                   <div
                     className={`scanner-workbench__methods${methodActive ? ' scanner-workbench__methods--active' : ''}`}
                   >

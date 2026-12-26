@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
+              "implementation_sha256": "6a2ec18c50c996492df8ed84bfe7844c99dba652522f434ab70fd6bfda4f90b1",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43490,14 +43490,14 @@
     "src/assault/currentBuildProfiles.ts": "02060f6fd88da355fa7a0a415ba82c30af6c3ecead9cffe1e78bb94d4d6cc677",
     "src/assault/data/wEngineCatalog.3.0.json": "d11566382240b2addd0e3bc5cd1c2c11f2f478a2c3a6f5f544fcf840765adea4",
     "src/assault/teamTemplates.ts": "b7e7e83927b2355671bcb318e4d0d9a8687bc13db5b2566675cf1551f937779f",
-    "src/assets/reviewed32-media-urls.json": "474c94c365d4b50cb89d58d385ee01612ace6e4179b854192278f3c94e1cde7a",
+    "src/assets/reviewed32-media-urls.json": "1f06eed5760e9d72821d280c43d91db1bf249f481bd8d3ee222d70e4b2aff5cc",
     "src/assets/reviewed32CommunityMedia.ts": "c0c6cbc40f973e1183efbc05e99c6780e9a2069def8af4409831bed708b8f559",
     "src/assets/visualAssetCatalogSupport.ts": "bfdf7bf33f2cc42003d65dee7ec410c370fdb65d19b2c1876fcf51c3484b1b16",
     "src/assets/visualAssetIndexSupport.ts": "51bfd9942fd4210e81557adfc14dbab10eb53ff2f2737f2d82aded0d327b6c41",
     "src/assets/visualAssetManifestLocal.ts": "b6646a5c68085da746a19a2320a4ed52cedc78d739a88630f47ed98e9049d207",
     "src/assets/visualAssetManifestView.ts": "64c4c509564a7791513fd52d842027de3869edd67240182b467932ae07a8cf06",
     "src/assets/visualAssetSchemas.ts": "46e6988dd5977b294556eaeb954931d9f7af8adbbd2c25fa7f8668fbc405494b",
-    "src/assets/visualAssetSlots.ts": "886af10008c5d50ca4821f96b5039c2e892a37f0b59ce718d1b53bfdb36c1ecb",
+    "src/assets/visualAssetSlots.ts": "b3bebb030834f7a9179dd650ef1fa05dfb4ca888dfd5dae8becaceec6506485f",
     "src/calculation/agentMechanicCalculationIdentity.ts": "0214b151dd54c4fce61ae57d95855690e24c379e3682de690751d80df921dc3a",
     "src/calculation/anomalyDamageCore.ts": "81dcb032eee0207e5cc3377a53f13bf660fda3a6974cb280f545f7b7c1e77e4b",
     "src/calculation/calculationContext.ts": "9f9d698abc5e8d38f05a47dd20a2b647b4e87298e28cdfc223110cf282a96f09",
@@ -43670,7 +43670,7 @@
     "src/data/drive-disc-data.v1.json": "92dd1729a6aea3b77bdaa36eeeda76302736551effda3bf73e34b1f936b0e310",
     "src/data/game-data.json": "7e35b0c6123ebdd8d8de3b570494d034a0c454cec289ea050948baebb31353ee",
     "src/data/gameData.ts": "f3db28768e5fcbbb57f11056e9bbef89eb7faccbd29313f7b4f218779094287c",
-    "src/data/visual-assets.v1.json": "143d8fbbc7df17d2ff3a50d5d09149f3d96c382867043b98a44303eca49b4846",
+    "src/data/visual-assets.v1.json": "d8eb3939df2c00d1a01e16b4689ed411b82e1b2d06034a65b1f5f19c3e74feda",
     "src/decision/bangbooCompositionIdentity.ts": "ca49e39d9536b415addd3199af2ba364ec2ce8e3723d5a9c564232db4598b26b",
     "src/decision/developmentSourceAction32.ts": "1597c94b28c65034d6d232375bcabc70a3f2621111ae8421fd122b04e5edbcb1",
     "src/decision/incremental32PlanningSourceSelection.ts": "7e0b9d1e28e68318e0bfbbc6bfe491c2e9d8a29178eda31475f513fba3814a73",
@@ -43857,7 +43857,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "ac1784c4786152a88ae2ef245f44045d92fd6152c9a02fcd285898d9d1aad377",
+      "baselineContentSha256": "b5efc4d4e1221922377f2f0dd4bd21cdfd811c4a34ba3a0b0b715d72e15bbde8",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -43869,10 +43869,22 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
-          "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
-          "before": "0ab1222042f220efdfd096f5d1d697a2d7ecb9583bd834f8d2619096c9a8f97b",
-          "after": "79f93888c8b4be781dd5573e6d3e67e1985ea1dfda661ab39f6228fcc182ea0e",
-          "reason": "Only the public catalog admission check changed. An account with no legal trio has zero formations; the existing exhaustive projection visits zero ranking rows. Keep all real trios, ranking inputs, equipment and numeric formulas unchanged."
+          "file": "src/assets/reviewed32-media-urls.json",
+          "before": "474c94c365d4b50cb89d58d385ee01612ace6e4179b854192278f3c94e1cde7a",
+          "after": "1f06eed5760e9d72821d280c43d91db1bf249f481bd8d3ee222d70e4b2aff5cc",
+          "reason": "Add the official Inter-Knot portrait address for the scheduled Agent to the existing artwork catalog. No combat data is read from this list."
+        },
+        {
+          "file": "src/assets/visualAssetSlots.ts",
+          "before": "886af10008c5d50ca4821f96b5039c2e892a37f0b59ce718d1b53bfdb36c1ecb",
+          "after": "b3bebb030834f7a9179dd650ef1fa05dfb4ca888dfd5dae8becaceec6506485f",
+          "reason": "Declare a desktop-only presentation slot for the selected Agent artwork. No changes to team composition, scores, equipment or combat inputs."
+        },
+        {
+          "file": "src/data/visual-assets.v1.json",
+          "before": "143d8fbbc7df17d2ff3a50d5d09149f3d96c382867043b98a44303eca49b4846",
+          "after": "d8eb3939df2c00d1a01e16b4689ed411b82e1b2d06034a65b1f5f19c3e74feda",
+          "reason": "Only the scheduled portrait entry, verification timestamps and media version change. Existing asset identities are preserved."
         }
       ]
     },
@@ -44118,5 +44130,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "b5efc4d4e1221922377f2f0dd4bd21cdfd811c4a34ba3a0b0b715d72e15bbde8"
+  "contentSha256": "7d8f52156cc2f07f85a9b51c66d95c681f5d3bc563099892936691ca39ba6ee1"
 }

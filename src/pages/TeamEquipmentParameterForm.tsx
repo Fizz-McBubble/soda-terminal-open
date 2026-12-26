@@ -162,7 +162,7 @@ export function TeamSchemeWEngineControl({
           className="team-execution__scheme-image"
           entityType="wengine"
           entityId={current.engineId}
-          name={selected?.name ?? current.engineId}
+          name={resolveWEngineName(current.engineId, selected?.name ?? current.engineId)}
           slotId="wengine.equipment-icon"
           consumer="box.team-workspace"
         />
@@ -241,7 +241,7 @@ export function TeamSchemeBangbooControl({
           className="team-execution__scheme-image"
           entityType="bangboo"
           entityId={selection.bangbooId}
-          name={selected?.name ?? selection.bangbooId}
+          name={resolveBangbooName(selection.bangbooId, selected?.name ?? selection.bangbooId)}
           slotId="bangboo.team-icon"
           consumer="box.team-workspace"
         />

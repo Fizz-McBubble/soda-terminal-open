@@ -154,7 +154,7 @@ export const accountAndHelpMessagesZhCn = {
   'help.scanner.methodsAria': '扫描方式',
   'help.scanner.screenScanTitle': '画面扫描',
   'help.scanner.screenScanDesc':
-    '只需 S 级驱动盘、无需重新登录。支持 Windows 本地游戏与官方 Windows 版云·绝区零，不支持网页云游戏。',
+    '只扫描 S 级驱动盘，无需重新登录。支持国服和国际服 Windows 客户端及官方 Windows 版云·绝区零。游戏文字须为简体中文或英文，不支持网页云游戏。',
   'help.scanner.quickReadTitle': '资产快读',
   'help.scanner.quickReadDesc':
     '在本机游戏登录时读取代理人养成、已装备的音擎和驱动盘，以及盘库。支持国服和国际服 Windows 客户端。',

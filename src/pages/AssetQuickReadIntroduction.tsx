@@ -149,19 +149,12 @@ export function AssetQuickReadScope({
                 ? `v${gameVersion} Quick Read update in progress — use Screen Scan or import JSON.`
                 : `${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`}
             </span>
-          ) : (
+          ) : clientEdition === 'cn' ? (
             <span className="scanner-workbench__metric">
-              {isEn ? "Live read · " : "一键读取 · "}
-              <span>
-                {clientEdition === "cn"
-                  ? isEn
-                    ? "CN detected"
-                    : "已识别国服"
-                  : isEn
-                    ? "CN & Global"
-                    : "国服与国际服"}
-              </span>
+              {isEn ? 'CN client detected' : '已识别国服客户端'}
             </span>
+          ) : (
+            <span>{isEn ? '· Sign in again' : '· 需重新登录'}</span>
           )}
         </p>
       ) : (

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.21",
+  "packVersion": "zzz-visual-assets-3.1.22",
   "gameVersion": "3.4",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
@@ -4378,7 +4378,18 @@
       "sourceType": "official",
       "cachePolicy": "explicit-personal-cache",
       "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "interknot",
+      "remoteUrl": "https://enka.network/ui/zzz/IconInterKnotRole1651.png",
+      "contentHash": "sha256-ee7ad6a406b8da0a9658a2dd7a0ba8629d6613f12cba8ad688140ea8d2a4d16e",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
     }
   ],
-  "contentHash": "sha256-f602cf5a67050215209930bc152f7559dee785fb545e16499fe0e7ef64f7c9ff"
+  "contentHash": "sha256-0eb4a11c17150dd326b4163d159ab0677ddcd3d11d8a69c65a0957bf056d29b8"
 }

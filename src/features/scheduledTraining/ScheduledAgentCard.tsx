@@ -6,6 +6,7 @@ import { useId, useRef, useState, type ComponentType } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, X } from 'lucide-react'
 import { GameRank } from '../../components/GameRank'
+import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { resolveAttributeLabel, resolveSpecialtyLabel } from '../../i18n/entityDictionary'
 import { useAppLocale } from '../../i18n/useAppLocale'
 import { scheduledAgents, type ScheduledAgent } from './scheduledAgents'
@@ -69,6 +70,15 @@ export function ScheduledAgentCard({
           ref.current?.showModal()
         }}
       >
+        <span className="scheduled-card__art" aria-hidden="true">
+          <VisualEntityImage
+            entityType="agent"
+            entityId={agent.stableId}
+            variant="interknot"
+            name={name}
+            compactFallback
+          />
+        </span>
         <span className="scheduled-card__tag">{en ? 'Upcoming' : '即将登场'}</span>
         {agent.rarity && <GameRank rank={agent.rarity} />}
         <span className="scheduled-card__identity">

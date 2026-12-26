@@ -29,6 +29,8 @@ it('compares only the scope, prerequisites and limits players need to choose a m
   const quick = screen.getByRole('article', { name: '资产快读说明' })
   expect(quick).toHaveTextContent('驱动盘仓库、代理人养成，以及当前装备的驱动盘和音擎')
   expect(scan).toHaveTextContent('云·绝区零')
+  expect(scan).toHaveTextContent('支持国服与国际服 Windows 客户端')
+  expect(scan).toHaveTextContent('简体中文或英文')
   expect(quick).toHaveTextContent('需要重新登录')
   expect(quick).toHaveTextContent('支持国服与国际服 Windows 客户端')
   expect(quick).toHaveTextContent('也支持直接导入 ZOD 文件')
@@ -53,9 +55,10 @@ it('uses the active installer protocol when showing quick-read availability', ()
     expect(
       screen.getByText(`${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`),
     ).toBeVisible()
-    expect(screen.queryByText('国服与国际服')).not.toBeInTheDocument()
+    expect(screen.queryByText(/需重新登录/)).not.toBeInTheDocument()
   } else {
-    expect(screen.getByText('国服与国际服')).toBeVisible()
+    expect(screen.getByText(/需重新登录/)).toBeVisible()
+    expect(screen.queryByText(/国服与国际服/)).not.toBeInTheDocument()
   }
 })
 

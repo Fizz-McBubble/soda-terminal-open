@@ -51,12 +51,10 @@ export function AgentAvatar({
   agent,
   className = '',
   slot = 'compact-agent',
-  includeIdentityIcons = true,
 }: {
   agent: AgentSummary
   className?: string
   slot?: 'compact-agent' | 'recommendation-identity'
-  includeIdentityIcons?: boolean
 }) {
   const { agentName } = useEntityLocalization()
   const displayName = agentName(agent.agentId, agent.name)
@@ -69,7 +67,6 @@ export function AgentAvatar({
     >
       <span aria-hidden="true">{displayName.slice(0, 1)}</span>
       <AgentVisualSlot slot={slot} agentId={agent.agentId} name={displayName} />
-      {includeIdentityIcons ? <AgentIdentityIcons agent={agent} /> : null}
     </span>
   )
 }

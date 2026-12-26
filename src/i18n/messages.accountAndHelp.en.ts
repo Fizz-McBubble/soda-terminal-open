@@ -167,7 +167,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.scanner.methodsAria': 'Capture methods',
   'help.scanner.screenScanTitle': 'Screen Scan',
   'help.scanner.screenScanDesc':
-    'Scan S-Rank Discs without signing in again. Works with the local Windows game or the official Windows cloud client. Browser cloud gaming is unsupported.',
+    'Scan S-Rank Discs without signing in again. Use the CN or Global Windows client or the official Windows cloud app with English or Simplified Chinese text. Browser streaming is unsupported.',
   'help.scanner.quickReadTitle': 'Asset Quick Read',
   'help.scanner.quickReadDesc':
     'Read Agent builds, equipped gear and Disc inventory when signing in to a local CN or Global Windows client.',

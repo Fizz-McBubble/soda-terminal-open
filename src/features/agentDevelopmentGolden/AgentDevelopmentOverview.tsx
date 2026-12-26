@@ -24,7 +24,7 @@ import { usePointerSpotlight } from '../../motion/usePointerSpotlight'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import type { AgentSummary } from './types'
-import { AgentAvatar } from './AgentDevelopmentOverviewComponents'
+import { AgentAvatar, AgentIdentityIcons } from './AgentDevelopmentOverviewComponents'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
 import {
   developmentDirectoryAttribute,
@@ -340,13 +340,12 @@ export function AgentDevelopmentOverview({
                     }}
                   >
                     <AgentAvatar agent={agent} />
-                    <span className={`rarity rarity--${agent.rarity.toLowerCase()}`}>
-                      <GameRank rank={agent.rarity} />
-                    </span>
                     <div className="agent-tile-copy">
-                      <div>
+                      <div className="agent-tile-name">
+                        <span className="rarity">
+                          <GameRank rank={agent.rarity} />
+                        </span>
                         <strong title={displayName}>{displayName}</strong>
-                        {progress.label ? <span className="status">{progress.label}</span> : null}
                       </div>
 
                       <small>
@@ -354,6 +353,7 @@ export function AgentDevelopmentOverview({
                           level: agent.level,
                           mindscape: agent.mindscape,
                         })}
+                        {progress.label ? <span className="status">{progress.label}</span> : null}
                       </small>
                       <span className="agent-tile-mbar" aria-hidden="true">
                         {[1, 2, 3, 4, 5, 6].map((slot) => (
@@ -364,10 +364,16 @@ export function AgentDevelopmentOverview({
                         ))}
                       </span>
                     </div>
+                    <AgentIdentityIcons agent={agent} />
                   </button>
                 </li>
               )
             })}
+            {upcoming.map((agent) => (
+              <li key={agent.stableId} className="agent-tile agent-tile--upcoming">
+                <ScheduledAgentCard agent={agent} />
+              </li>
+            ))}
             {!filtered.length && !upcoming.length && !previousPlans.length ? (
               <li className="catalog-empty" role="status">
                 <strong>
@@ -388,19 +394,11 @@ export function AgentDevelopmentOverview({
               </li>
             ) : null}
           </ul>
-          {(upcoming.length > 0 || previousPlans.length > 0) && (
+          {previousPlans.length > 0 && (
             <div
               className="scheduled-directory"
               role="group"
-              aria-label={
-                previousPlans.length
-                  ? locale === 'en'
-                    ? 'Previews'
-                    : '养成预案'
-                  : locale === 'en'
-                    ? 'Upcoming'
-                    : '即将登场'
-              }
+              aria-label={locale === 'en' ? 'Previews' : '养成预案'}
             >
               <PreviousPlans
                 plans={previousPlans}
@@ -418,9 +416,6 @@ export function AgentDevelopmentOverview({
                   ) : null
                 }
               />
-              {upcoming.map((agent) => (
-                <ScheduledAgentCard key={agent.stableId} agent={agent} />
-              ))}
             </div>
           )}
         </section>
@@ -446,7 +441,6 @@ export function AgentDevelopmentOverview({
                 agent={selectedAgent}
                 className="featured-avatar"
                 slot="recommendation-identity"
-                includeIdentityIcons={false}
               />
               <div>
                 <small>{t('dev.overview.selectedAgent')}</small>

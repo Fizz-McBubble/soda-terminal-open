@@ -253,6 +253,10 @@ describe('ScannerAssistantPage', () => {
       expect(await screen.findByLabelText('选择本机文件（JSON）')).toHaveAttribute('type', 'file')
       const scope = screen.getByText('S 级驱动盘 · 无需重新登录')
       expect(scope).toBeVisible()
+      const common = screen.getByText('两种方式均支持国服和国际服')
+      expect(common.closest('#scanner-acquisition')).not.toBeNull()
+      expect(common.closest('#scanner-quick-read')).toBeNull()
+      expect(screen.getByText('画面扫描时，请将游戏文字设为简体中文或英文。')).toBeVisible()
       expect(screen.queryByText(/140 张\/分钟/)).not.toBeInTheDocument()
       expect(screen.queryByText('辅助信息与备用导入')).not.toBeInTheDocument()
     },

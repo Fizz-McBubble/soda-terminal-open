@@ -79,6 +79,31 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+it('keeps the palette across player routes and restores explicit choices on the next visit', () => {
+  const key = 'soda-terminal:palette:v1'
+  const saved = localStorage.getItem(key)
+  mockWidth(false)
+  try {
+    localStorage.removeItem(key)
+    const shell = setup()
+    const frame = screen.getByRole('main')
+    fireEvent.click(screen.getByRole('button', { name: '切换到深色' }))
+    const nav = screen.getByRole('navigation', { name: '主导航' })
+    for (const name of ['队伍配装', '驱动盘分析', '代理人养成', '首页']) {
+      fireEvent.click(within(nav).getByRole('link', { name }))
+      expect(screen.getByRole('main')).toBe(frame)
+      expect(frame.closest('.f5v-shell')).toHaveAttribute('data-palette', 'dark')
+    }
+    shell.unmount()
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: '切换到浅色' }))
+    expect(localStorage.getItem(key)).toBe('light')
+  } finally {
+    if (saved === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, saved)
+  }
+})
+
 describe('F5VisualShell narrow navigation', () => {
   it('replaces the route icon on repeated navigation without remounting the workspace', () => {
     mockWidth(false)

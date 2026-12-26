@@ -200,7 +200,7 @@ export const secondaryMessagesZhCn = {
   "scanner.methods.scanScope": "S 级驱动盘。请将游戏内文字设为简体中文或英文。",
   "scanner.methods.scanAfter":
     "只更新所选账户已确认的 S 级驱动盘。A/B 级、品质未确认的盘，以及代理人养成和音擎记录都会保留。",
-  "scanner.methods.scanLimit1Prefix": "使用 Windows 本地版或官方 Windows 版",
+  "scanner.methods.scanLimit1Prefix": "支持国服与国际服 Windows 客户端，也可使用官方 Windows 版",
   "scanner.methods.scanLimit1Cloud": "云·绝区零",
   "scanner.methods.scanLimit1Mid": "。不支持网页云游戏。",
   "scanner.methods.scanLimit1NoRelogin": "无需重新登录",
@@ -285,6 +285,9 @@ export const secondaryMessagesZhCn = {
   "quickRead.state.error":
     "本次资产快读未完成。请检查资产快读状态，或改用画面扫描。",
   "quickRead.state.completed": "本次资产快读结果已导入。",
+  'scanner.workbench.bothRegions': '两种方式均支持国服和国际服',
+  'scanner.workbench.scanRegions': '画面扫描支持国服和国际服',
+  'scanner.workbench.scanLanguage': '画面扫描时，请将游戏文字设为简体中文或英文。',
   "scanner.workbench.targetAria": "本次操作目标账户",
   "scanner.workbench.targetLabel": "目标账户",
   "scanner.workbench.newAccountLabel": "新账户名称",

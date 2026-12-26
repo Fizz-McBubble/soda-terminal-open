@@ -210,7 +210,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.methods.scanAfter':
     'Updates only verified S-Rank Drive Discs in the selected account. A/B-Rank discs, unverified discs, Agent builds, and W-Engine records stay intact.',
   'scanner.methods.scanLimit1Prefix':
-    'Use the Windows game client or the official Windows app for ',
+    'Use the CN or Global Windows game client or the official Windows app for ',
   'scanner.methods.scanLimit1Cloud': 'Cloud ZZZ',
   'scanner.methods.scanLimit1Mid': '. Browser streaming is unsupported. ',
   'scanner.methods.scanLimit1NoRelogin': 'No relogin required',
@@ -301,7 +301,11 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.workbench.createAndSelect': 'Create',
   'scanner.workbench.importHistory': 'Import History',
   'scanner.workbench.acquisitionAria': 'Acquire assets',
-  'scanner.workbench.ocrScope': 'S-Rank Discs · English or Simplified Chinese',
+  'scanner.workbench.bothRegions': 'Both methods support CN and Global',
+  'scanner.workbench.scanRegions': 'Screen Scan supports CN and Global',
+  'scanner.workbench.scanLanguage':
+    'For Screen Scan, set the game text to English or Simplified Chinese.',
+  'scanner.workbench.ocrScope': 'S-Rank Discs · No new login',
   'scanner.workbench.ocrConnected': 'Screen Scan Connected',
   'scanner.workbench.ocrDisconnected': 'Screen Scan Disconnected',
 }

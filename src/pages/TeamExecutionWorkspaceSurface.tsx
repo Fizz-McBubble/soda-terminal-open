@@ -40,6 +40,37 @@ import {
 } from './TeamEquipmentParameterForm'
 import { useTeamDiscAttributeLinkage } from './useTeamDiscAttributeLinkage'
 import './team-loadout-reference-badges.css'
+import './team-loadout-execution.visual.css'
+
+// Vary the spacing and phase without a per-frame render or a random hydration mismatch.
+const sceneBubbles = [
+  [1, 25],
+  [4, 69],
+  [9, 22],
+  [17, 8],
+  [20, 50],
+  [23, 14],
+  [38, 43],
+  [47, 25],
+  [58, 35],
+  [69, 28],
+  [3, 12],
+  [8, 44],
+  [19, 15],
+  [71, 10],
+  [14, 41],
+  [2, 25],
+].map(([position, diameter], i) => (
+  <i
+    key={position}
+    style={{
+      left: `${position}%`,
+      width: diameter,
+      animationDuration: `${11 + ((i * 3) % 8)}s`,
+      animationDelay: `-${(i * 5) % 12}s`,
+    }}
+  />
+))
 
 export function TeamExecutionWorkspaceSurface({
   view,
@@ -161,6 +192,9 @@ export function TeamExecutionWorkspaceSurface({
   return (
     <section className={`team-execution is-${view.status}`} aria-labelledby={headingId}>
       <section className="team-execution__loadout" ref={loadoutMotionScope}>
+        <div className="team-scene__bubbles" aria-hidden="true">
+          {sceneBubbles}
+        </div>
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
             <div
@@ -412,21 +446,38 @@ export function TeamExecutionWorkspaceSurface({
                 </p>
               ) : null}
               {selectedMember.discFacts.length > 0 ? (
-                <ol
-                  className="team-execution__disc-slots"
-                  aria-label={t('teamExec.memberDiscsAria', { name: selectedMember.agentName })}
-                >
-                  {selectedMember.discFacts.map((disc) => (
-                    <TeamExecutionDiscCard
-                      disc={disc}
-                      key={disc.id}
-                      selected={selectedDiscId === disc.id}
-                      highlighted={isDiscHighlighted(disc, selectedMember.agentId)}
-                      onSelect={() => handleDiscSelect(disc, selectedMember.agentId)}
-                      onDeselect={handleDeselect}
+                <div className="team-scene-layout">
+                  <div className="team-scene" aria-hidden="true">
+                    <i className="team-scene__plate" />
+                    <VisualEntityImage
+                      className="team-scene__art"
+                      entityType="agent"
+                      entityId={selectedMember.agentId}
+                      name={selectedMember.agentName}
+                      slotId="agent.team-scene"
+                      consumer="box.team-workspace"
                     />
-                  ))}
-                </ol>
+                    <div className="team-scene__ink">
+                      <i />
+                      <b>{selectedMember.agentName}</b>
+                    </div>
+                  </div>
+                  <ol
+                    className="team-execution__disc-slots"
+                    aria-label={t('teamExec.memberDiscsAria', { name: selectedMember.agentName })}
+                  >
+                    {selectedMember.discFacts.map((disc) => (
+                      <TeamExecutionDiscCard
+                        disc={disc}
+                        key={disc.id}
+                        selected={selectedDiscId === disc.id}
+                        highlighted={isDiscHighlighted(disc, selectedMember.agentId)}
+                        onSelect={() => handleDiscSelect(disc, selectedMember.agentId)}
+                        onDeselect={handleDeselect}
+                      />
+                    ))}
+                  </ol>
+                </div>
               ) : null}
               <MissingTeamDiscsNotice count={selectedMember.missingDiscIds.length} />
             </article>

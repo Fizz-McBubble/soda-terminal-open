@@ -16,6 +16,8 @@ const stateLabelEnMap: Readonly<Record<string, string>> = {
   现在可用: 'Ready Now',
   保持当前配装: 'Keep Current',
   需要调整: 'Needs Adjustment',
+  需要确认: 'Confirm',
+  配装未完成: 'Incomplete Loadout',
   待确认: 'Confirm',
   还缺装备: 'Missing Gear',
   待配装: 'Needs Build',
@@ -187,6 +189,19 @@ const teamDecisionConditionEnglish = new Map([
 ])
 
 const teamDecisionReasonEnglish = new Map([
+  ['三名成员可以保持当前配装，按这套队伍直接使用', 'All three Agents can use their current gear.'],
+  [
+    '成员与装备已配齐，按下面的换装操作后即可使用',
+    'All Agents and gear are available. Apply the gear changes below to use this team.',
+  ],
+  [
+    '请确认各成员使用的音擎，并按实际情况调整精炼等级',
+    'Check each Agent’s W-Engine and refinement level.',
+  ],
+  [
+    '尚未找到三名成员可以同时使用的完整配装，可重新搭配后再查看',
+    'No complete loadout was found for all three Agents. Try another setup.',
+  ],
   ['积累失衡后交接输出窗口', 'Build Daze before handing off the damage window.'],
   [
     '短时切入用真实常规动作施加异常后交回站场',
@@ -298,7 +313,9 @@ export function localizedTeamGroupDescription(group: TeamLoadoutOverviewGroup): 
 }
 
 export function localizedSavedTeamReason(item: TeamLoadoutOverviewItem, reason: string | null) {
-  if (!reason || item.kind !== 'saved' || !item.savedSummary) return reason
+  if (!reason) return reason
+  if (item.kind !== 'saved') return localizedTeamDecisionLine(reason, 'reason', item.agentIds)
+  if (!item.savedSummary) return reason
   const { discCount, portfolio } = item.savedSummary
   const members = portfolio ? item.agentIds : teamPresentationOrder(item)
   const bangboos = portfolio?.bangbooIds ?? [item.bangbooId]

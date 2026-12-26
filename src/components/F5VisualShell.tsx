@@ -8,7 +8,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
+import { useSodaPalette } from './useSodaPalette'
+import '../styles/f5-palette.css'
 import { Link } from 'react-router-dom'
 import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n/core'
@@ -79,6 +81,8 @@ function F5VisualShellContent({
   isPrimaryCurrent,
 }: F5VisualShellProps) {
   const { locale, t } = useI18n()
+  const { palette, togglePalette } = useSodaPalette()
+  const paletteLabel = t(palette === 'light' ? 'shell.switchDark' : 'shell.switchLight')
   const [pendingVisible, setPendingVisible] = useState(false)
   useEffect(() => {
     if (!navigationPending) return
@@ -241,6 +245,7 @@ function F5VisualShellContent({
       ref={shellRef}
       className="f5v-shell"
       data-slice-theme="bright-muted"
+      data-palette={palette}
       data-route-section={routeSectionFor(currentPath)}
       style={
         {
@@ -303,6 +308,19 @@ function F5VisualShellContent({
               <small>Terminal</small>
             </span>
           </Link>
+          <button
+            type="button"
+            className="f5v-palette-toggle"
+            aria-label={paletteLabel}
+            title={paletteLabel}
+            onClick={togglePalette}
+          >
+            {palette === 'light' ? (
+              <Moon aria-hidden="true" size={17} />
+            ) : (
+              <Sun aria-hidden="true" size={17} />
+            )}
+          </button>
           <button
             ref={closeRef}
             type="button"

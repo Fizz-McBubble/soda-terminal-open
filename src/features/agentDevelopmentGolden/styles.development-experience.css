@@ -29,76 +29,42 @@ html[lang='en'] .f5v-shell .overview {
   }
 }
 
-.f5v-shell .overview .agent-tile > .agent-tile-identity-icons {
+.f5v-shell .overview .agent-tile-link > .agent-identity-icons {
   position: absolute;
-  z-index: 3;
-  top: 8px;
-  left: 72px;
+  top: 10px;
+  right: 9px;
+  display: flex;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--agent-sig, #7260bd) 24%, #302b41);
   pointer-events: none;
 }
 
-.f5v-shell .overview .agent-tile > .agent-tile-identity-icons .agent-identity-icons {
-  position: static;
+.f5v-shell .overview .agent-identity-icons > :is(img, .visual-asset-fallback) {
   display: grid;
-  padding: 2px;
-  border-radius: var(--soda-radius-control);
-  background: rgb(47 38 69 / 58%);
-  box-shadow: 0 1px 5px rgb(34 27 51 / 18%);
-}
-
-.f5v-shell
-  .overview
-  .agent-tile
-  > .agent-tile-identity-icons
-  .agent-identity-icons
-  > :is(img, .visual-asset-fallback) {
-  position: static;
-  width: 16px;
-  height: 16px;
+  place-items: center;
+  width: 15px;
+  height: 15px;
   padding: 0;
   border-radius: 0;
   background: transparent;
+  color: white;
   object-fit: contain;
-  transform: none;
-  filter: saturate(1.08) brightness(1.16) contrast(1.22)
-    drop-shadow(0 1px 1px rgb(255 255 255 / 35%));
-}
-
-.f5v-shell
-  .overview
-  .agent-tile
-  > .agent-tile-identity-icons
-  .agent-identity-icons
-  > .visual-asset-fallback {
-  display: grid;
-  place-items: center;
   overflow: hidden;
-  color: #fff;
-  background: transparent;
   font-size: 0;
 }
 
-.f5v-shell
-  .overview
-  .agent-tile
-  > .agent-tile-identity-icons
-  .agent-identity-icons
-  > .visual-asset-fallback::before,
-.f5v-shell .overview .agent-avatar .agent-identity-icons > .visual-asset-fallback::before {
+.f5v-shell .overview .agent-identity-icons > .visual-asset-fallback::before {
+  inset: 0;
+  color: inherit;
   content: var(--development-identity-fallback-symbol, '属');
-  color: #fff;
-  font-size: 0.58rem;
-  font-weight: 800;
+  font-size: 10px;
   line-height: 1;
 }
 
-.f5v-shell .overview .agent-avatar .agent-identity-icons > .visual-asset-fallback {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  color: #fff;
-  background: transparent;
-  font-size: 0;
+.f5v-shell .overview .agent-identity-icons > .visual-asset-fallback:nth-child(2)::before {
+  content: var(--development-identity-fallback-symbol, '特');
 }
 
 .f5v-shell .overview .next-panel {

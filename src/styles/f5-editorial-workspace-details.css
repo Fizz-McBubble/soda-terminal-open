@@ -410,13 +410,13 @@
   pointer-events: none;
   background-image:
     radial-gradient(
-      circle 5px at calc(100% - 16px) 18px,
+      circle 5px at calc(100% - 15px) 46%,
       transparent 3.4px,
       color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 22%, transparent) 3.7px 4.6px,
       transparent 5px
     ),
     radial-gradient(
-      circle 2.5px at calc(100% - 28px) 26px,
+      circle 2.5px at calc(100% - 28px) 54%,
       color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 24%, transparent) 0 1.8px,
       transparent 2.4px
     ),
@@ -425,10 +425,46 @@
       color-mix(in srgb, var(--agent-sig, var(--soda-accent)) 10%, transparent) 0 1.5px,
       transparent 1.5px 6.5px
     );
+  background-repeat: no-repeat, no-repeat, repeat;
   mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 68%, #000 100%);
   opacity: 0.85;
   transition: opacity 200ms ease;
+}
+
+@keyframes soda-directory-fizz {
+  0%,
+  100% {
+    background-position:
+      0 0,
+      0 0,
+      0 0;
+  }
+  26% {
+    background-position:
+      -4px -6px,
+      3px -10px,
+      0 0;
+  }
+  50% {
+    background-position:
+      2px -20px,
+      -4px -25px,
+      0 0;
+    opacity: 0.15;
+  }
+  72% {
+    background-position:
+      2px 8px,
+      -5px 13px,
+      0 0;
+    opacity: 0.38;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .ad-golden .overview .agent-tile-link:is(:hover, :focus-visible, :active)::after {
+    animation: soda-directory-fizz 1.15s ease-in-out;
+  }
 }
 
 /* Match avatar slot to the display-window family */

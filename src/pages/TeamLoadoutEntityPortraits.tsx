@@ -1,4 +1,5 @@
 import { getAgentName } from '../i18n/localizedRosterNames'
+import { resolveBangbooName } from '../i18n/entityDictionary'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { teamPresentationOrder } from './teamPresentationOrder'
 import type { TeamLoadoutOverviewItem } from './teamLoadoutOverviewModel'
@@ -60,7 +61,7 @@ export function TeamLoadoutEntityPortraits({
             className="f5v-box-team-portrait is-bangboo"
             entityType="bangboo"
             entityId={item.bangbooId}
-            name={item.bangbooLabel}
+            name={resolveBangbooName(item.bangbooId, item.bangbooLabel)}
             slotId="bangboo.team-icon"
             consumer="box.team-overview"
           />
