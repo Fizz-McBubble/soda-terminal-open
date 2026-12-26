@@ -12,6 +12,8 @@ import {
   planningEventDeclarationsMetadataGaps32,
 } from '../application/publicPlanningEventDeclarations32'
 import { z } from 'zod'
+import { discGameMarkSchema } from '../domain/discGameMark'
+import { assetQuickReadRecoveryLimit } from '../assetQuickRead/quickReadRecoveryFacts'
 import {
   developmentComparisonParametersSchema,
   teamDiscFitSchema,
@@ -690,6 +692,24 @@ export const accountBackupSchema = z.object({
   }),
   counts: accountBackupCountsSchema,
   data: accountBackupDataSchema,
+  // Only the current inventory and the pre-import states of the saved recoveries.
+  quickReadMarkBindings: z
+    .array(
+      z
+        .object({
+          batchId: z.string().regex(/^asset-quick-read-[a-f0-9]{64}$/),
+          capturedAt: z.string().datetime({ offset: true }),
+          warehouseTotal: z.number().int().min(1).max(3000).optional(),
+          marks: z.record(
+            z.string().regex(/^asset-quick-read:[1-9][0-9]{0,9}$/),
+            discGameMarkSchema,
+          ),
+          evidenceHash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+        })
+        .strict(),
+    )
+    .max(assetQuickReadRecoveryLimit + 1)
+    .optional(),
   quickReadRecoveryBinding: z
     .object({
       recoveryKeys: z.array(z.string().regex(/^asset-quick-read-recovery-[a-f0-9]{64}$/)),

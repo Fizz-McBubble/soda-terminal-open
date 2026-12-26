@@ -72,7 +72,7 @@
     "../decision/admittedTeamBangbooOptions.ts": "fnv1a-e1307e08",
     "../decision/bangbooCompositionIdentity.ts": "fnv1a-7a60ea0a",
     "../decision/bangbooTeamFit.ts": "fnv1a-3af8b894",
-    "../decision/boxAdmissionAuthority.ts": "fnv1a-368b5271",
+    "../decision/boxAdmissionAuthority.ts": "fnv1a-a4cff153",
     "../decision/boxDirectEvaluation.ts": "fnv1a-50b8ea38",
     "../decision/boxGuidePreferenceFacts.ts": "fnv1a-52c74848",
     "../decision/boxHistoricalTeamFacts.ts": "fnv1a-700df91c",

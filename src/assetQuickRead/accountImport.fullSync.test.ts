@@ -302,5 +302,148 @@ describe('asset quick read full_sync dismantled disc removal and mark preservati
     const discs = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
     const { loadGameMarks } = await import('../pages/warehouseMarkScan')
     expect((await loadGameMarks(accountId, discs, db))?.get('asset-disc-880001')).toBe('discarded')
+
+    const { createAccountBackup, restoreAccountBackupIndependently } =
+      await import('../accounts/backup')
+    const backup = await createAccountBackup(accountId, db)
+    expect(backup.data.preferences.some((p) => p.key === receipt.recoveryKey)).toBe(false)
+    const copy = 'account-quick-mark-copy'
+    const { SodaDatabase } = await import('../db/databaseCore')
+    const other = new SodaDatabase('asset-quick-read-test-' + crypto.randomUUID())
+    try {
+      await restoreAccountBackupIndependently(
+        JSON.parse(JSON.stringify(backup)),
+        { accountId: copy },
+        other,
+      )
+      const restored = await other.accountDriveDiscs.where('accountId').equals(copy).toArray()
+      expect((await loadGameMarks(copy, restored, other))?.get('asset-disc-880001')).toBe(
+        'discarded',
+      )
+      expect(await other.accountPreferences.get(copy + ':' + receipt.recoveryKey)).toBeUndefined()
+      const copied = await createAccountBackup(copy, other)
+      const { preflightAccountBackup } = await import('../accounts/backup')
+      expect(preflightAccountBackup(copied).success).toBe(true)
+      expect(copied.quickReadMarkBindings?.[0]?.evidenceHash).not.toBe(
+        backup.quickReadMarkBindings?.[0]?.evidenceHash,
+      )
+      const binding = backup.quickReadMarkBindings![0]!
+      expect(binding.marks).toEqual({ 'asset-quick-read:880001': 'discarded' })
+      expect(JSON.stringify(binding)).not.toContain('subStats')
+      for (const changed of [
+        { ...backup, quickReadMarkBindings: [binding, binding] },
+        { ...backup, quickReadMarkBindings: [{ ...binding, warehouseTotal: 2 }] },
+        {
+          ...backup,
+          quickReadMarkBindings: [{ ...binding, marks: { 'asset-quick-read:880001': 'clear' } }],
+        },
+        {
+          ...backup,
+          quickReadMarkBindings: [
+            { ...binding, marks: { 'asset-quick-read:880002': 'discarded' } },
+          ],
+        },
+        { ...backup, quickReadMarkBindings: copied.quickReadMarkBindings },
+        {
+          ...backup,
+          data: {
+            ...backup.data,
+            driveDiscs: backup.data.driveDiscs.map((d) => ({ ...d, level: 3 })),
+          },
+        },
+      ])
+        expect(preflightAccountBackup(changed).success).toBe(false)
+      const lateFailure = 'account-mark-aborted'
+      await expect(
+        restoreAccountBackupIndependently(backup, { accountId: lateFailure }, other, () => {
+          throw Error('rollback')
+        }),
+      ).rejects.toThrow('rollback')
+      expect(await other.accounts.get(lateFailure)).toBeUndefined()
+      expect(
+        await other.settings
+          .where('key')
+          .startsWith('asset-quick-read-mark-cache:' + lateFailure + ':')
+          .count(),
+      ).toBe(0)
+      expect(preflightAccountBackup({ ...backup, quickReadMarkBindings: undefined }).success).toBe(
+        true,
+      )
+    } finally {
+      other.close()
+    }
   }, 15000)
+  it('keeps the right marks on a before-import copy, a vault restore and a subsequent undo', async () => {
+    const { db, apply } = fixture
+    const {
+      createVaultBackup,
+      restoreVaultBackup,
+      createQuickReadBeforeBackup,
+      restoreAccountBackup,
+      createAccountBackup,
+    } = await import('../accounts/backup')
+    const { loadGameMarks } = await import('../pages/warehouseMarkScan')
+    const { SodaDatabase } = await import('../db/databaseCore')
+    const target = new SodaDatabase('asset-quick-read-test-' + crypto.randomUUID())
+    const inspect = async (id: string) => {
+      const discs = await target.accountDriveDiscs.where('accountId').equals(id).toArray()
+      return (await loadGameMarks(id, discs, target))?.get('asset-disc-880001')
+    }
+    try {
+      const first = candidate()
+      first.protocolVersion = '3.4'
+      first.gameMarks = { 'asset-quick-read:880001': 'locked' }
+      const r1 = await apply(first)
+      const second = candidate()
+      second.protocolVersion = '3.4'
+      second.capturedAt = second.discs.source.capturedAt = '2026-10-11T00:00:00.000Z'
+      second.snapshotSha256 = 'e'.repeat(64)
+      second.gameMarks = { 'asset-quick-read:880001': 'clear' }
+      const r2 = await apply(second)
+      const receipts = await db.accountPreferences.where('accountId').equals(accountId).toArray()
+      const hash = (key: string) => contentHash(receipts.find((p) => p.key === key)!.value)
+      const complete = await createAccountBackup(accountId, db)
+      expect(complete.quickReadMarkBindings).toBeUndefined()
+      const before = await createQuickReadBeforeBackup(
+        accountId,
+        r2.recoveryKey,
+        hash(r2.recoveryKey),
+        db,
+      )
+      expect(before.data.preferences).toHaveLength(0)
+      expect(before.quickReadMarkBindings?.[0]?.batchId).toBe(
+        'asset-quick-read-' + first.snapshotSha256,
+      )
+      await restoreAccountBackup(before, target)
+      expect(await inspect(before.account.id)).toBe('locked')
+      await removeSavedAssetQuickReadRecovery(
+        accountId,
+        r1.recoveryKey,
+        hash(r1.recoveryKey),
+        'downloaded_and_keep_external_copy',
+        db,
+      )
+      const vault = await createVaultBackup(db)
+      const backed = vault.accounts.find((a) => a.account.id === accountId)!
+      expect(backed.quickReadMarkBindings).toEqual([
+        expect.objectContaining({ batchId: 'asset-quick-read-' + first.snapshotSha256 }),
+      ])
+      expect(
+        vault.accounts.find((a) => a.account.id !== accountId)?.quickReadMarkBindings,
+      ).toBeUndefined()
+      await restoreVaultBackup(JSON.parse(JSON.stringify(vault)), target)
+      expect(await inspect(accountId)).toBe('clear')
+      await target.settings.put({ key: 'active-account-id', value: accountId })
+      await restoreAssetQuickReadImport(
+        accountId,
+        r2.recoveryKey,
+        'restore_asset_quick_read',
+        target,
+      )
+      expect(await inspect(accountId)).toBe('locked')
+      expect(await target.accountPreferences.get(accountId + ':' + r1.recoveryKey)).toBeUndefined()
+    } finally {
+      target.close()
+    }
+  }, 20000)
 })

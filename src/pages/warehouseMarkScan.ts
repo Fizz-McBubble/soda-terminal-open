@@ -2,8 +2,11 @@ import { splitQuickReadHistory } from '../domain/discOrdering'
 import { sameOrderSource } from '../domain/discOrderSource'
 import { discTargetIdentity } from '../accounts/savedDiscTargets'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
-import { getScopedId } from '../accounts/types'
-import type { Recovery } from '../assetQuickRead/accountImportRecoverySupport'
+import {
+  latestQuickReadBatch,
+  readQuickReadMarks,
+  type Recovery,
+} from '../assetQuickRead/quickReadRecoveryFacts'
 import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
 import {
   publicScannerDriveDiscData,
@@ -148,39 +151,8 @@ function quickReadGrid(
 }
 
 async function readEvidence(accountId: string, discs: readonly DriveDisc[], db = database) {
-  // Only the newest observed Quick Read may contribute. Never search older
-  // recoveries when this one is missing, undone or predates mark collection.
-  let batchId: string | undefined
-  let when = 0
-  for (const disc of discs) {
-    const time = Date.parse(disc.importSource?.capturedAt ?? '')
-    if (time > when && disc.importBatchId?.match(/^asset-quick-read-[a-f0-9]{64}$/)) {
-      batchId = disc.importBatchId
-      when = time
-    }
-  }
-  let quick: Recovery['markSnapshot']
-  if (batchId) {
-    const key = 'asset-quick-read-recovery-' + batchId.slice(-64)
-    const row = await db.accountPreferences.get(getScopedId(accountId, key))
-    const value = row?.value as Partial<Recovery> | undefined
-    if (
-      row?.accountId === accountId &&
-      row.key === key &&
-      value?.format === 'soda-asset-quick-read-recovery' &&
-      value.schemaVersion === 1 &&
-      value.accountId === accountId &&
-      !value.restoredAt &&
-      value.markSnapshot?.bySource &&
-      Date.parse(value.markSnapshot.capturedAt) === when
-    ) {
-      quick = value.markSnapshot
-    } else if (!row) {
-      const cached = (await db.settings.get(`asset-quick-read-mark-cache:${accountId}:${batchId}`))
-        ?.value as Recovery['markSnapshot'] | undefined
-      if (cached?.bySource && Date.parse(cached.capturedAt) === when) quick = cached
-    }
-  }
+  const { batchId, when } = latestQuickReadBatch(discs)
+  const quick = batchId ? await readQuickReadMarks(db, accountId, batchId, when) : undefined
   const active = (await db.settings.get(activeScannerResultBatchSettingKey(accountId)))?.value
   const batches = await db.accountScanImportBatches.where('accountId').equals(accountId).toArray()
   // UTC input may omit milliseconds. Compare instants, and never let storage

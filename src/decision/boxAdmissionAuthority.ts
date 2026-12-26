@@ -2,6 +2,7 @@ import type { AccountDecisionAuthorityInput } from './accountDecisionAuthorityIn
 import { projectCurrent31ProductionDecisionUniverse } from './productionDecisionUniverse'
 import { projectAccountDecisionAuthority } from './accountDecisionAuthority'
 import { FullTeamIndexesRequired, ownedAdmittedBoxFormations } from './currentBoxTeamAdmission'
+import { currentAssetProjection } from '../gameDataPacks/currentAssetProjection'
 import { usesTeamStartupIntrinsicIndex } from './current31TeamIntrinsicIndex'
 
 export function projectBoxAdmissionAuthority({
@@ -26,16 +27,25 @@ export function projectBoxAdmissionAuthority({
   const authorityPreference = preference.templateIds.length
     ? { ...preference, templateIds: [] }
     : preference
+  const owned = new Set(ownedAgentIds)
   let admitted =
     preferBoxAdmission &&
     preference.teamCount === 1 &&
     !preference.templateIds.length &&
     !preference.fixedAgentIds.length &&
     !preference.fixedBangbooIds.length
-      ? ownedAdmittedBoxFormations(new Set(ownedAgentIds))
+      ? ownedAdmittedBoxFormations(owned)
       : undefined
   if (!admitted?.length) admitted = undefined
-  if (!admitted && usesTeamStartupIntrinsicIndex()) throw new FullTeamIndexesRequired()
+  // With no legal trio, the exhaustive projection visits zero ranking rows.
+  // Preserve that projection for warehouse analysis without fetching the catalog.
+  if (!admitted && usesTeamStartupIntrinsicIndex()) {
+    const eligible = currentAssetProjection.agents.filter(
+      (agent) =>
+        agent.releaseState === 'released' && agent.accountOwnable && owned.has(agent.stableId),
+    )
+    if (eligible.length >= 3) throw new FullTeamIndexesRequired()
+  }
   let exhaustiveCandidateScoring = projectCurrent31ProductionDecisionUniverse(roster, admitted)
   const decide = () =>
     projectAccountDecisionAuthority({

@@ -3,7 +3,14 @@ import {
   type AccountFacts,
   type Recovery,
   validRecovery,
-} from '../assetQuickRead/accountImportRecoverySupport'
+  quickReadMarkCacheKey,
+  latestQuickReadBatch,
+  readQuickReadMarks,
+} from '../assetQuickRead/quickReadRecoveryFacts'
+import type { SodaDatabase } from '../db/databaseCore'
+import type { OrderedDiscImportSource } from '../domain/discOrderSource'
+import { driveDiscFactIdentity } from '../domain/driveDiscFactIdentity'
+import { discGameMarkSchema } from '../domain/discGameMark'
 import { contentHash } from '../application/contentHash'
 import type { AccountBackup } from './backupSchemas'
 import { getScopedId } from './types'
@@ -21,25 +28,35 @@ function afterExportHash(backup: AccountBackup, keys: ReadonlySet<string>) {
   })
 }
 
-/** Bind only receipts whose original after state still matches the live account being exported. */
-export function bindQuickReadRecoveryForBackup(backup: AccountBackup, current: AccountFacts) {
-  const receipts = backup.data.preferences.filter(
-    ({ key, value }) =>
-      recoveryKeyPattern.test(key) && validRecovery(value, backup.account.id) && !value.restoredAt,
+function liveReceipts(backup: AccountBackup) {
+  return backup.data.preferences.flatMap(({ key, value }) =>
+    recoveryKeyPattern.test(key) && validRecovery(value, backup.account.id) && !value.restoredAt
+      ? [{ key, value }]
+      : [],
   )
-  if (!receipts.length) return backup
-  const liveHash = factHash(current)
+}
+
+/** Bind only receipts whose original after state still matches the live account being exported. */
+export function bindQuickReadRecoveryForBackup(
+  backup: AccountBackup,
+  current: AccountFacts,
+  db: SodaDatabase,
+) {
+  const receipts = liveReceipts(backup)
+  const liveHash = receipts.length ? factHash(current) : undefined
   const recoveryKeys = receipts
-    .filter(({ value }) => (value as Recovery).afterHash === liveHash)
+    .filter(({ value }) => value.afterHash === liveHash)
     .map(({ key }) => key)
-  if (!recoveryKeys.length) return backup
-  return {
-    ...backup,
-    quickReadRecoveryBinding: {
-      recoveryKeys,
-      afterExportHash: afterExportHash(backup, new Set(recoveryKeys)),
-    },
-  }
+  const bound = recoveryKeys.length
+    ? {
+        ...backup,
+        quickReadRecoveryBinding: {
+          recoveryKeys,
+          afterExportHash: afterExportHash(backup, new Set(recoveryKeys)),
+        },
+      }
+    : backup
+  return exportQuickReadMarks(bound, db, backup.account.id, receipts)
 }
 
 export function scopeQuickReadRecoveryFacts(facts: AccountFacts, accountId: string): AccountFacts {
@@ -81,4 +98,124 @@ export function restoredQuickReadPreferences(
     }
     return { ...preference, value: recovery }
   })
+}
+
+type MarkBinding = NonNullable<AccountBackup['quickReadMarkBindings']>[number]
+type MarkSnapshot = NonNullable<Recovery['markSnapshot']>
+
+// A removed recovery can leave a mark observation in local settings. Do not
+// export arbitrary settings, a deleted rollback or unrelated inventory history.
+function markGrids(backup: AccountBackup, receipts = liveReceipts(backup)) {
+  const grids = new Map<string, AccountFacts['discs']>()
+  const preferences = new Set(backup.data.preferences.map((p) => p.key))
+  function collect(discs: AccountFacts['discs']) {
+    const { batchId } = latestQuickReadBatch(discs)
+    if (
+      !batchId ||
+      preferences.has('asset-quick-read-recovery-' + batchId.slice(-64)) ||
+      grids.has(batchId)
+    )
+      return
+    grids.set(
+      batchId,
+      discs.filter((d) => d.importBatchId === batchId),
+    )
+  }
+  collect(backup.data.driveDiscs)
+  for (const { value } of receipts) collect(value.before.discs)
+  return grids
+}
+
+// Rebuild facts from the backed-up panels. The file needs only the observed
+// flags and a binding to their original account, physical instances and order.
+function bindMarks(
+  accountId: string,
+  discs: AccountFacts['discs'],
+  input: Omit<MarkBinding, 'evidenceHash'>,
+) {
+  const { batchId, capturedAt, warehouseTotal, marks } = input
+  const bySource: MarkSnapshot['bySource'] = {}
+  const positions: Record<string, readonly [string, number | undefined, boolean | undefined]> = {}
+  if (!discs.length || discs.length > 3000 || !Number.isFinite(Date.parse(capturedAt))) return
+  for (const d of discs) {
+    const src: OrderedDiscImportSource | undefined = d.importSource
+    const id = src?.sourceId
+    if (
+      d.accountId !== accountId ||
+      src?.adapter !== 'asset-quick-read' ||
+      src.capturedAt !== capturedAt ||
+      !id ||
+      !/^asset-quick-read:[1-9][0-9]{0,9}$/.test(id) ||
+      positions[id]
+    )
+      return
+    const facts = driveDiscFactIdentity(d)
+    positions[id] = [facts, src.scanSequence, src.equippedAtRead]
+    const mark = marks[id]
+    if (mark) bySource[id] = { facts, mark }
+  }
+  if (Object.keys(bySource).length !== Object.keys(marks).length) return
+  const snapshot: MarkSnapshot = { capturedAt, warehouseTotal, bySource }
+  const evidenceHash = contentHash({
+    accountId,
+    batchId,
+    capturedAt,
+    warehouseTotal,
+    positions,
+    marks,
+  })
+  return { snapshot, evidenceHash }
+}
+
+export async function exportQuickReadMarks(
+  backup: AccountBackup,
+  db: SodaDatabase,
+  sourceId: string,
+  receipts = liveReceipts(backup),
+) {
+  const id = backup.account.id
+  const bindings: MarkBinding[] = []
+  for (const [batchId, discs] of markGrids(backup, receipts)) {
+    const saved = await readQuickReadMarks(
+      db,
+      sourceId,
+      batchId,
+      Date.parse(discs[0]?.importSource?.capturedAt ?? ''),
+    )
+    if (!saved) continue
+    const { capturedAt, warehouseTotal } = saved
+    if (
+      warehouseTotal !== undefined &&
+      (!Number.isSafeInteger(warehouseTotal) || warehouseTotal < 1 || warehouseTotal > 3000)
+    )
+      continue
+    const marks: MarkBinding['marks'] = {}
+    const parseMark = discGameMarkSchema.catch('unknown')
+    for (const d of discs) {
+      const uid = d.importSource?.sourceId
+      const observed = uid && saved.bySource[uid]
+      // Never re-attest an edited panel as part of the observed grid.
+      if (!uid || !observed || observed.facts !== driveDiscFactIdentity(d)) continue
+      marks[uid] = parseMark.parse(observed.mark)
+    }
+    const entry = { batchId, capturedAt, warehouseTotal, marks }
+    const bound = bindMarks(id, discs, entry)
+    if (bound) bindings.push({ ...entry, evidenceHash: bound.evidenceHash })
+  }
+  return bindings.length ? { ...backup, quickReadMarkBindings: bindings } : backup
+}
+
+export function restoredQuickReadMarks(backup: AccountBackup, targetId = backup.account.id) {
+  const rows: { key: string; value: MarkSnapshot }[] = []
+  if (!backup.quickReadMarkBindings?.length) return rows
+  const grids = markGrids(backup)
+  for (const entry of backup.quickReadMarkBindings) {
+    const discs = grids.get(entry.batchId)
+    if (!discs) return
+    grids.delete(entry.batchId)
+    const bound = bindMarks(backup.account.id, discs, entry)
+    if (!bound || bound.evidenceHash !== entry.evidenceHash) return
+    rows.push({ key: quickReadMarkCacheKey(targetId, entry.batchId), value: bound.snapshot })
+  }
+  return rows
 }

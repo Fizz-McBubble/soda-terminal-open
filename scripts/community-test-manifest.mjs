@@ -63,6 +63,7 @@ export const communityTests = Object.freeze([
   'src/components/assets/r6/Account.rename.test.tsx',
   'src/pages/privateTeamLoadoutPresentationProducer.test.ts',
   'src/decision/current31TeamIntrinsicIndex.test.ts',
+  'src/decision/boxAdmissionAuthority.test.ts',
   'src/decision/globalTeamRanking.test.ts',
   'src/decision/teamStrengthModel.test.ts',
   'src/decision/teamStrengthModel.freshness.test.ts',

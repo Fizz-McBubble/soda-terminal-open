@@ -4,7 +4,7 @@
   "gameVersion": "3.2",
   "upstreamCommit": "3456cd0f6f5bea10e168074502460dac2fcd6df4",
   "ready": true,
-  "semanticIdentityHash": "fnv1a-d0081ad",
+  "semanticIdentityHash": "fnv1a-c3875562",
   "scope": {
     "memberIds": ["agent-claret", "agent-roxy", "agent-rina"],
     "eventTuples": [
@@ -5313,7 +5313,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -10071,7 +10071,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -14829,7 +14829,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -19587,7 +19587,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -24345,7 +24345,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -29103,7 +29103,7 @@
             "whitebox_formula": {
               "formula_family": "sharp_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -33861,7 +33861,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -38619,7 +38619,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43377,7 +43377,7 @@
             "whitebox_formula": {
               "formula_family": "typed_direct",
               "implementation_id": "planning32-private-numeric-runtime+independent-raw-tables-v1",
-              "implementation_sha256": "e482672a2ca3a105c033b86a470f440d69f60f8b865df47dff1f0f7dfbe7e0c1",
+              "implementation_sha256": "65df84b64bdc458e287f7f1d3b16cd465cad988d6b2c392444ce38eb6e664058",
               "equation_sha256": "d128941cec39dfe621a469cc676af33ecafcd99d421821861cd871c4935bb34c"
             },
             "rounding": {
@@ -43568,7 +43568,7 @@
     "src/calculation/dynamic/sourceExpressionReconciliation.ts": "fa70d692823d4ff003f38c8a5f2b6651cb44cf1da7005feac286b8329ec56929",
     "src/calculation/dynamic/sourceExpressionReconciliationLighter.ts": "a32e1b0a703d8f91a9a91bbbf6a8707dcac1203928ddc9c9db380e51c7ede8cb",
     "src/calculation/formalDamageUnsupportedContext.ts": "81874427369655215c6103a9e6b9079e18c64bb308d3743770c90d9ccc4c08a9",
-    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "0ab1222042f220efdfd096f5d1d697a2d7ecb9583bd834f8d2619096c9a8f97b",
+    "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json": "79f93888c8b4be781dd5573e6d3e67e1985ea1dfda661ab39f6228fcc182ea0e",
     "src/calculation/luminizeSettlementContract32.ts": "1835d519d4970d1f2040734df78601975aefcc5bbe59a0058af16b175f3b6a8d",
     "src/calculation/mechanicIr.ts": "3ef570f01f651cd00852c4ba1e72b46fe8780989403ffbed120dd708cdee7912",
     "src/calculation/outOfCombatDiscStats.ts": "37ad3894ac0273d5d7890a776e6e9ad01ea76048676fafaabb03ef89c9fd4751",
@@ -43857,7 +43857,7 @@
     },
     "actualExecutionCount": 1234,
     "retainedRegression": {
-      "baselineContentSha256": "6854a3abe6c6ef4c1929ab2391f1aedfb2c94a74942295face5b268fe9c5f081",
+      "baselineContentSha256": "ac1784c4786152a88ae2ef245f44045d92fd6152c9a02fcd285898d9d1aad377",
       "numericEvidenceSha256": "a2ccfb4cc19fa61936fce5b96b3609bccaa52699879a7c84ce85f88518ab5d82",
       "reusedFixtureCount": 613,
       "rerunFixtureIds": [
@@ -43869,82 +43869,10 @@
       "newExecutionCount": 8,
       "reviewedInputChanges": [
         {
-          "file": "src/assets/agent-card-previews.json",
-          "before": "c4404a0303ebcd7305d6f6d05848604ee63ed374f945401c5c4fad744a89f267",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/agentPreviewTransfer.ts",
-          "before": "313f348477807013425bbadb3eaf2058816f78625e13fad331f860b673b200e6",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/catalogTraffic.ts",
-          "before": "422840073dd610d375bcc6cc87041b2f33e35c3275a1d5d0b5376043bb533f9c",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetBrowserRuntime.ts",
-          "before": "4f129063b99e65cde1b65305f962572c3afdc176f10667b6cfbbfd4aee0104d9",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetCacheLookup.ts",
-          "before": "7f6dca9f82bf31d14f1db33377b9cd6196de29896e2dbd4539a8b9aaf03933ca",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetCacheRuntimeSupport.ts",
-          "before": "d6b5947794f214798df9a5ce30b6a9b8631b566ccb9410d5a125b4c3ad7b12dd",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetDownloadOrder.ts",
-          "before": "a7e2409454a98cd3f6f280d7b3c1064482a85a706cd1e396f890be053378e25b",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetDownloadSupport.ts",
-          "before": "a6949a737b133621d41806a2c34bf89b8724e2afa88f6e03c3f3dbfffd08343d",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetPackSynchronization.ts",
-          "before": "eb04154d5aae404ff3dbeb3f68af6517ef7b029554e973f9d57422191b9167c8",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssets.ts",
-          "before": "17603dc763ce6399eb25124bc2c6beb361f74ec26dfa12d45ce83db3c637788e",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/assets/visualAssetSharedDownload.ts",
-          "before": "919836dd2500c4442b7999ff222f7ae4a284fce2831c26f3bb34a1915d4b8992",
-          "after": null,
-          "reason": "Catalog queries now read the same manifest view directly. Browser transfers, thumbnail batches and cache management no longer participate in this calculation."
-        },
-        {
-          "file": "src/gameDataPacks/catalogLedger.ts",
-          "before": "57f00010fd929ba7c428a89852ee247c11eaba77e393707421790ee2b66e052d",
-          "after": "38be0e983bfb90cf3d50089003c19dabadce21cc7b80448960bce2edd88f5441",
-          "reason": "Only getVisualAsset import narrowed to its original manifest module. Same symbol, catalog contents, and game calculations."
-        },
-        {
-          "file": "src/gameDataPacks/currentAssetProjection.ts",
-          "before": "200bae31403bc2a708edf919c4a3fe1af13dc13a3f9bd5bc512e931bc15496d3",
-          "after": "b8b81fd901c0c460ab23473f745ca6ad2dd340f6ba6daef9cd7bb86887981c5f",
-          "reason": "Only getVisualAsset import narrowed to its original manifest module. Same symbol, catalog contents, and game calculations."
+          "file": "src/calculation/generated/currentPlanningConsumerPolicyIdentity32.v1.json",
+          "before": "0ab1222042f220efdfd096f5d1d697a2d7ecb9583bd834f8d2619096c9a8f97b",
+          "after": "79f93888c8b4be781dd5573e6d3e67e1985ea1dfda661ab39f6228fcc182ea0e",
+          "reason": "Only the public catalog admission check changed. An account with no legal trio has zero formations; the existing exhaustive projection visits zero ranking rows. Keep all real trios, ranking inputs, equipment and numeric formulas unchanged."
         }
       ]
     },
@@ -44190,5 +44118,5 @@
       "synthetic_DEF_threshold_operands_do_not_assert_in_game_roll_legality"
     ]
   },
-  "contentSha256": "ac1784c4786152a88ae2ef245f44045d92fd6152c9a02fcd285898d9d1aad377"
+  "contentSha256": "b5efc4d4e1221922377f2f0dd4bd21cdfd811c4a34ba3a0b0b715d72e15bbde8"
 }

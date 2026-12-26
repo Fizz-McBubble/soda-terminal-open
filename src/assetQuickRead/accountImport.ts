@@ -31,7 +31,8 @@ export {
   readLatestAssetQuickReadRecovery,
 } from './accountImportRecoverySupport'
 
-export const assetQuickReadRecoveryLimit = 10
+import { assetQuickReadRecoveryLimit, quickReadMarkCacheKey } from './quickReadRecoveryFacts'
+export { assetQuickReadRecoveryLimit }
 
 async function assertSnapshotAvailable(
   accountId: string,
@@ -257,7 +258,7 @@ export async function removeSavedAssetQuickReadRecovery(
     ) {
       const batchId = `asset-quick-read-${recoveryKey.slice(-64)}`
       await db.settings.put({
-        key: `asset-quick-read-mark-cache:${accountId}:${batchId}`,
+        key: quickReadMarkCacheKey(accountId, batchId),
         value: savedRecovery.markSnapshot,
       })
     }

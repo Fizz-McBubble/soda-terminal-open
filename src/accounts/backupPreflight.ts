@@ -9,6 +9,7 @@ import {
 import { resolvePlanningDiscReferences } from './planningDiscReferences'
 import { validateTeamPortfolioPlanningDraft } from './teamPortfolioPlanningValidation'
 import { getScopedId } from './types'
+import { restoredQuickReadMarks } from './backupQuickReadRecovery'
 import { getAppLocale } from '../i18n/locale'
 import { backupFieldLabel, backupValidationMessage } from './backupValidationMessage'
 
@@ -145,6 +146,13 @@ export function preflightAccountBackup(input: unknown): AccountBackupPreflight {
     if (!draft.teamPortfolioSnapshot) continue
     const validation = validateTeamPortfolioPlanningDraft(draft)
     if (!validation.valid) errors.push(`一份多队已保存方案无效：${validation.errors.join('；')}`)
+  }
+  if (!restoredQuickReadMarks(backup)) {
+    addPlayerValidationMessage(
+      english
+        ? 'The saved marks do not match the Drive Discs in this backup. Export a new backup from the original device.'
+        : '补标记录与备份中的驱动盘不一致，请在原设备重新导出备份。',
+    )
   }
   const actualCounts = getCounts(backup.data)
   for (const [key, actual] of Object.entries(actualCounts)) {

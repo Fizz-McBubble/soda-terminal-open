@@ -1,64 +1,13 @@
 import { getAppLocale } from '../i18n/locale'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
-import type { AccountDriveDisc, AccountRosterRecord } from '../accounts/types'
 import { accountIdSchema, getScopedId } from '../accounts/types'
-import { contentHash } from '../application/contentHash'
 import { assertActiveAccountScope } from '../db/accountScanImportScope'
 import { database, type SodaDatabase } from '../db/databaseCore'
 import { driveDiscFactIdentity } from '../db/discReplacementFacts'
-import { driveDiscSchema } from '../domain/schemas'
 import { AssetQuickReadImportError } from './importErrors'
 
-export type AccountFacts = { discs: AccountDriveDisc[]; roster: AccountRosterRecord | null }
-export type Recovery = {
-  format: 'soda-asset-quick-read-recovery'
-  schemaVersion: 1
-  accountId: string
-  createdAt: string
-  before: AccountFacts
-  beforeHash: string
-  afterHash: string
-  markSnapshot?: {
-    capturedAt: string
-    warehouseTotal?: number
-    bySource: Record<string, { mark: import('../domain/discGameMark').DiscGameMark; facts: string }>
-  }
-  restoredAt?: string
-}
-
-export function factHash(facts: AccountFacts) {
-  return contentHash({ ...facts, discs: [...facts.discs].sort((a, b) => a.id.localeCompare(b.id)) })
-}
-
-export function validRecovery(value: unknown, accountId: string): value is Recovery {
-  if (!value || typeof value !== 'object') return false
-  const recovery = value as Partial<Recovery>
-  if (
-    recovery.format !== 'soda-asset-quick-read-recovery' ||
-    recovery.schemaVersion !== 1 ||
-    recovery.accountId !== accountId ||
-    typeof recovery.createdAt !== 'string' ||
-    !Number.isFinite(Date.parse(recovery.createdAt)) ||
-    typeof recovery.beforeHash !== 'string' ||
-    typeof recovery.afterHash !== 'string' ||
-    !recovery.before ||
-    !Array.isArray(recovery.before.discs) ||
-    (recovery.before.roster !== null && recovery.before.roster?.accountId !== accountId)
-  )
-    return false
-  try {
-    return (
-      recovery.before.discs.every(
-        (disc) =>
-          driveDiscSchema.safeParse(disc).success &&
-          disc.accountId === accountId &&
-          disc.scopedId === getScopedId(accountId, disc.id),
-      ) && factHash(recovery.before) === recovery.beforeHash
-    )
-  } catch {
-    return false
-  }
-}
+import { factHash, type AccountFacts, type Recovery, validRecovery } from './quickReadRecoveryFacts'
+export { factHash, type AccountFacts, type Recovery, validRecovery } from './quickReadRecoveryFacts'
 
 export type AssetQuickReadRecoverySummary = {
   recoveryKey: string

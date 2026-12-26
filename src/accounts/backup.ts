@@ -19,6 +19,8 @@ import { exportRosterSnapshot } from './publicRosterSnapshot'
 import { restoreBackupRoster } from './restoreBackupRoster'
 import {
   bindQuickReadRecoveryForBackup,
+  exportQuickReadMarks,
+  restoredQuickReadMarks,
   restoredQuickReadPreferences,
   scopeQuickReadRecoveryFacts,
 } from './backupQuickReadRecovery'
@@ -117,7 +119,7 @@ export async function createAccountBackup(
       },
       data,
     })
-    return bindQuickReadRecoveryForBackup(backup, { discs: driveDiscs, roster: roster ?? null })
+    return bindQuickReadRecoveryForBackup(backup, { discs: driveDiscs, roster: roster ?? null }, db)
   })
 }
 
@@ -127,6 +129,9 @@ async function replaceAccountBackupData(
   sourceBackup = backup,
 ) {
   const accountId = backup.account.id
+  const marks = restoredQuickReadMarks(sourceBackup, accountId)
+  if (!marks) throw new Error('补标记录与备份中的驱动盘不一致。')
+  if (marks.length) await db.settings.bulkPut(marks)
   await Promise.all([
     db.accountDriveDiscs.where('accountId').equals(accountId).delete(),
     db.accountDiscEvaluations.where('accountId').equals(accountId).delete(),
@@ -393,7 +398,8 @@ export async function createQuickReadBeforeBackup(
     })
     if (!checked.success || !checked.backup)
       throw new Error(checked.errors[0] ?? '导入前资产无法安全导出。')
-    return checked.backup
+    // The standalone file has a new account ID and intentionally no undo receipts.
+    return exportQuickReadMarks(checked.backup, db, accountId)
   })
 }
 
@@ -450,8 +456,8 @@ export async function restoreVaultBackup(
         .filter((table) => table !== db.settings)
         .map((table) => table.clear()),
     )
-    // Only the active-account pointer belongs to the restored vault. Application
-    // settings and the legacy single-account roster are outside its data scope.
+    // Restore only the active pointer and bound account mark observations.
+    // Application settings and the legacy single-account roster stay outside this scope.
     await db.settings.delete('active-account-id')
     for (const account of preflight.backup!.accounts) await replaceAccountBackupData(account, db)
     if (activeAccount) await db.settings.put({ key: 'active-account-id', value: activeAccount.id })
