@@ -24,10 +24,16 @@ export function WarehouseInitialReadState({
       <h1>{t('warehouse.title')}</h1>
       <p>
         {decisionWorld.liveInput?.warehouse.accountId
-          ? t('warehouse.loading.withAccount', {
-              count: decisionWorld.liveInput.warehouse.discs.filter((disc) => disc.rarity === 'S')
-                .length,
-            })
+          ? t(
+              decisionWorld.calculation?.phase === 'waiting_for_network' ||
+                decisionWorld.calculationCancelled
+                ? 'warehouse.loading.inventory'
+                : 'warehouse.loading.withAccount',
+              {
+                count: decisionWorld.liveInput.warehouse.discs.filter((disc) => disc.rarity === 'S')
+                  .length,
+              },
+            )
           : t('warehouse.loading.readingAccount')}
       </p>
       <WarehouseCalculationStatus

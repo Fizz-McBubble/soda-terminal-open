@@ -1,5 +1,4 @@
 import type { AccountDecisionSnapshot } from '../application/calculationQueryContract'
-import { getAppLocale } from '../i18n/locale'
 import type { DecisionTeamViewModel } from './teamLoadoutDecisionViewModelLocal'
 
 type TeamRecommendation = AccountDecisionSnapshot['teamEngine']['recommendations'][number]
@@ -70,13 +69,4 @@ export function decisionTeamAlternatives(
   )
 }
 
-export function teamRatingSummary(ratingBand: string | null | undefined) {
-  const isEn = getAppLocale() === 'en'
-  return !ratingBand || ratingBand === 'Experimental'
-    ? isEn
-      ? 'Team strength unavailable'
-      : '暂时无法判断这队的强弱'
-    : isEn
-      ? `Tier ${ratingBand}`
-      : `评级 ${ratingBand}`
-}
+export { teamRatingSummary } from './teamRatingSummary'

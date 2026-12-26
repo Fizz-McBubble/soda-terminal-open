@@ -57,6 +57,7 @@ export type AccountDecisionWorldProviderProps = {
   runtimeSelectionReader: RuntimeSelectionReader
   repairRuntimeSelection: (() => Promise<unknown>) | null
   autoCalculate?: boolean
+  networkWaitRoute?: string
   observeInput?: boolean | 'disabled'
   enableDevelopmentDirectoryScaffold?: boolean
 }
@@ -67,6 +68,7 @@ export function AccountDecisionWorldProvider({
   runtimeSelectionReader,
   repairRuntimeSelection,
   autoCalculate = true,
+  networkWaitRoute,
   observeInput = true,
   enableDevelopmentDirectoryScaffold = false,
 }: AccountDecisionWorldProviderProps) {
@@ -116,6 +118,7 @@ export function AccountDecisionWorldProvider({
       runtimeSelectionReader={runtimeSelectionReader}
       repairRuntimeSelection={repairRuntimeSelection}
       autoCalculate={autoCalculate}
+      networkWaitRoute={networkWaitRoute}
       observeInput={observeInput}
       enableDevelopmentDirectoryScaffold={enableDevelopmentDirectoryScaffold}
     >
@@ -132,6 +135,7 @@ function AccountScopedDecisionWorldProvider({
   runtimeSelectionReader,
   repairRuntimeSelection,
   autoCalculate,
+  networkWaitRoute,
   observeInput,
   enableDevelopmentDirectoryScaffold,
 }: {
@@ -142,6 +146,7 @@ function AccountScopedDecisionWorldProvider({
   runtimeSelectionReader: RuntimeSelectionReader
   repairRuntimeSelection: (() => Promise<unknown>) | null
   autoCalculate: boolean
+  networkWaitRoute?: string
   observeInput: boolean | 'disabled'
   enableDevelopmentDirectoryScaffold: boolean
 }) {
@@ -258,6 +263,7 @@ function AccountScopedDecisionWorldProvider({
     runtimeObservation,
     runtimeSelectionReader,
     autoCalculate,
+    networkWaitRoute,
     reviewRuntime,
   })
   const refresh = useCallback(
@@ -302,8 +308,6 @@ function AccountScopedDecisionWorldProvider({
         : runtimeObservation?.status === 'error'
           ? { kind: 'runtime_unavailable', message: runtimeObservation.message }
           : calculationError
-            ? { kind: 'calculation_failed', message: calculationError }
-            : null
     const common = {
       refresh,
       repairApplicationData,
@@ -355,7 +359,7 @@ function AccountScopedDecisionWorldProvider({
         run: null,
         liveFingerprint: null,
         nextAction: null,
-        message: calculationError,
+        message: calculationError.message,
         canRepairApplicationData: false,
         ...common,
       }

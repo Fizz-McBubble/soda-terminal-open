@@ -7,6 +7,9 @@ import { WarehouseRetentionEvidence } from './WarehouseRetentionEvidence'
 import { absoluteDiscRetentionCatalog } from '../warehouse/absoluteDiscRetentionCatalog'
 import { warehouseTestDisc } from '../warehouse/discWarehouseAnalysis.testFixtures'
 import { reviewedWarehouseCondition } from './warehouseReviewedConditions'
+import conditions from '../application/publicWarehouseConditions.data.json'
+import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
+import { projectWarehouseConditions } from './projectWarehouseConditions'
 import { RetentionScoreDetails } from './WarehouseRetentionDetails'
 import { registerWarehouseRetentionEvidenceCases } from './WarehouseRetentionEvidence.testCases'
 
@@ -19,6 +22,17 @@ async function openAgent(name?: RegExp) {
 }
 
 describe('absolute retention evidence', () => {
+  it('keeps the drawer projection tied to reviewed profiles and their exact condition', () => {
+    expect(conditions).toEqual(projectWarehouseConditions(reviewedTeamDiscDirections))
+    expect(conditions.localized).toHaveLength(7)
+    expect(conditions.directions).toHaveLength(4)
+    for (const { profileId, detail } of [...conditions.localized, ...conditions.directions]) {
+      expect(reviewedWarehouseCondition(profileId, detail)).toBeTruthy()
+      expect(reviewedWarehouseCondition(profileId, detail + ' changed')).toBeNull()
+      expect(reviewedWarehouseCondition('other:' + profileId, detail)).toBeNull()
+    }
+  })
+
   it('shows the saved finite Luminize use without presenting a complete team-damage claim', () => {
     const source = evidence({
       reasonKind: 'quality_borderline',

@@ -55,12 +55,12 @@ export type AccountDecisionWorldContextValue = AccountDecisionWorld & {
   liveInput: AccountDecisionWorldInput | null | undefined
   /** A calculation failure is not evidence that account inputs changed. */
   analysisIssue?: {
-    kind: 'runtime_unavailable' | 'calculation_failed' | 'run_lost'
+    kind: 'runtime_unavailable' | 'calculation_failed' | 'resources_unavailable' | 'run_lost'
     message: string
   } | null
   /** Observable work only; it does not estimate a completion percentage. */
   calculation?: {
-    phase: 'reading_account' | 'preparing_rules' | 'analyzing'
+    phase: 'reading_account' | 'preparing_rules' | 'analyzing' | 'waiting_for_network'
     startedAt: number | null
   } | null
   calculationCancelled?: boolean

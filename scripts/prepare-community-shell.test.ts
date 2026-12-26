@@ -40,6 +40,9 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
       'assets/worker-generic-team-ranking-test1234.js':
         'import "./worker-team-evidence-test1234.js"',
       'assets/worker-team-evidence-test1234.js': 'export default 42',
+      'assets/soda-brand-icon.png': 'mark',
+      'assets/soda-guide-can-hQfKD8da.webp': 'guide',
+      'assets/inter-latin-5.3.2.woff2': 'font',
       'assets/decorative-test.png': 'decorative bytes',
     }
     for (const [path, value] of Object.entries(files)) writeFileSync(join(root, path), value)
@@ -68,6 +71,9 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
     expect(manifest.criticalAssets).toContain(`/assets/${worker}`)
     expect(manifest.criticalAssets).toContain('/assets/entry-test.css')
     expect(manifest.criticalAssets).toContain('/assets/runtime-test.json')
+    expect(manifest.criticalAssets).toContain('/assets/soda-brand-icon.png')
+    expect(manifest.criticalAssets).toContain('/assets/soda-guide-can-hQfKD8da.webp')
+    expect(manifest.criticalAssets).toContain('/assets/inter-latin-5.3.2.woff2')
     expect(manifest.criticalAssetSha256['/assets/decorative-test.png']).toBeUndefined()
     const full = '/assets/worker-team-intrinsic-index-test1234.js'
     expect(manifest.assets).toContain(full)

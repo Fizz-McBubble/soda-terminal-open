@@ -1,0 +1,118 @@
+{
+  "localized": [
+    {
+      "profileId": "agent-lycaon:reviewed-miyoushe-73045858-lycaon-potential-illustrated-teams",
+      "detail": "73045858-1.png：激发潜能ON；驱动盘推荐分区6冲击力/能量恢复；下方莱卡恩+苍角+雅、莱卡恩+雨果+莱特。",
+      "labels": [
+        "莱卡恩激发潜能 6/6，与苍角、雅或雨果、莱特组队时，比较 6 号位冲击力和能量自动回复。",
+        "Check Potential 6/6 and a team with Soukaku and Miyabi or Hugo and Lighter. Compare Impact and Energy Regen in slot 6."
+      ]
+    },
+    {
+      "profileId": "agent-piper:reviewed-miyoushe-77017654-piper-remielle-velina-image",
+      "detail": "010-2f21607972ed4e45.png：丹简维；无简可换派派，派派④异常精通⑤穿透/物伤⑥掌控。",
+      "labels": [
+        "这支队伍里，派派可替代简。4 号位精通、5 号位穿透率或物理伤害、6 号位掌控。",
+        "Piper can replace Jane alongside Remielle Dan and Velina. Use Proficiency in slot 4, PEN Ratio or Physical DMG in slot 5 and Mastery in slot 6."
+      ]
+    },
+    {
+      "profileId": "agent-cissia:reviewed-miyoushe-74657525-cissia-seed-astral-voice",
+      "detail": "◆驱动盘装配推荐\n●4件套选择【拂晓生花】\n»该套装提供了高额普攻伤害加成，非常适合希希芙\n»2件套仅有2种选择：\n［月光骑士颂］/［摇摆爵士］提高能量自动回复\n\n●4件套也可以选择【静听嘉音】\n»4件套可以通过快速支援叠加增伤效果，可以进一步提高主C的输出能力\n（适合辅助席德时使用）\n»2件套同样仅有2种选择：\n［月光骑士颂］/［摇摆爵士］提高能量自动回复\n\n●驱动盘词条选择也非常简单了\n首先4号盘必定选择暴击盘\n5号盘可选攻击盘/电伤盘\n6号盘必定选择能量自动回复盘\n副词条以双暴和攻击百分比词条为主\n",
+      "labels": [
+        "辅助席德时，靠快速支援叠加静听嘉音的增伤，二件套补回能。",
+        "When supporting Seed, trigger Quick Assists to stack Astral Voice. Use the two-piece bonus for Energy Regen."
+      ]
+    },
+    {
+      "profileId": "agent-nangong:reviewed-miyoushe-74153268-nangong-aria-phaethons-melody",
+      "detail": "◆驱动盘装配推荐\n●4件套选择【法厄同之歌】\n»2件套提供了异常掌控加成，4件套提供了异常精通和增伤加成\n（适合爱芮队伍使用）\n»这种情况下2件套可以选择选择：\n［自由蓝调］/［混沌爵士］提供异常精通加成\n\n●4件套也可以选择【静听嘉音】\n»4件套可以通过快速支援叠加增伤效果\n（适合其余异常队伍，需要搭配支援位使用，例如：雅南柚）\n»这种情况下2件套选择就一种：\n［法厄同之歌］提供了8%的异常掌控加成\n\n\n●驱动盘词条选择也非常简单了\n首先4号盘必定选择异常精通盘\n5号盘可选以太盘\n6号盘必定选择异常掌控盘\n副词条以异常精通和攻击百分比词条为主\n\n◆配队推荐\n●妄想天使体系\n①爱芮+南宫羽+千夏\n\n●其余异常体系\n①星见雅+南宫羽+浮波柚叶/妮可\n②爱丽丝/月城柳+南宫羽+浮波柚叶\n\n",
+      "labels": [
+        "爱芮队可用法厄同之歌四件，二件套补异常精通。",
+        "With Aria, use four pieces of Phaethon’s Melody and two pieces that boost Anomaly Proficiency."
+      ]
+    },
+    {
+      "profileId": "agent-nangong:reviewed-miyoushe-74153268-nangong-anomaly-support-astral-voice",
+      "detail": "◆驱动盘装配推荐\n●4件套选择【法厄同之歌】\n»2件套提供了异常掌控加成，4件套提供了异常精通和增伤加成\n（适合爱芮队伍使用）\n»这种情况下2件套可以选择选择：\n［自由蓝调］/［混沌爵士］提供异常精通加成\n\n●4件套也可以选择【静听嘉音】\n»4件套可以通过快速支援叠加增伤效果\n（适合其余异常队伍，需要搭配支援位使用，例如：雅南柚）\n»这种情况下2件套选择就一种：\n［法厄同之歌］提供了8%的异常掌控加成\n\n\n●驱动盘词条选择也非常简单了\n首先4号盘必定选择异常精通盘\n5号盘可选以太盘\n6号盘必定选择异常掌控盘\n副词条以异常精通和攻击百分比词条为主\n\n◆配队推荐\n●妄想天使体系\n①爱芮+南宫羽+千夏\n\n●其余异常体系\n①星见雅+南宫羽+浮波柚叶/妮可\n②爱丽丝/月城柳+南宫羽+浮波柚叶\n\n",
+      "labels": [
+        "其他异常队搭配支援位时，可用快速支援触发静听嘉音，二件套补异常掌控。",
+        "In other Anomaly teams with a Support, trigger Astral Voice through Quick Assists and use two pieces for Mastery."
+      ]
+    },
+    {
+      "profileId": "agent-nekomata:reviewed-miyoushe-76994144-nekomata-sunna-white-water-ballad",
+      "detail": "●驱动盘可根据配队所选的支援位调整，若搭配千夏则选择[沧浪行歌]提供[帷幕]带来的暴击收益，搭配嘉音则选择泛用的[啄木鸟电音]提供稳定的暴击、攻击收益，2件套可根据需求选择河豚、折枝、啄木鸟；",
+      "labels": [
+        "与千夏搭配时，沧浪行歌可利用帷幕的暴击收益。",
+        "With Sunna, use White Water Ballad for CRIT during Ether Veil."
+      ]
+    },
+    {
+      "profileId": "agent-nekomata:reviewed-miyoushe-76994144-nekomata-astra-woodpecker-electro",
+      "detail": "●驱动盘可根据配队所选的支援位调整，若搭配千夏则选择[沧浪行歌]提供[帷幕]带来的暴击收益，搭配嘉音则选择泛用的[啄木鸟电音]提供稳定的暴击、攻击收益，2件套可根据需求选择河豚、折枝、啄木鸟；",
+      "labels": [
+        "与耀嘉音搭配时，用啄木鸟电音补暴击和攻击力。",
+        "With Astra Yao, Woodpecker Electro provides CRIT and ATK."
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "profileId": "agent-miyabi:reviewed-miyoushe-77017654-miyabi-remielle-anomaly",
+      "detail": "77017654:text:0167-0170；text:0168 UTF16[5983:6026) spanSha256=BD78B6AF5074E44FDABBAB50FA6B5272E4CE07397F85F25E37E9007EC15E4CCB；0167丹柏雅保留直伤；0168丹维雅精通4掌控6、副词双暴；0169二影/六影保留原套装；0170仅称高配柳。",
+      "agentId": "agent-miyabi",
+      "members": ["agent-miyabi", "agent-remielle", "agent-velina"],
+      "range": { "minimum": 0, "maximum": 1 },
+      "requiresExplicitSelection": false,
+      "retainBasePlans": false,
+      "primary": ["set-freedom-blues"],
+      "secondary": ["set-phaethons-melody"],
+      "mainStats": { "4": ["anomaly_proficiency"], "6": ["anomaly_mastery"] },
+      "subStatCandidates": ["crit_rate", "crit_dmg"]
+    },
+    {
+      "profileId": "agent-miyabi:reviewed-miyoushe-77017654-miyabi-remielle-anomaly-m2plus",
+      "detail": "77017654:text:0167-0170；text:0168 UTF16[5983:6026) spanSha256=BD78B6AF5074E44FDABBAB50FA6B5272E4CE07397F85F25E37E9007EC15E4CCB；0167丹柏雅保留直伤；0168丹维雅精通4掌控6、副词双暴；0169二影/六影保留原套装；0170仅称高配柳。",
+      "agentId": "agent-miyabi",
+      "members": ["agent-miyabi", "agent-remielle", "agent-velina"],
+      "range": { "minimum": 2, "maximum": 6 },
+      "requiresExplicitSelection": false,
+      "retainBasePlans": true,
+      "primary": ["set-freedom-blues"],
+      "secondary": ["set-phaethons-melody"],
+      "mainStats": { "4": ["anomaly_proficiency"], "6": ["anomaly_mastery"] },
+      "subStatCandidates": ["crit_rate", "crit_dmg"]
+    },
+    {
+      "profileId": "agent-miyabi:reviewed-miyoushe-77017654-miyabi-remielle-yanagi-experimental",
+      "detail": "77017654:text:0167-0170；text:0168 UTF16[5983:6026) spanSha256=BD78B6AF5074E44FDABBAB50FA6B5272E4CE07397F85F25E37E9007EC15E4CCB；0167丹柏雅保留直伤；0168丹维雅精通4掌控6、副词双暴；0169二影/六影保留原套装；0170仅称高配柳。",
+      "agentId": "agent-miyabi",
+      "members": ["agent-miyabi", "agent-remielle", "agent-yanagi"],
+      "range": { "minimum": 0, "maximum": 6 },
+      "requiresExplicitSelection": true,
+      "retainBasePlans": true,
+      "primary": ["set-freedom-blues"],
+      "secondary": ["set-phaethons-melody"],
+      "mainStats": { "4": ["anomaly_proficiency"], "6": ["anomaly_mastery"] },
+      "subStatCandidates": ["crit_rate", "crit_dmg"]
+    },
+    {
+      "profileId": "agent-yanagi:reviewed-miyoushe-77017654-yanagi-remielle-velina-disorder",
+      "detail": "77017654:text:0153-0156；text:0156 spanSha256=6B3DB292378177D1C711F251CE69D45868F146EA7CBA9FD3063F6F7A1668F380；丹维柳精确队，柳自由4法厄同2、5穿透/电伤、6掌控/回能。",
+      "agentId": "agent-yanagi",
+      "members": ["agent-remielle", "agent-velina", "agent-yanagi"],
+      "range": null,
+      "requiresExplicitSelection": false,
+      "retainBasePlans": false,
+      "primary": ["set-freedom-blues"],
+      "secondary": ["set-phaethons-melody"],
+      "mainStats": {
+        "4": ["anomaly_proficiency"],
+        "5": ["pen_ratio", "electric_dmg"],
+        "6": ["anomaly_mastery", "energy_regen"]
+      },
+      "subStatCandidates": []
+    }
+  ]
+}

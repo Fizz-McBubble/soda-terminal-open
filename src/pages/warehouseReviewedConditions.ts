@@ -1,44 +1,26 @@
 import { getAppLocale } from '../i18n/locale'
 import { resolveDriveDiscSetName, resolveDisplayStatLabel } from '../i18n/entityDictionary'
 import { getCandidateSetLabels, getPublicStatLabel } from '../application/publicCandidateLabels'
-import { reviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
+import conditions from '../application/publicWarehouseConditions.data.json'
 import { readableAgentName } from './warehouseFactLabels'
-
-// Only these branches have been checked for this player-facing projection.
-const reviewedBranches = new Set([
-  'miyoushe-77017654-miyabi-remielle-anomaly',
-  'miyoushe-77017654-miyabi-remielle-anomaly-m2plus',
-  'miyoushe-77017654-miyabi-remielle-yanagi-experimental',
-  'miyoushe-77017654-yanagi-remielle-velina-disorder',
-])
 
 export function reviewedWarehouseCondition(profileId: string | undefined, detail: string) {
   const english = getAppLocale() === 'en'
-  const localized = profileId && branchConditions[profileId]
-  if (
-    localized &&
-    reviewedTeamDiscDirections.some(
-      (row) =>
-        profileId === row.agentId + ':reviewed-' + row.id && row.source.locator.text === detail,
-    )
-  )
-    return localized[english ? 1 : 0]
+  const matches = (row: { profileId: string; detail: string }) =>
+    profileId === row.profileId && detail === row.detail
+  const localized = conditions.localized.find(matches)
+  if (localized) return localized.labels[english ? 1 : 0]!
   if (english && conditionEnglish[detail]) return conditionEnglish[detail]!
-  const direction = reviewedTeamDiscDirections.find(
-    (row) =>
-      reviewedBranches.has(row.id) &&
-      profileId === `${row.agentId}:reviewed-${row.id}` &&
-      detail === row.source.locator.text,
-  )
-  if (!direction || direction.exactMemberSets.length !== 1) return null
-  const names = direction.exactMemberSets[0]!.map(readableAgentName)
-  const primary = getCandidateSetLabels(direction.setPlan.primarySetIds)
-  const secondary = getCandidateSetLabels(direction.setPlan.secondarySetIds)
-  const main = Object.entries(direction.mainStats ?? {}).map(([slot, stats]) => {
+  const direction = conditions.directions.find(matches)
+  if (!direction) return null
+  const names = direction.members.map(readableAgentName)
+  const primary = getCandidateSetLabels(direction.primary)
+  const secondary = getCandidateSetLabels(direction.secondary)
+  const main = Object.entries(direction.mainStats).map(([slot, stats]) => {
     const labels = stats.map(getPublicStatLabel)
     return labels.every(Boolean) ? `${slot}号位${labels.join('或')}` : null
   })
-  const sub = (direction.subStatCandidates ?? []).map(getPublicStatLabel)
+  const sub = direction.subStatCandidates.map(getPublicStatLabel)
   if (
     names.some((name) => !name || /待确认|agent-/i.test(name)) ||
     [...primary, ...secondary].some((name) => name.includes('待补齐')) ||
@@ -46,7 +28,7 @@ export function reviewedWarehouseCondition(profileId: string | undefined, detail
     sub.some((value) => !value)
   )
     return null
-  const range = direction.mindscapeRangeByAgentId?.[direction.agentId]
+  const range = direction.range
   if (english) {
     const pieces = (ids: readonly string[]) =>
       ids.map((id) => resolveDriveDiscSetName(id, 'set')).join(' or ')
@@ -54,7 +36,7 @@ export function reviewedWarehouseCondition(profileId: string | undefined, detail
       keys
         .map((statKey) => resolveDisplayStatLabel(getPublicStatLabel(statKey) ?? '', { statKey }))
         .join(' or ')
-    const slots = Object.entries(direction.mainStats ?? {})
+    const slots = Object.entries(direction.mainStats)
       .map(([slot, values]) => 'slot ' + slot + ' ' + stats(values))
       .join(', ')
     const member = range ? readableAgentName(direction.agentId) : ''
@@ -68,10 +50,10 @@ export function reviewedWarehouseCondition(profileId: string | undefined, detail
       names.join(' / '),
       cinema,
       direction.requiresExplicitSelection ? 'Experimental build. Select manually' : '',
-      '4× ' + pieces(direction.setPlan.primarySetIds),
-      '2× ' + pieces(direction.setPlan.secondarySetIds),
+      '4× ' + pieces(direction.primary),
+      '2× ' + pieces(direction.secondary),
       slots,
-      sub.length ? 'Substats · ' + stats(direction.subStatCandidates ?? []) : '',
+      sub.length ? 'Substats · ' + stats(direction.subStatCandidates) : '',
       direction.retainBasePlans ? 'Standard builds remain available' : '',
     ]
       .filter(Boolean)
@@ -193,36 +175,4 @@ const conditionEnglish: Record<string, string> = {
     'Consider PEN Ratio with Rina on the double Support team with Robin.',
   '初始最大生命值已达到 26,000，且强化追加攻击回能不足时，可换能量自动回复。':
     'Try Energy Regen if initial Max HP is at least 26,000 and Enhanced Aftershocks still lack energy.',
-}
-
-// Some source passages describe multiple builds. Only show the part for this branch.
-const branchConditions: Record<string, readonly [string, string]> = {
-  'agent-nekomata:reviewed-miyoushe-76994144-nekomata-sunna-white-water-ballad': [
-    '与千夏搭配时，沧浪行歌可利用帷幕的暴击收益。',
-    'With Sunna, use White Water Ballad for CRIT during Ether Veil.',
-  ],
-  'agent-nekomata:reviewed-miyoushe-76994144-nekomata-astra-woodpecker-electro': [
-    '与耀嘉音搭配时，用啄木鸟电音补暴击和攻击力。',
-    'With Astra Yao, Woodpecker Electro provides CRIT and ATK.',
-  ],
-  'agent-lycaon:reviewed-miyoushe-73045858-lycaon-potential-illustrated-teams': [
-    '莱卡恩激发潜能 6/6，与苍角、雅或雨果、莱特组队时，比较 6 号位冲击力和能量自动回复。',
-    'Check Potential 6/6 and a team with Soukaku and Miyabi or Hugo and Lighter. Compare Impact and Energy Regen in slot 6.',
-  ],
-  'agent-piper:reviewed-miyoushe-77017654-piper-remielle-velina-image': [
-    '这支队伍里，派派可替代简。4 号位精通、5 号位穿透率或物理伤害、6 号位掌控。',
-    'Piper can replace Jane alongside Remielle Dan and Velina. Use Proficiency in slot 4, PEN Ratio or Physical DMG in slot 5 and Mastery in slot 6.',
-  ],
-  'agent-nangong:reviewed-miyoushe-74153268-nangong-aria-phaethons-melody': [
-    '爱芮队可用法厄同之歌四件，二件套补异常精通。',
-    'With Aria, use four pieces of Phaethon’s Melody and two pieces that boost Anomaly Proficiency.',
-  ],
-  'agent-nangong:reviewed-miyoushe-74153268-nangong-anomaly-support-astral-voice': [
-    '其他异常队搭配支援位时，可用快速支援触发静听嘉音，二件套补异常掌控。',
-    'In other Anomaly teams with a Support, trigger Astral Voice through Quick Assists and use two pieces for Mastery.',
-  ],
-  'agent-cissia:reviewed-miyoushe-74657525-cissia-seed-astral-voice': [
-    '辅助席德时，靠快速支援叠加静听嘉音的增伤，二件套补回能。',
-    'When supporting Seed, trigger Quick Assists to stack Astral Voice. Use the two-piece bonus for Energy Regen.',
-  ],
 }

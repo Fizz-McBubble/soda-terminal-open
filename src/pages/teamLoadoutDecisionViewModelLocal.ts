@@ -246,8 +246,6 @@ export function decisionTeamAlternatives(
     (candidate) => candidate.availability === 'direct',
   )
 }
-export function teamRatingSummary(ratingBand: string | null | undefined) {
-  return !ratingBand || ratingBand === 'Experimental'
-    ? '暂时无法判断这队的强弱'
-    : `评级 ${ratingBand}`
-}
+
+// The browser calculation worker binds this module directly.
+export { teamRatingSummary } from './teamRatingSummary'

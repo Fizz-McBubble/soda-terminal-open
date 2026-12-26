@@ -28,6 +28,14 @@ function immutableAsset(pathname) {
   return /^\/assets\/.+-[A-Za-z0-9_-]{8,}\.(?:js|css|wasm)$/.test(pathname)
 }
 
+// A new tab asks for its icon and font before it can identify its release.
+// The worker can prefer a verified shell asset without treating its URL as immutable.
+function shellMedia(pathname) {
+  return /^\/assets\/(?:soda-brand-icon\.png|soda-guide-can-[\w-]{8,}\.webp|inter-latin-[\d.]+\.woff2)$/.test(
+    pathname,
+  )
+}
+
 async function checkedManifest() {
   if (!validRelease(releaseId)) throw new Error('invalid_release')
   const controller = new AbortController()
@@ -377,7 +385,10 @@ async function previousInstall(names) {
 // Match the new release's path AND digest. An evicted or damaged entry only
 // invalidates that entry, including when another part of the index changed.
 async function previousAsset(previous, asset, expected) {
-  if (!immutableAsset(asset) || previous?.digests[asset] !== expected) return
+  // Fixed-name UI media can also be shared when both manifests and the
+  // stored bytes agree. They are never immutable when serving a request.
+  if ((!immutableAsset(asset) && !shellMedia(asset)) || previous?.digests[asset] !== expected)
+    return
   try {
     const stored = await previous.cache.match(asset)
     if (stored) return await verifyAsset(stored, expected)
@@ -576,7 +587,8 @@ self.addEventListener('fetch', (event) => {
         // An untagged page requests its entry chunks before it can send a tag;
         // do not enumerate all old caches and tabs for every such current hit.
         const preferCurrent =
-          tagged === releaseId || (!validRelease(tagged) && immutableAsset(url.pathname))
+          tagged === releaseId ||
+          (!validRelease(tagged) && (immutableAsset(url.pathname) || shellMedia(url.pathname)))
         if (!preferCurrent) {
           const old = await matchingOldAsset(request, event.clientId)
           if (old) return old
@@ -588,7 +600,7 @@ self.addEventListener('fetch', (event) => {
         // Precache uses a URL, while module requests can include Origin. Some
         // static servers vary on that header. Reuse only the pinned same-origin
         // bytes, never a query variant or a response varying on other headers.
-        if (!url.search && immutableAsset(url.pathname)) {
+        if (!url.search && (immutableAsset(url.pathname) || shellMedia(url.pathname))) {
           const expected =
             manifest?.criticalAssetSha256?.[url.pathname] ??
             manifest?.onDemandAssetSha256?.[url.pathname]
@@ -606,7 +618,9 @@ self.addEventListener('fetch', (event) => {
         if (preferCurrent) {
           const previous = await matchingOldAsset(request, event.clientId)
           if (previous) {
-            const expected = manifest?.onDemandAssetSha256?.[url.pathname]
+            const expected =
+              manifest?.criticalAssetSha256?.[url.pathname] ??
+              manifest?.onDemandAssetSha256?.[url.pathname]
             if (!expected) return previous
             try {
               await verifyAsset(previous, expected)

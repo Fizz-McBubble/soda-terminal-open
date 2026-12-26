@@ -69,6 +69,150 @@ afterEach(async () => {
 })
 
 describe('account-owned loading lifecycle', () => {
+  it('continues a visible local analysis once on reconnect, with no background work', async () => {
+    const { client, calculate, stopDelaying } = await setup()
+    stopDelaying()
+    calculate.mockRejectedValueOnce(
+      new TypeError('Failed to fetch dynamically imported module: http://localhost/index.js'),
+    )
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    try {
+      render(
+        <AccountDecisionWorldProvider queryClient={client} networkWaitRoute="/warehouse/discs">
+          <Probe />
+        </AccountDecisionWorldProvider>,
+      )
+      const state = await screen.findByRole('status')
+      await waitFor(() => expect(state).toHaveAttribute('data-phase', 'waiting_for_network'))
+      expect(calculate).toHaveBeenCalledTimes(1)
+      visible.mockReturnValue('hidden')
+      online.mockReturnValue(true)
+      fireEvent(window, new Event('online'))
+      expect(calculate).toHaveBeenCalledTimes(1)
+      visible.mockReturnValue('visible')
+      fireEvent(document, new Event('visibilitychange'))
+      fireEvent(window, new Event('online'))
+      await waitFor(() => expect(state).toHaveAttribute('data-status', 'current'), {
+        timeout: 12000,
+      })
+      expect(calculate).toHaveBeenCalledTimes(2)
+      expect(calculate.mock.calls[1]![0].runId).toBe(calculate.mock.calls[0]![0].runId)
+    } finally {
+      online.mockRestore()
+      visible.mockRestore()
+    }
+  }, 25000)
+
+  it.each(['cancel', 'leave', 'switch'] as const)(
+    'stops the network wait on %s',
+    async (action) => {
+      const { client, calculate } = await setup()
+      calculate.mockRejectedValueOnce(new TypeError('Importing a module script failed.'))
+      const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+      try {
+        const view = (page: string) => (
+          <AccountDecisionWorldProvider
+            queryClient={client}
+            networkWaitRoute={page}
+            autoCalculate={false}
+          >
+            <Probe />
+          </AccountDecisionWorldProvider>
+        )
+        const page = render(view('/loadouts/team'))
+        const state = await screen.findByRole('status')
+        await waitFor(() => expect(state).toHaveAttribute('data-ready', 'true'))
+        fireEvent.click(screen.getByRole('button', { name: '分析当前队伍' }))
+        await waitFor(() => expect(state).toHaveAttribute('data-phase', 'waiting_for_network'))
+        if (action === 'cancel') fireEvent.click(screen.getByRole('button', { name: '停止' }))
+        if (action === 'leave') page.rerender(view('/warehouse/discs'))
+        if (action === 'switch') {
+          await act(async () => {
+            const other = await createAccount('换号核对')
+            await setActiveAccount(other.id)
+          })
+        }
+        await waitFor(() =>
+          expect(screen.getByRole('status')).not.toHaveAttribute(
+            'data-phase',
+            'waiting_for_network',
+          ),
+        )
+        online.mockReturnValue(true)
+        fireEvent(window, new Event('online'))
+        await act(async () => {
+          await loadWorldInput()
+        })
+        expect(calculate).toHaveBeenCalledTimes(1)
+        expect(screen.getByRole('status')).toHaveAttribute('data-run', '')
+      } finally {
+        online.mockRestore()
+      }
+    },
+  )
+
+  it('rechecks a manually requested inventory before resuming any download', async () => {
+    const { account, client, calculate } = await setup()
+    calculate.mockRejectedValueOnce(new TypeError('Error loading dynamically imported module'))
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      render(
+        <AccountDecisionWorldProvider
+          queryClient={client}
+          networkWaitRoute="/loadouts/team"
+          autoCalculate={false}
+        >
+          <Probe />
+        </AccountDecisionWorldProvider>,
+      )
+      const state = await screen.findByRole('status')
+      await waitFor(() => expect(state).toHaveAttribute('data-ready', 'true'))
+      fireEvent.click(screen.getByRole('button', { name: '重试' }))
+      await waitFor(() => expect(state).toHaveAttribute('data-phase', 'waiting_for_network'))
+      await act(async () => {
+        await database.accountDriveDiscs.add({
+          ...sampleDiscs.treasureCandidate,
+          id: 'edited-while-offline',
+          scopedId: account.id + ':edited-while-offline',
+          sourceLegacyId: null,
+          migratedAt: null,
+          accountId: account.id,
+        })
+      })
+      online.mockReturnValue(true)
+      fireEvent(window, new Event('online'))
+      await waitFor(() => expect(state).toHaveTextContent('账户资料已变化'))
+      expect(calculate).toHaveBeenCalledTimes(1)
+      expect(state).toHaveAttribute('data-run', '')
+    } finally {
+      online.mockRestore()
+    }
+  })
+
+  it('does not retry a calculation failure or classify it as a missing download', async () => {
+    const { client, calculate } = await setup()
+    calculate.mockRejectedValueOnce(new Error('输入条件不完整'))
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      render(
+        <AccountDecisionWorldProvider queryClient={client} networkWaitRoute="/warehouse/discs">
+          <Probe />
+        </AccountDecisionWorldProvider>,
+      )
+      const state = await screen.findByRole('status')
+      await waitFor(() =>
+        expect(state).toHaveAttribute('data-analysis-issue', 'calculation_failed'),
+      )
+      online.mockReturnValue(true)
+      fireEvent(window, new Event('online'))
+      expect(calculate).toHaveBeenCalledTimes(1)
+      expect(state).toHaveTextContent('输入条件不完整')
+    } finally {
+      online.mockRestore()
+    }
+  })
+
   it('reuses an already resolved account instead of looking up the active pointer again', async () => {
     await database.open()
     const account = await createAccount('已解析账户复用')

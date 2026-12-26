@@ -79,6 +79,47 @@ describe('public service worker release cache lifecycle', () => {
     expect(await (await worker.asset(workerAsset))?.text()).toBe(`${current}:${workerAsset}`)
   })
 
+  it('uses only verified, unchanged UI media from a prior installation', async () => {
+    const worker = createWorker({ old: [r2] })
+    const icon = '/assets/soda-brand-icon.png'
+    const guide = '/assets/soda-guide-can-hQfKD8da.webp'
+    const font = '/assets/inter-latin-5.3.2.woff2'
+    const media = [icon, guide, font]
+    const digest = (text: string) => createHash('sha256').update(text).digest('hex')
+    const release = (id: string) => {
+      const before = manifest(id)
+      return {
+        ...before,
+        assets: [...before.assets, ...media],
+        criticalAssets: [...before.criticalAssets, ...media],
+        criticalAssetSha256: {
+          ...before.criticalAssetSha256,
+          [icon]: digest(current + ':' + icon),
+          [guide]: digest(current + ':' + guide),
+          [font]: digest(id + ':' + font),
+        },
+      }
+    }
+    worker.fetcher.mockResolvedValueOnce(Response.json(release(current)))
+    const prior = worker.entries.get(name(r2))!
+    prior.set('/offline-shell-manifest.json', Response.json(release(r2)))
+    prior.set(icon, new Response(current + ':' + icon))
+    prior.set(guide, new Response('damaged'))
+    prior.set(font, new Response(r2 + ':' + font))
+    await worker.dispatch('install')
+    const requested = worker.fetcher.mock.calls.map(([path]) => path)
+    expect(requested).not.toContain(icon)
+    expect(requested).toContain(guide)
+    expect(requested).toContain(font)
+    worker.setOnline(false)
+    for (const path of media)
+      expect(await (await worker.asset(path))?.text()).toBe(current + ':' + path)
+    await worker.tag('older', r2)
+    expect(await (await worker.asset(font, 'older'))?.text()).toBe(r2 + ':' + font)
+    worker.entries.get(name(current))!.delete(guide)
+    await expect(worker.asset(guide)).rejects.toThrow('network_unavailable')
+  })
+
   it('only downloads a deferred fragment on first use and rejects damaged previous bytes', async () => {
     const worker = createWorker({ old: [r2] })
     const fragment = '/assets/worker-team-details-0-deadbeef.js'

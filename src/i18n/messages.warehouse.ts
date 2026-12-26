@@ -29,9 +29,11 @@ export const warehouseMessagesZhCn = {
   'warehouse.calc.readingAccount': '正在读取账户',
   'warehouse.calc.preparingRules': '正在准备分析资料',
   'warehouse.calc.analyzing': '正在核对品质与用途',
+  'warehouse.calc.waitingForNetwork': '缺少分析资料，联网后自动继续。',
   'warehouse.calc.elapsed': ' · 已等待 {seconds} 秒',
   'warehouse.calc.cancel': '取消分析',
 
+  'warehouse.loading.inventory': '已读取 {count} 张 S 级驱动盘，其他品质记录已保留。',
   'warehouse.loading.withAccount':
     '已读取 {count} 张 S 级驱动盘，正在核对品质与用途。其他品质记录会保留。',
   'warehouse.loading.readingAccount': '正在读取当前账户的驱动盘。',

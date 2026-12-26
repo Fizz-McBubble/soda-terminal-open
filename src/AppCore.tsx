@@ -154,6 +154,11 @@ function PlayerDecisionWorld({
             queryClient={queryClient}
             runtimeSelectionReader={decisionEnvironment.runtimeSelectionReader}
             repairRuntimeSelection={decisionEnvironment.repairRuntimeSelection}
+            networkWaitRoute={
+              !onlineMode && /^\/(?:warehouse\/discs|loadouts\/team)\/?$/.test(pathname)
+                ? pathname + search
+                : undefined
+            }
             autoCalculate={shouldAutoCalculatePlayerDecisionWorld({
               pathname,
               search,

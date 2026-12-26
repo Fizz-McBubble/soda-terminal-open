@@ -33,9 +33,12 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.calc.readingAccount': 'Reading account',
   'warehouse.calc.preparingRules': 'Preparing analysis rules',
   'warehouse.calc.analyzing': 'Evaluating disc quality & fit',
+  'warehouse.calc.waitingForNetwork':
+    'Analysis data is missing. Analysis will resume when you reconnect.',
   'warehouse.calc.elapsed': ' · {seconds}s elapsed',
   'warehouse.calc.cancel': 'Cancel',
 
+  'warehouse.loading.inventory': 'Loaded {count} S-Rank Drive Discs. Other rarities are kept.',
   'warehouse.loading.withAccount':
     'Loaded {count} S-Rank Drive Discs and evaluating quality & fit. Other rarities stay preserved.',
   'warehouse.loading.readingAccount': 'Loading Drive Discs for the active account.',

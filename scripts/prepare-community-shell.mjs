@@ -80,10 +80,15 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
   if (workers.length !== 1) throw new Error('browser_query_worker_missing_or_ambiguous')
   const computeWorker = workers[0]
   const indexes = teamIndexGraph(assetPaths)
-  const executable = [
+  // The first page loads before the worker controls it. Its brand, guide and
+  // typography must be present on the very next offline visit. Catalog artwork
+  // and other decorative media remain on demand.
+  const shellMedia =
+    /^\/assets\/(?:soda-brand-icon\.png|soda-guide-can-[\w-]{8,}\.webp|inter-latin-[\d.]+\.woff2)$/u
+  const installAssets = [
     '/index.html',
     '/favicon.svg',
-    ...assetPaths.filter((path) => /\.(?:css|js|json|wasm)$/u.test(path)),
+    ...assetPaths.filter((path) => /\.(?:css|js|json|wasm)$/u.test(path) || shellMedia.test(path)),
   ]
   // Scan text and compute installation hashes from the same read. The largest
   // catalogs should not be decoded again for each marker or pulled into memory together.
@@ -107,7 +112,7 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
     throw new Error('desktop_module_in_shared_entry')
   const digests = new Map()
   const sizesByAsset = new Map()
-  const installed = new Set(executable)
+  const installed = new Set(installAssets)
   const sizes = {
     htmlEntryScriptsAndStyles: { files: 0, bytes: 0 },
     offlineInstall: { files: 0, bytes: 0 },
@@ -147,9 +152,9 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
   if (!workerReferenced) throw new Error('browser_query_worker_not_referenced')
   if (!releaseReferenced) throw new Error('community_build_release_id_missing')
   const onDemand = indexes.deferred()
-  const criticalAssets = executable.filter((path) => !onDemand.has(path))
+  const criticalAssets = installAssets.filter((path) => !onDemand.has(path))
   sizes.offlineInstall.files = criticalAssets.length
-  for (const asset of executable) {
+  for (const asset of installAssets) {
     if (!onDemand.has(asset)) sizes.offlineInstall.bytes += sizesByAsset.get(asset)
     if (!digests.has(asset)) throw new Error('offline_asset_missing:' + asset)
   }

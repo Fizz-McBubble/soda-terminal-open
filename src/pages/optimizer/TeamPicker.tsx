@@ -783,6 +783,7 @@ function TeamPickerAccountScope() {
     return (
       <TeamAnalysisRunning
         stage={analysis.stage}
+        waitingForNetwork={decisionWorld.calculation?.phase === 'waiting_for_network'}
         analysisSnapshot={analysisSnapshot}
         onCancel={cancelAnalysis}
       />
@@ -804,7 +805,12 @@ function TeamPickerAccountScope() {
   if (analysis.kind === "error") {
     return (
       <TeamAnalysisError
-        message={analysis.message}
+        message={
+          analysis.message ??
+          (decisionWorld.analysisIssue?.kind === 'resources_unavailable'
+            ? decisionWorld.analysisIssue.message
+            : undefined)
+        }
         exceptionHeadingRef={exceptionHeadingRef}
         onStartAnalysis={startAnalysis}
         lastCompleteAnalysis={lastCompleteAnalysis}

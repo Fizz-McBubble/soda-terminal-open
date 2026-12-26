@@ -161,14 +161,16 @@ export function TeamAnalysisReady({
 
 export function TeamAnalysisRunning({
   stage,
+  waitingForNetwork,
   analysisSnapshot,
   onCancel,
 }: {
   stage: number
+  waitingForNetwork?: boolean
   analysisSnapshot: TeamAnalysisSnapshot | null
   onCancel: () => void
 }) {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEn = locale === 'en'
   const stageLabel = teamAnalysisStages[stage - 1]!
   return (
@@ -181,7 +183,11 @@ export function TeamAnalysisRunning({
       </div>
       <div className="f5v-box-analysis-entry__content">
         <p className="f5v-box-analysis-entry__status" role="status">
-          {isEn ? 'Analyzing roster and inventory, please wait…' : `${stageLabel}，请稍候。`}
+          {waitingForNetwork
+            ? t('warehouse.calc.waitingForNetwork')
+            : isEn
+              ? 'Analyzing roster and inventory, please wait…'
+              : `${stageLabel}，请稍候。`}
         </p>
         <dl className="f5v-box-analysis-entry__snapshot">
           <div>

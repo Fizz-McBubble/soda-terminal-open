@@ -12,7 +12,7 @@ export function WarehouseCalculationStatus({
   const { t } = useI18n()
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
-    if (!calculation) return
+    if (calculation?.startedAt == null) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [calculation])
@@ -25,6 +25,7 @@ export function WarehouseCalculationStatus({
     reading_account: t('warehouse.calc.readingAccount'),
     preparing_rules: t('warehouse.calc.preparingRules'),
     analyzing: t('warehouse.calc.analyzing'),
+    waiting_for_network: t('warehouse.calc.waitingForNetwork'),
   }[calculation.phase]
   return (
     <div className="warehouse-calculation-status">

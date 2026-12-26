@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { isStaleChunkError } from '../utils/staleChunkRecovery'
+import { getAppLocale } from '../i18n/locale'
 import type { AccountDecisionRun, CalculationQueryClient } from './calculationQueryContract'
 import {
   createAccountDecisionRun,
@@ -17,6 +19,32 @@ type PendingCalculation = {
   result?: Promise<AccountDecisionRun | null>
   fingerprint: string | null
   startedAt: number
+  cancelWait?: () => void
+}
+
+type AnalysisError = {
+  kind: 'calculation_failed' | 'resources_unavailable'
+  message: string
+}
+
+// Only a visible request may resume. Do not hold a worker, poll the server or
+// reconnect in the background when the player has left the analysis.
+function waitForNetwork(task: PendingCalculation) {
+  return new Promise<boolean>((resolve) => {
+    function finish(connected: boolean) {
+      window.removeEventListener('online', resume)
+      document.removeEventListener('visibilitychange', resume)
+      task.cancelWait = undefined
+      resolve(connected)
+    }
+    function resume() {
+      if (navigator.onLine && document.visibilityState === 'visible') finish(true)
+    }
+    task.cancelWait = () => finish(false)
+    window.addEventListener('online', resume)
+    document.addEventListener('visibilitychange', resume)
+    resume()
+  })
 }
 
 /** The account owns the request; changing the visible route does not discard it. */
@@ -27,6 +55,7 @@ export function useAccountDecisionCalculation({
   runtimeObservation,
   runtimeSelectionReader,
   autoCalculate,
+  networkWaitRoute,
   reviewRuntime,
 }: {
   accountId: string | null
@@ -35,11 +64,12 @@ export function useAccountDecisionCalculation({
   runtimeObservation: RuntimeSelectionObservation | undefined
   runtimeSelectionReader: RuntimeSelectionReader
   autoCalculate: boolean
+  networkWaitRoute?: string
   reviewRuntime: () => void
 }) {
   const [run, setRun] = useState<AccountDecisionRun | null>(null)
   const runRef = useRef<AccountDecisionRun | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AnalysisError | null>(null)
   const [calculation, setCalculation] =
     useState<AccountDecisionWorldContextValue['calculation']>(null)
   const [cancelled, setCancelled] = useState(false)
@@ -55,6 +85,12 @@ export function useAccountDecisionCalculation({
   const active = useRef(true)
   const generation = useRef(0)
   const pending = useRef<PendingCalculation | null>(null)
+  const currentPage = useRef(networkWaitRoute)
+  useLayoutEffect(() => {
+    currentPage.current = networkWaitRoute
+    pending.current?.cancelWait?.()
+  }, [networkWaitRoute])
+
   const isCurrent = useCallback(
     (task: PendingCalculation) => active.current && generation.current === task.generation,
     [],
@@ -63,6 +99,7 @@ export function useAccountDecisionCalculation({
     generation.current += 1
     const task = pending.current
     pending.current = null
+    task?.cancelWait?.()
     if (task) client.releaseAccountDecisionRun?.(task.runId)
   }, [client])
 
@@ -81,6 +118,7 @@ export function useAccountDecisionCalculation({
   const begin = useCallback(
     (capturedInput?: AccountDecisionWorldInput) => {
       discardPending()
+      const page = currentPage.current
       const task: PendingCalculation = {
         runId: crypto.randomUUID(),
         generation: generation.current,
@@ -112,7 +150,39 @@ export function useAccountDecisionCalculation({
           if (!isCurrent(task)) return null
           if (runtime.status === 'unbound') throw new Error(runtime.message)
           setCalculation({ phase: 'analyzing', startedAt: task.startedAt })
-          next = await createAccountDecisionRun(input, { client, runId: task.runId })
+          try {
+            next = await createAccountDecisionRun(input, { client, runId: task.runId })
+          } catch (cause) {
+            if (!isCurrent(task)) return null
+            if (!isStaleChunkError(cause) || navigator.onLine !== false || !page) throw cause
+            if (page !== currentPage.current) return null
+            setCalculation({ phase: 'waiting_for_network', startedAt: null })
+            if (!(await waitForNetwork(task)) || !isCurrent(task) || page !== currentPage.current)
+              return null
+
+            // A long offline wait may span inventory edits, an account switch or a
+            // runtime upgrade. Check before fetching, as well as before publishing.
+            const [latest, selection] = await Promise.all([
+              loadWorldInput(),
+              runtimeSelectionReader(),
+            ])
+            if (!isCurrent(task) || page !== currentPage.current) return null
+            if (
+              !latest ||
+              latest.warehouse.accountId !== accountId ||
+              client.fingerprintAccountDecisionInput(latest) !== task.fingerprint
+            )
+              throw new Error('账户资料已变化，请重新分析。', { cause })
+            if (selection.status === 'unbound') throw new Error(selection.message, { cause })
+            if (
+              selection.packageId !== runtime.packageId ||
+              selection.packageVersion !== runtime.packageVersion ||
+              selection.gameVersion !== runtime.gameVersion
+            )
+              throw new Error('游戏资料已变化，请重新分析。', { cause })
+            setCalculation({ phase: 'analyzing', startedAt: Date.now() })
+            next = await createAccountDecisionRun(latest, { client, runId: task.runId })
+          }
           // Do not scan a large warehouse for a result that has already been cancelled.
           if (!isCurrent(task)) {
             client.releaseAccountDecisionRun?.(next.runId)
@@ -135,7 +205,19 @@ export function useAccountDecisionCalculation({
         } catch (cause) {
           if (next && runRef.current?.runId !== next.runId)
             client.releaseAccountDecisionRun?.(next.runId)
-          if (isCurrent(task)) setError(readableCalculationError(cause))
+          if (isCurrent(task)) {
+            setError(
+              isStaleChunkError(cause)
+                ? {
+                    kind: 'resources_unavailable',
+                    message:
+                      getAppLocale() === 'en'
+                        ? 'Analysis data could not be downloaded. Check your connection and try again.'
+                        : '分析资料未能下载，请检查网络后重试。',
+                  }
+                : { kind: 'calculation_failed', message: readableCalculationError(cause) },
+            )
+          }
           return null
         } finally {
           if (isCurrent(task)) {
