@@ -37,7 +37,7 @@
   .f5v-locale-switcher__trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: #ffffff;
   background: rgba(var(--soda-accent-rgb), 0.58);
-  border-color: rgba(255, 255, 255, 0.52);
+  border-color: var(--soda-line);
 }
 
 .f5v-locale-switcher__globe,
@@ -135,7 +135,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .f5v-locale-menu__code {
@@ -145,7 +145,7 @@
 }
 
 .f5v-locale-menu__item.is-selected .f5v-locale-menu__code {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 @media (max-width: 960px) {

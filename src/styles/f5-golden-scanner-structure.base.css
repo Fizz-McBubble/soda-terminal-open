@@ -19,7 +19,7 @@
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr) 260px;
   border-radius: var(--soda-radius-surface);
-  background: linear-gradient(135deg, #f7f5fb, #f2f6fb 54%, #faf5f8);
+  background: linear-gradient(135deg, var(--soda-quiet), var(--soda-quiet) 54%, var(--soda-quiet));
   box-shadow: var(--f5-shadow);
   overflow: hidden;
 }
@@ -41,21 +41,21 @@
   min-height: 0;
   padding: 28px 22px;
   overflow: auto;
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-route {
-  border-right: 1px solid rgba(107, 96, 140, 0.1);
+  border-right: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .scanner-context {
-  border-left: 1px solid rgba(107, 96, 140, 0.1);
+  border-left: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .scanner-route__heading {
   position: relative;
 }
 .f5v-shell .scanner-route__heading span,
 .f5v-shell .scanner-context__kicker {
-  color: var(--f5-accent) !important;
+  color: var(--soda-link) !important;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -106,7 +106,7 @@
   margin-top: 3px;
   border-radius: 50%;
   color: #fff;
-  background: #d8d3e2;
+  background: var(--soda-selected);
   font-size: 0.65rem;
 }
 .f5v-shell .scanner-route li.is-current {
@@ -117,8 +117,8 @@
   box-shadow: 0 0 0 5px rgba(103, 90, 144, 0.12);
 }
 .f5v-shell .scanner-route li.is-complete .scanner-route__marker {
-  color: #314753;
-  background: #b8cbd8;
+  color: var(--soda-blue);
+  background: var(--soda-info);
 }
 .f5v-shell .scanner-route__back {
   display: inline-block;
@@ -147,7 +147,7 @@
   padding: 0 20px 0 14px;
   clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
   color: #fff !important;
-  background: var(--f5-ink);
+  background: var(--soda-ink-shell);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -192,7 +192,7 @@
   padding: 6px 10px;
   border: 0;
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 .f5v-shell .scanner-journey-card > span {
   display: grid;
@@ -221,8 +221,8 @@
   white-space: nowrap;
 }
 .f5v-shell .scanner-journey-card.is-current {
-  border-color: rgba(103, 90, 144, 0.38);
-  background: #fff;
+  border-color: rgba(var(--soda-rule), 0.38);
+  background: var(--soda-surface);
   box-shadow: 0 8px 20px rgba(75, 62, 111, 0.08);
 }
 .f5v-shell .scanner-journey-card.is-current > span {
@@ -230,8 +230,8 @@
   background: var(--f5-accent);
 }
 .f5v-shell .scanner-journey-card.is-complete > span {
-  color: #1c694e !important;
-  background: #c8efde;
+  color: var(--soda-green) !important;
+  background: var(--soda-success-soft);
 }
 .f5v-shell .scanner-task__completion {
   display: flex;
@@ -242,8 +242,8 @@
   padding: 13px 16px;
   border: 1px solid rgba(41, 151, 111, 0.24);
   border-radius: var(--soda-radius-surface);
-  color: #145b43 !important;
-  background: #e8f8f1;
+  color: var(--soda-green) !important;
+  background: var(--soda-success-soft);
 }
 .f5v-shell .scanner-task__completion > div {
   display: grid;
@@ -282,12 +282,12 @@
   max-width: 920px;
   margin-top: 14px;
   padding: 14px 16px;
-  border: 1px solid rgba(107, 96, 140, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 .f5v-shell .scanner-task__state-copy > span {
-  color: var(--f5-accent) !important;
+  color: var(--soda-link) !important;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -326,9 +326,9 @@
 }
 .f5v-shell .scanner-prepare__intro {
   padding: 14px 16px;
-  border: 1px solid rgba(107, 96, 140, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-prepare__layout {
@@ -358,25 +358,25 @@
   gap: 24px;
   min-width: 0;
   padding: var(--scanner-panel-padding);
-  border: 1px solid rgba(107, 96, 140, 0.06);
+  border: 1px solid rgba(var(--soda-rule), 0.06);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-prepare__account-disclosure {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-prepare__details {
   display: flex;
   flex-direction: column;
   padding: 16px 18px;
-  border: 1px solid rgba(107, 96, 140, 0.06);
+  border: 1px solid rgba(var(--soda-rule), 0.06);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
   min-width: 0;
 }
 

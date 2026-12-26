@@ -4,16 +4,16 @@
   gap: 3px;
   margin: 0 0 14px;
   padding: 8px 10px;
-  border-left: 2px solid rgba(103, 90, 144, 0.26);
+  border-left: 2px solid rgba(var(--soda-rule), 0.26);
   background: rgba(103, 90, 144, 0.04);
-  color: #635675;
+  color: var(--soda-text-2);
   line-height: 1.45;
 }
 
 .r6-golden .agent-editor-state[data-state='dirty'] {
   border-left-color: #7460a7;
   background: rgba(116, 96, 167, 0.08);
-  color: #4c3e6b;
+  color: var(--soda-text-2);
 }
 
 .r6-golden .agent-editor-state span {

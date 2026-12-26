@@ -26,7 +26,7 @@
 .f5v-shell .warehouse-retention__record-issue {
   padding: 8px 10px;
   border-radius: var(--soda-radius-control);
-  background: #fff8e9;
+  background: var(--soda-warning-soft);
 }
 
 .f5v-shell .warehouse-retention__uses {
@@ -126,7 +126,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 740;
   line-height: 1.4;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   white-space: normal;
   text-align: center;
 }

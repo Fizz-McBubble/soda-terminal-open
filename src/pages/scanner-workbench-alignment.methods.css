@@ -60,21 +60,21 @@
   block-size: 34px;
   flex: none;
   border-radius: 10px;
-  color: #493b96;
-  background: linear-gradient(145deg, #efeaff, #dad7fa);
+  color: var(--soda-link);
+  background: linear-gradient(145deg, var(--soda-accent-soft-tint), var(--soda-selected));
   box-shadow:
     inset 0 0 0 1px #6450ba25,
     inset 0 2px 0 #ffffff94;
 }
 .f5v-shell .scanner-workbench__guide-mark[data-capture='read'] {
-  color: #27243f;
-  background: linear-gradient(145deg, #f0effa, #dcdfea);
+  color: var(--soda-text);
+  background: linear-gradient(145deg, var(--soda-accent-soft-tint), var(--soda-selected));
 }
 .f5v-shell .scanner-workbench__guide-mark > * {
   grid-area: 1 / 1;
 }
 .f5v-shell .scanner-workbench__guide-mark .capture-beam {
-  color: #7355ce;
+  color: var(--soda-link);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .scanner-workbench__method:hover [data-capture='scan'] .capture-beam {

@@ -375,7 +375,7 @@ export default defineConfig({
                     // Below the global merge threshold, locale and feedback helpers
                     // would otherwise bring the desktop account graph into mobile.
                     minSize: 0,
-                    test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\](?:locale|useAppLocale)|db[/\\]databaseName|utils[/\\]staleChunkRecovery|offline[/\\]schedulePublicOfflineShell|styles[/\\]routeStyles|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
+                    test: /[/\\]src[/\\](assets[/\\]homeHeroImage|i18n[/\\](?:locale|useAppLocale)|db[/\\]databaseName|utils[/\\]staleChunkRecovery|offline[/\\]schedulePublicOfflineShell|styles[/\\](?:routeStyles|sodaPalette)|scanner[/\\]feedbackRequest|assetQuickRead[/\\]installerFeedback)\.ts$/u,
                     priority: 15,
                   },
                   // Shared entry points stay independent of the desktop account graph.

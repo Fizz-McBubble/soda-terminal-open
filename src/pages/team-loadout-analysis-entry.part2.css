@@ -43,9 +43,9 @@
   max-width: 1500px;
   margin: 38px auto 18px;
   padding: 15px 18px;
-  border: 1px solid #f0dfae;
+  border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
-  background: #fff7df;
+  background: var(--soda-warning-soft);
 }
 
 .f5v-box-analysis-stale h2,
@@ -54,13 +54,13 @@
 }
 
 .f5v-box-analysis-stale h2 {
-  color: #654a0e;
+  color: var(--soda-amber);
   font-size: 16px;
 }
 
 .f5v-box-analysis-stale p {
   margin-top: 4px;
-  color: #644f25;
+  color: var(--soda-amber);
   font-size: 13px;
   line-height: 1.5;
 }

@@ -13,9 +13,9 @@
   justify-content: space-between !important;
   padding: 14px 18px !important;
   margin: 0 0 18px !important;
-  border: 1.5px solid rgba(20, 18, 32, 0.12);
+  border: 1.5px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-surface);
-  background: #ffffff;
+  background: var(--soda-surface);
   box-shadow: 0 2px 10px rgba(20, 18, 32, 0.04);
   gap: 10px 12px !important;
   max-width: 100%;
@@ -57,21 +57,21 @@
 
 .f5v-shell .scanner-workbench .scanner-account-picker__label,
 .f5v-shell .scanner-workbench__new-account label {
-  color: #3a3450;
+  color: var(--soda-text);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .f5v-shell .scanner-workbench input::placeholder {
-  color: #6b6482;
+  color: var(--soda-text-2);
   opacity: 1;
 }
 
 .f5v-shell .scanner-workbench .scanner-account-picker__control .filter-select__trigger:disabled,
 .f5v-shell .scanner-workbench button:disabled {
-  color: #6f6886;
-  border-color: rgba(20, 18, 32, 0.14);
-  background: #f5f3fa;
+  color: var(--soda-text-2);
+  border-color: rgba(var(--soda-rule), 0.14);
+  background: var(--soda-accent-soft-tint);
   opacity: 0.92;
 }
 
@@ -96,13 +96,14 @@
   border: 1.5px solid rgba(184, 118, 12, 0.28);
   border-radius: 12px;
   background:
-    repeating-linear-gradient(-45deg, rgba(217, 130, 0, 0.035) 0 4px, transparent 4px 10px), #fffaf0;
-  color: #3d2a08;
+    repeating-linear-gradient(-45deg, rgba(217, 130, 0, 0.035) 0 4px, transparent 4px 10px),
+    var(--soda-surface);
+  color: var(--soda-text);
   box-shadow: 0 2px 8px rgba(20, 18, 32, 0.04);
 }
 
 .f5v-shell .scanner-workbench .asset-capture-risk > svg {
-  color: #c87600;
+  color: var(--soda-amber);
 }
 
 .f5v-shell .scanner-workbench .asset-capture-risk > p {
@@ -125,7 +126,7 @@
   margin-right: 10px;
   border-radius: 999px;
   background: rgba(217, 130, 0, 0.14);
-  color: #7c4900;
+  color: var(--soda-amber);
   font-size: 12px;
   font-weight: 800;
 }
@@ -138,8 +139,8 @@
   padding: 4px 10px !important;
   border: 1px solid rgba(124, 73, 0, 0.22) !important;
   border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.84) !important;
-  color: #5a3806 !important;
+  background: rgba(var(--soda-glass), 0.84) !important;
+  color: var(--soda-amber) !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
@@ -153,8 +154,8 @@
 .f5v-shell .scanner-workbench .asset-capture-risk a:hover,
 .f5v-shell .scanner-workbench .asset-capture-risk .explanation__trigger:hover {
   border-color: rgba(124, 73, 0, 0.45) !important;
-  background: #ffffff !important;
-  color: #3d2400 !important;
+  background: var(--soda-control) !important;
+  color: var(--soda-text) !important;
 }
 
 /* Both import tool cards (画面扫描 & 资产快读) */
@@ -167,14 +168,14 @@
 .f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
   height: auto !important;
   min-height: 452px;
-  grid-template-rows: 38px auto 38px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(38px, max-content) auto 38px minmax(0, 1fr) !important;
   padding: 22px 24px 24px !important;
   overflow: visible !important;
   contain: none !important;
-  border: 1.5px solid rgba(20, 18, 32, 0.13) !important;
+  border: 1.5px solid rgba(var(--soda-rule), 0.13) !important;
   border-top: 3px solid var(--soda-ink-shell) !important;
   border-radius: var(--soda-radius-panel) !important;
-  background: #ffffff !important;
+  background: var(--soda-surface) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     var(--soda-shadow-panel) !important;
@@ -192,7 +193,7 @@
   > .scanner-workbench__method {
   min-height: 0;
   /* The shorter preparation must grow below the steps, not above them. */
-  grid-template-rows: 38px minmax(50px, max-content) 38px auto !important;
+  grid-template-rows: minmax(38px, max-content) minmax(50px, max-content) 38px auto !important;
 }
 .f5v-shell
   .scanner-workbench__methods:not(.scanner-workbench__methods--active)
@@ -204,6 +205,33 @@
 .f5v-shell .scanner-workbench__method:hover {
   border-color: rgba(var(--soda-accent-rgb), 0.3) !important;
   box-shadow: 0 5px 18px rgba(43, 32, 81, 0.08) !important;
+}
+
+@media (max-width: 560px) {
+  .f5v-shell .scanner-workbench__method,
+  .f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
+    padding: 16px 12px !important;
+  }
+  .f5v-shell .scanner-workbench__method-heading,
+  .f5v-shell .scanner-workbench .asset-quick-read__heading {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .f5v-shell .scanner-workbench .scanner-method-steps {
+    gap: 4px;
+    justify-content: space-between;
+    font-size: var(--soda-font-caption);
+  }
+  .f5v-shell .scanner-workbench .scanner-method-steps > li {
+    flex: none;
+    gap: 3px;
+  }
+  .f5v-shell .scanner-workbench .scanner-method-steps > li:not(:last-child)::after {
+    content: none;
+  }
 }
 
 /* Unified header & icon emblem across both cards */
@@ -220,7 +248,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -234,10 +262,10 @@
 .f5v-shell .scanner-workbench__method-heading .explanation__trigger,
 .f5v-shell .scanner-workbench .asset-quick-read__heading .explanation__trigger {
   padding: 4px 10px !important;
-  border: 1px solid rgba(23, 22, 34, 0.15) !important;
+  border: 1px solid rgba(var(--soda-rule), 0.15) !important;
   border-radius: 999px !important;
-  background: #faf9fc !important;
-  color: #3e3756 !important;
+  background: var(--soda-control) !important;
+  color: var(--soda-text) !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
   text-decoration: none !important;
@@ -258,7 +286,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0 12px !important;
-  color: #4f4964;
+  color: var(--soda-text-2);
   font-size: 13.5px;
   font-weight: 500;
 }
@@ -279,7 +307,7 @@
 /* Stepper upgrade: crisp contrast and clear 2px tracks */
 .f5v-shell .scanner-method-steps {
   margin: 2px 0 16px;
-  color: #5b5570;
+  color: var(--soda-text-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -287,21 +315,21 @@
 .f5v-shell .scanner-method-steps > li:not(:last-child)::after {
   height: 2px;
   border-radius: 999px;
-  background: rgba(23, 22, 34, 0.12);
+  background: var(--soda-line);
 }
 
 .f5v-shell .scanner-method-steps__number {
   flex: 0 0 22px;
   width: 22px;
   height: 22px;
-  border: 1px solid rgba(23, 22, 34, 0.14);
-  background: #f3f2f8;
-  color: #433c59;
+  border: 1px solid rgba(var(--soda-rule), 0.14);
+  background: var(--soda-surface-raised);
+  color: var(--soda-text);
   font-weight: 800;
 }
 
 .f5v-shell .scanner-method-steps .is-current {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell .scanner-workbench .scanner-method-steps .is-current .scanner-method-steps__number {
@@ -359,7 +387,7 @@
 
 .f5v-shell .scanner-workbench .scanner-prepare--compact .scanner-prepare__intro h4,
 .f5v-shell .scanner-workbench .asset-quick-read__tool-status {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   font-size: 14px;
   font-weight: 800;
 }
@@ -436,9 +464,9 @@
 
 /* Sub-states inside scanner & quick-read (progress, review, complete, calibration) */
 .f5v-shell .scanner-workbench .scanner-web__progress {
-  border: 1.5px solid rgba(20, 18, 32, 0.13);
+  border: 1.5px solid rgba(var(--soda-rule), 0.13);
   border-radius: var(--soda-radius-surface);
-  background: #faf9fd;
+  background: var(--soda-quiet);
 }
 
 .f5v-shell .scanner-workbench .asset-quick-read__tools .asset-quick-read__directory-row {
@@ -455,8 +483,8 @@
   padding: 12px 14px;
   border: 1.5px solid rgba(20, 91, 67, 0.24);
   border-radius: var(--soda-radius-surface);
-  background: #edf9f3;
-  color: #114c38;
+  background: var(--soda-success-soft);
+  color: var(--soda-green);
 }
 
 /* One response per committed step. Pausing never implies progress. */
@@ -512,19 +540,19 @@
 
 /* Lower comparison matrix card (采集方式与风险说明) */
 .f5v-shell .asset-capture-methods__grid {
-  border: 1.5px solid rgba(20, 18, 32, 0.13);
+  border: 1.5px solid rgba(var(--soda-rule), 0.13);
   border-radius: var(--soda-radius-panel);
-  background: #ffffff;
+  background: var(--soda-surface);
   box-shadow: 0 4px 16px rgba(20, 18, 32, 0.04);
 }
 
 .f5v-shell .asset-capture-methods__card h3 {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   font-weight: 800;
 }
 
 .f5v-shell .asset-capture-methods__card h4 {
-  color: #3d3654;
+  color: var(--soda-text);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -538,20 +566,20 @@
 }
 
 .f5v-shell .scanner-account-picker__option {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell .scanner-account-picker__option:is(:hover, [aria-selected='true']) {
   background: var(--soda-accent-soft-tint);
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 /* Manual calibration & import history sub-views */
 .f5v-shell .scanner-calibration,
 .f5v-shell .scanner-import-history {
-  border: 1.5px solid rgba(20, 18, 32, 0.14);
+  border: 1.5px solid rgba(var(--soda-rule), 0.14);
   border-radius: var(--soda-radius-panel);
-  background: #ffffff;
+  background: var(--soda-surface);
 }
 
 /* ZZZ Terminal Cartridge detailing for dual import tools */
@@ -559,7 +587,7 @@
 .f5v-shell .scanner-workbench__methods--active .scanner-workbench__method {
   background-image:
     repeating-linear-gradient(-52deg, rgba(23, 22, 34, 0.022) 0 4px, transparent 4px 14px),
-    linear-gradient(180deg, #fbfafe 0%, #ffffff 28%) !important;
+    linear-gradient(180deg, var(--soda-surface) 0%, var(--soda-surface) 28%) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.94),
     3px 3px 0 rgba(23, 22, 34, 0.1),

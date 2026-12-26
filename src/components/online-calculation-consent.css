@@ -19,11 +19,11 @@
   align-items: stretch;
   gap: 18px;
   padding: 28px;
-  border: 1px solid #dcd6f0;
+  border: 1px solid var(--soda-line);
   border-radius: 14px;
   border-top: 4px solid var(--soda-ink-shell, #211d31);
-  background: #fff;
-  color: #29253d;
+  background: var(--soda-surface);
+  color: var(--soda-text);
   box-shadow: 0 20px 60px rgba(24, 19, 53, 0.24);
   overflow: hidden;
 }
@@ -43,7 +43,7 @@
 .online-calculation-consent p {
   max-width: 740px;
   margin: 0 0 7px;
-  color: #504b68;
+  color: var(--soda-text-2);
   line-height: 1.55;
 }
 

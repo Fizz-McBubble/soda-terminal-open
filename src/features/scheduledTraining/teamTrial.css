@@ -3,10 +3,10 @@
   flex-direction: column;
   min-height: 0;
   font-size: 14px;
-  color: #29263b;
+  color: var(--soda-text);
 }
 .trial-scroll > p {
-  color: #625c76;
+  color: var(--soda-text-2);
   font-size: 13px;
   margin: 0 0 10px;
 }
@@ -15,14 +15,14 @@
   flex: none;
   border-radius: 10px;
   padding: 10px 14px;
-  color: #53457e;
-  background: #f2effc;
+  color: var(--soda-text-2);
+  background: var(--soda-accent-soft-tint);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .trial-status[data-complete='true'] {
-  background: #e2f6ee;
-  color: #12624c;
+  background: var(--soda-success-soft);
+  color: var(--soda-green);
 }
 .trial-grid {
   display: grid;
@@ -32,10 +32,10 @@
 }
 .trial-grid > section {
   min-width: 0;
-  background: #faf9fc;
+  background: var(--soda-quiet);
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid #e9e6f1;
+  border: 1px solid var(--soda-line);
 }
 .trial-grid h3 {
   margin: 0;
@@ -45,24 +45,24 @@
   gap: 8px;
   min-height: 42px;
   font-size: 19px;
-  color: #242137;
+  color: var(--soda-text);
 }
 .trial-grid h3 small {
   font-size: 12px;
-  color: #6a54be;
+  color: var(--soda-link);
 }
 .trial-grid select {
   width: 100%;
   min-height: 42px;
   max-width: 100%;
   text-overflow: ellipsis;
-  border: 1px solid #dcd7e8;
+  border: 1px solid var(--soda-line);
   border-radius: 9px;
   padding: 7px;
   font: inherit;
   font-size: 14px;
-  color: #2b2743;
-  background: white;
+  color: var(--soda-text);
+  background: var(--soda-control);
   cursor: pointer;
 }
 .trial-grid .trial-agent {
@@ -75,13 +75,13 @@
   gap: 4px;
   margin: 10px 0;
   font-size: 12px;
-  color: #625c76;
+  color: var(--soda-text-2);
 }
 .trial .trial-choices,
 .trial .trial-sets,
 .trial .trial-empty {
   font-size: 13px;
-  color: #625c76;
+  color: var(--soda-text-2);
   margin: 8px 0;
   overflow-wrap: anywhere;
 }
@@ -94,7 +94,7 @@
   list-style: none;
 }
 .trial-slots li {
-  border-top: 1px solid #e8e5ef;
+  border-top: 1px solid var(--soda-line);
 }
 .trial-slots summary {
   display: flex;
@@ -110,8 +110,8 @@
 .trial-slots summary > span {
   display: grid;
   place-items: center;
-  color: #563db5;
-  background: #eae5fc;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   border-radius: 6px;
   min-width: 23px;
   min-height: 23px;
@@ -121,7 +121,7 @@
 .trial-slots summary::after {
   content: '⌄';
   margin-left: auto;
-  color: #716989;
+  color: var(--soda-text-2);
   flex: none;
 }
 .trial-slots details[open] summary::after {
@@ -129,17 +129,17 @@
 }
 .trial-slots summary small {
   display: block;
-  color: #625c76;
+  color: var(--soda-text-2);
   font-size: 13px;
   margin-top: 1px;
 }
 .trial-slots .trial-borrow {
-  color: #955000;
+  color: var(--soda-amber);
 }
 .trial-slots details p {
   margin: 0 0 4px 31px;
   font-size: 13px;
-  color: #504864;
+  color: var(--soda-text-2);
 }
 .trial-results h4 {
   display: flex;
@@ -148,12 +148,12 @@
   gap: 4px;
   margin: 0;
   font-size: 15px;
-  color: #29263b;
+  color: var(--soda-text);
 }
 .trial-results h4 small {
   font-size: 12px;
   font-weight: 500;
-  color: #625c76;
+  color: var(--soda-text-2);
 }
 .trial-results .trial-slots {
   margin-top: 8px;
@@ -190,8 +190,8 @@
 .trial-changes {
   padding: 9px 12px;
   border-radius: 9px;
-  color: #794913;
-  background: #fff6e6;
+  color: var(--soda-amber);
+  background: var(--soda-warning-soft);
   margin-bottom: 10px;
 }
 .trial-changes summary {

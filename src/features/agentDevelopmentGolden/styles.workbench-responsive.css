@@ -45,6 +45,25 @@
   }
 }
 
+@container soda-viewport (max-width: 600px) {
+  .f5v-shell .workbench--single-page .agent-identity {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    max-inline-size: calc(100% - 32px);
+  }
+
+  .f5v-shell .workbench--single-page .agent-identity h1 {
+    margin: 0;
+  }
+
+  .f5v-shell .workbench--single-page .agent-profile-inline {
+    margin: 4px 0 0;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+}
+
 @container soda-viewport (max-width: 720px) {
   .loadout-engine-comparison {
     grid-template-columns: 1fr;

@@ -43,7 +43,7 @@
   align-items: center;
   gap: 8px;
   margin: 7px 0 0;
-  color: #3b655f;
+  color: var(--soda-green);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
@@ -91,7 +91,7 @@
 
 .f5v-box-analysis-entry__scope {
   border-radius: var(--soda-radius-surface);
-  background: #f7f5fb;
+  background: var(--soda-quiet);
 }
 
 .f5v-box-analysis-entry__lead,
@@ -259,7 +259,7 @@
   padding: 0 12px;
   border: 1px solid var(--soda-line-strong, #cbc5d8);
   border-radius: var(--soda-radius-control);
-  color: #4f3b84 !important;
+  color: var(--soda-link) !important;
   font-size: 13px !important;
   font-weight: 700;
   text-decoration: none;
@@ -279,7 +279,7 @@
 }
 
 .f5v-box-analysis-entry__progress-heading strong {
-  color: #4f3b84;
+  color: var(--soda-link);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -290,7 +290,7 @@
   margin-top: 13px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e6e2ed;
+  background: var(--soda-surface-raised);
 }
 
 .f5v-box-analysis-entry__progress span {
@@ -324,12 +324,12 @@
 }
 
 .f5v-box-analysis-entry__stage-list li > span:first-child {
-  color: #776e88;
+  color: var(--soda-text-3);
   font-variant-numeric: tabular-nums;
 }
 
 .f5v-box-analysis-entry__stage-list li.is-complete {
-  color: #326c63;
+  color: var(--soda-green);
 }
 
 .f5v-box-analysis-entry__stage-list li.is-complete::after {
@@ -348,7 +348,7 @@
 }
 
 .f5v-box-analysis-entry__stage-list li.is-current::after {
-  color: #5b44a7;
+  color: var(--soda-link);
   content: '处理中';
   font-size: 11px;
   font-weight: 700;
@@ -381,7 +381,7 @@
   max-width: 1500px;
   margin: 0 auto;
   padding: 40px;
-  border-top: 1px solid var(--soda-line-strong, var(--soda-line));
+  border-top: 1px solid var(--soda-line-strong);
   border-bottom: 1px solid var(--soda-line);
 }
 
@@ -391,11 +391,11 @@
 }
 
 .f5v-box-analysis-entry--error {
-  background: linear-gradient(90deg, #fff0f1, transparent 62%);
+  background: linear-gradient(90deg, var(--soda-danger-soft), transparent 62%);
 }
 
 .f5v-box-analysis-entry--unable {
-  background: linear-gradient(90deg, #edf5fb, transparent 62%);
+  background: linear-gradient(90deg, var(--soda-info), transparent 62%);
 }
 
 .f5v-box-analysis-entry__button-row {

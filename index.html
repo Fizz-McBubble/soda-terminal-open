@@ -18,9 +18,15 @@
     <link rel="alternate" hreflang="x-default" href="https://sodaterminal.com/" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-soda-palette]) {
+          --soda-canvas: #14131f;
+          --soda-link: #c7b6ff;
+        }
+      }
       body {
         margin: 0;
-        background: #faf9fc;
+        background: var(--soda-canvas, #faf9fc);
       }
       .soda-startup-hint {
         position: fixed;
@@ -28,7 +34,7 @@
         bottom: 24px;
         left: 24px;
         margin: 0;
-        color: #6e599c;
+        color: var(--soda-link, #6e599c);
         font:
           14px/1.6 system-ui,
           sans-serif;

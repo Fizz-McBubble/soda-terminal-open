@@ -160,8 +160,8 @@
   align-items: center;
   padding: 1px 7px;
   border-radius: 999px;
-  color: #366781;
-  background: #dceef6;
+  color: var(--soda-blue);
+  background: var(--soda-info);
   font-size: var(--soda-font-caption);
   font-style: normal;
   white-space: nowrap;
@@ -187,19 +187,19 @@
   white-space: nowrap;
 }
 .f5v-shell .warehouse-action-badge--keep {
-  color: #5d4b99;
-  background: #e9e2fc;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
 }
 .f5v-shell .warehouse-action-badge--enhance {
-  color: #8a5715;
-  background: #fff0ce;
+  color: var(--soda-amber);
+  background: var(--soda-warning-soft);
 }
 .f5v-shell .warehouse-action-badge--cleanup {
-  color: #97435e;
-  background: #f9e1e7;
+  color: var(--soda-coral);
+  background: var(--soda-danger-soft);
 }
 .f5v-shell .warehouse-action-row__advice small {
-  color: #8a5a1b;
+  color: var(--soda-amber);
   max-width: 100%;
   padding-inline-start: 8px;
   line-height: 1.35;

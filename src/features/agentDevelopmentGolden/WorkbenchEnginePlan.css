@@ -99,7 +99,7 @@
 .f5v-shell .current-engine-plan__options li > small {
   grid-column: 2;
   align-self: end;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   white-space: normal;
   overflow-wrap: anywhere;
 }

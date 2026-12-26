@@ -10,8 +10,8 @@
   margin: 0 0 10px;
   padding: 8px 12px;
   border-radius: var(--soda-radius-control);
-  background: #f0ecfb;
-  color: #473b69;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-text);
   box-shadow: 0 6px 20px rgb(54 43 84 / 12%);
   overflow-wrap: anywhere;
 }
@@ -20,7 +20,7 @@
   display: grid;
   min-height: 180px;
   place-items: center;
-  color: #655882;
+  color: var(--soda-text-2);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -35,8 +35,8 @@
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: var(--soda-radius-control);
-  background: #fff1f2;
-  color: #8b3544;
+  background: var(--soda-danger-soft);
+  color: var(--soda-coral);
   font-size: 0.8125rem;
   line-height: 1.45;
 }
@@ -164,8 +164,8 @@
   padding: 12px;
   border: 0;
   border-radius: var(--soda-radius-surface);
-  background: #f7f4fc;
-  color: #241d36;
+  background: var(--soda-quiet);
+  color: var(--soda-text);
 }
 
 .f5v-wengine-assignment .wengine-assignment-field__selector,
@@ -173,13 +173,13 @@
   display: grid;
   min-width: 0;
   gap: 6px;
-  color: #655882;
+  color: var(--soda-text-2);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .f5v-wengine-assignment .wengine-assignment-field__selector > small {
-  color: #746987;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   font-weight: 500;
   line-height: 1.45;
@@ -197,8 +197,8 @@
   padding: 0 10px;
   border: 1px solid rgb(100 89 133 / 24%);
   border-radius: var(--soda-radius-control);
-  color: #2d2542;
-  background: #faf9fd;
+  color: var(--soda-text);
+  background: var(--soda-control);
   font: inherit;
   font-weight: 700;
 }
@@ -219,8 +219,8 @@
   padding: 5px 10px;
   border: 1px solid rgb(100 89 133 / 24%);
   border-radius: var(--soda-radius-control);
-  color: #302747;
-  background: #faf9fd;
+  color: var(--soda-text);
+  background: var(--soda-control);
   font: inherit;
   font-size: var(--soda-font-body);
   font-weight: 700;
@@ -245,7 +245,7 @@
 
 .f5v-select-menu.select-menu > .filter-select__trigger > svg {
   flex: 0 0 auto;
-  color: #6d5b9e;
+  color: var(--soda-link);
   transition: transform 160ms ease-out;
 }
 
@@ -277,7 +277,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: var(--soda-radius-control);
-  background: #f0edf7;
+  background: var(--soda-accent-soft-tint);
 }
 
 .f5v-select-menu .filter-select__visual > :is(.visual-entity-image, .visual-asset-fallback),
@@ -304,7 +304,7 @@
   padding: 6px;
   border: 1px solid rgb(90 76 127 / 20%);
   border-radius: var(--soda-radius-control);
-  background: #fff;
+  background: var(--soda-control);
   box-shadow: 0 6px 8px rgb(51 41 78 / 16%);
 }
 
@@ -325,7 +325,7 @@
   padding: 5px 7px;
   border: 0;
   border-radius: var(--soda-radius-control);
-  color: #443856;
+  color: var(--soda-text);
   background: transparent;
   font: inherit;
   font-size: 0.75rem;
@@ -342,8 +342,8 @@
 .f5v-select-menu-popover.select-menu__popover.filter-select__menu button:focus-visible,
 .f5v-select-menu-popover.select-menu__popover.filter-select__menu button[aria-selected='true'] {
   outline: none;
-  color: #493871;
-  background: #f0edf7;
+  color: var(--soda-text);
+  background: var(--soda-selected);
 }
 
 /* The portal sits outside .f5v-shell. Distinguish keyboard focus from selection. */
@@ -353,7 +353,7 @@
 }
 
 .f5v-select-menu-popover.select-menu__popover.filter-select__menu button:disabled {
-  color: #938b9e;
+  color: var(--soda-text-3);
   cursor: not-allowed;
 }
 
@@ -364,7 +364,7 @@
 
 .f5v-select-menu-popover.select-menu__popover .filter-select__group > strong {
   padding: 9px 7px 4px;
-  color: #6c5c85;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   font-weight: 800;
 }
@@ -372,7 +372,7 @@
 .f5v-select-menu-popover.select-menu__popover.filter-select__menu > button > svg,
 .f5v-select-menu-popover.select-menu__popover .filter-select__group button > svg {
   flex: 0 0 auto;
-  color: #6b57a1;
+  color: var(--soda-link);
 }
 
 @container soda-viewport (max-width: 520px) {
@@ -390,7 +390,7 @@
 .r6-golden .catalog-reference__boundary {
   padding: 8px 10px;
   border-radius: var(--soda-radius-control);
-  background: #f4f1f9;
+  background: var(--soda-accent-soft-tint);
 }
 
 .r6-golden .asset-editor-context {
@@ -403,15 +403,15 @@
   gap: 2px 8px;
   margin: -16px -17px 14px;
   padding: 10px 17px 9px;
-  border-bottom: 1px solid rgba(103, 90, 144, 0.12);
-  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(var(--soda-rule), 0.12);
+  background: rgba(var(--soda-glass), 0.94);
   backdrop-filter: blur(12px);
 }
 
 .r6-golden .asset-editor-context span {
   align-self: center;
   flex: none;
-  color: #706287;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -421,7 +421,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: #34294f;
+  color: var(--soda-text);
   font-size: var(--soda-font-body);
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -432,7 +432,7 @@
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: #746987;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   line-height: 1.4;
   text-overflow: ellipsis;

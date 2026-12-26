@@ -54,8 +54,8 @@
   width: fit-content;
   padding: 3px 8px;
   border-radius: var(--soda-radius-tag);
-  background: #eee8f8;
-  color: #513a80;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-link);
   font-family: var(--soda-font-ui, system-ui, sans-serif);
   font-size: var(--soda-type-body);
   line-height: 1.5;
@@ -99,7 +99,7 @@
 
 .f5v-box-team-preview__details summary {
   cursor: pointer;
-  color: #513a80;
+  color: var(--soda-link);
 }
 
 .f5v-box-team-preview__details li + li {
@@ -116,7 +116,7 @@
 
 .f5v-box-team-preview__prepare-error {
   flex: 1 1 220px;
-  color: #a5464f !important;
+  color: var(--soda-coral) !important;
 }
 
 @container soda-viewport (min-width: 981px) {

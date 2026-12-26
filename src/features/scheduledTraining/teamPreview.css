@@ -2,10 +2,10 @@
   width: min(540px, calc(100vw - 32px));
   margin: auto;
   padding: 0;
-  border: 1px solid #ddd8f2;
+  border: 1px solid var(--soda-line);
   border-radius: 18px;
-  color: #252239;
-  background: #fff;
+  color: var(--soda-text);
+  background: var(--soda-surface);
   text-align: left;
   white-space: normal;
   font-size: 14px;
@@ -27,14 +27,14 @@
   flex-wrap: wrap;
   gap: 10px;
   padding: 16px 20px;
-  background: #f7f6ff;
+  background: var(--soda-quiet);
 }
 .team-preview header h2 {
   font-size: 18px;
   margin: 0;
 }
 .team-preview header span {
-  color: #544592;
+  color: var(--soda-link);
 }
 .team-preview section {
   overflow: auto;
@@ -46,13 +46,13 @@
 }
 .team-preview__row {
   padding: 10px 0;
-  border-top: 1px solid #e7e4f3;
+  border-top: 1px solid var(--soda-line);
 }
 .team-preview__row div {
-  color: #48378d;
+  color: var(--soda-link);
 }
 .team-preview__row div > span:first-child {
-  color: #656276;
+  color: var(--soda-text-2);
 }
 .team-preview__condition {
   display: inline-block;
@@ -63,7 +63,7 @@
   max-width: 100%;
 }
 .team-preview [role='alert'] {
-  color: #a03025;
+  color: var(--soda-coral);
 }
 .team-preview footer {
   justify-content: flex-end;

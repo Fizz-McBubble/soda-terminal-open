@@ -27,7 +27,7 @@
   padding: 4px 9px;
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
-  color: var(--soda-accent);
+  color: var(--soda-link);
   background: var(--soda-surface-raised);
   font: inherit;
   font-size: var(--soda-type-control);
@@ -141,30 +141,30 @@
 
 .team-execution-portfolio > svg {
   margin-top: 3px;
-  color: #3f846a;
+  color: var(--soda-green);
 }
 
 .team-execution__state {
   margin: 0 0 2px !important;
-  color: #3f846a !important;
+  color: var(--soda-green) !important;
   font-size: 0.8125rem !important;
   font-weight: 720;
 }
 
 .team-execution-portfolio.is-confirm .team-execution__state {
-  color: #6549b2 !important;
+  color: var(--soda-link) !important;
 }
 
 .team-execution-portfolio.is-build .team-execution__state {
-  color: #974b57 !important;
+  color: var(--soda-coral) !important;
 }
 
 .team-execution-portfolio.is-confirm > svg {
-  color: #7659c7;
+  color: var(--soda-link);
 }
 
 .team-execution-portfolio.is-build > svg {
-  color: #a75a64;
+  color: var(--soda-coral);
 }
 
 .team-execution-portfolio h2 {
@@ -189,7 +189,7 @@
 }
 
 .team-execution-portfolio summary {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-weight: 680;
   cursor: pointer;
 }

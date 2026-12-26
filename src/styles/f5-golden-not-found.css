@@ -2,7 +2,7 @@
   width: min(100%, 600px);
   margin: clamp(32px, 10vh, 112px) auto;
   padding: clamp(24px, 5vw, 48px);
-  border: 1px solid var(--soda-border, #e8e3ef);
+  border: 1px solid var(--soda-line);
   border-radius: 20px;
   background: var(--f5-paper);
   text-align: center;
@@ -15,8 +15,8 @@
   place-items: center;
   margin-bottom: 16px;
   border-radius: 16px;
-  color: var(--f5-accent);
-  background: #f5f1fb;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
 }
 
 .f5v-not-found h1 {

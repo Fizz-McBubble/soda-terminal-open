@@ -38,8 +38,8 @@
   isolation: isolate;
   color: var(--visual-fallback-ink);
   background:
-    radial-gradient(circle at 22% 14%, rgb(255 255 255 / 92%), transparent 42%),
-    linear-gradient(145deg, var(--soda-surface, #fff), var(--soda-surface-raised, #f3eff9));
+    radial-gradient(circle at 22% 14%, rgba(var(--soda-glass), 0.92), transparent 42%),
+    linear-gradient(145deg, var(--soda-surface), var(--soda-surface-raised));
   text-align: center;
   transition:
     color var(--soda-motion-fast, 160ms) var(--soda-ease-out, ease),
@@ -68,7 +68,7 @@
   place-items: center;
   border: 1px solid rgb(103 90 144 / 20%);
   border-radius: 50%;
-  background: rgb(255 255 255 / 84%);
+  background: var(--soda-control);
   color: var(--visual-fallback-ink);
   content: '';
   font-size: 10px;
@@ -112,10 +112,10 @@
 }
 
 .visual-asset-fallback[data-visual-state='error'] {
-  --visual-fallback-ink: #7b4358;
+  --visual-fallback-ink: var(--soda-coral);
   background:
-    radial-gradient(circle at 22% 14%, rgb(255 255 255 / 94%), transparent 42%),
-    linear-gradient(145deg, #fffafb, #f2e8ee);
+    radial-gradient(circle at 22% 14%, var(--soda-danger-soft), transparent 42%),
+    linear-gradient(145deg, var(--soda-surface), var(--soda-surface-raised));
 }
 
 .visual-asset-fallback[data-visual-state='error']::after {

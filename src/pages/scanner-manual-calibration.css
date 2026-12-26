@@ -26,7 +26,7 @@
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
   color: var(--f5-ink);
-  background: #fff;
+  background: var(--soda-surface);
   overflow: clip;
 }
 .f5v-shell .scanner-calibration__header {
@@ -55,7 +55,7 @@
   font-size: 0.8rem;
 }
 .f5v-shell .scanner-calibration__queue > span {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -87,7 +87,7 @@
   max-height: 280px;
   object-fit: contain;
   border-radius: var(--soda-radius-control);
-  background: #f6f4fa;
+  background: var(--soda-quiet);
 }
 .f5v-shell .scanner-calibration small {
   color: var(--f5-muted);
@@ -103,7 +103,7 @@
   padding: 16px;
   border: 1px dashed var(--soda-line);
   border-radius: var(--soda-radius-control);
-  background: #f8f6fb;
+  background: var(--soda-quiet);
 }
 .f5v-shell .scanner-calibration__image-empty p {
   margin: 0;
@@ -111,7 +111,7 @@
   line-height: 1.65;
 }
 .f5v-shell .scanner-calibration__image-empty svg {
-  color: var(--f5-accent);
+  color: var(--soda-link);
 }
 .f5v-shell .scanner-calibration__form {
   min-width: 0;
@@ -171,7 +171,7 @@
   font-size: 0.8rem;
 }
 .f5v-shell .scanner-calibration__field[data-needs-review='true'] > span {
-  color: #986026;
+  color: var(--soda-amber);
 }
 .f5v-shell .scanner-calibration__field .scanner-input {
   box-sizing: border-box;
@@ -183,7 +183,7 @@
   border: 1px solid var(--soda-line-strong);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink);
-  background: #fff;
+  background: var(--soda-control);
   font: inherit;
   font-size: 0.875rem;
 }
@@ -219,8 +219,8 @@
   gap: 4px 26px;
   margin: 12px 0 0;
   padding: 10px 12px 10px 28px;
-  color: #875927;
-  background: #fcf7ee;
+  color: var(--soda-amber);
+  background: var(--soda-warning-soft);
   border-radius: var(--soda-radius-control);
   font-size: 0.85rem;
   line-height: 1.65;

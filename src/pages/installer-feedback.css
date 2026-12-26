@@ -47,7 +47,7 @@ body:has(.installer-feedback-page),
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   flex-shrink: 0;
 }
 
@@ -219,11 +219,11 @@ body:has(.installer-feedback-page),
 .installer-feedback-actions .button--primary {
   background: var(--soda-accent);
   border-color: var(--soda-accent);
-  color: var(--soda-surface);
+  color: var(--soda-on-accent);
 }
 
 .installer-feedback-actions .button--primary:hover:not(:disabled) {
-  background: var(--soda-accent-ink);
+  background: var(--soda-ink-shell);
   border-color: var(--soda-accent-ink);
 }
 
@@ -250,7 +250,7 @@ body:has(.installer-feedback-page),
 .installer-feedback-status-message {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-weight: 500;
 }
 

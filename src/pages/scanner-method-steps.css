@@ -27,7 +27,7 @@
   flex: 1;
   height: 1px;
   margin-left: 6px;
-  background: var(--f5-line);
+  background: var(--soda-line);
   background-image: linear-gradient(var(--soda-accent), var(--soda-accent));
   background-repeat: no-repeat;
   background-size: 0% 100%;
@@ -56,7 +56,7 @@
 }
 
 .f5v-shell .scanner-method-steps .is-current {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-weight: 700;
 }
 
@@ -68,5 +68,5 @@
 
 .f5v-shell .scanner-method-steps .is-complete .scanner-method-steps__number {
   background: var(--soda-surface-raised);
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }

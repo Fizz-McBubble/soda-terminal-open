@@ -45,8 +45,8 @@
 }
 .f5v-shell .scanner-task .scanner-installer .is-pending .scanner-prepare__download {
   padding-inline: 14px 44px;
-  color: var(--soda-accent, #705a9e);
-  background: var(--soda-lavender, #f1edf7);
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   opacity: 1;
 }
 .scanner-installer__progress {
@@ -86,11 +86,11 @@
   border-radius: 6px;
   padding: 0;
   background: transparent;
-  color: var(--soda-accent, #705a9e);
+  color: var(--soda-link);
   cursor: pointer;
 }
 .scanner-installer__cancel:hover {
-  background: #e4ddec;
+  background: var(--soda-selected);
 }
 .scanner-installer__cancel:focus-visible {
   outline: 2px solid var(--soda-accent, #705a9e);

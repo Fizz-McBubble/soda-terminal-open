@@ -41,7 +41,7 @@
   transform: scale(0.95);
 }
 .soda-radio :is(button, input):focus-visible {
-  outline: 2px solid #a9e5ff;
+  outline: 2px solid var(--soda-line);
   outline-offset: 1px;
 }
 .radio-inline,
@@ -72,7 +72,7 @@
   width: 3px;
   margin-inline: 3px 9px;
   border-radius: 3px;
-  background: #d8d3fa66;
+  background: rgba(var(--soda-glass), 0.4);
   box-shadow: 5px 0 #cbb9ff36;
   transform: skewX(-18deg);
 }
@@ -89,8 +89,13 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 20%, #fff, #d4c9ff 68%, #ab9bea);
-  color: #26203e;
+  background: radial-gradient(
+    circle at 32% 20%,
+    var(--soda-control),
+    var(--soda-selected) 68%,
+    #ab9bea
+  );
+  color: var(--soda-text);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
     inset 0 -1px 2px rgba(48, 36, 94, 0.25),
@@ -104,15 +109,15 @@
   background: conic-gradient(
     from 40deg,
     #c3b1ff22,
-    #d6d1ffac 25%,
+    rgba(var(--soda-glass), 0.67) 25%,
     #c3b1ff22 53%,
-    #a6edffbc 75%,
+    rgba(var(--soda-glass), 0.74) 75%,
     #c3b1ff22
   );
   mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
 }
 .soda-radio button.radio-play:hover {
-  background: #fff;
+  background: var(--soda-control);
 }
 .soda-radio[data-playing='true'] button.radio-play {
   box-shadow: 0 0 16px #ac96ff80;
@@ -170,7 +175,7 @@
   background: #ad9ad9;
 }
 .soda-radio[data-playing='true'] .radio-meta b::before {
-  background: #a5f3ec;
+  background: var(--soda-success-soft);
   box-shadow: 0 0 6px #a5f3ec88;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -226,7 +231,7 @@
   cursor: default;
 }
 .radio-timeline:has(input:focus-visible) {
-  outline: 2px solid #a9e5ff;
+  outline: 2px solid var(--soda-line);
   outline-offset: 1px;
 }
 .radio-time {

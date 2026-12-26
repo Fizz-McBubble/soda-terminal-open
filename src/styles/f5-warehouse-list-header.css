@@ -39,7 +39,7 @@
 }
 .f5v-shell .warehouse-workbench__header .eyebrow,
 .f5v-shell .warehouse-action-drawer .eyebrow {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: var(--soda-font-caption);
   font-weight: 750;
 }
@@ -152,19 +152,19 @@
   font-variant-numeric: tabular-nums;
 }
 .f5v-shell .warehouse-action-summary__item:hover {
-  border-color: rgba(112, 90, 158, 0.28);
-  background: #ffffff;
+  border-color: rgba(var(--soda-rule), 0.28);
+  background: var(--soda-surface);
   box-shadow: 0 2px 6px rgba(45, 35, 70, 0.05);
   transform: translateY(-0.5px);
 }
 .f5v-shell .warehouse-action-summary__item.is-active {
   border-color: var(--f5-accent);
-  background: linear-gradient(110deg, #ece7f8, #f6f3fb);
-  color: var(--f5-accent);
+  background: linear-gradient(110deg, var(--soda-accent-soft-tint), var(--soda-quiet));
+  color: var(--soda-link);
   box-shadow: 0 2px 6px rgba(93, 78, 129, 0.08);
 }
 .f5v-shell .warehouse-action-summary__item.is-active strong {
-  color: var(--f5-accent);
+  color: var(--soda-link);
 }
 .f5v-shell .warehouse-analysis-filters {
   display: grid;
@@ -181,11 +181,6 @@
 @container soda-viewport (max-width: 760px) {
   .f5v-shell .warehouse-analysis-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container soda-viewport (max-width: 340px) {
-  .f5v-shell .warehouse-analysis-filters {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 .f5v-shell .warehouse-filter-actions {

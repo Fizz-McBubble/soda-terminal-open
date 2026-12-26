@@ -1,7 +1,7 @@
 .r6-golden dialog.soda-asset-dialog {
   background: var(--soda-surface, #fff);
   color: var(--soda-text, #352d50);
-  color-scheme: light;
+  color-scheme: inherit;
   font: var(--soda-font-body)/var(--soda-leading-body) var(--soda-font-ui);
   max-height: calc(100dvh - 40px);
   overflow: auto;

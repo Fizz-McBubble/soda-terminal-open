@@ -199,7 +199,7 @@
 }
 
 .team-execution__bangboo-details .effect-description strong {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .team-execution__bangboo-conditions p {
@@ -207,7 +207,7 @@
 }
 
 .team-execution__bangboo-conditions summary {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   cursor: pointer;
 }
 
@@ -237,15 +237,15 @@
   padding: 6px 11px;
   border: 1px solid rgba(162, 106, 49, 0.22);
   border-radius: 8px;
-  color: #6b4e2e;
-  background: rgba(254, 249, 238, 0.88);
+  color: var(--soda-amber);
+  background: rgba(var(--soda-glass), 0.88);
   font-size: 0.75rem;
   line-height: 1.5;
 }
 
 .team-execution__scheme-note strong {
   flex: none;
-  color: #7c532b;
+  color: var(--soda-amber);
   font-weight: 720;
 }
 
@@ -320,7 +320,7 @@
 
 .team-execution__scheme-degrade,
 .team-execution__scheme-error {
-  color: #8b4f29;
+  color: var(--soda-amber);
 }
 
 .team-execution__evidence {
@@ -339,7 +339,7 @@
 }
 .team-graduation-completion {
   display: inline-block;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;

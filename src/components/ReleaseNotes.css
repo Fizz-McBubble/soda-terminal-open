@@ -15,7 +15,7 @@
   padding: 5px 10px;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -46,7 +46,7 @@
   > .explanation__trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: #ffffff;
   background: rgba(var(--soda-accent-rgb), 0.58);
-  border-color: rgba(255, 255, 255, 0.52);
+  border-color: var(--soda-line);
 }
 
 .release-notes .explanation-popover[popover] {
@@ -113,7 +113,7 @@
 .release-notes__date > span {
   padding: 1px 7px;
   border-radius: 999px;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   background: var(--f5-wash);
 }
 

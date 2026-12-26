@@ -46,7 +46,7 @@
 
 .team-execution__shared-disc .development-disc-card__slot-action {
   margin-inline-start: auto;
-  color: #78501e;
+  color: var(--soda-amber);
   font-size: var(--soda-type-meta);
 }
 

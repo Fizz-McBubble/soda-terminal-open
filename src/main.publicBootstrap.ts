@@ -1,5 +1,6 @@
 import { createElement, StrictMode, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
+import { applySodaPalette } from './styles/sodaPalette'
 import { preloadHomeHeroImage } from './assets/homeHeroImage'
 import { getAppLocale, persistExplicitQueryLocale, syncDocumentLocale } from './i18n/locale'
 import { schedulePublicOfflineShell } from './offline/schedulePublicOfflineShell'
@@ -59,6 +60,7 @@ export function bootstrapPublicApp(
   loader: () => Promise<{ default: ComponentType }>,
   options: BootstrapPublicAppOptions = {},
 ): () => void {
+  applySodaPalette()
   installStaleChunkRecovery()
   document.querySelector('.soda-startup-hint')?.removeAttribute('data-await-entry')
   const timeoutMs = options.timeoutMs ?? 15_000

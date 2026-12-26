@@ -18,7 +18,7 @@ html[lang='en'] .f5v-shell .overview {
 }
 
 .f5v-shell .overview .agent-tile-link[aria-current='true'] {
-  background: linear-gradient(145deg, #ffffff 0%, #f3ecfb 100%);
+  background: linear-gradient(145deg, var(--soda-surface) 0%, var(--soda-accent-soft-tint) 100%);
   box-shadow: var(--soda-shadow-card);
 }
 
@@ -69,13 +69,13 @@ html[lang='en'] .f5v-shell .overview {
 
 .f5v-shell .overview .next-panel {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 247, 255, 0.98) 100%), #fff;
+    linear-gradient(180deg, var(--soda-surface) 0%, var(--soda-quiet) 100%), var(--soda-surface);
   box-shadow: var(--soda-shadow-card);
   transition: box-shadow var(--soda-motion-fast) var(--soda-ease-out);
 }
 
 .f5v-shell .overview .next-panel .next-agent {
-  border-bottom-color: rgba(118, 89, 178, 0.14);
+  border-bottom-color: rgba(var(--soda-rule), 0.14);
 }
 
 .f5v-shell .overview .next-panel .next-agent h2 {
@@ -98,13 +98,13 @@ html[lang='en'] .f5v-shell .overview {
     min-width: 0;
     min-height: 70px;
     padding: 8px 9px;
-    border: 1px solid rgba(93, 79, 130, 0.12);
+    border: 1px solid rgba(var(--soda-rule), 0.12);
     border-radius: var(--soda-radius-control);
   }
 
   .development-decision-map__step > span {
     width: fit-content;
-    color: #66577e;
+    color: var(--soda-text-2);
     font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.3;
@@ -112,7 +112,7 @@ html[lang='en'] .f5v-shell .overview {
 
   .development-decision-map__step > strong {
     overflow: hidden;
-    color: #2f283a;
+    color: var(--soda-text);
     font-size: 0.82rem;
     line-height: 1.35;
     text-overflow: ellipsis;
@@ -122,7 +122,7 @@ html[lang='en'] .f5v-shell .overview {
   .development-decision-map__step > small {
     display: -webkit-box;
     overflow: hidden;
-    color: #6d6478;
+    color: var(--soda-text-2);
     font-size: 0.75rem;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -131,17 +131,17 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .development-decision-map__step.is-current {
-    background: #f8f6fb;
+    background: var(--soda-quiet);
   }
 
   .development-decision-map__step.is-target {
-    border-color: rgba(118, 89, 178, 0.22);
-    background: #f0e9fa;
+    border-color: rgba(var(--soda-rule), 0.22);
+    background: var(--soda-accent-soft-tint);
   }
 
   .development-decision-map__step.is-gap {
     border-color: rgba(164, 122, 47, 0.22);
-    background: #fbf7ec;
+    background: var(--soda-warning-soft);
   }
 
   .development-decision-map__step.is-gap > small {
@@ -151,7 +151,7 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .development-decision-map__step.is-gap > span {
-    color: #815d20;
+    color: var(--soda-amber);
   }
 
   .development-decision-map__connector {
@@ -178,10 +178,10 @@ html[lang='en'] .f5v-shell .overview {
     align-items: center;
     min-height: 26px;
     padding: 2px 8px;
-    border: 1px solid #ded6ea;
+    border: 1px solid var(--soda-line);
     border-radius: var(--soda-radius-tag);
-    color: #5b477f;
-    background: #f7f4fb;
+    color: var(--soda-text-2);
+    background: var(--soda-quiet);
     font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.3;
@@ -189,21 +189,21 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .workbench--single-page .disc-loadout-state.is-candidate {
-    border-color: #cfbde6;
-    color: #593a88;
-    background: #eee6f9;
+    border-color: var(--soda-line-strong);
+    color: var(--soda-link);
+    background: var(--soda-accent-soft-tint);
   }
 
   .workbench--single-page .disc-loadout-state.is-saved {
-    border-color: #b9d7ce;
-    color: #326b5f;
-    background: #edf8f4;
+    border-color: var(--soda-line-strong);
+    color: var(--soda-green);
+    background: var(--soda-success-soft);
   }
 
   .workbench--single-page .disc-loadout-state.is-empty {
     border-style: dashed;
-    color: #766a85;
-    background: #fff;
+    color: var(--soda-text-2);
+    background: var(--soda-surface);
   }
 
   .development-disc-empty-slot.disc-card {
@@ -213,12 +213,12 @@ html[lang='en'] .f5v-shell .overview {
     min-width: 0;
     min-height: 198px;
     padding: 9px;
-    border: 1px dashed #d8d0e2;
+    border: 1px dashed var(--soda-line-strong);
     border-radius: 8px;
-    color: #766b84;
+    color: var(--soda-text-3);
     background:
       linear-gradient(135deg, rgba(118, 89, 178, 0.045) 25%, transparent 25%) 0 0 / 14px 14px,
-      #fbfafc;
+      var(--soda-surface);
     text-align: center;
   }
 
@@ -226,7 +226,7 @@ html[lang='en'] .f5v-shell .overview {
     display: flex;
     width: 100%;
     justify-content: space-between;
-    color: #786d86;
+    color: var(--soda-text-3);
     font-size: 0.75rem;
     font-weight: 700;
   }
@@ -242,27 +242,27 @@ html[lang='en'] .f5v-shell .overview {
     height: 46px;
     place-items: center;
     align-self: center;
-    border: 1px solid #ded7e8;
+    border: 1px solid var(--soda-line);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(var(--soda-glass), 0.84);
   }
 
   .development-disc-empty-slot__mark {
-    color: #9c8cad;
+    color: var(--soda-text-3);
     font-size: 1.35rem;
     font-weight: 300;
     line-height: 1;
   }
 
   .development-disc-empty-slot > strong {
-    color: #574c66;
+    color: var(--soda-text-2);
     font-size: 0.8rem;
     line-height: 1.4;
   }
 
   .development-disc-empty-slot > p {
     margin: 3px 0 0;
-    color: #83778f;
+    color: var(--soda-text-3);
     font-size: 0.75rem;
     line-height: 1.4;
   }
@@ -272,7 +272,7 @@ html[lang='en'] .f5v-shell .overview {
     align-items: center;
     gap: 5px;
     min-height: 28px;
-    color: #2d6e61;
+    color: var(--soda-green);
     font-size: 0.75rem;
     font-weight: 750;
     line-height: 1.4;
@@ -297,9 +297,14 @@ html[lang='en'] .f5v-shell .overview {
     gap: 10px;
     margin: 0 0 12px;
     padding: 12px;
-    border: 1px solid rgba(93, 79, 130, 0.12);
+    border: 1px solid rgba(var(--soda-rule), 0.12);
     border-radius: var(--soda-radius-surface);
-    background: linear-gradient(115deg, #fbfafc 0%, #f7f2fc 52%, #fff 100%);
+    background: linear-gradient(
+      115deg,
+      var(--soda-surface) 0%,
+      var(--soda-accent-soft-tint) 52%,
+      var(--soda-surface) 100%
+    );
     box-shadow: 0 5px 12px rgba(61, 48, 96, 0.05);
   }
 
@@ -313,20 +318,20 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .comparison-object-pair__side.is-baseline {
-    border: 1px solid #e3deea;
-    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--soda-line);
+    background: rgba(var(--soda-glass), 0.9);
   }
 
   .comparison-object-pair__side.is-candidate {
-    border: 1px solid #d8c8e9;
-    background: #f0e8fa;
+    border: 1px solid var(--soda-line-strong);
+    background: var(--soda-accent-soft-tint);
   }
 
   .comparison-object-pair__side > small {
     width: fit-content;
     padding: 1px 6px;
     border-radius: var(--soda-radius-tag);
-    color: #66557d;
+    color: var(--soda-text-2);
     background: rgba(118, 89, 178, 0.1);
     font-size: 0.75rem;
     font-weight: 800;
@@ -334,7 +339,7 @@ html[lang='en'] .f5v-shell .overview {
 
   .comparison-object-pair__side > strong {
     overflow: hidden;
-    color: #30283a;
+    color: var(--soda-text);
     font-size: 0.88rem;
     line-height: 1.4;
     text-overflow: ellipsis;
@@ -342,14 +347,14 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .comparison-object-pair__side > span {
-    color: #706578;
+    color: var(--soda-text-2);
     font-size: 0.75rem;
     line-height: 1.4;
   }
 
   .comparison-object-pair__direction {
     align-self: center;
-    color: #876bb0;
+    color: var(--soda-link);
     font-size: 1.1rem;
     font-weight: 800;
     text-align: center;
@@ -361,20 +366,20 @@ html[lang='en'] .f5v-shell .overview {
   }
 
   .f5v-shell .top10 [data-impact-tone='positive'] {
-    color: #236b59;
+    color: var(--soda-green);
   }
 
   .f5v-shell .top10 [data-impact-tone='negative'] {
-    color: #914b55;
+    color: var(--soda-coral);
   }
 
   .f5v-shell .top10 [data-impact-tone='even'] {
-    color: #5b5570;
+    color: var(--soda-text-2);
   }
 
   .f5v-shell .top10 [data-impact-tone='unknown'],
   .f5v-shell .top10 [data-impact-tone='stale'] {
-    color: #776b84;
+    color: var(--soda-text-3);
   }
 
   .f5v-shell .top10 .comparison-candidate__impact > b[data-impact-tone='positive']::before,

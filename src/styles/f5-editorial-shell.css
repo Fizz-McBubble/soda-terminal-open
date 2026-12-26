@@ -7,7 +7,7 @@
 .f5v-shell::selection,
 .f5v-shell *::selection {
   background: rgba(var(--soda-accent-rgb), 0.18);
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell :is(h1, h2, h3, h4) {
@@ -42,7 +42,7 @@
 }
 
 .f5v-shell .f5v-rail {
-  border-right: 1.5px solid rgba(23, 22, 34, 0.16);
+  border-right: 1.5px solid rgba(var(--soda-rule), 0.16);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.78);
   background:
     linear-gradient(180deg, rgba(var(--soda-accent-rgb), 0.035) 0%, transparent 28%),
@@ -74,7 +74,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .f5v-shell .f5v-navigation {
@@ -106,7 +106,12 @@
   margin-top: -9px;
   width: 3px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #ede9ff, #bcaeff 52%, #9785f6);
+  background: linear-gradient(
+    180deg,
+    var(--soda-accent-soft-tint),
+    var(--soda-selected) 52%,
+    #9785f6
+  );
   box-shadow: 0 0 9px #b6a3ff66;
 }
 
@@ -312,8 +317,8 @@
 }
 
 .f5v-shell .f5v-navigation a:not(.is-current):is(:hover, :focus-visible) {
-  background-color: #ffffff;
-  border-color: rgba(23, 22, 34, 0.22);
+  background-color: var(--soda-surface);
+  border-color: rgba(var(--soda-rule), 0.22);
   color: var(--soda-text);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -322,7 +327,7 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .f5v-shell .f5v-navigation a:not(.is-current):is(:hover, :focus-visible) .f5v-navigation__icon {
-    color: var(--soda-accent);
+    color: var(--soda-link);
     transform: translateX(2px) scale(1.06);
   }
 }
@@ -349,9 +354,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(202, 194, 240, 0.72) 48%,
-    rgba(255, 255, 255, 0.92) 52%,
-    rgba(202, 194, 240, 0.72) 56%,
+    rgba(var(--soda-glass), 0.72) 48%,
+    rgba(var(--soda-glass), 0.92) 52%,
+    rgba(var(--soda-glass), 0.72) 56%,
     transparent 100%
   );
   opacity: 0.75;
@@ -402,8 +407,13 @@
   height: 34px;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(105deg, #f1eeff 0%, #ffffff 58%, #faf9ff 100%);
-  color: var(--soda-ink-shell);
+  background: linear-gradient(
+    105deg,
+    var(--soda-accent-soft-tint) 0%,
+    var(--soda-surface) 58%,
+    var(--soda-quiet) 100%
+  );
+  color: var(--soda-text);
   contain: layout style;
   will-change: width;
   box-shadow:
@@ -551,7 +561,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #e2dcff;
+  background: var(--soda-selected);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
@@ -579,7 +589,7 @@
   .release-notes
   > .explanation__trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.52) !important;
+  border-color: var(--soda-line) !important;
   background: rgba(var(--soda-accent-rgb), 0.58) !important;
 }
 
@@ -614,9 +624,9 @@
   min-height: 34px;
   padding: 5px 8px;
   margin: 0;
-  border: 1px solid rgba(23, 22, 34, 0.14);
+  border: 1px solid rgba(var(--soda-rule), 0.14);
   border-radius: 10px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f7fc 100%);
+  background: linear-gradient(180deg, var(--soda-surface) 0%, var(--soda-quiet) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 1px 2px rgba(23, 22, 34, 0.04);
@@ -633,7 +643,7 @@
 }
 
 .f5v-shell .f5v-rail .f5v-cmdk-bar__icon {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   flex-shrink: 0;
   opacity: 0.86;
 }
@@ -659,13 +669,13 @@
   font-size: 0.64rem;
   font-weight: 600;
   border-radius: 4px;
-  color: #5b5478;
+  color: var(--soda-text-2);
 }
 
 .f5v-shell .f5v-rail .f5v-cmdk-bar:is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.45);
-  background: #ffffff;
-  color: var(--soda-ink-shell);
+  background: var(--soda-surface);
+  color: var(--soda-text);
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 3px 10px rgba(88, 73, 168, 0.1);
@@ -677,9 +687,9 @@
   gap: 4px;
   margin-top: 0;
   padding: 9px 10px;
-  border: 1px solid rgba(23, 22, 34, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: 11px;
-  background: linear-gradient(180deg, #ffffff 0%, #faf9fd 100%);
+  background: linear-gradient(180deg, var(--soda-surface) 0%, var(--soda-quiet) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 2px 6px rgba(23, 22, 34, 0.04);
@@ -718,7 +728,7 @@
 .f5v-shell .f5v-rail .f5v-local-status__title strong {
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   white-space: nowrap;
 }
 
@@ -1130,16 +1140,15 @@
     .button--primary
   ):not(.home-primary-action):not(.primary-action):not(.button--quiet) {
   position: relative;
-  border: 1.5px solid rgba(36, 30, 68, 0.22);
+  border: 1.5px solid rgba(var(--soda-rule), 0.22);
   border-radius: 8px;
-  background-color: #ffffff;
+  background-color: var(--soda-control);
   background-image:
-    radial-gradient(rgba(88, 73, 168, 0.08) 0.85px, transparent 0.9px),
-    linear-gradient(180deg, #ffffff 0%, #faf9fe 100%);
+    radial-gradient(rgba(88, 73, 168, 0.08) 0.85px, transparent 0.9px), var(--soda-control);
   background-size:
     6px 6px,
     100% 100%;
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   font-weight: 700;
   box-shadow:
     inset 0 -2px 0 rgba(36, 30, 68, 0.07),
@@ -1153,7 +1162,7 @@
     .button--primary
   ):not(.home-primary-action):not(.primary-action):not(.button--quiet):hover:not(:disabled) {
   border-color: rgba(var(--soda-accent-rgb), 0.62);
-  background-color: #fdfcff;
+  background-color: var(--soda-control);
   background-image:
     radial-gradient(
       circle 2.4px at calc(100% - 10px) 8px,
@@ -1162,7 +1171,7 @@
       transparent 2.2px
     ),
     radial-gradient(rgba(88, 73, 168, 0.13) 0.9px, transparent 0.95px),
-    linear-gradient(180deg, #ffffff 0%, #f5f2fd 100%);
+    linear-gradient(180deg, var(--soda-control) 0%, var(--soda-hover) 100%);
   background-size:
     100% 100%,
     6px 6px,
@@ -1218,9 +1227,9 @@
 }
 
 .f5v-shell .scanner-input {
-  border: 1.5px solid rgba(23, 22, 34, 0.2);
-  background: #ffffff;
-  color: var(--soda-ink-shell);
+  border: 1.5px solid rgba(var(--soda-rule), 0.2);
+  background: var(--soda-control);
+  color: var(--soda-text);
 }
 
 .f5v-shell .scanner-input:focus-visible {
@@ -1244,8 +1253,8 @@
 
 .f5v-shell :is(.f5v-box-team-row, .f5v-box-team-decision-card).is-selected {
   border: 1.5px solid var(--soda-ink-shell) !important;
-  background: color-mix(in srgb, var(--soda-accent) 6%, #ffffff) !important;
-  color: var(--soda-ink-shell) !important;
+  background: color-mix(in srgb, var(--soda-accent) 6%, var(--soda-surface)) !important;
+  color: var(--soda-text) !important;
   box-shadow:
     inset 4px 0 0 var(--soda-accent),
     2px 2px 0 rgba(23, 22, 34, 0.09) !important;

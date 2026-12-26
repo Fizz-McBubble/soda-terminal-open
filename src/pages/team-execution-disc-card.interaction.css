@@ -54,16 +54,16 @@
 }
 
 .team-execution__disc-summary-meta b {
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
   font-weight: 760;
 }
 
 .team-execution__disc-state {
   padding: 1px 5px;
-  border: 1px solid color-mix(in srgb, var(--soda-line, #ddd6e8) 82%, #fff);
+  border: 1px solid color-mix(in srgb, var(--soda-line) 82%, var(--soda-line));
   border-radius: 999px;
   color: var(--soda-text-2, #554f61);
-  background: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, #fff);
+  background: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, var(--soda-surface));
   font-size: 0.6875rem;
   font-weight: 680;
   line-height: 1.4;
@@ -71,21 +71,21 @@
 }
 
 .team-execution__disc-card.is-borrow .team-execution__disc-state {
-  color: var(--soda-accent, #5f4a8b);
-  border-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 30%, #fff);
+  color: var(--soda-link);
+  border-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 30%, var(--soda-line));
 }
 
 .team-execution__disc-card.is-change .team-execution__disc-state {
-  color: #8b5b1f;
-  border-color: #ead7b8;
-  background: #fffaf0;
+  color: var(--soda-amber);
+  border-color: var(--soda-line-strong);
+  background: var(--soda-surface);
 }
 
 .team-execution__disc-summary-action {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
   font-size: 0.6875rem;
   font-weight: 700;
   white-space: nowrap;
@@ -168,7 +168,7 @@
 
 .team-execution__disc-summary-main > b {
   grid-column: 2;
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   font-weight: 760;
@@ -258,11 +258,11 @@
 }
 
 .team-execution__disc-card.is-borrow .team-execution__disc-detail-state > span:first-child {
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
 }
 
 .team-execution__disc-card.is-change .team-execution__disc-detail-state > span:first-child {
-  color: #8b5b1f;
+  color: var(--soda-amber);
 }
 
 .team-execution__disc-card.is-expandable + .team-execution__disc-card.is-expandable {
@@ -303,7 +303,7 @@
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--soda-accent, #5f4a8b) 45%, transparent),
     0 2px 10px color-mix(in srgb, var(--soda-accent, #5f4a8b) 16%, transparent);
-  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, #fff);
+  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, var(--soda-surface));
 }
 
 .team-execution__disc-card.is-stat-matched:not(.is-selected) {
@@ -311,7 +311,7 @@
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--soda-accent, #5f4a8b) 40%, transparent),
     0 1px 6px color-mix(in srgb, var(--soda-accent, #5f4a8b) 12%, transparent);
-  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 3%, #fff);
+  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 3%, var(--soda-surface));
 }
 
 /* Attribute Row Selection and Matched Styles */
@@ -323,7 +323,7 @@
 }
 
 .team-execution__attribute-row.is-interactive:hover:not(.is-selected) {
-  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, #fff);
+  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 5%, var(--soda-surface));
 }
 
 .team-execution__attribute-row.is-interactive:focus-visible {
@@ -332,22 +332,22 @@
 }
 
 .team-execution__attribute-row.is-matched {
-  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 12%, #fff);
+  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 12%, var(--soda-surface));
   box-shadow: inset 3px 0 0 var(--soda-accent, #5f4a8b);
 }
 
 .team-execution__attribute-row.is-matched strong {
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
   font-weight: 780;
 }
 
 .team-execution__attribute-row.is-selected {
-  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 18%, #fff);
+  background-color: color-mix(in srgb, var(--soda-accent, #5f4a8b) 18%, var(--soda-surface));
   box-shadow: inset 4px 0 0 var(--soda-accent, #5f4a8b);
 }
 
 .team-execution__attribute-row.is-selected strong {
-  color: var(--soda-accent, #5f4a8b);
+  color: var(--soda-link);
   font-weight: 800;
 }
 

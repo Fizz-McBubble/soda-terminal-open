@@ -52,7 +52,7 @@
         rgba(112, 90, 158, 0.065),
         transparent 68%
       ),
-      var(--soda-panel, #fff);
+      var(--soda-panel, var(--soda-surface));
   }
 }
 .f5v-box-team-overview .f5v-box-team-preview__scroll {
@@ -97,8 +97,8 @@
   color: var(--soda-text-2);
 }
 .f5v-box-team-preview[data-result-state='stale'] .f5v-box-team-freshness {
-  color: var(--soda-warn, #795513);
-  background: color-mix(in srgb, var(--soda-warn, #795513) 8%, transparent);
+  color: var(--soda-amber);
+  background: color-mix(in srgb, var(--soda-amber) 8%, transparent);
   padding: 8px 10px;
   border-radius: var(--soda-radius-control);
 }
@@ -193,12 +193,12 @@
   display: none;
 }
 .f5v-box-team-bangboo-explanation .effect-description strong {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 .f5v-box-team-member-role {
   display: block;
   margin-top: 4px;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: var(--soda-font-caption);
   font-weight: 650;
 }

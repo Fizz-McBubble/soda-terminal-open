@@ -11,7 +11,7 @@
   box-sizing: border-box;
   padding: 18px;
   border: none;
-  border-inline-start: 1px solid var(--f5-line, #dedbe6);
+  border-inline-start: 1px solid var(--soda-line);
   background: var(--soda-surface-raised, #fff);
   color: var(--f5-ink);
   box-shadow: -14px 0 40px rgb(28 20 55 / 12%);
@@ -47,7 +47,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 4px;
-  background: #f1f0f7;
+  background: var(--soda-surface-raised);
   border-radius: 12px;
   padding: 4px;
 }
@@ -66,7 +66,7 @@
 }
 .warehouse-marks__kind[data-kind='embryo'] {
   background: rgba(17, 134, 108, 0.12);
-  color: #0e6f59;
+  color: var(--soda-green);
 }
 .f5v-shell .warehouse-marks__tabs .button {
   background: none;
@@ -112,7 +112,7 @@
   margin: 0 0 7px;
   padding: 11px;
   border-radius: 12px;
-  background: white;
+  background: var(--soda-surface);
   border: 1px solid #e6e4ed;
   content-visibility: auto;
   contain-intrinsic-size: auto 112px;
@@ -125,7 +125,7 @@
   border-color: #9890ce;
 }
 .warehouse-marks__row[data-selected='true'] {
-  background: #f7f6fe;
+  background: var(--soda-quiet);
   border-color: #7869c5;
 }
 .warehouse-marks__icon {
@@ -151,7 +151,7 @@
 }
 .warehouse-marks__details em {
   font-style: normal;
-  color: #915018;
+  color: var(--soda-amber);
 }
 .warehouse-marks__stats {
   display: grid;
@@ -213,7 +213,7 @@
   font-size: 12px;
 }
 .warehouse-marks__row[data-seen='true'] {
-  background: var(--soda-surface-muted, #f5f4fa);
+  background: var(--soda-surface-raised);
   border-color: transparent;
 }
 .warehouse-marks__row[data-seen='true'] .warehouse-marks__details strong {
@@ -248,7 +248,7 @@
 .warehouse-marks__totals {
   padding: 12px;
   border-radius: 12px;
-  background: var(--soda-surface-muted, #f1f0f7);
+  background: var(--soda-surface-raised);
   color: var(--soda-accent-ink, #5744aa);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

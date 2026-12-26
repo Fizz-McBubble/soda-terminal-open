@@ -159,7 +159,7 @@
   height: 26px;
   flex: none;
   color: var(--f5-signal);
-  background: var(--soda-accent-ink);
+  background: var(--soda-ink-shell);
   clip-path: polygon(0 0, 100% 0, 100% 62%, 78% 100%, 0 100%);
 }
 
@@ -170,7 +170,7 @@
   white-space: nowrap;
   position: relative;
   padding: 3px 22px 3px 9px;
-  color: var(--soda-surface);
+  color: var(--soda-on-accent);
   background:
     repeating-linear-gradient(
       90deg,
@@ -179,7 +179,7 @@
       rgba(255, 255, 255, 0.03) 5px,
       transparent 6px
     ),
-    linear-gradient(112deg, var(--soda-accent-ink) calc(100% - 12px), transparent calc(100% - 11px));
+    linear-gradient(112deg, var(--soda-ink-shell) calc(100% - 12px), transparent calc(100% - 11px));
   letter-spacing: 0.025em;
 }
 
@@ -231,7 +231,7 @@
   padding-block: 6px;
   border: 0;
   border-radius: 999px;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   background: var(--f5-wash);
 }
 

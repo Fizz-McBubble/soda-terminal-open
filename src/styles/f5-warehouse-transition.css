@@ -5,7 +5,7 @@
   gap: 6px;
   margin-top: var(--soda-space-3);
   padding: 4px;
-  border: 1px solid rgba(103, 90, 144, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-control);
   background: var(--f5-wash);
 }

@@ -82,6 +82,7 @@ afterEach(() => {
 it('keeps the palette across player routes and restores explicit choices on the next visit', () => {
   const key = 'soda-terminal:palette:v1'
   const saved = localStorage.getItem(key)
+  const previous = document.documentElement.dataset.sodaPalette
   mockWidth(false)
   try {
     localStorage.removeItem(key)
@@ -93,12 +94,16 @@ it('keeps the palette across player routes and restores explicit choices on the 
       fireEvent.click(within(nav).getByRole('link', { name }))
       expect(screen.getByRole('main')).toBe(frame)
       expect(frame.closest('.f5v-shell')).toHaveAttribute('data-palette', 'dark')
+      expect(document.documentElement).toHaveAttribute('data-soda-palette', 'dark')
     }
     shell.unmount()
     setup()
     fireEvent.click(screen.getByRole('button', { name: '切换到浅色' }))
     expect(localStorage.getItem(key)).toBe('light')
+    expect(document.documentElement).toHaveAttribute('data-soda-palette', 'light')
   } finally {
+    if (previous === undefined) delete document.documentElement.dataset.sodaPalette
+    else document.documentElement.dataset.sodaPalette = previous
     if (saved === null) localStorage.removeItem(key)
     else localStorage.setItem(key, saved)
   }

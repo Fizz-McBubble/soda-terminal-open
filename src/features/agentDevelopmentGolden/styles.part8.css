@@ -27,7 +27,7 @@
   padding: 24px;
   aspect-ratio: auto !important;
   object-fit: contain !important;
-  color: #756b84;
+  color: var(--soda-text-2);
   font-size: 0.72rem;
   text-align: center;
 }
@@ -100,9 +100,9 @@
   display: grid;
   gap: 18px;
   padding: 16px 18px;
-  border: 1px solid rgba(93, 79, 130, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .graduation-target-row,
@@ -127,7 +127,7 @@
 
 .graduation-target-row > section + section {
   padding-left: 16px;
-  border-left: 1px solid rgba(93, 79, 130, 0.1);
+  border-left: 1px solid rgba(var(--soda-rule), 0.1);
 }
 
 .skill-targets,
@@ -145,23 +145,23 @@
   min-width: 52px;
   padding: 6px 8px;
   border-radius: var(--soda-radius-control);
-  background: #f7f5fa;
+  background: var(--soda-quiet);
 }
 
 .skill-targets > span.priority,
 .panel-targets > span {
-  background: #edf8f5;
+  background: var(--soda-success-soft);
 }
 
 .skill-targets small,
 .panel-targets small {
-  color: #71687d;
+  color: var(--soda-text-2);
   font-size: 0.57rem;
 }
 
 .skill-targets b,
 .panel-targets b {
-  color: #34294d;
+  color: var(--soda-text);
   font-size: 0.68rem;
   white-space: nowrap;
 }
@@ -173,7 +173,7 @@
 
 .graduation-advice-grid > section + section {
   padding-left: 16px;
-  border-left: 1px solid rgba(93, 79, 130, 0.1);
+  border-left: 1px solid rgba(var(--soda-rule), 0.1);
 }
 
 .graduation-advice-grid ol {
@@ -189,7 +189,7 @@
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--soda-space-2);
-  color: #554d61;
+  color: var(--soda-text-2);
   font-size: 0.7rem;
 }
 
@@ -199,12 +199,12 @@
 }
 
 .graduation-advice-grid li b {
-  color: #382e4d;
+  color: var(--soda-text);
   font-size: 0.72rem;
 }
 
 .graduation-advice-grid li small {
-  color: #745da7;
+  color: var(--soda-link);
   font-size: 0.57rem;
   font-weight: 750;
 }
@@ -223,8 +223,8 @@
   max-width: 196px;
   padding: 4px 6px;
   border-radius: var(--soda-radius-tag);
-  color: #287568;
-  background: #edf8f5;
+  color: var(--soda-green);
+  background: var(--soda-success-soft);
   font-size: 0.64rem;
   font-style: normal;
   font-weight: 750;
@@ -242,7 +242,7 @@
   display: grid;
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid rgba(93, 79, 130, 0.1);
+  border-top: 1px solid rgba(var(--soda-rule), 0.1);
 }
 
 .disc-set-option:first-child {
@@ -254,7 +254,7 @@
   display: flex;
   align-items: center;
   gap: var(--soda-space-2);
-  color: #5a488a;
+  color: var(--soda-link);
   font-size: 0.69rem;
 }
 
@@ -282,7 +282,7 @@
 }
 
 .disc-set-option dd {
-  color: #3f3554;
+  color: var(--soda-text);
   font-weight: 650;
 }
 
@@ -329,12 +329,12 @@
 
 .graduation-visuals img + img {
   margin-left: -9px;
-  border: 1px solid #fff;
+  border: 1px solid var(--soda-line);
 }
 
 .graduation-visuals > * + * {
   margin-left: -9px;
-  border: 1px solid #fff;
+  border: 1px solid var(--soda-line);
 }
 
 .skill-fact-fields {
@@ -347,7 +347,7 @@
 
 .skill-fact-fields legend {
   padding: 0;
-  color: #6c647a;
+  color: var(--soda-text-2);
   font-size: 0.66rem;
 }
 
@@ -385,7 +385,7 @@
 }
 
 .graduation-advice-grid dd {
-  color: #3f3554;
+  color: var(--soda-text);
   font-weight: 700;
 }
 

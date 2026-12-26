@@ -10,7 +10,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--soda-radius-control);
-  color: #75658f;
+  color: var(--soda-text-2);
   background: transparent;
   cursor: pointer;
 }
@@ -27,8 +27,8 @@
   outline-offset: 2px;
 }
 .agent-favorite[aria-pressed='true'] {
-  color: #9b6e08;
-  background: #fff4c8;
+  color: var(--soda-amber);
+  background: var(--soda-warning-soft);
 }
 .agent-tile-link {
   position: relative;
@@ -40,7 +40,7 @@
   padding: 6px;
   border: 0;
   border-radius: var(--soda-radius-surface);
-  background: #f5f3f9;
+  background: var(--soda-surface-raised);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
@@ -49,15 +49,15 @@
 }
 .agent-tile-link.selected {
   box-shadow: inset 0 0 0 2px #8a75c3;
-  background: #f0ecfa;
+  background: var(--soda-accent-soft-tint);
 }
 .agent-avatar {
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: #68568f;
-  background: #e8e3f2;
+  color: var(--soda-text-2);
+  background: var(--soda-accent-soft-tint);
   font-size: 1rem;
   font-weight: 850;
 }
@@ -76,7 +76,7 @@
   display: grid;
   place-items: center;
   padding: 8px;
-  color: #756b84;
+  color: var(--soda-text-2);
   font-size: 0.58rem;
   font-weight: 650;
   line-height: 1.35;
@@ -131,7 +131,7 @@
   -webkit-line-clamp: 2;
   margin: 0;
   overflow: hidden;
-  color: #625678;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   line-height: 16px;
   font-weight: 650;
@@ -152,11 +152,11 @@
   background: rgba(65, 151, 137, 0.09);
   font-size: var(--soda-font-caption);
   line-height: 16px;
-  color: #4f877f;
+  color: var(--soda-green);
 }
 .agent-tile .status.warn {
   background: rgba(174, 95, 57, 0.08);
-  color: #ae5f39;
+  color: var(--soda-amber);
 }
 .next-panel {
   position: sticky;
@@ -166,7 +166,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  background: linear-gradient(160deg, #f1ecfa 0 26%, #fff 58%);
+  background: linear-gradient(160deg, var(--soda-accent-soft-tint) 0 26%, var(--soda-surface) 58%);
 }
 .next-panel > .slant {
   position: absolute;
@@ -204,7 +204,7 @@
   flex: 1;
   flex-direction: column;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--soda-glass), 0.78);
 }
 .next-copy p {
   margin: 0 0 2px;
@@ -214,12 +214,12 @@
 .next-copy > strong {
   display: block;
   font-size: 0.72rem;
-  color: #604c91;
+  color: var(--soda-link);
 }
 .next-action-detail {
   display: block;
   margin-top: 4px;
-  color: #625678;
+  color: var(--soda-text-2);
   font-size: 0.69rem;
   line-height: 1.5;
 }
@@ -270,7 +270,7 @@
   border: 1px solid var(--soda-line-strong);
   border-radius: var(--soda-radius-control);
   background: var(--soda-surface);
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font: inherit;
   cursor: pointer;
 }
@@ -278,7 +278,7 @@
   display: grid;
   grid-template-columns: 29% minmax(0, 71%);
   min-height: 100%;
-  background: #faf9fc;
+  background: var(--soda-quiet);
 }
 .agent-scene {
   position: sticky;
@@ -286,14 +286,14 @@
   height: auto;
   overflow: hidden;
   background:
-    radial-gradient(circle at 54% 28%, #fff 0 14%, transparent 38%),
-    linear-gradient(150deg, #eee8fa, #f9f8fc 74%);
+    radial-gradient(circle at 54% 28%, var(--soda-surface) 0 14%, transparent 38%),
+    linear-gradient(150deg, var(--soda-accent-soft-tint), var(--soda-quiet) 74%);
 }
 .agent-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgba(240, 235, 249, 0.9) 88%);
+  background: linear-gradient(180deg, transparent 55%, rgba(var(--soda-glass), 0.9) 88%);
   pointer-events: none;
 }
 .agent-scene > .back-navigation--overlay {
@@ -318,12 +318,12 @@
   color: var(--muted);
 }
 .agent-identity > strong {
-  color: #634e9d;
+  color: var(--soda-link);
   font-size: 1.1rem;
 }
 .agent-identity small {
   font-size: 0.65rem;
-  color: #8d849a;
+  color: var(--soda-text-3);
 }
 .agent-scene > img {
   position: absolute;
@@ -347,8 +347,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: var(--soda-radius-control);
-  color: #5f4c8e;
-  background: rgba(255, 255, 255, 0.84);
+  color: var(--soda-link);
+  background: rgba(var(--soda-glass), 0.84);
   box-shadow: 0 4px 8px rgba(79, 62, 123, 0.12);
   font-weight: 700;
 }
@@ -374,8 +374,8 @@
   width: 54px;
   height: 54px;
   border-radius: var(--soda-radius-surface);
-  color: #66558f;
-  background: #ece8f5;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   font-size: 0.65rem;
   font-weight: 800;
 }

@@ -132,7 +132,7 @@
   .comparison-baseline,
   .comparison-candidate {
     border-right: 0;
-    border-bottom: 1px solid rgba(93, 79, 130, 0.1);
+    border-bottom: 1px solid rgba(var(--soda-rule), 0.1);
   }
 
   .comparison-candidate:last-child {

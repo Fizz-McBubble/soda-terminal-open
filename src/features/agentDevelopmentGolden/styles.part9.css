@@ -3,9 +3,9 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 14px;
   padding: 16px;
-  border: 1px solid rgba(93, 79, 130, 0.18);
+  border: 1px solid rgba(var(--soda-rule), 0.18);
   border-radius: var(--soda-radius-surface);
-  background: linear-gradient(135deg, #f0edf8 0%, #f8f7fc 100%);
+  background: linear-gradient(135deg, var(--soda-accent-soft-tint) 0%, var(--soda-quiet) 100%);
   box-shadow: inset 3px 0 0 rgba(101, 83, 157, 0.62);
 }
 
@@ -17,7 +17,7 @@
 
 .decision-guide__recommendation small,
 .decision-guide__separation dt {
-  color: #746d87;
+  color: var(--soda-text-3);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -47,7 +47,7 @@
 
 .decision-guide__separation > div {
   padding-left: 12px;
-  border-left: 2px solid rgba(101, 83, 157, 0.28);
+  border-left: 2px solid rgba(var(--soda-rule), 0.28);
 }
 
 .decision-guide__separation dd {
@@ -85,7 +85,7 @@
 }
 
 .decision-evidence code {
-  color: #584193;
+  color: var(--soda-link);
 }
 
 .decision-evidence ul {

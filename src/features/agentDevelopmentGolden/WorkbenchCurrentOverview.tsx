@@ -154,7 +154,7 @@ export function WorkbenchCurrentOverview({
                   {/* Keep the bright game glyph and the PNG's original transparency. */}
                   <feColorMatrix type="luminanceToAlpha" />
                   <feComposite in2="SourceAlpha" operator="in" result="glyph" />
-                  <feFlood floodColor="var(--soda-accent)" />
+                  <feFlood floodColor="var(--soda-link)" />
                   <feComposite in2="glyph" operator="in" />
                 </filter>
               </defs>

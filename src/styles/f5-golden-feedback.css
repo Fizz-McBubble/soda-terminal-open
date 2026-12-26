@@ -2,10 +2,10 @@
   display: grid;
   gap: 6px;
   padding: 12px 14px;
-  border: 1px solid rgba(103, 90, 144, 0.18);
+  border: 1px solid rgba(var(--soda-rule), 0.18);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink);
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(var(--soda-glass), 0.66);
 }
 
 .f5v-shell .status-banner :is(strong, p) {
@@ -20,18 +20,18 @@
 
 .f5v-shell .status-banner--error {
   border-color: rgba(142, 53, 75, 0.24);
-  background: rgba(249, 235, 239, 0.78);
+  background: rgba(var(--soda-glass), 0.78);
 }
 
 .f5v-shell .status-banner--success {
-  border-color: rgba(73, 111, 101, 0.24);
-  background: rgba(234, 243, 240, 0.8);
+  border-color: rgba(var(--soda-rule), 0.24);
+  background: rgba(var(--soda-glass), 0.8);
 }
 
 /* The existing two feedback consumers share tones and hierarchy. Icons remain
    optional; a missing icon must not leave an empty column in the plain family. */
 :root .f5v-shell[data-slice-theme='bright-muted'] :is(.status-banner, .sea-status-banner) {
-  --feedback-ink: var(--soda-accent);
+  --feedback-ink: var(--soda-link);
   --feedback-wash: var(--soda-surface-raised);
   border: 1px solid color-mix(in srgb, var(--feedback-ink) 24%, transparent);
   border-radius: var(--soda-radius-control);
@@ -72,7 +72,7 @@
   .f5v-shell[data-slice-theme='bright-muted']
   :is(.status-banner--success, .sea-status-banner--success) {
   --feedback-ink: var(--soda-green);
-  --feedback-wash: #f0f7f3;
+  --feedback-wash: var(--soda-success-soft);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -103,14 +103,14 @@
     .sea-status-banner--stale
   ) {
   --feedback-ink: var(--soda-amber);
-  --feedback-wash: #faf7ef;
+  --feedback-wash: var(--soda-warning-soft);
 }
 
 :root
   .f5v-shell[data-slice-theme='bright-muted']
   :is(.status-banner--error, .sea-status-banner--error) {
   --feedback-ink: var(--soda-coral);
-  --feedback-wash: #fbf1f3;
+  --feedback-wash: var(--soda-danger-soft);
 }
 
 /* Unified F5 surface styling for status, empty, and fallback panels that do not
@@ -144,12 +144,12 @@
 
 .f5v-shell .status-card.is-warning {
   border-color: color-mix(in srgb, var(--soda-amber) 34%, var(--soda-line));
-  background: #faf7ef;
+  background: var(--soda-warning-soft);
 }
 
 .f5v-shell .status-card.is-error {
   border-color: color-mix(in srgb, var(--soda-coral) 34%, var(--soda-line));
-  background: #fbf1f3;
+  background: var(--soda-accent-soft-tint);
 }
 
 .f5v-shell .status-card__loading-bar {
@@ -199,7 +199,7 @@
   padding: 10px 14px;
   border: 1px solid color-mix(in srgb, var(--soda-coral) 32%, var(--soda-line));
   border-radius: var(--soda-radius-control);
-  background: #fbf1f3;
+  background: var(--soda-accent-soft-tint);
   color: var(--soda-coral);
   font-size: var(--soda-type-body);
   line-height: var(--soda-leading-body);

@@ -72,8 +72,8 @@
   margin-left: auto;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #fff3df;
-  color: #92601e;
+  background: var(--soda-warning-soft);
+  color: var(--soda-amber);
   white-space: nowrap;
   font-size: 11px;
   line-height: 1.5;
@@ -82,15 +82,15 @@
   padding: 4px 8px;
   border: 1px solid var(--soda-line);
   border-radius: 6px;
-  background: white;
+  background: var(--soda-control);
   color: var(--soda-text-2);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .f5v-shell .comparison-filter button[aria-pressed='true'] {
-  background: #eee8fa;
-  color: #6f5aa8;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-link);
   border-color: #8a75c3;
 }
 .f5v-shell .comparison-filter-empty {

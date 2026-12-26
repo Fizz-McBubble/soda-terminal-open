@@ -12,18 +12,18 @@
   min-height: 40px;
   padding: 0 14px;
   border-color: #7560a8;
-  color: #4e3a79;
-  background: #f0ecf8;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   box-shadow: 0 2px 5px rgba(93, 79, 130, 0.12);
 }
 
 .compare-plans--prominent:hover:not(:disabled) {
   border-color: #5f4a91;
-  background: #e7e0f4;
+  background: var(--soda-hover);
 }
 
 .compare-plans--prominent:focus-visible {
-  outline: 3px solid rgba(107, 85, 170, 0.35);
+  outline: 3px solid rgba(var(--soda-rule), 0.35);
   outline-offset: 2px;
 }
 
@@ -54,7 +54,7 @@
 .f5v-shell .stat-grid div.focus,
 .stat-grid div.focus {
   border-radius: var(--soda-radius-control);
-  background: var(--soda-surface-soft, #f4f0fa);
+  background: var(--soda-quiet);
   color: var(--soda-text, #171523);
 }
 
@@ -90,14 +90,14 @@
 
 .analysis-unavailable {
   max-width: 280px;
-  color: #8a5d45;
+  color: var(--soda-amber);
   font-size: 0.65rem;
   text-align: right;
 }
 
 .f5v-shell .disc-card > header b,
 .disc-card > header b {
-  color: #6a529e;
+  color: var(--soda-link);
   font-variant-numeric: tabular-nums;
 }
 
@@ -132,14 +132,14 @@
   align-self: end;
   display: flex;
   align-items: center;
-  border-top: 1px solid rgba(93, 79, 130, 0.1);
+  border-top: 1px solid rgba(var(--soda-rule), 0.1);
   font-variant-numeric: tabular-nums;
 }
 
 .f5v-shell .disc-card li.is-effective,
 .disc-card li.is-effective {
   border-radius: var(--soda-radius-tag);
-  color: #3b324c;
+  color: var(--soda-text);
   background: transparent;
   font-weight: 800;
 }
@@ -150,7 +150,7 @@
 .disc-card li.is-effective span,
 .disc-card li.is-effective em,
 .disc-card li.is-effective b {
-  color: #3b324c;
+  color: var(--soda-text);
   font-weight: 800;
 }
 
@@ -181,7 +181,7 @@
   .graduation-target-row > section + section,
   .graduation-advice-grid > section + section {
     padding: 12px 0 0;
-    border-top: 1px solid rgba(93, 79, 130, 0.1);
+    border-top: 1px solid rgba(var(--soda-rule), 0.1);
     border-left: 0;
   }
 
@@ -239,7 +239,7 @@
 }
 .character-panel-more .character-panel-more__facts > .focus {
   border-radius: var(--soda-radius-control);
-  background: var(--soda-surface-soft, #f4f0fa);
+  background: var(--soda-quiet);
 }
 .character-panel-more .character-panel-more__facts > .focus :is(dt, dd) {
   color: var(--soda-text);
@@ -275,11 +275,11 @@
 }
 .character-panel-more .character-panel-more__comparison .is-priority {
   border-radius: var(--soda-radius-control);
-  background: var(--soda-surface-soft, #f4f0fa);
+  background: var(--soda-quiet);
 }
 .character-panel-more .character-panel-more__comparison .is-priority > strong,
 .character-panel-more .character-panel-more__comparison .is-priority > [role='cell']:last-child,
 .character-panel-more .character-panel-more__comparison .is-changed > .comparison-stat-delta {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-weight: 700;
 }

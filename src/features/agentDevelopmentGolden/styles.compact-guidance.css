@@ -18,6 +18,40 @@
   white-space: nowrap;
 }
 
+@container soda-viewport (max-width: 560px) {
+  .f5v-shell .overview > .page-heading {
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 4px 12px;
+  }
+
+  .f5v-shell .overview-summary {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .f5v-shell .overview .catalog-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .f5v-shell .overview .catalog-tools__modes {
+    grid-column: 1 / -1;
+  }
+
+  .f5v-shell .overview .catalog-tools input,
+  .f5v-shell .overview .catalog-tools .filter-select {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .f5v-shell .overview .filter-select__trigger {
+    padding-inline: 6px;
+    gap: 2px;
+  }
+}
+
 @container soda-viewport (min-width: 961px) and (max-width: 1199px) {
   .f5v-shell .overview .agent-catalog {
     min-width: 0;

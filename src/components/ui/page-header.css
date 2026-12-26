@@ -64,7 +64,7 @@
 
 .page-header__scope--catalog {
   border-color: color-mix(in srgb, var(--soda-accent) 28%, transparent);
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .page-header__scope--local {

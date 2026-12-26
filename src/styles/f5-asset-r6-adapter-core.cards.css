@@ -63,7 +63,7 @@
 
 .r6-golden .inventory-protection-note {
   margin: 10px 0 0;
-  color: #7a4f35;
+  color: var(--soda-amber);
   font-size: var(--soda-font-caption);
   line-height: 1.5;
 }
@@ -72,8 +72,8 @@
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: var(--soda-radius-control);
-  background: #eeeaf7;
-  color: #473b69;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-text);
   font-size: var(--soda-font-body);
   line-height: 1.5;
 }

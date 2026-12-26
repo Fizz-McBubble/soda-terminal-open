@@ -18,7 +18,7 @@
   border: 1px solid var(--line);
   border-radius: var(--soda-radius-control);
   color: var(--accent);
-  background: white;
+  background: var(--soda-control);
   cursor: pointer;
 }
 /* Only the catalogue scrolls in the two-column desktop directory. */
@@ -154,7 +154,7 @@
     background: linear-gradient(
       105deg,
       transparent 15%,
-      rgba(255, 255, 255, 0.72) 50%,
+      rgba(var(--soda-glass), 0.72) 50%,
       transparent 85%
     );
     transform: translate3d(-100%, 0, 0);
@@ -193,7 +193,7 @@
 
 .f5v-shell .goal-progress-tier-tag[data-goal='endgame'] {
   background: rgba(23, 22, 34, 0.08);
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 /* 6-segment ZZZ HDD Mindscape LED gauge on each Development Overview agent card */
@@ -354,7 +354,7 @@
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(88, 73, 168, 0.1);
-  color: #4b3d96;
+  color: var(--soda-link);
   font-size: 0.72rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -372,7 +372,7 @@
   display: grid;
   place-items: center;
   height: 24px;
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 7px;
   background: rgba(103, 90, 144, 0.04);
   color: var(--muted);
@@ -381,18 +381,18 @@
   font-variant-numeric: tabular-nums;
 }
 .f5v-shell .next-cinema__node[data-tier='key'] {
-  border-color: rgba(88, 73, 168, 0.34);
-  color: #3f3282;
+  border-color: rgba(var(--soda-rule), 0.34);
+  color: var(--soda-link);
 }
 .f5v-shell .next-cinema__node[data-owned='true'] {
   border-color: rgba(88, 73, 168, 0.42);
   background: rgba(88, 73, 168, 0.15);
-  color: #372a7a;
+  color: var(--soda-link);
 }
 .f5v-shell .next-cinema__node[data-next='true'] {
   border-color: #5849a8;
-  background: #fff;
-  color: #3a2d80;
+  background: var(--soda-surface);
+  color: var(--soda-link);
   box-shadow: 0 0 0 2px rgba(88, 73, 168, 0.18);
 }
 .f5v-shell .next-cinema__node > i {
@@ -426,7 +426,7 @@
 }
 .f5v-shell .next-cinema__tag--key {
   background: rgba(88, 73, 168, 0.09);
-  color: #43358a;
+  color: var(--soda-link);
   font-weight: 600;
 }
 .f5v-shell .next-cinema__tag--optional {
@@ -457,9 +457,9 @@
 }
 .f5v-shell .next-cinema details {
   margin-top: 2px;
-  border: 1px solid rgba(103, 90, 144, 0.14);
+  border: 1px solid rgba(var(--soda-rule), 0.14);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(var(--soda-glass), 0.65);
   overflow: hidden;
 }
 .f5v-shell .next-cinema summary {
@@ -473,7 +473,7 @@
   display: grid;
   gap: 7px;
   padding: 0 10px 10px;
-  border-top: 1px solid rgba(103, 90, 144, 0.1);
+  border-top: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .next-cinema__caption {
   padding-top: 6px;
@@ -494,13 +494,13 @@
 .f5v-shell .next-cinema__comparison :is(th, td) {
   text-align: right;
   padding: 4px 2px;
-  border-bottom: 1px solid rgba(103, 90, 144, 0.1);
+  border-bottom: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .next-cinema__comparison th:first-child {
   text-align: left;
 }
 .f5v-shell .next-cinema__comparison td {
-  color: #504297;
+  color: var(--soda-link);
 }
 .f5v-shell .next-cinema__metric {
   font-size: 0.76rem;
@@ -515,7 +515,7 @@
   display: grid;
   gap: 5px;
   padding: 7px 8px;
-  border: 1px solid rgba(103, 90, 144, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: 8px;
   background: rgba(88, 73, 168, 0.025);
 }
@@ -544,7 +544,7 @@
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(88, 73, 168, 0.09);
-  color: #3c2f80;
+  color: var(--soda-link);
   font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -560,8 +560,8 @@
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: var(--soda-radius-control);
-  background: white;
-  color: #a33c50;
+  background: var(--soda-surface);
+  color: var(--soda-coral);
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;

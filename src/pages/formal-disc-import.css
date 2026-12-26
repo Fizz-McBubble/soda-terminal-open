@@ -17,9 +17,9 @@
   width: 52px;
   height: 52px;
   place-items: center;
-  color: #225e48;
+  color: var(--soda-green);
   border-radius: 50%;
-  background: #d9f4e9;
+  background: var(--soda-success-soft);
 }
 
 .formal-import-success__mark svg {
@@ -77,15 +77,15 @@
   box-sizing: border-box;
   margin: 24px auto 0;
   padding: 24px;
-  border: 1px solid var(--f5-line, var(--soda-line));
+  border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
-  background: #f8f6fc;
+  background: var(--soda-quiet);
   color: var(--f5-ink);
 }
 
 .f5v-shell [data-import-state='success'] .formal-import-success__mark {
-  background: #d9f4e9;
-  color: #225e48;
+  background: var(--soda-success-soft);
+  color: var(--soda-green);
 }
 
 .f5v-shell [data-import-state='success'] .formal-import-success__copy h1 {
@@ -110,9 +110,9 @@
 }
 
 .f5v-shell [data-import-state='success'] .formal-import-success__secondary {
-  border-color: var(--f5-line, var(--soda-line));
-  background: #fff;
-  color: var(--f5-accent);
+  border-color: var(--soda-line);
+  background: var(--soda-surface);
+  color: var(--soda-link);
 }
 
 .formal-import-handoff {
@@ -181,7 +181,7 @@
 }
 
 .formal-import-handoff__impact > span {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 700;
 }

@@ -31,7 +31,7 @@
   gap: 8px 24px;
   padding: 0 0 16px;
   margin-bottom: 18px;
-  border-bottom: 1px solid var(--f5-line);
+  border-bottom: 1px solid var(--soda-line);
 }
 .f5v-shell .scanner-workbench__navigation a,
 .f5v-shell .scanner-workbench__guide-link,
@@ -55,7 +55,7 @@
   white-space: nowrap;
 }
 .f5v-shell .scanner-workbench .f5v-beta {
-  color: #55427c !important;
+  color: var(--soda-text-2) !important;
   vertical-align: middle;
 }
 .f5v-shell .scanner-workbench .asset-quick-read__heading h3 {
@@ -119,8 +119,8 @@
 }
 .f5v-shell .scanner-workbench::selection,
 .f5v-shell .scanner-workbench ::selection {
-  background: #ddd2ef;
-  color: #282034;
+  background: var(--soda-selected);
+  color: var(--soda-text);
 }
 @media (max-width: 520px) {
   .f5v-shell .scanner-workbench__new-account {

@@ -98,6 +98,32 @@ describe('bootstrapPublicApp startup reliability', () => {
     vi.restoreAllMocks()
   })
 
+  it('sets the document palette before the standalone reader or feedback UI mounts', async () => {
+    const key = 'soda-terminal:palette:v1'
+    const previous = document.documentElement.dataset.sodaPalette
+    const stored = localStorage.getItem(key)
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.append(meta)
+    try {
+      const mountApp = vi.fn()
+      const loader = async () => ({ default: () => null })
+      localStorage.setItem(key, 'dark')
+      bootstrapPublicApp(loader, { mountApp })
+      expect(document.documentElement.dataset.sodaPalette).toBe('dark')
+      expect(meta.content).toBe('#10101a')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(mountApp).toHaveBeenCalledOnce()
+      expect(document.querySelector('#soda-route-styles-f5')).toBeNull()
+    } finally {
+      meta.remove()
+      if (previous === undefined) delete document.documentElement.dataset.sodaPalette
+      else document.documentElement.dataset.sodaPalette = previous
+      if (stored === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, stored)
+    }
+  })
+
   it('starts CSS alongside the module and waits for both before showing the app', async () => {
     let finishCss!: () => void
     vi.spyOn(routeStyles, 'applyRouteStyleScope').mockReturnValue('f5')

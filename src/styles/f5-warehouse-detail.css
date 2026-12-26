@@ -112,7 +112,7 @@
   flex-wrap: wrap;
 }
 .f5v-shell .warehouse-action-drawer__decision-heading > span {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: var(--soda-type-meta);
   font-weight: 750;
 }
@@ -235,7 +235,7 @@
   margin-top: 6px;
 }
 .f5v-shell .warehouse-action-drawer .warehouse-action-drawer__hits {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 16px;
 }
 .f5v-shell .warehouse-action-drawer__usage {
@@ -267,7 +267,7 @@
   cursor: pointer;
 }
 .f5v-shell .warehouse-action-drawer__comparison-picker > summary:hover {
-  color: var(--f5-accent);
+  color: var(--soda-link);
 }
 .f5v-shell .warehouse-action-drawer__comparison-picker > summary:focus-visible {
   outline: 2px solid var(--f5-accent);
@@ -406,7 +406,7 @@
   line-height: 1.5;
 }
 .f5v-shell .warehouse-alternative__status[data-priority] {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-weight: 700;
 }
 .f5v-shell .warehouse-action-drawer__usage .warehouse-used-agents {
@@ -439,8 +439,8 @@
   margin: 16px 0 0 !important;
   padding: 12px;
   border-radius: var(--soda-radius-control);
-  color: #7d531d;
-  background: #fff0ce;
+  color: var(--soda-amber);
+  background: var(--soda-warning-soft);
 }
 
 @container soda-viewport (min-width: 1401px) and (max-height: 950px) {
@@ -490,7 +490,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: var(--soda-radius-control);
-  background: #f0edf6;
+  background: var(--soda-surface-raised);
 }
 
 .f5v-shell .disc-workspace-switch button {
@@ -500,22 +500,23 @@
   min-width: 54px;
   min-height: 30px;
   padding-inline: 10px;
+  background: transparent;
   border: 0;
   border-radius: var(--soda-radius-tag);
-  color: #665d73;
+  color: var(--soda-text-2);
   font-size: var(--soda-type-control);
   font-weight: 700;
   text-decoration: none;
 }
 
 .f5v-shell .disc-workspace-switch button[aria-current='page'] {
-  color: #513b82;
-  background: #fff;
+  color: var(--soda-on-accent);
+  background: var(--soda-accent);
   font-weight: 850;
 }
 
 .f5v-shell .disc-workspace-switch button:focus-visible {
-  outline: 3px solid rgba(107, 85, 170, 0.35);
+  outline: 3px solid rgba(var(--soda-rule), 0.35);
   outline-offset: 2px;
 }
 
@@ -610,8 +611,8 @@
   min-width: 54px;
   padding-inline: 8px;
   border-radius: 3px;
-  background: var(--soda-accent-ink);
-  color: var(--soda-surface);
+  background: var(--soda-ink-shell);
+  color: var(--soda-on-accent);
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;

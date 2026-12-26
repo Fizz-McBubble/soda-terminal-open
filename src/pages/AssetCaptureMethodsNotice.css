@@ -7,9 +7,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(7, auto);
-  border: 1px solid var(--f5-line, #dedbe6);
+  border: 1px solid var(--soda-line);
   border-radius: 12px;
-  background: #faf9fc;
+  background: var(--soda-quiet);
   overflow: hidden;
 }
 .asset-capture-methods__card {
@@ -29,7 +29,7 @@
   position: absolute;
   inset: 20px auto 20px 0;
   width: 1px;
-  background: var(--f5-line, #dedbe6);
+  background: var(--soda-line);
 }
 .asset-capture-methods__card h3 {
   display: flex;
@@ -47,8 +47,8 @@
 }
 .asset-capture-methods__advantage {
   border-radius: 3px;
-  background: var(--soda-surface-muted, #f3eff9);
-  color: var(--f5-accent, #6b5798);
+  background: var(--soda-surface-raised);
+  color: var(--soda-link);
   font-weight: 700;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;

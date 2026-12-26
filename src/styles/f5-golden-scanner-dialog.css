@@ -23,7 +23,7 @@
 }
 
 .f5v-shell .scanner-result-dialog__header span {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -103,7 +103,7 @@
 .f5v-shell .scanner-dialog-import__ready,
 .f5v-shell .scanner-dialog-import__confirmation {
   padding-top: 16px;
-  border-top: 1px solid var(--f5-line);
+  border-top: 1px solid var(--soda-line);
 }
 
 .f5v-shell .scanner-dialog-import__impact {
@@ -129,7 +129,7 @@
 }
 
 .f5v-shell .scanner-dialog-import__impact b {
-  color: var(--f5-warning);
+  color: var(--soda-amber);
   font-size: 1.2rem;
 }
 

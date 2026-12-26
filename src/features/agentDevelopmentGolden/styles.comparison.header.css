@@ -42,13 +42,13 @@
 .comparison-heading p {
   margin: 0;
   max-width: 68ch;
-  color: #655d70;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-small, 13px);
   line-height: 1.5;
 }
 
 .comparison-heading__subnote {
-  color: #8c7e9e !important;
+  color: var(--soda-text-3) !important;
 }
 
 .comparison-heading__actions {
@@ -62,10 +62,10 @@
   flex: 0 0 auto;
   min-height: 34px;
   padding-inline: 13px;
-  border: 1px solid #d8d0e8;
+  border: 1px solid var(--soda-line-strong);
   border-radius: var(--soda-radius-control);
-  color: #58477f;
-  background: #fff;
+  color: var(--soda-text-2);
+  background: var(--soda-surface);
   font-size: var(--soda-font-small, 13px);
   font-weight: 750;
 }
@@ -80,9 +80,9 @@
 
 .comparison-candidates,
 .comparison-detail {
-  border: 1px solid rgba(93, 79, 130, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .top10 :is(.comparison-candidates, .comparison-detail) {
@@ -117,8 +117,8 @@
   display: grid;
   gap: 4px;
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(93, 79, 130, 0.1);
-  background: #f7f5fa;
+  border-bottom: 1px solid rgba(var(--soda-rule), 0.1);
+  background: var(--soda-quiet);
 }
 
 .f5v-shell .comparison-candidates-heading .comparison-baseline > strong,
@@ -127,7 +127,7 @@
   align-items: center;
   min-height: 28px;
   padding-right: 0 !important;
-  color: #342d40;
+  color: var(--soda-text);
   font-size: var(--soda-font-small, 13px);
 }
 
@@ -138,14 +138,14 @@
 .comparison-evidence header p,
 .comparison-stats header p,
 .comparison-save-boundary {
-  color: #71687d;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-small, 13px);
 }
 
 .comparison-empty-candidates {
   margin: 0;
   padding: 14px;
-  color: #655d70;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-small, 13px);
   line-height: 1.65;
 }
@@ -156,9 +156,9 @@
   gap: 8px 10px;
   padding: 13px 14px;
   border: 0;
-  border-bottom: 1px solid rgba(93, 79, 130, 0.09);
+  border-bottom: 1px solid rgba(var(--soda-rule), 0.09);
   background: transparent;
-  color: #393242;
+  color: var(--soda-text);
   text-align: left;
 }
 
@@ -168,7 +168,7 @@
 
 .comparison-candidate:hover,
 .comparison-candidate.is-selected {
-  background: #f3effa;
+  background: var(--soda-selected);
 }
 
 .comparison-candidate.is-selected {
@@ -182,8 +182,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  color: #5d4a89;
-  background: #ece7f5;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   font-size: var(--soda-type-meta);
   font-weight: 800;
 }
@@ -203,7 +203,7 @@
 .comparison-candidate__identity strong,
 .comparison-candidate b {
   overflow: hidden;
-  color: #342d40;
+  color: var(--soda-text);
   font-size: var(--soda-type-body);
   font-style: normal;
   text-overflow: ellipsis;
@@ -211,7 +211,7 @@
 
 .comparison-candidate em {
   justify-self: start;
-  color: #654d99;
+  color: var(--soda-link);
   font-size: var(--soda-font-small, 13px);
   font-style: normal;
   font-weight: 800;
@@ -236,7 +236,7 @@
 .comparison-evidence h2,
 .comparison-stats h2 {
   margin: 0;
-  color: #2e2739;
+  color: var(--soda-text);
   font-size: var(--soda-type-section);
 }
 
@@ -260,17 +260,17 @@
 
 .comparison-detail__summary dl > div {
   padding-inline: 12px;
-  border-left: 1px solid rgba(93, 79, 130, 0.1);
+  border-left: 1px solid rgba(var(--soda-rule), 0.1);
 }
 
 .comparison-detail__summary dt {
-  color: #71687d;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-small, 13px);
 }
 
 .comparison-detail__summary dd {
   margin: 2px 0 0;
-  color: #3d3159;
+  color: var(--soda-text);
   font-size: var(--soda-font-small, 13px);
   font-weight: 800;
 }
@@ -283,8 +283,8 @@
 .comparison-detail > .error-message {
   margin: 0;
   padding: 8px 16px;
-  color: #59437f;
-  background: #f5f2fa;
+  color: var(--soda-text-2);
+  background: var(--soda-accent-soft-tint);
   font-size: var(--soda-font-small, 13px);
   font-weight: 700;
 }
@@ -308,11 +308,11 @@
 
 .comparison-evidence > header > strong {
   margin-left: auto;
-  color: #5e4890;
+  color: var(--soda-link);
   font-size: var(--soda-font-small, 13px);
 }
 
 .comparison-evidence__note {
-  color: #71687d;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-small, 13px);
 }

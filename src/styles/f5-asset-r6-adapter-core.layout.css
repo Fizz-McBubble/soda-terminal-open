@@ -50,7 +50,7 @@
 
 .r6-golden .object-card.agent > .visual-asset-fallback.is-compact {
   padding-bottom: 22px;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 22px;
   font-weight: 650;
 }
@@ -82,7 +82,7 @@
   height: 16px;
   min-width: 16px;
   background: transparent;
-  color: var(--soda-surface);
+  color: var(--soda-on-accent);
 }
 
 .r6-golden .icon-stack {
@@ -202,7 +202,7 @@
   font-variant-numeric: tabular-nums;
 }
 .f5v-shell .r6-golden--content-only .asset-tabs > button.active > span:not(.tab-label) {
-  color: color-mix(in srgb, var(--soda-surface) 86%, var(--soda-accent));
+  color: color-mix(in srgb, var(--soda-surface) 86%, var(--soda-link));
 }
 
 @container soda-viewport (max-width: 1400px) {
@@ -371,15 +371,15 @@
   padding: 0 10px 0 12px;
   border: 1px solid rgb(100 89 133 / 26%);
   border-radius: var(--soda-radius-control);
-  background: #fcfbfe;
-  color: #352d50;
+  background: var(--soda-control);
+  color: var(--soda-text);
   font-weight: 700;
   text-align: left;
 }
 
 .r6-golden .filter-select__trigger svg {
   flex: 0 0 auto;
-  color: #6d5b9e;
+  color: var(--soda-link);
   transition: transform 160ms ease;
 }
 
@@ -404,7 +404,7 @@
   padding: 5px;
   border: 1px solid rgb(90 76 127 / 18%);
   border-radius: var(--soda-radius-control);
-  background: #fff;
+  background: var(--soda-surface);
   box-shadow: 0 8px 18px rgb(51 41 78 / 18%);
 }
 
@@ -418,14 +418,14 @@
   border: 0;
   border-radius: var(--soda-radius-control);
   background: transparent;
-  color: #4a405f;
+  color: var(--soda-text-2);
   font-size: 0.78rem;
   text-align: left;
   white-space: nowrap;
 }
 
 .r6-golden .filter-select__menu button:disabled {
-  color: #9a92a8;
+  color: var(--soda-text-3);
   cursor: not-allowed;
 }
 
@@ -435,20 +435,20 @@
 
 .r6-golden .filter-select__group > strong {
   padding: 7px 7px 3px;
-  color: #7a6b96;
+  color: var(--soda-text-3);
   font-size: var(--soda-font-caption);
   font-weight: 800;
 }
 
 .r6-golden .filter-select__menu button:hover,
 .r6-golden .filter-select__menu button[aria-selected='true'] {
-  background: #eeebf7;
-  color: #493871;
+  background: var(--soda-selected);
+  color: var(--soda-text);
 }
 
 .r6-golden .filter-select__menu svg {
   flex: 0 0 auto;
-  color: #6b57a1;
+  color: var(--soda-link);
 }
 
 .r6-golden .relation-row--engine {

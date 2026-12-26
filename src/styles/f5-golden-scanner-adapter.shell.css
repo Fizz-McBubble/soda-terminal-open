@@ -16,11 +16,11 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #e6e2ed;
+  background: var(--soda-surface-raised);
 }
 
 .f5v-shell .scanner-route li.complete::before {
-  background: #b8cbd8;
+  background: var(--soda-info);
 }
 
 .f5v-shell .scanner-route li.current {
@@ -59,10 +59,10 @@
   align-items: center;
   min-height: 40px;
   padding: 0 34px 0 12px;
-  border: 1px solid rgba(103, 90, 144, 0.26);
+  border: 1px solid rgba(var(--soda-rule), 0.26);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink) !important;
-  background: #fff;
+  background: var(--soda-surface);
   font-weight: 400;
 }
 
@@ -178,7 +178,7 @@
   min-height: var(--soda-control-height);
   margin-top: 8px;
   padding-inline: 14px;
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-target-account__summary {
@@ -252,7 +252,7 @@
 }
 
 .f5v-shell .scanner-prepare__details > summary {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   cursor: pointer;
 }
 
@@ -285,7 +285,7 @@
 .f5v-shell .scanner-account-evidence {
   margin: 0 0 14px;
   padding: 0;
-  background: #f7edf0;
+  background: var(--soda-accent-soft-tint);
 }
 
 .f5v-shell .scanner-completed-review .scanner-account-picker,
@@ -319,7 +319,7 @@
   margin-top: 8px;
   padding-inline: 14px;
   border-radius: var(--soda-radius-control);
-  background: #fff;
+  background: var(--soda-surface);
   box-shadow: inset 0 0 0 1px rgba(103, 90, 144, 0.2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -401,14 +401,14 @@
 .f5v-shell .scanner-context__heading b {
   padding: 5px 9px;
   border-radius: 999px;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   background: var(--f5-wash);
   font-size: 0.75rem;
 }
 
 .f5v-shell .scanner-context__heading h2 {
   margin: 0;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -424,12 +424,12 @@
 }
 
 .f5v-shell .scanner-task__slant.danger {
-  color: #843448 !important;
-  background: #f3e1e6;
+  color: var(--soda-coral) !important;
+  background: var(--soda-danger-soft);
 }
 
 .f5v-shell .scanner-golden--connection_failed .scanner-prepare__intro h2 {
-  color: #a84a5d !important;
+  color: var(--soda-coral) !important;
 }
 
 /* Loaded after primitives: keep Scanner's one primary action visually authoritative. */

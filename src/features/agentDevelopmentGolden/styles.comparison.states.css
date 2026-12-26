@@ -31,7 +31,7 @@
 
   .comparison-baseline,
   .comparison-candidate {
-    border-right: 1px solid rgba(93, 79, 130, 0.1);
+    border-right: 1px solid rgba(var(--soda-rule), 0.1);
     border-bottom: 0;
   }
 
@@ -54,7 +54,7 @@
   }
 
   .comparison-disc:nth-child(3n) {
-    border-right: 1px solid rgba(93, 79, 130, 0.1);
+    border-right: 1px solid rgba(var(--soda-rule), 0.1);
   }
 
   .comparison-disc:nth-child(2n) {
@@ -62,7 +62,7 @@
   }
 
   .comparison-disc:nth-child(-n + 4) {
-    border-bottom: 1px solid rgba(93, 79, 130, 0.1);
+    border-bottom: 1px solid rgba(var(--soda-rule), 0.1);
   }
 }
 
@@ -76,12 +76,12 @@
 }
 
 .comparison-disc {
-  border: 1px solid var(--soda-border, #e7e2ef);
+  border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
 }
 
 .comparison-disc:last-child {
-  border-right: 1px solid var(--soda-border, #e7e2ef);
+  border-right: 1px solid var(--soda-line);
 }
 
 .comparison-disc-subs {
@@ -101,7 +101,7 @@
 }
 
 .comparison-disc-subs .is-effective {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-weight: 650;
 }
 
@@ -123,7 +123,7 @@
   display: block;
   font-size: var(--soda-type-meta);
   font-weight: 500;
-  color: var(--f5-accent);
+  color: var(--soda-link);
 }
 
 @container soda-viewport (max-width: 900px) {
@@ -165,7 +165,7 @@
 
 .comparison-candidate.is-selected {
   box-shadow: none;
-  background: #eee8fa;
+  background: var(--soda-selected);
 }
 
 .comparison-candidate__identity > small:nth-of-type(2) {
@@ -234,18 +234,18 @@
 
 .comparison-current-plan {
   border: 0;
-  border-bottom: 1px solid #e6e0ef;
+  border-bottom: 1px solid var(--soda-line);
   text-align: left;
   cursor: pointer;
 }
 
 .comparison-current-plan[aria-pressed='true'] {
-  background: #eee8fa;
+  background: var(--soda-accent-soft-tint);
 }
 
 .comparison-candidate .disc-conflict {
   grid-column: 2;
-  color: #98622e;
+  color: var(--soda-amber);
 }
 
 .comparison-current-plan > span {
@@ -335,7 +335,7 @@
 }
 
 .comparison-hit-count {
-  color: #5f4a91 !important;
+  color: var(--soda-link) !important;
   font-weight: 800;
   white-space: nowrap;
 }

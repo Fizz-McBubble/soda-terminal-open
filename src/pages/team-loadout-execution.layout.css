@@ -2,7 +2,7 @@
   color: var(--soda-text);
   padding: 20px;
   border-radius: var(--soda-radius-surface);
-  background: #f5f2fb;
+  background: var(--soda-accent-soft-tint);
 }
 
 .team-execution__top-rail,
@@ -25,7 +25,7 @@
   min-width: 0;
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .team-execution__member-strip {
@@ -72,7 +72,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--soda-accent) 18%, var(--soda-line));
   border-radius: var(--soda-radius-control);
-  background: #f8f6fc;
+  background: var(--soda-quiet);
 }
 
 .team-execution__member-copy {
@@ -104,8 +104,8 @@
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
   padding: 5px 10px;
-  background: #fff;
-  color: var(--soda-accent);
+  background: var(--soda-control);
+  color: var(--soda-link);
   font: inherit;
   cursor: pointer;
 }
@@ -123,7 +123,7 @@
 }
 
 .team-execution__member-copy span {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 680;
 }
@@ -151,7 +151,7 @@
 
 .team-execution__member-copy .team-execution__member-status {
   flex: none;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 680;
   line-height: 1.25;
@@ -168,8 +168,8 @@
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, var(--soda-accent) 20%, var(--soda-line));
   border-radius: 999px;
-  color: var(--soda-accent);
-  background: color-mix(in srgb, var(--soda-accent) 7%, #fff);
+  color: var(--soda-link);
+  background: color-mix(in srgb, var(--soda-accent) 7%, var(--soda-surface));
   font-size: 0.6875rem;
   line-height: 1.2;
   white-space: nowrap;
@@ -190,7 +190,7 @@
   padding: 10px 12px;
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
-  background: white;
+  background: var(--soda-surface);
   color: var(--soda-text-2);
   font-size: 0.6875rem;
   text-align: left;
@@ -213,7 +213,7 @@
 }
 
 .team-execution__replacement > span {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 680;
 }
@@ -242,8 +242,8 @@
   padding: 1px;
   border: 1px solid var(--soda-line);
   border-radius: 50%;
-  color: var(--soda-accent);
-  background: #fff;
+  color: var(--soda-link);
+  background: var(--soda-control);
   font: inherit;
   line-height: 1;
 }
@@ -255,7 +255,7 @@
 .team-execution__replacement-list button:hover,
 .team-execution__replacement-list button:focus-visible {
   border-color: var(--soda-accent);
-  background: color-mix(in srgb, var(--soda-accent) 8%, #fff);
+  background: color-mix(in srgb, var(--soda-accent) 8%, var(--soda-surface));
 }
 
 .team-execution__member-workspace {
@@ -358,7 +358,7 @@
   padding: 3px;
   border: 1px solid var(--soda-line);
   border-radius: calc(var(--soda-radius-control) + 2px);
-  background: color-mix(in srgb, var(--soda-accent) 3%, #fff);
+  background: color-mix(in srgb, var(--soda-accent) 3%, var(--soda-surface));
 }
 
 .team-execution__view-toggle button {
@@ -377,9 +377,9 @@
 
 .team-execution__view-toggle button[aria-pressed='true'] {
   border-color: color-mix(in srgb, var(--soda-accent) 48%, var(--soda-line));
-  color: var(--soda-surface);
+  color: var(--soda-on-accent);
   background:
-    linear-gradient(116deg, transparent 76%, rgb(255 255 255 / 12%) 76%), var(--soda-accent-ink);
+    linear-gradient(116deg, transparent 76%, rgb(255 255 255 / 12%) 76%), var(--soda-ink-shell);
   box-shadow: 0 1px 2px rgb(54 40 85 / 8%);
 }
 
@@ -409,7 +409,7 @@
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
   /* Lavender belongs to the card itself, not to an inset white panel. */
-  background: #faf9fd;
+  background: var(--soda-quiet);
   transition:
     border-color var(--soda-motion-fast) var(--soda-ease-out),
     box-shadow var(--soda-motion-fast) var(--soda-ease-out),
@@ -417,7 +417,7 @@
 }
 
 .team-execution__disc-card:hover {
-  border-color: rgba(112, 90, 158, 0.28);
+  border-color: rgba(var(--soda-rule), 0.28);
   box-shadow: 0 3px 8px rgba(45, 35, 70, 0.05);
   transform: translateY(-0.5px);
 }
@@ -441,7 +441,7 @@
 
 .team-execution__disc-card > header b,
 .team-execution__disc-main b {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-weight: 760;
 }
 
@@ -498,7 +498,7 @@
 
 .team-execution__disc-main b {
   grid-column: 3;
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .team-execution__disc-substats {
@@ -523,7 +523,7 @@
 }
 
 .team-execution__disc-substats em {
-  color: #397f73;
+  color: var(--soda-green);
   font-style: normal;
   font-weight: 760;
   text-align: center;
@@ -541,17 +541,17 @@
 }
 
 .team-execution__disc-card > footer em {
-  color: #397f73;
+  color: var(--soda-green);
   font-style: normal;
   font-weight: 760;
 }
 
 .team-execution__disc-card.is-change > footer em {
-  color: #a36b27;
+  color: var(--soda-amber);
 }
 
 .team-execution__disc-card.is-borrow > footer em {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 @media (max-width: 860px) {

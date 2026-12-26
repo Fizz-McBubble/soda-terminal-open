@@ -6,16 +6,16 @@
   min-height: 32px;
   padding: 5px 10px;
   border-radius: 9px;
-  border: 1px solid #cfc8ec;
-  background: #f5f3ff;
-  color: #504293;
+  border: 1px solid var(--soda-line-strong);
+  background: var(--soda-quiet);
+  color: var(--soda-link);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   line-height: 1.25;
 }
 .soda-share.button:hover:not(:disabled) {
-  background: #e9e5ff;
+  background: var(--soda-hover);
   border-color: #a797ea;
 }
 .soda-share.button:disabled {
@@ -25,11 +25,11 @@
   margin: auto;
   position: fixed;
   padding: 0;
-  border: 1px solid #e4e0f3;
+  border: 1px solid var(--soda-line);
   max-width: min(96vw, 576px);
   max-height: 96dvh;
-  color: #1b192b;
-  background: #ffffff;
+  color: var(--soda-text);
+  background: var(--soda-surface);
   border-radius: 20px;
   box-shadow: 0 28px 90px #0c0a294d;
   opacity: 0;
@@ -100,16 +100,16 @@
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  background: #f2f0fa;
-  border: 1px solid #e3dff3;
+  background: var(--soda-accent-soft-tint);
+  border: 1px solid var(--soda-line);
   font-size: 11.5px;
   font-weight: 700;
-  color: #5d567c;
+  color: var(--soda-text-2);
   letter-spacing: 0.02em;
 }
 .soda-share-shell small {
   font-size: 12px;
-  color: #605c79;
+  color: var(--soda-text-2);
 }
 .soda-share-close {
   margin-left: auto;
@@ -117,8 +117,8 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  background: #f1eff9;
-  color: #494166;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-text-2);
   border: 0;
   border-radius: 9px;
   cursor: pointer;
@@ -135,8 +135,8 @@
   place-items: center;
   padding: 10px;
   border-radius: 15px;
-  background: #f4f3fa;
-  border: 1px solid #e6e3f2;
+  background: var(--soda-accent-soft-tint);
+  border: 1px solid var(--soda-line);
   perspective: 960px;
   transition:
     background-color 200ms ease,
@@ -190,9 +190,9 @@
   opacity: 0.95;
 }
 .soda-share-shell footer .soda-share-copy.is-copied {
-  color: #166534;
+  color: var(--soda-green);
   border-color: rgba(22, 101, 52, 0.42);
-  background: #ecfdf3;
+  background: var(--soda-success-soft);
 }
 .soda-share-copy__icon {
   display: inline-flex;
@@ -227,8 +227,13 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, #eeecf8 0%, #f7f6fc 50%, #eae6f7 100%);
-  color: #5c547d;
+  background: linear-gradient(
+    135deg,
+    var(--soda-accent-soft-tint) 0%,
+    var(--soda-quiet) 50%,
+    var(--soda-accent-soft-tint) 100%
+  );
+  color: var(--soda-text-2);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -246,10 +251,10 @@
   gap: 6px;
   min-height: 38px;
   padding: 7px 17px;
-  border: 1px solid #d8d3eb;
+  border: 1px solid var(--soda-line-strong);
   border-radius: 10px;
-  color: #504293;
-  background: #f5f3ff;
+  color: var(--soda-link);
+  background: var(--soda-quiet);
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
@@ -285,7 +290,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  background: #efedf7;
+  background: var(--soda-accent-soft-tint);
   border-radius: 12px;
 }
 .soda-share-types__indicator {
@@ -293,7 +298,7 @@
   top: 0;
   left: 0;
   border-radius: 9px;
-  background: #ffffff;
+  background: var(--soda-surface);
   box-shadow: 0 1px 4px #25194722;
   opacity: 0;
   pointer-events: none;
@@ -309,7 +314,7 @@
   background: transparent;
   padding: 6px 15px;
   border: 0;
-  color: #625e77;
+  color: var(--soda-text-2);
   font-weight: 700;
   font-size: 13px;
   border-radius: 9px;
@@ -317,11 +322,11 @@
   transition: color 180ms ease;
 }
 .soda-share-types button[aria-pressed='true'] {
-  color: #5142ab;
+  color: var(--soda-link);
 }
 .soda-share-types:not(:has(.soda-share-types__indicator[data-indicator-visible='true']))
   button[aria-pressed='true'] {
-  background: #ffffff;
+  background: var(--soda-control);
   box-shadow: 0 1px 4px #25194722;
 }
 

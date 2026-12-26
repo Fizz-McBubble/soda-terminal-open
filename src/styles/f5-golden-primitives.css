@@ -42,10 +42,10 @@
   gap: var(--soda-space-2);
   min-height: var(--soda-control-height);
   padding: 0 16px;
-  border: 1px solid rgba(103, 90, 144, 0.2);
+  border: 1px solid rgba(var(--soda-rule), 0.2);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink);
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(var(--soda-glass), 0.76);
   font-size: 0.875rem;
   font-weight: 700;
   user-select: none;
@@ -70,8 +70,8 @@
   :is(.button, .scanner-account-picker__trigger):not(.primary):not(.button--primary):not(
     .home-primary-action
   ):hover:not(:disabled) {
-  background: #ffffff;
-  border-color: rgba(103, 90, 144, 0.32);
+  background: var(--soda-control);
+  border-color: rgba(var(--soda-rule), 0.32);
   box-shadow: 0 2px 6px rgba(45, 35, 70, 0.05);
   transform: translateY(-0.5px);
 }
@@ -173,10 +173,10 @@
   width: 100%;
   min-height: var(--soda-control-height);
   padding: 0 14px;
-  border: 1px solid rgba(103, 90, 144, 0.24);
+  border: 1px solid rgba(var(--soda-rule), 0.24);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--soda-glass), 0.82);
   font: inherit;
   outline: none;
   transition:
@@ -212,8 +212,8 @@
 }
 
 .f5v-shell .button--quiet {
-  color: var(--f5-accent);
-  background: rgba(255, 255, 255, 0.68);
+  color: var(--soda-link);
+  background: rgba(var(--soda-glass), 0.68);
 }
 
 .f5v-shell .scanner-account-picker {
@@ -233,7 +233,7 @@
   max-height: 220px;
   padding: 6px;
   overflow: auto;
-  border: 1px solid rgba(103, 90, 144, 0.18);
+  border: 1px solid rgba(var(--soda-rule), 0.18);
   border-radius: var(--soda-radius-control);
   box-shadow: var(--f5-shadow);
 }
@@ -261,13 +261,13 @@
   justify-items: start;
   gap: 18px;
   padding: clamp(28px, 6vw, 76px);
-  border: 1px solid var(--f5-line);
+  border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
   background: linear-gradient(135deg, var(--f5-paper), var(--f5-wash));
 }
 
 .f5v-shell .f5-route-boundary > span {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -345,7 +345,7 @@
   details
   > summary:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: var(--soda-accent-deep);
-  background: #e5def9;
+  background: var(--soda-selected);
   border-color: #c9bde9;
 }
 .f5v-shell
@@ -381,7 +381,7 @@
 .f5v-shell .team-execution__bangboo-conditions details[open] > summary,
 .f5v-shell .explanation-popover details[open] > summary {
   color: var(--soda-accent-deep);
-  background: #e5def9;
+  background: var(--soda-selected);
   border-color: #c9bde9;
 }
 

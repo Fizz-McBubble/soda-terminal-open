@@ -33,7 +33,7 @@
 
 .f5v-shell .explanation.testing-badge--test > .explanation__trigger:not(.button) {
   border-color: #e5cf98;
-  background: #fff4d8;
+  background: var(--soda-warning-soft);
   color: var(--soda-amber);
   font-weight: 800;
 }

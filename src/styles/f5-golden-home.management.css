@@ -51,10 +51,10 @@
   width: 100%;
   min-height: 36px;
   padding: 0 6px;
-  border: 1px solid rgba(103, 90, 144, 0.28);
+  border: 1px solid rgba(var(--soda-rule), 0.28);
   border-radius: var(--soda-radius-control);
-  color: var(--f5-accent);
-  background: rgba(255, 255, 255, 0.7);
+  color: var(--soda-link);
+  background: rgba(var(--soda-glass), 0.7);
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
@@ -66,7 +66,7 @@
 }
 
 .f5v-shell .home-catalog-cache__action:hover:not(:disabled) {
-  background: #ffffff;
+  background: var(--soda-surface);
   border-color: var(--f5-accent);
   transform: translateY(-0.5px);
 }
@@ -104,7 +104,7 @@
 
 .f5v-shell .personal-visual-pack summary {
   cursor: pointer;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-weight: 700;
 }
 
@@ -112,10 +112,10 @@
   min-height: 36px;
   max-width: 100%;
   padding: 6px 10px;
-  border: 1px solid rgba(103, 90, 144, 0.28);
+  border: 1px solid rgba(var(--soda-rule), 0.28);
   border-radius: var(--soda-radius-control);
-  color: var(--f5-accent);
-  background: rgba(255, 255, 255, 0.7);
+  color: var(--soda-link);
+  background: rgba(var(--soda-glass), 0.7);
   white-space: normal;
 }
 
@@ -160,7 +160,7 @@
 
 .f5v-shell .home-section-heading > div > span {
   margin: 0;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;

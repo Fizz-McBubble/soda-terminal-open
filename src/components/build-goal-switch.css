@@ -6,7 +6,7 @@
   flex: none;
   gap: 2px;
   padding: 2px;
-  background: var(--soda-surface-muted, #f0eff7);
+  background: var(--soda-surface-raised);
   border-radius: 9px;
 }
 .f5v-shell .build-goal-switch__indicator {
@@ -16,8 +16,8 @@
   bottom: 2px;
   width: 0;
   border-radius: 7px;
-  background: var(--soda-surface, #fff);
-  border: 1px solid color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line, #d7d0f3));
+  background: var(--soda-selected);
+  border: 1px solid color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line));
   box-shadow: 0 1px 3px rgb(33 23 73 / 8%);
   pointer-events: none;
   z-index: 0;
@@ -48,12 +48,12 @@
     color 0.16s ease-out;
 }
 .f5v-shell .build-goal-switch > button:hover {
-  background: color-mix(in srgb, var(--soda-surface, #fff) 65%, transparent);
+  background: color-mix(in srgb, var(--soda-surface) 65%, transparent);
 }
 .f5v-shell .build-goal-switch > button[aria-pressed='true'] {
-  color: var(--soda-accent, #5746bc);
-  background: var(--soda-surface, #fff);
-  border-color: color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line, #d7d0f3));
+  color: var(--soda-link);
+  background: var(--soda-selected);
+  border-color: color-mix(in srgb, var(--soda-accent, #5746bc) 28%, var(--soda-line));
   box-shadow: 0 1px 3px rgb(33 23 73 / 7%);
 }
 .f5v-shell

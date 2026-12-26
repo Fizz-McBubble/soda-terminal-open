@@ -10,7 +10,11 @@
     U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
 }
 
-:root {
+/* Colour roles are defined on the document, including top-layer controls and portals.
+   Payment surfaces retain their reviewed artwork and light colour contract. */
+:root,
+:where(.sponsor-support, .sponsor-rail, .sponsor-dialog, .fizz-card-link) {
+  color-scheme: light;
   --soda-canvas: #f7f7fa;
   --soda-shell: #eff0f5;
   --soda-surface: #ffffff;
@@ -27,6 +31,87 @@
   --soda-accent-rgb: 88, 73, 168;
   --soda-accent-soft-tint: #efedf7;
   --button-primary-background: var(--soda-accent);
+  --soda-accent-ink: #161326;
+  --soda-info: #dff1f7;
+  --soda-green: #226a52;
+  --soda-amber: #8a5e10;
+  --soda-coral: #b33853;
+  --soda-panel: var(--soda-surface);
+  --soda-focus: rgba(88, 73, 168, 0.42);
+  --soda-scrollbar-thumb: #312d45;
+  --soda-scrollbar-thumb-hover: #5849a8;
+  --soda-scrollbar-track: transparent;
+  --soda-shadow-panel: 0 1px 2px rgba(23, 22, 34, 0.045), 0 5px 16px rgba(31, 23, 65, 0.04);
+  --soda-shadow-menu: 0 2px 5px rgba(18, 13, 36, 0.08), 0 12px 32px rgba(25, 18, 52, 0.13);
+  --soda-shadow-dialog: 0 4px 10px rgba(16, 11, 34, 0.08), 0 22px 56px rgba(24, 16, 48, 0.19);
+  --soda-shadow-card: 0 2px 0 rgba(23, 22, 34, 0.07), 0 6px 18px rgba(23, 22, 34, 0.045);
+  --soda-shadow-card-hover: 0 4px 0 rgba(23, 22, 34, 0.12), 0 14px 28px rgba(42, 36, 78, 0.09);
+  --soda-shadow-float: 0 6px 0 rgba(23, 22, 34, 0.08), 0 20px 44px rgba(23, 22, 34, 0.12);
+  --soda-shadow-accent: 2px 2px 0 #171622, 0 8px 20px rgba(88, 73, 168, 0.2);
+  --f5-canvas: var(--soda-shell);
+  --f5-rail: var(--soda-canvas);
+  --f5-paper: var(--soda-surface);
+  --f5-ink: var(--soda-text);
+  --f5-muted: var(--soda-text-2);
+  --f5-accent: var(--soda-accent);
+  --f5-accent-soft: #897daf;
+  --f5-wash: var(--soda-surface-raised);
+  --f5-info: var(--soda-info);
+  --f5-danger: var(--soda-coral);
+  --soda-control: #fff;
+  --soda-hover: #ece8fb;
+  --soda-selected: #e6dffd;
+  --soda-link: var(--soda-accent);
+  --soda-glass: 255, 255, 255;
+  --soda-rule: 59, 46, 90;
+  --soda-success-soft: #e6f6ed;
+  --soda-warning-soft: #fff3da;
+  --soda-danger-soft: #ffedf1;
+  --soda-blue: #225f97;
+  --soda-quiet: #f7f6fb;
+  --soda-on-accent: #fff;
+}
+:root[data-soda-palette='dark'] {
+  color-scheme: dark;
+  --soda-canvas: #14131f;
+  --soda-shell: #10101a;
+  --soda-surface: #211f31;
+  --soda-surface-raised: #302d45;
+  --soda-quiet: #29263b;
+  --soda-control: #32304a;
+  --soda-hover: #403859;
+  --soda-selected: #473970;
+  --soda-glass: 39, 36, 55;
+  --soda-rule: 213, 205, 255;
+  --soda-line: rgb(207 199 255 / 18%);
+  --soda-line-strong: rgb(215 209 255 / 38%);
+  --soda-text: #f7f6ff;
+  --soda-text-2: #d6d2e9;
+  --soda-text-3: #b8b2cf;
+  --soda-accent: #6b54c2;
+  --soda-accent-deep: #d4c9ff;
+  --soda-link: #c7b6ff;
+  --soda-accent-rgb: 181, 158, 255;
+  --soda-accent-soft-tint: #393151;
+  --soda-accent-ink: #f0ecff;
+  --soda-info: #223b50;
+  --soda-blue: #9bceff;
+  --soda-green: #77e1be;
+  --soda-amber: #ffce80;
+  --soda-coral: #ffabbc;
+  --soda-success-soft: #1e403c;
+  --soda-warning-soft: #483622;
+  --soda-danger-soft: #4e293b;
+  --soda-focus: #b5a4ff;
+  --f5-accent-soft: #b9abd9;
+  --soda-scrollbar-thumb: #736b97;
+  --soda-scrollbar-thumb-hover: #ae9bff;
+  --soda-shadow-menu: 0 10px 30px #08071070;
+  --soda-shadow-dialog: 0 15px 48px #0807108c;
+  --soda-shadow-panel: 0 3px 16px #08071030;
+}
+
+:root {
   --soda-font-ui:
     'Soda Inter', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
     'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
@@ -58,11 +143,6 @@
   --soda-layout-development-columns: minmax(260px, 26fr) minmax(0, 74fr);
   --soda-layout-team-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   --soda-layout-warehouse-columns: minmax(0, 1.7fr) minmax(300px, 0.72fr);
-  --soda-accent-ink: #161326;
-  --soda-info: #dff1f7;
-  --soda-green: #226a52;
-  --soda-amber: #8a5e10;
-  --soda-coral: #b33853;
   --soda-el-ether: #8b3dff;
   --soda-el-ice: #0c8fd6;
   --soda-el-frost: #2d5cf0;
@@ -79,9 +159,7 @@
   --soda-radius-cut: 5px 0 5px 5px;
   --soda-radius-tag: 5px;
   --soda-radius-shell: 16px;
-  --soda-panel: var(--soda-surface);
   --soda-control-height: 42px;
-  --soda-focus: rgba(88, 73, 168, 0.42);
   --soda-motion-press: 90ms;
   --soda-ease-press: cubic-bezier(0.3, 0, 0.65, 1);
   --soda-motion-fast: 160ms;
@@ -91,26 +169,6 @@
   --soda-motion-enter: 340ms;
   --soda-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --soda-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --soda-scrollbar-thumb: #312d45;
-  --soda-scrollbar-thumb-hover: #5849a8;
-  --soda-scrollbar-track: transparent;
-  --soda-shadow-panel: 0 1px 2px rgba(23, 22, 34, 0.045), 0 5px 16px rgba(31, 23, 65, 0.04);
-  --soda-shadow-menu: 0 2px 5px rgba(18, 13, 36, 0.08), 0 12px 32px rgba(25, 18, 52, 0.13);
-  --soda-shadow-dialog: 0 4px 10px rgba(16, 11, 34, 0.08), 0 22px 56px rgba(24, 16, 48, 0.19);
-  --soda-shadow-card: 0 2px 0 rgba(23, 22, 34, 0.07), 0 6px 18px rgba(23, 22, 34, 0.045);
-  --soda-shadow-card-hover: 0 4px 0 rgba(23, 22, 34, 0.12), 0 14px 28px rgba(42, 36, 78, 0.09);
-  --soda-shadow-float: 0 6px 0 rgba(23, 22, 34, 0.08), 0 20px 44px rgba(23, 22, 34, 0.12);
-  --soda-shadow-accent: 2px 2px 0 #171622, 0 8px 20px rgba(88, 73, 168, 0.2);
-  --f5-canvas: var(--soda-shell);
-  --f5-rail: var(--soda-canvas);
-  --f5-paper: var(--soda-surface);
-  --f5-ink: var(--soda-text);
-  --f5-muted: var(--soda-text-2);
-  --f5-accent: var(--soda-accent);
-  --f5-accent-soft: #897daf;
-  --f5-wash: var(--soda-surface-raised);
-  --f5-info: var(--soda-info);
-  --f5-danger: var(--soda-coral);
   --radius-card: var(--soda-radius-surface);
   --radius-control: var(--soda-radius-control);
   --radius-pill: 999px;

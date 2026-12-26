@@ -10,7 +10,7 @@
   grid-template-columns: 28px 1fr;
   gap: 10px;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(107, 96, 140, 0.12);
+  border-bottom: 1px solid rgba(var(--soda-rule), 0.12);
   background: transparent;
 }
 .f5v-shell .scanner-prepare__checks > li.is-unchecked {
@@ -23,7 +23,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   background: var(--f5-wash);
 }
 .f5v-shell .scanner-target-account__content {
@@ -43,10 +43,10 @@
   min-height: 40px;
   margin-top: 5px;
   padding: 0 12px;
-  border: 1px solid rgba(103, 90, 144, 0.2);
+  border: 1px solid rgba(var(--soda-rule), 0.2);
   border-radius: var(--soda-radius-control);
   color: var(--f5-ink);
-  background: #fff;
+  background: var(--soda-surface);
 }
 .f5v-shell .scanner-account-picker__selected small {
   margin-left: 6px;
@@ -55,7 +55,7 @@
 .f5v-shell .scanner-account-picker__options {
   z-index: 20;
   color: var(--f5-ink);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .f5v-shell .scanner-account-picker__trigger > small,

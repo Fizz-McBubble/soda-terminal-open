@@ -7,10 +7,10 @@
   justify-items: end;
   gap: 1px;
   padding: 6px 9px;
-  border: 1px solid rgba(116, 95, 176, 0.18);
+  border: 1px solid rgba(var(--soda-rule), 0.18);
   border-radius: var(--soda-radius-control);
-  color: #5f4a91;
-  background: #f7f4fb;
+  color: var(--soda-link);
+  background: var(--soda-quiet);
   cursor: pointer;
   font-size: 0.6rem;
   font-weight: 750;
@@ -44,9 +44,9 @@
   z-index: 39;
   inset: 96px 48px 42px 218px;
   padding: 20px;
-  border: 1px solid rgba(93, 79, 130, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
   box-shadow: 0 22px 58px rgba(46, 35, 73, 0.24);
   overflow: auto;
 }
@@ -57,7 +57,7 @@
 
 .analysis-state-copy {
   overflow: hidden;
-  color: #6a5a80;
+  color: var(--soda-text-2);
   font-size: 0.48rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -75,7 +75,7 @@
   display: grid;
   gap: var(--soda-space-1);
   max-width: 24rem;
-  color: #a24d4d;
+  color: var(--soda-coral);
   font-size: 0.52rem;
   line-height: 1.2;
 }

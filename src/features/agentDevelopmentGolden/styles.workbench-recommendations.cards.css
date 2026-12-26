@@ -2,9 +2,9 @@
   position: relative;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid rgba(93, 79, 130, 0.13);
+  border: 1px solid rgba(var(--soda-rule), 0.13);
   border-radius: var(--soda-radius-surface);
-  background: #fff;
+  background: var(--soda-surface);
   box-shadow: var(--soda-shadow-card);
   transition:
     box-shadow var(--soda-motion-fast) var(--soda-ease-out),
@@ -198,7 +198,7 @@
 
 .loadout-recommendation-card + .loadout-recommendation-card {
   padding-left: 16px;
-  border-left: 1px solid rgba(93, 79, 130, 0.1);
+  border-left: 1px solid rgba(var(--soda-rule), 0.1);
 }
 
 .loadout-recommendation-card > header {
@@ -208,7 +208,7 @@
 }
 
 .loadout-recommendation-card > header > span {
-  color: #433955;
+  color: var(--soda-text);
   font-size: 0.66rem;
   font-weight: 800;
 }
@@ -216,8 +216,8 @@
 .loadout-recommendation-card > header > em {
   padding: 3px 6px;
   border-radius: 999px;
-  color: #665196;
-  background: #eee9f8;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   font-size: 0.5rem;
   font-style: normal;
   font-weight: 750;
@@ -233,7 +233,7 @@
 
 .loadout-recommendation-card > b {
   display: block;
-  color: #3b324c;
+  color: var(--soda-text);
   font-size: 0.68rem;
 }
 
@@ -256,11 +256,11 @@
   min-width: 0;
   padding: 7px;
   border-radius: var(--soda-radius-control);
-  background: #fff;
+  background: var(--soda-surface);
 }
 
 .loadout-engine-comparison > div:last-child {
-  background: #f2f8f6;
+  background: var(--soda-quiet);
 }
 
 .loadout-engine-comparison .recommendation-item-icon,
@@ -289,7 +289,7 @@
 
 .loadout-engine-comparison b {
   overflow: hidden;
-  color: #3b324c;
+  color: var(--soda-text);
   font-size: 0.64rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -315,7 +315,7 @@
    alternative is visible in place instead of being moved behind a disclosure. */
 .loadout-recommendation-card > h3 {
   margin: 0 0 5px;
-  color: #433955;
+  color: var(--soda-text);
   font-size: 0.7rem;
 }
 
@@ -326,7 +326,7 @@
   min-width: 0;
   padding: 6px;
   border-radius: var(--soda-radius-control);
-  background: #f6f4fa;
+  background: var(--soda-quiet);
 }
 
 .loadout-current-engine .recommendation-item-icon,
@@ -361,7 +361,7 @@
 .loadout-engine-options b,
 .loadout-team-options b {
   overflow: hidden;
-  color: #3b324c;
+  color: var(--soda-text);
   font-size: 0.62rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -399,8 +399,8 @@
 .loadout-engine-options li > small {
   padding: 4px 2px;
   border-radius: var(--soda-radius-tag);
-  color: #665196;
-  background: #eee9f8;
+  color: var(--soda-link);
+  background: var(--soda-accent-soft-tint);
   font-size: 0.48rem;
   font-weight: 750;
   line-height: 1;
@@ -422,7 +422,7 @@
 
 .recommendation-item-icon.visual-asset-fallback::after {
   content: '—';
-  color: #756b84;
+  color: var(--soda-text-2);
   font-size: 0.5rem;
   font-weight: 650;
   line-height: 1;

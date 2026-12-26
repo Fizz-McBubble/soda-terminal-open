@@ -23,10 +23,10 @@
   gap: 8px 14px;
   margin: 0 0 24px;
   padding: 10px 16px;
-  border: 1px solid #ead7ac;
+  border: 1px solid var(--soda-line-strong);
   border-radius: 12px;
-  background: #fff4dc;
-  color: #624719;
+  background: var(--soda-warning-soft);
+  color: var(--soda-amber);
 }
 .f5v-shell .scanner-workbench .asset-capture-risk > svg {
   flex-shrink: 0;
@@ -39,11 +39,11 @@
   margin-right: 10px;
 }
 .f5v-shell .scanner-workbench .asset-capture-risk a {
-  color: #624719;
+  color: var(--soda-amber);
   white-space: nowrap;
 }
 .f5v-shell .scanner-workbench .asset-capture-risk a:hover {
-  color: #8b5a10;
+  color: var(--soda-amber);
 }
 .f5v-shell .scanner-workbench__heading,
 .f5v-shell .scanner-workbench__method-heading,
@@ -205,12 +205,12 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   align-items: baseline;
   gap: 2px 12px;
   margin: 0 0 10px;
-  color: #56506a;
+  color: var(--soda-text-2);
   font-size: var(--soda-font-caption);
   line-height: 1.5;
 }
 .f5v-shell .scanner-workbench__compatibility strong {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell .scanner-workbench__acquisition > h2,
@@ -229,9 +229,9 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   min-width: 0;
   margin: 0;
   padding: 22px;
-  border: 1px solid var(--f5-line);
+  border: 1px solid var(--soda-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--soda-surface);
 }
 .f5v-shell .scanner-workbench__method-heading h3 {
   display: flex;
@@ -284,8 +284,8 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   color: #fff;
 }
 .f5v-shell .scanner-workbench__quick .button.button--quiet {
-  color: var(--f5-accent);
-  background: rgba(255, 255, 255, 0.68);
+  color: var(--soda-link);
+  background: rgba(var(--soda-glass), 0.68);
 }
 .f5v-shell .scanner-workbench .asset-quick-read__complete .asset-quick-read__actions > .button {
   width: auto;
@@ -400,7 +400,7 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   cursor: default;
 }
 .f5v-shell .scanner-workbench__task {
-  border-top: 1px solid var(--f5-line);
+  border-top: 1px solid var(--soda-line);
   padding: 24px 0;
 }
 .f5v-shell .scanner-workbench__task-heading {

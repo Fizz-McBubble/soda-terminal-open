@@ -12,7 +12,7 @@ export function showStartupRecovery(
   card.lang = english ? 'en' : 'zh-CN'
   card.setAttribute('role', 'alert')
   card.style.cssText =
-    'max-width:32rem;margin:12vh auto;padding:2rem;font:16px/1.6 system-ui,sans-serif;color:#302873;background:#f7f4ff;border:1px solid #dcd6f0;border-radius:16px'
+    'max-width:32rem;margin:12vh auto;padding:2rem;font:16px/1.6 system-ui,sans-serif;color:var(--soda-text,#302873);background:var(--soda-surface,#f7f4ff);border:1px solid var(--soda-line,#dcd6f0);border-radius:16px'
   const title = document.createElement('h1')
   title.textContent = english
     ? stage === 'styles'

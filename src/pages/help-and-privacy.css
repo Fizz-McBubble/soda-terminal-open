@@ -14,11 +14,11 @@
   margin-bottom: 16px;
   padding: clamp(20px, 3vw, 32px);
   overflow: hidden;
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 18px;
   background:
     radial-gradient(circle at 92% 0%, rgba(103, 90, 144, 0.13), transparent 34%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(246, 243, 250, 0.78));
+    linear-gradient(145deg, rgba(var(--soda-glass), 0.94), rgba(var(--soda-glass), 0.78));
 }
 .f5v-shell .help-privacy__intro {
   max-width: 720px;
@@ -50,16 +50,16 @@
   align-items: center;
   min-height: 32px;
   padding: 0 11px;
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.62);
-  color: var(--f5-primary, #675a90);
+  background: rgba(var(--soda-glass), 0.62);
+  color: var(--soda-link);
   font-size: 0.8125rem;
   font-weight: 750;
   text-decoration: none;
 }
 .f5v-shell .help-privacy__topics a:focus-visible {
-  outline: 2px solid var(--f5-primary, #675a90);
+  outline: 2px solid var(--soda-link);
   outline-offset: 4px;
   border-radius: 3px;
 }
@@ -72,9 +72,9 @@
   grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
   gap: clamp(22px, 3vw, 38px);
   padding: clamp(20px, 3vw, 28px);
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.74);
+  background: rgba(var(--soda-glass), 0.74);
   scroll-margin-top: 24px;
 }
 .f5v-shell .help-privacy__section-heading {
@@ -83,7 +83,7 @@
   gap: 8px;
 }
 .f5v-shell .help-privacy__section-heading > span {
-  color: rgba(103, 90, 144, 0.56);
+  color: var(--soda-text-2);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -124,7 +124,7 @@
   align-items: center;
   gap: 18px;
   padding: 16px;
-  border: 1px solid rgba(103, 90, 144, 0.18);
+  border: 1px solid rgba(var(--soda-rule), 0.18);
   border-radius: 12px;
   background: rgba(103, 90, 144, 0.055);
 }
@@ -141,7 +141,7 @@
   line-height: 1.45;
 }
 .f5v-shell .help-privacy__eyebrow {
-  color: var(--f5-primary, #675a90);
+  color: var(--soda-link);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -162,7 +162,7 @@
   gap: 0;
   margin: 14px 0 0;
   overflow: hidden;
-  border: 1px solid rgba(103, 90, 144, 0.13);
+  border: 1px solid rgba(var(--soda-rule), 0.13);
   border-radius: 12px;
 }
 .f5v-shell .help-privacy__facts > div {
@@ -172,7 +172,7 @@
   padding: 12px 14px;
 }
 .f5v-shell .help-privacy__facts > div + div {
-  border-top: 1px solid rgba(103, 90, 144, 0.1);
+  border-top: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .help-privacy__facts dt {
   color: var(--f5-ink);
@@ -201,7 +201,7 @@
   background: rgba(168, 68, 88, 0.055);
 }
 .f5v-shell .help-privacy__risk-card .help-privacy__eyebrow {
-  color: #8f3b4d;
+  color: var(--soda-coral);
 }
 .f5v-shell .help-privacy__methods {
   display: grid;
@@ -212,9 +212,9 @@
 .f5v-shell .help-privacy__methods article {
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid rgba(103, 90, 144, 0.13);
+  border: 1px solid rgba(var(--soda-rule), 0.13);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.58);
+  background: rgba(var(--soda-glass), 0.58);
 }
 .f5v-shell .help-privacy__methods strong {
   color: var(--f5-ink);
@@ -230,7 +230,7 @@
   gap: 14px;
   margin-top: 12px;
   padding: 14px;
-  border: 1px solid rgba(103, 90, 144, 0.14);
+  border: 1px solid rgba(var(--soda-rule), 0.14);
   border-radius: 12px;
 }
 .f5v-shell .help-privacy__import-copy {
@@ -247,9 +247,9 @@
   gap: 10px 16px;
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(103, 90, 144, 0.14);
+  border: 1px solid rgba(var(--soda-rule), 0.14);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(var(--soda-glass), 0.56);
 }
 .f5v-shell .help-privacy__shell-refresh > div {
   display: grid;
@@ -272,9 +272,9 @@
   min-width: 0;
   margin-top: 12px;
   padding: 14px;
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(var(--soda-glass), 0.6);
 }
 .f5v-shell .help-privacy__diagnostics > header {
   display: flex;
@@ -315,10 +315,10 @@
 }
 .f5v-shell .help-privacy__diagnostics .scanner-diagnostic-entry {
   padding-top: 12px;
-  border-top: 1px solid rgba(103, 90, 144, 0.1);
+  border-top: 1px solid rgba(var(--soda-rule), 0.1);
 }
 .f5v-shell .help-privacy__diagnostics .scanner-diagnostic-feedback + .scanner-diagnostic-entry {
-  border-top: 1px solid rgba(103, 90, 144, 0.12);
+  border-top: 1px solid rgba(var(--soda-rule), 0.12);
 }
 .f5v-shell .help-privacy__diagnostics .scanner-diagnostic-entry__heading {
   display: grid;
@@ -339,9 +339,9 @@
 .f5v-shell .help-privacy__diagnostic {
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid rgba(103, 90, 144, 0.16);
+  border: 1px solid rgba(var(--soda-rule), 0.16);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.58);
+  background: rgba(var(--soda-glass), 0.58);
 }
 .f5v-shell .help-privacy__diagnostic summary {
   cursor: pointer;
@@ -353,7 +353,7 @@
 }
 .f5v-shell .help-privacy__diagnostic summary:focus-visible,
 .f5v-shell .help-privacy__diagnostic pre:focus-visible {
-  outline: 2px solid var(--f5-primary, #675a90);
+  outline: 2px solid var(--soda-link);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -391,12 +391,12 @@
   margin: 2px 0 0 !important;
   padding-left: 9px;
   border-left: 2px solid #7460a7;
-  color: #4f426f !important;
+  color: var(--soda-text-2) !important;
   font-weight: 700;
 }
 .f5v-shell .help-privacy__copy-feedback[data-state='error'] {
   border-left-color: #a84458;
-  color: #813446 !important;
+  color: var(--soda-coral) !important;
 }
 .f5v-shell .help-privacy__footer {
   display: flex;
@@ -404,7 +404,7 @@
   gap: 8px 24px;
   margin-top: 16px;
   padding: 16px 4px 6px;
-  border-top: 1px solid rgba(103, 90, 144, 0.14);
+  border-top: 1px solid rgba(var(--soda-rule), 0.14);
   color: var(--f5-muted);
   font-size: 0.75rem;
   line-height: 1.6;
@@ -415,9 +415,9 @@
 .f5v-shell .help-privacy__usage {
   margin-top: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(103, 90, 144, 0.12);
+  border: 1px solid rgba(var(--soda-rule), 0.12);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.48);
+  background: rgba(var(--soda-glass), 0.48);
 }
 .f5v-shell .help-privacy__usage label {
   display: flex;

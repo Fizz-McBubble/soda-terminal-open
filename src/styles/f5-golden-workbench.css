@@ -5,7 +5,7 @@
 
 .f5v-shell ::selection {
   color: var(--soda-text);
-  background: #e5ddf3;
+  background: var(--soda-selected);
 }
 
 .f5v-shell :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
@@ -129,7 +129,7 @@
 }
 
 .f5v-shell details > summary::marker {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }
 
 .f5v-shell details[open] > summary {
@@ -176,7 +176,7 @@
     .help-privacy__diagnostic summary,
     .online-calculation-consent a
   ):is(:hover, :focus-visible):not(:disabled) {
-  background: #e6e0fa;
+  background: var(--soda-hover);
   color: var(--soda-accent-deep);
 }
 

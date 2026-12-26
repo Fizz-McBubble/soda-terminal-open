@@ -1,5 +1,5 @@
 .f5v-shell[data-slice-theme='bright-muted'] {
-  color-scheme: light;
+  color-scheme: inherit;
   --f5-signal: color-mix(in srgb, var(--soda-accent) 34%, var(--soda-surface));
   --f5-shadow:
     0 10px 22px color-mix(in srgb, var(--soda-accent-ink) 9%, transparent),
@@ -121,7 +121,7 @@
 
 .f5v-brand > span:last-child small {
   margin-top: 3px;
-  color: var(--f5-accent);
+  color: var(--soda-link);
   font-size: 0.68rem;
 }
 
@@ -193,7 +193,7 @@
 
 .f5v-navigation__icon {
   flex: none;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   transition: color var(--soda-motion-fast) var(--soda-ease-out);
 }
 
@@ -221,8 +221,8 @@
 
 .f5v-navigation a.is-current {
   overflow: hidden;
-  color: var(--soda-surface);
-  background-color: var(--soda-accent-ink);
+  color: var(--soda-on-accent);
+  background-color: var(--soda-ink-shell);
   background-image: linear-gradient(
     116deg,
     transparent 60%,

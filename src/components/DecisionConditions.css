@@ -23,5 +23,5 @@
 }
 
 .decision-conditions li::marker {
-  color: var(--soda-accent);
+  color: var(--soda-link);
 }

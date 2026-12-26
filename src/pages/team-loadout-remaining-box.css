@@ -12,8 +12,8 @@
   align-items: center;
   padding: 5px 9px;
   border-radius: var(--soda-radius-tag);
-  background: #f0eaf9;
-  color: #66508d;
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-link);
   font-size: 12px;
   font-weight: 650;
   line-height: 18px;
@@ -44,8 +44,8 @@
   padding: 10px 14px;
   border: 1px solid var(--soda-line);
   border-radius: var(--soda-radius-control);
-  color: var(--soda-accent, #69529e);
-  background: #f7f5fb;
+  color: var(--soda-link);
+  background: var(--soda-quiet);
   cursor: pointer;
   font-weight: 650;
 }
@@ -85,7 +85,7 @@
   cursor: pointer;
 }
 .f5v-remaining-box__plan:has(input:checked) {
-  background: #f3effa;
+  background: var(--soda-accent-soft-tint);
   border-color: #9a87c4;
 }
 .f5v-remaining-box__plan input {
@@ -111,10 +111,10 @@
   grid-column: 2;
   grid-row: 2;
   font-size: 12px;
-  color: #38756a;
+  color: var(--soda-green);
 }
 .f5v-remaining-box__readiness.is-incomplete {
-  color: #a04b55;
+  color: var(--soda-coral);
 }
 .f5v-remaining-box__status {
   display: flex;

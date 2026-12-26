@@ -17,7 +17,7 @@
   box-sizing: border-box;
   border: 1px solid var(--soda-line, #ded7e9);
   border-radius: var(--soda-radius-control, 8px);
-  background: #fff;
+  background: var(--soda-control);
   color: var(--soda-text, #241c31);
   font: inherit;
 }

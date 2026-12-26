@@ -9,7 +9,7 @@
   margin: 0;
   padding: 0 0 0 10px;
   border-left: 2px solid #7a68a8;
-  color: #4e416c;
+  color: var(--soda-text-2);
   font-weight: 700;
 }
 
@@ -21,7 +21,7 @@
   padding: 8px 10px;
   border-left: 2px solid #a84458;
   background: rgba(168, 68, 88, 0.06);
-  color: #813446;
+  color: var(--soda-coral);
   font-weight: 700;
 }
 

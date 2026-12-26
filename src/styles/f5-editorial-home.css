@@ -7,11 +7,16 @@
 }
 
 .f5v-shell .home-focus {
-  border: 1.5px solid rgba(23, 22, 34, 0.2);
+  border: 1.5px solid rgba(var(--soda-rule), 0.2);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.98), transparent 55%),
-    linear-gradient(128deg, #fafafc 0%, #f4f4f9 58%, #eeeef5 100%);
+    radial-gradient(circle at 22% 18%, var(--soda-surface), transparent 55%),
+    linear-gradient(
+      128deg,
+      var(--soda-surface) 0%,
+      var(--soda-quiet) 58%,
+      var(--soda-surface-raised) 100%
+    );
   box-shadow:
     0 4px 0 rgba(23, 22, 34, 0.06),
     0 18px 36px rgba(23, 22, 34, 0.07);
@@ -25,9 +30,9 @@
       var(--soda-accent) 42.58% 43.3%,
       transparent 43.5% 100%
     ),
-    linear-gradient(118deg, #fafafc 0 42.38%, transparent 42.58% 100%),
+    linear-gradient(118deg, var(--soda-surface) 0 42.38%, transparent 42.58% 100%),
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.032) 0 2px, transparent 2px 8px),
-    linear-gradient(118deg, #fafafc 0 42.38%, #181724 42.58% 76%, #222034 100%);
+    linear-gradient(118deg, var(--soda-surface) 0 42.38%, #181724 42.58% 76%, #222034 100%);
   opacity: 0.99;
 }
 
@@ -47,9 +52,9 @@
         var(--soda-accent) 42.58% 43.3%,
         transparent 43.5% 100%
       ),
-      linear-gradient(118deg, #fafafc 0 42.38%, transparent 42.58% 100%),
+      linear-gradient(118deg, var(--soda-surface) 0 42.38%, transparent 42.58% 100%),
       repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.032) 0 2px, transparent 2px 8px),
-      linear-gradient(118deg, #fafafc 0 42.38%, #181724 42.58% 76%, #222034 100%);
+      linear-gradient(118deg, var(--soda-surface) 0 42.38%, #181724 42.58% 76%, #222034 100%);
   }
 }
 
@@ -274,11 +279,11 @@
   font-weight: 900;
   letter-spacing: -0.025em;
   line-height: 1.08;
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell .focus-copy h1 em {
-  color: var(--soda-accent);
+  color: var(--soda-link);
   text-shadow: 2px 2px 0 rgba(20, 18, 32, 0.1);
 }
 
@@ -304,7 +309,7 @@
   bottom: 16px;
   width: 278px;
   padding: 12px 15px;
-  border: 1.5px solid rgba(20, 18, 32, 0.24);
+  border: 1.5px solid rgba(var(--soda-rule), 0.24);
   border-top: 4px solid var(--soda-ink-shell);
   background:
     repeating-linear-gradient(
@@ -312,7 +317,7 @@
       rgba(var(--soda-accent-rgb), 0.03) 0 3px,
       transparent 3px 13px
     ),
-    rgba(255, 255, 255, 0.96);
+    rgba(var(--soda-glass), 0.96);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     3px 3px 0 rgba(20, 18, 32, 0.14),
@@ -332,7 +337,7 @@
 
 .f5v-shell .home-readiness dl > div + div {
   padding-top: 5px;
-  border-top: 1px dashed rgba(23, 22, 34, 0.1);
+  border-top: 1px dashed rgba(var(--soda-rule), 0.1);
 }
 
 .f5v-shell .home-readiness__heading b {
@@ -353,30 +358,30 @@
 }
 
 .f5v-shell .home-catalog-cache__action {
-  color: var(--soda-ink-shell);
-  background: #ffffff;
-  border: 1.5px solid rgba(23, 22, 34, 0.24);
+  color: var(--soda-text);
+  background: var(--soda-surface);
+  border: 1.5px solid rgba(var(--soda-rule), 0.24);
 }
 
 .f5v-shell .home-catalog-cache__action:hover:not(:disabled) {
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
   background: var(--soda-surface-raised);
   border-color: var(--soda-accent);
 }
 
 .f5v-shell .home-catalog-cache__action:disabled {
   opacity: 1;
-  color: #3d3952;
-  background: #efedf6;
-  border-color: rgba(23, 22, 34, 0.2);
+  color: var(--soda-text);
+  background: var(--soda-surface-raised);
+  border-color: rgba(var(--soda-rule), 0.2);
 }
 
 /* Five-step journey strip with bold condensed display indices & stationary hairline sweep */
 .f5v-shell .journey-list--five .journey-item {
   position: relative;
   overflow: hidden;
-  border: 1.5px solid rgba(23, 22, 34, 0.12);
-  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(var(--soda-rule), 0.12);
+  background: rgba(var(--soda-glass), 0.9);
   transition:
     border-color var(--soda-motion-fast) var(--soda-ease-out),
     background-color var(--soda-motion-fast) var(--soda-ease-out),
@@ -400,8 +405,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .f5v-shell .journey-list--five .journey-item:hover:not(.is-current) {
-    border-color: rgba(23, 22, 34, 0.34);
-    background: #ffffff;
+    border-color: rgba(var(--soda-rule), 0.34);
+    background: var(--soda-surface);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.94),
       2px 2px 0 rgba(var(--soda-accent-rgb), 0.26);
@@ -428,7 +433,7 @@
       rgba(var(--soda-accent-rgb), 0.04) 0 4px,
       transparent 4px 12px
     ),
-    #ffffff;
+    var(--soda-surface);
   box-shadow:
     inset 4px 0 0 var(--soda-accent),
     3px 3px 0 rgba(23, 22, 34, 0.16);
@@ -444,8 +449,8 @@
   height: 28px;
   border-radius: 5px 0 5px 5px;
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
-  background: #ecebf2;
-  color: var(--soda-ink-shell);
+  background: var(--soda-surface-raised);
+  color: var(--soda-text);
   font-family: var(--soda-font-display);
   font-size: 0.92rem;
   font-weight: 900;
@@ -511,7 +516,7 @@
 
 @container soda-viewport (max-width: 960px) {
   .f5v-shell .home-focus::before {
-    background: linear-gradient(180deg, #fafafc 0%, #f3f2f9 100%);
+    background: linear-gradient(180deg, var(--soda-surface) 0%, var(--soda-accent-soft-tint) 100%);
   }
   .f5v-shell .soda-home--golden .home-scene {
     position: relative;

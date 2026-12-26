@@ -64,7 +64,7 @@
 .f5v-box-team-row-delete:hover,
 .f5v-box-team-row-delete:focus-visible {
   border-color: var(--soda-line-strong);
-  color: var(--soda-accent);
+  color: var(--soda-link);
   background: var(--soda-surface);
 }
 
@@ -83,7 +83,7 @@
   flex: 0 1 auto;
   padding: 9px 12px;
   border: 1px solid var(--soda-line-strong);
-  color: var(--soda-accent);
+  color: var(--soda-link);
   background: var(--soda-surface);
 }
 

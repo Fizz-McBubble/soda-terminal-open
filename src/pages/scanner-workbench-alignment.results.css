@@ -84,8 +84,8 @@
   padding: 8px 12px;
   border: 0;
   border-radius: 10px;
-  background: #fff4dc;
-  color: #624719;
+  background: var(--soda-warning-soft);
+  color: var(--soda-amber);
 }
 .f5v-shell .scanner-workbench .scanner-web__interaction-lock > svg {
   flex-shrink: 0;
@@ -144,10 +144,10 @@
   overflow: hidden;
   border: 0;
   border-radius: 4px;
-  background: #eae5f4;
+  background: var(--soda-accent-soft-tint);
 }
 .f5v-shell .scanner-workbench .scanner-web__progress progress::-webkit-progress-bar {
-  background: #eae5f4;
+  background: var(--soda-accent-soft-tint);
 }
 .f5v-shell .scanner-workbench .scanner-web__progress progress::-webkit-progress-value {
   border-radius: 4px;

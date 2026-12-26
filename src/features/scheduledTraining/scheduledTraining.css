@@ -24,12 +24,12 @@ button.scheduled-card,
   align-items: center;
   width: 100%;
   min-height: 52px;
-  border: 1px solid #ded8f3;
+  border: 1px solid var(--soda-line);
   border-radius: 13px;
-  background: linear-gradient(100deg, #f2efff, #faf9ff);
+  background: linear-gradient(100deg, var(--soda-accent-soft-tint), var(--soda-control));
   padding: 8px 12px;
   font-size: 14px;
-  color: #242137;
+  color: var(--soda-text);
   text-align: left;
   cursor: pointer;
 }
@@ -39,7 +39,7 @@ button.scheduled-card:is(:hover, :focus-visible) {
 .scheduled-card__tag,
 .scheduled-card__action {
   font-size: 12px;
-  color: #5849a8;
+  color: var(--soda-link);
   font-weight: 650;
 }
 .scheduled-card__action {
@@ -63,8 +63,8 @@ dialog.scheduled-training {
   padding: 0;
   border: 0;
   border-radius: 18px;
-  color: #242137;
-  background: #fff;
+  color: var(--soda-text);
+  background: var(--soda-surface);
   line-height: 1.5;
   box-shadow: 0 22px 90px #15112845;
 }
@@ -116,7 +116,7 @@ dialog.scheduled-training {
   border-radius: 50%;
 }
 .scheduled-training__frame > header button:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--soda-line);
 }
 .scheduled-training__wait,
 .scheduled-training__body {
@@ -134,7 +134,7 @@ dialog.scheduled-training {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 5px;
-  color: #5849a8;
+  color: var(--soda-link);
   font-size: 13px;
 }
 .scheduled-training__source a {
@@ -162,7 +162,7 @@ dialog.scheduled-training {
 .scheduled-training__targets label {
   font-size: 13px;
   min-width: 0;
-  color: #45415a;
+  color: var(--soda-text-2);
 }
 .scheduled-training__targets select,
 .scheduled-training tbody input {
@@ -173,10 +173,10 @@ dialog.scheduled-training {
   height: 36px;
   font: inherit;
   font-size: 14px;
-  border: 1px solid #d2cee1;
+  border: 1px solid var(--soda-line-strong);
   border-radius: 8px;
-  background: white;
-  color: #242137;
+  background: var(--soda-control);
+  color: var(--soda-text);
 }
 .scheduled-training__targets select {
   margin-top: 4px;
@@ -184,7 +184,7 @@ dialog.scheduled-training {
 .scheduled-training__body p,
 .scheduled-training__body footer {
   margin: 0;
-  color: #615d78;
+  color: var(--soda-text-2);
   font-size: 12px;
 }
 .scheduled-training__body footer {
@@ -206,7 +206,7 @@ dialog.scheduled-training {
 }
 .scheduled-training :is(th, td) {
   padding: 5px 7px;
-  border-bottom: 1px solid #eae7f3;
+  border-bottom: 1px solid var(--soda-line);
   overflow-wrap: anywhere;
   text-align: right;
 }
@@ -221,7 +221,7 @@ dialog.scheduled-training {
   flex: none;
   overflow: hidden;
   border-radius: var(--soda-radius-control);
-  background: #e9e4fb;
+  background: var(--soda-accent-soft-tint);
   place-items: center;
 }
 .scheduled-card__art > :is(img, .visual-asset-fallback) {
@@ -238,7 +238,7 @@ dialog.scheduled-training {
   padding: 3px;
   border-style: dashed;
   border-color: #b6a8ea;
-  background: linear-gradient(110deg, #f4f1ff, #faf9ff);
+  background: linear-gradient(110deg, var(--soda-accent-soft-tint), var(--soda-quiet));
 }
 .agent-tile--upcoming .scheduled-card__art {
   grid-area: 1 / 1 / 4 / 2;
@@ -269,25 +269,25 @@ dialog.scheduled-training {
   align-self: start;
   justify-self: start;
   margin: 0;
-  color: #453882;
+  color: var(--soda-link);
 }
 .scheduled-card__identity {
   display: grid;
   gap: 2px;
 }
 .scheduled-card__identity small {
-  color: #615d78;
+  color: var(--soda-text-2);
   font-size: 12px;
 }
 .scheduled-training thead {
   position: sticky;
   top: -16px;
   z-index: 1;
-  background: #f5f3fc;
+  background: var(--soda-quiet);
 }
 .scheduled-training thead th {
-  background: #f5f3fc;
-  color: #5849a8;
+  background: var(--soda-quiet);
+  color: var(--soda-link);
   font-size: 13px;
 }
 .scheduled-training tbody th {
@@ -303,10 +303,10 @@ dialog.scheduled-training {
 }
 .scheduled-training tbody td:last-child {
   font-weight: 650;
-  color: #5849a8;
+  color: var(--soda-link);
 }
 .scheduled-training tbody td.is-enough:last-child {
-  color: #0d7053;
+  color: var(--soda-green);
 }
 .scheduled-training :is(input, select):focus-visible {
   outline: 2px solid #5849a8;
@@ -388,7 +388,7 @@ dialog.scheduled-training {
     font-weight: 650;
   }
   .scheduled-training tbody tr {
-    border-bottom: 1px solid #eae7f3;
+    border-bottom: 1px solid var(--soda-line);
     padding-bottom: 3px;
   }
   .scheduled-training tbody :is(th, td) {
@@ -417,12 +417,12 @@ dialog.scheduled-training--team {
   gap: 6px;
   flex: none;
   padding: 8px 16px;
-  background: #f5f4f9;
+  background: var(--soda-quiet);
 }
 .scheduled-sections button {
   background: none;
   cursor: pointer;
-  color: #554e71;
+  color: var(--soda-text-2);
   border: 1px solid transparent;
   font: inherit;
   font-weight: 600;
@@ -432,15 +432,43 @@ dialog.scheduled-training--team {
   min-height: 40px;
 }
 .scheduled-sections button[aria-pressed='true'] {
-  background: white;
-  color: #4934ac;
-  border-color: #ddd8f5;
+  background: var(--soda-control);
+  color: var(--soda-link);
+  border-color: var(--soda-line);
   box-shadow: 0 1px 3px #25195b0a;
 }
 
 .f5v-box-analysis-entry__content > button.scheduled-card {
   width: min(100%, 480px);
   margin-top: 14px;
+}
+
+@media (max-width: 540px) {
+  .f5v-box-analysis-entry__content > button.scheduled-card {
+    display: grid;
+    grid-template-columns: 44px auto minmax(0, 1fr);
+    gap: 4px 6px;
+    padding: 10px;
+  }
+  .f5v-box-analysis-entry__content .scheduled-card__art {
+    grid-area: 1 / 1 / 3;
+    width: 44px;
+    height: 44px;
+  }
+  .f5v-box-analysis-entry__content .scheduled-card__tag {
+    grid-area: 1 / 2 / auto / -1;
+  }
+  .f5v-box-analysis-entry__content .scheduled-card > .game-rank {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+  .f5v-box-analysis-entry__content .scheduled-card__identity {
+    grid-area: 2 / 3;
+  }
+  .f5v-box-analysis-entry__content .scheduled-card__action {
+    grid-area: 3 / 2 / auto / -1;
+    margin: 0;
+  }
 }
 
 .scheduled-sections .scheduled-save {
@@ -455,8 +483,8 @@ dialog.scheduled-training--team {
 .scheduled-note {
   margin: 0;
   padding: 6px 20px;
-  background: #faf9fd;
-  color: #504775;
+  background: var(--soda-quiet);
+  color: var(--soda-text-2);
   font-size: 13px;
 }
 @media (max-width: 460px) {
@@ -476,10 +504,10 @@ dialog.scheduled-training--team {
 .previous-preview {
   margin: 6px 0;
   padding: 0 12px;
-  border: 1px solid #ded8f3;
+  border: 1px solid var(--soda-line);
   border-radius: 12px;
-  color: #302d42;
-  background: #faf9ff;
+  color: var(--soda-text);
+  background: var(--soda-quiet);
   font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -487,15 +515,15 @@ dialog.scheduled-training--team {
 .previous-preview summary {
   cursor: pointer;
   padding: 12px 0;
-  color: #504287;
+  color: var(--soda-link);
 }
 .previous-preview select {
   width: min(100%, 360px);
   min-height: 42px;
   margin-bottom: 10px;
-  border: 1px solid #ded8f3;
+  border: 1px solid var(--soda-line);
   border-radius: 8px;
-  background: white;
+  background: var(--soda-control);
   padding: 0 8px;
   color: inherit;
   font-size: 16px;
@@ -511,7 +539,7 @@ dialog.scheduled-training--team {
   text-wrap: pretty;
   padding: 0;
   margin: 0 0 10px;
-  color: #56516a;
+  color: var(--soda-text-2);
 }
 .previous-preview p.previous-preview__items {
   display: flex;
@@ -522,13 +550,13 @@ dialog.scheduled-training--team {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  color: #504287;
+  color: var(--soda-link);
   text-underline-offset: 3px;
   font-weight: 650;
 }
 .previous-preview__member {
   padding: 8px 0;
-  border-top: 1px solid #e2dfed;
+  border-top: 1px solid var(--soda-line);
 }
 .scheduled-directory:has(.previous-preview) {
   flex: 0 1 auto;

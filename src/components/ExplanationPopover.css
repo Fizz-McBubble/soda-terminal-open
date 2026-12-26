@@ -72,7 +72,7 @@
       transparent 79% 82%,
       #a49ae3 83% 91%,
       transparent 92% 95%,
-      #d0c8ff 96%
+      var(--soda-selected) 96%
     );
     animation: soda-guide-mark-in var(--soda-motion-route) var(--soda-ease-spring);
     pointer-events: none;

@@ -8,7 +8,7 @@
   padding-inline: var(--soda-space-4);
 }
 .f5v-shell .soda-json-file-picker__format {
-  color: var(--f5-accent);
+  color: var(--soda-link);
   border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   padding-inline-start: 8px;
   font-size: var(--soda-type-meta);

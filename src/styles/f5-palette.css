@@ -1,5 +1,4 @@
-/* The navigation, player and page surfaces share the same palette.
- * Keep the reading panels and action colours independent of the shell. */
+/* The scene adds depth to the document palette. Reading surfaces use the same roles as portals. */
 .f5v-shell[data-slice-theme][data-palette] {
   /* Compensate small text on scaled desktops, keeping native zoom and mobile type intact. */
   --scene-caption: clamp(0.6875rem, calc(0.625rem / var(--soda-ui-scale, 1)), 0.9375rem);
@@ -7,18 +6,18 @@
   --scene-copy: clamp(0.875rem, calc(0.78125rem / var(--soda-ui-scale, 1)), 1.1875rem);
   --scene-title: clamp(1rem, calc(0.90625rem / var(--soda-ui-scale, 1)), 1.375rem);
   --scene-lime: #d9fc70;
-  --scene-paper: #faf9ff;
+  --scene-paper: var(--soda-surface);
   --scene-ink: #1a1729;
   --scene-wash: #28243f;
-  --scene-shell: #12121c;
-  --scene-text: #fff;
-  --scene-secondary: #e1dbf2;
+  --scene-shell: var(--soda-shell);
+  --scene-text: var(--soda-text);
+  --scene-secondary: var(--soda-text-2);
   --scene-accent: var(--scene-lime);
   --scene-action: #d9cfff;
   --scene-logo: brightness(1.45);
-  --scene-control: #29263b;
+  --scene-control: var(--soda-control);
   --scene-hover: #473571;
-  --scene-edge: #ffffff29;
+  --scene-edge: var(--soda-line);
   --scene-outline: #bcb0ff;
   --scene-tab: #1b192ed9;
   --scene-board: #191727ed;
@@ -288,7 +287,7 @@
     background: var(--scene-control);
   }
 
-  /* The outer canvas carries the tint. Reading and editing surfaces keep ink on paper. */
+  /* Keep field labels legible when the desktop shell scales down. */
   :is(
     .scanner-golden,
     .r6-golden--content-only,
@@ -384,7 +383,7 @@
       padding: var(--team-gutter);
     }
     .f5v-box-team-list .f5v-box-team-row.is-selected {
-      background: #f0ecff;
+      background: var(--soda-selected);
       box-shadow: inset 6px 0 #7855d6;
       border-color: #8163d6;
     }
@@ -403,7 +402,7 @@
         font-size: var(--scene-title);
       }
       .f5v-box-team-preview__system {
-        color: #396756;
+        color: var(--soda-green);
         font-size: var(--scene-meta);
       }
     }
@@ -427,7 +426,7 @@
       font-size: var(--scene-meta);
     }
     .f5v-box-team-state.is-buildable {
-      color: #216850;
+      color: var(--soda-green);
     }
     @container soda-viewport (max-width: 760px) {
       --team-gutter: 10px;
@@ -499,79 +498,15 @@
     color: var(--scene-text) !important;
   }
   .scanner-workbench__target .journey-guide-start {
-    color: #5849a8;
+    color: var(--soda-link);
   }
-}
-.f5v-shell[data-slice-theme][data-palette='dark'] {
-  /* Preserve the existing field and card palette inside darker list surfaces. */
-  --base-soda-text: var(--soda-text);
-  --base-soda-text-2: var(--soda-text-2);
-  --base-soda-text-3: var(--soda-text-3);
-  --base-soda-line: var(--soda-line);
-  --base-soda-accent-ink: var(--soda-accent-ink);
-  --base-soda-surface: var(--soda-surface);
-  --base-soda-surface-raised: var(--soda-surface-raised);
-  --base-f5-paper: var(--f5-paper);
-  --base-f5-ink: var(--f5-ink);
-  --base-f5-muted: var(--f5-muted);
-  --base-f5-wash: var(--f5-wash);
-  --base-f5-accent: var(--f5-accent);
-  .f5v-page-frame .agent-catalog,
-  .f5v-page-frame .r6-golden .catalog,
-  .f5v-page-frame .warehouse-action-list {
-    --soda-text: #f7f6ff;
-    --soda-text-2: #e0ddf4;
-    --soda-text-3: #cec9e4;
-    --soda-line: #45425d;
-    --soda-accent-ink: #d5cbff;
-    --soda-surface: #232236;
-    --soda-surface-raised: #37344c;
-    --f5-paper: #252338;
-    --f5-ink: #f7f6ff;
-    --f5-muted: #cec8e2;
-    --f5-wash: #393452;
-    --f5-accent: #c8b9ff;
-    background: #232235;
-    color: var(--scene-text);
-    border-color: #ffffff27;
-    box-shadow: none;
-    :is(
-      .filterbar,
-      .catalog-tools,
-      .filter-select,
-      .agent-card,
-      .agent-tile,
-      .agent-button,
-      dialog,
-      .explanation-popover,
-      .button,
-      .visual-asset-fallback,
-      .filter-select__trigger,
-      select,
-      input
-    ) {
-      --soda-text: var(--base-soda-text);
-      --soda-text-2: var(--base-soda-text-2);
-      --soda-text-3: var(--base-soda-text-3);
-      --soda-line: var(--base-soda-line);
-      --soda-accent-ink: var(--base-soda-accent-ink);
-      --soda-surface: var(--base-soda-surface);
-      --soda-surface-raised: var(--base-soda-surface-raised);
-      --f5-paper: var(--base-f5-paper);
-      --f5-ink: var(--base-f5-ink);
-      --f5-muted: var(--base-f5-muted);
-      --f5-wash: var(--base-f5-wash);
-      --f5-accent: var(--base-f5-accent);
-      color: var(--scene-ink);
-    }
-    .filterbar,
-    .catalog-tools {
-      background: var(--scene-paper);
-      border-radius: 12px;
-      padding: 10px;
-    }
+  .f5v-page-frame :is(.agent-catalog, .r6-golden .catalog, .warehouse-action-list) {
+    background: var(--soda-surface);
+    color: var(--soda-text);
+    border-color: var(--soda-line);
+    box-shadow: var(--soda-shadow-panel);
     &.catalog > header :is(p, .count) {
-      color: var(--scene-secondary);
+      color: var(--soda-text-2);
     }
   }
 }

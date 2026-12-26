@@ -21,7 +21,7 @@
     transparent 90% 91%,
     #9581f0 91% 94%,
     transparent 94% 95%,
-    #c0b6ff 95% 97%,
+    var(--soda-selected) 95% 97%,
     transparent 97%
   );
 }

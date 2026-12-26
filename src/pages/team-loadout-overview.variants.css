@@ -107,7 +107,7 @@
   position: absolute;
   inset: auto -2px -2px auto;
   border-radius: 50%;
-  color: var(--soda-surface);
+  color: var(--soda-on-accent);
   background: var(--soda-accent);
 }
 .f5v-box-row-variants__more {
@@ -118,7 +118,7 @@
   background: var(--soda-surface-raised);
   font-size: 12px;
   font-weight: 650;
-  color: var(--soda-accent);
+  color: var(--soda-link);
   white-space: nowrap;
 }
 .f5v-box-row-variants__expanded:not([hidden]) {

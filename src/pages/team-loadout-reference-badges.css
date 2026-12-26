@@ -48,7 +48,7 @@
 }
 
 .f5v-box-team-mindscape-badge.is-gap {
-  background: var(--soda-text, #201b2d);
+  background: var(--soda-ink-shell);
   color: #fff;
   border: 1px solid var(--soda-surface-raised, #fff);
 }
@@ -220,7 +220,7 @@
 .f5v-shell .team-execution__reference-gaps-list {
   margin: 0 0 0 16px;
   padding: 0;
-  color: #a43a08;
+  color: var(--soda-amber);
 }
 
 .f5v-shell .team-execution__reference-gaps-list li {
@@ -228,7 +228,7 @@
 }
 
 .f5v-shell .team-execution__reference-no-gaps {
-  color: #1a6f3b;
+  color: var(--soda-green);
   font-weight: 550;
 }
 
@@ -243,7 +243,7 @@
 .f5v-shell .team-execution__reference-rules-disclosure > summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--soda-purple-strong, #533a9f);
+  color: var(--soda-link);
   user-select: none;
 }
 

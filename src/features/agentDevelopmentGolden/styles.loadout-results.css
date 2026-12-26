@@ -40,8 +40,8 @@
 
 .decision-loadout-result.is-saved .disc-loadout-state {
   border-color: rgb(50 107 95 / 28%);
-  color: #326b5f;
-  background: #edf8f4;
+  color: var(--soda-green);
+  background: var(--soda-success-soft);
 }
 
 .decision-loadout-result.is-empty .disc-loadout-state {
@@ -95,7 +95,7 @@
 .decision-loadout-result .development-save-success {
   border-radius: var(--soda-radius-tag);
   padding-inline: var(--soda-space-2);
-  background: #edf8f4;
+  background: var(--soda-success-soft);
 }
 
 .comparison-disc-result {
@@ -123,7 +123,7 @@
   border: 1px solid var(--soda-line-strong);
   border-radius: var(--soda-radius-control);
   background: var(--soda-surface-raised);
-  color: var(--soda-accent);
+  color: var(--soda-link);
   font-size: var(--soda-font-caption);
   font-weight: 750;
   white-space: nowrap;
