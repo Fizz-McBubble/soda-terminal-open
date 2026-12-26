@@ -83,9 +83,13 @@ export function useQuickReadConnection(generation: RefObject<number>, disconnect
       }
     }
   }
+  const resetConnection = useCallback(() => {
+    connectionAbort.current?.abort()
+    connectionAbort.current = null
+  }, [])
   function cancel() {
     connectionAbort.current?.abort()
     disconnected()
   }
-  return { connectionAbort, connectWithinScope, cancelConnection: cancellable ? cancel : undefined }
+  return { resetConnection, connectWithinScope, cancelConnection: cancellable ? cancel : undefined }
 }

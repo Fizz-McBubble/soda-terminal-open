@@ -249,10 +249,13 @@
   padding-right: 52px;
 }
 
-@media (min-width: 961px) and (max-width: 1199px) {
+@media (min-width: 961px) and (max-width: 1279px) {
   .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a {
-    padding-inline: 8px 44px;
-    gap: 5px;
+    padding-inline: 6px 42px;
+    gap: 4px;
+  }
+  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a > span {
+    font-size: 0.8125rem;
   }
   .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > .testing-badge {
     right: 4px;

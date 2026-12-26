@@ -186,7 +186,7 @@ function AccountBoundQuickRead({
     state === "starting" || state === "capturing" || active(job);
   const generation = useRef(0);
   const ownedJob = useRef<AssetBridgeJob | null>(null);
-  const { connectionAbort, connectWithinScope, cancelConnection } = useQuickReadConnection(
+  const { resetConnection, connectWithinScope, cancelConnection } = useQuickReadConnection(
     generation,
     () => setConnected(false),
   );
@@ -195,8 +195,7 @@ function AccountBoundQuickRead({
   const fileInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     generation.current++;
-    connectionAbort.current?.abort();
-    connectionAbort.current = null;
+    resetConnection();
     const owned = ownedJob.current;
     ownedJob.current = null;
     if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined);
@@ -218,17 +217,17 @@ function AccountBoundQuickRead({
     setRestoreFailure("");
     setRestoring(false);
     setSelecting(false);
-  }, [targetAccountId, client, resetOperation, connectionAbort]);
+  }, [targetAccountId, client, resetOperation, resetConnection]);
   useEffect(() => {
     const guard = generation;
     return () => {
       guard.current++;
-      connectionAbort.current?.abort();
+      resetConnection();
       const owned = ownedJob.current;
       if (active(owned))
         void client.cancel(owned!.jobId).catch(() => undefined);
     };
-  }, [client, connectionAbort]);
+  }, [client, resetConnection]);
 
   useQuickReadRecovery(
     targetAccountId,

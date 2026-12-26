@@ -298,6 +298,18 @@
   }
 }
 
+@container soda-viewport (min-width: 961px) and (max-width: 1199px) {
+  .f5v-shell .soda-home--golden .home-readiness {
+    right: 16px;
+    width: min(248px, 31%);
+    padding: 12px;
+  }
+  .f5v-shell .soda-home--golden .focus-copy .home-focus__lead {
+    width: 84%;
+    text-wrap: balance;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .f5v-shell *,
   .f5v-shell *::before,
