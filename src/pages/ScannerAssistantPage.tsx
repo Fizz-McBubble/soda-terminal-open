@@ -260,7 +260,7 @@ function HydratedScannerAssistantPage({
         return
       }
       setTaskSource('scan-file')
-      const next = assessScannerAssistantInput({ kind: 'json', name: file.name, text })
+      const next = assessScannerAssistantInput({ kind: 'json', name: file.name, text }, isEn)
       setAssessment(next)
       setPreparingAnotherScan(true)
       if (next.canHandOff) {

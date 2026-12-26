@@ -1,4 +1,4 @@
-import { contentHash } from '../application/contentHash'
+import { canonicalJson, contentHash, sha256 } from '../application/contentHash'
 import {
   legacyScanImportExpectedTotal,
   scanBatchManifestSchema,
@@ -77,6 +77,19 @@ function scanPayloadIdentityV2(items: ScanImportItem[]) {
     .toSorted((left, right) => left.sequence - right.sequence)
 }
 
+// R4 v2 uses System.Text.Json. Its UTF-8 payload escapes non-ASCII space
+// separators even with relaxed escaping. Keep the original evidence intact.
+function scanPayloadHashV2(batch: ScanManifestBatchIdentity, items: ScanImportItem[]) {
+  const payload = scanPayloadIdentityV2(items)
+  if (batch.recognitionVersion !== 'PaddleOCR-PP-OCRv6-small-rec-onnx+r10c-dotnet-r4-v2')
+    return contentHash(payload)
+  const json = canonicalJson(payload).replace(
+    /(?! )\p{Zs}/gu,
+    (space) => `\\u${space.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`,
+  )
+  return `sha256:${sha256(json)}`
+}
+
 function scanSourceIdentity(
   batch: ScanManifestBatchIdentity,
   manifest: Pick<
@@ -127,7 +140,7 @@ export function createScanBatchManifest(
     capturedTotal: items.length,
     uniqueItemCount,
     ...identity,
-    payloadHash: contentHash(scanPayloadIdentityV2(items)),
+    payloadHash: scanPayloadHashV2(batch, items),
     sourceHash: contentHash(scanSourceIdentity(batch, identity)),
   })
 }
@@ -171,10 +184,11 @@ export function resolveScanBatchManifest(
   if (uniqueItemCount !== parsed.uniqueItemCount || uniqueItemCount !== parsed.expectedTotal)
     throw new Error('扫描批次包含重复稳定身份或唯一记录数量不完整。')
   if (items.some((item) => item.batchId !== batch.id)) throw new Error('扫描暂存项批次 ID 不一致。')
-  const payloadIdentity =
-    parsed.schemaVersion === 2 ? scanPayloadIdentityV2(items) : scanPayloadIdentityV1(items)
-  if (parsed.payloadHash !== contentHash(payloadIdentity))
-    throw new Error('扫描批次 payloadHash 校验失败。')
+  const expectedPayloadHash =
+    parsed.schemaVersion === 2
+      ? scanPayloadHashV2(batch, items)
+      : contentHash(scanPayloadIdentityV1(items))
+  if (parsed.payloadHash !== expectedPayloadHash) throw new Error('扫描批次 payloadHash 校验失败。')
   if (parsed.sourceHash !== contentHash(scanSourceIdentity(batch, parsed)))
     throw new Error('扫描批次 sourceHash 校验失败。')
   return { manifest: parsed, legacy: parsed.legacyAdapter === 'legacy-343-v1' }
@@ -196,6 +210,6 @@ export function refreshScanBatchManifestPayloadHash(
     throw new Error('扫描批次复核内容身份不完整。')
   return scanBatchManifestV2Schema.parse({
     ...manifest,
-    payloadHash: contentHash(scanPayloadIdentityV2(items)),
+    payloadHash: scanPayloadHashV2(batch, items),
   })
 }

@@ -22,6 +22,7 @@ export type ScannerAssistantAssessment = {
 
 export function assessScannerAssistantInput(
   input: ScannerAssistantInput,
+  isEn = false,
 ): ScannerAssistantAssessment {
   if (input.kind === 'empty')
     return {
@@ -81,8 +82,9 @@ export function assessScannerAssistantInput(
       return {
         state: 'blocked',
         title: '扫描结果文件暂不能导入',
-        message:
-          '文件须包含完整且不重复的本机识别结果；请使用画面扫描导出的原始文件。账户未被修改。',
+        message: isEn
+          ? 'Use the original JSON from a complete Screen Scan. Nothing was imported.'
+          : '文件须包含完整且不重复的本机识别结果；请使用画面扫描导出的原始文件。账户未被修改。',
         canHandOff: false,
         diagnostic: {
           input: 'json',
@@ -98,7 +100,9 @@ export function assessScannerAssistantInput(
     return {
       state: 'staging_ready',
       title: '扫描结果文件已就绪',
-      message: '继续后会在本页检查这份文件；最终确认前不会改动账户。',
+      message: isEn
+        ? 'Review the file here. Your account will only change after you confirm the import.'
+        : '继续后会在本页检查这份文件；最终确认前不会改动账户。',
       canHandOff: true,
       diagnostic: {
         input: 'json',
@@ -116,7 +120,9 @@ export function assessScannerAssistantInput(
     return {
       state: 'blocked',
       title: '无法读取扫描结果文件',
-      message: '文件不是受支持的扫描暂存格式，未生成可导入结果。请检查文件后重试。',
+      message: isEn
+        ? 'This scan file could not be verified. Export the original JSON again. Nothing was imported.'
+        : '文件不是受支持的扫描暂存格式，未生成可导入结果。请检查文件后重试。',
       canHandOff: false,
       diagnostic: {
         input: 'json',
