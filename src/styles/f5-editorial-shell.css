@@ -249,19 +249,6 @@
   padding-right: 52px;
 }
 
-@media (min-width: 961px) and (max-width: 1279px) {
-  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a {
-    padding-inline: 6px 42px;
-    gap: 4px;
-  }
-  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a > span {
-    font-size: 0.8125rem;
-  }
-  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > .testing-badge {
-    right: 4px;
-  }
-}
-
 /* Leave room for the separate, keyboard-accessible guide even at enlarged type. */
 .f5v-shell .f5v-navigation__testing-row > a > span {
   white-space: normal;
@@ -278,6 +265,21 @@
 }
 .f5v-shell .f5v-navigation__testing-row > .testing-badge {
   right: 8px;
+}
+@media (min-width: 961px) and (max-width: 1279px) {
+  .f5v-shell .f5v-navigation__testing-row > a {
+    padding-inline: 6px 42px;
+    gap: 4px;
+  }
+  .f5v-shell:lang(en) .f5v-navigation__testing-row > a {
+    padding-inline: 6px 54px;
+  }
+  .f5v-shell:not(:lang(en)) .f5v-navigation__testing-row > a > span {
+    font-size: 0.8125rem;
+  }
+  .f5v-shell .f5v-navigation__testing-row > .testing-badge {
+    right: 4px;
+  }
 }
 .f5v-shell
   .f5v-navigation__testing-row
