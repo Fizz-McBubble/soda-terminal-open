@@ -12,6 +12,7 @@ import { teamLoadoutPresentationContract } from '../teamLoadoutPresentationDto'
 
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), outcome: vi.fn() }))
 vi.mock('react-router-dom', () => ({
+  useLocation: () => ({ state: null }),
   useNavigate: () => mocks.navigate,
   useSearchParams: () => [new URLSearchParams()],
 }))

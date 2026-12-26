@@ -25,6 +25,7 @@ it('binds the published version, save name, same-origin alias, size and full has
   })
   expect(fetcher).toHaveBeenCalledExactlyOnceWith(installerReleaseUrl, {
     credentials: 'omit',
+    priority: 'high',
     cache: 'no-store',
     mode: 'same-origin',
     redirect: 'error',

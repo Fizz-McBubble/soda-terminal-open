@@ -70,8 +70,11 @@ describe('alternative team navigation lifecycle', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(headingBefore!)
         expect(screen.getByRole('button', { name: '取消切换' })).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: /返回选择队伍/ }))
-        await waitFor(() => expect(window.location.pathname).toBe('/loadouts/team'))
-        expect(capturedSignal?.aborted).toBe(true)
+        // The history entry changes before React commits the route cleanup.
+        await waitFor(() => {
+          expect(window.location.pathname).toBe('/loadouts/team')
+          expect(capturedSignal?.aborted).toBe(true)
+        })
         await act(async () => {
           release()
           await query.mock.results[0]!.value.catch(() => undefined)

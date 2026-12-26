@@ -1,5 +1,5 @@
 import Dexie from 'dexie'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import AppCore, { type DecisionEnvironment } from './AppCore'
 // Transform the home module before timing storage gating; measure cold loading in-browser.
@@ -73,7 +73,7 @@ it('does not subscribe utility routes to the full account decision input', () =>
   expect(playerDecisionInputObservation('/loadouts/team')).toBe(true)
 })
 
-it('loads the full image catalog at app mount and retries when connectivity returns', async () => {
+it('loads the full image catalog after storage startup and retries when connectivity returns', async () => {
   const { decisionEnvironment } = startupEnvironment()
   const ensure = vi
     .spyOn(assetInstall, 'ensureOfficialCatalogInstalled')
@@ -83,7 +83,7 @@ it('loads the full image catalog at app mount and retries when connectivity retu
   )
   const { unmount, rerender } = render(app())
   try {
-    expect(ensure).toHaveBeenCalledWith()
+    await waitFor(() => expect(ensure).toHaveBeenCalledWith())
     expect(
       await screen.findByRole('link', { name: /^前往扫描与导入/ }, { timeout: 10_000 }),
     ).toBeInTheDocument()
@@ -92,6 +92,7 @@ it('loads the full image catalog at app mount and retries when connectivity retu
     expect(ensure).toHaveBeenCalledTimes(startupCalls)
 
     act(() => window.dispatchEvent(new Event('online')))
+    await waitFor(() => expect(ensure).toHaveBeenCalledTimes(startupCalls + 1))
     const reconnectCalls = ensure.mock.calls.length
     expect(reconnectCalls).toBeGreaterThan(startupCalls)
     expect(ensure).toHaveBeenLastCalledWith()
