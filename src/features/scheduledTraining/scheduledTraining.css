@@ -461,6 +461,14 @@ dialog.scheduled-training--team {
   flex-wrap: wrap;
   gap: 0 12px;
 }
+.previous-preview__search {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #504287;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
 .previous-preview__member {
   padding: 8px 0;
   border-top: 1px solid #e2dfed;

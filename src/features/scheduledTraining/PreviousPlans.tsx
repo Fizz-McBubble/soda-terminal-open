@@ -1,11 +1,19 @@
 import { PreviewCostChanges } from './PreviewCostChanges'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { catalog, conditionLabels } from '../backupReader/savedConditions'
 import { scheduledAgents } from './scheduledAgents'
 import { coreNames, materialLabels, moves, skillNames } from './trainingBudget'
 import type { SavedPreview } from './previewValues'
 
-export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolean }) {
+export function PreviousPlans({
+  plans,
+  en,
+  teamLink,
+}: {
+  plans: SavedPreview[]
+  en: boolean
+  teamLink?: (agentIds: string[]) => ReactNode
+}) {
   const { name, conditions } = conditionLabels(en ? 'en' : 'zh-CN')
   const [expanded, setExpanded] = useState(false)
   const [selection, choose] = useState('')
@@ -39,6 +47,9 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
   const { targets, team } = plan
   const owned = Object.entries(plan.stock).filter(([, n]) => n.trim())
   const multiple = options.length > 1
+  const releasedTeam =
+    item && team.members.every((m) => catalog.get(m.agentId)?.entityType === 'agent')
+  const link = releasedTeam && teamLink?.(team.members.map((member) => member.agentId))
   return (
     <details className="previous-preview" onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>
@@ -150,13 +161,14 @@ export function PreviousPlans({ plans, en }: { plans: SavedPreview[]; en: boolea
           </div>
         </div>
         <p>
-          {item && team.members.every((m) => catalog.get(m.agentId)?.entityType === 'agent')
-            ? en
-              ? 'Once you own all three, open this team in Team Loadouts on desktop to review changes.'
-              : '集齐三人后，在电脑端「队伍配装」打开这支队伍，即可核对有变化的条件。'
-            : en
-              ? 'Read only. No equipment or saved builds were changed.'
-              : '仅供回看，未占用装备或改动正式方案。'}
+          {link ||
+            (releasedTeam
+              ? en
+                ? 'Once you own all three, open this team in Team Loadouts on desktop to review changes.'
+                : '集齐三人后，在电脑端「队伍配装」打开这支队伍，即可核对有变化的条件。'
+              : en
+                ? 'Read only. No equipment or saved builds were changed.'
+                : '仅供回看，未占用装备或改动正式方案。')}
         </p>
       </div>
     </details>

@@ -7,6 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { teamBangbooPreview } from './teamBangbooPreview'
+import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { projectLiveTeamFavorites } from './teamLoadoutI18n'
 import { TeamCompletionCandidates, TeamPreview } from './TeamLoadoutOverviewParts'
 import type {
@@ -21,7 +23,8 @@ import { WorkbenchEmptyState } from '../components/AppEntryState'
 import { normalizeVisibleDecisionLines } from './teamLoadoutVisibleDecisionText'
 import './team-loadout-overview.distill.css'
 import {
-  matchRecommendedVariants,
+  searchRecommendedFamilies,
+  teamMemberFilter,
   orderVisibleFamilies,
   rebuildVisibleFamily,
 } from './teamVisibleFamilyPresentation'
@@ -240,10 +243,10 @@ export function TeamLoadoutOverview({
       }),
     [onlyFavorites, recommendedSourceFamilies],
   )
+  const matchesMembers = useMemo(() => teamMemberFilter(recommendedQuery), [recommendedQuery])
   const recommendedMatchingItems = useMemo(
-    () =>
-      favoriteFilteredItems.flatMap((family) => matchRecommendedVariants(family, recommendedQuery)),
-    [favoriteFilteredItems, recommendedQuery],
+    () => searchRecommendedFamilies(favoriteFilteredItems, recommendedQuery, matchesMembers),
+    [favoriteFilteredItems, recommendedQuery, matchesMembers],
   )
   const outputSystemOptions = useMemo(() => {
     void locale
@@ -292,20 +295,45 @@ export function TeamLoadoutOverview({
       ),
     [orderedRecommendationItems, recommendationPageStart],
   )
+  // Project portraits on the visible page only. Keep original analysis objects for
+  // ranking, selection, and equipment requests, even after a manual Bangboo pick.
+  const listItems = useMemo(
+    () =>
+      recommendationItemsForDisplay.map((family) => ({
+        ...family,
+        variants: family.variants.map((item) => {
+          const id = teamBangbooPreview(item, bangbooStarsById).selectedId(
+            selectedBangboos[item.id],
+          )
+          if (!id || id === item.bangbooId) return item
+          return { ...item, bangbooId: id, bangbooLabel: playerFacingBangbooLabel(id) }
+        }),
+      })),
+    [recommendationItemsForDisplay, bangbooStarsById, selectedBangboos],
+  )
   const visibleGroups = useMemo(
     () =>
-      groups.map((group) => {
-        if (group.kind !== 'recommended') return group
-        return { ...group, items: recommendationItemsForDisplay }
+      groups.flatMap((group) => {
+        if (group.kind === 'recommended') return [{ ...group, items: listItems }]
+        if (!matchesMembers || group.kind !== 'development' || !hasRecommendedTeams) return [group]
+        const items = searchRecommendedFamilies(group.items, recommendedQuery, matchesMembers)
+        const completionCandidates = group.completionCandidates?.filter((c) =>
+          matchesMembers(c.memberIds),
+        )
+        return items.length || completionCandidates?.length
+          ? [{ ...group, items, completionCandidates }]
+          : []
       }),
-    [groups, recommendationItemsForDisplay],
+    [groups, listItems, matchesMembers, recommendedQuery, hasRecommendedTeams],
   )
   const selectableFamilies = useMemo(
     () => [
       ...orderedRecommendationItems,
-      ...groups.filter((group) => group.kind !== 'recommended').flatMap((group) => group.items),
+      ...visibleGroups
+        .filter((group) => group.kind !== 'recommended')
+        .flatMap((group) => group.items),
     ],
-    [groups, orderedRecommendationItems],
+    [visibleGroups, orderedRecommendationItems],
   )
   const selected = useMemo(
     () =>

@@ -264,18 +264,12 @@ export const TeamPreview = memo(function TeamPreview({
     conditions,
     starsFor,
     hasScheme: hasSchemeParameters,
-    defaultId,
+    selectedId,
   } = useMemo(
     () => teamBangbooPreview(item, bangbooStarsById),
     [item, bangbooStarsById],
   );
-  const manualId = (selectedBangboos ?? localBangboos)[item.id];
-  const selectedBangbooId =
-    item.kind !== "saved" &&
-    manualId &&
-    options.some((option) => option.bangbooId === manualId)
-      ? manualId
-      : defaultId;
+  const selectedBangbooId = selectedId((selectedBangboos ?? localBangboos)[item.id]);
   const selectedStars = selectedBangbooId
     ? starsFor(selectedBangbooId)
     : undefined;

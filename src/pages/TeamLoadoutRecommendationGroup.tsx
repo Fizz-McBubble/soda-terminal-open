@@ -3,6 +3,7 @@ import { scheduledAgents } from '../features/scheduledTraining/scheduledAgents'
 import { memo, type ReactNode } from 'react'
 import { ExplanationPopover } from '../components/ExplanationPopover'
 import { PlayerSelect } from '../components/PlayerSelect'
+import { memberSearchTerms } from './teamVisibleFamilyPresentation'
 import { TeamLoadoutRowVariants } from './TeamLoadoutRowVariants'
 import { TeamLoadoutPagination } from './TeamLoadoutPagination'
 import { TeamCompletionCandidates, TeamRow } from './TeamLoadoutOverviewParts'
@@ -69,8 +70,11 @@ export const TeamGroup = memo(function TeamGroup({
 }) {
   const { locale, t } = useI18n()
   const isRecommended = group.kind === 'recommended'
+  const multiple = isRecommended && memberSearchTerms(recommendedQuery ?? '').length > 1
   const upcoming =
-    isRecommended && recommendedQuery?.trim() ? scheduledAgents({ query: recommendedQuery }) : []
+    isRecommended && !multiple && recommendedQuery?.trim()
+      ? scheduledAgents({ query: recommendedQuery })
+      : []
   const groupLabel = localizedTeamGroupLabel(group)
   const groupDescription = localizedTeamGroupDescription(group)
   const activeOutputSystemLabel =
@@ -223,7 +227,7 @@ export const TeamGroup = memo(function TeamGroup({
         <div className="f5v-box-team-recommendation-empty" role="status">
           <p>
             {recommendedQuery?.trim()
-              ? t('teams.group.emptyQuery')
+              ? t(multiple ? 'teams.group.emptyMembers' : 'teams.group.emptyQuery')
               : onlyFavorites
                 ? t('teams.group.emptyFavorites')
                 : outputSystem !== 'all'

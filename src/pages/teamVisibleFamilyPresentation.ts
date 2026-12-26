@@ -1,5 +1,5 @@
 import { matchesAgentSearchQuery } from '../application/agentSearchAliases'
-import { getAgentName } from '../i18n/localizedRosterNames'
+import { agentCatalog, getAgentName } from '../i18n/localizedRosterNames'
 import { resolveAgentName } from '../i18n'
 import type { TeamLoadoutOverviewFamily, TeamLoadoutOverviewItem } from './teamLoadoutOverviewTypes'
 import { orderRankedTeamItems, orderTeamRecommendations } from './teamRecommendationOrdering'
@@ -86,4 +86,68 @@ export function matchRecommendedVariants(family: TeamLoadoutOverviewFamily, quer
   return matchingVariants.length && matchingVariants.length !== family.variants.length
     ? [rebuildVisibleFamily(family, matchingVariants)]
     : [family]
+}
+
+export function memberSearchTerms(query: string) {
+  return query
+    .toLocaleLowerCase()
+    .split(/[+＋,，、]/u)
+    .map((term) => term.trim())
+    .filter(Boolean)
+}
+
+// Resolve once per query, not once per play. An exact name such as Anby must
+// not expand a saved trio to every other agent whose name also contains it.
+function matchingAgents(term: string) {
+  const exact = new Set<string>()
+  const partial = new Set<string>()
+  for (const [id, name] of agentCatalog) {
+    if (
+      name.toLocaleLowerCase() === term ||
+      resolveAgentName(id, '', 'en').toLocaleLowerCase() === term
+    )
+      exact.add(id)
+    else if (matchesAgentByLocale(id, term)) partial.add(id)
+  }
+  return exact.size ? exact : partial
+}
+
+function hasMembers(options: Set<string>[], ids: readonly string[], index = 0): boolean {
+  if (index === options.length) return true
+  // At most three terms. Overlapping aliases must resolve to distinct members.
+  return ids.some(
+    (id) =>
+      options[index]!.has(id) &&
+      hasMembers(
+        options,
+        ids.filter((other) => other !== id),
+        index + 1,
+      ),
+  )
+}
+
+export function teamMemberFilter(query: string) {
+  const terms = memberSearchTerms(query)
+  if (terms.length < 2) return null
+  if (terms.length > 3 || new Set(terms).size !== terms.length) return () => false
+  const options = terms.map(matchingAgents)
+  return (ids: readonly string[]) => hasMembers(options, ids)
+}
+
+export function searchRecommendedFamilies(
+  families: readonly TeamLoadoutOverviewFamily[],
+  query: string,
+  matches = teamMemberFilter(query),
+) {
+  if (!matches) {
+    const term = memberSearchTerms(query)[0] ?? query
+    return families.flatMap((family) => matchRecommendedVariants(family, term))
+  }
+  return families.flatMap((family) => {
+    const variants = family.variants.filter(({ agentIds }) => matches(agentIds))
+    if (!variants.length) return []
+    return variants.length === family.variants.length
+      ? [family]
+      : [rebuildVisibleFamily(family, variants)]
+  })
 }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { PreviousPlans } from '../scheduledTraining/PreviousPlans'
 import { usePreviousPreviews } from '../scheduledTraining/usePreviousPreviews'
 import { ScheduledAgentCard } from '../scheduledTraining/ScheduledAgentCard'
@@ -402,7 +403,22 @@ export function AgentDevelopmentOverview({
                     : '即将登场'
               }
             >
-              <PreviousPlans plans={previousPlans} en={locale === 'en'} />
+              <PreviousPlans
+                plans={previousPlans}
+                en={locale === 'en'}
+                teamLink={(agentIds) =>
+                  browseAccountId &&
+                  agentIds.every((id) => directoryAgents.some((agent) => agent.agentId === id)) ? (
+                    <Link
+                      className="previous-preview__search"
+                      to="/loadouts/team"
+                      state={{ teamSearch: { accountId: browseAccountId, agentIds } }}
+                    >
+                      {locale === 'en' ? 'Find this trio in Team Loadouts' : '在队伍配装中查找这三人'}
+                    </Link>
+                  ) : null
+                }
+              />
               {upcoming.map((agent) => (
                 <ScheduledAgentCard key={agent.stableId} agent={agent} />
               ))}

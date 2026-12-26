@@ -83,11 +83,16 @@ export function teamBangbooPreview(
     pinnedId ?? options.find(active)?.bangbooId ?? item.bangbooId ?? options[0]?.bangbooId ?? null
   const index = options.findIndex((option) => option.bangbooId === first)
   if (index > 0) options.unshift(...options.splice(index, 1))
+  const defaultId = hasScheme ? item.bangbooId : first
   return {
     options,
     conditions,
     starsFor,
     hasScheme,
-    defaultId: hasScheme ? item.bangbooId : first,
+    defaultId,
+    selectedId: (manualId?: string) =>
+      item.kind !== 'saved' && manualId && options.some((option) => option.bangbooId === manualId)
+        ? manualId
+        : defaultId,
   }
 }

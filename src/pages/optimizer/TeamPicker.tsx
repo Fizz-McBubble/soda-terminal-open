@@ -1,3 +1,4 @@
+import { ownedTeamSearch } from './useWarehouseTeamOrigin';
 import { RematchStatus } from './SavedEditScope'
 import { useSavedEdit } from './useSavedEdit'
 import {
@@ -101,7 +102,8 @@ export function TeamPicker() {
 
 function TeamPickerAccountScope() {
   const navigate = useNavigate();
-  const savedReceipt = useLocation().state?.savedPlan;
+  const navigation = useLocation().state;
+  const savedReceipt = navigation?.savedPlan;
   const accountSummary = useF5AccountSummary();
   const accountHydrating = !accountSummary || accountSummary.hydrating;
   const decisionWorld = useAccountDecisionWorld();
@@ -137,6 +139,7 @@ function TeamPickerAccountScope() {
   const contextAgentId = params.get("agent");
   const contextPlanId = params.get("plan");
   const contextDiscId = params.get("discId");
+  const teamSearch = ownedTeamSearch(navigation?.teamSearch, decisionWorld.liveInput?.warehouse);
   const reanalyzeRequested = params.get("reanalyze") === "1";
   const rematchRequest = useRef<{
     planId: string | null;
@@ -220,7 +223,7 @@ function TeamPickerAccountScope() {
   const [analysisSnapshot, setAnalysisSnapshot] =
     useState<TeamAnalysisSnapshot | null>(null);
   const [requestedSelectedId, setRequestedSelectedId] = useState<string | null>(
-    () => matchingSession?.result.overviewUiState?.selectedId ?? null,
+    () => (teamSearch ? null : (matchingSession?.result.overviewUiState?.selectedId ?? null)),
   );
   const [overviewFeedback, setOverviewFeedback] = useState<string | null>(null);
   const [preparingItemId, setPreparingItemId] = useState<string | null>(null);
@@ -462,7 +465,7 @@ function TeamPickerAccountScope() {
     useTeamAnalysisFlow({
       accountSummary,
       decisionWorld,
-      autoStartOnEntry: false,
+      autoStartOnEntry: !!teamSearch && !reanalyzeRequested && !contextDiscId,
       reservedPlanIds: effectiveReservedPlanIds,
       contextAgentId,
       contextPlanId,

@@ -124,7 +124,7 @@ export function TeamAnalysisOverviewView({
     () => ownedBangbooStars(result.warehouse.roster.bangboos),
     [result.warehouse.roster.bangboos],
   );
-  const { discId, fromDisc, originNote, initialUiState } =
+  const { discId, fromDisc, fromTeam, originNote, initialUiState } =
     useWarehouseTeamOrigin(result);
   const recommendationBlock =
     result.decisionSnapshot.decisionAuthority.status === "blocked"
@@ -209,7 +209,7 @@ export function TeamAnalysisOverviewView({
             startAnalysis={startAnalysis}
           />
         }
-        key={`${result.appSessionId}:${result.warehouse.accountId}:${result.analysisRunId}:${result.capturedAt.getTime()}:${fromDisc ?? ""}`}
+        key={`${result.appSessionId}:${result.warehouse.accountId}:${result.analysisRunId}:${result.capturedAt.getTime()}:${fromTeam?.join(',') ?? fromDisc ?? ""}`}
         initialUiState={initialUiState}
         onUiStateChange={(overviewUiState) => {
           setOverviewSelection(overviewUiState.recommendedQuery);
@@ -237,7 +237,7 @@ export function TeamAnalysisOverviewView({
             : undefined
         }
         bangbooStarsById={bangbooStarsById}
-        selectedId={selectedId}
+        selectedId={fromTeam && !requestedSelectedId ? null : selectedId}
         preparingItemId={preparingItemId}
         preparationError={
           preparationError?.runId === result.analysisRunId
