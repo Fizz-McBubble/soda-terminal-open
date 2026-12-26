@@ -14,7 +14,7 @@ function keyframeBlocks(css: string) {
 
 describe('F5 musical workstation polish and style boundary', () => {
   it('loads the color, shell and selection cues through the shipped stylesheet', () => {
-    const entry = readStyle('f5-golden.css')
+    const entry = readStyle('f5-golden.css') + readStyle('f5-route-finish.css')
     for (const file of [
       'workspace-color-field.css',
       'f5-golden-shell-motion.css',

@@ -1,10 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { applyRouteStyleScope, getRouteStyleScope, waitForRouteStyleScope } from './routeStyles'
+import {
+  applyRouteStyleScope,
+  getRouteStyleScope,
+  waitForRouteStyleScope,
+  workspaceStyles,
+} from './routeStyles'
 
 // Vitest disables CSS asset handling; retain the URL-module contract here.
 vi.mock('../styles.css?url', () => ({ default: '/src/styles.css' }))
 
-function stylesheet(scope: 'f5' | 'legacy') {
+function stylesheet(
+  scope: 'f5' | 'legacy' | 'scanner' | 'assets' | 'team' | 'warehouse' | 'finish',
+) {
   return document.querySelector<HTMLLinkElement>(`link[data-soda-route-styles='${scope}']`)
 }
 
@@ -44,7 +51,8 @@ describe('route style isolation', () => {
     expect(stylesheet('f5')).toMatchObject({ disabled: true, media: 'not all' })
     expect(stylesheet('legacy')).toMatchObject({ disabled: false, media: 'all' })
     expect(document.documentElement).toHaveAttribute('data-soda-style-scope', 'legacy')
-    expect(document.querySelectorAll('link[data-soda-route-styles]')).toHaveLength(2)
+    expect(stylesheet('finish')).toMatchObject({ disabled: true, media: 'not all' })
+    expect(document.querySelectorAll('link[data-soda-route-styles]')).toHaveLength(3)
     await vi.waitFor(() =>
       expect(stylesheet('legacy')?.getAttribute('href')).toContain('styles.css'),
     )
@@ -90,12 +98,62 @@ describe('route style isolation', () => {
     applyRouteStyleScope('/')
     const pending = waitForRouteStyleScope('f5')
     stylesheet('f5')?.dispatchEvent(new Event('load'))
+    stylesheet('finish')?.dispatchEvent(new Event('load'))
     await expect(pending).resolves.toBeUndefined()
+  })
+
+  it('keeps the original cascade when pages are opened out of order and reuses loaded styles', async () => {
+    applyRouteStyleScope('/')
+    const order = () =>
+      Array.from(
+        document.querySelectorAll<HTMLLinkElement>('link[data-soda-route-styles]'),
+        (link) => link.dataset.sodaRouteStyles,
+      )
+    expect(order()).toEqual(['f5', 'finish'])
+    for (const key of ['warehouse', 'team', 'scanner', 'assets'] as const) {
+      const pending = workspaceStyles(key)()
+      stylesheet(key)?.dispatchEvent(new Event('load'))
+      await expect(pending).resolves.toBeNull()
+    }
+    expect(order()).toEqual(['f5', 'scanner', 'assets', 'team', 'warehouse', 'finish'])
+    const team = stylesheet('team')
+    Object.defineProperty(team, 'sheet', { value: {} })
+    await workspaceStyles('team')()
+    expect(stylesheet('team')).toBe(team)
+    applyRouteStyleScope('/system/data/audit')
+    expect(team).toMatchObject({ disabled: true, media: 'not all' })
+    const back = workspaceStyles('team')()
+    expect(team).toMatchObject({ disabled: false, media: 'not all' })
+    await back
+    applyRouteStyleScope('/loadouts/team')
+    expect(team).toMatchObject({ disabled: false, media: 'all' })
+  })
+
+  it('does not leave a broken stylesheet pinned on the next navigation', async () => {
+    applyRouteStyleScope('/')
+    const failed = workspaceStyles('scanner')()
+    const broken = stylesheet('scanner')
+    broken?.dispatchEvent(new Event('error'))
+    await expect(failed).rejects.toThrow('route_stylesheet_unavailable')
+    expect(broken?.isConnected).toBe(false)
+    const retry = workspaceStyles('scanner')()
+    expect(stylesheet('scanner')).not.toBe(broken)
+    stylesheet('scanner')?.dispatchEvent(new Event('load'))
+    await expect(retry).resolves.toBeNull()
+  })
+
+  it('waits for the responsive rules even when base styles are cached', async () => {
+    applyRouteStyleScope('/')
+    const pending = waitForRouteStyleScope('f5')
+    stylesheet('f5')?.dispatchEvent(new Event('load'))
+    stylesheet('finish')?.dispatchEvent(new Event('error'))
+    await expect(pending).rejects.toThrow('route_stylesheet_unavailable')
   })
 
   it('fails closed when the public route stylesheet cannot load', async () => {
     applyRouteStyleScope('/')
     const pending = waitForRouteStyleScope('f5')
+    stylesheet('finish')?.dispatchEvent(new Event('load'))
     stylesheet('f5')?.dispatchEvent(new Event('error'))
     await expect(pending).rejects.toThrow('route_stylesheet_unavailable')
   })

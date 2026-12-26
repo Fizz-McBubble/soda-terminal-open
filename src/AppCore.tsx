@@ -1,3 +1,4 @@
+import { workspaceStyles } from "./styles/routeStyles";
 import {
   useMemo,
   useState,
@@ -220,6 +221,7 @@ export default function AppCore({
           },
           {
             path: "development/:agentId",
+            loader: workspaceStyles("assets"),
             lazy: async () => {
               prepareForAccount(decisionEnvironment.prepareDevelopmentFacts);
               return {
@@ -245,6 +247,7 @@ export default function AppCore({
           },
           {
             path: "assets",
+            loader: workspaceStyles("assets"),
             lazy: async () => ({
               Component: (await import("./pages/AssetCenterPage"))
                 .AssetCenterPage,
@@ -252,6 +255,7 @@ export default function AppCore({
           },
           {
             path: "assets/:assetType",
+            loader: workspaceStyles("assets"),
             lazy: async () => ({
               Component: (await import("./pages/AssetCenterPage"))
                 .AssetCenterPage,
@@ -259,6 +263,7 @@ export default function AppCore({
           },
           {
             path: "warehouse/discs",
+            loader: workspaceStyles("warehouse"),
             lazy: async () => {
               prepareForAccount(decisionEnvironment.prepareTeamDecision);
               return {
@@ -285,6 +290,7 @@ export default function AppCore({
           },
           {
             path: "loadouts/team",
+            loader: workspaceStyles("team"),
             lazy: async () => {
               prepareForAccount(decisionEnvironment.prepareTeamDecision);
               return {
@@ -299,6 +305,7 @@ export default function AppCore({
           },
           {
             path: "loadouts/team/:teamKey",
+            loader: workspaceStyles("team"),
             lazy: async () => {
               const [page] = await Promise.all([
                 import("./pages/OptimizerFlowPage"),
@@ -329,6 +336,7 @@ export default function AppCore({
           },
           {
             path: "loadouts/plans/:planId",
+            loader: workspaceStyles("team"),
             lazy: async () => ({
               Component: (await import("./pages/optimizer/SavedPlanRoute"))
                 .SavedPlanRoute,
@@ -396,6 +404,7 @@ export default function AppCore({
           },
           {
             path: "system/data/import-discs",
+            loader: workspaceStyles("scanner"),
             lazy: async () => ({
               Component: (await import("./pages/FormalDiscImportPage"))
                 .FormalDiscImportPage,
@@ -403,6 +412,7 @@ export default function AppCore({
           },
           {
             path: "system/scanner",
+            loader: workspaceStyles("scanner"),
             lazy: async () => ({
               Component: (await import("./pages/ScannerAssistantPage"))
                 .ScannerAssistantPage,

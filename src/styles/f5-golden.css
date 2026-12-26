@@ -5,21 +5,3 @@
 @import './f5-golden-feedback.css';
 @import './f5-golden-not-found.css';
 @import './f5-golden-home.css';
-@import './f5-golden-scanner-structure.css';
-@import './f5-golden-scanner-content.css';
-@import './f5-golden-scanner-adapter.css';
-@import './f5-asset-r6-foundation.css';
-@import './f5-asset-r6-adapter.css';
-@import '../pages/team-loadout-overview.css';
-@import './f5-warehouse-retrofit.css';
-@import './f5-warehouse-responsive.css';
-@import './f5-golden-responsive.css';
-
-@import './f5-golden-workbench.css';
-@import './workspace-color-field.css';
-@import './f5-workstation-cadence.css';
-@import './f5-editorial-shell.css';
-@import './f5-editorial-home.css';
-@import './f5-editorial-scanner.css';
-@import './f5-editorial-workspaces.css';
-@import './f5-editorial-workspace-details.css';

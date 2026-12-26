@@ -28,4 +28,25 @@ if (typeof globalThis.localStorage?.clear !== 'function') {
   })
 }
 
+// jsdom does not fetch external stylesheets. Simulate their load for mounted
+// components. Tests with an empty body dispatch load and error explicitly.
+if (typeof document !== 'undefined') {
+  new MutationObserver((mutations) => {
+    for (const change of mutations) {
+      for (const node of change.addedNodes) {
+        if (
+          !(node instanceof HTMLLinkElement) ||
+          !node.isConnected ||
+          !node.dataset.sodaRouteStyles ||
+          !document.body.childElementCount ||
+          node.sheet
+        )
+          continue
+        Object.defineProperty(node, 'sheet', { configurable: true, value: new CSSStyleSheet() })
+        node.dispatchEvent(new Event('load'))
+      }
+    }
+  }).observe(document.head, { childList: true })
+}
+
 afterEach(cleanup)
