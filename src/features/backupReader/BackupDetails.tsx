@@ -19,8 +19,7 @@ export function Portrait({ index, entry }: { index: Index; entry: Entry }) {
           : 'drive-disc-set.icon'
   return (
     <span className="br-avatar" aria-hidden="true" data-rarity={rarity}>
-      <b>{item ? index.name(item.stableId).slice(0, 1) : '—'}</b>
-      {item && (
+      {item ? (
         <VisualEntityImage
           entityType={item.entityType}
           entityId={item.stableId}
@@ -29,6 +28,8 @@ export function Portrait({ index, entry }: { index: Index; entry: Entry }) {
           name={index.name(item.stableId)}
           compactFallback
         />
+      ) : (
+        <b>—</b>
       )}
       {(rarity === 'S' || rarity === 'A') && (
         <span className="br-grade">

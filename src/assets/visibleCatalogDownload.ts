@@ -11,7 +11,31 @@ import type { VisualAsset } from './visualAssetSchemas'
 let visibleDownloads: AbortController | null = null
 
 export function enableVisibleCatalogDownloads() {
-  visibleDownloads ??= new AbortController()
+  if (visibleDownloads) return
+  visibleDownloads = new AbortController()
+  // The desktop coordinator loads lazily and may start after a visible cache miss.
+  if (navigator.onLine !== false) window.dispatchEvent(new Event('soda-visual-downloads-enabled'))
+}
+
+/** A verified batch only permits a cache read. A restored connection or a
+ * late service start can resume the normal visible-image request. */
+export function observeVisibleImageRecovery(
+  asset: VisualAsset,
+  readInstalled: () => void,
+  reconnect: () => void,
+) {
+  const onProgress = (event: Event) => {
+    const hashes = event instanceof CustomEvent ? event.detail : undefined
+    if (!(hashes instanceof Set) || hashes.has(asset.contentHash)) readInstalled()
+  }
+  window.addEventListener('soda-visual-assets-progress', onProgress)
+  window.addEventListener('soda-visual-downloads-enabled', reconnect)
+  window.addEventListener('online', reconnect)
+  return () => {
+    window.removeEventListener('soda-visual-assets-progress', onProgress)
+    window.removeEventListener('soda-visual-downloads-enabled', reconnect)
+    window.removeEventListener('online', reconnect)
+  }
 }
 
 export function stopVisibleCatalogDownloads() {

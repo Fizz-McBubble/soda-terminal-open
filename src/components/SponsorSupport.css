@@ -127,6 +127,27 @@
   background: #fff;
 }
 
+.sponsor-qr.sponsor-qr--unavailable {
+  display: grid;
+  place-content: center;
+  background: var(--soda-surface-raised, #f3eff9);
+  color: var(--soda-text-2, #60556f);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+.sponsor-rail__qr .sponsor-qr--unavailable {
+  font-size: 10px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sponsor-rail__qr:has(.sponsor-qr--unavailable) small {
+  visibility: hidden;
+}
+
 .sponsor-qr img {
   display: block;
   width: 100%;

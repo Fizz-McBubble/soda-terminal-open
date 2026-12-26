@@ -184,6 +184,28 @@
   width: 9px;
 }
 
+/* Compact artwork can be the only visible identifier. Use its existing
+   surface for a name, leaving the rank, slot and level badges unobstructed. */
+.visual-asset-fallback.is-compact[data-visual-label] {
+  container-type: inline-size;
+}
+
+.visual-asset-fallback.is-compact[data-visual-label]::before {
+  display: grid;
+  place-items: center;
+  border: 0;
+  content: attr(data-visual-label);
+  color: var(--visual-fallback-ink);
+  font-size: clamp(8px, 34cqi, 14px);
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.visual-asset-fallback.is-compact[data-visual-label]::after {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .visual-entity-image,
   .visual-asset-fallback,

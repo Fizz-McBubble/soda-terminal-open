@@ -86,14 +86,36 @@ function amountHint(amount: CnSponsorAmount, channel: CnSponsorChannel, english:
 }
 
 function QrImage({ channel, amount }: { channel: CnSponsorChannel; amount: CnSponsorAmount }) {
+  const src = qrImage(channel, amount)
+  // Remount on every selection so an earlier code cannot paint under the new amount.
+  return <SelectedQr key={src} src={src} />
+}
+
+function SelectedQr({ src }: { src: string }) {
+  const { locale } = useI18n()
+  const [unavailable, setUnavailable] = useState(() => navigator.onLine === false)
+  useEffect(() => {
+    if (!unavailable) return
+    const reconnect = () => setUnavailable(false)
+    window.addEventListener('online', reconnect)
+    return () => window.removeEventListener('online', reconnect)
+  }, [unavailable])
+  if (unavailable) {
+    return (
+      <span className="sponsor-qr sponsor-qr--unavailable" role="status">
+        {locale === 'en' ? 'Unavailable' : '暂不可用'}
+      </span>
+    )
+  }
   return (
     <span className="sponsor-qr" aria-hidden="true">
       <img
-        src={qrImage(channel, amount)}
+        src={src}
         alt=""
         draggable="false"
         loading="lazy"
         decoding="async"
+        onError={() => setUnavailable(true)}
       />
     </span>
   )

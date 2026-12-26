@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { observeVisibleImageRecovery } from '../assets/visibleCatalogDownload'
 import { getVisualAsset } from '../assets/visualAssets'
 import {
+  resolveSessionVisualSource,
   resolveVisibleSessionVisualSource,
   sessionVisualSources,
   visualSourceKey,
@@ -26,20 +28,30 @@ export function SelectedAgentAvatar({
   const [resolved, setResolved] = useState<{ key: string; available: boolean } | null>(null)
   const available = sessionVisualSources.has(key) || (resolved?.key === key && resolved.available)
   useEffect(() => {
+    if (!preferred) return
     let active = true
+    let revision = 0
     const refresh = () => {
-      if (!preferred) return
+      const request = ++revision
       void resolveVisibleSessionVisualSource(preferred, () => active).then((source) => {
-        if (active) setResolved({ key, available: Boolean(source) })
+        if (active && request === revision) setResolved({ key, available: Boolean(source) })
       })
+    }
+    const readInstalled = async () => {
+      const request = revision
+      const source = await resolveSessionVisualSource(preferred, false)
+      if (active && request === revision && source) {
+        revision += 1
+        setResolved({ key, available: true })
+      }
     }
     refresh()
     window.addEventListener('soda-visual-assets-ready', refresh)
-    window.addEventListener('online', refresh)
+    const unsubscribe = observeVisibleImageRecovery(preferred, readInstalled, refresh)
     return () => {
       active = false
       window.removeEventListener('soda-visual-assets-ready', refresh)
-      window.removeEventListener('online', refresh)
+      unsubscribe()
     }
   }, [key, preferred])
   return (

@@ -1,9 +1,11 @@
 import './visual-entity-image.css'
+import { observeVisibleImageRecovery } from '../assets/visibleCatalogDownload'
 import { agentCardPreview } from '../assets/agentCardPreview'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useVisualMessage } from '../i18n/visualMessages'
 import { type VisualAssetEntityType } from '../assets/visualAssets'
 import {
+  resolveSessionVisualSource,
   resolveVisibleSessionVisualSource,
   forgetFailedSessionVisualSource,
   resolveVisualEntityImageAsset,
@@ -64,6 +66,21 @@ function observeNearViewport(element: Element, onVisible: () => void): () => voi
   }
 }
 
+// The full localized name stays in the accessible description and tooltip.
+function compactImageLabel(name: string) {
+  const words = name.match(/[\p{L}\p{N}]+/gu) ?? []
+  const first = words[0] ?? ''
+  if (/^\p{Script=Han}/u.test(first)) return Array.from(first).slice(0, 2).join('')
+  return (
+    words.length > 1
+      ? words
+          .slice(0, 3)
+          .map((word) => Array.from(word)[0])
+          .join('')
+      : Array.from(first).slice(0, 3).join('')
+  ).toUpperCase()
+}
+
 export function VisualEntityImage({
   entityType,
   entityId,
@@ -122,7 +139,6 @@ export function VisualEntityImage({
   const retryKey = `${assetKey ?? ''}:${cacheVersion ?? ''}`
   const retries = useRef({ key: retryKey, count: 0 })
   const currentImage = useRef('')
-  const retryOnProgress = useRef(false)
   const imageIdentity = `${retryKey}:${runtimeRevision}`
   useLayoutEffect(() => {
     if (retries.current.key !== retryKey) retries.current = { key: retryKey, count: 0 }
@@ -171,25 +187,46 @@ export function VisualEntityImage({
         ? 'source-missing'
         : 'cache-missing'
 
-  useLayoutEffect(() => {
-    retryOnProgress.current = shouldResolve && failed && !resolving
-  }, [shouldResolve, failed, resolving])
+  useEffect(() => {
+    const refresh = () => setRuntimeRevision((value) => value + 1)
+    window.addEventListener('soda-visual-assets-ready', refresh)
+    return () => window.removeEventListener('soda-visual-assets-ready', refresh)
+  }, [])
 
   useEffect(() => {
-    const refreshAlways = () => setRuntimeRevision((value) => value + 1)
-    const refreshIfUnloaded = () => {
-      if (retryOnProgress.current) setRuntimeRevision((value) => value + 1)
+    if (!asset?.remoteUrl || !shouldResolve || !failed || resolving) return
+    let active = true
+    const reconnect = () => setRuntimeRevision((value) => value + 1)
+    // Transfer retries belong to the shared downloader. An image slot can
+    // repair a transient local read/decode, but must not restart that transfer.
+    const readInstalled = async () => {
+      const installed =
+        (preview && (await resolveSessionVisualSource(preview, false))) ||
+        (active && (await resolveSessionVisualSource(asset, false)))
+      if (installed && active && currentImage.current === imageIdentity) reconnect()
     }
-    window.addEventListener('soda-visual-assets-ready', refreshAlways)
-    // Leave queued consumers attached. Progress can rescue a miss without restarting work in flight.
-    window.addEventListener('soda-visual-assets-progress', refreshIfUnloaded)
-    window.addEventListener('online', refreshIfUnloaded)
+    const canRead = () => navigator.onLine !== false || failedCurrentSource
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const scheduleLocalRead = () => {
+      if (!active || !canRead() || retries.current.count >= 2) return
+      timer = setTimeout(
+        async () => {
+          if (!active || !canRead() || currentImage.current !== imageIdentity) return
+          retries.current.count += 1
+          await readInstalled()
+          scheduleLocalRead()
+        },
+        retries.current.count ? 1200 : 300,
+      )
+    }
+    scheduleLocalRead()
+    const unsubscribe = observeVisibleImageRecovery(asset, readInstalled, reconnect)
     return () => {
-      window.removeEventListener('soda-visual-assets-ready', refreshAlways)
-      window.removeEventListener('soda-visual-assets-progress', refreshIfUnloaded)
-      window.removeEventListener('online', refreshIfUnloaded)
+      active = false
+      clearTimeout(timer)
+      unsubscribe()
     }
-  }, [])
+  }, [asset, preview, shouldResolve, failed, resolving, failedCurrentSource, imageIdentity])
 
   useEffect(() => {
     let active = true
@@ -211,20 +248,6 @@ export function VisualEntityImage({
     }
   }, [asset, assetKey, preview, bundledSource, eager, retryKey, runtimeRevision, shouldResolve])
 
-  useEffect(() => {
-    // Retry this mounted slot after a transient read, request, or decode failure.
-    if (!asset?.remoteUrl || !shouldResolve || resolving || !failed || retries.current.count >= 2)
-      return
-    const identity = imageIdentity
-    const delay = retries.current.count === 0 ? 300 : 1200
-    const timer = setTimeout(() => {
-      if (currentImage.current !== identity) return
-      retries.current.count += 1
-      setRuntimeRevision((value) => value + 1)
-    }, delay)
-    return () => clearTimeout(timer)
-  }, [asset?.remoteUrl, shouldResolve, resolving, failed, imageIdentity])
-
   if (!source || failed) {
     const fallbackLabel =
       fallbackState === 'loading'
@@ -243,6 +266,9 @@ export function VisualEntityImage({
           minimumSize ? `${minimumSize.width}x${minimumSize.height}` : undefined
         }
         data-visual-state={fallbackState}
+        data-visual-label={
+          isCompactFallback && fallbackState !== 'loading' ? compactImageLabel(name) : undefined
+        }
         role="img"
         aria-busy={fallbackState === 'loading' || undefined}
         aria-label={t('ui.visual.ariaLabel', { name, status: fallbackLabel })}

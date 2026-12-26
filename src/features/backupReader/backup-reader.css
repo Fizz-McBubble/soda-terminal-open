@@ -308,6 +308,7 @@
 }
 .br-grade {
   position: absolute;
+  z-index: 1;
   left: 2px;
   bottom: 2px;
   width: 14px;
@@ -447,18 +448,17 @@
   background: linear-gradient(135deg, #fce9bc, #fff6e2);
   color: #885627;
 }
-.br-avatar b,
-.br-avatar .visual-entity-image {
-  grid-area: 1/1;
-}
-.br-avatar:has(img) b {
-  display: none;
-}
 .br-avatar .visual-asset-fallback {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
+  --visual-fallback-ink: currentColor;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: inherit;
   pointer-events: none;
+}
+
+.br-avatar:has(.br-grade) .visual-asset-fallback[data-visual-label]::before {
+  inset: 0 0 12px;
 }
 .br-files .br-file-button:focus-visible,
 .br-save button:focus-visible {

@@ -125,13 +125,15 @@ export async function ensureOfficialCatalogInstalled(
   if (!options.verifyCache && readyStateKey && readyStateKey === currentCatalogStateKey()) return
   if (sharedInstall) return sharedInstall
 
+  const isBackgroundWarmup = !options.verifyCache
+  const effectiveTimeoutMs = options.timeoutMs ?? (isBackgroundWarmup ? 120_000 : 60_000)
   const controller = new AbortController()
   activeInstallAbortController = controller
   const deadline = setTimeout(() => {
     controller.abort(
       new DOMException('素材加载超时，已保留成功图片；请稍后点击“补齐图片”重试。', 'TimeoutError'),
     )
-  }, options.timeoutMs ?? 60_000)
+  }, effectiveTimeoutMs)
 
   const pauseOffline = () => {
     stopVisibleCatalogDownloads()
@@ -173,24 +175,32 @@ export async function ensureOfficialCatalogInstalled(
     // Reading a complete local cache is valid even without a connection.
     if (navigator.onLine === false) pauseOffline()
     throwIfAborted(controller.signal)
+    let installed = new Set<string>()
+    let lastCompleted = 0
+    const notifyInstalled = () => {
+      if (!installed.size) return
+      window.dispatchEvent(new CustomEvent('soda-visual-assets-progress', { detail: installed }))
+      installed = new Set()
+    }
     const result = await synchronizeVisualAssetPack(
       visualAssetManifest,
       undefined,
-      ({ completed, total, failed = 0 }) => {
+      ({ completed, total, failed = 0, asset }) => {
         publishStatus({ kind: 'loading', completed, total, failed })
-        // Make verified partial results usable during the run without refreshing every image
-        // for every individual object. This event never starts a network download.
-        if (completed === 1 || completed % 10 === 0)
-          window.dispatchEvent(new Event('soda-visual-assets-progress'))
+        // Failed items report the previous count. Notify only slots whose
+        // verified image reached the cache, including the last partial batch.
+        if (completed <= lastCompleted) return
+        lastCompleted = completed
+        installed.add(asset.contentHash)
+        if (completed === 1 || completed % 10 === 0) notifyInstalled()
       },
       {
         signal: controller.signal,
-        packTimeoutMs: options.timeoutMs ?? 60_000,
+        packTimeoutMs: effectiveTimeoutMs,
       },
     )
-    window.dispatchEvent(
-      new Event(options.verifyCache ? 'soda-visual-assets-ready' : 'soda-visual-assets-progress'),
-    )
+    if (options.verifyCache) window.dispatchEvent(new Event('soda-visual-assets-ready'))
+    else notifyInstalled()
 
     if (result.quotaExceeded) {
       readyStateKey = null
@@ -255,7 +265,7 @@ export async function ensureOfficialCatalogInstalled(
   sharedInstall = (async () => {
     publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
     throwIfAborted(controller.signal)
-    if (!options.verifyCache && options.timeoutMs === undefined) {
+    if (isBackgroundWarmup && options.timeoutMs === undefined) {
       const idle = waitForCatalogWarmup(controller.signal)
       if (idle) await idle
     }
