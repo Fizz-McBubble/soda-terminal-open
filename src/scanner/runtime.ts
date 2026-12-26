@@ -1,3 +1,9 @@
+import {
+  checkLoopbackAccess,
+  LoopbackAccessDenied,
+  loopbackAccessBlocked,
+  observeLoopbackAccess,
+} from './loopbackAccess'
 import { withScannerRequestDeadline } from './requestDeadline'
 import { readScannerResultWithDeadline } from './resultRead'
 import type { ScannerAssistantCommands } from './runtimeCommands'
@@ -211,6 +217,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
 
   async function verifyNativeHelper(signal?: AbortSignal) {
     connectionStep = 'identity'
+    checkLoopbackAccess()
     const { version, identity } = await readScannerHelperIdentity(baseUrl, fetchImpl, signal)
     nativeHelperVersion = version
     nativeInstallerVersion =
@@ -223,6 +230,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
 
   async function ensureSessionToken(signal?: AbortSignal) {
     signal?.throwIfAborted()
+    checkLoopbackAccess()
     if (!nativeIdentityVerified) await verifyNativeHelper(signal)
     if (tokenResolved && token) return token
     connectionStep = 'pairing'
@@ -316,7 +324,16 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     return createObjectURL(blob)
   }
 
+  function stopConnectionRetry(error: unknown) {
+    return (
+      error instanceof LoopbackAccessDenied ||
+      isAuthenticationFailure(error) ||
+      isCompatibilityFailure(error)
+    )
+  }
+
   async function retryUntilConnected() {
+    connectionStep = 'identity'
     connectionAttemptId = crypto.randomUUID()
     const attemptId = connectionAttemptId
     return withHelperDeadline(async (signal) => {
@@ -334,7 +351,8 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         } catch (error) {
           signal.throwIfAborted()
           if (connectionAttemptId !== attemptId) return
-          if (isAuthenticationFailure(error) || isCompatibilityFailure(error)) throw error
+          if (stopConnectionRetry(error)) throw error
+          checkLoopbackAccess()
           lastError = error
           if (attempt + 1 < maxReconnectAttempts) {
             await new Promise<void>((resolve, reject) => {
@@ -374,6 +392,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         interrupted: false,
       }
       activeSubscription = subscription
+      void observeLoopbackAccess()
       const onVisible = () => {
         if (!document.hidden && subscription.interrupted && !subscription.disposed) {
           subscription.interrupted = false
@@ -412,7 +431,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     },
     commands: {
       async openHelper(launchImmediately = false) {
-        if (launchImmediately) {
+        if (launchImmediately && !loopbackAccessBlocked()) {
           const uri = `soda-terminal-scanner://open?origin=${encodeURIComponent(window.location.origin)}`
           if (options.launchProtocol) options.launchProtocol(uri)
           else window.location.href = uri
@@ -425,7 +444,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         try {
           await retryUntilConnected()
         } catch (error) {
-          if (isAuthenticationFailure(error) || isCompatibilityFailure(error)) throw error
+          if (stopConnectionRetry(error)) throw error
           window.location.href = `soda-terminal-scanner://open?origin=${encodeURIComponent(window.location.origin)}`
           token = ''
           tokenResolved = false
@@ -437,13 +456,10 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         try {
           await retryUntilConnected()
         } catch (error) {
-          if (isAuthenticationFailure(error) || isCompatibilityFailure(error)) throw error
+          if (stopConnectionRetry(error)) throw error
           token = ''
           tokenResolved = false
           nativeIdentityVerified = false
-          // The polling loop has already used its entire deadline. A second
-          // full loop would leave the retry button disabled for another 30 s.
-          if (error instanceof Error && error.name === 'ScannerHelperTimeoutError') throw error
           await retryUntilConnected()
         }
         reconnectActiveSubscription()

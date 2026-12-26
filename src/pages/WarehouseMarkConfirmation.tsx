@@ -1,3 +1,8 @@
+import {
+  LoopbackAccessDenied,
+  loopbackMessage,
+  observeLoopbackAccess,
+} from '../scanner/loopbackAccess'
 import { discPositionProblem } from './discPositionIssue'
 import { memo, useEffect, useState, type RefObject } from 'react'
 import { LockKeyhole, Trash2 } from 'lucide-react'
@@ -61,7 +66,7 @@ export function WarehouseMarkConfirmation({
   const [status, setStatus] = useState<
     (Omit<MarkProgress, 'phase'> & { phase: MarkProgress['phase'] | 'preparing' }) | null
   >(null)
-  const [issue, setIssue] = useState<(typeof markIssues)[number] | null>(null)
+  const [issue, setIssue] = useState<(typeof markIssues)[number] | 'browserBlocked' | null>(null)
   const total = selected.keep.length + selected.cleanup.length
   const phase = issue ?? status?.phase
   const running =
@@ -72,10 +77,14 @@ export function WarehouseMarkConfirmation({
     phase !== null &&
     phase !== undefined &&
     !running &&
+    phase !== 'browserBlocked' &&
     phase !== 'offline' &&
     phase !== 'occupied' &&
     phase !== 'update'
-  useEffect(() => () => taskRef.current?.abort(), [taskRef])
+  useEffect(() => {
+    void observeLoopbackAccess()
+    return () => taskRef.current?.abort()
+  }, [taskRef])
   async function submit() {
     if (taskRef.current || finished) return
     const handle = new AbortController()
@@ -116,7 +125,9 @@ export function WarehouseMarkConfirmation({
       setIssue(
         handle.signal.aborted
           ? 'stopped'
-          : (markIssues.find((issue) => issue === code) ?? 'stopped'),
+          : error instanceof LoopbackAccessDenied
+            ? 'browserBlocked'
+            : (markIssues.find((issue) => issue === code) ?? 'stopped'),
       )
     } finally {
       taskRef.current = null
@@ -135,17 +146,19 @@ export function WarehouseMarkConfirmation({
         {phase ? (
           <>
             <strong>
-              {(phase === 'applying' &&
-                status?.topRow &&
-                t('warehouse.marks.viewport', { row: status.topRow })) ||
-                (phase === 'changed' &&
-                  !issue &&
-                  discPositionProblem(status?.issue, locale === 'en')) ||
-                t(
-                  phase === 'changed' && issue === null
-                    ? 'warehouse.marks.confirmChanged'
-                    : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
-                )}
+              {phase === 'browserBlocked'
+                ? loopbackMessage(locale === 'en')
+                : (phase === 'applying' &&
+                    status?.topRow &&
+                    t('warehouse.marks.viewport', { row: status.topRow })) ||
+                  (phase === 'changed' &&
+                    !issue &&
+                    discPositionProblem(status?.issue, locale === 'en')) ||
+                  t(
+                    phase === 'changed' && issue === null
+                      ? 'warehouse.marks.confirmChanged'
+                      : (('warehouse.marks.' + phase) as `warehouse.marks.${typeof phase}`),
+                  )}
             </strong>
             {running && phase !== 'preparing' && <p>{t('warehouse.marks.during')}</p>}
             {phase === 'done' && (
@@ -234,7 +247,11 @@ export function WarehouseMarkConfirmation({
                 className="button button--primary"
                 onClick={() => void submit()}
               >
-                {t('warehouse.marks.confirm')}
+                {t(
+                  phase === 'browserBlocked'
+                    ? 'warehouse.marks.retryApply'
+                    : 'warehouse.marks.confirm',
+                )}
               </button>
             )}
           </>

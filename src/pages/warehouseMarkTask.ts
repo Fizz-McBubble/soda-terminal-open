@@ -1,3 +1,4 @@
+import { checkLoopbackAccess, observeLoopbackAccess } from '../scanner/loopbackAccess'
 import { isDiscPositionIssue, type DiscPositionIssue } from './discPositionIssue'
 import type { DriveDisc } from '../domain/schemas'
 import { compareToolVersion } from '../scanner/toolUpgradeNotice'
@@ -138,9 +139,13 @@ export async function runMarkTask(
   progress: (value: MarkProgress) => void,
   signal: AbortSignal,
 ) {
+  signal.throwIfAborted()
+  void observeLoopbackAccess()
+  checkLoopbackAccess()
   const connect = AbortSignal.any([signal, AbortSignal.timeout(4500)])
   const { version } = await readScannerHelperIdentity(baseUrl, fetch, connect).catch((error) => {
     signal.throwIfAborted()
+    checkLoopbackAccess()
     throw Error(
       error instanceof Error && error.name === 'ScannerHelperCompatibilityError'
         ? 'update'
@@ -160,6 +165,8 @@ export async function runMarkTask(
     fallbackErrorCode: 'offline',
     signal: connect,
   }).catch(() => {
+    signal.throwIfAborted()
+    checkLoopbackAccess()
     throw Error('offline')
   })
   const headers = { 'X-Soda-Scanner-Token': token, 'Content-Type': 'application/json' }

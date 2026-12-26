@@ -1,3 +1,4 @@
+import { checkLoopbackAccess, observeLoopbackAccess } from '../scanner/loopbackAccess'
 import { AssetQuickReadRequestError } from './diagnostics'
 import { validCandidateJob } from './candidateIssueContext.mjs'
 import diagnosticContract from '../scanner/scanFeedback.contract.json'
@@ -181,10 +182,12 @@ export class AssetQuickReadBridgeClient {
 
   async probe(signal?: AbortSignal, timeoutMs = 3000) {
     const deadline = Date.now() + timeoutMs
+    void observeLoopbackAccess()
     let lastUnavailable: AssetQuickReadUnavailableError | null = null
     let attempts = 0
     for (const [index, baseUrl] of assetQuickReadBridgeUrls.entries()) {
       signal?.throwIfAborted()
+      checkLoopbackAccess()
       const remaining = deadline - Date.now()
       if (remaining <= 0) break
       try {
@@ -214,6 +217,8 @@ export class AssetQuickReadBridgeClient {
         return parsed.data
       } catch (error) {
         if (!(error instanceof AssetQuickReadUnavailableError)) throw error
+        signal?.throwIfAborted()
+        checkLoopbackAccess()
         lastUnavailable = new AssetQuickReadUnavailableError(error.message, {
           cause: error,
           diagnostic: {

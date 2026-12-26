@@ -1,3 +1,4 @@
+import { loopbackAccessBlocked, loopbackGuidance } from '../scanner/loopbackAccess'
 import { discPositionProblem } from './discPositionIssue'
 import type { AppLocale } from '../i18n'
 import type { ScanDiagnosticReport } from '../scanner/diagnostics'
@@ -300,6 +301,8 @@ export function scannerDiagnosticGuidance(
   report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
   locale: AppLocale = 'zh-CN',
 ): Guidance {
+  if (report.code === 'helper_unavailable' && loopbackAccessBlocked())
+    return loopbackGuidance(locale === 'en')
   if (
     report.evidence.diagnosticSource === 'terminal_details' &&
     report.evidence.phase === 'row_scroll' &&

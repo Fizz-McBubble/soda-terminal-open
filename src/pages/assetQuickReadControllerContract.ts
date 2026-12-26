@@ -1,3 +1,4 @@
+import { loopbackAccessBlocked, loopbackGuidance } from '../scanner/loopbackAccess'
 import { snapshotRegionLabel } from '../assetQuickRead/gameRegion'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import {
@@ -115,6 +116,7 @@ export function assetQuickReadConnectionGuidance(
   locale: AppLocale = getAppLocale(),
 ) {
   const isEn = locale === 'en'
+  if (code === 'bridge_unavailable' && loopbackAccessBlocked()) return loopbackGuidance(isEn)
   if (code === 'bridge_unavailable' && connectionStage === 'protocol_launch') {
     return {
       problem: isEn ? 'The connection to Quick Read timed out.' : '等待资产快读连接超时。',
