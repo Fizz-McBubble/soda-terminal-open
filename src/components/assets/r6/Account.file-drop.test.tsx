@@ -20,7 +20,7 @@ it('drops a backup into the existing read-only review without restoring account 
       dataTransfer: { files: [file], types: ['Files'] },
     }),
   )
-  expect(onInspectBackup).toHaveBeenCalledExactlyOnceWith(file)
+  expect(onInspectBackup).toHaveBeenCalledExactlyOnceWith(file, {})
   expect(props.onRestore).not.toHaveBeenCalled()
   expect(screen.getByRole('dialog')).toHaveTextContent('合成备份账户')
 })

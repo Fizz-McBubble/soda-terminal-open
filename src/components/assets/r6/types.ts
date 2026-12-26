@@ -110,7 +110,7 @@ export type AssetGoldenProps = {
   onSave: (payload: TypedAssetSave) => Promise<string | null | void>
   onDeleteDiscs: (stableIds: string[], baseRevisions: Record<string, string>) => Promise<boolean>
   onCreateBackup: () => Promise<void>
-  onInspectBackup: (file: File) => Promise<BackupPreview>
+  onInspectBackup: (file: File, input: unknown) => Promise<BackupPreview>
   incomingBackupFile?: File | null
   onIncomingBackupHandled?: () => void
   onOpenScanFile?: (file: File) => void

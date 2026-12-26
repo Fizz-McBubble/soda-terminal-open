@@ -49,3 +49,43 @@ export function useQuickReadOperations(generation: RefObject<number>, blocked: b
 
   return { operation, runOperation, runStop, resetOperation }
 }
+
+/** Each binding owns its deadline, abort signal and progress indication. Cancelling
+ * discovery never cancels a read, opens another protocol, or reports a failure. */
+export function useQuickReadConnection(generation: RefObject<number>, disconnected: () => void) {
+  const connectionAbort = useRef<AbortController | null>(null)
+  const [cancellable, setCancellable] = useState(false)
+  async function connectWithinScope<T>(
+    request: (signal: AbortSignal) => Promise<T>,
+    ready: (health: T) => void,
+    failed: (error: unknown) => void,
+  ) {
+    const scope = generation.current
+    const controller = new AbortController()
+    connectionAbort.current = controller
+    setCancellable(false)
+    const current = () => scope === generation.current && connectionAbort.current === controller
+    const delay = window.setTimeout(() => {
+      if (current() && !controller.signal.aborted) setCancellable(true)
+    }, 1200)
+    try {
+      const health = await request(controller.signal)
+      if (current() && !controller.signal.aborted) ready(health)
+    } catch (error) {
+      if (!current() || controller.signal.aborted) return
+      failed(error)
+      throw error
+    } finally {
+      window.clearTimeout(delay)
+      if (current()) {
+        connectionAbort.current = null
+        setCancellable(false)
+      }
+    }
+  }
+  function cancel() {
+    connectionAbort.current?.abort()
+    disconnected()
+  }
+  return { connectionAbort, connectWithinScope, cancelConnection: cancellable ? cancel : undefined }
+}

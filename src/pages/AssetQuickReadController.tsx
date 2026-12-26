@@ -1,6 +1,6 @@
 import { renderQuickReadWorkbench } from "./renderQuickReadWorkbench";
 
-import { useQuickReadOperations } from "./useQuickReadOperations";
+import { useQuickReadConnection, useQuickReadOperations } from "./useQuickReadOperations";
 
 import { useQuickReadRecovery } from "./useQuickReadRecovery";
 import { useAppLocale } from "../i18n/translate";
@@ -186,8 +186,10 @@ function AccountBoundQuickRead({
     state === "starting" || state === "capturing" || active(job);
   const generation = useRef(0);
   const ownedJob = useRef<AssetBridgeJob | null>(null);
-  const connectionAbort = useRef<AbortController | null>(null);
-  const [cancellable, setCancellable] = useState(false);
+  const { connectionAbort, connectWithinScope, cancelConnection } = useQuickReadConnection(
+    generation,
+    () => setConnected(false),
+  );
   const { operation, runOperation, runStop, resetOperation } =
     useQuickReadOperations(generation, blocked || recoveryBusy || downloading);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -216,7 +218,7 @@ function AccountBoundQuickRead({
     setRestoreFailure("");
     setRestoring(false);
     setSelecting(false);
-  }, [targetAccountId, client, resetOperation]);
+  }, [targetAccountId, client, resetOperation, connectionAbort]);
   useEffect(() => {
     const guard = generation;
     return () => {
@@ -226,7 +228,7 @@ function AccountBoundQuickRead({
       if (active(owned))
         void client.cancel(owned!.jobId).catch(() => undefined);
     };
-  }, [client]);
+  }, [client, connectionAbort]);
 
   useQuickReadRecovery(
     targetAccountId,
@@ -354,41 +356,18 @@ function AccountBoundQuickRead({
     setError(assetQuickReadConnectionErrorMessage(failure));
   }
   async function performConnect(launchIfMissing = true) {
-    const scope = generation.current;
-    const controller = new AbortController();
-    connectionAbort.current = controller;
-    setCancellable(false);
-    const delay = window.setTimeout(() => {
-      if (scope === generation.current && !controller.signal.aborted) setCancellable(true);
-    }, 1200);
     setError("");
-    try {
-      const health = await client.connect({
-        launchIfMissing,
-        signal: controller.signal,
-      });
-      if (scope === generation.current && !controller.signal.aborted) {
+    await connectWithinScope(
+      (signal) => client.connect({ launchIfMissing, signal }),
+      (health) => {
         setToolVersion(health.version);
-        setSupportsEdition(
-          health.capabilities?.includes("client_edition") ?? false,
-        );
-        setSupportsGlobalRegions(
-          health.capabilities?.includes("global_regions") ?? false,
-        );
+        setSupportsEdition(health.capabilities?.includes("client_edition") ?? false);
+        setSupportsGlobalRegions(health.capabilities?.includes("global_regions") ?? false);
         setConnected(true);
         setState("idle");
-      }
-    } catch (failure) {
-      if (controller.signal.aborted) return;
-      if (scope === generation.current) connectionFailed(failure, "connect");
-      throw failure;
-    } finally {
-      window.clearTimeout(delay);
-      if (connectionAbort.current === controller) {
-        connectionAbort.current = null;
-        if (scope === generation.current) setCancellable(false);
-      }
-    }
+      },
+      (failure) => connectionFailed(failure, "connect"),
+    );
   }
   async function performStart() {
     if (!canReadClient) return;
@@ -823,14 +802,7 @@ function AccountBoundQuickRead({
             installationDirectory={directory}
             onDirectoryChange={changeDirectory}
             onConnect={liveReadAvailable && !active(job) ? connect : undefined}
-            onCancelConnect={
-              operation === "connect" && cancellable
-                ? () => {
-                    connectionAbort.current?.abort();
-                    setConnected(false);
-                  }
-                : undefined
-            }
+            onCancelConnect={operation === "connect" ? cancelConnection : undefined}
             targetAccountId={targetAccountId}
             targetAccountName={targetAccountName}
             onStart={

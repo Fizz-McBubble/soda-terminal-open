@@ -1,5 +1,6 @@
 import { visualMessages } from './visualMessages'
 export const accountAndHelpMessagesZhCn = {
+  'account.error.quickReadTooLarge': '快读文件超过 16 MiB，请重新导出。',
   'account.error.fileTooLarge': '请选择不超过 32 MiB 的 JSON 文件。',
   'account.error.inspectBackup': '无法检查这份备份。',
   'account.error.invalidBackupJson': '备份文件不是有效的 JSON，请重新导出完整备份后再选择。',

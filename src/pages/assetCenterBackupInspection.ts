@@ -2,14 +2,7 @@ import { BackupInspectionError } from '../accounts/backupValidationMessage'
 import type { BackupPreview } from '../components/assets/r6/types'
 import { getAppLocale, translate } from '../i18n'
 
-export async function inspectBackup(file: File): Promise<BackupPreview> {
-  const contents = await file.text()
-  let input: unknown
-  try {
-    input = JSON.parse(contents) as unknown
-  } catch {
-    throw new BackupInspectionError(translate('account.error.invalidBackupJson'))
-  }
+export async function inspectBackup(file: File, input: unknown): Promise<BackupPreview> {
   const { getIndependentRestoreDisplayName, preflightAccountBackupAgainstDatabase } =
     await import('../accounts/backup')
   const preflight = await preflightAccountBackupAgainstDatabase(input)

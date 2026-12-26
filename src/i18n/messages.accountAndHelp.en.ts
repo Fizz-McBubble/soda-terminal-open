@@ -2,6 +2,8 @@ import { visualMessages } from './visualMessages'
 import type { AccountAndHelpMessageKey } from './messages.accountAndHelp'
 
 export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> = {
+  'account.error.quickReadTooLarge':
+    'Quick Read files must be no larger than 16 MiB. Export the result again.',
   'account.error.fileTooLarge': 'Choose a JSON file up to 32 MiB.',
   'account.error.inspectBackup': 'Unable to inspect this backup file.',
   'account.error.invalidBackupJson':

@@ -3,7 +3,8 @@ import { BackupInspectionError } from '../../../accounts/backupValidationMessage
 import { useI18n } from '../../../i18n'
 import './asset-dialog.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { detectLocalDataFileKind, localDataFileSizeIssue } from '../../../application/localDataFile'
+import { classifyLocalDataFile } from '../../../application/localDataFile'
+import { readBackupInput, BackupReadError } from '../../../application/readBackupInput'
 import type { AssetGoldenProps, BackupPreview } from './types'
 import { SelectMenu } from './SelectMenu'
 import { JsonFileDropTarget } from '../../JsonFileDropTarget'
@@ -38,14 +39,9 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
   const openerRef = useRef<HTMLButtonElement>(null)
   const restoreCancelRef = useRef<HTMLButtonElement>(null)
   const deleteOpenerRef = useRef<HTMLButtonElement | null>(null)
-  const inspectionGeneration = useRef(0)
+  const inspection = useRef<AbortController | null>(null)
   const [inspecting, setInspecting] = useState(false)
-  useEffect(
-    () => () => {
-      inspectionGeneration.current += 1
-    },
-    [],
-  )
+  useEffect(() => () => inspection.current?.abort(), [props.accountId])
   const [preview, setPreview] = useState<BackupPreview | null>(null)
   const [restoreDialogOpen, setRestoreDialogOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; displayName: string } | null>(null)
@@ -86,37 +82,44 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     } else setRestoreDialogOpen(true)
   }
   const choose = async (file: File) => {
-    const generation = ++inspectionGeneration.current
+    inspection.current?.abort()
+    const reader = new AbortController()
+    inspection.current = reader
     setInspecting(true)
     setPreview(null)
     setOperationError(null)
     try {
-      if (localDataFileSizeIssue(null, file.size)) {
-        setOperationError(t('account.error.fileTooLarge'))
+      const input = await readBackupInput(file, reader.signal)
+      const kind = classifyLocalDataFile(input)
+      if (props.onOpenScanFile && kind && kind !== 'account-backup') {
+        props.onOpenScanFile(file)
         return
       }
-      if (props.onOpenScanFile) {
-        const kind = detectLocalDataFileKind(await file.text())
-        if (generation !== inspectionGeneration.current) return
-        if (kind === 'scan-result' || kind === 'zod' || kind === 'asset-snapshot') {
-          props.onOpenScanFile(file)
-          return
-        }
-      }
-      const next = await props.onInspectBackup(file)
-      if (generation !== inspectionGeneration.current) return
+      const next = await props.onInspectBackup(file, input)
+      if (reader.signal.aborted) return
       setPreview(next)
       openRestoreDialog()
     } catch (error) {
-      if (generation !== inspectionGeneration.current) return
-      setPreview(null)
+      if (reader.signal.aborted) return
+      if (error instanceof BackupReadError) {
+        setOperationError(
+          error.issue === 'invalid'
+            ? t('account.error.invalidBackupJson')
+            : error.issue === 'file_too_large'
+              ? t('account.error.fileTooLarge')
+              : error.issue === 'asset_snapshot_too_large'
+                ? t('account.error.quickReadTooLarge')
+                : t('account.error.inspectBackup'),
+        )
+        return
+      }
       setOperationError(
         error instanceof BackupInspectionError
           ? error.message
           : assetOperationErrorMessage(error, t('account.error.inspectBackup')),
       )
     } finally {
-      if (generation === inspectionGeneration.current) setInspecting(false)
+      if (inspection.current === reader) setInspecting(false)
     }
   }
   const receiveBackup = useEffectEvent((file: File) => {
@@ -136,7 +139,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     }
   }, [props.incomingBackupFile])
   const closeRestoreDialog = () => {
-    inspectionGeneration.current += 1
+    inspection.current?.abort()
     setPreview(null)
     setInspecting(false)
     if (typeof dialogRef.current?.close === 'function') dialogRef.current.close()
@@ -441,9 +444,9 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
         onConfirmRestore={() => {
           if (!preview || restorePendingRef.current) return
           restorePendingRef.current = true
-          const generation = inspectionGeneration.current
+          const inspected = inspection.current
           const beforeCommit = () => {
-            if (generation !== inspectionGeneration.current)
+            if (!inspected || inspected.signal.aborted || inspected !== inspection.current)
               throw new BackupInspectionError(t('account.error.restoreStale'))
           }
           setOperationError(null)
