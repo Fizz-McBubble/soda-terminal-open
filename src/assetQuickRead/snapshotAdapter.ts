@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { publicScannerDriveDiscData } from '../application/publicScannerCatalog'
 import type { ObservedAgentField, RosterAgent } from '../assault/types'
 import { standardDriveDiscImportSchema } from '../domain/discImport'
+import { legalAscensionsForLevel } from '../gameDataPacks/panel/wEngineGrowth'
 import { observePotentialDetail } from './potentialDetailObservation'
 import {
   agentIdentities,
@@ -313,8 +314,19 @@ export function convertAssetSnapshot(
       issue('duplicate_agent', '检测到重复代理人身份。', 'agents', index)
       return
     }
-    const level = value(agent.level, 1, 60, 'agents', index, 'level')
-    const promotion = value(agent.promotion, 1, 6, 'agents', index, 'promotion')
+    let level = value(agent.level, 1, 60, 'agents', index, 'level')
+    let promotion = value(agent.promotion, 1, 6, 'agents', index, 'promotion')
+    // An inconsistent pair does not establish which observation is wrong.
+    // Keep both prior fields without discarding valid inventory or skill facts.
+    if (
+      level !== undefined &&
+      promotion !== undefined &&
+      !legalAscensionsForLevel(level).includes(promotion - 1)
+    ) {
+      issue('invalid_agent_progression', '代理人等级与突破组合不符。', 'agents', index)
+      level = undefined
+      promotion = undefined
+    }
     const mindscape = value(agent.mindscape, 0, 6, 'agents', index, 'mindscape', 0)
     const fields: Partial<RosterAgent> = {
       owned: true,

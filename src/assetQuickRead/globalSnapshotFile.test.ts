@@ -113,6 +113,55 @@ describe('saved regional 3.4 results', () => {
     },
   )
 
+  it.each([
+    [10, 1],
+    [10, 2],
+    [20, 2],
+    [20, 3],
+    [30, 3],
+    [30, 4],
+    [40, 4],
+    [40, 5],
+    [50, 5],
+    [50, 6],
+    [60, 6],
+  ])('accepts level %i with observed promotion %i', (level, promotion) => {
+    const next = localFile('Asia')
+    const agent = next.assets.agents[0]!
+    agent.level.value = level
+    agent.promotion.value = promotion
+    const observed = convert(next).agents[0]!
+    expect(observed.fields).toMatchObject({ level, ascension: promotion - 1 })
+    expect(observed.observedFields).toEqual(expect.arrayContaining(['level', 'ascension']))
+  })
+
+  it('keeps confirmed growth but imports valid discs when the observed progression is impossible', async () => {
+    const first = localFile('Asia')
+    first.assets.agents[0]!.level.value = 40
+    first.assets.agents[0]!.promotion.value = 4
+    await fixture.apply(convert(first))
+    const next = localFile('Asia')
+    next.source.capture_started_unix_seconds = first.source.capture_started_unix_seconds + 1
+    next.assets.agents[0]!.promotion.value = 3
+    next.assets.discs.push(structuredClone(next.assets.discs[0]!))
+    next.assets.discs[1]!.uid.value += 1
+    next.counts.discs = next.counts.s_discs = 2
+    const candidate = convert(next, 'b')
+    expect(candidate.importable).toBe(true)
+    expect(candidate.retainedObservationAreas).toContain('agents')
+    const observed = candidate.agents[0]!.observedFields
+    expect(observed).not.toContain('level')
+    expect(observed).not.toContain('ascension')
+    expect(observed).toContain('skillLevels.basic')
+    await fixture.apply(candidate)
+    const after = await fixture.facts()
+    expect(after.discs.filter((d) => d.accountId === accountId)).toHaveLength(2)
+    const saved = after.rosters[0]!.roster.agents.find(
+      (agent) => agent.agentId === candidate.agents[0]!.agentId,
+    )
+    expect(saved).toMatchObject({ level: 40, ascension: 3 })
+  })
+
   it('supports full_sync removal and recovery restore on subsequent live Global captures', async () => {
     const { db, facts } = fixture
     const first = localFile('Asia')
