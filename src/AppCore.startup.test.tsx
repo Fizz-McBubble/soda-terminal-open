@@ -83,7 +83,7 @@ it('loads the full image catalog after storage startup and retries when connecti
   )
   const { unmount, rerender } = render(app())
   try {
-    await waitFor(() => expect(ensure).toHaveBeenCalledWith())
+    await waitFor(() => expect(ensure).toHaveBeenCalledWith({ startup: true }))
     expect(
       await screen.findByRole('link', { name: /^前往扫描与导入/ }, { timeout: 10_000 }),
     ).toBeInTheDocument()
@@ -95,7 +95,7 @@ it('loads the full image catalog after storage startup and retries when connecti
     await waitFor(() => expect(ensure).toHaveBeenCalledTimes(startupCalls + 1))
     const reconnectCalls = ensure.mock.calls.length
     expect(reconnectCalls).toBeGreaterThan(startupCalls)
-    expect(ensure).toHaveBeenLastCalledWith()
+    expect(ensure).toHaveBeenLastCalledWith({ startup: true })
     unmount()
     act(() => window.dispatchEvent(new Event('online')))
     expect(ensure).toHaveBeenCalledTimes(reconnectCalls)
