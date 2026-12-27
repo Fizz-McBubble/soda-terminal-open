@@ -2,6 +2,7 @@ import { ScheduledBeforeImport } from '../features/scheduledTraining/ScheduledAg
 import { useReadyAgents } from '../components/useBuildGoal'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { preloadPlayerRoute, scheduleWorkbenchWarmup } from '../routes/preloadPlayerRoute'
 import { AppLoadingState, WorkbenchEmptyState } from '../components/AppEntryState'
 import { AccountRequiredState } from '../components/ui/AccountRequiredState'
@@ -30,6 +31,7 @@ import {
 export function AgentDevelopmentGoldenDirectoryPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
+  const viewTransition = useRouteViewTransition()
   const decisionWorld = useAccountDecisionWorld()
   const directoryScaffold = useDevelopmentDirectoryScaffold()
   const facts = useDevelopmentDirectoryFacts()
@@ -460,7 +462,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
               : undefined
           }
           onPrepareAgent={(agentId) => preloadPlayerRoute(`/development/${agentId}`)}
-          openAgent={(agentId) => navigate(`/development/${agentId}`)}
+          openAgent={(agentId) => navigate(`/development/${agentId}`, { viewTransition })}
           openSavedAgent={
             data
               ? (agentId) => {
@@ -474,6 +476,7 @@ export function AgentDevelopmentGoldenDirectoryPage() {
                     savedPlan
                       ? `/development/${agentId}?plan=${encodeURIComponent(savedPlan.id)}`
                       : `/development/${agentId}`,
+                    { viewTransition },
                   )
                 }
               : undefined

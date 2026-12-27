@@ -6,6 +6,7 @@ import { discordInviteUrl } from '../releaseInfo'
 const publicBuild = import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true'
 
 type RailFooterProps = {
+  viewTransition?: boolean
   systemStatus: 'ready' | 'loading' | 'error'
   openCommandPalette: () => void
   closeSidebar: () => void
@@ -13,6 +14,7 @@ type RailFooterProps = {
 }
 
 export function F5RailFooter({
+  viewTransition,
   systemStatus,
   openCommandPalette,
   closeSidebar,
@@ -63,6 +65,7 @@ export function F5RailFooter({
           <Link
             className="f5v-help-link"
             to="/system/help"
+            viewTransition={viewTransition}
             onClick={closeSidebar}
             onPointerEnter={onHelpIntent}
             onFocus={onHelpIntent}

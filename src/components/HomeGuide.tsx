@@ -18,15 +18,18 @@ export function HomeGuide({
   discCount: number
 }) {
   const en = useAppLocale() === 'en'
-  const scan = '/system/scanner',
+  const path = primary.route.split(/[?#]/)[0]
+  const confirmingImport = path === '/system/data/import-discs'
+  const scan = confirmingImport ? path : '/system/scanner',
     assets = '/assets',
     solo = '/development',
     team = '/loadouts/team',
     inventory = '/warehouse/discs'
   const help: Record<string, string> = en
     ? {
-        [scan]:
-          'On Windows, use Quick Read for your roster and gear or Screen Scan for S-Rank Discs. Already have a file? Import it directly.',
+        [scan]: confirmingImport
+          ? 'Check the receiving account and review the scan results before confirming the import.'
+          : 'On Windows, use Quick Read for your roster and gear or Screen Scan for S-Rank Discs. Already have a file? Import it directly.',
         [assets]:
           'Check one Agent you want to build and their W-Engine. If you only scanned Discs, add that Agent here.',
         [solo]:
@@ -37,7 +40,9 @@ export function HomeGuide({
           'Check who could use a Disc before marking it. Marking never dismantles Discs.',
       }
     : {
-        [scan]: '想一起读代理人和装备，选资产快读。只扫 S 级盘，选画面扫描。已有文件也能直接导入。',
+        [scan]: confirmingImport
+          ? '核对接收账户和扫描结果，再确认导入。'
+          : '想一起读代理人和装备，选资产快读。只扫 S 级盘，选画面扫描。已有文件也能直接导入。',
         [assets]: '先核对一名想练的代理人和音擎。只扫了盘的话，在这里补录这名代理人就够了。',
         [solo]:
           '选一名代理人，先自动配盘。想要双暴任选，在「选盘条件」的主词条里，给 4 号位同时选暴击率和暴击伤害。',
@@ -45,17 +50,16 @@ export function HomeGuide({
           '选三人一起分配 18 张盘。看清谁要换盘、谁要借盘，再保存方案。游戏里的装备不会改变。',
         [inventory]: '先看一张盘能给谁用，再决定保留或强化。补标只改标记，不会分解驱动盘。',
       }
-  const path = primary.route.split(/[?#]/)[0]
   const current = steps.find((s) => path === s.path || path.startsWith(s.path + '/'))?.path
-  const core = !discCount
-    ? [scan, assets, solo]
-    : agentCount < 3
-      ? [solo, inventory, assets]
-      : [team, solo, inventory]
-  const order =
-    current && (current !== assets || !agentCount)
-      ? [current, ...core.filter((x) => x !== current)]
-      : core
+  const core =
+    current === scan && discCount
+      ? [scan, assets]
+      : !discCount
+        ? [scan, assets, solo]
+        : agentCount < 3
+          ? [solo, inventory, assets]
+          : [team, solo, inventory]
+  const order = current ? [current, ...core.filter((x) => x !== current)] : core
   const guide = order.slice(0, 3).flatMap((p) => {
     const i = steps.findIndex((s) => s.path === p)
     const item = steps[i]

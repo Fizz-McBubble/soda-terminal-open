@@ -2,6 +2,7 @@ import { ChevronLeft } from 'lucide-react'
 import type { MouseEventHandler } from 'react'
 import { Link, type To } from 'react-router-dom'
 import { useI18n } from '../i18n/core'
+import { useRouteViewTransition } from '../motion/viewTransition'
 
 type BackNavigationBase = {
   /** Omit the label to use the product-wide parent-route wording. */
@@ -24,6 +25,7 @@ export type BackNavigationProps = BackNavigationLinkProps | BackNavigationButton
 /** Shared player-facing control for returning to the immediate parent route or flow. */
 export function BackNavigation({ label, className, ...action }: BackNavigationProps) {
   const { t } = useI18n()
+  const viewTransition = useRouteViewTransition()
   const resolvedLabel = label ?? t('ui.back.default')
   const classes = ['back-navigation', className].filter(Boolean).join(' ')
   const content = (
@@ -35,7 +37,7 @@ export function BackNavigation({ label, className, ...action }: BackNavigationPr
 
   if (action.to !== undefined) {
     return (
-      <Link className={classes} to={action.to}>
+      <Link className={classes} to={action.to} viewTransition={viewTransition}>
         {content}
       </Link>
     )

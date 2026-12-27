@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Link } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import canArt from '../assets/generated/soda-guide-can.webp'
 import { CircleHelp, ArrowRight, ArrowLeft, X } from 'lucide-react'
 import { useAppLocale } from '../i18n/useAppLocale'
@@ -17,6 +18,7 @@ type GuideStep = {
 
 export function JourneyGuide({ steps, label }: { steps: GuideStep[]; label: string }) {
   const en = useAppLocale() === 'en'
+  const viewTransition = useRouteViewTransition()
   const [index, setIndex] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const anchor = useRef<HTMLSpanElement>(null)
@@ -181,7 +183,12 @@ export function JourneyGuide({ steps, label }: { steps: GuideStep[]; label: stri
                   )}
                   {step.action &&
                     (step.link ? (
-                      <step.link.component {...appearance} to={step.link.to} onClick={close}>
+                      <step.link.component
+                        {...appearance}
+                        to={step.link.to}
+                        onClick={close}
+                        viewTransition={viewTransition}
+                      >
                         {step.action}
                       </step.link.component>
                     ) : (

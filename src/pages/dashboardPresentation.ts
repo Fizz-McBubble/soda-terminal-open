@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { hasRecordedCurrentWEngine } from './dashboardCurrentWEngine'
 import type { useAccountDecisionWorld } from '../application/accountDecisionWorld'
 import { translate, type AppLocale, type MessageKey } from '../i18n/core'
+import { isRecommendableDisc } from '../optimizer/recommendableDisc'
 
 export type PendingStagingRead =
   | { status: 'ready'; accountId: string | null; count: number }
@@ -155,7 +156,8 @@ export function deriveDashboardNextAction({
       path: '/system/scanner',
       icon: Database,
     }
-  if (!home.discs.length && pendingStagingStatus === 'loading')
+  const hasRecommendableDiscs = home.discs.some(isRecommendableDisc)
+  if (!hasRecommendableDiscs && pendingStagingStatus === 'loading')
     return {
       eyebrow: t('home.next.stagingLoading.eyebrow'),
       title: t('home.next.stagingLoading.title'),
@@ -164,7 +166,7 @@ export function deriveDashboardNextAction({
       path: '/system/scanner',
       icon: ScanLine,
     }
-  if (!home.discs.length && pendingStagingStatus === 'error')
+  if (!hasRecommendableDiscs && pendingStagingStatus === 'error')
     return {
       eyebrow: t('home.next.stagingError.eyebrow'),
       title: t('home.next.stagingError.title'),
@@ -178,7 +180,7 @@ export function deriveDashboardNextAction({
       path: '/system/scanner',
       icon: ScanLine,
     }
-  if (!home.discs.length && pendingStagingStatus === 'pending' && pendingStagingCount)
+  if (!hasRecommendableDiscs && pendingStagingStatus === 'pending' && pendingStagingCount)
     return {
       eyebrow: t('home.next.stagingPending.eyebrow'),
       title: t('home.next.stagingPending.title'),
@@ -187,11 +189,19 @@ export function deriveDashboardNextAction({
       path: '/system/data/import-discs',
       icon: ScanLine,
     }
-  if (!home.discs.length)
+  if (!hasRecommendableDiscs)
     return {
-      eyebrow: t('home.next.noDiscs.eyebrow'),
+      eyebrow: home.discs.length
+        ? locale === 'en'
+          ? 'No confirmed S-Rank Drive Discs'
+          : '还没有确认的 S 级驱动盘'
+        : t('home.next.noDiscs.eyebrow'),
       title: t('home.next.noDiscs.title'),
-      description: t('home.next.noDiscs.desc'),
+      description: home.discs.length
+        ? locale === 'en'
+          ? 'Scan or import S-Rank Drive Discs to use them in loadouts.'
+          : '扫描或导入 S 级驱动盘，供配装时使用。'
+        : t('home.next.noDiscs.desc'),
       label: t('home.next.noDiscs.label'),
       path: '/system/scanner',
       icon: ScanLine,
@@ -268,15 +278,18 @@ export function deriveDashboardJourney({
 }): DashboardJourneyStep[] {
   const t = (key: MessageKey, params?: Record<string, string | number>) =>
     translate(key, params, locale)
+  const confirmingImport = nextActionPath === '/system/data/import-discs'
   const journeyCore = [
     {
       label: t('nav.scanner.label'),
-      description: home.discs.length
-        ? t('home.journey.scanner.hasDiscs', { count: home.discs.length })
-        : t('home.journey.scanner.empty'),
-      path: '/system/scanner',
+      description: confirmingImport
+        ? t('home.next.stagingPending.title')
+        : home.discs.length
+          ? t('home.journey.scanner.hasDiscs', { count: home.discs.length })
+          : t('home.journey.scanner.empty'),
+      path: confirmingImport ? nextActionPath : '/system/scanner',
       icon: ScanLine,
-      ready: Boolean(home?.discs.length),
+      ready: home.discs.some(isRecommendableDisc),
     },
     {
       label: t('nav.assets.label'),

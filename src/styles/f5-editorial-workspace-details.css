@@ -484,6 +484,7 @@
 
 .f5v-shell .ad-golden .overview .agent-tile-link > .agent-avatar > img {
   transition:
+    rotate 260ms var(--soda-ease-out),
     scale 260ms cubic-bezier(0.22, 1, 0.36, 1),
     translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -527,8 +528,143 @@
   }
 }
 
-/* Development Workbench portrait: non-invasive 2D parallax + ::before halo only
-   (never overrides accepted position:absolute / z-index / ::after vignette) */
+/* Gloss belongs to the illustration plane. Labels and slot controls keep their coordinates. */
+@media (prefers-reduced-motion: no-preference) {
+  .agent-scene > img.agent-art + .soda-foam {
+    z-index: var(--z-content);
+  }
+
+  .f5v-shell :is(.home-scene, .agent-scene, .team-scene) {
+    perspective: 1120px;
+  }
+
+  .f5v-shell :is(.agent-scene, .team-scene) > img:is(.agent-art, .team-scene__art) {
+    transition:
+      rotate 360ms var(--soda-ease-out),
+      translate 280ms var(--soda-ease-out);
+  }
+
+  :is(
+    .agent-scene > img.agent-art + .soda-foam,
+    .team-scene > img.team-scene__art + .soda-foam,
+    .home-scene > img.home-version-hero:not([style*='hidden']) ~ .home-scene__spatial-glint
+  ) {
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 58% 48% at 50% 48%, #000 35%, transparent);
+    }
+    &::before {
+      background: linear-gradient(
+        112deg,
+        transparent 30%,
+        #9871ff33 40%,
+        #72ecff66 45%,
+        #fffffff2 47%,
+        #ffffff12 48%,
+        #f9a6ee80 50%,
+        #9871ff47 56%,
+        transparent 67%
+      );
+      animation: soda-portrait-pass 10.4s ease-in-out infinite;
+      animation-play-state: var(--signal-play-state, running);
+    }
+    &::after {
+      opacity: 0;
+      transition: opacity 290ms ease;
+      background:
+        radial-gradient(
+          ellipse at var(--foil-x, var(--spot-x)) var(--spot-y),
+          #ecfcff52,
+          transparent 31%
+        ),
+        repeating-linear-gradient(125deg, #fff2 0 1px, transparent 1px 6px),
+        linear-gradient(
+          117deg,
+          transparent 26%,
+          #b399fc59 40%,
+          #67dfffa3 47%,
+          #fffe 49%,
+          #fdcaff91 52%,
+          transparent 67%
+        );
+      background-size:
+        100% 100%,
+        100% 100%,
+        180% 100%;
+      background-position:
+        center,
+        center,
+        calc(100% - var(--foil-x, var(--spot-x))) center;
+    }
+  }
+
+  .home-focus[data-spotlight-active] .home-version-hero,
+  .agent-scene[data-spotlight-active] > img.agent-art {
+    rotate: y calc(var(--spot-nx) * 5deg);
+  }
+  .team-scene-layout[data-spotlight-active] .team-scene__art {
+    rotate: y calc(var(--art-x) * 5deg);
+    translate: calc(var(--art-x) * 8px) calc(var(--spot-ny) * 6px);
+  }
+  .team-scene-layout[data-spotlight-active] .team-scene {
+    --art-x: clamp(-1, calc(var(--spot-nx) * 2.5 + 1.5), 1);
+    --foil-x: calc(50% + var(--art-x) * 46%);
+  }
+  .home-focus[data-spotlight-active]
+    .home-scene
+    > img.home-version-hero
+    ~ .home-scene__spatial-glint::after,
+  .agent-scene[data-spotlight-active] > img.agent-art + .soda-foam::after,
+  .team-scene-layout[data-spotlight-active] img.team-scene__art + .soda-foam::after {
+    opacity: 0.4;
+  }
+
+  .agent-tile-link[data-spotlight-active] > .agent-avatar {
+    perspective: 460px;
+    & > img {
+      rotate: y calc(var(--spot-nx) * 9deg);
+    }
+    &:has(> img)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+          118deg,
+          transparent 31%,
+          #98bcff47 44%,
+          #fff7 49%,
+          #da9aff55 53%,
+          transparent 67%
+        )
+        calc(100% - var(--spot-x)) center / 220% 100%;
+    }
+  }
+}
+
+@keyframes soda-portrait-pass {
+  0%,
+  27%,
+  100% {
+    opacity: 0;
+  }
+  0% {
+    transform: translateX(-92%);
+  }
+  12% {
+    opacity: 0.21;
+  }
+  27%,
+  100% {
+    transform: translateX(92%);
+  }
+}
+
+/* Keep the workbench halo behind the illustration and its name above the light. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .f5v-shell .ad-golden .workbench .agent-scene::before {
     content: '';

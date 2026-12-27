@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { Compass, CornerDownLeft, Search, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { getAgentSignatureHex } from './share/agentSignatureColors'
@@ -78,6 +79,8 @@ export default function GlobalCommandPalette({
   const { locale } = useI18n()
   const en = locale === 'en'
   const navigate = useNavigate()
+  const { pathname: currentPath } = useLocation()
+  const viewTransition = useRouteViewTransition()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -203,7 +206,10 @@ export default function GlobalCommandPalette({
   function selectItem(item: CommandPaletteItem) {
     const [pathname, hash] = item.path.split('#')
     const search = en ? '?lang=en' : ''
-    navigate({ pathname, search, hash: hash ? `#${hash}` : '' })
+    navigate(
+      { pathname, search, hash: hash ? `#${hash}` : '' },
+      { viewTransition: viewTransition && pathname !== currentPath },
+    )
     onClose()
   }
 

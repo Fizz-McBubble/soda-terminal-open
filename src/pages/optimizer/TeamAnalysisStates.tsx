@@ -23,6 +23,7 @@ export function TeamAnalysisReady({
   saveStatus,
   accountHydrating,
   accountSummary,
+  hasRecommendableDiscs,
   hardConstraintPanel,
   remainingBoxSelector,
   onStartAnalysis,
@@ -34,6 +35,7 @@ export function TeamAnalysisReady({
   saveStatus?: 'refreshing' | 'saved'
   accountHydrating: boolean
   accountSummary: ReturnType<typeof useF5AccountSummary>
+  hasRecommendableDiscs: boolean | undefined
   hardConstraintPanel: React.ReactNode
   remainingBoxSelector: React.ReactNode
   onStartAnalysis: () => void
@@ -46,7 +48,6 @@ export function TeamAnalysisReady({
   const isEn = locale === 'en'
   if (accountHydrating)
     return <AppLoadingState title={isEn ? 'Loading active account' : '正在读取当前账户'} />
-  const readyDiscCount = accountSummary?.discCount ?? 0
   if (!accountSummary?.accountId || accountSummary.agentCount === 0)
     return !accountSummary?.accountId ? (
       <AccountRequiredState />
@@ -65,7 +66,9 @@ export function TeamAnalysisReady({
         }
       />
     )
-  if (readyDiscCount === 0) {
+  if (hasRecommendableDiscs === undefined)
+    return <AppLoadingState title={isEn ? 'Checking Drive Discs' : '正在核对驱动盘'} />
+  if (!hasRecommendableDiscs) {
     const warehouse =
       savedPlanWarehouse?.accountId === accountSummary.accountId ? savedPlanWarehouse : undefined
     return (
@@ -264,12 +267,12 @@ export function TeamAnalysisUnable({
           isEn ? (
             <>
               Account "{analysisSnapshot?.accountName ?? accountSummary?.name ?? fallbackAccount}"
-              is ready, but its Drive Disc inventory is empty. Scan or import discs first.
+              has no confirmed S-Rank Drive Discs. Scan or import S-Rank discs first.
             </>
           ) : (
             <>
-              账户“{analysisSnapshot?.accountName ?? accountSummary?.name ?? '当前账户'}”
-              已就绪，但仓库中没有驱动盘。请先完成扫描与导入，再返回分析。
+              账户“{analysisSnapshot?.accountName ?? accountSummary?.name ?? '当前账户'}” 暂无确认的
+              S 级驱动盘。请先扫描或导入 S 级驱动盘。
             </>
           )
         ) : isEn ? (

@@ -6,6 +6,7 @@ import {
 import { displayDiscMainValue, formatDiscStatValue } from './publicDiscFacts'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { useAssetBackupHandoff } from './useAssetBackupHandoff'
 import { publicAssetCatalog, publicAssetDiscSetById } from '../application/publicAssetCatalog'
 import { publicAssetStatLabel } from '../application/publicAssetStatLabels'
@@ -131,6 +132,7 @@ export function AssetCenterPage() {
   const [searchParams] = useSearchParams()
   const params = useParams()
   const navigate = useNavigate()
+  const viewTransition = useRouteViewTransition()
   const [revision, setRevision] = useState(0)
   const [message, setMessageState] = useState({ text: '', transient: false, revision: 0 })
   const [acceptanceRecoveryAvailable, setAcceptanceRecoveryAvailable] = useState(false)
@@ -477,8 +479,8 @@ export function AssetCenterPage() {
             bangboos: searchParams.get('selected') ?? undefined,
           }}
           message={message.text}
-          onNavigate={(tab) => navigate(tab === 'account' ? '/assets/account' : `/assets/${tab}`)}
-          onPrimaryNavigate={(path) => navigate(path)}
+          onNavigate={(tab) => navigate(tab === 'account' ? '/assets/account' : `/assets/${tab}`, { viewTransition })}
+          onPrimaryNavigate={(path) => navigate(path, { viewTransition })}
           onSelectAgent={selectAgent}
           onSave={save}
           onDeleteDiscs={deleteDiscs}

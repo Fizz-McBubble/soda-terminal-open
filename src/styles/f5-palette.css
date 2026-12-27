@@ -474,11 +474,16 @@
   .warehouse-workbench__header {
     background: transparent;
   }
-  .r6-golden--content-only .asset-tabs,
-  .warehouse-workbench .warehouse-action-controls,
-  .warehouse-workbench .warehouse-analysis-filters {
+  .r6-golden--content-only .asset-tabs {
     background: var(--scene-paper);
     border-radius: 14px;
+  }
+  .warehouse-workbench .warehouse-action-controls,
+  .warehouse-workbench .warehouse-analysis-filters {
+    background: transparent;
+  }
+  .warehouse-workbench .warehouse-action-controls {
+    backdrop-filter: none;
   }
   .scanner-workbench__acquisition > :is(p, header),
   .scanner-workbench__methods > p {

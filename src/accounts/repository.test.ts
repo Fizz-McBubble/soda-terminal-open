@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyRoster } from '../assault/catalog'
 import { SodaDatabase } from '../db/database'
 import { sampleDiscs } from '../evaluation/fixtures'
-import { loadCoreWarehouse } from './coreWarehouse'
+import { loadCoreWarehouse, loadCoreWarehouseSummary } from './coreWarehouse'
 import {
   createAccount,
   deleteAccount,
@@ -109,6 +109,34 @@ describe('account-scoped repository', () => {
     expect(await db.settings.toArray()).toEqual(before)
     await expect(getAccountRoster(historical.id, db)).rejects.toThrow()
     await expect(setActiveAccount(historical.id, db)).rejects.toThrow()
+  })
+
+  it('keeps total inventory and S-Rank availability separate for each account', async () => {
+    const name = `soda-account-disc-availability-${crypto.randomUUID()}`
+    names.push(name)
+    const db = new SodaDatabase(name)
+    const first = await createAccount('账号 A', db, { makeDefault: true })
+    const second = await createAccount('账号 B', db)
+    await saveAccountDriveDisc(first.id, { ...sampleDiscs.treasureCandidate, rarity: 'A' }, db)
+    await saveAccountDriveDisc(
+      first.id,
+      { ...sampleDiscs.dismantleCandidate, rarity: undefined },
+      db,
+    )
+    await saveAccountDriveDisc(second.id, { ...sampleDiscs.treasureCandidate, rarity: 'S' }, db)
+
+    expect(await loadCoreWarehouseSummary(db)).toMatchObject({
+      accountId: first.id,
+      discCount: 2,
+      hasRecommendableDiscs: false,
+    })
+    await setActiveAccount(second.id, db)
+    expect(await loadCoreWarehouseSummary(db)).toMatchObject({
+      accountId: second.id,
+      discCount: 1,
+      hasRecommendableDiscs: true,
+    })
+    db.close()
   })
 
   it('keeps identical entity IDs isolated when switching accounts', async () => {

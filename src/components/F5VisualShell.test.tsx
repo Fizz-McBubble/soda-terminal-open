@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  RouterProvider,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { F5VisualShell } from './F5VisualShell'
 import { waapiMotion } from '../motion/waapiRuntime'
@@ -126,6 +132,53 @@ it('keeps the palette across player routes and restores explicit choices on the 
 })
 
 describe('F5VisualShell narrow navigation', () => {
+  it('cross-fades a ready route once, keeping keyboard focus and respecting preference changes', async () => {
+    const narrowAndReduce = mockWidth(false)
+    const user = userEvent.setup()
+    const router = createMemoryRouter([{ path: '*', element: <Harness /> }])
+    const animate = vi.spyOn(waapiMotion, 'fromTo')
+    const transition = vi.fn((update: () => Promise<void>) => ({
+      finished: update(),
+      skipTransition: vi.fn(),
+    }))
+    vi.stubGlobal('CSS', { ...window.CSS, supports: () => true })
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: transition,
+    })
+    try {
+      render(<RouterProvider router={router} />)
+      const frame = screen.getByRole('main')
+      const heading = within(frame).getByRole('heading')
+      const rail = screen.getByRole('navigation', { name: '主导航' })
+      const assets = within(rail).getByRole('link', { name: '我的资产' })
+      // Model the named workspace snapshot while the browser owns its opacity.
+      frame.style.viewTransitionName = 'soda-workspace'
+      assets.focus()
+      await user.keyboard('{Enter}')
+      await vi.waitFor(() => expect(assets).toHaveAttribute('aria-current', 'page'))
+      await vi.waitFor(() =>
+        expect(animate.mock.calls.some(([targets]) => targets.includes(heading))).toBe(true),
+      )
+      expect(transition).toHaveBeenCalledOnce()
+      expect(heading).toHaveFocus()
+      expect(animate.mock.calls.some(([targets]) => targets.includes(frame))).toBe(false)
+      expect(screen.getByRole('main')).toBe(frame)
+      frame.style.viewTransitionName = ''
+      await user.click(assets)
+      expect(transition).toHaveBeenCalledOnce()
+      narrowAndReduce(true)
+      const mobile = screen.getByRole('navigation', { name: '移动端主导航' })
+      await user.click(within(mobile).getByRole('link', { name: '队伍' }))
+      expect(router.state.location.pathname).toBe('/loadouts/team')
+      expect(transition).toHaveBeenCalledOnce()
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition')
+      animate.mockRestore()
+      router.dispose()
+    }
+  })
+
   it('replaces the route icon on repeated navigation without remounting the workspace', () => {
     mockWidth(false)
     setup()

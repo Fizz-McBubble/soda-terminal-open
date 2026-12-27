@@ -25,6 +25,7 @@ import { useLocationPillMotion } from '../motion/useLocationPillMotion'
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
 import { useRouteContentMotion } from '../motion/useRouteContentMotion'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { F5RailFooter } from './F5RailFooter'
 import { useShellViewport } from './useShellViewport'
 import { LocaleSwitcher } from './LocaleSwitcher'
@@ -109,6 +110,7 @@ function F5VisualShellContent({
   const closeRef = useRef<HTMLButtonElement>(null)
   const restoreMenuFocusRef = useRef(false)
   const { narrowNavigation, scale, typeViewportUnit } = useShellViewport()
+  const viewTransition = useRouteViewTransition()
   const navigationDialogOpen = narrowNavigation && sidebarOpen
   const dismissNavigation = () => {
     restoreMenuFocusRef.current = narrowNavigation
@@ -283,6 +285,7 @@ function F5VisualShellContent({
           <Link
             className="f5v-brand"
             to="/"
+            viewTransition={viewTransition && currentPath !== '/'}
             aria-label={t('shell.brandHomeAria')}
             onClick={closeSidebar}
           >
@@ -330,6 +333,7 @@ function F5VisualShellContent({
                 <Link
                   key={path}
                   to={destination}
+                  viewTransition={viewTransition && currentPath !== destination}
                   aria-current={current ? 'page' : undefined}
                   className={current ? 'is-current' : undefined}
                   onClick={closeSidebar}
@@ -352,6 +356,7 @@ function F5VisualShellContent({
         <FizzCardLink />
         <SponsorRail />
         <F5RailFooter
+          viewTransition={viewTransition && currentPath !== '/system/help'}
           openCommandPalette={openCommandPalette}
           closeSidebar={closeSidebar}
           systemStatus={systemStatus}
@@ -471,6 +476,7 @@ function F5VisualShellContent({
               <Link
                 key={path}
                 to={destination}
+                viewTransition={viewTransition && currentPath !== destination}
                 aria-current={current ? 'page' : undefined}
                 className={current ? 'is-current' : undefined}
               >

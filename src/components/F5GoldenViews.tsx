@@ -6,6 +6,7 @@ import { notePublicOfflineForegroundResult } from '../offline/schedulePublicOffl
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/core'
 import { usePointerSpotlight } from '../motion/usePointerSpotlight'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { HomeGuide } from './HomeGuide'
 import { SponsorSupport } from './SponsorSupport'
 import { HomeHeroScene } from './HomeHeroScene'
@@ -66,6 +67,7 @@ export function F5HomeGoldenView({
   journey,
 }: F5HomeGoldenViewProps) {
   const { t, locale } = useI18n()
+  const viewTransition = useRouteViewTransition()
   const signalState = nextSignal.alert ? 'alert' : nextSignal.busy ? 'busy' : 'idle'
   const journeyRef = useRef<HTMLOListElement>(null)
   const heroFocusRef = useRef<HTMLElement>(null)
@@ -112,12 +114,20 @@ export function F5HomeGoldenView({
             )}
           </p>
           <div className="home-focus__actions">
-            <Link className="home-primary-action" to={primaryAction.route}>
+            <Link
+              className="home-primary-action"
+              to={primaryAction.route}
+              viewTransition={viewTransition}
+            >
               {primaryAction.label}
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
             {recoveryAction ? (
-              <Link className="home-secondary-action" to={recoveryAction.route}>
+              <Link
+                className="home-secondary-action"
+                to={recoveryAction.route}
+                viewTransition={viewTransition}
+              >
                 {recoveryAction.label}
               </Link>
             ) : null}
@@ -236,7 +246,11 @@ export function F5HomeGoldenView({
               className={`journey-item is-${step.state === 'ready' ? 'complete' : step.state === 'recovery' ? 'current' : step.state}`}
               key={step.label}
             >
-              <Link aria-current={step.state === 'current' ? 'step' : undefined} to={step.path}>
+              <Link
+                aria-current={step.state === 'current' ? 'step' : undefined}
+                to={step.path}
+                viewTransition={viewTransition}
+              >
                 <span className="home-journey__number">
                   <span>{String(index + 1).padStart(2, '0')}</span>
                   {step.state === 'ready' && <Check size={13} aria-hidden="true" />}

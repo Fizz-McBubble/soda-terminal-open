@@ -1104,6 +1104,99 @@
         36% { opacity: .52; }
         62% { opacity: .94; }
       }
+      /* Standalone pass page uses the same surface and accent roles as Soda. */
+      body {
+        --pass-text: #1a1729;
+        --pass-secondary: #49435f;
+        --pass-edge: #47377a29;
+        --pass-surface: #f6f3ffeb;
+        --pass-control: #fff;
+        --pass-accent: #5e3bb9;
+        --pass-focus: #6642cf;
+        color: var(--pass-text);
+        background: radial-gradient(ellipse 55% 55% at 10% 0%, #ded7fb, transparent), #f2effa;
+      }
+      body.theme-dark {
+        --pass-text: #f4f1ff;
+        --pass-secondary: #c0bad5;
+        --pass-edge: #ffffff24;
+        --pass-surface: #191727ed;
+        --pass-control: #28243f;
+        --pass-accent: #d9cfff;
+        --pass-focus: #bcb0ff;
+        color: var(--pass-text);
+        background: radial-gradient(ellipse 55% 55% at 10% 0%, #322952, transparent), #151320;
+      }
+      .wrap { max-width: 1180px; padding: 30px 24px 48px; }
+      .topbar { gap: 20px; border-color: var(--pass-edge); margin-bottom: 22px; }
+      body.theme-dark .topbar { border-color: var(--pass-edge); }
+      .brand h1 { font-size: 20px; letter-spacing: -.025em; }
+      .brand p, body.theme-dark .brand p { color: var(--pass-secondary); line-height: 1.5; }
+      .actions { gap: 8px; }
+      button.btn, body.theme-dark button.btn {
+        min-height: 38px;
+        border-color: var(--pass-edge);
+        background: var(--pass-control);
+        color: var(--pass-text);
+        border-radius: 10px;
+      }
+      button.btn:hover:not(:disabled), body.theme-dark button.btn:hover:not(:disabled) {
+        border-color: var(--pass-focus);
+        color: var(--pass-accent);
+      }
+      button.btn-primary, body.theme-dark button.btn-primary {
+        background: #6744c4;
+        border-color: #6744c4;
+        color: #fff;
+      }
+      button.btn-primary:hover:not(:disabled), body.theme-dark button.btn-primary:hover:not(:disabled) {
+        background: #5133a5;
+        border-color: #5133a5;
+        color: #fff;
+      }
+      button.btn:focus-visible, .gift-thanks-link:focus-visible {
+        outline: 2px solid var(--pass-focus);
+        outline-offset: 3px;
+      }
+      .grid { gap: 18px; }
+      .panel, body.theme-dark .panel {
+        background-color: var(--pass-surface);
+        border-color: var(--pass-edge);
+        border-radius: 16px;
+        box-shadow: 0 12px 30px #32216a12;
+      }
+      body.theme-dark .panel { box-shadow: 0 12px 32px #08061240; }
+      .stage-panel {
+        background-image: radial-gradient(circle, #7256d32b 1px, transparent 1px),
+          radial-gradient(ellipse at center, #a998e733, transparent 70%);
+      }
+      .ctrl-group > .panel::before {
+        background: linear-gradient(90deg, #6744c4 0 64%, transparent 64% 69%, #a091f6 69% 82%, transparent 82% 87%, #cec3ff 87%);
+      }
+      #ui-ctrl-head, body.theme-dark #ui-ctrl-head { color: var(--pass-accent); }
+      .field input[type='text'], body.theme-dark .field input[type='text'] {
+        background: var(--pass-control);
+        border-color: var(--pass-edge);
+        color: var(--pass-text);
+      }
+      .field input[type='text']:focus { outline-color: var(--pass-focus); border-color: var(--pass-focus); }
+      input[type='range'] { accent-color: #7655d4; }
+      .hint, body.theme-dark .hint, .meta-box, body.theme-dark .meta-box,
+      #ui-mint-status, .theme-dark #ui-mint-status { color: var(--pass-secondary) !important; }
+      .gift-thanks-link, body.theme-dark .gift-thanks-link { color: var(--pass-accent); }
+      @media (max-width: 600px) {
+        .wrap { padding: 20px 14px 36px; }
+        .topbar { align-items: flex-start; gap: 16px; }
+        .actions { width: 100%; }
+        .actions .btn { flex: 1 1 auto; }
+        .panel { padding: 20px; }
+        .grid .stage-panel { padding: 20px 12px; }
+      }
+      @media (max-width: 360px) {
+        .wrap { padding-inline: 8px; }
+        .range-row { grid-template-columns: 1fr; }
+        #mint-box > div { flex-wrap: wrap; }
+      }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
       }

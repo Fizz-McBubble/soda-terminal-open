@@ -142,7 +142,7 @@
 .r6-golden--content-only .split--catalog-browse .object-grid {
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  scrollbar-width: var(--soda-scrollbar-width, thin);
   scrollbar-gutter: stable;
   scroll-padding: 8px;
 }
@@ -153,7 +153,7 @@
   height: var(--catalog-browse-height, 70dvh);
   max-height: var(--catalog-browse-height, 70dvh);
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: var(--soda-scrollbar-width, thin);
 }
 .r6-golden .section-head > div:first-child {
   display: flex;
@@ -177,7 +177,7 @@
 .r6-golden--content-only .split--disc-browse .object-grid.discs {
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
+  scrollbar-width: var(--soda-scrollbar-width, thin);
   scrollbar-gutter: stable;
   scroll-padding: 8px;
 }
@@ -210,7 +210,7 @@
 .r6-golden--content-only .split--disc-browse .editor {
   max-height: var(--disc-browse-height, 70dvh);
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: var(--soda-scrollbar-width, thin);
 }
 @container soda-viewport (max-width: 960px) {
   .r6-golden--content-only .split--catalog-browse {

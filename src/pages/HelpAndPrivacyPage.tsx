@@ -1,6 +1,7 @@
 import { browserRelease } from '../offline/browserRelease'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
 import { readAssetDiagnostic } from '../assetQuickRead/feedback'
@@ -42,6 +43,7 @@ const stageKeys = (
 export function HelpAndPrivacyPage() {
   const { locale, t } = useI18n()
   const { hash } = useLocation()
+  const viewTransition = useRouteViewTransition()
   useEffect(() => {
     const id = hash.replace(/^#/, '')
     if (!id) return
@@ -110,19 +112,21 @@ export function HelpAndPrivacyPage() {
   return (
     <div className="help-privacy">
       <header className="help-privacy__header">
-        <div className="help-privacy__intro">
-          <h1>{t('help.title')}</h1>
-          <p>{t('help.subtitle')}</p>
-          <nav aria-label={t('help.topicsAria')} className="help-privacy__topics">
-            <a href="#data">{t('help.topic.data')}</a>
-            <a href="#methodology">{t('help.topic.methodology')}</a>
-            <a href="#help-scanner">{t('help.topic.scanner')}</a>
-            <a href="#help-contact">{t('help.topic.contact')}</a>
-          </nav>
-        </div>
-        <Link className="button button--secondary help-privacy__back" to="/">
+        <h1>{t('help.title')}</h1>
+        <Link
+          className="button button--secondary help-privacy__back"
+          to="/"
+          viewTransition={viewTransition}
+        >
           {t('help.backHome')}
         </Link>
+        <p>{t('help.subtitle')}</p>
+        <nav aria-label={t('help.topicsAria')} className="help-privacy__topics">
+          <a href="#data">{t('help.topic.data')}</a>
+          <a href="#methodology">{t('help.topic.methodology')}</a>
+          <a href="#help-scanner">{t('help.topic.scanner')}</a>
+          <a href="#help-contact">{t('help.topic.contact')}</a>
+        </nav>
       </header>
       <div className="help-privacy__sections">
         <section
@@ -135,17 +139,24 @@ export function HelpAndPrivacyPage() {
             <h2 id="help-data-heading">{t('help.data.heading')}</h2>
           </header>
           <div className="help-privacy__content">
-            <div className="help-privacy__action-card help-privacy__action-card--data">
-              <div>
-                <span className="help-privacy__eyebrow">{t('help.data.eyebrow')}</span>
-                <strong>{t('help.data.cardTitle')}</strong>
+            <div className="help-privacy__action-row">
+              <div className="help-privacy__copy">
+                <h3>{t('help.data.cardTitle')}</h3>
                 <p>{t('help.data.cardDesc')}</p>
               </div>
               <div className="help-privacy__actions">
-                <Link className="button button--primary" to="/assets/account">
+                <Link
+                  className="button button--primary"
+                  to="/assets/account"
+                  viewTransition={viewTransition}
+                >
                   {t('help.data.openAccount')}
                 </Link>
-                <Link className="button button--secondary" to="/assets/account#restore-backup">
+                <Link
+                  className="button button--secondary"
+                  to="/assets/account#restore-backup"
+                  viewTransition={viewTransition}
+                >
                   {t('help.data.restoreBackup')}
                 </Link>
               </div>
@@ -180,9 +191,9 @@ export function HelpAndPrivacyPage() {
             </dl>
             <p className="help-privacy__inline-warning">{t('help.data.inlineWarning')}</p>
             <UsageStatisticsPreference />
-            <div className="help-privacy__shell-refresh">
-              <div>
-                <strong>{t('help.shellRefresh.title')}</strong>
+            <div className="help-privacy__action-row help-privacy__shell-refresh">
+              <div className="help-privacy__copy">
+                <h3>{t('help.shellRefresh.title')}</h3>
                 <p>{t('help.shellRefresh.desc')}</p>
               </div>
               <button
@@ -220,17 +231,20 @@ export function HelpAndPrivacyPage() {
             <h2 id="help-methodology-heading">{t('help.methodology.heading')}</h2>
           </header>
           <div className="help-privacy__content">
-            <div className="help-privacy__methods" aria-label={t('help.methodology.cardsAria')}>
+            <div
+              className="help-privacy__methods help-privacy__methods--scoring"
+              aria-label={t('help.methodology.cardsAria')}
+            >
               <article>
-                <strong>{t('help.methodology.teamTierTitle')}</strong>
+                <h3>{t('help.methodology.teamTierTitle')}</h3>
                 <p>{t('help.methodology.teamTierDesc')}</p>
               </article>
               <article>
-                <strong>{t('help.methodology.loadoutScoreTitle')}</strong>
+                <h3>{t('help.methodology.loadoutScoreTitle')}</h3>
                 <p>{t('help.methodology.loadoutScoreDesc')}</p>
               </article>
               <article>
-                <strong>{t('help.methodology.discRetentionTitle')}</strong>
+                <h3>{t('help.methodology.discRetentionTitle')}</h3>
                 <p>{t('help.methodology.discRetentionDesc')}</p>
               </article>
             </div>
@@ -262,24 +276,24 @@ export function HelpAndPrivacyPage() {
             <h2 id="help-scanner-heading">{t('help.scanner.heading')}</h2>
           </header>
           <div className="help-privacy__content">
-            <div className="help-privacy__risk-card" role="note">
-              <span className="help-privacy__eyebrow">{t('help.scanner.riskEyebrow')}</span>
-              <strong>{t('help.scanner.riskTitle')}</strong>
+            <div className="help-privacy__risk help-privacy__copy" role="note">
+              <h3>{t('help.scanner.riskEyebrow')}</h3>
+              <p>{t('help.scanner.riskTitle')}</p>
               <p>{t('help.scanner.riskDesc')}</p>
             </div>
             <div className="help-privacy__methods" aria-label={t('help.scanner.methodsAria')}>
               <article>
-                <strong>{t('help.scanner.screenScanTitle')}</strong>
+                <h3>{t('help.scanner.screenScanTitle')}</h3>
                 <p>{t('help.scanner.screenScanDesc')}</p>
               </article>
               <article>
-                <strong>{t('help.scanner.quickReadTitle')}</strong>
+                <h3>{t('help.scanner.quickReadTitle')}</h3>
                 <p>{t('help.scanner.quickReadDesc')}</p>
               </article>
             </div>
-            <div className="help-privacy__import-card">
-              <div className="help-privacy__import-copy">
-                <strong>{t('help.scanner.importTitle')}</strong>
+            <div className="help-privacy__action-row help-privacy__import">
+              <div className="help-privacy__copy">
+                <h3>{t('help.scanner.importTitle')}</h3>
                 <p>{t('help.scanner.importDesc')}</p>
               </div>
               <ScannerGuide />
@@ -290,7 +304,7 @@ export function HelpAndPrivacyPage() {
                 aria-label={t('help.scanner.recentAria')}
               >
                 <header>
-                  <strong>{t('help.scanner.recentTitle')}</strong>
+                  <h3>{t('help.scanner.recentTitle')}</h3>
                   <span>{t('help.scanner.recentNote')}</span>
                 </header>
                 {lastScanDiagnostic ? (
@@ -313,10 +327,10 @@ export function HelpAndPrivacyPage() {
             <h2 id="help-contact-heading">{t('help.contact.heading')}</h2>
           </header>
           <div className="help-privacy__content">
-            <div className="help-privacy__action-card help-privacy__action-card--feedback">
-              <div>
-                <span className="help-privacy__eyebrow">{t('help.contact.eyebrow')}</span>
-                <strong>{t('help.contact.title')}</strong>
+            <div className="help-privacy__action-row">
+              <div className="help-privacy__copy">
+                <h3>{t('help.contact.eyebrow')}</h3>
+                <p>{t('help.contact.title')}</p>
                 <p>{t('help.contact.desc')}</p>
               </div>
               <div className="help-privacy__actions">
@@ -341,7 +355,7 @@ export function HelpAndPrivacyPage() {
               </div>
             </div>
             <details
-              className="help-privacy__diagnostic"
+              className="help-privacy__brief"
               aria-describedby="help-privacy-diagnostic-guidance"
             >
               <summary>{t('help.diag.summary')}</summary>

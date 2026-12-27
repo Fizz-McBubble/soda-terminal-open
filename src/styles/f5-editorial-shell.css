@@ -1273,7 +1273,7 @@
   :root
     .f5v-shell
     .f5v-page-frame
-    [data-spotlight-active='true']:hover:not(
+    :is(button, a)[data-spotlight-active='true']:hover:not(
       :disabled,
       .home-focus,
       .object-card,

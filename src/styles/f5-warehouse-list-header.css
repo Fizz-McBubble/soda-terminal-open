@@ -172,6 +172,9 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--soda-space-2);
   align-items: end;
+  padding: 4px 2px 6px;
+  border: 0;
+  box-shadow: none;
 }
 @container soda-viewport (max-width: 1100px) {
   .f5v-shell .warehouse-analysis-filters {

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyRoster } from '../assault/catalog'
@@ -109,4 +109,71 @@ describe('Dashboard staging identity with the actual reactive query', () => {
     await screen.findByRole('heading', { name: '扫描或导入本地数据' })
     expect(read).toHaveBeenCalledTimes(2)
   })
+
+  it.each([
+    { pending: false, destination: '/system/scanner', heading: '扫描或导入本地数据' },
+    { pending: true, destination: '/system/data/import-discs', heading: '继续检查并导入' },
+    { pending: false, destination: '/assets/agents', heading: '记录代理人资料' },
+  ])(
+    'keeps the visible disc count and routes the tour to $destination',
+    async ({ pending, destination, heading }) => {
+      const accountId = 'guide-route'
+      const hasRecommendableDisc = destination === '/assets/agents'
+      const agents = hasRecommendableDisc ? ['agent-a'] : ['agent-a', 'agent-b', 'agent-c']
+      vi.mocked(useAccountDecisionWorld).mockReturnValue({
+        status: 'unavailable',
+        run: null,
+        nextAction: null,
+        liveInput: {
+          warehouse: {
+            accountId,
+            account: { id: accountId, displayName: '测试账户' },
+            roster: {
+              ...createEmptyRoster(),
+              agents: agents.map((agentId) => ({ agentId, owned: true })),
+            },
+            discs: [
+              { id: 'disc', rarity: hasRecommendableDisc ? 'S' : 'A' },
+              { id: 'b-disc', rarity: 'B' },
+              { id: 'legacy-disc' },
+            ],
+          },
+          drafts: [],
+        },
+      } as unknown as ReturnType<typeof useAccountDecisionWorld>)
+      const collection = database.accountScanImportBatches.where('accountId').equals(accountId)
+      vi.spyOn(Object.getPrototypeOf(collection) as typeof collection, 'toArray').mockResolvedValue(
+        pending ? ([{ importHistory: [] }] as never) : [],
+      )
+
+      render(
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>,
+      )
+      await screen.findByRole('heading', { name: heading })
+      expect(
+        within(screen.getByRole('region', { name: '本地资料' })).getByText('3 张'),
+      ).toBeVisible()
+      const primary = document.querySelector<HTMLAnchorElement>('.home-primary-action')!
+      expect(primary).toHaveAttribute('href', destination)
+
+      const tour = document.querySelector<HTMLDialogElement>('.journey-guide')!
+      tour.showModal = () => tour.setAttribute('open', '')
+      fireEvent.click(screen.getByRole('button', { name: '新手导览' }))
+      expect(within(tour).getByRole('link', { name: primary.textContent!.trim() })).toHaveAttribute(
+        'href',
+        destination,
+      )
+      expect(tour).toHaveTextContent(hasRecommendableDisc ? '1 / 3' : '1 / 2')
+      fireEvent.click(within(tour).getByRole('button', { name: '下一步' }))
+      expect(within(tour).getByRole('link')).toHaveAttribute(
+        'href',
+        hasRecommendableDisc ? '/development' : '/assets',
+      )
+      if (!hasRecommendableDisc) {
+        expect(within(tour).queryByRole('button', { name: '下一步' })).not.toBeInTheDocument()
+      }
+    },
+  )
 })

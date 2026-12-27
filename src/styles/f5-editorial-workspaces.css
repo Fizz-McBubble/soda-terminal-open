@@ -94,9 +94,9 @@
   color: var(--soda-accent-deep);
 }
 
+.f5v-shell .filter-select__trigger,
 .f5v-shell
   :is(
-    .filter-select__trigger,
     .scanner-account-picker__trigger,
     .r6-golden input:not([type='checkbox']):not([type='radio']),
     .r6-golden select,
@@ -114,7 +114,6 @@
 
 .f5v-shell
   :is(
-    .filter-select__trigger,
     .scanner-account-picker__trigger,
     .r6-golden input:not([type='checkbox']):not([type='radio']),
     .r6-golden select,

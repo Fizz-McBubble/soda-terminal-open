@@ -191,6 +191,7 @@
 
   .f5v-shell .soda-home--golden .home-version-hero {
     transition:
+      rotate 300ms var(--soda-ease-out),
       translate 260ms cubic-bezier(0.16, 1, 0.3, 1),
       filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -324,12 +325,6 @@
     0 14px 32px rgba(20, 18, 32, 0.12);
 }
 
-.f5v-shell .home-readiness__heading b {
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
-  border-radius: 3px 0 3px 3px;
-  padding-right: 10px;
-}
-
 .f5v-shell .home-readiness dl {
   gap: 6px;
   margin: 10px 0 8px;
@@ -341,9 +336,11 @@
 }
 
 .f5v-shell .home-readiness__heading b {
-  font-family: var(--soda-font-mono);
-  background: var(--soda-ink-shell);
-  color: #ffffff;
+  background: var(--scene-current);
+  color: var(--scene-action);
+  letter-spacing: normal;
+  border-radius: 999px;
+  padding: 4px 9px;
 }
 
 .f5v-shell .home-readiness dt {
@@ -636,10 +633,60 @@
       z-index: 1;
     }
     .home-readiness {
-      background: color-mix(in srgb, var(--scene-paper), transparent 6%);
+      color: var(--scene-text);
+      background:
+        radial-gradient(ellipse 86% 105px at 95% 0, var(--scene-tint), transparent),
+        var(--scene-paper);
       border: 1px solid var(--scene-edge);
-      border-radius: 16px;
-      box-shadow: var(--soda-shadow-menu);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px var(--scene-lift);
+      padding: 15px 16px;
+      .home-readiness__heading strong {
+        font-size: var(--scene-title);
+        color: var(--scene-text);
+      }
+      dl {
+        margin-block: 12px;
+        gap: 8px;
+      }
+      dl > div + div {
+        padding-top: 0;
+        border: 0;
+      }
+      dd {
+        font-family: inherit;
+        font-variant-numeric: tabular-nums;
+        color: var(--scene-text);
+      }
+      dt,
+      .home-catalog-cache small {
+        color: var(--scene-secondary);
+      }
+      .home-catalog-cache {
+        color: var(--scene-text);
+        border-top: 1px solid var(--scene-edge);
+        grid-template-columns: 27px 27px minmax(0, 1fr);
+        row-gap: 12px;
+      }
+      .home-catalog-cache img {
+        width: 28px;
+        height: 28px;
+        box-shadow: none;
+      }
+      .home-catalog-cache__action {
+        border: 1px solid var(--scene-edge);
+        border-radius: 11px;
+        color: var(--scene-action);
+        background: var(--scene-control);
+        &:hover:not(:disabled) {
+          background: var(--scene-current);
+        }
+        &:disabled {
+          background: var(--scene-tint);
+          color: var(--scene-secondary);
+          border-color: transparent;
+        }
+      }
     }
     @container soda-viewport (max-width:960px) {
       --stage-slice:

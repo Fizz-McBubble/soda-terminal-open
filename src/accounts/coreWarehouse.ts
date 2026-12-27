@@ -5,6 +5,7 @@ import {
 } from './legacyRosterPersistence'
 import type { AccountRoster } from '../assault/types'
 import type { DiscEvaluation, DriveDisc } from '../domain/schemas'
+import { isRecommendableDisc } from '../optimizer/recommendableDisc'
 import { getAccountRoster, getActiveAccount } from './repository'
 import type { AccountProfile } from './types'
 
@@ -61,14 +62,24 @@ export async function loadCoreWarehouseForAccount(
   return { ...toScope(account), discs, roster }
 }
 
+export async function hasRecommendableAccountDisc(accountId: string, db: SodaDatabase = database) {
+  const disc = await db.accountDriveDiscs
+    .where('accountId')
+    .equals(accountId)
+    .and(isRecommendableDisc)
+    .first()
+  return Boolean(disc)
+}
+
 export async function loadCoreWarehouseSummary(db: SodaDatabase = database) {
   const account = await getActiveAccount(db)
   if (!account) return null
-  const [roster, discCount] = await Promise.all([
+  const [roster, discCount, hasRecommendableDiscs] = await Promise.all([
     getAccountRoster(account.id, db),
     db.accountDriveDiscs.where('accountId').equals(account.id).count(),
+    hasRecommendableAccountDisc(account.id, db),
   ])
-  return { account, accountId: account.id, roster, discCount }
+  return { account, accountId: account.id, roster, discCount, hasRecommendableDiscs }
 }
 
 export async function loadCoreRoster(db: SodaDatabase = database) {

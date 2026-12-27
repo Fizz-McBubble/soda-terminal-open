@@ -395,11 +395,11 @@ export const coreMessagesZhCn = {
   'scanner.journey.review': '检查',
   'scanner.journey.done': '完成',
   'scanner.target.createTitle': '建立此账户的 S 级驱动盘记录',
-  'scanner.target.updateTitle': '更新此账户的 S 级驱动盘',
+  'scanner.target.updateTitle': '本次只导入 S 级驱动盘',
   'scanner.target.emptyDesc':
-    '“{name}”当前尚无驱动盘记录；确认导入后只替换其中已确认的 S 级记录，A/B 级和品质未确认记录保留；此前不会改动账户。',
+    '“{name}”当前尚无驱动盘记录。确认导入后，扫描到的 S 级驱动盘才会写入此账户。',
   'scanner.target.existingDesc':
-    '“{name}”当前已记录 {count} 张驱动盘；确认导入后只替换其中已确认的 S 级记录，A/B 级和品质未确认记录保留；此前不会改动账户。',
+    '“{name}”当前已记录 {count} 张驱动盘。确认导入后，只替换已确认的 S 级记录，保留 A/B 级和品质未确认的盘。确认前不会改动账户。',
 
   'common.loading': '加载中…',
   'common.cancel': '取消',
@@ -821,11 +821,11 @@ export const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'scanner.journey.review': 'Review',
   'scanner.journey.done': 'Done',
   'scanner.target.createTitle': 'Create S-Rank Drive Disc records for this account',
-  'scanner.target.updateTitle': 'Update S-Rank Drive Discs for this account',
+  'scanner.target.updateTitle': 'Only S-Rank Drive Discs will be imported',
   'scanner.target.emptyDesc':
-    '"{name}" has no recorded Drive Discs yet. Confirming replaces only verified S-Rank discs while keeping A/B-Rank and unverified records; nothing changes before confirmation.',
+    '"{name}" has no recorded Drive Discs yet. Scanned S-Rank Discs are added only after you confirm the import.',
   'scanner.target.existingDesc':
-    '"{name}" currently has {count} recorded Drive Discs. Confirming replaces only verified S-Rank discs while keeping A/B-Rank and unverified records; nothing changes before confirmation.',
+    '"{name}" currently has {count} recorded Drive Discs. Confirming replaces only verified S-Rank Discs. A-Rank, B-Rank and unverified Discs stay in your collection. Nothing changes before confirmation.',
 
   'common.loading': 'Loading…',
   'common.cancel': 'Cancel',

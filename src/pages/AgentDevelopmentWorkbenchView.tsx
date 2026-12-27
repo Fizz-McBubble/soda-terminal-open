@@ -11,6 +11,7 @@ import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import { CalculationQueryClientContext } from '../application/accountDecisionWorldHooks'
 import { readSavedAgentComparisonContext } from '../application/readSavedAgentComparisonContext'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useRouteViewTransition } from '../motion/viewTransition'
 import { contentHash } from '../application/contentHash'
 import { developmentRefreshNotice } from './agentDevelopmentRefreshPresentation'
 import { AgentDevelopmentGolden } from '../features/agentDevelopmentGolden'
@@ -54,6 +55,7 @@ export function AgentDevelopmentWorkbenchView({
   setLastRouteProjection,
 }: Props) {
   const navigate = useNavigate()
+  const viewTransition = useRouteViewTransition()
   const personalClient = useContext(CalculationQueryClientContext)
   const location = useLocation()
   const saved = location.state?.savedPersonal
@@ -150,7 +152,7 @@ export function AgentDevelopmentWorkbenchView({
   }
   const navigateForView = (view: 'overview' | 'workbench' | 'top10') => {
     if (view === 'overview') {
-      navigate('/development')
+      navigate('/development', { viewTransition })
       return
     }
     if (view === 'workbench') {
@@ -160,6 +162,7 @@ export function AgentDevelopmentWorkbenchView({
             ? `/development/${agentId}?plan=${encodeURIComponent(requestedPlanId)}`
             : `/development/${agentId}?candidate=${workbenchData.selectedCandidateRank}`,
         ),
+        { viewTransition: viewTransition && location.pathname.endsWith('/loadouts') },
       )
       return
     }
@@ -169,6 +172,7 @@ export function AgentDevelopmentWorkbenchView({
           ? `/development/${agentId}/loadouts`
           : `/development/${agentId}/loadouts?candidate=${workbenchData.selectedCandidateRank}`,
       ),
+      { viewTransition: viewTransition && !location.pathname.endsWith('/loadouts') },
     )
   }
   const refreshSavedCurrentRecord = createDevelopmentCurrentRecordRefresh({

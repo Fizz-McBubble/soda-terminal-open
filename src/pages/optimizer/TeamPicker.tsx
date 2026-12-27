@@ -15,7 +15,8 @@ import {
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useI18n } from "../../i18n";
-import { loadCoreWarehouse } from "../../accounts/coreWarehouse";
+import { hasRecommendableAccountDisc, loadCoreWarehouse } from "../../accounts/coreWarehouse";
+import { isRecommendableDisc } from "../../optimizer/recommendableDisc";
 import { listAccountPlanningDrafts } from "../../accounts/planningDraftReads";
 import {
   CalculationQueryClientContext,
@@ -419,6 +420,18 @@ function TeamPickerAccountScope() {
     savedWarehouse?.accountId === accountSummary?.accountId
       ? savedWarehouse
       : undefined);
+  const accountId = accountSummary?.accountId
+  const checkDiscAvailability = Boolean(accountId && !accountHydrating && accountSummary?.discCount)
+  const probeFirstDisc = checkDiscAvailability && !observedWarehouse && !readSavedWarehouse
+  const discAvailability = useLiveQuery(async () => {
+    if (!probeFirstDisc || !accountId) return null
+    return { accountId, hasDisc: await hasRecommendableAccountDisc(accountId) }
+  }, [accountId, probeFirstDisc])
+  const hasRecommendableDiscs = useMemo(() => {
+    if (savedPlanWarehouse) return savedPlanWarehouse.discs.some(isRecommendableDisc)
+    if (!checkDiscAvailability) return false
+    return discAvailability?.accountId === accountId ? discAvailability?.hasDisc : undefined
+  }, [accountId, checkDiscAvailability, discAvailability, savedPlanWarehouse])
 
   useEffect(
     () => () => {
@@ -465,7 +478,7 @@ function TeamPickerAccountScope() {
     useTeamAnalysisFlow({
       accountSummary,
       decisionWorld,
-      autoStartOnEntry: !!teamSearch && !reanalyzeRequested && !contextDiscId,
+      autoStartOnEntry: hasRecommendableDiscs === true && !!teamSearch && !reanalyzeRequested && !contextDiscId,
       reservedPlanIds: effectiveReservedPlanIds,
       contextAgentId,
       contextPlanId,
@@ -771,6 +784,7 @@ function TeamPickerAccountScope() {
         onStartAnalysis={startAnalysis}
         savedTeamPlans={savedTeamPlans}
         currentSavedPlanItems={currentSavedPlanItems}
+        hasRecommendableDiscs={hasRecommendableDiscs}
         savedPlanWarehouse={savedPlanWarehouse ?? undefined}
         onOpenPlan={(planId) =>
           navigate(`/loadouts/plans/${encodeURIComponent(planId)}`)

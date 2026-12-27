@@ -344,6 +344,23 @@
       border-radius: 22px 22px 0 0;
       border-color: transparent;
     }
+    /* Match the two lower edges when the six discs end the member panel. */
+    .team-execution__workspace:has(
+      > .team-execution__member-workspace > .team-scene-layout:last-child
+    ) {
+      align-items: stretch;
+      > .team-execution__member-workspace {
+        display: flex;
+        flex-direction: column;
+        > .team-scene-layout {
+          flex: 1;
+          display: grid;
+        }
+      }
+      > .team-execution__inspector {
+        align-content: start;
+      }
+    }
     .team-execution__workspace > .team-execution__inspector {
       border-radius: 0 0 22px 22px;
       box-shadow: none;

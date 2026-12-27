@@ -8,6 +8,7 @@ import { HomeAssetDialog } from './HomeAssetDialog'
 import { F5HomeGoldenView } from '../components/F5GoldenViews'
 import { database } from '../db/databaseCore'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
+import { isRecommendableDisc } from '../optimizer/recommendableDisc'
 import { useI18n } from '../i18n/core'
 import {
   deriveDashboardDevelopmentGap,
@@ -281,16 +282,21 @@ export function DashboardPage() {
     decisionWorldStatus: decisionWorld.status,
     locale,
   })
+  const hasRecommendableDiscs = home.discs.some(isRecommendableDisc)
   const localStatus = !home.account
     ? t('home.status.noAccount')
-    : !home.discs.length
+    : !hasRecommendableDiscs
       ? pendingStagingStatus === 'loading'
         ? t('home.status.stagingLoading')
         : pendingStagingStatus === 'error'
           ? t('home.status.stagingError')
           : pendingStagingStatus === 'pending'
             ? t('home.status.stagingPending')
-            : t('home.status.awaitingFirstScan')
+            : home.discs.length
+              ? locale === 'en'
+                ? 'Waiting for S-Rank Drive Discs'
+                : '等待录入 S 级驱动盘'
+              : t('home.status.awaitingFirstScan')
       : decisionWorld.status === 'stale'
         ? t('home.status.stale')
         : t('home.status.usable')
@@ -321,7 +327,7 @@ export function DashboardPage() {
   }
   const nextSignal = deriveDashboardNextSignal({
     hasAccount: Boolean(home.account),
-    hasDiscs: Boolean(home.discs.length),
+    hasDiscs: hasRecommendableDiscs,
     decisionWorld,
     retryingAccountRead,
     pendingStagingStatus,

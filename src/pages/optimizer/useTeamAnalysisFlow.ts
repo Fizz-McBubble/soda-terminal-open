@@ -340,7 +340,7 @@ export function useTeamAnalysisFlow({
         capturedAt: new Date(),
       }
       setAnalysisSnapshot(snapshot)
-      if (!initialWarehouse.discCount) {
+      if (!initialWarehouse.hasRecommendableDiscs) {
         traceTeamRematch('analysis.reject.empty_warehouse', {})
         setAnalysis({ kind: 'unable', reason: 'empty_warehouse' })
         return

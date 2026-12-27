@@ -1,4 +1,16 @@
-import { prefersReducedMotion } from './motionPreference'
+import { useSyncExternalStore } from 'react'
+import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
+
+// React Router captures the outgoing page after its loaders resolve. Only opt in
+// where CSS can isolate that capture to the workspace and leave the shell live.
+export function useRouteViewTransition() {
+  const reduced = useSyncExternalStore(subscribeMotionPreference, prefersReducedMotion, () => true)
+  return (
+    !reduced &&
+    typeof document.startViewTransition === 'function' &&
+    window.CSS?.supports?.('selector(:active-view-transition)') === true
+  )
+}
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (updateCallback: () => void | Promise<void>) => {
