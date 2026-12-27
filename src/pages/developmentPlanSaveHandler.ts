@@ -12,6 +12,7 @@ import { contentHash } from '../application/contentHash'
 
 type Input = Pick<
   Props,
+  | 'expectedCurrent'
   | 'accountId'
   | 'agentId'
   | 'agentName'
@@ -32,6 +33,7 @@ type Input = Pick<
   navigate: NavigateFunction
 }
 export function createDevelopmentPlanSaveHandler({
+  expectedCurrent,
   accountId,
   agentId,
   agentName,
@@ -71,6 +73,8 @@ export function createDevelopmentPlanSaveHandler({
         candidateIndex,
         equipment,
       }),
+      undefined,
+      { expectedCurrent },
     ).catch((error: unknown) => {
       if (isCurrentPage()) setSaveRefresh(null)
       throw error

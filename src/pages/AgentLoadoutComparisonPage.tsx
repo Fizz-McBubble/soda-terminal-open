@@ -199,6 +199,7 @@ export function AgentLoadoutComparisonPage() {
   });
   const persist = (rank: number) => {
     const common = {
+      expectedCurrent: currentPlan ? { id: currentPlan.id, revision: currentPlan.revision } : null,
       capturePageScope,
       comparisonPending,
       snapshotStale,

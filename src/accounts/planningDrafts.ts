@@ -202,6 +202,7 @@ export async function saveCurrentAgentBuild(
   accountId: string,
   input: CurrentAgentBuildInput,
   db: SodaDatabase = database,
+  target?: { expectedCurrent: Pick<AccountPlanningDraft, 'id' | 'revision'> | null },
 ) {
   assertCurrentPlanningResourceTimeline32({ ...input, kind: 'agent' })
   assertResourceGrantDeclaration(input)
@@ -233,9 +234,23 @@ export async function saveCurrentAgentBuild(
             right.revision - left.revision ||
             right.id.localeCompare(left.id),
         )[0]
+      // Check the confirmed revision inside the write transaction, including create-only saves.
+      const id = existing?.id ?? `agent-build-${agentId}`
+      if (target) {
+        const expected = target.expectedCurrent
+        if (
+          expected === null
+            ? !!existing
+            : !existing || existing.id !== expected.id || existing.revision !== expected.revision
+        ) {
+          throw new Error('当前养成方案已变化，请重新查看后再保存。')
+        }
+      }
+      if (!existing && (await db.accountPlanningDrafts.get(getScopedId(accountId, id)))) {
+        throw new Error('已有其他方案使用此编号，未覆盖。')
+      }
       await assertPlanningDiscReferences(accountId, { ...input, kind: 'agent' }, db, existing)
       const now = new Date().toISOString()
-      const id = existing?.id ?? `agent-build-${agentId}`
       const next: AccountPlanningDraft = {
         ...input,
         id,

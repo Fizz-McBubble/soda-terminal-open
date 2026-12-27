@@ -13,6 +13,7 @@ type Options = Omit<SaveInput, 'equipment'> & {
 }
 
 export function useWorkbenchSaveFeedback({
+  expectedCurrent,
   requestedPlanId,
   accountId,
   agentId,
@@ -47,6 +48,7 @@ export function useWorkbenchSaveFeedback({
       : async (rank: number) => {
           const isCurrent = capturePageScope()
           const result = await createDevelopmentPlanSaveHandler({
+            expectedCurrent,
             accountId,
             agentId,
             agentName,

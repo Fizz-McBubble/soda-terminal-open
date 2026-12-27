@@ -112,6 +112,7 @@ export type LoadoutRow = {
 export type GoldenWorkbenchData = {
   panelScopeKey?: string
   saveScopeKey?: string
+  overwriteScopeKey?: string
   justSavedPlanId?: string
   agentId: string
   name: string
@@ -360,6 +361,7 @@ export type GoldenTop10Data = {
   targetConditionsByLabel?: Readonly<Record<string, readonly string[]>>
   panelScopeKey?: string
   saveScopeKey?: string
+  overwriteScopeKey?: string
   currentLoadout?: LoadoutRow
   candidateSearch?: import('../../decision/developmentCandidateAlternatives').DevelopmentCandidateSearch
   candidateSearchByRank?: Readonly<

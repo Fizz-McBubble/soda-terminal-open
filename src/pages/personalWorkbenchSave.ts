@@ -16,6 +16,7 @@ import { acceptTeamRoutePresentation } from './publicTeamRoutePresentation'
 export function createPersonalWorkbenchActions(
   options: Pick<
     Props,
+    | 'expectedCurrent'
     | 'personalCapture'
     | 'decisionWorld'
     | 'candidateSnapshotStale'
@@ -102,6 +103,8 @@ export function createPersonalWorkbenchActions(
             saved = await saveCurrentAgentBuild(
               accountId,
               createPersonalSavedBuild(agentId, rank, personalCapture),
+              undefined,
+              { expectedCurrent: options.expectedCurrent },
             )
           } catch (error) {
             if (isCurrent()) setSaveRefresh(null)

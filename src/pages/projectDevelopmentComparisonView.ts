@@ -27,7 +27,10 @@ import {
   isPersonalSavedAgentPlan,
   resolvePersonalReferenceDiscs,
 } from '../accounts/personalCurrentReference'
-import type { DevelopmentComparisonSnapshot } from './developmentComparisonSnapshot'
+import {
+  developmentComparisonIdentity,
+  type DevelopmentComparisonSnapshot,
+} from './developmentComparisonSnapshot'
 
 /** One presentation projector serves personal sessions and the existing account-query transport. */
 export function projectDevelopmentComparisonView(input: {
@@ -367,6 +370,17 @@ export function projectDevelopmentComparisonView(input: {
   const top10: GoldenTop10Data = {
     panelScopeKey: JSON.stringify([accountId, agentId]),
     saveScopeKey: displayedSaveScope,
+    // A refreshed snapshot can keep the success message, never an old approval.
+    overwriteScopeKey: currentPlan
+      ? JSON.stringify([
+          currentPlan.id,
+          currentPlan.revision,
+          developmentComparisonIdentity(candidateSnapshot),
+          candidateSnapshot.inputFingerprint,
+          candidateSnapshot.comparisonFingerprint,
+          candidateSnapshot.capturedAt,
+        ])
+      : undefined,
     agentId,
     agentName: getAgentName(agentId),
     candidateSearch: candidateSnapshot.candidateSearch,

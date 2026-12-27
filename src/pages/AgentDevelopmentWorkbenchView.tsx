@@ -21,6 +21,7 @@ import type { WarehouseAnalysisIntent } from '../features/agentDevelopmentGolden
 import { developmentWorkbenchFactsFingerprint } from '../application/publicDevelopmentWorkbenchFacts'
 import { runDecisionWorldWorkbenchAnalysis } from './workbenchWarehouseAnalysis'
 export function AgentDevelopmentWorkbenchView({
+  expectedCurrent,
   agentId,
   accountId,
   agentName,
@@ -188,6 +189,7 @@ export function AgentDevelopmentWorkbenchView({
   })
 
   const { displayedSaveScope, onSavePlan } = useWorkbenchSaveFeedback({
+    expectedCurrent,
     requestedPlanId,
     accountId,
     agentId,
@@ -210,6 +212,7 @@ export function AgentDevelopmentWorkbenchView({
     retainingDuringSave,
   })
   const { savePersonalPlan, openRecommendedTeam } = createPersonalWorkbenchActions({
+    expectedCurrent,
     decisionWorld,
     personalCapture,
     personalClient,
@@ -411,6 +414,16 @@ export function AgentDevelopmentWorkbenchView({
         }
         workbench={{
           ...displayedWorkbenchData,
+          overwriteScopeKey: expectedCurrent
+            ? JSON.stringify([
+                accountId,
+                agentId,
+                expectedCurrent.id,
+                expectedCurrent.revision,
+                personalCapture?.session.sessionId,
+                candidateSnapshot?.capturedAt,
+              ])
+            : undefined,
           trainingSupply,
           justSavedPlanId:
             personalCapture &&

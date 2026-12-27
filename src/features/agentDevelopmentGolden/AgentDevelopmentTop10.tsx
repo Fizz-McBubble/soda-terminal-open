@@ -13,6 +13,7 @@ import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { BackNavigation } from '../../components/BackNavigation'
 import { useTop10DiscComparison } from './useTop10DiscComparison'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
+import { ComparisonSaveAction } from './ComparisonSaveAction'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
 import { Top10ComparisonMetrics, Top10StatTable } from './Top10StatTable'
@@ -383,9 +384,18 @@ function Top10Content({
               </span>
             ) : null}
             <strong className="comparison-disc-count">{selectedDiscs?.length ?? 0} / 6</strong>
-            <button
-              className="button primary"
-              type="button"
+            <ComparisonSaveAction
+              overwriteKey={
+                data.overwriteScopeKey &&
+                JSON.stringify([
+                  saveScope,
+                  data.overwriteScopeKey,
+                  selectedRow?.rank,
+                  selectedRow?.discIds,
+                ])
+              }
+              agentName={data.agentName}
+              candidate={selectedRow ? displayOptionLabel(selectedRow.label, locale) : ''}
               disabled={
                 saving ||
                 reanalyzing ||
@@ -394,7 +404,7 @@ function Top10Content({
                 !selectedRow ||
                 selectedRow.rank <= 0
               }
-              onClick={save}
+              onSave={save}
             >
               {saving
                 ? t('compare.saving')
@@ -403,7 +413,7 @@ function Top10Content({
                   : (selectedRow?.rank ?? 1) <= 0
                     ? t('compare.savedPlan')
                     : t('compare.saveAsDevPlan')}
-            </button>
+            </ComparisonSaveAction>
           </header>
 
           {reanalyzeMessage ? (

@@ -1,3 +1,4 @@
+import { currentIndependentPlans } from './agentIndependentPlanReferences'
 import { countDiscReplacements } from './workbenchDiscComparison'
 
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
@@ -522,6 +523,7 @@ export function AgentDevelopmentWorkbenchPage() {
         : baseWorkbenchData
   return (
     <AgentDevelopmentWorkbenchView
+      expectedCurrent={currentIndependentPlans(currentInput.drafts ?? [], account.id).get(agentId) ?? null}
       agentId={agentId}
       accountId={account.id}
       agentName={legacyCatalog?.[1] ?? catalog.playerName}

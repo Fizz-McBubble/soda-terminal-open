@@ -53,6 +53,7 @@ export type RouteProjection = {
 }
 
 export type Props = {
+  expectedCurrent: Pick<import('../accounts/types').AccountPlanningDraft, 'id' | 'revision'> | null
   supplyInput?: Pick<
     import('../application/developmentWorkbenchFactsInput').DevelopmentWorkbenchFactsInput,
     'warehouse' | 'drafts'

@@ -26,7 +26,10 @@ import {
   refreshPersonalAfterSave,
 } from './personalDevelopmentComparisonActions'
 import { loadPersonalDevelopmentInput } from '../application/personalDevelopmentInput'
-import { isCurrentPersonalDevelopmentCapture } from './personalDevelopmentSessionStore'
+import {
+  isCurrentPersonalDevelopmentCapture,
+  readPersonalDevelopmentCapture,
+} from './personalDevelopmentSessionStore'
 
 export function comparisonSaveScope(snapshot: DevelopmentComparisonSnapshot) {
   return contentHash([
@@ -49,6 +52,7 @@ export function displayedComparisonSaveScope(
 }
 
 type Options = {
+  expectedCurrent: Pick<AccountPlanningDraft, 'id' | 'revision'> | null
   capturePageScope: () => () => boolean
   comparisonPending: boolean
   snapshotStale: boolean
@@ -70,6 +74,7 @@ type Options = {
 }
 
 export function createComparisonPlanSave({
+  expectedCurrent,
   capturePageScope,
   comparisonPending,
   snapshotStale,
@@ -99,9 +104,23 @@ export function createComparisonPlanSave({
     const isCurrentGeneration = startComparisonGeneration()
     const active = () => isCurrentPage() && isCurrentGeneration()
     const discIds = candidate.discs.map((item) => item.disc.id)
+    if (expectedCurrent) {
+      const current = readDevelopmentCandidateSnapshot(accountId, agentId)
+      const liveDiscs = current?.candidates[rank - 1]?.loadouts[0]?.discs
+      if (
+        !current ||
+        current.capturedAt !== candidateSnapshot.capturedAt ||
+        comparisonSaveScope(current) !== comparisonSaveScope(candidateSnapshot) ||
+        liveDiscs?.length !== discIds.length ||
+        liveDiscs.some(({ disc }, index) => disc.id !== discIds[index])
+      )
+        throw new Error('比较方案已变化，请重新搭配后再保存。')
+    }
     const saved = await saveCurrentAgentBuild(
       accountId,
       createComparisonSavedBuild(agentId, rank, candidateSnapshot),
+      undefined,
+      { expectedCurrent },
     )
     if (!active()) return
     setJustSaved(saved)
@@ -158,6 +177,7 @@ export function createComparisonPlanSave({
 }
 
 export function createPersonalComparisonPlanSave(input: {
+  expectedCurrent: Options['expectedCurrent']
   client: CalculationQueryClient
   capture: PersonalDevelopmentCapture
   capturePageScope: () => () => boolean
@@ -188,9 +208,16 @@ export function createPersonalComparisonPlanSave(input: {
       throw new Error('账户或仓库已变化，尚未保存。')
     const accountId = input.capture.session.accountId,
       agentId = input.capture.result.agentId
+    if (
+      input.expectedCurrent &&
+      readPersonalDevelopmentCapture(accountId, agentId) !== input.capture
+    )
+      throw new Error('比较方案已变化，请重新搭配后再保存。')
     const saved = await saveCurrentAgentBuild(
       accountId,
       createPersonalSavedBuild(agentId, rank, input.capture),
+      undefined,
+      { expectedCurrent: input.expectedCurrent },
     )
     if (!active()) return
     input.setJustSaved(saved)

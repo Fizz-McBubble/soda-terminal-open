@@ -1,3 +1,4 @@
+import { ComparisonSaveAction } from './ComparisonSaveAction'
 import { WarehouseFitControls } from './WarehouseFitControls'
 import { type FitDraft, fitDraft, fitChanged } from './warehouseFitDraft'
 import { useBuildGoal } from '../../components/useBuildGoal'
@@ -396,22 +397,30 @@ function DecisionLoadoutSectionContent({
             </button>
           ) : null}
           {!isSavedView && canCompare && (onSavePlan || savingPlan || planSaved) ? (
-            <button
+            <ComparisonSaveAction
               className="button primary save-plan-action"
-              type="button"
+              agentName={subject.name}
+              candidate={
+                locale === 'en'
+                  ? `Build ${subject.selectedCandidateRank}`
+                  : `方案 ${subject.selectedCandidateRank}`
+              }
+              overwriteKey={
+                subject.overwriteScopeKey && JSON.stringify([subject.overwriteScopeKey, planKey])
+              }
               disabled={!onSavePlan || savingPlan || warehouseActionState === 'running'}
-              onClick={savePlan}
+              onSave={savePlan}
             >
               {savingPlan
                 ? t('dev.loadout.saving')
                 : scenario === 'save-recovery'
-                    ? t('dev.loadout.continueSave')
-                    : scenario === 'stale'
-                      ? t('dev.loadout.refreshRecalc')
-                      : planSaved
-                        ? t('dev.loadout.alreadySaved')
-                        : t('dev.loadout.saveAction')}
-            </button>
+                  ? t('dev.loadout.continueSave')
+                  : scenario === 'stale'
+                    ? t('dev.loadout.refreshRecalc')
+                    : planSaved
+                      ? t('dev.loadout.alreadySaved')
+                      : t('dev.loadout.saveAction')}
+            </ComparisonSaveAction>
           ) : null}
         </div>
       </header>

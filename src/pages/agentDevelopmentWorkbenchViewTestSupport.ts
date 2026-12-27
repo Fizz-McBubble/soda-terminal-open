@@ -9,6 +9,7 @@ export function createWorkbenchViewProps(
   query: Props['queryDevelopmentCandidateAlternatives'],
 ): Props {
   return {
+    expectedCurrent: null,
     agentId: 'agent-billy',
     accountId: 'isolated-a',
     agentName: '比利',
