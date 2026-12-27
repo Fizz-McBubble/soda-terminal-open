@@ -12,7 +12,12 @@ import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useSodaPalette } from './useSodaPalette'
 import '../styles/f5-palette.css'
 import { Link } from 'react-router-dom'
-import { allNavigationItems, getMobileNavigation, getNavigationGroups } from '../navigation'
+import {
+  getActiveNavigation,
+  getMobileNavigation,
+  getNavigationGroups,
+  routeSectionFor,
+} from '../navigation'
 import { syncDocumentLocale, useI18n } from '../i18n/core'
 import { preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 import { useDetailsDisclosureMotion } from '../motion/useDetailsDisclosureMotion'
@@ -29,14 +34,6 @@ import { TerminalRadio } from './TerminalRadio'
 import { TestingBadge } from './TestingBadge'
 
 const GlobalCommandPalette = lazy(() => import('./GlobalCommandPalette'))
-function routeSectionFor(path: string) {
-  if (path.startsWith('/assets')) return 'assets'
-  if (path.startsWith('/development')) return 'development'
-  if (path.startsWith('/loadouts')) return 'teams'
-  if (path.startsWith('/warehouse')) return 'warehouse'
-  if (path.startsWith('/system')) return 'system'
-  return 'home'
-}
 
 type F5VisualShellProps = {
   navigationPending?: boolean
@@ -129,10 +126,7 @@ function F5VisualShellContent({
     // Route links close without restoring focus; AppShell owns the new page heading.
   }
   const isScanner = currentPath === '/system/scanner'
-  const currentNavigation = allNavigationItems.find(({ path }) => isPrimaryCurrent(path))
-  const currentNavigationIndex = currentNavigation
-    ? allNavigationItems.indexOf(currentNavigation)
-    : allNavigationItems.length
+  const { currentNavigation, currentNavigationIndex } = getActiveNavigation(isPrimaryCurrent)
   const LocationIcon = currentNavigation?.icon
   const isWorkspaceRoute =
     isScanner ||

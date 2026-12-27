@@ -25,6 +25,7 @@ import {
 } from './accountImportRecoverySupport'
 
 import { AssetQuickReadImportError } from './importErrors'
+import { clearPendingAssetResult } from './pendingResult'
 import type { AssetQuickReadCandidate } from './snapshotAdapter'
 export {
   type AssetQuickReadRecoverySummary,
@@ -103,6 +104,7 @@ export function confirmAssetQuickReadImport(
     snapshotSha256: string
     sameGameAccountAndCounts: true
     observedDiscCount?: number
+    pendingRevision?: string
     syncMode?: AssetQuickReadSyncMode
     liveCapture?: boolean
   },
@@ -139,6 +141,12 @@ export function confirmAssetQuickReadImport(
           '包含 A/B 盘的读取结果需要核对全部驱动盘数量；请更新预览后重新确认，未写入账户。',
         )
       await assertScope(plan.accountId, db)
+      // Consume only this preview's revision. Any later failure rolls back this change too.
+      if (confirmation.pendingRevision)
+        await clearPendingAssetResult(plan.accountId, candidate.snapshotSha256, db, {
+          revision: confirmation.pendingRevision,
+          required: true,
+        })
       const before = await readFacts(plan.accountId, db)
       if (factHash(before) !== plan.beforeHash)
         throw new AssetQuickReadImportError(

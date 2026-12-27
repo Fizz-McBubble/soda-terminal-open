@@ -1,13 +1,14 @@
-/* Restore the accepted 120 x 84 compact-card frame and Foundation crop. */
+/* The portrait alone needs 104 × 84. Allow for the border and fractional shell zoom. */
 .r6-golden .object-grid.agents {
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  grid-auto-rows: 84px;
+  --rail-width: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(calc(108px + var(--rail-width)), 1fr));
+  grid-auto-rows: 94px;
   align-content: start;
 }
 
 .r6-golden .object-card.agent {
   width: 100%;
-  height: 84px;
+  height: 100%;
   aspect-ratio: auto;
 }
 
@@ -93,24 +94,10 @@
     max-height: none;
   }
 
-  .r6-golden .object-grid.agents,
   .r6-golden .object-grid.wengines,
   .r6-golden .object-grid.bangboos,
   .r6-golden .object-grid.discs {
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  }
-
-  /* Keep the 84px artwork minimum after fractional zoom rounds the painted box. */
-  .r6-golden .object-grid.agents {
-    grid-auto-rows: 86px;
-  }
-
-  .r6-golden .object-card.agent {
-    height: 86px;
-  }
-
-  .r6-golden .object-card.agent > :is(.visual-entity-image, .visual-asset-fallback) {
-    min-height: 85px;
   }
 
   .r6-golden .filterbar,
@@ -150,7 +137,7 @@
   grid-auto-rows: max-content;
 }
 
-/* Keep the compact identity family legible without changing its 84px frame. */
+/* Keep the compact identity family legible. */
 .r6-golden .object-card {
   transition:
     box-shadow var(--soda-motion-fast) var(--soda-ease-out),
@@ -260,7 +247,6 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     display: contents;
   }
   .object-grid .object-card.agent {
-    --rail-width: 24px;
     position: relative;
     container-type: inline-size;
     background: linear-gradient(
@@ -278,24 +264,28 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
       inset: 0 auto auto 0;
       width: calc(100% - var(--rail-width));
       height: 100%;
-      min-width: 0;
-      min-height: 0;
       object-fit: cover;
       object-position: 50% 30%;
       mask-image: linear-gradient(to bottom, black 0 60%, transparent 95%);
+    }
+    & > .visual-asset-fallback.is-compact {
+      padding-bottom: 36px;
+    }
+    &:has(.card-state) > .visual-asset-fallback.is-compact {
+      padding-bottom: 50px;
     }
     & > .object-card__details {
       position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       top: 0;
       right: 0;
       bottom: 0;
       width: var(--rail-width);
       background: linear-gradient(175deg, #292637, #37304e 60%, #282335);
-      padding-block: 6px 3px;
+      padding-block: 8px 4px;
     }
     & .badge.left,
     & .icon-stack {
@@ -312,12 +302,16 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
       transform: none;
     }
     & .badge.left {
-      height: 17px;
-      width: 17px;
+      height: 19px;
+      width: 19px;
+    }
+    & .icon-stack > .official-icon {
+      width: 18px;
+      height: 18px;
     }
     & .card-name {
       position: absolute;
-      inset: auto 100% 0 auto;
+      inset: auto 100% 17px auto;
       max-width: none;
       width: calc(100cqw - var(--rail-width));
       background: linear-gradient(0deg, #1b172c 0%, #1b172cdb 58%, #1b172c00);
@@ -332,15 +326,15 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     }
     & .card-state {
       position: absolute;
-      bottom: 23px;
-      right: calc(100% + 3px);
+      bottom: 0;
+      right: 100%;
       left: auto;
-      font-size: 10px;
-      line-height: 1.25;
+      width: calc(100cqw - var(--rail-width));
+      font-size: 11px;
+      line-height: 14px;
       color: #fff;
-      background: #19142ae0;
-      border-radius: 4px;
-      padding: 1px 3px;
+      background: #1b172c;
+      padding: 0 4px 3px;
       white-space: nowrap;
     }
   }

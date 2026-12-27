@@ -118,6 +118,8 @@ export function ScannerImportHistory({
       className="scanner-import-history"
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // React also forwards cancel from the Quick Read confirmation inside this dialog.
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         if (!busy) onClose()
       }}

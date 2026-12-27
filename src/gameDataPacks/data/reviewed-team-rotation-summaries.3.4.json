@@ -8,13 +8,32 @@
       "agent-vivian": "薇薇安未激发潜能",
       "agent-ju-fufu": "橘福福未激发潜能"
     },
-    "reviewedLoopCorrection": {
-      "playId": "sha256:61a65bba78b096f3e6fc525678db89f9b38548958822425eafe7d470bb191b50",
-      "axisSha256": "ebd10a3b5b7684500b9ef09cbd823e3a89f8b816895d5b6ec541245f75279de7",
-      "originalLoop": "叶瞬光循环常态攒剑势与明心境连段；橘福福通过后台威风与镇虎鼎维持全队双暴及失衡节奏，照按周期补强特。",
-      "loop": "叶瞬光循环常态攒剑势与明心境连段；橘福福留在后台攒威风，至少100点时由虎威命中触发「虎釜震煞」，推进失衡并以「虎啸」提高全队暴击伤害，照按周期补强特。",
-      "source": "https://zzz.gachabase.net/agents/1391/ju-fufu/release/3.4.0/20966653?lang=en"
-    }
+    "reviewedCorrections": [
+      {
+        "playId": "sha256:61a65bba78b096f3e6fc525678db89f9b38548958822425eafe7d470bb191b50",
+        "axisSha256": "ebd10a3b5b7684500b9ef09cbd823e3a89f8b816895d5b6ec541245f75279de7",
+        "original": {
+          "loop": "叶瞬光循环常态攒剑势与明心境连段；橘福福通过后台威风与镇虎鼎维持全队双暴及失衡节奏，照按周期补强特。"
+        },
+        "replacement": {
+          "loop": "叶瞬光循环常态攒剑势与明心境连段；橘福福留在后台攒威风，至少100点时由虎威命中触发「虎釜震煞」，推进失衡并以「虎啸」提高全队暴击伤害，照按周期补强特。"
+        },
+        "source": "https://zzz.gachabase.net/agents/1391/ju-fufu/release/3.4.0/20966653?lang=en"
+      },
+      {
+        "playId": "sha256:422d38430d4f201aaf2a47c3d861272fdf0698572b43e62330458904974f67fa",
+        "axisSha256": "f769971c7d66b03a220e865bfe14135275176fc00b1437c46c9f6a2347f2187b",
+        "original": {
+          "loop": "希希芙发动蛇吻后快速支援席德，席德用普攻和强化炮击积攒钢心。",
+          "burst": "钢心足够时接两段下坠，喧响足够时释放终结技。"
+        },
+        "replacement": {
+          "loop": "希希芙用「蛇吻」后，让席德接快速支援，用普攻攒钢能。松开强化特殊技打出的「铁萼雨幕·离」命中时不回钢能。",
+          "burst": "席德攒到120点钢能后，用「落华·重戮」接普攻打出两段「落华·崩坠」。喧响足够时也可用终结技接普攻。"
+        },
+        "source": "https://static.nanoka.cc/zzz/3.4/zh/character/1461.json"
+      }
+    ]
   },
   "rows": [
     {

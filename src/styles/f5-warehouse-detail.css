@@ -1028,7 +1028,7 @@
 }
 
 /* The real set icon stays level. Only its six-slot backdrop moves. */
-.warehouse-slot-art {
+:is(.f5v-shell, .warehouse-action-drawer) .warehouse-slot-art {
   position: relative;
   isolation: isolate;
   grid-area: 1 / 2 / 3 / 3;
@@ -1038,23 +1038,23 @@
   aspect-ratio: 1;
   --disc-visual-size: clamp(36px, 10cqi, 46px);
 }
-.warehouse-slot-art .soda-orbit {
+:is(.f5v-shell, .warehouse-action-drawer) .warehouse-slot-art .soda-orbit {
   --agent-sig: var(--scene-accent);
   width: 112%;
   inset: -6%;
   z-index: -1;
 }
-.warehouse-slot-art .soda-orbit svg {
+:is(.f5v-shell, .warehouse-action-drawer) .warehouse-slot-art .soda-orbit svg {
   color: color-mix(in srgb, var(--scene-accent), #9488ff);
 }
-.warehouse-slot-art .soda-orbit g[data-lit] {
+:is(.f5v-shell, .warehouse-action-drawer) .warehouse-slot-art .soda-orbit g[data-lit] {
   stroke: var(--scene-current-ink);
 }
 @container warehouse-action-drawer (max-width: 386px) {
   .f5v-shell .warehouse-action-drawer__top {
     grid-template-columns: minmax(0, 1fr) 58px;
   }
-  .warehouse-slot-art {
+  :is(.f5v-shell, .warehouse-action-drawer) .warehouse-slot-art {
     grid-row: 1;
     --disc-visual-size: 32px;
   }

@@ -1,6 +1,6 @@
 import type { AppLocale } from '../i18n/locale'
 import { database, databaseSchemaVersion, type SodaDatabase } from '../db/databaseCore'
-import { pendingAssetResultKey, rescopePendingAssetResult } from '../assetQuickRead/pendingResult'
+import { isPendingAssetResultKey, rescopePendingAssetResult } from '../assetQuickRead/pendingResult'
 import { assertScope, validRecovery } from '../assetQuickRead/accountImportRecoverySupport'
 import { contentHash } from '../application/contentHash'
 import { getCounts, preflightAccountBackup, preflightVaultBackup } from './backupPreflight'
@@ -240,10 +240,9 @@ function rescopeBackupForIndependentRestore(
     ...item,
     accountId,
     scopedId: getScopedId(accountId, item.key),
-    value:
-      item.key === pendingAssetResultKey
-        ? rescopePendingAssetResult(item.value, backup.account.id, accountId)
-        : item.value,
+    value: isPendingAssetResultKey(item.key)
+      ? rescopePendingAssetResult(item.value, backup.account.id, accountId)
+      : item.value,
   }))
   return {
     ...backup,

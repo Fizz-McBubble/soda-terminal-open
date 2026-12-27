@@ -475,6 +475,12 @@ it("recovers a completed read when automatic cancellation races a dropped status
     targetAccountId,
     expect.any(Object),
     "a".repeat(64),
+    undefined,
+    false,
+    expect.objectContaining({
+      startedAt: expect.any(Number),
+      onSaved: expect.any(Function),
+    }),
   );
   await act(async () => vi.advanceTimersByTimeAsync(5000));
   expect(client.start).toHaveBeenCalledOnce();

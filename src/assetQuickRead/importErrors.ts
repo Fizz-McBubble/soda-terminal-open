@@ -44,6 +44,12 @@ export class AssetQuickReadImportError extends Error {
   }
 }
 
+export class PendingAssetResultChangedError extends AssetQuickReadImportError {
+  constructor() {
+    super('import_scope_changed', '待导入结果已变化，请重新核对，未写入账户。')
+  }
+}
+
 export class AssetQuickReadRegionError extends AssetQuickReadImportError {
   readonly accountRegion: GlobalSnapshotRegion | 'CN'
   readonly fileRegion: GlobalSnapshotRegion | 'CN'

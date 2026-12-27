@@ -1,4 +1,5 @@
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
+import { DiscPositionSignal } from '../components/SodaPlatter'
 import { SodaFoam } from '../components/SodaFoam'
 import { SodaOrbit } from '../components/SodaOrbit'
 import { TeamDiscFit } from './TeamDiscFit'
@@ -8,30 +9,22 @@ import { SquadShareButton } from '../components/share/SquadShareButton'
 import type { TeamExecutionWorkspaceSurfaceProps } from './teamExecutionWorkspaceTypes'
 import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useI18n } from '../i18n'
 import type { TargetTeamEquipmentParameterSelection } from '../application/calculationQueryContract'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { TeamDeploymentControl } from './TeamDeploymentControl'
 import { playerFacingBangbooLabel } from '../application/playerFacingLabels'
 import { currentTeamCultivation } from '../application/formedCultivationGaps'
-import { resolveMemberMindscapeDisplay } from './teamMemberMindscapePresentation'
-import {
-  TeamLoadoutMindscapeBadge,
-  TeamLoadoutMindscapeSuggestion,
-} from './TeamLoadoutMindscapeBadge'
-
+import { TeamExecutionMemberStrip } from './TeamExecutionMemberStrip'
 import { createTeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 
 import { resolveAgentElement } from '../application/agentElementAtmosphere'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
-import { substitutesForMember } from './teamExecutionWorkspaceSubstitutes'
 import {
   TeamExecutionAttributeInspector,
   TeamExecutionDiscCard,
   TeamExecutionLoadoutSummary,
   TeamExecutionViewToggle,
-  TeamMemberVisual,
   TeamExecutionStaticWEngine,
   MissingTeamDiscsNotice,
 } from './teamExecutionWorkspaceParts'
@@ -92,7 +85,6 @@ export function TeamExecutionWorkspaceSurface({
   readOnly = false,
 }: TeamExecutionWorkspaceSurfaceProps) {
   const { t } = useI18n()
-  const copy = useSecondarySurfaceCopy()
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [loadoutView, setLoadoutView] = useState<'member' | 'team'>('member')
   const [equipmentPending, setEquipmentPending] = useState(false)
@@ -106,8 +98,8 @@ export function TeamExecutionWorkspaceSurface({
     view.members.find((member) => member.agentId === selectedMemberId) ?? view.members[0]
 
   const linkage = useTeamDiscAttributeLinkage(view, selectedMemberId, setSelectedMemberId)
-  const { memberTabProps, focusPendingMember, handleMemberTabKey } = linkage
   const {
+    focusPendingMember,
     selectedDiscId,
     selectedAttributeKey,
     matchedAttributeKeys,
@@ -211,111 +203,21 @@ export function TeamExecutionWorkspaceSurface({
         </div>
         <div className="team-execution__top-rail">
           <div className="team-execution__formation">
-            <div
-              className="team-execution__member-strip"
-              role="tablist"
-              aria-label={t('teamExec.selectMemberAria')}
-            >
-              {view.members.map((member, position) => {
-                const substitutes = substitutesForMember(member, alternate)
-                const mindscape = resolveMemberMindscapeDisplay(
-                  member.agentId,
-                  targetTeamFit?.formedTeamReference,
-                  currentCultivation[member.agentId],
-                )
-                return (
-                  <div className="team-execution__member-slot" key={member.agentId}>
-                    <button
-                      {...memberTabProps(headingId, member.agentId)}
-                      aria-controls={`${headingId}-panel`}
-                      tabIndex={selectedMember.agentId === member.agentId ? 0 : -1}
-                      aria-selected={selectedMember.agentId === member.agentId}
-                      onKeyDown={(event) => {
-                        if (handleMemberTabKey(event, view.members, position))
-                          setLoadoutView('member')
-                      }}
-                      className={selectedMember.agentId === member.agentId ? 'is-selected' : ''}
-                      onClick={() => {
-                        setSelectedMemberId(member.agentId)
-                        setLoadoutView('member')
-                        handleDeselect()
-                      }}
-                    >
-                      <span className="team-execution__member-portrait">
-                        <TeamMemberVisual
-                          agentId={member.agentId}
-                          name={member.agentName}
-                          className="team-execution__member-avatar"
-                        />
-                        <TeamLoadoutMindscapeBadge display={mindscape} />
-                      </span>
-                      <span className="team-execution__member-copy">
-                        <span className="team-execution__member-summary-line">
-                          <strong className="team-execution__member-name">
-                            {member.agentName}
-                          </strong>
-                          <TeamLoadoutMindscapeSuggestion display={mindscape} />
-                          <span className="team-execution__member-status">
-                            {t('teamExec.slotLabel', {
-                              pos: position + 1,
-                              status: copy(member.statusLabel),
-                            })}
-                          </span>
-                        </span>
-                      </span>
-                    </button>
-                    {substitutes.length ? (
-                      <div
-                        className="team-execution__replacement"
-                        aria-label={t('teamExec.substituteAria', { name: member.agentName })}
-                      >
-                        <span>{t('teamExec.substituteLabel')}</span>
-                        <div className="team-execution__replacement-list">
-                          {substitutes.map((replacement) => {
-                            const replacementTargetName =
-                              alternate &&
-                              !alternate.alternatives?.length &&
-                              alternate.replacedAgentName
-                                ? alternate.replacedAgentName
-                                : member.agentName
-                            const label = t('teamExec.replaceMember', {
-                              replacement: replacement.agentName,
-                              target: replacementTargetName,
-                            })
-                            const avatar = (
-                              <TeamMemberVisual
-                                agentId={replacement.agentId}
-                                name={replacement.agentName}
-                                className="team-execution__same-core-avatar"
-                              />
-                            )
-                            return replacement.onSelect ? (
-                              <button
-                                key={`${replacement.targetAgentId}:${replacement.agentId}`}
-                                type="button"
-                                aria-label={label}
-                                title={label}
-                                onClick={replacement.onSelect}
-                              >
-                                {avatar}
-                              </button>
-                            ) : (
-                              <span
-                                key={`${replacement.targetAgentId}:${replacement.agentId}`}
-                                title={label}
-                                aria-label={label}
-                              >
-                                {avatar}
-                              </span>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                )
-              })}
-            </div>
+            <TeamExecutionMemberStrip
+              view={view}
+              alternate={alternate}
+              targetTeamFit={targetTeamFit}
+              headingId={headingId}
+              selectedMemberId={selectedMember.agentId}
+              currentCultivation={currentCultivation}
+              linkage={linkage}
+              onShowMember={() => setLoadoutView('member')}
+              onSelectMember={(agentId) => {
+                setSelectedMemberId(agentId)
+                setLoadoutView('member')
+                handleDeselect()
+              }}
+            />
             <TeamDeploymentControl
               memberIds={view.members.map((member) => member.agentId)}
               customOrder={execution?.deploymentOrder}
@@ -392,6 +294,9 @@ export function TeamExecutionWorkspaceSurface({
                         disabled={equipmentPending}
                         apply={applyEquipmentEdit}
                       />
+                    )}
+                    {selectedMember.discFacts.length > 0 && (
+                      <DiscPositionSignal slots={currentSlot ? [currentSlot] : []} />
                     )}
                   </div>
                   <div className="team-execution__heading-meta">

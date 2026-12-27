@@ -17,6 +17,7 @@ import {
 import type { AccountImportTransactionsFixture } from './accountImportTransactionsFixture'
 import { mergeAssetQuickReadRoster } from './accountRosterMerge'
 import { convertAssetSnapshot } from './snapshotAdapter'
+import { readPendingAssetResult, savePendingAssetResult } from './pendingResult'
 import {
   omitted,
   present,
@@ -26,6 +27,73 @@ import {
 } from './syntheticAssetSnapshotTestFixture'
 
 export function registerAccountImportTransactionsCases1(fixture: AccountImportTransactionsFixture) {
+  it('consumes only the confirmed pending read, rolling it back with the import and keeping the other through undo', async () => {
+    const { db, facts } = fixture
+    const incoming = candidate()
+    const other = 'b'.repeat(64)
+    await savePendingAssetResult(accountId, syntheticAssetSnapshot(), incoming.snapshotSha256, db)
+    const original = await readPendingAssetResult(accountId, db)
+    expect(original?.revision).toBeTruthy()
+    await savePendingAssetResult(accountId, syntheticAssetSnapshot(), other, db)
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db)
+    const before = await facts()
+    const confirm = (beforeCommit?: () => void) =>
+      confirmAssetQuickReadImport(
+        incoming,
+        plan,
+        {
+          accountId,
+          snapshotSha256: incoming.snapshotSha256,
+          pendingRevision: original?.revision,
+          sameGameAccountAndCounts: true,
+        },
+        db,
+        beforeCommit,
+      )
+    await expect(
+      confirm(() => {
+        throw new Error('stop before commit')
+      }),
+    ).rejects.toThrow('stop before commit')
+    expect(await facts()).toEqual(before)
+    const receipt = await confirm()
+    expect((await db.accountPreferences.toArray()).map((row) => row.key)).toHaveLength(2)
+    expect((await readPendingAssetResult(accountId, db))?.snapshotSha256).toBe(other)
+    await restoreAssetQuickReadImport(
+      accountId,
+      receipt.recoveryKey,
+      'restore_asset_quick_read',
+      db,
+    )
+    expect(await readPendingAssetResult(accountId, db)).toMatchObject({ snapshotSha256: other })
+    expect((await readPendingAssetResult(accountId, db))?.alternatives).toBeUndefined()
+  })
+  it('rejects a stale preview when a second tab replaced the same digest before confirmation', async () => {
+    const { db, facts } = fixture
+    const incoming = candidate()
+    await savePendingAssetResult(accountId, syntheticAssetSnapshot(), incoming.snapshotSha256, db)
+    const original = await readPendingAssetResult(accountId, db)
+    const plan = await prepareAssetQuickReadImport(accountId, incoming, db)
+    const [record] = await db.accountPreferences.toArray()
+    await db.accountPreferences.update(record.scopedId, {
+      value: { ...(record.value as object), savedAt: '2026-01-02T00:00:00.000Z' },
+    })
+    const replaced = await facts()
+    await expect(
+      confirmAssetQuickReadImport(
+        incoming,
+        plan,
+        {
+          accountId,
+          snapshotSha256: incoming.snapshotSha256,
+          pendingRevision: original?.revision,
+          sameGameAccountAndCounts: true,
+        },
+        db,
+      ),
+    ).rejects.toMatchObject({ diagnosticCode: 'import_scope_changed' })
+    expect(await facts()).toEqual(replaced)
+  })
   it('binds mark observations only to the confirmed recovery and source, never the disc', async () => {
     const { db, facts } = fixture
     const before = await facts()

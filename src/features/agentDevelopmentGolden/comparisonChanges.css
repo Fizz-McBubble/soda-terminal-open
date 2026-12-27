@@ -53,3 +53,20 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .comparison-changes b,
+  .comparison-disc-result[data-comparison-difference='changed'] .development-disc-card {
+    animation: soda-compare-highlight 480ms var(--soda-ease-out);
+  }
+}
+@keyframes soda-compare-highlight {
+  from {
+    outline: 2px solid var(--scene-accent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 5px;
+  }
+}

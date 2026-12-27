@@ -43,13 +43,14 @@ const inheritedRows = previous.rows
   .filter((row) => !replacements.has(row.playId) && !withdrawnInheritedAxes.has(row.playId))
   .map((row) => {
     const conditions = row.memberIds.map((id) => potentialConditions[id]).filter(Boolean)
-    const correction = update.parent.reviewedLoopCorrection
-    const currentRow =
-      row.playId === correction.playId &&
-      row.evidence.axisSha256 === correction.axisSha256 &&
-      row.loop === correction.originalLoop
-        ? { ...row, loop: correction.loop }
-        : row
+    const correction = update.parent.reviewedCorrections.find(
+      ({ playId, axisSha256, original }) =>
+        row.playId === playId &&
+        row.evidence.axisSha256 === axisSha256 &&
+        row.loop === original.loop &&
+        (!('burst' in original) || row.burst === original.burst),
+    )
+    const currentRow = correction ? { ...row, ...correction.replacement } : row
     return conditions.length
       ? { ...currentRow, condition: `${conditions.join('、')}时适用。` }
       : currentRow

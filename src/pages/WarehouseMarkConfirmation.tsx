@@ -33,6 +33,9 @@ type Props = {
   marks?: ReadonlyMap<string, ReviewedGameMark>
   selected: MarkSelection
   taskRef: RefObject<AbortController | null>
+  checking?: boolean
+  onAttempt?: () => void
+  onInvalidated?: () => Promise<void>
   onBack: () => void
   onClose: () => void
 }
@@ -59,6 +62,9 @@ export function WarehouseMarkConfirmation({
   marks,
   selected,
   taskRef,
+  checking,
+  onAttempt,
+  onInvalidated,
   onBack,
   onClose,
 }: Props) {
@@ -86,11 +92,13 @@ export function WarehouseMarkConfirmation({
     return () => taskRef.current?.abort()
   }, [taskRef])
   async function submit() {
-    if (taskRef.current || finished) return
+    if (checking || taskRef.current || finished) return
+    onAttempt?.()
     const handle = new AbortController()
     taskRef.current = handle
     setIssue(null)
     setStatus({ phase: 'preparing', locked: 0, discarded: 0, total })
+    let invalidated = false
     try {
       const [{ runMarkTask }, { checkMarkScan }] = await Promise.all([
         import('./warehouseMarkTask'),
@@ -111,7 +119,10 @@ export function WarehouseMarkConfirmation({
           ).catch(() => {
             throw Error('unavailable')
           })
-          if (check.state !== 'checked') throw Error(check.state)
+          if (check.state !== 'checked') {
+            invalidated = check.state === 'scanChanged' || check.state === 'changed'
+            throw Error(check.state)
+          }
           if (!check.ordered) throw Error('notUnique')
           return check.warehouseTotal !== undefined
             ? { discs: check.ordered, warehouseTotal: check.warehouseTotal }
@@ -121,6 +132,12 @@ export function WarehouseMarkConfirmation({
         handle.signal,
       )
     } catch (error) {
+      // Only a rejected preflight can return directly to selection. An
+      // attempted game write must keep its receipt and never auto-retry.
+      if (invalidated && onInvalidated && !handle.signal.aborted) {
+        await onInvalidated()
+        return
+      }
       const code = error instanceof Error ? error.message : ''
       setIssue(
         handle.signal.aborted
@@ -245,6 +262,7 @@ export function WarehouseMarkConfirmation({
               <button
                 type="button"
                 className="button button--primary"
+                disabled={checking}
                 onClick={() => void submit()}
               >
                 {t(

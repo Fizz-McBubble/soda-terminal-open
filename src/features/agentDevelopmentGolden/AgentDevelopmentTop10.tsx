@@ -1,4 +1,5 @@
 import './comparisonChanges.css'
+import { DiscPositionSignal } from '../../components/SodaPlatter'
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { useBuildGoal } from '../../components/useBuildGoal'
 import { readinessValue } from '../../application/buildReadiness'
@@ -10,6 +11,7 @@ import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import { useI18n } from '../../i18n'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { BackNavigation } from '../../components/BackNavigation'
+import { useTop10DiscComparison } from './useTop10DiscComparison'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
@@ -20,7 +22,6 @@ import { orderTop10Candidates } from './top10CandidateOrder'
 import type { AgentDevelopmentGoldenProps, GoldenTop10Data, JourneyScenario } from './types'
 import {
   displayOptionLabel,
-  isGeneratedReference,
   benchmarkConditionNote,
   benchmarkOverallReason,
   benchmarkScopeNote,
@@ -132,51 +133,15 @@ function Top10Content({
     !data.snapshot?.stale &&
     (onComparisonDetailsOpen || comparisonEquipmentControl),
   )
-  const discsById = useMemo(() => new Map(data.discs.map((disc) => [disc.id, disc])), [data.discs])
-  const selectedDiscs = selectedRow?.discIds?.flatMap((id) => {
-    const disc = discsById.get(id)
-    return disc ? [disc] : []
-  })
-  const baselineDiscs = (data.baseline.discIds ?? []).flatMap((id) => {
-    const disc = discsById.get(id)
-    return disc ? [disc] : []
-  })
-  const baselineBySlot = new Map(
-    (data.baseline.discIds ?? []).flatMap((id) => {
-      const disc = discsById.get(id)
-      return disc ? [[disc.slot, disc] as const] : []
-    }),
-  )
-  const baselineDiscIds = data.baseline.discIds
-  const baselineHasCompleteDiscs =
-    baselineDiscIds?.length === 6 &&
-    new Set(baselineDiscIds).size === 6 &&
-    baselineDiscs.length === 6 &&
-    new Set(baselineDiscs.map((disc) => disc.slot)).size === 6 &&
-    baselineDiscs.every((disc) => disc.slot >= 1 && disc.slot <= 6)
-  const baselineDeclared =
-    data.baselineAvailability === 'unavailable'
-      ? false
-      : data.baselineAvailability === 'available'
-        ? true
-        : data.baselineKind
-          ? data.baselineKind !== 'none'
-          : baselineHasCompleteDiscs
-  const baselineAvailable = baselineDeclared && baselineHasCompleteDiscs
-  const showDifference = baselineAvailable && !isGeneratedReference(data, selectedRow)
-  const changedSlots =
-    showDifference &&
-    !data.snapshot?.stale &&
-    selectedDiscs?.length === 6 &&
-    new Set(selectedDiscs.map((disc) => disc.slot)).size === 6 &&
-    selectedDiscs.every((disc) => baselineBySlot.has(disc.slot))
-      ? selectedDiscs
-          .filter((disc) => baselineBySlot.get(disc.slot)?.id !== disc.id)
-          .map((disc) => disc.slot)
-          .sort((a, b) => a - b)
-      : []
-  const actualBaseline =
-    baselineAvailable && (data.baselineKind ? data.baselineKind === 'actual' : baselineDeclared)
+  const {
+    selectedDiscs,
+    baselineDiscs,
+    baselineBySlot,
+    baselineAvailable,
+    showDifference,
+    changedSlots,
+    actualBaseline,
+  } = useTop10DiscComparison(data, selectedRow)
   const baselineLabel =
     data.baselineLabel ??
     (actualBaseline
@@ -267,6 +232,7 @@ function Top10Content({
             <h1 id="top10-title">{t('compare.title')}</h1>
             {baselineAvailable ? <p>{t('compare.subtitle')}</p> : null}
           </div>
+          {selectedRow && <DiscPositionSignal slots={changedSlots} />}
         </div>
         <div className="comparison-heading__actions">
           {selectable && data.agentId ? <BuildGoalSwitch agentId={data.agentId} /> : null}

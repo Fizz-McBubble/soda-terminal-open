@@ -1,4 +1,6 @@
+import { publicAssetCatalog } from '../application/publicAssetCatalog'
 import type { FiniteTeamPlay } from '../domain/finiteTeamPlayContract'
+import { resolveAgentName } from '../i18n/entityDictionary'
 
 // Trigger text comes from the 3.4 kit, not from a synthetic action in a support role.
 // Keep the effect and receiver tied to the selected play. The cue does not activate it.
@@ -112,5 +114,27 @@ export function supportActionCue(play: FiniteTeamPlay, agentId: string, english:
       link.recipientAgentId === play.primaryOutputAgentId &&
       link.effectKeys.includes(`${agentId}:${cue[0]}`),
   )
-  if (bound) return cue[english ? 2 : 1]
+  if (!bound) return
+  // Seed's Vanguard is an Attack teammate, even when a Stun Agent leads the play.
+  if (agentId === 'agent-seed') {
+    const partners = publicAssetCatalog.agents.filter(
+      (agent) =>
+        agent.stableId !== agentId &&
+        agent.specialty === 'damage' &&
+        play.roles.some((role) => role.agentId === agent.stableId),
+    )
+    if (partners.length === 0) {
+      return english
+        ? 'build 120 Steel Charge with Basics, hold Basic for the heavy punch, then press Basic for both slams'
+        : '用普攻攒到120点钢能，长按普攻打出「重戮」，再按一次接两段「崩坠」'
+    }
+    const partner = partners[0]
+    if (partners.length === 1 && partner && partner.stableId !== play.primaryOutputAgentId) {
+      const name = resolveAgentName(partner.stableId, partner.playerName, english ? 'en' : 'zh-CN')
+      return english
+        ? `trade EX Specials with ${name} to renew the buff for both of them`
+        : `和${name}各用一次强化特殊技，为两人续上围杀`
+    }
+  }
+  return cue[english ? 2 : 1]
 }

@@ -102,6 +102,23 @@ export const quickActions = getQuickActions('zh-CN')
 export const mobileNavigation = getMobileNavigation('zh-CN')
 export const allNavigationItems = navigationGroups.flatMap((group) => group.items)
 
+export function getActiveNavigation(isCurrent: (path: string) => boolean) {
+  const index = allNavigationItems.findIndex(({ path }) => isCurrent(path))
+  return {
+    currentNavigation: allNavigationItems[index],
+    currentNavigationIndex: index === -1 ? allNavigationItems.length : index,
+  }
+}
+
+export function routeSectionFor(path: string) {
+  if (path.startsWith('/assets')) return 'assets'
+  if (path.startsWith('/development')) return 'development'
+  if (path.startsWith('/loadouts')) return 'teams'
+  if (path.startsWith('/warehouse')) return 'warehouse'
+  if (path.startsWith('/system')) return 'system'
+  return 'home'
+}
+
 export function isPrimaryNavigationCurrent(path: string, pathname: string) {
   if (path === '/') return pathname === '/'
   if (path === '/system/scanner')

@@ -1,12 +1,8 @@
 import { useMarkReviewRows } from './useMarkReviewRows'
-
+import { WarehouseMarkReviewRows } from './WarehouseMarkReviewRows'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ListChecks, LockKeyhole, LockOpen, Trash2, X } from 'lucide-react'
 import { useI18n } from '../i18n'
-import { VisualEntityImage } from '../components/VisualEntityImage'
-import { readableSetName, statLabel } from './warehouseFactLabels'
-import { displayDiscMainValue } from './publicDiscFacts'
-import { formatRecordedDiscStatValue } from './discStatPresentation'
 import { gameMarkGroups, type MarkDirection, type MarkScope } from './warehouseGameMarkModel'
 import { quickConfig } from './warehouseMarkOrder'
 import type { checkMarkScan, loadMarkReview } from './warehouseMarkScan'
@@ -100,6 +96,8 @@ function Review({
 
   const [busy, setBusy] = useState(false)
   const taskRef = useRef<AbortController | null>(null)
+  const attempted = useRef(false)
+  const [refreshed, setRefreshed] = useState(false)
   const [confirmation, setConfirmation] = useState<MarkSelection | null>(null)
   useLayoutEffect(() => {
     if (viewport.current) viewport.current.scrollTop = offsets.current.get(listKey) ?? 0
@@ -129,19 +127,20 @@ function Review({
   }, [])
   // Scan & Import opens in another tab. On return only keep previous choices
   // which still qualify in the same group. No scan or mark task starts here.
-  const refresh = useEffectEvent(async (active: () => boolean) => {
-    if (!manual || busy || blocked || confirmation || taskRef.current) return
+  async function reconcile(active: () => boolean, invalidated = false) {
     setBusy(true)
     try {
       const { refreshMarkReview } = await import('./warehouseMarkScan')
       const next = await refreshMarkReview(accountId, discs, targetIdentity)
       if (!active()) return
       if (!next) {
+        setConfirmation(null)
         setMarks(new Map())
         setLists(blockedLists('changed'))
         return
       }
       if (
+        !invalidated &&
         next.manual === manual &&
         next.sourceIdentity === review?.sourceIdentity &&
         discs.every((d) => marks?.get(d.id) === next.marks?.get(d.id))
@@ -156,17 +155,25 @@ function Review({
             .map((row) => row.disc.id),
         ),
       })
+      setConfirmation(null)
+      setRefreshed(true)
       setReview(next)
       setMarks(next.marks)
       setLists({ keep: retain('keep'), cleanup: retain('cleanup') })
     } catch {
       if (active()) {
+        setConfirmation(null)
         setMarks(new Map())
         setLists(blockedLists('unavailable'))
       }
     } finally {
       if (active()) setBusy(false)
     }
+  }
+  const refresh = useEffectEvent(async (active: () => boolean) => {
+    // Never dismiss a running operation or its receipt on focus.
+    if (!review || busy || blocked || taskRef.current || (confirmation && attempted.current)) return
+    if (manual || total || report) await reconcile(active)
   })
   useEffect(() => {
     if (initialMarks) return
@@ -215,7 +222,9 @@ function Review({
         targetIdentity,
         review?.sourceIdentity,
       )
-      update({ report: result })
+      if (result.state === 'scanChanged') {
+        await reconcile(() => !!dialog.current, true)
+      } else update({ report: result })
     } catch {
       update({ report: { state: 'unavailable' } })
     } finally {
@@ -267,6 +276,11 @@ function Review({
           selected={confirmation}
           taskRef={taskRef}
           onClose={onClose}
+          checking={busy}
+          onAttempt={() => {
+            attempted.current = true
+          }}
+          onInvalidated={() => reconcile(() => !!dialog.current, true)}
           onBack={() => setConfirmation(null)}
         />
       ) : (
@@ -345,13 +359,17 @@ function Review({
               )
             ) : (
               <>
-                {manual
-                  ? t(
-                      manual === 'incomplete'
-                        ? 'warehouse.marks.incomplete'
-                        : 'warehouse.marks.noScan',
-                    )
-                  : t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
+                {refreshed && !manual
+                  ? locale === 'en'
+                    ? 'Inventory updated. Check the remaining selections before marking.'
+                    : '仓库记录已更新，请核对保留的勾选。'
+                  : manual
+                    ? t(
+                        manual === 'incomplete'
+                          ? 'warehouse.marks.incomplete'
+                          : 'warehouse.marks.noScan',
+                      )
+                    : t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
                 {review?.layout && <p>{t('warehouse.marks.layout', review.layout)}</p>}
                 {review?.pairedLayout && (
                   <p>{t('warehouse.marks.pairedLayout', review.pairedLayout)}</p>
@@ -391,104 +409,16 @@ function Review({
               (!list.length ? (
                 <p>{t(marks === null ? 'warehouse.marks.checking' : 'warehouse.marks.empty')}</p>
               ) : (
-                list.map(({ disc, sequence, reason, position, filter }) => {
-                  const name = readableSetName(disc.setId)
-                  const checked = report ? seen : selected
-                  const kind = activeTab === 'keep' ? kindByDiscId.get(disc.id) : undefined
-                  return (
-                    <label
-                      key={disc.id}
-                      className="warehouse-marks__row"
-                      data-selected={!isStaleLockedTab && !report && selected.has(disc.id)}
-                      data-seen={Boolean(!isStaleLockedTab && report && seen.has(disc.id))}
-                    >
-                      {!isStaleLockedTab && !reason && (
-                        <input
-                          type="checkbox"
-                          checked={checked.has(disc.id)}
-                          disabled={busy}
-                          onChange={(event) => {
-                            const copy = new Set(checked)
-                            if (event.target.checked) copy.add(disc.id)
-                            else copy.delete(disc.id)
-                            update(report ? { seen: copy } : { selected: copy })
-                          }}
-                        />
-                      )}
-                      <VisualEntityImage
-                        className="warehouse-marks__icon"
-                        entityId={disc.setId}
-                        entityType="drive_disc_set"
-                        name={name}
-                        slotId="drive-disc-set.icon"
-                        consumer="warehouse.action-list"
-                      />
-                      <span className="warehouse-marks__details">
-                        {sequence && (
-                          <span className="warehouse-marks__location">
-                            <b>
-                              {t(
-                                report?.state === 'checked' && report.estimated
-                                  ? 'warehouse.marks.estimatedLocation'
-                                  : 'warehouse.marks.location',
-                                { index: sequence },
-                              )}
-                            </b>
-                            {position && <span>{t('warehouse.marks.position', position)}</span>}
-                          </span>
-                        )}
-                        <strong>
-                          {t('warehouse.marks.slot', { set: name, slot: disc.slot })} · +
-                          {disc.level}
-                          {kind && (
-                            <span className="warehouse-marks__kind" data-kind={kind}>
-                              {t(
-                                kind === 'embryo'
-                                  ? 'warehouse.marks.kindEmbryo'
-                                  : 'warehouse.marks.kindKeep',
-                              )}
-                            </span>
-                          )}
-                        </strong>
-                        <span>
-                          {statLabel(disc.mainStat)} {displayDiscMainValue(disc)}
-                        </span>
-                        <span className="warehouse-marks__stats">
-                          {disc.subStats.map((sub) => (
-                            <span key={sub.stat}>
-                              {statLabel(sub.stat)}{' '}
-                              {formatRecordedDiscStatValue(sub.stat, sub.value)}
-                            </span>
-                          ))}
-                        </span>
-                        {filter && !!filter.stats.length && (
-                          <b>
-                            {t('warehouse.marks.subfilter', {
-                              names: filter.stats.map((s) => statLabel(s)).join(' · '),
-                              count: filter.stats.length,
-                            })}
-                          </b>
-                        )}
-                        {filter && filter.count > 1 && (
-                          <em>{t('warehouse.marks.shared', { total: filter.count })}</em>
-                        )}
-                        {reason && (
-                          <em>
-                            {t(
-                              (
-                                {
-                                  duplicate: 'warehouse.marks.duplicate',
-                                  review: 'warehouse.marks.review',
-                                  missing: 'warehouse.marks.missing',
-                                } as const
-                              )[reason],
-                            )}
-                          </em>
-                        )}
-                      </span>
-                    </label>
-                  )
-                })
+                <WarehouseMarkReviewRows
+                  rows={list}
+                  busy={busy}
+                  readOnly={isStaleLockedTab}
+                  checked={report ? seen : selected}
+                  reviewing={Boolean(report)}
+                  estimated={report?.state === 'checked' && report.estimated}
+                  kindByDiscId={activeTab === 'keep' ? kindByDiscId : undefined}
+                  onChange={(ids) => update(report ? { seen: ids } : { selected: ids })}
+                />
               ))}
           </div>
           <div className="warehouse-marks__foot" data-selection={!isStaleLockedTab && !report}>
@@ -563,12 +493,13 @@ function Review({
                       type="button"
                       className="button button--primary"
                       disabled={!total || busy}
-                      onClick={() =>
+                      onClick={() => {
+                        attempted.current = false
                         setConfirmation({
                           keep: selectedFor('keep'),
                           cleanup: selectedFor('cleanup'),
                         })
-                      }
+                      }}
                     >
                       {t('warehouse.marks.apply', { count: total })}
                     </button>

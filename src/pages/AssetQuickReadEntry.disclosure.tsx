@@ -110,8 +110,8 @@ export function AssetQuickReadDisclosure({
               </p>
               <p>
                 {isEn
-                  ? 'The result stays on your device. Quick Read does not upload snapshots, credentials, raw traffic or keys, or equip, upgrade or dismantle items. Review the target account and proposed changes before confirming an import into Soda.'
-                  : '资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入 Soda 账户。请核对目标账户和本次变更，再确认导入。'}
+                  ? 'The result stays on your device. Quick Read does not upload snapshots, credentials, raw traffic or keys, or equip, upgrade or dismantle items. Only verified changes you confirm can update the selected Soda account.'
+                  : '资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入 Soda 账户。只有通过核验且经你确认的内容才会写入所选账户。'}
               </p>
               <p>
                 {isEn

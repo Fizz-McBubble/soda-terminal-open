@@ -444,7 +444,7 @@
   .agent-scene {
     position: relative;
     isolation: isolate;
-    overflow: clip;
+    overflow: hidden;
     border-radius: 19px;
     background:
       radial-gradient(

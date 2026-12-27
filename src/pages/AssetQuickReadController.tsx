@@ -35,7 +35,7 @@ import {
   AssetQuickReadBridgeClient,
   type AssetBridgeJob,
 } from "../assetQuickRead/bridgeClient";
-import { convertAssetSnapshot } from "../assetQuickRead/snapshotAdapter";
+import { useQuickReadInspection } from "./useQuickReadInspection";
 import {
   prepareAssetSnapshotExport,
   assetCompatibilityMessage,
@@ -44,25 +44,16 @@ import {
 } from "../assetQuickRead/snapshotRecovery";
 import {
   confirmAssetQuickReadImport,
-  prepareAssetQuickReadImport,
   restoreAssetQuickReadImport,
-  type AssetQuickReadImportPlan,
   type AssetQuickReadSyncMode,
 } from "../assetQuickRead/accountImport";
 import { previewOf, type Reviewed } from "./assetQuickReadControllerPreview";
-import {
-  AssetQuickReadImportError,
-  AssetQuickReadRegionError,
-  AssetReviewError,
-} from "../assetQuickRead/importErrors";
+import { AssetReviewError, PendingAssetResultChangedError } from "../assetQuickRead/importErrors";
 import { AssetQuickReadPendingResult } from "./AssetQuickReadPendingResult";
 import { ImportIncrementalRecap } from "../components/ImportIncrementalRecap";
 import type { ImportIncrementalRecap as ImportIncrementalRecapData } from "../application/importIncrementalRecap";
 import { usePendingAssetResult } from "./usePendingAssetResult";
-import {
-  savePendingAssetResult,
-  clearPendingAssetResult,
-} from "../assetQuickRead/pendingResult";
+import { clearPendingAssetResult } from "../assetQuickRead/pendingResult";
 import { AssetQuickReadInstallerAction } from "./AssetQuickReadInstallerAction";
 import { assetQuickReadDownloadAvailable } from "../assetQuickRead/distribution";
 import { setPublicScannerActiveAccount } from "../accounts/publicScannerAccountCreation";
@@ -180,11 +171,22 @@ function AccountBoundQuickRead({
     targetAccountId && targetAccountId === activeAccountId,
   );
   const pending = usePendingAssetResult(targetAccountId, accountReady);
+  const pendingStatus =
+    pending.state.status === "damaged" ? "none" : pending.state.status;
   const pendingBlocksReplacement =
-    Boolean(targetAccountId) && pending.state.status !== "none";
+    Boolean(targetAccountId) && pendingStatus !== "none";
   const recoveryBusy =
     state === "starting" || state === "capturing" || active(job);
   const generation = useRef(0);
+  const { inspect, readStartedAt, pendingRevision } = useQuickReadInspection({
+    targetAccountId,
+    generation,
+    isEn,
+    recordFailure,
+    setPendingSaveNotice,
+    setReview,
+    setState,
+  });
   const ownedJob = useRef<AssetBridgeJob | null>(null);
   const { resetConnection, connectWithinScope, cancelConnection } = useQuickReadConnection(
     generation,
@@ -195,6 +197,7 @@ function AccountBoundQuickRead({
   const fileInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     generation.current++;
+    pendingRevision.current = undefined;
     resetConnection();
     const owned = ownedJob.current;
     ownedJob.current = null;
@@ -217,7 +220,7 @@ function AccountBoundQuickRead({
     setRestoreFailure("");
     setRestoring(false);
     setSelecting(false);
-  }, [targetAccountId, client, resetOperation, resetConnection]);
+  }, [targetAccountId, client, resetOperation, resetConnection, pendingRevision]);
   useEffect(() => {
     const guard = generation;
     return () => {
@@ -236,106 +239,6 @@ function AccountBoundQuickRead({
     setRecoveryAvailable,
     setRecoveryNotice,
   );
-  async function inspect(
-    raw: unknown,
-    sha256: string,
-    scope: number,
-    action: AssetDiagnosticAction = "start",
-    persistPending = true,
-    requestedSyncMode: AssetQuickReadSyncMode | 'live' = 'merge_only',
-    liveCapture = requestedSyncMode === 'live',
-
-  ) {
-    if (generation.current !== scope) return;
-    const candidate = convertAssetSnapshot(raw, { snapshotSha256: sha256 });
-    if (
-      !candidate.importable &&
-      prepareAssetSnapshotExport(raw)?.pendingUpdate
-    ) {
-      candidate.issues = [
-        {
-          code: "snapshot_update_required",
-          kind: "snapshot",
-          message:
-            "这份结果的版本与当前资产快读适配不一致，请等待适配更新后重新检查。可先导出待适配资产文件；账户未修改。",
-        },
-      ];
-    }
-    let plan: AssetQuickReadImportPlan | null = null
-    let issue: string | undefined, issueFailure: unknown
-
-    if (candidate.importable && targetAccountId) {
-      const liveGlobal = Boolean(
-        candidate.gameRegion && liveCapture && requestedSyncMode !== 'live',
-      )
-      try {
-        plan = await prepareAssetQuickReadImport(targetAccountId, candidate, undefined, {
-          syncMode: requestedSyncMode,
-          ...(liveGlobal ? { liveCapture: true } : {}),
-        })
-
-      } catch (failure) {
-        issue = message(failure);
-        issueFailure = failure;
-      }
-    } else if (!targetAccountId)
-      issue = isEn
-        ? "Select a target account at the top of the page before reviewing this file."
-        : "请先在页面顶部选择目标账户，再检查这份文件。";
-    if (generation.current !== scope) return;
-    if (issue || !candidate.importable)
-      recordFailure(
-        "import",
-        issueFailure ??
-          (!targetAccountId
-            ? new AssetQuickReadImportError("import_scope_changed", issue ?? "")
-            : candidate.issues.some(
-                  (item) => item.code === "snapshot_update_required",
-                )
-              ? new AssetQuickReadImportError(
-                  "import_snapshot_update_required",
-                  issue ?? "",
-                )
-              : new AssetReviewError(candidate.issues)),
-        null,
-        action,
-      )
-    const recoveryFull =
-      issueFailure instanceof AssetQuickReadImportError &&
-      issueFailure.diagnosticCode === 'import_recovery_limit_reached'
-    setReview({ raw, candidate, plan, issue, live: liveCapture, recoveryFull })
-    setState('received')
-
-    // A file for another server must not become this account's resumable read.
-    if (
-      targetAccountId &&
-      persistPending &&
-      !(issueFailure instanceof AssetQuickReadRegionError)
-    ) {
-      try {
-        const saved = await savePendingAssetResult(
-          targetAccountId,
-          raw,
-          sha256,
-        );
-        if (generation.current === scope)
-          setPendingSaveNotice(
-            saved
-              ? ""
-              : isEn
-                ? "The result could not be saved locally. Export it before refreshing or you may need to run another read."
-                : "结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。",
-          );
-      } catch {
-        if (generation.current === scope)
-          setPendingSaveNotice(
-            isEn
-              ? "The result could not be saved locally. Export it before refreshing or you may need to run another read."
-              : "结果未能自动保存在本机，请先导出；刷新后可能需要重新读取。",
-          );
-      }
-    }
-  }
   useAssetQuickReadPolling({
     client,
     job,
@@ -378,6 +281,8 @@ function AccountBoundQuickRead({
           : "请先选择账户并填写游戏安装目录。",
       );
     const scope = ++generation.current;
+    readStartedAt.current = Date.now();
+    pendingRevision.current = undefined;
     onTaskStart?.();
     setError("");
     setReview(null);
@@ -462,6 +367,7 @@ function AccountBoundQuickRead({
   async function performInspectFile(file: File) {
     if (pending.state.status === "error") return;
     const scope = ++generation.current;
+    readStartedAt.current = Date.now();
     onTaskStart?.();
     setError("");
     const verifyingOriginal = canVerifyOriginal;
@@ -476,6 +382,7 @@ function AccountBoundQuickRead({
         targetAccountId,
         () => generation.current === scope,
         verifyingOriginal ? review?.candidate.snapshotSha256 : undefined,
+        verifyingOriginal ? pendingRevision.current : undefined,
       );
       if (!result || generation.current !== scope) return;
       if (result.kind === "blocked") {
@@ -497,6 +404,7 @@ function AccountBoundQuickRead({
         setCompletion("");
         setImportRecap(null);
       }
+      pendingRevision.current = result.revision;
       await inspect(
         result.raw,
         result.sha256,
@@ -525,18 +433,26 @@ function AccountBoundQuickRead({
     if (!review?.plan || !targetAccountId) return;
     const scope = generation.current;
     try {
-      const receipt = await confirmAssetQuickReadImport(review.candidate, review.plan, {
-        accountId: targetAccountId,
-        snapshotSha256: review.candidate.snapshotSha256,
-        sameGameAccountAndCounts: true,
-        observedDiscCount: review.candidate.counts.discs,
-        ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
-        ...(review.candidate.gameRegion && review.live ? { liveCapture: true } : {}),
-      })
-      if (scope !== generation.current) return
-      setRecoveryKey(receipt.recoveryKey)
-      setRecoveryAvailable(true)
-
+      const receipt = await confirmAssetQuickReadImport(
+        review.candidate,
+        review.plan,
+        {
+          accountId: targetAccountId,
+          snapshotSha256: review.candidate.snapshotSha256,
+          sameGameAccountAndCounts: true,
+          observedDiscCount: review.candidate.counts.discs,
+          ...(pendingRevision.current
+            ? { pendingRevision: pendingRevision.current }
+            : {}),
+          ...(review.plan.syncMode ? { syncMode: review.plan.syncMode } : {}),
+          ...(review.candidate.gameRegion && review.live
+            ? { liveCapture: true }
+            : {}),
+        },
+      );
+      if (scope !== generation.current) return;
+      setRecoveryKey(receipt.recoveryKey);
+      setRecoveryAvailable(true);
       setRecoveryNotice(
         isEn
           ? "The pre-import recovery copy is saved on this device. You can reopen this page to view it."
@@ -549,16 +465,21 @@ function AccountBoundQuickRead({
       );
       setImportRecap(receipt.recap ?? null);
       setState("completed");
-      void clearPendingAssetResult(
-        targetAccountId,
-        review.candidate.snapshotSha256,
-      ).catch(() => undefined);
       onImported?.();
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure('import', failure, null, 'import')
-        setError(message(failure))
-
+        recordFailure("import", failure, null, "import");
+        if (failure instanceof PendingAssetResultChangedError) {
+          resetOperation();
+          returnToIdle();
+          setError(
+            isEn
+              ? "The saved result changed. Review the latest result. Your account is unchanged."
+              : failure.message,
+          );
+          return;
+        }
+        setError(message(failure));
         await inspect(
           review.raw,
           review.candidate.snapshotSha256,
@@ -674,6 +595,8 @@ function AccountBoundQuickRead({
   const selectTarget = () => runOperation("select", performSelectTarget);
   function returnToIdle() {
     generation.current++;
+    pendingRevision.current = undefined;
+    setPendingSaveNotice("");
     ownedJob.current = null;
     setJob(null);
     setReview(null);
@@ -686,13 +609,27 @@ function AccountBoundQuickRead({
     runOperation("discard", async () => {
       if (state !== "received") return;
       const scope = generation.current;
-      if (targetAccountId && review)
-        await clearPendingAssetResult(
-          targetAccountId,
-          review.candidate.snapshotSha256,
-        );
+      if (
+        targetAccountId &&
+        review &&
+        (pendingRevision.current || !pendingSaveNotice)
+      ) {
+        if (pendingRevision.current)
+          await clearPendingAssetResult(
+            targetAccountId,
+            review.candidate.snapshotSha256,
+            undefined,
+            {
+              revision: pendingRevision.current,
+            },
+          );
+        else
+          await clearPendingAssetResult(
+            targetAccountId,
+            review.candidate.snapshotSha256,
+          );
+      }
       if (scope !== generation.current) return;
-      setPendingSaveNotice("");
       returnToIdle();
     });
   const prepareAgain = () =>
@@ -767,10 +704,11 @@ function AccountBoundQuickRead({
             targetRegion={targetRegion}
             preparationCondensed={preparationCondensed}
             resumeAvailable={pending.state.status === "available"}
-            pendingResultStatus={
-              targetAccountId ? pending.state.status : "none"
+            pendingResultStatus={targetAccountId ? pendingStatus : "none"}
+            onViewAssets={
+              onViewAssets &&
+              (() => onViewAssets(viewDiscs ? "discs" : "agents"))
             }
-            onViewAssets={onViewAssets && (() => onViewAssets(viewDiscs ? "discs" : "agents"))}
             downloadAvailable={assetQuickReadDownloadAvailable()}
             diagnosticAction={workbench ? diagnosticFeedback : undefined}
             installer={
@@ -859,6 +797,17 @@ function AccountBoundQuickRead({
               job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined
             }
             resultSaveNotice={pendingSaveNotice}
+            onReviewSaved={
+              pending.state.status === "available" &&
+              pending.state.result.alternatives?.length &&
+              !pendingSaveNotice &&
+              [pending.state.result, ...pending.state.result.alternatives].some(
+                (item) =>
+                  item.snapshotSha256 === review?.candidate.snapshotSha256,
+              )
+                ? returnToIdle
+                : undefined
+            }
             transactionNotice={
               isEn
                 ? "Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards."
@@ -897,6 +846,7 @@ function AccountBoundQuickRead({
                   onContinue={(saved) => {
                     const scope = generation.current;
                     void runOperation("continue", async () => {
+                      pendingRevision.current = saved.revision;
                       onTaskStart?.();
                       const snapshot = restorePendingSnapshotByOriginalDigest(
                         saved.snapshot,

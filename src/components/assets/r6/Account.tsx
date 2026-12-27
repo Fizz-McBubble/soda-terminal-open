@@ -1,3 +1,4 @@
+import { useBackupLocation } from './useBackupLocation'
 import { ArchiveRestore, HardDriveDownload, UserRoundCog } from 'lucide-react'
 import { assetOperationErrorMessage } from '../../../application/assetOperationPresentation'
 import { BackupInspectionError } from '../../../accounts/backupValidationMessage'
@@ -17,27 +18,12 @@ import { AccountRestoreDialog } from './AccountRestoreDialog'
 
 export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
   const { t } = useI18n()
-  const backupSectionRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const locateBackup = () => {
-      if (window.location.hash !== '#restore-backup' || document.querySelector('dialog[open]'))
-        return
-      backupSectionRef.current?.scrollIntoView({ block: 'start' })
-      openerRef.current?.focus({ preventScroll: true })
-    }
-    const frame = window.requestAnimationFrame(locateBackup)
-    window.addEventListener('hashchange', locateBackup)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener('hashchange', locateBackup)
-    }
-  }, [])
+  const { backupSectionRef, openerRef } = useBackupLocation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const deleteDialogRef = useRef<HTMLDialogElement>(null)
   const renameDialogRef = useRef<HTMLDialogElement>(null)
   const renameOpenerRef = useRef<HTMLButtonElement | null>(null)
   const renamePendingRef = useRef(false)
-  const openerRef = useRef<HTMLButtonElement>(null)
   const restoreCancelRef = useRef<HTMLButtonElement>(null)
   const deleteOpenerRef = useRef<HTMLButtonElement | null>(null)
   const inspection = useRef<AbortController | null>(null)
@@ -72,7 +58,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     const focus = () => openerRef.current?.focus()
     dialog?.addEventListener('close', focus)
     return () => dialog?.removeEventListener('close', focus)
-  }, [])
+  }, [openerRef])
   useEffect(() => {
     if (restoreDialogOpen) restoreCancelRef.current?.focus()
   }, [restoreDialogOpen])

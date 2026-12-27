@@ -1,3 +1,4 @@
+import { QuickReadResultSummary } from "./QuickReadResultSummary";
 import { installerConnectionHint } from "../scanner/installerTransferStatus";
 import {
   quickReadClientUnavailable,
@@ -104,6 +105,7 @@ export function AssetQuickReadEntry({
   remainingSeconds,
   transactionNotice,
   resultSaveNotice,
+  onReviewSaved,
   errorMessage,
   completionMessage,
   onClose,
@@ -221,17 +223,6 @@ export function AssetQuickReadEntry({
   const reviewTitle = isEn
     ? `Import blocked · Items to review: ${reviewIssueCount}`
     : `暂时不能导入 · ${reviewIssueCount} 项需核对`;
-  const resultSummary = (
-    (renderParts ? preview?.compactSummary : undefined) ??
-    preview?.validSummary ??
-    []
-  ).filter(
-    (s) =>
-      !renderParts ||
-      !/^(?:本次仅检查已出现的代理人和|This check only covers detected Agents)/u.test(
-        s,
-      ),
-  );
 
   useEffect(() => {
     if (state === "received" && preview?.snapshotId && !pendingInspection)
@@ -732,51 +723,25 @@ export function AssetQuickReadEntry({
                 : "本次读取结果"}
           </h3>
           {resultSaveNotice && <p role="alert">{resultSaveNotice}</p>}
+          {onReviewSaved && (
+            <button
+              className="button button--quiet"
+              type="button"
+              disabled={actionBlocked}
+              onClick={onReviewSaved}
+            >
+              {isEn ? "View All Saved Reads" : "查看全部待导入结果"}
+            </button>
+          )}
           {preview ? (
             <>
-              <p className="asset-quick-read__target">
-                {isEn ? "Import to: " : "导入目标："}
-                <strong>
-                  {targetAccountName ||
-                    (isEn ? "No target account selected" : "尚未选择目标账户")}
-                </strong>
-                {preview.regionLabel && (
-                  <span>
-                    {regionalFile
-                      ? isEn
-                        ? ' · File region: '
-                        : ' · 文件区服：'
-                      : isEn
-                        ? ' · Server: '
-                        : ' · 区服：'}
-
-                    {preview.regionLabel}
-                  </span>
-                )}
-              </p>
-              <dl className="asset-quick-read__counts">
-                <div>
-                  <dt>{isEn ? "Agents" : "代理人"}</dt>
-                  <dd>
-                    {preview.counts.agents}
-                    {isEn ? "" : " 位"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{isEn ? "Total Drive Discs" : "驱动盘总数"}</dt>
-                  <dd>
-                    {preview.counts.discs}
-                    {isEn ? "" : " 张"}
-                  </dd>
-                </div>
-              </dl>
-              {resultSummary.length > 0 && (
-                <ul className="asset-quick-read__summary">
-                  {resultSummary.map((summary, index) => (
-                    <li key={index}>{summary}</li>
-                  ))}
-                </ul>
-              )}
+              <QuickReadResultSummary
+                preview={preview}
+                targetAccountName={targetAccountName}
+                regionalFile={regionalFile}
+                compact={Boolean(renderParts)}
+                isEn={isEn}
+              />
               {recoveryManagement}
               {importAvailable &&
                 onSyncModeChange &&

@@ -70,6 +70,7 @@ export interface AssetQuickReadEntryProps {
   /** Describes the adapter's actual transaction scope and recovery behavior. */
   transactionNotice?: string
   resultSaveNotice?: string
+  onReviewSaved?: () => void
   errorMessage?: string
   completionMessage?: string
   onClose?: () => void

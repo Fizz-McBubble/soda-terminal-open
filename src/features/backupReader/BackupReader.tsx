@@ -74,6 +74,8 @@ export default function BackupReader() {
   const activeReader = useRef<AbortController | null>(null)
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [files, setFiles] = useState<AccountBackup[]>([])
+  // Keep only the current vault in this reader. Copies receive new account IDs.
+  const [copied, setCopied] = useState<string[]>([])
   const [opened, setOpened] = useState<Current>()
   const [state, setState] = useState<State>('reading')
   const [show, setShow] = useState(false)
@@ -81,7 +83,8 @@ export default function BackupReader() {
   const panel = show || !opened
   const file = opened?.file
   const account = opened?.profile
-  const alreadyLocal = file && profiles.some((p) => p.id === file.account.id)
+  const alreadyLocal =
+    file && (copied.includes(file.account.id) || profiles.some((p) => p.id === file.account.id))
   const local = async (profile: Profile, revision: number) => {
     try {
       const [data, { BackupContents }] = await Promise.all([
@@ -90,7 +93,6 @@ export default function BackupReader() {
       ])
       if (sequence.current !== revision) return
       setOpened({ profile, data, revision, View: BackupContents })
-      setFiles([])
       setShow(false)
       setState('ready')
     } catch {
@@ -155,7 +157,8 @@ export default function BackupReader() {
         setState('invalid')
         return
       }
-      setFiles(accounts)
+      setFiles(accounts.length > 1 ? accounts : [])
+      setCopied([])
       preview(
         accounts.find((item) => item.account.isDefault) ?? accounts[0],
         revision,
@@ -176,7 +179,7 @@ export default function BackupReader() {
         displayName: getIndependentRestoreDisplayName(source.account.displayName, locale),
       })
       setProfiles((previous) => [copy, ...previous])
-      setFiles([])
+      if (files.length) setCopied((previous) => [...previous, source.account.id])
       setOpened({ profile: copy, data: source.data, revision, View: opened.View })
       setShow(false)
       setState('ready')
@@ -289,17 +292,20 @@ export default function BackupReader() {
                 </select>
               </label>
             )}
-            {file && files.length > 1 && (
+            {files.length > 1 && (
               <label>
                 {en ? 'Accounts in this file' : '文件内账户'}
                 <select
                   disabled={busy}
-                  value={file.account.id}
+                  value={file?.account.id ?? ''}
                   onChange={(e) => {
                     const selected = files.find((a) => a.account.id === e.target.value)
                     if (selected && opened) preview(selected, ++sequence.current, opened.View)
                   }}
                 >
+                  <option disabled value="">
+                    {en ? 'Select an account to preview' : '选择账户预览'}
+                  </option>
                   {files.map((item, i) => (
                     <option key={item.account.id} value={item.account.id}>
                       {i + 1} · {item.account.displayName}

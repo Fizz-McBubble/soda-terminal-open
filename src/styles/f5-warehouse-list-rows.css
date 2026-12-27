@@ -270,7 +270,7 @@
   border-radius: 10px;
 }
 
-.warehouse-selection-track {
+.f5v-shell .warehouse-selection-track {
   position: absolute;
   inset: 0 0 auto;
   height: var(--warehouse-row-height, 72px);
@@ -280,7 +280,7 @@
   z-index: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .warehouse-selection-track {
+  .f5v-shell .warehouse-selection-track {
     transition: transform 210ms var(--soda-ease-out);
   }
 }

@@ -68,7 +68,18 @@
   align-self: center;
   margin-block: -8px;
 }
-@container (max-width: 95px) {
+/* Size the scan beam to the space left between the title and its guide. */
+@container (min-width: 46px) and (max-width: 95px) {
+  .scanner-workbench__methods .soda-platter__stage {
+    --plate-size: min(58cqw, 40px);
+    --plate-depth: 6px;
+  }
+  .soda-platter--scan .soda-platter__stage::after {
+    inset-inline: -15%;
+    --beam-travel: 12px;
+  }
+}
+@container (max-width: 45px) {
   .soda-platter:not(.soda-platter--team) .soda-platter__stage {
     display: none;
   }
@@ -208,6 +219,7 @@
     rotate: y calc(var(--spot-nx, 0) * 24deg);
     transition: rotate 280ms var(--soda-ease-out);
   }
+  .soda-platter--loadout .soda-platter__tilt,
   .soda-platter--team .soda-platter__tilt {
     animation: soda-platter-rock 7s ease-in-out infinite alternate;
   }
@@ -234,10 +246,10 @@
 }
 @keyframes soda-platter-beam {
   from {
-    translate: 0 -19px;
+    translate: 0 calc(-1 * var(--beam-travel, 19px));
   }
   to {
-    translate: 0 19px;
+    translate: 0 var(--beam-travel, 19px);
   }
 }
 @keyframes soda-platter-rock {
@@ -272,5 +284,71 @@
   45%,
   55% {
     transform: translateZ(calc(0.8 * var(--plate-depth))) rotate(120deg);
+  }
+}
+
+/* The signal occupies spare header space only. Never move a target or wrap a label. */
+.disc-position-signal {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 0;
+  pointer-events: none;
+  container: disc-signal / inline-size;
+}
+.disc-position-signal__track {
+  display: none;
+}
+@container disc-signal (min-width: 76px) {
+  .disc-position-signal__track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    gap: 14px;
+    width: min(100%, 250px);
+    height: 40px;
+    translate: 0 -50%;
+    background: radial-gradient(ellipse closest-side, var(--soda-accent-soft-tint), transparent);
+  }
+  .soda-platter--loadout {
+    --plate-size: 37px;
+    --plate-depth: 6px;
+    display: grid;
+    place-items: center;
+  }
+}
+.disc-position-signal__slots {
+  display: none;
+}
+@container disc-signal (min-width: 162px) {
+  .disc-position-signal__slots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 22px;
+    transform: skew(-16deg);
+  }
+  .disc-position-signal__slots i {
+    width: clamp(7px, 4cqw, 13px);
+    height: 7px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--scene-accent) 22%, transparent);
+  }
+  .disc-position-signal__slots i[data-lit] {
+    height: 16px;
+    background: linear-gradient(var(--scene-accent), var(--soda-accent));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--scene-accent) 38%, transparent);
+  }
+}
+@container team-member (min-width: 960px) {
+  .team-disc-title > .disc-position-signal {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disc-position-signal__slots i {
+    transition:
+      height 250ms var(--soda-ease-spring),
+      box-shadow 250ms;
   }
 }

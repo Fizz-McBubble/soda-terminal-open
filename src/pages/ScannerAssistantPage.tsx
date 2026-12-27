@@ -36,6 +36,7 @@ import { ScannerTargetAccountPicker } from './ScannerTargetAccountPicker'
 import { ScannerNewAccountForm } from './ScannerNewAccountForm'
 import { ScannerTargetAccountSummary } from './ScannerTargetAccountSummary'
 import { PrepareChecklist } from './ScannerPrepareChecklist'
+import { ScannerResumeAction } from './ScannerPreparationControls'
 import { ScannerGuide } from './ScannerGuide'
 import { ScannerMethodGuide, ScannerWorkbenchNavigation } from './ScannerWorkbenchGuides'
 import { ScannerMethodSteps } from './ScannerMethodSteps'
@@ -581,9 +582,10 @@ function HydratedScannerAssistantPage({
     </>
   )
 
+  const quickAvailable = assetQuickReadSupportsGameVersion(currentGameDataSelection.gameVersion)
   return (
     <AssetQuickReadController
-      liveReadAvailable={assetQuickReadSupportsGameVersion(currentGameDataSelection.gameVersion)}
+      liveReadAvailable={quickAvailable}
       targetAccountId={selectedAccount?.id}
       targetAccountName={selectedAccount?.displayName}
       activeAccountId={accountState.activeAccount?.id}
@@ -640,19 +642,10 @@ function HydratedScannerAssistantPage({
           snapshot.state === 'completed' &&
           snapshot.summary?.resultFileHandle &&
           !startPending ? (
-            <button
-              className="button button--quiet"
-              type="button"
-              onClick={() => setPreparingAnotherScan(false)}
-            >
-              {completedImportCount === null
-                ? isEn
-                  ? 'Resume previous scan'
-                  : '继续上次扫描'
-                : isEn
-                  ? 'View previous scan'
-                  : '查看上次扫描'}
-            </button>
+            <ScannerResumeAction
+              imported={completedImportCount !== null}
+              onResume={() => setPreparingAnotherScan(false)}
+            />
           ) : undefined
         const newAccountForm = (
           <ScannerNewAccountForm
@@ -664,9 +657,6 @@ function HydratedScannerAssistantPage({
             setNewAccountName={setNewAccountName}
             createTargetAccount={createTargetAccount}
           />
-        )
-        const quickAvailable = assetQuickReadSupportsGameVersion(
-          currentGameDataSelection.gameVersion,
         )
         const fileLocked =
           scannerBusy ||
