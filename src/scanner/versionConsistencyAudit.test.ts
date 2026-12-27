@@ -222,7 +222,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
   }
 
   it('accepts released and candidate scanner installer feedback through browser and receiver validation', () => {
-    expect(installerReport.installerVersion).toBe('1.4.8')
+    expect(installerReport.installerVersion).toBe('1.5.0')
     expect(sanitizeInstallerFeedback(installerReport)).toEqual(installerReport)
     expect(sanitizeScanFeedbackPayload(installerReport)).toEqual({
       ok: true,
@@ -291,7 +291,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     expect(scannerInstallerManifest.helperVersion).not.toBe('1.0.49')
     expect(scannerRuntimeManifest.captureVersion).toMatch(/1\.0\.49/)
     expect(scannerInstallerManifest.version).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(scannerInstallerManifest.helperVersion).toBe('2.5.4')
+    expect(scannerInstallerManifest.helperVersion).toBe('2.5.5')
     expect(scannerRuntimeManifest.captureVersion).toBe(
       scannerDistributionManifest.runtime.nativeCapture.componentVersion,
     )

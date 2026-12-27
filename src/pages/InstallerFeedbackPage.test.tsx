@@ -40,9 +40,12 @@ describe('InstallerFeedbackPage component', () => {
     ['1.2.9', 'protocol_download_timeout', true],
     ['1.3.0', 'protocol_download_connection_failed', true],
     ['1.3.0', 'protocol_download_timeout', true],
+    ['1.3.1', 'protocol_download_connection_failed', true],
+    ['1.3.1', 'protocol_download_timeout', true],
     ['1.2.8', 'protocol_download_timeout', false],
     ['1.2.9', 'protocol_download_hash_mismatch', false],
     ['1.3.0', 'protocol_download_hash_mismatch', false],
+    ['1.3.1', 'protocol_download_hash_mismatch', false],
   ] as const)(
     'limits the ZIP route to supported setup and network failures %s %s',
     (installerVersion, code, available) => {

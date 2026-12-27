@@ -186,7 +186,7 @@ describe('scanner Helper version and update policy', () => {
     ).toBe(true)
   })
 
-  it('starts with the reviewed 1.4.9 helper without advertising a downgrade', async () => {
+  it('starts with the reviewed 1.4.9 helper and advertises the published runtime upgrade', async () => {
     const requests = helperFetch()
     const fetchImpl = vi.fn<typeof fetch>((input, init) =>
       new URL(String(input)).pathname === '/'
@@ -207,7 +207,11 @@ describe('scanner Helper version and update policy', () => {
       scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r58',
       runtime: 'soda-scanner-zzz-next-ppocrv6-18-rc8-46-local-20261226',
     })
-    expect(snapshot.distribution?.state).not.toBe('update_available')
+    expect(snapshot.distribution).toMatchObject({
+      state: 'update_available',
+      action: 'update',
+      targetVersion: scannerDistributionManifest.runtime.version,
+    })
   })
 
   it('classifies an old helper payload failure as repair, independently of its version', () => {

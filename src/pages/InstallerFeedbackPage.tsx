@@ -122,7 +122,7 @@ function InstallerReport({
   // Only setups 1.2.9+ accept the pinned ZIP next to the original installer.
   const canUseArchive =
     report.tool === 'asset_quick_read_installer' &&
-    (report.installerVersion === '1.2.9' || report.installerVersion === '1.3.0') &&
+    ['1.2.9', '1.3.0', '1.3.1'].includes(report.installerVersion) &&
     (report.code === 'protocol_download_connection_failed' ||
       report.code === 'protocol_download_timeout')
 

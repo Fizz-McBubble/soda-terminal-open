@@ -10,8 +10,8 @@ describe('scanner distribution contract', () => {
   it('locks the published direct-fork identity and makes v6 the single OCR runtime', () => {
     expect(scannerDistributionManifest.helper.sha256).toMatch(/^[a-f0-9]{64}$/)
     // The setup and standalone ZIP compress the same runtime independently.
-    expect(scannerDistributionManifest.helper.size).toBe(128199524)
-    expect(scannerDistributionManifest.runtime.packageSize).toBe(142510507)
+    expect(scannerDistributionManifest.helper.size).toBe(128207100)
+    expect(scannerDistributionManifest.runtime.packageSize).toBe(137147214)
     expect(scannerDistributionManifest.helper.size).toBeLessThan(
       scannerDistributionManifest.runtime.installedSize,
     )
@@ -28,8 +28,8 @@ describe('scanner distribution contract', () => {
     )
     expect(scannerDistributionManifest.runtime.nativeCapture).toMatchObject({
       componentVersion: runtimeReleaseManifest.captureVersion,
-      entrySize: 72684788,
-      entrySha256: '709df94fb3eabacdf2f0082e88ece5f7889425b0cffc1559f20790d266196af7',
+      entrySize: 72685240,
+      entrySha256: '5cd8bbd613bb873f18392f1c3dc474a10e41ce8845d284b439e24712bdc8f229',
       schemaVersion: 'soda.zzz-scanner-next.direct-r4.v1',
       selfContained: true,
       publishAot: false,
@@ -37,8 +37,10 @@ describe('scanner distribution contract', () => {
     expect(scannerDistributionManifest.runtime.orchestration.entrySha256).toBe(
       scannerDistributionManifest.runtime.nativeCapture.entrySha256,
     )
-    expect(scannerDistributionManifest.runtime.installedSize).toBe(159585501)
+    expect(scannerDistributionManifest.runtime.installedSize).toBe(154223148)
     expect(scannerDistributionManifest.runtime.nativeOcr).toMatchObject({
+      entrySize: 35690719,
+      entrySha256: '5ec359f29c4036309fc253934fd684168c9e86d82c1899c8c56caac667151706',
       runtime: 'onnxruntime-1.23.1',
       selfContained: true,
       singleFile: true,
