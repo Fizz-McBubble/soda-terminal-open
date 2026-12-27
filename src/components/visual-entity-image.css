@@ -86,7 +86,6 @@
     rgba(255, 255, 255, 0.18) 50%,
     transparent 76%
   );
-  animation: soda-visual-shimmer 1.35s ease-in-out infinite;
 }
 
 .visual-asset-fallback[data-visual-state='loading']::after {
@@ -94,7 +93,16 @@
   border-right-color: transparent;
   border-bottom-color: transparent;
   background: transparent;
-  animation: soda-visual-spin 780ms linear infinite;
+}
+
+/* Virtualized lists retain offscreen rows. Only animate real reads. */
+@media (prefers-reduced-motion: no-preference) {
+  .visual-asset-fallback[data-visual-state='loading']:not([data-visual-deferred])::before {
+    animation: soda-visual-shimmer 1.35s ease-in-out infinite;
+  }
+  .visual-asset-fallback[data-visual-state='loading']:not([data-visual-deferred])::after {
+    animation: soda-visual-spin 780ms linear infinite;
+  }
 }
 
 .visual-asset-fallback[data-visual-state='cache-missing']::after {

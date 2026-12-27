@@ -360,11 +360,19 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     border-radius: 14px;
     padding: 14px 12px;
     min-height: 88px;
-    background: linear-gradient(125deg, var(--soda-selected), var(--soda-quiet) 74%);
+    background:
+      radial-gradient(
+        ellipse 55% 135% at 9% 70%,
+        color-mix(in srgb, var(--agent-sig, var(--scene-accent)) 26%, transparent),
+        transparent
+      ),
+      linear-gradient(125deg, var(--soda-selected), var(--soda-quiet) 74%);
     > .soda-orbit {
-      width: 138px;
-      left: -20px;
-      top: -23px;
+      width: 126px;
+      left: -21px;
+      top: 50%;
+      translate: 0 -50%;
+      mask-image: linear-gradient(to right, #000 66%, transparent 84%);
       z-index: -1;
     }
     > div {

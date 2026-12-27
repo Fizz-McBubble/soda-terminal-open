@@ -266,6 +266,7 @@ export function VisualEntityImage({
           minimumSize ? `${minimumSize.width}x${minimumSize.height}` : undefined
         }
         data-visual-state={fallbackState}
+        data-visual-deferred={!shouldResolve && resolving ? '' : undefined}
         data-visual-label={
           isCompactFallback && fallbackState !== 'loading' ? compactImageLabel(name) : undefined
         }

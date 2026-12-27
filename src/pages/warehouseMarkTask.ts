@@ -181,18 +181,14 @@ export async function runMarkTask(
   }
   // A single dropped loopback poll must not cancel an otherwise healthy
   // native task. Never replay /marks, retry a stale receipt or ignore abort.
+  const interrupted = (error: unknown) =>
+    error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError')
   const poll = async () => {
     try {
       const current = await get('snapshot')
       if (![502, 503, 504].includes(current.status)) return current
     } catch (error) {
-      if (
-        !(
-          error instanceof TypeError ||
-          (error instanceof DOMException && error.name === 'TimeoutError')
-        )
-      )
-        throw error
+      if (!interrupted(error)) throw error
     }
     signal.throwIfAborted()
     await new Promise((resolve) => setTimeout(resolve, 250))
@@ -235,7 +231,7 @@ export async function runMarkTask(
       signal.throwIfAborted()
       // The helper may already own this request. Only read its receipt. The
       // request ID check below rejects a snapshot from any other marking job.
-      if (error instanceof DOMException && error.name === 'TimeoutError') return poll()
+      if (interrupted(error)) return poll()
       throw error
     })
     if (response.status === 409) throw Error('occupied')

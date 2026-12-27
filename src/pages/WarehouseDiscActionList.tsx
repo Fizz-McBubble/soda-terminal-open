@@ -50,6 +50,7 @@ export function WarehouseDiscActionList({
   })
   const pendingFocusIndex = useRef<number | null>(null)
   const initialFocusAttempted = useRef(false)
+  const selectedInWindow = windowed.findIndex((row) => row.disc.id === selectedItem?.disc.id)
   const firstRenderedIndex = firstVisible
   const lastRenderedIndex = firstVisible + windowed.length - 1
   const tabStopIndex =
@@ -181,6 +182,13 @@ export function WarehouseDiscActionList({
             className="warehouse-action-list__spacer"
             style={{ height: actionList.rows.length * rowHeight }}
           >
+            {selectedInWindow >= 0 && (
+              <span
+                className="warehouse-selection-track"
+                aria-hidden="true"
+                style={{ transform: `translateY(${(firstVisible + selectedInWindow) * 100}%)` }}
+              />
+            )}
             <div
               className="warehouse-action-list__window"
               style={{ transform: `translateY(${firstVisible * rowHeight}px)` }}

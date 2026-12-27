@@ -269,3 +269,18 @@
   outline: 2px solid var(--f5-accent);
   border-radius: 10px;
 }
+
+.warehouse-selection-track {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--warehouse-row-height, 72px);
+  pointer-events: none;
+  border-radius: var(--soda-radius-control);
+  box-shadow: inset 0 0 0 1.5px var(--scene-accent);
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .warehouse-selection-track {
+    transition: transform 210ms var(--soda-ease-out);
+  }
+}

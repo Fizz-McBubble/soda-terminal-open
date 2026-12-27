@@ -49,18 +49,18 @@
       }
     },
     "sha256:e47065ec83ff7eb1dfed16e2bb4708870c144290ac504e302e57a2770bf5a5e9": {
-      "sourceSha256": "6553a5607a99671292f8e6b315e7e51ec297e7b46019c3cf8380b1b05af9b270",
+      "sourceSha256": "8db3a35200a8d4527476981b6fda4d5e29373f1d58848be43533bebe37df4a90",
       "translation": {
-        "condition": "Sunbringer and Robin are M0, and Roxy is M1. All 3 use Refinement 1 signature W-Engines. Roxy uses 4-piece Bloodwing Nocturne and 2-piece Moonlight Lullaby.",
+        "condition": "Sunbringer and Robin are M0, and Roxy is M1. All 3 use Refinement 1 signature W-Engines. Roxy uses 4-piece Bloodwing Nocturne and 2-piece Moonlight Lullaby. With either M1 Lucia or M1 Roxy on their R1 signatures, the same Sunbringer and Robin builds and no Bangboo, both rotations were nearly tied at 700 and 1,000 DEF over 180 action seconds. Lucia’s team led slightly at 180 seconds on the player clock.",
         "opening": "Start with Robin's Ultimate and move her off-field. When Roxy has Energy, start her spin and use her follow-up attack as the spin ends.",
         "burst": "This 180-second rotation had 2 natural Stuns. During Stun, use Sunbringer's Chain Attacks and the stages of her Ultimate that her resources allow.",
         "loop": "Build Daze with Roxy, then put Sunbringer on-field to build Wishfire."
       }
     },
     "sha256:0eb85f8783f1f4de3cfb5cfb0f9da1619b078b1569d7f4fb16f17be149ce98b8": {
-      "sourceSha256": "a9de12288f841280da943f6dcd287aac8bca0c29440ada16b539493219e8610f",
+      "sourceSha256": "537d63020d1dad3a2b2ec18a0cacf49bfb3c2ba8d07175217158d0eeffd32053",
       "translation": {
-        "condition": "Sunbringer and Robin are M0, and Trigger is M1. All 3 use Refinement 1 signature W-Engines. Trigger uses 4-piece Bloodwing Nocturne and 2-piece Shockstar Disco. Sunbringer uses Fire DMG in Slot 5.",
+        "condition": "Sunbringer and Robin are M0, and Trigger is M1. All 3 use Refinement 1 signature W-Engines. Trigger uses 4-piece Bloodwing Nocturne and 2-piece Shockstar Disco. Sunbringer uses Fire DMG in Slot 5. With Sunbringer’s substats matched to the M1 Norma team, the fixed rotations reached 3 Stuns with Trigger and 4 with Norma over 180 action seconds without a Bangboo. Both use R1 signatures.",
         "opening": "Start with Robin's Ultimate and move her off-field, then enter Trigger's sniper stance to build Purge.",
         "burst": "This 180-second rotation had 3 natural Stuns. During Stun, use Sunbringer's Chain Attacks and the stages of her Ultimate that her resources allow.",
         "loop": "Sunbringer's hits trigger Trigger's off-field shot. Bring Trigger back when Purge is nearly empty to replenish it."
@@ -1816,9 +1816,9 @@
       }
     },
     "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30": {
-      "sourceSha256": "e9f4d8d342ee0ec99e6a0c971bc37133e592a6c754207eac546b4661407fbbe7",
+      "sourceSha256": "a43a92309983d449dbee59430031648c7ef18b345144e0a086d9f648277eed82",
       "translation": {
-        "condition": "M0 Sunbringer, M0 Robin and M2 Lucia. Each uses their signature W-Engine at Refinement 1.",
+        "condition": "M0 Sunbringer, M0 Robin and M2 Lucia. Each uses their signature W-Engine at Refinement 1. With either M1 Lucia or M1 Roxy on their R1 signatures, the same Sunbringer and Robin builds and no Bangboo, both rotations were nearly tied at 700 and 1,000 DEF over 180 action seconds. Lucia’s team led slightly at 180 seconds on the player clock.",
         "opening": "Open with Robin’s Ultimate and Quick Assist to Lucia. With only 40 Energy at the start, finish her fifth Basic Attack to reach 100 Dream Points.",
         "handoff": "Once Ether Veil opens, Quick Assist to Sunbringer. Land a hit to trigger Lucia’s Aftershock, then use the enhanced combo during Dreamer’s Nursery Rhyme.",
         "burst": "At M1, Lucia lets the squad ignore 18% of all Attribute RES during the rhyme. Save Sunbringer’s Wishfire and Ultimate for Stun.",

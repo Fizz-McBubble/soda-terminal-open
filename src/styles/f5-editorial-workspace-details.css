@@ -820,3 +820,31 @@
     padding: 4px 6px;
   }
 }
+
+/* The original card owns focus, clicks and accessibility. One frame follows the choice. */
+.f5v-shell :is(.overview .agent-grid, .r6-golden .object-grid) {
+  position: relative;
+  isolation: isolate;
+}
+.f5v-shell .collection-focus {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell
+    :is(.agent-grid, .object-grid:not(.bulk))
+    > .collection-focus[data-indicator-visible='true'] {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 3;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+    border-radius: 12px;
+    color: var(--scene-accent);
+    box-shadow: inset 0 0 0 2px currentColor;
+    background:
+      radial-gradient(ellipse 40% 5px at 50% 0, #fff, transparent),
+      radial-gradient(ellipse 40% 5px at 50% 100%, #fff, transparent);
+  }
+}

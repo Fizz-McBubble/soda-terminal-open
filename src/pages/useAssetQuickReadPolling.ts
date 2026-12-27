@@ -51,6 +51,18 @@ export function useAssetQuickReadPolling({
     let failureStage: 'startup' | 'waiting' | 'result' =
       currentJob.state === 'capturing' ? 'waiting' : 'startup'
     const valid = () => !cancelled && generation.current === scope
+    const matches = (value: AssetBridgeJob | null) =>
+      value?.jobId === currentJob.jobId && value.targetAccountId === targetAccountId
+    let stopAttempted = false
+    async function stopAfterFailure() {
+      if (stopAttempted || !valid() || !matches(ownedJob.current) || !active(ownedJob.current))
+        return null
+      stopAttempted = true
+      const stopped = await client.cancel(currentJob.jobId).catch(() => null)
+      if (!valid() || !stopped || !matches(stopped) || active(stopped)) return null
+      ownedJob.current = stopped
+      return stopped
+    }
     const timer = setTimeout(() => {
       void (async () => {
         try {
@@ -60,17 +72,22 @@ export function useAssetQuickReadPolling({
           const latest = await client.status(currentJob.jobId).catch(async (error: unknown) => {
             if (!(error instanceof AssetQuickReadUnavailableError)) throw error
             await new Promise((resolve) => setTimeout(resolve, 250))
-            if (
-              !valid() ||
-              ownedJob.current?.jobId !== currentJob.jobId ||
-              ownedJob.current.targetAccountId !== targetAccountId
-            )
-              return null
-            return client.status(currentJob.jobId)
+            if (!valid() || !matches(ownedJob.current)) return null
+            try {
+              return await client.status(currentJob.jobId)
+            } catch (failure) {
+              if (!(failure instanceof AssetQuickReadUnavailableError)) throw failure
+              // The bridge refreshes the job before cancelling. A completed job
+              // returns its final status instead of being stopped. Read that
+              // candidate through the usual account checks, never restart it.
+              const stopped = await stopAfterFailure()
+              if (stopped?.state === 'received' && stopped.candidateAvailable) return stopped
+              throw failure
+            }
           })
           if (!latest) return
           if (!valid()) return
-          if (latest.jobId !== currentJob.jobId || latest.targetAccountId !== targetAccountId)
+          if (!matches(latest))
             throw new Error(
               isEn
                 ? 'The read belongs to a different account. The result was not used.'
@@ -115,20 +132,8 @@ export function useAssetQuickReadPolling({
             setState('error')
             const failedJob = ownedJob.current
             if (active(failedJob)) {
-              void client
-                .cancel(currentJob.jobId)
-                .then((stopped) => {
-                  if (
-                    valid() &&
-                    stopped.jobId === currentJob.jobId &&
-                    stopped.targetAccountId === targetAccountId &&
-                    !active(stopped)
-                  ) {
-                    ownedJob.current = stopped
-                    setJob(stopped)
-                  }
-                })
-                .catch(() => undefined)
+              const stopped = await stopAfterFailure()
+              if (valid() && stopped) setJob(stopped)
             } else {
               // Result validation can fail after the service already finished.
               // Do not leave the previous polling job holding the workspace busy.

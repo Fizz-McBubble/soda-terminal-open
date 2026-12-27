@@ -10,6 +10,8 @@ type SlidingIndicatorOptions = {
   indicatorRef: RefObject<HTMLElement | null>
   activeSelector: string
   activeKey: string | number | null | undefined
+  /** A filter, sort or page can reposition the same choice without a resize. */
+  layoutKey?: string | number
   axis?: SlidingIndicatorAxis
   placement?: SlidingIndicatorPlacement
   enabled?: boolean
@@ -118,6 +120,7 @@ export function useSlidingIndicator({
   indicatorRef,
   activeSelector,
   activeKey,
+  layoutKey,
   axis = 'horizontal',
   placement = 'fill',
   enabled = true,
@@ -211,6 +214,7 @@ export function useSlidingIndicator({
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(syncStatic)
       resizeObserver.observe(container)
+      if (activeElement) resizeObserver.observe(activeElement)
     }
 
     const unsubscribe = subscribeMotionPreference(() => {
@@ -227,5 +231,5 @@ export function useSlidingIndicator({
       unsubscribe()
       waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
     }
-  }, [containerRef, indicatorRef, activeSelector, activeKey, axis, placement, enabled])
+  }, [containerRef, indicatorRef, activeSelector, activeKey, layoutKey, axis, placement, enabled])
 }

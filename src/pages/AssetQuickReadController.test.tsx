@@ -12,7 +12,8 @@ import {
   startAndReceive,
   targetAccountId,
 } from "./assetQuickReadControllerTestFixture";
-import { readPendingAssetResult } from "../assetQuickRead/pendingResult";
+import { AssetQuickReadUnavailableError } from "../assetQuickRead/launcher";
+import { readPendingAssetResult, savePendingAssetResult } from "../assetQuickRead/pendingResult";
 import {
   globalSnapshotRegions,
   snapshotRegionLabel,
@@ -432,6 +433,130 @@ it("returns to preparation after a finished job has an unreadable result", async
   expect(persistence.prepare).not.toHaveBeenCalled();
   expect(persistence.confirm).not.toHaveBeenCalled();
 });
+
+it("recovers a completed read when automatic cancellation races a dropped status reply", async () => {
+  const client = bridge();
+  const harness = workbenchHarness();
+  client.status.mockRejectedValue(
+    new AssetQuickReadUnavailableError("offline"),
+  );
+  client.cancel.mockResolvedValueOnce({
+    ...job,
+    state: "received",
+    candidateAvailable: true,
+  });
+  render(
+    <AssetQuickReadController
+      client={client}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      targetAccountName="合成账户"
+      workbench={harness.render}
+    />,
+  );
+  await startAndReceive();
+  await act(async () => vi.advanceTimersByTimeAsync(250));
+  expect(client.status).toHaveBeenCalledTimes(2);
+  expect(client.cancel).toHaveBeenCalledExactlyOnceWith(jobId);
+  expect(client.result).toHaveBeenCalledExactlyOnceWith(jobId);
+  expect(harness.read().state).toBe("received");
+  expect(screen.getByRole("button", { name: "导入" })).toBeEnabled();
+  expect(savePendingAssetResult).toHaveBeenCalledExactlyOnceWith(
+    targetAccountId,
+    expect.any(Object),
+    "a".repeat(64),
+  );
+  await act(async () => vi.advanceTimersByTimeAsync(5000));
+  expect(client.start).toHaveBeenCalledOnce();
+  expect(client.status).toHaveBeenCalledTimes(2);
+  expect(persistence.prepare).toHaveBeenCalledOnce();
+  expect(persistence.confirm).not.toHaveBeenCalled();
+  await act(async () =>
+    fireEvent.click(screen.getByRole("button", { name: "导入" })),
+  );
+  expect(persistence.confirm).toHaveBeenCalledOnce();
+  expect(harness.read().state).toBe("completed");
+});
+
+it.each(["account", "job", "unavailable", "result", "switched", "restarted"])(
+  "rejects an invalid or stale completion after dropped status replies (%s)",
+  async (reason) => {
+    const client = bridge();
+    const harness = workbenchHarness();
+    let finish!: (value: AssetBridgeJob) => void;
+    client.status.mockRejectedValue(
+      new AssetQuickReadUnavailableError("offline"),
+    );
+    client.cancel.mockImplementationOnce(
+      () =>
+        new Promise<AssetBridgeJob>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    if (reason === "result")
+      client.result.mockResolvedValueOnce({
+        jobId,
+        targetAccountId: "other",
+        snapshot: {},
+      });
+    const props = {
+      client,
+      targetAccountId,
+      activeAccountId: targetAccountId,
+      workbench: harness.render,
+    };
+    const view = render(<AssetQuickReadController {...props} />);
+    await startAndReceive();
+    await act(async () => vi.advanceTimersByTimeAsync(250));
+    if (reason === "switched")
+      view.rerender(
+        <AssetQuickReadController
+          {...props}
+          targetAccountId="other"
+          activeAccountId="other"
+        />,
+      );
+    if (reason === "restarted") {
+      await act(async () =>
+        fireEvent.click(
+          screen.getByRole("button", { name: "停止本次资产快读" }),
+        ),
+      );
+      expect(harness.read().state).toBe("stopped");
+      await act(async () =>
+        fireEvent.click(screen.getByRole("button", { name: "返回" })),
+      );
+      await act(async () => vi.advanceTimersByTimeAsync(0));
+      client.start.mockResolvedValueOnce({
+        ...job,
+        jobId: crypto.randomUUID(),
+      });
+      await act(async () =>
+        fireEvent.click(screen.getByRole("button", { name: "一键读取" })),
+      );
+      expect(client.start).toHaveBeenCalledTimes(2);
+    }
+    await act(async () =>
+      finish({
+        ...job,
+        state: "received",
+        candidateAvailable: reason !== "unavailable",
+        jobId: reason === "job" ? crypto.randomUUID() : jobId,
+        targetAccountId: reason === "account" ? "other" : targetAccountId,
+      }),
+    );
+    if (reason === "restarted") expect(harness.read().state).toBe("starting");
+    else if (reason === "switched") expect(harness.read().state).toBe("idle");
+    else {
+      expect(harness.read().state).toBe("error");
+      expect(client.cancel).toHaveBeenCalledOnce();
+    }
+    expect(client.result).toHaveBeenCalledTimes(reason === "result" ? 1 : 0);
+    expect(persistence.prepare).not.toHaveBeenCalled();
+    expect(savePendingAssetResult).not.toHaveBeenCalled();
+    expect(persistence.confirm).not.toHaveBeenCalled();
+  },
+);
 
 it("releases the failed workspace when automatic cancellation confirms the owned job stopped", async () => {
   const client = bridge();

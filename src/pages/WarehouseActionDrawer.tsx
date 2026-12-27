@@ -1,3 +1,4 @@
+import { SodaOrbit } from '../components/SodaOrbit'
 import type { WarehouseActionItem } from '../application/warehouseActionProjection'
 import { displayDiscMainValue, discFourPieceText } from './publicDiscFacts'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -171,6 +172,17 @@ export function WarehouseActionDrawer({
   return (
     <aside className="warehouse-action-drawer" aria-labelledby="warehouse-action-drawer-title">
       <div className="warehouse-action-drawer__top">
+        <div className="warehouse-slot-art">
+          <SodaOrbit slot={disc.slot} />
+          <VisualEntityImage
+            className="warehouse-action-drawer__image"
+            entityId={disc.setId}
+            entityType="drive_disc_set"
+            name={readableSetName(disc.setId)}
+            slotId="drive-disc-set.icon"
+            consumer="warehouse.action-list"
+          />
+        </div>
         <div className="warehouse-action-drawer__toolbar">
           {onReturnToOriginal ? (
             <button className="button button--quiet" type="button" onClick={onReturnToOriginal}>
@@ -213,14 +225,6 @@ export function WarehouseActionDrawer({
           ) : null}
         </div>
         <header className="warehouse-action-drawer__identity">
-          <VisualEntityImage
-            className="warehouse-action-drawer__image"
-            entityId={disc.setId}
-            entityType="drive_disc_set"
-            name={readableSetName(disc.setId)}
-            slotId="drive-disc-set.icon"
-            consumer="warehouse.action-list"
-          />
           <div className="warehouse-action-drawer__heading">
             <h2 id="warehouse-action-drawer-title" tabIndex={-1}>
               {t('warehouse.pending.drawerTitle', {

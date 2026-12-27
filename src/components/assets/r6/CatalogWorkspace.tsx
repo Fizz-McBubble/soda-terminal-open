@@ -1,3 +1,4 @@
+import { useSlidingIndicator } from '../../../motion/useSlidingIndicator'
 import { useEffect, useRef, useState } from 'react'
 import { CatalogCard, DiscCard } from './Cards'
 import { useReconciledSelection } from './state'
@@ -163,6 +164,17 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
     columns[kind],
     browseKey,
   )
+  const frameRef = useRef<HTMLSpanElement>(null)
+  const visibleIndex = pagination.visible.findIndex((item) => item.stableId === selectedId)
+  useSlidingIndicator({
+    containerRef: gridRef,
+    indicatorRef: frameRef,
+    activeSelector: '.object-card[aria-selected="true"]',
+    activeKey: bulk ? null : selectedId,
+    layoutKey: `${kind}:${visibleIndex}:${pagination.visible.length}`,
+    axis: 'both',
+    enabled: !bulk,
+  })
   const kindLabel = getCatalogKindLabel(kind, locale)
   const selectedLabel = selected
     ? kind === 'discs'
@@ -371,6 +383,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                     onSelect={() => selectCatalogItem(item)}
                   />
                 ))}
+            <span ref={frameRef} className="collection-focus" aria-hidden="true" />
           </div>
           <CatalogPagination
             pagination={pagination}

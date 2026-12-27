@@ -131,6 +131,50 @@ it('normalizes and validates direct cache identities instead of trusting an inte
   ).toThrow('download_in_progress')
 })
 
+it('reopens a valid prefix without rewriting its payload and still persists the next slice', async () => {
+  const size = 2 * chunkSize + 8
+  const first = await open(size)
+  await first.checkpoint(executable(chunkSize))
+  await first.checkpoint(new Uint8Array(chunkSize).fill(7))
+  await first.close()
+  await reload()
+  let chunkBytes = 0
+  const put = IDBObjectStore.prototype.put
+  vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+    this: IDBObjectStore,
+    value: unknown,
+    key?: IDBValidKey,
+  ) {
+    if (this.name === 'chunks') chunkBytes += (value as { data: Uint8Array }).data.byteLength
+    return key === undefined ? put.call(this, value) : put.call(this, value, key)
+  })
+  const resumed = await open(size)
+  expect(resumed.bytes).toBe(2 * chunkSize)
+  expect(chunkBytes).toBe(0)
+  await resumed.checkpoint(new Uint8Array(8).fill(9))
+  expect(chunkBytes).toBe(8)
+  await resumed.close()
+  await reload()
+  const restored = await open(size)
+  expect(restored.bytes).toBe(size)
+  expect(restored.chunks.map((chunk) => chunk[0])).toEqual([0x4d, 7, 9])
+  expect(chunkBytes).toBe(8)
+})
+
+it('removes a damaged prefix before restarting its aligned checkpoints', async () => {
+  const session = await open()
+  await session.checkpoint(executable(chunkSize))
+  await session.checkpoint(new Uint8Array(8))
+  await session.close()
+  await database((db) => db.table('chunks').delete([session.key, 0]))
+  await reload()
+  const retry = await open()
+  expect(retry.bytes).toBe(0)
+  expect(await database((db) => db.table('chunks').count())).toBe(0)
+  await retry.checkpoint(executable(chunkSize))
+  expect(await database((db) => db.table('chunks').count())).toBe(1)
+})
+
 it('reclaims an abandoned lease immediately after the old document lock has gone, without trusting an active foreign document', async () => {
   const locks = webLocks()
   const abandoned = await open()

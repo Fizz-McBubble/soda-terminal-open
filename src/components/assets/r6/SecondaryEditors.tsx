@@ -91,6 +91,8 @@ export function DiscEditor({ item }: { props: AssetGoldenProps; item: DiscItem }
         {Identity(
           item.set,
           `${item.rarity ? t('assets.card.rarityRank', { rarity: item.rarity }) : t('assets.card.rarityUnconfirmed')} · ${t('assets.card.slotFull', { slot: item.slot })} · +${item.level}`,
+          undefined,
+          item.slot,
         )}
         {item.equippedAgent && <DiscEquippedAvatar agent={item.equippedAgent} />}
       </div>

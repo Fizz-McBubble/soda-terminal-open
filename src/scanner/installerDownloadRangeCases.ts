@@ -136,6 +136,10 @@ export function registerInstallerDownloadRangeCases(context: {
         receivedBytes: installerDownloadChunkSize * 4,
       }),
     )
+    // The next offset can start once the prefix is checkpointed, even if
+    // later requests from the original window are still stalled.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const beforeTail = ranges.slice()
     for (let index = 4; index < installerDownloadConcurrency; index += 1)
       pending.get(installerDownloadChunkSize * index)!(
         segment(bytes, input.expectedSha256, installerDownloadChunkSize * index),
@@ -155,8 +159,29 @@ export function registerInstallerDownloadRangeCases(context: {
     )
 
     await expect(download).resolves.toBe('save_requested')
+    expect(beforeTail).toHaveLength(installerDownloadConcurrency + 1)
+    expect(new Set(ranges).size).toBe(installerDownloadConcurrency + 1)
     expect(createObjectURL.mock.calls[0]![0].size).toBe(bytes.length)
     expect(input.onProgress).toHaveBeenLastCalledWith(bytes.length)
+  })
+
+  it('cancels a stalled prefix immediately if a later range belongs to another release', async () => {
+    const bytes = binary(installerDownloadChunkSize + 8)
+    const input = await pinned(bytes)
+    const fetcher = vi.fn((_url: string, init: RequestInit) =>
+      new Headers(init.headers).has('if-range')
+        ? Promise.resolve(segment(bytes, 'b'.repeat(64), installerDownloadChunkSize))
+        : new Promise<Response>(() => {}),
+    )
+    vi.stubGlobal('fetch', fetcher)
+    const failure = await downloadScannerInstaller(input).catch((reason: unknown) => reason)
+    expect(installerDownloadFailureDetails(failure)).toMatchObject({
+      code: 'installer_download_release_changed',
+      attemptCount: 2,
+      httpStatus: 206,
+    })
+    expect(fetcher.mock.calls[0]![1].signal?.aborted).toBe(true)
+    expect(createObjectURL).not.toHaveBeenCalled()
   })
 
   const invalidRangeHeaders: Record<string, string>[] = [

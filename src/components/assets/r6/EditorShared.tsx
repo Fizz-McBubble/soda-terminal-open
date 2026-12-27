@@ -1,7 +1,8 @@
+import { getAgentSignatureHex } from '../../share/agentSignatureColors'
 import { SodaOrbit } from '../../SodaOrbit'
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { SelectedAgentAvatar } from '../../SelectedAgentAvatar'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { getAppLocale, resolveEntityName, translate, useI18n } from '../../../i18n'
 import type { CatalogItem } from './types'
 
@@ -46,14 +47,21 @@ export function Field({
   )
 }
 
-export function Identity(item: CatalogItem, meta: string, scopeLabel?: string) {
+export function Identity(item: CatalogItem, meta: string, scopeLabel?: string, slot?: number) {
   const locale = getAppLocale()
   const displayName = resolveEntityName(item.entityType, item.stableId, item.playerName, locale)
   const resolvedScope =
     scopeLabel ?? translate('assets.editor.scopeCurrentAccount', undefined, locale)
   return (
-    <header className={`identity identity--${item.entityType}`}>
-      <SodaOrbit key={item.stableId} />
+    <header
+      className={`identity identity--${item.entityType}`}
+      style={
+        item.entityType === 'agent'
+          ? ({ '--agent-sig': getAgentSignatureHex(item.stableId) } as CSSProperties)
+          : undefined
+      }
+    >
+      <SodaOrbit key={item.stableId} slot={slot} />
       {item.entityType === 'agent' ? (
         <SelectedAgentAvatar
           agentId={item.stableId}

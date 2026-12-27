@@ -241,15 +241,21 @@ export class InstallerDownloadCache {
             saved.size === this.identity.size &&
             saved.sha256 === this.identity.sha256 &&
             saved.bytes === stored.reduce((sum, chunk) => sum + chunk.byteLength, 0) &&
-            saved.bytes > this.bytes
-          )
-            this.chunks = stored.map((chunk) => new Uint8Array(chunk))
-          // Repair an incomplete/expired record atomically, or persist a memory-only retry.
-          await db.chunks.where('key').equals(this.key).delete()
-          if (this.chunks.length)
-            await db.chunks.bulkPut(
-              this.chunks.map((data, index) => ({ key: this.key, index, data })),
-            )
+            saved.bytes >= this.bytes
+          ) {
+            // IndexedDB already cloned these rows. Renew only the lease on a normal resume.
+            if (saved.bytes > this.bytes)
+              this.chunks = stored.map(
+                (chunk) => new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength),
+              )
+          } else {
+            // Repair a damaged prefix or persist a newer memory-only retry atomically.
+            await db.chunks.where('key').equals(this.key).delete()
+            if (this.chunks.length)
+              await db.chunks.bulkPut(
+                this.chunks.map((data, index) => ({ key: this.key, index, data })),
+              )
+          }
           this.guardStorage()
           await db.entries.put(this.record())
         }),

@@ -179,6 +179,15 @@ export function AgentDevelopmentOverview({
     enabled: Boolean(selectedAgent),
     transition: 'result',
   })
+  const frameRef = useRef<HTMLLIElement>(null)
+  useSlidingIndicator({
+    containerRef: gridRef,
+    indicatorRef: frameRef,
+    activeSelector: '.agent-tile-link[aria-current="true"]',
+    activeKey: selectedAgent?.agentId,
+    layoutKey: `${selectedAgent ? filtered.indexOf(selectedAgent) : -1}:${filtered.length}`,
+    axis: 'both',
+  })
   usePointerSpotlight(gridRef, '.agent-tile-link')
   usePointerSpotlight(detailRef)
   const selectedAgentForPreloadId = selectedAgent?.agentId
@@ -399,6 +408,7 @@ export function AgentDevelopmentOverview({
                 ) : null}
               </li>
             ) : null}
+            <li ref={frameRef} className="collection-focus" aria-hidden="true" />
           </ul>
           {previousPlans.length > 0 && (
             <div

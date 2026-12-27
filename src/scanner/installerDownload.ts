@@ -263,15 +263,9 @@ export async function downloadScannerInstaller({
       const batchAbort = new AbortController()
       const batchSignal = AbortSignal.any([signal, batchAbort.signal])
       const loaded = new Map<number, number>()
-      const results = new Map<number, Uint8Array<ArrayBuffer>>()
-      const errors = new Map<number, unknown>()
-      let nextCommit = 0
-      let commitError: unknown
-      let commitChain = Promise.resolve()
       const aggregateBytes = () => {
         let bytes = activeCache.bytes
-        for (const offset of offsets) {
-          if (offset < activeCache.bytes) continue
+        for (let offset = bytes; offset < expectedSize; offset += installerDownloadChunkSize) {
           const expected = Math.min(installerDownloadChunkSize, expectedSize - offset)
           const loadedBytes = loaded.get(offset) ?? 0
           bytes += Math.min(expected, loadedBytes)
@@ -297,38 +291,12 @@ export async function downloadScannerInstaller({
           received,
         )
       }
-      const commitReady = () => {
-        while (results.has(nextCommit)) {
-          const index = nextCommit++
-          const bytes = results.get(index)!
-          results.delete(index)
-          commitChain = commitChain
-            .then(async () => {
-              phase = 'storage'
-              try {
-                for (let start = 0; start < bytes.byteLength; start += installerDownloadChunkSize)
-                  await waitForAbortable(
-                    activeCache.checkpoint(bytes.slice(start, start + installerDownloadChunkSize)),
-                    signal,
-                  )
-                reportLoaded()
-              } finally {
-                phase = 'range'
-              }
-            })
-            .catch((error: unknown) => {
-              commitError ??= error
-              batchAbort.abort(error)
-              throw error
-            })
-        }
-      }
-      const tasks = offsets.map(async (offset, index) => {
+      const receive = async (offset: number) => {
         let failures = 0
         while (true) {
           batchSignal.throwIfAborted()
           try {
-            const bytes = await receiveRange(
+            return await receiveRange(
               url,
               offset,
               expectedSize,
@@ -340,45 +308,56 @@ export async function downloadScannerInstaller({
               },
               observe,
             )
-            results.set(index, bytes)
-            commitReady()
-            return
           } catch (error) {
             loaded.delete(offset)
-            if (signal.aborted) throw signal.reason
-            if (batchSignal.aborted) {
-              errors.set(index, batchSignal.reason)
-              return
-            }
-            if (error instanceof RestartTransfer) {
-              errors.set(index, error)
-              batchAbort.abort(error)
-              return
-            }
-            if (!(error instanceof RetryableTransferError)) {
-              errors.set(index, error)
-              batchAbort.abort(error)
-              return
-            }
+            batchSignal.throwIfAborted()
+            if (!(error instanceof RetryableTransferError)) throw error
             observe({ status: error.status, waitReason: error.waitReason })
-            if (failures >= 3) {
-              errors.set(index, error.cause)
-              batchAbort.abort(error.cause)
-              return
-            }
+            if (failures >= 3) throw error.cause
             failures++
             notify(aggregateBytes(), 0, 'retrying', failures, receivedBytes())
             await retryPause(error.retryAfter ?? 1000 * 2 ** (failures - 1), batchSignal)
           }
         }
-      })
-      await Promise.all(tasks)
-      await commitChain.catch(() => {})
-      if (commitError !== undefined) throw commitError
+      }
+      // A slot stays occupied until its range is checkpointed in order. A slow
+      // tail cannot strand free slots, and a slow head bounds out-of-order data.
+      const startRange = (offset: number) =>
+        receive(offset).catch((error: unknown) => {
+          batchAbort.abort(error)
+          return null
+        })
+      const pending = offsets.map(startRange)
+      let next = batchStart + offsets.length * installerDownloadChunkSize
+      try {
+        while (pending.length) {
+          const bytes = await pending.shift()!
+          if (!bytes) break
+          phase = 'storage'
+          for (let start = 0; start < bytes.byteLength; start += installerDownloadChunkSize) {
+            const chunk =
+              bytes.byteLength <= installerDownloadChunkSize
+                ? bytes
+                : bytes.slice(start, start + installerDownloadChunkSize)
+            await waitForAbortable(activeCache.checkpoint(chunk), signal)
+          }
+          phase = 'range'
+          reportLoaded()
+          if (activeCache.bytes === expectedSize) break
+          if (!batchSignal.aborted && next < expectedSize) {
+            pending.push(startRange(next))
+            next += installerDownloadChunkSize
+          }
+        }
+      } finally {
+        if (pending.length) {
+          batchAbort.abort()
+          await Promise.all(pending)
+        }
+      }
+      signal.throwIfAborted()
       if (activeCache.bytes === expectedSize) break
-      const failure = offsets
-        .map((_, index) => errors.get(index))
-        .find((error) => error !== undefined)
+      const failure = batchSignal.reason
       if (failure instanceof RestartTransfer && !restarted) {
         restarted = true
         parallelism = 1
