@@ -157,6 +157,7 @@ export async function runMarkTask(
   const revision = compareToolVersion(version, '2.5.4')
   if (revision === null || revision < 0) throw Error('update')
   const checkedTargets = revision > 0
+  checkLoopbackAccess()
   const token = await resolveScannerHelperSessionToken({
     baseUrl,
     origin: location.origin,
@@ -170,12 +171,14 @@ export async function runMarkTask(
     throw Error('offline')
   })
   const headers = { 'X-Soda-Scanner-Token': token, 'Content-Type': 'application/json' }
-  const get = (name: string) =>
-    fetch(baseUrl + '/api/' + name, {
+  const get = (name: string) => {
+    checkLoopbackAccess()
+    return fetch(baseUrl + '/api/' + name, {
       headers,
       signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
       cache: 'no-store',
     })
+  }
   // A single dropped loopback poll must not cancel an otherwise healthy
   // native task. Never replay /marks, retry a stale receipt or ignore abort.
   const poll = async () => {
@@ -200,6 +203,7 @@ export async function runMarkTask(
   const capabilities = health.ok ? await health.json() : null
   // v3 only checks membership. Older helpers can still scan and import.
   if (capabilities?.discMarkVersion !== markVersion) throw Error('update')
+  checkLoopbackAccess()
   const ordered = await verify()
   if (!ordered) throw Error('changed')
   const request =
@@ -207,6 +211,9 @@ export async function runMarkTask(
       ? await createMarkRequest(ordered.discs, selected, ordered.warehouseTotal)
       : await createMarkRequest(ordered, selected)
   signal.throwIfAborted()
+  // Re-read permission after the inventory review and asynchronous panel hashes,
+  // before registering a stop handler or submitting anything to the helper.
+  checkLoopbackAccess()
   // Only the explicit confirmation invokes this POST. Never retry a write
   // on timeout, stale receipt, remount or transport failure.
   const stop = () => {

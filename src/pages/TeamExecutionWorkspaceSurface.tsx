@@ -1,4 +1,5 @@
-import { SodaOrbit } from '../components/SodaOrbit'
+import { useSlidingIndicator } from '../motion/useSlidingIndicator'
+import { SodaOrbit, SodaFoam } from '../components/SodaOrbit'
 import { TeamDiscFit } from './TeamDiscFit'
 import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
 
@@ -163,6 +164,17 @@ export function TeamExecutionWorkspaceSurface({
           ),
         })
       : null
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const discFinderRef = useRef<HTMLSpanElement>(null)
+  const currentSlot = selectedMember?.discFacts.find((disc) => disc.id === selectedDiscId)?.slot
+  useSlidingIndicator({
+    containerRef: sceneRef,
+    indicatorRef: discFinderRef,
+    activeSelector: '.team-execution__disc-slots > .is-selected',
+    activeKey: `${loadoutView}:${selectedMember?.agentId}:${selectedDiscId}`,
+    axis: 'both',
+    enabled: loadoutView === 'member',
+  })
   useStateTransitionMotion({
     scope: loadoutMotionScope,
     stateKey: `${loadoutView}:${selectedMember?.agentId ?? 'empty'}:${selectedMember?.discFacts.map((disc) => disc.id).join('|') ?? ''}`,
@@ -447,9 +459,10 @@ export function TeamExecutionWorkspaceSurface({
                 </p>
               ) : null}
               {selectedMember.discFacts.length > 0 ? (
-                <div className="team-scene-layout">
+                <div className="team-scene-layout" ref={sceneRef}>
+                  <span ref={discFinderRef} className="disc-finder" aria-hidden="true" />
                   <div className="team-scene" aria-hidden="true">
-                    <SodaOrbit slot={selectedMember.discFacts.find((disc) => disc.id === selectedDiscId)?.slot} />
+                    <SodaOrbit key={selectedMember.agentId} slot={currentSlot} />
                     <VisualEntityImage
                       className="team-scene__art"
                       entityType="agent"
@@ -458,10 +471,11 @@ export function TeamExecutionWorkspaceSurface({
                       slotId="agent.team-scene"
                       consumer="box.team-workspace"
                     />
+                    <SodaFoam />
                     <div className="team-scene__ink">
                       <span className="team-scene__index">
                         {[1, 2, 3, 4, 5, 6].map((slot) => (
-                          <i key={slot} data-active={selectedMember.discFacts.some((disc) => disc.slot === slot && disc.id === selectedDiscId) || undefined} />
+                          <i key={slot} data-active={currentSlot === slot || undefined} />
                         ))}
                       </span>
                       <b>{selectedMember.agentName}</b>

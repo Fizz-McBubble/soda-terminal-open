@@ -80,6 +80,7 @@
 .soda-orbit__spark {
   stroke: white;
   stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--soda-link));
 }
 .soda-orbit i {
   position: absolute;
@@ -114,16 +115,7 @@
   top: 69%;
   width: 5%;
 }
-.soda-orbit i:nth-of-type(4) {
-  left: 82%;
-  top: 67%;
-  width: 13%;
-}
-.soda-orbit i:nth-of-type(5) {
-  left: 22%;
-  top: 49%;
-  width: 3%;
-}
+
 @keyframes orbit-refraction {
   to {
     transform: rotate(1turn);
@@ -175,7 +167,7 @@
     animation: orbit-flare 7.2s ease-in-out -3s infinite;
   }
   .soda-orbit__spark {
-    animation: orbit-refraction 6.8s linear -2.4s infinite;
+    animation: orbit-refraction 4.9s linear -2.4s infinite;
   }
   .soda-orbit__ticks {
     animation: orbit-refraction 27s linear infinite reverse;
@@ -191,14 +183,7 @@
     animation-duration: 6.1s;
     animation-delay: -3.8s;
   }
-  .soda-orbit i:nth-of-type(4) {
-    animation-duration: 9s;
-    animation-delay: -0.9s;
-  }
-  .soda-orbit i:nth-of-type(5) {
-    animation-duration: 4.9s;
-    animation-delay: -2s;
-  }
+
   .soda-orbit::before,
   .soda-orbit::after,
   .soda-orbit .soda-orbit__spark,
@@ -210,5 +195,141 @@
 @media (prefers-reduced-motion: reduce) {
   .soda-orbit g {
     transition: none;
+  }
+}
+.soda-foam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: clip;
+}
+.soda-foam > span {
+  position: absolute;
+  height: 100%;
+  width: 17%;
+  max-width: 100px;
+  left: 3%;
+  bottom: -8%;
+  translate: 0 -30%;
+}
+.soda-foam > span:nth-child(2) {
+  left: 80%;
+  width: 12%;
+  translate: 0 -62%;
+}
+.soda-foam > span:last-child {
+  width: 7%;
+  left: 14%;
+  translate: 0 -80%;
+}
+.soda-foam i {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  bottom: 0;
+  border-radius: 50%;
+  border: 1px solid #f3f3ffe3;
+  background:
+    radial-gradient(ellipse 24% 11% at 35% 11%, white 2%, #fff9 54%, transparent 80%),
+    radial-gradient(circle at 14% 34%, white 1.6%, transparent 4%),
+    radial-gradient(ellipse 40% 17% at 44% 92%, #c0fcffee, transparent),
+    radial-gradient(circle at 52% 47%, #beb0ff12 32%, #7256de3b 54%, #b3c9ff9c 64%, #fff 72%);
+  box-shadow:
+    inset -4px 3px 6px #517eff7a,
+    inset 3px -5px 8px #fe8beca3,
+    0 4px 12px #240d841f;
+}
+.soda-foam i::after {
+  content: '';
+  position: absolute;
+  right: -24%;
+  top: -13%;
+  border: 1px solid #ede9ffcf;
+  background: radial-gradient(circle at 40% 21%, white, #abf3ffaa 20%, #a483ff56 58%, white 78%);
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soda-orbit {
+    transition: transform 390ms var(--soda-ease-out);
+    transform: perspective(740px) rotateY(calc(var(--spot-nx, 0) * -16deg))
+      rotateX(calc(var(--spot-ny, 0) * 12deg))
+      translate(calc(var(--spot-nx, 0) * -6%), calc(var(--spot-ny, 0) * -5%));
+  }
+  .soda-foam {
+    translate: calc(var(--spot-nx, 0) * 4%) calc(var(--spot-ny, 0) * 3%);
+    transition: translate 340ms var(--soda-ease-out);
+  }
+  .soda-foam > span {
+    animation: soda-effervescence 6.6s linear -2s infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+  .soda-foam > span:nth-child(2) {
+    animation-duration: 5.2s;
+    animation-delay: -3.6s;
+  }
+  .soda-foam > span:last-child {
+    animation-duration: 4.1s;
+    animation-delay: -2.9s;
+  }
+  .soda-foam i {
+    animation: soda-surface-roll 3.2s ease-in-out infinite alternate;
+    animation-play-state: var(--signal-play-state, running);
+  }
+}
+@keyframes soda-effervescence {
+  0% {
+    translate: -4% 9%;
+    opacity: 0;
+  }
+  21% {
+    translate: 32% -13%;
+    opacity: 0.92;
+  }
+  47% {
+    translate: -4% -41%;
+  }
+  74% {
+    translate: 22% -70%;
+    opacity: 0.9;
+  }
+  100% {
+    translate: -15% -102%;
+    opacity: 0;
+  }
+}
+@keyframes soda-surface-roll {
+  from {
+    transform: perspective(240px) translateZ(-54px) rotate(-34deg);
+  }
+  to {
+    transform: perspective(240px) translateZ(5px) rotate(16deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soda-orbit svg {
+    animation: soda-orbit-lock 410ms var(--soda-ease-out);
+  }
+  .soda-orbit g[data-lit] path:first-child {
+    animation: soda-orbit-charge 350ms var(--soda-ease-out);
+    stroke-dasharray: 130;
+  }
+}
+@keyframes soda-orbit-lock {
+  from {
+    transform: perspective(660px) rotateY(48deg) rotateX(-16deg) rotateZ(-86deg) scale(0.73);
+  }
+  to {
+    transform: perspective(660px) rotateY(-32deg) rotateX(22deg) rotateZ(-14deg);
+  }
+}
+@keyframes soda-orbit-charge {
+  from {
+    stroke-dashoffset: 130;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

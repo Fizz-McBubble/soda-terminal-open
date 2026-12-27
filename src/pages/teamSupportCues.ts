@@ -7,8 +7,8 @@ type SupportCue = readonly [effect: string, zh: string, en: string]
 const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   'agent-astra': [
     'core_atk',
-    '用特殊技开歌，留能量给快支入场时的震音',
-    'start singing with Special and save Energy for the follow-up on a Quick Assist',
+    '用特殊技开歌，留25点能量让队友快支入场时触发震音',
+    'start singing with Special and save 25 Energy for the follow-up when an ally takes Quick Assist',
   ],
   'agent-rina': [
     'core_pen_',
@@ -17,8 +17,8 @@ const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   ],
   'agent-cissia': [
     'reviewed_venom_team_crit_damage32',
-    '用强化特殊技补毒素，命中后看快速支援提示',
-    'use EX Special to refill Venom and watch for Quick Assist on hit',
+    '点按强化特殊技补3点毒素，命中后接快速支援',
+    'tap EX Special for 3 Venom and take Quick Assist on hit',
   ],
   'agent-seed': [
     'core_vanguard_atk',
@@ -27,8 +27,8 @@ const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   ],
   'agent-pan-yinhu': [
     'core_sheerForce',
-    '用强化特殊技命中，让输出位接快支或连携拿通窍',
-    'land EX Special and pass the Sheer Force buff via Quick Assist or Chain Attack',
+    '强化特殊技命中后，让前一位接快支，或让输出位接连携拿25秒通窍',
+    'land EX Special and use the previous slot’s Quick Assist or a Chain Attack to pass the 25s Sheer Force buff',
   ],
   'agent-yuzuha': [
     'core_atk',
@@ -37,8 +37,8 @@ const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   ],
   'agent-sunna': [
     'reviewed_angelic_chord_attack32',
-    '用泡泡糖轰炸开天使协律，命中挂上猫的凝视',
-    'use the first EX Special for the team ATK buff and land it to mark the target',
+    '用泡泡糖轰炸开40秒天使协律，命中挂上12秒猫的凝视',
+    'use the first EX Special for the 40s team ATK buff and hit the target to mark it for 12s',
   ],
   'agent-zhao': [
     'reviewed_wellspring_attack32',
@@ -47,8 +47,8 @@ const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   ],
   'agent-nicole': [
     'core_defRed_',
-    '用能量场命中减防，立刻切人追击',
-    'hit with the Energy Field to lower DEF and switch immediately',
+    '用强化特殊技放能量场，命中后立刻切人抓住3.5秒减防',
+    'use EX Special to deploy the Energy Field and switch on hit for the 3.5s DEF reduction',
   ],
   'agent-orphie-magus': [
     'core_atk',
@@ -72,8 +72,8 @@ const supportCues: Readonly<Partial<Record<string, SupportCue>>> = {
   ],
   'agent-soukaku': [
     'core_atk',
-    '攒好涡流再展旗，让输出位接快支或连携拿增益',
-    'build Vortex, Fly the Flag and pass the buff via Quick Assist or Chain Attack',
+    '攒3层涡流再长按特殊技展旗，让输出位接快支或连携拿双倍攻击增益',
+    'at 3 Vortex stacks, hold Special to Fly the Flag and pass the doubled ATK buff via Quick Assist or Chain Attack',
   ],
   'agent-lucia': [
     'core_common_dmg_',

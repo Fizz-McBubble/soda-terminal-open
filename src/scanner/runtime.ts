@@ -106,6 +106,9 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     subscription.interrupted = false
     subscription.events?.close()
     subscription.abort?.abort()
+    // A retry may already have delivered its snapshot. A refused follow-up
+    // stream must not replace that receipt with a connection error.
+    if (loopbackAccessBlocked()) return
     if (!EventSourceImpl) {
       const controller = new AbortController()
       subscription.abort = controller
@@ -230,11 +233,11 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
 
   async function ensureSessionToken(signal?: AbortSignal) {
     signal?.throwIfAborted()
-    checkLoopbackAccess()
     if (!nativeIdentityVerified) await verifyNativeHelper(signal)
+    checkLoopbackAccess()
     if (tokenResolved && token) return token
     connectionStep = 'pairing'
-    token = await resolveScannerHelperSessionToken({
+    const issued = await resolveScannerHelperSessionToken({
       baseUrl,
       initialToken: token,
       fetchImpl,
@@ -243,6 +246,9 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       signal,
     })
     signal?.throwIfAborted()
+    // Site settings can change while the pairing response is in flight.
+    checkLoopbackAccess()
+    token = issued
     tokenResolved = true
     return token
   }
@@ -265,6 +271,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     await ensureSessionToken(signal)
     signal?.throwIfAborted()
     const request = () => {
+      checkLoopbackAccess()
       connectionStep = 'command'
       if (path === '/api/start') requireCurrentScannerHelper(nativeHelperVersion)
       return fetchImpl(`${baseUrl}${path}`, {

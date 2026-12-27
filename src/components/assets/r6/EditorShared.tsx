@@ -53,7 +53,7 @@ export function Identity(item: CatalogItem, meta: string, scopeLabel?: string) {
     scopeLabel ?? translate('assets.editor.scopeCurrentAccount', undefined, locale)
   return (
     <header className={`identity identity--${item.entityType}`}>
-      <SodaOrbit />
+      <SodaOrbit key={item.stableId} />
       {item.entityType === 'agent' ? (
         <SelectedAgentAvatar
           agentId={item.stableId}

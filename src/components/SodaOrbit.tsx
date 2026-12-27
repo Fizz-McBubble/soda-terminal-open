@@ -41,8 +41,23 @@ export function SodaOrbit({ slot }: { slot?: number }) {
       <i />
       <i />
       <i />
-      <i />
-      <i />
+    </span>
+  )
+}
+
+/** A separate foreground plane keeps the highlights visible beside opaque artwork. */
+export function SodaFoam() {
+  return (
+    <span className="soda-foam" aria-hidden="true">
+      <span>
+        <i />
+      </span>
+      <span>
+        <i />
+      </span>
+      <span>
+        <i />
+      </span>
     </span>
   )
 }

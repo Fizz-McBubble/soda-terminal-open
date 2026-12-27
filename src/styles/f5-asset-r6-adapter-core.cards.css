@@ -434,6 +434,51 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     }
   }
 }
+/* Keep the catalogue still. On the detail only, carry a glint from the avatar to the edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .r6-golden .editor .identity::after {
+    content: '';
+    position: absolute;
+    height: 100%;
+    width: 35%;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 19%,
+      color-mix(in srgb, var(--soda-link) 19%, transparent) 47%,
+      #d1f7ff52 54%,
+      transparent 72%
+    );
+    animation: soda-identify 5.8s ease-in-out -0.3s infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+  .f5v-shell .r6-golden .editor .identity .soda-orbit {
+    animation: soda-identify-arrival 380ms var(--soda-ease-out);
+  }
+}
+@keyframes soda-identify {
+  0%,
+  12% {
+    transform: translateX(-125%);
+  }
+  64%,
+  100% {
+    transform: translateX(320%);
+  }
+}
+@keyframes soda-identify-arrival {
+  from {
+    scale: 1.8;
+    opacity: 0.55;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
 
 /* The selected record catches light in its padding, below all four corner labels. */
 @media (prefers-reduced-motion: no-preference) {

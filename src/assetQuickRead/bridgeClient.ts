@@ -1,4 +1,9 @@
-import { checkLoopbackAccess, observeLoopbackAccess } from '../scanner/loopbackAccess'
+import {
+  checkLoopbackAccess,
+  loopbackAccessBlocked,
+  loopbackMessage,
+  observeLoopbackAccess,
+} from '../scanner/loopbackAccess'
 import { AssetQuickReadRequestError } from './diagnostics'
 import { validCandidateJob } from './candidateIssueContext.mjs'
 import diagnosticContract from '../scanner/scanFeedback.contract.json'
@@ -130,6 +135,11 @@ export class AssetQuickReadBridgeClient {
     const timeout = setTimeout(() => abort.abort(), timeoutMs)
     try {
       if (authenticated && !this.token) throw new Error('请先连接独立资产快读。')
+      // A successful probe or earlier pairing does not guarantee continued permission.
+      // Do not retry a refusal as a transient outage or discard an in-flight receipt.
+      if (path === '/connect') checkLoopbackAccess()
+      if (authenticated && !path.endsWith('/cancel') && loopbackAccessBlocked())
+        throw new AssetQuickReadRequestError('bridge_unavailable', loopbackMessage(false))
       const response = await waitForResponse(
         this.fetcher(`${baseUrl}${path}`, {
           method,

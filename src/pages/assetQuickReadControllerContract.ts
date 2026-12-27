@@ -50,6 +50,11 @@ export type AssetQuickReadControllerProps = {
 export function assetQuickReadErrorMessage(error: unknown) {
   const locale = getAppLocale()
   if (error instanceof AssetQuickReadRequestError) {
+    if (error.diagnosticCode === 'bridge_unavailable')
+      return assetQuickReadConnectionMessage(
+        error.diagnosticCode,
+        error.diagnostic?.connectionStage,
+      )
     const hint = assetFailureGuidance(error.diagnosticCode, null, locale)
     if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
   }

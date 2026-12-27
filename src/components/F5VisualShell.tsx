@@ -141,7 +141,7 @@ function F5VisualShellContent({
     currentPath === '/warehouse/discs'
   usePointerSpotlight(
     pageFrameRef,
-    '.button--primary, .button.primary, .primary-action, .primary, .home-primary-action, .f5v-box-team-primary, .f5v-box-analysis-entry__action, .sponsor-cross-link, .sponsor-support__byline a, .f5v-box-team-row',
+    '.button--primary, .button.primary, .primary-action, .primary, .home-primary-action, .f5v-box-team-primary, .f5v-box-analysis-entry__action, .sponsor-cross-link, .sponsor-support__byline a, .f5v-box-team-row, .team-scene-layout, .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content, .scanner-workbench__method, .editor .identity',
   )
   useDetailsDisclosureMotion({ scope: pageFrameRef })
   useSlidingIndicator({

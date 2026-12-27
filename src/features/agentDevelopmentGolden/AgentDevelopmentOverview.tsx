@@ -443,7 +443,7 @@ export function AgentDevelopmentOverview({
               </button>
             ) : null}
             <div className="next-agent">
-              <SodaOrbit />
+              <SodaOrbit key={selectedAgent.agentId} />
               <AgentAvatar
                 agent={selectedAgent}
                 className="featured-avatar"

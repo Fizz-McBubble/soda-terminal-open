@@ -1,3 +1,4 @@
+import { SodaPlatter } from '../../components/SodaPlatter'
 import { ScheduledAgentCard } from '../../features/scheduledTraining/ScheduledAgentCard'
 import { scheduledAgents } from '../../features/scheduledTraining/scheduledAgents'
 import { AppLoadingState } from '../../components/AppEntryState'
@@ -142,6 +143,7 @@ export function TeamAnalysisReady({
               >
                 {isEn ? 'Analyze Teams' : '分析当前队伍'}
               </button>
+              <SodaPlatter scene="team" />
             </div>
           )}
           {!saveStatus &&

@@ -690,37 +690,43 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep the idle rhythm inside the illustrations. The progress row only reflects real work. */
-  :where(.scanner-workbench__methods:not(.scanner-workbench__methods--active)) {
-    & [data-capture='scan']:has(img) {
-      position: relative;
+  /* At narrow widths only the compact mark remains. Do not animate it twice. */
+  @media (max-width: 520px) {
+    :where(.scanner-workbench__methods:not(.scanner-workbench__methods--active)) {
+      & [data-capture='scan']:has(img) {
+        position: relative;
+      }
+      & [data-capture='scan']:has(img)::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+        inset-inline: 4px;
+        top: calc(50% - 1px);
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, currentColor 18% 82%, transparent);
+        box-shadow: 0 0 4px var(--scene-paper, var(--soda-surface));
+      }
+      & [data-capture='scan'] .capture-beam,
+      & [data-capture='scan']:has(img)::after {
+        animation: soda-capture-beam 9s ease-in-out infinite;
+      }
+      & [data-capture='read'] svg > path:first-child {
+        --layer-shift: -1.9px;
+        animation: soda-capture-layer 9s ease-in-out infinite;
+      }
+      & [data-capture='read'] svg > path:nth-child(2) {
+        --layer-shift: 1.9px;
+        animation: soda-capture-layer 9s 180ms ease-in-out infinite;
+      }
+      & [data-capture='read'] .capture-beam {
+        --layer-shift: -3px;
+        animation: soda-capture-layer 9s 420ms ease-in-out infinite;
+      }
     }
-    & [data-capture='scan']:has(img)::after {
-      content: '';
-      position: absolute;
-      pointer-events: none;
-      inset-inline: 4px;
-      top: calc(50% - 1px);
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, transparent, currentColor 18% 82%, transparent);
-      box-shadow: 0 0 4px var(--scene-paper, var(--soda-surface));
-    }
-    & [data-capture='scan'] .capture-beam,
-    & [data-capture='scan']:has(img)::after {
-      animation: soda-capture-beam 9s ease-in-out infinite;
-    }
-    & [data-capture='read'] svg > path:first-child {
-      --layer-shift: -1.9px;
-      animation: soda-capture-layer 9s ease-in-out infinite;
-    }
-    & [data-capture='read'] svg > path:nth-child(2) {
-      --layer-shift: 1.9px;
-      animation: soda-capture-layer 9s 180ms ease-in-out infinite;
-    }
-    & [data-capture='read'] .capture-beam {
-      --layer-shift: -3px;
-      animation: soda-capture-layer 9s 420ms ease-in-out infinite;
+    :where(.scanner-workbench__methods) [data-capture] :is(.capture-beam, svg > path),
+    :where(.scanner-workbench__methods) [data-capture]::after {
+      animation-play-state: var(--signal-play-state, running);
     }
   }
 }

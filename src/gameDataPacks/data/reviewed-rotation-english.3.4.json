@@ -39,9 +39,9 @@
       }
     },
     "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c": {
-      "sourceSha256": "c94eaec11fcd00800434265cd2372ab2831db468f461ad246b040867c4b2c46c",
+      "sourceSha256": "e5facb1563c495e695ee8704b9fec016767bb2fe2e455c7c2d054bc39990ff23",
       "translation": {
-        "condition": "Sunbringer and Robin are M0. Rina is M1 with full Potential. All 3 use Refinement 1 signature W-Engines. Sunbringer uses 4-piece Thorned Rose, 2-piece Puffer Electro, and Slot 5 PEN Ratio.",
+        "condition": "Sunbringer and Robin are M0. Rina is M1 with full Potential. All three use Refinement 1 signature W-Engines. Sunbringer uses 4-piece Thorned Rose, 2-piece Puffer Electro and Slot 5 PEN Ratio. On the same rotation, switching to 4-piece Monument of the Star, 2-piece Woodpecker Electro and Slot 5 Fire DMG dealt slightly more damage at 700 DEF and slightly less at 1,000 DEF.",
         "opening": "Start with Robin's Ultimate. Switching to Rina automatically triggers Robin's Special Attack and moves Robin off-field. Use Rina's standard Special Attack 2 times to send out her puppets, then switch to Sunbringer and use her EX Special Attack.",
         "handoff": "In the recommended deployment order, Robin's Quick Assist can hand off directly to Sunbringer.",
         "burst": "This 180-second rotation had 2 natural Stuns. Use the stages of Sunbringer's Ultimate according to the Wishfire and Decibels available.",
@@ -67,8 +67,9 @@
       }
     },
     "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4": {
-      "sourceSha256": "ad6ad28c61c61b3f79be5727f0a28d1c597893604ef2ca47b316f561aa1e7772",
+      "sourceSha256": "403a639f7ce52a9060ad62dfc6797db241a6dc1ca766ecfc7017cc14fc3b1300",
       "translation": {
+        "condition": "Sunbringer and Robin are M0. Norma is M1. All three use Refinement 1 signature W-Engines. Robin starts with 3,000 Decibels.",
         "opening": "Open with Norma's En-Nah Barrage, then use all 4 hits of Engineering Insurance to build Barrel Heat. In the recommended order, Sunbringer is directly before Norma, and can also take Robin's Quick Assist.",
         "handoff": "At 80% Preheated Chamber, land Hat Trick and follow with Sunbringer's Chain Attack, In the Name of Sunbringer. Then use Robin's Stellar Concerto followed by All Voices Sing With Me to move her off-field.",
         "burst": "Once the enemy is Stunned, spend 3,000 Decibels on Face the Road Ahead, Together and take the Chain Attack when prompted. At 120 Wishfire, use Flagbearer - Gathering Blades to gain Wishcore, then use This Wish, Shall Reshape the World. In the 1st and 3rd Stun windows, the rotation uses 2 Chain Attacks and both stages of the Ultimate in each window.",
@@ -86,8 +87,9 @@
       }
     },
     "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257": {
-      "sourceSha256": "c9b38e9ea2b2d63ba3fb56acf50c4086e208a2f4b95e59e3d267e0aa66792e78",
+      "sourceSha256": "7c7bbdf0e11b6294975386c07a53390355b0d51a5c89d98ac22882f495dea53e",
       "translation": {
+        "condition": "Sunbringer and Robin are M0. Ju Fufu is M2 with full Potential. All three use Refinement 1 signature W-Engines.",
         "opening": "At 3,000 Decibels, open with Robin's Stellar Concerto followed by All Voices Sing With Me. M2 Ju Fufu with full Potential starts at 60 Energy. Use all 4 hits of her Basic Attack, then the tiger pounce attack.",
         "handoff": "Bring in Sunbringer to use Nightburn - Dawnrise into Thornbreak. If a heavy attack can be parried, use the Defensive Assist into the Assist Follow-Up.",
         "burst": "In the 1st Stun window, spend 3,000 Decibels on Face the Road Ahead, Together, then use A Dream for All twice when prompted. Use Flagbearer - Gathering Blades to gain Wishcore, then use Nightburn - Eternal Darkness's Demise and the 2nd-stage Ultimate. Only use the 1st stage in the 2nd window. After it ends, gain Wishcore with Gathering Blades and save the 2nd-stage Ultimate for the 3rd window.",
@@ -1726,9 +1728,9 @@
       }
     },
     "sha256:5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba": {
-      "sourceSha256": "3a84554e6258287d137d77d8d6a2a74d2f18f8e9f117d83d6735eee88ff82b81",
+      "sourceSha256": "39413550bbaa81a898042508882f4761b16a04bcfdb259f96b1e5b30c62875f4",
       "translation": {
-        "condition": "This is a fixed reference rotation. Robin starts with 3,000 Decibels. Follow enemy prompts for parries and Chain Attacks.",
+        "condition": "Sunbringer and Robin are M0. Astra Yao is M1. All three use Refinement 1 signature W-Engines. Robin starts with 3,000 Decibels. Follow enemy prompts for parries and Chain Attacks.",
         "opening": "Use Robin's Ultimate first, then her regular Special Attack, and switch to Astra Yao.",
         "handoff": "When Astra Yao starts her performance, switch to Sunbringer for an EX Special Attack and a Basic Attack string. After a successful heavy parry, follow with her Assist Follow-Up for the current form.",
         "burst": "At a natural Stun Chain Attack prompt, use In the Name of Sunbringer. At 3,000 Decibels use Face the Road Ahead, Together, then use This Wish, Shall Reshape the World after obtaining a Wishcore.",

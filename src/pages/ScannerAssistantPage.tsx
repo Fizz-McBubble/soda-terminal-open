@@ -3,6 +3,7 @@ import { useScannerActions } from './useScannerActions'
 import { readLocalInput, localInputIssue } from './scannerLocalDataFile'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { SodaPlatter } from '../components/SodaPlatter'
 import { CaptureMark } from './CaptureMark'
 import { JsonFilePicker } from '../components/JsonFilePicker'
 import { F5ScannerGoldenView } from '../components/F5GoldenViews'
@@ -846,6 +847,7 @@ function HydratedScannerAssistantPage({
                           </CaptureMark>
                           {t('scanner.methods.scanTitle')}
                         </h3>
+                        {!methodActive && <SodaPlatter scene="scan" />}
                         <ScannerGuide />
                       </header>
                       <p className="scanner-workbench__scope">{t('scanner.workbench.ocrScope')}</p>

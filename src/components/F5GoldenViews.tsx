@@ -1,3 +1,4 @@
+import { SodaFoam } from './SodaOrbit'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { FilingLink } from './FilingLink'
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -85,6 +86,7 @@ export function F5HomeGoldenView({
         data-signal-state={signalState}
       >
         <div className="focus-copy">
+          <SodaFoam />
           <div className="home-next-action__context">
             <span>{t('home.view.currentStage')}</span>
             <strong>{statusLabel}</strong>

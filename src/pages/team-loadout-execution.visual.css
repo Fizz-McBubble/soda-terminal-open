@@ -705,9 +705,7 @@
 .team-scene__art.visual-entity-image {
   pointer-events: none;
 }
-.team-scene__bubbles i,
-.team-scene::before,
-.team-scene::after {
+.team-scene__bubbles i {
   position: absolute;
   bottom: -96px;
   aspect-ratio: 1;
@@ -722,24 +720,56 @@
     inset -3px -5px 9px #9576ff85,
     inset 0 -2px 4px #fcf9bbbd;
 }
-/* Foreground glints travel beside the portrait, behind its name and all controls. */
+.team-scene__ink {
+  z-index: 2;
+}
+.team-scene .soda-foam {
+  right: 31%;
+  bottom: 12%;
+}
+
+.disc-finder {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .team-scene::before,
-  .team-scene::after {
-    content: '';
-    z-index: 1;
-    left: 4%;
-    width: 14%;
-    animation: soda-foam 13s ease-in-out -5s infinite;
+  .team-scene__index i {
+    transition:
+      height 220ms var(--soda-ease-spring),
+      background 180ms;
   }
-  .team-scene::after {
-    left: 58%;
-    width: 8%;
-    animation-duration: 11s;
-    animation-delay: -9s;
+  /* Independent of the cards, so hit targets, focus and stats never move. */
+  .team-scene-layout > .disc-finder[data-indicator-visible='true'] {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    color: var(--scene-accent);
+    border-radius: 12px;
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border: 3px solid;
+      border-radius: inherit;
+      clip-path: polygon(0 0, 24px 0, 24px 5px, 5px 5px, 5px 24px, 0 24px);
+    }
+    &::after {
+      rotate: 180deg;
+    }
   }
-  .team-scene__ink {
-    z-index: 2;
+  .team-scene-layout .is-selected .development-disc-card:not(:focus-visible) {
+    animation: slot-echo 400ms var(--soda-ease-out);
+  }
+}
+@keyframes slot-echo {
+  from {
+    outline: 3px solid var(--scene-accent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 1px solid transparent;
+    outline-offset: 6px;
   }
 }
 @keyframes soda-foam {
@@ -761,6 +791,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .team-scene__bubbles i {
     animation-name: soda-foam;
+    animation-play-state: var(--signal-play-state, running);
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
   }

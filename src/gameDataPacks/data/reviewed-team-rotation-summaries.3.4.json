@@ -76,7 +76,7 @@
       "playId": "sha256:a51d000c926b7685b3509a9dc9e2d4b01e1281013c9fb1fb71dfd0e0ba4a494c",
       "memberIds": ["agent-rina", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "挽昼与知更鸟0影，丽娜1影满潜，三人精1专武。挽昼带荆棘玫瑰4件、河豚电音2件，五号位穿透率。",
+      "condition": "挽昼与知更鸟0影，丽娜1影满潜，三人精1专武。挽昼用荆棘玫瑰4件、河豚电音2件，5号位穿透率。同轴换成星之碑4件、啄木鸟电音2件和5号位火伤，敌方防御700时总伤略高，1,000时略低。",
       "opening": "知更鸟先开终结技，切丽娜时自动触发特殊技转入幕后。丽娜用两次普通特殊技派出人偶，再切挽昼接强化特殊技。",
       "handoff": "按推荐站位，知更鸟触发快速支援时可直接交给挽昼。",
       "deployment": {
@@ -125,6 +125,7 @@
       "playId": "sha256:6e57e527f4deb91d78598bea67a22d2f90e1a43908683f8e8b324847e7ce06f4",
       "memberIds": ["agent-norma", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟0影，诺姆1影，三人均用1阶专属音擎。知更鸟开局有3,000喧响。",
       "opening": "诺姆先用「嗯呢弹幕」，接四段「工程保险」攒膛温。按推荐站位，挽昼在诺姆的前一位，知更鸟的快速支援也能接给挽昼。",
       "deployment": {
         "order": ["agent-norma", "agent-robin", "agent-sunbringer"],
@@ -162,6 +163,7 @@
       "playId": "sha256:31b42b016842986bf879e6009ef9d5d4f177d046bb3ed3b806ff853d38e38257",
       "memberIds": ["agent-ju-fufu", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
+      "condition": "挽昼与知更鸟0影，橘福福2影满潜，三人均用1阶专属音擎。",
       "opening": "知更鸟有 3,000 喧响时，用「星辰协奏曲」接「万籁与我同歌」。二影满潜橘福福以 60 能量开场，打完四段「燎身爪」再接「下山猛虎」。",
       "handoff": "切挽昼开「焚夜·曦生」接「斩棘」。敌人出现可招架的重击时，用「坚守之誓」接「不灭热忱」。",
       "loop": "橘福福退场后继续积攒威风。威风达到 100 且虎威命中时可触发「虎釜震煞」。挽昼攒够 120 愿火，再用「执旌·聚锋」。",
@@ -2741,7 +2743,7 @@
       "playId": "sha256:5c36d7e4a3f82acecd882201afb1cda337b42bd8bcd304149023b6c7847a18ba",
       "memberIds": ["agent-astra", "agent-robin", "agent-sunbringer"],
       "primaryAgentId": "agent-sunbringer",
-      "condition": "固定轴参考，开局知更鸟喧响为3000。招架与连携按敌人提示执行。",
+      "condition": "挽昼与知更鸟0影，耀嘉音1影，三人均用1阶专属音擎。知更鸟开局有3,000喧响。招架与连携按敌人提示执行。",
       "opening": "知更鸟先放终结技，接普通特殊技，随后交给耀嘉音。",
       "handoff": "耀嘉音开启协奏后，切挽昼打强化特殊技，衔接一轮普攻。重招架成功时接当前形态的支援突击。",
       "loop": "两名支援按各自增益窗口回场续技。挽昼用两形态普攻和强化特殊技循环。愿火达到120且未持有链齿、旗令、愿核时，长按普攻打「执旌·聚锋」。",

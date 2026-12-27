@@ -333,8 +333,8 @@
     .r6-golden
     .object-card:is(.agent, .wengine, .bangboo)[data-spotlight-active='true']
     > img.visual-entity-image {
-    rotate: y calc(var(--spot-nx, 0) * 5deg);
-    translate: calc(var(--spot-nx, 0) * 2px) calc(var(--spot-ny, 0) * 1.25px);
+    rotate: y calc(var(--spot-nx, 0) * 12deg);
+    translate: calc(var(--spot-nx, 0) * 4px) calc(var(--spot-ny, 0) * 3px);
     scale: 1.06;
     transition-duration: 130ms;
   }
@@ -521,8 +521,8 @@
     .agent-tile-link[data-spotlight-active='true']
     > .agent-avatar
     > img {
-    scale: 1.07;
-    translate: calc(var(--spot-nx, 0) * 1.4px) calc(var(--spot-ny, 0) * 1.2px);
+    scale: 1.11;
+    translate: calc(var(--spot-nx, 0) * 3px) calc(var(--spot-ny, 0) * 2.6px);
     transition-duration: 140ms;
   }
 }

@@ -620,6 +620,13 @@
     .home-primary-action svg {
       flex: none;
     }
+    .home-scene .soda-foam {
+      left: auto;
+      width: min(740px, 47%);
+      right: var(--kv-cx);
+      transform: translateX(50%);
+      z-index: 3;
+    }
     .home-scene .soda-orbit {
       width: min(510px, 42vw);
       top: 3%;
@@ -638,6 +645,10 @@
       --stage-slice:
         radial-gradient(ellipse at 114% 0%, var(--soda-selected), transparent 43%),
         linear-gradient(180deg, var(--soda-surface), var(--soda-accent-soft-tint));
+      .home-scene .soda-foam {
+        right: 50%;
+        width: min(93%, 390px);
+      }
       .home-scene .soda-orbit {
         width: min(85vw, 310px);
         right: 50%;
@@ -664,5 +675,41 @@
   .journey-item:has(a:focus-visible) {
     outline: 3px solid var(--scene-outline);
     outline-offset: 2px;
+  }
+}
+
+/* The phone layout deliberately omits the tall key visual. Keep the fizz in
+   the empty outer margin without moving the primary action or covering text. */
+.f5v-shell .soda-home--golden .focus-copy > .soda-foam {
+  display: none;
+}
+@container soda-viewport (max-width: 600px) {
+  .f5v-shell .soda-home--golden .focus-copy {
+    isolation: isolate;
+    > .soda-foam {
+      display: block;
+      inset: 0 0 0 auto;
+      width: min(38%, 160px);
+      z-index: -1;
+      > span {
+        width: 36%;
+        left: 53%;
+        bottom: -3%;
+      }
+      > span:nth-child(2) {
+        left: 26%;
+        width: 20%;
+      }
+      > span:last-child {
+        left: 76%;
+        width: 14%;
+      }
+      i {
+        box-shadow:
+          inset -4px 3px 5px #517eff63,
+          inset 3px -5px 7px #cd80f3a3,
+          0 2px 6px #4833931f;
+      }
+    }
   }
 }

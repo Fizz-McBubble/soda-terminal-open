@@ -133,6 +133,17 @@ export function useSlidingIndicator({
     const syncStatic = () => {
       const currentActive = container.querySelector<HTMLElement>(activeSelector)
       const nextBox = currentActive ? measureRelativeBox(container, currentActive) : null
+      // Observing a node queues an initial notification even without a resize.
+      // Do not cancel the in-flight slide until the target really moves.
+      const previous = previousBoxRef.current
+      if (
+        previous?.left === nextBox?.left &&
+        previous?.top === nextBox?.top &&
+        previous?.width === nextBox?.width &&
+        previous?.height === nextBox?.height
+      )
+        return
+      waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
       applyIndicatorGeometry(indicator, nextBox, axis, placement)
       previousBoxRef.current = nextBox
     }
@@ -198,10 +209,7 @@ export function useSlidingIndicator({
 
     let resizeObserver: ResizeObserver | null = null
     if (typeof ResizeObserver === 'function') {
-      resizeObserver = new ResizeObserver(() => {
-        waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
-        syncStatic()
-      })
+      resizeObserver = new ResizeObserver(syncStatic)
       resizeObserver.observe(container)
     }
 

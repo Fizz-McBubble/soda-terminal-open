@@ -553,10 +553,12 @@
     .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
     .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
       &::before {
-        animation: soda-team-echo 11s ease-in-out infinite;
+        animation: soda-team-echo 7.4s ease-in-out infinite;
+        animation-play-state: var(--signal-play-state, running);
       }
       &::after {
-        animation: soda-team-constellation 9s ease-in-out infinite;
+        animation: soda-team-constellation 5.5s ease-in-out infinite;
+        animation-play-state: var(--signal-play-state, running);
       }
     }
   }
@@ -565,12 +567,12 @@
 @keyframes soda-team-constellation {
   0%,
   100% {
-    transform: translate3d(-2%, 2%, 0) rotate(-5deg);
+    transform: translate3d(-7%, 2%, 0) rotate(-8deg);
     opacity: 0.8;
   }
   30%,
   38% {
-    transform: translate3d(2%, -2%, 0) rotate(-1deg);
+    transform: translate3d(3%, -4%, 0) rotate(4deg);
     opacity: 1;
   }
   68%,

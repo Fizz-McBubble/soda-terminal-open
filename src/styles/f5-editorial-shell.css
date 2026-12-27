@@ -102,16 +102,12 @@
   position: absolute;
   left: 0;
   top: 50%;
-  height: 18px;
-  margin-top: -9px;
-  width: 3px;
+  height: 58%;
+  margin-top: 0;
+  translate: 0 -50%;
+  width: 4px;
   border-radius: 3px;
-  background: linear-gradient(
-    180deg,
-    var(--soda-accent-soft-tint),
-    var(--soda-selected) 52%,
-    #9785f6
-  );
+  background: linear-gradient(180deg, var(--soda-link), var(--soda-accent) 52%, #9785f6);
   box-shadow: 0 0 9px #b6a3ff66;
 }
 

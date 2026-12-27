@@ -1,4 +1,4 @@
-import { SodaOrbit } from '../../components/SodaOrbit'
+import { SodaFoam, SodaOrbit } from '../../components/SodaOrbit'
 import { GameRank } from '../../components/GameRank'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
@@ -215,6 +215,7 @@ export function Workbench({
           agentId={subject.agentId}
           name={displayName}
         />
+        <SodaFoam />
       </aside>
       <div className="workbench-main">
         <WorkbenchCurrentOverview

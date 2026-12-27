@@ -1,4 +1,4 @@
-import { SodaOrbit } from './SodaOrbit'
+import { SodaFoam, SodaOrbit } from './SodaOrbit'
 import { homeHeroImage } from '../assets/homeHeroImage'
 import { useI18n } from '../i18n/core'
 
@@ -26,6 +26,7 @@ export function HomeHeroScene() {
           currentTarget.style.removeProperty('visibility')
         }}
       />
+      <SodaFoam />
       <span className="home-scene__spatial-glint" aria-hidden="true" />
     </figure>
   )

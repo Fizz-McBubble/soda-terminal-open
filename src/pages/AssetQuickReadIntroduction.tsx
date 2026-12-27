@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { SodaPlatter } from "../components/SodaPlatter";
 import { CaptureMark } from "./CaptureMark";
 import {
   assetQuickReadRelease,
@@ -36,7 +37,12 @@ export function AssetQuickReadHeading({
           </h2>
         )}
         {renderParts ? (
-          showGuide && <AssetQuickReadGuide />
+          showGuide && (
+            <>
+              <SodaPlatter scene="read" />
+              <AssetQuickReadGuide />
+            </>
+          )
         ) : (
           <span className="asset-quick-read__badge">
             {isEn ? "Asset Quick Read · Off by default" : "资产快读 · 默认关闭"}
