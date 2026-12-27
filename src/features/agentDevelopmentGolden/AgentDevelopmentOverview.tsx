@@ -212,12 +212,7 @@ export function AgentDevelopmentOverview({
           </span>
         </div>
       </header>
-      <div
-        className="overview-layout"
-        data-compact={
-          (directoryAgents.length + upcoming.length <= 6 && !!selectedAgent) || undefined
-        }
-      >
+      <div className="overview-layout">
         <section className="agent-catalog" aria-label={t('dev.overview.catalogAria')}>
           <div className="catalog-tools">
             <label>
@@ -341,7 +336,11 @@ export function AgentDevelopmentOverview({
                   <button
                     className={`agent-tile-link ${isSelected ? 'selected' : ''}`}
                     data-agent-id={agent.agentId}
-                    style={{ '--agent-sig': getAgentSignatureHex(agent.agentId) } as CSSProperties}
+                    style={
+                      {
+                        '--agent-sig': getAgentSignatureHex(agent.agentId),
+                      } as CSSProperties
+                    }
                     aria-current={isSelected ? 'true' : undefined}
                     type="button"
                     aria-pressed={isSelected}
@@ -386,7 +385,7 @@ export function AgentDevelopmentOverview({
             })}
             {upcoming.map((agent) => (
               <li key={agent.stableId} className="agent-tile agent-tile--upcoming">
-                <ScheduledAgentCard agent={agent} />
+                <ScheduledAgentCard agent={agent} directory />
               </li>
             ))}
             {!filtered.length && !upcoming.length && !previousPlans.length ? (
@@ -425,9 +424,13 @@ export function AgentDevelopmentOverview({
                     <Link
                       className="previous-preview__search"
                       to="/loadouts/team"
-                      state={{ teamSearch: { accountId: browseAccountId, agentIds } }}
+                      state={{
+                        teamSearch: { accountId: browseAccountId, agentIds },
+                      }}
                     >
-                      {locale === 'en' ? 'Find this trio in Team Loadouts' : '在队伍配装中查找这三人'}
+                      {locale === 'en'
+                        ? 'Find this trio in Team Loadouts'
+                        : '在队伍配装中查找这三人'}
                     </Link>
                   ) : null
                 }
@@ -440,7 +443,11 @@ export function AgentDevelopmentOverview({
             ref={detailRef}
             className="next-panel"
             data-agent-element={resolveAgentElement(selectedAgent.agentId, selectedAgent.name)}
-            style={{ '--agent-sig': getAgentSignatureHex(selectedAgent.agentId) } as CSSProperties}
+            style={
+              {
+                '--agent-sig': getAgentSignatureHex(selectedAgent.agentId),
+              } as CSSProperties
+            }
             aria-live="polite"
           >
             {selectedAgent.plan && onDeleteAgentPlan ? (
@@ -471,77 +478,79 @@ export function AgentDevelopmentOverview({
               </div>
             </div>
             <div className="next-copy">
-              <section className="next-progress" aria-label={t('dev.overview.progressHeading')}>
-                <div className="goal-progress-heading">
-                  <strong>{t('dev.overview.progressHeading')}</strong>
-                  <BuildGoalSwitch agentId={selectedAgent.agentId} />
-                </div>
-                <dl>
-                  <div>
-                    <dt>{t('dev.overview.agentLevel')}</dt>
-                    <dd>Lv.{selectedAgent.level}</dd>
+              <div className="next-summary">
+                <section className="next-progress" aria-label={t('dev.overview.progressHeading')}>
+                  <div className="goal-progress-heading">
+                    <strong>{t('dev.overview.progressHeading')}</strong>
+                    <BuildGoalSwitch agentId={selectedAgent.agentId} />
                   </div>
-                  <div>
-                    <dt>{t('dev.overview.skills')}</dt>
-                    <dd className="goal-progress-skill-value">
-                      {selectedAgent.skillStatus === 'pending' ? (
-                        <span className="dev-pending-pill">
-                          <span className="sr-only">{skillProgress}</span>
-                          <span className="dev-pending-skeleton" aria-hidden="true" />
-                        </span>
-                      ) : (
-                        <>
-                          <span>{skillProgress}</span>
-                          {selectedAgent.skillStatus === 'complete' ||
-                          selectedAgent.skillStatus === 'has-gaps' ? (
-                            <em
-                              className="goal-progress-tier-tag"
-                              data-goal={isReadyGoal ? 'ready' : 'endgame'}
-                            >
-                              {isReadyGoal
-                                ? locale === 'en'
-                                  ? 'Ready'
-                                  : '达标档'
-                                : locale === 'en'
-                                  ? 'Endgame'
-                                  : '毕业档'}
-                            </em>
-                          ) : null}
-                        </>
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('dev.overview.wengine')}</dt>
-                    <dd>
-                      {selectedAgent.equipmentProgress?.engine ?? (
-                        <span className="dev-pending-pill">
-                          <span className="sr-only">{t('dev.overview.pendingConfirm')}</span>
-                          <span
-                            className="dev-pending-skeleton dev-pending-skeleton--short"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t('dev.overview.discs')}</dt>
-                    <dd>
-                      {selectedAgent.equipmentProgress?.discs ?? (
-                        <span className="dev-pending-pill">
-                          <span className="sr-only">{t('dev.overview.discPendingConfirm')}</span>
-                          <span
-                            className="dev-pending-skeleton dev-pending-skeleton--mid"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </section>
-              <AgentCinemaReference agent={selectedAgent} />
+                  <dl>
+                    <div>
+                      <dt>{t('dev.overview.agentLevel')}</dt>
+                      <dd>Lv.{selectedAgent.level}</dd>
+                    </div>
+                    <div>
+                      <dt>{t('dev.overview.skills')}</dt>
+                      <dd className="goal-progress-skill-value">
+                        {selectedAgent.skillStatus === 'pending' ? (
+                          <span className="dev-pending-pill">
+                            <span className="sr-only">{skillProgress}</span>
+                            <span className="dev-pending-skeleton" aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <>
+                            <span>{skillProgress}</span>
+                            {selectedAgent.skillStatus === 'complete' ||
+                            selectedAgent.skillStatus === 'has-gaps' ? (
+                              <em
+                                className="goal-progress-tier-tag"
+                                data-goal={isReadyGoal ? 'ready' : 'endgame'}
+                              >
+                                {isReadyGoal
+                                  ? locale === 'en'
+                                    ? 'Ready'
+                                    : '达标档'
+                                  : locale === 'en'
+                                    ? 'Endgame'
+                                    : '毕业档'}
+                              </em>
+                            ) : null}
+                          </>
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('dev.overview.wengine')}</dt>
+                      <dd>
+                        {selectedAgent.equipmentProgress?.engine ?? (
+                          <span className="dev-pending-pill">
+                            <span className="sr-only">{t('dev.overview.pendingConfirm')}</span>
+                            <span
+                              className="dev-pending-skeleton dev-pending-skeleton--short"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('dev.overview.discs')}</dt>
+                      <dd>
+                        {selectedAgent.equipmentProgress?.discs ?? (
+                          <span className="dev-pending-pill">
+                            <span className="sr-only">{t('dev.overview.discPendingConfirm')}</span>
+                            <span
+                              className="dev-pending-skeleton dev-pending-skeleton--mid"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+                <AgentCinemaReference agent={selectedAgent} />
+              </div>
               <button
                 className="button primary"
                 data-player-route={`/development/${selectedAgent.agentId}`}

@@ -1,5 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react'
-import { waapiMotion } from './waapiRuntime'
+import { waapiMotion, type WaapiMotionHandle } from './waapiRuntime'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
 const OWNED_STYLE_PROPERTIES = ['opacity', 'visibility', 'transform'] as const
@@ -69,6 +69,23 @@ export function useDetailsDisclosureMotion({
   useLayoutEffect(() => {
     const scopeElement = scope.current
     if (!scopeElement) return
+    const nativeTransition =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('interpolate-size', 'allow-keywords') &&
+      CSS.supports('selector(details::details-content)')
+    const feedback = new WeakMap<HTMLDetailsElement, WaapiMotionHandle[]>()
+    const releaseDetached = (details: HTMLDetailsElement) => {
+      const handles = feedback.get(details)
+      if (!handles) return
+      const remaining = handles.filter((handle) => {
+        if (handle.element.parentElement === details) return true
+        handle.cancel()
+        return false
+      })
+      if (remaining.length) feedback.set(details, remaining)
+      else feedback.delete(details)
+    }
     const managed = new Map<
       HTMLDetailsElement,
       {
@@ -87,20 +104,22 @@ export function useDetailsDisclosureMotion({
         start: () => {
           const markedHere = !details.hasAttribute('data-motion-details')
           if (markedHere) details.setAttribute('data-motion-details', '')
+          const unmark = () => {
+            if (markedHere) details.removeAttribute('data-motion-details')
+          }
+          // Native disclosure animates ::details-content. Its children may
+          // independently be transitioning to a newly selected loadout.
+          if (nativeTransition) return unmark
           const onToggle = () => {
+            releaseDetached(details)
             const targets = detailsDisclosureTargets(details)
             if (!targets.length) return
-            waapiMotion.cancel(targets, OWNED_STYLE_PROPERTIES)
-            const nativeTransition =
-              typeof CSS !== 'undefined' &&
-              typeof CSS.supports === 'function' &&
-              CSS.supports('interpolate-size', 'allow-keywords') &&
-              CSS.supports('selector(details::details-content)')
-            if (!details.open || prefersReducedMotion() || nativeTransition) {
-              waapiMotion.clearStyles(targets, OWNED_STYLE_PROPERTIES)
+            if (!details.open || prefersReducedMotion()) {
+              waapiMotion.cancel(targets, OWNED_STYLE_PROPERTIES)
+              feedback.delete(details)
               return
             }
-            waapiMotion.fromTo(
+            const handles = waapiMotion.fromTo(
               targets,
               { opacity: 0.65, transform: 'translate3d(0, -6px, 0)' },
               { opacity: 1, transform: 'translate3d(0, 0, 0)' },
@@ -110,15 +129,18 @@ export function useDetailsDisclosureMotion({
                 ownedProperties: OWNED_STYLE_PROPERTIES,
               },
             )
+            feedback.set(details, handles)
           }
           details.addEventListener('toggle', onToggle)
           return () => {
             details.removeEventListener('toggle', onToggle)
+            releaseDetached(details)
+            feedback.delete(details)
             const targets = detailsDisclosureTargets(details)
             if (targets.length) {
               waapiMotion.cancel(targets, OWNED_STYLE_PROPERTIES)
             }
-            if (markedHere) details.removeAttribute('data-motion-details')
+            unmark()
           }
         },
       }
@@ -138,28 +160,39 @@ export function useDetailsDisclosureMotion({
       root.querySelectorAll<HTMLDetailsElement>(selector).forEach(bind)
     bindWithin(scopeElement)
     const observer = new MutationObserver((records) => {
-      managed.forEach((_claim, details) => {
-        if (!scopeElement.contains(details)) release(details)
-      })
-      records.forEach((record) =>
+      let removedElements = false
+      for (const record of records) {
+        if (record.removedNodes.length) {
+          if (record.target instanceof HTMLDetailsElement) releaseDetached(record.target)
+          removedElements ||= Array.from(record.removedNodes).some(
+            (node) => node instanceof Element,
+          )
+        }
         record.addedNodes.forEach((node) => {
           if (!(node instanceof HTMLElement) || !scopeElement.contains(node)) return
           if (node.matches(selector) && node instanceof HTMLDetailsElement) bind(node)
           bindWithin(node)
-        }),
-      )
+        })
+      }
+      if (removedElements) {
+        managed.forEach((_claim, details) => {
+          if (!scopeElement.contains(details)) release(details)
+        })
+      }
     })
     observer.observe(scopeElement, { childList: true, subtree: true })
-    const unsubscribe = subscribeMotionPreference(() => {
-      if (!prefersReducedMotion()) return
-      managed.forEach(({ binding, entry }, details) => {
-        if (entry.owner !== binding) return
-        const targets = detailsDisclosureTargets(details)
-        waapiMotion.cancel(targets, OWNED_STYLE_PROPERTIES)
-      })
-    })
+    const unsubscribe = nativeTransition
+      ? undefined
+      : subscribeMotionPreference(() => {
+          if (!prefersReducedMotion()) return
+          managed.forEach(({ binding, entry }, details) => {
+            if (entry.owner !== binding) return
+            const targets = detailsDisclosureTargets(details)
+            waapiMotion.cancel(targets, OWNED_STYLE_PROPERTIES)
+          })
+        })
     return () => {
-      unsubscribe()
+      unsubscribe?.()
       observer.disconnect()
       managed.forEach((_claim, details) => release(details))
     }

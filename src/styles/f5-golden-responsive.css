@@ -131,12 +131,13 @@
     width: min(280px, 84vw);
     min-height: var(--soda-viewport-height);
     border-radius: 0 var(--soda-radius-surface) var(--soda-radius-surface) 0;
-    transform: translateX(-102%);
+    /* Enter narrow layout already off-canvas. Only the explicit open state moves. */
+    translate: -102% 0;
     transition: transform 180ms ease;
   }
 
   .f5v-rail.is-open {
-    transform: translateX(0);
+    transform: translateX(102%);
   }
 
   .f5v-rail-close,

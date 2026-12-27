@@ -16,10 +16,12 @@ export function ScheduledAgentCard({
   agent,
   backup,
   teamFirst = false,
+  directory = false,
 }: {
   agent: ScheduledAgent
   backup?: Assets
   teamFirst?: boolean
+  directory?: boolean
 }) {
   const account = useF5AccountSummary()
   const accountId = !backup && account && !account.hydrating ? account.accountId : null
@@ -74,7 +76,8 @@ export function ScheduledAgentCard({
           <VisualEntityImage
             entityType="agent"
             entityId={agent.stableId}
-            variant="interknot"
+            slotId="agent.factual-card"
+            consumer={directory ? 'agent-development.overview' : 'scheduled-training.card'}
             name={name}
             compactFallback
           />

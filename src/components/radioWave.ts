@@ -32,7 +32,9 @@ export function followRadio(
   audio: HTMLAudioElement,
   envelope: string,
   analyser: AnalyserNode | null,
+  palette: 'light' | 'dark' = 'dark',
 ) {
+  const light = palette === 'light'
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const peaks = Array.from(envelope, (v) => (parseInt(v, 36) / 35) ** 2.6)
@@ -87,14 +89,14 @@ export function followRadio(
     context.globalAlpha = 1
     if (audio.duration > 0) {
       const line = Math.max(1, Math.round(scale * 1.5))
-      context.fillStyle = '#cdbefa26'
+      context.fillStyle = light ? '#5b3ad32e' : '#cdbefa26'
       context.fillRect(0, height - line, width, line)
       context.fillStyle = cyan
       context.fillRect(0, height - line, head, line)
     }
     if (progress > 0) {
       const line = Math.max(2, Math.round(2 * scale))
-      context.fillStyle = '#f2fbff'
+      context.fillStyle = light ? '#291564' : '#f2fbff'
       context.beginPath()
       context.roundRect(
         Math.min(width - line, Math.max(0, head - Math.floor(line / 2))),
@@ -135,11 +137,11 @@ export function followRadio(
       )
     }
     lavender = ctx.createLinearGradient(0, 0, 0, canvas.height)
-    lavender.addColorStop(0.1, '#ede9ff')
-    lavender.addColorStop(0.95, '#9182da')
+    lavender.addColorStop(0.1, light ? '#5543b2' : '#ede9ff')
+    lavender.addColorStop(0.95, light ? '#9274dd' : '#9182da')
     cyan = ctx.createLinearGradient(0, 0, 0, canvas.height)
-    cyan.addColorStop(0, '#d0c6ff')
-    cyan.addColorStop(0.9, '#91e7ff')
+    cyan.addColorStop(0, light ? '#6a3fcb' : '#d0c6ff')
+    cyan.addColorStop(0.9, light ? '#2762bc' : '#91e7ff')
     paint(ctx)
     if (analyser && !reduced.matches) frame = requestAnimationFrame(tick)
   }

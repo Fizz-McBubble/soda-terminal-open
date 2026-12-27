@@ -127,14 +127,6 @@
   flex-wrap: wrap;
   gap: 1px 5px;
 }
-@container (max-width: 222px) {
-  .f5v-shell .overview .agent-tile > button {
-    --agent-tile-art: 58px;
-  }
-  .f5v-shell .overview .agent-tile-link > .agent-avatar {
-    height: 66px;
-  }
-}
 .f5v-shell .overview .agent-tile-copy strong {
   white-space: normal;
   line-height: 1.3;

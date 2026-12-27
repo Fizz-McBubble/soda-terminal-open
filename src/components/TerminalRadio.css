@@ -34,14 +34,14 @@
     transform 150ms var(--soda-ease-out);
 }
 .soda-radio button:hover {
-  background: #d9cfff29;
-  color: #fff;
+  background: var(--scene-hover);
+  color: var(--scene-accent);
 }
 .soda-radio button:active {
   transform: scale(0.95);
 }
 .soda-radio :is(button, input):focus-visible {
-  outline: 2px solid var(--soda-line);
+  outline: 2px solid var(--scene-outline);
   outline-offset: 1px;
 }
 .radio-inline,
@@ -52,29 +52,20 @@
 }
 .radio-inline {
   width: 100%;
+  padding-inline: 4px;
+  box-sizing: border-box;
   height: 44px;
   min-width: 0;
-  color: #f5f2ff;
-  background: linear-gradient(
-    102deg,
-    transparent,
-    #4238709c 13%,
-    #201c36cc 48%,
-    #2c2645aa 88%,
-    transparent
-  );
+  color: var(--scene-text);
 }
 .radio-inline::before,
 .radio-inline::after {
   content: '';
   flex: none;
-  height: 14px;
-  width: 3px;
+  height: 22px;
+  width: 1px;
   margin-inline: 3px 9px;
-  border-radius: 3px;
-  background: rgba(var(--soda-glass), 0.4);
-  box-shadow: 5px 0 #cbb9ff36;
-  transform: skewX(-18deg);
+  background: var(--scene-edge);
 }
 .radio-inline::after {
   margin-inline: 9px 6px;
@@ -89,17 +80,9 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 20%,
-    var(--soda-control),
-    var(--soda-selected) 68%,
-    #ab9bea
-  );
-  color: var(--soda-text);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -1px 2px rgba(48, 36, 94, 0.25),
-    0 1px 8px #a598ff45;
+  background: var(--scene-action);
+  color: var(--soda-shell);
+  box-shadow: 0 2px 7px var(--scene-lift);
 }
 .soda-radio button.radio-play::before {
   content: '';
@@ -108,16 +91,16 @@
   border-radius: inherit;
   background: conic-gradient(
     from 40deg,
-    #c3b1ff22,
-    rgba(var(--soda-glass), 0.67) 25%,
-    #c3b1ff22 53%,
-    rgba(var(--soda-glass), 0.74) 75%,
-    #c3b1ff22
+    var(--scene-edge),
+    var(--scene-accent) 25%,
+    var(--scene-edge) 53%,
+    var(--scene-accent) 75%,
+    var(--scene-edge)
   );
   mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
 }
 .soda-radio button.radio-play:hover {
-  background: var(--soda-control);
+  background: var(--scene-accent);
 }
 .soda-radio[data-playing='true'] button.radio-play {
   box-shadow: 0 0 16px #ac96ff80;
@@ -136,7 +119,7 @@
 .soda-radio .radio-dial {
   min-width: 0;
   padding: 3px 7px;
-  flex: 0 1 168px;
+  flex: 0 1 188px;
   justify-content: flex-start;
 }
 .radio-caption {
@@ -145,9 +128,9 @@
 }
 .radio-title {
   display: block;
-  font-size: 13px;
+  font-size: var(--scene-meta);
   font-weight: 700;
-  line-height: 16px;
+  line-height: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -156,13 +139,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 11px/14px var(--soda-font-mono);
-  color: #d3cdea;
+  font: 700 var(--scene-caption)/14px var(--soda-font-mono);
+  color: var(--scene-secondary);
 }
 .radio-meta b {
   font-weight: 800;
   letter-spacing: 0.075em;
-  color: #c9b5ff;
+  color: var(--scene-accent);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -172,11 +155,11 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ad9ad9;
+  background: var(--scene-accent);
 }
 .soda-radio[data-playing='true'] .radio-meta b::before {
-  background: var(--soda-success-soft);
-  box-shadow: 0 0 6px #a5f3ec88;
+  background: var(--scene-accent);
+  box-shadow: 0 0 0 3px var(--scene-tint);
 }
 @media (prefers-reduced-motion: no-preference) {
   .soda-radio[data-playing='true'] .radio-meta b::before {
@@ -204,7 +187,7 @@
   display: flex;
   align-items: center;
   border-radius: 14px;
-  background: radial-gradient(ellipse 70% 62% at center, #b9aefa17, transparent);
+  background: radial-gradient(ellipse 70% 62% at center, var(--scene-tint), transparent);
 }
 .soda-radio .f5v-terminal-wave {
   display: block;
@@ -231,20 +214,20 @@
   cursor: default;
 }
 .radio-timeline:has(input:focus-visible) {
-  outline: 2px solid var(--soda-line);
+  outline: 2px solid var(--scene-outline);
   outline-offset: 1px;
 }
 .radio-time {
   flex: none;
   width: 12ch;
   text-align: center;
-  color: #bbb3d5;
+  color: var(--scene-secondary);
   font: 12px/1 var(--soda-font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .radio-time time {
-  color: #f7f5ff;
+  color: var(--scene-text);
 }
 .soda-radio .radio-compact {
   display: none;
@@ -259,12 +242,13 @@
   max-height: calc(var(--soda-viewport-height, 100dvh) - 90px);
   overflow: auto;
   padding: 14px;
-  color: #f7f5ff;
-  border: 1px solid #615885;
+  color: var(--scene-text);
+  border: 1px solid var(--scene-edge);
   border-radius: 20px;
-  background: radial-gradient(ellipse at 10% 0, #423464, transparent 65%), #1b192a;
+  background:
+    radial-gradient(ellipse at 10% 0, var(--scene-tint), transparent 65%), var(--scene-paper);
   box-shadow:
-    0 16px 46px #110b333d,
+    0 16px 46px var(--scene-lift),
     inset 0 1px #fff2;
 }
 .radio-panel__heading,
@@ -291,12 +275,13 @@
   padding: 10px;
 }
 .radio-song span {
-  color: #c6bce9;
+  color: var(--scene-secondary);
   font: 12px var(--soda-font-mono);
 }
 .soda-radio .radio-song[aria-current] {
-  background: #b496ff33;
-  box-shadow: inset 0 0 0 1px #c7b5ff42;
+  color: var(--scene-accent);
+  background: var(--scene-current);
+  box-shadow: inset 0 0 0 1px var(--scene-edge);
 }
 .radio-position {
   font-size: 12px;
@@ -306,7 +291,7 @@
 .radio-position input {
   flex: 1;
   min-width: 0;
-  accent-color: #b8a4ff;
+  accent-color: var(--scene-action);
   cursor: pointer;
 }
 .radio-transport button {
@@ -320,10 +305,10 @@
   margin-top: 10px;
   padding: 6px 10px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(205, 190, 250, 0.14);
+  background: var(--scene-tint);
+  border: 1px solid var(--scene-edge);
   font-size: 12px;
-  color: #d7d0ee;
+  color: var(--scene-secondary);
 }
 .radio-volume span {
   flex: none;
@@ -332,7 +317,7 @@
 .radio-volume input {
   flex: 1;
   min-width: 0;
-  accent-color: #b8a4ff;
+  accent-color: var(--scene-action);
   cursor: pointer;
 }
 .radio-volume output {
@@ -341,7 +326,7 @@
   text-align: right;
   font: 11px/1 var(--soda-font-mono);
   font-variant-numeric: tabular-nums;
-  color: #ede9ff;
+  color: var(--scene-text);
 }
 .radio-panel small,
 .radio-panel [role='status'] {
@@ -349,7 +334,7 @@
   text-align: center;
   font-size: 12px;
   line-height: 1.5;
-  color: #cfc9e5;
+  color: var(--scene-secondary);
   margin-top: 10px;
 }
 @media (prefers-reduced-motion: no-preference) {

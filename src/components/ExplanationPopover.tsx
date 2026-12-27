@@ -93,37 +93,54 @@ export function ExplanationPopover({
         body.current.scrollLeft = bodyScrollLeft
       }
     }
-    const repositionOnPageScroll = (event: Event) => {
-      if (event.target instanceof Node && panel.current?.contains(event.target)) return
-      position()
-    }
     position()
     if (focusCloseOnOpen) close.current?.focus({ preventScroll: true })
-    window.addEventListener('resize', position)
-    window.addEventListener('scroll', repositionOnPageScroll, true)
-    panel.current?.addEventListener('toggle', position, true)
-    // Fit outside the observer delivery so changing the observed card's cap
-    // cannot create an undelivered resize loop in the same layout cycle.
+    // Page gestures and content changes share one fit outside observer delivery.
     let resizeFrame: number | undefined
-    const observer = new ResizeObserver(() => {
+    const scheduleFit = () => {
       if (resizeFrame !== undefined) return
       resizeFrame = window.requestAnimationFrame(() => {
         resizeFrame = undefined
         position()
       })
-    })
-    if (panel.current) observer.observe(panel.current)
+    }
+    const repositionOnPageScroll = (event: Event) => {
+      if (event.target instanceof Element && !event.target.contains(trigger.current)) return
+      scheduleFit()
+    }
+    const repositionOnDisclosure = (event: Event) => {
+      if (event.target instanceof HTMLDetailsElement) position()
+    }
+    const currentPanel = panel.current
+    window.addEventListener('resize', scheduleFit)
+    window.addEventListener('scroll', repositionOnPageScroll, true)
+    currentPanel?.addEventListener('toggle', repositionOnDisclosure, true)
+    const observer = new ResizeObserver(scheduleFit)
+    if (currentPanel) observer.observe(currentPanel)
     if (trigger.current) observer.observe(trigger.current)
-    // The card/body can stay capped while a nested disclosure changes intrinsic height.
+    // The fitted card and its scrolling body can both stay capped while
+    // async content (e.g. earlier release notes) replaces a direct child.
+    const contentObserver = new MutationObserver((records) => {
+      for (const record of records) {
+        record.removedNodes.forEach((node) => {
+          if (node instanceof Element) observer.unobserve(node)
+        })
+        record.addedNodes.forEach((node) => {
+          if (node instanceof Element) observer.observe(node)
+        })
+      }
+      scheduleFit()
+    })
     if (body.current) {
       observer.observe(body.current)
       Array.from(body.current.children).forEach((child) => observer.observe(child))
+      contentObserver.observe(body.current, { childList: true })
     }
-    const currentPanel = panel.current
     return () => {
-      window.removeEventListener('resize', position)
+      window.removeEventListener('resize', scheduleFit)
       window.removeEventListener('scroll', repositionOnPageScroll, true)
-      currentPanel?.removeEventListener('toggle', position, true)
+      currentPanel?.removeEventListener('toggle', repositionOnDisclosure, true)
+      contentObserver.disconnect()
       observer.disconnect()
       if (resizeFrame !== undefined) window.cancelAnimationFrame(resizeFrame)
     }

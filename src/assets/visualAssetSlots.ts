@@ -5,6 +5,7 @@ export type VisualAssetConsumer =
   | 'assets.editor'
   | 'scanner.preparation'
   | 'agent-development.overview'
+  | 'scheduled-training.card'
   | 'agent-development.workbench'
   | 'agent-development.comparison'
   | 'box.team-overview'
@@ -60,8 +61,11 @@ export const visualAssetSlots = {
       },
     },
     minimumSize: { width: 104, height: 84 },
-    minimumSizeByConsumer: { 'agent-development.overview': { width: 76, height: 72 } },
-    allowedConsumers: ['assets.catalog', 'agent-development.overview'],
+    minimumSizeByConsumer: {
+      'agent-development.overview': { width: 76, height: 72 },
+      'scheduled-training.card': { width: 34, height: 34 },
+    },
+    allowedConsumers: ['assets.catalog', 'agent-development.overview', 'scheduled-training.card'],
   },
   'agent.square-avatar': {
     slotId: 'agent.square-avatar',

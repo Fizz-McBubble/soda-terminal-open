@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 import { waapiMotion } from './waapiRuntime'
 
@@ -31,14 +31,34 @@ export function routeDurationMs(token: string) {
 
 /** Wait for the page's own loading surface to leave before revealing its content. */
 export function useRouteContentMotion(
-  scope: RefObject<HTMLElement | null>,
+  frameRef: RefObject<HTMLElement | null>,
   pathname: string,
   pending: boolean,
   signalRef: RefObject<HTMLElement | null>,
 ) {
   const lastReadyPath = useRef<string | null>(null)
+  // A router transition and the destination's own loader share one waiting period.
+  const [waitingFor, setWaitingFor] = useState<string | null>(null)
+  const [pendingVisible, setPendingVisible] = useState(false)
+  const routePending = pending || waitingFor !== null
+  const attachFrame = useCallback(
+    (frame: HTMLElement | null) => {
+      frameRef.current = frame
+      if (frame) setWaitingFor(pending || frame.querySelector(loadingSelector) ? pathname : null)
+    },
+    [frameRef, pathname, pending],
+  )
+  useEffect(() => {
+    if (!routePending) return
+    const timer = window.setTimeout(() => setPendingVisible(true), 250)
+    return () => {
+      window.clearTimeout(timer)
+      setPendingVisible(false)
+    }
+  }, [routePending])
+
   useLayoutEffect(() => {
-    const frame = scope.current
+    const frame = frameRef.current
     if (!frame || pending) return
     const signal = frame.parentElement?.querySelector<HTMLElement>(
       ':scope > .f5v-route-track > .f5v-route-signal',
@@ -46,20 +66,37 @@ export function useRouteContentMotion(
     const wave = signalRef.current?.querySelector<HTMLElement>('.f5v-terminal-wave')
     let arriving: HTMLElement[] = []
     let firstFrame: number | undefined
-    const hadLoadingSurface = Boolean(frame.querySelector(loadingSelector))
-    const observer = hadLoadingSurface ? new MutationObserver(reveal) : null
+    let observer: MutationObserver | undefined
+
+    function waitForContent() {
+      if (!frame) return
+      observer ??= new MutationObserver(() => {
+        if (!frame.querySelector(loadingSelector)) scheduleReveal()
+      })
+      observer.observe(frame, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['data-route-content-loading'],
+      })
+    }
+
+    function scheduleReveal() {
+      observer?.disconnect()
+      if (typeof requestAnimationFrame === 'function') firstFrame = requestAnimationFrame(reveal)
+      else reveal()
+    }
 
     function reveal() {
-      if (!frame || frame.querySelector(loadingSelector)) return
-      observer?.disconnect()
-      const previousPath = lastReadyPath.current
-      // A layout effect can be discarded before paint (lazy routes and StrictMode).
-      // Only acknowledge the entry when a frame actually survived.
-      const commit = () => {
-        lastReadyPath.current = pathname
+      if (!frame) return
+      // Another lazy boundary can mount between the first loader leaving and paint.
+      if (frame.querySelector(loadingSelector)) {
+        setWaitingFor(pathname)
+        waitForContent()
+        return
       }
-      if (typeof requestAnimationFrame === 'function') firstFrame = requestAnimationFrame(commit)
-      else commit()
+      setWaitingFor(null)
+      const previousPath = lastReadyPath.current
+      lastReadyPath.current = pathname
       // The home scene owns its staged entrance. Other direct entries use the same light transition as navigation.
       if (
         pathname === '/' ||
@@ -104,7 +141,6 @@ export function useRouteContentMotion(
           { translate: '0 0', opacity: 1 },
           {
             durationMs: durationMs + 110,
-            startOnPaint: true,
             staggerTotalMs: 48,
             easing: style.getPropertyValue('--soda-ease-spring').trim() || easing,
           },
@@ -115,19 +151,14 @@ export function useRouteContentMotion(
         { opacity: 1 },
         {
           durationMs: durationMs + 65,
-          startOnPaint: true,
           easing,
           ownedProperties: properties,
         },
       )
     }
 
-    observer?.observe(frame, {
-      childList: true,
-      subtree: true,
-      attributeFilter: ['data-route-content-loading'],
-    })
-    reveal()
+    if (frame.querySelector(loadingSelector)) waitForContent()
+    else scheduleReveal()
     const clear = () => {
       waapiMotion.cancel(arriving)
       waapiMotion.cancel([frame], properties)
@@ -143,5 +174,7 @@ export function useRouteContentMotion(
       unsubscribe()
       clear()
     }
-  }, [scope, pathname, pending, signalRef])
+  }, [frameRef, pathname, pending, signalRef])
+
+  return { attachFrame, routePending, showPendingTrack: routePending && pendingVisible }
 }

@@ -215,6 +215,7 @@ dialog.scheduled-training {
   width: 40%;
 }
 .scheduled-card__art {
+  position: relative;
   display: grid;
   width: 34px;
   height: 34px;
@@ -225,9 +226,10 @@ dialog.scheduled-training {
   place-items: center;
 }
 .scheduled-card__art > :is(img, .visual-asset-fallback) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 .f5v-shell .overview .agent-tile--upcoming > .scheduled-card {
   display: grid;
@@ -244,6 +246,7 @@ dialog.scheduled-training {
   grid-area: 1 / 1 / 4 / 2;
   width: 100%;
   height: 72px;
+  border-radius: 10px;
 }
 .agent-tile--upcoming .scheduled-card__tag {
   grid-area: 2 / 2 / 3 / 4;

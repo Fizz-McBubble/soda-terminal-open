@@ -26,6 +26,13 @@
   );
 }
 
+/* The page supplies its own live status once its loading panel is visible. */
+.f5v-page-content:has(.f5v-page-frame [data-route-content-loading][role='status']:not([hidden]))
+  > .f5v-route-track
+  + .sr-only[role='status'] {
+  display: none;
+}
+
 .f5v-route-track[data-pending='true'] {
   background: color-mix(in srgb, var(--soda-accent) 12%, transparent);
 }

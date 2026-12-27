@@ -212,9 +212,7 @@
     border-color: transparent;
   }
   .f5v-topbar {
-    background: var(--scene-shell);
     border-color: var(--scene-edge);
-    box-shadow: none;
     .f5v-menu,
     .f5v-account-strip > :is(strong, span),
     .f5v-location__ghost {
@@ -231,10 +229,10 @@
         border-color: var(--scene-outline);
       }
     }
-    .f5v-terminal-signal.soda-radio {
-      background: #242036;
-      border-radius: 15px;
-    }
+    background:
+      linear-gradient(106deg, transparent, var(--scene-tint) 46%, transparent 82%),
+      var(--scene-shell);
+    box-shadow: inset 0 -1px var(--scene-edge);
   }
   .f5v-topbar .release-notes .explanation__label,
   .f5v-topbar .release-notes__icon {
@@ -279,12 +277,6 @@
       font-size: 13px;
     }
   }
-  .f5v-terminal-signal .radio-inline .radio-play {
-    background: #dfd6ff;
-    color: var(--scene-ink);
-    border-color: #c6b9ff;
-    box-shadow: none;
-  }
   @container radio (max-width: 110px) {
     .radio-inline {
       gap: 2px;
@@ -294,9 +286,6 @@
     .radio-inline::after {
       content: none;
     }
-  }
-  .f5v-terminal-signal .radio-meta b {
-    color: #d8caff;
   }
   .f5v-account-strip > b {
     background: var(--scene-control);

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { F5VisualShell } from './F5VisualShell'
+import { waapiMotion } from '../motion/waapiRuntime'
 import { preloadPlayerRoute, preloadPlayerRouteIntent } from '../routes/preloadPlayerRoute'
 
 vi.mock('../motion/useDetailsDisclosureMotion', () => ({ useDetailsDisclosureMotion: vi.fn() }))
@@ -33,7 +34,13 @@ function mockWidth(initial: boolean) {
     })
 }
 
-function Harness({ navigationPending = false }: { navigationPending?: boolean }) {
+function Harness({
+  navigationPending = false,
+  loading = false,
+}: {
+  navigationPending?: boolean
+  loading?: boolean
+}) {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   useEffect(() => {
@@ -60,9 +67,18 @@ function Harness({ navigationPending = false }: { navigationPending?: boolean })
       toggleSidebar={() => setOpen((value) => !value)}
       isPrimaryCurrent={(path) => path === location.pathname}
     >
+      {loading && <span hidden data-route-content-loading />}
       <h1 tabIndex={-1}>页面内容</h1>
       <button>页面操作</button>
     </F5VisualShell>
+  )
+}
+
+function developmentEntry(navigationPending: boolean, loading: boolean) {
+  return (
+    <MemoryRouter initialEntries={['/development']}>
+      <Harness navigationPending={navigationPending} loading={loading} />
+    </MemoryRouter>
   )
 }
 
@@ -168,6 +184,60 @@ describe('F5VisualShell narrow navigation', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('aria-busy')
     expect(screen.queryByText('正在打开页面…')).not.toBeInTheDocument()
     expect(container.querySelector('.f5v-route-track')).not.toHaveAttribute('data-pending')
+  })
+
+  it('keeps one pending interval across router and nested loads, including a second fallback before paint', async () => {
+    mockWidth(false)
+    vi.useFakeTimers()
+    const animate = vi.spyOn(waapiMotion, 'fromTo')
+    try {
+      const { rerender } = render(developmentEntry(true, false))
+      const frame = screen.getByRole('main')
+      const entrances = () => animate.mock.calls.filter(([targets]) => targets.includes(frame))
+      act(() => vi.advanceTimersByTime(220))
+      rerender(developmentEntry(false, true))
+      expect(frame).toHaveAttribute('aria-busy', 'true')
+      expect(screen.queryByText('正在打开页面…')).toBeNull()
+      act(() => vi.advanceTimersByTime(30))
+      const status = screen.getByText('正在打开页面…')
+      await act(async () => rerender(developmentEntry(false, false)))
+      rerender(developmentEntry(false, true))
+      act(() => vi.advanceTimersByTime(32))
+      expect(screen.getByText('正在打开页面…')).toBe(status)
+      expect(entrances()).toHaveLength(0)
+      await act(async () => rerender(developmentEntry(false, false)))
+      act(() => vi.advanceTimersByTime(32))
+      expect(frame).not.toHaveAttribute('aria-busy')
+      expect(status).not.toBeInTheDocument()
+      expect(entrances()).toHaveLength(1)
+      rerender(developmentEntry(true, false))
+      rerender(developmentEntry(false, false))
+      act(() => vi.advanceTimersByTime(300))
+      expect(entrances()).toHaveLength(1)
+      expect(screen.queryByText('正在打开页面…')).toBeNull()
+    } finally {
+      animate.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps slow direct entry feedback with reduced motion and skips the reveal', async () => {
+    mockWidth(true)
+    vi.useFakeTimers()
+    const animate = vi.spyOn(waapiMotion, 'fromTo')
+    try {
+      const { rerender } = render(developmentEntry(false, true))
+      const frame = screen.getByRole('main')
+      act(() => vi.advanceTimersByTime(250))
+      expect(screen.getByText('正在打开页面…')).toBeInTheDocument()
+      await act(async () => rerender(developmentEntry(false, false)))
+      act(() => vi.advanceTimersByTime(32))
+      expect(frame).not.toHaveAttribute('aria-busy')
+      expect(animate.mock.calls.some(([targets]) => targets.includes(frame))).toBe(false)
+    } finally {
+      animate.mockRestore()
+      vi.useRealTimers()
+    }
   })
 
   it('forwards content navigation intent without running the click action', () => {

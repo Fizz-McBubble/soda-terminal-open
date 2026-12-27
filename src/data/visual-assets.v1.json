@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.22",
+  "packVersion": "zzz-visual-assets-3.1.23",
   "gameVersion": "3.4",
   "publishedAt": "2026-07-05T00:00:00.000Z",
-  "updatedAt": "2026-12-26T17:29:55.718Z",
-  "verifiedAt": "2026-12-26T17:29:55.718Z",
+  "updatedAt": "2026-12-27T13:19:00.720Z",
+  "verifiedAt": "2026-12-27T13:19:00.720Z",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
     "agent",
@@ -6422,7 +6422,23 @@
       "verifiedAt": "2026-12-26T17:29:55.718Z",
       "status": "verified",
       "contentHash": "sha256-ee7ad6a406b8da0a9658a2dd7a0ba8629d6613f12cba8ad688140ea8d2a4d16e"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "full_body",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/166635/835fc08cfcc9dc7080876463666ff5e8_4414077435513116954.png",
+      "localCache": null,
+      "sourcePage": "https://zenless.hoyoverse.com/zh-cn/main?catchSpider=1",
+      "sourceType": "official",
+      "license": "proprietary-copyright-no-reuse-license-observed",
+      "attribution": "HoYoverse official character directory, iInfoId 166635, new-chara-cover-inner. Explicit personal cache only.",
+      "cachePolicy": "explicit-personal-cache",
+      "verifiedAt": "2026-12-27T13:19:00.720Z",
+      "status": "verified",
+      "contentHash": "sha256-0c5939aa68e97fabf188d5902beb0e6b5ef425f9459549399981fe2800402eb9"
     }
   ],
-  "contentHash": "sha256-512cd1ba0ba00425c6b46618f912efef5acd13f038def50e589d17936afc0820"
+  "contentHash": "sha256-bcf8b8be7848231d25d3003f7ff250cbaf45ffac6dfac003034e075a5a15e21d"
 }

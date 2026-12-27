@@ -25,6 +25,7 @@ it('shows the latest entry immediately and loads every earlier entry in the sele
     'ResizeObserver',
     class {
       observe() {}
+      unobserve() {}
       disconnect() {}
     },
   )
@@ -246,4 +247,70 @@ it('coalesces resize fitting outside observer delivery and cancels a pending fit
   act(() => resize())
   view.unmount()
   expect(cancel).toHaveBeenCalledWith(77)
+})
+
+it('fits newly loaded siblings and moving anchors once per frame without measuring on close', async () => {
+  const observed = new Set<Element>()
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe(element: Element) {
+        observed.add(element)
+      }
+      unobserve(element: Element) {
+        observed.delete(element)
+      }
+      disconnect() {
+        observed.clear()
+      }
+    },
+  )
+  let frame: FrameRequestCallback | undefined
+  const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    frame = callback
+    return 38
+  })
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame')
+  const view = (ready: boolean) => (
+    <section>
+      <ExplanationPopover label="更新日志">
+        {ready ? <ol>往期更新</ol> : <p>加载中</p>}
+      </ExplanationPopover>
+      <aside />
+    </section>
+  )
+  const { container, rerender } = render(view(false))
+  const panel = screen.getByRole('dialog', { hidden: true })
+  const placeholder = panel.querySelector('p')!
+  const measure = vi
+    .spyOn(panel, 'getBoundingClientRect')
+    .mockReturnValue({ width: 400, height: 120 } as DOMRect)
+  const toggle = (newState: string) =>
+    fireEvent(panel, Object.defineProperty(new Event('toggle'), 'newState', { value: newState }))
+  toggle('open')
+  expect(observed.has(placeholder)).toBe(true)
+  expect(panel.style.maxHeight).toBe('120px')
+  fireEvent.scroll(container.querySelector('aside')!)
+  expect(request).not.toHaveBeenCalled()
+
+  measure.mockReturnValue({ width: 400, height: 400 } as DOMRect)
+  await act(async () => rerender(view(true)))
+  expect(observed.has(placeholder)).toBe(false)
+  expect(observed.has(panel.querySelector('ol')!)).toBe(true)
+  expect(request).toHaveBeenCalledOnce()
+  fireEvent.scroll(container.querySelector('section')!)
+  fireEvent.resize(window)
+  expect(request).toHaveBeenCalledOnce()
+  expect(measure).toHaveBeenCalledOnce()
+  act(() => frame!(0))
+  expect(panel.style.maxHeight).toBe('400px')
+  expect(measure).toHaveBeenCalledTimes(2)
+
+  fireEvent.scroll(window)
+  toggle('closed')
+  expect(cancel).toHaveBeenCalledWith(38)
+  expect(measure).toHaveBeenCalledTimes(2)
+  expect(observed.size).toBe(0)
+  fireEvent.scroll(window)
+  expect(request).toHaveBeenCalledTimes(2)
 })

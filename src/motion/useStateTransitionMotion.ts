@@ -50,11 +50,6 @@ export function useStateTransitionMotion({
       ? (['opacity', 'visibility'] as const)
       : (['opacity', 'visibility', 'transform'] as const)
 
-    const clearTransition = () => {
-      waapiMotion.cancel(targets, ownedProperties)
-    }
-
-    clearTransition()
     if ((!mounted.current && !animateOnMount) || !enabled || prefersReducedMotion()) {
       mounted.current = true
       return
@@ -72,7 +67,7 @@ export function useStateTransitionMotion({
       ? { opacity: 1 }
       : { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
 
-    waapiMotion.fromTo(targets, fromKeyframe, toKeyframe, {
+    const handles = waapiMotion.fromTo(targets, fromKeyframe, toKeyframe, {
       durationMs: timing.durationMs,
       startOnPaint: true,
       easing: SPRING_OUT_EASING,
@@ -80,6 +75,8 @@ export function useStateTransitionMotion({
       ownedProperties,
     })
 
+    // A disclosure on the same result card may have superseded this transition.
+    const clearTransition = () => handles.forEach((handle) => handle.cancel())
     const unsubscribe = subscribeMotionPreference(() => {
       if (prefersReducedMotion()) clearTransition()
     })

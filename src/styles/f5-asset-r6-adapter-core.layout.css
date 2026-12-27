@@ -471,6 +471,17 @@
   transform: none !important;
 }
 
+/* A narrow inventory column can coexist with a wide desktop viewport. */
+@container soda-viewport (min-width:541px) {
+  .f5v-shell .r6-golden .split--disc-browse .catalog > .section-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .f5v-shell .r6-golden .split--disc-browse .catalog > .section-head > div:first-child {
+    flex: 1 1 13rem;
+  }
+}
+
 .f5v-shell .r6-golden .section-head__actions {
   display: flex;
   align-items: center;

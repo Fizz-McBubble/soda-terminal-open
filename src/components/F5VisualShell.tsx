@@ -80,16 +80,6 @@ function F5VisualShellContent({
   const { locale, t } = useI18n()
   const { palette, togglePalette } = useSodaPalette()
   const paletteLabel = t(palette === 'light' ? 'shell.switchDark' : 'shell.switchLight')
-  const [pendingVisible, setPendingVisible] = useState(false)
-  useEffect(() => {
-    if (!navigationPending) return
-    const timer = window.setTimeout(() => setPendingVisible(true), 250)
-    return () => {
-      window.clearTimeout(timer)
-      setPendingVisible(false)
-    }
-  }, [navigationPending])
-  const showPendingTrack = navigationPending && pendingVisible
   useEffect(() => {
     syncDocumentLocale(locale)
   }, [locale])
@@ -156,7 +146,12 @@ function F5VisualShellContent({
     locale,
   })
   // Include inventory tabs in the entrance, but keep filter changes in place.
-  useRouteContentMotion(pageFrameRef, currentPath, navigationPending, signalRef)
+  const { attachFrame, routePending, showPendingTrack } = useRouteContentMotion(
+    pageFrameRef,
+    currentPath,
+    navigationPending,
+    signalRef,
+  )
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return
     if (!event.target.matches('h1[tabindex="-1"]')) return
@@ -406,7 +401,7 @@ function F5VisualShellContent({
                 </span>
               </div>
             </div>
-            <TerminalRadio signalRef={signalRef} />
+            <TerminalRadio signalRef={signalRef} palette={palette} />
           </div>
           <div className="f5v-topbar-tools">
             <LocaleSwitcher />
@@ -455,11 +450,11 @@ function F5VisualShellContent({
             </span>
           ) : null}
           <main
-            ref={pageFrameRef}
+            ref={attachFrame}
             className="f5v-page-frame"
             id="main-content"
             data-f5-scroll-owner
-            aria-busy={navigationPending || undefined}
+            aria-busy={routePending || undefined}
             onKeyDown={scrollScannerFromInitialHeading}
             onPointerOverCapture={(event) => preloadPlayerRouteIntent(event.target)}
             onFocusCapture={(event) => preloadPlayerRouteIntent(event.target)}

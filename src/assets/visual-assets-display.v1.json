@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.22",
+  "packVersion": "zzz-visual-assets-3.1.23",
   "gameVersion": "3.4",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
@@ -4389,7 +4389,18 @@
       "sourceType": "community",
       "cachePolicy": "explicit-personal-cache",
       "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "full_body",
+      "remoteUrl": "https://fastcdn.hoyoverse.com/content-v2/nap/166635/835fc08cfcc9dc7080876463666ff5e8_4414077435513116954.png",
+      "contentHash": "sha256-0c5939aa68e97fabf188d5902beb0e6b5ef425f9459549399981fe2800402eb9",
+      "sourceType": "official",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
     }
   ],
-  "contentHash": "sha256-0eb4a11c17150dd326b4163d159ab0677ddcd3d11d8a69c65a0957bf056d29b8"
+  "contentHash": "sha256-012e01012912ba8e05ab38538f10d9ab9c78ed580c80c1b6e72e347406522e28"
 }

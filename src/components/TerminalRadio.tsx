@@ -30,7 +30,13 @@ import './TerminalRadio.css'
 
 const clock = (n: number) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 
-export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElement | null> }) {
+export function TerminalRadio({
+  signalRef,
+  palette,
+}: {
+  signalRef: RefObject<HTMLSpanElement | null>
+  palette: 'light' | 'dark'
+}) {
   const { t } = useI18n()
   const id = useId()
   const element = useRef<HTMLAudioElement>(null)
@@ -76,8 +82,9 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
       element.current!,
       track.envelope,
       playing ? (graph.current?.analyser ?? null) : null,
+      palette,
     )
-  }, [playing, track])
+  }, [playing, track, palette])
 
   function applyOutputGain(targetGain: number, durationMs: number, from?: number) {
     const audio = element.current
@@ -265,7 +272,7 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
             popoverTarget={id}
             className="radio-dial"
             aria-label={t('radio.list') + ' · ' + track.title}
-            title={track.title}
+            title={failed ? t('radio.unavailable') : track.title}
           >
             <AudioLines size={17} className="radio-compact" />
             <span className="radio-caption">
@@ -274,7 +281,7 @@ export function TerminalRadio({ signalRef }: { signalRef: RefObject<HTMLSpanElem
                 {String(tracks.length).padStart(2, '0')}
               </span>
               <span className="radio-title" key={track.id}>
-                {failed ? t('radio.unavailable') : track.title}
+                {failed ? t('radio.offlineLabel') : track.title}
               </span>
             </span>
           </button>

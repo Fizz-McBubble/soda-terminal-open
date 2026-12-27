@@ -612,115 +612,190 @@
     outline-offset: -2px;
     box-shadow: 0 3px 9px var(--scene-lift);
   }
-  @container soda-viewport (min-width:961px) and (min-height:600px) {
-    .overview-layout[data-compact] {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      align-content: start;
-      gap: 18px;
-      overflow-y: auto;
-      .agent-catalog {
-        height: auto;
-        min-height: 0;
-        align-self: start;
-        max-height: 100%;
-        grid-template-rows: auto minmax(min-content, auto);
-      }
-      .agent-grid {
-        height: auto;
-        min-height: 0;
-        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-        align-content: start;
-        gap: 14px;
-        padding: 7px 4px 12px;
-      }
-      .agent-grid .agent-tile-link {
-        min-height: 95px;
-      }
-      .next-agent {
-        padding: 32px 20px;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        min-height: 230px;
-        gap: 15px;
-      }
-      .next-agent .featured-avatar {
-        width: 84px;
-        height: 84px;
-      }
-      .next-agent .soda-orbit {
-        width: 244px;
-        top: 40%;
-        left: 50%;
-        translate: -50% -50%;
-      }
-      .next-panel {
-        margin: 0;
-        max-height: none;
-        display: grid;
-        grid-template-columns: minmax(220px, 25%) minmax(0, 1fr);
-        gap: 24px;
-        align-items: stretch;
-        overflow: visible;
-      }
-      .next-copy {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
-        gap: 16px 26px;
-        align-items: start;
-        align-content: center;
-        margin: 0;
-      }
-      .next-copy .next-cinema {
-        padding: 0;
-        border: none;
-        margin: 0;
-      }
-      .next-copy .next-progress {
-        margin: 0;
-      }
-      .next-copy .next-progress dl > div {
-        padding-block: 4px;
-        border-bottom: 1px solid var(--scene-edge);
-      }
-      .next-progress dd {
-        text-align: right;
-      }
-      .next-copy .button.primary {
-        grid-column: 1/-1;
-        justify-self: end;
-        width: min(100%, 330px);
-        margin: 0;
-      }
-      .next-agent h2 {
-        font-size: clamp(21px, 1.8rem, 28px);
-      }
-      .next-panel .delete-agent-plan {
-        top: 22px;
-        right: auto;
-        left: 20px;
-        z-index: 2;
-      }
-    }
+  /* Keep the catalogue and selected agent independent of the number of results. */
+  .overview-layout .next-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    align-self: stretch;
+    max-height: 100%;
+    min-width: 0;
+    padding: 14px;
   }
-  @container soda-viewport (max-width:760px) {
-    .overview-layout .next-panel {
-      padding: 12px;
-      max-height: none;
+  .overview-layout .next-agent {
+    margin: 0;
+    flex: none;
+  }
+  .overview-layout .next-panel:has(.delete-agent-plan) .next-agent {
+    margin-top: 38px;
+  }
+  .next-panel .delete-agent-plan {
+    top: 10px;
+    right: 12px;
+  }
+  .overview-layout .next-copy {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .next-copy .next-summary {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 12px 4px 0;
+  }
+  .next-copy .button.primary {
+    margin: 10px 0 0;
+    width: 100%;
+  }
+  .next-progress dl > div {
+    gap: 6px;
+    align-items: baseline;
+    padding-block: 3px;
+  }
+  .next-progress dd {
+    text-align: right;
+  }
+  @container soda-viewport (max-width:960px) or (max-height:599px) {
+    .overview-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(248px, 31%, 298px);
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      gap: 10px;
+      padding: 0 8px 8px;
     }
-    .overview-layout .next-agent {
-      margin-top: 0;
+    .overview-layout .agent-catalog {
+      min-width: 0;
+      padding: 9px;
+      overflow: hidden;
+      height: 100%;
     }
     .overview-layout .agent-grid {
-      padding: 4px;
-      gap: 9px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 224px), 1fr));
+      min-height: 0;
+      padding: 5px 3px;
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
-    .overview-layout .next-panel:has(.delete-agent-plan) .next-agent {
-      padding-right: 80px;
+    .overview-layout .next-panel {
+      padding: 10px;
+    }
+    .overview-layout .next-agent {
+      padding: 8px;
+      gap: 10px;
+    }
+    .overview-layout .next-agent .featured-avatar {
+      width: 56px;
+      height: 56px;
+    }
+    .overview-layout .next-agent .soda-orbit {
+      width: 100px;
+      left: 36px;
+      top: 50%;
+      translate: -50% -50%;
+    }
+    .overview-layout .catalog-tools {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      padding-bottom: 5px;
+    }
+    .catalog-tools > * {
+      grid-column: span 2;
+      min-width: 0;
+    }
+    .catalog-tools > :is(label:first-child, .catalog-tools__modes) {
+      grid-column: span 3;
+    }
+    .catalog-tools :is(input, .filter-select) {
+      width: 100%;
+      min-width: 0;
+    }
+    .catalog-tools :is(.filter-select__trigger, .catalog-tools__modes button) {
+      padding-inline: 5px;
+      gap: 2px;
+    }
+    > .page-heading {
+      flex: none;
+      padding: 8px 10px;
+    }
+  }
+}
+@container soda-viewport (max-width:960px) or (max-height:599px) {
+  .f5v-shell .f5v-page-content.is-workspace:has(.agent-development-directory) {
+    padding: 0 6px;
+    overflow: hidden;
+  }
+  .f5v-shell .f5v-page-content.is-workspace .f5v-page-frame:has(.agent-development-directory) {
+    height: 100%;
+    overflow: hidden;
+  }
+  .f5v-shell .agent-development-directory {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .f5v-shell .agent-development-directory > .ad-golden,
+  .f5v-shell .ad-golden > .overview {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+@container soda-viewport (max-height:380px) {
+  .f5v-shell[data-palette] .overview {
+    > .page-heading {
+      padding-block: 2px;
+    }
+    .overview-layout .catalog-tools {
+      row-gap: 2px;
+    }
+    .overview-layout .catalog-tools :is(input, .filter-select__trigger, button) {
+      min-height: 30px;
+      height: 30px;
+    }
+    .overview-layout .next-agent .featured-avatar {
+      width: 44px;
+      height: 44px;
+    }
+    .overview-layout .next-agent {
+      padding: 4px 8px;
+    }
+    .overview-layout .next-agent h2 {
+      margin-block: 0;
+    }
+    .overview-layout .next-agent small {
+      display: none;
+    }
+    .overview-layout .next-summary {
+      padding-top: 4px;
+    }
+    .overview-layout .next-copy .button.primary {
+      margin-top: 6px;
+    }
+  }
+}
+@container soda-viewport (max-width: 599px) {
+  .f5v-shell[data-palette] .overview .overview-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow-y: auto;
+    .agent-catalog {
+      min-height: 270px;
+    }
+    .next-panel {
+      max-height: min(38dvh, 320px);
+      min-height: 180px;
     }
   }
 }
