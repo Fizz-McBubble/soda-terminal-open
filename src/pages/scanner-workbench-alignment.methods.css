@@ -74,10 +74,11 @@
   grid-area: 1 / 1;
 }
 .f5v-shell .scanner-workbench__guide-mark .capture-beam {
-  color: var(--soda-link);
+  color: var(--capture-hue, var(--soda-link));
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scanner-workbench__method:hover [data-capture='scan'] .capture-beam {
+  .scanner-workbench__method:hover [data-capture='scan'] .capture-beam,
+  .scanner-workbench__method:hover [data-capture='scan']:has(img)::after {
     animation: capture-sweep 620ms ease-in-out;
   }
   .scanner-workbench__method:hover [data-capture='read'] .capture-beam {
@@ -95,7 +96,7 @@
 @keyframes capture-pulse {
   45% {
     stroke-width: 3;
-    stroke: #977df1;
+    stroke: var(--capture-hue, var(--soda-blue));
   }
 }
 .f5v-shell .scanner-workbench__guide-mark > :is(img, .visual-asset-fallback) {
@@ -689,20 +690,70 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scanner-workbench__method:not(:hover) [data-capture='scan'] .capture-beam {
-    animation: capture-sweep 4s ease-in-out infinite;
-  }
-  .scanner-workbench__method:not(:hover) [data-capture='read'] .capture-beam {
-    animation: asset-signal 3s ease-in-out infinite;
+  /* Keep the idle rhythm inside the illustrations. The progress row only reflects real work. */
+  :where(.scanner-workbench__methods:not(.scanner-workbench__methods--active)) {
+    & [data-capture='scan']:has(img) {
+      position: relative;
+    }
+    & [data-capture='scan']:has(img)::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      inset-inline: 4px;
+      top: calc(50% - 1px);
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, currentColor 18% 82%, transparent);
+      box-shadow: 0 0 4px var(--scene-paper, var(--soda-surface));
+    }
+    & [data-capture='scan'] .capture-beam,
+    & [data-capture='scan']:has(img)::after {
+      animation: soda-capture-beam 9s ease-in-out infinite;
+    }
+    & [data-capture='read'] svg > path:first-child {
+      --layer-shift: -1.9px;
+      animation: soda-capture-layer 9s ease-in-out infinite;
+    }
+    & [data-capture='read'] svg > path:nth-child(2) {
+      --layer-shift: 1.9px;
+      animation: soda-capture-layer 9s 180ms ease-in-out infinite;
+    }
+    & [data-capture='read'] .capture-beam {
+      --layer-shift: -3px;
+      animation: soda-capture-layer 9s 420ms ease-in-out infinite;
+    }
   }
 }
-@keyframes asset-signal {
+@keyframes soda-capture-beam {
   0%,
+  28%,
+  53%,
+  81%,
   100% {
-    opacity: 0.55;
+    transform: translateY(0);
   }
-  50% {
+  7%,
+  60% {
+    transform: translateY(-7px);
+  }
+  21%,
+  74% {
+    transform: translateY(7px);
+  }
+}
+@keyframes soda-capture-layer {
+  0%,
+  21%,
+  44%,
+  71%,
+  94%,
+  100% {
+    transform: translateY(0);
     opacity: 1;
-    filter: drop-shadow(0 0 2px currentColor);
+  }
+  31%,
+  81% {
+    transform: translateY(var(--layer-shift));
+    opacity: 0.72;
   }
 }

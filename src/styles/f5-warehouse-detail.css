@@ -25,8 +25,8 @@
   gap: 10px;
 }
 .f5v-shell .warehouse-action-drawer__image {
-  width: 40px;
-  height: 40px;
+  width: var(--disc-visual-size, 40px);
+  height: var(--disc-visual-size, 40px);
   border-radius: var(--soda-radius-control);
   background: radial-gradient(circle at 42% 38%, var(--soda-surface), var(--f5-wash) 76%);
 }
@@ -554,8 +554,9 @@
 }
 
 .f5v-shell .warehouse-action-drawer__identity {
+  --disc-visual-size: 40px;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: var(--disc-visual-size) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   order: 1;
@@ -950,13 +951,8 @@
   }
 
   .f5v-shell .warehouse-action-drawer__identity {
-    grid-template-columns: 36px minmax(0, 1fr);
+    --disc-visual-size: 36px;
     gap: 9px;
-  }
-
-  .f5v-shell .warehouse-action-drawer__image {
-    width: 36px;
-    height: 36px;
   }
 
   .f5v-shell .warehouse-action-drawer__content {
@@ -1040,5 +1036,67 @@
   }
   .warehouse-action-drawer__set-effects p {
     color: var(--scene-secondary);
+  }
+}
+
+/* Follow the first grid cell at both icon sizes. Only the narrow outer rim turns. */
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .warehouse-action-drawer__identity:has(> img.warehouse-action-drawer__image) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      translate: 0 -50%;
+      width: calc(var(--disc-visual-size) + 4px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      background: conic-gradient(
+        from -55deg,
+        transparent,
+        var(--soda-accent) 37deg,
+        var(--soda-link) 60deg,
+        #fff 75deg,
+        var(--soda-link) 83deg,
+        transparent 97deg 201deg,
+        var(--soda-link) 226deg,
+        #fff 231deg,
+        transparent 247deg
+      );
+      mask-image: radial-gradient(
+        closest-side,
+        transparent calc(100% - 2.6px),
+        #000 calc(100% - 1.8px)
+      );
+      animation: soda-warehouse-disc-rim 9.6s linear infinite;
+      animation-play-state: var(--signal-play-state, running);
+    }
+  }
+
+  @keyframes soda-warehouse-disc-rim {
+    0% {
+      rotate: 0turn;
+      opacity: 0.75;
+    }
+    27% {
+      rotate: 0.34turn;
+      opacity: 1;
+    }
+    56% {
+      rotate: 0.51turn;
+      opacity: 0.68;
+    }
+    83% {
+      rotate: 0.86turn;
+      opacity: 1;
+    }
+    100% {
+      rotate: 1turn;
+      opacity: 0.75;
+    }
   }
 }

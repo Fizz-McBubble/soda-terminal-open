@@ -298,9 +298,9 @@
   bottom: 16px;
   width: min(490px, calc(100% - 344px));
   padding: 10px 12px;
-  border: 1.5px solid rgba(20, 18, 32, 0.18);
+  border: 1.5px solid var(--soda-line);
   border-radius: var(--soda-radius-surface);
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--soda-surface);
   box-shadow: 2px 2px 0 rgba(20, 18, 32, 0.08);
 }
 
@@ -635,8 +635,14 @@
       box-shadow: var(--soda-shadow-menu);
     }
     @container soda-viewport (max-width:960px) {
+      --stage-slice:
+        radial-gradient(ellipse at 114% 0%, var(--soda-selected), transparent 43%),
+        linear-gradient(180deg, var(--soda-surface), var(--soda-accent-soft-tint));
       .home-scene .soda-orbit {
-        display: none;
+        width: min(85vw, 310px);
+        right: 50%;
+        top: 1%;
+        z-index: 0;
       }
     }
   }

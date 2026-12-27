@@ -600,11 +600,11 @@
   margin-bottom: 8px;
   gap: 3px;
   padding: 8px;
-  border: 1.5px solid rgba(23, 22, 34, 0.16);
-  border-top: 3px solid var(--soda-ink-shell);
+  border: 1.5px solid var(--soda-line);
+  border-top: 3px solid var(--soda-link);
   border-radius: var(--soda-radius-control);
-  background: #ffffff;
-  box-shadow: 2px 2px 0 rgba(23, 22, 34, 0.08);
+  background: var(--soda-surface);
+  box-shadow: var(--soda-shadow-panel);
 }
 
 /* Unified bottom dock: Quick-Jump sits snugly above Local Status */
@@ -781,11 +781,11 @@
 
 .f5v-shell .f5v-rail .sponsor-rail__channels button {
   min-height: 24px;
-  border: 1px solid rgba(23, 22, 34, 0.16);
+  border: 1px solid var(--soda-line);
   border-radius: 6px;
   font-size: 0.7rem;
   font-weight: 700;
-  background: #ffffff;
+  background: var(--soda-control);
   color: var(--soda-text-2);
 }
 
@@ -810,7 +810,7 @@
 .f5v-shell .f5v-rail .sponsor-rail__channels button:not(.is-selected):is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.45);
   background: var(--soda-surface-raised);
-  color: var(--soda-ink-shell);
+  color: var(--soda-text);
 }
 
 .f5v-shell .f5v-rail .f5v-discord-link {
@@ -830,8 +830,8 @@
 
 .f5v-shell .f5v-rail .sponsor-rail__channels button.is-selected,
 .f5v-shell .f5v-rail .sponsor-rail__channels button.is-selected:is(:hover, :focus-visible) {
-  border-color: var(--soda-ink-shell);
-  background: var(--soda-ink-shell);
+  border-color: var(--soda-accent);
+  background: var(--soda-accent);
   color: #ffffff;
 }
 
@@ -848,8 +848,8 @@
 
 .f5v-shell .f5v-rail .sponsor-rail__qr:is(:hover, :focus-visible) {
   border-color: rgba(var(--soda-accent-rgb), 0.34);
-  background: color-mix(in srgb, var(--soda-accent) 6%, #ffffff);
-  color: var(--soda-ink-shell);
+  background: var(--soda-accent-soft-tint);
+  color: var(--soda-text);
 }
 
 .f5v-shell .f5v-rail .sponsor-rail__qr .sponsor-qr {

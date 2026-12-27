@@ -434,3 +434,60 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     }
   }
 }
+
+/* The selected record catches light in its padding, below all four corner labels. */
+@media (prefers-reduced-motion: no-preference) {
+  .r6-golden
+    .object-grid.discs
+    > .object-card.disc[aria-selected='true']:has(> img.object-image)::before {
+    content: '';
+    position: absolute;
+    top: calc(50% + 0.5px);
+    left: 50%;
+    translate: -50% -50%;
+    width: calc(100% - 16px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+    background: conic-gradient(
+      from -64deg,
+      transparent,
+      var(--soda-accent) 26deg,
+      #fff 43deg,
+      var(--soda-link) 48deg,
+      transparent 63deg 178deg,
+      var(--soda-link) 209deg,
+      #fff 219deg,
+      transparent 243deg
+    );
+    mask-image: radial-gradient(
+      closest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 3px) calc(100% - 1px),
+      transparent
+    );
+    animation: soda-inventory-disc-reflection 8.4s ease-in-out infinite;
+    animation-play-state: var(--signal-play-state, running);
+  }
+
+  @keyframes soda-inventory-disc-reflection {
+    0%,
+    100% {
+      rotate: -42deg;
+      opacity: 0.72;
+    }
+    33% {
+      rotate: 21deg;
+      opacity: 1;
+    }
+    58% {
+      rotate: 67deg;
+      opacity: 0.8;
+    }
+    83% {
+      rotate: -13deg;
+      opacity: 1;
+    }
+  }
+}

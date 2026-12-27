@@ -482,6 +482,117 @@
  * (.team-execution__workspace, .f5v-saved-plan-list), and narrow select wrappers
  * (.planning-scenario-control) unboxed so text never touches a frame edge.
  */
+/* Three anchors share one arc. Keep it behind the cards so long results
+ * naturally cover the artwork without reserving space or clipping menus. */
+@container soda-viewport (min-width: 981px) {
+  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
+  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+    position: relative;
+    isolation: isolate;
+    --trio-ink: var(--scene-outline, #bcb0ff);
+    --trio-line: color-mix(in srgb, var(--trio-ink) 56%, transparent);
+    --trio-glow: color-mix(in srgb, var(--trio-ink) 42%, transparent);
+    --trio-blue: color-mix(in srgb, var(--trio-ink) 45%, #5894ff);
+  }
+
+  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content {
+    --trio-position: min(16%, 38px) 5% auto auto;
+    --trio-height: min(66%, 184px);
+  }
+
+  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+    --trio-position: auto auto max(40px, 4.6%) 8%;
+    --trio-height: min(18%, 144px);
+  }
+
+  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
+  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: var(--trio-position);
+      width: min(43%, 560px);
+      height: var(--trio-height);
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    &::before {
+      background:
+        radial-gradient(ellipse 47% 26%, transparent 96%, var(--trio-line) 99%, transparent 100%),
+        radial-gradient(ellipse 41% 41%, var(--trio-glow), transparent);
+      transform: rotate(6deg);
+      opacity: 0.52;
+    }
+
+    &::after {
+      --trio-point:
+        var(--trio-ink) 0 5px, transparent 6px 10px, var(--trio-line) 11px, transparent 12px;
+      background:
+        radial-gradient(circle at 10% 53%, var(--trio-point)),
+        radial-gradient(circle at 50% 22%, var(--trio-point)),
+        radial-gradient(circle at 90% 53%, var(--trio-point)),
+        radial-gradient(circle 35px at 10% 53%, var(--trio-glow), transparent),
+        radial-gradient(circle 48px at 50% 22%, var(--trio-glow), transparent),
+        radial-gradient(circle 35px at 90% 53%, var(--trio-glow), transparent),
+        radial-gradient(
+          ellipse 40% 31% at 50% 53%,
+          transparent 98%,
+          var(--trio-blue) 99%,
+          transparent 100%
+        );
+      transform: rotate(-5deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container soda-viewport (min-width: 981px) {
+    .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
+    .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+      &::before {
+        animation: soda-team-echo 11s ease-in-out infinite;
+      }
+      &::after {
+        animation: soda-team-constellation 9s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes soda-team-constellation {
+  0%,
+  100% {
+    transform: translate3d(-2%, 2%, 0) rotate(-5deg);
+    opacity: 0.8;
+  }
+  30%,
+  38% {
+    transform: translate3d(2%, -2%, 0) rotate(-1deg);
+    opacity: 1;
+  }
+  68%,
+  74% {
+    transform: translate3d(0, 3%, 0) rotate(-7deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes soda-team-echo {
+  0%,
+  100% {
+    transform: rotate(6deg) scale(0.95);
+    opacity: 0.46;
+  }
+  42%,
+  56% {
+    transform: rotate(1deg) scale(1.03);
+    opacity: 0.78;
+  }
+}
+
 .f5v-shell .f5v-box-team-row,
 .f5v-shell .f5v-box-team-decision-card {
   border: 1.5px solid rgba(var(--soda-rule), 0.12) !important;

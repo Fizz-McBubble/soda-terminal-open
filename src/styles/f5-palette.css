@@ -92,9 +92,6 @@
       radial-gradient(ellipse 135% 30% at 0 0, var(--scene-wash), transparent 93%),
       var(--scene-shell);
   }
-  .f5v-workspace-color-field {
-    visibility: hidden;
-  }
   .f5v-brand-row {
     gap: 6px;
   }

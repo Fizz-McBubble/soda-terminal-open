@@ -10,13 +10,11 @@
     U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
 }
 
-/* Colour roles are defined on the document, including top-layer controls and portals.
-   Payment surfaces retain their reviewed artwork and light colour contract. */
-:root,
-:where(.sponsor-support, .sponsor-rail, .sponsor-dialog, .fizz-card-link) {
+/* Document colours also reach portals. QR artwork owns its white backing. */
+:root {
   color-scheme: light;
   --soda-canvas: #f7f7fa;
-  --soda-shell: #eff0f5;
+  --soda-shell: #f4f4fb;
   --soda-surface: #ffffff;
   --soda-surface-raised: #f4f3f8;
   --soda-ink-shell: #171622;
@@ -60,7 +58,7 @@
   --f5-danger: var(--soda-coral);
   --soda-control: #fff;
   --soda-hover: #ece8fb;
-  --soda-selected: #e6dffd;
+  --soda-selected: #e3dcfb;
   --soda-link: var(--soda-accent);
   --soda-glass: 255, 255, 255;
   --soda-rule: 59, 46, 90;
@@ -71,11 +69,6 @@
   --soda-quiet: #f7f6fb;
   --soda-on-accent: #fff;
 }
-:root[data-soda-palette='light'] {
-  --soda-shell: #f4f4fb;
-  --soda-selected: #e3dcfb;
-}
-
 :root[data-soda-palette='dark'] {
   color-scheme: dark;
   --soda-canvas: #14131f;
