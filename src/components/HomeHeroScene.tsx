@@ -1,4 +1,5 @@
-import { SodaFoam, SodaOrbit } from './SodaOrbit'
+import { SodaFoam } from './SodaFoam'
+import { SodaOrbit } from './SodaOrbit'
 import { homeHeroImage } from '../assets/homeHeroImage'
 import { useI18n } from '../i18n/core'
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Copy, FileJson2, Monitor } from 'lucide-react'
+import { SodaFoam } from '../../components/SodaFoam'
 import { JourneyGuide } from '../../components/JourneyGuide'
 import canArt from '../../assets/generated/soda-guide-can.webp'
 
@@ -11,6 +12,7 @@ export function ReaderHelp({ empty, en }: { empty: boolean; en: boolean }) {
       {empty && (
         <div className="br-file-art" aria-hidden="true">
           <img src={canArt} width="192" height="108" alt="" />
+          <SodaFoam />
           <div>
             <FileJson2 size={22} />
             <b>{en ? 'Local preview' : '本机预览'}</b>

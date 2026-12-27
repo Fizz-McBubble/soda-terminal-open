@@ -192,6 +192,7 @@
   background: var(--br-paper);
 }
 .br-file-art {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -203,12 +204,14 @@
   overflow: hidden;
   border-radius: var(--soda-radius-control);
 }
-.br-file-art img {
+.br-file-art > :is(img, .soda-foam) {
   width: 54%;
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
+}
+.br-file-art img {
   height: clamp(92px, 15dvh, 132px);
   object-fit: cover;
   object-position: 42% 50%;
-  clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
 }
 .br-file-art div {
   flex: 1;
@@ -218,7 +221,7 @@
   padding: 8px 6px;
 }
 .br-file-art svg {
-  color: #a6f5e4;
+  color: #dfd6ff;
 }
 .br-file-art b {
   font-size: clamp(15px, 4vw, 18px);

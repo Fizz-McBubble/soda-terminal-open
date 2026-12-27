@@ -1,5 +1,6 @@
 import { useSlidingIndicator } from '../motion/useSlidingIndicator'
-import { SodaOrbit, SodaFoam } from '../components/SodaOrbit'
+import { SodaFoam } from '../components/SodaFoam'
+import { SodaOrbit } from '../components/SodaOrbit'
 import { TeamDiscFit } from './TeamDiscFit'
 import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
 

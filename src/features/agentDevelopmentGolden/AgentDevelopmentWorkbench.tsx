@@ -1,4 +1,5 @@
-import { SodaFoam, SodaOrbit } from '../../components/SodaOrbit'
+import { SodaFoam } from '../../components/SodaFoam'
+import { SodaOrbit } from '../../components/SodaOrbit'
 import { GameRank } from '../../components/GameRank'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
