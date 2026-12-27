@@ -747,6 +747,10 @@ function AccountBoundQuickRead({
     },
     restore,
   };
+  const viewDiscs =
+    importRecap?.lowerRankChanges.length &&
+    !importRecap.newAgents.length &&
+    !importRecap.upgradedAgents.length
   const preview = useMemo(
     () => (review ? previewOf(review, locale) : undefined),
     [review, locale],
@@ -766,7 +770,7 @@ function AccountBoundQuickRead({
             pendingResultStatus={
               targetAccountId ? pending.state.status : "none"
             }
-            onViewAssets={onViewAssets}
+            onViewAssets={onViewAssets && (() => onViewAssets(viewDiscs ? "discs" : "agents"))}
             downloadAvailable={assetQuickReadDownloadAvailable()}
             diagnosticAction={workbench ? diagnosticFeedback : undefined}
             installer={

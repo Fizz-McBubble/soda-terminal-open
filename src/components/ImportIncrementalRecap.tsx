@@ -80,21 +80,41 @@ function RecapNavLink({
   )
 }
 
+function inventoryNote(changes: ImportIncrementalRecapData['lowerRankChanges'], isEn: boolean) {
+  if (!changes.length) return null
+  const summary = changes.map(({ rank, added, updated, removed }) => {
+    const counts = [
+      added && (isEn ? `${added} added` : `新增 ${added} 张`),
+      updated && (isEn ? `${updated} updated` : `更新 ${updated} 张`),
+      removed && (isEn ? `${removed} removed locally` : `本机移除 ${removed} 张`),
+    ].filter(Boolean)
+    return isEn ? `${rank}-Rank · ${counts.join(', ')}` : `${rank} 级${counts.join('、')}`
+  })
+  return isEn
+    ? `${summary.join(' · ')}. Only S-Rank discs are used for builds and analysis.`
+    : `${summary.join('，')}。配装与分析只使用 S 级盘。`
+}
+
 export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalRecapData }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
   const totalChangedAgents = recap.newAgents.length + recap.upgradedAgents.length
 
-  if (!recap.hasMeaningfulChanges) {
+  const inventory = inventoryNote(recap.lowerRankChanges, isEn)
+  const hasSChanges =
+    recap.newSDiscs || recap.upgradedSDiscs || recap.newMaxedSDiscs || recap.removedSDiscs
+
+  if (!recap.hasMeaningfulChanges || (!hasSChanges && !totalChangedAgents)) {
     return (
       <section
         className="import-recap import-recap--steady"
         aria-label={isEn ? 'Import recap' : '本次导入增量复盘'}
       >
         <p className="import-recap__steady-note">
-          {isEn
-            ? 'No new S-Rank Drive Discs or Agent upgrades were detected in this import. Your existing inventory and saved plans remain unchanged.'
-            : '本次未检出新增 S 级驱动盘或代理人养成提升，既有盘库与已保存方案保持不变。'}
+          {inventory ??
+            (isEn
+              ? 'No new S-Rank discs or Agent upgrades were detected. Saved plans are unchanged.'
+              : '本次未检出新增 S 级驱动盘或代理人养成提升，已保存方案保持不变。')}
         </p>
       </section>
     )
@@ -222,6 +242,8 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
             </strong>
           </div>
         </div>
+
+        {inventory && <p className="import-recap__steady-note">{inventory}</p>}
 
         {visibleAgents.length > 0 && (
           <ul

@@ -35,6 +35,7 @@ describe('ImportIncrementalRecap', () => {
                 wEngineRefinementUp: true,
               },
             ],
+            lowerRankChanges: [],
             hasMeaningfulChanges: true,
           }}
         />
@@ -93,6 +94,7 @@ describe('ImportIncrementalRecap', () => {
                 wEngineRefinementUp: false,
               },
             ],
+            lowerRankChanges: [],
             hasMeaningfulChanges: true,
           }}
         />
@@ -107,6 +109,40 @@ describe('ImportIncrementalRecap', () => {
     expect(screen.queryByText(/agent-/i)).not.toBeInTheDocument()
   })
 
+  it.each(['zh-CN', 'en'] as const)(
+    'shows A/B inventory without a loadout claim in %s',
+    (locale) => {
+      resetAppLocaleForTest(locale)
+      render(
+        <ImportIncrementalRecap
+          recap={{
+            newSDiscs: 0,
+            newMaxedSDiscs: 0,
+            upgradedSDiscs: 0,
+            totalSDiscs: 12,
+            netDiscDelta: 1,
+            newAgents: [],
+            upgradedAgents: [],
+            hasMeaningfulChanges: true,
+            lowerRankChanges: [
+              { rank: 'A', added: 1, updated: 0, removed: 0 },
+              { rank: 'B', added: 0, updated: 1, removed: 0 },
+            ],
+          }}
+        />,
+      )
+      expect(
+        screen.getByText(
+          locale === 'en'
+            ? /A-Rank · 1 added.*B-Rank · 1 updated.*Only S-Rank/
+            : /A 级新增 1 张，B 级更新 1 张。配装与分析只使用 S 级盘/,
+        ),
+      ).toBeVisible()
+      expect(screen.queryByText(/盘库.*不变|inventory.*unchanged/)).not.toBeInTheDocument()
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    },
+  )
+
   it('renders a quiet steady notice when no meaningful increments occurred', () => {
     render(
       <ImportIncrementalRecap
@@ -118,11 +154,13 @@ describe('ImportIncrementalRecap', () => {
           netDiscDelta: 0,
           newAgents: [],
           upgradedAgents: [],
+          lowerRankChanges: [],
           hasMeaningfulChanges: false,
         }}
       />,
     )
 
+    expect(screen.queryByText(/既有盘库/)).not.toBeInTheDocument()
     expect(screen.getByText(/本次未检出新增 S 级驱动盘或代理人养成提升/)).toBeInTheDocument()
   })
 })

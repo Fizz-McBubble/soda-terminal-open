@@ -36,7 +36,7 @@ export type AssetQuickReadControllerProps = {
   blocked?: boolean
   liveReadAvailable?: boolean
   preparationCondensed?: boolean
-  onViewAssets?: () => void
+  onViewAssets?: (tab: 'agents' | 'discs') => void
   riskNoticeHref?: string
   workbench?: (view: AssetQuickReadWorkbenchView) => ReactNode
   targetAccountId?: string

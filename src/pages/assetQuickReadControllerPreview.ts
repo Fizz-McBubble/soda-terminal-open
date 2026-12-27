@@ -44,6 +44,19 @@ export function previewOf(
 ): AssetQuickReadPreview {
   const isEn = locale === 'en'
   const { candidate, plan } = review
+  const ranks = { S: 0, A: 0, B: 0 }
+  for (const { rarity } of candidate.discs.discs) {
+    if (rarity === 'S' || rarity === 'A' || rarity === 'B') ranks[rarity] += 1
+  }
+  const ranksVerified =
+    ranks.S === candidate.counts.sDiscs && ranks.S + ranks.A + ranks.B === candidate.counts.discs
+  const rankSummary = !ranksVerified
+    ? isEn
+      ? 'Check the Drive Disc ranks and total before importing.'
+      : '请先核对驱动盘总数和各级数量。'
+    : isEn
+      ? `S-Rank ${ranks.S} · A-Rank ${ranks.A} · B-Rank ${ranks.B}. Only S-Rank discs are used for builds and analysis.`
+      : `S 级 ${ranks.S} 张 · A 级 ${ranks.A} 张 · B 级 ${ranks.B} 张。配装与分析只使用 S 级盘。`
   const marks = Object.values(candidate.gameMarks ?? {})
   const locked = marks.filter((m) => m === 'locked').length
   const discarded = marks.filter((m) => m === 'discarded').length
@@ -112,9 +125,7 @@ export function previewOf(
     removableDiscs: plan?.summary.removableDiscs ?? 0,
     removedDiscs: plan?.summary.removedDiscs ?? 0,
     compactSummary: [
-      isEn
-        ? `S-Rank: ${candidate.counts.sDiscs}. A/B-Rank: ${candidate.counts.discs - candidate.counts.sDiscs}. Builds and analysis use S-Rank discs.`
-        : `其中 S 级 ${candidate.counts.sDiscs} 张，A/B 级 ${candidate.counts.discs - candidate.counts.sDiscs} 张；配装与分析只使用 S 级。`,
+      rankSummary,
       ...markSummary,
       ...retainedSummary,
       ...(plan
@@ -145,9 +156,7 @@ export function previewOf(
         : []),
     ].filter(Boolean),
     validSummary: [
-      isEn
-        ? `S-Rank: ${candidate.counts.sDiscs}. A/B-Rank: ${candidate.counts.discs - candidate.counts.sDiscs}. A/B-Rank discs are kept in inventory and excluded from builds and analysis.`
-        : `其中 S 级 ${candidate.counts.sDiscs} 张，A/B 级 ${candidate.counts.discs - candidate.counts.sDiscs} 张；A/B 级记录保留，不参与配装与分析。`,
+      rankSummary,
       ...markSummary,
       ...retainedSummary,
       ...(plan

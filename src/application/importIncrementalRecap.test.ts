@@ -96,6 +96,7 @@ describe('computeImportIncrementalRecap', () => {
     expect(recap.newMaxedSDiscs).toBe(2)
     expect(recap.totalSDiscs).toBe(4)
     expect(recap.netDiscDelta).toBe(3)
+    expect(recap.lowerRankChanges).toEqual([{ rank: 'A', added: 1, updated: 0, removed: 0 }])
     expect(recap.newAgents).toEqual([{ agentId: 'agent-robin', level: 40, mindscape: 0 }])
     expect(recap.upgradedAgents).toEqual([
       {
@@ -112,6 +113,57 @@ describe('computeImportIncrementalRecap', () => {
       },
     ])
     expect(recap.hasMeaningfulChanges).toBe(true)
+  })
+
+  it.each(['A', 'B'] as const)(
+    'tracks %s inventory changes independently of S-rank analysis',
+    (rank) => {
+      const disc = makeDisc('one', rank, 0)
+      const current = { discs: [disc], roster: null }
+      const fresh = computeImportIncrementalRecap({ discs: [], roster: null }, current)
+      expect(fresh).toMatchObject({
+        hasMeaningfulChanges: true,
+        newSDiscs: 0,
+        totalSDiscs: 0,
+        netDiscDelta: 1,
+        lowerRankChanges: [{ rank, added: 1, updated: 0, removed: 0 }],
+      })
+      const next = computeImportIncrementalRecap(current, {
+        discs: [makeDisc('other', rank, 0)],
+        roster: null,
+      })
+      expect(next.netDiscDelta).toBe(0)
+      expect(next.lowerRankChanges).toEqual([{ rank, added: 1, updated: 0, removed: 1 }])
+      const upgraded = computeImportIncrementalRecap(current, {
+        discs: [{ ...disc, level: 3 }],
+        roster: null,
+      })
+      expect(upgraded.upgradedSDiscs).toBe(0)
+      expect(upgraded.lowerRankChanges).toEqual([{ rank, added: 0, updated: 1, removed: 0 }])
+    },
+  )
+
+  it('ignores import metadata and substat order on an A re-read, but notices corrected values', () => {
+    const a = makeDisc('a', 'A', 0)
+    a.subStats = [
+      { stat: 'hp_flat', value: 79, upgrades: 0 },
+      { stat: 'crit_rate', value: 1.6, upgrades: 0 },
+    ]
+    const prior = { discs: [a], roster: null }
+    const repeat = {
+      ...a,
+      subStats: a.subStats.toReversed(),
+      tags: ['keep'],
+      updatedAt: '2026-12-27T00:00:00.000Z',
+    }
+    expect(computeImportIncrementalRecap(prior, { discs: [repeat], roster: null })).toMatchObject({
+      hasMeaningfulChanges: false,
+      lowerRankChanges: [],
+    })
+    repeat.subStats[1] = { ...repeat.subStats[1]!, value: 78 }
+    expect(
+      computeImportIncrementalRecap(prior, { discs: [repeat], roster: null }).lowerRankChanges,
+    ).toEqual([{ rank: 'A', added: 0, updated: 1, removed: 0 }])
   })
 
   it('reports no meaningful changes on identical re-import', () => {

@@ -12,6 +12,7 @@ type Download = {
   image: Promise<Response>
   saved: Promise<void>
   start: () => Promise<void> | undefined
+  promote: () => void
 }
 const downloadsByFetcher = new WeakMap<typeof fetch, Map<string, Download>>()
 
@@ -48,6 +49,7 @@ export function downloadVisualAsset(
   save: (response: Response) => Promise<void>,
   signal: AbortSignal,
   visible: boolean | 'preview' = false,
+  shouldYield?: () => boolean,
 ): Download {
   throwIfAborted(signal)
   let pending = downloadsByFetcher.get(runtime.fetcher)
@@ -58,7 +60,8 @@ export function downloadVisualAsset(
   const key = `${cacheName}\n${asset.remoteUrl}\n${asset.contentHash}`
   const existing = pending.get(key)
   if (existing) {
-    if (!visible) void existing.start()
+    if (visible) existing.promote()
+    else void existing.start()
     return existing
   }
 
@@ -71,6 +74,7 @@ export function downloadVisualAsset(
       (await fetchOfficialVisualAsset(asset, runtime, {
         signal: requestSignal,
         priority: visible ? 'high' : 'low',
+        shouldYield: () => shouldYield?.() ?? false,
       }))
     const bytes =
       takeFetchedResponseBytes(response) ??
@@ -110,7 +114,16 @@ export function downloadVisualAsset(
     throwIfAborted(signal)
     return waitForAbortable(save(response.clone()), signal)
   })
-  const download = { image, saved, start }
+  // A visible consumer joining a queued or throttled image needs the same
+  // response immediately, even when automatic requests would otherwise yield.
+  const download = {
+    image,
+    saved,
+    start,
+    promote: () => {
+      shouldYield = undefined
+    },
+  }
   pending.set(key, download)
   const forget = () => pending.delete(key)
   void saved.then(forget, forget)

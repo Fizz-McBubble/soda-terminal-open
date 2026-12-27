@@ -1,5 +1,6 @@
 import type { AccountFacts } from '../assetQuickRead/accountImportRecoverySupport'
 import type { RosterAgent } from '../assault/types'
+import { driveDiscFactIdentity } from '../domain/driveDiscFactIdentity'
 import { resolveCurrentReleasedIdentity } from '../gameDataPacks/currentReleasedIdentityMap'
 import { publicAssetCatalog } from './publicAssetCatalog'
 
@@ -38,6 +39,12 @@ export type ImportIncrementalRecap = {
   removedSDiscs?: number
   totalSDiscs: number
   netDiscDelta: number
+  lowerRankChanges: {
+    rank: 'A' | 'B'
+    added: number
+    updated: number
+    removed: number
+  }[]
   newAgents: ImportNewAgentRecap[]
   upgradedAgents: ImportUpgradedAgentRecap[]
   hasMeaningfulChanges: boolean
@@ -53,7 +60,11 @@ export function computeImportIncrementalRecap(
   after: AccountFacts,
 ): ImportIncrementalRecap {
   const beforeDiscById = new Map(before.discs.map((disc) => [disc.id, disc]))
-  const afterDiscIds = new Set(after.discs.map((disc) => disc.id))
+  const afterRanks = new Map(after.discs.map((disc) => [disc.id, disc.rarity]))
+  const lower = {
+    A: { rank: 'A' as const, added: 0, updated: 0, removed: 0 },
+    B: { rank: 'B' as const, added: 0, updated: 0, removed: 0 },
+  }
 
   let newSDiscs = 0
   let newMaxedSDiscs = 0
@@ -62,14 +73,23 @@ export function computeImportIncrementalRecap(
   let totalSDiscs = 0
 
   for (const disc of before.discs) {
-    if (disc.rarity === 'S' && !afterDiscIds.has(disc.id)) removedSDiscs += 1
+    if (afterRanks.get(disc.id) === disc.rarity) continue
+    if (disc.rarity === 'S') removedSDiscs += 1
+    if (disc.rarity === 'A' || disc.rarity === 'B') lower[disc.rarity].removed += 1
   }
 
   for (const disc of after.discs) {
+    const prev = beforeDiscById.get(disc.id)
+    if (disc.rarity === 'A' || disc.rarity === 'B') {
+      // Count physical records, ignoring timestamps, tags and substat order on a repeat read.
+      const counts = lower[disc.rarity]
+      if (prev?.rarity !== disc.rarity) counts.added += 1
+      else if (driveDiscFactIdentity(prev) !== driveDiscFactIdentity(disc)) counts.updated += 1
+      continue
+    }
     if (disc.rarity !== 'S') continue
     totalSDiscs += 1
-    const prev = beforeDiscById.get(disc.id)
-    if (!prev) {
+    if (prev?.rarity !== 'S') {
       newSDiscs += 1
       if (disc.level >= 15) newMaxedSDiscs += 1
     } else if (disc.level > prev.level) {
@@ -154,7 +174,11 @@ export function computeImportIncrementalRecap(
   )
 
   const netDiscDelta = after.discs.length - before.discs.length
+  const lowerRankChanges = Object.values(lower).filter(
+    ({ added, updated, removed }) => added || updated || removed,
+  )
   const hasMeaningfulChanges =
+    lowerRankChanges.length > 0 ||
     newSDiscs > 0 ||
     newMaxedSDiscs > 0 ||
     upgradedSDiscs > 0 ||
@@ -169,6 +193,7 @@ export function computeImportIncrementalRecap(
     removedSDiscs,
     totalSDiscs,
     netDiscDelta,
+    lowerRankChanges,
     newAgents,
     upgradedAgents,
     hasMeaningfulChanges,

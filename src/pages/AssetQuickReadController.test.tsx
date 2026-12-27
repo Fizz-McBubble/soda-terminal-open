@@ -282,6 +282,16 @@ it("shows mixed rarity counts before confirming their full import", async () => 
   const client = bridge();
   converted.candidate.counts.discs = 3;
   converted.candidate.counts.sDiscs = 1;
+  converted.candidate.discs.discs = (["S", "A", "B"] as const).map((rarity, i) => ({
+    setId: "set-woodpecker-electro",
+    slot: 1,
+    level: 0,
+    rarity,
+    mainStat: "hp_flat",
+    subStats: [],
+    locked: false,
+    sourceId: "asset-quick-read:" + (990001 + i),
+  }));
   render(
     <AssetQuickReadController
       client={client}
@@ -291,7 +301,7 @@ it("shows mixed rarity counts before confirming their full import", async () => 
     />,
   );
   await startAndReceive();
-  expect(screen.getByText(/S 级 1 张，A\/B 级 2 张/)).toBeVisible();
+  expect(screen.getByText(/S 级 1 张 · A 级 1 张 · B 级 1 张/)).toBeVisible();
   expect(persistence.confirm).not.toHaveBeenCalled();
   await act(async () =>
     fireEvent.click(screen.getByRole("button", { name: "导入" })),

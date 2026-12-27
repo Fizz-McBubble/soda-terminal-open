@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import { BackupReadError, readBackupInput } from '../../application/readBackupInput'
 import type { AccountBackup } from '../../accounts/backupSchemas'
 import { setAppLocale } from '../../i18n/locale'
@@ -6,6 +7,7 @@ import { useAppLocale } from '../../i18n/useAppLocale'
 import { databaseName } from '../../db/databaseName'
 import type { Assets } from './localAssets'
 import { FilingLink } from '../../components/FilingLink'
+import { useSodaPalette } from '../../components/useSodaPalette'
 import { ReaderHelp, ReaderTransfer } from './ReaderHelp'
 import './backup-reader.css'
 
@@ -41,6 +43,15 @@ type State =
 export default function BackupReader() {
   const locale = useAppLocale()
   const en = locale === 'en'
+  const { palette, togglePalette } = useSodaPalette()
+  const paletteLabel =
+    palette === 'light'
+      ? en
+        ? 'Switch to dark theme'
+        : '切换到深色'
+      : en
+        ? 'Switch to light theme'
+        : '切换到浅色'
   const root = useRef<HTMLElement>(null)
   useEffect(() => {
     const viewport = window.visualViewport
@@ -197,6 +208,19 @@ export default function BackupReader() {
           <img src="/assets/soda-brand-icon.png" alt="" width="30" height="30" />
           Soda Terminal
         </div>
+        <button
+          type="button"
+          className="br-palette-toggle"
+          aria-label={paletteLabel}
+          title={paletteLabel}
+          onClick={togglePalette}
+        >
+          {palette === 'light' ? (
+            <Moon aria-hidden="true" size={17} />
+          ) : (
+            <Sun aria-hidden="true" size={17} />
+          )}
+        </button>
         <button
           type="button"
           lang={en ? 'zh-CN' : 'en'}

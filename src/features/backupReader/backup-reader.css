@@ -77,10 +77,10 @@
   gap: 8px;
 }
 .br-bar {
-  justify-content: space-between;
   padding-block: 6px;
 }
 .br-bar div {
+  margin-inline-end: auto;
   font-weight: 780;
   font-size: 16px;
   letter-spacing: -0.025em;
@@ -93,6 +93,15 @@
   color: var(--soda-link);
   padding: 8px 12px;
   font-size: 13px;
+}
+.br-bar button {
+  flex: none;
+}
+.br-bar .br-palette-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
 }
 .br-work,
 .br-browser,
@@ -409,6 +418,38 @@
   padding: 11px 6px;
   border: 1px solid transparent;
 }
+/* Keep the full status and action together even in the narrow reader split view. */
+.backup-reader .br-rows button.scheduled-card {
+  display: grid;
+  grid-template-columns: 42px 16px minmax(0, 1fr) max-content;
+  grid-template-areas:
+    'art rank identity tag'
+    'art rank identity action';
+  gap: 3px 6px;
+  padding: 9px 6px;
+  margin-block: 5px;
+}
+.br-rows .scheduled-card__art {
+  grid-area: art;
+  width: 42px;
+  height: 42px;
+}
+.br-rows .scheduled-card > .game-rank {
+  grid-area: rank;
+  width: 16px;
+}
+.br-rows .scheduled-card__identity {
+  grid-area: identity;
+  text-wrap: balance;
+}
+.br-rows .scheduled-card__tag {
+  grid-area: tag;
+  justify-self: end;
+  color: var(--soda-text-2);
+}
+.br-rows .scheduled-card__action {
+  grid-area: action;
+}
 .br-row + .br-row::before {
   content: '';
   position: absolute;
@@ -691,6 +732,18 @@
   }
 }
 @media (max-width: 359px) {
+  .br-bar,
+  .br-bar div {
+    gap: 6px;
+  }
+  .br-bar div {
+    font-size: 14px;
+  }
+  .br-bar button,
+  .br-files footer a,
+  .br-identity button {
+    padding-inline: 8px;
+  }
   .br-files {
     padding: 12px;
   }
@@ -699,10 +752,6 @@
   }
   .br-identity h1 {
     font-size: 21px;
-  }
-  .br-files footer a,
-  .br-identity button {
-    padding-inline: 8px;
   }
   .br-row small {
     max-width: 99px;
@@ -714,7 +763,7 @@
 .backup-reader[data-keyboard] .br-browser {
   padding-top: 6px;
 }
-@media (max-height: 430px) {
+@media (min-width: 521px) and (max-height: 430px) {
   .br-loaded .br-bar {
     padding: 0;
     position: absolute;
@@ -726,8 +775,10 @@
     display: none;
   }
   .br-loaded .br-identity {
-    padding-right: 86px;
+    padding-right: 138px;
   }
+}
+@media (max-height: 430px) {
   .br-loaded .br-identity small {
     white-space: nowrap;
     overflow: hidden;

@@ -18,12 +18,17 @@ export function beginInstallerTransfer() {
   }
 }
 
-export function waitForInstallerTransfers(signal: AbortSignal, priority: AbortSignal) {
-  if (!drained || signal.aborted || priority.aborted || catalogConcurrency() === 3) return
-  const wake = AbortSignal.any([drained.signal, signal, priority])
-  return new Promise<void>((resolve) => {
-    wake.addEventListener('abort', () => resolve(), { once: true })
-  })
+export function installerTransferPending(priority: AbortSignal) {
+  return !!drained && !priority.aborted && catalogConcurrency() !== 3
+}
+
+export async function waitForInstallerTransfers(signal: AbortSignal, priority: AbortSignal) {
+  while (drained && !signal.aborted && installerTransferPending(priority)) {
+    const wake = AbortSignal.any([drained.signal, signal, priority])
+    await new Promise<void>((resolve) => {
+      wake.addEventListener('abort', () => resolve(), { once: true })
+    })
+  }
 }
 
 export function catalogConcurrency() {

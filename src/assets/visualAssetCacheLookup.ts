@@ -6,11 +6,12 @@ import { isCatalogVisualAsset } from './visualAssetCatalogSupport'
 import { fetchWithTimeout } from './visualAssetCacheRuntimeSupport'
 
 const visualAssetFetchTimeoutMs = 15_000
+export const catalogRequestDeferred = Symbol('catalog-request-deferred')
 
 export async function fetchOfficialVisualAsset(
   asset: VisualAsset & { remoteUrl: string },
   runtime: VisualAssetCacheRuntime,
-  options?: { signal?: AbortSignal; priority?: RequestPriority },
+  options?: { signal?: AbortSignal; priority?: RequestPriority; shouldYield?: () => boolean },
 ) {
   const url = getOfficialVisualAssetDownloadUrl(asset)
   const origin = new URL(asset.remoteUrl).origin
@@ -25,17 +26,21 @@ export async function fetchOfficialVisualAsset(
       response = await catalogRequest(
         runtime.fetcher,
         options?.signal,
-        () =>
-          fetchWithTimeout(
+        () => {
+          // Recheck at dispatch, including after a rate-limit wait or a retry.
+          if (options?.shouldYield?.()) throw catalogRequestDeferred
+          return fetchWithTimeout(
             runtime.fetcher,
             url,
             { credentials: 'omit', signal: options?.signal, priority: options?.priority ?? 'auto' },
             visualAssetFetchTimeoutMs,
-          ),
+          )
+        },
         attempt,
         origin,
       )
     } catch (error) {
+      if (error === catalogRequestDeferred) throw error
       if (options?.signal?.aborted) {
         throw options.signal.reason ?? new DOMException('The operation was aborted', 'AbortError')
       }

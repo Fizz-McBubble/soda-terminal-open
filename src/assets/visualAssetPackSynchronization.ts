@@ -5,6 +5,7 @@ import type {
   VisualAssetPackState,
 } from './visualAssetBrowserRuntime'
 import {
+  catalogRequestDeferred,
   findVerifiedCachedAsset,
   getCacheableVisualAssets,
   openActiveVisualAssetCaches,
@@ -29,10 +30,12 @@ export type VisualAssetSyncResult = {
   cancelled?: boolean
   quotaExceeded?: boolean
   timedOut?: boolean
+  deferred?: boolean
 }
 
 export type VisualAssetSyncOptions = VisualAssetInstallOptions & {
   backgroundConcurrency?: 1 | 2 | 3
+  shouldYield?: () => boolean
 }
 
 /** Fill the complete personal cache without discarding successful entries on an unrelated failure.
@@ -51,6 +54,7 @@ export async function synchronizeVisualAssetPackIntoCache(
   let completed = 0
   let failed = 0
   let quotaExceeded = false
+  let deferred = false
   let stopRequested = false
 
   const internalController = new AbortController()
@@ -106,12 +110,15 @@ export async function synchronizeVisualAssetPackIntoCache(
           throwIfAborted(signal)
           const provideResponse = options.responseForAsset
           if (!cached && !provideResponse) {
+            if (options.shouldYield?.()) throw catalogRequestDeferred
             const download = downloadVisualAsset(
               asset,
               runtime,
               cacheName,
               (verified) => cache.put(asset.remoteUrl, verified),
               signal,
+              false,
+              options.shouldYield,
             )
             await waitForAbortable(download.saved, signal)
           } else {
@@ -140,6 +147,11 @@ export async function synchronizeVisualAssetPackIntoCache(
             }
           }
         } catch (error) {
+          if (error === catalogRequestDeferred) {
+            deferred = true
+            stopRequested = true
+            return
+          }
           if (isQuotaExceededError(error)) {
             quotaExceeded = true
             stopRequested = true
@@ -169,8 +181,10 @@ export async function synchronizeVisualAssetPackIntoCache(
   const abortKind = quotaExceeded ? null : classifyAbortSignal(signal)
   const cancelled = abortKind === 'cancelled'
   const timedOut = abortKind === 'timeout'
+  // Cancellation, a real timeout or a quota failure takes precedence over deferral.
+  if (cancelled || timedOut || quotaExceeded) deferred = false
 
-  if (failed === 0 && !cancelled && !quotaExceeded && !timedOut && previousState) {
+  if (!deferred && failed === 0 && !cancelled && !quotaExceeded && !timedOut && previousState) {
     throwIfAborted(signal)
     const currentState = runtime.getState()
     runtime.setState({
@@ -201,10 +215,11 @@ export async function synchronizeVisualAssetPackIntoCache(
   return {
     installed: completed,
     total: assets.length,
-    failed: Math.max(0, assets.length - completed),
+    failed: deferred ? failed : Math.max(0, assets.length - completed),
     cacheName,
     cancelled,
     quotaExceeded,
     timedOut,
+    ...(deferred ? { deferred } : {}),
   }
 }

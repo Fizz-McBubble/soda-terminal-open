@@ -2,6 +2,7 @@ import { withCatalogLock } from './catalogTraffic'
 import {
   waitForStartupTraffic,
   waitForInstallerTransfers,
+  installerTransferPending,
   catalogConcurrency,
 } from './catalogStartup'
 import {
@@ -136,7 +137,12 @@ export async function ensureOfficialCatalogInstalled(
   }
 
   const isBackgroundWarmup = !options.verifyCache
-  const effectiveTimeoutMs = options.timeoutMs ?? (isBackgroundWarmup ? 120_000 : 60_000)
+  const priority =
+    options.startup && isBackgroundWarmup && options.timeoutMs === undefined
+      ? new AbortController()
+      : undefined
+  if (priority) promoteStartup = () => priority.abort()
+  let remainingMs = options.timeoutMs ?? (isBackgroundWarmup ? 120_000 : 60_000)
   const controller = new AbortController()
   activeInstallAbortController = controller
   let deadline: ReturnType<typeof setTimeout> | undefined
@@ -148,7 +154,7 @@ export async function ensureOfficialCatalogInstalled(
           'TimeoutError',
         ),
       )
-    }, effectiveTimeoutMs)
+    }, remainingMs)
 
   const pauseOffline = () => {
     stopVisibleCatalogDownloads()
@@ -167,6 +173,8 @@ export async function ensureOfficialCatalogInstalled(
     }
   }
 
+  let deferred = false
+  let lastCompleted = 0
   const fill = async () => {
     if (options.verifyCache) invalidateVisualAssetPackVerification()
     if (
@@ -191,7 +199,6 @@ export async function ensureOfficialCatalogInstalled(
     if (navigator.onLine === false) pauseOffline()
     throwIfAborted(controller.signal)
     let installed = new Set<string>()
-    let lastCompleted = 0
     const notifyInstalled = () => {
       if (!installed.size) return
       window.dispatchEvent(new CustomEvent('soda-visual-assets-progress', { detail: installed }))
@@ -201,7 +208,7 @@ export async function ensureOfficialCatalogInstalled(
       visualAssetManifest,
       undefined,
       ({ completed, total, failed = 0, asset }) => {
-        publishStatus({ kind: 'loading', completed, total, failed })
+        if (completed >= lastCompleted) publishStatus({ kind: 'loading', completed, total, failed })
         // Failed items report the previous count. Notify only slots whose
         // verified image reached the cache, including the last partial batch.
         if (completed <= lastCompleted) return
@@ -211,7 +218,8 @@ export async function ensureOfficialCatalogInstalled(
       },
       {
         signal: controller.signal,
-        packTimeoutMs: effectiveTimeoutMs,
+        packTimeoutMs: remainingMs,
+        ...(priority ? { shouldYield: () => installerTransferPending(priority.signal) } : {}),
         ...(options.startup && isBackgroundWarmup
           ? { backgroundConcurrency: catalogConcurrency() }
           : {}),
@@ -266,6 +274,10 @@ export async function ensureOfficialCatalogInstalled(
       )
     }
 
+    if (result.deferred) {
+      deferred = true
+      return
+    }
     if (result.failed) {
       readyStateKey = null
       publishStatus({
@@ -282,31 +294,34 @@ export async function ensureOfficialCatalogInstalled(
 
   sharedInstall = (async () => {
     throwIfAborted(controller.signal)
-    if (
-      options.startup &&
-      isBackgroundWarmup &&
-      options.timeoutMs === undefined &&
-      navigator.onLine !== false
-    ) {
+    if (priority && navigator.onLine !== false) {
       // Keep visible images live. Do not hold the cross-tab writer lock or spend
       // the pack's network deadline while the app and offline shell are starting.
-      const priority = new AbortController()
-      promoteStartup = () => priority.abort()
-      try {
-        await waitForStartupTraffic(controller.signal, priority.signal)
-        await waitForInstallerTransfers(controller.signal, priority.signal)
-      } finally {
-        promoteStartup = undefined
-      }
+      await waitForStartupTraffic(controller.signal, priority.signal)
+      await waitForInstallerTransfers(controller.signal, priority.signal)
       throwIfAborted(controller.signal)
     }
+    let started = performance.now()
     deadline = beginDeadline()
     publishStatus({ kind: 'loading', completed: 0, total: sharedStatus.total, failed: 0 })
     if (isBackgroundWarmup && options.timeoutMs === undefined) {
       const idle = waitForCatalogWarmup(controller.signal)
       if (idle) await idle
     }
-    return withCatalogLock(controller.signal, fill)
+    while (true) {
+      deferred = false
+      await withCatalogLock(controller.signal, fill)
+      if (!deferred || !priority) return
+      // Finish in-flight writes and release the cross-tab lock before waiting.
+      // Recheck the cache after resuming: a visible image or another tab may
+      // have filled it. Waiting for an installer consumes no download budget.
+      clearTimeout(deadline)
+      remainingMs = Math.max(0, remainingMs - (performance.now() - started))
+      await waitForInstallerTransfers(controller.signal, priority.signal)
+      throwIfAborted(controller.signal)
+      started = performance.now()
+      deadline = beginDeadline()
+    }
   })()
     .catch((error: unknown) => {
       if (controller.signal.aborted) {
@@ -329,6 +344,7 @@ export async function ensureOfficialCatalogInstalled(
     })
     .finally(() => {
       window.removeEventListener('offline', pauseOffline)
+      promoteStartup = undefined
       clearTimeout(deadline)
       if (options.signal) options.signal.removeEventListener('abort', onExternalAbort)
       activeInstallAbortController = null

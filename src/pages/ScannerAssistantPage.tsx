@@ -597,7 +597,7 @@ function HydratedScannerAssistantPage({
         setZodFile(null)
         setTaskSource('quick-read')
       }}
-      onViewAssets={() => navigate('/assets/agents')}
+      onViewAssets={(tab) => navigate(`/assets/${tab}`)}
       riskNoticeHref="#scanner-risk-notice"
       blocked={scannerBusy || scannerReviewPending || filePending || selectingAccount}
       workbench={(quick) => {

@@ -150,6 +150,10 @@ export function registerAccountImportTransactionsCases1(fixture: AccountImportTr
       { ...confirmation, observedDiscCount: 3 },
       db,
     )
+    expect(receipt.recap.lowerRankChanges).toEqual([
+      { rank: 'A', added: 0, updated: 1, removed: 0 },
+      { rank: 'B', added: 1, updated: 0, removed: 0 },
+    ])
     expect(await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()).toHaveLength(
       3,
     )
@@ -159,6 +163,69 @@ export function registerAccountImportTransactionsCases1(fixture: AccountImportTr
       'restore_asset_quick_read',
       db,
     )
+    expect((await facts()).discs).toEqual(before.discs)
+  })
+  it('adds only A/B via a confirmed read, re-reads without duplicates and restores the existing S disc', async () => {
+    const { db, facts } = fixture
+    const original = storedDisc('previous-s', 'asset-quick-read:987654')
+    await db.accountDriveDiscs.put(original)
+    const before = await facts()
+    const raw = syntheticAssetSnapshot()
+    raw.assets.discs = [
+      {
+        uid: present(990002),
+        catalog_id: present(31032),
+        level: present(0),
+        main_stat: stat(12103, 53),
+        substats: [stat(11103, 79), stat(20103, 160)],
+      },
+      {
+        uid: present(990003),
+        catalog_id: present(31022),
+        level: present(0),
+        main_stat: stat(12103, 26),
+        substats: [stat(11103, 39)],
+      },
+    ]
+    raw.counts.discs = 2
+    raw.counts.s_discs = 0
+    raw.counts.a_discs = raw.counts.b_discs = 1
+    raw.assets.agents[0]!.dressed_equips = []
+    const read = async (letter: string, capturedAt: string) => {
+      const incoming = convertAssetSnapshot(raw, { snapshotSha256: letter.repeat(64), capturedAt })
+      expect(incoming.issues).toEqual([])
+      const plan = await prepareAssetQuickReadImport(accountId, incoming, db, { syncMode: 'live' })
+      expect(plan.summary.removableDiscs).toBe(0)
+      return confirmAssetQuickReadImport(
+        incoming,
+        plan,
+        {
+          accountId,
+          snapshotSha256: incoming.snapshotSha256,
+          sameGameAccountAndCounts: true,
+          observedDiscCount: 2,
+        },
+        db,
+      )
+    }
+    const first = await read('a', now)
+    expect(first.recap).toMatchObject({
+      newSDiscs: 0,
+      totalSDiscs: 1,
+      netDiscDelta: 2,
+      lowerRankChanges: [
+        { rank: 'A', added: 1 },
+        { rank: 'B', added: 1 },
+      ],
+    })
+    const mixed = await facts()
+    expect(mixed.discs).toContainEqual(original)
+    const second = await read('b', new Date(Date.parse(now) + 1000).toISOString())
+    expect(second.recap.lowerRankChanges).toEqual([])
+    expect(second.totalDiscs).toBe(3)
+    await restoreAssetQuickReadImport(accountId, second.recoveryKey, 'restore_asset_quick_read', db)
+    expect((await facts()).discs).toEqual(mixed.discs)
+    await restoreAssetQuickReadImport(accountId, first.recoveryKey, 'restore_asset_quick_read', db)
     expect((await facts()).discs).toEqual(before.discs)
   })
   it('preserves existing A/B discs and their identity and metadata through S-only quick read and restore', async () => {

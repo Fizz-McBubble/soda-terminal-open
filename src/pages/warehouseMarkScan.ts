@@ -196,8 +196,12 @@ function resolveObservedOrder(
   { batch, index, unresolved, grid }: Awaited<ReturnType<typeof readEvidence>>,
 ) {
   if (unresolved || !grid) return { state: 'incomplete' } as const
+  // A scan observes S panels only. Retained inventory does not prove the current game grid.
+  const panels = index ? grid.filter((disc) => disc.rarity === 'S') : grid
+  if (index && !batch?.manifest?.markLayout && panels.length !== grid.length)
+    return { state: 'incomplete' } as const
   const map = resolveMarkOrder(
-    grid,
+    panels,
     equipped,
     index && { config: batch?.manifest?.scanConfigIdentity, index },
   )
