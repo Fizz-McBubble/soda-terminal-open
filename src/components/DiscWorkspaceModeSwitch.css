@@ -1,0 +1,39 @@
+.f5v-shell .disc-workspace-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--soda-radius-control);
+  background: var(--soda-surface-raised);
+}
+
+.f5v-shell .disc-workspace-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  min-height: 30px;
+  padding-inline: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--soda-radius-tag);
+  color: var(--soda-text-2);
+  font-size: var(--soda-type-control);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.f5v-shell .disc-workspace-switch button[aria-current='page'] {
+  color: var(--soda-on-accent);
+  background: var(--soda-accent);
+  font-weight: 850;
+}
+
+.f5v-shell .disc-workspace-switch button:focus-visible {
+  outline: 3px solid rgba(var(--soda-rule), 0.35);
+  outline-offset: 2px;
+}
+
+.f5v-shell .disc-workspace-switch button:not([aria-current]):hover {
+  color: var(--soda-link);
+  background: var(--soda-hover);
+}

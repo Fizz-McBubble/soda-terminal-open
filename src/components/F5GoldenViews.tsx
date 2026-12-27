@@ -1,3 +1,4 @@
+import { ArrowUpRight, Check } from 'lucide-react'
 import { FilingLink } from './FilingLink'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { notePublicOfflineForegroundResult } from '../offline/schedulePublicOfflineShell'
@@ -111,6 +112,7 @@ export function F5HomeGoldenView({
           <div className="home-focus__actions">
             <Link className="home-primary-action" to={primaryAction.route}>
               {primaryAction.label}
+              <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
             {recoveryAction ? (
               <Link className="home-secondary-action" to={recoveryAction.route}>
@@ -235,6 +237,7 @@ export function F5HomeGoldenView({
               <Link aria-current={step.state === 'current' ? 'step' : undefined} to={step.path}>
                 <span className="home-journey__number">
                   <span>{String(index + 1).padStart(2, '0')}</span>
+                  {step.state === 'ready' && <Check size={13} aria-hidden="true" />}
                 </span>
                 <span className="home-journey__copy">
                   <strong>{step.label}</strong>

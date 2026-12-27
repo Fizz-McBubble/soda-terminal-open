@@ -1,3 +1,4 @@
+import { SodaOrbit } from '../components/SodaOrbit'
 import { TeamDiscFit } from './TeamDiscFit'
 import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
 
@@ -448,7 +449,7 @@ export function TeamExecutionWorkspaceSurface({
               {selectedMember.discFacts.length > 0 ? (
                 <div className="team-scene-layout">
                   <div className="team-scene" aria-hidden="true">
-                    <i className="team-scene__plate" />
+                    <SodaOrbit slot={selectedMember.discFacts.find((disc) => disc.id === selectedDiscId)?.slot} />
                     <VisualEntityImage
                       className="team-scene__art"
                       entityType="agent"
@@ -458,7 +459,11 @@ export function TeamExecutionWorkspaceSurface({
                       consumer="box.team-workspace"
                     />
                     <div className="team-scene__ink">
-                      <i />
+                      <span className="team-scene__index">
+                        {[1, 2, 3, 4, 5, 6].map((slot) => (
+                          <i key={slot} data-active={selectedMember.discFacts.some((disc) => disc.slot === slot && disc.id === selectedDiscId) || undefined} />
+                        ))}
+                      </span>
                       <b>{selectedMember.agentName}</b>
                     </div>
                   </div>

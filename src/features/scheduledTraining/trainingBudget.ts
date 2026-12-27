@@ -116,11 +116,4 @@ export function trainingBudget(data: TrainingSource, target: TrainingTargets) {
   return totals ? { xp, totals } : null
 }
 
-export function shortfall(required: number, value: string) {
-  const trimmed = value.trim()
-  if (trimmed === '') return null
-  const owned = Number(trimmed)
-  return /^\d+$/u.test(trimmed) && Number.isSafeInteger(owned)
-    ? Math.max(0, required - owned)
-    : 'invalid'
-}
+export { shortfall } from '../../calculation/materialShortfall'

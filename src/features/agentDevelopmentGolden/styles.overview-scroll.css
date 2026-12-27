@@ -566,3 +566,178 @@
   font-size: 0.75rem;
   cursor: pointer;
 }
+
+.f5v-shell[data-palette] .overview {
+  .overview-layout .agent-catalog {
+    border-radius: 18px;
+    background: var(--scene-paper);
+    border: 1px solid var(--scene-edge);
+  }
+  .overview-layout .next-panel {
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--scene-paper);
+    border: 1px solid var(--scene-edge);
+    box-shadow: var(--soda-shadow-panel);
+  }
+  .next-agent {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: 14px;
+    background: linear-gradient(
+      122deg,
+      color-mix(in srgb, var(--agent-sig) 17%, var(--soda-accent-soft-tint)),
+      var(--soda-quiet)
+    );
+    padding: 14px;
+    gap: 14px;
+  }
+  .next-agent .soda-orbit {
+    width: 138px;
+    left: -20px;
+    top: -21px;
+    z-index: -1;
+  }
+  .next-agent .featured-avatar {
+    background: var(--scene-paper);
+    border: 2px solid var(--scene-paper);
+    box-shadow: var(--soda-shadow-card);
+  }
+  .next-progress dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .agent-grid .agent-tile-link.selected {
+    outline: 2px solid var(--scene-accent);
+    outline-offset: -2px;
+    box-shadow: 0 3px 9px var(--scene-lift);
+  }
+  @container soda-viewport (min-width:961px) and (min-height:600px) {
+    .overview-layout[data-compact] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: start;
+      gap: 18px;
+      overflow-y: auto;
+      .agent-catalog {
+        height: auto;
+        min-height: 0;
+        align-self: start;
+        max-height: 100%;
+        grid-template-rows: auto minmax(min-content, auto);
+      }
+      .agent-grid {
+        height: auto;
+        min-height: 0;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        align-content: start;
+        gap: 14px;
+        padding: 7px 4px 12px;
+      }
+      .agent-grid .agent-tile-link {
+        min-height: 95px;
+      }
+      .next-agent {
+        padding: 32px 20px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 230px;
+        gap: 15px;
+      }
+      .next-agent .featured-avatar {
+        width: 84px;
+        height: 84px;
+      }
+      .next-agent .soda-orbit {
+        width: 244px;
+        top: 40%;
+        left: 50%;
+        translate: -50% -50%;
+      }
+      .next-panel {
+        margin: 0;
+        max-height: none;
+        display: grid;
+        grid-template-columns: minmax(220px, 25%) minmax(0, 1fr);
+        gap: 24px;
+        align-items: stretch;
+        overflow: visible;
+      }
+      .next-copy {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+        gap: 16px 26px;
+        align-items: start;
+        align-content: center;
+        margin: 0;
+      }
+      .next-copy .next-cinema {
+        padding: 0;
+        border: none;
+        margin: 0;
+      }
+      .next-copy .next-progress {
+        margin: 0;
+      }
+      .next-copy .next-progress dl > div {
+        padding-block: 4px;
+        border-bottom: 1px solid var(--scene-edge);
+      }
+      .next-progress dd {
+        text-align: right;
+      }
+      .next-copy .button.primary {
+        grid-column: 1/-1;
+        justify-self: end;
+        width: min(100%, 330px);
+        margin: 0;
+      }
+      .next-agent h2 {
+        font-size: clamp(21px, 1.8rem, 28px);
+      }
+      .next-panel .delete-agent-plan {
+        top: 22px;
+        right: auto;
+        left: 20px;
+        z-index: 2;
+      }
+    }
+  }
+  @container soda-viewport (max-width:760px) {
+    .overview-layout .next-panel {
+      padding: 12px;
+      max-height: none;
+    }
+    .overview-layout .next-agent {
+      margin-top: 0;
+    }
+    .overview-layout .agent-grid {
+      padding: 4px;
+      gap: 9px;
+    }
+    .overview-layout .next-panel:has(.delete-agent-plan) .next-agent {
+      padding-right: 80px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell .overview .next-agent > .featured-avatar {
+    transition: box-shadow 300ms;
+    &:hover {
+      box-shadow: var(--soda-shadow-card-hover);
+    }
+  }
+}
+@container soda-viewport (min-width:961px) {
+  .f5v-shell .overview .overview-layout {
+    .next-agent {
+      & .featured-avatar {
+        flex-shrink: 0;
+      }
+    }
+  }
+}

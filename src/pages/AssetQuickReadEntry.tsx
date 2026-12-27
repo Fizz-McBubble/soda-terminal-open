@@ -1125,7 +1125,10 @@ export function AssetQuickReadEntry({
                         </div>
                       )}
                       {preparationTools}
-                      <div className="asset-quick-read__connection-summary">
+                      <div
+                        className="asset-quick-read__connection-summary"
+                        data-ready={capability === "ready" || undefined}
+                      >
                         {status}
                       </div>
                       {preparationActions}

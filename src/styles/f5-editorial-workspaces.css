@@ -154,8 +154,8 @@
   width: 0;
   height: 0;
   border-radius: var(--soda-radius-control);
-  background: var(--soda-ink-shell);
-  box-shadow: 0 2px 8px rgba(23, 22, 34, 0.18);
+  background: var(--soda-selected);
+  box-shadow: inset 0 -3px var(--soda-link);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -217,9 +217,9 @@
     :hover,
     :focus-visible
   ) {
-  background: var(--soda-ink-shell) !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(23, 22, 34, 0.18);
+  background: var(--soda-selected) !important;
+  color: var(--soda-accent-deep);
+  box-shadow: inset 0 -3px var(--soda-link);
 }
 
 .f5v-shell
@@ -239,7 +239,7 @@
   .asset-tabs
   :is(a, button):is(.active, .is-active, [aria-current='page'], [aria-selected='true'])
   :is(span, small, strong, svg) {
-  color: #ffffff !important;
+  color: var(--soda-accent-deep);
 }
 
 .f5v-shell .r6-golden :is(.account-overview, .catalog, .editor) {

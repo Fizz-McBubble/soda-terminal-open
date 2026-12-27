@@ -179,7 +179,10 @@ export function PrepareChecklist({
             </ul>
           </section>
         )}
-        <header className="scanner-prepare__intro">
+        <header
+          className="scanner-prepare__intro"
+          data-ready={(startReady && !needsConnection && !blocked) || undefined}
+        >
           {!compact && <span>{eyebrow}</span>}
           <div className={compact ? 'scanner-prepare__status-row' : undefined}>
             <Heading id={headingId} ref={headingRef} tabIndex={-1}>

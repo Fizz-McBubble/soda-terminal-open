@@ -1,5 +1,9 @@
 import { withCatalogLock } from './catalogTraffic'
-import { waitForStartupTraffic, catalogConcurrency } from './catalogStartup'
+import {
+  waitForStartupTraffic,
+  waitForInstallerTransfers,
+  catalogConcurrency,
+} from './catalogStartup'
 import {
   synchronizeVisualAssetPack,
   removePersonalVisualAssetCaches,
@@ -290,6 +294,7 @@ export async function ensureOfficialCatalogInstalled(
       promoteStartup = () => priority.abort()
       try {
         await waitForStartupTraffic(controller.signal, priority.signal)
+        await waitForInstallerTransfers(controller.signal, priority.signal)
       } finally {
         promoteStartup = undefined
       }

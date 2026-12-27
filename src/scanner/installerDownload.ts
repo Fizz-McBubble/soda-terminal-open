@@ -1,3 +1,4 @@
+import { beginInstallerTransfer } from '../assets/catalogStartup'
 import {
   InstallerDownloadCache,
   installerDownloadChunkSize,
@@ -199,6 +200,7 @@ export async function downloadScannerInstaller({
   const identity = installerDownloadIdentity(url, expectedSize, expectedSha256)
   signal.throwIfAborted()
   let cache: InstallerDownloadCache | undefined
+  let releaseTransfer: (() => void) | undefined
   let phase: InstallerDownloadFailureDetails['phase'] = 'range'
   let attemptCount = 0
   let httpStatus: number | undefined
@@ -254,6 +256,7 @@ export async function downloadScannerInstaller({
     notify(resumedBytes)
     while (activeCache.bytes < expectedSize) {
       signal.throwIfAborted()
+      releaseTransfer ??= beginInstallerTransfer()
       const batchStart = activeCache.bytes
       const offsets = batchOffsets(batchStart, expectedSize, parallelism)
       const started = performance.now()
@@ -390,6 +393,8 @@ export async function downloadScannerInstaller({
       if (failure !== undefined) throw failure
       continue
     }
+    releaseTransfer?.()
+    releaseTransfer = undefined
     phase = 'verify'
     if (activeCache.chunks[0]?.[0] !== 0x4d || activeCache.chunks[0]?.[1] !== 0x5a) {
       await waitForAbortable(activeCache.discard(), signal)
@@ -456,6 +461,7 @@ export async function downloadScannerInstaller({
     }
     throw new InstallerDownloadError(error, details)
   } finally {
+    releaseTransfer?.()
     void cache?.close()
   }
 }

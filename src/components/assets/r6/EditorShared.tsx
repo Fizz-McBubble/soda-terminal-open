@@ -1,3 +1,4 @@
+import { SodaOrbit } from '../../SodaOrbit'
 import { VisualEntityImage } from '../../VisualEntityImage'
 import { SelectedAgentAvatar } from '../../SelectedAgentAvatar'
 import { useState } from 'react'
@@ -52,6 +53,7 @@ export function Identity(item: CatalogItem, meta: string, scopeLabel?: string) {
     scopeLabel ?? translate('assets.editor.scopeCurrentAccount', undefined, locale)
   return (
     <header className={`identity identity--${item.entityType}`}>
+      <SodaOrbit />
       {item.entityType === 'agent' ? (
         <SelectedAgentAvatar
           agentId={item.stableId}

@@ -2,7 +2,7 @@
  * Use with the selected finite play only. Recheck affected agents on kit changes. */
 export const teamActionCues: Readonly<Record<string, readonly [string, string]>> = {
   'agent-alice': ['攒满剑仪再长按普攻', 'hold Basic at full Blade Etiquette'],
-  'agent-anby': ['普攻三段后接雷霆落击', 'follow Basic 3 with Thunderbolt'],
+  'agent-anby': ['普攻三段后长按普攻接落雷', 'hold Basic after hit 3 for Thunderbolt'],
   'agent-anton': ['存够能量再开爆发模式', 'save Energy for Burst Mode'],
   'agent-aria': ['攒好应援能量再打蓄力普攻', 'save resources for a full charged Basic'],
   'agent-astra': [
@@ -12,7 +12,7 @@ export const teamActionCues: Readonly<Record<string, readonly [string, string]>>
   'agent-banyue': ['普攻接派生，留好强化特殊技', 'chain Basic follow-ups and save the EX Special'],
   'agent-ben': ['看准敌人出招再用特殊技格挡反击', 'time a Special block and counter'],
   'agent-billy': ['找好射角，蹲姿持续射击', 'line up the target and hold Crouching Shot'],
-  'agent-burnice': ['补足燃点，给目标挂灼烧标记', 'refill Heat and apply Scorched'],
+  'agent-burnice': ['补足燃点，给目标挂灼伤标记', 'refill Heat and apply Scorched'],
   'agent-caesar': ['用招架接强化特殊技补盾', 'parry into an EX Special to refresh the shield'],
   'agent-cissia': [
     '普攻衔接强化特殊技，续上毒伤',
@@ -96,8 +96,8 @@ export const teamActionCues: Readonly<Record<string, readonly [string, string]>>
     'pass Quick Assist to the damage dealer after EX Special',
   ],
   'agent-phoenix': [
-    '贴身打出强化特殊技，接下落攻击',
-    'close in for EX Special and follow with the plunge',
+    '用眩焰接普攻第三、四段，继续积攒燔焰',
+    'follow the spinning EX Special with Basics 3 and 4 to build her gauge',
   ],
   'agent-piper': [
     '能量充足时长按强化特殊技，转到强击',
@@ -168,8 +168,8 @@ export const teamActionCues: Readonly<Record<string, readonly [string, string]>>
     'snipe to refill Purge, then switch out for follow-ups',
   ],
   'agent-velina': [
-    '普攻攒能，再衔接两段风系强化特殊技',
-    'bank Energy for the two Wind EX Special hits',
+    '用普攻攒能，打完扬清后有余力再接三重绝息',
+    'build Energy with Basics and only chain the second Wind EX Special if Energy allows',
   ],
   'agent-vivian': [
     '用悬落把飞羽转成护羽再切人',
@@ -196,8 +196,8 @@ export const teamActionCues: Readonly<Record<string, readonly [string, string]>>
     'refresh the team buff with EX Special before bursting',
   ],
   'agent-zhao': [
-    '支援进场，接强化特殊技展开以太帷幕',
-    'assist in and use EX Special to set up Ether Veil',
+    '在霜寒值满时发动登场技展开以太帷幕',
+    'use the entry attack at full gauge to open Ether Veil',
   ],
   'agent-zhu-yuan': [
     '攒好强化霰弹，长按普攻进入压制模式',

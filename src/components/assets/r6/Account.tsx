@@ -1,3 +1,4 @@
+import { ArchiveRestore, HardDriveDownload, UserRoundCog } from 'lucide-react'
 import { assetOperationErrorMessage } from '../../../application/assetOperationPresentation'
 import { BackupInspectionError } from '../../../accounts/backupValidationMessage'
 import { useI18n } from '../../../i18n'
@@ -244,7 +245,10 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
           ) : null}
           <section className="account-management" aria-labelledby="account-management-title">
             <header className="account-management__header">
-              <h2 id="account-management-title">{t('account.management.title')}</h2>
+              <h2 id="account-management-title">
+                <UserRoundCog aria-hidden="true" size={19} />
+                {t('account.management.title')}
+              </h2>
               <button
                 className="primary"
                 type="button"
@@ -319,7 +323,10 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
             <section className="backup-create">
               <div>
                 <span className="kicker">{t('account.backup.kicker')}</span>
-                <h2>{t('account.backup.title')}</h2>
+                <h2>
+                  <HardDriveDownload aria-hidden="true" size={20} />
+                  {t('account.backup.title')}
+                </h2>
                 <p>{t('account.backup.desc')}</p>
               </div>
               <button
@@ -382,7 +389,10 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
             <header>
               <div>
                 <span className="kicker">{t('account.restore.kicker')}</span>
-                <h2>{t('account.restore.title')}</h2>
+                <h2>
+                  <ArchiveRestore aria-hidden="true" size={20} />
+                  {t('account.restore.title')}
+                </h2>
               </div>
               <RestoreRecoveryCopies accountId={hasAccount ? props.accountId : undefined} />
             </header>

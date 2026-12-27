@@ -199,6 +199,7 @@ export function WorkbenchCurrentOverview({
               </div>
             </div>
             <SkillRecommendationTargets
+              key={JSON.stringify([subject.discGoalAccount, subject.agentId])}
               agentId={subject.agentId}
               cinema={subject.graduation.cinema}
               ready={ready && !conditionalTarget}

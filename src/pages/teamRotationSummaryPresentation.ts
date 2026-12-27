@@ -4,6 +4,9 @@ import { getAppLocale } from '../i18n/locale'
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
 import { isTeamDeploymentOrder } from '../application/publicTeamDeploymentOrder'
 import { teamActionCues } from './teamActionCues'
+import { teamMechanicHandoff } from './teamMechanicHandoffs'
+import { stunActionCue } from './teamStunCues'
+import { supportActionCue } from './teamSupportCues'
 import { playerFacingAgentLabel } from '../application/playerFacingLabels'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { isCompleteFiniteTeamPlay } from '../domain/finiteTeamPlayContract'
@@ -155,8 +158,17 @@ export function presentTeamStructuredRhythm(
   const primary = play.primaryOutputAgentId
   if (!opener || !order.every((id) => teamActionCues[id])) return null
   const en = getAppLocale() === 'en'
-  const move = (id: string) =>
-    playerFacingAgentLabel(id) + (en ? ' · ' : '') + teamActionCues[id]![en ? 1 : 0]
+  const current = currentVersionProjection.gameVersion === '3.4'
+  if (current && !custom && recommended && recommended.order[0] === opener) {
+    const handoff = teamMechanicHandoff(playId, primary, order, en)
+    if (handoff && playId === selectedTeamPlayId(item)) return handoff
+  }
+  const move = (id: string) => {
+    const cue = current
+      ? (supportActionCue(play, id, en) ?? stunActionCue(play, id, en))
+      : undefined
+    return playerFacingAgentLabel(id) + (en ? ' · ' : '') + (cue ?? teamActionCues[id]![en ? 1 : 0])
+  }
   const join = (ids: string[]) => ids.map(move).join(en ? '. ' : '，') + (en ? '.' : '。')
   const setup = order.filter((id) => id !== opener && id !== primary)
   const stun = play.roles.find((r) => r.role === 'stun' && r.agentId !== primary)
@@ -186,7 +198,20 @@ export function presentTeamStructuredRhythm(
       ? `Once the team is set up, bring ${name} back for the burst.`
       : `队友铺垫好后，切回${name}集中输出。`
   }
-  const burst = opener === primary ? returningAction() : move(primary) + (en ? '.' : '。')
+  function burstAction() {
+    // 3.4 Nekomata, skill 1021. The recorded event is unavailable at Potential 0.
+    if (
+      current &&
+      primary === 'agent-nekomata' &&
+      singleMove('dodge.DodgeCounterFluffyPiercingClaw.hit-')
+    ) {
+      return en
+        ? 'At Potential 1 or higher, hold Nekomata’s Basic at 40 Purr Energy for Fluffy Piercing Claw. At Potential 0, land a Dodge Counter or Quick Assist, then attack within 6s.'
+        : '猫又潜能1级起，攒到40点呼噜能量就能长按普攻打「绒爪穿刺」。未激发潜能时，闪避反击或快速支援命中后抓住6秒增伤。'
+    }
+    return opener === primary ? returningAction() : move(primary) + (en ? '.' : '。')
+  }
+  const burst = burstAction()
   let loop: string
   switch (play.outputSystem) {
     case 'attribute_anomaly':

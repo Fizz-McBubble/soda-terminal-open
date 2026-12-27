@@ -5,14 +5,15 @@
   --scene-meta: clamp(0.75rem, calc(0.703125rem / var(--soda-ui-scale, 1)), 1.0625rem);
   --scene-copy: clamp(0.875rem, calc(0.78125rem / var(--soda-ui-scale, 1)), 1.1875rem);
   --scene-title: clamp(1rem, calc(0.90625rem / var(--soda-ui-scale, 1)), 1.375rem);
-  --scene-lime: #d9fc70;
+  --scene-current: var(--soda-selected);
+  --scene-current-ink: var(--soda-accent-deep);
   --scene-paper: var(--soda-surface);
   --scene-ink: #1a1729;
   --scene-wash: #28243f;
   --scene-shell: var(--soda-shell);
   --scene-text: var(--soda-text);
   --scene-secondary: var(--soda-text-2);
-  --scene-accent: var(--scene-lime);
+  --scene-accent: var(--soda-link);
   --scene-action: #d9cfff;
   --scene-logo: brightness(1.45);
   --scene-control: var(--soda-control);
@@ -33,10 +34,10 @@
     linear-gradient(147deg, #1c1a2d 0%, #322952 48%, #1d1a2d 80%);
 
   &[data-palette='light'] {
-    --scene-shell: #f4f4fb;
+    --scene-shell: var(--soda-shell);
     --scene-text: var(--scene-ink);
     --scene-secondary: #49435f;
-    --scene-accent: #6141c3;
+    --scene-accent: var(--soda-link);
     --scene-action: #5e3bb9;
     --scene-logo: none;
     --scene-control: #fff;
@@ -57,7 +58,7 @@
       linear-gradient(140deg, #f0ebff, #d0ccfa 58%, #efe8ff);
     --scene-wash: #e9e5fb;
     .f5v-mobile-navigation a.is-current {
-      background: #e2dafb;
+      background: var(--scene-current);
     }
   }
 
@@ -87,7 +88,9 @@
     box-shadow: none;
   }
   .f5v-rail {
-    background: var(--scene-shell);
+    background:
+      radial-gradient(ellipse 135% 30% at 0 0, var(--scene-wash), transparent 93%),
+      var(--scene-shell);
   }
   .f5v-workspace-color-field {
     visibility: hidden;
@@ -120,6 +123,9 @@
     border-right: 1px solid var(--scene-edge);
   }
   .f5v-navigation a {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     color: var(--scene-secondary);
     font-size: var(--scene-copy);
     border-radius: 14px;
@@ -136,15 +142,41 @@
     background: var(--scene-hover);
   }
   .f5v-navigation a.is-current {
-    color: #141320;
-    background: var(--scene-lime);
+    color: var(--scene-current-ink);
+    background: linear-gradient(105deg, var(--scene-current), var(--soda-accent-soft-tint));
     text-shadow: none;
-    box-shadow: none;
+    box-shadow: inset 4px 0 var(--scene-accent);
     font-weight: 850;
   }
-  .f5v-navigation a.is-current::before,
-  .f5v-navigation a.is-current::after {
+  .f5v-navigation a.is-current::before {
     opacity: 0;
+  }
+  .f5v-navigation a.is-current::after {
+    content: '';
+    position: absolute;
+    inset: auto -12px -20px auto;
+    border: 1px solid color-mix(in srgb, var(--scene-accent) 16%, transparent);
+    background: none;
+    border-radius: 50%;
+    width: 54px;
+    height: 54px;
+    box-shadow:
+      0 0 0 8px var(--scene-tint),
+      0 0 0 17px var(--scene-tint);
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .f5v-navigation a.is-current::after {
+      animation: soda-navigation-ripple 7s ease-in-out infinite;
+    }
+    .f5v-palette-toggle svg {
+      transition: transform 240ms var(--soda-ease-out);
+    }
+    .f5v-palette-toggle:hover svg {
+      transform: rotate(22deg);
+    }
   }
   .f5v-nav-indicator {
     background: none;
@@ -251,9 +283,9 @@
     }
   }
   .f5v-terminal-signal .radio-inline .radio-play {
-    background: var(--scene-lime);
+    background: #dfd6ff;
     color: var(--scene-ink);
-    border-color: var(--scene-accent);
+    border-color: #c6b9ff;
     box-shadow: none;
   }
   @container radio (max-width: 110px) {
@@ -267,7 +299,7 @@
     }
   }
   .f5v-terminal-signal .radio-meta b {
-    color: var(--scene-lime);
+    color: #d8caff;
   }
   .f5v-account-strip > b {
     background: var(--scene-control);
@@ -283,8 +315,8 @@
     color: var(--scene-text);
   }
   .f5v-mobile-navigation a.is-current {
-    color: var(--scene-accent);
-    background: var(--scene-control);
+    color: var(--scene-current-ink);
+    background: var(--scene-current);
   }
 
   /* Keep field labels legible when the desktop shell scales down. */
@@ -508,5 +540,15 @@
     &.catalog > header :is(p, .count) {
       color: var(--soda-text-2);
     }
+  }
+}
+
+@keyframes soda-navigation-ripple {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.93);
+  }
+  50% {
+    transform: translate(-11px, -4px) scale(1.08);
   }
 }

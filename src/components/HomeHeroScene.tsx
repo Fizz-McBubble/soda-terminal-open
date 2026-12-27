@@ -1,3 +1,4 @@
+import { SodaOrbit } from './SodaOrbit'
 import { homeHeroImage } from '../assets/homeHeroImage'
 import { useI18n } from '../i18n/core'
 
@@ -5,6 +6,7 @@ export function HomeHeroScene() {
   const { t } = useI18n()
   return (
     <figure className="home-scene" data-art-emphasis="cross-layer-large">
+      <SodaOrbit />
       <span className="home-scene__orbit home-scene__orbit--one" aria-hidden="true" />
       <span className="home-scene__orbit home-scene__orbit--two" aria-hidden="true" />
       <img

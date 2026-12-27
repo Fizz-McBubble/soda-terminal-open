@@ -426,17 +426,9 @@
 }
 
 .f5v-shell .journey-list--five .journey-item.is-current {
-  border: 1.5px solid var(--soda-ink-shell);
-  background:
-    repeating-linear-gradient(
-      -52deg,
-      rgba(var(--soda-accent-rgb), 0.04) 0 4px,
-      transparent 4px 12px
-    ),
-    var(--soda-surface);
-  box-shadow:
-    inset 4px 0 0 var(--soda-accent),
-    3px 3px 0 rgba(23, 22, 34, 0.16);
+  border: 1.5px solid var(--scene-accent);
+  background: linear-gradient(125deg, var(--soda-accent-soft-tint), var(--scene-paper));
+  box-shadow: inset 0 -3px var(--scene-accent);
 }
 
 .f5v-shell .journey-list--five .journey-item.is-current::after {
@@ -465,7 +457,7 @@
 }
 
 .f5v-shell .journey-item.is-current .home-journey__number {
-  background: var(--soda-ink-shell) !important;
+  background: var(--soda-accent) !important;
   color: #ffffff !important;
   box-shadow: inset 0 -3px 0 var(--soda-accent);
 }
@@ -570,4 +562,101 @@
 }
 .f5v-shell .home-filing a:hover {
   text-decoration: underline;
+}
+
+/* One light source for the stage, with the copy and links held in place. */
+.f5v-shell[data-palette] .soda-home {
+  .home-focus {
+    border-color: var(--scene-edge);
+    border-radius: 24px;
+    box-shadow: var(--soda-shadow-panel);
+    --stage-slice:
+      linear-gradient(118deg, var(--soda-surface) 0 42%, transparent 42.25%),
+      linear-gradient(118deg, transparent 41%, #baa8ff 42.2%, #7763df 42.8%, transparent 43%),
+      radial-gradient(ellipse 38% 90% at 69% 60%, #6973c8, transparent 84%),
+      radial-gradient(ellipse 31% 82% at 87% 12%, #563f99, transparent),
+      linear-gradient(144deg, #221d38, #18172a 85%);
+    &::before {
+      background: var(--stage-slice);
+    }
+    &[data-spotlight-active='true']::before {
+      background:
+        radial-gradient(
+          410px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          rgba(var(--soda-accent-rgb), 0.12),
+          transparent
+        ),
+        var(--stage-slice);
+    }
+    .home-next-action__context {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      background: var(--soda-accent-soft-tint);
+      color: var(--scene-current-ink);
+      border: 0;
+      clip-path: none;
+    }
+    .home-next-action__context > * {
+      color: inherit;
+    }
+    .home-primary-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--soda-accent);
+      color: var(--soda-on-accent);
+      border: 1px solid var(--scene-edge);
+      border-radius: 12px;
+      box-shadow: 0 5px 16px var(--scene-lift);
+      line-height: 1.38;
+    }
+    .home-primary-action:hover {
+      background: color-mix(in srgb, var(--soda-accent), #241759 20%);
+    }
+    .home-primary-action svg {
+      flex: none;
+    }
+    .home-scene .soda-orbit {
+      width: min(510px, 42vw);
+      top: 3%;
+      left: auto;
+      right: var(--kv-cx);
+      translate: 50% 0;
+      z-index: 1;
+    }
+    .home-readiness {
+      background: color-mix(in srgb, var(--scene-paper), transparent 6%);
+      border: 1px solid var(--scene-edge);
+      border-radius: 16px;
+      box-shadow: var(--soda-shadow-menu);
+    }
+    @container soda-viewport (max-width:960px) {
+      .home-scene .soda-orbit {
+        display: none;
+      }
+    }
+  }
+  .home-journey__number {
+    clip-path: none;
+    border-radius: 9px;
+    color: var(--scene-current-ink);
+    background: var(--scene-current);
+  }
+  .home-journey__number svg {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    color: var(--soda-green);
+    background: var(--soda-success-soft);
+    border-radius: 50%;
+    stroke-width: 3;
+  }
+  .journey-item:has(a:focus-visible) {
+    outline: 3px solid var(--scene-outline);
+    outline-offset: 2px;
+  }
 }

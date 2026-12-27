@@ -2,6 +2,30 @@
 const startupWindow = 30_000
 const shellGrace = 15_000
 
+// Both installers share this tab's network. Only count a transfer once it
+// actually needs bytes, never a selection, local resume check or file save.
+let transfers = 0
+let drained: AbortController | undefined
+
+export function beginInstallerTransfer() {
+  drained ??= new AbortController()
+  transfers++
+  return () => {
+    if (--transfers) return
+    const done = drained
+    drained = undefined
+    done?.abort()
+  }
+}
+
+export function waitForInstallerTransfers(signal: AbortSignal, priority: AbortSignal) {
+  if (!drained || signal.aborted || priority.aborted || catalogConcurrency() === 3) return
+  const wake = AbortSignal.any([drained.signal, signal, priority])
+  return new Promise<void>((resolve) => {
+    wake.addEventListener('abort', () => resolve(), { once: true })
+  })
+}
+
 export function catalogConcurrency() {
   const connection = (
     navigator as Navigator & {

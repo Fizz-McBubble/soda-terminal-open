@@ -122,50 +122,55 @@ export function CatalogCard({
         className="object-image"
         compactFallback
       />
-      {item.rarity ? (
-        <span className="badge left">
-          <GameRank rank={item.rarity} />
+      <span className="object-card__details">
+        {item.rarity ? (
+          <span className="badge left">
+            <GameRank rank={item.rarity} />
+          </span>
+        ) : null}
+        <span className="card-name" style={facts ? undefined : { bottom: 5 }}>
+          {displayName}
         </span>
-      ) : null}
-      <span className="card-name" style={facts ? undefined : { bottom: 5 }}>
-        {displayName}
-      </span>
-      {facts ? <span className="card-state">{facts}</span> : null}
-      {kind === 'agents' && (item.attribute || item.specialty) && (
-        <span className="icon-stack" aria-label={t('assets.card.attributeAndSpecialtyAria')}>
-          {attribute?.id && resolvedAttributeLabel ? (
-            <OfficialIcon
-              id={attribute.id}
-              name={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
-            />
-          ) : resolvedAttributeLabel ? (
-            <span
-              className="official-icon"
-              aria-label={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
-              style={{ fontSize: 10, width: 24, lineHeight: '18px', textAlign: 'center' }}
-            >
-              {resolvedAttributeLabel}
-            </span>
-          ) : null}
-          {item.specialty && specialtyIcons[item.specialty] && resolvedSpecialtyLabel && (
-            <OfficialIcon
-              id={specialtyIcons[item.specialty]}
-              name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
-            />
-          )}
-        </span>
-      )}
-      {kind === 'wengines' &&
-        item.specialty &&
-        specialtyIcons[item.specialty] &&
-        resolvedSpecialtyLabel && (
-          <span className="icon-stack single" aria-label={t('assets.card.applicableSpecialtyAria')}>
-            <OfficialIcon
-              id={specialtyIcons[item.specialty]}
-              name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
-            />
+        {facts ? <span className="card-state">{facts}</span> : null}
+        {kind === 'agents' && (item.attribute || item.specialty) && (
+          <span className="icon-stack" aria-label={t('assets.card.attributeAndSpecialtyAria')}>
+            {attribute?.id && resolvedAttributeLabel ? (
+              <OfficialIcon
+                id={attribute.id}
+                name={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
+              />
+            ) : resolvedAttributeLabel ? (
+              <span
+                className="official-icon"
+                aria-label={t('assets.card.attributeSuffix', { label: resolvedAttributeLabel })}
+                style={{ fontSize: 10, width: 24, lineHeight: '18px', textAlign: 'center' }}
+              >
+                {resolvedAttributeLabel}
+              </span>
+            ) : null}
+            {item.specialty && specialtyIcons[item.specialty] && resolvedSpecialtyLabel && (
+              <OfficialIcon
+                id={specialtyIcons[item.specialty]}
+                name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
+              />
+            )}
           </span>
         )}
+        {kind === 'wengines' &&
+          item.specialty &&
+          specialtyIcons[item.specialty] &&
+          resolvedSpecialtyLabel && (
+            <span
+              className="icon-stack single"
+              aria-label={t('assets.card.applicableSpecialtyAria')}
+            >
+              <OfficialIcon
+                id={specialtyIcons[item.specialty]}
+                name={t('assets.card.specialtySuffix', { label: resolvedSpecialtyLabel })}
+              />
+            </span>
+          )}
+      </span>
     </button>
   )
 }

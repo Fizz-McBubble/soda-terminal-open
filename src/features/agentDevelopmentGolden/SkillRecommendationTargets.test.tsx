@@ -1,5 +1,5 @@
 import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, fireEvent } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { selectDevelopmentSkillTargets } from '../../application/developmentSkillTargetSelection'
 import { getProjectedBuildKnowledgeProfile } from '../../gameDataPacks/agentProfile'
@@ -88,6 +88,18 @@ it('adds each paid row once for the active goal and flags missing levels in the 
   expect(bill()).toContain('仓鼠笼访问器×1')
   expect(bill().filter((row) => row?.includes('丁尼'))).toHaveLength(1)
   expect(screen.queryByText(/已知小计/)).toBeNull()
+  const field = screen.getByLabelText('已有 · 丁尼')
+  const gap = () => screen.getByLabelText('还差 · 丁尼')
+  expect(gap()).toBeEmptyDOMElement()
+  fireEvent.change(field, { target: { value: '-2' } })
+  expect(field).toHaveAttribute('aria-invalid', 'true')
+  expect(gap()).toHaveTextContent('需整数')
+  fireEvent.change(field, { target: { value: String(denny([1, 3])) } })
+  expect(gap()).toHaveTextContent('已备齐')
+  rerender(<SkillRecommendationTargets {...input} />)
+  expect(gap()).toHaveTextContent(denny([0]).toLocaleString('en-US'))
+  fireEvent.change(field, { target: { value: '' } })
+  expect(gap()).toBeEmptyDOMElement()
   rerender(<SkillRecommendationTargets {...input} />)
   expect(bill()).toContain('丁尼×' + denny([0, 1, 3]).toLocaleString('en-US'))
   expect(bill()).toContain('仓鼠笼访问器×2')

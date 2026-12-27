@@ -596,3 +596,113 @@
 .f5v-shell .scanner-workbench .asset-quick-read__consent-stage > .asset-quick-read__confirmation {
   margin-bottom: 0;
 }
+
+/* Each method has one scope, one progress row and one stable action area. */
+.f5v-shell[data-palette] .scanner-workbench {
+  .scanner-workbench__target {
+    border-radius: 16px;
+    background: var(--scene-paper);
+    border: 1px solid var(--scene-edge);
+    box-shadow: var(--soda-shadow-panel);
+  }
+  .scanner-workbench__compatibility {
+    display: flex;
+    gap: 4px 14px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    line-height: 1.6;
+  }
+  .scanner-workbench__compatibility strong {
+    color: var(--scene-current-ink);
+  }
+  .scanner-workbench__method {
+    --capture-hue: var(--scene-accent);
+    border: 1px solid var(--scene-edge);
+    border-radius: 20px;
+    background:
+      radial-gradient(
+        ellipse 69% 29% at 0 0,
+        color-mix(in srgb, var(--capture-hue) 14%, transparent),
+        transparent
+      ),
+      linear-gradient(147deg, var(--soda-accent-soft-tint), transparent 33%), var(--scene-paper);
+    color: var(--scene-text);
+    box-shadow: var(--soda-shadow-panel);
+    &.scanner-workbench__quick {
+      --capture-hue: var(--soda-blue);
+    }
+    &:focus-within {
+      border-color: var(--scene-accent);
+    }
+    & :is(.asset-quick-read__heading, .scanner-workbench__method-heading) h3 {
+      color: var(--scene-text);
+      font-size: clamp(18px, 1.18rem, 22px);
+      gap: 10px;
+      letter-spacing: -0.02em;
+    }
+    & :is(.scanner-prepare__intro, .asset-quick-read__connection-summary) {
+      border-inline-start: 3px solid var(--capture-hue);
+      padding: 7px 12px;
+      background: var(--soda-quiet);
+      border-radius: 3px 10px 10px 3px;
+      color: var(--scene-text);
+      line-height: 1.55;
+      &[data-ready] {
+        border-color: var(--soda-green);
+        background: var(--soda-success-soft);
+      }
+    }
+    & :is(.scanner-prepare__requirements, .asset-quick-read__game-preparation) li::marker {
+      color: var(--capture-hue);
+    }
+    & .scanner-workbench__guide-mark {
+      color: var(--capture-hue);
+      background: var(--scene-paper);
+      box-shadow:
+        0 1px 0 var(--scene-edge),
+        0 4px 10px var(--scene-lift);
+    }
+    & .scanner-workbench__scope {
+      font-weight: 650;
+      color: var(--scene-secondary);
+      line-height: 1.5;
+    }
+    & .scanner-method-steps {
+      padding-inline: 0;
+      border-radius: 12px;
+    }
+    & .scanner-method-steps [aria-current='step'] {
+      color: var(--scene-current-ink);
+    }
+    & .scanner-method-steps > li[aria-current='step']::after {
+      height: 2px;
+      background: linear-gradient(90deg, var(--capture-hue), var(--soda-line) 72%);
+    }
+    & :is(.scanner-prepare__actions, .asset-quick-read__actions) > .button {
+      border-radius: 10px;
+    }
+    & :is(.scanner-prepare__actions, .asset-quick-read__actions) > .button--primary {
+      background: var(--soda-accent);
+      color: white;
+      box-shadow: 0 4px 10px var(--scene-lift);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scanner-workbench__method:not(:hover) [data-capture='scan'] .capture-beam {
+    animation: capture-sweep 4s ease-in-out infinite;
+  }
+  .scanner-workbench__method:not(:hover) [data-capture='read'] .capture-beam {
+    animation: asset-signal 3s ease-in-out infinite;
+  }
+}
+@keyframes asset-signal {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+}

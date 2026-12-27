@@ -1,3 +1,4 @@
+import './comparisonChanges.css'
 import { BuildGoalSwitch } from '../../components/BuildGoalSwitch'
 import { useBuildGoal } from '../../components/useBuildGoal'
 import { readinessValue } from '../../application/buildReadiness'
@@ -163,6 +164,17 @@ function Top10Content({
           : baselineHasCompleteDiscs
   const baselineAvailable = baselineDeclared && baselineHasCompleteDiscs
   const showDifference = baselineAvailable && !isGeneratedReference(data, selectedRow)
+  const changedSlots =
+    showDifference &&
+    !data.snapshot?.stale &&
+    selectedDiscs?.length === 6 &&
+    new Set(selectedDiscs.map((disc) => disc.slot)).size === 6 &&
+    selectedDiscs.every((disc) => baselineBySlot.has(disc.slot))
+      ? selectedDiscs
+          .filter((disc) => baselineBySlot.get(disc.slot)?.id !== disc.id)
+          .map((disc) => disc.slot)
+          .sort((a, b) => a - b)
+      : []
   const actualBaseline =
     baselineAvailable && (data.baselineKind ? data.baselineKind === 'actual' : baselineDeclared)
   const baselineLabel =
@@ -324,6 +336,14 @@ function Top10Content({
                   '未找到套装组合'
                 )}
               </span>
+              {changedSlots.length > 0 && (
+                <span className="comparison-changes">
+                  {locale === 'en' ? 'Changed slots' : '换盘位置'}
+                  {changedSlots.map((slot) => (
+                    <b key={slot}>{slot}</b>
+                  ))}
+                </span>
+              )}
               {selectedRow?.mainStatDifferences?.length ? (
                 <span className="comparison-main-stat-diff">
                   {t('compare.mainStatDiff', {

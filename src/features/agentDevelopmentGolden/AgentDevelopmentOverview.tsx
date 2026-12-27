@@ -1,3 +1,4 @@
+import { SodaOrbit } from '../../components/SodaOrbit'
 import { Link } from 'react-router-dom'
 import { PreviousPlans } from '../scheduledTraining/PreviousPlans'
 import { usePreviousPreviews } from '../scheduledTraining/usePreviousPreviews'
@@ -202,7 +203,12 @@ export function AgentDevelopmentOverview({
           </span>
         </div>
       </header>
-      <div className="overview-layout">
+      <div
+        className="overview-layout"
+        data-compact={
+          (directoryAgents.length + upcoming.length <= 6 && !!selectedAgent) || undefined
+        }
+      >
         <section className="agent-catalog" aria-label={t('dev.overview.catalogAria')}>
           <div className="catalog-tools">
             <label>
@@ -437,6 +443,7 @@ export function AgentDevelopmentOverview({
               </button>
             ) : null}
             <div className="next-agent">
+              <SodaOrbit />
               <AgentAvatar
                 agent={selectedAgent}
                 className="featured-avatar"

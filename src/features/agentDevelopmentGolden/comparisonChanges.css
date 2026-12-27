@@ -1,0 +1,55 @@
+.f5v-shell[data-palette] .top10 {
+  .comparison-detail .comparison-detail__summary {
+    border-radius: 14px;
+    padding: 12px;
+    background: linear-gradient(120deg, var(--soda-accent-soft-tint), var(--scene-paper));
+  }
+  .comparison-workbench .comparison-candidate.is-selected {
+    background: var(--scene-current);
+    color: var(--scene-current-ink);
+    border-color: var(--scene-accent);
+    box-shadow: inset 4px 0 var(--scene-accent);
+  }
+  .comparison-candidate.is-selected
+    :is(.comparison-candidate__identity, .comparison-candidate__metrics)
+    :is(small, strong, b, span) {
+    color: var(--scene-current-ink);
+  }
+  .comparison-changes {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    color: var(--scene-current-ink);
+    font-size: var(--scene-meta);
+    font-weight: 700;
+  }
+  .comparison-changes b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    min-height: 20px;
+    border-radius: 6px;
+    background: var(--soda-accent);
+    color: var(--soda-on-accent);
+  }
+  .comparison-disc-result[data-comparison-difference='changed'] .development-disc-card {
+    box-shadow: inset 0 3px var(--scene-accent);
+    border-color: var(--scene-accent);
+  }
+  .comparison-stat-table [role='row'].is-changed {
+    background: var(--soda-quiet);
+  }
+  .comparison-stat-delta:not([data-delta-sign='zero']) {
+    font-weight: 800;
+    border-radius: 6px;
+    &[data-delta-sign='positive'] {
+      color: var(--soda-green);
+      background: var(--soda-success-soft);
+    }
+    &[data-delta-sign='negative'] {
+      color: var(--soda-coral);
+      background: var(--soda-danger-soft);
+    }
+  }
+}

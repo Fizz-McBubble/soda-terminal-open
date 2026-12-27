@@ -71,16 +71,21 @@
   --soda-quiet: #f7f6fb;
   --soda-on-accent: #fff;
 }
+:root[data-soda-palette='light'] {
+  --soda-shell: #f4f4fb;
+  --soda-selected: #e3dcfb;
+}
+
 :root[data-soda-palette='dark'] {
   color-scheme: dark;
   --soda-canvas: #14131f;
-  --soda-shell: #10101a;
-  --soda-surface: #211f31;
+  --soda-shell: #10101b;
+  --soda-surface: #201f30;
   --soda-surface-raised: #302d45;
   --soda-quiet: #29263b;
   --soda-control: #32304a;
   --soda-hover: #403859;
-  --soda-selected: #473970;
+  --soda-selected: #423662;
   --soda-glass: 39, 36, 55;
   --soda-rule: 213, 205, 255;
   --soda-line: rgb(207 199 255 / 18%);

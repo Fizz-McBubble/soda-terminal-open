@@ -485,71 +485,6 @@
     padding-block: 2px;
   }
 }
-.f5v-shell .disc-workspace-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--soda-radius-control);
-  background: var(--soda-surface-raised);
-}
-
-.f5v-shell .disc-workspace-switch button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 54px;
-  min-height: 30px;
-  padding-inline: 10px;
-  background: transparent;
-  border: 0;
-  border-radius: var(--soda-radius-tag);
-  color: var(--soda-text-2);
-  font-size: var(--soda-type-control);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.f5v-shell .disc-workspace-switch button[aria-current='page'] {
-  color: var(--soda-on-accent);
-  background: var(--soda-accent);
-  font-weight: 850;
-}
-
-.f5v-shell .disc-workspace-switch button:focus-visible {
-  outline: 3px solid rgba(var(--soda-rule), 0.35);
-  outline-offset: 2px;
-}
-
-.f5v-shell .r6-golden .section-head__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--soda-space-3);
-}
-
-@container soda-viewport (max-width: 540px) {
-  .f5v-shell .r6-golden .catalog > .section-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  .f5v-shell .r6-golden .section-head__actions {
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-  }
-  .f5v-shell .r6-golden .section-head__actions .count {
-    font-size: inherit;
-  }
-  .f5v-shell .r6-golden .section-head__actions .filter-select__trigger {
-    padding-inline: 8px;
-    font-size: inherit;
-  }
-  .f5v-shell .r6-golden .section-head__actions .disc-workspace-switch button {
-    padding-inline: 10px;
-    font-size: inherit;
-  }
-}
-
 /* Final warehouse detail hierarchy: one decision surface followed by quiet,
    aligned reading groups. Keep capability visible without stacking card walls. */
 .f5v-shell .warehouse-action-drawer {
@@ -1066,5 +1001,44 @@
   .f5v-shell .warehouse-disc-comparison__row {
     grid-template-columns: minmax(64px, 0.7fr) repeat(2, minmax(0, 1fr));
     gap: 6px;
+  }
+}
+
+.f5v-shell[data-palette] .warehouse-workbench {
+  .warehouse-action-list .warehouse-action-row.is-selected {
+    background: linear-gradient(95deg, var(--scene-current), var(--soda-accent-soft-tint));
+    box-shadow: inset 4px 0 var(--scene-accent);
+  }
+  .warehouse-action-drawer__top {
+    background: linear-gradient(116deg, var(--scene-current), var(--soda-quiet));
+    border-radius: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--scene-edge);
+  }
+  .warehouse-action-drawer__image {
+    filter: drop-shadow(0 3px 6px var(--scene-lift));
+  }
+  .warehouse-action-drawer__heading h2 {
+    color: var(--scene-current-ink);
+    overflow-wrap: anywhere;
+  }
+  .warehouse-action-drawer__heading p {
+    font-variant-numeric: tabular-nums;
+    color: var(--scene-secondary);
+  }
+  .warehouse-disc-stepper > span {
+    font-variant-numeric: tabular-nums;
+  }
+  .warehouse-action-drawer__decision {
+    border-inline-start: 3px solid var(--scene-accent);
+    background: var(--soda-accent-soft-tint);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .warehouse-action-drawer__section h3 {
+    font-weight: 750;
+  }
+  .warehouse-action-drawer__set-effects p {
+    color: var(--scene-secondary);
   }
 }

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { shortfall } from '../../calculation/materialShortfall'
+import { lazy, Suspense, useState } from 'react'
 import { firstTrainingGroup } from '../../application/buildReadiness'
 import { suggestedTrainingLevel } from '../../application/developmentTrainingReference'
 import {
@@ -70,6 +71,8 @@ function materialBudgetDescription(skill: SkillTarget, i18n: ReturnType<typeof u
 function TrainingBudget({ skills, ready }: { skills: SkillTarget[]; ready: boolean }) {
   const i18n = useI18n()
   const { t, formatNumber } = i18n
+  const [stock, setStock] = useState<Record<string, string>>({})
+  const en = i18n.locale === 'en'
   const items = new Map<string, SkillInvestmentMaterial>()
   let missing = 0
   for (const { materialBudget: budget } of skills) {
@@ -81,19 +84,62 @@ function TrainingBudget({ skills, ready }: { skills: SkillTarget[]; ready: boole
       items.set(item.itemId, { ...item, quantity })
     }
   }
-  if (!items.size || skills.length < 2) return null
+  if (!items.size) return null
   const label = t(ready ? 'dev.skills.budget.ready' : 'dev.skills.budget.endgame')
   return (
     <section className="skill-comparison__budget" aria-label={label}>
       <strong>{label}</strong>
       {missing > 0 && <span>{t('dev.skills.budget.partial', { count: missing })}</span>}
+      <span>
+        {en
+          ? 'Enter stock for this estimate. Blank means unknown. Nothing is saved.'
+          : '已有数量仅用于本次估算，留空表示未知，不写入账户。'}
+      </span>
+      <div className="skill-budget-head" aria-hidden="true">
+        <span>{en ? 'Material' : '材料'}</span>
+        <span>{en ? 'Need' : '需求'}</span>
+        <span>{en ? 'Owned' : '已有'}</span>
+        <span>{en ? 'Missing' : '还差'}</span>
+      </div>
       <ul>
-        {[...items.values()].map((item) => (
-          <li key={item.itemId}>
-            <span>{materialName(item, i18n)}</span>
-            <b>×{formatNumber(item.quantity)}</b>
-          </li>
-        ))}
+        {[...items.values()].map((item) => {
+          const name = materialName(item, i18n)
+          const value = stock[item.itemId] ?? ''
+          const gap = shortfall(item.quantity, value)
+          return (
+            <li key={item.itemId}>
+              <span>{name}</span>
+              <b>×{formatNumber(item.quantity)}</b>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={15}
+                autoComplete="off"
+                placeholder="—"
+                aria-label={(en ? 'Owned · ' : '已有 · ') + name}
+                aria-invalid={gap === 'invalid'}
+                value={value}
+                onChange={(event) => setStock({ ...stock, [item.itemId]: event.target.value })}
+              />
+              <output
+                aria-label={(en ? 'Missing · ' : '还差 · ') + name}
+                data-status={gap === 0 ? 'ready' : gap === 'invalid' ? 'invalid' : undefined}
+              >
+                {gap === null
+                  ? null
+                  : gap === 'invalid'
+                    ? en
+                      ? 'Invalid'
+                      : '需整数'
+                    : gap === 0
+                      ? en
+                        ? 'Ready'
+                        : '已备齐'
+                      : formatNumber(gap)}
+              </output>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

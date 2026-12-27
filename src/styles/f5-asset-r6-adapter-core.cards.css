@@ -253,3 +253,184 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
     transition: none;
   }
 }
+
+/* Keep the artwork cropped to its official frame. Give metadata its own strip. */
+.f5v-shell[data-palette] .r6-golden {
+  .object-card__details {
+    display: contents;
+  }
+  .object-grid .object-card.agent {
+    --rail-width: 24px;
+    position: relative;
+    container-type: inline-size;
+    background: linear-gradient(
+      136deg,
+      color-mix(in srgb, var(--agent-sig) 26%, var(--soda-quiet)),
+      var(--scene-paper)
+    );
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--scene-edge);
+    &::after {
+      display: none;
+    }
+    & > :is(.visual-entity-image, .visual-asset-fallback) {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: calc(100% - var(--rail-width));
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      object-fit: cover;
+      object-position: 50% 30%;
+      mask-image: linear-gradient(to bottom, black 0 60%, transparent 95%);
+    }
+    & > .object-card__details {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--rail-width);
+      background: linear-gradient(175deg, #292637, #37304e 60%, #282335);
+      padding-block: 6px 3px;
+    }
+    & .badge.left,
+    & .icon-stack {
+      position: static;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: white;
+      gap: 3px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      transform: none;
+    }
+    & .badge.left {
+      height: 17px;
+      width: 17px;
+    }
+    & .card-name {
+      position: absolute;
+      inset: auto 100% 0 auto;
+      max-width: none;
+      width: calc(100cqw - var(--rail-width));
+      background: linear-gradient(0deg, #1b172c 0%, #1b172cdb 58%, #1b172c00);
+      padding: 8px 4px 3px;
+      line-height: 1.25;
+      max-height: calc(2.5em + 11px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 730;
+      text-shadow: 0 1px 3px #171426;
+      letter-spacing: 0;
+    }
+    & .card-state {
+      position: absolute;
+      bottom: 23px;
+      right: calc(100% + 3px);
+      left: auto;
+      font-size: 10px;
+      line-height: 1.25;
+      color: #fff;
+      background: #19142ae0;
+      border-radius: 4px;
+      padding: 1px 3px;
+      white-space: nowrap;
+    }
+  }
+  .object-grid .object-card[aria-selected='true'] {
+    outline: 2px solid var(--scene-accent);
+    outline-offset: 1px;
+    box-shadow: 0 4px 10px var(--scene-lift);
+  }
+  .object-grid .object-card:focus-visible {
+    outline: 3px solid var(--scene-accent);
+    outline-offset: 2px;
+  }
+  .editor .identity {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 14px 12px;
+    min-height: 88px;
+    background: linear-gradient(125deg, var(--soda-selected), var(--soda-quiet) 74%);
+    > .soda-orbit {
+      width: 138px;
+      left: -20px;
+      top: -23px;
+      z-index: -1;
+    }
+    > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & h2 {
+      color: var(--scene-text);
+      line-height: 1.25;
+    }
+    & p,
+    & small {
+      color: var(--scene-secondary);
+    }
+  }
+  .asset-editor-context {
+    color: var(--scene-secondary);
+  }
+  .account-flow {
+    .account-source {
+      background: linear-gradient(125deg, var(--soda-accent-soft-tint), var(--scene-paper) 80%);
+      border-radius: 14px;
+      padding: 14px 18px;
+      border: 1px solid var(--scene-edge);
+    }
+    .account-range {
+      background: transparent;
+    }
+    .range-facts dd {
+      color: var(--scene-current-ink);
+      font-size: 1.25rem;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+    .backup-create,
+    .backup-history {
+      border: 1px solid var(--scene-edge);
+      background: var(--scene-paper);
+      box-shadow: var(--soda-shadow-panel);
+      border-radius: 15px;
+    }
+    .backup-create {
+      border-inline-start: 4px solid var(--scene-accent);
+    }
+    .backup-history:not(:hover) {
+      border-style: dashed;
+      background: var(--soda-quiet);
+    }
+    & h2:has(svg) {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 9px;
+    }
+    & h2 svg {
+      color: var(--scene-accent);
+      flex-shrink: 0;
+    }
+    .account-management {
+      border: 1px solid var(--scene-edge);
+      background: var(--soda-quiet);
+    }
+    .account-management-actions button.danger:not(:hover) {
+      color: var(--soda-coral);
+      background: var(--soda-danger-soft);
+      border: 1px solid currentColor;
+    }
+  }
+}
