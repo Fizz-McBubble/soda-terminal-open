@@ -50,13 +50,27 @@ export function previewOf(
   }
   const ranksVerified =
     ranks.S === candidate.counts.sDiscs && ranks.S + ranks.A + ranks.B === candidate.counts.discs
-  const rankSummary = !ranksVerified
+  const countMismatch = candidate.issues.some(
+    ({ code }) => code === 'count_mismatch' || code === 'rarity_count_mismatch',
+  )
+  const rankSummary =
+    countMismatch || (!ranksVerified && !candidate.issues.length)
+      ? isEn
+        ? 'The Drive Disc total or rank counts do not match the records. Run Quick Read again.'
+        : '驱动盘总数或各级数量与记录不符，请重新读取。'
+      : !ranksVerified
+        ? isEn
+          ? 'Some Drive Disc records could not be verified. See the issues below.'
+          : '部分驱动盘记录未通过校验，请查看下方原因。'
+        : isEn
+          ? `S-Rank ${ranks.S} · A-Rank ${ranks.A} · B-Rank ${ranks.B}. Only S-Rank discs are used for builds and analysis.`
+          : `S 级 ${ranks.S} 张 · A 级 ${ranks.A} 张 · B 级 ${ranks.B} 张。配装与分析只使用 S 级盘。`
+  const inferred = plan?.summary.inferredDiscLinks ?? 0
+  const inferredSummary = inferred
     ? isEn
-      ? 'Check the Drive Disc ranks and total before importing.'
-      : '请先核对驱动盘总数和各级数量。'
-    : isEn
-      ? `S-Rank ${ranks.S} · A-Rank ${ranks.A} · B-Rank ${ranks.B}. Only S-Rank discs are used for builds and analysis.`
-      : `S 级 ${ranks.S} 张 · A 级 ${ranks.A} 张 · B 级 ${ranks.B} 张。配装与分析只使用 S 级盘。`
+      ? `Quick Read inferred ${inferred} ${inferred === 1 ? 'match' : 'matches'} to earlier scans from identical disc stats`
+      : `根据相同属性推断，${inferred} 张驱动盘与旧扫描记录匹配`
+    : ''
   const marks = Object.values(candidate.gameMarks ?? {})
   const locked = marks.filter((m) => m === 'locked').length
   const discarded = marks.filter((m) => m === 'discarded').length
@@ -144,11 +158,7 @@ export function previewOf(
                   ? `Existing progression fields to keep: ${plan.summary.protectedFields}`
                   : `保留现有养成记录 ${plan.summary.protectedFields} 项`
                 : '',
-              plan.summary.inferredDiscLinks
-                ? isEn
-                  ? `Older scanned discs matched by stats: ${plan.summary.inferredDiscLinks}. Check the disc count`
-                  : `按相同属性匹配旧扫描盘 ${plan.summary.inferredDiscLinks} 张，请核对盘数`
-                : '',
+              inferredSummary,
             ]
               .filter(Boolean)
               .join(isEn ? '. ' : '；'),
@@ -178,13 +188,7 @@ export function previewOf(
                     : `将更新 ${plan.summary.syncedManualProgressionFields} 项已录入养成资料。`,
                 ]
               : []),
-            ...(plan.summary.inferredDiscLinks
-              ? [
-                  isEn
-                    ? `Matched ${plan.summary.inferredDiscLinks} older scanned discs by stats. Check the disc count.`
-                    : `本次按相同属性匹配 ${plan.summary.inferredDiscLinks} 张旧扫描盘，请核对数量。`,
-                ]
-              : []),
+            ...(inferredSummary ? [inferredSummary + (isEn ? '.' : '。')] : []),
           ]
         : []),
     ],

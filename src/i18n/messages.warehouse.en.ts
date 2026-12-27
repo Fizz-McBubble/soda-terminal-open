@@ -121,21 +121,25 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
   'warehouse.marks.layout':
     'S-Rank discs occupy {count} of {total} slots. A/B discs only affect positioning.',
+  'warehouse.marks.pairedLayout':
+    'Quick Read counted {total} slots. Matched {count} S-Rank discs in scan order. The scanner will recheck the count in game.',
   'warehouse.marks.quickLayout':
     'Quick Read found {total} discs, including {count} S-Rank. Older A/B discs kept locally ({retained}) do not count toward these slots.',
-  'warehouse.marks.readOnly': 'Only unmarked discs are shown. Existing marks stay as they are.',
+  'warehouse.marks.readOnly':
+    'Only unmarked discs are shown. After confirmation, the scanner checks each target automatically.',
   'warehouse.marks.empty': 'No eligible discs match these filters.',
   'warehouse.marks.selection': '{count} selected',
   'warehouse.marks.selectAll': 'Select all',
-  'warehouse.marks.check': 'Check selected',
+  'warehouse.marks.check': 'Check manually',
   'warehouse.marks.checking': 'Checking…',
   'warehouse.marks.back': 'Edit selection',
   'warehouse.marks.slot': '{set} · Slot {slot}',
-  'warehouse.marks.noScan': 'No complete Quick Read or scan order. Match the stats manually.',
+  'warehouse.marks.noScan':
+    'No complete Quick Read or scan order. Run Quick Read or a full scan. Positions are checked on return.',
   'warehouse.marks.notUnique':
-    'The import order could not uniquely locate the selected discs. Match them manually by their stats.',
+    'The selected discs could not be uniquely matched. No marks were applied. Run Quick Read again or do a full scan.',
   'warehouse.marks.incomplete':
-    'Disc count or order could not be verified. Match the stats manually, run Quick Read again or do a full scan.',
+    'Disc count or order could not be verified. Use Quick Read or run a full scan with a scanner that records the slot count.',
   'warehouse.marks.scanChanged':
     'Inventory records changed. Reopen disc marking and check the positions again.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',

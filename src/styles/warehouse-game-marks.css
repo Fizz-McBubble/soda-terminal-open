@@ -176,7 +176,7 @@
 }
 .warehouse-marks__foot {
   flex-wrap: wrap;
-  border-block-start: 1px solid #e6e4ed;
+  border-block-start: 1px solid var(--soda-line);
   padding-block: 12px 2px;
 }
 @media (max-width: 480px) {
@@ -256,10 +256,20 @@
 .warehouse-marks__foot > :first-child:not(button) {
   margin-inline-end: auto;
 }
+.warehouse-marks__foot[data-selection='true'] > :first-child {
+  grid-column: 1 / -1;
+  margin-inline-end: 0;
+  flex-wrap: wrap;
+}
+.warehouse-marks__all [role='status'] {
+  margin-inline-start: auto;
+}
+.warehouse-marks__foot[data-selection='true'],
 .warehouse-marks__foot[data-recovery='true'] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.f5v-shell .warehouse-marks__foot[data-selection='true'] .button,
 .f5v-shell .warehouse-marks__foot[data-recovery='true'] .button {
   width: 100%;
   white-space: normal;

@@ -134,13 +134,14 @@ function quickReadGrid(
   discs: readonly DriveDisc[],
   batchId: string | undefined,
   quick: Recovery['markSnapshot'],
+  requireReceipt = false,
 ) {
-  if (!batchId || quick?.warehouseTotal === undefined) return discs
+  if (!batchId || quick?.warehouseTotal === undefined) return requireReceipt ? undefined : discs
   const total = quick.warehouseTotal
   if (!Number.isSafeInteger(total) || total < 1 || total > 3000) return
   const groups = splitQuickReadHistory(discs, batchId, quick.capturedAt)
   if (!groups || groups.current.length !== total) return
-  if (groups.retained.length) {
+  if (requireReceipt || groups.retained.length) {
     if (Object.keys(quick.bySource).length !== total) return
     for (const disc of groups.current) {
       const uid = disc.importSource?.sourceId
@@ -176,16 +177,35 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
       // A changed manifest cannot contribute either a position or an observation.
     }
   }
+  // A legacy full scan gives us the S order but no scrollbar size. Use only
+  // the latest intact Quick Read for an expected count. The helper checks
+  // this count against the game before navigating to any target.
+  const pair =
+    !batch?.manifest?.markLayout && index && discs.some((d) => d.rarity !== 'S') ? index : undefined
+  const grid = index && !pair ? discs : quickReadGrid(discs, batchId, quick, !!pair)
+  const paired =
+    !!pair &&
+    !!grid &&
+    latest > when &&
+    batch?.manifest?.scanConfigIdentity === fullScanConfig &&
+    pair.length === batch.total &&
+    pair.every((row) => row.reviewed)
   return {
     batch,
     index,
     quickTime: when,
-    grid: index ? discs : quickReadGrid(discs, batchId, quick),
-    unresolved: !Number.isFinite(latest) || (newest.length > 0 && !index),
+    grid,
+    paired,
+    total: paired ? grid.length : batch?.manifest?.markLayout?.warehouseTotal,
+    unresolved: !Number.isFinite(latest) || (newest.length > 0 && !index) || (pair && !paired),
     // Bind both the physical layout and ordered panels. These identifiers
     // stay in the local review and never become part of a helper request.
     sourceIdentity: index
-      ? JSON.stringify([batch!.manifest!.sourceHash, batch!.manifest!.payloadHash])
+      ? JSON.stringify([
+          batch!.manifest!.sourceHash,
+          batch!.manifest!.payloadHash,
+          ...(paired ? [batchId, when, grid.length] : []),
+        ])
       : JSON.stringify([batchId, when, quick?.warehouseTotal]),
     marks: reconcileMarkSources(discs, quick, batchId, index),
   }
@@ -198,8 +218,6 @@ function resolveObservedOrder(
   if (unresolved || !grid) return { state: 'incomplete' } as const
   // A scan observes S panels only. Retained inventory does not prove the current game grid.
   const panels = index ? grid.filter((disc) => disc.rarity === 'S') : grid
-  if (index && !batch?.manifest?.markLayout && panels.length !== grid.length)
-    return { state: 'incomplete' } as const
   const map = resolveMarkOrder(
     panels,
     equipped,
@@ -231,13 +249,15 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
           : !order.map.ordered
             ? ('incomplete' as const)
             : undefined
-      const total = evidence.batch?.manifest?.markLayout?.warehouseTotal
+      const { total, paired } = evidence
       const count = evidence.index?.length
       return {
         marks: evidence.marks,
         manual,
         sourceIdentity: evidence.sourceIdentity,
-        layout: !manual && total && count && total > count ? { total, count } : undefined,
+        layout:
+          !manual && !paired && total && count && total > count ? { total, count } : undefined,
+        pairedLayout: !manual && paired && total && count ? { total, count } : undefined,
         quickLayout:
           !manual &&
           order.state === 'checked' &&
@@ -259,6 +279,66 @@ export async function loadGameMarks(accountId: string, discs: readonly DriveDisc
   return (await loadMarkReview(accountId, discs, db)).marks
 }
 
+function markReviewTables(db = database) {
+  return [
+    db.settings,
+    db.accounts,
+    db.accountPreferences,
+    db.accountDriveDiscs,
+    db.accountRosters,
+    db.accountPlanningDrafts,
+    db.accountScanImportBatches,
+    db.accountScanImportItems,
+  ]
+}
+
+async function currentMarkScope(
+  accountId: string,
+  discs: readonly DriveDisc[],
+  targetIdentity: string,
+) {
+  const db = database
+  const account = await getPublicFormalImportActiveAccount(db)
+  if (account?.id !== accountId) return
+  const live = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
+  const inventory = new Map(discs.map((d) => [d.id, d]))
+  if (
+    live.length !== inventory.size ||
+    live.some((d) => {
+      const previous = inventory.get(d.id)
+      return (
+        !previous ||
+        previous.importBatchId !== d.importBatchId ||
+        previous.importSource?.sourceId !== d.importSource?.sourceId ||
+        previous.importSource?.capturedAt !== d.importSource?.capturedAt ||
+        !sameOrderSource(previous.importSource, d.importSource) ||
+        previous.favorite !== d.favorite ||
+        driveDiscFactIdentity(previous) !== driveDiscFactIdentity(d)
+      )
+    })
+  )
+    return
+  // A roster or a saved plan can change in another tab without changing the disc.
+  const roster = await db.accountRosters.get(accountId)
+  const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
+  if (discTargetIdentity(roster?.roster, drafts) !== targetIdentity) return
+  return { live, inventory, roster, drafts }
+}
+
+// Returning from Scan & Import can add a fresh layout without changing assets.
+// Reuse the same account and plan guard as the final check, never import a batch here.
+export function refreshMarkReview(
+  accountId: string,
+  discs: readonly DriveDisc[],
+  targetIdentity = '',
+) {
+  return database.transaction('r', markReviewTables(), async () => {
+    const scope = await currentMarkScope(accountId, discs, targetIdentity)
+    if (!scope) return
+    return loadMarkReview(accountId, scope.live)
+  })
+}
+
 export async function checkMarkScan(
   accountId: string,
   discs: readonly DriveDisc[],
@@ -267,92 +347,57 @@ export async function checkMarkScan(
   targetIdentity = '',
   expectedSource?: string,
 ) {
-  const db = database
-  return db.transaction(
-    'r',
-    [
-      db.settings,
-      db.accounts,
-      db.accountPreferences,
-      db.accountDriveDiscs,
-      db.accountRosters,
-      db.accountPlanningDrafts,
-      db.accountScanImportBatches,
-      db.accountScanImportItems,
-    ],
-    async () => {
-      const account = await getPublicFormalImportActiveAccount(db)
-      if (account?.id !== accountId) return { state: 'changed' } as const
-      const live = await db.accountDriveDiscs.where('accountId').equals(accountId).toArray()
-      const inventory = new Map(discs.map((d) => [d.id, d]))
-      if (
-        live.length !== inventory.size ||
-        live.some((d) => {
-          const previous = inventory.get(d.id)
-          return (
-            !previous ||
-            previous.importBatchId !== d.importBatchId ||
-            previous.importSource?.sourceId !== d.importSource?.sourceId ||
-            previous.importSource?.capturedAt !== d.importSource?.capturedAt ||
-            !sameOrderSource(previous.importSource, d.importSource) ||
-            previous.favorite !== d.favorite ||
-            driveDiscFactIdentity(previous) !== driveDiscFactIdentity(d)
-          )
-        })
-      )
-        return { state: 'changed' } as const
-      // A roster or a saved plan can change in another tab without changing the disc.
-      const ids = new Set(selected.map((d) => d.id))
-      // A selected panel must still belong to that exact inventory row. A matching
-      // panel on a different disc must not inherit the old disc's protection checks.
-      if (
-        !ids.size ||
-        ids.size !== selected.length ||
-        selected.some((d) => {
-          const saved = inventory.get(d.id)
-          return (
-            !saved ||
-            saved.favorite ||
-            saved.rarity !== 'S' ||
-            driveDiscFactIdentity(saved) !== driveDiscFactIdentity(d)
-          )
-        })
-      )
-        return { state: 'changed' } as const
-      const roster = await db.accountRosters.get(accountId)
-      const drafts = await db.accountPlanningDrafts.where('accountId').equals(accountId).toArray()
-      if (
-        discTargetIdentity(roster?.roster, drafts) !== targetIdentity ||
-        roster?.roster.agents.some((a) => a.equippedDiscIds?.some((id) => ids.has(id))) ||
-        drafts.some((draft) =>
-          resolvePlanningDiscReferences(draft).referenceIds.some((id) => ids.has(id)),
+  return database.transaction('r', markReviewTables(), async () => {
+    const scope = await currentMarkScope(accountId, discs, targetIdentity)
+    if (!scope) return { state: 'changed' } as const
+    const { live, inventory, roster, drafts } = scope
+    const ids = new Set(selected.map((d) => d.id))
+    // A selected panel must still belong to that exact inventory row. A matching
+    // panel on a different disc must not inherit the old disc's protection checks.
+    if (
+      !ids.size ||
+      ids.size !== selected.length ||
+      selected.some((d) => {
+        const saved = inventory.get(d.id)
+        return (
+          !saved ||
+          saved.favorite ||
+          saved.rarity !== 'S' ||
+          driveDiscFactIdentity(saved) !== driveDiscFactIdentity(d)
         )
+      })
+    )
+      return { state: 'changed' } as const
+    if (
+      roster?.roster.agents.some((a) => a.equippedDiscIds?.some((id) => ids.has(id))) ||
+      drafts.some((draft) =>
+        resolvePlanningDiscReferences(draft).referenceIds.some((id) => ids.has(id)),
       )
-        return { state: 'changed' } as const
+    )
+      return { state: 'changed' } as const
 
-      const evidence = await readEvidence(accountId, live)
-      const { batch, index, marks, quickTime } = evidence
-      if (
-        live.some((d) => expected?.get(d.id) !== marks?.get(d.id)) ||
-        (marks && selected.some((d) => marks.get(d.id) !== 'clear'))
-      )
-        return { state: 'changed' } as const
-      const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
-      if (expectedSource !== undefined && expectedSource !== evidence.sourceIdentity)
-        return { state: 'scanChanged' } as const
-      const order = resolveObservedOrder(equipped, evidence)
-      if (order.state !== 'checked') return order
-      const { map } = order
-      const rows = matchMarkRows(selected, map.index)
-      return {
-        state: 'checked',
-        capturedAt: index ? batch!.createdAt : new Date(quickTime).toISOString(),
-        config: map.config,
-        estimated: map.estimated,
-        warehouseTotal: index ? batch?.manifest?.markLayout?.warehouseTotal : undefined,
-        rows,
-        ordered: rows.every((row) => row.sequence !== undefined) ? map.ordered : undefined,
-      } as const
-    },
-  )
+    const evidence = await readEvidence(accountId, live)
+    const { batch, index, marks, quickTime } = evidence
+    if (
+      live.some((d) => expected?.get(d.id) !== marks?.get(d.id)) ||
+      (marks && selected.some((d) => marks.get(d.id) !== 'clear'))
+    )
+      return { state: 'changed' } as const
+    const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
+    if (expectedSource !== undefined && expectedSource !== evidence.sourceIdentity)
+      return { state: 'scanChanged' } as const
+    const order = resolveObservedOrder(equipped, evidence)
+    if (order.state !== 'checked') return order
+    const { map } = order
+    const rows = matchMarkRows(selected, map.index)
+    return {
+      state: 'checked',
+      capturedAt: index ? batch!.createdAt : new Date(quickTime).toISOString(),
+      config: map.config,
+      estimated: map.estimated,
+      warehouseTotal: evidence.total,
+      rows,
+      ordered: rows.every((row) => row.sequence !== undefined) ? map.ordered : undefined,
+    } as const
+  })
 }

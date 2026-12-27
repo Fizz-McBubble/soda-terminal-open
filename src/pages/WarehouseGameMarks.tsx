@@ -1,6 +1,6 @@
 import { useMarkReviewRows } from './useMarkReviewRows'
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ListChecks, LockKeyhole, LockOpen, Trash2, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { VisualEntityImage } from '../components/VisualEntityImage'
@@ -16,6 +16,13 @@ import '../styles/warehouse-game-marks.css'
 
 type Scope = MarkScope & { accountId: string; targetIdentity?: string }
 type Report = Awaited<ReturnType<typeof checkMarkScan>> | { state: 'unavailable' }
+
+function blockedLists(state: 'changed' | 'unavailable') {
+  return {
+    keep: { ...emptyChecklist(), report: { state } },
+    cleanup: { ...emptyChecklist(), report: { state } },
+  }
+}
 
 function emptyChecklist() {
   return { selected: new Set<string>(), seen: new Set<string>(), report: null as Report | null }
@@ -83,28 +90,6 @@ function Review({
   const isStaleLockedTab = activeTab === 'staleLocked'
   // Each tab has its own local checklist. Closing or changing account discards both.
   const [lists, setLists] = useState(() => ({ keep: emptyChecklist(), cleanup: emptyChecklist() }))
-  useEffect(() => {
-    if (initialMarks) return
-    let active = true
-    void import('./warehouseMarkScan')
-      .then(({ loadMarkReview }) => loadMarkReview(accountId, discs))
-      .then((observed) => {
-        if (!active) return
-        setReview(observed)
-        setMarks(observed.marks)
-      })
-      .catch(() => {
-        if (!active) return
-        setMarks(new Map())
-        setLists((old) => ({
-          keep: { ...old.keep, report: { state: 'unavailable' } },
-          cleanup: { ...old.cleanup, report: { state: 'unavailable' } },
-        }))
-      })
-    return () => {
-      active = false
-    }
-  }, [accountId, discs, initialMarks])
   const { selected, seen, report } = lists[direction]
   function update(patch: Partial<ReturnType<typeof emptyChecklist>>) {
     setLists((old) => ({ ...old, [direction]: { ...old[direction], ...patch } }))
@@ -142,6 +127,80 @@ function Review({
     else el.open = true
     return () => el.close?.()
   }, [])
+  // Scan & Import opens in another tab. On return only keep previous choices
+  // which still qualify in the same group. No scan or mark task starts here.
+  const refresh = useEffectEvent(async (active: () => boolean) => {
+    if (!manual || busy || blocked || confirmation || taskRef.current) return
+    setBusy(true)
+    try {
+      const { refreshMarkReview } = await import('./warehouseMarkScan')
+      const next = await refreshMarkReview(accountId, discs, targetIdentity)
+      if (!active()) return
+      if (!next) {
+        setMarks(new Map())
+        setLists(blockedLists('changed'))
+        return
+      }
+      if (
+        next.manual === manual &&
+        next.sourceIdentity === review?.sourceIdentity &&
+        discs.every((d) => marks?.get(d.id) === next.marks?.get(d.id))
+      )
+        return
+      const nextGroups = gameMarkGroups({ discs, actions, analyzed, filters, marks: next.marks })
+      const retain = (key: MarkDirection) => ({
+        ...emptyChecklist(),
+        selected: new Set(
+          nextGroups[key]
+            .filter((row) => !row.reason && lists[key].selected.has(row.disc.id))
+            .map((row) => row.disc.id),
+        ),
+      })
+      setReview(next)
+      setMarks(next.marks)
+      setLists({ keep: retain('keep'), cleanup: retain('cleanup') })
+    } catch {
+      if (active()) {
+        setMarks(new Map())
+        setLists(blockedLists('unavailable'))
+      }
+    } finally {
+      if (active()) setBusy(false)
+    }
+  })
+  useEffect(() => {
+    if (initialMarks) return
+    let active = true
+    void import('./warehouseMarkScan')
+      .then(({ loadMarkReview }) => loadMarkReview(accountId, discs))
+      .then((observed) => {
+        if (!active) return
+        setReview(observed)
+        setMarks(observed.marks)
+      })
+      .catch(() => {
+        if (!active) return
+        setMarks(new Map())
+        setLists(blockedLists('unavailable'))
+      })
+    let checking = false
+    const focus = async () => {
+      if (checking || document.hidden) return
+      checking = true
+      try {
+        await refresh(() => active)
+      } finally {
+        checking = false
+      }
+    }
+    document.addEventListener('visibilitychange', focus)
+    window.addEventListener('focus', focus)
+    return () => {
+      document.removeEventListener('visibilitychange', focus)
+      window.removeEventListener('focus', focus)
+      active = false
+    }
+  }, [accountId, discs, initialMarks])
   const check = async () => {
     offsets.current.delete(direction + ':review')
     update({ seen: new Set() })
@@ -294,6 +353,9 @@ function Review({
                     )
                   : t(marks ? 'warehouse.marks.readOnly' : 'warehouse.marks.intro')}
                 {review?.layout && <p>{t('warehouse.marks.layout', review.layout)}</p>}
+                {review?.pairedLayout && (
+                  <p>{t('warehouse.marks.pairedLayout', review.pairedLayout)}</p>
+                )}
                 {review?.quickLayout && (
                   <p>{t('warehouse.marks.quickLayout', review.quickLayout)}</p>
                 )}
@@ -429,7 +491,7 @@ function Review({
                 })
               ))}
           </div>
-          <div className="warehouse-marks__foot">
+          <div className="warehouse-marks__foot" data-selection={!isStaleLockedTab && !report}>
             {isStaleLockedTab ? (
               <>
                 <span role="status">
