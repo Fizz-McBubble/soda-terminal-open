@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   applyRouteStyleScope,
   getRouteStyleScope,
+  preloadWorkspaceStyles,
   waitForRouteStyleScope,
   workspaceStyles,
 } from './routeStyles'
@@ -16,6 +17,27 @@ function stylesheet(
 }
 
 describe('route style isolation', () => {
+  it('fetches a route stylesheet once without applying it until entry', async () => {
+    const id = 'soda-route-styles-scanner-preload'
+    preloadWorkspaceStyles('scanner')
+    const hint = document.getElementById(id) as HTMLLinkElement
+    expect(hint.rel).toBe('preload')
+    expect(hint.as).toBe('style')
+    expect(stylesheet('scanner')).toBeNull()
+    hint.dispatchEvent(new Event('error'))
+    expect(hint.isConnected).toBe(false)
+    preloadWorkspaceStyles('scanner')
+    preloadWorkspaceStyles('scanner')
+    expect(document.querySelectorAll('#' + id)).toHaveLength(1)
+    const ready = workspaceStyles('scanner')()
+    const sheet = stylesheet('scanner')!
+    expect(sheet.href).toBe(hint.href)
+    sheet.dispatchEvent(new Event('load'))
+    await ready
+    preloadWorkspaceStyles('scanner')
+    expect(document.getElementById(id)).toBeNull()
+  })
+
   afterEach(() => {
     document.querySelectorAll('link[data-soda-route-styles]').forEach((link) => link.remove())
     delete document.documentElement.dataset.sodaStyleScope

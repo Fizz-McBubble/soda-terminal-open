@@ -1,3 +1,5 @@
+import { preloadWorkspaceStyles } from '../styles/routeStyles'
+
 const routeModules = {
   home: () => import('../pages/DashboardPage'),
   assets: () => import('../pages/AssetCenterPage'),
@@ -62,6 +64,10 @@ export function preloadPlayerRoute(path: string): void {
   const pathname = path.split(/[?#]/, 1)[0] ?? ''
   const target = targetForPathname(pathname)
   if (!target || pending.has(target)) return
+  if (target === 'workbench' || target === 'assets') preloadWorkspaceStyles('assets')
+  if (target === 'team' || target === 'teamDetail' || target === 'savedPlan')
+    preloadWorkspaceStyles('team')
+  if (target === 'scanner' || target === 'warehouse') preloadWorkspaceStyles(target)
   const request = routeModules[target]().catch(() => {
     pending.delete(target)
   })

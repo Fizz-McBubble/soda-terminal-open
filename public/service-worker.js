@@ -297,7 +297,9 @@ async function retainedReleaseCaches() {
   }
   let previous
   for (const name of [...names].reverse()) {
-    if (name !== cacheName && (await installedRelease(name))) {
+    // Only the current cache format can be a repair source after installation.
+    // Legacy shells may still belong to live tabs, but never keep one just for age.
+    if (name.startsWith(cachePrefix) && name !== cacheName && (await installedRelease(name))) {
       previous = name
       break
     }
@@ -348,7 +350,20 @@ async function pruneReleaseCaches() {
   // A tag from an existing tab can arrive before a successor commits its
   // manifest. Only prune when no installation or waiting worker owns a cache.
   if (self.registration?.installing || self.registration?.waiting) return
-  for (const name of names) if (!keep.has(name)) await caches.delete(name)
+  if (!names.includes(cacheName)) return
+  for (const name of names) {
+    if (keep.has(name)) continue
+    if (name.startsWith(legacyCachePrefix)) {
+      // Match the exact old shell, even when another cache shares the prefix.
+      // CacheStorage.match never recreates an already retired cache.
+      const stored = await caches.match('/offline-shell-manifest.json', { cacheName: name })
+      const manifest = await stored?.json().catch(() => null)
+      if (manifest?.releaseId !== cachedRelease(name) || !manifest.criticalAssets?.includes('/index.html')) continue
+    }
+    if (self.registration?.installing || self.registration?.waiting) return
+    await caches.delete(name)
+    completeReleases.delete(name)
+  }
   lookup = undefined
 }
 

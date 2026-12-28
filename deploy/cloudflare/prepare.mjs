@@ -479,6 +479,7 @@ export async function prepare({
       'deploy/cloudflare/asset-quick-read-release.mjs',
       'src/assetQuickRead/releaseManifest.json',
       'public/downloads/scanner-installer-release.v1.json',
+      'src/assets/home-hero.json',
       'src/assets/reviewed32-media-urls.json',
       'src/scanner/scanFeedback.contract.json',
       'src/scanner/installerFeedbackPayload.mjs',

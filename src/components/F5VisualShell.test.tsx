@@ -470,6 +470,9 @@ describe('F5VisualShell narrow navigation', () => {
     fireEvent.pointerEnter(development)
     fireEvent.focus(development)
     expect(preloadPlayerRoute).not.toHaveBeenCalled()
+    vi.mocked(preloadPlayerRouteIntent).mockClear()
+    fireEvent.pointerDown(development)
+    expect(preloadPlayerRouteIntent).toHaveBeenCalledWith(development)
   })
 
   it('hides the closed rail from assistive technology and makes its controls inert', () => {

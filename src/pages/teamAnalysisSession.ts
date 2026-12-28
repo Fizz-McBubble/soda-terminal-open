@@ -2,13 +2,13 @@
 // import and would pull the account core-flow module (and the private evaluation modules behind it)
 // into the public browser bundle.
 import type { CoreWarehouse } from '../accounts/coreFlow'
-import { type RemainingBoxReservation } from '../application/remainingBox'
+import type { RemainingBoxReservation } from '../application/remainingBox'
 import type {
   AccountDecisionSnapshot,
   TargetTeamWarehouseFitQueryResult,
 } from '../application/calculationQueryContract'
-import { type TeamLoadoutOverviewUiState } from './TeamLoadoutOverview'
-import { type TeamLoadoutOverviewModel } from './teamLoadoutOverviewTypes'
+import type { TeamLoadoutOverviewUiState } from './TeamLoadoutOverview'
+import type { TeamLoadoutOverviewModel } from './teamLoadoutOverviewTypes'
 import type { TeamRoutePresentation } from './publicTeamRoutePresentation'
 
 export type TeamAnalysisResult = {

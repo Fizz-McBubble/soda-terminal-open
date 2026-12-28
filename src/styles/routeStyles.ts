@@ -38,6 +38,19 @@ export function getRouteStyleScope(pathname: string): RouteStyleScope {
     : 'f5'
 }
 
+// Fetch the route sheet without applying it to the departing page.
+export function preloadWorkspaceStyles(scope: Workspace) {
+  const { id, href } = routeStyles[scope]
+  if (document.getElementById(id) || document.getElementById(id + '-preload')) return
+  const link = document.createElement('link')
+  link.rel = 'preload'
+  link.as = 'style'
+  link.href = href
+  link.id = id + '-preload'
+  link.addEventListener('error', () => link.remove(), { once: true })
+  document.head.append(link)
+}
+
 function ensureStylesheet(documentRoot: Document, scope: Sheet) {
   const config = routeStyles[scope]
   const existing = documentRoot.getElementById(config.id)
@@ -63,6 +76,7 @@ function ensureStylesheet(documentRoot: Document, scope: Sheet) {
     .map((key) => documentRoot.getElementById(routeStyles[key].id))
     .find(Boolean)
   documentRoot.head.insertBefore(link, next ?? null)
+  documentRoot.getElementById(config.id + '-preload')?.remove()
   return link
 }
 

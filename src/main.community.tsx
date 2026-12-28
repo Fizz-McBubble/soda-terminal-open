@@ -1,6 +1,7 @@
 import tokens from './styles/tokens.css?inline'
 import motion from './styles/motion.css?inline'
 import base from './styles/base.css?inline'
+import { preloadPlayerRoute } from './routes/preloadPlayerRoute'
 import { bootstrapPublicApp } from './main.publicBootstrap'
 import { mountInstallerFeedbackIfRequested } from './main.installerFeedback'
 import { mountBackupReaderIfRequested } from './main.backupReader'
@@ -14,9 +15,6 @@ foundations.textContent = [tokens, motion, base].join('\n')
 document.head.append(foundations)
 
 bindPageRelease(import.meta.env.VITE_SODA_RELEASE_ID)
-// A shared start link must not navigate a second time through the old worker.
-if (window.location.pathname === '/_soda/start')
-  window.history.replaceState(window.history.state, '', '/')
 
 if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   bootstrapPublicApp(() => import('./AppCommunity'))
@@ -29,6 +27,9 @@ if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
     // Start fetching the required manifest with the shell. Database initialization
     // still owns validation errors, migration and all writes.
     void import('./gameDataPacks/repositoryInitialization').catch(() => undefined)
+  } else {
+    // A direct link should not wait for the entire shell before requesting its page.
+    preloadPlayerRoute(route)
   }
   if (
     route === '/loadouts/team' ||

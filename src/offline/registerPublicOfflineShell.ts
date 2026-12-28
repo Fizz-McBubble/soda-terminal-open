@@ -30,6 +30,14 @@ export async function registerPublicOfflineShell(
       if (event.data?.type === 'soda-offline-release-query')
         event.source?.postMessage({ type: 'soda-offline-release-tag', releaseId })
     })
+    // A sibling may have closed since activation. Re-identify this tab without
+    // registering again, reloading the page or polling for other clients.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      const active = serviceWorker.controller
+      if (active?.state === 'activated')
+        active.postMessage({ type: 'soda-offline-release-tag', releaseId })
+    })
     taggedReleases.add(releaseId)
     taggedContainers.set(serviceWorker, taggedReleases)
   }

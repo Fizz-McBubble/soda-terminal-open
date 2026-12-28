@@ -137,6 +137,29 @@ describe('public offline shell registration', () => {
     expect(register).not.toHaveBeenCalled()
   })
 
+  it('rechecks retired tabs on return without fetching, re-registering or stacking listeners', async () => {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true })
+    const controller = {
+      postMessage: vi.fn(),
+      state: 'activated',
+      scriptURL: window.location.origin + '/service-worker.js?release=' + releaseId,
+    }
+    const register = vi.fn()
+    const fetcher = vi.fn()
+    const serviceWorker = { register, controller } as unknown as ServiceWorkerContainer
+    for (let i = 0; i < 2; i++)
+      await registerPublicOfflineShell({ publicBuild: true, releaseId, fetcher, serviceWorker })
+    controller.postMessage.mockClear()
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(controller.postMessage).not.toHaveBeenCalled()
+    state.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(controller.postMessage).toHaveBeenCalledExactlyOnceWith({ type: 'soda-offline-release-tag', releaseId })
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(register).not.toHaveBeenCalled()
+  })
+
   it.each(['old', 'activating', 'changed', 'another-script'])(
     'checks the manifest for a %s controller',
     async (condition) => {

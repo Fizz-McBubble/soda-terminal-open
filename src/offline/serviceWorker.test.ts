@@ -676,7 +676,29 @@ describe('public service worker release cache lifecycle', () => {
     expect(await (await worker.asset(workerAsset, 'new'))?.text()).toBe(`${current}:${workerAsset}`)
     worker.tabs.shift()
     await worker.tag('new', current)
-    expect([...worker.entries.keys()]).toEqual([legacy + r2, name(current)])
+    expect([...worker.entries.keys()]).toEqual([name(current)])
+  })
+
+  it('retires only identified legacy shells when the last unknown tab has left', async () => {
+    const worker = createWorker({
+      old: [r1], legacyNames: true, legacyOld: true, tabs: [{ id: 'unknown' }, { id: 'new' }],
+    })
+    const legacy = 'soda-public-shell-' + r1
+    for (const key of ['soda-radio-v1', 'soda-public-shell-other-app', 'catalog-images'])
+      await worker.cacheApi.open(key)
+    await worker.dispatch('install')
+    await worker.dispatch('activate')
+    await worker.tag('new', current)
+    expect(worker.entries.has(legacy)).toBe(true)
+    worker.tabs.shift()
+    await worker.tag('new', current)
+    expect(worker.cacheApi.delete.mock.calls).toEqual([[legacy]])
+    expect(worker.entries.has(name(current))).toBe(true)
+    worker.setOnline(false)
+    const page = await worker.dispatch('fetch', {
+      request: { method: 'GET', mode: 'navigate', url: 'https://soda.example/system/scanner' },
+    })
+    expect(await page?.text()).toBe(current + ':/index.html')
   })
 
   it.each(['installing', 'waiting'] as const)(

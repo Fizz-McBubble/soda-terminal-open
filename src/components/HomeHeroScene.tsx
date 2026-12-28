@@ -1,6 +1,6 @@
 import { SodaFoam } from './SodaFoam'
 import { SodaOrbit } from './SodaOrbit'
-import { homeHeroImage } from '../assets/homeHeroImage'
+import { homeHeroImage, recoverHomeHeroImage } from '../assets/homeHeroImage'
 import { useI18n } from '../i18n/core'
 
 // The visible pass occupies the first 27% of soda-portrait-pass. Only
@@ -45,7 +45,7 @@ export function HomeHeroScene() {
         alt={t('home.view.heroAlt')}
         draggable="false"
         onError={({ currentTarget }) => {
-          currentTarget.style.visibility = 'hidden'
+          recoverHomeHeroImage(currentTarget)
         }}
         onLoad={({ currentTarget }) => {
           currentTarget.style.removeProperty('visibility')

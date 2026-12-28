@@ -166,5 +166,3 @@ export function TeamSavedPlanList({
     </section>
   )
 }
-
-export { TeamCompletionCandidates } from './TeamCompletionCandidates'

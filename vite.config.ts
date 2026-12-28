@@ -1,6 +1,7 @@
 import { previewGroup } from './deploy/cloudflare/agent-previews.mjs'
 import { boxStaticAuthority } from './build/boxWorkerStaticAuthority'
 import { parallelWorkerImports } from './build/workerStaticImports'
+import hero from './src/assets/home-hero.json'
 import reviewed32MediaUrls from './src/assets/reviewed32-media-urls.json'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { createHash } from 'node:crypto'
@@ -234,7 +235,9 @@ function officialCatalogCachePlugin(): Plugin {
     const localOnly =
       ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress ?? '') &&
       localOnlySources.has(source)
-    const reviewedCommunity = localOnly || Object.values(reviewed32MediaUrls).includes(source)
+    const isHero = source === hero.url
+    const reviewedCommunity =
+      isHero || localOnly || Object.values(reviewed32MediaUrls).includes(source)
     if (
       remote.protocol !== 'https:' ||
       (!reviewedCommunity &&
@@ -260,13 +263,27 @@ function officialCatalogCachePlugin(): Plugin {
         lastStatus = upstream.status
         if (upstream.ok) {
           const body = Buffer.from(await upstream.arrayBuffer())
+          if (
+            isHero &&
+            (upstream.status !== 200 ||
+              upstream.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !==
+                'image/png' ||
+              body.length !== hero.bytes ||
+              createHash('sha256').update(body).digest('hex') !== hero.sha256)
+          ) {
+            response.writeHead(502, { 'cache-control': 'no-store' }).end()
+            return
+          }
           response.statusCode = 200
           response.setHeader(
             'content-type',
             upstream.headers.get('content-type') ?? 'application/octet-stream',
           )
           response.setHeader('content-length', String(body.byteLength))
-          response.setHeader('cache-control', 'private, max-age=0, must-revalidate')
+          response.setHeader(
+            'cache-control',
+            isHero ? 'private, max-age=31536000, immutable' : 'private, max-age=0, must-revalidate',
+          )
           response.end(body)
           return
         }

@@ -8,6 +8,7 @@ import {
   preferEnglish,
 } from './edge-i18n.mjs'
 /** Cloudflare edge only. No solver, player storage, or Railway fallback. */
+import hero from '../../src/assets/home-hero.json' with { type: 'json' }
 import reviewed32MediaUrls from '../../src/assets/reviewed32-media-urls.json' with { type: 'json' }
 import { createScanFeedbackReceiver } from './scan-feedback.mjs'
 import { sponsorClaims } from './sponsor-claims.mjs'
@@ -242,6 +243,24 @@ export function createEdge({
     return null
   }
   // Per-isolate bound, NOT a global rate limit. Four transfers per isolate. Each is one full image or up to four small previews.
+  // One pinned, verified PNG per warm isolate. Keep only the bytes, never a
+  // request, response stream or promise owned by another Worker invocation.
+  let heroBytes
+  function imageResponse(method, bytes, mime, immutable) {
+    return new Response(method === 'HEAD' ? null : bytes, {
+      headers: {
+        'content-type': mime,
+        'content-length': String(bytes.length),
+        'cache-control': immutable
+          ? 'private, max-age=31536000, immutable'
+          : 'private, max-age=0, must-revalidate',
+        'content-security-policy': 'sandbox',
+        'cross-origin-resource-policy': 'same-origin',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'no-referrer',
+      },
+    })
+  }
   let active = 0
   let usageActive = 0
   let usageWindowStart = now()
@@ -352,20 +371,11 @@ export function createEdge({
         }
         return feedbackReceiver(request, env)
       }
-      // Older controllers deliberately pass /_soda/ to the network. A redirect
-      // to / would hand this same navigation back to the old controller.
+      // Retired bookmark only. All application HTML comes from the regular root.
       if (url.pathname === '/_soda/start') {
         if (!['GET', 'HEAD'].includes(request.method))
           return reply(405, 'Method not allowed', { allow: 'GET, HEAD' })
-        const home = await env.ASSETS.fetch(
-          new Request(new URL('/', url), { method: request.method }),
-        )
-        if (home.status !== 200 || !home.headers.get('content-type')?.includes('text/html'))
-          return reply(503, 'Unavailable')
-        const headers = new Headers(home.headers)
-        headers.set('cache-control', 'no-store')
-        headers.set('x-robots-tag', 'noindex')
-        return new Response(request.method === 'HEAD' ? null : home.body, { headers })
+        return reply(302, null, { location: '/', 'x-robots-tag': 'noindex' })
       }
       if (url.pathname === '/_soda/health') {
         if (!['GET', 'HEAD'].includes(request.method)) return reply(405, 'Method not allowed')
@@ -423,10 +433,12 @@ export function createEdge({
       } catch {
         return reply(400, en ? 'Invalid asset URL' : '素材地址无效')
       }
-      if (!allowedImage(remote, values[0]))
+      const isHero = values[0] === hero.url
+      if (!isHero && !allowedImage(remote, values[0]))
         return reply(403, en ? 'Asset URL is not allowed' : '素材地址不在允许范围内')
       const limited = sourceLimit(request, 'image')
       if (limited) return limited
+      if (isHero && heroBytes) return imageResponse(request.method, heroBytes, 'image/png', true)
       if (active >= concurrency)
         return reply(429, en ? 'Asset cache is busy' : '素材请求繁忙', {
           'retry-after': '1',
@@ -442,7 +454,7 @@ export function createEdge({
           if (![301, 302, 303, 307, 308].includes(upstream.status)) break
           const location = upstream.headers.get('location')
           await upstream.body?.cancel()
-          if (reviewedImageUrls.has(remote.href)) return rejectedImage()
+          if (isHero || reviewedImageUrls.has(remote.href)) return rejectedImage()
           if (!location || hop === 3) return rejectedImage()
           if (!URL.canParse(location, remote)) return rejectedImage()
           remote = new URL(location, remote)
@@ -472,6 +484,10 @@ export function createEdge({
           await upstream.body?.cancel()
           return rejectedImage()
         }
+        if (isHero && (upstream.status !== 200 || mime !== 'image/png')) {
+          await upstream.body?.cancel()
+          return rejectedImage()
+        }
         const length = Number(upstream.headers.get('content-length'))
         if (Number.isFinite(length) && length > byteLimit) {
           await upstream.body?.cancel()
@@ -486,7 +502,7 @@ export function createEdge({
               const { done, value } = await reader.read()
               if (done) break
               size += value.byteLength
-              if (size > byteLimit) {
+              if (size > byteLimit || (isHero && size > hero.bytes)) {
                 await reader.cancel()
                 return rejectedImage()
               }
@@ -503,17 +519,14 @@ export function createEdge({
           bytes.set(chunk, offset)
           offset += chunk.byteLength
         }
-        return new Response(request.method === 'HEAD' ? null : bytes, {
-          headers: {
-            'content-type': mime,
-            'content-length': String(size),
-            'cache-control': 'private, max-age=0, must-revalidate',
-            'content-security-policy': 'sandbox',
-            'cross-origin-resource-policy': 'same-origin',
-            'x-content-type-options': 'nosniff',
-            'referrer-policy': 'no-referrer',
-          },
-        })
+        if (isHero) {
+          if (size !== hero.bytes) return rejectedImage()
+          const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+          const hex = Array.from(digest, (value) => value.toString(16).padStart(2, '0')).join('')
+          if (hex !== hero.sha256) return rejectedImage()
+          heroBytes = bytes
+        }
+        return imageResponse(request.method, bytes, mime, isHero)
       } catch {
         return unavailable(request.method, en)
       } finally {

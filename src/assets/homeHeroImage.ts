@@ -1,5 +1,19 @@
+import hero from './home-hero.json'
+
+// Both the preload and the image must use the identical same-origin cache key.
 export const homeHeroImage = {
-  src: 'https://fastcdn.mihoyo.com/content-v2/nap/166978/2610c60c1a72180954cd120384f2e65a_4682761660038904596.png',
+  src: '/official-catalog-cache?source=' + encodeURIComponent(hero.url),
+}
+
+export function recoverHomeHeroImage(image: HTMLImageElement) {
+  image.style.visibility = 'hidden'
+  if (image.dataset.retried) return
+  image.dataset.retried = 'true'
+  // The image service asks for a one-second pause when its slots are busy.
+  window.setTimeout(() => {
+    if (image.isConnected && !image.naturalWidth && image.getAttribute('src') === homeHeroImage.src)
+      image.src = homeHeroImage.src
+  }, 1100)
 }
 
 export function preloadHomeHeroImage() {

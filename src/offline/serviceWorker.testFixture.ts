@@ -125,6 +125,8 @@ export function createWorker(
         },
       }
     }),
+    match: async (path: string, { cacheName }: { cacheName: string }) =>
+      entries.get(cacheName)?.get(path)?.clone(),
     keys: vi.fn(async () => [...entries.keys()]),
     delete: vi.fn(async (cacheName: string) => entries.delete(cacheName)),
   }

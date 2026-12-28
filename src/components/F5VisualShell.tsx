@@ -338,6 +338,7 @@ function F5VisualShellContent({
                   viewTransition={viewTransition && currentPath !== destination}
                   aria-current={current ? 'page' : undefined}
                   className={current ? 'is-current' : undefined}
+                  onPointerDown={(event) => preloadPlayerRouteIntent(event.target)}
                   onClick={closeSidebar}
                 >
                   <Icon className="f5v-navigation__icon" aria-hidden="true" size={16} />
@@ -470,7 +471,11 @@ function F5VisualShellContent({
             {children}
           </main>
         </div>
-        <nav className="f5v-mobile-navigation" aria-label={t('shell.mobileNavAria')}>
+        <nav
+          className="f5v-mobile-navigation"
+          aria-label={t('shell.mobileNavAria')}
+          onPointerDownCapture={(event) => preloadPlayerRouteIntent(event.target)}
+        >
           {localizedMobileNavigation.map(({ icon: Icon, label, path }) => {
             const current = isPrimaryCurrent(path)
             const destination = path === '/assets' && account.hasAccount ? '/assets/agents' : path

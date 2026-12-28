@@ -1,3 +1,4 @@
+import hero from '../../src/assets/home-hero.json' with { type: 'json' }
 import radioTracks from '../../src/assets/terminal-radio.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -16,45 +17,58 @@ import { installerMirrorRelease } from './installer-mirrors.mjs'
 
 const origin = 'https://sodaterminal.com'
 
-test('serves today’s home bytes through old controllers without redirects or forwarding input', async () => {
-  const edge = createEdge()
-  const hits = []
-  const env = {
-    ASSETS: {
-      fetch: async (request) => {
-        hits.push(request)
-        return new Response('<html>current</html>', {
-          headers: {
-            'content-type': 'text/html',
-            'content-security-policy': "default-src 'self'",
-          },
-        })
-      },
+test('home artwork accepts one exact URL, rejects redirects and never caches unverified bytes', async () => {
+  const image = (source) =>
+    new Request(origin + '/official-catalog-cache?source=' + encodeURIComponent(source))
+  const seen = []
+  const edge = createEdge({
+    fetcher: async (url, init) => {
+      seen.push({ url, redirect: init.redirect, headers: init.headers })
+      if (seen.length === 1)
+        return Response.redirect('https://fastcdn.hoyoverse.com/content-v2/nap/example.png')
+      const size = seen.length === 2 ? hero.bytes - 1 : hero.bytes
+      return new Response(new Uint8Array(size), {
+        headers: { 'content-type': seen.length === 3 ? 'image/webp' : 'image/png' },
+      })
     },
+  })
+  for (const source of [
+    hero.url + '?t=1',
+    hero.url + '#x',
+    hero.url.replace('/nap/', '/nap/./'),
+    hero.url.replace('.png', '2.png'),
+  ]) {
+    assert.equal((await edge.fetch(image(source), env)).status, 403)
   }
+  assert.equal(seen.length, 0)
+  for (let count = 1; count <= 4; count++) {
+    const response = await edge.fetch(image(hero.url), env)
+    assert.equal(response.headers.get('x-soda-asset-retry'), 'no')
+    assert.match(response.headers.get('cache-control'), /no-store/)
+    assert.equal(seen.length, count)
+    assert.deepEqual(seen.at(-1), { url: hero.url, redirect: 'manual', headers: undefined })
+  }
+})
+
+test('redirects a retired start bookmark to the root without forwarding input or serving a second document', async () => {
+  const edge = createEdge()
+  const env = { ASSETS: { fetch: () => assert.fail('unexpected second HTML handler') } }
   for (const method of ['GET', 'HEAD']) {
     const response = await edge.fetch(
-      new Request(origin + '/_soda/start?next=//other.example', {
-        method,
-        headers: { 'if-none-match': '"legacy"', range: 'bytes=0-2', cookie: 'fixture=1' },
-      }),
+      new Request(origin + '/_soda/start?next=//other.example', { method }),
       env,
     )
-    assert.equal(response.status, 200)
-    assert.equal(hits.at(-1).url, origin + '/')
-    for (const key of ['if-none-match', 'range', 'cookie'])
-      assert.equal(hits.at(-1).headers.has(key), false)
+    assert.equal(response.status, 302)
+    assert.equal(response.headers.get('location'), '/')
     assert.equal(response.headers.get('cache-control'), 'no-store')
-    assert.equal(response.headers.get('content-security-policy'), "default-src 'self'")
-    assert.equal(response.headers.has('location'), false)
-    assert.equal(await response.text(), method === 'HEAD' ? '' : '<html>current</html>')
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex')
+    assert.equal(await response.text(), '')
   }
   assert.equal(
     (await edge.fetch(new Request(origin + '/_soda/start', { method: 'POST' }), env)).status,
     405,
   )
   assert.equal((await edge.fetch(new Request(origin + '/_soda/start/more'), env)).status, 404)
-  assert.equal(hits.length, 2)
 })
 
 test('serves English metadata at both explicit entry points and preserves the offline index', async () => {
