@@ -615,11 +615,42 @@
     --art-x: clamp(-1, calc(var(--spot-nx) * 2.5 + 1.5), 1);
     --foil-x: calc(50% + var(--art-x) * 46%);
   }
-  .f5v-shell
-    .home-focus[data-spotlight-active]
-    .home-scene
-    > img.home-version-hero
-    ~ .home-scene__spatial-glint::after,
+  /* The two axes of a double-size background place its 50% stop at the pointer.
+     Keep the idle sweep separate so it never competes with the live highlight. */
+  .f5v-shell .soda-home--golden .home-scene > img.home-version-hero ~ .home-scene__spatial-glint {
+    &::before {
+      inset: 12px 18px 18px 26%;
+      transition: opacity 140ms ease;
+    }
+    &::after {
+      transition: none;
+    }
+    &[data-lit]::before {
+      opacity: 0;
+    }
+    &[data-lit]::after {
+      opacity: 0.54;
+      transition: opacity 55ms ease-out;
+      mask-image: radial-gradient(
+        ellipse 40% 66% at var(--spot-x) var(--spot-y),
+        #000 12%,
+        transparent 88%
+      );
+      background:
+        radial-gradient(ellipse at var(--spot-x) var(--spot-y), #ecfcff52, transparent 26%),
+        repeating-linear-gradient(125deg, #fff2 0 1px, transparent 1px 6px),
+        linear-gradient(
+            117deg,
+            transparent 40%,
+            #b399fc59 46%,
+            #67dfffa3 49%,
+            #fffe 50%,
+            #fdcaff91 51.5%,
+            transparent 60%
+          )
+          calc(100% - var(--spot-x)) calc(100% - var(--spot-y)) / 200% 200% no-repeat;
+    }
+  }
   .f5v-shell .agent-scene[data-spotlight-active] > img.agent-art + .soda-foam::after,
   .f5v-shell .team-scene-layout[data-spotlight-active] img.team-scene__art + .soda-foam::after {
     opacity: 0.4;
