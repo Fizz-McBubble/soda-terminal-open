@@ -56,7 +56,7 @@
     "deploy/open-source/LICENSE": "c93eb75f7bdb2b310fd10fb5c9064e0716b1d17397979fb562c4848e2ec1f8bf",
     "deploy/public-media-allowlist.v1.json": "a890514f949d51b6244c6c54178675d8cd8ed2086d779bafb2c8624da5ded5bc",
     "deploy/public-media-clearance.v1.json": "91a1b5c16b7ac36e7fbd56b4c926c7b96f27356216cf7f567f2d668d9677a8f9",
-    "index.html": "6f92b2cdc1c9f6f2c120e517c6fb67393308dbf35321410c39089723bca92348",
+    "index.html": "b9b645bf27b47e7c8431317ea7c01d70c04d4f68d4c0c113f4de92b2ae30d747",
     "LICENSE": "c93eb75f7bdb2b310fd10fb5c9064e0716b1d17397979fb562c4848e2ec1f8bf",
     "package.json": "a80f773418fa732dce31e68d221241f9c941c32f02ee4f6cc53f13c23740e29d",
     "patches/storybook@10.6.2.patch": "2281f3f663ce5d9db4d33582fade21c1fbda14e8618b8af410da966d3dccfd5a",
