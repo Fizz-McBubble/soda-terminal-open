@@ -1,10 +1,17 @@
-import './styles/tokens.css'
-import './styles/motion.css'
-import './styles/base.css'
+import tokens from './styles/tokens.css?inline'
+import motion from './styles/motion.css?inline'
+import base from './styles/base.css?inline'
 import { bootstrapPublicApp } from './main.publicBootstrap'
 import { mountInstallerFeedbackIfRequested } from './main.installerFeedback'
 import { mountBackupReaderIfRequested } from './main.backupReader'
 import { bindPageRelease } from './offline/browserRelease'
+
+// A render-blocking index stylesheet can leave even the HTML startup status
+// unpainted on a slow connection. Keep these small shared rules with the entry.
+// Each route's large stylesheet still loads separately, before that view mounts.
+const foundations = document.createElement('style')
+foundations.textContent = [tokens, motion, base].join('\n')
+document.head.append(foundations)
 
 bindPageRelease(import.meta.env.VITE_SODA_RELEASE_ID)
 // A shared start link must not navigate a second time through the old worker.

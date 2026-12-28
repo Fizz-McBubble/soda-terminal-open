@@ -40,6 +40,19 @@ import {
 
 import type { ScannerTargetBindingOptions } from './scannerAssistantBindingOptions'
 
+function readScannerRecovery() {
+  const result = readScannerTargetAccountBinding()
+  if (result.valid === false && result.code === 'binding_unavailable') return null
+  try {
+    return {
+      binding: result.valid ? result.binding : null,
+      discarded: window.localStorage.getItem(discardedScannerResultHandleKey),
+    }
+  } catch {
+    return null
+  }
+}
+
 export function useScannerTargetBinding(
   { account, runtime, update }: ScannerTargetBindingOptions,
   locale: AppLocale = 'zh-CN',
@@ -56,13 +69,19 @@ export function useScannerTargetBinding(
   } = update
   const [handoffState, setHandoffState] = useState<HandoffState>({ status: 'idle' })
   const [discardDraftConfirmationOpen, setDiscardDraftConfirmationOpen] = useState(false)
-  const [discardedCompletedResultHandle, setDiscardedCompletedResultHandle] = useState(() =>
-    window.localStorage.getItem(discardedScannerResultHandleKey),
-  )
-  const [targetBinding, setTargetBinding] = useState<ScannerTargetAccountBinding | null>(() => {
-    const result = readScannerTargetAccountBinding()
-    return result.valid ? result.binding : null
-  })
+  const [recovery] = useState(readScannerRecovery)
+  const [discardedHandle, setDiscardedCompletedResultHandle] = useState(recovery?.discarded ?? null)
+  const [targetBinding, setTargetBinding] = useState(recovery?.binding ?? null)
+  // While storage is unreadable, keep even a late Helper replay out of review.
+  // Leave both saved markers untouched so a reload can validate them again.
+  const discardedCompletedResultHandle = recovery
+    ? discardedHandle
+    : (snapshot.summary?.resultFileHandle ?? null)
+  const storageIssue = recovery
+    ? null
+    : locale === 'en'
+      ? 'Could not verify the previous scan. Allow site storage and reload this page.'
+      : '无法核对上次扫描。请允许网站存储后重新加载页面。'
   const readRef = useRef<AbortController | null>(null)
   const [exportSource, setExportSource] = useState<{
     json: string
@@ -100,6 +119,12 @@ export function useScannerTargetBinding(
     cancelResultRead()
   }, [selectedAccount?.id])
   useEffect(() => {
+    if (storageIssue) {
+      setAccountMessage(storageIssue)
+      if (snapshot.state === 'completed' && snapshot.summary?.resultFileHandle)
+        setPreparingAnotherScan(false)
+      return
+    }
     const previous = previousSnapshotRef.current
     previousSnapshotRef.current = snapshot
     const changedAttempt = Boolean(
@@ -140,7 +165,14 @@ export function useScannerTargetBinding(
     }
     if (snapshot.state === 'scanning' || snapshot.state === 'completed')
       startingScanRef.current = false
-  }, [snapshot, setCompletedImport, setInlineImportOpen, setPreparingAnotherScan])
+  }, [
+    snapshot,
+    storageIssue,
+    setAccountMessage,
+    setCompletedImport,
+    setInlineImportOpen,
+    setPreparingAnotherScan,
+  ])
 
   const frozenTargetValidation = useMemo(() => {
     if (!targetBinding || !accountState)
@@ -177,6 +209,7 @@ export function useScannerTargetBinding(
       }
 
   async function freezeSelectedTarget(assertCurrent: () => void = () => {}) {
+    if (storageIssue) throw new Error(storageIssue)
     if (!selectedAccount) throw new Error('请先选择本次扫描要更新的账户。')
     const current = await database.accounts.get(selectedAccount.id)
     assertCurrent()
@@ -197,6 +230,7 @@ export function useScannerTargetBinding(
 
   async function startBoundScan() {
     if (startPendingRef.current) return
+    if (storageIssue) return setAccountMessage(storageIssue)
     const feedback = beginFeedbackAttempt()
     startPendingRef.current = true
     setStartPending(true)
@@ -238,6 +272,7 @@ export function useScannerTargetBinding(
   }
 
   async function createTargetAccount() {
+    if (storageIssue) return setAccountMessage(storageIssue)
     setAccountMessage('')
     try {
       const account = await createPublicScannerAccount(newAccountName, database)
@@ -251,6 +286,7 @@ export function useScannerTargetBinding(
   }
 
   async function returnToTargetSelection() {
+    if (storageIssue) return setAccountMessage(storageIssue)
     cancelResultRead()
     startingScanRef.current = false
     setPreparingAnotherScan(true)

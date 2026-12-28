@@ -64,11 +64,9 @@ export function withWorkspaceTransitions(router: ReturnType<typeof createBrowser
         if (router.state === state) notify(state, { ...immediate, flushSync: true })
       }
       // An interrupted animation or a backgrounded document must never strand navigation.
-      const timer = window.setTimeout(commit, 175)
       const unwatch = subscribeMotionPreference(commit)
       const dispose = () => {
         stop = undefined
-        window.clearTimeout(timer)
         unwatch()
         frame.ownerDocument.removeEventListener('visibilitychange', commit)
         exit.cancel()

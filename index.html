@@ -38,8 +38,7 @@
         font:
           14px/1.6 system-ui,
           sans-serif;
-        visibility: hidden;
-        animation: soda-startup-reveal 0s 0.7s forwards;
+        animation: soda-startup-reveal 0s 0.45s backwards;
       }
       .soda-startup-hint strong {
         letter-spacing: 0.035em;
@@ -55,8 +54,7 @@
       }
       .soda-startup-hint span {
         display: block;
-        visibility: hidden;
-        animation: soda-startup-reveal 0s 3s forwards;
+        animation: soda-startup-reveal 0s 3s backwards;
       }
       html:lang(en) .soda-startup-hint [lang='zh-CN'],
       html:not(:lang(en)) .soda-startup-hint [lang='en'] {
@@ -76,8 +74,8 @@
         color: inherit;
       }
       @keyframes soda-startup-reveal {
-        to {
-          visibility: visible;
+        from {
+          visibility: hidden;
         }
       }
     </style>

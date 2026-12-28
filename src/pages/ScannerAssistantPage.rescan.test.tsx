@@ -8,12 +8,23 @@ import { database } from '../db/databaseCore'
 import { warehouseTestDisc } from '../warehouse/discWarehouseAnalysis.testFixtures'
 import { createScannerRuntimeSnapshot } from './scannerAssistantTestFixture'
 import { ScannerAssistantPage } from './ScannerAssistantPage'
-import { readScannerTargetAccountBinding } from '../scanner/targetAccountBinding'
+import {
+  createScannerTargetAccountBinding,
+  readScannerTargetAccountBinding,
+  saveScannerTargetAccountBinding,
+  scannerTargetAccountBindingStorageKey,
+} from '../scanner/targetAccountBinding'
+import { discardedScannerResultHandleKey } from './scannerAssistantStatePresentation'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
 
 const runtime = vi.hoisted(() => ({
   snapshot: {} as Record<string, unknown>,
-  commands: { retryConnection: vi.fn(), startScan: vi.fn(), safeStop: vi.fn() },
+  commands: {
+    retryConnection: vi.fn(),
+    startScan: vi.fn(),
+    safeStop: vi.fn(),
+    requestResultFile: vi.fn(),
+  },
 }))
 vi.mock('../scanner/runtime', () => ({ useScannerAssistantRuntime: () => runtime }))
 const page = () => (
@@ -35,6 +46,52 @@ describe('preparing another scan', () => {
     database.close()
     await Dexie.delete(database.name)
   })
+
+  it.each([discardedScannerResultHandleKey, scannerTargetAccountBindingStorageKey])(
+    'keeps the scanner usable without replay or writes when reading %s is denied',
+    async (key) => {
+      const account = await createAccount('存储受限账户', database, { id: 'account-storage' })
+      await setActiveAccount(account.id, database)
+      const binding = createScannerTargetAccountBinding({ account, baselineDiscCount: 0 })
+      saveScannerTargetAccountBinding(binding)
+      localStorage.setItem(discardedScannerResultHandleKey, 'local-staging.json')
+      const original = Storage.prototype.getItem
+      const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (
+        this: Storage,
+        name,
+      ) {
+        if (name === key) throw new DOMException('denied', 'SecurityError')
+        return original.call(this, name)
+      })
+      try {
+        const rendered = render(page())
+        expect(await screen.findByText(/请允许网站存储后重新加载页面/)).toBeVisible()
+        const completed = createScannerRuntimeSnapshot('completed')
+        runtime.snapshot = {
+          ...completed,
+          summary: { ...completed.summary, resultStatus: 'ready_for_review', needsReview: 0 },
+        }
+        rendered.rerender(page())
+        expect(screen.queryByRole('button', { name: '继续上次扫描' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('region', { name: '已完成扫描结果' })).not.toBeInTheDocument()
+        await userEvent.setup().click(screen.getByRole('button', { name: '开始扫描' }))
+        expect(runtime.commands.startScan).not.toHaveBeenCalled()
+        expect(runtime.commands.requestResultFile).not.toHaveBeenCalled()
+        expect(await database.accountScanImportBatches.count()).toBe(0)
+        expect(await database.accountDriveDiscs.count()).toBe(0)
+        if (key === scannerTargetAccountBindingStorageKey)
+          expect(readScannerTargetAccountBinding()).toMatchObject({
+            valid: false,
+            code: 'binding_unavailable',
+          })
+      } finally {
+        read.mockRestore()
+      }
+      expect(readScannerTargetAccountBinding()).toEqual({ valid: true, binding })
+      expect(localStorage.getItem(discardedScannerResultHandleKey)).toBe('local-staging.json')
+      sessionStorage.removeItem(scannerTargetAccountBindingStorageKey)
+    },
+  )
 
   it('preserves a connection failure after initial connection preparation', async () => {
     const connecting = createScannerRuntimeSnapshot('connecting')

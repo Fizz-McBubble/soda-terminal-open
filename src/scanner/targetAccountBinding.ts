@@ -20,6 +20,7 @@ export type ScannerTargetBindingValidation =
       valid: false
       code:
         | 'binding_missing'
+        | 'binding_unavailable'
         | 'binding_invalid'
         | 'binding_tampered'
         | 'target_account_missing'
@@ -104,9 +105,19 @@ export function clearScannerTargetAccountBinding(
 }
 
 export function readScannerTargetAccountBinding(
-  storage: Pick<Storage, 'getItem'> = sessionStorage,
+  storage?: Pick<Storage, 'getItem'>,
 ): ScannerTargetBindingValidation {
-  const serialized = storage.getItem(scannerTargetAccountBindingStorageKey)
+  let serialized: string | null
+  try {
+    serialized = (storage ?? sessionStorage).getItem(scannerTargetAccountBindingStorageKey)
+  } catch {
+    // Only a confirmed missing binding may fall back to the active account.
+    return {
+      valid: false,
+      code: 'binding_unavailable',
+      message: '无法读取本次扫描的目标账户。请允许网站存储后重新加载页面。',
+    }
+  }
   if (!serialized)
     return {
       valid: false,
