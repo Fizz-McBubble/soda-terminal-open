@@ -158,24 +158,24 @@ export function useRouteContentMotion(
       if (arriving.length)
         waapiMotion.fromTo(
           arriving,
-          { translate: '0 10px' },
+          { translate: '0 5px' },
           { translate: '0 0' },
           {
-            durationMs: durationMs + 110,
+            durationMs,
             staggerTotalMs: 48,
             startOnPaint: true,
-            easing: style.getPropertyValue('--soda-ease-spring').trim() || easing,
+            easing,
           },
         )
-      // During a native route transition the workspace already cross-fades.
+      // The browser already sequences both snapshots for native navigation.
       // Direct loads and late content keep one light reveal, including headings.
       if (style.viewTransitionName === 'soda-workspace') return
       waapiMotion.fromTo(
         [frame],
-        { opacity: 0.48 },
+        { opacity: 0 },
         { opacity: 1 },
         {
-          durationMs,
+          durationMs: durationMs * 0.6,
           easing,
           startOnPaint: true,
           ownedProperties: properties,

@@ -28,7 +28,7 @@ export function HomeHeroScene() {
         }}
       />
       <SodaFoam />
-      <span className="home-scene__spatial-glint" data-spotlight-plane="" aria-hidden="true" />
+      <span className="home-scene__spatial-glint" aria-hidden="true" />
     </figure>
   )
 }

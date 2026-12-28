@@ -550,56 +550,24 @@
       .team-scene > img.team-scene__art + .soda-foam,
       .home-scene > img.home-version-hero:not([style*='hidden']) ~ .home-scene__spatial-glint
     ) {
-    &::before,
-    &::after {
+    &::before {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
-      mask-image: radial-gradient(ellipse 58% 48% at 50% 48%, #000 35%, transparent);
-    }
-    &::before {
+      mask-image: radial-gradient(ellipse 48% 52% at 50% 50%, #000 12%, transparent 94%);
       background: linear-gradient(
         112deg,
         transparent 30%,
-        #9871ff33 40%,
-        #72ecff66 45%,
-        #fffffff2 47%,
-        #ffffff12 48%,
-        #f9a6ee80 50%,
-        #9871ff47 56%,
-        transparent 67%
+        #9479ff42 41%,
+        #87dbff80 46%,
+        #e2faffbd 49%,
+        #ffe2f38c 52%,
+        #ac8aff47 57%,
+        transparent 68%
       );
       animation: soda-portrait-pass 10.4s ease-in-out infinite;
       animation-play-state: var(--signal-play-state, running);
-    }
-    &::after {
-      opacity: 0;
-      transition: opacity 290ms ease;
-      background:
-        radial-gradient(
-          ellipse at var(--foil-x, var(--spot-x)) var(--spot-y),
-          #ecfcff52,
-          transparent 31%
-        ),
-        repeating-linear-gradient(125deg, #fff2 0 1px, transparent 1px 6px),
-        linear-gradient(
-          117deg,
-          transparent 26%,
-          #b399fc59 40%,
-          #67dfffa3 47%,
-          #fffe 49%,
-          #fdcaff91 52%,
-          transparent 67%
-        );
-      background-size:
-        100% 100%,
-        100% 100%,
-        180% 100%;
-      background-position:
-        center,
-        center,
-        calc(100% - var(--foil-x, var(--spot-x))) center;
     }
   }
 
@@ -613,47 +581,6 @@
   }
   .f5v-shell .team-scene-layout[data-spotlight-active] .team-scene {
     --art-x: clamp(-1, calc(var(--spot-nx) * 2.5 + 1.5), 1);
-    --foil-x: calc(50% + var(--art-x) * 46%);
-  }
-  /* The two axes of a double-size background place its 50% stop at the pointer.
-     Keep the idle sweep separate so it never competes with the live highlight. */
-  .f5v-shell .soda-home--golden .home-scene > img.home-version-hero ~ .home-scene__spatial-glint {
-    &::before {
-      inset: 12px 18px 18px 26%;
-      transition: opacity 140ms ease;
-    }
-    &::after {
-      transition: none;
-    }
-    &[data-lit]::before {
-      opacity: 0;
-    }
-    &[data-lit]::after {
-      opacity: 0.54;
-      transition: opacity 55ms ease-out;
-      mask-image: radial-gradient(
-        ellipse 40% 66% at var(--spot-x) var(--spot-y),
-        #000 12%,
-        transparent 88%
-      );
-      background:
-        radial-gradient(ellipse at var(--spot-x) var(--spot-y), #ecfcff52, transparent 26%),
-        repeating-linear-gradient(125deg, #fff2 0 1px, transparent 1px 6px),
-        linear-gradient(
-            117deg,
-            transparent 40%,
-            #b399fc59 46%,
-            #67dfffa3 49%,
-            #fffe 50%,
-            #fdcaff91 51.5%,
-            transparent 60%
-          )
-          calc(100% - var(--spot-x)) calc(100% - var(--spot-y)) / 200% 200% no-repeat;
-    }
-  }
-  .f5v-shell .agent-scene[data-spotlight-active] > img.agent-art + .soda-foam::after,
-  .f5v-shell .team-scene-layout[data-spotlight-active] img.team-scene__art + .soda-foam::after {
-    opacity: 0.4;
   }
 
   .f5v-shell .agent-tile-link[data-spotlight-active] > .agent-avatar {

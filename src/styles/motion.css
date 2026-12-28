@@ -204,14 +204,33 @@
   background-color: var(--soda-surface-raised);
 }
 
-/* Progressive native View Transitions: smooth cross-fade with crisp editorial settle. */
+/* One clock for both snapshots. The old view reaches zero exactly where
+   the new one starts, even when loading pauses the workspace transition. */
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) {
-    animation: soda-vt-fade-out 160ms var(--soda-ease-out) both;
+  ::view-transition-group(root),
+  ::view-transition-group(soda-workspace) {
+    animation: none;
   }
 
-  ::view-transition-new(root) {
-    animation: soda-vt-fade-in 220ms var(--soda-ease-out) both;
+  ::view-transition-old(root),
+  ::view-transition-old(soda-workspace),
+  ::view-transition-new(root),
+  ::view-transition-new(soda-workspace) {
+    animation-duration: var(--soda-motion-route);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-old(soda-workspace) {
+    animation-name: soda-vt-fade-out;
+    animation-timing-function: ease-in;
+  }
+
+  ::view-transition-new(root),
+  ::view-transition-new(soda-workspace) {
+    animation-name: soda-vt-fade-in;
+    animation-timing-function: ease-out;
   }
 }
 
@@ -219,13 +238,15 @@
   from {
     opacity: 1;
   }
+  40%,
   to {
     opacity: 0;
   }
 }
 
 @keyframes soda-vt-fade-in {
-  from {
+  from,
+  40% {
     opacity: 0;
   }
   to {

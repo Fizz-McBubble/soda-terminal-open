@@ -153,7 +153,7 @@ textarea,
    its business scroll surface. Dialogs and drawers retain their own explicit
    overflow; each page chooses the scroll owner inside the shared shell. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Let the browser cross-fade only the outgoing and incoming workspaces.
+  /* Only the workspace leaves and enters.
      Keep the rail, top bar, progress and keyboard focus live throughout. */
   :root[data-soda-style-scope='f5']:active-view-transition {
     view-transition-name: none;
@@ -165,13 +165,6 @@ textarea,
 
   :root[data-soda-style-scope='f5']::view-transition {
     pointer-events: none;
-  }
-
-  :root[data-soda-style-scope='f5']::view-transition-group(soda-workspace),
-  :root[data-soda-style-scope='f5']::view-transition-old(soda-workspace),
-  :root[data-soda-style-scope='f5']::view-transition-new(soda-workspace) {
-    animation-duration: var(--soda-motion-enter);
-    animation-timing-function: ease-in-out;
   }
 
   /* A short local read can outlast the snapshot. Hold the outgoing pixels

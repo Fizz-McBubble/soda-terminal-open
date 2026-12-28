@@ -132,7 +132,7 @@ it('keeps the palette across player routes and restores explicit choices on the 
 })
 
 describe('F5VisualShell narrow navigation', () => {
-  it('cross-fades a ready route once, keeping keyboard focus and respecting preference changes', async () => {
+  it('reveals a ready route once, keeping keyboard focus and respecting preference changes', async () => {
     const narrowAndReduce = mockWidth(false)
     const user = userEvent.setup()
     const router = createMemoryRouter([{ path: '*', element: <Harness /> }])
@@ -263,6 +263,7 @@ describe('F5VisualShell narrow navigation', () => {
       expect(frame).not.toHaveAttribute('aria-busy')
       expect(status).not.toBeInTheDocument()
       expect(entrances()).toHaveLength(1)
+      expect(entrances()[0]?.slice(1, 3)).toEqual([{ opacity: 0 }, { opacity: 1 }])
       rerender(developmentEntry(true, false))
       rerender(developmentEntry(false, false))
       act(() => vi.advanceTimersByTime(300))

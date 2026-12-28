@@ -171,6 +171,14 @@ export function prepareCommunityShell({ dist, releaseId, onSizes = undefined }) 
       criticalAssets.map((path) => [path, digests.get(path)]),
     ),
   }
+  // Browsers recheck the URL of the worker they already have, including its OLD
+  // query string. Bind the new script to the same release as its verified entry.
+  // This also makes the worker bytes change on every release, even for CSS-only updates.
+  const template = readFileSync(serviceWorkerPath, 'utf8')
+  const marker = "const releaseId = new URL(self.location.href).searchParams.get('release')"
+  const pinned = `const releaseId = ${JSON.stringify(releaseId)}`
+  if (!template.includes(marker)) throw new Error('community_worker_release_marker_missing')
+  writeFileSync(serviceWorkerPath, template.replace(marker, pinned))
   writeFileSync(join(root, 'offline-shell-manifest.json'), `${JSON.stringify(manifest)}\n`, {
     flag: 'wx',
   })

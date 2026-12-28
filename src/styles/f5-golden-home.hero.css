@@ -42,27 +42,6 @@
     linear-gradient(118deg, transparent 45%, rgb(114 90 162 / 14%) 45% 63%, transparent 63%);
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .f5v-shell .home-focus[data-spotlight-active='true']::before {
-    background:
-      radial-gradient(
-        420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgba(var(--soda-glass), 0.52),
-        rgba(128, 102, 184, 0.08) 42%,
-        transparent 72%
-      ),
-      linear-gradient(105deg, rgb(255 255 255 / 92%) 0 32%, transparent 65%),
-      linear-gradient(
-        118deg,
-        transparent 76%,
-        rgb(80 58 118 / 23%) 76% 77%,
-        transparent 77% 78%,
-        rgb(80 58 118 / 14%) 78%
-      ),
-      linear-gradient(118deg, transparent 45%, rgb(114 90 162 / 14%) 45% 63%, transparent 63%);
-  }
-}
-
 .f5v-shell .home-focus::after {
   content: '';
   position: absolute;

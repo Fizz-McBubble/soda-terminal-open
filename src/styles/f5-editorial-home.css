@@ -36,28 +36,6 @@
   opacity: 0.99;
 }
 
-/* Subtle desktop pointer sheen without washing a purple blotch over the left headline */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .f5v-shell .home-focus[data-spotlight-active='true']::before {
-    background:
-      radial-gradient(
-        420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgba(var(--soda-accent-rgb), 0.06),
-        rgba(255, 255, 255, 0.1) 38%,
-        transparent 72%
-      ),
-      linear-gradient(
-        118deg,
-        transparent 0 42.38%,
-        var(--soda-accent) 42.58% 43.3%,
-        transparent 43.5% 100%
-      ),
-      linear-gradient(118deg, var(--soda-surface) 0 42.38%, transparent 42.58% 100%),
-      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.032) 0 2px, transparent 2px 8px),
-      linear-gradient(118deg, var(--soda-surface) 0 42.38%, #181724 42.58% 76%, #222034 100%);
-  }
-}
-
 .f5v-shell .home-focus::after {
   width: 210px;
   height: 7px;
@@ -230,17 +208,15 @@
     background-size: calc(74% - 18px) calc(100% - 30px);
     background-position: calc(100% - 18px) 12px;
     background-repeat: no-repeat;
-    opacity: 0.72;
-    transition: opacity 100ms ease;
-  }
-
-  .f5v-shell
-    .soda-home--golden
-    .home-focus[data-spotlight-active='true']
-    .home-scene__spatial-glint {
-    opacity: 1;
-    background-position: calc(100% - 18px + var(--spot-nx, 0) * 22px)
-      calc(12px + var(--spot-ny, 0) * 13px);
+    /* Light belongs to the artwork. Only the portrait and its depth layers
+       react to tilt. Feather the fixed plane, including the protruding edges. */
+    overflow: clip;
+    mix-blend-mode: soft-light;
+    mask-image: radial-gradient(
+      ellipse calc(var(--kv-w) * 0.62) 50% at calc(100% - var(--kv-cx)) 50%,
+      #000 38%,
+      transparent 100%
+    );
   }
 }
 
@@ -577,15 +553,6 @@
       linear-gradient(144deg, #221d38, #18172a 85%);
     &::before {
       background: var(--stage-slice);
-    }
-    &[data-spotlight-active='true']::before {
-      background:
-        radial-gradient(
-          410px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-          rgba(var(--soda-accent-rgb), 0.12),
-          transparent
-        ),
-        var(--stage-slice);
     }
     .home-next-action__context {
       display: inline-flex;

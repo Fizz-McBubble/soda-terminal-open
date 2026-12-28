@@ -23,7 +23,7 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
       'index.html':
         '<meta name="soda-bundle-entry" content="browser-compute" /><meta name="soda-compute-mode" content="browser" /><script type="module" src="/assets/entry-test.js"></script><link rel="stylesheet" href="/assets/entry-test.css">',
       'favicon.svg': '<svg />',
-      'service-worker.js': '/* service worker */',
+      'service-worker.js': readFileSync(resolve('public/service-worker.js'), 'utf8'),
       [`assets/${worker}`]: '/* worker */',
       'assets/entry-test.js': `export const release = '${releaseId}'; export const worker = '${worker}';`,
       'assets/entry-test.css': 'body { color: red; }',
@@ -54,6 +54,9 @@ it('binds every critical offline asset to the exact emitted bytes', () => {
         sizes = value
       },
     })
+    const script = readFileSync(join(root, 'service-worker.js'), 'utf8')
+    expect(script).toContain(`const releaseId = ${JSON.stringify(releaseId)}`)
+    expect(script).not.toContain("new URL(self.location.href).searchParams.get('release')")
     expect(sizes).toEqual({
       htmlEntryScriptsAndStyles: {
         files: 2,
