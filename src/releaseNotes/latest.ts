@@ -25,6 +25,7 @@ export const latestRelease = {
     {
       title: '页面切换和操作',
       changes: [
+        '修复了部分从 3.2 直接升级的浏览器打不开首页和扫描页的问题。网络较慢时也会等待新版页面。',
         '切换页面时，原页面淡出后再显示新内容，避免文字重叠。首页立绘保留轻微视差，柔光自然掠过。快捷跳转可按中英文页面名搜索，用输入法选字时不会误跳转。',
         '快读导入完成后，键盘焦点会移到完成标题。桌面和手机首页均可查看公安联网备案编号。',
       ],
@@ -53,6 +54,7 @@ export const latestRelease = {
       {
         title: 'Navigation and controls',
         changes: [
+          'Fixed a startup error on Home and Scan & Import for some browsers upgrading directly from 3.2. Slow connections now wait for the latest page.',
           'Pages fade out before the next one appears so text stays clear. The home artwork tilts slightly as you move the pointer, while light sweeps across it independently. Quick Jump searches Chinese and English page names and waits while you select characters with an input method.',
           'After a Quick Read import, keyboard focus moves to the completion heading. The public security filing number is visible on desktop and mobile Home.',
         ],

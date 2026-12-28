@@ -25,11 +25,27 @@ export function withWorkspaceTransitions(router: ReturnType<typeof createBrowser
   const workspace: typeof router = Object.create(router)
   const owner = router.window
   if (typeof owner?.document.startViewTransition === 'function') {
+    // Keep loaders concurrent. Only commit the completed destination synchronously
+    // inside the native update, so painting never waits for a superseded location key.
+    workspace.subscribe = (notify) =>
+      router.subscribe((state, options) =>
+        notify(state, options.viewTransitionOpts ? { ...options, flushSync: true } : options),
+      )
+
     // RouterProvider follows finished, but cancelling before the first frame
     // also rejects ready. Observe that promise at creation, even for two clicks
     // in the same frame. Update errors still propagate through finished.
     const startViewTransition: Document['startViewTransition'] = (update) => {
-      const transition = owner.document.startViewTransition(update)
+      // Even a skipped capture runs its callback. A second click, redirect or POP
+      // may already have published newer state while Edge was capturing the old view.
+      const destination = router.state
+      const transition = owner.document.startViewTransition(
+        typeof update === 'function'
+          ? () => {
+              if (router.state === destination) return update()
+            }
+          : update,
+      )
       void transition.ready.catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
       })

@@ -545,11 +545,7 @@
   }
 
   .f5v-shell
-    :is(
-      .agent-scene > img.agent-art + .soda-foam,
-      .team-scene > img.team-scene__art + .soda-foam,
-      .home-scene > img.home-version-hero:not([style*='hidden']) ~ .home-scene__spatial-glint
-    ) {
+    :is(.agent-scene > img.agent-art + .soda-foam, .team-scene > img.team-scene__art + .soda-foam) {
     &::before {
       content: '';
       position: absolute;
@@ -616,7 +612,7 @@
     transform: translateX(-92%);
   }
   12% {
-    opacity: 0.21;
+    opacity: var(--soda-portrait-pass-peak, 0.21);
   }
   27%,
   100% {

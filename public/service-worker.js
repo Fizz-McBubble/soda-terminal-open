@@ -1,10 +1,11 @@
 /* The public build audit writes offline-shell-manifest.json beside this file. */
 const releaseId = new URL(self.location.href).searchParams.get('release')
-const cachePrefix = 'soda-public-shell-'
+// Legacy workers prune every unrecognised "soda-public-shell-" cache, including
+// a successor still installing. Keep their caches readable but isolate new writes.
+const cachePrefix = 'soda-public-shell:'
+const legacyCachePrefix = 'soda-public-shell-'
 const cacheName = `${cachePrefix}${releaseId}`
 const installConcurrency = 6
-const navigationNetworkTimeoutMs = 8000
-const installedPageGraceMs = 1500
 const criticalDownloadTimeoutMs = 60000
 const clientReleases = new Map()
 const completeReleases = new Set()
@@ -94,8 +95,13 @@ async function checkedManifest() {
   return { manifest, response }
 }
 
-async function releaseCaches() {
-  return (await caches.keys()).filter((name) => name.startsWith(cachePrefix))
+function cachedRelease(name) {
+  for (const prefix of [cachePrefix, legacyCachePrefix]) {
+    if (name.startsWith(prefix)) {
+      const id = name.slice(prefix.length)
+      if (validRelease(id)) return id
+    }
+  }
 }
 
 async function verifyAsset(response, expected) {
@@ -175,54 +181,57 @@ async function fetchReleaseAsset(request, url, expected) {
   }
 }
 
-async function fetchNavigation(request, pathname) {
+// The deadline bounds the transport only. It cannot establish which version is live.
+async function requestWithin(ms, run) {
   const controller = new AbortController()
-  let deadline, grace, recovery, fallback
-  const installed = () => (recovery ??= cachedNavigation().catch(() => undefined))
-  // Give an online update first choice. Only known app pages may use the
-  // verified installed copy early. Missing or damaged bytes keep the full wait.
-  const useInstalled =
-    request.cache !== 'reload' &&
-    request.cache !== 'no-store' &&
-    request.cache !== 'no-cache' &&
-    /^\/(?:system\/(?:scanner|help)|assets(?:\/[a-z-]+)?|development|loadouts\/(?:team|agent|compare)|warehouse\/discs)?\/?$/.test(
-      pathname,
-    )
+  let timer
   try {
-    const network = fetch(request, { signal: controller.signal })
-    const attempts = [
-      network,
+    return await Promise.race([
+      run(controller.signal),
       new Promise((_, reject) => {
-        deadline = setTimeout(() => {
+        timer = setTimeout(() => {
           controller.abort()
-          reject(new Error('navigation_network_timeout'))
-        }, navigationNetworkTimeoutMs)
+          reject(new Error('request_timeout'))
+        }, ms)
       }),
-    ]
-    if (useInstalled)
-      attempts.push(
-        new Promise((resolve) => {
-          grace = setTimeout(async () => {
-            const page = await installed()
-            if (page) {
-              fallback = page
-              resolve(page)
-            }
-          }, installedPageGraceMs)
-        }),
-      )
-    const response = await Promise.race(attempts)
-    if (response.status < 500 && response.status !== 408 && response.status !== 429) {
-      if (response === fallback) controller.abort()
-      return response
-    }
-    return (await installed()) ?? response
-  } catch {
-    return (await installed()) ?? Response.error()
+    ])
   } finally {
-    clearTimeout(grace)
-    clearTimeout(deadline)
+    clearTimeout(timer)
   }
+}
+
+async function sameOnlineRelease(signal) {
+  const response = await fetch('/_soda/health', {
+    cache: 'no-store',
+    credentials: 'omit',
+    redirect: 'error',
+    signal,
+  })
+  if (!response.ok) return false
+  const health = await response.json()
+  return health?.status === 'edge_ready' && health.releaseId === releaseId
+}
+
+let lastOnlineClient
+async function fetchNavigation(request, resultingClientId) {
+  // Never race a healthy navigation against an installed document.
+  const response = await requestWithin(30000, (signal) =>
+    fetch(request, { cache: 'no-store', signal }),
+  ).catch(() => undefined)
+  if (response && response.status < 500 && response.status !== 408 && response.status !== 429) {
+    if (response.ok && resultingClientId) lastOnlineClient = resultingClientId
+    return response
+  }
+  // A newly loaded tab can already be running a different build while the
+  // previous controller finishes installing its successor.
+  const lastRelease = clientReleases.get(lastOnlineClient)
+  if (lastRelease && lastRelease !== releaseId) return response ?? Response.error()
+  const offline = !response && self.navigator?.onLine === false
+  if (offline || (await requestWithin(3000, sameOnlineRelease).catch(() => false))) {
+    const page = await cachedNavigation().catch(() => undefined)
+    if (page) return page
+  }
+  return response ?? Response.error()
 }
 
 async function cachedNavigation() {
@@ -260,8 +269,8 @@ function manifestWithoutCache() {
 // A previous release is usable only if its install finished and its required assets remain.
 async function installedRelease(name) {
   if (completeReleases.has(name)) return true
-  const id = name.slice(cachePrefix.length)
-  if (!validRelease(id)) return false
+  const id = cachedRelease(name)
+  if (!id) return false
   const cache = await caches.open(name)
   const stored = await cache.match('/offline-shell-manifest.json')
   if (!stored) return false
@@ -277,13 +286,13 @@ async function installedRelease(name) {
 }
 
 async function retainedReleaseCaches() {
-  const names = await releaseCaches()
+  const names = (await caches.keys()).filter(cachedRelease)
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
   const active = new Set()
   let unknown = false
   for (const client of clients) {
     const id = clientReleases.get(client.id)
-    if (validRelease(id)) active.add(`${cachePrefix}${id}`)
+    if (validRelease(id)) active.add(id)
     else unknown = true
   }
   let previous
@@ -295,7 +304,9 @@ async function retainedReleaseCaches() {
   }
   // An unrecognised tab may be using any old release. Keep all until it closes.
   if (unknown) return { names, keep: new Set(names), previous }
-  return { names, keep: new Set([cacheName, previous, ...active].filter(Boolean)), previous }
+  const keep = new Set([cacheName, previous].filter(Boolean))
+  for (const name of names) if (active.has(cachedRelease(name))) keep.add(name)
+  return { names, keep, previous }
 }
 
 // The manifest is immutable for this worker. Share reads across parallel module requests.
@@ -334,6 +345,9 @@ function previousReleasesForRead() {
 async function pruneReleaseCaches() {
   lookup = undefined
   const { names, keep } = await retainedReleaseCaches()
+  // A tag from an existing tab can arrive before a successor commits its
+  // manifest. Only prune when no installation or waiting worker owns a cache.
+  if (self.registration?.installing || self.registration?.waiting) return
   for (const name of names) if (!keep.has(name)) await caches.delete(name)
   lookup = undefined
 }
@@ -343,7 +357,7 @@ async function matchingOldAsset(request, clientId) {
   const tagged = clientReleases.get(clientId)
   const ordered =
     validRelease(tagged) && tagged !== releaseId
-      ? [`${cachePrefix}${tagged}`]
+      ? names.filter((name) => cachedRelease(name) === tagged).reverse()
       : tagged === releaseId
         ? [previous]
         : names.slice().reverse()
@@ -361,18 +375,13 @@ async function previousInstall(names) {
   const name = names
     .slice()
     .reverse()
-    .find(
-      (key) =>
-        key.startsWith(cachePrefix) &&
-        key !== cacheName &&
-        validRelease(key.slice(cachePrefix.length)),
-    )
+    .find((key) => key !== cacheName && cachedRelease(key))
   if (!name) return
   try {
     const cache = await caches.open(name)
     const stored = await cache.match('/offline-shell-manifest.json')
     const manifest = await stored?.json()
-    if (manifest?.releaseId === name.slice(cachePrefix.length) && manifest.criticalAssetSha256)
+    if (manifest?.releaseId === cachedRelease(name) && manifest.criticalAssetSha256)
       return {
         cache,
         digests: { ...manifest.criticalAssetSha256, ...manifest.onDemandAssetSha256 },
@@ -573,7 +582,7 @@ self.addEventListener('fetch', (event) => {
     return
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetchNavigation(request, url.pathname))
+    event.respondWith(fetchNavigation(request, event.resultingClientId))
     return
   }
   if (!allowedAsset(url.pathname)) return

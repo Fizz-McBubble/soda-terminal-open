@@ -455,7 +455,7 @@ describe('public service worker release cache lifecycle', () => {
   })
 
   it.each([408, 429, 502, 503])(
-    'uses the installed page when navigation returns HTTP %s',
+    'uses the confirmed same release when navigation returns HTTP %s',
     async (status) => {
       const worker = createWorker()
       await worker.dispatch('install')
@@ -467,6 +467,115 @@ describe('public service worker release cache lifecycle', () => {
       expect(await response?.text()).toBe(`${current}:/index.html`)
     },
   )
+
+  it.each([2250, 9000])('returns only the live page even after %d ms', async (delay) => {
+    vi.useFakeTimers()
+    const worker = createWorker({ release: r2 })
+    await worker.dispatch('install')
+    worker.fetcher.mockClear()
+    const navigate = (path: string) =>
+      worker.dispatch('fetch', {
+        request: { method: 'GET', mode: 'navigate', url: 'https://soda.example' + path },
+      })
+    worker.fetcher.mockResolvedValueOnce(new Response(current))
+    expect(await (await navigate('/'))?.text()).toBe(current)
+    await vi.advanceTimersByTimeAsync(1501)
+    expect(worker.fetcher).toHaveBeenCalledOnce()
+    worker.fetcher.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => setTimeout(() => resolve(new Response(current)), delay)),
+    )
+    const next = navigate('/loadouts/team')
+    await vi.advanceTimersByTimeAsync(delay + 1)
+    expect(await (await next)?.text()).toBe(current)
+    expect(worker.fetcher.mock.calls.map(([, options]) => options?.cache)).toEqual([
+      'no-store',
+      'no-store',
+    ])
+    expect(worker.fetcher.mock.calls[1][1]?.signal?.aborted).toBe(false)
+    expect(worker.cacheApi.delete).not.toHaveBeenCalled()
+  })
+
+  it.each(['invalid', 'unavailable', 'stalled', 'different'])(
+    'keeps the HTTP error when the current release is %s',
+    async (state) => {
+      vi.useFakeTimers()
+      const worker = createWorker({ release: r2 })
+      await worker.dispatch('install')
+      worker.fetcher.mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
+      if (state === 'invalid') worker.fetcher.mockResolvedValueOnce(new Response('not json'))
+      if (state === 'unavailable') worker.fetcher.mockRejectedValueOnce(new TypeError('offline'))
+      if (state === 'stalled')
+        worker.fetcher.mockImplementationOnce(() => new Promise<Response>(() => {}))
+      if (state === 'different')
+        worker.fetcher.mockResolvedValueOnce(
+          Response.json({ status: 'edge_ready', releaseId: current }),
+        )
+      const navigation = worker.dispatch('fetch', {
+        request: { method: 'GET', mode: 'navigate', url: 'https://soda.example/' },
+      })
+      await vi.advanceTimersByTimeAsync(3001)
+      const response = await navigation
+      expect(response?.status).toBe(503)
+      expect(await response?.text()).toBe('unavailable')
+      expect(worker.fetcher).toHaveBeenLastCalledWith(
+        '/_soda/health',
+        expect.objectContaining({ cache: 'no-store', credentials: 'omit', redirect: 'error' }),
+      )
+      if (state === 'stalled')
+        expect(worker.fetcher.mock.calls.at(-1)?.[1]?.signal?.aborted).toBe(true)
+    },
+  )
+
+  it('never sends an already updated client back to the previous controller document', async () => {
+    const worker = createWorker({ release: r2, tabs: [{ id: 'live' }] })
+    await worker.dispatch('install')
+    const request = { method: 'GET', mode: 'navigate', url: 'https://soda.example/' }
+    worker.fetcher.mockResolvedValueOnce(new Response(current))
+    const page = await worker.dispatch('fetch', { request, resultingClientId: 'live' })
+    expect(await page?.text()).toBe(current)
+    await worker.tag('live', current)
+    worker.fetcher.mockResolvedValueOnce(new Response('busy', { status: 429 }))
+    expect((await worker.dispatch('fetch', { request }))?.status).toBe(429)
+    worker.setOnline(false)
+    expect((await worker.dispatch('fetch', { request }))?.type).toBe('error')
+  })
+
+  it('does not equate a network exception with an offline browser', async () => {
+    const worker = createWorker({ release: r2 })
+    await worker.dispatch('install')
+    worker.fetcher
+      .mockRejectedValueOnce(new TypeError('network'))
+      .mockResolvedValueOnce(Response.json({ status: 'edge_ready', releaseId: current }))
+    const page = await worker.dispatch('fetch', {
+      request: { method: 'GET', mode: 'navigate', url: 'https://soda.example/' },
+    })
+    expect(page?.type).toBe('error')
+  })
+
+  it('never returns an unconfirmed document if both requests stall', async () => {
+    vi.useFakeTimers()
+    const worker = createWorker()
+    await worker.dispatch('install')
+    worker.fetcher.mockClear().mockImplementation(() => new Promise<Response>(() => {}))
+    const result = vi.fn()
+    const navigation = worker
+      .dispatch('fetch', {
+        request: { method: 'GET', mode: 'navigate', url: 'https://soda.example/' },
+      })
+      .then((response) => {
+        result()
+        return response
+      })
+    await vi.advanceTimersByTimeAsync(32999)
+    expect(result).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(2)
+    expect((await navigation)?.type).toBe('error')
+    expect(worker.fetcher.mock.calls.map(([, options]) => options?.signal?.aborted)).toEqual([
+      true,
+      true,
+    ])
+  })
 
   it('recovers a stalled navigation after a bounded wait without clearing local data', async () => {
     vi.useFakeTimers()
@@ -481,7 +590,7 @@ describe('public service worker release cache lifecycle', () => {
       .then((response) => {
         result = response
       })
-    await vi.advanceTimersByTimeAsync(1501)
+    await vi.advanceTimersByTimeAsync(30001)
     // The timeout is virtual; SHA-256 verification still finishes on Node's native crypto queue.
     await navigation
     expect(result?.status).toBe(200)
@@ -490,7 +599,7 @@ describe('public service worker release cache lifecycle', () => {
   })
 
   it.each(['missing', 'corrupt', 'reload', 'other-route'])(
-    'keeps the online navigation alive beyond the early fallback for %s',
+    'keeps the online navigation alive for %s',
     async (scenario) => {
       vi.useFakeTimers()
       const worker = createWorker()
@@ -532,6 +641,57 @@ describe('public service worker release cache lifecycle', () => {
     worker.fetcher.mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
     expect((await navigate())?.status).toBe(503)
   })
+
+  it('survives legacy pruning during install and serves each tagged tab its own bytes', async () => {
+    const worker = createWorker({
+      old: [r1, r2],
+      legacyNames: true,
+      tabs: [{ id: 'old' }, { id: 'new' }],
+    })
+    const legacy = 'soda-public-shell-'
+    const fetcher = worker.fetcher.getMockImplementation()!
+    let duringInstall = false
+    worker.fetcher.mockImplementation(async (request, options) => {
+      if (request === '/index.html') {
+        duringInstall = worker.entries.has(name(current))
+        // A still-active legacy controller can prune every unfinished cache it sees.
+        for (const key of await worker.cacheApi.keys()) {
+          if (
+            key.startsWith(legacy) &&
+            !worker.entries.get(key)?.has('/offline-shell-manifest.json')
+          )
+            await worker.cacheApi.delete(key)
+        }
+      }
+      return fetcher(request, options)
+    })
+    await worker.dispatch('install')
+    expect(duringInstall).toBe(true)
+    expect(worker.entries.get(name(current))?.has('/offline-shell-manifest.json')).toBe(true)
+    await worker.dispatch('activate')
+    await worker.tag('old', r1)
+    await worker.tag('new', current)
+    worker.setOnline(false)
+    expect(await (await worker.asset(workerAsset, 'old'))?.text()).toBe(`${r1}:${workerAsset}`)
+    expect(await (await worker.asset(workerAsset, 'new'))?.text()).toBe(`${current}:${workerAsset}`)
+    worker.tabs.shift()
+    await worker.tag('new', current)
+    expect([...worker.entries.keys()]).toEqual([legacy + r2, name(current)])
+  })
+
+  it.each(['installing', 'waiting'] as const)(
+    'does not prune the %s successor when an old tab tags itself',
+    async (state) => {
+      const worker = createWorker({ release: r2, tabs: [{ id: 'old' }] })
+      await worker.dispatch('install')
+      worker.registration[state] = {}
+      const pending = await worker.cacheApi.open(name(current))
+      await pending.put('/index.html', new Response('partial'))
+      await worker.tag('old', r2)
+      expect(worker.entries.has(name(current))).toBe(true)
+      expect(worker.cacheApi.delete).not.toHaveBeenCalled()
+    },
+  )
 
   it('keeps current, immediate predecessor and an active older tab, then prunes after that tab closes', async () => {
     const worker = createWorker({

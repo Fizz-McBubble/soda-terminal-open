@@ -3,6 +3,8 @@
  */
 
 .f5v-shell .soda-home--golden {
+  min-height: 100%;
+  grid-template-rows: auto auto minmax(min-content, 1fr);
   padding-top: 24px;
 }
 
@@ -192,6 +194,8 @@
   }
 
   .f5v-shell .soda-home--golden .home-scene__spatial-glint {
+    --glint-center: calc(100% - var(--kv-cx));
+    --glint-width: var(--kv-w);
     position: absolute;
     inset: 0;
     z-index: 6;
@@ -208,15 +212,38 @@
     background-size: calc(74% - 18px) calc(100% - 30px);
     background-position: calc(100% - 18px) 12px;
     background-repeat: no-repeat;
-    /* Light belongs to the artwork. Only the portrait and its depth layers
-       react to tilt. Feather the fixed plane, including the protruding edges. */
+    /* Feather the light over the portrait's resting position. */
     overflow: clip;
-    mix-blend-mode: soft-light;
+    mix-blend-mode: screen;
     mask-image: radial-gradient(
-      ellipse calc(var(--kv-w) * 0.62) 50% at calc(100% - var(--kv-cx)) 50%,
-      #000 38%,
+      ellipse calc(var(--glint-width) * 0.57) 50% at var(--glint-center) 50%,
+      #000 33%,
       transparent 100%
     );
+  }
+
+  .f5v-shell
+    .soda-home--golden
+    img.home-version-hero:not([style*='hidden'])
+    ~ .home-scene__spatial-glint::before {
+    --soda-portrait-pass-peak: 0.54;
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--glint-center) - var(--glint-width) * 0.7);
+    inline-size: calc(var(--glint-width) * 1.4);
+    background: linear-gradient(
+      112deg,
+      transparent 31%,
+      #9b9dff29 38%,
+      #9bdcff70 44%,
+      #ebfaffc4 49%,
+      #ffe6f2a0 52%,
+      #b9a1ff58 57%,
+      transparent 67%
+    );
+    animation: soda-portrait-pass 8.8s ease-in-out infinite;
+    animation-play-state: var(--signal-play-state, running);
   }
 }
 
@@ -504,6 +531,10 @@
     max-height: 300px;
     object-position: center bottom;
   }
+  .f5v-shell .soda-home--golden .home-scene__spatial-glint {
+    --glint-center: 50%;
+    --glint-width: 310px;
+  }
   .f5v-shell .home-readiness {
     position: relative;
     right: auto;
@@ -526,6 +557,7 @@
 }
 
 .f5v-shell .home-filing {
+  align-self: end;
   text-align: center;
   font-size: 12px;
   line-height: 2;

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter } from 'react-router-dom'
+import { act, render } from '@testing-library/react'
+import { createElement } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { runViewTransition, withWorkspaceTransitions } from './viewTransition'
 
 describe('progressive View Transitions wrapper', () => {
@@ -52,6 +54,74 @@ describe('progressive View Transitions wrapper', () => {
       expect(router.state.location.pathname).toBe('/assets/agents')
       expect(snapshots).toEqual(['/loadouts/team/abc', '/development'])
     } finally {
+      router.dispose()
+    }
+  })
+
+  it('keeps the latest navigation when an older native capture calls back late', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('CSS', { supports: () => true })
+    const captures: (() => void)[] = []
+    const start = vi.fn((update: () => void | Promise<void>) => {
+      // Skipping a native animation still runs its update callback.
+      const finished = new Promise<void>((resolve) => {
+        captures.push(() => resolve(update()))
+      })
+      return { ready: finished, finished, skipTransition: vi.fn() }
+    })
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
+    let finishLoad!: () => void
+    const loading = new Promise<null>((resolve) => {
+      finishLoad = () => resolve(null)
+    })
+    const router = withWorkspaceTransitions(
+      createMemoryRouter([
+        { path: '/', element: 'Home' },
+        { path: '/system/scanner', loader: () => loading, element: 'Scanner' },
+        { path: '/system/help', element: 'Help' },
+        {
+          path: '/failed',
+          loader: () => Promise.reject(new Error('unavailable')),
+          errorElement: 'Load failed',
+        },
+      ]),
+    )
+    const view = render(createElement(RouterProvider, { router }))
+    try {
+      let navigation!: Promise<void>
+      act(() => {
+        navigation = router.navigate('/system/scanner')
+      })
+      expect(router.state.navigation.state).toBe('loading')
+      expect(view.container).toHaveTextContent('Home')
+      expect(start).not.toHaveBeenCalled()
+      await act(async () => {
+        finishLoad()
+        await navigation
+      })
+      expect(start).toHaveBeenCalledOnce()
+      await act(() => router.navigate('/system/help', { replace: true }))
+      expect(view.container).toHaveTextContent('Help')
+      await act(async () => captures[0]!())
+      expect(router.state.location.pathname).toBe('/system/help')
+      expect(view.container).toHaveTextContent('Help')
+
+      // A back navigation gets its own capture while the next click is still in flight.
+      await act(() => router.navigate('/system/scanner'))
+      await act(() => router.navigate(-1))
+      expect(start).toHaveBeenCalledTimes(3)
+      await act(async () => captures[1]!())
+      expect(view.container).toHaveTextContent('Help')
+      await act(async () => captures[2]!())
+      expect(view.container).toHaveTextContent('Help')
+      await act(() => router.navigate(1))
+      await act(async () => captures[3]!())
+      expect(view.container).toHaveTextContent('Scanner')
+      await act(() => router.navigate('/failed'))
+      await act(async () => captures[4]!())
+      expect(view.container).toHaveTextContent('Load failed')
+    } finally {
+      view.unmount()
       router.dispose()
     }
   })

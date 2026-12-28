@@ -1,3 +1,4 @@
+import { isCompatibleManifestContent } from './manifestContentCompatibility'
 import { database, type SodaDatabase } from '../db/databaseCore'
 import bundledProjection from './generated/bundledInitializationManifests.json'
 import compiledCurrentGameBase from './generated/compiledRuntimeManifestIdentity.json'
@@ -77,11 +78,26 @@ const migrationKeys: Partial<Record<string, readonly string[]>> = {
   '3.4': [current32MigrationKey, current33MigrationKey, current34MigrationKey],
 }
 
+// Early 3.4 builds marked the check complete even when they failed to recognise
+// the released 3.2 labels. Only those exact, validated releases can retry it.
+function skipped32Release(previous: GameDataPackageManifest | undefined) {
+  return (
+    current.gameVersion === '3.4' &&
+    previous?.id === gameBase32Current.id &&
+    previous.packageVersion === '3.2.0-current.1' &&
+    previous.contentHash !== gameBase32Current.contentHash &&
+    (previous.contentHash === 'fnv1a-39f991e1' ||
+      isCompatibleManifestContent(previous.contentHash, gameBase32Current.contentHash))
+  )
+}
+
 function reviewedPredecessor(
   id: string,
   previous: GameDataPackageManifest | undefined,
   completed: ReadonlySet<string>,
+  retrySkipped32: boolean,
 ) {
+  if (retrySkipped32) return skipped32Release(previous) && validateManifest(previous).success
   // A legacy 3.0.0 selection predates the bundled manifest table.
   const legacy = !completed.size
   if (id === 'game-base-3.0.0' && !previous) return legacy
@@ -98,7 +114,7 @@ function reviewedPredecessor(
     return (
       current.gameVersion !== '3.2' &&
       !completed.has(current33MigrationKey) &&
-      previous.contentHash === gameBase32Current.contentHash
+      (previous.contentHash === gameBase32Current.contentHash || skipped32Release(previous))
     )
   return (
     current.gameVersion === '3.4' &&
@@ -117,7 +133,12 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
     const marker = keys.at(-1)
     const markers = await db.settings.bulkGet([current31MigrationKey, ...keys])
     const completed = new Set(markers.flatMap((item) => (item?.value ? [item.key] : [])))
-    const migrating = marker && !completed.has(marker)
+    const retrySkipped32 =
+      marker === current34MigrationKey &&
+      selected === gameBase32Current.id &&
+      completed.has(current33MigrationKey) &&
+      completed.has(current34MigrationKey)
+    const migrating = marker && (!completed.has(marker) || retrySkipped32)
     // Read before seeding missing rows. A newly inserted copy cannot prove
     // the identity of a previously selected, missing or external package.
     const previous =
@@ -128,6 +149,8 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
     for (const pack of bundledGameDataPacks) {
       const existing = await db.gameDataPacks.get(pack.id)
       if (!existing) {
+        // Seeding a missing selected predecessor could falsely validate it on the next visit.
+        if (pack.id === selected && selected !== current.id) continue
         await db.gameDataPacks.add(pack)
         continue
       }
@@ -156,7 +179,11 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
       targetReady &&
       !state.expiredCalculationPackageIds.includes(selected) &&
       !state.expiredCalculationPackageIds.includes(current.id) &&
-      reviewedPredecessor(selected, previous, completed)
+      !(
+        selected === gameBase32Current.id &&
+        state.expiredCalculationPackageIds.includes(gameBase33Current.id)
+      ) &&
+      reviewedPredecessor(selected, previous, completed, retrySkipped32)
     ) {
       await db.gameDataPackState.put({
         ...state,
@@ -164,6 +191,9 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
         expiredCalculationPackageIds: [...state.expiredCalculationPackageIds, selected],
         updatedAt: new Date().toISOString(),
       })
+    } else if (state && selected !== current.id) {
+      // A rejected selection is not evidence of a completed upgrade.
+      return
     }
     for (const key of keys) {
       if (!completed.has(key)) await db.settings.put({ key, value: true })

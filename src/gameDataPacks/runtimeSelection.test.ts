@@ -54,8 +54,42 @@ async function historical32RuntimeReader() {
 }
 
 describe('current game-data runtime selection', () => {
-  it('the historical manifest differs only by the reviewed name and propagated metadata digests', () => {
+  it('upgrades the reviewed name correction and propagated metadata digests', async () => {
     const released = gameDataPackageManifestSchema.parse(releasedManifest)
+    const relabeled = createManifest({
+      ...released,
+      sources: released.sources.map((source) => ({
+        ...source,
+        contentHash:
+          source.label === 'current-version-adoption-3.2-phase-ii-r1'
+            ? 'fnv1a-cb8972d7'
+            : source.contentHash,
+      })),
+      coverage: released.coverage.map((entry) => ({
+        ...entry,
+        displayName: entry.stableId === 'set-34200' ? '荆棘玫瑰' : entry.displayName,
+        sourceContentHash:
+          entry.sourceContentHash === 'fnv1a-54fa1e79' ? 'fnv1a-53ed77d5' : entry.sourceContentHash,
+      })),
+      changesFromPreviousFormal: released.changesFromPreviousFormal.map((text) =>
+        text
+          .replaceAll('fnv1a-54fa1e79', 'fnv1a-53ed77d5')
+          .replaceAll('fnv1a-34a56a5d', 'fnv1a-cb8972d7'),
+      ),
+    })
+    expect(relabeled.contentHash).toBe('fnv1a-39f991e1')
+    const db = createDatabase()
+    await db.gameDataPacks.put(relabeled)
+    await db.gameDataPackState.put({
+      id: stateId,
+      activeFormalByKind: { 'game-base': relabeled.id },
+      expiredCalculationPackageIds: [],
+      updatedAt: '2026-10-10T00:00:00Z',
+    })
+    await ensureBundledGameDataPacks(db)
+    expect(await readCurrentGameDataRuntimeSelection(db)).toMatchObject({
+      status: 'compiled_current',
+    })
     expect(isCompatibleManifestContent(released.contentHash, gameBase32Current.contentHash)).toBe(
       true,
     )
@@ -126,6 +160,18 @@ describe('current game-data runtime selection', () => {
       })
       expect(await Promise.all(db.tables.map((table) => table.toArray()))).toEqual(before)
 
+      const upgrade = createDatabase()
+      await upgrade.gameDataPacks.put(previous)
+      await upgrade.gameDataPackState.put({
+        id: stateId,
+        activeFormalByKind: { 'game-base': previous.id },
+        expiredCalculationPackageIds: [],
+        updatedAt: '2026-10-03T00:00:00Z',
+      })
+      await ensureBundledGameDataPacks(upgrade)
+      expect(await readCurrentGameDataRuntimeSelection(upgrade)).toMatchObject({
+        status: 'compiled_current',
+      })
       await db.gameDataPacks.put({ ...previous, changesFromPreviousFormal: ['tampered'] })
       await expect(readHistoricalSelection(db)).resolves.toMatchObject({
         status: 'unbound',
@@ -203,8 +249,12 @@ describe('current game-data runtime selection', () => {
       activeFormalByKind: { ...oldSelection, 'game-base': compiledCurrentGameBase.id },
       expiredCalculationPackageIds: [previous.id],
     })
-    await expect(db.settings.get('synthetic-unrelated')).resolves.toMatchObject({ value: { marker: 17 } })
-    await expect(Promise.all([db.accounts.toArray(), db.accountDriveDiscs.toArray()])).resolves.toEqual(accountFacts)
+    await expect(db.settings.get('synthetic-unrelated')).resolves.toMatchObject({
+      value: { marker: 17 },
+    })
+    await expect(
+      Promise.all([db.accounts.toArray(), db.accountDriveDiscs.toArray()]),
+    ).resolves.toEqual(accountFacts)
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({
       status: 'compiled_current',
       source: 'active_formal_package',
@@ -220,6 +270,7 @@ describe('current game-data runtime selection', () => {
 
   it.each([
     'external',
+    'missing',
     'modified',
     'damaged',
     'expired',
@@ -240,7 +291,7 @@ describe('current game-data runtime selection', () => {
               : mode === 'already-current'
                 ? compiledCurrentGameBase
                 : gameBase33Current
-      await db.gameDataPacks.put(previous)
+      if (mode !== 'missing') await db.gameDataPacks.put(previous)
       if (mode === 'damaged-target') {
         await db.gameDataPacks.put({ ...compiledCurrentGameBase, contentHash: 'damaged' })
       }
@@ -260,7 +311,9 @@ describe('current game-data runtime selection', () => {
       for (let run = 0; run < 2; run++) {
         await ensureBundledGameDataPacks(db)
         expect(await db.gameDataPackState.get(stateId)).toEqual(state)
-        expect(await db.gameDataPacks.get(previous.id)).toEqual(previous)
+        expect(await db.gameDataPacks.get(previous.id)).toEqual(
+          mode === 'missing' ? undefined : previous,
+        )
         if (mode === 'damaged-target')
           expect((await db.gameDataPacks.get(compiledCurrentGameBase.id))?.contentHash).toBe(
             'damaged',
@@ -269,6 +322,47 @@ describe('current game-data runtime selection', () => {
           status: mode === 'already-current' ? 'compiled_current' : 'unbound',
         })
       }
+    },
+  )
+
+  it.each(['skip', 'marked', 'reverted33', 'reverted34', 'unknown', 'changed', 'bad-target'])(
+    'only corrects verified direct 3.2 upgrades (%s)',
+    async (mode) => {
+      const db = createDatabase()
+      const source = gameDataPackageManifestSchema.parse(releasedManifest)
+      const pack =
+        mode === 'unknown'
+          ? createManifest({ ...source, migrationNotes: ['external'] })
+          : mode === 'changed'
+            ? { ...source, migrationNotes: ['changed'] }
+            : source
+      const target = compiledCurrentGameBase
+      await db.gameDataPacks.put(pack)
+      if (mode === 'bad-target') await db.gameDataPacks.put({ ...target, contentHash: 'invalid' })
+      const state = {
+        id: stateId,
+        activeFormalByKind: { 'game-base': pack.id, rotation: 'untouched' },
+        expiredCalculationPackageIds:
+          mode === 'reverted33' ? [gameBase33Current.id] : mode === 'reverted34' ? [target.id] : [],
+        updatedAt: '2026-10-06T00:00:00.000Z',
+      }
+      await db.gameDataPackState.put(state)
+      for (const v of mode === 'skip' ? ['3.2'] : ['3.2', '3.3', '3.4'])
+        await db.settings.put({ key: `game-data-pack-current-${v}-migrated`, value: true })
+      await ensureBundledGameDataPacks(db)
+      const first = await db.gameDataPackState.get(stateId)
+      if (mode === 'skip' || mode === 'marked') {
+        expect(first).toMatchObject({
+          activeFormalByKind: { 'game-base': target.id, rotation: 'untouched' },
+          expiredCalculationPackageIds: [pack.id],
+        })
+        expect(await readCurrentGameDataRuntimeSelection(db)).toMatchObject({
+          status: 'compiled_current',
+        })
+      } else expect(first).toEqual(state)
+      await ensureBundledGameDataPacks(db)
+      expect(await db.gameDataPackState.get(stateId)).toEqual(first)
+      expect(await db.gameDataPacks.get(pack.id)).toEqual(pack)
     },
   )
 
@@ -344,7 +438,10 @@ describe('current game-data runtime selection', () => {
 
     const sameVersionDifferentContent = createManifest({
       ...compiledCurrentGameBase,
-      changesFromPreviousFormal: [...compiledCurrentGameBase.changesFromPreviousFormal, '隔离内容变化。'],
+      changesFromPreviousFormal: [
+        ...compiledCurrentGameBase.changesFromPreviousFormal,
+        '隔离内容变化。',
+      ],
     })
     await db.gameDataPacks.put(sameVersionDifferentContent)
     await expect(readCurrentGameDataRuntimeSelection(db)).resolves.toMatchObject({

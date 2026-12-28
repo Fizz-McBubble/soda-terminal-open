@@ -216,7 +216,7 @@
   ::view-transition-old(soda-workspace),
   ::view-transition-new(root),
   ::view-transition-new(soda-workspace) {
-    animation-duration: var(--soda-motion-route);
+    animation-duration: var(--soda-motion-enter);
     animation-fill-mode: both;
     mix-blend-mode: normal;
   }

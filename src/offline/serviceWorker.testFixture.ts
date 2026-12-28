@@ -16,7 +16,7 @@ const assets = [
   '/assets/decorative-abcd1234.png',
 ]
 const criticalAssets = assets.slice(0, 4)
-export const name = (release: string) => `soda-public-shell-${release}`
+export const name = (release: string) => `soda-public-shell:${release}`
 export const manifest = (release: string) => ({
   releaseId: release,
   browserCompute: true,
@@ -37,6 +37,7 @@ export function createWorker(
   options: {
     release?: string
     old?: string[]
+    legacyNames?: boolean
     fail?: string
     tabs?: Array<{ id: string; release?: string }>
     corrupt?: string
@@ -51,7 +52,7 @@ export function createWorker(
   const entries = new Map<string, Map<string, Response>>()
   for (const release of options.old ?? [])
     entries.set(
-      name(release),
+      options.legacyNames ? `soda-public-shell-${release}` : name(release),
       new Map([
         [
           '/offline-shell-manifest.json',
@@ -86,6 +87,7 @@ export function createWorker(
       }
       return new Response('temporary failure', { status: options.transient })
     }
+    if (path === '/_soda/health') return Response.json({ status: 'edge_ready', releaseId: release })
     if (path === '/offline-shell-manifest.json')
       return Response.json({
         ...manifest(release),
@@ -127,6 +129,7 @@ export function createWorker(
     delete: vi.fn(async (cacheName: string) => entries.delete(cacheName)),
   }
   let claimed = false
+  const registration: { installing?: object; waiting?: object } = {}
   const skipWaiting = vi.fn(async () => undefined)
   runInNewContext(readFileSync(resolve('public/service-worker.js'), 'utf8'), {
     URL,
@@ -141,6 +144,12 @@ export function createWorker(
     caches: cacheApi,
     fetch: fetcher,
     self: {
+      registration,
+      navigator: {
+        get onLine() {
+          return online
+        },
+      },
       location: {
         href: `https://soda.example/service-worker.js?release=${release}`,
         origin: 'https://soda.example',
@@ -181,6 +190,7 @@ export function createWorker(
     })
   return {
     dispatch,
+    registration,
     tag,
     asset,
     entries,

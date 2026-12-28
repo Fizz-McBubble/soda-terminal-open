@@ -19,7 +19,7 @@ export function AppHealthProvider({
   children: ReactNode
   databaseInitializer?: typeof initializeDatabase
 }) {
-  const [databaseStatus, setDatabaseStatus] = useState<HealthStatus>('loading')
+  const [storageStatus, setStorageStatus] = useState<HealthStatus>('loading')
   const [databaseError, setDatabaseError] = useState<string | null>(null)
   const [detailedHealth, setDetailedHealth] = useState<DetailedHealth | null>(null)
   const detailedLoad = useRef<Promise<void> | null>(null)
@@ -57,13 +57,15 @@ export function AppHealthProvider({
   // game-data records used by calculation, so repair or an explicit package switch refreshes the
   // global gate without reading or changing any player-owned records.
   const runtimeSelection = useLiveQuery(async () => {
-    if (databaseStatus !== 'ready') return null
+    if (storageStatus !== 'ready') return null
     try {
       return { kind: 'selection' as const, value: await readCurrentGameDataRuntimeSelection() }
     } catch {
       return { kind: 'error' as const }
     }
-  }, [databaseStatus])
+  }, [storageStatus])
+  // A successful open does not yet prove that the selected package can be used.
+  const databaseStatus = storageStatus === 'ready' && !runtimeSelection ? 'loading' : storageStatus
 
   useEffect(() => {
     let active = true
@@ -73,11 +75,11 @@ export function AppHealthProvider({
       gameVersion: publicVersionIdentity.gameVersion,
     })
       .then(() => {
-        if (active) setDatabaseStatus('ready')
+        if (active) setStorageStatus('ready')
       })
       .catch((error: unknown) => {
         if (!active) return
-        setDatabaseStatus('error')
+        setStorageStatus('error')
         setDatabaseError(error instanceof Error ? error.message : '本地数据库初始化失败')
       })
 

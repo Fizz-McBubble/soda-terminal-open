@@ -152,7 +152,7 @@ export function AppInitializationGate({
     return (
       <EntryError
         title={t("ui.entry.dataErrorTitle")}
-        description={t("ui.entry.dataErrorDesc")}
+        description={canRepairApplicationData ? t("ui.entry.packageMismatch") : t("ui.entry.dataErrorDesc")}
         hasPrimaryAction={Boolean(
           canRepairApplicationData && repairApplicationData,
         )}

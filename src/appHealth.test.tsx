@@ -153,5 +153,6 @@ it('browser composition keeps the unbound package failure and existing repair ac
   )
   expect(screen.queryByTestId('business')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: /恢复应用自带/ })).toBeInTheDocument()
+  expect(screen.getByText(/不会清除账户、驱动盘或已保存的方案/)).toBeInTheDocument()
   expect(diagnostics.create).not.toHaveBeenCalled()
 })
