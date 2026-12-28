@@ -50,7 +50,10 @@ function isQualifiedEmbryo(item: WarehouseReviewItem) {
   )
 }
 
-export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: MarkScope) {
+export function gameMarkGroups(
+  { discs, analyzed, actions, filters, marks }: MarkScope,
+  unreviewed?: ReadonlySet<string>,
+) {
   const byId = uniqueBy(discs, (d) => d.id)
   const byFacts = uniqueBy(discs, driveDiscFactIdentity)
   const before = uniqueBy(analyzed, (d) => d.id)
@@ -82,19 +85,21 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
     const inUse = hasWarehouseProtection(item) || disc.favorite
     const familyKey = filterFamily(disc)
     const captured = before.get(disc.id)
+    const facts = driveDiscFactIdentity(disc)
     const final = item.finalRecommendation
     let reason: MarkRow['reason']
     if (inUse || final?.basis === 'explicit_protection' || final?.basis === 'recorded_use')
       reason = 'protected'
-    else if (!byFacts.get(driveDiscFactIdentity(disc)) || !items.get(disc.id)) reason = 'duplicate'
+    else if (!byFacts.get(facts) || !items.get(disc.id)) reason = 'duplicate'
     else if (
+      unreviewed?.has(facts) ||
       !captured ||
       // The action is a summary. Substats and rarity come from the analyzed snapshot.
       item.disc.setId !== disc.setId ||
       item.disc.slot !== disc.slot ||
       item.disc.level !== disc.level ||
       item.disc.mainStat !== disc.mainStat ||
-      driveDiscFactIdentity(captured) !== driveDiscFactIdentity(disc) ||
+      driveDiscFactIdentity(captured) !== facts ||
       item.recommendationState !== 'current' ||
       final?.state !== 'current' ||
       final.action !== action ||
@@ -125,7 +130,7 @@ export function gameMarkGroups({ discs, analyzed, actions, filters, marks }: Mar
       reason,
     }
     if (mark === 'locked' || mark === 'discarded') row.reason = 'marked'
-    else if (mark === 'unknown' || mark === 'changed') row.reason = 'uncertain'
+    else if (mark === 'unknown' || mark === 'changed') row.reason ??= 'uncertain'
     const manualReview = target === 'cleanup' && !reason && mark === 'locked'
     if (manualReview && matchesView) result.staleLocked.push(row)
     if (target === 'cleanup' && (!row.reason || manualReview) && disc.slot >= 4) {

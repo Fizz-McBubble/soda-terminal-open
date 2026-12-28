@@ -255,12 +255,6 @@ export function AgentDevelopmentWorkbenchView({
               : Promise.resolve(null)
           const isCurrentPage = capturePageScope()
           const isCurrentAnalysis = captureAnalysisScope()
-          const canContinue = () => {
-            if (!isCurrentPage()) return false
-            if (!isCurrentAnalysis())
-              throw new Error('仓库或配装选择已变化，请重新搭配；尚未保存。')
-            return true
-          }
           setWarehouseRefresh({
             accountId,
             agentId,
@@ -271,6 +265,12 @@ export function AgentDevelopmentWorkbenchView({
           candidateQueryAbort.current?.abort()
           const candidateController = new AbortController()
           candidateQueryAbort.current = candidateController
+          const canContinue = () => {
+            if (!isCurrentPage() || candidateController.signal.aborted) return false
+            if (!isCurrentAnalysis())
+              throw new Error('仓库或配装选择已变化，请重新搭配；尚未保存。')
+            return true
+          }
           let published = false
           try {
             const personalStatus = await matchPersonalWorkbench({

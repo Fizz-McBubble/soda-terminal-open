@@ -3,6 +3,7 @@ import { useI18n } from '../i18n'
 import { playerResultMessage } from './scannerAssistantStatePresentation'
 
 export function FormalCompactImportResult({
+  forMarking = false,
   accountName,
   baselineCount,
   count,
@@ -15,6 +16,7 @@ export function FormalCompactImportResult({
   onImport,
   onRetry,
 }: {
+  forMarking?: boolean
   accountName: string
   baselineCount: number
   count: number
@@ -29,8 +31,16 @@ export function FormalCompactImportResult({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
+  const returnToMarks = forMarking && ready && !busy && !error
   return (
     <>
+      {returnToMarks && (
+        <strong className="scanner-workbench__mark-result" role="status">
+          {isEn
+            ? 'Scan saved. Go back to the open marking window to check positions. No need to import again.'
+            : '结果已暂存，回到原补标窗口复核盘位即可，无需再次导入。'}
+        </strong>
+      )}
       <p>
         {isEn
           ? 'Import replaces confirmed S-Rank Drive Discs in this account. Other ranks and discs with an unknown rank are kept. Export a backup if you want to keep the previous inventory.'
@@ -70,7 +80,7 @@ export function FormalCompactImportResult({
         ) : null}
         <div className="scanner-dialog-import__actions">
           <button
-            className="button button--primary"
+            className={returnToMarks ? 'button button--quiet' : 'button button--primary'}
             type="button"
             disabled={!ready || busy}
             onClick={onImport}

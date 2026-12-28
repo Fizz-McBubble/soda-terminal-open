@@ -7,6 +7,7 @@ import {
   readAssetReceipt,
   submitAssetFeedback,
 } from '../assetQuickRead/feedback'
+import { useFeedbackDelivery } from '../scanner/automaticFeedback'
 import { DiagnosticEntry, DiagnosticPopover } from './DiagnosticFeedbackPresentation'
 import { useI18n } from '../i18n'
 import { assetQuickReadConnectionGuidance } from './assetQuickReadControllerContract'
@@ -70,6 +71,7 @@ export function AssetQuickReadFeedback({
   const { locale } = useI18n()
   const isEn = locale === 'en'
   const safe = sanitizeAssetDiagnostic(report)
+  const delivery = useFeedbackDelivery(safe)
   const key = safe ? JSON.stringify(safe) : ''
   const current = useRef(key)
   const pending = useRef<string | null>(null)
@@ -86,9 +88,10 @@ export function AssetQuickReadFeedback({
   if (!safe) return null
   const receipt = readAssetReceipt(safe)
   const shown = state?.key === key ? state : null
-  const receivedAt = shown?.receivedAt ?? receipt?.receivedAt
+  const receivedAt = shown?.receivedAt ?? receipt?.receivedAt ?? delivery?.receivedAt
+  const sending = shown?.pending || delivery?.pending
   async function send() {
-    if (!safe || pending.current === key || receivedAt) return
+    if (!safe || pending.current === key || sending || receivedAt) return
     pending.current = key
     setState({ key, notice: 'sending', pending: true })
     try {
@@ -143,8 +146,8 @@ export function AssetQuickReadFeedback({
     startup: {
       problem: isEn ? 'Quick Read could not start this read.' : '资产快读未能启动本次读取。',
       nextAction: isEn
-        ? 'The cause is unknown. Try again, then send the diagnostics if the problem persists.'
-        : '本次失败原因尚未细分，可重试；仍失败时请发送诊断。',
+        ? 'The cause is unknown. Check that the tool is ready and try again.'
+        : '暂时无法确定原因，请检查工具状态后重试。',
     },
     waiting: {
       problem: isEn
@@ -157,8 +160,8 @@ export function AssetQuickReadFeedback({
     result: {
       problem: isEn ? 'The Quick Read result failed validation.' : '资产快读结果未通过读取检查。',
       nextAction: isEn
-        ? 'Run a new read or select a complete result file. If it fails again, send feedback.'
-        : '重新读取或选择完整的结果文件；仍失败时可反馈。',
+        ? 'Run a new read or select a complete result file.'
+        : '重新读取或选择完整的结果文件。',
     },
     import: {
       problem: isEn ? 'The Quick Read import did not complete.' : '资产快读结果未完成导入。',
@@ -170,7 +173,7 @@ export function AssetQuickReadFeedback({
   const statusOnly = safe.outcome !== 'failed'
   const detailedFailureHint = statusOnly
     ? undefined
-    : assetFailureGuidance(safe.code, safe.evidence, locale)
+    : assetFailureGuidance(safe.code, safe.evidence, locale, Boolean(receivedAt || sending))
   const hint = statusOnly
     ? {
         problem:
@@ -221,9 +224,7 @@ export function AssetQuickReadFeedback({
         problem: isEn
           ? 'Quick Read could not complete this operation.'
           : '资产快读未完成本次操作。',
-        nextAction: isEn
-          ? 'Check that the tool is ready and retry. Send feedback if the issue persists.'
-          : '检查工具准备状态后重试；仍失败时可反馈。',
+        nextAction: isEn ? 'Check that the tool is ready and retry.' : '检查工具准备状态后重试。',
       })
   const title = isEn
     ? previous
@@ -365,6 +366,7 @@ export function AssetQuickReadFeedback({
     >
       <DiagnosticPopover
         key={key}
+        delivery={delivery}
         title={title}
         problem={(!detailedFailureHint && workspaceMessage) || `${prefix}${hint.problem}`}
         nextAction={
@@ -386,21 +388,25 @@ export function AssetQuickReadFeedback({
               ? notices[shown.notice]
               : receivedAt
                 ? notices.received
-                : undefined
+                : sending
+                  ? notices.sending
+                  : delivery?.unconfirmed
+                    ? assetFeedbackFailureMessage(null, locale)
+                    : undefined
         }
         actions={
           <>
             <button
               type="button"
               className={statusOnly ? 'button button--quiet' : 'button button--primary'}
-              disabled={Boolean(shown?.pending) || Boolean(receivedAt)}
+              disabled={Boolean(sending) || Boolean(receivedAt)}
               onClick={() => void send()}
             >
               {receivedAt
                 ? isEn
                   ? 'Sent'
                   : '已发送'
-                : shown?.pending
+                : sending
                   ? isEn
                     ? 'Sending…'
                     : '发送中…'

@@ -32,6 +32,12 @@
   color: var(--soda-text-3);
   font-size: 12px;
 }
+.f5v-remaining-box__reserved-team {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--soda-text);
+  line-height: 1.5;
+}
 .f5v-box-team-toolbar .f5v-remaining-box[open] {
   margin-left: 0;
 }

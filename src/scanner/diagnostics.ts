@@ -15,6 +15,7 @@ export type ScanDiagnosticReport = {
   environment: Record<string, number | string>
   evidence: Record<string, number | boolean | string>
 }
+export type MarkDiagnosticReport = ScanDiagnosticReport & { tool: 'disc_marking' }
 export type ScannerAttemptDiagnostics = Omit<
   ScanDiagnosticReport,
   'schema' | 'release' | 'outcome'
@@ -33,9 +34,138 @@ const integer = (value: unknown, max: number): value is number =>
 const choice = (value: unknown, allowed: string[], fallback: string) =>
   typeof value === 'string' && allowed.includes(value) ? value : fallback
 
+export function isMarkDiagnosticReport(
+  report: ScanDiagnosticReport,
+): report is MarkDiagnosticReport {
+  return 'tool' in report && report.tool === 'disc_marking'
+}
+
+function markFacts(value: unknown) {
+  const { phase, total, locked, discarded, visited, issue } = object(value)
+  const rules = contract.discMarking
+  if (
+    typeof phase !== 'string' ||
+    !rules.evidenceEnums.markTerminal.includes(phase) ||
+    !integer(total, rules.countLimits.total) ||
+    total < 1 ||
+    !integer(locked, rules.evidenceLimits.verifiedLocked) ||
+    !integer(discarded, rules.evidenceLimits.verifiedDiscarded)
+  )
+    return null
+  const processed = locked + discarded
+  if (
+    processed > total ||
+    (phase === 'changed' && processed === total) ||
+    (issue !== undefined &&
+      (phase !== 'changed' ||
+        typeof issue !== 'string' ||
+        !rules.evidenceEnums.markIssue.includes(issue))) ||
+    (visited !== undefined &&
+      (!integer(visited, rules.evidenceLimits.checkedTargets) ||
+        visited < processed ||
+        visited > total ||
+        (phase === 'done' && visited !== total) ||
+        (issue === 'readback_uncertain' && visited === total)))
+  )
+    return null
+
+  // Only the successful native readbacks are counted as writes. A completed
+  // job can skip targets, while a stopped job cannot prove what it did not read back.
+  const result =
+    phase === 'done' && processed === total
+      ? { code: 'mark_success', outcome: 'completed' }
+      : phase === 'done' && processed === 0
+        ? { code: 'mark_not_executed', outcome: 'cancelled' }
+        : processed > 0
+          ? { code: 'mark_partial', outcome: 'failed' }
+          : issue === 'readback_uncertain'
+            ? { code: 'mark_executed_unverified', outcome: 'unknown' }
+            : { code: 'mark_failed', outcome: 'failed' }
+  return {
+    ...result,
+    counts: { processed, total },
+    evidence: {
+      markTerminal: phase,
+      verifiedLocked: locked,
+      verifiedDiscarded: discarded,
+      ...(visited !== undefined ? { checkedTargets: visited } : {}),
+      ...(typeof issue === 'string' ? { markIssue: issue } : {}),
+    },
+  }
+}
+
+function markVersions(helperVersion: unknown): Record<string, string> {
+  return typeof helperVersion === 'string' &&
+    new RegExp(contract.versionPatterns.helper).test(helperVersion)
+    ? { helper: helperVersion }
+    : {}
+}
+
+export function diagnosticFromMarkReceipt(
+  receipt: unknown,
+  helperVersion?: string,
+): MarkDiagnosticReport | null {
+  const facts = markFacts(receipt)
+  if (!facts) return null
+  return {
+    schema: 1,
+    tool: 'disc_marking',
+    reportId: crypto.randomUUID(),
+    release: browserRelease() || 'local-development',
+    stage: 'marking',
+    versions: markVersions(helperVersion),
+    durationMs: null,
+    environment: {},
+    ...facts,
+  }
+}
+
+export function sanitizeMarkDiagnostic(value: unknown): MarkDiagnosticReport | null {
+  const { schema, tool, reportId, release, stage, code, outcome, counts, versions, evidence } =
+    object(value)
+  if (
+    schema !== 1 ||
+    tool !== 'disc_marking' ||
+    stage !== 'marking' ||
+    !isReportId(reportId) ||
+    typeof release !== 'string' ||
+    !new RegExp(contract.releasePattern).test(release)
+  )
+    return null
+  const safeCounts = object(counts)
+  const mark = object(evidence)
+  const facts = markFacts({
+    phase: mark.markTerminal,
+    total: safeCounts.total,
+    locked: mark.verifiedLocked,
+    discarded: mark.verifiedDiscarded,
+    visited: mark.checkedTargets,
+    issue: mark.markIssue,
+  })
+  if (
+    !facts ||
+    facts.counts.processed !== safeCounts.processed ||
+    facts.code !== code ||
+    facts.outcome !== outcome
+  )
+    return null
+  return {
+    schema: 1,
+    tool,
+    reportId,
+    release,
+    stage,
+    versions: markVersions(object(versions).helper),
+    durationMs: null,
+    environment: {},
+    ...facts,
+  }
+}
+
 /** Reconstruct every field; never retain an untrusted object, error message, path or identifier. */
 export function sanitizeScanDiagnostic(value: unknown): ScanDiagnosticReport | null {
   const source = object(value)
+  if (source.tool === 'disc_marking') return sanitizeMarkDiagnostic(source)
   if (source.schema !== 1 || !isReportId(source.reportId)) return null
   const versions: Record<string, string> = {}
   const rawVersions = object(source.versions)

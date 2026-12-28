@@ -1,5 +1,18 @@
+import { contentHash } from '../application/contentHash'
+import { selectedBuildGoal } from '../components/useBuildGoal'
 import type { DevelopmentCandidateAlternativesQuery } from '../application/calculationQueryContract'
 import type { DevelopmentComparisonData } from './developmentComparisonSnapshot'
+
+// One shared search can yield a different number of legal builds after a
+// refresh. Seed it once, then verify the issued conditions at every new rank.
+export function uniformWarehouseSeed(snapshot: DevelopmentComparisonData) {
+  const prior = snapshot.candidateParametersByRank
+  const first = prior?.[1]
+  const fit = first?.warehouseFit
+  if (!fit || !Object.values(prior ?? {}).every((row) => contentHash(row) === contentHash(first)))
+    return
+  return { ...first, warehouseFit: { ...fit, goal: selectedBuildGoal(snapshot.agentId) } }
+}
 
 /** Rebind identical physical plans first. Parameter scenarios may generate a new
  * six-disc plan, so retain an unmatched scenario in an unclaimed rank for a new solve. */

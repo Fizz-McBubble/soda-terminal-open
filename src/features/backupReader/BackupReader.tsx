@@ -388,11 +388,9 @@ export default function BackupReader() {
           </div>
         )}
       </div>
-      {panel && (
-        <div className="br-filing">
-          <FilingLink />
-        </div>
-      )}
+      <footer className="br-filing">
+        <FilingLink />
+      </footer>
     </main>
   )
 }

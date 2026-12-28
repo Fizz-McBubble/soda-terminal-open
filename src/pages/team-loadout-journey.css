@@ -89,6 +89,13 @@
   white-space: nowrap;
 }
 
+.optimizer-plan__transition-notice--build-comparison {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .optimizer-plan__transition-notice > .button {
   min-height: 30px;
   height: auto;

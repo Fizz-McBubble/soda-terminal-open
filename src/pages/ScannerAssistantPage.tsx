@@ -1,8 +1,9 @@
-import { useScannerActions } from './useScannerActions'
+import { AutomaticFeedbackPreference } from './AutomaticFeedbackPreference'
+import { useScannerActions, useScannerFailureDelivery } from './useScannerActions'
 
 import { readLocalInput, localInputIssue } from './scannerLocalDataFile'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SodaPlatter } from '../components/SodaPlatter'
 import { CaptureMark } from './CaptureMark'
 import { JsonFilePicker } from '../components/JsonFilePicker'
@@ -87,6 +88,12 @@ function HydratedScannerAssistantPage({
   const { locale, t } = useI18n()
   const isEn = locale === 'en'
   const navigate = useNavigate()
+  const [query] = useSearchParams()
+  const markOrder = query.get('guide') === 'mark-order'
+  // A narrow desktop window can still run both tools. Leave file import available everywhere.
+  const handheld =
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const { snapshot: runtimeSnapshot, commands } = useScannerAssistantRuntime()
   const [assessment, setAssessment] = useState(() => assessScannerAssistantInput({ kind: 'empty' }))
   const [selectedJson, setSelectedJson] = useState<File | null>(null)
@@ -105,6 +112,8 @@ function HydratedScannerAssistantPage({
   const [historyMode, setHistoryMode] = useState<'list' | 'scanner-confirm' | null>(null)
   const {
     actionFeedback,
+    activeScanRef,
+    failedCommand,
     actionIssueCode,
     actionPending,
     runScannerAction,
@@ -216,6 +225,14 @@ function HydratedScannerAssistantPage({
         : actionFeedback
           ? actionIssueCode
           : null,
+  )
+  useScannerFailureDelivery(
+    activeScanRef,
+    failedCommand,
+    snapshot,
+    failureDiagnostic,
+    effectiveSelectedAccountId,
+    handoffState.status === 'error' || Boolean(accountMessage) || taskSource !== 'scanner',
   )
   const { jsonReadRef, fileReadMountedRef } = useScannerJsonReadIdentity({
     snapshot,
@@ -488,7 +505,10 @@ function HydratedScannerAssistantPage({
           frozenTargetIssue={frozenTargetIssue}
           snapshot={snapshot}
           diagnosticFeedback={diagnosticFeedback}
-          onReturnToTargetSelection={() => void returnToTargetSelection()}
+          onReturnToTargetSelection={() => {
+            activeScanRef.current = null
+            void returnToTargetSelection()
+          }}
           onSafeStop={() => runScannerAction(() => commands.safeStop())}
         />
       ) : null}
@@ -617,6 +637,9 @@ function HydratedScannerAssistantPage({
               : null
         const scannerActive = activeTask === 'scanner' || activeTask === 'scan-file'
         const methodActive = scannerActive || activeTask === 'quick-read'
+        const filesOnly = handheld && !methodActive
+        const guidingScan =
+          markOrder && !filesOnly && !showImportComplete && (!methodActive || scannerActive)
         const workspaceMessage =
           (handoffState.status === 'error' ? '' : accountMessage) ||
           (actionFeedback && !failureDiagnostic ? actionFeedback : '') ||
@@ -726,7 +749,7 @@ function HydratedScannerAssistantPage({
                   </div>
                   <div className="scanner-workbench__new-account">{newAccountForm}</div>
                   <div className="scanner-workbench__file-tools">
-                    {!methodActive && !fileLocked && !accountLocked && !zodFile && (
+                    {!filesOnly && !methodActive && !fileLocked && !accountLocked && !zodFile && (
                       <ScannerMethodGuide
                         hasAccount={!!selectedAccount}
                         quickAvailable={quickAvailable}
@@ -794,146 +817,189 @@ function HydratedScannerAssistantPage({
                     }}
                   />
                 )}
-                <AssetCaptureRiskNotice />
+                {filesOnly && workspaceMessage && (
+                  <p role={workspaceMessageRole}>{workspaceMessage}</p>
+                )}
+                {!filesOnly && <AssetCaptureRiskNotice />}
                 <section
                   id="scanner-acquisition"
                   className="scanner-workbench__acquisition"
                   aria-label={t('scanner.workbench.acquisitionAria')}
                 >
-                  {!methodActive && (
+                  {filesOnly ? (
                     <p className="scanner-workbench__compatibility">
-                      <strong>
-                        {t(
-                          quickAvailable
-                            ? 'scanner.workbench.bothRegions'
-                            : 'scanner.workbench.scanRegions',
-                        )}
-                      </strong>
-                      <span>{t('scanner.workbench.scanLanguage')}</span>
+                      {isEn
+                        ? 'Select a JSON backup or tool export above to preview it. Scanning, Quick Read and marking require a Windows PC with the game installed.'
+                        : '有 JSON 文件可在上方选择，先预览备份或工具导出的结果。画面扫描、资产快读和游戏内补标请在装有游戏的 Windows 电脑上操作。'}
                     </p>
+                  ) : (
+                    !methodActive && (
+                      <p className="scanner-workbench__compatibility">
+                        <strong>
+                          {t(
+                            quickAvailable
+                              ? 'scanner.workbench.bothRegions'
+                              : 'scanner.workbench.scanRegions',
+                          )}
+                        </strong>
+                        <span>{t('scanner.workbench.scanLanguage')}</span>
+                        {markOrder && quickAvailable && (
+                          <span>
+                            {isEn
+                              ? 'A complete live Quick Read lets you mark without scanning again. Import it, then reopen Drive Disc Analysis.'
+                              : '完整实时快读可直接补标，无需重扫。导入后回到驱动盘分析，按最新库存选择。'}
+                          </span>
+                        )}
+                        {!markOrder && quickAvailable && (
+                          <span>
+                            {isEn
+                              ? 'For Agents and gear, use Quick Read. For a backup, select JSON above.'
+                              : '角色和装备一起导入选资产快读，已有备份直接在上方选 JSON。'}
+                          </span>
+                        )}
+                      </p>
+                    )
                   )}
-                  <div
-                    className={`scanner-workbench__methods${methodActive ? ' scanner-workbench__methods--active' : ''}`}
-                  >
-                    <section
-                      id="scanner-ocr"
-                      className="scanner-workbench__method scanner-workbench__ocr"
-                      aria-labelledby="scanner-method-heading"
+                  {!filesOnly && activeTask !== 'scan-file' && (
+                    <AutomaticFeedbackPreference placement={methodActive ? 'task' : 'prepare'} />
+                  )}
+                  {!filesOnly && (
+                    <div
+                      className={`scanner-workbench__methods${methodActive ? ' scanner-workbench__methods--active' : ''}`}
                     >
-                      <header className="scanner-workbench__method-heading">
-                        <h3 id="scanner-method-heading">
-                          <CaptureMark mode="scan">
-                            {!methodActive &&
-                            import.meta.env.VITE_SODA_PUBLIC_BUILD !== 'true' &&
-                            import.meta.env.VITE_SODA_COMMUNITY_BUILD !== 'true' ? (
-                              <VisualEntityImage
-                                entityType="bangboo"
-                                entityId="bangboo-exploreboo"
-                                name={getBangbooName('bangboo-exploreboo')}
-                                slotId="bangboo.scanner-guide"
-                                consumer="scanner.preparation"
+                      <section
+                        id="scanner-ocr"
+                        className="scanner-workbench__method scanner-workbench__ocr"
+                        data-mark-order={guidingScan || undefined}
+                        aria-labelledby="scanner-method-heading"
+                      >
+                        <header className="scanner-workbench__method-heading">
+                          <h3 id="scanner-method-heading">
+                            <CaptureMark mode="scan">
+                              {!methodActive &&
+                              import.meta.env.VITE_SODA_PUBLIC_BUILD !== 'true' &&
+                              import.meta.env.VITE_SODA_COMMUNITY_BUILD !== 'true' ? (
+                                <VisualEntityImage
+                                  entityType="bangboo"
+                                  entityId="bangboo-exploreboo"
+                                  name={getBangbooName('bangboo-exploreboo')}
+                                  slotId="bangboo.scanner-guide"
+                                  consumer="scanner.preparation"
+                                />
+                              ) : null}
+                            </CaptureMark>
+                            {t('scanner.methods.scanTitle')}
+                          </h3>
+                          {!methodActive && <SodaPlatter scene="scan" />}
+                          <ScannerGuide />
+                        </header>
+                        {guidingScan && !inlineImportOpen ? (
+                          <p className="scanner-workbench__scope" role="status">
+                            {isEn
+                              ? 'To restore positions only, keep the marking window open and run a Full scan on the same account. A partial scan cannot locate your selection.'
+                              : '只补盘序时，保留原补标窗口，用同一账户选「完整扫描」。仅扫新增盘无法定位。'}
+                          </p>
+                        ) : (
+                          <p className="scanner-workbench__scope">
+                            {t('scanner.workbench.ocrScope')}
+                          </p>
+                        )}
+                        <ScannerMethodSteps
+                          method="扫描"
+                          currentStep={
+                            showImportComplete
+                              ? 3
+                              : scannerReviewPending || taskSource === 'scan-file'
+                                ? 2
+                                : scannerActive
+                                  ? 1
+                                  : 0
+                          }
+                        />
+                        <div className="scanner-workbench__body scanner-workbench__body--diagnostic">
+                          {scannerActive ? (
+                            <section
+                              id="scanner-current-task"
+                              className="scanner-workbench__method-task"
+                              aria-label={
+                                isEn ? 'Screen Scan actions and results' : '画面扫描操作与结果'
+                              }
+                            >
+                              {renderScannerTask(scannerFeedback)}
+                            </section>
+                          ) : (
+                            <div className="scanner-workbench__controls scanner-workbench__preparation">
+                              <PrepareChecklist
+                                compact
+                                blocked={otherTaskPending}
+                                snapshot={snapshot}
+                                actionPending={actionPending || startPending}
+                                eyebrow={presentedStateCopy.eyebrow}
+                                title={
+                                  snapshot.state === 'connection_failed'
+                                    ? stateCopy.title
+                                    : snapshot.readiness.helperConnected
+                                      ? t('scanner.workbench.ocrConnected')
+                                      : t('scanner.workbench.ocrDisconnected')
+                                }
+                                body={getScannerPreparationBody(
+                                  snapshot,
+                                  hasScannerTask,
+                                  presentedStateCopy.body,
+                                  locale,
+                                )}
+                                headingRef={stageHeadingRef}
+                                targetReady={targetReady}
+                                targetPanel={null}
+                                installer={renderInstaller(otherTaskPending)}
+                                diagnosticFeedback={scannerFeedback}
+                                resumeAction={scannerResumeAction}
+                                accountDisclosure={accountDisclosure}
+                                onRecover={
+                                  canOpenInstalledHelper
+                                    ? () => void connectScanner(() => commands.openHelper(true))
+                                    : undefined
+                                }
+                                onReconnect={() =>
+                                  void connectScanner(() => commands.retryConnection())
+                                }
+                                onRevoke={() =>
+                                  void runScannerAction(() => commands.revokePairing())
+                                }
+                                onStart={() => {
+                                  if (otherTaskPending || filePendingRef.current) return
+                                  setZodFile(null)
+                                  setTaskSource('scanner')
+                                  setSelectedJson(null)
+                                  void startBoundScan()
+                                }}
                               />
-                            ) : null}
-                          </CaptureMark>
-                          {t('scanner.methods.scanTitle')}
-                        </h3>
-                        {!methodActive && <SodaPlatter scene="scan" />}
-                        <ScannerGuide />
-                      </header>
-                      <p className="scanner-workbench__scope">{t('scanner.workbench.ocrScope')}</p>
-                      <ScannerMethodSteps
-                        method="扫描"
-                        currentStep={
-                          showImportComplete
-                            ? 3
-                            : scannerReviewPending || taskSource === 'scan-file'
-                              ? 2
-                              : scannerActive
-                                ? 1
-                                : 0
-                        }
-                      />
-                      <div className="scanner-workbench__body scanner-workbench__body--diagnostic">
-                        {scannerActive ? (
+                            </div>
+                          )}
+                        </div>
+                      </section>
+                      <div
+                        id="scanner-quick-read"
+                        className="scanner-workbench__method scanner-workbench__quick scanner-workbench__controls"
+                        aria-disabled={filePending || undefined}
+                      >
+                        {quick.preparation}
+                        {activeTask === 'quick-read' && (
                           <section
                             id="scanner-current-task"
                             className="scanner-workbench__method-task"
                             aria-label={
-                              isEn ? 'Screen Scan actions and results' : '画面扫描操作与结果'
+                              isEn ? 'Quick Read actions and results' : '资产快读操作与结果'
                             }
                           >
-                            {renderScannerTask(scannerFeedback)}
+                            {quick.task}
                           </section>
-                        ) : (
-                          <div className="scanner-workbench__controls scanner-workbench__preparation">
-                            <PrepareChecklist
-                              compact
-                              blocked={otherTaskPending}
-                              snapshot={snapshot}
-                              actionPending={actionPending || startPending}
-                              eyebrow={presentedStateCopy.eyebrow}
-                              title={
-                                snapshot.state === 'connection_failed'
-                                  ? stateCopy.title
-                                  : snapshot.readiness.helperConnected
-                                    ? t('scanner.workbench.ocrConnected')
-                                    : t('scanner.workbench.ocrDisconnected')
-                              }
-                              body={getScannerPreparationBody(
-                                snapshot,
-                                hasScannerTask,
-                                presentedStateCopy.body,
-                                locale,
-                              )}
-                              headingRef={stageHeadingRef}
-                              targetReady={targetReady}
-                              targetPanel={null}
-                              installer={renderInstaller(otherTaskPending)}
-                              diagnosticFeedback={scannerFeedback}
-                              resumeAction={scannerResumeAction}
-                              accountDisclosure={accountDisclosure}
-                              onRecover={
-                                canOpenInstalledHelper
-                                  ? () => void connectScanner(() => commands.openHelper(true))
-                                  : undefined
-                              }
-                              onReconnect={() =>
-                                void connectScanner(() => commands.retryConnection())
-                              }
-                              onRevoke={() => void runScannerAction(() => commands.revokePairing())}
-                              onStart={() => {
-                                if (otherTaskPending || filePendingRef.current) return
-                                setZodFile(null)
-                                setTaskSource('scanner')
-                                setSelectedJson(null)
-                                void startBoundScan()
-                              }}
-                            />
-                          </div>
                         )}
                       </div>
-                    </section>
-                    <div
-                      id="scanner-quick-read"
-                      className="scanner-workbench__method scanner-workbench__quick scanner-workbench__controls"
-                      aria-disabled={filePending || undefined}
-                    >
-                      {quick.preparation}
-                      {activeTask === 'quick-read' && (
-                        <section
-                          id="scanner-current-task"
-                          className="scanner-workbench__method-task"
-                          aria-label={
-                            isEn ? 'Quick Read actions and results' : '资产快读操作与结果'
-                          }
-                        >
-                          {quick.task}
-                        </section>
-                      )}
                     </div>
-                  </div>
+                  )}
                 </section>
-                {!methodActive ? <AssetCaptureMethodsNotice /> : null}
+                {!methodActive && !filesOnly ? <AssetCaptureMethodsNotice /> : null}
               </JsonFileDropTarget>
             }
           />

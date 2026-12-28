@@ -288,18 +288,25 @@ function rowScrollAction(reason: ScanDiagnosticReport['evidence'][string], en: b
           : '等列表完全停稳后重试，扫描时请勿移动鼠标或滚动滚轮。')
       )
     default:
-      return (
-        top +
-        (en
-          ? 'Let the list settle before retrying. If this recurs, send this report.'
-          : '等列表停稳后重试。若在同一位置再次停止，请直接反馈本次诊断。')
-      )
+      return top + (en ? 'Let the list settle before retrying.' : '等列表停稳后重试。')
   }
 }
 
 export function scannerDiagnosticGuidance(
   report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
   locale: AppLocale = 'zh-CN',
+  reported = false,
+): Guidance {
+  const result = guidanceForScan(report, locale, reported)
+  return reported && result.nextAction === retry
+    ? { ...result, nextAction: '准备好后可重新扫描。' }
+    : result
+}
+
+function guidanceForScan(
+  report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
+  locale: AppLocale,
+  reported: boolean,
 ): Guidance {
   if (report.code === 'helper_unavailable' && loopbackAccessBlocked())
     return loopbackGuidance(locale === 'en')
@@ -339,15 +346,14 @@ export function scannerDiagnosticGuidance(
           problem:
             'Screen Scan could not detect the scrollbar, even if you were already at the top.',
           nextAction:
-            'Keep the right edge of Drive Disc Storage visible and close any overlays. If the scrollbar is visible, send this report instead of scrolling again.',
+            'Keep the right edge of Drive Disc Storage visible and close any overlays. If the scrollbar is visible, there is no need to scroll again.',
         }
       : {
           problem: '扫描器没有识别到滚动条，即使仓库已在顶部也可能出现。',
-          nextAction:
-            '请确认驱动盘列表右侧没有被浮窗遮挡。滚动条清晰可见时，直接反馈本次诊断即可，无需反复上滑。',
+          nextAction: '请确认驱动盘列表右侧没有被浮窗遮挡。滚动条清晰可见时，无需反复上滑。',
         }
   }
-  if (locale === 'en') return englishScannerDiagnosticGuidance(report)
+  if (locale === 'en') return englishScannerDiagnosticGuidance(report, reported)
   if (report.code === 'visual_preflight_failed') {
     const state = report.evidence.preflightState
     if (typeof state === 'string' && preflightGuidance[state]) {

@@ -4,8 +4,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { prefersReducedMotion } from '../motion/motionPreference'
 import { useRouteViewTransition } from '../motion/viewTransition'
 import { PlayerSelect } from '../components/PlayerSelect'
+import { feedbackAvailable } from '../scanner/automaticFeedback'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
 import { readAssetDiagnostic } from '../assetQuickRead/feedback'
+import { AutomaticFeedbackPreference } from './AutomaticFeedbackPreference'
 import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
 import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
 import { ScannerGuide } from './ScannerGuide'
@@ -302,6 +304,7 @@ export function HelpAndPrivacyPage() {
               </div>
               <ScannerGuide />
             </div>
+            <AutomaticFeedbackPreference />
             {lastScanDiagnostic || lastAssetDiagnostic ? (
               <section
                 className="help-privacy__diagnostics"
@@ -309,7 +312,7 @@ export function HelpAndPrivacyPage() {
               >
                 <header>
                   <h3>{t('help.scanner.recentTitle')}</h3>
-                  <span>{t('help.scanner.recentNote')}</span>
+                  {!feedbackAvailable() && <span>{t('help.scanner.recentNote')}</span>}
                 </header>
                 {lastScanDiagnostic ? (
                   <ScannerDiagnosticFeedback report={lastScanDiagnostic} />

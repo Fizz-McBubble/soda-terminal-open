@@ -3,14 +3,20 @@ import {
   loopbackMessage,
   observeLoopbackAccess,
 } from '../scanner/loopbackAccess'
+import { diagnosticFromMarkReceipt, type MarkDiagnosticReport } from '../scanner/diagnostics'
+import {
+  beginFeedbackAttempt,
+  queueMarkFeedback,
+  useFeedbackDelivery,
+} from '../scanner/automaticFeedback'
 import { discPositionProblem } from './discPositionIssue'
-import { memo, useEffect, useState, type RefObject } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { LockKeyhole, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n'
 import type { DriveDisc } from '../domain/schemas'
 import type { ReviewedGameMark } from '../domain/discGameMark'
-import { readableSetName, statLabel } from './warehouseFactLabels'
-import { displayDiscMainValue } from './publicDiscFacts'
+import { readableSetName } from './warehouseFactLabels'
+import { WarehouseMarkDiscStats } from './WarehouseMarkReviewRows'
 import type { MarkProgress, MarkSelection } from './warehouseMarkTask'
 
 const markIssues = [
@@ -40,12 +46,12 @@ type Props = {
   onClose: () => void
 }
 
-export function MarkSetupLink() {
+export function MarkSetupLink({ forOrder = false }: { forOrder?: boolean }) {
   const { t, locale } = useI18n()
   return (
     <a
       className="button button--secondary"
-      href={locale === 'en' ? '/system/scanner?lang=en' : '/system/scanner?lang=zh-CN'}
+      href={`/system/scanner?lang=${locale === 'en' ? 'en' : 'zh-CN'}${forOrder ? '&guide=mark-order' : ''}`}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -73,6 +79,8 @@ export function WarehouseMarkConfirmation({
     (Omit<MarkProgress, 'phase'> & { phase: MarkProgress['phase'] | 'preparing' }) | null
   >(null)
   const [issue, setIssue] = useState<(typeof markIssues)[number] | 'browserBlocked' | null>(null)
+  const [feedback, setFeedback] = useState<MarkDiagnosticReport | null>(null)
+  const delivery = useFeedbackDelivery(feedback)
   const total = selected.keep.length + selected.cleanup.length
   const phase = issue ?? status?.phase
   const running =
@@ -87,16 +95,28 @@ export function WarehouseMarkConfirmation({
     phase !== 'offline' &&
     phase !== 'occupied' &&
     phase !== 'update'
+  const totals = useRef<HTMLDivElement>(null)
+  const note = useRef<HTMLDivElement>(null)
+  const step = running ? 'running' : (phase ?? 'confirm')
+  useLayoutEffect(() => {
+    // Keep Enter/Space on read-only content when footer actions change. Do
+    // not interrupt someone reading the list on every progress update.
+    if (step === 'confirm') totals.current?.focus({ preventScroll: true })
+    else if (document.activeElement === document.body || document.activeElement === totals.current)
+      note.current?.focus({ preventScroll: true })
+  }, [step])
   useEffect(() => {
     void observeLoopbackAccess()
     return () => taskRef.current?.abort()
   }, [taskRef])
   async function submit() {
     if (checking || taskRef.current || finished) return
+    const feedbackAttempt = beginFeedbackAttempt()
     onAttempt?.()
     const handle = new AbortController()
     taskRef.current = handle
     setIssue(null)
+    setFeedback(null)
     setStatus({ phase: 'preparing', locked: 0, discarded: 0, total })
     let invalidated = false
     try {
@@ -105,7 +125,7 @@ export function WarehouseMarkConfirmation({
         import('./warehouseMarkScan'),
       ])
       handle.signal.throwIfAborted()
-      await runMarkTask(
+      const terminal = await runMarkTask(
         selected,
         async () => {
           // Recheck account and plan use before a game task can start.
@@ -131,6 +151,18 @@ export function WarehouseMarkConfirmation({
         setStatus,
         handle.signal,
       )
+      // Never create a result from progress, a preflight error, or a dropped request.
+      if (terminal && taskRef.current === handle && !handle.signal.aborted) {
+        try {
+          const report = diagnosticFromMarkReceipt(terminal.receipt, terminal.version)
+          if (feedbackAttempt && report) {
+            setFeedback(report)
+            queueMarkFeedback(feedbackAttempt, report)
+          }
+        } catch {
+          // Diagnostics cannot change a completed in-game action or ask the player to retry it.
+        }
+      }
     } catch (error) {
       // Only a rejected preflight can return directly to selection. An
       // attempted game write must keep its receipt and never auto-retry.
@@ -153,13 +185,19 @@ export function WarehouseMarkConfirmation({
   const counts = { lock: status?.locked ?? 0, discard: status?.discarded ?? 0 }
   return (
     <>
-      <div className="warehouse-marks__totals">
+      <div className="warehouse-marks__totals" ref={totals} tabIndex={-1}>
         {t('warehouse.marks.before', {
           lock: selected.keep.length,
           discard: selected.cleanup.length,
         })}
       </div>
-      <div className="warehouse-marks__note" role="status" aria-live="polite">
+      <div
+        className="warehouse-marks__note"
+        ref={note}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+      >
         {phase ? (
           <>
             <strong>
@@ -197,6 +235,21 @@ export function WarehouseMarkConfirmation({
               </p>
             )}
             {phase === 'done' && <p>{t('warehouse.marks.readAgain')}</p>}
+            {feedback && delivery && (
+              <p className="warehouse-marks__feedback">
+                {delivery.receivedAt
+                  ? (locale === 'en' ? 'Result report received' : '补标结果已反馈') +
+                    ' · ' +
+                    feedback.reportId
+                  : delivery.pending
+                    ? locale === 'en'
+                      ? 'Sending result summary…'
+                      : '正在反馈补标结果…'
+                    : locale === 'en'
+                      ? 'No report receipt. No need to mark again.'
+                      : '未收到反馈回执，无需重新补标。'}
+              </p>
+            )}
           </>
         ) : (
           <>
@@ -206,7 +259,7 @@ export function WarehouseMarkConfirmation({
         )}
       </div>
       <MarkTargets selected={selected} />
-      <div className="warehouse-marks__foot" data-recovery={needsSetup}>
+      <div key={step} className="warehouse-marks__foot" data-recovery={needsSetup}>
         {running ? (
           <button
             type="button"
@@ -292,9 +345,7 @@ const MarkTargets = memo(function MarkTargets({ selected }: Pick<Props, 'selecte
                 {t('warehouse.marks.slot', { set: readableSetName(d.setId), slot: d.slot })} · +
                 {d.level}
               </strong>
-              <span>
-                {statLabel(d.mainStat)} {displayDiscMainValue(d)}
-              </span>
+              <WarehouseMarkDiscStats disc={d} />
             </span>
             <b>
               {t(key === 'keep' ? 'warehouse.marks.markLocked' : 'warehouse.marks.markDiscard')}

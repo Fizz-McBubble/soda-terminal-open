@@ -26,6 +26,7 @@ interface InspectionOptions {
     failure: unknown,
     job: null,
     action: AssetDiagnosticAction,
+    feedbackScope?: number,
   ) => void
   setPendingSaveNotice: (notice: string) => void
   setReview: (review: Reviewed) => void
@@ -96,6 +97,7 @@ export function useQuickReadInspection({
               : new AssetReviewError(candidate.issues)),
         null,
         action,
+        persistPending && requestedSyncMode === 'live' ? scope : undefined,
       )
     const recoveryFull =
       issueFailure instanceof AssetQuickReadImportError &&

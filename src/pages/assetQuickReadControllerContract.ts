@@ -96,7 +96,7 @@ const connectionGuidance = (
     problem: isEn ? 'Quick Read could not connect.' : '未能连接资产快读。',
     nextAction: isEn
       ? 'Check that the tool is running and allow local device access in your browser’s site permissions. Reconnect, or open Diagnostics if the issue persists.'
-      : '请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试；仍失败时可查看诊断并反馈。',
+      : '请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试；仍失败时可查看诊断。',
   },
   bridge_incompatible: {
     problem: isEn ? 'This version of Quick Read is incompatible.' : '资产快读版本不兼容。',
@@ -160,6 +160,7 @@ export const assetQuickReadConnectionErrorMessage = (error: unknown) =>
 export const assetQuickReadConnectionStatus = (
   error: string,
   diagnostic: AssetDiagnosticReport | null,
+  reported = false,
 ) => {
   if (!error) return ''
   if (
@@ -169,7 +170,12 @@ export const assetQuickReadConnectionStatus = (
     return assetQuickReadConnectionMessage(diagnostic.code, diagnostic.evidence.connectionStage)
   }
   if (diagnostic) {
-    const hint = assetFailureGuidance(diagnostic.code, diagnostic.evidence)
+    const hint = assetFailureGuidance(
+      diagnostic.code,
+      diagnostic.evidence,
+      getAppLocale(),
+      reported,
+    )
     if (hint) return [hint.problem, hint.nextAction].join(getAppLocale() === 'en' ? ' ' : '')
   }
   return error

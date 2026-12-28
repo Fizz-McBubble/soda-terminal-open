@@ -13,8 +13,8 @@ const issues = {
     'Could not read this disc. Keep the details visible.',
   ],
   order_mismatch: [
-    '盘位不符，已停止。恢复稀有度默认排序、清空筛选并回到顶部。仍不符时用画面扫描更新顺序，再重新分析。无需删除账户。',
-    'Order mismatch. Clear filters, restore default rarity sorting and return to the top. If it persists, run Screen Scan and analyze again. Keep your account.',
+    '盘位不符，已停止。恢复稀有度默认排序、清空筛选并回到顶部。库存有变时先快读更新并重新分析。仅顺序仍不符时，可用画面扫描更新顺序，无需删除账户。',
+    'Order mismatch. Clear filters, restore default rarity sorting and return to the top. If inventory changed, import a fresh Quick Read and analyze again. If only the order still differs, you can use Screen Scan to update positions. Keep your account.',
   ],
   inventory_changed: [
     '仓库数量已变，请更新库存后重新分析。',

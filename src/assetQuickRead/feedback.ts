@@ -115,7 +115,7 @@ export function readAssetReceipt(report: AssetDiagnosticReport): Receipt | null 
     ? { report: safe, receivedAt: value.receivedAt }
     : null
 }
-/** Called only by the feedback button, never by capture or persistence effects. */
+/** Manual reports and opted-in failures use the same whitelist and receipt validation. */
 export async function submitAssetFeedback(
   report: AssetDiagnosticReport,
   fetcher: typeof fetch = fetch,

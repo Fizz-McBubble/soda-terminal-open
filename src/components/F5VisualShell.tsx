@@ -43,6 +43,7 @@ type F5VisualShellProps = {
   currentTitle: string
   currentVersion: string
   account: {
+    accountId?: string | null
     hydrating: boolean
     status: 'loading' | 'ready' | 'error'
     name: string
@@ -153,6 +154,7 @@ function F5VisualShellContent({
     currentPath,
     navigationPending,
     signalRef,
+    account.accountId,
   )
   const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
     if (!isScanner || !(event.target instanceof HTMLElement)) return

@@ -138,7 +138,7 @@ export async function runMarkTask(
   >,
   progress: (value: MarkProgress) => void,
   signal: AbortSignal,
-) {
+): Promise<{ version: string; receipt: MarkProgress } | void> {
   signal.throwIfAborted()
   void observeLoopbackAccess()
   checkLoopbackAccess()
@@ -261,7 +261,7 @@ export async function runMarkTask(
         progress(status)
         previous = status
       }
-      if (['done', 'stopped', 'changed'].includes(status.phase)) return
+      if (['done', 'stopped', 'changed'].includes(status.phase)) return { version, receipt: status }
       await new Promise((resolve) => setTimeout(resolve, 1000))
       signal.throwIfAborted()
       response = await poll()

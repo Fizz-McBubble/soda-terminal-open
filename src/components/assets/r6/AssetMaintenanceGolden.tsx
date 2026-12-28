@@ -4,21 +4,28 @@ import { CatalogWorkspace } from './CatalogWorkspace'
 import { Shell } from './Shell'
 import type { AssetGoldenProps, AssetTab } from './types'
 
-export function AssetMaintenanceGolden(props: AssetGoldenProps) {
+export function AssetMaintenanceGolden({
+  routeTab,
+  ...props
+}: AssetGoldenProps & { routeTab?: AssetTab }) {
+  const initialTab = routeTab ?? props.initialTab
   const [navigation, setNavigation] = useState({
-    tab: props.initialTab ?? 'account',
-    initialTab: props.initialTab,
+    tab: initialTab ?? 'account',
+    initialTab,
     accountId: props.accountId,
   })
-  if (navigation.initialTab !== props.initialTab || navigation.accountId !== props.accountId) {
+  if (navigation.initialTab !== initialTab || navigation.accountId !== props.accountId) {
     setNavigation({
-      tab: props.initialTab ?? 'account',
-      initialTab: props.initialTab,
+      tab: initialTab ?? 'account',
+      initialTab,
       accountId: props.accountId,
     })
   }
-  const tab = navigation.tab
+  // Routed tabs commit their controls and contents together. Standalone workspaces own their tab.
+  const tab = routeTab ?? navigation.tab
   const navigate = (next: AssetTab) => {
+    // Compare against the pending intent so A → B → A can reverse before B commits.
+    if (next === navigation.tab) return
     setNavigation((current) => ({ ...current, tab: next }))
     props.onNavigate(next)
   }

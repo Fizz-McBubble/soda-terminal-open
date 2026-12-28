@@ -265,6 +265,15 @@
 
 /* Progress, recovery and support occupy separate rows, even on a short display
    or when the English status needs another line. The scene stays behind them. */
+/* Keep status copy legible where the diagonal art crosses the text column. */
+@container soda-viewport (min-width: 961px) and (max-width: 1400px) {
+  .f5v-shell .soda-home--golden .focus-copy .home-next-signal {
+    background: var(--soda-surface);
+    border-radius: 0 var(--soda-radius-control) var(--soda-radius-control) 0;
+    padding: 7px 8px;
+  }
+}
+
 @container soda-viewport (min-width: 961px) {
   .f5v-shell .soda-home--golden .home-focus {
     display: grid !important;
@@ -283,7 +292,7 @@
     grid-template-columns: max-content minmax(0, 1fr);
     max-width: min(100%, 530px);
     margin-top: 16px;
-    gap: 12px;
+    gap: clamp(6px, 1cqi - 4px, 12px);
   }
   .f5v-shell .soda-home--golden .home-focus:has(.home-next-signal) .focus-copy h1 {
     margin-top: 18px;

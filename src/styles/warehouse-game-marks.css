@@ -91,9 +91,17 @@
   font-size: 13px;
   line-height: 1.5;
 }
+.warehouse-marks__feedback {
+  overflow-wrap: anywhere;
+  color: var(--soda-text-2);
+}
 .warehouse-marks__note p {
   margin: 3px 0 0;
   font-size: 12px;
+}
+.warehouse-marks :is(.warehouse-marks__totals, .warehouse-marks__note):focus-visible {
+  outline: 2px solid var(--soda-accent-ink, #5744aa);
+  outline-offset: 3px;
 }
 .warehouse-marks__note strong,
 .warehouse-marks__details b {

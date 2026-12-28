@@ -274,6 +274,32 @@ describe('F5VisualShell narrow navigation', () => {
     }
   })
 
+  it('holds only a brief native snapshot until the destination is paintable and releases slow reads', async () => {
+    mockWidth(false)
+    vi.useFakeTimers()
+    try {
+      const { rerender } = render(developmentEntry(true, false))
+      const frame = screen.getByRole('main')
+      frame.style.viewTransitionName = 'soda-workspace'
+      rerender(developmentEntry(false, true))
+      expect(frame).toHaveAttribute('data-route-hold')
+      await act(async () => rerender(developmentEntry(false, false)))
+      act(() => vi.advanceTimersByTime(32))
+      expect(frame).not.toHaveAttribute('data-route-hold')
+      rerender(developmentEntry(true, false))
+      act(() => vi.advanceTimersByTime(260))
+      expect(screen.getByText('正在打开页面…')).toBeInTheDocument()
+      rerender(developmentEntry(false, true))
+      expect(frame).toHaveAttribute('data-route-hold')
+      act(() => vi.advanceTimersByTime(250))
+      expect(frame).not.toHaveAttribute('data-route-hold')
+      expect(frame).toHaveAttribute('aria-busy', 'true')
+      expect(screen.getByText('正在打开页面…')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('keeps slow direct entry feedback with reduced motion and skips the reveal', async () => {
     mockWidth(true)
     vi.useFakeTimers()

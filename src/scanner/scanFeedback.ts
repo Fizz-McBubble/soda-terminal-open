@@ -3,6 +3,7 @@ import { withFeedbackTimeout } from './feedbackRequest'
 import type { ScannerAssistantSnapshot } from './runtime'
 import {
   diagnosticFromSnapshot,
+  isMarkDiagnosticReport,
   isReportId,
   sanitizeScanDiagnostic,
   type ScanDiagnosticReport,
@@ -11,6 +12,9 @@ import contract from './scanFeedback.contract.json'
 
 export const lastScanDiagnosticKey = 'soda.scanner.last-diagnostic.v1'
 export const lastScanFeedbackReceiptKey = 'soda.scanner.last-feedback-receipt.v1'
+const lastMarkFeedbackReceiptKey = 'soda.disc-marking.last-feedback-receipt.v1'
+const feedbackReceiptKey = (report: ScanDiagnosticReport) =>
+  isMarkDiagnosticReport(report) ? lastMarkFeedbackReceiptKey : lastScanFeedbackReceiptKey
 type StoredFeedbackReceipt = {
   schema: 1
   sourceReportId: string
@@ -24,7 +28,7 @@ export function readScanFeedbackReceipt(
   const safe = sanitizeScanDiagnostic(report)
   if (!safe) return null
   try {
-    const stored = localStorage.getItem(lastScanFeedbackReceiptKey)
+    const stored = localStorage.getItem(feedbackReceiptKey(safe))
     if (!stored || new TextEncoder().encode(stored).length > contract.maxBytes + 256) return null
     const value: unknown = JSON.parse(stored)
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null
@@ -60,7 +64,7 @@ function saveScanFeedbackReceipt(
 ) {
   try {
     localStorage.setItem(
-      lastScanFeedbackReceiptKey,
+      feedbackReceiptKey(report),
       JSON.stringify({
         schema: 1,
         sourceReportId,
@@ -83,14 +87,15 @@ export function readLastScanDiagnostic(): ScanDiagnosticReport | null {
   try {
     const stored = localStorage.getItem(lastScanDiagnosticKey)
     if (!stored || new TextEncoder().encode(stored).length > contract.maxBytes) return null
-    return sanitizeScanDiagnostic(JSON.parse(stored))
+    const safe = sanitizeScanDiagnostic(JSON.parse(stored))
+    return safe && !isMarkDiagnosticReport(safe) ? safe : null
   } catch {
     return null
   }
 }
 export function saveLastScanDiagnostic(report: ScanDiagnosticReport) {
   const safe = sanitizeScanDiagnostic(report)
-  if (!safe) return
+  if (!safe || isMarkDiagnosticReport(safe)) return
   try {
     localStorage.setItem(
       lastScanDiagnosticKey,
@@ -168,6 +173,7 @@ export async function submitScanFeedback(
   report: ScanDiagnosticReport,
   fetcher: typeof fetch = fetch,
   timeoutMs = 12000,
+  retryConflict = true,
 ) {
   const safe = sanitizeScanDiagnostic(report)
   if (!safe) throw new Error('invalid-diagnostic')
@@ -185,7 +191,7 @@ export async function submitScanFeedback(
     if (signal.aborted) throw new Error('timeout')
     // Two tabs can observe the same native attempt with different browser facts.
     // Preserve retry idempotency, but resolve that ID collision within this click.
-    if (response.status === 409) {
+    if (retryConflict && response.status === 409) {
       outgoing = { ...safe, reportId: crypto.randomUUID() }
       response = await send()
       if (signal.aborted) throw new Error('timeout')
@@ -211,14 +217,18 @@ export async function submitScanFeedback(
       throw new Error('invalid-receipt')
     // Keep the Help-page copy aligned with the durable receipt without letting
     // a late submission overwrite a newer failure captured in another attempt.
-    const stored = readLastScanDiagnostic()
-    if (
-      !stored ||
-      JSON.stringify(stored) === JSON.stringify(safe) ||
-      JSON.stringify(stored) === JSON.stringify(outgoing)
-    ) {
+    if (isMarkDiagnosticReport(safe)) {
       saveScanFeedbackReceipt(safe.reportId, outgoing, receipt.receivedAt)
-      saveLastScanDiagnostic(outgoing)
+    } else {
+      const stored = readLastScanDiagnostic()
+      if (
+        !stored ||
+        JSON.stringify(stored) === JSON.stringify(safe) ||
+        JSON.stringify(stored) === JSON.stringify(outgoing)
+      ) {
+        saveScanFeedbackReceipt(safe.reportId, outgoing, receipt.receivedAt)
+        saveLastScanDiagnostic(outgoing)
+      }
     }
     return { reportId: outgoing.reportId, receivedAt: receipt.receivedAt }
   })

@@ -1,3 +1,4 @@
+import { personalCandidatePanel } from './personalGoalOrder'
 import { refineDevelopmentCandidates } from './developmentCandidateRefinement'
 import { developmentCandidateEventObjective32 } from './developmentCandidateEventObjective32'
 import { matchingInventory, specifiedPair, bindPair, matchesSpecifiedPair } from './warehouseFit'
@@ -139,7 +140,7 @@ export function projectDevelopmentCandidateAlternatives(
   const fit = parameters?.warehouseFit
   const pair = specifiedPair(fit?.sets, fit?.secondarySetIds)
   const customMainStats = fit?.mainStats
-  const hasCustomFit = Boolean(pair || customMainStats)
+  const hasCustomFit = Boolean(pair || customMainStats || fit?.panelMinimum)
   const buildIntent = hasCustomFit ? bindPair(compiled, pair, customMainStats) : compiled
   if (!agent?.owned)
     return {
@@ -196,7 +197,7 @@ export function projectDevelopmentCandidateAlternatives(
         seen.add(key)
         return true
       })
-      .slice(0, 10)
+      .slice(0, fit?.panelMinimum ? undefined : 10)
   }
   if (route) {
     const guide = buildIntent.recommendations[0]?.constraint
@@ -212,6 +213,35 @@ export function projectDevelopmentCandidateAlternatives(
         })
       )
     })
+  }
+  // Check the actual six discs, not the guide or a combat approximation.
+  // Preserve the initial legal alternatives when refinement favours another stat.
+  const minimum = fit?.panelMinimum
+  if (minimum && candidates.length) {
+    let unknown = false
+    candidates = candidates
+      .filter((plan) => {
+        const panel = personalCandidatePanel(agent, plan, parameters)
+        const current = panel.values[minimum.stat]
+        if (panel.status !== 'ok' || !Number.isFinite(current)) {
+          unknown = true
+          return false
+        }
+        return current + 1e-8 >= minimum.value
+      })
+      .slice(0, 10)
+    if (!candidates.length)
+      return {
+        status: 'unavailable',
+        baseline: [],
+        candidates: [],
+        buildIntent,
+        gaps: [
+          unknown
+            ? '部分方案的局外面板无法核实，请先检查角色和音擎资料。'
+            : '本次候选未达到面板下限。可以放宽选盘条件再试。',
+        ],
+      }
   }
   const preparedSearch =
     'preparedAnomalySearch' in dynamic ? dynamic.preparedAnomalySearch : undefined

@@ -1,11 +1,15 @@
 import { rematchOutcome } from './developmentComparisonSnapshot'
 import { projectDevelopmentComparisonView } from './projectDevelopmentComparisonView'
 import {
+  comparisonSaveScope,
+  type ComparisonSaveRefresh,
+  isSavedComparisonSelection,
   createComparisonPlanSave,
   createPersonalComparisonPlanSave,
 } from "./agentComparisonPlanSave";
 
-import { playerErrorMessage } from "../application/playerErrorMessage";
+import { personalFitError } from '../features/agentDevelopmentGolden/personalFitFeedback'
+import { playerErrorMessage } from '../application/playerErrorMessage'
 
 import { recalculateDevelopmentComparison } from "./recalculateDevelopmentComparison";
 import { usePersonalDevelopmentComparison } from "./usePersonalDevelopmentComparison";
@@ -45,25 +49,21 @@ import {
 } from "../application/publicPlanningScenarioContract";
 
 export function AgentLoadoutComparisonPage() {
-  const { locale, t } = useI18n();
-  const copy = useSecondarySurfaceCopy();
-  const { agentId = "" } = useParams();
-  const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const [snapshotVersion, setSnapshotVersion] = useState(0);
-  const [justSaved, setJustSaved] = useState<AccountPlanningDraft | null>(null);
-  const [comparisonPending, setComparisonPending] = useState(false);
-  const [comparisonError, setComparisonError] = useState<string | null>(null);
-  const comparisonGeneration = useRef(0);
-  const [saveRefreshScope, setSaveRefreshScope] = useState<{
-    next: string;
-    previous: string;
-  } | null>(null);
-  const candidateQueryAbort = useRef<AbortController | null>(null);
-  const decisionWorld = useAccountDecisionWorld();
-  const queryDevelopmentCandidateAlternatives =
-    useDevelopmentCandidateAlternativesCalculation();
-  const personal = usePersonalDevelopmentComparison(agentId, snapshotVersion);
+  const { locale, t } = useI18n()
+  const copy = useSecondarySurfaceCopy()
+  const { agentId = '' } = useParams()
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const [snapshotVersion, setSnapshotVersion] = useState(0)
+  const [justSaved, setJustSaved] = useState<AccountPlanningDraft | null>(null)
+  const [comparisonPending, setComparisonPending] = useState(false)
+  const [comparisonError, setComparisonError] = useState<string | null>(null)
+  const comparisonGeneration = useRef(0)
+  const [saveRefreshScope, setSaveRefreshScope] = useState<ComparisonSaveRefresh | null>(null)
+  const candidateQueryAbort = useRef<AbortController | null>(null)
+  const decisionWorld = useAccountDecisionWorld()
+  const queryDevelopmentCandidateAlternatives = useDevelopmentCandidateAlternativesCalculation()
+  const personal = usePersonalDevelopmentComparison(agentId, snapshotVersion)
   useEffect(
     () => () => {
       candidateQueryAbort.current?.abort();
@@ -291,8 +291,18 @@ export function AgentLoadoutComparisonPage() {
       return rematchOutcome(candidateSnapshot, result)
     } catch (error) {
       if (!active()) return 'cancelled' as const
-      setComparisonError(playerErrorMessage(error, '场景计算失败，请重试。'))
-      throw error
+      const issue = personalFitError(
+        error,
+        candidateSnapshot.candidateParametersByRank?.[1]?.warehouseFit?.panelMinimum,
+        locale === 'en',
+      )
+      setComparisonError(
+        issue.tab
+          ? (locale === 'en' ? 'Return to Agent Development. ' : '返回代理人养成，') + issue.summary
+          : playerErrorMessage(error, '场景计算失败，请重试。'),
+      )
+      // The page owns this error. Suppress a second generic message inside the result.
+      return 'cancelled' as const
     } finally {
       if (active()) setComparisonPending(false);
       if (candidateQueryAbort.current === controller)
@@ -316,9 +326,17 @@ export function AgentLoadoutComparisonPage() {
           }
           const next = new URLSearchParams();
           if (
+            currentPlan &&
             (selectedCandidateRank === -1 ||
-              (selectedCandidateRank === 0 && !baselineComplete)) &&
-            currentPlan
+              (selectedCandidateRank === 0 && !baselineComplete) ||
+              (!snapshotStale &&
+                saveRefreshScope &&
+                isSavedComparisonSelection(
+                  saveRefreshScope,
+                  selectedCandidateRank,
+                  currentPlan,
+                  comparisonSaveScope(candidateSnapshot),
+                )))
           )
             next.set("plan", currentPlan.id);
           else if (selectedCandidateRank !== undefined)

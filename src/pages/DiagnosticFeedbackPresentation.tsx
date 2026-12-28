@@ -56,6 +56,7 @@ export function DiagnosticPopover({
   metadata = [],
   metadataLabel,
   receiptId,
+  delivery,
   actions,
   message,
   localMessage,
@@ -69,6 +70,7 @@ export function DiagnosticPopover({
   metadata?: string[]
   metadataLabel?: string
   receiptId?: string
+  delivery?: { pending?: boolean; receivedAt?: string; unconfirmed?: boolean }
   actions?: ReactNode
   message?: string
   localMessage?: string
@@ -77,7 +79,19 @@ export function DiagnosticPopover({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
-  const resolvedLabel = label ?? (isEn ? 'Diagnostics' : '查看诊断')
+  const resolvedLabel = delivery?.receivedAt
+    ? isEn
+      ? 'Sent · Details'
+      : '已自动反馈 · 查看'
+    : delivery?.pending
+      ? isEn
+        ? 'Sending…'
+        : '反馈中…'
+      : delivery?.unconfirmed && !receiptId
+        ? isEn
+          ? 'Unconfirmed · Details'
+          : '未确认送达 · 查看'
+        : (label ?? (isEn ? 'Diagnostics' : '查看诊断'))
   const resolvedMetaLabel = metadataLabel ?? (isEn ? 'Diagnostic summary' : '本次诊断概况')
   return (
     <ExplanationPopover
@@ -112,8 +126,8 @@ export function DiagnosticPopover({
       <div className="scanner-diagnostic-feedback__footer">
         <p className="scanner-diagnostic-feedback__privacy">
           {isEn
-            ? 'Sent only when you click submit and retained for 30 days. Never includes accounts, file paths, snapshots, or raw traffic.'
-            : '仅在点击时发送问题信息，保留 30 天。不含账户、路径、资产快照和原始流量。'}
+            ? 'Sent manually or for new failures if you enabled automatic feedback. Kept for 30 days. No accounts, paths, screenshots, snapshots or raw traffic.'
+            : '手动发送，或开启自动反馈后在新任务失败时发送。保留 30 天，不含账户、路径、截图、资产快照和原始流量。'}
         </p>
         {actions ? <div className="scanner-diagnostic-feedback__actions">{actions}</div> : null}
       </div>

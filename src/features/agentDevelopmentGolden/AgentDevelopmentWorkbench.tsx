@@ -12,6 +12,7 @@ import { AgentVisualSlot } from './agentVisualSlot'
 import { BackNavigation } from '../../components/BackNavigation'
 import { specialtyIconIds } from './agentDevelopmentWorkbenchPresentation'
 import type { AgentDevelopmentGoldenProps, GoldenWorkbenchData, JourneyScenario } from './types'
+import { carryPersonalFit } from './pendingPersonalFits'
 import { DecisionLoadoutSection } from './DecisionLoadoutSection'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
@@ -92,6 +93,7 @@ export function Workbench({
         : undefined
   const selectedBuild = buildDirections.find((direction) => direction.id === activeId)
   const chooseBuild = (id: string | null) => {
+    carryPersonalFit(subject)
     if (onSelectBuild) onSelectBuild(id)
     else setBuildSelection({ scope: buildScope, id })
   }

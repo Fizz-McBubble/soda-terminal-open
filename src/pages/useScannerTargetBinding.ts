@@ -1,3 +1,4 @@
+import { beginFeedbackAttempt } from '../scanner/automaticFeedback'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import type { AppLocale } from '../i18n'
 import { createFrozenScannerTargetIssue } from './scannerAssistantTargetIssue'
@@ -196,6 +197,7 @@ export function useScannerTargetBinding(
 
   async function startBoundScan() {
     if (startPendingRef.current) return
+    const feedback = beginFeedbackAttempt()
     startPendingRef.current = true
     setStartPending(true)
     cancelResultRead()
@@ -214,14 +216,18 @@ export function useScannerTargetBinding(
       window.localStorage.removeItem(completedScannerImportKey)
       setCompletedImport(null)
       window.localStorage.removeItem(discardedScannerResultHandleKey)
-      await runScannerAction(async () => {
-        try {
-          await commands.startScan()
-        } catch (error) {
-          startingScanRef.current = false
-          throw error
-        }
-      })
+      await runScannerAction(
+        async () => {
+          try {
+            await commands.startScan()
+          } catch (error) {
+            startingScanRef.current = false
+            throw error
+          }
+        },
+        'scanner_failure',
+        feedback,
+      )
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
       setAccountMessage(playerErrorMessage(error, '无法锁定扫描目标账户。'))

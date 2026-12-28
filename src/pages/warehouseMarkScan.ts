@@ -243,15 +243,27 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
       const roster = await db.accountRosters.get(accountId)
       const equipped = new Set(roster?.roster.agents.flatMap((a) => a.equippedDiscIds ?? []))
       const order = resolveObservedOrder(equipped, evidence)
-      const manual =
-        order.state !== 'checked'
-          ? order.state
-          : !order.map.ordered
-            ? ('incomplete' as const)
-            : undefined
       const { total, paired } = evidence
       const count = evidence.index?.length
+      const manual =
+        order.state !== 'checked' ? order.state : !order.map.ordered ? 'incomplete' : undefined
+      const positionSource = (() => {
+        if (order.state !== 'checked') return order.state
+        if (!order.map.ordered)
+          return order.map.config === fullScanConfig && count === evidence.batch?.total
+            ? 'mismatch'
+            : 'incomplete'
+        if (evidence.index) return 'scan'
+        return order.map.estimated ? 'estimated' : 'calibrated'
+      })()
+      // Older scans may have no game marks. A readable panel that failed
+      // validation must still be excluded before the player selects targets.
+      const unreviewed = new Set(
+        evidence.index?.filter((row) => !row.reviewed).map((row) => row.facts),
+      )
       return {
+        positionSource,
+        unreviewed,
         marks: evidence.marks,
         manual,
         sourceIdentity: evidence.sourceIdentity,
@@ -270,7 +282,7 @@ export function loadMarkReview(accountId: string, discs: readonly DriveDisc[], d
                 retained: discs.length - evidence.grid.length,
               }
             : undefined,
-      }
+      } as const
     },
   )
 }

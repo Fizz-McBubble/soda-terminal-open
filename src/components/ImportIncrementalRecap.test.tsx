@@ -143,6 +143,32 @@ describe('ImportIncrementalRecap', () => {
     },
   )
 
+  it.each([
+    [true, 32, true],
+    [false, 32, false],
+    [true, 0, false],
+  ] as const)('routes unchanged live S discs to marking (%s, %i)', (live, total, shown) => {
+    render(
+      <ImportIncrementalRecap
+        liveSDiscs={live}
+        recap={{
+          newSDiscs: 0,
+          newMaxedSDiscs: 0,
+          upgradedSDiscs: 0,
+          totalSDiscs: total,
+          netDiscDelta: 0,
+          newAgents: [],
+          upgradedAgents: [],
+          lowerRankChanges: [],
+          hasMeaningfulChanges: false,
+        }}
+      />,
+    )
+    const jump = screen.queryByRole('link', { name: /补标/ })
+    if (shown) expect(jump).toHaveAttribute('href', '/warehouse/discs')
+    else expect(jump).toBeNull()
+  })
+
   it('renders a quiet steady notice when no meaningful increments occurred', () => {
     render(
       <ImportIncrementalRecap

@@ -128,7 +128,9 @@ export function AssetQuickReadScope({
     <>
       {renderParts ? (
         <p className="scanner-workbench__scope">
-          {isEn ? "Drive Discs · Agent Builds " : "驱动盘 · 代理人养成 "}
+          {isEn
+            ? "Agents, equipped gear and S/A/B Discs "
+            : "代理人养成、已穿装备与 S/A/B 级驱动盘 "}
           {regionalFile ? (
             <span className="scanner-workbench__metric">
               {isEn ? "Local file" : "本机文件"}

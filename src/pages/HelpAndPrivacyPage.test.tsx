@@ -54,6 +54,7 @@ afterEach(() => {
   resetAppLocaleForTest()
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
   vi.mocked(useAppHealth).mockReturnValue({ currentVersion: null, dataStatus: 'ready' } as never)
   localStorage.clear()
 })
@@ -270,6 +271,35 @@ it('does not attribute a delayed clipboard result to a newly selected stage', as
   expect(screen.queryByText(/已复制，请检查后/)).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '复制简要诊断' })).toBeEnabled()
   expect(writeText).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('错误阶段：页面启动'))
+})
+
+it('shows one retention notice for a saved failure and keeps automatic reports optional', async () => {
+  vi.stubEnv('VITE_SODA_RELEASE_ID', 'test-soda-import')
+  vi.stubGlobal('location', { origin: 'https://sodaterminal.com' })
+  saveLastScanDiagnostic(
+    sanitizeScanDiagnostic({
+      schema: 1,
+      reportId: crypto.randomUUID(),
+      release: 'test-soda-import',
+      outcome: 'failed',
+      code: 'panel_capture_timeout',
+      stage: 'capture',
+    })!,
+  )
+  render(
+    <MemoryRouter>
+      <HelpAndPrivacyPage />
+    </MemoryRouter>,
+  )
+  const choice = screen.getByRole('checkbox', { name: '自动反馈导入故障和补标结果' })
+  expect(choice).not.toBeChecked()
+  expect(screen.getByRole('region', { name: '最近诊断' })).toBeVisible()
+  expect(screen.getAllByText(/Cloudflare.*30 天/)).toHaveLength(1)
+  await userEvent.click(choice)
+  expect(choice).toHaveAccessibleDescription(/取消勾选即可停止自动反馈/)
+  await userEvent.click(choice)
+  expect(choice).not.toBeChecked()
+  expect(screen.getByRole('button', { name: '反馈此问题' })).toBeEnabled()
 })
 
 it('offers the sanitized last failed scan directly on the Help page without requiring external contact', async () => {

@@ -89,12 +89,12 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.retryApply': 'Retry marking',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    'Use Screen Scan 1.4.8+ for the local or Windows cloud client, at 16:9 (720p to 4K), fullscreen or windowed. Clear filters, sort by default Rarity and return to the first disc. No full rescan is needed if your inventory is unchanged.',
+    'Screen Scan 1.4.8+ applies the marks on the local or Windows cloud client. No full scan is needed if your inventory is unchanged. Use 16:9 (720p to 4K), fullscreen or windowed. Clear filters, sort by default Rarity and return to the first disc.',
   'warehouse.marks.risk':
     'Automated clicks to lock or mark discs for discard may put your account at risk. Equipped and marked discs are skipped. No discs are dismantled.',
   'warehouse.marks.preparing': 'Connecting to Screen Scan and checking your selection…',
   'warehouse.marks.scanning': 'Locating the first slot',
-  'warehouse.marks.matching': 'Locating selected discs in import order',
+  'warehouse.marks.matching': 'Locating selected discs in the inventory',
   'warehouse.marks.viewport': 'Marking · Top visible row {row}',
   'warehouse.marks.applying': 'Applying marks',
   'warehouse.marks.done': 'Marking complete',
@@ -104,7 +104,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.stopped':
     'Marking stopped. Check the marks in game before confirming remaining discs. Already marked discs will be skipped.',
   'warehouse.marks.offline':
-    'Marking requires the scanner. Open it or visit Scan & Import to install it. Your selection stays here.',
+    'Open Screen Scan to apply marks. You do not need to start a scan. Install it from Scan & Import if needed. Your selection stays here.',
   'warehouse.marks.setupLink': 'Scan & Import',
   'warehouse.marks.open': 'Open scanner',
   'warehouse.marks.occupied': 'Scanner busy. Try again when it finishes.',
@@ -127,6 +127,18 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
     'Quick Read found {total} discs, including {count} S-Rank. Older A/B discs kept locally ({retained}) do not count toward these slots.',
   'warehouse.marks.readOnly':
     'Only unmarked discs are shown. After confirmation, the scanner checks each target automatically.',
+  'warehouse.marks.scanReady': 'Full scan order available. No need to import again.',
+  'warehouse.marks.calibratedReady': 'Quick Read uses the scanned order. No need to rescan.',
+  'warehouse.marks.estimateReady':
+    'Quick Read estimates positions. You can mark directly without a full scan. Marking stops if a position differs in game.',
+  'warehouse.marks.needGrid':
+    'Disc count or order could not be verified. Run a complete live Quick Read, import it and analyze again.',
+  'warehouse.marks.mismatch':
+    'The scan differs from your saved S-Rank discs. Check the results. If your inventory changed, update it and analyze again.',
+  'warehouse.marks.returnAfterScan':
+    'To update positions only, keep this tab open and run a full Screen Scan. Return when results appear to recheck your selection automatically. No need to import again.',
+  'warehouse.marks.refreshed': 'Positions rechecked. Eligible selections were kept.',
+  'warehouse.marks.removed': 'Deselected ({reasons})',
   'warehouse.marks.empty': 'No eligible discs match these filters.',
   'warehouse.marks.selection': '{count} selected',
   'warehouse.marks.selectAll': 'Select all',
@@ -134,19 +146,21 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.checking': 'Checking…',
   'warehouse.marks.back': 'Edit selection',
   'warehouse.marks.slot': '{set} · Slot {slot}',
+  'warehouse.marks.needOrder':
+    'No complete Quick Read or scan order. Run a complete live Quick Read, import it and analyze again.',
   'warehouse.marks.noScan':
-    'No complete Quick Read or scan order. Run Quick Read or a full scan. Positions are checked on return.',
+    'No complete Quick Read or scan order. Import a complete live Quick Read and analyze again. To update positions only, you can also run a full scan.',
   'warehouse.marks.notUnique':
-    'The selected discs could not be uniquely matched. No marks were applied. Run Quick Read again or do a full scan.',
+    'The selected discs could not be uniquely matched. No marks were applied. Check identical discs individually in game.',
   'warehouse.marks.incomplete':
-    'Disc count or order could not be verified. Use Quick Read or run a full scan with a scanner that records the slot count.',
+    'Disc count or order could not be verified. Import a complete live Quick Read and analyze again. To update positions only, you can also run a full scan.',
   'warehouse.marks.scanChanged':
     'Inventory records changed. Reopen disc marking and check the positions again.',
   'warehouse.marks.changed': 'Account, inventory or disc usage changed. Close and analyze again.',
   'warehouse.marks.quickChecked': 'Quick Read · {date} · Scan order {matched}/{total}',
   'warehouse.marks.estimated': 'Quick Read · {date} · Estimated positions {matched}/{total}',
   'warehouse.marks.estimatedHint':
-    'Quick Read estimates disc positions. If the order differs, use Screen Scan to update it. Keep your account.',
+    'Quick Read estimates positions. You can confirm marks without a full scan. The tool checks each target in game and stops if its position differs.',
   'warehouse.marks.estimatedLocation': 'Estimated #{index}',
   'warehouse.marks.checked': 'Scan from {date} · {matched}/{total} matched',
   'warehouse.marks.location': 'Scan #{index}',

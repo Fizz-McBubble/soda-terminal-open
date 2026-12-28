@@ -1,0 +1,110 @@
+.f5v-shell .import-feedback-choice {
+  --feedback-ink: var(--soda-accent-deep);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--soda-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(108deg, var(--soda-accent-soft-tint), transparent 38%),
+    var(--scene-paper, var(--soda-surface));
+  color: var(--soda-text);
+  font-size: var(--soda-font-body);
+  line-height: 1.5;
+}
+.f5v-shell .scanner-workbench .import-feedback-choice {
+  margin-bottom: 14px;
+}
+.f5v-shell .import-feedback-choice__symbol {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  color: var(--feedback-ink);
+  background: var(--soda-accent-soft-tint);
+  border-radius: 11px;
+}
+.f5v-shell .import-feedback-choice__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.f5v-shell .import-feedback-choice__copy span {
+  font-size: var(--soda-font-caption);
+  color: var(--soda-text-2);
+}
+.f5v-shell .import-feedback-choice label {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 9px;
+  padding: 7px 12px;
+  min-height: 44px;
+  max-width: 22em;
+  min-width: 0;
+  border: 1px solid var(--soda-line);
+  border-radius: 11px;
+  background: var(--soda-surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.f5v-shell .import-feedback-choice label:hover,
+.f5v-shell .import-feedback-choice[data-enabled='true'] label {
+  color: var(--feedback-ink);
+  border-color: currentColor;
+  background: var(--soda-accent-soft-tint);
+}
+.f5v-shell .import-feedback-choice label:focus-within {
+  outline: 2px solid var(--feedback-ink);
+  outline-offset: 3px;
+}
+.f5v-shell .import-feedback-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--soda-accent);
+}
+.f5v-shell .import-feedback-choice [role='alert'] {
+  grid-column: 1 / -1;
+}
+.f5v-shell .import-feedback-choice[data-placement='privacy'] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+.f5v-shell .import-feedback-choice[data-placement='privacy'] label {
+  grid-column: 2;
+  justify-self: start;
+}
+@media (max-width: 980px) {
+  .f5v-shell .import-feedback-choice {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 10px;
+    align-items: start;
+    padding: 12px;
+  }
+  .f5v-shell .import-feedback-choice label {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 540px) {
+  .f5v-shell .import-feedback-choice label,
+  .f5v-shell .import-feedback-choice[data-placement='privacy'] label {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    max-width: none;
+  }
+  .f5v-shell .import-feedback-choice__symbol {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+  }
+}

@@ -11,6 +11,7 @@ import {
   ScanFeedbackSubmissionError,
   submitScanFeedback,
 } from '../scanner/scanFeedback'
+import { useFeedbackDelivery } from '../scanner/automaticFeedback'
 import { DiagnosticEntry, DiagnosticPopover } from './DiagnosticFeedbackPresentation'
 import { useI18n } from '../i18n'
 import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
@@ -75,6 +76,7 @@ export function ScannerDiagnosticFeedback({
             : 'connection',
     })
   }, [report, compact, snapshot, statusId])
+  const delivery = useFeedbackDelivery(safe)
   const reportKey = safe ? JSON.stringify(safe) : null
   const [state, setState] = useState<FeedbackState | null>(null)
   const [localMessage, setLocalMessage] = useState<{
@@ -105,15 +107,22 @@ export function ScannerDiagnosticFeedback({
   const currentState: FeedbackState | null =
     state?.reportKey === reportKey
       ? state
-      : savedReceipt
+      : delivery?.pending || (delivery?.unconfirmed && !savedReceipt)
         ? {
             reportId: safe.reportId,
             reportKey,
-            message: 'received',
-            receivedAt: savedReceipt.receivedAt,
-            receivedReportId: savedReceipt.report.reportId,
+            pending: delivery.pending,
+            message: delivery.pending ? 'sending' : 'failed',
           }
-        : null
+        : savedReceipt || delivery?.receivedAt
+          ? {
+              reportId: safe.reportId,
+              reportKey,
+              message: 'received',
+              receivedAt: savedReceipt?.receivedAt ?? delivery?.receivedAt,
+              receivedReportId: savedReceipt?.report.reportId ?? safe.reportId,
+            }
+          : null
   const receivedReport = currentState?.receivedReportId
     ? { ...safe, reportId: currentState.receivedReportId }
     : safe
@@ -124,7 +133,11 @@ export function ScannerDiagnosticFeedback({
         problem: snapshot?.state === 'scanning' ? copyText.scanning : copyText.empty,
         nextAction: copyText.statusAction,
       }
-    : scannerDiagnosticGuidance(safe, locale)
+    : scannerDiagnosticGuidance(
+        safe,
+        locale,
+        Boolean(currentState?.receivedAt || currentState?.pending),
+      )
 
   async function submit() {
     if (!safe || !reportKey || pendingId.current === reportKey || currentState?.receivedAt) return
@@ -230,6 +243,7 @@ export function ScannerDiagnosticFeedback({
   const details = (
     <DiagnosticPopover
       key={reportKey}
+      delivery={delivery}
       title={copyText.title}
       label={compact ? copyText.compact : copyText.full}
       problem={guidance.problem}

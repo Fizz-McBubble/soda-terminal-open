@@ -11,6 +11,68 @@ import { Top10 } from '../features/agentDevelopmentGolden/AgentDevelopmentTop10'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import type { GoldenTop10Data } from '../features/agentDevelopmentGolden/types'
 describe('golden warehouse comparison adapter', () => {
+  it('pairs panel gains and losses with the reference and the chosen floor, without reading substats as a panel', () => {
+    const ids = discs.map((d) => d.id) as [string, string, string, string, string, string]
+    const baseline = {
+      rank: 0,
+      label: '当前装备',
+      fit: '—',
+      panel: '4+2',
+      sets: '套装',
+      effective: '30',
+      swaps: 0,
+      conflict: '',
+      cost: '—',
+      staticDps: null,
+      statDeltaSummary: '',
+      discIds: ids,
+      finalStats: { atk: 4000, anomalyProficiency: 466 },
+    }
+    const data: GoldenTop10Data = {
+      agentName: '蕾米埃尔',
+      baseline,
+      baselineKind: 'actual',
+      baselineAvailability: 'available',
+      discs,
+      coreStats: [],
+      allStats: [
+        { key: 'atk', label: '攻击力', unit: '', highlight: true },
+        { key: 'anomalyProficiency', label: '异常精通', unit: '', highlight: true },
+      ],
+      statPresentation: 'static_panel',
+      candidates: [
+        {
+          ...baseline,
+          rank: 1,
+          label: '方案 1',
+          finalStats: { atk: 4300, anomalyProficiency: 385 },
+          panelMinimum: { stat: 'atk', value: 4000 },
+        },
+      ],
+    }
+    const view = render(<Top10 back={vi.fn()} scenario="ordinary" data={data} />)
+    expect(
+      screen.getByText('已满足攻击力 ≥ 4000 · 比当前装备 · 攻击力 +300，异常精通 -81'),
+    ).toBeVisible()
+    view.rerender(
+      <Top10
+        back={vi.fn()}
+        scenario="ordinary"
+        data={{ ...data, statPresentation: 'disc_contribution' }}
+      />,
+    )
+    expect(screen.queryByText(/已满足攻击力/)).toBeNull()
+    expect(screen.getByText('待核实攻击力 ≥ 4000')).toBeVisible()
+    view.rerender(
+      <Top10
+        back={vi.fn()}
+        scenario="ordinary"
+        data={{ ...data, snapshot: { capturedAt: '2026-12-28', stale: true } }}
+      />,
+    )
+    expect(screen.queryByText(/攻击力 ≥ 4000/)).toBeNull()
+  })
+
   it.each(['agent', 'account', 'comparison'] as const)(
     'isolates an earlier Top10 save across %s changes',
     async (change) => {

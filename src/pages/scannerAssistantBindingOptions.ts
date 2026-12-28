@@ -1,4 +1,5 @@
 import type { ScannerAssistantSnapshot, useScannerAssistantRuntime } from '../scanner/runtime'
+import type { useScannerActions } from './useScannerActions'
 import type { ScannerAccounts } from './ScannerAccountHydrationGate'
 import type { CompletedScannerImport } from './scannerAssistantStatePresentation'
 
@@ -13,7 +14,7 @@ export type ScannerTargetBindingOptions = {
   runtime: {
     snapshot: ScannerAssistantSnapshot
     commands: ReturnType<typeof useScannerAssistantRuntime>['commands']
-    runScannerAction: (action: () => void | Promise<void>) => Promise<void>
+    runScannerAction: ReturnType<typeof useScannerActions>['runScannerAction']
     stageFocusRequestedRef: { current: boolean }
   }
   update: {

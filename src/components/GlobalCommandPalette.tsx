@@ -18,6 +18,7 @@ interface CommandPaletteItem {
   readonly kind: 'page' | 'agent'
   readonly agentId?: string
   readonly label: string
+  readonly alternateLabel?: string
   readonly secondary?: string
   readonly path: string
   readonly keywords: string
@@ -63,10 +64,22 @@ function filterCommandPaletteItems(
     const sampleAgents = items.filter((item) => item.kind === 'agent').slice(0, 6)
     return [...pages, ...sampleAgents]
   }
-  const matched = items.filter((item) => item.keywords.includes(q))
-  const pages = matched.filter((item) => item.kind === 'page')
-  const agents = matched.filter((item) => item.kind === 'agent').slice(0, maxAgents)
-  return [...pages, ...agents]
+  const titles: CommandPaletteItem[] = []
+  const pages: CommandPaletteItem[] = []
+  const agents: CommandPaletteItem[] = []
+  for (const item of items) {
+    if (item.kind === 'agent') {
+      if (agents.length < maxAgents && item.keywords.includes(q)) agents.push(item)
+    } else if (
+      item.label.toLowerCase().includes(q) ||
+      item.alternateLabel?.toLowerCase().includes(q)
+    ) {
+      titles.push(item)
+    } else if (item.keywords.includes(q) || item.secondary?.toLowerCase().includes(q)) {
+      pages.push(item)
+    }
+  }
+  return [...titles, ...pages, ...agents]
 }
 
 export default function GlobalCommandPalette({
@@ -88,11 +101,15 @@ export default function GlobalCommandPalette({
 
   const allItems = useMemo<readonly CommandPaletteItem[]>(() => {
     const assetsPath = hasAccount ? '/assets/agents' : '/assets'
+    const pageLabel = (zh: string, english: string) => ({
+      label: en ? english : zh,
+      alternateLabel: en ? zh : english,
+    })
     const pages: CommandPaletteItem[] = [
       {
         id: 'page-home',
         kind: 'page',
-        label: en ? 'Home' : '首页',
+        ...pageLabel('首页', 'Home'),
         secondary: en ? 'Overview & quick start' : '总览与快速入口',
         path: '/',
         keywords: 'home 首页 overview start',
@@ -100,7 +117,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-team',
         kind: 'page',
-        label: en ? 'Team Loadouts' : '队伍配装',
+        ...pageLabel('队伍配装', 'Team Loadouts'),
         secondary: en ? 'Recommendations & multi-team plans' : '已拥有角色配队与多队不共盘搭配',
         path: '/loadouts/team',
         keywords: 'team loadout box 队伍 配装 推荐 阵容 multi',
@@ -108,7 +125,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-dev',
         kind: 'page',
-        label: en ? 'Agent Builds' : '代理人养成',
+        ...pageLabel('代理人养成', 'Agent Builds'),
         secondary: en
           ? 'Stat targets, skills & W-Engines'
           : `${releasedAgents.length} 名代理人达标毕业、技能与音擎`,
@@ -118,15 +135,15 @@ export default function GlobalCommandPalette({
       {
         id: 'page-warehouse',
         kind: 'page',
-        label: en ? 'Disc Analysis' : '驱动盘分析',
+        ...pageLabel('驱动盘分析', 'Disc Analysis'),
         secondary: en ? 'Retention & salvage candidates' : '单盘留存与可清理候选',
         path: '/warehouse/discs',
-        keywords: 'warehouse disc salvage 驱动盘 分析 清理 仓库 补标',
+        keywords: 'warehouse discs salvage 驱动盘 分析 清理 仓库 补标',
       },
       {
         id: 'page-assets',
         kind: 'page',
-        label: en ? 'My Assets' : '我的资产',
+        ...pageLabel('我的资产', 'My Assets'),
         secondary: en ? 'Agents, W-Engines, Bangboos & Discs' : '代理人、音擎、邦布与驱动盘',
         path: assetsPath,
         keywords: 'assets roster wengine bangboo 我的资产 代理人 音擎 邦布 图鉴',
@@ -134,7 +151,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-account-backup',
         kind: 'page',
-        label: en ? 'Account & Backup' : '账户与备份',
+        ...pageLabel('账户与备份', 'Account & Backup'),
         secondary: en
           ? 'Switch accounts, export JSON & recovery copies'
           : '切换账户、导出备份、ZOD 与恢复副本',
@@ -144,7 +161,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-scanner',
         kind: 'page',
-        label: en ? 'Scan & Import' : '扫描与导入',
+        ...pageLabel('扫描与导入', 'Scan & Import'),
         secondary: en ? 'Screen Scan, Quick Read & JSON' : '画面扫描、资产快读与 JSON 导入',
         path: '/system/scanner',
         keywords: 'scanner import json quick read 扫描 导入 快读 下载 cnb',
@@ -152,7 +169,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-methodology',
         kind: 'page',
-        label: en ? 'Scoring & Methodology' : '评分与计算口径',
+        ...pageLabel('评分与计算口径', 'Scoring & Methodology'),
         secondary: en ? 'Glass-box scope & boundaries' : '评级、配装分与清盘说明',
         path: '/system/help#methodology',
         keywords: 'methodology scoring tier 评分 口径 白盒 说明 help',
@@ -160,7 +177,7 @@ export default function GlobalCommandPalette({
       {
         id: 'page-help',
         kind: 'page',
-        label: en ? 'Help & Privacy' : '帮助与隐私',
+        ...pageLabel('帮助与隐私', 'Help & Privacy'),
         secondary: en ? 'Local storage, diagnostics & cache refresh' : '资料保存、诊断与离线刷新',
         path: '/system/help',
         keywords: 'help privacy cache offline 帮助 隐私 诊断 缓存 离线',
@@ -187,8 +204,16 @@ export default function GlobalCommandPalette({
 
   useEffect(() => {
     inputRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
     const onWinKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        event.keyCode !== 229
+      ) {
         event.preventDefault()
         onClose()
       }
@@ -213,13 +238,8 @@ export default function GlobalCommandPalette({
     onClose()
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
-      return
-    }
-    if (results.length === 0) return
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || results.length === 0) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       setActiveIndex((prev) => (prev + 1) % results.length)
@@ -239,7 +259,6 @@ export default function GlobalCommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      onKeyDown={handleKeyDown}
     >
       <div
         className="f5v-cmdk-dialog"
@@ -252,6 +271,7 @@ export default function GlobalCommandPalette({
           <input
             ref={inputRef}
             type="search"
+            onKeyDown={handleKeyDown}
             className="f5v-cmdk-input"
             value={query}
             onChange={(event) => {
@@ -308,6 +328,7 @@ export default function GlobalCommandPalette({
                     className={`f5v-cmdk-item${active ? ' is-active' : ''}`}
                     style={sigHex ? ({ '--agent-sig': sigHex } as CSSProperties) : undefined}
                     onMouseEnter={() => setActiveIndex(idx)}
+                    onFocus={() => setActiveIndex(idx)}
                     onClick={() => selectItem(item)}
                   >
                     <span

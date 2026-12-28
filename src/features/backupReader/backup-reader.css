@@ -309,7 +309,8 @@
   display: flex;
   justify-content: center;
 }
-.br-filing a {
+.br-filing .site-filings a {
+  padding: 4px;
   font-size: 12px;
   min-height: 36px;
   color: var(--br-muted);

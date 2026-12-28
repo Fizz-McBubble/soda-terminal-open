@@ -302,6 +302,7 @@ export function projectDevelopmentComparisonView(input: {
               ? 'Same build'
               : '相同方案',
       staticDps: null,
+      panelMinimum: candidateSnapshot.candidateParametersByRank?.[rank]?.warehouseFit?.panelMinimum,
       statDeltaSummary: rank === 0 ? '—' : statDeltaSummary,
       finalStats,
       mainStatDifferences: agentDevelopmentMainStatDifferences(

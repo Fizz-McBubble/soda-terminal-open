@@ -3,8 +3,8 @@ import type { InstallerTransferProgress } from './installerDownload'
 
 export function installerConnectionHint(locale: AppLocale) {
   return locale === 'en'
-    ? 'Already installed? Connect now. To update, open the downloaded installer and select Upgrade.'
-    : '已安装可直接连接。更新时打开下载的安装包，点「升级安装」。'
+    ? 'First time? Download and install, then connect. Already installed? Connect directly. To update, select Upgrade in the installer.'
+    : '首次使用先下载安装，装过直接连接。更新时打开安装包，选「升级安装」。'
 }
 
 export function installerOutcomeMessage(

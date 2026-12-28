@@ -368,6 +368,44 @@
     "unknown"
   ],
   "durationMaxMs": 3600000,
+  "discMarking": {
+    "outcomes": ["cancelled", "unknown", "completed", "failed"],
+    "stages": ["marking"],
+    "codes": [
+      "mark_not_executed",
+      "mark_executed_unverified",
+      "mark_success",
+      "mark_partial",
+      "mark_failed"
+    ],
+    "countLimits": { "processed": 3000, "total": 3000 },
+    "environmentLimits": {},
+    "captureModes": [],
+    "browsers": [],
+    "evidenceLimits": { "verifiedLocked": 3000, "verifiedDiscarded": 3000, "checkedTargets": 3000 },
+    "evidenceBooleans": [],
+    "evidenceEnums": {
+      "markTerminal": ["done", "changed", "stopped"],
+      "markIssue": [
+        "outline_missing",
+        "outline_multiple",
+        "outline_displaced",
+        "position_conflict",
+        "grid_moving",
+        "position_unclear",
+        "incomplete",
+        "row_uncertain",
+        "identity_uncertain",
+        "inventory_changed",
+        "order_mismatch",
+        "panel_unstable",
+        "readback_uncertain",
+        "panel_changed"
+      ]
+    },
+    "targetVerificationKinds": [],
+    "missingRois": []
+  },
   "assetQuickRead": {
     "stages": ["connection", "permission", "startup", "waiting", "result", "import", "unknown"],
     "codes": [
@@ -488,7 +526,7 @@
       "output_write_failed"
     ],
     "versionPatterns": {
-      "bridge": "^(?:1\\.0\\.\\d{1,3}|1\\.1\\.[012345])$",
+      "bridge": "^(?:1\\.0\\.\\d{1,3}|1\\.1\\.[0123456])$",
       "protocol": "^1$"
     },
     "countLimits": {
@@ -720,7 +758,7 @@
     "maxAttempts": 16,
     "maxItemIndex": 2,
     "durationMaxMs": 3600000,
-    "versionPattern": "^(?:1\\.[01]\\.\\d{1,3}|1\\.2\\.[0123456789]|1\\.3\\.[01])$"
+    "versionPattern": "^(?:1\\.[01]\\.\\d{1,3}|1\\.2\\.[0123456789]|1\\.3\\.[012])$"
   },
   "screenScannerInstaller": {
     "stages": [
@@ -772,7 +810,7 @@
     "maxAttempts": 0,
     "maxItemIndex": 0,
     "durationMaxMs": 3600000,
-    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[0123456789]|1\\.5\\.0)$"
+    "versionPattern": "^(?:1\\.[12]\\.\\d{1,3}|1\\.3\\.[0123456789]|1\\.4\\.[0123456789]|1\\.5\\.[01])$"
   },
   "installerDownload": {
     "versionPattern": "^(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d{0,2})$",

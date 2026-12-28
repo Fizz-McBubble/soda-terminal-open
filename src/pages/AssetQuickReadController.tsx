@@ -5,18 +5,10 @@ import { useQuickReadConnection, useQuickReadOperations } from "./useQuickReadOp
 import { useQuickReadRecovery } from "./useQuickReadRecovery";
 import { useAppLocale } from "../i18n/translate";
 import { useAssetQuickReadPolling } from "./useAssetQuickReadPolling";
+import { useAssetQuickReadDiagnostics } from "./useAssetQuickReadDiagnostics";
 import { downloadAssetQuickReadSnapshot } from "./assetQuickReadSnapshotDownload";
-import {
-  AssetQuickReadRequestError,
-  assetFailureDiagnostic,
-  assetQuickReadStatusDiagnostic,
-  type AssetDiagnosticAction,
-  type AssetDiagnosticReport,
-} from "../assetQuickRead/diagnostics";
-import {
-  readAssetDiagnostic,
-  saveAssetDiagnostic,
-} from "../assetQuickRead/feedback";
+import { AssetQuickReadRequestError } from "../assetQuickRead/diagnostics";
+import { useFeedbackDelivery } from "../scanner/automaticFeedback";
 import {
   QuickReadAuxiliaryViews,
   QuickReadFilePicker,
@@ -48,7 +40,7 @@ import {
   type AssetQuickReadSyncMode,
 } from "../assetQuickRead/accountImport";
 import { previewOf, type Reviewed } from "./assetQuickReadControllerPreview";
-import { AssetReviewError, PendingAssetResultChangedError } from "../assetQuickRead/importErrors";
+import { PendingAssetResultChangedError } from "../assetQuickRead/importErrors";
 import { AssetQuickReadPendingResult } from "./AssetQuickReadPendingResult";
 import { ImportIncrementalRecap } from "../components/ImportIncrementalRecap";
 import type { ImportIncrementalRecap as ImportIncrementalRecapData } from "../application/importIncrementalRecap";
@@ -133,27 +125,14 @@ function AccountBoundQuickRead({
     [review],
   );
   const [error, setError] = useState("");
-  const [diagnostic, setDiagnostic] = useState<AssetDiagnosticReport | null>(
-    readAssetDiagnostic,
-  );
-  const recordFailure = (
-    stage: Parameters<typeof assetFailureDiagnostic>[0],
-    failure?: unknown,
-    failedJob?: AssetBridgeJob | null,
-    action: AssetDiagnosticAction = "status_feedback",
-  ) => {
-    const report = assetFailureDiagnostic(
-      stage,
-      failure,
-      failedJob,
-      toolVersion,
-      Date.now(),
-      action,
-      failure instanceof AssetReviewError ? "received" : state,
-    );
-    saveAssetDiagnostic(report);
-    setDiagnostic(report);
-  };
+  const {
+    diagnostic,
+    setDiagnostic,
+    currentStatusDiagnostic,
+    recordFailure,
+    beginAction,
+  } = useAssetQuickReadDiagnostics(state, job, toolVersion, targetAccountId, activeAccountId);
+  const delivery = useFeedbackDelivery(diagnostic);
   const [completion, setCompletion] = useState("");
   const [importRecap, setImportRecap] =
     useState<ImportIncrementalRecapData | null>(null);
@@ -252,12 +231,18 @@ function AccountBoundQuickRead({
     setState,
     setError,
   });
-  function connectionFailed(failure: unknown, action: "connect" | "start") {
+  function connectionFailed(
+    failure: unknown,
+    action: "connect" | "start",
+    feedbackScope?: number,
+  ) {
     setConnected(false);
-    recordFailure("connection", failure, null, action);
+    recordFailure("connection", failure, null, action, feedbackScope);
     setError(assetQuickReadConnectionErrorMessage(failure));
   }
   async function performConnect(launchIfMissing = true) {
+    const scope = generation.current;
+    if (launchIfMissing) beginAction("connect", scope);
     setError("");
     await connectWithinScope(
       (signal) => client.connect({ launchIfMissing, signal }),
@@ -268,7 +253,8 @@ function AccountBoundQuickRead({
         setConnected(true);
         setState("idle");
       },
-      (failure) => connectionFailed(failure, "connect"),
+      (failure) =>
+        connectionFailed(failure, "connect", launchIfMissing ? scope : undefined),
     );
   }
   async function performStart() {
@@ -281,6 +267,8 @@ function AccountBoundQuickRead({
           : "请先选择账户并填写游戏安装目录。",
       );
     const scope = ++generation.current;
+    beginAction("start", scope);
+    let feedbackScope: number | undefined = scope;
     readStartedAt.current = Date.now();
     pendingRevision.current = undefined;
     onTaskStart?.();
@@ -299,12 +287,14 @@ function AccountBoundQuickRead({
         if (active(started)) await client.cancel(started.jobId);
         return;
       }
-      if (started.targetAccountId !== targetAccountId)
+      if (started.targetAccountId !== targetAccountId) {
+        feedbackScope = undefined;
         throw new Error(
           isEn
             ? "The tool is not connected to the selected account. The read did not start."
             : "工具未绑定到所选账户，未开始本次读取。",
         );
+      }
       ownedJob.current = started;
       setJob(started);
       setState(started.state);
@@ -314,6 +304,7 @@ function AccountBoundQuickRead({
           undefined,
           started,
           "start",
+          scope,
         );
         if (started.state === "error")
           setError(
@@ -334,10 +325,10 @@ function AccountBoundQuickRead({
           // The bridge rejected the request before creating a job. Reconnect without replaying it.
           ownedJob.current = null;
           setJob(null);
-          connectionFailed(failure, "start");
+          connectionFailed(failure, "start", feedbackScope);
           setState("idle");
         } else {
-          recordFailure("startup", failure, null, "start");
+          recordFailure("startup", failure, null, "start", feedbackScope);
           setError(message(failure));
           setState("error");
         }
@@ -432,6 +423,8 @@ function AccountBoundQuickRead({
   async function performImportResult() {
     if (!review?.plan || !targetAccountId) return;
     const scope = generation.current;
+    let feedbackScope = review.live && accountReady ? scope : undefined;
+    if (feedbackScope !== undefined) beginAction("import", feedbackScope);
     try {
       const receipt = await confirmAssetQuickReadImport(
         review.candidate,
@@ -451,6 +444,7 @@ function AccountBoundQuickRead({
         },
       );
       if (scope !== generation.current) return;
+      feedbackScope = undefined;
       setRecoveryKey(receipt.recoveryKey);
       setRecoveryAvailable(true);
       setRecoveryNotice(
@@ -468,7 +462,7 @@ function AccountBoundQuickRead({
       onImported?.();
     } catch (failure) {
       if (scope === generation.current) {
-        recordFailure("import", failure, null, "import");
+        recordFailure("import", failure, null, "import", feedbackScope);
         if (failure instanceof PendingAssetResultChangedError) {
           resetOperation();
           returnToIdle();
@@ -643,10 +637,6 @@ function AccountBoundQuickRead({
       returnToIdle();
     });
   const stop = () => runStop(performStop);
-  const currentStatusDiagnostic = useMemo(
-    () => assetQuickReadStatusDiagnostic(state, job, toolVersion),
-    [state, job, toolVersion],
-  );
   const filePicker = (
     <QuickReadFilePicker
       isEn={isEn}
@@ -815,7 +805,11 @@ function AccountBoundQuickRead({
             }
             errorMessage={
               (workbench
-                ? assetQuickReadConnectionStatus(error, diagnostic)
+                ? assetQuickReadConnectionStatus(
+                    error,
+                    diagnostic,
+                    Boolean(delivery?.receivedAt || delivery?.pending),
+                  )
                 : error) ||
               (connected && !targetAccountId
                 ? isEn
@@ -830,7 +824,12 @@ function AccountBoundQuickRead({
             completionMessage={completion}
             completionRecap={
               state === "completed" && importRecap ? (
-                <ImportIncrementalRecap recap={importRecap} />
+                <ImportIncrementalRecap
+                  recap={importRecap}
+                  liveSDiscs={Boolean(
+                    review?.live && review.candidate.counts.sDiscs > 0,
+                  )}
+                />
               ) : undefined
             }
             completionActions={

@@ -104,12 +104,26 @@ export const teamDiscFitSchema = z
   )
 export type TeamDiscFit = z.infer<typeof teamDiscFitSchema>
 
+// Optional filter on this personal comparison only. Values use the out-of-combat
+// panel's units (e.g. 75 for 75% CRIT Rate), never a combat buff or team target.
+export const panelMinimumSchema = z
+  .object({
+    stat: z.enum(['hp', 'atk', 'critRate', 'anomalyProficiency']),
+    value: z.number().finite().positive().max(999999),
+  })
+  .strict()
+  .refine(({ stat, value }) =>
+    stat === 'critRate' ? value <= 999.9 && Number.isInteger(value * 10) : Number.isInteger(value),
+  )
+export type PanelMinimum = z.infer<typeof panelMinimumSchema>
+
 export const warehouseFitSchema = z
   .object({
     idleOnly: z.boolean(),
     sets: discSetSelectionSchema.optional(),
     secondarySetIds: secondarySetIdsSchema.optional(),
     mainStats: customMainStatsSchema.optional(),
+    panelMinimum: panelMinimumSchema.optional(),
     goal: z.enum(['ready', 'graduation']),
   })
   .strict()

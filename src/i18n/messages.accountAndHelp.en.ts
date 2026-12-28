@@ -176,7 +176,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Select the target Soda account and verify counts before confirming. To roll back, open Import History to undo the last import.',
   'help.scanner.recentAria': 'Recent diagnostics',
   'help.scanner.recentTitle': 'Recent Records',
-  'help.scanner.recentNote': 'Destination: Cloudflare; sanitized diagnostics retained for 30 days.',
+  'help.scanner.recentNote': 'Cloudflare stores submitted diagnostic summaries for 30 days.',
 
   'help.toolBlock.officialDownload': 'Current official download for {tool} {version}',
   'help.toolBlock.downloadUnavailable': '{tool} {version} is not available to download yet',

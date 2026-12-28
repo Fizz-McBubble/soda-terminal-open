@@ -3,20 +3,26 @@ import { prefersReducedMotion, subscribeMotionPreference } from './motionPrefere
 import { waapiMotion } from './waapiRuntime'
 
 const loadingSelector = '[data-route-content-loading]'
+const pendingFeedbackMs = 250
 const properties = ['opacity'] as const
-// Only the section headings move. Scroll owners, popover anchors and result
+// Only the section titles and captions move. Scroll owners, popover anchors and result
 // grids retain their geometry. The route key includes asset tabs, never filter edits.
 const arrivals = [
   '.r6-golden .section-head h1',
+  '.r6-golden .section-head h1 + p',
   '.optimizer-plan__team-heading h1',
   '.workbench-empty-state h1',
   '.scanner-workbench__method h3:first-of-type',
   '.workspace .section-head h1',
   '.ad-golden .page-heading h1',
+  '.ad-golden .agent-identity h1',
+  '.ad-golden .comparison-heading h1',
+  '.ad-golden #comparison-discs-title',
   '.ad-golden .next-panel h2:first-of-type',
   '.f5v-box-analysis-entry__heading h1',
   '.team-execution__heading h1',
   '.warehouse-workbench__heading h1',
+  '.warehouse-workbench__title-line h1 + p',
   '.help-privacy__intro h1',
   '.help-privacy__section-heading h2',
 ].join(',')
@@ -35,8 +41,16 @@ export function useRouteContentMotion(
   pathname: string,
   pending: boolean,
   signalRef: RefObject<HTMLElement | null>,
+  accountId?: string | null,
 ) {
   const lastReadyPath = useRef<string | null>(null)
+  const previousAccount = useRef(accountId)
+  useLayoutEffect(() => {
+    if (previousAccount.current !== accountId) {
+      previousAccount.current = accountId
+      document.activeViewTransition?.skipTransition()
+    }
+  }, [accountId])
   // A router transition and the destination's own loader share one waiting period.
   const [waitingFor, setWaitingFor] = useState<string | null>(null)
   const [pendingVisible, setPendingVisible] = useState(false)
@@ -50,7 +64,7 @@ export function useRouteContentMotion(
   )
   useEffect(() => {
     if (!routePending) return
-    const timer = window.setTimeout(() => setPendingVisible(true), 250)
+    const timer = window.setTimeout(() => setPendingVisible(true), pendingFeedbackMs)
     return () => {
       window.clearTimeout(timer)
       setPendingVisible(false)
@@ -67,6 +81,12 @@ export function useRouteContentMotion(
     let arriving: HTMLElement[] = []
     let firstFrame: number | undefined
     let observer: MutationObserver | undefined
+    let holdTimer: number | undefined
+
+    function releaseHold() {
+      window.clearTimeout(holdTimer)
+      frame?.removeAttribute('data-route-hold')
+    }
 
     function waitForContent() {
       if (!frame) return
@@ -94,6 +114,7 @@ export function useRouteContentMotion(
         waitForContent()
         return
       }
+      releaseHold()
       setWaitingFor(null)
       const previousPath = lastReadyPath.current
       lastReadyPath.current = pathname
@@ -142,6 +163,7 @@ export function useRouteContentMotion(
           {
             durationMs: durationMs + 110,
             staggerTotalMs: 48,
+            startOnPaint: true,
             easing: style.getPropertyValue('--soda-ease-spring').trim() || easing,
           },
         )
@@ -150,19 +172,32 @@ export function useRouteContentMotion(
       if (style.viewTransitionName === 'soda-workspace') return
       waapiMotion.fromTo(
         [frame],
-        { opacity: 0.74 },
+        { opacity: 0.48 },
         { opacity: 1 },
         {
           durationMs,
           easing,
+          startOnPaint: true,
           ownedProperties: properties,
         },
       )
     }
 
-    if (frame.querySelector(loadingSelector)) waitForContent()
-    else scheduleReveal()
+    if (frame.querySelector(loadingSelector)) {
+      // A slow module can already have the progress track visible when its
+      // own local read starts. Bound the snapshot from this commit, leaving
+      // that track, visible loading UI and errors independent of the hold.
+      if (
+        !prefersReducedMotion() &&
+        getComputedStyle(frame).viewTransitionName === 'soda-workspace'
+      ) {
+        frame.setAttribute('data-route-hold', '')
+        holdTimer = window.setTimeout(releaseHold, pendingFeedbackMs)
+      }
+      waitForContent()
+    } else scheduleReveal()
     const clear = () => {
+      releaseHold()
       waapiMotion.cancel(arriving)
       waapiMotion.cancel([frame], properties)
       if (wave) waapiMotion.cancel([wave], ['scale'])

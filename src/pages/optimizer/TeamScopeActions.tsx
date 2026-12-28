@@ -1,3 +1,4 @@
+import { getAgentName } from '../../i18n/localizedRosterNames'
 import { useI18n } from '../../i18n'
 
 import { useNavigate } from 'react-router-dom'
@@ -17,7 +18,7 @@ export function TeamScopeActions({
   reanalyze?: (() => void) | undefined
   startAnalysis: () => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const navigate = useNavigate()
   return (
     <div className="f5v-remaining-box-toolbar">
@@ -44,9 +45,19 @@ export function TeamScopeActions({
           {t('warehouse.header.reanalyze')}
         </button>
       ) : null}
-      {result.reservations ? (
+      {result.reservations?.length ? (
         <div className="f5v-remaining-box__status" role="status">
-          <span>{t('warehouse.review.reserved', { count: result.reservations.length })}</span>
+          <span>
+            <span>{t('warehouse.review.reserved', { count: result.reservations.length })}</span>
+            {result.reservations.map(({ planId, memberIds, discIds }) => (
+              <strong key={planId} className="f5v-remaining-box__reserved-team">
+                {memberIds.map(getAgentName).join(' · ')}
+                {locale === 'en'
+                  ? ' · ' + discIds.length + ' Discs'
+                  : ' · ' + discIds.length + ' 张盘'}
+              </strong>
+            ))}
+          </span>
           <button
             className="button button--secondary f5v-box-analysis-entry__secondary-action"
             type="button"

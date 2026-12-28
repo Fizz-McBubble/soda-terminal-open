@@ -24,6 +24,7 @@ type PollingOptions = {
     failure?: unknown,
     failedJob?: AssetBridgeJob | null,
     action?: AssetDiagnosticAction,
+    feedbackScope?: number,
   ) => void
   setJob: Dispatch<SetStateAction<AssetBridgeJob | null>>
   setState: Dispatch<SetStateAction<AssetQuickReadState>>
@@ -47,6 +48,7 @@ export function useAssetQuickReadPolling({
     if (!job || !active(job)) return
     let cancelled = false
     const scope = generation.current
+    let feedbackScope: number | undefined = scope
     const currentJob = job
     let failureStage: 'startup' | 'waiting' | 'result' =
       currentJob.state === 'capturing' ? 'waiting' : 'startup'
@@ -59,7 +61,12 @@ export function useAssetQuickReadPolling({
         return null
       stopAttempted = true
       const stopped = await client.cancel(currentJob.jobId).catch(() => null)
-      if (!valid() || !stopped || !matches(stopped) || active(stopped)) return null
+      if (!valid() || !stopped) return null
+      if (!matches(stopped)) {
+        feedbackScope = undefined
+        return null
+      }
+      if (active(stopped)) return null
       ownedJob.current = stopped
       return stopped
     }
@@ -69,41 +76,50 @@ export function useAssetQuickReadPolling({
           const isEn = getAppLocale() === 'en'
           // The native job can outlive a dropped loopback response. Retry only the
           // read-only status GET, once, while this account still owns the same job.
-          const latest = await client.status(currentJob.jobId).catch(async (error: unknown) => {
-            if (!(error instanceof AssetQuickReadUnavailableError)) throw error
-            await new Promise((resolve) => setTimeout(resolve, 250))
-            if (!valid() || !matches(ownedJob.current)) return null
-            try {
-              return await client.status(currentJob.jobId)
-            } catch (failure) {
-              if (!(failure instanceof AssetQuickReadUnavailableError)) throw failure
-              // The bridge refreshes the job before cancelling. A completed job
-              // returns its final status instead of being stopped. Read that
-              // candidate through the usual account checks, never restart it.
+          const latest = await client
+            .status(currentJob.jobId)
+            .catch(async (error: unknown) => {
+              if (!(error instanceof AssetQuickReadUnavailableError)) throw error
+              await new Promise((resolve) => setTimeout(resolve, 250))
+              if (!valid() || !matches(ownedJob.current)) return null
+              return client.status(currentJob.jobId)
+            })
+            .catch(async (failure: unknown) => {
+              // The bridge refreshes before cancelling. Keep the verified terminal
+              // cause instead of replacing it with a dropped status response.
               const stopped = await stopAfterFailure()
-              if (stopped?.state === 'received' && stopped.candidateAvailable) return stopped
+              if (stopped?.state === 'error' || stopped?.state === 'timed_out') return stopped
+              if (
+                failure instanceof AssetQuickReadUnavailableError &&
+                stopped?.state === 'received' &&
+                stopped.candidateAvailable
+              )
+                return stopped
               throw failure
-            }
-          })
+            })
           if (!latest) return
           if (!valid()) return
-          if (!matches(latest))
+          if (!matches(latest)) {
+            feedbackScope = undefined
             throw new Error(
               isEn
                 ? 'The read belongs to a different account. The result was not used.'
                 : '资产快读任务与当前接收账户不一致，未采用结果。',
             )
+          }
           ownedJob.current = latest
           if (latest.state === 'received') {
             failureStage = 'result'
             const result = await client.result(latest.jobId)
             if (!valid()) return
-            if (result.jobId !== latest.jobId || result.targetAccountId !== targetAccountId)
+            if (result.jobId !== latest.jobId || result.targetAccountId !== targetAccountId) {
+              feedbackScope = undefined
               throw new Error(
                 isEn
                   ? 'The result does not match the current account or read. It was not used.'
                   : '读取结果的账户或任务不一致，未采用结果。',
               )
+            }
             await inspect(result.snapshot, result.sha256, scope)
             if (valid()) setJob(latest)
           } else {
@@ -115,6 +131,7 @@ export function useAssetQuickReadPolling({
                 undefined,
                 latest,
                 'start',
+                scope,
               )
             if (latest.state === 'error')
               setError(
@@ -127,7 +144,13 @@ export function useAssetQuickReadPolling({
           }
         } catch (failure) {
           if (valid()) {
-            recordFailure(failureStage, failure, ownedJob.current ?? currentJob, 'start')
+            recordFailure(
+              failureStage,
+              failure,
+              ownedJob.current ?? currentJob,
+              'start',
+              feedbackScope,
+            )
             setError(message(failure))
             setState('error')
             const failedJob = ownedJob.current

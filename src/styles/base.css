@@ -170,8 +170,19 @@ textarea,
   :root[data-soda-style-scope='f5']::view-transition-group(soda-workspace),
   :root[data-soda-style-scope='f5']::view-transition-old(soda-workspace),
   :root[data-soda-style-scope='f5']::view-transition-new(soda-workspace) {
-    animation-duration: var(--soda-motion-route);
+    animation-duration: var(--soda-motion-enter);
     animation-timing-function: ease-in-out;
+  }
+
+  /* A short local read can outlast the snapshot. Hold the outgoing pixels
+     only until the real workspace is paintable or slow-read feedback starts. */
+  :root[data-soda-style-scope='f5']:has(
+      .f5v-page-frame[data-route-hold] [data-route-content-loading]:is([hidden], .sr-only)
+    )::view-transition-old(soda-workspace),
+  :root[data-soda-style-scope='f5']:has(
+      .f5v-page-frame[data-route-hold] [data-route-content-loading]:is([hidden], .sr-only)
+    )::view-transition-new(soda-workspace) {
+    animation-play-state: paused;
   }
 }
 

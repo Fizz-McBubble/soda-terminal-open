@@ -30,6 +30,7 @@ export function assetFailureGuidance(
   code?: string | null,
   evidence?: AssetFailureEvidence | null,
   locale: AppLocale = getAppLocale(),
+  reported = false,
 ) {
   const isEn = locale === "en";
   if (code === "candidate_validation_issues")
@@ -93,9 +94,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "读取进程未能按时结束。",
-      "先检查是否已有保留结果。任务结束后仍无结果，请发送诊断。",
+      "先检查是否已有保留结果。",
       "The read process did not finish in time.",
-      "Check for a saved result. Send diagnostics if the task ends without a result.",
+      "Check for a saved result.",
     );
   if (code === "cancel_handler_unavailable")
     return explain(
@@ -142,9 +143,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "未能确定对应的游戏区服。",
-      "核对所选游戏目录与区服。仍无法匹配时请发送诊断。",
+      "核对所选游戏目录与区服。",
       "Quick Read could not determine the game region.",
-      "Check the game directory and region. Send diagnostics if they still cannot be matched.",
+      "Check the game directory and region.",
     );
   if (
     code === "invalid_pinned_seed_metadata" ||
@@ -154,9 +155,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "游戏配置未通过兼容性检查。",
-      "核对游戏与快读版本。使用最新版仍失败时请发送诊断。",
+      "核对游戏与快读版本。",
       "The game configuration failed a compatibility check.",
-      "Check the game and Quick Read versions. Send diagnostics if both are current.",
+      "Check the game and Quick Read versions.",
     );
   if (code.startsWith("public_"))
     return {
@@ -164,8 +165,8 @@ export function assetFailureGuidance(
         ? "Quick Read could not load the public game configuration."
         : "游戏公共配置未能准备完成。",
       nextAction: isEn
-        ? "Check that the game resource service is reachable, then retry. If it still fails, send the diagnostics."
-        : "确认游戏资源服务可访问后重试；仍失败时请发送诊断。",
+        ? "Check that the game resource service is reachable, then retry."
+        : "确认游戏资源服务可访问后重试。",
     };
   if (
     code === "client_directory_rejected" ||
@@ -211,8 +212,8 @@ export function assetFailureGuidance(
     return {
       problem: compatibility,
       nextAction: isEn
-        ? "Send the diagnostics to identify the failed check. Game files and account details stay on your device."
-        : "发送诊断可保留本次具体校验分支，无需上传游戏文件或账户。",
+        ? "Keep your game files and account details on your device."
+        : "无需上传游戏文件或账户。",
     };
   if (
     code.startsWith("client_resource_") ||
@@ -223,8 +224,8 @@ export function assetFailureGuidance(
         ? "A game resource could not be read or failed a compatibility check."
         : "游戏资源未通过读取或兼容检查。",
       nextAction: isEn
-        ? "Confirm the directory belongs to your current game installation. If the check still fails, send the diagnostics."
-        : "确认所选目录是当前游戏的实际安装目录；仍失败时请发送诊断以便核对兼容性。",
+        ? "Confirm the directory belongs to your current game installation."
+        : "确认所选目录是当前游戏的实际安装目录。",
     };
   if (code === "import_review_required") {
     switch (evidence?.reviewReason) {
@@ -239,9 +240,13 @@ export function assetFailureGuidance(
       case "unsupported_disc_catalog":
         return explain(
           "有驱动盘的套装、品级或号位暂未识别。",
-          "请保留这份结果并发送诊断，不用反复读取。",
+          reported
+            ? "请保留这份结果，不用反复读取。"
+            : "请保留这份结果并发送诊断，不用反复读取。",
           "A Drive Disc set, rank or slot was not recognized.",
-          "Keep the result and send diagnostics. You do not need to read again.",
+          reported
+            ? "Keep this result. You do not need to read again."
+            : "Keep the result and send diagnostics. You do not need to read again.",
         );
       case "unknown_main_stat":
       case "invalid_main_stat_value":
@@ -250,9 +255,9 @@ export function assetFailureGuidance(
       case "invalid_standard_disc_import":
         return explain(
           "有驱动盘未通过词条或强化校验。",
-          "请查看预览中的问题并发送诊断，原有驱动盘已保留。",
+          "请查看预览中的问题，原有驱动盘已保留。",
           "A Drive Disc failed a stat or upgrade check.",
-          "Check the preview and send diagnostics. Your existing discs are unchanged.",
+          "Check the preview. Your existing discs are unchanged.",
         );
       case "native_decode_issues":
       case "invalid_response_observation":
@@ -263,9 +268,9 @@ export function assetFailureGuidance(
       case "invalid_asset_field":
         return explain(
           "读取结果有缺失、重复或不一致的记录。",
-          "请重新读取。如果仍然失败，请发送诊断。",
+          "请重新读取。",
           "The result contains missing, duplicate or inconsistent records.",
-          "Read again. If the problem persists, send diagnostics.",
+          "Read again.",
         );
       case "invalid_snapshot_hash":
       case "invalid_capture_time":
@@ -298,9 +303,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "读取结果不完整或数量不一致。",
-      "保留现有库存，重新读取并核对数量。若仍不一致，请发送诊断。",
+      "保留现有库存，重新读取并核对数量。",
       "The result is incomplete or the item counts do not match.",
-      "Keep your inventory. Read again and check the counts. Send diagnostics if they still differ.",
+      "Keep your inventory. Read again and check the counts.",
     );
   if (
     code.startsWith("candidate_") ||
@@ -309,9 +314,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "本次读取结果未通过校验。",
-      "请使用完整的原始结果文件或重新读取。保留现有库存，仍失败时请发送诊断。",
+      "保留现有库存，使用完整的原始结果文件或重新读取。",
       "The Quick Read result failed validation.",
-      "Use the complete original result file or run a new read. Keep your inventory and send diagnostics if it fails again.",
+      "Keep your inventory. Use the complete original result file or run a new read.",
     );
   if (code === "progress_invalid")
     return explain(
@@ -325,11 +330,11 @@ export function assetFailureGuidance(
       code === "import_preflight_failed"
         ? "未通过导入前检查。"
         : "本次导入未完成。",
-      "保留原始结果，核对目标账户和导入记录。若仍无法导入，请发送诊断。",
+      "保留原始结果，核对目标账户和导入记录。",
       code === "import_preflight_failed"
         ? "The pre-import check failed."
         : "The import did not finish.",
-      "Keep the original result and check the target account and import history. Send diagnostics if the issue persists.",
+      "Keep the original result and check the target account and import history.",
     );
   if (code === "import_account_changed" || code === "import_scope_changed")
     return {
@@ -371,8 +376,8 @@ export function assetFailureGuidance(
               ? "Check your game version and run Quick Read again."
               : "请核对游戏版本，重新快读。"
             : isEn
-              ? "Back up your account and send diagnostics. Keep both Agent records."
-              : "请保留两条记录，备份账户后发送诊断。",
+              ? "Back up your account. Keep both Agent records."
+              : "请保留两条记录并备份账户。",
       };
     if (
       reason === "snapshot_instance_invalid" ||
@@ -395,8 +400,8 @@ export function assetFailureGuidance(
           ? "A disc ID conflicts with your existing inventory. Nothing was imported."
           : "盘编号与本地仓库记录冲突，未导入。",
         nextAction: isEn
-          ? "Check the target account. Keep the original discs and send diagnostics if the account is correct."
-          : "请先确认目标账户。账户无误时保留原盘，发送诊断。",
+          ? "Check the target account and keep the original discs."
+          : "请先确认目标账户，保留原盘。",
       };
   }
   if (code === "import_identity_conflict")
@@ -405,8 +410,8 @@ export function assetFailureGuidance(
         ? "Quick Read could not match the read result to individual Drive Discs in your inventory."
         : "读取结果与现有驱动盘的实例对应关系无法确认。",
       nextAction: isEn
-        ? "Keep your existing discs and the read result, then send the diagnostics for review."
-        : "请保留当前库存与读取结果并发送诊断，不要通过删除旧盘消除冲突。",
+        ? "Keep your existing discs and the read result."
+        : "保留当前库存与读取结果，不要通过删除旧盘消除冲突。",
     };
   if (code === "import_snapshot_stale")
     return {
@@ -422,9 +427,7 @@ export function assetFailureGuidance(
       problem: isEn
         ? "The account consistency check failed, so the import was rolled back."
         : "导入后的账户守恒检查未通过，事务已回滚。",
-      nextAction: isEn
-        ? "Keep the read result and send the diagnostics so the import can be checked."
-        : "请保留读取结果并发送诊断，以便核对导入事务。",
+      nextAction: isEn ? "Keep the read result." : "请保留读取结果。",
     };
   if (code === "import_snapshot_update_required")
     return {
@@ -453,8 +456,8 @@ export function assetFailureGuidance(
         ? "The account consistency check failed during recovery, so the changes were rolled back."
         : "恢复后的账户守恒检查未通过，事务已回滚。",
       nextAction: isEn
-        ? "Keep your inventory and recovery copy, then send the diagnostics."
-        : "请保留当前库存与恢复副本并发送诊断。",
+        ? "Keep your inventory and recovery copy."
+        : "请保留当前库存与恢复副本。",
     };
   if (
     code === "bridge_apphost_missing" ||
@@ -474,9 +477,9 @@ export function assetFailureGuidance(
   )
     return explain(
       "资产快读未完成采集。",
-      "先检查工具状态和已有结果。若再次中断，请发送诊断以便定位原因。",
+      "先检查工具状态和已有结果。",
       "Quick Read did not finish collecting game data.",
-      "Check the tool status and saved results. Send diagnostics if the read stops again.",
+      "Check the tool status and saved results.",
     );
   if (
     code.startsWith("protocol_") ||
@@ -489,8 +492,8 @@ export function assetFailureGuidance(
         ? "The Quick Read runtime files failed verification."
         : "资产快读运行文件未通过检查。",
       nextAction: isEn
-        ? "Keep the diagnostics and report the runtime file issue. You can keep previous results."
-        : "请保留诊断并反馈工具运行文件问题，已有读取结果无需删除。",
+        ? "Keep your previous results."
+        : "已有读取结果无需删除。",
     };
   if (
     code === "capture_dll_unavailable" ||
@@ -500,9 +503,7 @@ export function assetFailureGuidance(
       problem: isEn
         ? "Quick Read could not load a required component."
         : "资产快读采集依赖未能加载。",
-      nextAction: isEn
-        ? "Keep the diagnostics and report the runtime file issue."
-        : "请保留诊断并反馈工具运行文件问题。",
+      nextAction: isEn ? "Keep the diagnostics." : "请保留诊断。",
     };
   if (code === "capture_open_failed" && evidence?.nativeErrorCode === 2)
     return explain(
@@ -529,8 +530,8 @@ export function assetFailureGuidance(
             ? "The local capture channel was interrupted."
             : "本机采集通道中断。",
       nextAction: isEn
-        ? "Retry and check for a Windows permission prompt. If the problem persists, send the diagnostics."
-        : "可重试并留意本次 Windows 授权提示；仍失败时请发送诊断。",
+        ? "Retry and check for a Windows permission prompt."
+        : "可重试并留意本次 Windows 授权提示。",
     };
   if (code === "capture_child_start_failed" || code === "worker_launch_failed")
     return {
@@ -538,17 +539,19 @@ export function assetFailureGuidance(
         ? "The Quick Read process could not start."
         : "资产快读采集进程未能启动。",
       nextAction: isEn
-        ? "If it fails again, send the diagnostics. They include the available system error code."
-        : "重试仍失败时请发送诊断，已取得的系统错误码会一并保留。",
+        ? reported
+          ? "Check the system error code in Diagnostics if available."
+          : "If it fails again, send the diagnostics. They include the available system error code."
+        : reported
+          ? "可在诊断中查看已取得的系统错误码。"
+          : "重试仍失败时请发送诊断，已取得的系统错误码会一并保留。",
     };
   if (code.startsWith("output_") || code === "report_serialization_failed")
     return {
       problem: isEn
         ? "Quick Read could not save this result."
         : "本次读取结果未能写入。",
-      nextAction: isEn
-        ? "Keep the diagnostics and report the issue. You can keep previous results."
-        : "请保留诊断并反馈，已有读取结果无需删除。",
+      nextAction: isEn ? "Keep previous results." : "已有读取结果无需删除。",
     };
   return undefined;
 }

@@ -163,7 +163,7 @@ export const accountAndHelpMessagesZhCn = {
     '先选择要更新的 Soda 账户，核对结果后再确认导入。需要回退时，打开“导入记录”查看可撤销的上次导入。',
   'help.scanner.recentAria': '最近诊断',
   'help.scanner.recentTitle': '最近记录',
-  'help.scanner.recentNote': '发送目标：Cloudflare；安全诊断保留 30 天。',
+  'help.scanner.recentNote': '发送后，Cloudflare 会将诊断摘要保留 30 天。',
 
   'help.toolBlock.officialDownload': '当前官方下载：{tool} {version}',
   'help.toolBlock.downloadUnavailable': '{tool} {version} 尚未提供下载',

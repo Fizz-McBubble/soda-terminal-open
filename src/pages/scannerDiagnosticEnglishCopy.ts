@@ -2,7 +2,6 @@ import type { ScanDiagnosticReport } from '../scanner/diagnostics'
 
 type Guidance = { problem: string; nextAction: string }
 
-const retry = 'Report this issue. You can scan again when ready.'
 const legacyRetry = 'Update Screen Scan and try again. Report the issue if the scan stops again.'
 const panelRetry =
   'Make sure the game is in the foreground and clickable, then start again. Report the issue if the scan stops again.'
@@ -235,7 +234,11 @@ const preflightGuidance: Record<string, Guidance> = {
 
 export function englishScannerDiagnosticGuidance(
   report: Pick<ScanDiagnosticReport, 'code' | 'outcome' | 'evidence'>,
+  reported = false,
 ): Guidance {
+  const retry = reported
+    ? 'You can scan again when ready.'
+    : 'Report this issue. You can scan again when ready.'
   const fromTerminal = report.evidence.diagnosticSource === 'terminal_details'
   if (report.code === 'visual_preflight_failed') {
     const state = report.evidence.preflightState

@@ -440,6 +440,7 @@ export function FormalDiscImportPage({
     return (
       <>
         <FormalCompactImportResult
+          forMarking={searchParams.get('guide') === 'mark-order'}
           accountName={current.account.displayName}
           baselineCount={current.binding.baselineDiscCount}
           count={current.items.length}

@@ -6,12 +6,20 @@ import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { useEntityLocalization } from '../../i18n/entityDictionary'
 import { useAppLocale } from '../../i18n/useAppLocale'
 import { currentDriveDiscRecommendationCatalog as sets } from '../../gameDataPacks/currentDriveDiscRecommendationCatalog'
-import type { DiscSetSelection } from '../../accounts/developmentComparisonParametersSchema'
+import {
+  panelMinimumSchema,
+  type PanelMinimum,
+  type DiscSetSelection,
+} from '../../accounts/developmentComparisonParametersSchema'
 import { discTwoPieceGroups } from './discTwoPieceGroups'
 import { WarehouseFitMainStats } from './WarehouseFitMainStats'
 import { discGoal, preferenceKey, preferenceOf, type DiscGoal } from '../../accounts/discPreference'
 import { fitChanged, type FitDraft } from './warehouseFitDraft'
 import './WarehouseFitControls.css'
+
+import { minimumLabels, minimumText, type FitTab } from './personalFitFeedback'
+type MinimumStat = PanelMinimum['stat']
+const minimumStats = Object.keys(minimumLabels) as MinimumStat[]
 
 export function WarehouseFitControls({
   value,
@@ -22,6 +30,7 @@ export function WarehouseFitControls({
   goal,
   collection,
   onEditing,
+  preferredTab,
 }: {
   value: FitDraft
   change: (draft: FitDraft) => void
@@ -30,6 +39,7 @@ export function WarehouseFitControls({
   agentId?: string
   collection?: DiscGoal
   goal?: { accountId: string; agentId: string; target?: DiscGoal }
+  preferredTab?: FitTab
   onEditing?: (incomplete: boolean) => void
 }) {
   const en = useAppLocale() === 'en'
@@ -68,6 +78,7 @@ export function WarehouseFitControls({
   )
   const summary = [
     setSummary,
+    value.panelMinimum && minimumText(value.panelMinimum, en),
     slots.length && (en ? 'Main ' : '主词条 ') + slots.join('/'),
     value.idleOnly && (team ? (en ? 'Team idle' : '全队限闲置') : en ? 'Idle only' : '仅闲置'),
   ]
@@ -104,6 +115,7 @@ export function WarehouseFitControls({
             key={JSON.stringify([agentId, goal?.accountId, value])}
             value={value}
             team={team}
+            preferredTab={preferredTab}
             agentId={agentId ?? goal?.agentId}
             collection={collection}
             disabled={disabled}
@@ -162,6 +174,7 @@ function DiscFitEditor({
   team,
   agentId,
   collection,
+  preferredTab,
   disabled,
   commit,
 }: {
@@ -169,12 +182,21 @@ function DiscFitEditor({
   team: boolean
   agentId?: string
   collection?: DiscGoal
+  preferredTab?: FitTab
   disabled: boolean
   commit: (draft: FitDraft) => void
 }) {
   const en = useAppLocale() === 'en'
   const { driveDiscSetName } = useEntityLocalization()
-  const [stats, showStats] = useState(!!value.mainStats && !value.sets)
+  const [tab, setTab] = useState<FitTab>(
+    (!team && (preferredTab ?? (value.panelMinimum && 'minimum'))) ||
+      (!value.sets && value.mainStats ? 'main' : 'sets'),
+  )
+  const [stat, setStat] = useState<MinimumStat>(value.panelMinimum?.stat ?? 'hp')
+  const [amount, setAmount] = useState(value.panelMinimum?.value.toString() ?? '')
+  const rate = stat === 'critRate'
+  const minimum = panelMinimumSchema.safeParse({ stat, value: Number(amount) })
+  const invalid = !!amount && (!minimum.success || !/^\d+(\.\d)?$/.test(amount))
   const [idleOnly, setIdle] = useState(value.idleOnly)
   const [mainStats, setMain] = useState(value.mainStats)
   const [triple, setTriple] = useState(value.sets?.length === 3)
@@ -201,6 +223,7 @@ function DiscFitEditor({
     sets: chosen,
     secondarySetIds: !triple && pool.length > 1 ? pool : undefined,
     mainStats,
+    ...(minimum.success && !team ? { panelMinimum: minimum.data } : {}),
   }
   function replace(next?: DiscGoal) {
     const fit = preferenceOf(next)
@@ -238,14 +261,24 @@ function DiscFitEditor({
     <div className="disc-set-picker__content" lang={en ? 'en' : 'zh-CN'}>
       <div className="disc-set-picker__head">
         <div className="disc-set-picker__modes">
-          <button type="button" aria-pressed={!stats} onClick={() => showStats(false)}>
+          <button type="button" aria-pressed={tab === 'sets'} onClick={() => setTab('sets')}>
             {en ? 'Sets' : '套装'}
             {ids.length ? ' ✓' : ''}
           </button>
-          <button type="button" aria-pressed={stats} onClick={() => showStats(true)}>
+          <button type="button" aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
             {en ? 'Main stats' : '主词条'}
             {mainStats ? ' ✓' : ''}
           </button>
+          {!team && (
+            <button
+              type="button"
+              aria-pressed={tab === 'minimum'}
+              onClick={() => setTab('minimum')}
+            >
+              {en ? 'Stat minimum' : '面板下限'}
+              {amount ? (invalid ? ' !' : ' ✓') : ''}
+            </button>
+          )}
         </div>
         {tracked &&
           (incomplete || preferenceKey(preferenceOf(tracked)) !== preferenceKey(draft)) && (
@@ -258,7 +291,55 @@ function DiscFitEditor({
             </button>
           )}
       </div>
-      {stats ? (
+      {tab === 'minimum' ? (
+        <div className="disc-fit-minimum">
+          <div className="disc-set-picker__modes">
+            {minimumStats.map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={stat === key}
+                onClick={() => {
+                  if (stat !== key) {
+                    setStat(key)
+                    setAmount('')
+                  }
+                }}
+              >
+                {minimumLabels[key][en ? 1 : 0]}
+              </button>
+            ))}
+          </div>
+          <label>
+            {minimumLabels[stat][en ? 1 : 0]} ≥
+            <input
+              type="text"
+              inputMode={rate ? 'decimal' : 'numeric'}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              aria-invalid={invalid}
+              placeholder={en ? 'No limit' : '不限'}
+            />
+            {rate ? '%' : ''}
+          </label>
+          {invalid && (
+            <span role="alert">
+              {rate
+                ? en
+                  ? 'Enter 0.1–999.9% with up to one decimal.'
+                  : '请输入 0.1 到 999.9，最多一位小数。'
+                : en
+                  ? 'Enter a whole number from 1 to 999999.'
+                  : '请输入 1 到 999999 的整数。'}
+            </span>
+          )}
+          <span>
+            {en
+              ? 'Filters personal candidates by one out-of-combat stat. Leave blank for no minimum. Does not affect team builds or disc retention.'
+              : '按一项局外属性筛选本次个人候选。留空不限，不影响队伍配装和留盘。'}
+          </span>
+        </div>
+      ) : tab === 'main' ? (
         <WarehouseFitMainStats agentId={agentId} value={mainStats} change={setMain} />
       ) : (
         <>
@@ -395,6 +476,7 @@ function DiscFitEditor({
           onClick={() => {
             replace()
             setIdle(false)
+            setAmount('')
           }}
         >
           {en ? 'Reset all' : '重置全部'}
@@ -402,20 +484,24 @@ function DiscFitEditor({
         <button
           type="button"
           className="disc-fit-apply"
-          disabled={disabled || incomplete}
+          disabled={disabled || incomplete || invalid}
           onClick={() => commit(draft)}
         >
-          {incomplete
+          {invalid
             ? en
-              ? 'Choose 3 sets'
-              : '请选满三套'
-            : team
+              ? 'Check minimum'
+              : '请检查下限'
+            : incomplete
               ? en
-                ? 'Apply to team'
-                : '应用到队伍'
-              : en
-                ? 'Done'
-                : '完成'}
+                ? 'Choose 3 sets'
+                : '请选满三套'
+              : team
+                ? en
+                  ? 'Apply to team'
+                  : '应用到队伍'
+                : en
+                  ? 'Done'
+                  : '完成'}
         </button>
       </div>
     </div>

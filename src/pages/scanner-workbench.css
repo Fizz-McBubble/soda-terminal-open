@@ -233,6 +233,14 @@ html[lang='en'] .f5v-shell .scanner-workbench__file-button {
   border-radius: 14px;
   background: var(--soda-surface);
 }
+.f5v-shell .scanner-workbench__ocr[data-mark-order] {
+  border-color: var(--soda-link);
+}
+.f5v-shell .scanner-workbench__mark-result,
+.f5v-shell .scanner-workbench__ocr[data-mark-order] > .scanner-workbench__scope {
+  color: var(--soda-link);
+  line-height: 1.55;
+}
 .f5v-shell .scanner-workbench__method-heading h3 {
   display: flex;
   align-items: center;

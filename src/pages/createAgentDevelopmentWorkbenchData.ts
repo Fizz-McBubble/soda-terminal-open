@@ -81,6 +81,7 @@ export function createAgentDevelopmentWorkbenchData({
   selectedDiscs,
   planningDrafts,
   activePlanId,
+  previousFit,
   accountId,
   requestedPlanId,
   candidateSnapshot,
@@ -108,6 +109,7 @@ export function createAgentDevelopmentWorkbenchData({
     | null
   selectedDiscs: DriveDisc[]
   planningDrafts: AccountPlanningDraft[]
+  previousFit?: GoldenWorkbenchData['warehouseFit']
   activePlanId?: string | null
   accountId: string
   requestedPlanId: string | null
@@ -476,10 +478,12 @@ export function createAgentDevelopmentWorkbenchData({
         )
       : [],
     mode: requestedPlanId ? 'saved' : 'current',
+    savedPlanId: requestedPlanId ?? undefined,
     comparisonTarget: routeProjection?.comparisonTarget,
     warehouseFit:
       currentCandidateSnapshot?.candidateParametersByRank?.[selectedCandidateIndex + 1]
         ?.warehouseFit ??
+      previousFit ??
       (savedAgentBuild
         ? readSavedAgentComparisonContext(savedAgentBuild, agentId).comparisonParameters
             ?.warehouseFit

@@ -73,8 +73,8 @@ export function ScannerMethodGuide({
         target: target('#scanner-target .soda-json-file-picker'),
         label: en ? 'Already have a file?' : '手上已有文件',
         description: en
-          ? 'Select a supported JSON file here. Check the receiving account and counts in the preview before confirming. No Windows tool needed.'
-          : '选取支持的 JSON 文件，不用下载工具。在预览里核对接收账户和数量，再决定是否导入。',
+          ? 'Choose a JSON file here. A Soda backup opens in Accounts for review. No Windows tool needed.'
+          : '直接选 JSON 文件，不用装工具。账户备份会转到账户与备份，核对账户和数量后再确认。',
         action,
       },
     ]

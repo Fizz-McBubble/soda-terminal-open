@@ -227,6 +227,8 @@ export function AssetQuickReadEntry({
   useEffect(() => {
     if (state === "received" && preview?.snapshotId && !pendingInspection)
       focusScannerWorkspaceTarget(resultHeading.current, true);
+    if (state === "completed" && document.activeElement === document.body)
+      focusScannerWorkspaceTarget(resultHeading.current, true);
   }, [state, preview?.snapshotId, pendingInspection]);
 
   function closeDisclosure() {
@@ -861,7 +863,9 @@ export function AssetQuickReadEntry({
           <div className="asset-quick-read__complete-summary">
             <CheckCircle2 aria-hidden="true" size={25} />
             <div>
-              <h3>{isEn ? "Import complete" : "导入完成"}</h3>
+              <h3 ref={resultHeading} tabIndex={-1}>
+                {isEn ? "Import complete" : "导入完成"}
+              </h3>
               {status}
               <strong>{targetAccountName}</strong>
             </div>

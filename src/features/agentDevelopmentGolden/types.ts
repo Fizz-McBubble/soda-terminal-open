@@ -99,6 +99,7 @@ export type LoadoutRow = {
   cost: string
   /** Kept empty until a same-context static DPS model is available. */
   staticDps: number | null
+  panelMinimum?: import('../../accounts/developmentComparisonParametersSchema').PanelMinimum
   statDeltaSummary: string
   finalStats: Record<string, number>
   /** Recorded 4/5/6 main-stat differences from this agent's candidate constraint. */
@@ -110,6 +111,7 @@ export type LoadoutRow = {
 /** Typed production input. It deliberately carries player-facing display facts
  * only; repositories and solver details stay in the route adapter. */
 export type GoldenWorkbenchData = {
+  savedPlanId?: string
   panelScopeKey?: string
   saveScopeKey?: string
   overwriteScopeKey?: string

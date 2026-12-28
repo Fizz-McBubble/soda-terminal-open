@@ -5,12 +5,38 @@ import {
   markScanGridPosition,
   gameMarkGroups,
   type MarkDirection,
+  type MarkRow,
   type MarkScope,
 } from './warehouseGameMarkModel'
 
 import type { checkMarkScan } from './warehouseMarkScan'
 
 type Report = Awaited<ReturnType<typeof checkMarkScan>> | { state: 'unavailable' }
+export function markSkipParts(rows: readonly MarkRow[], locale: string) {
+  const counts = { marked: 0, protected: 0, reserve: 0, duplicate: 0, uncertain: 0, review: 0 }
+  for (const { reason } of rows) if (reason) counts[reason]++
+  const labels =
+    locale === 'en'
+      ? {
+          marked: 'already marked',
+          protected: 'protected',
+          reserve: 'last copy',
+          duplicate: 'identical panels',
+          uncertain: 'unverified marks',
+          review: 'needs review',
+        }
+      : {
+          marked: '游戏已标',
+          protected: '已受保护',
+          reserve: '4–6 号位最后 1 件留底',
+          duplicate: '同盘无法区分',
+          uncertain: '标记未核实',
+          review: '待复核',
+        }
+  return (Object.keys(counts) as Array<keyof typeof counts>)
+    .filter((key) => counts[key] > 0)
+    .map((key) => `${labels[key]} ${counts[key]}`)
+}
 export function useMarkReviewRows({
   discs,
   groups,
@@ -31,47 +57,7 @@ export function useMarkReviewRows({
   const lookup = useMemo(() => createMarkFilterLookup(discs), [discs])
   const rows = groups[direction]
   const eligible = useMemo(() => rows.filter((row) => !row.reason), [rows])
-  const skipBreakdown = useMemo(() => {
-    let marked = 0
-    let protectedCount = 0
-    let reserve = 0
-    let other = 0
-    for (const row of rows) {
-      if (!row.reason) continue
-      if (row.reason === 'marked') marked++
-      else if (row.reason === 'protected') protectedCount++
-      else if (row.reason === 'reserve') reserve++
-      else other++
-    }
-    return { marked, protectedCount, reserve, other }
-  }, [rows])
-  const skipParts = useMemo(() => {
-    const isEn = locale === 'en'
-    const parts: string[] = []
-    if (skipBreakdown.marked > 0)
-      parts.push(
-        isEn ? `already marked ${skipBreakdown.marked}` : `游戏已标 ${skipBreakdown.marked}`,
-      )
-    if (skipBreakdown.protectedCount > 0)
-      parts.push(
-        isEn
-          ? `protected ${skipBreakdown.protectedCount}`
-          : `已受保护 ${skipBreakdown.protectedCount}`,
-      )
-    if (skipBreakdown.reserve > 0)
-      parts.push(
-        isEn
-          ? `last-copy fallback ${skipBreakdown.reserve}`
-          : `4–6 号位最后 1 件留底 ${skipBreakdown.reserve}`,
-      )
-    if (skipBreakdown.other > 0)
-      parts.push(
-        isEn
-          ? `duplicate / needs review ${skipBreakdown.other}`
-          : `同盘/待复核 ${skipBreakdown.other}`,
-      )
-    return parts
-  }, [locale, skipBreakdown])
+  const skipParts = useMemo(() => markSkipParts(rows, locale), [locale, rows])
   const chosen = useMemo(
     () => eligible.filter((row) => selected.has(row.disc.id)).map((row) => row.disc),
     [eligible, selected],

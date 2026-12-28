@@ -38,7 +38,11 @@ export function TeamRemainingBoxSelector({
     >
       <summary>{copy('再组一队')}</summary>
       <div className="f5v-remaining-box__content">
-        <p>{copy('推荐时排除勾选方案中的成员和驱动盘。')}</p>
+        <p>
+          {copy(
+            '勾选要保留的队伍，新队会避开这些成员和方案里的盘。「全队只用闲置盘」还会避开其他角色穿着的盘。',
+          )}
+        </p>
         <div className="f5v-remaining-box__plans">
           {savedTeamPlans.map((plan) => {
             let ready = false

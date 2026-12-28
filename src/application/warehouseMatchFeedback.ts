@@ -16,6 +16,10 @@ export function warehouseMatchFeedback(
     '闲置盘凑不齐指定的 2+2+2。':
       'Not enough unequipped discs for this 2+2+2. Change the sets or include equipped discs.',
     '仓库凑不齐指定的 2+2+2。': 'No matching 2+2+2. Change the sets or use Auto.',
+    '部分方案的局外面板无法核实，请先检查角色和音擎资料。':
+      'Some out-of-combat stats could not be verified. Check your Agent and W-Engine details.',
+    '本次候选未达到面板下限。可以放宽选盘条件再试。':
+      'None of these builds met your stat minimum. Try relaxing the disc preferences.',
     '闲置盘凑不齐六个号位。':
       'No complete build with unequipped discs. Include equipped discs or add more discs.',
   }
@@ -62,11 +66,13 @@ export function warehouseMatchFeedback(
 }
 
 export class WarehouseMatchError extends Error {
+  readonly reason?: string
   readonly feedback: WarehouseMatchFeedback
   constructor(gaps: readonly string[]) {
     const feedback = warehouseMatchFeedback(gaps)
     super(feedback.summary)
     this.name = 'WarehouseMatchError'
+    this.reason = gaps[0]
     this.feedback = feedback
   }
 }

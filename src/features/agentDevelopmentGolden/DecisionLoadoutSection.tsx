@@ -5,10 +5,8 @@ import { useBuildGoal } from '../../components/useBuildGoal'
 import { useRef, useState } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
-import {
-  warehouseActionFeedback,
-  type WarehouseMatchFeedback,
-} from '../../application/warehouseMatchFeedback'
+import { carryPersonalFit, draftKey, pendingFits } from './pendingPersonalFits'
+import { personalFitError } from './personalFitFeedback'
 import { WarehouseMatchMessage } from '../../components/WarehouseMatchMessage'
 import { usePageOperationScope } from '../../components/usePageOperationScope'
 import { useChangedValueHighlight } from '../../motion/useChangedValueHighlight'
@@ -96,7 +94,7 @@ function DecisionLoadoutSectionContent({
   const [warehouseAction, setWarehouseAction] = useState<{
     agentId: string
     state: 'idle' | 'running' | 'error'
-    error: WarehouseMatchFeedback | null
+    error: ReturnType<typeof personalFitError> | null
   }>({ agentId: subject.agentId, state: 'idle', error: null })
   const warehouseRequestRunning = useRef<{ agentId: string; token: symbol } | null>(null)
   const captureActionScope = usePageOperationScope(subject.panelScopeKey ?? subject.agentId)
@@ -106,12 +104,23 @@ function DecisionLoadoutSectionContent({
   const ready = useBuildGoal(subject.agentId)
   const goal = ready ? 'ready' : 'graduation'
   const installed = subject.warehouseFit
-  const [draft, setDraft] = useState<FitDraft | null>(null)
+  const scope = draftKey(subject)
+  const [draft, setDraft] = useState<FitDraft | null>(
+    () => (scope && pendingFits.get(scope)) || null,
+  )
+  const [previousDiscs, setPreviousDiscs] = useState<string | null>(null)
+  const discKey =
+    subject.discs.length === 6 &&
+    new Set(subject.discs.map((d) => d.id)).size === 6 &&
+    sixDiscSlots.every((slot) => subject.discs.some((d) => d.slot === slot && d.id))
+      ? JSON.stringify(subject.discs.map((d) => [d.slot, d.id]).sort())
+      : null
   const initial = fitDraft(
     installed?.idleOnly,
     installed?.sets,
     installed?.secondarySetIds,
     installed?.mainStats,
+    installed?.panelMinimum,
   )
   const fit = draft ?? initial
   const sets = fit.sets
@@ -159,6 +168,7 @@ function DecisionLoadoutSectionContent({
     const token = Symbol()
     warehouseRequestRunning.current = { agentId: subject.agentId, token }
     setWarehouseAction({ agentId: subject.agentId, state: 'running', error: null })
+    setPreviousDiscs(null)
     setSavePlanNotice(null)
     setDismissedPlanId(subject.justSavedPlanId ?? null)
     setSavePlanError(null)
@@ -170,18 +180,21 @@ function DecisionLoadoutSectionContent({
           ...(sets ? { sets } : {}),
           ...(secondarySetIds ? { secondarySetIds } : {}),
           ...(mainStats ? { mainStats } : {}),
+          ...(fit.panelMinimum ? { panelMinimum: fit.panelMinimum } : {}),
         },
       })
       if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
-      setDraft(null)
+      if (scope && !isSavedView) pendingFits.delete(scope)
+      if (!isSavedView) setDraft(null)
+      if (subject.hasComparablePlan && intent === 'generate') setPreviousDiscs(discKey)
       setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
       return true
     } catch (error) {
-      if (!isCurrentAction()) return
+      if (!isCurrentAction() || warehouseRequestRunning.current?.token !== token) return
       setWarehouseAction({
         agentId: subject.agentId,
         state: 'error',
-        error: warehouseActionFeedback(error),
+        error: personalFitError(error, fit.panelMinimum, locale === 'en'),
       })
     } finally {
       if (warehouseRequestRunning.current?.token === token) warehouseRequestRunning.current = null
@@ -315,6 +328,7 @@ function DecisionLoadoutSectionContent({
         {(onAnalyzeWarehouse || warehouseActionState === 'running') && (
           <WarehouseFitControls
             onEditing={setIncomplete}
+            preferredTab={warehouseActionError?.tab}
             agentId={subject.agentId}
             goal={
               subject.discGoalAccount && !isSavedView
@@ -328,7 +342,15 @@ function DecisionLoadoutSectionContent({
             value={fit}
             disabled={savingPlan || warehouseActionState === 'running'}
             change={(v) => {
-              setDraft(v)
+              const pending = fitChanged(v, initial)
+              if (scope) {
+                if (pending) pendingFits.set(scope, v)
+                else pendingFits.delete(scope)
+              }
+              setDraft(pending ? v : null)
+              setPreviousDiscs(null)
+              setSavePlanNotice(null)
+              setSavePlanError(null)
               setWarehouseAction({ agentId: subject.agentId, state: 'idle', error: null })
             }}
           />
@@ -338,7 +360,10 @@ function DecisionLoadoutSectionContent({
             <button
               type="button"
               className="button button--quiet"
-              onClick={onContinueOptimization}
+              onClick={() => {
+                carryPersonalFit(subject)
+                onContinueOptimization?.()
+              }}
               disabled={!onContinueOptimization}
             >
               {t('dev.loadout.continueOpt')}
@@ -369,7 +394,7 @@ function DecisionLoadoutSectionContent({
               <button
                 className="warehouse-action warehouse-action--secondary"
                 type="button"
-                disabled={savingPlan || warehouseActionState === 'running'}
+                disabled={incomplete || savingPlan || warehouseActionState === 'running'}
                 onClick={() => void runWarehouseAnalysis('generate')}
               >
                 {warehouseActionState === 'running'
@@ -408,7 +433,9 @@ function DecisionLoadoutSectionContent({
               overwriteKey={
                 subject.overwriteScopeKey && JSON.stringify([subject.overwriteScopeKey, planKey])
               }
-              disabled={!onSavePlan || savingPlan || warehouseActionState === 'running'}
+              disabled={
+                incomplete || !onSavePlan || savingPlan || warehouseActionState === 'running'
+              }
               onSave={savePlan}
             >
               {savingPlan
@@ -429,7 +456,7 @@ function DecisionLoadoutSectionContent({
         {warehouseActionState === 'running' ? null : warehouseActionError ? (
           <div className="warehouse-match-feedback" role="status">
             <WarehouseMatchMessage feedback={warehouseActionError} />
-            {routed ? (
+            {warehouseActionError.tab ? null : routed ? (
               <Link className="button button--quiet" to="/assets/discs">
                 {t('dev.loadout.viewWarehouse')}
               </Link>
@@ -439,10 +466,34 @@ function DecisionLoadoutSectionContent({
               </a>
             )}
           </div>
+        ) : changed && (isSavedView || subject.hasComparablePlan) ? (
+          <span className="analysis-state-copy">
+            {locale === 'en'
+              ? 'The discs below still use the previous settings. Rematch to apply your changes.'
+              : '下方仍是原方案，重新搭配后才会应用新条件。'}
+          </span>
         ) : subject.warehouseAnalysis.inventoryTransition ||
           (!isSavedView && subject.warehouseAnalysis.status === 'unavailable') ? (
           <span className="analysis-state-copy">{subject.warehouseAnalysis.summary}</span>
         ) : null}
+        {warehouseActionState === 'idle' &&
+          canCompare &&
+          !isSavedView &&
+          scenario !== 'stale' &&
+          discKey &&
+          (subject.warehouseAnalysis.replacementCount === 0 ? (
+            <span>
+              {locale === 'en'
+                ? 'These six discs are already equipped. No swaps needed.'
+                : '六张盘与当前装备相同，无需换盘。'}
+            </span>
+          ) : previousDiscs === discKey ? (
+            <span>
+              {locale === 'en'
+                ? 'The same six discs came up again. Compare the trade-offs before switching.'
+                : '重新搭配仍是上次的六张盘，可在比较页查看换盘取舍。'}
+            </span>
+          ) : null)}
         {savePlanError ? (
           <span className="warehouse-action-feedback" role="alert">
             {savePlanError}
@@ -463,7 +514,10 @@ function DecisionLoadoutSectionContent({
             ) : null}
           </span>
         ) : null}
-        {!isSavedView && subject.candidateDifferences?.length ? (
+        {!changed &&
+        !warehouseActionError &&
+        !isSavedView &&
+        subject.candidateDifferences?.length ? (
           <p
             className="disc-main-stat-differences"
             role="status"
@@ -517,7 +571,7 @@ function DecisionLoadoutSectionContent({
 export function DecisionLoadoutSection(props: Parameters<typeof DecisionLoadoutSectionContent>[0]) {
   return (
     <DecisionLoadoutSectionContent
-      key={`${props.subject.panelScopeKey ?? ''}:${props.subject.agentId}`}
+      key={draftKey(props.subject) ?? props.subject.agentId}
       {...props}
     />
   )

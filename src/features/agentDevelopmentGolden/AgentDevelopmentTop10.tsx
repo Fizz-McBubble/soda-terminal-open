@@ -11,6 +11,7 @@ import { resolveAgentElement } from '../../application/agentElementAtmosphere'
 import { useI18n } from '../../i18n'
 import { useStateTransitionMotion } from '../../motion/useStateTransitionMotion'
 import { BackNavigation } from '../../components/BackNavigation'
+import { panelTradeoff } from './panelTradeoff'
 import { useTop10DiscComparison } from './useTop10DiscComparison'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
 import { ComparisonSaveAction } from './ComparisonSaveAction'
@@ -161,6 +162,12 @@ function Top10Content({
           : baselineLabel.length > 18
             ? t('compare.baseline.plan')
             : baselineLabel
+  const tradeoff = panelTradeoff(
+    data,
+    selectedRow,
+    showDifference ? baselineDisplay : null,
+    locale === 'en',
+  )
   useStateTransitionMotion({
     scope: resultRef,
     stateKey: `${selectedRow?.rank ?? 0}:${selectedRow?.discIds?.join('|') ?? ''}`,
@@ -311,6 +318,7 @@ function Top10Content({
                   ))}
                 </span>
               )}
+              {tradeoff && <span className="comparison-summary-intro__note">{tradeoff}</span>}
               {selectedRow?.mainStatDifferences?.length ? (
                 <span className="comparison-main-stat-diff">
                   {t('compare.mainStatDiff', {

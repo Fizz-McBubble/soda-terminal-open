@@ -95,7 +95,13 @@ function inventoryNote(changes: ImportIncrementalRecapData['lowerRankChanges'], 
     : `${summary.join('，')}。配装与分析只使用 S 级盘。`
 }
 
-export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalRecapData }) {
+export function ImportIncrementalRecap({
+  recap,
+  liveSDiscs = false,
+}: {
+  recap: ImportIncrementalRecapData
+  liveSDiscs?: boolean
+}) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
   const totalChangedAgents = recap.newAgents.length + recap.upgradedAgents.length
@@ -103,6 +109,14 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
   const inventory = inventoryNote(recap.lowerRankChanges, isEn)
   const hasSChanges =
     recap.newSDiscs || recap.upgradedSDiscs || recap.newMaxedSDiscs || recap.removedSDiscs
+
+  // A fresh read can restore marking evidence even when no disc was added.
+  const markLink =
+    liveSDiscs && recap.totalSDiscs > 0 ? (
+      <RecapNavLink to="/warehouse/discs">
+        {isEn ? 'Review and mark Drive Discs' : '去驱动盘分析，查看建议并补标'}
+      </RecapNavLink>
+    ) : null
 
   if (!recap.hasMeaningfulChanges || (!hasSChanges && !totalChangedAgents)) {
     return (
@@ -116,6 +130,7 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
               ? 'No new S-Rank discs or Agent upgrades were detected. Saved plans are unchanged.'
               : '本次未检出新增 S 级驱动盘或代理人养成提升，已保存方案保持不变。')}
         </p>
+        {markLink}
       </section>
     )
   }
@@ -283,13 +298,14 @@ export function ImportIncrementalRecap({ recap }: { recap: ImportIncrementalReca
         )}
 
         <div className="import-recap__jumps">
-          {recap.newSDiscs > 0 || recap.newMaxedSDiscs > 0 ? (
-            <RecapNavLink to="/warehouse/discs">
-              <span>
-                {isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}
-              </span>
-            </RecapNavLink>
-          ) : null}
+          {markLink ??
+            (recap.newSDiscs > 0 || recap.newMaxedSDiscs > 0 ? (
+              <RecapNavLink to="/warehouse/discs">
+                <span>
+                  {isEn ? 'Inspect new discs in Warehouse' : '去驱动盘仓库查看新盘与清仓候选'}
+                </span>
+              </RecapNavLink>
+            ) : null)}
           <RecapNavLink to="/loadouts/team">
             <span>{isEn ? 'Check Team Loadouts for upgrades' : '去队伍配装核对新盘提升'}</span>
           </RecapNavLink>

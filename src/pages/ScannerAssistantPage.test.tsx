@@ -102,6 +102,32 @@ describe('ScannerAssistantPage', () => {
     await cleanupScannerPageTestDatabase()
   })
 
+  it('offers live Quick Read first and an optional order-only scan without changing inventory', async () => {
+    setRuntimeState('ready')
+    window.history.replaceState({}, '', '/system/scanner?lang=zh-CN&guide=mark-order')
+    render(<App />)
+    expect(await screen.findByText(/完整实时快读可直接补标，无需重扫/)).toBeVisible()
+    const guidance = await screen.findByText(/只补盘序时/)
+    expect(guidance.closest('#scanner-ocr')).toHaveAttribute('data-mark-order', 'true')
+    expect(screen.getByRole('button', { name: '开始扫描' })).toBeVisible()
+    expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+    expect(await database.accountDriveDiscs.count()).toBe(0)
+  })
+
+  it('keeps JSON and history on mobile without Windows installation prompts', async () => {
+    const ua = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Android Mobile')
+    try {
+      render(<App />)
+      expect(await screen.findByText(/有 JSON 文件可在上方选择/)).toBeVisible()
+      expect(screen.getByLabelText('选择本机文件（JSON）')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '导入记录' })).toBeVisible()
+      expect(document.querySelector('#scanner-ocr, #scanner-quick-read')).toBeNull()
+      expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+    } finally {
+      ua.mockRestore()
+    }
+  })
+
   it('offers the current published installer when the scanner is not installed', async () => {
     const user = userEvent.setup()
     releaseStateFixture.override = 'published'
@@ -437,7 +463,7 @@ describe('ScannerAssistantPage', () => {
     expect(screen.queryByRole('region', { name: '实际准备检查结果' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '连接画面扫描' })).toHaveLength(1)
     expect(
-      screen.getAllByText('已安装可直接连接。更新时打开下载的安装包，点「升级安装」。'),
+      screen.getAllByText('首次使用先下载安装，装过直接连接。更新时打开安装包，选「升级安装」。'),
     ).toHaveLength(2)
     expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
   })

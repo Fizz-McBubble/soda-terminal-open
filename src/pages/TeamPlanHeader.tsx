@@ -127,6 +127,32 @@ export function TeamPlanHeader({
 type TeamPlanBuildDirection = ReturnType<typeof teamPlanBuildDirections>[number]
 type BuildTrials = ReturnType<typeof import('./useWarehouseBuildPair').useWarehouseBuilds>
 
+function buildComparisonStatus(
+  trial: NonNullable<BuildTrials['best']>,
+  label: string,
+  en: boolean,
+) {
+  const { winner, difference } = trial.comparison
+  if (trial.failure || winner === 'unknown') return null
+  if (difference === 0)
+    return en
+      ? `${label} · Equal effective rolls vs. recommended build`
+      : `${label} · 有效词条与推荐配装持平`
+  if (difference !== null) {
+    const delta = difference > 0 ? `+${difference}` : String(difference)
+    return en
+      ? `${label} · ${delta} effective rolls vs. recommended build`
+      : `${label} · 较推荐配装有效词条 ${delta}`
+  }
+  if (winner === 'tie')
+    return en
+      ? `${label} · Same scenario benchmark as recommended build`
+      : `${label} · 同场景参考与推荐配装持平`
+  return en
+    ? `${label} · ${winner === 'candidate' ? 'Higher' : 'Lower'} scenario benchmark vs. recommended build`
+    : `${label} · 同场景参考${winner === 'candidate' ? '高于' : '低于'}推荐配装`
+}
+
 export function TeamPlanBuildSelector({
   buildDirections,
   selection,
@@ -155,10 +181,6 @@ export function TeamPlanBuildSelector({
   )
   const selected = trials.find((row) => row.option === activeDirection)
   const fact = selection ? selected : best
-  const comparison = fact?.comparison
-  const positive = comparison?.winner === 'candidate'
-  const label = positive ? fact?.option.label : copy('推荐配装')
-  const prefix = (positive && selected) || (!positive && !selection) ? '' : label + ' · '
   const unavailable = new Set(trials.filter((row) => row.failure).map((row) => row.option))
   const missing =
     !selection && trials.length && trials.every((row) => row.failure) ? trials[0]?.failure : null
@@ -166,24 +188,14 @@ export function TeamPlanBuildSelector({
     ? en
       ? 'Comparing builds…'
       : '对比配装中…'
-    : missing ||
-      (!comparison || comparison.winner === 'unknown'
-        ? null
-        : comparison.winner === 'tie'
-          ? comparison.difference === null
-            ? en
-              ? 'Same benchmark'
-              : '同条件持平'
-            : en
-              ? 'Equal rolls'
-              : '有效词条持平'
-          : comparison.difference === null
-            ? label + (en ? ' leads this benchmark' : '同条件更优')
-            : prefix + (en ? 'Effective rolls +' : '有效词条 +') + Math.abs(comparison.difference))
+    : missing || (fact ? buildComparisonStatus(fact, copy(fact.option.label), en) : null)
   return buildDirections.length > 0 || selection ? (
     <>
       {status && (
-        <span role="status" className="optimizer-plan__transition-notice">
+        <span
+          role="status"
+          className="optimizer-plan__transition-notice optimizer-plan__transition-notice--build-comparison"
+        >
           {status}
         </span>
       )}

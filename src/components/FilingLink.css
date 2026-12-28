@@ -1,0 +1,23 @@
+.site-filings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+}
+.site-filings > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  white-space: nowrap;
+}
+.site-filings > a:focus-visible {
+  outline: 2px solid var(--soda-accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+.site-filings > a > img {
+  flex: none;
+  object-fit: contain;
+}

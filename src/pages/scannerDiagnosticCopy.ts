@@ -27,7 +27,7 @@ const chinese = {
   download: '下载诊断',
   sentStatus: '本次反馈已发送。',
   feedback: '扫描问题反馈',
-  privacy: '仅在点击时发送，不含账户和驱动盘资料。',
+  privacy: '不含账户和驱动盘资料，也不发送截图。',
   reviewReasons: '未通过检查的原因',
   correctAndImport: '校准后确认导入',
 }
@@ -60,7 +60,7 @@ const english: typeof chinese = {
   download: 'Download diagnostics',
   sentStatus: 'Feedback sent.',
   feedback: 'Scan issue feedback',
-  privacy: 'Sent only when you submit. Account and Drive Disc data are excluded.',
+  privacy: 'No screenshots, account data or Drive Disc details are included.',
   reviewReasons: 'Reasons for import review',
   correctAndImport: 'Correct details and confirm import',
 }

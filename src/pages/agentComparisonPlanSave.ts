@@ -51,6 +51,31 @@ export function displayedComparisonSaveScope(
   return alias?.next === scope ? alias.previous : scope
 }
 
+export type ComparisonSaveRefresh = {
+  next: string
+  previous: string
+  rank: number
+  planId: string
+  revision: number
+}
+
+// A refresh can reorder candidates. Only the physical match found after
+// saving, in the same comparison and revision, can return to that plan.
+export function isSavedComparisonSelection(
+  refresh: ComparisonSaveRefresh | null,
+  rank: number | undefined,
+  plan: Pick<AccountPlanningDraft, 'id' | 'revision'> | undefined,
+  scope: string,
+) {
+  return (
+    !!refresh &&
+    refresh.next === scope &&
+    refresh.rank === rank &&
+    plan?.id === refresh.planId &&
+    plan.revision === refresh.revision
+  )
+}
+
 type Options = {
   expectedCurrent: Pick<AccountPlanningDraft, 'id' | 'revision'> | null
   capturePageScope: () => () => boolean
@@ -66,7 +91,7 @@ type Options = {
   queryDevelopmentCandidateAlternatives: ReturnType<
     typeof useDevelopmentCandidateAlternativesCalculation
   >
-  setSaveRefreshScope: Dispatch<SetStateAction<{ next: string; previous: string } | null>>
+  setSaveRefreshScope: Dispatch<SetStateAction<ComparisonSaveRefresh | null>>
   displayedSaveScope: string
   setSnapshotVersion: Dispatch<SetStateAction<number>>
   params: URLSearchParams
@@ -168,6 +193,9 @@ export function createComparisonPlanSave({
       setSaveRefreshScope({
         next: comparisonSaveScope(refreshed),
         previous: displayedSaveScope,
+        rank: refreshedRank,
+        planId: saved.id,
+        revision: saved.revision,
       })
     setSnapshotVersion((version) => version + 1)
     const next = new URLSearchParams(params)
@@ -257,6 +285,9 @@ export function createPersonalComparisonPlanSave(input: {
       input.setSaveRefreshScope({
         next: comparisonSaveScope(next.capture.result),
         previous: input.displayedSaveScope,
+        rank: next.rank,
+        planId: saved.id,
+        revision: saved.revision,
       })
     input.setSnapshotVersion((value) => value + 1)
     const params = new URLSearchParams(input.params)

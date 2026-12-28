@@ -9,7 +9,9 @@ import {
   reviewedEventConditionDeclarationsIdentity32,
   type ReviewedEventConditionDeclarations32,
 } from '../calculation/reviewedEventConditionDeclarations32'
-import { rebindComparisonParameters } from './rebindComparisonParameters'
+import { WarehouseMatchError } from '../application/warehouseMatchFeedback'
+import { contentHash } from '../application/contentHash'
+import { rebindComparisonParameters, uniformWarehouseSeed } from './rebindComparisonParameters'
 
 type Query = ReturnType<typeof useDevelopmentCandidateAlternativesCalculation>
 
@@ -40,7 +42,9 @@ export async function recalculateDevelopmentComparison(input: {
     Object.values(priorParameters ?? {}).some((p) => p.independentDirection)
   if (hasDirection && !Object.values(priorParameters ?? {}).some((p) => p.independentDirection))
     throw new Error('个人方向参数缺失，请重新搭配。')
-  const firstParameters = hasDirection ? priorParameters : undefined
+  const fit = priorParameters?.[1]?.warehouseFit
+  const seed = uniformWarehouseSeed(snapshot)
+  const firstParameters = seed ? { 1: seed } : hasDirection || fit ? priorParameters : undefined
   const request = (parameters: typeof priorParameters) =>
     input.query(
       run.runId,
@@ -54,19 +58,24 @@ export async function recalculateDevelopmentComparison(input: {
     )
   let result = await request(firstParameters)
   if (!isCurrent()) return null
-  if (result.status !== 'ready') throw new Error(result.gaps[0] ?? '当前仓库暂不能生成完整候选。')
-  const rebound = rebindComparisonParameters(snapshot, result)
+  if (result.status !== 'ready') throw new WarehouseMatchError(result.gaps)
+  const rebound = seed
+    ? Object.fromEntries(result.candidates.map((_, i) => [i + 1, seed]))
+    : rebindComparisonParameters(snapshot, result)
   if (
+    !seed &&
     (conditionChange || hasDirection) &&
     Object.keys(rebound).length !== Object.keys(priorParameters ?? {}).length
   )
     throw new Error('原方案参数无法绑定到当前候选，请重新比较。')
   if (
+    !seed &&
     Object.keys(rebound).length &&
     JSON.stringify(firstParameters ?? {}) !== JSON.stringify(rebound)
   ) {
     result = await request(rebound)
     if (!isCurrent()) return null
+    if (result.status !== 'ready') throw new WarehouseMatchError(result.gaps)
   }
   if (result.scenarioSelection?.id !== selection.id || !result.scenarioIdentity)
     throw new Error('比较场景未进入计算结果，请重试。')
@@ -77,13 +86,13 @@ export async function recalculateDevelopmentComparison(input: {
   const parametersMatch = hasDirection
     ? Object.entries(rebound).every(
         ([rank, parameters]) =>
-          JSON.stringify(actualParameters[Number(rank)]) === JSON.stringify(parameters),
+          contentHash(actualParameters[Number(rank)] ?? null) === contentHash(parameters),
       ) &&
       Object.values(actualParameters).every(
         (parameters) =>
           JSON.stringify(parameters.independentDirection) === JSON.stringify(direction),
       )
-    : JSON.stringify(actualParameters) === JSON.stringify(rebound)
+    : contentHash(actualParameters) === contentHash(rebound)
   if (
     result.accountId !== accountId ||
     result.agentId !== agentId ||
@@ -92,7 +101,7 @@ export async function recalculateDevelopmentComparison(input: {
     result.eventConditionDeclarationsIdentity !== declarationIdentity ||
     reviewedEventConditionDeclarationsIdentity32(result.eventConditionDeclarationsByAgentId) !==
       declarationIdentity ||
-    ((conditionChange || hasDirection) && !parametersMatch) ||
+    ((conditionChange || hasDirection || !!fit) && !parametersMatch) ||
     JSON.stringify(result.resourceGrantDeclaration32 ?? null) !==
       JSON.stringify(snapshot.resourceGrantDeclaration32 ?? null) ||
     (!input.snapshotStale && input.readCurrentFingerprint() !== snapshot.comparisonFingerprint)

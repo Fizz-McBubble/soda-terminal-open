@@ -52,7 +52,7 @@
   "方案": "plan",
   "用其他角色配队": "Build a Team from Remaining Agents",
   "再组一队": "Build Another Team",
-  "推荐时排除勾选方案中的成员和驱动盘。": "Members and Drive Discs in the selected plans are excluded from recommendations.",
+  "勾选要保留的队伍，新队会避开这些成员和方案里的盘。「全队只用闲置盘」还会避开其他角色穿着的盘。": "Choose teams to keep. Their Agents and saved Discs are reserved. The unequipped-only option also excludes Discs worn by other Agents.",
   "18 张盘齐全": "All 18 discs are recorded",
   "需核对配装": "Loadout needs review",
   "推荐另一队": "Recommend Another Team",

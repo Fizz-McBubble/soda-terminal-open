@@ -1,4 +1,4 @@
-import { selectedBuildGoal } from '../components/useBuildGoal'
+import { WarehouseMatchError } from '../application/warehouseMatchFeedback'
 import type { CalculationQueryClient } from '../application/calculationQueryContract'
 import { calculationQueryContractVersion } from '../application/calculationQueryContract'
 import { loadPersonalDevelopmentInput } from '../application/personalDevelopmentInput'
@@ -16,7 +16,7 @@ import {
   rememberPersonalDevelopmentCapture,
   type PersonalDevelopmentCapture,
 } from './personalDevelopmentSessionStore'
-import { rebindComparisonParameters } from './rebindComparisonParameters'
+import { rebindComparisonParameters, uniformWarehouseSeed } from './rebindComparisonParameters'
 import {
   normalizeReviewedEventConditionDeclarations32,
   reviewedEventConditionDeclarationsIdentity32,
@@ -88,6 +88,15 @@ export async function queryPersonalComparison(input: {
   signal?.throwIfAborted()
   const declarationIdentity = reviewedEventConditionDeclarationsIdentity32(requestedDeclarations)
   if (
+    result.status !== 'ready' &&
+    result.gaps.length &&
+    result.sessionId === session.sessionId &&
+    result.inputFingerprint === session.inputFingerprint &&
+    result.accountId === session.accountId &&
+    result.agentId === capture.result.agentId
+  )
+    throw new WarehouseMatchError(result.gaps)
+  if (
     result.status !== 'ready' ||
     result.mode !== 'compare' ||
     result.comparisonContract !== 'soda-explicit-development-comparison/v1' ||
@@ -153,11 +162,7 @@ export async function recalculatePersonalComparison(input: {
     const declarationIdentity = reviewedEventConditionDeclarationsIdentity32(declarations)
     const prior = capture.result.candidateParametersByRank
     const fit = prior?.[1]?.warehouseFit
-    const uniform =
-      !!fit && Object.values(prior ?? {}).every((p) => contentHash(p) === contentHash(prior![1]))
-    const seed = uniform
-      ? { ...prior![1], warehouseFit: { ...fit, goal: selectedBuildGoal(capture.result.agentId) } }
-      : undefined
+    const seed = uniformWarehouseSeed(capture.result)
     const hasDirection =
       !!capture.result.buildIntent.independentDirection ||
       Object.values(prior ?? {}).some((row) => row.independentDirection)

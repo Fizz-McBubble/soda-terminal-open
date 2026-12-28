@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n'
+import type { DriveDisc } from '../domain/schemas'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { readableSetName, statLabel } from './warehouseFactLabels'
 import { displayDiscMainValue } from './publicDiscFacts'
@@ -6,6 +7,25 @@ import { formatRecordedDiscStatValue } from './discStatPresentation'
 import type { useMarkReviewRows } from './useMarkReviewRows'
 
 type ReviewRows = ReturnType<typeof useMarkReviewRows>
+
+// Different discs can share the set, slot, level and main stat. Keep the
+// recorded values visible through selection, confirmation and the receipt.
+export function WarehouseMarkDiscStats({ disc }: { disc: DriveDisc }) {
+  return (
+    <>
+      <span>
+        {statLabel(disc.mainStat)} {displayDiscMainValue(disc)}
+      </span>
+      <span className="warehouse-marks__stats">
+        {disc.subStats.map((sub) => (
+          <span key={sub.stat}>
+            {statLabel(sub.stat)} {formatRecordedDiscStatValue(sub.stat, sub.value)}
+          </span>
+        ))}
+      </span>
+    </>
+  )
+}
 
 export function WarehouseMarkReviewRows({
   rows,
@@ -77,16 +97,7 @@ export function WarehouseMarkReviewRows({
               </span>
             )}
           </strong>
-          <span>
-            {statLabel(disc.mainStat)} {displayDiscMainValue(disc)}
-          </span>
-          <span className="warehouse-marks__stats">
-            {disc.subStats.map((sub) => (
-              <span key={sub.stat}>
-                {statLabel(sub.stat)} {formatRecordedDiscStatValue(sub.stat, sub.value)}
-              </span>
-            ))}
-          </span>
+          <WarehouseMarkDiscStats disc={disc} />
           {filter && !!filter.stats.length && (
             <b>
               {t('warehouse.marks.subfilter', {

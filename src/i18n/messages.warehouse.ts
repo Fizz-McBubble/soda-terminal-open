@@ -83,12 +83,12 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.retryApply': '重新连接并补标',
   'warehouse.marks.confirm': '确认补标',
   'warehouse.marks.setup':
-    '本地客户端和 Windows 云绝均需画面扫描 1.4.8 或更新版本。使用 16:9 全屏或窗口（720p 至 4K）。清空筛选，按稀有度默认排序回到首格。盘库未变时无需重扫全仓。',
+    '本地客户端和 Windows 云绝均需画面扫描 1.4.8 或更新版本执行补标。盘库未变时无需重扫全仓。使用 16:9 全屏或窗口（720p 至 4K）。清空筛选，按稀有度默认排序回到首格。',
   'warehouse.marks.risk':
     '补标会在游戏内自动点击锁定或弃置标记，可能带来账号风险。跳过已标记或已装备的盘，不会拆解驱动盘。',
   'warehouse.marks.preparing': '正在连接画面扫描并自动核对所选盘…',
   'warehouse.marks.scanning': '正在定位仓库首格',
-  'warehouse.marks.matching': '正在按导入顺序定位所选盘',
+  'warehouse.marks.matching': '正在按仓库盘位定位所选盘',
   'warehouse.marks.viewport': '正在补标 · 已滚至第 {row} 行',
   'warehouse.marks.applying': '正在补标',
   'warehouse.marks.done': '补标结束',
@@ -96,7 +96,8 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.partial': '已确认锁定 {lock} 张 · 已确认弃置 {discard} 张',
   'warehouse.marks.stop': '停止',
   'warehouse.marks.stopped': '补标中断。先检查游戏里的标记，再确认剩余目标。已有标记会跳过。',
-  'warehouse.marks.offline': '补标需要画面扫描。未安装可前往「扫描与导入」，本页会保留选择。',
+  'warehouse.marks.offline':
+    '请打开「画面扫描」工具执行补标，无需开始扫描。未安装可到「扫描与导入」下载，本页保留勾选。',
   'warehouse.marks.setupLink': '扫描与导入',
   'warehouse.marks.open': '打开画面扫描',
   'warehouse.marks.occupied': '画面扫描正在运行，结束后请重试。',
@@ -115,7 +116,17 @@ export const warehouseMessagesZhCn = {
     '快读共 {total} 格，已按扫描顺序匹配 {count} 张 S 级盘。补标前自动复查游戏格数。',
   'warehouse.marks.quickLayout':
     '快读共 {total} 格，含 {count} 张 S 级盘。另有 {retained} 张旧 A/B 盘留在本机，不占本次格位。',
-  'warehouse.marks.readOnly': '只列未标记的盘。确认补标后，扫描器会自动核对盘位。',
+  'warehouse.marks.readOnly': '只列未标记的盘。确认后，扫描器会在游戏内核对盘位。',
+  'warehouse.marks.scanReady': '已有全扫顺序，无需再次导入。',
+  'warehouse.marks.calibratedReady': '快读沿用实扫顺序，无需重扫。',
+  'warehouse.marks.estimateReady': '快读推算盘位，可直接补标，无需全扫。游戏内盘位不符时会停止。',
+  'warehouse.marks.needGrid': '仓库格数或盘序无法核验。可先完整实时快读，导入后重新分析。',
+  'warehouse.marks.mismatch':
+    '全扫盘面与本机 S 级盘不一致。请核对扫描结果，库存有变时先更新资料再分析。',
+  'warehouse.marks.returnAfterScan':
+    '也可只补盘序。保留本页，在「画面扫描」全扫以记录盘位。结果就绪后回到这里自动复核勾选，无需再次导入。',
+  'warehouse.marks.refreshed': '已按最新盘序复核，保留了仍可补标的勾选。',
+  'warehouse.marks.removed': '已取消勾选（{reasons}）',
   'warehouse.marks.empty': '当前筛选下没有可核对的盘。',
   'warehouse.marks.selection': '已选 {count} 张',
   'warehouse.marks.selectAll': '全选本组',
@@ -123,16 +134,19 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.checking': '正在核对…',
   'warehouse.marks.back': '重新选择',
   'warehouse.marks.slot': '{set} · {slot} 号位',
-  'warehouse.marks.noScan': '缺少完整的快读或扫描顺序。可快读或全扫，返回后自动检查盘位。',
-  'warehouse.marks.notUnique': '所选盘无法唯一定位，未开始补标。请更新快读或完整扫描记录。',
+  'warehouse.marks.needOrder': '缺少完整的快读或扫描顺序。可先完整实时快读，导入后重新分析。',
+  'warehouse.marks.noScan':
+    '缺少完整的快读或扫描顺序。可先完整实时快读，导入后重新分析。只补盘序也可全扫。',
+  'warehouse.marks.notUnique':
+    '所选盘无法唯一定位，未开始补标。请在游戏内逐张核对，同盘不会自动补标。',
   'warehouse.marks.incomplete':
-    '仓库格数或盘序无法核验。请用资产快读更新，或用能记录格数的扫描器全扫。',
+    '仓库格数或盘序无法核验。可先完整实时快读，导入后重新分析。只补盘序也可全扫。',
   'warehouse.marks.scanChanged': '仓库记录已更新，请重新打开补标并核对盘位。',
   'warehouse.marks.changed': '账户、仓库或用盘情况已变化，请关闭后重新分析。',
   'warehouse.marks.quickChecked': '{date} 快读 · 沿用实扫顺序 {matched}/{total}',
   'warehouse.marks.estimated': '{date} 快读 · 推算位置 {matched}/{total}',
   'warehouse.marks.estimatedHint':
-    '快读推算的盘位可能与游戏不同。若盘位不符，可用画面扫描更新顺序，无需删除账户。',
+    '快读推算的盘位可能与游戏不同。可直接确认补标，工具会在游戏内核对，无需全扫。盘位不符时会停止。',
   'warehouse.marks.estimatedLocation': '预计第 {index} 张',
   'warehouse.marks.checked': '{date} 扫描 · 盘面一致 {matched}/{total}',
   'warehouse.marks.location': '扫描第 {index} 张',

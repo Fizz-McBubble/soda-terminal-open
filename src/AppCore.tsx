@@ -1,3 +1,4 @@
+import { withWorkspaceTransitions } from './motion/viewTransition'
 import { workspaceStyles } from "./styles/routeStyles";
 import {
   useMemo,
@@ -202,8 +203,8 @@ export default function AppCore({
       );
   };
 
-  const [router] = useState(() =>
-    createBrowserRouter([
+  const [router] = useState(() => {
+    const playerRouter = createBrowserRouter([
       {
         // Keep the same React owner across cold route resolution so first clicks and audio survive.
         hydrateFallbackElement: (
@@ -465,8 +466,9 @@ export default function AppCore({
           },
         ],
       },
-    ]),
-  );
+    ])
+    return withWorkspaceTransitions(playerRouter)
+  })
 
   const routerView = <RouterProvider router={router} />;
   return (

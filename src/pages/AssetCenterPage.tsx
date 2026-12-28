@@ -465,7 +465,7 @@ export function AssetCenterPage() {
           discs={discs}
           discCount={currentData && 'discCount' in currentData ? currentData.discCount : undefined}
           roster={propsData.roster}
-          initialTab={
+          routeTab={
             propsData.account || activeTab(params.assetType) !== 'discs'
               ? activeTab(params.assetType)
               : 'account'

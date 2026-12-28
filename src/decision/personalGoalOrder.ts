@@ -1,3 +1,4 @@
+import type { RosterAgent } from '../assault/types'
 import type { CoreWarehouse } from '../accounts/coreFlow'
 import { buildReadinessTargets, readinessPanelForMetrics } from '../application/buildReadiness'
 import { developmentBuildContext } from '../application/developmentBuildContext'
@@ -7,6 +8,21 @@ import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolv
 import { createAgentDevelopmentPanelProjection } from '../pages/agentDevelopmentPanelProjection'
 import { scoreGraduationPanelTargets } from './graduationPanelTargets'
 import type { DevelopmentComparisonParameters } from './developmentValueBenchmark'
+
+export function personalCandidatePanel(
+  agent: RosterAgent,
+  plan: CandidateWarehousePlan,
+  parameters?: DevelopmentComparisonParameters,
+) {
+  const discs = plan.loadouts[0]?.discs.map((x) => x.disc) ?? []
+  const engine = parameters?.wEngine
+  return createAgentDevelopmentPanelProjection({
+    agent: { ...agent, potentialImage: parameters?.potential ?? agent.potentialImage },
+    discs,
+    candidateDiscIds: discs.map((d) => d.id),
+    planWEngine: engine ? { ...engine, id: engine.engineId } : undefined,
+  }).result
+}
 
 // A guide checkpoint is a soft ordering within the same personal comparison.
 // Stop rewarding excess at the chosen line. Actual damage and build-specific
@@ -37,13 +53,7 @@ export function personalGoalOrder(
   const cache = new Map<CandidateWarehousePlan, number | null>()
   function score(plan: CandidateWarehousePlan) {
     if (cache.has(plan)) return cache.get(plan)
-    const discs = plan.loadouts[0]?.discs.map((x) => x.disc) ?? []
-    const sheet = createAgentDevelopmentPanelProjection({
-      agent: { ...agent!, potentialImage: parameters?.potential ?? agent!.potentialImage },
-      discs,
-      candidateDiscIds: discs.map((d) => d.id),
-      planWEngine: engine ? { ...engine, id: engine.engineId } : undefined,
-    }).result
+    const sheet = personalCandidatePanel(agent!, plan, parameters)
     const end =
       sheet.status === 'ok' ? scoreGraduationPanelTargets(sheet.values, panel?.value) : null
     const ready =

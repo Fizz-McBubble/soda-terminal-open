@@ -489,6 +489,17 @@ export function AgentDevelopmentWorkbenchPage() {
         compact
       />
     )
+  // A closed session cannot provide discs, scores or a saveable result.
+  // Keep only its explicitly selected filters for the next read-only solve.
+  const previousSearch = personalCapture?.result ?? legacyCandidateSnapshot
+  const previousFit =
+    !currentCandidateSnapshot &&
+    !requestedPlanId &&
+    !preferEquipped &&
+    previousSearch?.accountId === account.id &&
+    previousSearch.agentId === agentId
+      ? previousSearch.candidateParametersByRank?.[selectedCandidateRank]?.warehouseFit
+      : undefined
   const baseWorkbenchData = createAgentDevelopmentWorkbenchData({
     agentId,
     agent,
@@ -500,6 +511,7 @@ export function AgentDevelopmentWorkbenchPage() {
     selectedDiscs,
     planningDrafts: currentInput.drafts,
     activePlanId: currentInput.activePlanIds[agentId],
+    previousFit,
     accountId: account.id,
     requestedPlanId,
     candidateSnapshot,
