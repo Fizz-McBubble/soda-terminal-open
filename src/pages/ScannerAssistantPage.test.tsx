@@ -103,13 +103,15 @@ describe('ScannerAssistantPage', () => {
   })
 
   it('offers live Quick Read first and an optional order-only scan without changing inventory', async () => {
+    const account = await createAccount('主账号', database, { id: 'account-main' })
+    await setActiveAccount(account.id, database)
     setRuntimeState('ready')
     window.history.replaceState({}, '', '/system/scanner?lang=zh-CN&guide=mark-order')
     render(<App />)
     expect(await screen.findByText(/完整实时快读可直接补标，无需重扫/)).toBeVisible()
     const guidance = await screen.findByText(/只补盘序时/)
     expect(guidance.closest('#scanner-ocr')).toHaveAttribute('data-mark-order', 'true')
-    expect(screen.getByRole('button', { name: '开始扫描' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: '开始扫描' })).toBeVisible()
     expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
     expect(await database.accountDriveDiscs.count()).toBe(0)
   })

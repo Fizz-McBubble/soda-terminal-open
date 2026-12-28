@@ -5,6 +5,7 @@ import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import { TeamAnalysisOverviewView } from './TeamAnalysisOverviewView'
 import { CalculationQueryClientContext } from '../../application/accountDecisionWorldHooks'
 import type { CalculationQueryClient } from '../../application/calculationQueryContract'
+import type { RemainingBoxReservation } from '../../application/remainingBox'
 import { planningScenarioSelection32 } from '../../application/publicPlanningScenarioContract'
 import { currentTeamAnalysisSession, setCurrentTeamAnalysisSession } from '../teamAnalysisSession'
 import { useTeamPickerQueries } from './useTeamPickerQueries'
@@ -106,12 +107,19 @@ function setup(
       updatedAt: '2026-01-01T00:00:00.000Z',
     },
   }
+  const reservation: RemainingBoxReservation = {
+    planId: 'saved-first',
+    name: 'Saved first team',
+    memberIds: ['agent-jane', 'agent-burnice', 'agent-caesar'],
+    discIds: Array.from({ length: 18 }, (_, index) => `reserved-disc-${index + 1}`),
+    fingerprint: 'saved-first-fingerprint',
+  }
   const result = {
     appSessionId: 'app',
     warehouse,
     analysisRunId: 'run',
     inputFingerprint: 'fingerprint',
-    ...(remainingBox ? { sourceRunId: 'source', reservations: [{ planId: 'saved-first' }] } : {}),
+    ...(remainingBox ? { sourceRunId: 'source', reservations: [reservation] } : {}),
     capturedAt: new Date(),
     decisionSnapshot: {
       decisionAuthority: {
