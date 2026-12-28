@@ -1,6 +1,7 @@
 import { browserRelease } from '../offline/browserRelease'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { prefersReducedMotion } from '../motion/motionPreference'
 import { useRouteViewTransition } from '../motion/viewTransition'
 import { PlayerSelect } from '../components/PlayerSelect'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
@@ -48,7 +49,10 @@ export function HelpAndPrivacyPage() {
     const id = hash.replace(/^#/, '')
     if (!id) return
     const target = document.getElementById(id)
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+      block: 'start',
+    })
   }, [hash])
   const disclosure = getCalculationProcessingDisclosure(
     import.meta.env.VITE_SODA_PUBLIC_BUILD === 'true',

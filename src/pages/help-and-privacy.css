@@ -393,3 +393,9 @@
     border-inline-start: 1px solid var(--soda-line);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .f5v-shell .help-privacy :is(.help-privacy__topics a, .help-privacy__copy-feedback, .button) {
+    transition: none;
+  }
+}
