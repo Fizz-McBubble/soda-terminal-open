@@ -25,7 +25,7 @@ export const latestRelease = {
     {
       title: '页面切换和操作',
       changes: [
-        '首页立绘的扫光跟随鼠标。切换资产分类或打开养成详情时，过渡会接到实际正文。快捷跳转可按中英文页面名搜索，用输入法选字时不会误跳转。',
+        '切换页面时，原页面淡出后再显示新内容，避免文字重叠。首页立绘保留轻微视差，柔光自然掠过。快捷跳转可按中英文页面名搜索，用输入法选字时不会误跳转。',
         '快读导入完成后，键盘焦点会移到完成标题。桌面和手机首页均可查看公安联网备案编号。',
       ],
     },
@@ -53,7 +53,7 @@ export const latestRelease = {
       {
         title: 'Navigation and controls',
         changes: [
-          'The highlight on the home artwork follows your pointer. Transitions carry through to the content when you switch asset tabs or open Agent details. Quick Jump searches Chinese and English page names and waits while you select characters with an input method.',
+          'Pages fade out before the next one appears so text stays clear. The home artwork tilts slightly as you move the pointer, while light sweeps across it independently. Quick Jump searches Chinese and English page names and waits while you select characters with an input method.',
           'After a Quick Read import, keyboard focus moves to the completion heading. The public security filing number is visible on desktop and mobile Home.',
         ],
       },
