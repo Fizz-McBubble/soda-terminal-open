@@ -36,6 +36,37 @@ export function reply(status, body, headers = {}) {
   })
 }
 
+function validMarkReport({ code, outcome, counts, evidence }) {
+  const { total, processed } = counts
+  const { markTerminal, markIssue, verifiedLocked, verifiedDiscarded, checkedTargets } = evidence
+  if (
+    !markTerminal ||
+    !Number.isInteger(total) ||
+    total < 1 ||
+    !Number.isInteger(verifiedLocked) ||
+    !Number.isInteger(verifiedDiscarded) ||
+    processed !== verifiedLocked + verifiedDiscarded ||
+    processed > total ||
+    (markIssue !== undefined && markTerminal !== 'changed') ||
+    (markTerminal === 'changed' && processed === total) ||
+    (checkedTargets !== undefined &&
+      (checkedTargets < processed ||
+        checkedTargets > total ||
+        (markTerminal === 'done' && checkedTargets !== total) ||
+        (markIssue === 'readback_uncertain' && checkedTargets === total)))
+  )
+    return false
+
+  if (markTerminal === 'done') {
+    if (processed === total) return code === 'mark_success' && outcome === 'completed'
+    if (processed === 0) return code === 'mark_not_executed' && outcome === 'cancelled'
+  }
+  if (processed > 0) return code === 'mark_partial' && outcome === 'failed'
+  if (markIssue === 'readback_uncertain')
+    return code === 'mark_executed_unverified' && outcome === 'unknown'
+  return code === 'mark_failed' && outcome === 'failed'
+}
+
 export function sanitizeScanFeedbackPayload(payload, expectedRelease) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return { status: 400 }
@@ -49,11 +80,20 @@ export function sanitizeScanFeedbackPayload(payload, expectedRelease) {
   }
 
   const isAsset = payload.tool === 'asset_quick_read'
-  const contract = isAsset ? { ...baseContract, ...baseContract.assetQuickRead } : baseContract
+  const isMark = payload.tool === 'disc_marking'
+  const contract = isAsset
+    ? { ...baseContract, ...baseContract.assetQuickRead }
+    : isMark
+      ? {
+          ...baseContract,
+          ...baseContract.discMarking,
+          versionPatterns: { helper: baseContract.versionPatterns.helper },
+        }
+      : baseContract
   const versionRegexes = Object.fromEntries(
     Object.entries(contract.versionPatterns).map(([k, p]) => [k, new RegExp(p, 'u')]),
   )
-  const allowedKeys = isAsset ? [...KNOWN_TOP_LEVEL_KEYS, 'tool'] : KNOWN_TOP_LEVEL_KEYS
+  const allowedKeys = isAsset || isMark ? [...KNOWN_TOP_LEVEL_KEYS, 'tool'] : KNOWN_TOP_LEVEL_KEYS
   const keys = Object.keys(payload)
   if (keys.length !== allowedKeys.length || keys.some((k) => !allowedKeys.includes(k))) {
     return { status: 400 }
@@ -217,10 +257,15 @@ export function sanitizeScanFeedbackPayload(payload, expectedRelease) {
 
   if (isAsset && !validCandidateReport({ ...payload, evidence: sanitizedEvidence }))
     return { status: 400 }
+  if (
+    isMark &&
+    !validMarkReport({ ...payload, counts: sanitizedCounts, evidence: sanitizedEvidence })
+  )
+    return { status: 400 }
 
   const record = {
     schema: 1,
-    ...(isAsset ? { tool: 'asset_quick_read' } : {}),
+    ...(isAsset || isMark ? { tool: payload.tool } : {}),
     reportId: payload.reportId,
     release: payload.release,
     outcome: payload.outcome,

@@ -81,6 +81,14 @@ const pinnedReleases = [
     size: 100473550,
     sha256: '80a47a80c7674cc949858e9ed03b80b22eae8ebf7813c0d9dc2a543b1e2261cf',
   },
+  {
+    version: '1.3.2',
+    bridgeVersion: '1.1.6',
+    releaseTag: 'v1.3.2',
+    fileName: 'SodaTerminal-AssetReader-Setup-1.3.2.exe',
+    size: 100482472,
+    sha256: 'd8128a9fff4c8b32e0759dbf0ec5f5bb732b2362f399730590c7757f0a407cdc',
+  },
 ]
 
 export const assetQuickReadInstallerPath = '/downloads/Soda-Asset-Quick-Read-Setup.exe'

@@ -118,6 +118,49 @@ function makeRequest(
   })
 }
 
+test('marking feedback keeps the existing matching receipt and TTL without accepting forged write results', async () => {
+  const { env, kv } = makeEnv()
+  const handler = createScanFeedbackReceiver()
+  const report = {
+    ...validReport,
+    tool: 'disc_marking',
+    stage: 'marking',
+    code: 'mark_success',
+    outcome: 'completed',
+    versions: { helper: '2.5.5' },
+    counts: { processed: 2, total: 2 },
+    durationMs: null,
+    environment: {},
+    evidence: { markTerminal: 'done', verifiedLocked: 1, verifiedDiscarded: 1, checkedTargets: 2 },
+  }
+  const response = await handler(makeRequest(report), env)
+  assert.equal(response.status, 200)
+  const receipt = await response.json()
+  assert.equal(receipt.reportId, report.reportId)
+  const entry = storedFor(kv, report.reportId)
+  assert.deepEqual(JSON.parse(entry.value), { ...report, receivedAt: receipt.receivedAt })
+  assert.equal(entry.options.expirationTtl, 30 * 86400)
+  for (const patch of [
+    { tool: undefined },
+    { stage: 'capture' },
+    { outcome: 'unknown' },
+    { code: 'mark_failed' },
+    { counts: { processed: 3, total: 2 } },
+    { counts: { processed: null, total: 2 } },
+    { evidence: { ...report.evidence, markTerminal: 'changed', markIssue: 'readback_uncertain' } },
+    { evidence: { ...report.evidence, verifiedLocked: 0 } },
+    { evidence: { ...report.evidence, checkedTargets: 1 } },
+    ...['taskId', 'accountId', 'discFingerprint', 'screenshot', 'clickCoordinates', 'text'].map(
+      (key) => ({
+        evidence: { ...report.evidence, [key]: 'private' },
+      }),
+    ),
+  ]) {
+    assert.equal((await handler(makeRequest({ ...report, ...patch }), env)).status, 400)
+  }
+  assert.equal(kv.getPutCount(), 1)
+})
+
 test('scanner r38 candidate and historical revisions survive storage while unknown scanner identities stay rejected', async () => {
   const { env, kv } = makeEnv()
   const handler = createScanFeedbackReceiver()

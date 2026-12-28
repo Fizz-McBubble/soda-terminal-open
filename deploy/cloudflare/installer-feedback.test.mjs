@@ -84,7 +84,7 @@ test('same-version repair and classified service failures survive reception and 
   }
 })
 
-test('installer receiver accepts the reviewed 1.3.1 candidate and historical versions only', () => {
+test('installer receiver accepts the reviewed 1.3.2 candidate and historical versions only', () => {
   for (const installerVersion of [
     '1.0.9',
     '1.1.0',
@@ -100,11 +100,12 @@ test('installer receiver accepts the reviewed 1.3.1 candidate and historical ver
     '1.2.9',
     '1.3.0',
     '1.3.1',
+    '1.3.2',
   ]) {
     const report = { ...validReport, installerVersion }
     assert.deepEqual(sanitizeScanFeedbackPayload(report).record, report)
   }
-  for (const installerVersion of ['1.2.10', '1.3.2', '1.4.0', '2.0.0', '1000.0.0'])
+  for (const installerVersion of ['1.2.10', '1.3.3', '1.4.0', '2.0.0', '1000.0.0'])
     assert.equal(sanitizeScanFeedbackPayload({ ...validReport, installerVersion }).status, 400)
   for (const patch of [{ bridgeVersion: '1.2.0' }, { protocolVersion: '3.3' }])
     assert.equal(
