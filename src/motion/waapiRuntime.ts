@@ -7,6 +7,7 @@ export type WaapiMotionHandle = {
 export type WaapiFromToOptions = {
   durationMs: number
   easing?: string
+  delayMs?: number
   staggerTotalMs?: number
   startOnPaint?: boolean
   ownedProperties?: readonly string[]
@@ -58,7 +59,7 @@ export const waapiMotion = {
     this.cancel(uniqueTargets, ownedProperties)
 
     return uniqueTargets.map((element, index) => {
-      const delay = Math.round(index * staggerStepMs)
+      const delay = Math.round((options.delayMs ?? 0) + index * staggerStepMs)
       let settled = false
       let nativeAnimation: Animation | null = null
 

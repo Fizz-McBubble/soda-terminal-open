@@ -79,7 +79,7 @@
   left: -13%;
   bottom: -9%;
   background: radial-gradient(
-    closest-side,
+    in srgb closest-side,
     color-mix(in srgb, var(--soda-blue) 36%, transparent),
     transparent
   );
@@ -91,7 +91,7 @@
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
-    168deg,
+    in srgb 168deg,
     color-mix(in srgb, var(--soda-accent) 6%, transparent),
     transparent 40%,
     color-mix(in srgb, var(--soda-accent) 15%, transparent)

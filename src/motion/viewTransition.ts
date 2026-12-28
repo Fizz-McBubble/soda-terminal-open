@@ -2,60 +2,85 @@ import { useSyncExternalStore } from 'react'
 import type { createBrowserRouter } from 'react-router-dom'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
-// React Router captures the outgoing page after its loaders resolve. Only opt in
-// where CSS can isolate that capture to the workspace and leave the shell live.
+// Edge can suppress hit testing across the document while taking a native
+// snapshot. Keep the route intent (including POP) but animate only the live
+// workspace. Navigation, loading, history and persistent controls stay live.
 export function useRouteViewTransition() {
   const reduced = useSyncExternalStore(subscribeMotionPreference, prefersReducedMotion, () => true)
   return !reduced && supportsWorkspaceTransition()
 }
 
 function supportsWorkspaceTransition() {
-  return (
-    typeof document !== 'undefined' &&
-    typeof document.startViewTransition === 'function' &&
-    window.CSS?.supports?.('selector(:active-view-transition)') === true
-  )
+  return typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.animate === 'function'
 }
 
-// Link and useNavigate share the data router. Set the same default for detail
-// links and callback buttons without intercepting clicks, loaders or history.
-export function withWorkspaceTransitions(router: ReturnType<typeof createBrowserRouter>) {
-  // Keep the original router and browser untouched. RouterProvider reads the
-  // current state through getters, so a spread copy would freeze navigation.
-  const workspace: typeof router = Object.create(router)
-  const owner = router.window
-  if (typeof owner?.document.startViewTransition === 'function') {
-    // Keep loaders concurrent. Only commit the completed destination synchronously
-    // inside the native update, so painting never waits for a superseded location key.
-    workspace.subscribe = (notify) =>
-      router.subscribe((state, options) =>
-        notify(state, options.viewTransitionOpts ? { ...options, flushSync: true } : options),
-      )
+const exitId = 'soda-route-exit'
 
-    // RouterProvider follows finished, but cancelling before the first frame
-    // also rejects ready. Observe that promise at creation, even for two clicks
-    // in the same frame. Update errors still propagate through finished.
-    const startViewTransition: Document['startViewTransition'] = (update) => {
-      // Even a skipped capture runs its callback. A second click, redirect or POP
-      // may already have published newer state while Edge was capturing the old view.
-      const destination = router.state
-      const transition = owner.document.startViewTransition(
-        typeof update === 'function'
-          ? () => {
-              if (router.state === destination) return update()
-            }
-          : update,
-      )
-      void transition.ready.catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
-      })
-      return transition
-    }
-    const providerDocument = Object.create(owner.document, {
-      startViewTransition: { value: startViewTransition },
+export function cancelWorkspaceExit(frame: HTMLElement | null) {
+  for (const animation of frame?.getAnimations?.() ?? []) {
+    if (animation.id === exitId) animation.cancel()
+  }
+}
+
+export function withWorkspaceTransitions(router: ReturnType<typeof createBrowserRouter>) {
+  // Preserve the router's live getters without modifying its document.
+  const workspace: typeof router = Object.create(router)
+  workspace.subscribe = (notify) => {
+    let stop: (() => void) | undefined
+    const unsubscribe = router.subscribe((state, options) => {
+      const { viewTransitionOpts, ...immediate } = options
+      const frame =
+        viewTransitionOpts && router.window?.document.querySelector<HTMLElement>('.f5v-page-frame')
+      // Never pass a snapshot request to RouterProvider, even on interrupted loads.
+      const superseded = Boolean(stop)
+      stop?.()
+      if (
+        !frame?.animate ||
+        superseded ||
+        frame.ownerDocument.hidden ||
+        prefersReducedMotion() ||
+        state.navigation.state !== 'idle' ||
+        state.errors ||
+        viewTransitionOpts?.currentLocation.pathname === viewTransitionOpts?.nextLocation.pathname
+      ) {
+        notify(state, immediate)
+        return
+      }
+      let exit: Animation
+      try {
+        exit = frame.animate([{ opacity: 1 }, { opacity: 0 }], {
+          id: exitId,
+          duration: 110,
+          easing: 'ease-in',
+          fill: 'forwards',
+        })
+      } catch {
+        notify(state, immediate)
+        return
+      }
+      const commit = () => {
+        if (stop !== dispose) return
+        dispose()
+        if (router.state === state) notify(state, { ...immediate, flushSync: true })
+      }
+      // An interrupted animation or a backgrounded document must never strand navigation.
+      const timer = window.setTimeout(commit, 175)
+      const unwatch = subscribeMotionPreference(commit)
+      const dispose = () => {
+        stop = undefined
+        window.clearTimeout(timer)
+        unwatch()
+        frame.ownerDocument.removeEventListener('visibilitychange', commit)
+        exit.cancel()
+      }
+      stop = dispose
+      frame.ownerDocument.addEventListener('visibilitychange', commit)
+      void exit.finished.then(commit, commit)
     })
-    const providerWindow = Object.create(owner, { document: { value: providerDocument } })
-    Object.defineProperty(workspace, 'window', { value: providerWindow })
+    return () => {
+      stop?.()
+      unsubscribe()
+    }
   }
   const navigate = router.navigate
   type Destination = Parameters<typeof navigate>
@@ -100,10 +125,7 @@ function focusResolvedTarget(target: ViewTransitionOptions['focusTarget']) {
  * Progressive-enhancement wrapper around `document.startViewTransition()`.
  * Falls back synchronously when unsupported or when system reduced motion is enabled.
  */
-export function runViewTransition(
-  update: () => void,
-  options: ViewTransitionOptions = {},
-): void {
+export function runViewTransition(update: () => void, options: ViewTransitionOptions = {}): void {
   const doc = typeof document !== 'undefined' ? (document as ViewTransitionDocument) : undefined
   if (!doc || typeof doc.startViewTransition !== 'function' || prefersReducedMotion()) {
     update()

@@ -9,66 +9,91 @@ describe('progressive View Transitions wrapper', () => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     Reflect.deleteProperty(document, 'startViewTransition')
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate')
   })
 
-  it('handles an interrupted snapshot without replacing the global document or losing the next route', async () => {
-    const ready = Promise.reject(new DOMException('reversed', 'AbortError'))
-    const start = vi.fn(() => ({ ready, finished: Promise.resolve() }))
+  function liveFrame() {
+    const finishes: (() => void)[] = []
+    const cancel = vi.fn()
+    const animate = vi.fn(() => ({
+      finished: new Promise<void>((resolve) => finishes.push(resolve)),
+      cancel,
+    }))
+    const frame = document.createElement('main')
+    frame.className = 'f5v-page-frame'
+    document.body.append(frame)
+    Object.defineProperty(HTMLElement.prototype,'animate',{ configurable: true, value: animate })
+    return { frame, finishes, cancel, animate }
+  }
+
+  it('leaves the real document live, even when workspace animation startup fails', async () => {
+    const start = vi.fn()
     Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { frame, animate } = liveFrame()
+    animate.mockImplementationOnce(() => {throw new Error('unavailable')})
     const source = createMemoryRouter([{ path: '*' }])
     const router = withWorkspaceTransitions(source)
+    const delivered = vi.fn()
+    const unsubscribe = router.subscribe(delivered)
     try {
+      expect(router.window).toBe(window)
       expect(document.startViewTransition).toBe(start)
-      expect(source.window).toBe(window)
-      await router.window!.document.startViewTransition(() => {}).finished
-      expect(start).toHaveBeenCalledTimes(1)
       await router.navigate('/development')
+      expect(animate).toHaveBeenCalledOnce()
+      expect(delivered).toHaveBeenCalledOnce()
+      expect(start).not.toHaveBeenCalled()
       expect(router.state.location).toBe(source.state.location)
       expect(router.state.location.pathname).toBe('/development')
     } finally {
+      unsubscribe()
       router.dispose()
+      frame.remove()
     }
   })
 
-  it('uses native snapshots for deep links while keeping filters, redirects and reduced motion immediate', async () => {
+  it('animates deep links, keeping filters, redirects, opt-outs and reduced motion immediate', async () => {
     let reduced = false
     vi.stubGlobal('matchMedia', () => ({ matches: reduced }))
-    vi.stubGlobal('CSS', { supports: () => true })
-    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: vi.fn() })
+    const { frame, animate, finishes } = liveFrame()
     const router = withWorkspaceTransitions(
       createMemoryRouter([{ path: '*' }], { initialEntries: ['/loadouts/team'] }),
     )
-    const snapshots: string[] = []
-    router.subscribe((state, options) => {
-      if (options.viewTransitionOpts) snapshots.push(state.location.pathname)
+    const paths: string[] = []
+    const unsubscribe = router.subscribe((state, options) => {
+      expect(options.viewTransitionOpts).toBeUndefined()
+      paths.push(state.location.pathname)
     })
     try {
       await router.navigate('/loadouts/team/abc', { state: { fromPicker: true } })
       expect(router.state.location.state).toEqual({ fromPicker: true })
+      expect(paths).toEqual([])
+      expect(animate).toHaveBeenCalledWith([{opacity:1},{opacity:0}],expect.objectContaining({duration:110}))
+      finishes[0]!()
+      await Promise.resolve()
       await router.navigate('/loadouts/team/abc?filter=1')
       await router.navigate('/loadouts/team', { replace: true })
       await router.navigate('/warehouse/discs', { viewTransition: false })
+      expect(animate).toHaveBeenCalledOnce()
+      expect(paths).toEqual(['/loadouts/team/abc','/loadouts/team/abc','/loadouts/team','/warehouse/discs'])
       await router.navigate({ pathname: '/development' })
+      finishes[1]!()
+      await Promise.resolve()
       reduced = true
       await router.navigate('/assets/agents')
-      expect(router.state.location.pathname).toBe('/assets/agents')
-      expect(snapshots).toEqual(['/loadouts/team/abc', '/development'])
+      expect(paths.slice(-2)).toEqual(['/development','/assets/agents'])
+      expect(animate).toHaveBeenCalledTimes(2)
     } finally {
+      unsubscribe()
       router.dispose()
+      frame.remove()
     }
   })
 
-  it('keeps the latest navigation when an older native capture calls back late', async () => {
+  it('keeps the last click, POP and route errors while a previous exit is unfinished', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
-    vi.stubGlobal('CSS', { supports: () => true })
-    const captures: (() => void)[] = []
-    const start = vi.fn((update: () => void | Promise<void>) => {
-      // Skipping a native animation still runs its update callback.
-      const finished = new Promise<void>((resolve) => {
-        captures.push(() => resolve(update()))
-      })
-      return { ready: finished, finished, skipTransition: vi.fn() }
-    })
+    const { frame, animate, finishes, cancel } = liveFrame()
+    const start = vi.fn()
     Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
     let finishLoad!: () => void
     const loading = new Promise<null>((resolve) => {
@@ -99,28 +124,26 @@ describe('progressive View Transitions wrapper', () => {
         finishLoad()
         await navigation
       })
-      expect(start).toHaveBeenCalledOnce()
-      await act(() => router.navigate('/system/help', { replace: true }))
+      expect(animate).toHaveBeenCalledOnce()
+      expect(view.container).toHaveTextContent('Home')
+      await act(() => router.navigate('/system/help', {replace:true}))
+      expect(cancel).toHaveBeenCalledOnce()
       expect(view.container).toHaveTextContent('Help')
-      await act(async () => captures[0]!())
+      await act(async () => finishes[0]!())
       expect(router.state.location.pathname).toBe('/system/help')
       expect(view.container).toHaveTextContent('Help')
-
-      // A back navigation gets its own capture while the next click is still in flight.
       await act(() => router.navigate('/system/scanner'))
       await act(() => router.navigate(-1))
-      expect(start).toHaveBeenCalledTimes(3)
-      await act(async () => captures[1]!())
-      expect(view.container).toHaveTextContent('Help')
-      await act(async () => captures[2]!())
+      await act(async () => finishes[1]!())
       expect(view.container).toHaveTextContent('Help')
       await act(() => router.navigate(1))
-      await act(async () => captures[3]!())
+      await act(async () => finishes[2]!())
       expect(view.container).toHaveTextContent('Scanner')
       await act(() => router.navigate('/failed'))
-      await act(async () => captures[4]!())
+      expect(start).not.toHaveBeenCalled()
       expect(view.container).toHaveTextContent('Load failed')
     } finally {
+      frame.remove()
       view.unmount()
       router.dispose()
     }

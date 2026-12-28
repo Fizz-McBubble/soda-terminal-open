@@ -352,6 +352,21 @@ export function createEdge({
         }
         return feedbackReceiver(request, env)
       }
+      // Older controllers deliberately pass /_soda/ to the network. A redirect
+      // to / would hand this same navigation back to the old controller.
+      if (url.pathname === '/_soda/start') {
+        if (!['GET', 'HEAD'].includes(request.method))
+          return reply(405, 'Method not allowed', { allow: 'GET, HEAD' })
+        const home = await env.ASSETS.fetch(
+          new Request(new URL('/', url), { method: request.method }),
+        )
+        if (home.status !== 200 || !home.headers.get('content-type')?.includes('text/html'))
+          return reply(503, 'Unavailable')
+        const headers = new Headers(home.headers)
+        headers.set('cache-control', 'no-store')
+        headers.set('x-robots-tag', 'noindex')
+        return new Response(request.method === 'HEAD' ? null : home.body, { headers })
+      }
       if (url.pathname === '/_soda/health') {
         if (!['GET', 'HEAD'].includes(request.method)) return reply(405, 'Method not allowed')
         return reply(

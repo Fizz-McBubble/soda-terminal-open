@@ -7,6 +7,9 @@ import { mountBackupReaderIfRequested } from './main.backupReader'
 import { bindPageRelease } from './offline/browserRelease'
 
 bindPageRelease(import.meta.env.VITE_SODA_RELEASE_ID)
+// A shared start link must not navigate a second time through the old worker.
+if (window.location.pathname === '/_soda/start')
+  window.history.replaceState(window.history.state, '', '/')
 
 if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
   bootstrapPublicApp(() => import('./AppCommunity'))

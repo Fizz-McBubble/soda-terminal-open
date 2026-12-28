@@ -16,6 +16,47 @@ import { installerMirrorRelease } from './installer-mirrors.mjs'
 
 const origin = 'https://sodaterminal.com'
 
+test('serves today’s home bytes through old controllers without redirects or forwarding input', async () => {
+  const edge = createEdge()
+  const hits = []
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        hits.push(request)
+        return new Response('<html>current</html>', {
+          headers: {
+            'content-type': 'text/html',
+            'content-security-policy': "default-src 'self'",
+          },
+        })
+      },
+    },
+  }
+  for (const method of ['GET', 'HEAD']) {
+    const response = await edge.fetch(
+      new Request(origin + '/_soda/start?next=//other.example', {
+        method,
+        headers: { 'if-none-match': '"legacy"', range: 'bytes=0-2', cookie: 'fixture=1' },
+      }),
+      env,
+    )
+    assert.equal(response.status, 200)
+    assert.equal(hits.at(-1).url, origin + '/')
+    for (const key of ['if-none-match', 'range', 'cookie'])
+      assert.equal(hits.at(-1).headers.has(key), false)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(response.headers.get('content-security-policy'), "default-src 'self'")
+    assert.equal(response.headers.has('location'), false)
+    assert.equal(await response.text(), method === 'HEAD' ? '' : '<html>current</html>')
+  }
+  assert.equal(
+    (await edge.fetch(new Request(origin + '/_soda/start', { method: 'POST' }), env)).status,
+    405,
+  )
+  assert.equal((await edge.fetch(new Request(origin + '/_soda/start/more'), env)).status, 404)
+  assert.equal(hits.length, 2)
+})
+
 test('serves English metadata at both explicit entry points and preserves the offline index', async () => {
   const index = await readFile(new URL('../../index.html', import.meta.url), 'utf8')
   const edge = createEdge()

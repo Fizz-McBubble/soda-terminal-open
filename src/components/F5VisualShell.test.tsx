@@ -152,26 +152,25 @@ describe('F5VisualShell narrow navigation', () => {
       const heading = within(frame).getByRole('heading')
       const rail = screen.getByRole('navigation', { name: '主导航' })
       const assets = within(rail).getByRole('link', { name: '我的资产' })
-      // Model the named workspace snapshot while the browser owns its opacity.
-      frame.style.viewTransitionName = 'soda-workspace'
       assets.focus()
       await user.keyboard('{Enter}')
       await vi.waitFor(() => expect(assets).toHaveAttribute('aria-current', 'page'))
       await vi.waitFor(() =>
         expect(animate.mock.calls.some(([targets]) => targets.includes(heading))).toBe(true),
       )
-      expect(transition).toHaveBeenCalledOnce()
+      expect(transition).not.toHaveBeenCalled()
       expect(heading).toHaveFocus()
-      expect(animate.mock.calls.some(([targets]) => targets.includes(frame))).toBe(false)
+      expect(animate.mock.calls.some(([targets]) => targets.includes(frame))).toBe(true)
       expect(screen.getByRole('main')).toBe(frame)
-      frame.style.viewTransitionName = ''
+      animate.mockClear()
       await user.click(assets)
-      expect(transition).toHaveBeenCalledOnce()
+      expect(animate.mock.calls.some(([targets]) => targets.includes(frame))).toBe(false)
+      expect(transition).not.toHaveBeenCalled()
       narrowAndReduce(true)
       const mobile = screen.getByRole('navigation', { name: '移动端主导航' })
       await user.click(within(mobile).getByRole('link', { name: '队伍' }))
       expect(router.state.location.pathname).toBe('/loadouts/team')
-      expect(transition).toHaveBeenCalledOnce()
+      expect(transition).not.toHaveBeenCalled()
     } finally {
       Reflect.deleteProperty(document, 'startViewTransition')
       animate.mockRestore()
@@ -275,23 +274,23 @@ describe('F5VisualShell narrow navigation', () => {
     }
   })
 
-  it('holds only a brief native snapshot until the destination is paintable and releases slow reads', async () => {
+  it('prevents a one-frame flash without ever hiding slow content or its feedback', async () => {
     mockWidth(false)
     vi.useFakeTimers()
     try {
       const { rerender } = render(developmentEntry(true, false))
       const frame = screen.getByRole('main')
-      frame.style.viewTransitionName = 'soda-workspace'
       rerender(developmentEntry(false, true))
-      expect(frame).toHaveAttribute('data-route-hold')
+      expect(frame).not.toHaveAttribute('data-route-hold')
       await act(async () => rerender(developmentEntry(false, false)))
+      expect(frame).toHaveAttribute('data-route-hold')
       act(() => vi.advanceTimersByTime(32))
       expect(frame).not.toHaveAttribute('data-route-hold')
       rerender(developmentEntry(true, false))
       act(() => vi.advanceTimersByTime(260))
       expect(screen.getByText('正在打开页面…')).toBeInTheDocument()
       rerender(developmentEntry(false, true))
-      expect(frame).toHaveAttribute('data-route-hold')
+      expect(frame).not.toHaveAttribute('data-route-hold')
       act(() => vi.advanceTimersByTime(250))
       expect(frame).not.toHaveAttribute('data-route-hold')
       expect(frame).toHaveAttribute('aria-busy', 'true')

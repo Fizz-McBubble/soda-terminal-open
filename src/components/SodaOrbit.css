@@ -9,7 +9,7 @@
   pointer-events: none;
   color: color-mix(in srgb, var(--ice), white 38%);
   background: radial-gradient(
-    closest-side,
+    in srgb closest-side,
     transparent 35%,
     color-mix(in srgb, var(--ice) 28%, transparent),
     transparent 97%
@@ -41,7 +41,7 @@
 }
 .soda-orbit::before {
   background: conic-gradient(
-    from 30deg,
+    in srgb from 30deg,
     transparent 5%,
     var(--ice) 19%,
     #fff 21%,
@@ -64,9 +64,9 @@
 }
 .soda-orbit::after {
   background:
-    radial-gradient(closest-side at 17% 35%, #bcddff85, transparent),
+    radial-gradient(in srgb closest-side at 17% 35%, #bcddff85, transparent),
     radial-gradient(
-      closest-side at 72% 78%,
+      in srgb closest-side at 72% 78%,
       color-mix(in srgb, var(--ice) 74%, transparent),
       transparent
     );

@@ -1,31 +1,69 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
+import { cancelWorkspaceExit } from './viewTransition'
 import { waapiMotion } from './waapiRuntime'
 
 const loadingSelector = '[data-route-content-loading]'
 const pendingFeedbackMs = 250
 const properties = ['opacity'] as const
-// Only the section titles and captions move. Scroll owners, popover anchors and result
-// grids retain their geometry. The route key includes asset tabs, never filter edits.
-const arrivals = [
-  '.r6-golden .section-head h1',
-  '.r6-golden .section-head h1 + p',
-  '.optimizer-plan__team-heading h1',
-  '.workbench-empty-state h1',
-  '.scanner-workbench__method h3:first-of-type',
-  '.workspace .section-head h1',
+// Follow the reading order of the mounted page, never individual grid items.
+// Large panels only gain opacity. Their scroll owners and fixed menus stay put.
+const movingParts = [
+  '.workbench-empty-state > :is(h1,p,.workbench-empty-state__actions)',
+  '.scanner-workbench__method h3',
   '.ad-golden .page-heading h1',
   '.ad-golden .agent-identity h1',
-  '.ad-golden .comparison-heading h1',
   '.ad-golden #comparison-discs-title',
-  '.ad-golden .next-panel h2:first-of-type',
   '.f5v-box-analysis-entry__heading h1',
+  '.optimizer-plan__team-heading h1',
   '.team-execution__heading h1',
-  '.warehouse-workbench__heading h1',
-  '.warehouse-workbench__title-line h1 + p',
-  '.help-privacy__intro h1',
-  '.help-privacy__section-heading h2',
+  '.warehouse-workbench__title-line > :is(h1,p)',
+  '.help-privacy__header > :is(h1,p)',
+  '.workspace .section-head h1',
 ].join(',')
+const panelParts = [
+  '.scheduled-before-import',
+  '.scanner-workbench__target',
+  '.asset-capture-risk',
+  '.scanner-workbench__acquisition',
+  '.asset-capture-methods',
+  '.r6-golden .filterbar',
+  '.r6-golden .object-grid',
+  '.r6-golden .editor',
+  '.account-overview > *',
+  '.ad-golden .catalog-tools',
+  '.ad-golden .agent-grid',
+  '.ad-golden .next-panel',
+  '.ad-golden .current-overview',
+  '.ad-golden .loadout-recommendations',
+  '.ad-golden .comparison-workbench > *',
+  '.f5v-box-analysis-entry__action-block',
+  '.f5v-box-analysis-entry__content > .scheduled-card',
+  '.f5v-box-analysis-entry__saved-plans',
+  '.optimizer-plan__team-actions',
+  '.team-execution__member-strip',
+  '.team-execution__loadout-heading',
+  '.warehouse-action-controls',
+  '.warehouse-action-list',
+  '.warehouse-action-drawer',
+  '.help-privacy__topics',
+  '.help-privacy__section',
+].join(',')
+
+export function routeParts(frame: HTMLElement) {
+  const parts: HTMLElement[] = []
+  for (const section of frame.querySelectorAll<HTMLElement>(movingParts + ',' + panelParts)) {
+    if (parts.some((parent) => parent.contains(section)) || !section.getClientRects().length)
+      continue
+    parts.push(section)
+    if (parts.length === 4) break
+  }
+  if (!parts.length) {
+    const heading = frame.querySelector<HTMLElement>('h1, .page-heading, h2')
+    if (heading) parts.push(heading)
+  }
+  return parts
+}
 
 // A production CSS minifier may rewrite 260ms as .26s. WAAPI only accepts ms.
 export function routeDurationMs(token: string) {
@@ -48,9 +86,9 @@ export function useRouteContentMotion(
   useLayoutEffect(() => {
     if (previousAccount.current !== accountId) {
       previousAccount.current = accountId
-      document.activeViewTransition?.skipTransition()
+      cancelWorkspaceExit(frameRef.current)
     }
-  }, [accountId])
+  }, [accountId, frameRef])
   // A router transition and the destination's own loader share one waiting period.
   const [waitingFor, setWaitingFor] = useState<string | null>(null)
   const [pendingVisible, setPendingVisible] = useState(false)
@@ -102,6 +140,17 @@ export function useRouteContentMotion(
 
     function scheduleReveal() {
       observer?.disconnect()
+      // Arm before paint so a ready destination cannot flash for one frame.
+      if (
+        pathname !== '/' &&
+        pathname !== lastReadyPath.current &&
+        !document.hidden &&
+        !prefersReducedMotion()
+      ) {
+        frame?.setAttribute('data-route-hold', '')
+        window.clearTimeout(holdTimer)
+        holdTimer = window.setTimeout(releaseHold, pendingFeedbackMs)
+      }
       if (typeof requestAnimationFrame === 'function') firstFrame = requestAnimationFrame(reveal)
       else reveal()
     }
@@ -110,6 +159,7 @@ export function useRouteContentMotion(
       if (!frame) return
       // Another lazy boundary can mount between the first loader leaving and paint.
       if (frame.querySelector(loadingSelector)) {
+        releaseHold()
         setWaitingFor(pathname)
         waitForContent()
         return
@@ -150,26 +200,23 @@ export function useRouteContentMotion(
           { durationMs: durationMs + 115, easing, ownedProperties: ['scale'] },
         )
       }
-      arriving = Array.from(frame.querySelectorAll<HTMLElement>(arrivals)).slice(0, 3)
-      if (!arriving.length) {
-        const heading = frame.querySelector<HTMLElement>('h1, .page-heading, h2')
-        if (heading) arriving.push(heading)
-      }
-      if (arriving.length)
+      arriving = routeParts(frame)
+      const enterMs = routeDurationMs(style.getPropertyValue('--soda-motion-enter') || '360ms')
+      const spring = style.getPropertyValue('--soda-ease-spring').trim() || easing
+      arriving.forEach((section, index) => {
+        const move = !section.matches(panelParts)
         waapiMotion.fromTo(
-          arriving,
-          { translate: '0 5px' },
-          { translate: '0 0' },
+          [section],
+          move ? { opacity: 0, translate: '0 9px' } : { opacity: 0 },
+          move ? { opacity: 1, translate: '0 0' } : { opacity: 1 },
           {
-            durationMs,
-            staggerTotalMs: 48,
+            durationMs: enterMs,
+            delayMs: index * 60,
             startOnPaint: true,
-            easing,
+            easing: move ? spring : easing,
           },
         )
-      // The browser already sequences both snapshots for native navigation.
-      // Direct loads and late content keep one light reveal, including headings.
-      if (style.viewTransitionName === 'soda-workspace') return
+      })
       waapiMotion.fromTo(
         [frame],
         { opacity: 0 },
@@ -184,16 +231,6 @@ export function useRouteContentMotion(
     }
 
     if (frame.querySelector(loadingSelector)) {
-      // A slow module can already have the progress track visible when its
-      // own local read starts. Bound the snapshot from this commit, leaving
-      // that track, visible loading UI and errors independent of the hold.
-      if (
-        !prefersReducedMotion() &&
-        getComputedStyle(frame).viewTransitionName === 'soda-workspace'
-      ) {
-        frame.setAttribute('data-route-hold', '')
-        holdTimer = window.setTimeout(releaseHold, pendingFeedbackMs)
-      }
       waitForContent()
     } else scheduleReveal()
     const clear = () => {

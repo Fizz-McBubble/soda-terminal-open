@@ -263,7 +263,7 @@
   inset: 0 0 auto 0;
   height: 2px;
   background: linear-gradient(
-    90deg,
+    in srgb 90deg,
     transparent 0%,
     color-mix(in srgb, var(--soda-accent) 15%, transparent) 20%,
     color-mix(in srgb, var(--soda-accent) 28%, transparent) 50%,

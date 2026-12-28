@@ -152,31 +152,9 @@ textarea,
 /* The F5 application is a desktop workstation: the browser document is never
    its business scroll surface. Dialogs and drawers retain their own explicit
    overflow; each page chooses the scroll owner inside the shared shell. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Only the workspace leaves and enters.
-     Keep the rail, top bar, progress and keyboard focus live throughout. */
-  :root[data-soda-style-scope='f5']:active-view-transition {
-    view-transition-name: none;
-  }
-
-  :root[data-soda-style-scope='f5']:active-view-transition .f5v-shell .f5v-page-frame {
-    view-transition-name: soda-workspace;
-  }
-
-  :root[data-soda-style-scope='f5']::view-transition {
-    pointer-events: none;
-  }
-
-  /* A short local read can outlast the snapshot. Hold the outgoing pixels
-     only until the real workspace is paintable or slow-read feedback starts. */
-  :root[data-soda-style-scope='f5']:has(
-      .f5v-page-frame[data-route-hold] [data-route-content-loading]:is([hidden], .sr-only)
-    )::view-transition-old(soda-workspace),
-  :root[data-soda-style-scope='f5']:has(
-      .f5v-page-frame[data-route-hold] [data-route-content-loading]:is([hidden], .sr-only)
-    )::view-transition-new(soda-workspace) {
-    animation-play-state: paused;
-  }
+/* Keep the first ready paint from flashing before its entrance starts. */
+.f5v-page-frame[data-route-hold] {
+  opacity: 0;
 }
 
 /* Keep the document shell non-scrolling while restoring refined, accessible

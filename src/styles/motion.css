@@ -204,56 +204,6 @@
   background-color: var(--soda-surface-raised);
 }
 
-/* One clock for both snapshots. The old view reaches zero exactly where
-   the new one starts, even when loading pauses the workspace transition. */
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(root),
-  ::view-transition-group(soda-workspace) {
-    animation: none;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-old(soda-workspace),
-  ::view-transition-new(root),
-  ::view-transition-new(soda-workspace) {
-    animation-duration: var(--soda-motion-enter);
-    animation-fill-mode: both;
-    mix-blend-mode: normal;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-old(soda-workspace) {
-    animation-name: soda-vt-fade-out;
-    animation-timing-function: ease-in;
-  }
-
-  ::view-transition-new(root),
-  ::view-transition-new(soda-workspace) {
-    animation-name: soda-vt-fade-in;
-    animation-timing-function: ease-out;
-  }
-}
-
-@keyframes soda-vt-fade-out {
-  from {
-    opacity: 1;
-  }
-  40%,
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes soda-vt-fade-in {
-  from,
-  40% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Portals do not inherit shell selectors, so the system preference must cover
    them explicitly as well as the shell animation surface. Preserve non-motion
    color/border transitions while removing spatial movement and looping motion. */
