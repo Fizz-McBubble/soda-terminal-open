@@ -1,7 +1,6 @@
 import tokens from './styles/tokens.css?inline'
 import motion from './styles/motion.css?inline'
 import base from './styles/base.css?inline'
-import { preloadPlayerRoute } from './routes/preloadPlayerRoute'
 import { bootstrapPublicApp } from './main.publicBootstrap'
 import { mountInstallerFeedbackIfRequested } from './main.installerFeedback'
 import { mountBackupReaderIfRequested } from './main.backupReader'
@@ -28,8 +27,11 @@ if (!mountInstallerFeedbackIfRequested() && !mountBackupReaderIfRequested()) {
     // still owns validation errors, migration and all writes.
     void import('./gameDataPacks/repositoryInitialization').catch(() => undefined)
   } else {
-    // A direct link should not wait for the entire shell before requesting its page.
-    preloadPlayerRoute(route)
+    // Keep the desktop route graph outside the shared mobile reader entry.
+    // The router handles any failure when it actually opens the requested page.
+    void import('./routes/preloadPlayerRoute')
+      .then(({ preloadPlayerRoute }) => preloadPlayerRoute(route))
+      .catch(() => undefined)
   }
   if (
     route === '/loadouts/team' ||

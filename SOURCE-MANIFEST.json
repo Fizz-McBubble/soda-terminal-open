@@ -1968,7 +1968,7 @@
     "src/i18n/visualMessages.ts": "b9d989d68875f2a788df87960d22f11a3b2df6c5594a7ec94a2f947d22526316",
     "src/i18n/wengineEffectText.ts": "542a736133ce49d18d9b23db4e7d3d69b20efec41ddd573bf9a962d2f00381df",
     "src/main.backupReader.tsx": "26588c96694ce3a1b20daedc6c2b52cf1fa63d9d62dde5103db06ed2e4b7aeb6",
-    "src/main.community.tsx": "da84dc1f8c98fc5eaccb44bb43344ce5c72465d396440e89cc982d6c654bf983",
+    "src/main.community.tsx": "616a6d3c73e9bfd887c3a39b0a54278b7ba37e331164f96f482f14298f7f5f88",
     "src/main.installerFeedback.tsx": "6b626305f437afd014dd191ee93bdb5e6a3b75871fa3f6ecd20f3adcb42e2de5",
     "src/main.public.test.ts": "a2e8bf8dd462ba46be0ac21e7640b2568f2b7f7afb89410f82e02bdcd26fb52e",
     "src/main.publicBootstrap.ts": "487defbd57b7417314dc3eb2d06a67e281a7006e725c231eacc01a6537e1daba",
