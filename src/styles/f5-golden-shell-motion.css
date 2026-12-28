@@ -51,27 +51,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Let the browser cross-fade only the outgoing and incoming workspaces.
-     Keep the rail, top bar, progress and keyboard focus live throughout. */
-  :root[data-soda-style-scope='f5']:active-view-transition {
-    view-transition-name: none;
-  }
-
-  :root[data-soda-style-scope='f5']:active-view-transition .f5v-page-frame {
-    view-transition-name: soda-workspace;
-  }
-
-  :root[data-soda-style-scope='f5']::view-transition {
-    pointer-events: none;
-  }
-
-  :root::view-transition-group(soda-workspace),
-  :root::view-transition-old(soda-workspace),
-  :root::view-transition-new(soda-workspace) {
-    animation-duration: var(--soda-motion-route);
-    animation-timing-function: ease-in-out;
-  }
-
   .f5v-route-track[data-pending='true'] > .f5v-route-signal {
     animation: soda-route-pending-glide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }

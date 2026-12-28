@@ -530,7 +530,7 @@
 
 /* Gloss belongs to the illustration plane. Labels and slot controls keep their coordinates. */
 @media (prefers-reduced-motion: no-preference) {
-  .agent-scene > img.agent-art + .soda-foam {
+  .f5v-shell .agent-scene > img.agent-art + .soda-foam {
     z-index: var(--z-content);
   }
 
@@ -544,11 +544,12 @@
       translate 280ms var(--soda-ease-out);
   }
 
-  :is(
-    .agent-scene > img.agent-art + .soda-foam,
-    .team-scene > img.team-scene__art + .soda-foam,
-    .home-scene > img.home-version-hero:not([style*='hidden']) ~ .home-scene__spatial-glint
-  ) {
+  .f5v-shell
+    :is(
+      .agent-scene > img.agent-art + .soda-foam,
+      .team-scene > img.team-scene__art + .soda-foam,
+      .home-scene > img.home-version-hero:not([style*='hidden']) ~ .home-scene__spatial-glint
+    ) {
     &::before,
     &::after {
       content: '';
@@ -602,28 +603,29 @@
     }
   }
 
-  .home-focus[data-spotlight-active] .home-version-hero,
-  .agent-scene[data-spotlight-active] > img.agent-art {
+  .f5v-shell .home-focus[data-spotlight-active] .home-version-hero,
+  .f5v-shell .agent-scene[data-spotlight-active] > img.agent-art {
     rotate: y calc(var(--spot-nx) * 5deg);
   }
-  .team-scene-layout[data-spotlight-active] .team-scene__art {
+  .f5v-shell .team-scene-layout[data-spotlight-active] .team-scene__art {
     rotate: y calc(var(--art-x) * 5deg);
     translate: calc(var(--art-x) * 8px) calc(var(--spot-ny) * 6px);
   }
-  .team-scene-layout[data-spotlight-active] .team-scene {
+  .f5v-shell .team-scene-layout[data-spotlight-active] .team-scene {
     --art-x: clamp(-1, calc(var(--spot-nx) * 2.5 + 1.5), 1);
     --foil-x: calc(50% + var(--art-x) * 46%);
   }
-  .home-focus[data-spotlight-active]
+  .f5v-shell
+    .home-focus[data-spotlight-active]
     .home-scene
     > img.home-version-hero
     ~ .home-scene__spatial-glint::after,
-  .agent-scene[data-spotlight-active] > img.agent-art + .soda-foam::after,
-  .team-scene-layout[data-spotlight-active] img.team-scene__art + .soda-foam::after {
+  .f5v-shell .agent-scene[data-spotlight-active] > img.agent-art + .soda-foam::after,
+  .f5v-shell .team-scene-layout[data-spotlight-active] img.team-scene__art + .soda-foam::after {
     opacity: 0.4;
   }
 
-  .agent-tile-link[data-spotlight-active] > .agent-avatar {
+  .f5v-shell .agent-tile-link[data-spotlight-active] > .agent-avatar {
     perspective: 460px;
     & > img {
       rotate: y calc(var(--spot-nx) * 9deg);
