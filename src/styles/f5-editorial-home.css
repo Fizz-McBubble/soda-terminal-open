@@ -170,6 +170,7 @@
   }
 
   .f5v-shell .soda-home--golden .home-version-hero {
+    pointer-events: auto;
     transition:
       rotate 300ms var(--soda-ease-out),
       translate 260ms cubic-bezier(0.16, 1, 0.3, 1),
