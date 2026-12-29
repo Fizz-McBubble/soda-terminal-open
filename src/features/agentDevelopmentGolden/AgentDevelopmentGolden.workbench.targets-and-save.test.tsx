@@ -609,7 +609,9 @@ describe('retaining equipped six-disc reference', () => {
         onSelectCandidatePlan={select}
       />,
     )
-    await user.click(screen.getByRole('button', { name: /比较基准.*当前装备.*当前六盘/ }))
+    const current = screen.getByRole('button', { name: /^对比对象 · 当前装备\s*当前六盘/ })
+    await user.click(current)
+    expect(current).toHaveAttribute('aria-pressed', 'true')
     expect(select).toHaveBeenLastCalledWith(0)
     expect(screen.getByRole('heading', { name: '保留当前装备 · 六盘明细' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '保留当前装备' })).toBeDisabled()
@@ -617,6 +619,9 @@ describe('retaining equipped six-disc reference', () => {
     await user.click(screen.getByRole('button', { name: /已保存方案.*保存六盘/ }))
     expect(select).toHaveBeenLastCalledWith(-1)
     expect(screen.getByRole('heading', { name: '已保存方案 · 六盘明细' })).toBeInTheDocument()
+    expect(current).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /方案 1.*候选六盘/ })).toBeVisible()
+    expect(save).not.toHaveBeenCalled()
   })
 })
 

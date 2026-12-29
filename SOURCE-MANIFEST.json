@@ -1446,7 +1446,7 @@
     "src/features/agentDevelopmentGolden/AgentDevelopmentDirectoryShell.tsx": "533f095a0a281128c52f485aab9d8a6367eeebb93c736b05c722632095246d52",
     "src/features/agentDevelopmentGolden/AgentDevelopmentGolden.tsx": "31167a2b7b7bc52b17e1bb2cff5a00eebb9caa73e39a990a6a09679925badf3f",
     "src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.feedback.test.tsx": "4b596fb47c346831bb0a9fbd25497b187a210bc681974e920718ef7393deb4e2",
-    "src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.targets-and-save.test.tsx": "7be50320d416a470822a667a2ef4b1715e4854ef2df0b1b9964b0e880f59cd4f",
+    "src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.targets-and-save.test.tsx": "159640f8b4e08b6e3f242fc0611ebd66773d4a9e41b845905dea771fd529a0cf",
     "src/features/agentDevelopmentGolden/AgentDevelopmentGolden.workbench.testFixture.tsx": "41c87ee77263c0d5b6a9e811789f4e6db742be90985febf550d7f09e3e7d54d2",
     "src/features/agentDevelopmentGolden/AgentDevelopmentOverview.tsx": "7523c9a9dc6bddc057d160ddd78da447f64910a3855f3eba2a9519a424386d08",
     "src/features/agentDevelopmentGolden/AgentDevelopmentOverviewComponents.tsx": "3a88a1fe31d3634193f07af6d40a01ac70c0f369717d06cfa8373d5900b7c9b6",
