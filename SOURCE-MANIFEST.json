@@ -2356,7 +2356,7 @@
     "src/pages/ScannerAssistantPage.import-review.test.tsx": "05ad71479c9fd3ea80936bccca794ace245c03c675b83f45dbe558a6e5ece9c8",
     "src/pages/ScannerAssistantPage.navigation.test.tsx": "a3b8e9ee151905d4563e28afafb985d1bdc60751c552def4872e1675c7f08e63",
     "src/pages/ScannerAssistantPage.rescan.test.tsx": "5e69ded35b82621e376475be2587a2e68c9e4e58a103ea8047cc4d152aff3b5f",
-    "src/pages/ScannerAssistantPage.test.tsx": "57ccd1883196812450321ccf2b7a5dd52e3cd0f38742d6cb3a53df3b80924b19",
+    "src/pages/ScannerAssistantPage.test.tsx": "3a8c5dffed4f29582143a42273963a218ff46498b6e63dfc37e857b3d5b7bc16",
     "src/pages/ScannerAssistantPage.testCases.tsx": "ff1cd91f60e3f53a3b4aa54c40eeb723ba2efa8a7b89c1768b077b7a0391b56e",
     "src/pages/ScannerAssistantPage.tsx": "03efbdffd200cbc52019efd1e23e6eaa59f89027aecc8402c7579144e3741b62",
     "src/pages/ScannerAssistantPage.workbench.syntheticfixture.ts": "a18fff4236c8a2757386303965765a53aae4fb96c5bf2a7e63af52337f56edf0",

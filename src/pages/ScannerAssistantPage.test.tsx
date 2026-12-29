@@ -77,8 +77,8 @@ vi.mock('../scanner/runtimeHooks', () => ({
   },
 }))
 
-// Load the real lazy page before the workflow tests begin timing browser actions.
-await import('./ScannerAssistantPage')
+// The file handoff crosses both lazy routes. Measure interactions after Vite loads their source.
+await Promise.all([import('./ScannerAssistantPage'), import('./AssetCenterPage')])
 
 function setRuntimeState(state: string) {
   runtimeMock.snapshot = createScannerRuntimeSnapshot(state)
