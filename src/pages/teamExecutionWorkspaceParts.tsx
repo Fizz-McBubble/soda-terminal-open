@@ -17,7 +17,11 @@ import {
 } from '@soda/team-execution-blocker-presentation'
 import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import { panelAdviceEnglish } from '../i18n/panelAdvice'
-import { playerFacingTeamSchemeNote } from './teamExecutionPlayerText'
+import {
+  playerFacingTeamSchemeNote,
+  teamAttackSupportMessage,
+  teamPlanStatsMessage,
+} from './teamExecutionPlayerText'
 
 export { TeamExecutionDiscCard } from './teamExecutionDiscCard'
 export { SavedPlanExecutionRefreshStatus } from './SavedPlanExecutionRefreshStatus'
@@ -257,7 +261,7 @@ export function TeamExecutionAttributeInspector({
           ) : null}
           {!showTargetColumn ? <p>{t('teamExec.noTargetNote')}</p> : null}
           {hasCompleteSuggestedLoadout && attributePanel.source.current.status === 'missing' ? (
-            <p>{copy(attributePanel.copy.current)}</p>
+            <p>{t(teamPlanStatsMessage(attributePanel.source.current))}</p>
           ) : null}
         </div>
       ) : null}
@@ -275,7 +279,7 @@ export function TeamExecutionAttributeInspector({
                         ])
                       : '',
                   ])
-                : copy(attributePanel.attackSupport.suggested.reason)}
+                : t(teamAttackSupportMessage(attributePanel.attackSupport.suggested))}
             </p>
           ) : null}
           <TeamExecutionAttributeTable

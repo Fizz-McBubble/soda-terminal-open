@@ -769,13 +769,7 @@
   right: -11px;
   bottom: -9px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 25% 29%,
-    #fff 0 3%,
-    #abbbfd40 10% 55%,
-    #91dfff70 69%,
-    transparent 72%
-  );
+  background: url('../styles/rail-bubble.png') center / 100% 100% no-repeat;
   box-shadow:
     inset 1px 1px 2px #fff9,
     0 -24px 0 -9px #e9faff;

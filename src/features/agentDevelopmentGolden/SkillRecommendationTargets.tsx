@@ -44,10 +44,8 @@ const currentSkillLabels: Record<string, string> = {
 type SkillProgress = 'achieved' | 'at-cap' | 'no-upgrade-unknown' | 'other'
 
 function materialName(item: SkillInvestmentMaterial, { locale, t }: ReturnType<typeof useI18n>) {
-  if (item.kind !== 'attribute_chip')
-    return t(`dev.skills.budget.${item.kind}`, { id: item.itemId })
-  if (![1, 2, 3].includes(item.grade))
-    return t('dev.skills.budget.source_material', { id: item.itemId })
+  if (item.kind !== 'attribute_chip') return t(`dev.skills.budget.${item.kind}`)
+  if (![1, 2, 3].includes(item.grade)) return t('dev.skills.budget.source_material')
   const grade = t(`dev.skills.budget.chip${item.grade as 1 | 2 | 3}`)
   const attribute = resolveAttributeLabel(item.attribute, locale)
   return attribute ? (locale === 'en' ? `${attribute} ${grade}` : `${grade}·${attribute}`) : grade

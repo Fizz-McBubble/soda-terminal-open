@@ -46,7 +46,7 @@ export function registerScannerCompletedResultTests({
     expect(screen.getByText(/本次结果.*平均 230 张\/分钟/)).toBeInTheDocument()
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('扫描目标与当前账户不一致')
-    expect(alert).toHaveTextContent('本次扫描锁定“Alpha”，当前账户为“Beta”')
+    expect(alert).toHaveTextContent('扫描时选择的是“Alpha”，当前账户为“Beta”')
     const comparison = screen.getByRole('group', { name: '账户归属比较' })
     expect(comparison).toHaveTextContent('扫描时选择的账户Alpha')
     expect(comparison).toHaveTextContent('当前接收账户Beta')

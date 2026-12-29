@@ -111,7 +111,7 @@ export function PrepareChecklist({
   const Heading = compact ? 'h4' : 'h2'
   const gateExplanation = startReady
     ? isEn
-      ? 'Switches to the game and checks window readiness before starting the scan.'
+      ? 'Switches to the game and checks the window and Drive Disc Storage before scanning.'
       : '点击后会切换到游戏，检查画面和仓库是否就绪；检查通过后才开始扫描。'
     : !targetReady
       ? isEn
@@ -127,7 +127,7 @@ export function PrepareChecklist({
       installerStatus.pending ||
       snapshot.distribution?.state === 'update_available')
   const remedy =
-    isEn && snapshot.error
+    snapshot.error && (isEn || snapshot.error.diagnosticCode)
       ? scannerSnapshotErrorGuidance(snapshot, locale).nextAction
       : snapshot.error?.remedy
   const blockedByBrowser =

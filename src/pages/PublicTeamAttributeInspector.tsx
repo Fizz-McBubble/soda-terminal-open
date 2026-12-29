@@ -1,4 +1,6 @@
 import { BuildGoalSwitch } from '../components/BuildGoalSwitch'
+import { useI18n } from '../i18n'
+import { teamAttackSupportMessage, teamPlanStatsMessage } from './teamExecutionPlayerText'
 import { useTeamPanelGoal } from './useTeamPanelGoal'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { TeamExecutionGraduationReference } from './TeamExecutionGraduationReference'
@@ -27,29 +29,31 @@ export function PublicTeamAttributeInspector({
   onDeselectAttribute?: () => void
 }) {
   const copy = useSecondarySurfaceCopy()
+  const { t } = useI18n()
   const { panel: panel, canSwitch, ready } = useTeamPanelGoal(originalPanel, agentId)
   if (!panel) {
     return (
-      <aside className="team-execution__inspector" aria-label={copy('角色详细属性')}>
-        <h3>{copy('角色详细属性')}</h3>
+      <aside className="team-execution__inspector" aria-label={t('teamExec.inspectorAria')}>
+        <h3>{t('teamExec.inspectorTitle')}</h3>
         <p role="status">{copy('属性资料尚未就绪，请重新匹配后查看。')}</p>
       </aside>
     )
   }
   const rows = visibleTeamAttributeRows(panel.rows)
   const accountLabel =
-    panel.source.outOfCombat.status === 'exact'
-      ? '当前面板'
-      : panel.source.outOfCombat.status === 'baseline'
-        ? '参考面板'
-        : '当前面板'
-  const proposedLabel = panel.source.current.status === 'exact' ? '方案后' : '六盘贡献'
+    panel.source.outOfCombat.status === 'baseline'
+      ? t('teamExec.referenceStats')
+      : t('teamExec.currentStats')
+  const proposedLabel =
+    panel.source.current.status === 'exact'
+      ? t('teamExec.colAfterPlan')
+      : t('teamExec.colDiscContrib')
   return (
-    <aside className="team-execution__inspector" aria-label={copy('角色详细属性')}>
+    <aside className="team-execution__inspector" aria-label={t('teamExec.inspectorAria')}>
       <header className="team-execution__attribute-heading">
         <div>
           <p className="team-execution__panel-kicker">{agentName}</p>
-          <h3>{copy('角色详细属性')}</h3>
+          <h3>{t('teamExec.inspectorTitle')}</h3>
         </div>
         <div className="team-execution__attribute-actions">
           {canSwitch && agentId ? <BuildGoalSwitch agentId={agentId} /> : null}
@@ -62,7 +66,9 @@ export function PublicTeamAttributeInspector({
         </div>
       </header>
       {panel.source.current.status === 'missing' && panel.copy.current ? (
-        <p className="team-execution__attribute-notes">{panel.copy.current}</p>
+        <p className="team-execution__attribute-notes">
+          {t(teamPlanStatsMessage(panel.source.current))}
+        </p>
       ) : null}
       {panel.attackSupport ? (
         <p className="team-execution__attribute-notes">
@@ -71,12 +77,12 @@ export function PublicTeamAttributeInspector({
             ? copy('全队 +{0} 攻击力（不计入初始面板）', [
                 Math.round(panel.attackSupport.suggested.value!),
               ])
-            : panel.attackSupport.suggested.reason}
+            : t(teamAttackSupportMessage(panel.attackSupport.suggested))}
         </p>
       ) : null}
       <TeamExecutionAttributeTable
         rows={rows}
-        label={copy('{0}角色详细属性', [agentName])}
+        label={t('teamExec.inspectorTableAria', { name: agentName })}
         accountLabel={accountLabel}
         proposedLabel={proposedLabel}
         hasFinalPanel={panel.source.current.status === 'exact'}

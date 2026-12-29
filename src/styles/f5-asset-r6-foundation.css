@@ -1121,9 +1121,10 @@
 }
 .r6-golden .backup-create p {
   max-width: 60ch;
+  text-wrap: balance;
   color: var(--muted);
   font-size: var(--soda-font-body);
-  line-height: 1.5;
+  line-height: var(--soda-leading-body);
   margin: 10px 0 0;
 }
 .r6-golden .backup-history {

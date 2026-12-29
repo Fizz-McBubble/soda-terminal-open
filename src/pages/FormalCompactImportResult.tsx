@@ -60,8 +60,8 @@ export function FormalCompactImportResult({
         </div>
         <p>
           {isEn
-            ? `Existing Drive Discs: ${baselineCount}. This result contains ${count} S-Rank discs. Confirming import replaces the account's confirmed S-Rank records and keeps A, B, and unknown ranks. Matching discs retain local marks and loadout references. Other accounts and agent data stay as they are.`
-            : `当前账户已记录 ${baselineCount} 张驱动盘。本次结果包含 ${count} 张 S 级驱动盘；检查通过并确认后，只替换该账户已确认的 S 级记录，A/B 级和品质未确认记录保留。匹配到的旧盘会保留本地标记和方案引用，其他账户与代理人资料不变。`}
+            ? `Existing Drive Discs: ${baselineCount}. This result contains ${count} S-Rank discs. Confirming import replaces the account's confirmed S-Rank records and keeps A, B, and unknown ranks. Matching discs keep their local marks and stay in saved plans. Other accounts and Agent progression are unchanged.`
+            : `当前账户已记录 ${baselineCount} 张驱动盘。本次结果包含 ${count} 张 S 级驱动盘；检查通过并确认后，只替换该账户已确认的 S 级记录，A/B 级和品质未确认记录保留。匹配到的旧盘会保留本地标记，已保存的方案仍可使用这些盘。其他账户与代理人资料不变。`}
         </p>
         {error ? (
           <p className="danger-note" role="alert">

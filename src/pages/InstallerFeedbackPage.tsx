@@ -235,7 +235,6 @@ function InstallerReport({
               {field('nativeErrorCode', report.failure.nativeErrorCode)}
             </li>
           ) : null}
-          <li className="installer-feedback-tag">{field('code', report.code)}</li>
           <li className="installer-feedback-tag">
             {field('duration', copy.duration(report.durationMs))}
           </li>
@@ -252,6 +251,7 @@ function InstallerReport({
               {label('downloadDetails')}
             </summary>
             <ul className="installer-feedback-metadata">
+              <li className="installer-feedback-tag">{field('code', report.code)}</li>
               <li className="installer-feedback-tag">
                 {field('downloadPhase', copy.downloadPhase(download.phase))}
               </li>
@@ -277,24 +277,27 @@ function InstallerReport({
           </details>
         ) : null}
 
-        {report.attempts.length > 0 ? (
+        {report.attempts.length > 0 || !download ? (
           <details className="installer-feedback-attempts">
             <summary className="installer-feedback-attempts-title">
-              {label('attemptDetails')}
+              {label(report.attempts.length > 0 ? 'attemptDetails' : 'errorDetails')}
             </summary>
-            <ul className="installer-feedback-attempts-list">
-              {report.attempts.map((att, idx) => (
-                <li
-                  key={att.item + '-' + att.source + '-' + idx}
-                  className="installer-feedback-attempt-item"
-                >
-                  <span>
-                    {label('item')} #{att.item + 1} ({copy.source(att.source)}): {att.code}
-                  </span>
-                  <span>{copy.duration(att.elapsedMs)}</span>
-                </li>
-              ))}
-            </ul>
+            {!download && <p>{field('code', report.code)}</p>}
+            {report.attempts.length > 0 && (
+              <ul className="installer-feedback-attempts-list">
+                {report.attempts.map((att, idx) => (
+                  <li
+                    key={att.item + '-' + att.source + '-' + idx}
+                    className="installer-feedback-attempt-item"
+                  >
+                    <span>
+                      {label('item')} #{att.item + 1} ({copy.source(att.source)}): {att.code}
+                    </span>
+                    <span>{copy.duration(att.elapsedMs)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </details>
         ) : null}
 

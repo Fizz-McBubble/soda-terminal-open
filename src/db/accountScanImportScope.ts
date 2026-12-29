@@ -1,6 +1,7 @@
 import type { SodaDatabase } from './databaseCore'
 import type { AccountScanImportBatch, AccountScanImportItem } from '../accounts/types'
 import { resolveScanBatchManifest } from '../domain/scanImportStaging'
+import { assertFullScanBatch } from '../domain/scanImportScope'
 
 export function assertActiveAccountScope(accountId: string, db: SodaDatabase) {
   return db.settings.get('active-account-id').then((setting) => {
@@ -14,6 +15,8 @@ export function assertReadyScanReview(
   options: { requireArmed: boolean; errorMessage: (expectedTotal: number) => string },
 ) {
   const { manifest } = resolveScanBatchManifest(batch, items, { allowLegacy343: true })
+  // Older clients could already have saved or confirmed a partial batch.
+  assertFullScanBatch(batch)
   if (
     items.length !== manifest.expectedTotal ||
     new Set(items.map((item) => item.sourceIdentity)).size !== manifest.expectedTotal ||

@@ -4,6 +4,7 @@ import { usePageOperationScope } from '../components/usePageOperationScope'
 import { useI18n } from '../i18n'
 import { PlanningDialog } from './TeamSolverWorkspaceParts'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
+import { planSaveFeedback } from './planSaveFeedback'
 
 export function PlanEditorFooter({
   deleteAction,
@@ -40,12 +41,12 @@ export function PlanEditorFooter({
   navigate: NavigateFunction
   back: string
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const copy = useSecondarySurfaceCopy()
   const savedMessage = /^已保存“(.+)”，刷新后可以继续调整。$/u.exec(message)
   const visibleMessage = savedMessage
     ? copy('已保存“{0}”，刷新后可以继续调整。', [savedMessage[1]])
-    : copy(message)
+    : planSaveFeedback(message, locale)
   const leaveIntent = useRef(0)
   const captureLeaveScope = usePageOperationScope(scopeIdentity)
   const showFooterRow =

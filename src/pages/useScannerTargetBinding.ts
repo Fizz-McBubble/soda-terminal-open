@@ -1,7 +1,7 @@
 import { beginFeedbackAttempt } from '../scanner/automaticFeedback'
 import { playerErrorMessage } from '../application/playerErrorMessage'
 import type { AppLocale } from '../i18n'
-import { createFrozenScannerTargetIssue } from './scannerAssistantTargetIssue'
+import { createFrozenScannerTargetIssue, scanHandoffFailure } from './scannerAssistantTargetIssue'
 import { downloadJson } from '../components/accountRecoveryHelpers'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -200,7 +200,7 @@ export function useScannerTargetBinding(
 
   const scanIdentityEvidence = targetBinding
     ? {
-        source: locale === 'en' ? 'Saved scan binding' : '既有扫描绑定',
+        source: locale === 'en' ? 'Account selected for the scan' : '扫描时选择的账户',
         value: targetBinding.displayName,
       }
     : {
@@ -425,21 +425,7 @@ export function useScannerTargetBinding(
           : phase === 'read'
             ? 'scan_result_read_failed'
             : 'scan_import_handoff_failed'
-      const knownDraftIssue =
-        error instanceof Error &&
-        (error.message.includes('不完整的同源识别结果') ||
-          error.message.includes('不完整扫描草稿包含已导入记录'))
-      const message = knownDraftIssue
-        ? (error as Error).message
-        : timedOut
-          ? '扫描结果读取超时，请重试或选择扫描结果文件（JSON）。账户仓库尚未更新。'
-          : phase === 'read'
-            ? file
-              ? '无法读取这份扫描结果文件，请选择有效的 JSON 文件。账户仓库尚未更新。'
-              : '暂时无法读取本次扫描结果。请重试；仍失败时重新连接画面扫描，或选择扫描结果文件（JSON）。账户仓库尚未更新。'
-            : error instanceof Error
-              ? error.message
-              : '暂时无法检查本次扫描结果，请重试。'
+      const message = scanHandoffFailure(issueCode, error)
       setAccountMessage(message)
       setHandoffState({ status: 'error', message, issueCode })
     } finally {

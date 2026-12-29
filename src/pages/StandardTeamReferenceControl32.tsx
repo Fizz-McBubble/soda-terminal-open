@@ -169,7 +169,7 @@ function StandardReferenceForm({
               })
             }
           >
-            <option value="0">{copy('P0 · 未激活分支')}</option>
+            <option value="0">{copy('P0 · 未激活潜能')}</option>
             {[1, 2, 3, 4, 5].map((level) => (
               <option key={level} value={level}>{`P${level}`}</option>
             ))}
@@ -188,9 +188,7 @@ function StandardReferenceForm({
           <p>
             {copy('选择用于比较的动作，填写0至')}
             {metadata.declaredDurationSeconds}
-            {copy(
-              '秒内的发生时间与当时条件。动作名称沿用当前锁定资料；动作倍率对应的数据行号会保留，不推断命中次数。',
-            )}
+            {copy('秒内的发生时间和当时的条件。请按实际情况填写，命中次数不会自动推算。')}
           </p>
           {rows.map((row, index) => {
             const event = metadata.events.find((event) => eventDraftKey32(event) === row.eventKey)

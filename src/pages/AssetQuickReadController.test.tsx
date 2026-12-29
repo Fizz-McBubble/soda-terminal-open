@@ -128,7 +128,7 @@ it("shows the wait-for-update message for the native client compatibility reject
     />,
   );
   await startAndReceive();
-  expect(screen.getByText(/请等待资产快读适配更新后再试/)).toBeVisible();
+  expect(screen.getByText(/请等资产快读更新后再试/)).toBeVisible();
   expect(client.result).not.toHaveBeenCalled();
   expect(persistence.confirm).not.toHaveBeenCalled();
 });
@@ -776,7 +776,7 @@ it("renders workbench parts without duplicate steps or file buttons and inspects
       screen.queryByRole("list", { name: "资产快读与导入进度" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "检查资产快读 JSON 候选" }),
+      screen.queryByRole("button", { name: "检查资产快读结果（JSON）" }),
     ).not.toBeInTheDocument();
     await act(async () => vi.advanceTimersByTimeAsync(0));
     await act(async () => harness.read().inspectFile(syntheticFile()));

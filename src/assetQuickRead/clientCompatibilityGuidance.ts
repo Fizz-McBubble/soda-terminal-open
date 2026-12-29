@@ -3,11 +3,11 @@ const compatibilityProblems = (isEn: boolean): Record<string, string> => ({
     ? 'The game client configuration version failed validation.'
     : '客户端配置版本未通过检查。',
   client_dispatch_seed_shape_rejected: isEn
-    ? 'The client request parameters use an unsupported format.'
-    : '客户端请求参数格式未通过检查。',
+    ? 'Quick Read cannot recognize the format of the game settings.'
+    : '无法识别游戏客户端的配置格式。',
   client_dispatch_version_and_seed_shape_rejected: isEn
-    ? 'Both the client configuration version and the request format failed validation.'
-    : '客户端配置版本与请求参数格式均未通过检查。',
+    ? 'Quick Read cannot recognize this version or format of the game settings.'
+    : '客户端配置版本与格式均未通过检查。',
   client_dispatch_version_or_seed_shape_rejected: isEn
     ? 'The game client version or configuration failed validation.'
     : '客户端版本或配置未通过检查。',
@@ -19,8 +19,8 @@ export function clientCompatibilityGuidance(code: string, isEn: boolean) {
     return {
       problem: compatibility,
       nextAction: isEn
-        ? 'Keep your game files and account details on your device.'
-        : '无需上传游戏文件或账户。',
+        ? 'Check for a Quick Read update. You do not need to upload game files or account details.'
+        : '请检查资产快读是否有更新，无需上传游戏文件或账户资料。',
     }
   if (code.startsWith('client_resource_') || code.startsWith('client_dispatch_'))
     return {

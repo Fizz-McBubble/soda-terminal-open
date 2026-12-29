@@ -112,9 +112,10 @@ export const assetsMessagesZhCn = {
   'assets.editor.discNonSNote': '此盘记录已保留，不纳入配装和驱动盘分析。',
   'assets.editor.discStatsTitle': '词条',
   'assets.editor.discMainStatPrefix': '主词条 · ',
-  'assets.editor.discProtectedEquipped': '该盘已被当前装备引用，解除关系前不可删除。',
-  'assets.editor.discProtectedPlanned': '该盘已被已保存方案引用，解除关系前不可删除。',
-  'assets.editor.discProtectedBoth': '该盘已被当前装备和已保存方案引用，解除关系前不可删除。',
+  'assets.editor.discProtectedEquipped': '这张盘已装备，请先卸下再删除。',
+  'assets.editor.discProtectedPlanned': '已保存的方案在用这张盘。请先在方案中换盘，再删除。',
+  'assets.editor.discProtectedBoth':
+    '这张盘已装备，也有已保存的方案在用。请先卸下，并在方案中换盘后再删除。',
   'assets.editor.discDelete': '删除驱动盘',
   'assets.editor.wengineSignatureGroup': '专属音擎',
   'assets.editor.wengineNoneOption': '暂不选择',
@@ -131,7 +132,7 @@ export const assetsMessagesZhCn = {
   'assets.editor.agentNoAccountHint': '创建本机账户后可记录拥有情况与养成进度。',
   'assets.editor.agentDirty': '有未保存的修改',
   'assets.editor.agentARankBaselineLabel': 'A 级默认规则',
-  'assets.editor.agentARankBaselineTitle': 'A 级代理人默认基线',
+  'assets.editor.agentARankBaselineTitle': 'A 级代理人默认设置',
   'assets.editor.agentARankBaseline':
     'A 级已拥有代理人默认按 6 影、技能 15 级、核心技 7 级计算；快读或手动修改优先。',
   'assets.editor.agentStale': '账户资料已更新；请刷新后重新确认再保存。',
@@ -164,8 +165,8 @@ export const assetsMessagesZhCn = {
   'assets.bulkDelete.title': '删除 {count} 张驱动盘？',
   'assets.bulkDelete.closeAria': '关闭',
   'assets.bulkDelete.body':
-    '将从当前账户移除这 {count} 张驱动盘。关联鉴定记录会一并删除，当前装备和候选方案不再引用已删条目。',
-  'assets.bulkDelete.undoHint': '页面内不能撤销；如需回退，请使用删除前导出的账户备份。',
+    '将从当前账户删除这 {count} 张驱动盘和对应的鉴定记录。当前装备和候选方案中也会移除这些盘。',
+  'assets.bulkDelete.undoHint': '删除后只能用之前导出的账户备份恢复。',
   'assets.bulkDelete.confirmLabel': '删除确认',
   'assets.bulkDelete.confirmPhrase': '删除 {count} 张',
   'assets.bulkDelete.confirmPlaceholder': '输入“{phrase}”',
@@ -294,12 +295,11 @@ export const assetsMessagesEn: Record<AssetsMessageKey, string> = {
     'Recorded for reference only; non-S discs are excluded from optimization and analysis.',
   'assets.editor.discStatsTitle': 'Stats',
   'assets.editor.discMainStatPrefix': 'Main Stat · ',
-  'assets.editor.discProtectedEquipped':
-    'This disc is currently equipped; unequip it before deleting.',
+  'assets.editor.discProtectedEquipped': 'Unequip this disc before deleting it.',
   'assets.editor.discProtectedPlanned':
-    'This disc is referenced by a saved plan; remove the reference before deleting.',
+    'A saved plan uses this disc. Replace it in the plan before deleting it.',
   'assets.editor.discProtectedBoth':
-    'This disc is equipped and referenced by a saved plan; remove those references before deleting.',
+    'This disc is equipped and used in a saved plan. Unequip it and replace it in your saved plans before deleting it.',
   'assets.editor.discDelete': 'Delete Drive Disc',
   'assets.editor.wengineSignatureGroup': 'Signature W-Engine',
   'assets.editor.wengineNoneOption': 'None selected',
@@ -317,9 +317,9 @@ export const assetsMessagesEn: Record<AssetsMessageKey, string> = {
     'Create a local account to track ownership and build progression.',
   'assets.editor.agentDirty': 'Unsaved changes',
   'assets.editor.agentARankBaselineLabel': 'A-Rank defaults',
-  'assets.editor.agentARankBaselineTitle': 'A-Rank Default Baseline',
+  'assets.editor.agentARankBaselineTitle': 'Default settings for A-Rank Agents',
   'assets.editor.agentARankBaseline':
-    'Owned A-Rank Agents default to M6, Skill 15, Core 7; scanned or manual records always take precedence.',
+    'Owned A-Rank Agents default to M6, skill level 15, and Core Skill level 7. Asset Quick Read or manual entries take priority.',
   'assets.editor.agentStale': 'Account data changed; refresh and review before saving.',
   'assets.editor.agentProgressHeading': 'Progression',
   'assets.editor.agentOwnedLabel': 'Ownership',
@@ -350,9 +350,9 @@ export const assetsMessagesEn: Record<AssetsMessageKey, string> = {
   'assets.bulkDelete.title': 'Delete {count} Drive Discs?',
   'assets.bulkDelete.closeAria': 'Close',
   'assets.bulkDelete.body':
-    'This removes {count} Drive Discs from the active account along with related appraisal notes, and clears any loadout or plan references.',
+    'This removes {count} Drive Disc{count|s} and the associated appraisals from this account. These discs will also be removed from current gear and suggested builds.',
   'assets.bulkDelete.undoHint':
-    'This cannot be undone in-app. Export an account backup beforehand if you may need to restore.',
+    'You can only restore deleted discs from an account backup exported before deletion.',
   'assets.bulkDelete.confirmLabel': 'Confirmation',
   'assets.bulkDelete.confirmPhrase': 'Delete {count}',
   'assets.bulkDelete.confirmPlaceholder': 'Type "{phrase}"',

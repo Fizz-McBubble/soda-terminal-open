@@ -4,6 +4,21 @@
  * surgical electric-violet accents, and condensed display numerals.
  */
 
+/* Resolve the two Windows variable faces once for the fixed shell labels.
+ * Keep the normal stacks for missing faces and for intermediate weights elsewhere. */
+@font-face {
+  font-family: 'Soda Shell Display';
+  src: local('Bahnschrift');
+  font-weight: 700 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Soda Shell Mono';
+  src: local('CascadiaMonoRoman');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 .f5v-shell::selection,
 .f5v-shell *::selection {
   background: rgba(var(--soda-accent-rgb), 0.18);
@@ -61,7 +76,7 @@
 }
 
 .f5v-shell .f5v-brand > span:last-child strong {
-  font-family: var(--soda-font-display);
+  font-family: 'Soda Shell Display', var(--soda-font-display);
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -69,7 +84,7 @@
 }
 
 .f5v-shell .f5v-brand > span:last-child small {
-  font-family: var(--soda-font-mono);
+  font-family: 'Soda Shell Mono', var(--soda-font-mono);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -267,6 +282,34 @@
 .f5v-shell .f5v-navigation__testing-row > .testing-badge {
   right: 8px;
 }
+
+/* Preserve the painted buttons and the rail grid when the shell zooms out. */
+.f5v-shell
+  .f5v-rail
+  :where(
+    .f5v-navigation__testing-row .testing-badge > .explanation__trigger,
+    .sponsor-rail__channels > button
+  ) {
+  position: relative;
+  overflow: visible;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: calc(var(--soda-compact-target-min) / var(--soda-ui-scale, 1));
+    transform: translateY(-50%);
+  }
+}
+
+/* Expand upwards only. The next control opens the QR dialog. */
+.f5v-shell .f5v-rail .sponsor-rail__channels > button::after {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
+
 @media (min-width: 961px) and (max-width: 1279px) {
   .f5v-shell .f5v-navigation .f5v-navigation__testing-row > a {
     padding-inline: 6px 42px;
@@ -536,7 +579,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--soda-font-mono);
+  font-family: 'Soda Shell Mono', 'Soda UI Han', var(--soda-font-mono);
   background-color: var(--soda-accent);
   background-image: repeating-linear-gradient(
     -52deg,

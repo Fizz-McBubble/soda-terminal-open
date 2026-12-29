@@ -125,6 +125,6 @@ export async function recoveryUnavailableReason(
     .join(isEn ? ', ' : '、')
   const remaining = affectedDrafts.length > 3 ? `等 ${affectedDrafts.length} 个规划` : ''
   if (isEn)
-    return `Saved plans ${names}${affectedDrafts.length > 3 ? ` (${affectedDrafts.length} plans in total)` : ''} reference discs that recovery would remove or roll back. Change the discs in those plans before retrying. Your assets, plans and recovery copy are still saved.`
-  return `规划${names}${remaining}引用了本次恢复将移除或回滚属性的驱动盘。请先调整这些规划的用盘，再尝试恢复；当前资产、规划和恢复副本均保留。`
+    return `Saved plans ${names}${affectedDrafts.length > 3 ? ` (${affectedDrafts.length} plans in total)` : ''} use Drive Discs that undo would remove or change. Change the discs in those plans before retrying. Your assets, plans and recovery copy are still saved.`
+  return `规划${names}${remaining}用到了撤销时会移除或改动的驱动盘。请先调整这些规划的用盘，再尝试撤销。现有资产、规划和恢复副本都会保留。`
 }

@@ -221,11 +221,7 @@ export function DevelopmentDiscCard({
                 return (
                   <span
                     className="development-disc-card__effective"
-                    title={
-                      locale === 'en'
-                        ? 'Effective substat rolls include initial values and upgrades.'
-                        : '有效词条数（含初始词条与强化命中，与社区有效词条口径一致）'
-                    }
+                    title={t('discCard.effectiveSubsTitle')}
                   >
                     <span>
                       {locale === 'en'

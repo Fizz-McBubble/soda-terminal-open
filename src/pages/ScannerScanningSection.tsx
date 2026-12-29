@@ -34,7 +34,7 @@ export function ScannerScanningSection({
         <p className="danger-note" role="alert">
           {isEn
             ? 'This scan has no receiving account. You must select one before importing.'
-            : '本次扫描缺少目标账户绑定；结果不会导入到账户。'}
+            : '本次扫描未选择目标账户。请先选择要导入的本机账户。'}
         </p>
       )}
       {frozenTargetIssue ? (
@@ -59,7 +59,7 @@ export function ScannerScanningSection({
         <AlertTriangle aria-hidden="true" size={20} />
         <p>
           {isEn
-            ? 'Keep the game open and in the foreground while the scan runs.'
+            ? 'Do not interact with the game, switch windows or minimize the game while scanning.'
             : '扫描期间请不要操作、切换或最小化游戏。'}
         </p>
       </div>
@@ -72,7 +72,7 @@ export function ScannerScanningSection({
               {snapshot.progress?.processed == null
                 ? '处理数量待确认'
                 : `已处理 ${snapshot.progress.processed} 张`}
-              ；当前账户归属未通过检查，结果不会直接导入。
+              。请先核对目标账户，再导入扫描结果。
             </>
           )}
         </p>

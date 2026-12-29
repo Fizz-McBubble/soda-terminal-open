@@ -226,7 +226,7 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.preview.membersAria': 'Squad roles',
   'teams.preview.baseline': 'M0 baseline',
   'teams.preview.baselineTitle':
-    'This team was evaluated at M0. See Training for upgrade priorities.',
+    'This team was evaluated at M0. See the build guide for key Mindscape levels and upgrade priorities.',
   'teams.preview.refMindscapeTitle': 'Recommended Mindscape for formed squad',
   'teams.preview.refMindscape': 'Target M{value}',
   'teams.preview.bangbooUnselected':
@@ -258,7 +258,8 @@ export const teamsMessagesEn: Record<TeamsMessageKey, string> = {
   'teams.bangboo.fitInfoLabel': 'Synergy',
   'teams.bangboo.fitInfoTitle': '{name} Synergy Notes',
   'teams.bangboo.basisLine': 'Basis · {evidence}.',
-  'teams.bangboo.benchmarkLine': 'Baseline · Lv.{level} · {stars}★ · Skills Lv.{skillLevel}',
+  'teams.bangboo.benchmarkLine':
+    'Reference · Lv. {level} · {stars}★ · Active Skill and Chain Attack Lv. {skillLevel}',
   'teams.bangboo.matchingMembers': 'Qualifying members: {members}.',
 
   'teams.saved.heading': 'Saved Plans',

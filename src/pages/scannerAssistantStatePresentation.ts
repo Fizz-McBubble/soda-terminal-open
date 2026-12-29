@@ -42,11 +42,28 @@ export function getScannerPreparationBody(
   if (hasScannerTask && snapshot.state === 'connection_failed') {
     return '本次扫描未完成，处理情况与恢复操作见下方任务。'
   }
-  if (snapshot.error?.userMessage != null) return snapshot.error.userMessage
+  if (snapshot.error) return scannerSnapshotErrorGuidance(snapshot, locale).problem
   if (!snapshot.readiness.helperConnected) return '首次使用先下载并安装画面扫描，再连接。'
-  return snapshot.distribution?.state === 'ready'
-    ? '点击开始扫描，自动检查游戏画面后读取。'
-    : (snapshot.distribution?.message ?? fallbackBody)
+  switch (snapshot.distribution?.state) {
+    case 'ready':
+      return '点击开始扫描，自动检查游戏画面后读取驱动盘。'
+    case 'update_available':
+      return '画面扫描有新版本可用。'
+    case 'repair_required':
+      return '请修复画面扫描后重新连接。'
+    case 'downloading':
+      return '正在下载画面扫描…'
+    case 'verifying':
+      return '正在检查画面扫描安装包…'
+    case 'installing':
+      return '正在安装画面扫描…'
+    case 'not_installed':
+      return '请先下载并安装画面扫描。'
+    case 'blocked':
+      return '画面扫描暂时无法使用。'
+    default:
+      return fallbackBody
+  }
 }
 
 export function scannerSnapshotErrorGuidance(
@@ -78,6 +95,19 @@ export function playerResultMessage(message: string, locale: AppLocale = 'zh-CN'
     return '上次保存的扫描结果不完整。可以重新读取本次结果，账户仓库尚未更新。'
   if (message.includes('不完整扫描草稿包含已导入记录'))
     return '这份扫描结果已有导入记录，不能清除。请恢复结果状态后继续，账户仓库不会被重复更新。'
+  if (message.startsWith('只允许清除唯一的不完整扫描草稿'))
+    return '无法确定要清除的是哪份扫描结果，已保存的结果未改动。'
+  if (message.startsWith('只允许修复唯一的已完成扫描批次'))
+    return '无法确定要恢复的是哪次扫描。请先核对「导入记录」。'
+  if (message === '本次扫描尚未锁定目标账户。') return '请先选择本次扫描要更新的账户。'
+  if (message === '无法安全清除不完整扫描草稿。')
+    return '未能清除不完整的扫描结果，请核对已保存的结果后重试。'
+  if (message === '无法确认本次扫描结果归属。') return '无法确认目标账户，请重新选择。'
+  if (message === '无法锁定扫描目标账户。') return '无法确认目标账户，请重新选择。'
+  if (message === '当前账户已切换，本次扫描不会转交导入；请返回扫描页重新确认。')
+    return '当前账户已切换，扫描结果尚未导入。请返回扫描页重新确认账户。'
+  if (message === '扫描目标账户资料校验失败，请返回扫描页重新确认。')
+    return '无法确认扫描时选择的账户，请返回扫描页重新确认。'
   return message
 }
 
@@ -153,14 +183,14 @@ export function getScannerStateCopy(
             title: isEn ? 'The scan did not finish' : '本次扫描未完成',
             body: isEn
               ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${snapshot.progress?.processed ? ` Discs read: ${snapshot.progress.processed}. Partial results cannot replace a full inventory.` : ''} Open the full Drive Disc Storage list and bring the game to the foreground before retrying. Your current account and previous result are kept.`
-              : `${snapshot.error?.userMessage ?? '本机扫描没有完成。'}${snapshot.progress?.processed ? ` 本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''} 请确认游戏已启动并显示完整驱动仓库，再重新切换到游戏。现有账户与上次结果不会被覆盖。`,
+              : `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${snapshot.progress?.processed ? ` 本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''} 请确认游戏已启动并显示完整驱动仓库，再重新切换到游戏。现有账户与上次结果不会被覆盖。`,
           }
         : {
             eyebrow: isEn ? 'Connection recovery' : '连接恢复',
             title: isEn ? 'Screen Scan has not connected' : '画面扫描尚未连接',
             body: isEn
               ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${window.location.protocol === 'https:' ? ' Allow local device access in your browser, then select Reconnect. If access was previously denied, change the permission in your browser settings.' : ''}`
-              : `${snapshot.error?.userMessage ?? '画面扫描未就绪，可重新连接。'}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备；如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
+              : `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备。如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
           }
     case 'ready':
       return {
@@ -218,9 +248,7 @@ export function getScannerStateCopy(
       return {
         eyebrow: isEn ? 'Scan paused' : '扫描已暂停',
         title: isEn ? 'The scan is paused' : '本次扫描已暂停',
-        body: isEn
-          ? 'Stop the current scan to start again.'
-          : snapshot.progress?.stageLabel || '扫描已暂停，可停止本次扫描后重新开始。',
+        body: isEn ? 'Stop the current scan to start again.' : '可停止本次扫描后重新开始。',
       }
     case 'completed':
       return {
@@ -370,17 +398,17 @@ export function scannerActionIssueCode(error: unknown, fallback: string) {
 }
 
 export function scannerActionErrorMessage(error: unknown, locale: AppLocale = 'zh-CN') {
+  const code = scannerActionIssueCode(error, 'helper_unavailable')
+  if (code !== 'helper_unavailable') {
+    const guidance = scannerDiagnosticGuidance({ code, outcome: 'failed', evidence: {} }, locale)
+    return [guidance.problem, guidance.nextAction].join(locale === 'en' ? ' ' : '')
+  }
   if (locale === 'en') {
-    const code = scannerActionIssueCode(error, 'helper_unavailable')
-    if (code !== 'helper_unavailable')
-      return scannerDiagnosticGuidance({ code, outcome: 'failed', evidence: {} }, locale).problem
     return window.location.protocol === 'https:'
       ? 'Could not connect to Screen Scan. Make sure it is running and allow this site to connect to local devices, then try again.'
       : 'Could not connect to Screen Scan. Make sure it is running and try again.'
   }
-  return error instanceof Error && error.message.includes('扫描')
-    ? error.message
-    : window.location.protocol === 'https:'
-      ? '未能连接画面扫描。请确认画面扫描已运行，并允许本站连接本机设备后重试。'
-      : '未能连接画面扫描，请确认画面扫描已运行后重试。'
+  return window.location.protocol === 'https:'
+    ? '未能连接画面扫描。请确认画面扫描已运行，并允许本站连接本机设备后重试。'
+    : '未能连接画面扫描，请确认画面扫描已运行后重试。'
 }

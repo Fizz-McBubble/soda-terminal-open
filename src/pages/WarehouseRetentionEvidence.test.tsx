@@ -526,7 +526,7 @@ describe('absolute retention evidence', () => {
     expect(within(dialog).getByText('词条匹配')).toBeVisible()
     expect(screen.queryByText('保留参考')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /安比/ })).toHaveAttribute('aria-expanded', 'true')
-    expect(within(dialog).getByText('这盘与用途')).toBeVisible()
+    expect(within(dialog).getByText('匹配的副词条')).toBeVisible()
     expect(within(dialog).getByText('暴击率符合用途')).toBeVisible()
     expect(
       within(within(dialog).getByRole('group', { name: '词条匹配' })).queryByText('所选用途'),

@@ -210,7 +210,8 @@ export function ScannerDiagnosticFeedback({
     </button>
   )
   const metadata: string[] = []
-  if (isEn && !isStatus) metadata.push(`Stage: ${scannerStageLabel(safe.stage)}`)
+  const stage = scannerStageLabel(safe.stage, locale)
+  if (stage && !isStatus) metadata.push(isEn ? `Stage: ${stage}` : `扫描阶段：${stage}`)
   if (typeof safe.counts.reviewRequired === 'number' && safe.counts.reviewRequired > 0)
     metadata.push(
       isEn

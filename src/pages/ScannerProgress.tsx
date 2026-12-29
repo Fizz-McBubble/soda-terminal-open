@@ -22,9 +22,8 @@ export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapsh
     ? isEn
       ? 'Scan paused'
       : '扫描已暂停'
-    : isEn
-      ? scannerStageLabel(snapshot.diagnostics?.stage ?? 'capture')
-      : snapshot.progress?.stageLabel
+    : (scannerStageLabel(snapshot.diagnostics?.stage ?? '', locale) ??
+      (isEn ? 'Reading Drive Discs' : '正在读取驱动盘'))
 
   return (
     <div

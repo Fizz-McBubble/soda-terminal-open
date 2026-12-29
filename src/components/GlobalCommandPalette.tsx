@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useRouteViewTransition } from '../motion/viewTransition'
 import { Compass, CornerDownLeft, Search, X } from 'lucide-react'
-import { useI18n } from '../i18n'
+import { translate, useI18n } from '../i18n'
 import { getAgentSignatureHex } from './share/agentSignatureColors'
 import publicAssetCatalog from '../application/publicAssetCatalog.data.json'
 import { agentCatalog } from '../i18n/localizedRosterNames'
@@ -169,8 +169,11 @@ export default function GlobalCommandPalette({
       {
         id: 'page-methodology',
         kind: 'page',
-        ...pageLabel('评分与计算口径', 'Scoring & Methodology'),
-        secondary: en ? 'Glass-box scope & boundaries' : '评级、配装分与清盘说明',
+        ...pageLabel(
+          translate('help.methodology.heading', undefined, 'zh-CN'),
+          translate('help.methodology.heading', undefined, 'en'),
+        ),
+        secondary: en ? 'Team ratings, builds and discs to keep' : '队伍评级、配装分和留盘建议',
         path: '/system/help#methodology',
         keywords: 'methodology scoring tier 评分 口径 白盒 说明 help',
       },

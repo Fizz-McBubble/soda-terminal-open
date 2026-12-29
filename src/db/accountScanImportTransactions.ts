@@ -2,6 +2,7 @@ import { database, type SodaDatabase } from './databaseCore'
 import { assertActiveAccountScope, assertReadyScanReview } from './accountScanImportScope'
 import { warehouseFactHash, reconcileAccountReplacementDiscs } from './discReplacementFacts'
 import { preflightDriveDiscImport } from '../domain/discImport'
+import { assertFullScanBatch } from '../domain/scanImportScope'
 import {
   createStandardImportFromStaging,
   refreshScanBatchManifestPayloadHash,
@@ -25,6 +26,7 @@ export async function stageAccountPaddleScanImport(
     throw new Error('正式识别结果必须由 PaddleOCR 生成。')
   const resolved = resolveScanBatchManifest(parsed.batch, parsed.items, { allowLegacy343: true })
   const normalizedBatch = { ...parsed.batch, manifest: resolved.manifest }
+  assertFullScanBatch(normalizedBatch)
   return db.transaction(
     'rw',
     [db.settings, db.accountScanImportBatches, db.accountScanImportItems],

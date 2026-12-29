@@ -192,7 +192,7 @@ export function PlanEditor(props: PlanEditorProps) {
           !acceptedExecution ||
           (!effectiveTeamParameters && !targetTeamFit.accountFactBinding))
       )
-        throw new Error('当前方案展示或装备参数未就绪，请重新匹配后再保存。')
+        throw new Error('暂时无法确认这套配装的装备信息，请重新匹配后再保存。')
       const approved =
         kind === 'team'
           ? await teamSaveConfirmation.request(
@@ -203,6 +203,9 @@ export function PlanEditor(props: PlanEditorProps) {
                 ? props.ratedTeamPlayId
                 : undefined) ?? savedTeamRatedPlayId(draft),
               targetTeamFit?.developmentTeamDirection,
+              targetTeamFit
+                ? { execution: targetTeamFit.targetExecution, discs: warehouse.discs }
+                : undefined,
             )
           : undefined
       if (approved === null) return false
@@ -230,7 +233,7 @@ export function PlanEditor(props: PlanEditorProps) {
         const input = decisionWorld.liveInput
         const run = decisionWorld.run
         if (!calculationClient || !input || !run || decisionWorld.status !== 'current')
-          throw new Error('当前账户资料尚未就绪，请重新读取后保存。')
+          throw new Error('暂时无法读取当前账户资料，请重新读取后再保存。')
         const localInputHash = contentHash(input)
         const result = await calculationClient.querySavedTeamSolutionComponents({
           contractVersion: calculationQueryContractVersion,
@@ -244,7 +247,7 @@ export function PlanEditor(props: PlanEditorProps) {
           capturedInputFingerprint: run.snapshot.fingerprint.inputHash,
           projectedInputHash: projectedSavedTeamInputHash(input),
         })
-        if (!accepted) throw new Error('方案版本校验未通过，请重新分析后保存。')
+        if (!accepted) throw new Error('无法确认方案是否与当前资料一致，请重新分析后再保存。')
         if (
           latestWorld.current.run?.runId !== run.runId ||
           !latestWorld.current.input ||
@@ -418,7 +421,7 @@ export function PlanEditor(props: PlanEditorProps) {
       ) : null}
       {kind === 'team' && !acceptedExecution && !restored ? (
         <section className="panel status-card" role="status">
-          <p>{copy('本次配装展示尚未就绪，请重新匹配后查看和保存。')}</p>
+          <p>{copy('暂时无法显示这套配装。请重新匹配后再查看和保存。')}</p>
           <button className="button button--secondary" type="button" onClick={reanalyze}>
             {copy('重新匹配')}
           </button>

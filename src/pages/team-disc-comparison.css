@@ -1,0 +1,15 @@
+.team-disc-comparison {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: var(--scene-meta, var(--soda-type-control));
+  color: var(--scene-secondary, var(--soda-text-2));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.team-disc-comparison .explanation__trigger .explanation__label {
+  color: var(--scene-action, var(--soda-link));
+}

@@ -1,4 +1,5 @@
 import { getAgentName } from '../i18n/localizedRosterNames'
+import type { TeamExecutionAttributePanel } from './teamExecutionAttributePanel'
 import {
   explicitGuideTeamDiscPrefix,
   isExplicitTeamDiscChoice,
@@ -19,6 +20,30 @@ export function formatTeamExecutionNumberText(value: string | number) {
     const rounded = Math.round(Number(token) * 100) / 100
     return Object.is(rounded, -0) ? '0' : String(rounded)
   })
+}
+
+/** The panel's diagnostic can contain item IDs. Surface the actionable reason for the player. */
+export function teamPlanStatsMessage({
+  discIds,
+  wEngineId,
+  reason,
+}: TeamExecutionAttributePanel['source']['current']) {
+  if (discIds.length !== 6 || new Set(discIds).size !== 6 || reason?.includes('不同部位'))
+    return 'teamExec.planNeedsDiscs'
+  if (reason?.includes('核心技')) return 'teamExec.planNeedsCore'
+  if (!wEngineId || reason?.includes('当前音擎')) return 'teamExec.planNeedsEngine'
+  if (reason?.includes('等级')) return 'teamExec.planNeedsLevel'
+  if (reason?.includes('驱动盘')) return 'teamExec.planDiscDataMissing'
+  return 'teamExec.noMemberPlan'
+}
+
+export function teamAttackSupportMessage(
+  support: NonNullable<TeamExecutionAttributePanel['attackSupport']>['suggested'],
+) {
+  if (support.status === 'inactive') return 'teamExec.supportInactive'
+  if (support.reason.includes('完整三人队伍')) return 'teamExec.supportNeedsTeam'
+  if (support.reason.includes('初始攻击')) return 'teamExec.supportNeedsAttack'
+  return 'teamExec.supportUnconfirmed'
 }
 
 const simplifiedSchemeNotes: Readonly<Record<string, string>> = {

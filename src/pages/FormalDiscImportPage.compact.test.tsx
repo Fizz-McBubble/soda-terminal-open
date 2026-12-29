@@ -67,9 +67,11 @@ describe('compact OCR import preflight', () => {
   })
 
   it('keeps failed checking blocked without an automatic loop, and retries explicitly', async () => {
-    mocks.preflight.mockRejectedValue(new Error('合成检查失败'))
+    mocks.preflight.mockRejectedValue(new Error('复核草稿已被其他页面更新，请重读后重新预检。'))
     render(page())
-    expect(await screen.findByRole('alert')).toHaveTextContent('合成检查失败')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '扫描结果已变化，请重新打开最新结果并核对。',
+    )
     expect(screen.getByRole('button', { name: '导入' })).toBeDisabled()
     expect(mocks.preflight).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: '重新检查' }))

@@ -19,7 +19,7 @@ export function getAverageScannerRate(snapshot: ScannerAssistantSnapshot): numbe
 
 export const scannerSteps = [
   { id: 'account', label: '选择账户' },
-  { id: 'helper', label: '启动 Helper' },
+  { id: 'helper', label: '启动画面扫描' },
   { id: 'review', label: '检查结果' },
   { id: 'import', label: '确认导入' },
 ] as const

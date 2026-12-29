@@ -140,14 +140,14 @@ export function ScannerZodImport({
         <strong>Zenless Optimizer (ZOD)</strong>
         <p>
           {english
-            ? `Import to ${account.displayName}. Preview Agents, W-Engines and Drive Discs. Discs without game IDs are matched by their stats.`
-            : `导入至 ${account.displayName}。可导入代理人、音擎和驱动盘。缺少游戏盘 ID 时按词条匹配。`}
+            ? `Import Agents, W-Engines and Drive Discs into “${account.displayName}”. If the file lacks a unique disc number, Soda matches discs by their stats.`
+            : `将代理人、音擎和驱动盘导入“${account.displayName}”。文件缺少驱动盘编号时，按词条匹配。`}
         </p>
         {pending && !preview ? (
           <p role="status">{english ? 'Checking ZOD file…' : '正在检查 ZOD 文件…'}</p>
         ) : null}
         {preview ? (
-          <section aria-label={english ? 'ZOD import preview' : 'ZOD 导入预检'}>
+          <section aria-label={english ? 'ZOD import preview' : 'ZOD 导入预览'}>
             <p>
               {english
                 ? `Discs to add: ${preview.counts.add} · Skip: ${preview.counts.skip} · Errors: ${preview.counts.failed} · Agents: ${preview.zodRoster?.agents.length ?? 0} · W-Engines: ${preview.zodRoster?.wEngines.length ?? 0}`

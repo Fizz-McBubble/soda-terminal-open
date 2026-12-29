@@ -3,6 +3,8 @@ import { DiscPositionSignal } from '../components/SodaPlatter'
 import { SodaFoam } from '../components/SodaFoam'
 import { SodaOrbit } from '../components/SodaOrbit'
 import { TeamDiscFit } from './TeamDiscFit'
+import { TeamDiscComparison } from './TeamDiscComparison'
+import { useSavedEdit } from './optimizer/useSavedEdit'
 import { useTeamExecutionProgress, executionBuildConditions } from './useTeamExecutionProgress'
 
 import { SquadShareButton } from '../components/share/SquadShareButton'
@@ -85,6 +87,7 @@ export function TeamExecutionWorkspaceSurface({
   readOnly = false,
 }: TeamExecutionWorkspaceSurfaceProps) {
   const { t } = useI18n()
+  const savedSnapshot = Boolean(useSavedEdit() && !targetTeamFit)
   const [selectedMemberId, setSelectedMemberId] = useState(view.members[0]?.agentId ?? '')
   const [loadoutView, setLoadoutView] = useState<'member' | 'team'>('member')
   const [equipmentPending, setEquipmentPending] = useState(false)
@@ -195,6 +198,13 @@ export function TeamExecutionWorkspaceSurface({
     />
   )
   if (!selectedMember) return null
+  const discComparison = hasCompleteTeamLoadout && (
+    <TeamDiscComparison
+      members={loadoutView === 'team' ? view.members : [selectedMember]}
+      execution={execution}
+      snapshot={savedSnapshot}
+    />
+  )
   return (
     <section className={`team-execution is-${view.status}`} aria-labelledby={headingId}>
       <section className="team-execution__loadout" ref={loadoutMotionScope}>
@@ -300,6 +310,7 @@ export function TeamExecutionWorkspaceSurface({
                     )}
                   </div>
                   <div className="team-execution__heading-meta">
+                    {discComparison}
                     {hasCompleteTeamLoadout ? null : (
                       <p id={descriptionId}>{loadoutProgressLabel}</p>
                     )}
@@ -408,6 +419,7 @@ export function TeamExecutionWorkspaceSurface({
             </article>
           ) : (
             <TeamExecutionAllMembersView
+              discComparison={discComparison}
               shareTeam={shareTeam}
               view={view}
               headingId={headingId}

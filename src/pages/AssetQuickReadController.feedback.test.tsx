@@ -47,7 +47,7 @@ it.each([
   ],
   [
     'capture_child_start_failed',
-    '资产快读采集进程未能启动。',
+    '资产快读未能开始读取游戏数据。',
     '重试仍失败时请发送诊断，已取得的系统错误码会一并保留。',
     { nativeErrorCode: 5, childExitCode: 1 },
   ],
@@ -300,7 +300,7 @@ it('shows explicit close-game guidance directly in workbench failure view when g
   expect(failureBox).not.toBeNull()
   expect(failureBox).toHaveTextContent('游戏仍在运行。停在登录界面也需退出。')
   expect(failureBox).toHaveTextContent('退出游戏，开始读取。')
-  expect(document.body).not.toHaveTextContent('启动请求未完成')
+  expect(document.body).not.toHaveTextContent('未能开始读取')
 })
 
 it('does not infer a directory, permission denial or stopped service from an unknown connection exception', async () => {

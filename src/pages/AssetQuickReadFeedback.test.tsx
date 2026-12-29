@@ -50,7 +50,7 @@ it.each([
     )
     await waitFor(() =>
       expect(document.body).toHaveTextContent(
-        changed ? '继续上次读取' : '不要通过删除旧盘消除冲突',
+        changed ? '继续上次读取' : '不要删除旧盘来解决此问题',
       ),
     )
   },
@@ -109,8 +109,8 @@ it('records finite connection, action and UI evidence without exposing a local a
   )
   render(<AssetQuickReadFeedback report={report} />)
   fireEvent.click(screen.getByText('查看诊断'))
-  expect(document.body).toHaveTextContent('失败阶段 启动本机服务')
-  expect(document.body).toHaveTextContent('健康检查 12 次')
+  expect(document.body).toHaveTextContent('失败阶段 启动资产快读')
+  expect(document.body).toHaveTextContent('连接检查 12 次')
   expect(document.body).toHaveTextContent('最后操作 连接资产快读')
   expect(document.body).toHaveTextContent('界面状态 连接中')
   expect(document.body).not.toHaveTextContent('private local address')
@@ -140,7 +140,7 @@ it('classifies capture-open evidence and gives actionable recovery guidance', ()
   )
   render(<AssetQuickReadFeedback report={report} />)
   fireEvent.click(screen.getByText('查看诊断'))
-  expect(document.body).toHaveTextContent('采集通道 系统资源不可用')
+  expect(document.body).toHaveTextContent('读取游戏数据 系统资源不可用')
   expect(document.body).toHaveTextContent('系统返回资源不可用（1450）')
   expect(document.body).toHaveTextContent('关闭闲置程序和其他采集工具后重启快读')
   expect(report.evidence).toMatchObject({
@@ -199,8 +199,8 @@ it('keeps task evidence for a status-only report and shows reviewed candidate fa
   render(<AssetQuickReadFeedback report={report} />)
   fireEvent.click(screen.getByText('查看诊断'))
   expect(document.body).toHaveTextContent('界面状态 已停止')
-  expect(document.body).toHaveTextContent('候选状态 未识别')
-  expect(document.body).toHaveTextContent('校验问题 0 项')
+  expect(document.body).toHaveTextContent('读取结果状态 未识别')
+  expect(document.body).toHaveTextContent('检查发现问题 0 项')
   expect(report).toMatchObject({
     stage: 'result',
     outcome: 'unknown',
@@ -298,6 +298,17 @@ it('copies and downloads the same sanitized report identity without sending', as
   click.mockRestore()
 })
 
+it('shows the undo action in both languages and keeps the diagnostic unchanged', () => {
+  const report = assetFailureDiagnostic('import', undefined, null, undefined, undefined, 'restore')
+  render(<AssetQuickReadFeedback report={report} />)
+  fireEvent.click(screen.getByText('查看诊断'))
+  expect(document.body).toHaveTextContent('最后操作 撤销导入')
+  act(() => setAppLocale('en', { persist: false }))
+  expect(document.body).toHaveTextContent('Last action: Undo import')
+  expect(document.body).not.toHaveTextContent('undefined')
+  expect(report.evidence.lastAction).toBe('restore')
+})
+
 it('keeps a named local planning reason out of the anonymous feedback payload', async () => {
   const report = assetFailureDiagnostic('import')
   const localReason = '规划“合成私有周末队”（plan-private-synthetic）引用了将移除的盘，请调整用盘。'
@@ -381,8 +392,8 @@ it('localizes a saved native failure and retry feedback while preserving the dia
   render(<AssetQuickReadFeedback report={report} previous />)
   fireEvent.click(screen.getByText('Diagnostics'))
   expect(document.body).toHaveTextContent('The connection to Quick Read timed out.')
-  expect(document.body).toHaveTextContent('Failed stage: Local service launch')
-  expect(document.body).toHaveTextContent('Health checks: 12')
+  expect(document.body).toHaveTextContent('Failed stage: Starting Quick Read')
+  expect(document.body).toHaveTextContent('Connection checks: 12')
   expect(document.body.textContent).not.toMatch(/\p{Script=Han}/u)
   expect(fetcher).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))

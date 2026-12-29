@@ -6,7 +6,8 @@ const zh = {
   historyTitle: '导入记录',
   close: '关闭',
   target: '目标账户：',
-  intro: '这里显示两种方式最近一次导入；撤销只在账户和引用仍满足安全条件时开放。',
+  intro:
+    '这里显示每种方式最近一次导入。导入后如果账户资料有变动，或已保存的方案用到了受影响的驱动盘，可能无法撤销。',
   scanHistory: '画面扫描导入记录',
   screenScan: '画面扫描',
   readFailed: '暂时无法读取扫描导入记录，请重试。',
@@ -14,7 +15,7 @@ const zh = {
   loading: '正在读取导入记录…',
   unclearReason: '这次扫描导入暂不能撤销，请核对当前账户和导入记录。',
   confirm:
-    '撤销后恢复到这次导入前的驱动盘仓库。不会重新扫描或改变代理人养成；后续资产或方案已发生关联变化时，将阻止撤销。',
+    '撤销会恢复导入前的驱动盘仓库，不会重新扫描或改动代理人养成。如果资产已变化，或已保存的方案用到了受影响的驱动盘，撤销会停止。',
   cancel: '取消',
   undoing: '正在撤销…',
   confirmUndo: '确认撤销导入',
@@ -33,7 +34,7 @@ const en: typeof zh = {
   close: 'Close',
   target: 'Receiving account: ',
   intro:
-    'Review the most recent import from each method. Undo is available while the account data and its references still match the recovery copy.',
+    'Review the latest import from each method. Undo may be unavailable if your account changed or a saved plan uses an affected Drive Disc.',
   scanHistory: 'Screen Scan Import History',
   screenScan: 'Screen Scan',
   readFailed: 'Could not read the scan import history. Try again.',
@@ -42,7 +43,7 @@ const en: typeof zh = {
   unclearReason:
     'This scan import cannot be undone right now. Review the current account and import record.',
   confirm:
-    'Undo restores the Drive Disc inventory to its pre-import state. Agent builds are kept. Changes to linked assets or plans can prevent undo.',
+    'Undo restores the previous Drive Disc inventory without rescanning or changing Agent progression. It stops if assets changed or saved plans use affected discs.',
   cancel: 'Cancel',
   undoing: 'Undoing…',
   confirmUndo: 'Confirm undo',

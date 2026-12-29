@@ -36,7 +36,7 @@ export function registerAssetQuickReadControllerIdentityCases() {
     await startAndReceive()
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '导入' })))
     const reason =
-      '规划“合成周末队”引用了本次恢复将移除或回滚属性的驱动盘。请先调整这些规划的用盘，再尝试恢复；当前资产、规划和恢复副本均保留。'
+      '规划“合成周末队”用到了撤销时会移除或改动的驱动盘。请先调整这些规划的用盘，再尝试撤销。现有资产、规划和恢复副本都会保留。'
     persistence.restore.mockRejectedValueOnce(
       new AssetQuickReadImportError('import_restore_conflict', reason),
     )

@@ -20,6 +20,7 @@ import { warehousePlanReferences } from '../application/warehousePlanReferences'
 import { WarehouseSavedUsagePopover } from './WarehouseActionDrawerDetails'
 import { savedUsageReferences } from './WarehouseActionDrawerDetails.helpers'
 import { useI18n } from '../i18n'
+import { WarehouseDiscListHeader, type WarehouseDiscFilterResult } from './WarehouseDiscListHeader'
 
 /** Account facts only. No action item or provisional retention decision is created. */
 export function WarehousePendingDiscList({
@@ -27,6 +28,7 @@ export function WarehousePendingDiscList({
   discs,
   agents,
   filters,
+  filterResult,
   selectedId,
   drafts,
   activePlanIds,
@@ -41,6 +43,7 @@ export function WarehousePendingDiscList({
   discs: DriveDisc[]
   agents?: readonly Pick<RosterAgent, 'equippedDiscIds'>[]
   filters: FilterState
+  filterResult?: WarehouseDiscFilterResult
   selectedId: string | null
   drafts?: readonly AccountPlanningDraft[]
   activePlanIds?: readonly string[]
@@ -158,10 +161,12 @@ export function WarehousePendingDiscList({
         className="warehouse-action-list warehouse-pending-list"
         aria-label={t('warehouse.pending.listAria')}
       >
-        <div className="warehouse-pending-list__heading">
-          {t('warehouse.list.countHeading', { count: rows.length })}{' '}
-          <span>{t('warehouse.pending.subtitle')}</span>
-        </div>
+        <WarehouseDiscListHeader
+          pending
+          count={rows.length}
+          filterResult={filterResult}
+          selectedId={selected?.id}
+        />
         <div
           className="warehouse-action-list__body"
           ref={body}

@@ -23,7 +23,7 @@ const guidance: Record<string, Guidance> = {
     nextAction: '检查游戏画面后重试；若再次中断，请反馈此问题。',
   },
   game_window_ambiguous: {
-    problem: '检测到多个候选游戏画面，无法确定本次扫描对象。',
+    problem: '找到了多个游戏窗口，无法确定要扫描哪一个。',
     nextAction: '只保留本次要扫描的游戏窗口，将其置于前台后重试。',
   },
   game_window_not_foreground: {

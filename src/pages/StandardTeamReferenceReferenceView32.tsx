@@ -12,11 +12,11 @@ export function StandardReferenceCultivation32({
   const copy = useSecondarySurfaceCopy()
   if (!result.referenceCultivation?.length)
     return result.status === 'unsupported' ? null : (
-      <p>{copy('此历史参考未保存培养基线；重新生成可查看完整配置。')}</p>
+      <p>{copy('这份记录没有保存养成设置。请重新生成队伍参考，查看完整配置。')}</p>
     )
   return (
-    <section aria-label={copy('标准参考培养基线')}>
-      <h3>{copy('培养基线')}</h3>
+    <section aria-label={copy('参考队伍的养成设置')}>
+      <h3>{copy('养成设置')}</h3>
       <ul>
         {result.referenceCultivation.map((member) => (
           <li key={member.agentId}>
@@ -99,7 +99,7 @@ export function StandardReferenceRecipe32({
               ))}
             </ol>
           ) : (
-            <p>{copy('此历史记录未保存参考盘明细；原参考身份仍保留。')}</p>
+            <p>{copy('这份记录没有保存驱动盘详情，原来的参考方案仍保留。')}</p>
           )}
         </details>
       ))}

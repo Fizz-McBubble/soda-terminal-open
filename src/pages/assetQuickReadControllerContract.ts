@@ -68,25 +68,34 @@ export function assetQuickReadErrorMessage(error: unknown) {
       ? `This result is for ${from}. The selected account is for ${target}. Select or create a ${from} account above. Nothing was imported.`
       : `结果来自${from}，当前账户为${target}。请在顶部选择或新建${from}账户，本次未导入。`
   }
-  if (error instanceof AssetQuickReadImportError && error.identityReason) {
+  if (error instanceof AssetQuickReadImportError) {
+    const isEn = locale === 'en'
+    // Local recovery blockers can name the player's plans. Keep that detail in the
+    // confirmation, never in the diagnostic or in a generic failure message.
+    if (error.diagnosticCode === 'import_restore_conflict') {
+      if (isEn && error.message.startsWith('Saved plans “')) return error.message
+      if (!isEn && error.message.startsWith('规划“')) return error.message
+    }
+    if (error.diagnosticCode === 'import_recovery_limit_reached')
+      return isEn
+        ? 'The recovery copy limit has been reached. Download and keep an older copy, then remove its local copy.'
+        : playerErrorMessage(error, '恢复副本已达上限，请先下载并保管一份旧副本，再移除本机副本。')
+    if (error.diagnosticCode === 'import_snapshot_reused')
+      return isEn
+        ? 'This result was already imported or the account changed after recovery. Run Quick Read again and review your latest assets.'
+        : '这份结果已导入，或账户在恢复后有过修改。请重新读取并核对最新资产。'
     const hint = assetFailureGuidance(
       error.diagnosticCode,
-      { identityReason: error.identityReason },
+      error.identityReason ? { identityReason: error.identityReason } : null,
       locale,
     )
-    if (hint) return [hint.problem, hint.nextAction].join(locale === 'en' ? ' ' : '')
+    if (hint) return [hint.problem, hint.nextAction].join(isEn ? ' ' : '')
+    return isEn
+      ? 'Review the target account and the result before confirming import again.'
+      : '请核对目标账户和读取结果，再次确认导入。'
   }
   if (locale !== 'en')
     return playerErrorMessage(error, '无法读取这份结果，请重新读取或选择有效文件。')
-  if (error instanceof AssetQuickReadImportError) {
-    const hint = assetFailureGuidance(error.diagnosticCode, null, 'en')
-    if (hint) return [hint.problem, hint.nextAction].join(' ')
-    if (error.diagnosticCode === 'import_recovery_limit_reached')
-      return 'The recovery copy limit has been reached. Download and keep an older copy, then remove its local copy.'
-    if (error.diagnosticCode === 'import_snapshot_reused')
-      return 'This result has already been used. Read your latest assets and review them again.'
-    return 'Review the target account and the result before confirming import again.'
-  }
   return 'The result could not be read. Run Quick Read again or select a valid result file.'
 }
 const connectionGuidance = (

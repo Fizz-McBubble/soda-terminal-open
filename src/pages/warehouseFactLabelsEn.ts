@@ -3,7 +3,7 @@ const knownWarehouseReasonsEn: Readonly<Record<string, string>> = {
     'Excluded from S-Rank analysis; record is preserved.',
   '补齐列出的用途或品质资料后重新分析。':
     'Missing build or quality data; reanalyze after updating.',
-  '按列出的字段补齐相关资料后重新分析。': 'Missing required fields; reanalyze after updating.',
+  '按列出的字段补齐相关资料后重新分析。': 'Some details are missing. Update them and reanalyze.',
   '先核对列出的用途条件和完整配装中的功能门槛。': 'Verify team and full-build conditions first.',
   '该具名构筑已达到品质保留线。': 'Substat quality meets the keep threshold for this build.',
   '品质已达到保留线；先核对列出的用途条件，再决定投入或装配。':
@@ -11,11 +11,11 @@ const knownWarehouseReasonsEn: Readonly<Record<string, string>> = {
   '当前版本已审完的支持用途中，没有成立的主词与套装组合。':
     'No verified build uses this main stat and set combination.',
   '所有成立用途的当前品质和合法成长上界均低于清理线。':
-    'Both current quality and maximum roll ceiling fall below the cleanup line for all verified builds.',
+    'This disc falls short for every checked build, even with the best possible upgrades.',
   '该目标的合法副词容量无法满足当前投入门槛；补齐具名投入校准后重新分析。':
-    'Remaining upgrade capacity does not meet the investment line; hold for now.',
+    'Too few upgrades remain to justify investing in this build. Keep the disc for now.',
   '品质处于清理线与保留线之间，结合具名用途人工复核。':
-    'Quality sits between cleanup and keep lines; review manually for your target build.',
+    'The stats are borderline. Check how the disc fits your build before deciding.',
   '已审阅的阶段政策下，所有成立用途均不满足下一节点投入条件。':
     'No verified build qualifies for the next upgrade step.',
   '穿透强化为主的成品先核对具名用途，当前依据不足以建议清理。':
@@ -23,9 +23,9 @@ const knownWarehouseReasonsEn: Readonly<Record<string, string>> = {
   '核对等级、初始词条数和真实强化记录。':
     'Check level, initial substat count, and actual upgrade rolls.',
   '该目标或阶段的投入判断尚未校准。':
-    'Upgrade threshold for this build is not calibrated yet; hold.',
+    'It is unclear whether upgrading this disc will help the build. Keep it for now.',
   '此盘实体标识重复或引用未闭合；先核对实体身份与使用记录。':
-    'Duplicate ID or unresolved reference; check disc identity and usage records.',
+    'Check for duplicate discs and confirm which Agents or plans use this one.',
   '先核对选定队伍的同时用盘范围与实体引用。':
     'Verify shared disc usage across your selected squads.',
   '在已保存的辉映比较条件下，同槽替换可提高该项收益，作为备选盘保留。':
@@ -35,38 +35,36 @@ const knownWarehouseReasonsEn: Readonly<Record<string, string>> = {
   '此盘仍有成长潜力；当前未确认已拥有角色的装备改善需求，先作为储备观察。':
     'Still has upgrade potential with no immediate owned-Agent upgrade need; hold as reserve.',
   '生产品质阈值尚待独立逐盘样本校准，暂不生成清理候选。':
-    'Cleanup threshold calibration is incomplete for this disc class; keep for now.',
+    'There is not enough information to suggest dismantling this type of disc. Keep it for now.',
   '该稀有度尚无独立阈值校准，不生成清理候选。':
-    'Cleanup threshold calibration is incomplete for this rarity; keep for now.',
+    'There is not enough information to suggest dismantling discs of this rank. Keep it for now.',
   '套装资料待确认，暂留核对。': 'Set data pending verification; keep for review.',
-  '队伍用盘记录待确认，暂留核对。': 'Squad disc references pending verification; keep for review.',
+  '队伍用盘记录待确认，暂留核对。': 'Keep this disc until you confirm which teams use it.',
   '按已确认的规则，A/B 级盘直接列为清理候选，不再判断品质或强化价值。':
     'Low-rarity (A/B) disc flagged as cleanup candidate.',
   '当前正在装备。': 'Currently equipped.',
   '已保存方案正在使用。': 'Referenced by a saved plan.',
   '选定队伍正在使用。': 'Used by a selected squad.',
   '当前实装、已保存方案、显式多队组合、数据时效或删除后可行性仍保护该实体盘，不建议处理。':
-    'Protected by active equipment, saved plans, squad usage, or data freshness.',
-  '按收藏、实装或保存方案等明确保护记录保留此盘。':
-    'Protected by favorite, active equipment, or saved plan records.',
-  '按保留标记、装备或保存方案等记录保留此盘。':
-    'Protected by keep flag, active equipment, or saved plan records.',
+    'This disc may still be in use, or its records need checking. Keep it for now.',
+  '按收藏、实装或保存方案等明确保护记录保留此盘。': 'This disc is marked to keep or still in use.',
+  '按保留标记、装备或保存方案等记录保留此盘。': 'This disc is marked to keep or still in use.',
   '被当前装备、长期激活方案或显式多队组合引用；不建议拆分。':
     'Used by current gear, an active plan, or selected squads; keep it.',
   '未记录为当前实装，也未被长期激活或保存方案引用；实际装备状态需在游戏内核对':
     'Not recorded as equipped or in saved plans; double-check in-game before salvaging.',
   '强化历史或角色约束不足，缺少可证潜力上限':
-    'Insufficient roll history or build data to confirm the upper ceiling.',
+    'More upgrade history or build details are needed to estimate the disc’s potential.',
   '即使剩余强化全部命中最有利词条，也无法超过同一张现有替代盘，且至少一个适配方向更弱':
     'Even with optimal remaining rolls, it cannot beat an existing same-kind replacement.',
   '已有等价实体盘覆盖当前角色维度，且本盘没有剩余强化机会':
-    'Already covered by an equivalent disc with no upgrades left.',
+    'Another disc already meets the same needs. This one has no upgrades left.',
   '即使后续强化全部命中有效词条，也达不到本号位的保留线':
-    'Even if all remaining rolls hit useful stats, it stays below the slot keep line.',
+    'Even with ideal upgrades, this disc falls short of the recommended rolls for this slot.',
   '即使把剩余强化全部计作有效命中，也达不到本号位的保留线；仅供人工复核':
-    'Below the slot keep line even with ideal rolls; verify before salvaging.',
+    'Even with ideal upgrades, this disc falls short for this slot. Check before dismantling.',
   '同一张同套装、号位与主词条实体替代盘覆盖全部当前角色维度；仅供人工复核':
-    'Covered by a stronger same-kind disc across current builds; verify before salvaging.',
+    'A disc with the same set, slot and main stat already fits these builds. Check before dismantling.',
   '有效词条基础较弱，不建议继续投入。': 'Weak effective substat base; not worth upgrading further.',
   '已有至少两次强化未命中有效词条，当前收益不足，建议止损。':
     'At least two upgrades missed useful substats; consider stopping here.',
@@ -81,30 +79,33 @@ const knownWarehouseReasonsEn: Readonly<Record<string, string>> = {
   '词条记录不完整或不一致，暂留核对。':
     'Incomplete or inconsistent substat record; keep for review.',
   rarity_outside_analysis_scope: 'Excluded from current analysis scope; record is preserved.',
-  explicit_account_reference_protection: 'Protected by active account records.',
+  explicit_account_reference_protection: 'This disc is still in use on this account.',
   approved_rarity_cleanup_policy: 'Low-rarity disc flagged as cleanup candidate.',
-  absolute_quality_pass: 'Substat quality meets the keep line for this build.',
+  absolute_quality_pass: 'The substats are good enough to keep for this build.',
   sourced_functional_main_ready: 'Main stat fulfills the required build role.',
   sourced_functional_main_growth: 'Main stat needs further leveling to fulfill its role.',
   substat_ceiling_does_not_limit_main_function:
-    'Substat ceiling does not block the main-stat utility.',
+    'The main stat still does its job even with weaker substats.',
   incomplete_or_stale_evidence: 'Some supporting data needs to be refreshed.',
   functional_target_needs_build_context:
     'Main-stat utility should be confirmed within the full build.',
-  cleanup_policy_not_calibrated: 'Cleanup threshold is not calibrated yet; hold.',
-  rarity_cleanup_threshold_not_calibrated: 'Cleanup threshold is not calibrated yet; hold.',
+  cleanup_policy_not_calibrated:
+    'It is unclear whether this disc can be dismantled. Keep it for now.',
+  rarity_cleanup_threshold_not_calibrated:
+    'Keep this disc for now. Its rank alone is not enough to decide.',
   no_supported_use_in_closed_scope: 'No matching pairing found among verified builds.',
   no_verified_use_is_not_proof_of_worthlessness:
     'No verified use found yet, which alone does not justify salvaging.',
-  all_verified_uses_below_absolute_quality_line: 'Below the keep line across all verified builds.',
-  legal_growth_cannot_reach_line: 'Remaining upgrades cannot reach the keep line.',
+  all_verified_uses_below_absolute_quality_line: 'The stats fall short for every checked build.',
+  legal_growth_cannot_reach_line: 'Even ideal upgrades would fall short of the recommended stats.',
   next_upgrade_trial_qualified: 'Worth testing the next upgrade, then reanalyzing.',
   not_an_investment_probability: 'Not a roll probability.',
-  investment_policy_capacity_not_calibrated: 'Upgrade investment line not yet calibrated.',
+  investment_policy_capacity_not_calibrated:
+    'It is unclear whether further upgrades are worthwhile.',
   absolute_quality_borderline: 'Substat quality is borderline between cleanup and keep.',
   reviewed_stage_policy_rejects_investment: 'Does not qualify for the next upgrade step.',
   legal_upside_still_exists: 'Further upgrades still have upside potential.',
-  stage_policy_not_closed: 'Upgrade rule not finalized yet; keep for now.',
+  stage_policy_not_closed: 'Keep this disc until you can confirm it is worth upgrading.',
   invalid_record: 'Substat record needs verification.',
   cleanup_calibration_scope_unresolved: 'Cleanup conditions unverified; keep for now.',
 }
@@ -136,7 +137,7 @@ export function readableWarehouseReasonEn(normalized: string): string {
     /^按当前角色有效词条计算，最乐观可达 (\d+(?:\.\d+)?)，本号位保留线为 (\d+(?:\.\d+)?)$/,
   )
   if (viability)
-    return `Best-case ${viability[1]} effective rolls (slot keep line: ${viability[2]}).`
+    return `At most ${viability[1]} useful rolls. At least ${viability[2]} are recommended for this slot.`
   const functionalGrowth = normalized.match(
     /^已证实的单盘主词功能尚需强化；先到 \+(\d+) 后重新分析。$/,
   )

@@ -14,6 +14,7 @@ import { BackNavigation } from '../../components/BackNavigation'
 import { panelTradeoff } from './panelTradeoff'
 import { useTop10DiscComparison } from './useTop10DiscComparison'
 import { useTop10SaveFeedback } from './useTop10SaveFeedback'
+import { planSaveFeedback } from '../../pages/planSaveFeedback'
 import { ComparisonSaveAction } from './ComparisonSaveAction'
 import { ExplanationPopover } from '../../components/ExplanationPopover'
 import { ComparisonDiscResult } from './ComparisonDiscResult'
@@ -431,13 +432,17 @@ function Top10Content({
           ) : null}
           {saveError ? (
             <p className="error-message" role="alert">
-              {saveError}
+              {planSaveFeedback(saveError, locale)}
             </p>
           ) : null}
           {saveMessage?.key ===
           `${saveScope}:${selectedRow?.rank ?? 0}:${selectedRow?.discIds?.join('|') ?? ''}` ? (
             <p className="development-save-success" role="status" aria-live="polite">
-              {saveMessage.message}
+              {t(
+                saveMessage.refreshPending
+                  ? 'dev.loadout.savedRefreshPending'
+                  : 'dev.loadout.savedSuccess',
+              )}
               {saveMessage.savedPlanUrl ? (
                 inRouter ? (
                   <Link to={saveMessage.savedPlanUrl}>{t('compare.viewSavedPlan')}</Link>

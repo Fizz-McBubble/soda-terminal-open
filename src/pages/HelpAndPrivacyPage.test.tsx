@@ -165,8 +165,8 @@ it('keeps the local data, methodology, and confirmed-import boundaries in a conc
     within(topics)
       .getAllByRole('link')
       .map((link) => link.textContent),
-  ).toEqual(['资料保存', '评分与口径', '扫描与风险', '问题与反馈'])
-  expect(within(topics).getByRole('link', { name: '评分与口径' })).toHaveAttribute(
+  ).toEqual(['资料保存', '评分说明', '扫描与风险', '问题与反馈'])
+  expect(within(topics).getByRole('link', { name: '评分说明' })).toHaveAttribute(
     'href',
     '#methodology',
   )
@@ -175,7 +175,7 @@ it('keeps the local data, methodology, and confirmed-import boundaries in a conc
     '#help-scanner',
   )
   expect(screen.getByRole('heading', { name: '资料保存与备份' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: '评分与计算口径' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '如何看懂评分' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '扫描与风险' })).toBeInTheDocument()
   const methods = screen.getByLabelText('扫描方式')
   expect(methods).toHaveTextContent('只扫描 S 级驱动盘，无需重新登录')

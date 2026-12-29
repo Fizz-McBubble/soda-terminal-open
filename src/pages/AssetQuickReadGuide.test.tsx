@@ -71,7 +71,7 @@ describe('AssetQuickReadGuide component', () => {
     expect(screen.getByRole('button', { name: 'Guide' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'How to find' })).toBeInTheDocument()
     expect(
-      screen.getByText(/Quick Read supports both CN and Global Windows clients/),
+      screen.getByText(/Asset Quick Read supports the CN and Global Windows clients/),
     ).toBeInTheDocument()
     expect(screen.getByText(/Start Quick Read.*When you see/)).toBeInTheDocument()
     expect(screen.getByText(/Resume Previous Read.*Import History/)).toBeInTheDocument()

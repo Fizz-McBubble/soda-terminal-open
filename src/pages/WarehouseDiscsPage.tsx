@@ -1,11 +1,11 @@
 import { discTargetIdentity } from '../accounts/savedDiscTargets'
-import { useRevealLinkedDisc, useWarehouseRowHeight } from './useWarehouseRowHeight'
+import { focusDiscList, useRevealLinkedDisc, useWarehouseRowHeight } from './useWarehouseRowHeight'
 import { WarehouseInitialReadState } from './WarehouseInitialReadState'
 import { WarehousePendingDiscList } from './WarehousePendingDiscList'
 import { WarehouseDiscControls } from './WarehouseDiscControls'
 import { WarehouseDiscActionList } from './WarehouseDiscActionList'
 import { initialFilters, type FilterState } from './warehouseDiscPresentation'
-import { matchesDiscFacts, matchesWarehouseDiscFilters } from './warehouseDiscFilters'
+import * as discFilters from './warehouseDiscFilters'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams, useLocation } from 'react-router-dom'
 import { useAccountDecisionWorld } from '../application/accountDecisionWorld'
@@ -106,7 +106,7 @@ function WarehouseDiscsWorkbench({
   const cardNavigationRequested = useRef(false)
   const originalCardScrollTop = useRef(0)
   const originalAlternativesScrollTop = useRef(0)
-  const listFocusRequested = useRef(false)
+  const listFocusRequested = useRef<'return' | 'clear' | null>(null)
   const alternativeFocusRequested = useRef<string | null>(null)
   const focusedPendingDiscIdRef = useRef<string | null>(null)
   const lastAccountIdRef = useRef(data?.account?.id)
@@ -163,18 +163,14 @@ function WarehouseDiscsWorkbench({
         ?.querySelector<HTMLElement>('.warehouse-action-drawer')
         ?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
     }
-    if (listFocusRequested.current) {
-      const row = listBodyRef.current?.querySelector<HTMLElement>('button[aria-pressed="true"]')
-      if (!row) return
-      listFocusRequested.current = false
-      row.focus({ preventScroll: true })
-      row.scrollIntoView({ block: 'center', behavior: 'instant' })
-    }
+    focusDiscList(workbenchRef.current, listFocusRequested)
   }, [navigationRequest, selection, scrollTop, comparison, setScrollTop])
   const filters = filterState.accountId === data?.account?.id ? filterState.value : initialFilters
   const visible = useMemo(() => {
     if (!projection) return []
-    return projection.actions.filter((item) => matchesWarehouseDiscFilters(item, filters))
+    return projection.actions.filter((item) =>
+      discFilters.matchesWarehouseDiscFilters(item, filters),
+    )
   }, [filters, projection])
   const actionList = useMemo(
     () =>
@@ -212,8 +208,8 @@ function WarehouseDiscsWorkbench({
       : analysisDiscs.find((item) => item.id === incomingSelection)
     if (!disc) return
     const matches = action
-      ? matchesWarehouseDiscFilters(action, filters)
-      : matchesDiscFacts(disc, filters)
+      ? discFilters.matchesWarehouseDiscFilters(action, filters)
+      : discFilters.matchesDiscFacts(disc, filters)
     if (!matches) setFilterState({ accountId: data.account.id, value: initialFilters })
     if (!alreadySelected) {
       setComparison(null)
@@ -335,7 +331,7 @@ function WarehouseDiscsWorkbench({
       listBodyRef.current.scrollTop = nextScrollTop
       setScrollTop(nextScrollTop)
     }
-    listFocusRequested.current = true
+    listFocusRequested.current = 'return'
     setNavigationRequest((request) => request + 1)
   }
 
@@ -381,7 +377,19 @@ function WarehouseDiscsWorkbench({
   const latestInput = decisionWorld.liveInput ?? decisionWorld.run?.input
   const currentInput = latestInput?.warehouse.accountId === data.account.id ? latestInput : null
   const excludedDiscCount = data.discs.length - analysisDiscs.length
-  if (analysisDiscs.length === 0) return <WarehouseEmptyDiscsState excludedDiscCount={excludedDiscCount} />
+  if (analysisDiscs.length === 0)
+    return <WarehouseEmptyDiscsState excludedDiscCount={excludedDiscCount} />
+  const filterResult = discFilters.hasWarehouseDiscFilters(filters, Boolean(projection))
+    ? {
+        total: projection?.actions.length ?? analysisDiscs.length,
+        clear(visibleDiscId?: string) {
+          if (!selectedId && visibleDiscId) selectDisc(visibleDiscId, false)
+          listFocusRequested.current = 'clear'
+          setNavigationRequest((request) => request + 1)
+          updateFilters(discFilters.clearWarehouseDiscFilters)
+        },
+      }
+    : undefined
   return (
     <div
       className="warehouse-workbench"
@@ -434,6 +442,7 @@ function WarehouseDiscsWorkbench({
           discs={analysisDiscs}
           agents={data.roster.agents}
           filters={filters}
+          filterResult={filterResult}
           selectedId={selectedId}
           drafts={currentInput?.drafts}
           activePlanIds={Object.values(currentInput?.activePlanIds ?? {}).filter(
@@ -453,6 +462,7 @@ function WarehouseDiscsWorkbench({
           <WarehouseDiscActionList
             listRef={setListElement}
             actionList={actionList}
+            filterResult={filterResult}
             listBodyRef={listBodyRef}
             setScrollTop={setScrollTop}
             rowHeight={rowHeight}

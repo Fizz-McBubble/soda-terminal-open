@@ -7,6 +7,10 @@ import { sameSavedTeam } from '../accounts/savedTeamRatingPlayIdentity'
 import { PlanningDialog } from './TeamSolverWorkspaceParts'
 import { savedPlanDisplayName } from '../application/savedPlanDisplayName'
 import { usePageOperationScope } from '../components/usePageOperationScope'
+import { useI18n } from '../i18n'
+import { getAgentName } from '../i18n/localizedRosterNames'
+import { savedTeamDiscChanges, type TeamDiscProposal } from './savedTeamDiscChanges'
+import { teamDiscChangeLabel } from './teamDiscChangeLabel'
 
 export { sameSavedTeam } from '../accounts/savedTeamRatingPlayIdentity'
 
@@ -35,7 +39,11 @@ export async function verifyTeamSaveChoice(
 
 export function useTeamSaveConfirmation() {
   const copy = useSecondarySurfaceCopy()
-  const [target, setTarget] = useState<AccountPlanningDraft | null>(null)
+  const { t, locale } = useI18n()
+  const [target, setTarget] = useState<{
+    plan: AccountPlanningDraft
+    changes: ReturnType<typeof savedTeamDiscChanges>
+  } | null>(null)
   const resolve = useRef<((value: AccountPlanningDraft | null) => void) | null>(null)
   const capturePageScope = usePageOperationScope('team-save-confirmation')
   useEffect(
@@ -45,7 +53,7 @@ export function useTeamSaveConfirmation() {
     [],
   )
   const finish = (approved: boolean) => {
-    resolve.current?.(approved ? target : null)
+    resolve.current?.(approved && target ? target.plan : null)
     resolve.current = null
     setTarget(null)
   }
@@ -55,6 +63,7 @@ export function useTeamSaveConfirmation() {
     preferredId?: string,
     playId?: string | null,
     direction?: { agentId: string; directionId: string },
+    proposal?: TeamDiscProposal,
   ) => {
     const isCurrentPage = capturePageScope()
     const matches = (await listAccountPlanningDrafts(accountId)).filter((plan) =>
@@ -63,7 +72,7 @@ export function useTeamSaveConfirmation() {
     if (!isCurrentPage()) return null
     const existing = matches.find((plan) => plan.id === preferredId) ?? matches.at(-1)
     if (!existing) return undefined
-    setTarget(existing)
+    setTarget({ plan: existing, changes: savedTeamDiscChanges(existing, proposal) })
     return new Promise<AccountPlanningDraft | null>((done) => {
       resolve.current = done
     })
@@ -71,9 +80,24 @@ export function useTeamSaveConfirmation() {
   const dialog = target ? (
     <PlanningDialog
       title={copy('覆盖已保存队伍？')}
-      description={copy('已有“{0}”，是否用当前配装覆盖？', [savedPlanDisplayName(target)])}
+      description={copy('已有“{0}”，是否用当前配装覆盖？', [savedPlanDisplayName(target.plan)])}
       onCancel={() => finish(false)}
     >
+      <p>
+        {target.changes === null
+          ? t('teamExec.savedUnavailable')
+          : target.changes.length
+            ? t('teamExec.savedChanges', {
+                changes: target.changes
+                  .map(({ agentId, slots }) =>
+                    [getAgentName(agentId), teamDiscChangeLabel(slots, { locale, t })].join(
+                      locale === 'en' ? ' – ' : ' ',
+                    ),
+                  )
+                  .join(' · '),
+              })
+            : t('teamExec.savedUnchanged')}
+      </p>
       <div className="button-row">
         <button
           type="button"

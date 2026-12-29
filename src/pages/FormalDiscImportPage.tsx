@@ -1,4 +1,5 @@
-import { playerErrorMessage } from '../application/playerErrorMessage'
+import { useI18n, type AppLocale } from '../i18n'
+import { scannerImportFailureCopy } from './scannerImportFailureCopy'
 import { FormalImportSuccess } from './FormalImportSuccess'
 import {
   FormalImportUnavailable,
@@ -40,7 +41,7 @@ import {
 
 type ImportState = {
   mode: 'idle' | 'success' | 'error'
-  message: string
+  message: string | Record<AppLocale, string>
   committed?: boolean
 }
 
@@ -73,6 +74,8 @@ export function FormalDiscImportPage({
   const successSampleMode = import.meta.env.DEV && searchParams.get('successSample') === '400'
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<ImportState>({ mode: 'idle', message: '' })
+  const { locale } = useI18n()
+  const statusMessage = typeof state.message === 'string' ? state.message : state.message[locale]
   const [stateKey, setStateKey] = useState('')
   const [busy, setBusy] = useState(false)
   const importPendingRef = useRef(false)
@@ -219,14 +222,14 @@ export function FormalDiscImportPage({
         mode: 'success',
         message: result.staged
           ? `已载入 ${result.summary.total} 条扫描结果；尚未检查或导入。`
-          : `当前账户已保留同源 ${result.summary.total} 条识别结果；未覆盖。`,
+          : `本机账户已保存这次扫描的 ${result.summary.total} 条结果，原记录未覆盖。`,
       })
       setRevision((value) => value + 1)
     } catch (error) {
       onError?.('scan_file_invalid', '无法载入这份扫描结果，请重新选择有效的 JSON 文件。')
       setState({
         mode: 'error',
-        message: playerErrorMessage(error, '无法载入识别结果。'),
+        message: scannerImportFailureCopy(error, 'file'),
       })
     } finally {
       setBusy(false)
@@ -276,7 +279,7 @@ export function FormalDiscImportPage({
       onError?.('scan_import_failed', '重新检查失败，请重试；账户仓库尚未更新。')
       setState({
         mode: 'error',
-        message: playerErrorMessage(error, '重新检查失败。'),
+        message: scannerImportFailureCopy(error, 'check'),
       })
     } finally {
       preflightPendingRef.current = false
@@ -371,7 +374,7 @@ export function FormalDiscImportPage({
       onError?.('scan_import_failed', '更新失败，请重试或返回准备步骤；账户仓库未改动。')
       setState({
         mode: 'error',
-        message: playerErrorMessage(error, '更新失败，账户仓库未改动，请重试。'),
+        message: scannerImportFailureCopy(error, 'import'),
       })
     } finally {
       importPendingRef.current = false
@@ -393,7 +396,7 @@ export function FormalDiscImportPage({
 
   if (state.mode === 'success' && state.committed)
     return embedded ? (
-      <FormalDiscImportPageSuccess headingRef={successHeadingRef} heading={state.message} />
+      <FormalDiscImportPageSuccess headingRef={successHeadingRef} heading={statusMessage} />
     ) : (
       <Navigate replace to="/assets/discs" />
     )
@@ -448,7 +451,7 @@ export function FormalDiscImportPage({
           complete={readyForPreflight}
           busy={busy}
           error={currentImportError}
-          message={state.message}
+          message={statusMessage}
           secondaryAction={secondaryAction}
           onImport={() => void confirmImport()}
           onRetry={() => void runPreflight()}
@@ -464,7 +467,7 @@ export function FormalDiscImportPage({
       <FormalImportStatus
         current={current}
         embedded={embedded}
-        message={state.message}
+        message={dialogOpen && currentImportError ? '' : statusMessage}
         error={state.mode === 'error'}
       />
       {!current.batch ? (
@@ -495,7 +498,7 @@ export function FormalDiscImportPage({
           dialogRef={dialogRef}
           cancelRef={cancelRef}
           busy={busy}
-          error={currentImportError ? state.message : null}
+          error={currentImportError ? statusMessage : null}
           onClose={() => closeConfirmation()}
           onConfirm={() => {
             if (currentImportError) {

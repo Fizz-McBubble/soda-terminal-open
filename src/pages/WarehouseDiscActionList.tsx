@@ -9,11 +9,13 @@ import { useI18n } from '../i18n'
 import { readablePhysicalDiscLabel, readableSetName, statLabel } from './warehouseFactLabels'
 import { projectWarehouseActionListJoin } from './warehouseActionListJoin'
 import { WarehouseUsedAgents } from './WarehouseUsedAgents'
+import { WarehouseDiscListHeader, type WarehouseDiscFilterResult } from './WarehouseDiscListHeader'
 import { substatLines, warehouseActionStrengthLabel } from './warehouseDiscPresentation'
 
 export function WarehouseDiscActionList({
   listRef,
   actionList,
+  filterResult,
   listBodyRef,
   setScrollTop,
   rowHeight,
@@ -28,6 +30,7 @@ export function WarehouseDiscActionList({
 }: {
   listRef: (element: HTMLElement | null) => void
   actionList: ReturnType<typeof projectWarehouseActionListJoin>
+  filterResult?: WarehouseDiscFilterResult
   listBodyRef: RefObject<HTMLDivElement | null>
   setScrollTop: (value: number) => void
   rowHeight: number
@@ -151,14 +154,11 @@ export function WarehouseDiscActionList({
       <p className="visually-hidden" id="warehouse-action-list-keyboard-help">
         {t('warehouse.list.keyboardHelp')}
       </p>
-      <div className="warehouse-action-list__header">
-        <span className="warehouse-action-list__result">
-          <span>{t('warehouse.list.countHeading', { count: actionList.rows.length })}</span>
-        </span>
-        <span>{t('warehouse.list.colStats')}</span>
-        <span>{t('warehouse.list.colUsage')}</span>
-        <span>{t('warehouse.list.colAdvice')}</span>
-      </div>
+      <WarehouseDiscListHeader
+        count={actionList.rows.length}
+        filterResult={filterResult}
+        selectedId={selectedItem?.disc.id}
+      />
       {selectionNotice ? (
         <p className="warehouse-action-list__selection-notice" role="status">
           {selectionNotice}

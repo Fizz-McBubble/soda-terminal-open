@@ -17,10 +17,13 @@ import { webcrypto } from 'node:crypto'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { saveAccountPlanningDraft } from '../accounts/planningDrafts'
 import { database } from '../db/database'
+import { createScanBatchManifest } from '../domain/scanImportStaging'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import { createScannerRuntimeSnapshot } from './scannerAssistantTestFixture'
 import {
   cleanupScannerPageTestDatabase,
   resetScannerPageTestDatabase,
+  createReadyScannerStaging,
   createScannerRuntimeCommands,
 } from './scannerAssistantPageTestSupport'
 import {
@@ -242,7 +245,7 @@ it('opens saved quick-read files even when the live reader does not support the 
   const before = await facts()
   await showPage()
   const quick = within(screen.getByRole('region', { name: '资产快读' }))
-  expect(quick.getByText(/快读适配中/)).toBeVisible()
+  expect(quick.getByText(/资产快读暂不支持游戏/)).toBeVisible()
   expect(quick.queryByRole('button', { name: '连接资产快读' })).not.toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /下载|安装|一键读取/ })).not.toBeInTheDocument()
   fireEvent.drop(screen.getByRole('region', { name: '扫描与导入' }), {
@@ -275,6 +278,35 @@ it('keeps a shared file handoff while the initial pending-result live query is s
   } finally {
     await act(async () => finishRead(null))
     read.mockRestore()
+  }
+})
+
+it('explains the full scan requirement in both languages without staging a partial file', async () => {
+  const before = await facts()
+  const input = createReadyScannerStaging()
+  input.batch.manifest = createScanBatchManifest(input.batch, input.items, {
+    expectedTotal: input.items.length,
+    gameVersion: input.batch.manifest!.gameVersion,
+    scanConfigIdentity: 'synthetic:incremental-prefix:30',
+  })
+  const text = JSON.stringify(input)
+  await showPage()
+  selectWorkbenchFile(
+    Object.assign(new File([text], 'partial.json', { type: 'application/json' }), {
+      text: async () => text,
+      arrayBuffer: async () => new TextEncoder().encode(text).buffer,
+    }),
+  )
+  try {
+    expect((await screen.findAllByText(/补扫结果不能替换整个仓库/))[0]).toBeVisible()
+    expect(screen.queryByRole('button', { name: '继续检查并导入' })).not.toBeInTheDocument()
+    act(() => setAppLocale('en', { persist: false }))
+    expect(
+      (await screen.findAllByText(/A partial scan cannot replace your inventory/))[0],
+    ).toBeVisible()
+    expect(await facts()).toEqual(before)
+  } finally {
+    act(() => resetAppLocaleForTest())
   }
 })
 

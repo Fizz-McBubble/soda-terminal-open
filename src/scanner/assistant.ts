@@ -1,4 +1,5 @@
 import { resolveScanBatchManifest, scanImportStagingBatchSchema } from '../domain/scanImportStaging'
+import { hasIncrementalScanScope } from '../domain/scanImportScope'
 
 export type ScannerAssistantInput =
   | { kind: 'empty' }
@@ -78,7 +79,8 @@ export function assessScannerAssistantInput(
     })
     const isCompletePaddleBatch =
       manifest.expectedTotal > 0 && /paddle/i.test(parsed.batch.recognitionVersion)
-    if (!isCompletePaddleBatch)
+    const partial = hasIncrementalScanScope(parsed.batch)
+    if (!isCompletePaddleBatch || partial)
       return {
         state: 'blocked',
         title: '扫描结果文件暂不能导入',
@@ -94,7 +96,7 @@ export function assessScannerAssistantInput(
           itemCount: parsed.items.length,
           uniqueSourceIdentities: identities.size,
           recognitionVersion: parsed.batch.recognitionVersion,
-          reason: 'formal_handoff_gate_failed',
+          reason: partial ? 'partial_scan' : 'formal_handoff_gate_failed',
         },
       }
     return {

@@ -126,6 +126,7 @@ export const communityTests = Object.freeze([
   'src/pages/ScannerAccountBackupReview.test.tsx',
   'src/pages/ScannerAssistantPage.workbench.test.tsx',
   'src/db/scanManualCalibration.database.test.ts',
+  'src/db/scanReplacementScope.database.test.ts',
   'src/pages/ScannerAssistantPage.calibration.test.tsx',
   'src/pages/ScannerAssistantPage.import-review.test.tsx',
   'src/pages/ScannerCalibrationEvidence.test.tsx',
@@ -278,6 +279,7 @@ export const communityTests = Object.freeze([
   'src/styles/routeStyles.test.ts',
   'src/styles/f5-workstation-cadence.test.ts',
   'src/i18n/englishLeakGate.test.ts',
+  'src/i18n/playerCopy.test.ts',
   'scripts/prepare-community-shell.test.ts',
   ...incremental32CommunityTests,
 ])

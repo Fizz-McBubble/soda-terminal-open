@@ -14,7 +14,6 @@ import {
 } from '../application/accountDecisionWorld'
 import { contentHash } from '../application/contentHash'
 import { playerErrorMessage } from '../application/playerErrorMessage'
-import { getAppLocale } from '../i18n/locale'
 import { TeamExecutionPanel } from './TeamExecutionPanel'
 import { TeamDecisionAuthorityDetail } from './TeamDecisionAuthorityDetail'
 import { acceptTeamExecutionPresentation } from './teamLoadoutPresentationDto'
@@ -186,11 +185,7 @@ export function PlanEditor(props: PlanEditorProps) {
       const effectiveTeamParameters =
         kind === 'team' && targetTeamFit ? targetTeamFit.effectiveEquipmentParameters : undefined
       if (kind === 'team' && !effectiveTeamParameters && !targetTeamFit?.accountFactBinding)
-        throw new Error(
-          getAppLocale() === 'en'
-            ? 'Verified equipment parameters are missing. Re-match this plan before saving.'
-            : '当前方案缺少已验证的装备参数，请重新匹配后再保存。',
-        )
+        throw new Error('暂时无法确认这套配装的装备信息，请重新匹配后再保存。')
       const approved =
         kind === 'team'
           ? await teamSaveConfirmation.request(
@@ -199,6 +194,9 @@ export function PlanEditor(props: PlanEditorProps) {
               draft.id,
               props.ratedTeamPlayId ?? savedTeamRatedPlayId(draft),
               targetTeamFit?.developmentTeamDirection,
+              targetTeamFit
+                ? { execution: targetTeamFit.targetExecution, discs: warehouse.discs }
+                : undefined,
             )
           : undefined
       if (approved === null) return false
@@ -217,11 +215,7 @@ export function PlanEditor(props: PlanEditorProps) {
           })
         : undefined
       if (kind === 'team' && targetTeamFit && !decisionWorld.liveInput)
-        throw new Error(
-          getAppLocale() === 'en'
-            ? 'Account data is not ready yet. Reload and try saving again.'
-            : '当前账户资料尚未就绪，请重新读取后保存。',
-        )
+        throw new Error('暂时无法读取当前账户资料，请重新读取后再保存。')
       const inputFingerprint =
         kind === 'team' && team && targetTeamFit
           ? buildSavedTeamPlanSolutionFingerprint({
@@ -299,15 +293,7 @@ export function PlanEditor(props: PlanEditorProps) {
       })
     } catch (error) {
       finishUsage?.('failure')
-      if (isCurrentSave())
-        setMessage(
-          playerErrorMessage(
-            error,
-            getAppLocale() === 'en'
-              ? 'Save failed. Your original plan was not changed.'
-              : '保存失败，原方案未改变。',
-          ),
-        )
+      if (isCurrentSave()) setMessage(playerErrorMessage(error, '保存失败，原方案未改变。'))
       return false
     } finally {
       saving.current = false

@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { InstallerFeedbackPage } from './InstallerFeedbackPage'
 import { resetAppLocaleForTest, setAppLocale } from '../i18n'
-import type { InstallerFeedbackReport } from '../assetQuickRead/installerFeedback'
 import {
+  type InstallerFeedbackReport,
   consumeInstallerFeedbackFragment,
   saveInstallerReceipt,
   installerReceiptStorageKey,
@@ -106,17 +106,14 @@ describe('InstallerFeedbackPage component', () => {
   })
 
   it('keeps integrity failures distinct from transient file contention', () => {
-    render(
-      <InstallerFeedbackPage
-        initialReport={{
-          ...mockReport,
-          installerVersion: '1.3.0',
-          stage: 'verify',
-          code: 'installed_hash_mismatch',
-          failure: { operation: 'verify', kind: 'io_error' },
-        }}
-      />,
-    )
+    const report: InstallerFeedbackReport = {
+      ...mockReport,
+      installerVersion: '1.3.0',
+      stage: 'verify',
+      code: 'installed_hash_mismatch',
+      failure: { operation: 'verify', kind: 'io_error' },
+    }
+    render(<InstallerFeedbackPage initialReport={report} />)
     expect(screen.queryByText(/无需重新下载安装包/)).toBeNull()
     expect(screen.getByText('安装文件可能在下载过程中损坏，请重新下载官方安装程序。')).toBeVisible()
   })
@@ -207,10 +204,11 @@ describe('InstallerFeedbackPage component', () => {
 
     expect(screen.getByRole('heading', { name: 'Screen Scan installation feedback' })).toBeVisible()
     expect(screen.getByText('Too many installer download requests.')).toBeVisible()
-    expect(screen.getByText('Code: installer_download_rate_limited')).toBeVisible()
     const details = screen.getByText('View browser download details').closest('details')!
     expect(details).not.toHaveAttribute('open')
+    expect(screen.getByText('Code: installer_download_rate_limited')).not.toBeVisible()
     details.open = true
+    expect(screen.getByText('Code: installer_download_rate_limited')).toBeVisible()
     expect(screen.getByText('Download stage: Download file segments')).toBeVisible()
     expect(screen.getByText('Received: 200 / 1,000 B')).toBeVisible()
     expect(screen.getByText('HTTP 429')).toBeVisible()
@@ -359,7 +357,7 @@ describe('InstallerFeedbackPage component', () => {
     global.fetch = fetchMock
     render(<InstallerFeedbackPage initialReport={scannerReport} />)
     expect(screen.getByRole('heading', { name: '画面扫描安装问题反馈' })).toBeInTheDocument()
-    expect(screen.getByText('安装后的工具未通过就绪检查。')).toBeInTheDocument()
+    expect(screen.getByText('安装后未能确认画面扫描是否可用。')).toBeInTheDocument()
     expect(screen.queryByText('查看下载诊断记录')).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: '发送反馈' }))
@@ -392,9 +390,11 @@ describe('InstallerFeedbackPage component', () => {
     render(<InstallerFeedbackPage initialReport={mockReport} />)
 
     expect(screen.getByText(/安装器版本 1.0.9/)).toBeInTheDocument()
-    expect(screen.getByText(/协议数据下载超时/)).toBeInTheDocument()
-    expect(screen.getByText('代码：protocol_download_timeout')).toBeInTheDocument()
-    expect(screen.getByText('阶段：下载协议数据')).toBeInTheDocument()
+    expect(screen.getByText(/工具所需资料下载超时/)).toBeVisible()
+    expect(screen.getByText('代码：protocol_download_timeout')).not.toBeVisible()
+    fireEvent.click(screen.getByText('查看下载诊断记录'))
+    expect(screen.getByText('代码：protocol_download_timeout')).toBeVisible()
+    expect(screen.getByText('阶段：下载工具所需资料')).toBeVisible()
     expect(screen.getByText('诊断记录：2 条')).toBeInTheDocument()
 
     // Explicitly verify NO automatic fetch / post was dispatched

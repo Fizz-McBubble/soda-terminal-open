@@ -154,8 +154,8 @@ export function AssetQuickReadScope({
           ) : needsUpdate ? (
             <span>
               {isEn
-                ? `v${gameVersion} Quick Read update in progress — use Screen Scan or import JSON.`
-                : `${gameVersion} 快读适配中，可用画面扫描或导入已保存的快读结果。`}
+                ? `Quick Read does not yet support game version ${gameVersion}. Use Screen Scan or import a saved Quick Read result.`
+                : `资产快读暂不支持游戏 ${gameVersion} 版，可用画面扫描或导入已保存的快读结果。`}
             </span>
           ) : clientEdition === 'cn' ? (
             <span className="scanner-workbench__metric">
@@ -184,8 +184,8 @@ export function AssetQuickReadScope({
                   ? "Review the file region and target account before importing."
                   : "导入前请核对文件区服和目标账户。"
                 : isEn
-                  ? "Supports CN and Global Windows clients (auto-detects region on login). Reads Agent builds, equipped gear and Drive Discs. Analysis uses S-Rank discs while keeping A/B-Rank discs in inventory."
-                  : "支持国服与国际服 Windows 客户端（登录时自动识别区服）。读取已拥有代理人的养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。"}
+                  ? 'Supports CN and Global Windows clients and detects your region at sign-in. Reads your Agents’ progression, equipped gear and Drive Discs. Builds and analysis use S-Rank discs. A/B-Rank discs stay in your inventory. Equipped W-Engines are shown in current builds. Quick Read does not create a W-Engine or Bangboo inventory.'
+                  : '支持国服与国际服 Windows 客户端（登录时自动识别区服）。读取已拥有代理人的养成和驱动盘。配装与分析只使用 S 级，A/B 级记录会保留。当前已装备音擎详情用于现有配装，不建立音擎或邦布库存。'}
           {!regionalFile && bridgeProtocolVersion
             ? isEn
               ? ` Connected to local Quick Read. v${bridgeProtocolVersion} supported.`

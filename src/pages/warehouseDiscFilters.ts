@@ -1,5 +1,30 @@
 import type { WarehouseReviewItem } from './warehouseCleanupReview'
-import { hasStatus, matchesBoolean, type FilterState } from './warehouseDiscPresentation'
+import {
+  hasStatus,
+  initialFilters,
+  matchesBoolean,
+  type FilterState,
+} from './warehouseDiscPresentation'
+
+export function hasWarehouseDiscFilters(filters: FilterState, hasAnalysis: boolean) {
+  return Boolean(
+    filters.setId ||
+    filters.slot ||
+    filters.mainStat ||
+    filters.level ||
+    (hasAnalysis && (filters.action !== 'all' || filters.fit || filters.referenced !== 'all')),
+  )
+}
+
+export function warehouseSortForAction(sort: FilterState['sort'], action: FilterState['action']) {
+  if (action === 'cleanup') return 'cleanup'
+  if (sort === 'cleanup' || (sort === 'development' && action !== 'enhance')) return 'game'
+  return sort
+}
+
+export function clearWarehouseDiscFilters(filters: FilterState): FilterState {
+  return { ...initialFilters, sort: warehouseSortForAction(filters.sort, 'all') }
+}
 
 /** These four filters work on account records even while analysis is pending. */
 export function matchesDiscFacts(disc: WarehouseReviewItem['disc'], filters: FilterState) {

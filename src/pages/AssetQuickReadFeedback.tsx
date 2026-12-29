@@ -256,8 +256,8 @@ export function AssetQuickReadFeedback({
   if (typeof safe.evidence.childExitCode === 'number')
     metadata.push(
       isEn
-        ? `Process exit code ${safe.evidence.childExitCode}`
-        : `采集进程退出码 ${safe.evidence.childExitCode}`,
+        ? `Quick Read exit code ${safe.evidence.childExitCode}`
+        : `快读退出码 ${safe.evidence.childExitCode}`,
     )
   if (typeof safe.evidence.remainingSeconds === 'number')
     metadata.push(
@@ -283,6 +283,7 @@ export function AssetQuickReadFeedback({
     start: isEn ? 'Start read' : '开始读取',
     inspect_file: isEn ? 'Review result file' : '检查结果文件',
     import: isEn ? 'Confirm import' : '确认导入',
+    restore: isEn ? 'Undo import' : '撤销导入',
     status_feedback: isEn ? 'Report current status' : '报告界面状态',
   }
   if (safe.evidence.uiState)
@@ -299,8 +300,8 @@ export function AssetQuickReadFeedback({
     )
   if (safe.evidence.connectionStage) {
     const stages: Record<string, string> = {
-      health_probe: isEn ? 'Local service check' : '本机服务探测',
-      protocol_launch: isEn ? 'Local service launch' : '启动本机服务',
+      health_probe: isEn ? 'Checking for Quick Read' : '查找资产快读',
+      protocol_launch: isEn ? 'Starting Quick Read' : '启动资产快读',
       connect_exchange: isEn ? 'Connection setup' : '建立连接',
     }
     metadata.push(
@@ -312,19 +313,23 @@ export function AssetQuickReadFeedback({
   if (typeof safe.evidence.healthProbeAttempts === 'number')
     metadata.push(
       isEn
-        ? `Health checks: ${safe.evidence.healthProbeAttempts}`
-        : `健康检查 ${safe.evidence.healthProbeAttempts} 次`,
+        ? `Connection checks: ${safe.evidence.healthProbeAttempts}`
+        : `连接检查 ${safe.evidence.healthProbeAttempts} 次`,
     )
   if (safe.evidence.candidateStatusReported === false)
     metadata.push(
-      isEn ? 'This tool version does not report result status.' : '旧版工具未上报候选状态',
+      isEn
+        ? 'This tool version does not report result status.'
+        : '此版本的工具未提供读取结果状态。',
     )
   if (safe.evidence.candidateStatus) {
     const candidateStatuses: Record<string, string> = {
-      validation_failed: isEn ? 'Validation failed' : '校验未通过',
-      staged_for_field_review: isEn ? 'Awaiting field review' : '等待字段复核',
-      response_semantics_unverified: isEn ? 'Response meaning unverified' : '响应语义未验证',
-      load_responses_observed: isEn ? 'Load responses observed' : '已观察加载响应',
+      validation_failed: isEn ? 'Result check failed' : '结果未通过检查',
+      staged_for_field_review: isEn ? 'Some details need review' : '部分资料需要核对',
+      response_semantics_unverified: isEn
+        ? 'Game data could not be verified'
+        : '尚未确认游戏数据是否可用',
+      load_responses_observed: isEn ? 'Game data received' : '已收到游戏数据',
       timed_out: isEn ? 'Read timed out' : '读取超时',
       cancelled: isEn ? 'Cancelled' : '已取消',
       unknown: isEn ? 'Unknown' : '未识别',
@@ -332,26 +337,26 @@ export function AssetQuickReadFeedback({
     metadata.push(
       isEn
         ? `Result status: ${candidateStatuses[safe.evidence.candidateStatus]}`
-        : `候选状态 ${candidateStatuses[safe.evidence.candidateStatus]}`,
+        : `读取结果状态 ${candidateStatuses[safe.evidence.candidateStatus]}`,
     )
   }
   if (typeof safe.evidence.candidateIssueCount === 'number') {
     const label = candidateIssueCountLabel(safe.evidence.candidateIssueCount)
-    metadata.push(isEn ? `Validation issues: ${label}` : `校验问题 ${label} 项`)
+    metadata.push(isEn ? `Issues found: ${label}` : `检查发现问题 ${label} 项`)
   }
   if (safe.evidence.captureOpenReason) {
     const reasons: Record<string, string> = {
       file_not_found: isEn ? 'Component missing' : '采集组件缺失',
       access_denied: isEn ? 'Permission denied' : '权限不足',
       sharing_violation: isEn ? 'Component in use' : '采集组件正在被占用',
-      invalid_parameter: isEn ? 'Invalid parameter' : '采集参数无效',
+      invalid_parameter: isEn ? 'Invalid read settings' : '读取设置无效',
       system_resources_unavailable: isEn ? 'System resources unavailable' : '系统资源不可用',
       other: isEn ? 'Other system error' : '其他系统错误',
     }
     metadata.push(
       isEn
-        ? `Capture channel: ${reasons[safe.evidence.captureOpenReason]}`
-        : `采集通道 ${reasons[safe.evidence.captureOpenReason]}`,
+        ? `Reading game data: ${reasons[safe.evidence.captureOpenReason]}`
+        : `读取游戏数据 ${reasons[safe.evidence.captureOpenReason]}`,
     )
   }
   return (

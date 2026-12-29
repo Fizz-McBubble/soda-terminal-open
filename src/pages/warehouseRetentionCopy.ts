@@ -7,7 +7,7 @@ import type {
 } from '../warehouse/absoluteDiscRetentionContract'
 import type { WarehouseAbsoluteRetentionEvidence } from '../warehouse/discWarehouseEvidence'
 import { retentionPlayerText } from '../warehouse/retentionPlayerText'
-import { readableAgentName } from './warehouseFactLabels'
+import { readableAgentName, readableWarehouseReason } from './warehouseFactLabels'
 import { reviewedWarehouseCondition } from './warehouseReviewedConditions'
 
 export const reasonLabels: Record<RetentionReasonKind, string> = {
@@ -90,22 +90,22 @@ export function readableField(field: string) {
     rarity: '稀有度',
     level: '强化等级',
     subStats: '副词条',
-    sourceCoverage: '资料覆盖',
-    policyCalibration: '阈值校准',
-    calibration: '清理阈值校准',
-    reviewedUseScope: '已审用途范围',
-    investment: '阶段投入判断',
+    sourceCoverage: '配装资料',
+    policyCalibration: '保留参考',
+    calibration: '清理参考',
+    reviewedUseScope: '适用的配装',
+    investment: '是否值得继续强化',
     enhancementHistory: '强化记录',
     effectUtility: '套装效果用途',
     functionalTarget: '功能目标',
-    numericWeights: '品质标尺',
-    cutoffs: '品质阈值',
-    'set.twoPieceEffects': '两件套效果来源',
+    numericWeights: '词条重要程度',
+    cutoffs: '品质要求',
+    'set.twoPieceEffects': '两件套效果',
     fourPieceUses: '四件套用途',
     conditionEvidence: '使用条件',
-    weightEvidence: '词条权重依据',
+    weightEvidence: '词条优先级',
   }
-  return fields[field] ?? '相关资料字段'
+  return fields[field] ?? '相关资料'
 }
 
 export function readableDetail(detail: string): string {
@@ -113,11 +113,11 @@ export function readableDetail(detail: string): string {
     invalid_game_rules: '强化规则资料不完整或不一致',
     missing_standard_rarity: '缺少评分所需的 S 级词条资料',
     invalid_rarity_rules: '该稀有度的强化规则需要核对',
-    invalid_disc_identity_or_main: '盘编号、号位或主词条需要核对',
+    invalid_disc_identity_or_main: '请核对驱动盘的套装、号位和主词条',
     invalid_substat_lines: '副词条数量、重复项或主副词冲突需要核对',
     inconsistent_substat_record: '副词条数值与记录的强化次数不一致',
     inconsistent_enhancement_history: '强化等级与解锁、升级次数不一致',
-    no_scoreable_legal_substats: '缺少可用于该构筑评分的合法副词条',
+    no_scoreable_legal_substats: '这套配装暂无可评分的副词条',
     incomplete_legal_substat_pool: '剩余可解锁的副词条资料不完整',
     unknown_error: '暂时无法读取完整盘记录',
   }
@@ -126,7 +126,7 @@ export function readableDetail(detail: string): string {
       invalid_game_rules: 'Upgrade rules are incomplete. Reanalyze before dismantling.',
       missing_standard_rarity: 'Missing S-Rank stat values.',
       invalid_rarity_rules: 'Check the upgrade rules for this rarity.',
-      invalid_disc_identity_or_main: 'Check the disc ID, partition and main stat.',
+      invalid_disc_identity_or_main: 'Check the disc’s set, slot and main stat.',
       invalid_substat_lines:
         'Check the number of substats, repeated stats and main stat conflicts.',
       inconsistent_substat_record: 'The substat values and upgrade counts do not match.',
@@ -136,15 +136,18 @@ export function readableDetail(detail: string): string {
       incomplete_legal_substat_pool: 'Missing data for remaining substat rolls.',
       unknown_error: 'Unable to read this disc. Check its imported stats.',
       '这张盘已被装备或方案使用。': 'Equipped or used in a loadout.',
-      '这张盘已标记保留。': 'Marked for retention.',
+      '这张盘已标记保留。': 'Marked to keep.',
       '先核对盘的套装身份与当前分析依据。': 'Check the disc set and reanalyze before dismantling.',
     }
     if (english[detail]) return english[detail]!
     const protectedText = matchProtectionDetail(detail, true)
     if (protectedText) return protectedText
+    return readableWarehouseReason(detail) || 'Check the stats and build before deciding.'
   }
   if (recordMessages[detail]) return recordMessages[detail]
   if (/^已收藏，按(?:明确|你的)保留(?:意图|选择)保护。$/u.test(detail.trim())) return '建议保留。'
+  const reason = readableWarehouseReason(detail)
+  if (reason) return reason
   // This reviewed image branch is explicitly scoped to potential 6/6 and these
   // two teams. Keep those conditions while replacing collection landmarks.
   const illustratedLycaon =
@@ -260,7 +263,7 @@ export function playerRetentionCopy(
         check_condition: 'Confirm build conditions first',
         complete_data: 'Keep — pause upgrades',
         manual_cleanup:
-          reason === 'approved_rarity_cleanup' ? 'Safe to salvage' : 'Review to salvage',
+          reason === 'approved_rarity_cleanup' ? 'Cleanup candidate' : 'Check before dismantling',
       }
     : {
         keep: '保留',
@@ -290,7 +293,7 @@ export function playerRetentionCopy(
             : 'Useful rolls are still possible, but these stats do not justify spending more materials.',
         no_supported_use: 'No verified build uses this Agent, main stat, and set combination.',
         approved_rarity_cleanup:
-          'Low-rarity disc flagged as cleanup candidate; no need to upgrade.',
+          'This lower-rank disc is a cleanup candidate. No further upgrades are needed.',
         invalid_record: 'Substat record conflicts with upgrade rules; verify or re-import.',
       }
     : {
@@ -316,7 +319,7 @@ export function playerRetentionCopy(
     ? null
     : protectedKeep
       ? en
-        ? 'Confirm whether it is still equipped before salvaging.'
+        ? 'Check whether anyone still uses this disc before dismantling it.'
         : '处理前请先确认是否仍在使用。'
       : trial
         ? null

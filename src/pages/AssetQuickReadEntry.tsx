@@ -52,16 +52,16 @@ function actionErrorCopy(
       : "未能连接资产快读。请确认工具已运行，并在浏览器的网站权限中允许本站访问本机设备后重试。",
     start: isEn
       ? "The read could not start. Check Quick Read and retry."
-      : "启动请求未完成，请检查资产快读状态后重试。",
+      : "未能开始读取，请检查资产快读状态后重试。",
     import: isEn
       ? "The import did not finish. Review the result and target account before confirming again."
-      : "导入请求未完成。请检查结果和目标账户，再次确认后重试。",
+      : "导入未完成。请检查结果和目标账户，再次确认后重试。",
     export: isEn
       ? "Export did not finish. Try again."
-      : "导出请求未完成，请重试。",
+      : "导出未完成，请重试。",
     inspect: isEn
       ? "The file check did not finish. Try again."
-      : "候选文件检查未完成，请重试。",
+      : "结果文件检查未完成，请重试。",
     discard: isEn
       ? "The result review could not be closed. Try again. Your account is unchanged."
       : "关闭结果检查未完成，请重试；账户未修改。",
@@ -70,7 +70,7 @@ function actionErrorCopy(
       : "未能返回读取准备，请重试；已导入的资产保留。",
     stop: isEn
       ? "Quick Read could not stop. Check its status or try again."
-      : "停止请求未完成，请重试或检查资产快读状态。",
+      : "未能停止读取，请检查资产快读状态后重试。",
   };
 }
 
@@ -355,9 +355,9 @@ export function AssetQuickReadEntry({
         : "正在检查资产快读连接。"
       : pendingAction === "start"
         ? isEn
-          ? "Starting Quick Read. Keep the game closed."
-          : "正在提交读取请求，请保持游戏退出。"
-        : pendingAction === "import"
+          ? 'Starting Quick Read. Keep the game closed.'
+          : '正在启动资产快读，请保持游戏关闭。'
+        : pendingAction === 'import'
           ? isEn
             ? "Import in progress."
             : "正在导入，请等待结果。"
@@ -566,8 +566,8 @@ export function AssetQuickReadEntry({
             {!renderParts && (
               <p className="asset-quick-read__muted">
                 {isEn
-                  ? "Start Quick Read, then enter the game directory here. Connecting only checks for the tool. Administrator permission is requested when a read starts. No password is required."
-                  : "先单独运行资产快读。这里只填写游戏目录，不读取账号密码。连接仅探测工具；开始读取时才请求管理员权限。"}
+                  ? 'Start Quick Read, then enter the game directory here. Connecting only checks for the tool. Administrator permission is requested when a read starts. No password is required.'
+                  : '请先启动资产快读，再填写游戏目录。连接时只检查工具是否运行，开始读取时才会请求管理员权限，不读取账号密码。'}
               </p>
             )}
             {!renderParts && (
@@ -583,9 +583,7 @@ export function AssetQuickReadEntry({
                         void runAction("inspect", onInspectFile);
                     }}
                   >
-                    {isEn
-                      ? "Review a Quick Read JSON file"
-                      : "检查资产快读 JSON 候选"}
+                    {isEn ? 'Review a Quick Read JSON file' : '检查资产快读结果（JSON）'}
                   </button>
                 )}
               </div>

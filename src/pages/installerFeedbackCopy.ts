@@ -22,6 +22,7 @@ export const installerFeedbackCopy = {
   failedOperation: ['失败操作', 'Failed operation'],
   nativeErrorCode: ['系统返回码', 'System error code'],
   code: ['代码', 'Code'],
+  errorDetails: ['查看错误代码', 'View error code'],
   duration: ['耗时', 'Duration'],
   attempts: ['诊断记录', 'Diagnostic entries'],
   attemptDetails: ['查看下载诊断记录', 'View download attempts'],
@@ -61,7 +62,7 @@ const STAGES: Record<string, Localized> = {
   prepare: ['准备环境', 'Prepare environment'],
   payload_verify: ['校验安装包', 'Verify installer'],
   copy: ['写入文件', 'Write files'],
-  protocol: ['下载协议数据', 'Download protocol data'],
+  protocol: ['下载工具所需资料', 'Download required files'],
   verify: ['校验安装完整性', 'Verify installation integrity'],
   register: ['添加快捷入口', 'Add shortcut'],
   extract: ['准备组件', 'Prepare components'],
@@ -79,7 +80,7 @@ const OPERATIONS: Record<string, Localized> = {
   payload_wait: ['等待安装组件', 'Wait for installer components'],
   payload_verify: ['校验安装组件', 'Verify installer components'],
   copy: STAGES.copy,
-  protocol: ['准备协议数据', 'Prepare protocol data'],
+  protocol: ['准备工具所需资料', 'Prepare required files'],
   verify: ['校验文件', 'Verify files'],
   repair_switch: ['切换现有版本目录', 'Switch the existing version folder'],
   register: ['添加工具入口', 'Add tool entry'],
@@ -101,7 +102,7 @@ const SOURCES: Record<string, Localized> = {
 }
 
 const DOWNLOAD_PHASES: Record<string, Localized> = {
-  manifest: ['读取发行清单', 'Read release manifest'],
+  manifest: ['检查安装包版本', 'Check installer version'],
   range: ['下载文件分段', 'Download file segments'],
   verify: ['校验文件', 'Verify file'],
   storage: ['暂存文件', 'Store temporary file'],
@@ -143,26 +144,32 @@ const PROBLEMS = {
     ],
   ],
   source: [
-    ['所需数据源校验不匹配。', 'The required data source did not match the expected source.'],
+    [
+      '无法确认安装资料的来源。',
+      'The installer could not verify the source of the required files.',
+    ],
     [
       '请访问官网重新获取官方最新安装程序。',
       'Get the current official installer from the website.',
     ],
   ],
-  protocolTimeout: [['协议数据下载超时。', 'The protocol data download timed out.'], NETWORK_RETRY],
+  protocolTimeout: [
+    ['工具所需资料下载超时。', 'The required files took too long to download.'],
+    NETWORK_RETRY,
+  ],
   protocolConnection: [
     ['未能连接到数据下载服务器。', 'Could not connect to the download server.'],
     [
-      '请检查网络连通性后在安装器中点击重试。',
-      'Check that you can reach the server, then select Retry in the installer.',
+      '请检查网络连接后在安装器中点击重试。',
+      'Check your internet connection, then select Retry in the installer.',
     ],
   ],
   protocolFailed: [
-    ['协议数据下载未完成。', 'The protocol data download did not finish.'],
+    ['工具所需资料未能下载完成。', 'The required files did not finish downloading.'],
     NETWORK_RETRY,
   ],
   protocolIntegrity: [
-    ['协议数据完整性校验失败。', 'Protocol data integrity verification failed.'],
+    ['工具所需资料不完整或已损坏。', 'The required files are incomplete or damaged.'],
     NETWORK_RETRY,
   ],
   fileIntegrity: [
@@ -173,7 +180,7 @@ const PROBLEMS = {
     ],
   ],
   manifest: [
-    ['安装清单不匹配。', 'The installation manifest did not match.'],
+    ['安装包内的文件与当前版本不符。', 'The installer files do not match this version.'],
     ['请重新下载官方最新版本安装程序。', 'Download the current official installer again.'],
   ],
   componentIntegrity: [
@@ -188,7 +195,10 @@ const PROBLEMS = {
     ],
   ],
   scannerReadiness: [
-    ['安装后的工具未通过就绪检查。', 'The installed tool did not pass its readiness check.'],
+    [
+      '安装后未能确认画面扫描是否可用。',
+      'The installer could not confirm that Screen Scan is ready.',
+    ],
     [
       '请关闭画面扫描后重试，并保留诊断回执以便排查。',
       'Close Screen Scan and retry. Keep the diagnostic receipt for troubleshooting.',
@@ -224,7 +234,7 @@ const PROBLEMS = {
   uninstallFiles: [
     ['卸载时有程序文件正在被使用。', 'Program files were in use during uninstall.'],
     [
-      '请退出已确认的工具后，在卸载程序中重试。',
+      '请先关闭要卸载的工具，再回到卸载程序重试。',
       'Close the affected tool, then retry from the uninstaller.',
     ],
   ],
@@ -245,7 +255,7 @@ const PROBLEMS = {
     RETRY,
   ],
   browserUnavailable: [
-    ['当前发行下载不可用。', 'The current download is unavailable.'],
+    ['当前版本的安装包暂时无法下载。', 'The current installer is temporarily unavailable.'],
     BROWSER_RETRY,
   ],
   browserFailed: [['安装包下载中断。', 'The installer download was interrupted.'], BROWSER_RETRY],
@@ -273,7 +283,7 @@ const PROBLEMS = {
     ],
   ],
   browserRelease: [
-    ['下载期间发行版本已更新。', 'The release changed during the download.'],
+    ['下载期间安装包已更新。', 'The installer was updated during the download.'],
     ['返回下载页获取当前版本。', 'Return to the download page for the current version.'],
   ],
 } as const satisfies Record<string, Guidance>
@@ -425,12 +435,13 @@ export function installerFeedbackLabels(locale: AppLocale) {
       const [problem, action] = reportGuidance(report, toolName(report))
       return { problem: text(problem), nextAction: text(action) }
     },
-    stage: (key: string) => (STAGES[key] ? text(STAGES[key]) : key),
+    stage: (key: string) => text(STAGES[key] ?? ['安装或卸载', 'Installation or removal']),
     operation: (key: string) =>
       text(OPERATIONS[key] ?? ['本机安装操作', 'Local installation operation']),
-    source: (key: string) => (SOURCES[key] ? text(SOURCES[key]) : key),
-    downloadPhase: (key: string) => (DOWNLOAD_PHASES[key] ? text(DOWNLOAD_PHASES[key]) : key),
-    waitReason: (key: string) => (WAIT_REASONS[key] ? text(WAIT_REASONS[key]) : key),
+    source: (key: string) => text(SOURCES[key] ?? ['其他来源', 'Other source']),
+    downloadPhase: (key: string) =>
+      text(DOWNLOAD_PHASES[key] ?? ['下载安装包', 'Download installer']),
+    waitReason: (key: string) => text(WAIT_REASONS[key] ?? ['暂时无法确定', 'Not yet known']),
     field(key: keyof typeof installerFeedbackCopy, value: string | number) {
       return label(key) + (english ? ': ' : '：') + value
     },

@@ -30,9 +30,7 @@ export function FormalImportUnavailable({
       ) : null}
       <p role="alert" className="danger-note">
         {current
-          ? isEn
-            ? playerResultMessage(current.bindingError ?? '', locale)
-            : current.bindingError
+          ? playerResultMessage(current.bindingError ?? '', locale)
           : isEn
             ? 'Create or select a local Soda account before reading or changing Drive Discs.'
             : '请先创建或选择本机 Soda 账户；尚未读取或改动驱动盘资料。'}
@@ -78,11 +76,11 @@ export function FormalImportStatus({
           <p>
             {current.batch
               ? isEn
-                ? `Account “${current.account.displayName}”. Review the scan result and account impact before continuing.`
-                : `账户“${current.account.displayName}” · 先确认识别结果与账户影响，再决定是否继续。`
+                ? `Check the scan results and what will change in “${current.account.displayName}” before importing.`
+                : `请核对扫描结果，以及导入后“${current.account.displayName}”的仓库变化。`
               : isEn
-                ? 'This import applies to Drive Discs in the selected local Soda account and updates inventory only after the checks pass.'
-                : '仅处理所选本机 Soda 账户的驱动盘；检查不通过时不会更新仓库。'}
+                ? 'Only Drive Discs in the selected local Soda account will change. Check the results, then confirm the import to update your inventory.'
+                : '仅更新所选本机 Soda 账户的驱动盘。检查通过并确认导入后才会更新仓库。'}
           </p>
         </header>
       ) : null}
@@ -371,8 +369,8 @@ export function FormalImportConfirmationDialog({
         </p>
         <p className={'danger-note'}>
           {isEn
-            ? 'Confirming replaces confirmed S-Rank Drive Discs in this account. Matching discs retain local marks and plan references. A, B, and unknown ranks are kept. Restore the previous result in Account & Backups.'
-            : '确认后只替换该账户已确认的 S 级驱动盘；匹配到的旧盘会保留本地标记与方案引用，A/B 级和品质未确认记录保留。可随时在账户与备份中恢复。'}
+            ? 'Only confirmed S-Rank discs will be replaced. Matching discs keep their local marks and stay in saved plans. A/B-Rank discs and discs with an unknown rank are kept. Check Import History in Scan & Import to see if you can undo this import.'
+            : '确认后只替换该账户已确认的 S 级驱动盘。匹配到的旧盘会保留本地标记，已保存的方案仍可使用这些盘。A/B 级和品质未确认记录保留。导入后可在「扫描与导入」的「导入记录」查看是否能撤销。'}
         </p>
         {error ? (
           <p className="danger-note" role="alert">

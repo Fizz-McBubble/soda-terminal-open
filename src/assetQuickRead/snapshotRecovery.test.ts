@@ -137,11 +137,11 @@ it('keeps the unknown S-disc whole-candidate blocker when export is available', 
 
 it('explains client compatibility without echoing untrusted failure text', () => {
   expect(assetCompatibilityMessage('client_dispatch_version_or_seed_shape_rejected')).toContain(
-    '等待资产快读适配更新',
+    '等资产快读更新后再试',
   )
   expect(assetCompatibilityMessage('secret')).toBeNull()
   expect(assetCompatibilityMessage('client_dispatch_version_rejected')).toContain('配置版本')
-  expect(assetCompatibilityMessage('client_dispatch_seed_shape_rejected')).toContain('参数格式')
+  expect(assetCompatibilityMessage('client_dispatch_seed_shape_rejected')).toContain('配置格式')
   expect(assetCompatibilityMessage('client_dispatch_version_and_seed_shape_rejected')).toContain(
     '均未通过',
   )

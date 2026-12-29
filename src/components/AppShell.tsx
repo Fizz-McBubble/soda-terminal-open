@@ -17,7 +17,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { BackNavigation } from './BackNavigation'
 
 import { useAppHealth } from '../appHealthContext'
-import { useAppLocale } from '../i18n/useAppLocale'
+import { useI18n } from '../i18n/core'
 import { syncDocumentLocale, syncUrlLocaleParam } from '../i18n/locale'
 import {
   getRouteMeta,
@@ -49,7 +49,7 @@ export function AppShell({
   const location = useLocation()
   const { currentVersion, dataStatus, databaseStatus, retryDatabaseInitialization } = useAppHealth()
   const { sidebarOpen, toggleSidebar, closeSidebar } = useUiStore()
-  const locale = useAppLocale()
+  const { locale, t } = useI18n()
   const isEn = locale === 'en'
   const routeMeta = getRouteMeta(location.pathname, locale)
   const effectiveNavPath = navigationPending && pendingPath ? pendingPath : location.pathname
@@ -241,17 +241,8 @@ export function AppShell({
         >
           {databaseStatus === 'error' ? (
             <section className="database-error-banner" role="alert">
-              <strong>
-                {isEn ? 'Could not safely open local data' : '本地档案库未能安全打开'}
-              </strong>
-              <span>
-                {isEn ? 'Database setup or migration failed.' : '数据库初始化或迁移失败。'}
-              </span>
-              <p>
-                {isEn
-                  ? 'Your inventory will be preserved. Keep this browser’s data and retry or contact support for recovery.'
-                  : '现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。'}
-              </p>
+              <strong>{t('ui.entry.dbErrorTitle')}</strong>
+              <p>{t('ui.entry.dbErrorDesc')}</p>
               {retryDatabaseInitialization && (
                 <button type="button" onClick={retryDatabaseInitialization}>
                   {isEn ? 'Retry' : '重试读取'}
@@ -420,17 +411,8 @@ export function AppShell({
         >
           {databaseStatus === 'error' && (
             <section className="database-error-banner" role="alert">
-              <strong>
-                {isEn ? 'Could not safely open local data' : '本地档案库未能安全打开'}
-              </strong>
-              <span>
-                {isEn ? 'Database setup or migration failed.' : '数据库初始化或迁移失败。'}
-              </span>
-              <p>
-                {isEn
-                  ? 'Your inventory will be preserved. Keep this browser’s data and retry or contact support for recovery.'
-                  : '现有数据不会被当作空仓库覆盖。请保留当前浏览器数据并重试，必要时联系支持恢复。'}
-              </p>
+              <strong>{t('ui.entry.dbErrorTitle')}</strong>
+              <p>{t('ui.entry.dbErrorDesc')}</p>
             </section>
           )}
           {dataStatus === 'error' && (

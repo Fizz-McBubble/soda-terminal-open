@@ -238,16 +238,10 @@ export function WarehouseMarkConfirmation({
             {feedback && delivery && (
               <p className="warehouse-marks__feedback">
                 {delivery.receivedAt
-                  ? (locale === 'en' ? 'Result report received' : '补标结果已反馈') +
-                    ' · ' +
-                    feedback.reportId
+                  ? t('warehouse.marks.feedbackSent', { id: feedback.reportId })
                   : delivery.pending
-                    ? locale === 'en'
-                      ? 'Sending result summary…'
-                      : '正在反馈补标结果…'
-                    : locale === 'en'
-                      ? 'No report receipt. No need to mark again.'
-                      : '未收到反馈回执，无需重新补标。'}
+                    ? t('warehouse.marks.feedbackSending')
+                    : t('warehouse.marks.feedbackUnconfirmed')}
               </p>
             )}
           </>

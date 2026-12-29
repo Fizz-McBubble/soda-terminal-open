@@ -15,7 +15,7 @@ export function useTop10SaveFeedback(
   } | null>(null)
   const [saveMessage, setSaveMessage] = useState<{
     key: string
-    message: string
+    refreshPending: boolean
     savedPlanUrl?: string
   } | null>(null)
   const saveScope = JSON.stringify([data.panelScopeKey, data.saveScopeKey, selected])
@@ -35,9 +35,7 @@ export function useTop10SaveFeedback(
         if (isCurrentSave())
           setSaveMessage({
             key: saveKey,
-            message: result?.refreshPending
-              ? '方案已保存，匹配结果暂未更新，请稍后重新匹配。'
-              : '已保存到 Soda；游戏内装备未改动。',
+            refreshPending: Boolean(result?.refreshPending),
             savedPlanUrl: result?.savedPlanUrl,
           })
       })

@@ -22,6 +22,7 @@ import {
   getCompletedScannerImportCount,
   shouldPrepareAnotherScannerRun,
   getScannerPreparationBody,
+  playerResultMessage,
   getScannerPresentedStateCopy,
   getScannerStateCopy,
   readCompletedScannerImport,
@@ -44,6 +45,7 @@ import { ScannerMethodSteps } from './ScannerMethodSteps'
 import { VisualEntityImage } from '../components/VisualEntityImage'
 import { ScannerImportHistory, ScannerUndoImportAction } from './ScannerImportHistory'
 import { ScannerFileReview } from './ScannerAssistantPage.fileReview'
+import { partialScanWarning } from './scannerImportFailureCopy'
 import { focusScannerWorkspaceTarget, navigateScannerWorkspace } from './scannerWorkbenchNavigation'
 import { ScannerHandoffSection } from './ScannerHandoffSection'
 import { ScannerCompletedSummary } from './ScannerCompletedSummary'
@@ -285,7 +287,12 @@ function HydratedScannerAssistantPage({
         setHandoffState({ status: 'idle' })
         if (targetReady) await handOffFallbackJson(file)
       } else
-        setHandoffState({ status: 'error', message: next.message, issueCode: 'scan_file_invalid' })
+        setHandoffState({
+          status: 'error',
+          message:
+            next.diagnostic.reason === 'partial_scan' ? partialScanWarning['zh-CN'] : next.message,
+          issueCode: 'scan_file_invalid',
+        })
     } catch (error) {
       if (signal.aborted) return
       setTaskSource('scan-file')
@@ -583,7 +590,11 @@ function HydratedScannerAssistantPage({
           canHandOff={assessment.canHandOff}
           fileName={selectedJson?.name}
           messageRole={handoffState.status === 'error' ? 'alert' : 'status'}
-          message={handoffState.status === 'error' ? handoffState.message : assessment.message}
+          message={
+            handoffState.status === 'error'
+              ? playerResultMessage(handoffState.message, locale)
+              : assessment.message
+          }
           targetReady={targetReady}
           scannerBusy={scannerBusy}
           onReview={() => void handOffFallbackJson()}
@@ -813,7 +824,7 @@ function HydratedScannerAssistantPage({
                   />
                 )}
                 {filesOnly && workspaceMessage && (
-                  <p role={workspaceMessageRole}>{workspaceMessage}</p>
+                  <p role={workspaceMessageRole}>{playerResultMessage(workspaceMessage, locale)}</p>
                 )}
                 {!filesOnly && <AssetCaptureRiskNotice />}
                 <section

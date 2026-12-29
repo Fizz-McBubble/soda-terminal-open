@@ -26,7 +26,26 @@ it('preserves all startup manifests byte for byte before the database checks the
   expect(JSON.stringify(startupManifests)).toBe(before)
   expect(decoded.packs).toHaveLength(8)
   expect(decoded.packs.every((pack: unknown) => validateManifest(pack).success)).toBe(true)
+  expect(Buffer.byteLength(source)).toBeLessThan(Buffer.byteLength(before) / 3)
   expect(gzipSync(source).length).toBeLessThan(gzipSync(before).length * 0.7)
+})
+
+it('keeps repeated values and nullable fields in order without sharing mutable rows', () => {
+  const row = { source: 'same source across packs'.repeat(8), note: null, meta: { count: 1 } }
+  const input = {
+    packs: [
+      { coverage: [row, row], missing: [] },
+      { coverage: [], missing: [{ ...row, note: 'missing' }, row] },
+    ],
+  }
+  const source = startupManifestModule(input)
+  const decoded = runInNewContext(source.replace('export default data;', 'data;'))
+  expect(JSON.stringify(decoded)).toBe(JSON.stringify(input))
+  const first = decoded.packs[0].coverage[0]
+  first.meta.count = 2
+  first.source = 'changed'
+  expect(decoded.packs[0].coverage[1]).toEqual(row)
+  expect(decoded.packs[1].missing[1]).toEqual(row)
 })
 
 it('rejects inconsistent fields instead of dropping part of a startup record', () => {

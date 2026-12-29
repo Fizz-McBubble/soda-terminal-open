@@ -6,6 +6,7 @@ import type { ScanImportItem } from '../domain/scanImportStaging'
 import type { StatKey } from '../domain/schemas'
 import { resolveDriveDiscSetName, resolveStatLabel, useI18n } from '../i18n'
 import { statOptions } from './dataManagementPresentation'
+import { scannerImportFailureCopy } from './scannerImportFailureCopy'
 import {
   calibrateSubStatValues,
   getCalibrationContext,
@@ -26,7 +27,9 @@ export function ScannerCalibrationEditor({
   const isEn = locale === 'en'
   const [candidate, setCandidate] = useState(() => structuredClone(item.candidate))
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<{ action: 'review' | 'save'; detail?: string } | null>(null)
+  const [error, setError] = useState<'review' | ReturnType<typeof scannerImportFailureCopy> | null>(
+    null,
+  )
   const saving = useRef(false)
   const messages = calibrationFieldMessages(item, calibrateSubStatValues(candidate), locale)
   const rules = getCalibrationContext().rules
@@ -47,7 +50,7 @@ export function ScannerCalibrationEditor({
   async function submit() {
     if (saving.current) return
     if (messages.length) {
-      setError({ action: 'review' })
+      setError('review')
       return
     }
     saving.current = true
@@ -56,7 +59,7 @@ export function ScannerCalibrationEditor({
     try {
       await onSave(calibrateSubStatValues(candidate))
     } catch (cause) {
-      setError({ action: 'save', detail: cause instanceof Error ? cause.message : undefined })
+      setError(scannerImportFailureCopy(cause, 'correct'))
     } finally {
       saving.current = false
       setBusy(false)
@@ -312,13 +315,11 @@ export function ScannerCalibrationEditor({
       ) : null}
       {error ? (
         <p className="danger-note" role="alert">
-          {error.action === 'review'
+          {error === 'review'
             ? isEn
               ? 'Resolve the listed issues before saving this disc.'
-              : '请先处理下方提示，再保存这张盘。'
-            : isEn
-              ? 'Could not save the correction. Verify the fields and try again.'
-              : error.detail || '保存失败，请重试。'}
+              : '请先修正上方列出的问题，再保存这张盘。'
+            : error[locale]}
         </p>
       ) : null}
       <div className="scanner-calibration__save">

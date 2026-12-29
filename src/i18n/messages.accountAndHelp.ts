@@ -64,7 +64,7 @@ export const accountAndHelpMessagesZhCn = {
   'account.restore.confirmIndependent': '作为独立账号恢复',
   'account.restore.confirmReplace': '恢复这份备份',
   'account.restore.sameNameNotice':
-    '同名账户身份不同，将作为独立账户恢复，现有同名账户不会被合并或覆盖。',
+    '备份中的账户与本机账户同名。恢复后会保留两个账户，现有资料不会合并或覆盖。',
   'account.restore.newSummary':
     '将从 {exportedAt} 的备份创建本机账户“{accountName}”。已有账户不受影响。',
   'account.restore.existingSummary':
@@ -84,7 +84,7 @@ export const accountAndHelpMessagesZhCn = {
   'account.acceptance.button': '恢复 N2 验收账户',
 
   'account.rename.title': '重命名账户',
-  'account.rename.guidance': '只更改本机显示名称，不改变账户 ID 或账户资料。',
+  'account.rename.guidance': '只更改本机显示的名称，账户和资料都不变。',
   'account.rename.nameLabel': '账户名称',
   'account.rename.saving': '正在保存…',
 
@@ -100,7 +100,7 @@ export const accountAndHelpMessagesZhCn = {
   'help.subtitle': '资料保存在本机浏览器；扫描有账号风险；反馈与诊断由你决定是否发送。',
   'help.topicsAria': '帮助主题',
   'help.topic.data': '资料保存',
-  'help.topic.methodology': '评分与口径',
+  'help.topic.methodology': '评分说明',
   'help.topic.scanner': '扫描与风险',
   'help.topic.contact': '问题与反馈',
   'help.backHome': '返回首页',
@@ -118,34 +118,33 @@ export const accountAndHelpMessagesZhCn = {
   'help.data.retentionLabel': '服务端保留',
   'help.data.entryUrlLabel': '访问地址',
   'help.data.entryUrlPrefix': '当前为 ',
-  'help.data.entryUrlSuffix':
-    '。浏览器按网址分别保存资料，更换地址不会自动迁移；若旧地址仍能打开，请先在那里导出备份。',
+  'help.data.entryUrlSuffix': '。不同网址的资料分开保存。换网址前，请先在原网址导出备份。',
   'help.data.inlineWarning': '旧地址无法打开时，请保留原浏览器的站点数据，避免清除后失去恢复机会。',
 
   'help.shellRefresh.title': '清理页面缓存并刷新',
   'help.shellRefresh.desc':
-    '遇到页面停留在旧版本或静态资源加载异常时，可清理离线缓存并重新载入（绝不删除本地账户、驱动盘或已保存方案）。',
+    '如果页面仍是旧版，或图片、按钮没有正常显示，可以清理页面缓存并刷新。账户、驱动盘和已保存方案都会保留。',
   'help.shellRefresh.action': '清理缓存并刷新',
   'help.shellRefresh.working': '正在刷新…',
   'help.shellRefresh.failed': '未能清理离线缓存，请直接刷新浏览器页面重试。',
 
-  'help.methodology.heading': '评分与计算口径',
-  'help.methodology.cardsAria': '三类核心评估口径',
+  'help.methodology.heading': '如何看懂评分',
+  'help.methodology.cardsAria': '三种评分与建议',
   'help.methodology.teamTierTitle': '队伍参考评级（S+ ～ C）',
   'help.methodology.teamTierDesc':
-    '基于统一标准毕业基线与机制条件横向参考队伍体系，用来判断阵容方向，不等于你当前手头练度的实际伤害。',
+    '按相同的养成标准和各队的技能条件比较阵容，帮你决定组哪一队。评级不能预测你的队伍能打出多少伤害。',
   'help.methodology.loadoutScoreTitle': '个人配装分与换盘对比',
   'help.methodology.loadoutScoreDesc':
-    '锁定同一代理人、音擎与培养路线，按你本机记录的真实面板与驱动盘副词条，比较不同 6 盘或 18 盘搭配的相对收益。',
+    '保持代理人、音擎和培养方向不变，用本机记录的面板和副词条，比一比换盘后的变化。可比较单人 6 张盘或整队 18 张盘。',
   'help.methodology.discRetentionTitle': '单盘留存与清理候选',
   'help.methodology.discRetentionDesc':
-    '对照全代理人套装需求、有效词条期望与已装备／已保存方案保护状态区分保留与观察；“可清理”永远仅作候选，绝不自动删盘。',
-  'help.methodology.noSingleScoreLabel': '为什么不合成单一总分',
+    '根据各代理人需要的套装、可能提升的词条和盘的使用情况，建议保留或继续观察。已装备或已保存方案中的盘会受到保护。清理候选不会自动删除。',
+  'help.methodology.noSingleScoreLabel': '为什么分开评分',
   'help.methodology.noSingleScoreDesc':
-    '机制成立、标准毕业上限、当前账户最优与单盘未来潜力回答的是不同问题；分开呈现能避免强行合分误导养成与拆盘。',
-  'help.methodology.boundaryLabel': '精确对比与方向参考',
+    '组哪队、用哪套盘、哪张盘值得留，是三个不同的选择。队伍评级高，也要看你的代理人练度和现有装备。',
+  'help.methodology.boundaryLabel': '如何理解比较结果',
   'help.methodology.boundaryDesc':
-    '条件与资料完备时给出同条件精确对比，缺少完整循环或前提时明确标示为方向参考；全部账户分析均在本机浏览器离线完成。',
+    '资料齐全时，可以在相同条件下精确比较。缺少完整的招式顺序或必要条件时，结果只供选择方向。计算在本机浏览器中完成。',
 
   'help.scanner.heading': '扫描与风险',
   'help.scanner.riskEyebrow': '账号风险',
@@ -160,7 +159,7 @@ export const accountAndHelpMessagesZhCn = {
     '在本机游戏登录时读取代理人养成、已装备的音擎和驱动盘，以及盘库。支持国服和国际服 Windows 客户端。',
   'help.scanner.importTitle': '结果先检查，再由你确认导入',
   'help.scanner.importDesc':
-    '先选择要更新的 Soda 账户，核对结果后再确认导入。需要回退时，打开“导入记录”查看可撤销的上次导入。',
+    '先选择要更新的 Soda 账户，核对结果后再确认导入。需要撤销时，打开“导入记录”查看上次导入能否撤销。',
   'help.scanner.recentAria': '最近诊断',
   'help.scanner.recentTitle': '最近记录',
   'help.scanner.recentNote': '发送后，Cloudflare 会将诊断摘要保留 30 天。',
@@ -233,7 +232,7 @@ export const accountAndHelpMessagesZhCn = {
   'ui.jsonPicker.checking': '正在检查…',
   'ui.jsonPicker.choose': '选择或拖入 JSON',
   'ui.jsonDrop.singleFileOnly': '请一次拖入一个 JSON 文件。',
-  'ui.jsonDrop.jsonOnly': '请选择 JSON 文件；拖入后会先检查，不会直接写入账户。',
+  'ui.jsonDrop.jsonOnly': '请选择 JSON 文件。会先检查内容，确认前不会更改账户。',
 
   'ui.notFound.title': '页面不存在',
   'ui.notFound.desc':

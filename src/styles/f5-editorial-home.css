@@ -70,7 +70,7 @@
   right: 32px;
   top: 16px;
   z-index: 0;
-  font-family: var(--soda-font-display);
+  font-family: 'Soda Shell Display', var(--soda-font-display);
   font-size: clamp(1.8rem, 2.7vw, 2.6rem);
   font-weight: 900;
   line-height: 1;
@@ -86,7 +86,7 @@
   right: 8px;
   top: 62px;
   z-index: 2;
-  font-family: var(--soda-font-mono);
+  font-family: 'Soda Shell Mono', var(--soda-font-mono);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -201,18 +201,6 @@
     inset: 0;
     z-index: 6;
     pointer-events: none;
-    background:
-      radial-gradient(
-        circle 7px at 78% 22%,
-        rgba(255, 255, 255, 0.24) 0 42%,
-        rgba(202, 192, 255, 0.3) 48% 64%,
-        transparent 72%
-      ),
-      radial-gradient(circle 4px at 84% 31%, rgba(255, 255, 255, 0.3) 0 58%, transparent 72%),
-      radial-gradient(circle 5px at 26% 74%, rgba(202, 192, 255, 0.24) 0 52%, transparent 70%);
-    background-size: calc(74% - 18px) calc(100% - 30px);
-    background-position: calc(100% - 18px) 12px;
-    background-repeat: no-repeat;
     /* Feather the light over the portrait's resting position. */
     overflow: clip;
     mix-blend-mode: screen;
@@ -221,6 +209,22 @@
       #000 33%,
       transparent 100%
     );
+    /* Size the box once so all three glints paint to its full bounds. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 12px 18px 18px 26%;
+      z-index: -1;
+      background:
+        radial-gradient(
+          circle 7px at 78% 22%,
+          rgba(255, 255, 255, 0.24) 0 42%,
+          rgba(202, 192, 255, 0.3) 48% 64%,
+          transparent 72%
+        ),
+        radial-gradient(circle 4px at 84% 31%, rgba(255, 255, 255, 0.3) 0 58%, transparent 72%),
+        radial-gradient(circle 5px at 26% 74%, rgba(202, 192, 255, 0.24) 0 52%, transparent 70%);
+    }
   }
 
   .f5v-shell
@@ -276,7 +280,7 @@
   color: #ffffff;
   border-left: 4px solid var(--soda-accent);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  font-family: var(--soda-font-mono);
+  font-family: 'Soda Shell Mono', 'Soda UI Han', var(--soda-font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -446,7 +450,7 @@
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
   background: var(--soda-surface-raised);
   color: var(--soda-text);
-  font-family: var(--soda-font-display);
+  font-family: 'Soda Shell Display', var(--soda-font-display);
   font-size: 0.92rem;
   font-weight: 900;
   transition:
@@ -633,6 +637,16 @@
       right: var(--kv-cx);
       translate: 50% 0;
       z-index: 1;
+      /* Only the angular color is static. The three non-overlapping bands
+         keep their original edges at every zoom and orbit size. */
+      &::before {
+        border-radius: 0;
+        background: url('./home-reflection.png?inline') center / 100% 100% no-repeat;
+        mask-image:
+          radial-gradient(closest-side, transparent 74%, #0003 76%, transparent 81%),
+          radial-gradient(closest-side, transparent 90%, #000 91% 92%, transparent 93%),
+          radial-gradient(closest-side, transparent 97%, #0008 98% 99%, transparent 100%);
+      }
     }
     .home-readiness {
       color: var(--scene-text);

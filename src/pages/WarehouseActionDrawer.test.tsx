@@ -158,13 +158,13 @@ describe('warehouse detail density and saved loadout labels', () => {
     )
     const table = screen.getByRole('region', { name: '原盘与可比较盘属性比较' })
     expect(within(table).getAllByText('有差异').length).toBeGreaterThan(0)
-    expect(within(table).getAllByText('单侧未记录')).toHaveLength(disc.subStats.length)
+    expect(within(table).getAllByText('其中一张未记录')).toHaveLength(disc.subStats.length)
     expect(
       within(table)
         .getAllByRole('cell')
         .filter((cell) => cell.textContent === '—'),
     ).toHaveLength(disc.subStats.length)
-    expect(table).toHaveTextContent('单侧未记录')
+    expect(table).toHaveTextContent('其中一张未记录')
     expect(table).toHaveTextContent('有差异')
   })
   it('keeps the final protection action ahead of independent quality evidence', () => {
@@ -647,7 +647,7 @@ describe('warehouse detail density and saved loadout labels', () => {
     expect(table).toHaveTextContent('可比较盘')
     expect(table).toHaveTextContent('+15')
     expect(table).toHaveTextContent('+6')
-    expect(table).toHaveTextContent('身份')
+    expect(within(table).getByRole('rowheader', { name: /驱动盘/ })).toBeVisible()
     expect(table).toHaveTextContent('主词条')
   })
 

@@ -315,9 +315,9 @@ function AccountBoundQuickRead({
         feedbackScope = undefined;
         throw new Error(
           isEn
-            ? "The tool is not connected to the selected account. The read did not start."
-            : "工具未绑定到所选账户，未开始本次读取。",
-        );
+            ? 'Quick Read could not confirm the selected account. Select the account again before starting.'
+            : '无法确认所选账户，读取未开始。请重新选择账户后再试。',
+        )
       }
       ownedJob.current = started;
       setJob(started);

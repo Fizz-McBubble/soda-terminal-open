@@ -67,22 +67,21 @@ const english: typeof chinese = {
 
 const englishReviewLabels: Record<string, string> = {
   unresolvedSet: 'Set name not verified',
-  unresolvedMainStat: 'Main stat information incomplete',
-  unresolvedSubStat: 'Substat information incomplete',
-  invalidValue: 'Stat or level failed validation',
-  otherReview: 'Other review issues',
+  unresolvedMainStat: 'Main stat details are missing',
+  unresolvedSubStat: 'Substat details are missing',
+  invalidValue: 'Check the stat or level',
+  otherReview: 'Other details to check',
 }
 
-const englishStageLabels: Record<string, string> = {
-  connection: 'Connection',
-  permission: 'Permissions',
-  preflight: 'Pre-scan checks',
-  capture: 'Screen capture',
-  scroll: 'Inventory navigation',
-  ocr: 'Text recognition',
-  result: 'Scan result',
-  import: 'Import',
-  unknown: 'Unknown',
+const stageLabels: Record<string, readonly [string, string]> = {
+  connection: ['连接画面扫描', 'Connection'],
+  permission: ['确认权限', 'Permissions'],
+  preflight: ['扫描前检查', 'Pre-scan checks'],
+  capture: ['读取游戏画面', 'Screen capture'],
+  scroll: ['翻动驱动仓库', 'Inventory navigation'],
+  ocr: ['识别盘面文字', 'Text recognition'],
+  result: ['读取扫描结果', 'Scan result'],
+  import: ['导入驱动盘', 'Import'],
 }
 
 export function scannerDiagnosticCopy(locale: AppLocale) {
@@ -99,6 +98,6 @@ export function scannerReviewCount(
     : `${label}：${count} 张`
 }
 
-export function scannerStageLabel(stage: string) {
-  return englishStageLabels[stage] ?? englishStageLabels.unknown
+export function scannerStageLabel(stage: string, locale: AppLocale) {
+  return stageLabels[stage]?.[locale === 'en' ? 1 : 0]
 }

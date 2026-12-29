@@ -109,7 +109,7 @@ describe('warehouse favorite and actual usage presentation', () => {
         relations={['已保存方案使用']}
       />,
     )
-    expect(screen.getByText('方案已引用，未记录具体分配代理人。')).toBeInTheDocument()
+    expect(screen.getByText('已有方案使用这张盘，未记录具体分配给哪位代理人。')).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: '使用角色' })).not.toBeInTheDocument()
     const impact = screen.getByRole('heading', { name: '队伍影响' }).closest('section')!
     expect(impact).toHaveTextContent('妮可')
@@ -159,8 +159,8 @@ describe('warehouse favorite and actual usage presentation', () => {
     expect(screen.getByText('驱动盘 · 2 张')).toBeInTheDocument()
     await userEvent.click(screen.getAllByRole('button', { name: /查看 .*详情，/ })[0]!)
     await userEvent.click(screen.getByRole('button', { name: /^继续观察/ }))
-    expect(screen.getByText('驱动盘 · 0 张')).toBeInTheDocument()
-    expect(screen.queryByText(/已暂时定位到当前排序中的第一张/)).not.toBeInTheDocument()
+    expect(screen.getByText('驱动盘 · 0 / 2 张')).toBeInTheDocument()
+    expect(screen.queryByText(/暂时显示第一张/)).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('combobox', { name: '排序方式' }))
     await userEvent.click(screen.getByRole('option', { name: '培养优先' }))
     expect(screen.getByRole('combobox', { name: '排序方式' })).toHaveValue('development')

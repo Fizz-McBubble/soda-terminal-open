@@ -101,8 +101,8 @@ export function AssetQuickReadRecovery({
           <p role={failureMessage ? 'alert' : undefined}>
             {failureMessage ||
               (isEn
-                ? 'Undo restores the Agent and Drive Disc data saved before the import. It stops if assets have changed or a saved build references a disc that would be removed or rolled back.'
-                : '撤销后恢复到这次导入前的代理人和盘库。资产已有后续修改，或保存方案引用将移除或回滚的盘时，会停止撤销并保留原数据。')}
+                ? 'Undo restores your Agents and Drive Discs to their state before this import. If your assets changed or a saved plan uses a disc that would be removed or changed, undo stops and your data stays as it is.'
+                : '撤销会恢复导入前的代理人资料和驱动盘仓库。如果导入后资产有变动，或已保存的方案用到了撤销时会移除或改动的盘，撤销会停止，现有资料保持不变。')}
           </p>
           <div className="scanner-task__confirmation-actions">
             <button

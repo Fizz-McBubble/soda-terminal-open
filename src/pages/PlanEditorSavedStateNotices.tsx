@@ -34,7 +34,7 @@ export function PlanEditorSavedStateNotices({
         >
           <p>
             {currentSavedDiscScore
-              ? copy('已按最新资料重算原18张驱动盘，历史记录保持原样。')
+              ? copy('已用最新资料重新评估原来的 18 张驱动盘，已保存的记录没有改变。')
               : staleNotice}
           </p>
           {!currentSavedDiscScore && !savedEdit ? (

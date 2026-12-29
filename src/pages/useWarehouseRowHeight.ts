@@ -4,6 +4,25 @@ import {
   warehouseActionMobileRowHeight,
 } from './warehouseActionListConfig'
 
+export function focusDiscList(
+  workbench: HTMLElement | null,
+  request: RefObject<'return' | 'clear' | null>,
+) {
+  if (!request.current) return
+  const clearing = request.current === 'clear'
+  const list = workbench?.querySelector('.warehouse-action-list__body')
+  const selected = list?.querySelector<HTMLElement>('button[aria-pressed="true"]')
+  // A return may need to wait for virtualization. Clearing can leave no rows.
+  if (!clearing && !selected) return
+  const target =
+    selected ??
+    list?.querySelector<HTMLElement>('[tabindex="0"]') ??
+    workbench?.querySelector<HTMLElement>('.warehouse-analysis-filters [role="combobox"]')
+  request.current = null
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView?.({ block: clearing ? 'nearest' : 'center', behavior: 'instant' })
+}
+
 export function useWarehouseRowHeight(listElement: HTMLElement | null) {
   const [narrowRows, setNarrowRows] = useState(
     () => window.matchMedia?.('(max-width: 760px)').matches ?? false,

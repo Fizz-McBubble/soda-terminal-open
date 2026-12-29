@@ -23,9 +23,22 @@
   align-items: center;
   gap: 8px;
 }
-.f5v-shell .warehouse-action-list__result .text-action {
+.f5v-shell .warehouse-disc-list--filtered {
+  flex-shrink: 0;
+  min-height: 32px;
+  height: auto;
+}
+.f5v-shell .warehouse-disc-list__end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--soda-space-2);
+}
+.f5v-shell .warehouse-disc-list__end .button {
   min-height: 26px;
-  white-space: nowrap;
+  padding: 0 6px;
+  font-size: var(--soda-font-caption);
 }
 .f5v-shell .warehouse-action-list__sort {
   justify-content: flex-end;

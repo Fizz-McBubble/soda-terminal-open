@@ -5,6 +5,7 @@ import { useBuildGoal } from '../../components/useBuildGoal'
 import { useRef, useState } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { playerErrorMessage } from '../../application/playerErrorMessage'
+import { planSaveFeedback } from '../../pages/planSaveFeedback'
 import { carryPersonalFit, draftKey, pendingFits } from './pendingPersonalFits'
 import { personalFitError } from './personalFitFeedback'
 import { WarehouseMatchMessage } from '../../components/WarehouseMatchMessage'
@@ -88,7 +89,7 @@ function DecisionLoadoutSectionContent({
   } | null>(null)
   const [savePlanNotice, setSavePlanNotice] = useState<{
     planKey: string
-    message: string
+    refreshPending: boolean
     savedPlanId?: string
   } | null>(null)
   const [warehouseAction, setWarehouseAction] = useState<{
@@ -139,7 +140,7 @@ function DecisionLoadoutSectionContent({
     savePlanNotice?.planKey === planKey
       ? savePlanNotice
       : subject.justSavedPlanId && subject.justSavedPlanId !== dismissedPlanId && !changed
-        ? { savedPlanId: subject.justSavedPlanId, message: t('dev.loadout.savedSuccess') }
+        ? { savedPlanId: subject.justSavedPlanId, refreshPending: false }
         : null
   const planSaved = !!savedNotice
   const warehouseActionState =
@@ -211,17 +212,14 @@ function DecisionLoadoutSectionContent({
       if (!isCurrentAction()) return
       setSavePlanNotice({
         planKey,
-        message:
-          result && result.refreshPending
-            ? t('dev.loadout.savedRefreshPending')
-            : t('dev.loadout.savedSuccess'),
+        refreshPending: Boolean(result?.refreshPending),
         savedPlanId: result ? result.savedPlanId : undefined,
       })
     } catch (error) {
       if (!isCurrentAction()) return
       setSavePlanError({
         scope: planKey,
-        message: playerErrorMessage(error, t('dev.loadout.saveFailed')),
+        message: playerErrorMessage(error, '保存失败，请稍后重试。'),
       })
     } finally {
       if (isCurrentAction()) setSavingPlanScope(null)
@@ -496,12 +494,16 @@ function DecisionLoadoutSectionContent({
           ) : null)}
         {savePlanError ? (
           <span className="warehouse-action-feedback" role="alert">
-            {savePlanError}
+            {planSaveFeedback(savePlanError, locale)}
           </span>
         ) : null}
         {savedNotice ? (
           <span className="development-save-success" role="status" aria-live="polite">
-            {savedNotice.message}
+            {t(
+              savedNotice.refreshPending
+                ? 'dev.loadout.savedRefreshPending'
+                : 'dev.loadout.savedSuccess',
+            )}
             {savedNotice.savedPlanId && routed ? (
               <>
                 {' '}

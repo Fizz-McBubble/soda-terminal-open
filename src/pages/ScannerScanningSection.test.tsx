@@ -59,7 +59,7 @@ describe('OCR in-card scanning progress', () => {
         onSafeStop={vi.fn()}
       />,
     )
-    expect(screen.getByText(/缺少目标账户绑定/)).toHaveAttribute('role', 'alert')
+    expect(screen.getByText(/本次扫描未选择目标账户/)).toHaveAttribute('role', 'alert')
     expect(screen.getByText('请重新选择扫描目标')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '返回准备步骤重新选择' }))
     expect(back).toHaveBeenCalledOnce()

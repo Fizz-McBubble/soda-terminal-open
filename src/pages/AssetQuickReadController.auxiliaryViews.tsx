@@ -22,7 +22,7 @@ export function QuickReadFilePicker({
       hidden
       type="file"
       accept=".json,application/json"
-      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读候选文件'}
+      aria-label={isEn ? 'Choose a Quick Read result file' : '选择资产快读结果文件'}
       onChange={(event) => {
         const file = event.target.files?.[0]
         event.target.value = ''

@@ -157,7 +157,7 @@ it('releases pending after a rejected start and requires a fresh acknowledgement
   fireEvent.click(screen.getByRole('button', { name: '开始本次资产快读' }))
   expect(screen.getByRole('checkbox')).toBeDisabled()
   await act(async () => reject(new Error('tool unavailable')))
-  expect(screen.getByRole('status')).toHaveTextContent('启动请求未完成')
+  expect(screen.getByRole('status')).toHaveTextContent('未能开始读取')
   expect(screen.getByRole('status')).not.toHaveTextContent('正在提交')
   expect(screen.getByRole('checkbox')).toBeEnabled()
   expect(screen.getByRole('checkbox')).not.toBeChecked()
@@ -165,7 +165,7 @@ it('releases pending after a rejected start and requires a fresh acknowledgement
   fireEvent.click(screen.getByRole('checkbox'))
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '开始本次资产快读' })))
   expect(onStart).toHaveBeenCalledTimes(2)
-  expect(screen.getByRole('status')).not.toHaveTextContent('启动请求未完成')
+  expect(screen.getByRole('status')).not.toHaveTextContent('未能开始读取')
 })
 
 it('continuing scanning and stopping use only their explicit callbacks', () => {
@@ -333,13 +333,13 @@ it('guards async import and retries a failed write only after another explicit c
   expect(onImport).toHaveBeenCalledOnce()
   expect(screen.getByRole('button', { name: '导入中…' })).toBeDisabled()
   await act(async () => reject(new Error('transaction rejected')))
-  expect(screen.getByRole('status')).toHaveTextContent('导入请求未完成')
+  expect(screen.getByRole('status')).toHaveTextContent('导入未完成')
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '导入' })).toBeEnabled()
   expect(onImport).toHaveBeenCalledOnce()
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '导入' })))
   expect(onImport).toHaveBeenCalledTimes(2)
-  expect(screen.getByRole('status')).not.toHaveTextContent('导入请求未完成')
+  expect(screen.getByRole('status')).not.toHaveTextContent('导入未完成')
 })
 
 it('allows a valid offline candidate to be explicitly imported without connecting the capture tool', async () => {
@@ -405,7 +405,7 @@ it('shows completion only when the adapter reports completed and exposes offline
     <AssetQuickReadEntry onInspectFile={onInspectFile} onStart={onStart} />,
   )
   await act(async () =>
-    fireEvent.click(screen.getByRole('button', { name: '检查资产快读 JSON 候选' })),
+    fireEvent.click(screen.getByRole('button', { name: '检查资产快读结果（JSON）' })),
   )
   expect(onInspectFile).toHaveBeenCalledOnce()
   expect(onStart).not.toHaveBeenCalled()
@@ -704,11 +704,11 @@ it('shows completion navigation and export with visible retryable export failure
   fireEvent.click(viewAssets)
   expect(onViewAssets).toHaveBeenCalledOnce()
   await act(async () => fireEvent.click(exportResult))
-  expect(screen.getByText('导出请求未完成，请重试。')).toBeVisible()
+  expect(screen.getByText('导出未完成，请重试。')).toBeVisible()
   expect(exportResult).toBeEnabled()
   await act(async () => fireEvent.click(exportResult))
   expect(onExport).toHaveBeenCalledTimes(2)
-  expect(screen.queryByText('导出请求未完成，请重试。')).not.toBeInTheDocument()
+  expect(screen.queryByText('导出未完成，请重试。')).not.toBeInTheDocument()
 })
 
 registerAssetQuickReadEntryPreparationCases()

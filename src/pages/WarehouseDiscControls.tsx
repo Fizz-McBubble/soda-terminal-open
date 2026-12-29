@@ -1,5 +1,5 @@
 import { cleanupOrder, cleanupGroupLabel, type WarehouseReviewItem } from './warehouseCleanupReview'
-import { matchesWarehouseDiscFilters } from './warehouseDiscFilters'
+import { matchesWarehouseDiscFilters, warehouseSortForAction } from './warehouseDiscFilters'
 import { useMemo } from 'react'
 import type { WarehouseActionProjection } from '../application/warehouseActionContract'
 import { PlayerSelect } from '../components/PlayerSelect'
@@ -58,13 +58,7 @@ export function WarehouseActionSummary({
                 action: nextAction,
                 cleanupGroup: undefined,
                 referenced: nextAction === 'cleanup' ? 'all' : current.referenced,
-                sort:
-                  nextAction === 'cleanup'
-                    ? 'cleanup'
-                    : current.sort === 'cleanup' ||
-                        (current.sort === 'development' && nextAction !== 'enhance')
-                      ? 'game'
-                      : current.sort,
+                sort: warehouseSortForAction(current.sort, nextAction),
               }
             })
           }

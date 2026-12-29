@@ -9,7 +9,7 @@ vi.mock('./ReleaseNotes', () => ({ ReleaseNotes: () => null }))
 it.each([
   ['box', '说明', '队伍建议使用说明', '查看对应的评级、邦布和手法'],
   ['discs', '说明', '驱动盘建议使用说明', '查看装备者和关联方案'],
-  ['quickRead', '测试版', '资产快读测试版说明', '恢复当时的导入范围'],
+  ['quickRead', '测试版', '资产快读测试版说明', '沿用上次选择的导入范围'],
 ] as const)(
   'explains the scope of %s through a compact native disclosure',
   (scope, visibleLabel, accessibleLabel, text) => {

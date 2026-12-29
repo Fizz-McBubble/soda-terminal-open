@@ -182,7 +182,7 @@ describe('GlobalCommandPalette', () => {
 
     const input = screen.getByRole('searchbox')
     await user.type(input, '口径')
-    await user.click(screen.getByRole('option', { name: /评分与计算口径/ }))
+    await user.click(screen.getByRole('option', { name: /如何看懂评分/ }))
     expect(onClose).toHaveBeenCalledOnce()
     expect(screen.getByTestId('location')).toHaveTextContent('/system/help#methodology')
   })

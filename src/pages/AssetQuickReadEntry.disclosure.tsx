@@ -110,13 +110,13 @@ export function AssetQuickReadDisclosure({
               </p>
               <p>
                 {isEn
-                  ? 'The result stays on your device. Quick Read does not upload snapshots, credentials, raw traffic or keys, or equip, upgrade or dismantle items. Only verified changes you confirm can update the selected Soda account.'
-                  : '资产结果保存在本地，不上传资产快照、账号凭据、原始流量或密钥，不执行装备、升级或拆解。本次采集不写入 Soda 账户。只有通过核验且经你确认的内容才会写入所选账户。'}
+                  ? 'Quick Read keeps the result on your device. It never uploads your asset data, sign-in details, raw traffic or keys. It does not equip, upgrade or dismantle items. Your selected Soda account changes only after you review and confirm a verified import.'
+                  : '读取结果保存在本机，不上传资产资料、登录凭据、原始流量或密钥，也不会装备、升级或拆解物品。读取本身不会改动 Soda 账户。只有通过检查并由你确认导入的资料才会更新到所选账户。'}
               </p>
               <p>
                 {isEn
-                  ? 'Unobserved Potential keeps its saved value. Quick Read does not collect in-game stat panels. Game updates or parsing errors can cause missing or incorrect results.'
-                  : '未读到的潜能保留原值，游戏面板不采集。游戏更新或解析问题可能导致读取失败、缺失或错误。'}
+                  ? 'If Quick Read cannot read an Agent’s Potential, it keeps the saved value. It does not read in-game stat panels. Game updates or read errors may cause missing or incorrect results.'
+                  : '未读到的潜能保留原值，游戏面板不采集。游戏更新或识别出错可能导致读取失败、资料缺失或数值有误。'}
               </p>
               <p>
                 {isEn

@@ -167,7 +167,9 @@ it('keeps a failed database behind the existing recovery screen', async () => {
       decisionEnvironment={environment.decisionEnvironment}
     />,
   )
-  expect(await screen.findByRole('heading', { name: '本地档案库未能安全打开' })).toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: '暂时无法安全打开本机账户资料' }),
+  ).toBeInTheDocument()
   expect(screen.queryByRole('navigation', { name: '主导航' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /^前往扫描与导入/ })).not.toBeInTheDocument()
   expect(environment.readRuntimeSelection).not.toHaveBeenCalled()

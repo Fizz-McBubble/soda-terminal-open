@@ -150,10 +150,10 @@ export function SavedTeamHistory({
       })}
       {unassignedRefs.length ? (
         <article className="team-execution__loadout">
-          <h3>{copy('未记录成员归属的已保存驱动盘')}</h3>
+          <h3>{copy('未记录装备者的已保存驱动盘')}</h3>
           <HistoricalDiscList
             discIds={unassignedRefs}
-            label={copy('未记录成员归属的已保存驱动盘')}
+            label={copy('未记录装备者的已保存驱动盘')}
             warehouse={warehouse}
           />
         </article>

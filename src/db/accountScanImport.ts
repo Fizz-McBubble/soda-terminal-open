@@ -1,6 +1,7 @@
 import { database, type SodaDatabase } from './databaseCore'
 import { assertActiveAccountScope, assertReadyScanReview } from './accountScanImportScope'
 import { warehouseFactHash } from './discReplacementFacts'
+import { assertFullScanBatch } from '../domain/scanImportScope'
 import { isScanCalibrationField, validateScanReviewPatch } from '../domain/scanManualCalibration'
 import {
   confirmScanImportItem,
@@ -176,6 +177,7 @@ export async function reviewAccountScanImportItem(
         .equals([accountId, batchId])
         .first()
       if (!batch) throw new Error('当前账号中不存在该复核批次。')
+      assertFullScanBatch(batch)
       if (expectedRevision !== undefined && batch.reviewState.revision !== expectedRevision)
         throw new Error('复核草稿已被其他页面更新，请重读后重新确认。')
       if ((batch.manifest || isLegacyScanImportBatch(batch)) && !patch.fields?.length)
@@ -248,6 +250,7 @@ export async function preflightAccountScanReviewBatch(
         .equals([accountId, batchId])
         .first()
       if (!batch) throw new Error('当前账号中不存在该复核批次。')
+      assertFullScanBatch(batch)
       if (expectedRevision !== undefined && batch.reviewState.revision !== expectedRevision)
         throw new Error('复核草稿已被其他页面更新，请重读后重新预检。')
       const items = await db.accountScanImportItems

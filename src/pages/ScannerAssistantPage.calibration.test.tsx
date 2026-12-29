@@ -151,7 +151,7 @@ describe('manual scanner calibration journey', () => {
     await within(reopenedDialog).findByRole('form', { name: '校准第 2 张驱动盘' })
     // Invalid values cannot silently enter staging or unlock import.
     await user.click(within(reopenedDialog).getByRole('button', { name: '保存并检查' }))
-    expect(screen.getByText('请先处理下方提示，再保存这张盘。')).toBeInTheDocument()
+    expect(screen.getByText('请先修正上方列出的问题，再保存这张盘。')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '导入' })).not.toBeInTheDocument()
     const mainValue = within(reopenedDialog).getByRole('spinbutton', { name: '主词条数值' })
     await user.clear(mainValue)

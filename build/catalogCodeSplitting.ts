@@ -430,6 +430,20 @@ export function evidenceModules(source: string) {
 
 const startupManifestFile = 'generated/bundledInitializationManifests.json'
 
+// Version, source and note strings repeat across packs. Only index scalar
+// columns that shrink by at least half. Objects must stay independent per row.
+function startupColumn(values: unknown[], index: number) {
+  const column = `columns[${index}]`
+  if (values.every((value) => value === null || typeof value === 'string')) {
+    const dictionary = [...new Set(values)]
+    const ids = new Map(dictionary.map((value, i) => [value, i]))
+    const packed = [dictionary, values.map((value) => ids.get(value))]
+    if (JSON.stringify(packed).length * 2 <= JSON.stringify(values).length)
+      return { data: packed, read: `${column}[0][${column}[1][position]]` }
+  }
+  return { data: values, read: `${column}[position]` }
+}
+
 // Group like fields for HTTP compression. Reconstruct the original rows, including
 // key order and independent object identities, before normal manifest validation.
 export function startupManifestModule(input: Record<string, unknown>) {
@@ -451,14 +465,19 @@ export function startupManifestModule(input: Record<string, unknown>) {
     coverage: count(pack.coverage),
     missing: count(pack.missing),
   }))
-  const payload = JSON.stringify([{ ...input, packs }, keys, columns])
-  return `const [data, keys, columns] = JSON.parse(${JSON.stringify(payload)});
+  const encoded = columns.map(startupColumn)
+  const payload = JSON.stringify([{ ...input, packs }, encoded.map((column) => column.data)])
+  // Emit one fixed row shape instead of allocating a key/value array per field.
+  const fields = (keys ?? []).map((key, i) => `[${JSON.stringify(key)}]: ${encoded[i]!.read}`)
+  return `const [data, columns] = JSON.parse(${JSON.stringify(payload)});
 let index = 0;
 function read(count) {
-  return Array.from({ length: count }, () => {
+  const rows = new Array(count);
+  for (let i = 0; i < count; i++) {
     const position = index++;
-    return Object.fromEntries(keys.map((key, i) => [key, columns[i][position]]));
-  });
+    rows[i] = { ${fields.join(', ')} };
+  }
+  return rows;
 }
 for (const pack of data.packs) {
   pack.coverage = read(pack.coverage);

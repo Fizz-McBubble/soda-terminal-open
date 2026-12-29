@@ -20,7 +20,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'account.restore.noRoster': 'No roster data',
   'account.restore.replaceTargetNotice': 'Confirming will replace all data for this local account.',
   'account.restore.scopeDetails':
-    '{roster} · Drive Discs: {driveDiscs} · Appraisals: {discEvaluations} · Scan batches: {scanBatches} · Scan entries: {scanItems} · Build results: {optimizationResults} · Saved plans: {planningDrafts} · Preferences: {preferences}',
+    '{roster} · Drive Discs: {driveDiscs} · Appraisals: {discEvaluations} · Scans: {scanBatches} · Pending items: {scanItems} · Build results: {optimizationResults} · Planning drafts: {planningDrafts} · Preferences: {preferences}',
   'account.error.renameEmpty': 'Account name cannot be empty.',
   'account.error.renameFailed': 'Unable to rename the account. Please try again.',
   'account.error.switchFailed': 'Unable to switch the active account.',
@@ -71,7 +71,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'account.restore.confirmIndependent': 'Restore as Separate Account',
   'account.restore.confirmReplace': 'Restore This Backup',
   'account.restore.sameNameNotice':
-    'This backup shares a name with an existing account but has a different ID. It will be restored as a separate account without merging or overwriting.',
+    'The backup belongs to a different account with the same name. Restoring it keeps both accounts separate and leaves your existing data intact.',
   'account.restore.newSummary':
     'Create a local account named “{accountName}” from the backup made on {exportedAt}. Existing accounts stay unchanged.',
   'account.restore.existingSummary':
@@ -93,7 +93,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
 
   'account.rename.title': 'Rename Account',
   'account.rename.guidance':
-    'Changes only the local display name; account ID and saved data stay unchanged.',
+    'Only the name shown on this device changes. Your account and its data stay the same.',
   'account.rename.nameLabel': 'Account Name',
   'account.rename.saving': 'Saving…',
 
@@ -111,7 +111,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Your data stays in this browser; scanning carries account risk; feedback and diagnostics are sent only when you choose.',
   'help.topicsAria': 'Help topics',
   'help.topic.data': 'Data & Backups',
-  'help.topic.methodology': 'Scoring & Methodology',
+  'help.topic.methodology': 'Scoring',
   'help.topic.scanner': 'Scanning & Risk',
   'help.topic.contact': 'Issues & Feedback',
   'help.backHome': 'Back to Home',
@@ -127,37 +127,37 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'help.data.onlineCalcLabel': 'Online Calculation',
   'help.data.localCalcLabel': 'Local Calculation',
   'help.data.retentionLabel': 'Server Retention',
-  'help.data.entryUrlLabel': 'Site Origin',
-  'help.data.entryUrlPrefix': 'Current origin: ',
+  'help.data.entryUrlLabel': 'Site address',
+  'help.data.entryUrlPrefix': 'Current address: ',
   'help.data.entryUrlSuffix':
-    '. Browsers isolate local storage by origin, so switching URLs does not auto-migrate data; if your old URL still opens, export a backup there first.',
+    '. Your browser saves data separately for each site. Before switching sites, export a backup from the old address if you can still open it.',
   'help.data.inlineWarning':
     'If an old URL can no longer be reached, keep the original browser site data intact so recovery stays possible.',
 
   'help.shellRefresh.title': 'Refresh Cached App Files',
   'help.shellRefresh.desc':
-    'If the app stays on an older build or cached assets fail to load, clear the offline cache and reload (never deletes local accounts, Drive Discs, or saved plans).',
+    'If you still see an older page or images and buttons fail to load, clear the page cache and reload. Your accounts, Drive Discs, and saved plans will stay intact.',
   'help.shellRefresh.action': 'Clear Cache & Reload',
   'help.shellRefresh.working': 'Refreshing…',
   'help.shellRefresh.failed': 'Could not clear the offline cache. Please reload the page manually.',
 
-  'help.methodology.heading': 'Scoring & Methodology',
-  'help.methodology.cardsAria': 'Three evaluation scopes',
+  'help.methodology.heading': 'Understanding scores',
+  'help.methodology.cardsAria': 'Three types of scores and recommendations',
   'help.methodology.teamTierTitle': 'Team Reference Tier (S+ – C)',
   'help.methodology.teamTierDesc':
-    'Compares team archetypes under a standardized endgame baseline and verified mechanic rules. It guides roster direction rather than predicting your current unbuilt damage.',
-  'help.methodology.loadoutScoreTitle': 'Personal Loadout Score & Diff',
+    'Teams are compared at the same investment level, taking their skill conditions into account. Use this rating to choose a team. It doesn’t predict your own damage.',
+  'help.methodology.loadoutScoreTitle': 'Build scores and disc swaps',
   'help.methodology.loadoutScoreDesc':
-    'Locks the same Agent, W-Engine, and build route to compare relative gains across 6-disc or 18-disc combinations from your real local inventory.',
+    'Keep the Agent, W-Engine, and build goal the same. Compare the effects of changing discs using your recorded stats and substats, for one Agent (6 discs) or a whole team (18 discs).',
   'help.methodology.discRetentionTitle': 'Disc Retention & Cleanup Candidates',
   'help.methodology.discRetentionDesc':
-    'Evaluates each S-Rank disc against all Agents, set synergies, substat expectations, and active/saved-plan locks. Cleanup items stay advisory candidates only and are never deleted automatically.',
-  'help.methodology.noSingleScoreLabel': 'Why no single combined score',
+    'Suggestions consider which sets Agents need, useful substats, and who uses each disc. Equipped discs and those in saved plans are protected. Cleanup candidates are never deleted automatically.',
+  'help.methodology.noSingleScoreLabel': 'Why are the scores separate?',
   'help.methodology.noSingleScoreDesc':
-    'Mechanic validity, theoretical ceiling, current-account fit, and future disc potential answer different questions—keeping them separate prevents misleading build or salvage calls.',
-  'help.methodology.boundaryLabel': 'Exact vs. directional scope',
+    'Choosing a team, choosing a build, and deciding which discs to keep are different decisions. Even a highly rated team depends on your Agents’ progress and available gear.',
+  'help.methodology.boundaryLabel': 'How to read comparisons',
   'help.methodology.boundaryDesc':
-    'Same-condition comparisons are shown only when prerequisites are complete; incomplete rotations or assumptions are clearly marked directional. All account calculations run offline in your browser.',
+    'Complete data lets you compare builds under the same conditions. Without a full rotation or the required conditions, use the result as a guide. Calculations run in this browser.',
 
   'help.scanner.heading': 'Scanning & Risk',
   'help.scanner.riskEyebrow': 'Account Risk',
@@ -173,7 +173,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
     'Read Agent builds, equipped gear and Disc inventory when signing in to a local CN or Global Windows client.',
   'help.scanner.importTitle': 'Review results before confirming import',
   'help.scanner.importDesc':
-    'Select the target Soda account and verify counts before confirming. To roll back, open Import History to undo the last import.',
+    'Choose the Soda account to update and review the results before confirming. Open Import History to see whether you can undo your last import.',
   'help.scanner.recentAria': 'Recent diagnostics',
   'help.scanner.recentTitle': 'Recent Records',
   'help.scanner.recentNote': 'Cloudflare stores submitted diagnostic summaries for 30 days.',
@@ -255,7 +255,7 @@ export const accountAndHelpMessagesEn: Record<AccountAndHelpMessageKey, string> 
   'ui.jsonPicker.choose': 'Choose or Drop JSON',
   'ui.jsonDrop.singleFileOnly': 'Please drop one JSON file at a time.',
   'ui.jsonDrop.jsonOnly':
-    'Please choose a JSON file; dropped files are inspected before writing to your account.',
+    'Choose a JSON file. You can review its contents before confirming any changes to your account.',
 
   'ui.notFound.title': 'Page Not Found',
   'ui.notFound.desc':

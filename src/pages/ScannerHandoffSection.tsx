@@ -288,7 +288,7 @@ export function ScannerHandoffSection({
                 title={
                   isEn
                     ? `Current receiving account: ${currentReceivingAccountName}`
-                    : `账户选择器当前指向：${currentReceivingAccountName}`
+                    : `当前接收账户：${currentReceivingAccountName}`
                 }
               >
                 <strong>{currentReceivingAccountName}</strong>
@@ -376,7 +376,7 @@ export function ScannerHandoffSection({
               <p>
                 {isEn
                   ? 'Create a local Soda account to review this result.'
-                  : '本次扫描结果尚未绑定账户。请先创建本机 Soda 账户，再继续检查。'}
+                  : '请先创建本机 Soda 账户，再检查这份扫描结果。'}
               </p>
               <div className="scanner-target-account__create">
                 <label>

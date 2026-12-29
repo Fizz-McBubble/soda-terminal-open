@@ -316,13 +316,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  height: 30px;
+  min-height: 30px;
   flex-shrink: 0;
   padding: 0 14px;
   font-size: var(--soda-font-caption);
   border-bottom: 1px solid var(--f5-wash);
 }
-.f5v-shell .warehouse-pending-list__heading span {
+.f5v-shell .warehouse-pending-list__heading .warehouse-disc-list__label {
   color: var(--f5-muted);
 }
 .f5v-shell .warehouse-pending-row {
@@ -442,5 +442,19 @@
 @container warehouse-action-list (max-width: 760px) {
   .f5v-shell .warehouse-pending-list__heading {
     display: none;
+  }
+  .f5v-shell .warehouse-disc-list--filtered {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-height: 40px;
+  }
+  .f5v-shell .warehouse-disc-list--filtered .warehouse-disc-list__label {
+    display: none;
+  }
+  .f5v-shell .warehouse-disc-list__end .button {
+    min-height: 34px;
+    padding-inline: var(--soda-space-3);
   }
 }

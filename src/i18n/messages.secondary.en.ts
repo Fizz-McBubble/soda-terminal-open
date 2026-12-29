@@ -9,7 +9,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'discCard.setIconAlt': '{set} icon',
   'discCard.hitsTitle': 'Enhanced {hits} time(s)',
   'discCard.effectiveSubsTitle':
-    'Effective substat rolls (initial line + enhancement rolls, matching community standards)',
+    'Useful substat rolls, including starting substats and bonuses from upgrades.',
   'discCard.effectiveSubs': 'Effective subs {value}',
   'discCard.conflictDev': 'Used in {name} build plan',
   'discCard.conflictMoreDev': 'Also used in {names} build plans',
@@ -75,13 +75,13 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'compare.saveAsDevPlan': 'Save Build Plan',
   'compare.viewSavedPlan': 'View saved plan',
   'compare.baseline.current': 'Equipped',
-  'compare.baseline.plan': 'Baseline',
-  'compare.baseline.none': 'No baseline',
+  'compare.baseline.plan': 'Comparison build',
+  'compare.baseline.none': 'No build to compare',
   'compare.baseline.saved': 'Saved Plan',
   'compare.baseline.plan1': 'Option 1',
 
   'compare.nav.aria': 'Warehouse loadout comparison',
-  'compare.nav.baselinePrefix': 'Baseline · {baseline}',
+  'compare.nav.baselinePrefix': 'Compare with · {baseline}',
   'compare.nav.keepCurrentHint': '0 swaps — keep inspecting your current 6 discs.',
   'compare.nav.conflictFreeOnly': 'No Plan Conflicts',
   'compare.nav.conflictFilterDescription':
@@ -91,7 +91,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'compare.nav.groupPrefix': 'Group {index} · ',
   'compare.nav.unrankedHeading': 'Other combinations · Unranked',
   'compare.nav.rankInGroup': 'Rank {rank}/{total} in group',
-  'compare.nav.effectiveHits': '{value} eff. rolls',
+  'compare.nav.effectiveHits': '{value} useful roll{value|s}',
   'compare.nav.fitScore': 'Fit score {score}',
   'compare.nav.conflictBadge': 'Plan conflict',
   'compare.nav.conflictBadgeDetail': 'Shares Drive Discs with another saved plan.',
@@ -187,14 +187,14 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.risk.aria': 'Unofficial tool risk notice',
   'scanner.risk.title': 'Account Risk',
   'scanner.risk.summary':
-    'Unofficial capture tools carry account risk; safety cannot be guaranteed.',
+    'Both tools are unofficial. Using them may lead to penalties on your game account. Account safety cannot be guaranteed.',
   'scanner.risk.terms': 'Game Terms',
   'scanner.risk.detailsLabel': 'Risk Details',
   'scanner.risk.detailsTitle': 'Permissions & Data Notice',
   'scanner.risk.item1':
     'Neither tool has official written authorization, and ban probability cannot be reliably compared.',
   'scanner.risk.item2':
-    'Both require Administrator privileges. Asset Quick Read also uses the WinDivert driver and fetches config online; stopping capture does not auto-uninstall the driver.',
+    'Both tools require administrator access. Asset Quick Read also uses the WinDivert network driver and checks its settings online. Stopping a read does not uninstall the driver.',
   'scanner.risk.item3':
     'Assets are processed locally — passwords are never read, and raw traffic or keys are never uploaded or saved.',
   'scanner.methods.aria': 'Capture methods and risk details',
@@ -218,7 +218,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.methods.scanLimit2':
     'Automates clicks and paging — keep the game window visible and avoid interacting while scanning.',
   'scanner.methods.scanLimit3':
-    'OCR may misread lines (reviewable before import); more discs take longer.',
+    'Some text may be read incorrectly. You can review and correct it before importing. More discs take longer to scan.',
   'scanner.methods.quickScopePrefix': 'Drive Disc inventory, ',
   'scanner.methods.quickScopeAgents': 'Agent builds',
   'scanner.methods.quickScopeMid': ', plus ',
@@ -240,7 +240,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
     'Open Drive Disc Storage, clear all filters, close popups and sidebars, and keep the full game screen visible.',
   'scanner.guide.startTitle': 'Start & Stop',
   'scanner.guide.startBody':
-    'Connect the helper and click "Start Scan" to scan S-Rank discs after screen checks pass. Click "Stop Scan" anytime to abort without importing.',
+    'Connect Screen Scan and select “Start Scan”. After the screen check, it scans S-Rank Drive Discs. Select “Stop Scan” to stop without importing the results.',
   'scanner.guide.importTitle': 'Review & Import',
   'scanner.guide.importBody':
     'Verify the target account and counts, fix any flagged discs, then confirm. Only verified S-Rank discs are replaced. Existing scan files can be opened via "Choose Local File (JSON)".',
@@ -256,7 +256,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'quickRead.guide.close': 'Close Quick Read Guide',
   'quickRead.guide.firstTitle': 'First-time Setup',
   'quickRead.guide.firstBody':
-    'Quick Read supports both CN and Global Windows clients. Connect the helper and enter the Game Install Directory; your server region is detected automatically on login. Select “How to find” for help, or import a ZOD JSON file directly.',
+    'Asset Quick Read supports the CN and Global Windows clients. After installation, connect Asset Quick Read and enter your game folder. Your server is detected at login. Select “How to find” for help, or use “Choose File” to open an existing ZOD file.',
   'quickRead.guide.orderTitle': 'Start a Read',
   'quickRead.guide.orderBody':
     'Exit the game, select “Start Quick Read”, and allow the permission prompt. When you see “Ready”, launch the game, sign in, and wait for the read to finish.',
@@ -285,7 +285,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'quickRead.state.idle': 'Quick Read has not started.',
   'quickRead.state.starting': 'Preparing Quick Read. Keep the game closed until the tool is ready.',
   'quickRead.state.capturing':
-    'Ready. Launch the game and sign in. Quick Read waits for up to 3 minutes.',
+    'Asset Quick Read is ready. Launch the game and sign in. Results appear as soon as the read finishes. This may take up to 3 minutes.',
   'quickRead.state.received': 'Assets received. Review them before importing into this account.',
   'quickRead.state.timed_out':
     'Quick Read did not receive all the required data in time. Check game preparation and try again, or use Screen Scan.',

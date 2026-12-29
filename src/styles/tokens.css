@@ -175,6 +175,7 @@
   --soda-radius-tag: 5px;
   --soda-radius-shell: 16px;
   --soda-control-height: 42px;
+  --soda-compact-target-min: 24px;
   --soda-motion-press: 90ms;
   --soda-ease-press: cubic-bezier(0.3, 0, 0.65, 1);
   --soda-motion-fast: 160ms;

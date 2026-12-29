@@ -1,5 +1,6 @@
-import { discFitUnavailableMessage } from './teamEquipmentSelectionFeedback'
+import { teamEquipmentSelectionErrorMessage } from './teamEquipmentSelectionFeedback'
 import { TeamDiscFit } from './TeamDiscFit'
+import { TeamDiscComparison } from './TeamDiscComparison'
 import { useStateTransitionMotion } from '../motion/useStateTransitionMotion'
 import { useSecondarySurfaceCopy } from './secondarySurfaceCopy'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -143,13 +144,7 @@ export function PublicTeamExecutionPanel({
     try {
       await onConfirmEquipmentParameters({ ...next, koledaFixedEventConditions32: undefined })
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message === 'disc_fit_unavailable'
-          ? discFitUnavailableMessage()
-          : locale === 'en'
-            ? 'Failed to apply plan parameters. Please try again.'
-            : '方案参数未应用，请重试。',
-      )
+      setError(teamEquipmentSelectionErrorMessage(failure))
     } finally {
       setPending(false)
     }
@@ -170,7 +165,7 @@ export function PublicTeamExecutionPanel({
             <div
               className="team-execution__member-strip"
               role="tablist"
-              aria-label={copy('选择队伍成员')}
+              aria-label={t('teamExec.selectMemberAria')}
             >
               {orderedMembers.map((member, index) => {
                 const mindscape = resolveMemberMindscapeDisplay(
@@ -277,8 +272,8 @@ export function PublicTeamExecutionPanel({
                 <div className="team-disc-title">
                   <h2>
                     {showWholeTeam
-                      ? copy('全队配装')
-                      : copy('{0}的方案配装', [selectedMember.agentName])}
+                      ? t('teamExec.allMembersTitle')
+                      : t('teamExec.memberLoadoutTitle', { name: selectedMember.agentName })}
                   </h2>
                   {!showWholeTeam && !readOnly && onConfirmEquipmentParameters && selection && (
                     <TeamDiscFit
@@ -297,9 +292,18 @@ export function PublicTeamExecutionPanel({
                 </div>
                 <p>
                   {completion.complete
-                    ? copy('本次方案 {0}/{1} 张已匹配驱动盘', [actualDiscCount, expectedDiscCount])
+                    ? t('teamExec.progressComplete', {
+                        matched: actualDiscCount,
+                        total: expectedDiscCount,
+                      })
                     : copy('已匹配 {0}/{1} 张驱动盘', [actualDiscCount, expectedDiscCount])}
                 </p>
+                {completion.complete && (
+                  <TeamDiscComparison
+                    members={showWholeTeam ? orderedMembers : [selectedMember]}
+                    execution={targetTeamFit?.targetExecution}
+                  />
+                )}
               </div>
               {!showWholeTeam ? (
                 <div className="team-execution__header-engine">
@@ -373,7 +377,7 @@ export function PublicTeamExecutionPanel({
                 ref={viewToggleRef}
                 className="team-execution__view-toggle"
                 role="group"
-                aria-label={copy('完整配装视图')}
+                aria-label={t('teamExec.viewToggleAria')}
               >
                 <span
                   ref={viewToggleIndicatorRef}
@@ -385,14 +389,14 @@ export function PublicTeamExecutionPanel({
                   aria-pressed={!showWholeTeam}
                   onClick={() => setShowWholeTeam(false)}
                 >
-                  {copy('当前角色')}
+                  {t('teamExec.currentMember')}
                 </button>
                 <button
                   type="button"
                   aria-pressed={showWholeTeam}
                   onClick={() => setShowWholeTeam(true)}
                 >
-                  {copy('全队驱动盘')}
+                  {t('teamExec.allTeamDiscs')}
                 </button>
               </div>
             </header>
@@ -415,14 +419,17 @@ export function PublicTeamExecutionPanel({
               <div className="team-execution__evidence">{evidence}</div>
             ) : null}
             {showWholeTeam ? (
-              <div className="team-execution__all-members" aria-label={copy('全队驱动盘配装')}>
+              <div
+                className="team-execution__all-members"
+                aria-label={t('teamExec.allMembersAria')}
+              >
                 {orderedMembers.map((member) => (
                   <article key={member.agentId}>
                     <header>
                       <h3>{member.agentName}</h3>
                       <span>{member.suggestedWEngineLabel}</span>
                     </header>
-                    <ol aria-label={copy('{0}的六张驱动盘', [member.agentName])}>
+                    <ol aria-label={t('teamExec.memberDiscsAria', { name: member.agentName })}>
                       {member.discFacts.map((disc) => (
                         <TeamExecutionDiscCard
                           key={disc.id}
@@ -437,7 +444,7 @@ export function PublicTeamExecutionPanel({
                     </ol>
                     {member.missingDiscIds.length ? (
                       <p role="status">
-                        {copy('有 {0} 张方案驱动盘当前不在仓库。', [member.missingDiscIds.length])}
+                        {t('teamExec.missingDiscs', { count: member.missingDiscIds.length })}
                       </p>
                     ) : null}
                   </article>
@@ -446,11 +453,11 @@ export function PublicTeamExecutionPanel({
             ) : (
               <article
                 className="team-execution__member-workspace"
-                aria-label={copy('{0}配装', [selectedMember.agentName])}
+                aria-label={t('teamExec.memberWorkspaceAria', { name: selectedMember.agentName })}
               >
                 <ol
                   className="team-execution__disc-slots"
-                  aria-label={copy('{0}的六张驱动盘', [selectedMember.agentName])}
+                  aria-label={t('teamExec.memberDiscsAria', { name: selectedMember.agentName })}
                 >
                   {selectedMember.discFacts.map((disc) => (
                     <TeamExecutionDiscCard
@@ -465,9 +472,7 @@ export function PublicTeamExecutionPanel({
                 </ol>
                 {selectedMember.missingDiscIds.length ? (
                   <p role="status">
-                    {copy('有 {0} 张方案驱动盘当前不在仓库。', [
-                      selectedMember.missingDiscIds.length,
-                    ])}
+                    {t('teamExec.missingDiscs', { count: selectedMember.missingDiscIds.length })}
                   </p>
                 ) : null}
                 {memberDiscCount === 0 && warehouse.discs.length === 0 ? (

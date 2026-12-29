@@ -7,7 +7,7 @@ export const secondaryMessagesZhCn = {
   "discCard.setIconAlt": "{set}图标",
   "discCard.hitsTitle": "已强化 {hits} 次",
   "discCard.effectiveSubsTitle":
-    "有效词条数（含初始词条与强化命中，与社区有效词条口径一致）",
+    '有效副词条次数，包含初始词条和强化时增加的次数',
   "discCard.effectiveSubs": "有效副属性 {value}",
   "discCard.conflictDev": "已用于{name}的养成方案",
   "discCard.conflictMoreDev": "还用于{names}的养成方案",
@@ -72,13 +72,13 @@ export const secondaryMessagesZhCn = {
   "compare.saveAsDevPlan": "保存为养成方案",
   "compare.viewSavedPlan": "查看已保存方案",
   "compare.baseline.current": "当前装备",
-  "compare.baseline.plan": "比较方案",
-  "compare.baseline.none": "尚无比较基线",
+  "compare.baseline.plan": '对比方案',
+  "compare.baseline.none": '暂无可对比的方案',
   "compare.baseline.saved": "已保存方案",
   "compare.baseline.plan1": "方案 1",
 
   "compare.nav.aria": "仓库方案比较",
-  "compare.nav.baselinePrefix": "比较基准 · {baseline}",
+  "compare.nav.baselinePrefix": '对比对象 · {baseline}',
   "compare.nav.keepCurrentHint": "无需换盘，可继续查看当前六盘。",
   "compare.nav.conflictFreeOnly": "仅无方案冲突",
   "compare.nav.conflictFilterDescription":
@@ -186,7 +186,7 @@ export const secondaryMessagesZhCn = {
   "scanner.risk.detailsTitle": "权限与数据说明",
   "scanner.risk.item1": "两种方式均未取得官方书面授权，没有依据比较封号概率。",
   "scanner.risk.item2":
-    "启动均需管理员权限。资产快读另需 WinDivert 网络驱动，配置查询需联网；停止读取不会自动卸载驱动。",
+    '两种工具都需要管理员权限。资产快读还需要 WinDivert 网络驱动，并会联网查询设置。停止读取不会自动卸载驱动。',
   "scanner.risk.item3":
     "资产在本机处理，不读取账号密码，不上传或保存原始流量、密钥。",
   "scanner.methods.aria": "采集方式与风险说明",
@@ -276,7 +276,7 @@ export const secondaryMessagesZhCn = {
   "quickRead.state.starting":
     "资产快读正在准备。请保持游戏客户端完全退出，等待工具就绪后再启动并登录。",
   "quickRead.state.capturing":
-    "资产快读已就绪，请完整启动游戏并登录。最长等待 3 分钟；收到所需数据后立即反馈。",
+    '资产快读已就绪，请启动游戏并登录。最长等待 3 分钟，读到后会立即显示结果。',
   "quickRead.state.received": "已收到数据，尚未导入当前账户。",
   "quickRead.state.timed_out":
     "本次等待已结束，未收到所需的完整数据。请检查游戏准备情况后再尝试，或改用画面扫描。",
