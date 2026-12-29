@@ -2107,7 +2107,7 @@
     "src/pages/AgentPlanReferenceParts.tsx": "79db880846083a3d84f8d201ffb323f63dc986ba3e360a0eaf6c55045824e879",
     "src/pages/AgentPlanRoute.tsx": "43d8f1eacba34570183ba5b5d57d703a84e7a25f6cc4a0f51db039cbae806cc8",
     "src/pages/AssetCaptureMethodsNotice.css": "7a4c2a73b1a230f3fe5d77c7b4aed6b2eaa066f876cc31c775b4e774a1f6d07d",
-    "src/pages/AssetCaptureMethodsNotice.test.tsx": "d28c9ea8be9d61bebc2e94d8781402ca258109fae2a6e06bedc8cc9650affecd",
+    "src/pages/AssetCaptureMethodsNotice.test.tsx": "1d4cc891e31029d96f18b369a377452e2fa14bb0803e42c3e517b28a7498a35f",
     "src/pages/AssetCaptureMethodsNotice.tsx": "b0692604945b1c0d5f9ce2fd4ed43fd6e5278b7f35cc6364f765103b2bae3cf9",
     "src/pages/assetCenterBackupInspection.ts": "cf474e16dbccb8e4f2dbb000c0a8cfc04f6e0c3d9b92d641a52021f313523975",
     "src/pages/assetCenterData.ts": "eb63dca3dfd55fba6fa2607c65e55cdb14153a4e800d557710fd854e8018d814",

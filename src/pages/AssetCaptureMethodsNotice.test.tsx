@@ -65,7 +65,9 @@ it('uses the active installer protocol when showing quick-read availability', ()
 it('retains distinct driver, privacy and uncertainty information without repeating import instructions', () => {
   render(<AssetCaptureRiskDetails />)
   expect(screen.getByText(/未取得官方书面授权/)).toHaveTextContent('没有依据比较封号概率')
-  expect(screen.getByText(/启动均需管理员权限/)).toHaveTextContent('停止读取不会自动卸载驱动')
+  const permissions = screen.getByText(/两种工具都需要管理员权限/)
+  expect(permissions).toHaveTextContent('资产快读还需要 WinDivert 网络驱动，并会联网查询设置')
+  expect(permissions).toHaveTextContent('停止读取不会自动卸载驱动')
   expect(screen.getByText(/资产在本机处理/)).toHaveTextContent(
     '不读取账号密码，不上传或保存原始流量、密钥',
   )
