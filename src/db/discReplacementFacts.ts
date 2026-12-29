@@ -12,6 +12,9 @@ export function warehouseFactHash(discs: DriveDisc[]) {
         id: disc.id,
         facts: driveDiscFactIdentity(disc),
         source: disc.importSource,
+        // Bind the last import, even for same-time captures. Favorites and tags
+        // are read again inside the replacement transaction and carried forward.
+        batchId: disc.importBatchId,
       }))
       .toSorted((left, right) => left.id.localeCompare(right.id)),
   )

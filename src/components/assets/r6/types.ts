@@ -116,7 +116,7 @@ export type AssetGoldenProps = {
   onOpenScanFile?: (file: File) => void
   onRestore: (preview: BackupPreview, beforeCommit?: () => void) => Promise<void>
   onSelectAccount: (accountId: string) => Promise<void>
-  onRenameAccount: (accountId: string, displayName: string) => Promise<void>
+  onRenameAccount: (accountId: string, displayName: string, expectedName: string) => Promise<void>
   onDeleteAccount: (accountId: string) => Promise<boolean>
   onRestoreAcceptanceAccount?: () => Promise<void>
 }

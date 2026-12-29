@@ -7,7 +7,7 @@ import { useAppLocale } from "../i18n/translate";
 import { useAssetQuickReadPolling } from "./useAssetQuickReadPolling";
 import { useAssetQuickReadDiagnostics } from "./useAssetQuickReadDiagnostics";
 import { downloadAssetQuickReadSnapshot } from "./assetQuickReadSnapshotDownload";
-import { AssetQuickReadRequestError } from "../assetQuickRead/diagnostics";
+import { useQuickReadTask } from "./useQuickReadTask";
 import { useFeedbackDelivery } from "../scanner/automaticFeedback";
 import {
   QuickReadAuxiliaryViews,
@@ -58,6 +58,7 @@ import {
   assetQuickReadConnectionErrorMessage,
   assetQuickReadConnectionStatus,
   assetQuickReadJobActive as active,
+  expiredQuickReadConnection,
   type Bridge,
   type AssetQuickReadControllerProps as Props,
 } from "./assetQuickReadControllerContract";
@@ -115,8 +116,15 @@ function AccountBoundQuickRead({
     setDirectory(value);
     saveAssetQuickReadDirectory(value);
   };
-  const [state, setState] = useState<AssetQuickReadState>("idle");
+  const [supportsConfirmedStop, setSupportsConfirmedStop] = useState(false);
+  const [reportedState, setState] = useState<AssetQuickReadState>("idle");
   const [job, setJob] = useState<AssetBridgeJob | null>(null);
+  // Older tools may acknowledge cancellation before the reader exits.
+  const unconfirmedStop =
+    !supportsConfirmedStop &&
+    (reportedState === "stopped" ||
+      (reportedState === "error" && job?.state === "stopped"));
+  const state = unconfirmedStop ? "error" : reportedState;
   const [review, setReview] = useState<Reviewed | null>(null);
   const canVerifyOriginal =
     state === "received" && isUnverifiedPendingAssetSnapshot(review?.raw);
@@ -124,7 +132,12 @@ function AccountBoundQuickRead({
     () => (review ? prepareAssetSnapshotExport(review.raw) : null),
     [review],
   );
-  const [error, setError] = useState("");
+  const [readError, setError] = useState("");
+  const error = unconfirmedStop
+    ? isEn
+      ? "The tool could not confirm that reading stopped. Check Quick Read before starting another read. Nothing was imported."
+      : "工具未确认停止。请先检查资产快读，确认任务结束后再试。本次未导入。"
+    : readError;
   const {
     diagnostic,
     setDiagnostic,
@@ -166,7 +179,18 @@ function AccountBoundQuickRead({
     setReview,
     setState,
   });
-  const ownedJob = useRef<AssetBridgeJob | null>(null);
+  const { ownedJob, starting, startBound, disconnected, performStop } = useQuickReadTask({
+    client,
+    targetAccountId,
+    generation,
+    isEn,
+    setJob,
+    setConnected,
+    setState,
+    setError,
+    recordFailure,
+    setDiagnostic,
+  });
   const { resetConnection, connectWithinScope, cancelConnection } = useQuickReadConnection(
     generation,
     () => setConnected(false),
@@ -178,6 +202,7 @@ function AccountBoundQuickRead({
     generation.current++;
     pendingRevision.current = undefined;
     resetConnection();
+    starting.current = null;
     const owned = ownedJob.current;
     ownedJob.current = null;
     if (active(owned)) void client.cancel(owned!.jobId).catch(() => undefined);
@@ -199,7 +224,7 @@ function AccountBoundQuickRead({
     setRestoreFailure("");
     setRestoring(false);
     setSelecting(false);
-  }, [targetAccountId, client, resetOperation, resetConnection, pendingRevision]);
+  }, [targetAccountId, client, resetOperation, resetConnection, ownedJob, starting, pendingRevision]);
   useEffect(() => {
     const guard = generation;
     return () => {
@@ -209,7 +234,7 @@ function AccountBoundQuickRead({
       if (active(owned))
         void client.cancel(owned!.jobId).catch(() => undefined);
     };
-  }, [client, resetConnection]);
+  }, [client, resetConnection, ownedJob]);
 
   useQuickReadRecovery(
     targetAccountId,
@@ -220,7 +245,7 @@ function AccountBoundQuickRead({
   );
   useAssetQuickReadPolling({
     client,
-    job,
+    job: state === "error" ? null : job,
     targetAccountId,
     generation,
     ownedJob,
@@ -230,6 +255,7 @@ function AccountBoundQuickRead({
     setJob,
     setState,
     setError,
+    disconnected,
   });
   function connectionFailed(
     failure: unknown,
@@ -248,6 +274,7 @@ function AccountBoundQuickRead({
       (signal) => client.connect({ launchIfMissing, signal }),
       (health) => {
         setToolVersion(health.version);
+        setSupportsConfirmedStop(health.capabilities?.includes("confirmed_cancel") ?? false);
         setSupportsEdition(health.capabilities?.includes("client_edition") ?? false);
         setSupportsGlobalRegions(health.capabilities?.includes("global_regions") ?? false);
         setConnected(true);
@@ -282,11 +309,8 @@ function AccountBoundQuickRead({
     setDiagnostic(null);
     setState("starting");
     try {
-      const started = await client.start(directory, targetAccountId);
-      if (scope !== generation.current) {
-        if (active(started)) await client.cancel(started.jobId);
-        return;
-      }
+      const started = await startBound(directory, targetAccountId, scope);
+      if (!started || generation.current !== scope) return;
       if (started.targetAccountId !== targetAccountId) {
         feedbackScope = undefined;
         throw new Error(
@@ -318,10 +342,7 @@ function AccountBoundQuickRead({
       }
     } catch (failure) {
       if (scope === generation.current) {
-        if (
-          failure instanceof AssetQuickReadRequestError &&
-          failure.diagnosticCode === "session_invalid"
-        ) {
+        if (expiredQuickReadConnection(failure)) {
           // The bridge rejected the request before creating a job. Reconnect without replaying it.
           ownedJob.current = null;
           setJob(null);
@@ -332,25 +353,6 @@ function AccountBoundQuickRead({
           setError(message(failure));
           setState("error");
         }
-      }
-      throw failure;
-    }
-  }
-  async function performStop() {
-    const scope = ++generation.current;
-    const owned = ownedJob.current;
-    try {
-      if (active(owned)) {
-        const stopped = await client.cancel(owned!.jobId);
-        if (scope !== generation.current) return;
-        ownedJob.current = stopped;
-        setJob(stopped);
-      }
-      if (scope === generation.current) setState("stopped");
-    } catch (failure) {
-      if (scope === generation.current) {
-        setError(message(failure));
-        setState("error");
       }
       throw failure;
     }
@@ -804,7 +806,7 @@ function AccountBoundQuickRead({
                 : "导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。"
             }
             errorMessage={
-              (workbench
+              (workbench && !unconfirmedStop
                 ? assetQuickReadConnectionStatus(
                     error,
                     diagnostic,

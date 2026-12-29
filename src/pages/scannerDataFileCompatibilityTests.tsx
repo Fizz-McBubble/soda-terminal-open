@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { StrictMode, type ComponentType } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAccountBackup } from '../accounts/backup'
+import { localDataFileMaxBytes } from '../application/localDataFile'
 import { createAccount, setActiveAccount } from '../accounts/repository'
 import { scopeLegacyEntity } from '../accounts/types'
 import { database } from '../db/database'
@@ -125,6 +126,50 @@ export function registerScannerDataFileCompatibilityTests({
       expect(vi.mocked(file.text).mock.calls.length).toBe(reads)
       expect(await accountSnapshot()).toEqual(before)
     }, 30_000)
+
+    it('routes the original oversized File to account preflight once and cancels without writing', async () => {
+      const backup = await backupFixture()
+      const before = await accountSnapshot()
+      const file = jsonFile(backup, 'oversized.json')
+      Object.defineProperty(file, 'size', { value: localDataFileMaxBytes + 1 })
+      render(<App />)
+      const picker = await screen.findByLabelText('选择本机文件（JSON）')
+      const requests: unknown[] = []
+      const terminate = vi.fn()
+      vi.stubGlobal(
+        'Worker',
+        class {
+          onmessage?: (event: { data: unknown }) => void
+          terminate = terminate
+          postMessage(input: unknown) {
+            requests.push(input)
+            const value = input === file ? backup : 'account-backup'
+            queueMicrotask(() => this.onmessage?.({ data: { value } }))
+          }
+        },
+      )
+      try {
+        fireEvent.change(picker, { target: { files: [file] } })
+        const dialog = await screen.findByRole(
+          'dialog',
+          { name: '用所选备份恢复账户？' },
+          { timeout: 15000 },
+        )
+        expect(window.location.pathname).toBe('/assets/account')
+        expect(requests).toHaveLength(2)
+        expect((requests[0] as { routeAccountOnly: File }).routeAccountOnly).toBe(file)
+        expect(requests[1]).toBe(file)
+        expect(terminate).toHaveBeenCalledTimes(2)
+        expect(file.text).not.toHaveBeenCalled()
+        expect(within(dialog).getByText(file.name)).toBeVisible()
+        fireEvent.click(within(dialog).getByRole('button', { name: '取消' }))
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+        expect(await accountSnapshot()).toEqual(before)
+        expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    }, 20000)
 
     it.each(['unchecked', 'completed'])(
       'carries a scan result to confirmation in state %s with no formal account asset writes or reselecting',

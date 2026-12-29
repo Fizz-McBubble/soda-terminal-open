@@ -50,21 +50,22 @@ export function createDiscFactPresentation(sources: DiscFactPresentationSources)
     mainValue,
   }: {
     agentId: string
-    choice: AccountDiscChoice | null
+    choice: AccountDiscChoice | Pick<AccountDiscChoice, 'score' | 'effectiveStatKeys'> | null
     disc: DriveDisc
     set: string
     mainValue: string
   }): DiscFact {
     const eligible = scoringDiscRecordIssue(disc, sources.rules) === null
-    const reviewed = eligible ? effectiveStatsFor(agentId) : null
+    // A scored choice belongs to its exact team/direction. Even an empty list is authoritative.
+    // Unscored records and legacy allocations only have the reviewed personal direction.
+    const reviewed = !eligible
+      ? null
+      : choice?.effectiveStatKeys !== undefined
+        ? new Set(choice.effectiveStatKeys)
+        : effectiveStatsFor(agentId)
     const score = eligible && choice && Number.isFinite(choice.score) ? choice.score : undefined
-    const effectiveStats = new Set(
-      disc.subStats
-        .filter((stat) => (reviewed ? reviewed.has(stat.stat) : false))
-        .map((stat) => stat.stat),
-    )
     const effectiveEnhancements = disc.subStats
-      .filter((stat) => effectiveStats.has(stat.stat))
+      .filter((stat) => reviewed?.has(stat.stat))
       .reduce((total, stat) => total + stat.upgrades + 1, 0)
     return {
       id: disc.id,
@@ -90,7 +91,7 @@ export function createDiscFactPresentation(sources: DiscFactPresentationSources)
               // The initial sub-stat line is not a game enhancement. Keep its value,
               // but show only actual +N upgrade hits to match the in-game panel.
               hits: subStat.upgrades,
-              effective: reviewed ? effectiveStats.has(subStat.stat) : false,
+              effective: reviewed?.has(subStat.stat) ?? false,
             }
           : { name: '未录入', value: '—', hits: 0, effective: false }
       }),

@@ -13,7 +13,7 @@ import type {
   TeamExecutionPortfolio,
 } from '../decision/teamExecutionProjection'
 import type { DiscFact } from '../features/agentDevelopmentGolden/types'
-import type { AccountLoadout } from '../optimizer/optimizeAccountBuilds'
+import type { TeamDiscDisplayLoadout } from '../accounts/savedTeamDiscScores'
 import { readablePhysicalDiscLabel } from './warehouseFactLabels'
 import { orderTeamMembers } from '../decision/teamDeployment'
 import { preparedTeamDeployment } from '../application/preparedTeamDeployment'
@@ -315,7 +315,7 @@ function statusCopy(status: TeamExecutionPlayerStatus) {
 function memberPresentation(
   member: TeamExecutionMember,
   warehouse: CoreWarehouse,
-  allocation: readonly AccountLoadout[],
+  allocation: readonly TeamDiscDisplayLoadout[],
 ): TeamExecutionMemberPresentation {
   const currentAgent = warehouse.roster.agents.find((agent) => agent.agentId === member.agentId)
   const resolution = resolveWEngine({
@@ -419,7 +419,7 @@ function memberPresentation(
 export function presentTeamExecution(
   execution: TeamExecution,
   warehouse: CoreWarehouse,
-  allocation: readonly AccountLoadout[] = [],
+  allocation: readonly TeamDiscDisplayLoadout[] = [],
   options?: PresentTeamExecutionOptions,
 ): TeamExecutionPresentation {
   const effectiveExecution = options?.savedSnapshot

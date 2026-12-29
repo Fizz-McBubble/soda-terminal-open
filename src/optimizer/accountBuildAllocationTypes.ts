@@ -1,9 +1,12 @@
 import type { AgentDiscProfile } from '../assault/engine'
+import type { StatKey } from '../domain/schemas'
 import type { DiscContribution, CandidatePanelObjective, OptimizedBuild } from './optimizeBuild'
 import type { TeamSearchEvidence } from './searchTeamAssignments'
 import type { CandidateEffectiveCritProjection } from './candidateEffectiveCritObjective'
 
 export type AccountDiscChoice = DiscContribution & {
+  /** Positive-weight lines on this disc in this build. Older allocations omit the mask. */
+  effectiveStatKeys?: readonly StatKey[]
   effectiveLines: number
   effectiveRolls: number
   wastedUpgrades: number

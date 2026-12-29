@@ -1,8 +1,9 @@
 import { createAccountWithRoster } from './accountCreationCore'
 import { defaultRosterAgentIds, defaultRosterBangbooIds } from './rosterFacts'
 import { database, type SodaDatabase } from '../db/databaseCore'
-import { accountIdSchema } from './types'
 import type { AccountRoster } from '../assault/types'
+
+export { setActiveAccount as setPublicScannerActiveAccount } from './accountSelectionDiagnostic'
 
 export function createPublicScannerEmptyRoster(now = new Date().toISOString()): AccountRoster {
   return {
@@ -56,15 +57,4 @@ export async function createPublicScannerAccount(
   options: { id?: string; now?: Date; makeDefault?: boolean } = {},
 ) {
   return createAccountWithRoster(displayName, db, options, createPublicScannerEmptyRoster)
-}
-
-export async function setPublicScannerActiveAccount(
-  accountId: string,
-  db: SodaDatabase = database,
-) {
-  accountIdSchema.parse(accountId)
-  const account = await db.accounts.get(accountId)
-  if (!account || account.status !== 'active') throw new Error('账号不存在或已归档。')
-  await db.settings.put({ key: 'active-account-id', value: accountId })
-  return account
 }

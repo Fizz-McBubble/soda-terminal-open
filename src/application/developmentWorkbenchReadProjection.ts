@@ -26,10 +26,8 @@ import {
 } from '../gameDataPacks/candidateWarehouseConstraints'
 import { candidateDiscRecommendations } from '../pages/candidateDiscRecommendations'
 import { reviewedPlayerDiscAlternative } from '../gameDataPacks/reviewedPlayerDiscAlternatives'
-import {
-  evaluateDevelopmentRecordedDiscs,
-  developmentDiscFacts,
-} from '../pages/developmentRecordedDiscEvaluation'
+import { evaluateDevelopmentRecordedDiscs } from './developmentRecordedDiscEvaluation'
+import { developmentDiscFacts } from '../pages/developmentRecordedDiscEvaluation'
 import { createAgentDevelopmentWorkbenchViewModel } from '../pages/agentDevelopmentWorkbenchViewModel'
 import { resolvePersonalReferenceDiscs } from '../accounts/personalCurrentReference'
 import { developmentGraduationTargets } from '../pages/developmentGraduationTargets'

@@ -22,7 +22,7 @@ export type DevelopmentWorkbenchEquipmentDecision = {
   discSetConditions: string[]
   engineConditions: string[]
   skillRecommendation: ReturnType<
-    typeof import('../pages/agentDevelopmentSkillRecommendations').agentDevelopmentSkillRecommendations
+    typeof import('./agentDevelopmentSkillRecommendations').agentDevelopmentSkillRecommendations
   >
   graduationTeams: GoldenWorkbenchData['graduation']['teams']
   setNames: Record<string, string>

@@ -11,7 +11,7 @@ import { F5ScannerGoldenView } from '../components/F5GoldenViews'
 import { JsonFileDropTarget } from '../components/JsonFileDropTarget'
 import { assessScannerAssistantInput } from '../scanner/assistant'
 import { initialDistributionSnapshot, scannerDistributionManifest } from '../scanner/distribution'
-import { useScannerAssistantRuntime } from '../scanner/runtime'
+import { useScannerAssistantRuntime } from '../scanner/runtimeHooks'
 import { useScannerHelperAction } from '../scanner/runtimeHelperVersion'
 import { useScannerFailureDiagnostic } from '../scanner/scanFeedback'
 import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
@@ -234,7 +234,7 @@ function HydratedScannerAssistantPage({
     effectiveSelectedAccountId,
     handoffState.status === 'error' || Boolean(accountMessage) || taskSource !== 'scanner',
   )
-  const { jsonReadRef, fileReadMountedRef } = useScannerJsonReadIdentity({
+  const { beginRead, cancelRead } = useScannerJsonReadIdentity({
     snapshot,
     effectiveSelectedAccountId,
     filePendingRef,
@@ -253,15 +253,13 @@ function HydratedScannerAssistantPage({
     if (!file || scannerBusy) return
     cancelScannerResultRead()
     setAccountMessage('')
-    filePendingRef.current = true
-    setFilePending(true)
+    const { requestId, signal, finish } = beginRead()
     setPreparingAnotherScan(true)
-    const requestId = ++jsonReadRef.current
     setSelectedJson(null)
     setZodFile(null)
     try {
-      const { kind, text, input } = await readLocalInput(file)
-      if (!fileReadMountedRef.current || requestId !== jsonReadRef.current) return
+      const { kind, text, input } = await readLocalInput(file, signal)
+      if (signal.aborted) return
       if (kind === 'zod') {
         setTaskSource('scanner')
         setAssessment(assessScannerAssistantInput({ kind: 'empty' }))
@@ -289,7 +287,7 @@ function HydratedScannerAssistantPage({
       } else
         setHandoffState({ status: 'error', message: next.message, issueCode: 'scan_file_invalid' })
     } catch (error) {
-      if (!fileReadMountedRef.current || requestId !== jsonReadRef.current) return
+      if (signal.aborted) return
       setTaskSource('scan-file')
       setHandoffState({
         status: 'error',
@@ -297,10 +295,7 @@ function HydratedScannerAssistantPage({
         issueCode: 'scan_file_invalid',
       })
     } finally {
-      if (fileReadMountedRef.current && requestId === jsonReadRef.current) {
-        filePendingRef.current = false
-        setFilePending(false)
-      }
+      finish()
     }
   }
 
@@ -547,7 +542,7 @@ function HydratedScannerAssistantPage({
           }}
           onReturnToTargetSelection={() => {
             if (taskSource === 'scan-file') {
-              jsonReadRef.current += 1
+              cancelRead()
               setSelectedJson(null)
               setAssessment(assessScannerAssistantInput({ kind: 'empty' }))
               setTaskSource('scanner')

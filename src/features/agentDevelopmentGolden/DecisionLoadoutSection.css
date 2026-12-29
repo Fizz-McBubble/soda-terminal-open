@@ -250,6 +250,20 @@
   .f5v-shell .workbench--single-page .decision-loadout-result__header {
     grid-template-columns: minmax(0, 1fr);
   }
+  .f5v-shell .workbench--single-page .decision-loadout-result__title {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .f5v-shell .workbench--single-page .decision-loadout-result__title > h3 {
+    flex-wrap: wrap;
+  }
+  .f5v-shell .workbench--single-page .decision-loadout-result__title .disc-set-combo-strip {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .f5v-shell .workbench--single-page .decision-loadout-result__title .disc-set-combo-pill {
+    max-width: 100%;
+  }
   .f5v-shell .workbench--single-page .disc-workbench-metrics,
   .f5v-shell .workbench--single-page .decision-loadout-result__actions {
     flex-wrap: wrap;

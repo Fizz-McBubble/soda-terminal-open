@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.23",
+  "packVersion": "zzz-visual-assets-3.1.24",
   "gameVersion": "3.4",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
@@ -4400,7 +4400,18 @@
       "sourceType": "official",
       "cachePolicy": "explicit-personal-cache",
       "status": "verified"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "square_avatar",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconRoleCrop1651.webp",
+      "contentHash": "sha256-d470b3fab1bc3688d0555705aeeb007dfa34e12d571d4e9bfe8a647e7e7af9b8",
+      "sourceType": "community",
+      "cachePolicy": "explicit-personal-cache",
+      "status": "verified"
     }
   ],
-  "contentHash": "sha256-012e01012912ba8e05ab38538f10d9ab9c78ed580c80c1b6e72e347406522e28"
+  "contentHash": "sha256-d2ad4a2debce6d19bf53b37aee0221714c3e5e010ef365648904f4961d2cb307"
 }

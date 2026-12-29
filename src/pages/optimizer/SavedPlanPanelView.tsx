@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import type { CoreWarehouse } from '../../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../../accounts/types'
 import { savedPlanDisplayName } from '../../application/savedPlanDisplayName'
+import { readSavedTeamDiscScores } from '../../accounts/savedTeamDiscScores'
 import { PlanEditorSavedTeamHeader } from '../PlanEditorSavedTeamHeader'
 import { SavedEquipmentNote } from '../SavedEquipmentNote'
 import { currentSavedTeamRatingLabel } from '../savedTeamRatingPresentation'
@@ -51,6 +52,7 @@ export function SavedPlanPanelView({
       <TeamExecutionPanel
         execution={plan.teamExecutionSnapshot!}
         warehouse={warehouse}
+        allocation={readSavedTeamDiscScores(plan, warehouse)}
         savedPotentialByAgentId={plan.teamEquipmentParameters?.potentialByAgentId}
         readOnly
       />

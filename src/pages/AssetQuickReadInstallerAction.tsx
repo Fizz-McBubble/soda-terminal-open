@@ -157,9 +157,13 @@ export function AssetQuickReadInstallerAction({
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
     : null
   useEffect(() => {
-    publishStatus?.({ text: feedback, pending })
+    publishStatus?.({
+      text: feedback,
+      pending,
+      passiveUpdate: connected && !pending && !showOutcome,
+    })
     return () => publishStatus?.({ text: '', pending: false })
-  }, [publishStatus, feedback, pending])
+  }, [publishStatus, feedback, pending, connected, showOutcome])
   if (connected && !upgradeNotice && !pending && !showOutcome && !feedbackReport) return null
   return (
     <div className="scanner-installer asset-quick-read-installer">

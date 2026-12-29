@@ -23,8 +23,8 @@ import {
 } from '../gameDataPacks/reviewedDevelopmentSkillOrders33'
 import { currentVersionProjection } from '../gameDataPacks/currentVersionProjection'
 import { getReviewedDevelopmentSkillGroups } from '../gameDataPacks/active/reviewedDevelopmentFacts'
-import { agentDevelopmentSkillRecommendations } from '../pages/agentDevelopmentSkillRecommendations'
-import { skillLabels, skillTargetsFromDirections } from '../pages/agentDevelopmentSkillPriority'
+import { agentDevelopmentSkillRecommendations } from './agentDevelopmentSkillRecommendations'
+import { skillLabels, skillTargetsFromDirections } from './agentDevelopmentSkillPriority'
 
 // 3.4 retains reviewed ordinary skill advice where the current sources do not
 // replace it. Current priority groups still win and potential targets stay separate.

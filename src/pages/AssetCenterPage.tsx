@@ -419,8 +419,8 @@ export function AssetCenterPage() {
     }
   }
 
-  async function renameLocalAccount(accountId: string, displayName: string) {
-    await renameAccount(accountId, displayName)
+  async function renameLocalAccount(accountId: string, displayName: string, expectedName: string) {
+    await renameAccount(accountId, displayName, database, undefined, expectedName)
     // IndexedDB live reads refresh both the list and the current account name.
   }
 

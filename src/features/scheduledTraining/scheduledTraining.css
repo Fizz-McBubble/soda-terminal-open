@@ -217,8 +217,8 @@ dialog.scheduled-training {
 .scheduled-card__art {
   position: relative;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: none;
   overflow: hidden;
   border-radius: var(--soda-radius-control);
@@ -446,31 +446,44 @@ dialog.scheduled-training--team {
   margin-top: 14px;
 }
 
-@media (max-width: 540px) {
-  .f5v-box-analysis-entry__content > button.scheduled-card {
-    display: grid;
-    grid-template-columns: 44px auto minmax(0, 1fr);
-    gap: 4px 6px;
-    padding: 10px;
+button.scheduled-card--compact {
+  container: upcoming / inline-size;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+.scheduled-card--compact :is(.scheduled-card__tag, .scheduled-card__action) {
+  white-space: nowrap;
+}
+.scheduled-card--compact .scheduled-card__identity {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scheduled-card--compact .scheduled-card__identity :is(strong, small) {
+  white-space: nowrap;
+}
+/* Keep status and action together when the full row no longer fits. */
+@container upcoming (width < 292px) {
+  .scheduled-card--compact .scheduled-card__tag {
+    order: 1;
+    flex-basis: calc(100% - 90px);
   }
-  .f5v-box-analysis-entry__content .scheduled-card__art {
-    grid-area: 1 / 1 / 3;
-    width: 44px;
-    height: 44px;
+  .scheduled-card--compact .scheduled-card__action {
+    order: 2;
   }
-  .f5v-box-analysis-entry__content .scheduled-card__tag {
-    grid-area: 1 / 2 / auto / -1;
+}
+@container upcoming (width < 364px) {
+  .scheduled-card--compact:lang(en) .scheduled-card__tag {
+    order: 1;
+    flex-basis: calc(100% - 90px);
   }
-  .f5v-box-analysis-entry__content .scheduled-card > .game-rank {
-    grid-area: 2 / 2;
-    align-self: start;
+  .scheduled-card--compact:lang(en) .scheduled-card__action {
+    order: 2;
   }
-  .f5v-box-analysis-entry__content .scheduled-card__identity {
-    grid-area: 2 / 3;
-  }
-  .f5v-box-analysis-entry__content .scheduled-card__action {
-    grid-area: 3 / 2 / auto / -1;
-    margin: 0;
+  .scheduled-card--compact .scheduled-card__identity {
+    gap: 2px 6px;
+    flex: 1 1 min-content;
   }
 }
 

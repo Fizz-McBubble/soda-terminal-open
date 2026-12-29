@@ -1,0 +1,47 @@
+/* Saved rows render before the recommendation workspace and its styles load. */
+.f5v-box-team-overview .f5v-box-team-row__identity,
+.f5v-box-team-overview .f5v-box-team-decision-card__copy {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.f5v-box-team-overview .f5v-box-team-card__title-line,
+.f5v-box-team-overview .f5v-box-team-card__meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.f5v-box-team-overview .f5v-box-team-card__title-line > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.f5v-box-team-overview .f5v-box-team-card__meta-line > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* A saved row may have less room than four full-size portraits even on desktop. */
+.f5v-box-analysis-entry__saved-plan-list .f5v-box-team-portraits {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 64px);
+}
+
+.f5v-box-analysis-entry__saved-plan-list .f5v-box-team-portrait-slot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.f5v-box-analysis-entry__saved-plan-list
+  .f5v-box-team-portrait-slot
+  :is(.f5v-box-team-portrait, .visual-asset-fallback) {
+  max-width: 100%;
+  max-height: 100%;
+}

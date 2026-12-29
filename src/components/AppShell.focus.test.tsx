@@ -45,6 +45,7 @@ vi.mock('./F5VisualShell', async (importOriginal) => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 function view(children: ReactNode) {
@@ -99,6 +100,52 @@ describe('AppShell asynchronous route focus', () => {
   it('focuses the available heading on the initial route handoff', async () => {
     render(view(<h1>资产</h1>))
     await waitFor(() => expect(screen.getByRole('heading')).toHaveFocus())
+  })
+
+  it('waits for layout to restore position and rechecks focus before handing off a route', () => {
+    const pending: (() => void)[] = []
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        readonly deliver: () => void
+        constructor(deliver: () => void) {
+          this.deliver = deliver
+        }
+        observe(target: Element) {
+          if (target === document.documentElement) pending.push(this.deliver)
+        }
+        disconnect = disconnect
+      },
+    )
+    const scroll = vi.spyOn(document.documentElement, 'scrollTop', 'set')
+    const first = render(view(<h1>资产</h1>))
+    const heading = screen.getByRole('heading')
+    expect(scroll).not.toHaveBeenCalled()
+    expect(heading).not.toHaveFocus()
+    const deliver = () => pending.forEach((apply) => apply())
+    act(deliver)
+    expect(scroll).toHaveBeenCalledWith(0)
+    expect(heading).toHaveFocus()
+    expect(disconnect).toHaveBeenCalledTimes(2)
+    act(deliver)
+    expect(scroll).toHaveBeenCalledOnce()
+    first.unmount()
+    pending.length = 0
+
+    const second = render(view(<h1>资产</h1>))
+    const chosen = screen.getByRole('button', { name: '导航操作' })
+    chosen.focus()
+    act(deliver)
+    expect(chosen).toHaveFocus()
+    second.unmount()
+    pending.length = 0
+
+    const last = render(view(<h1>资产</h1>))
+    last.unmount()
+    scroll.mockClear()
+    act(deliver)
+    expect(scroll).not.toHaveBeenCalled()
   })
 
   it('does not steal chosen navigation focus when a delayed heading arrives', async () => {

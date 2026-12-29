@@ -52,7 +52,7 @@ vi.mock('../scanner/distribution', async (importOriginal) => {
   )
 })
 const commands = createScannerRuntimeCommands(vi.fn)
-vi.mock('../scanner/runtime', () => ({
+vi.mock('../scanner/runtimeHooks', () => ({
   useScannerAssistantRuntime: () => ({
     snapshot: runtimeState.snapshot,
     commands,

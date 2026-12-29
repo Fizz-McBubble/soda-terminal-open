@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { scheduledAgents } from './scheduledAgents'
+import { ScheduledAgentCard } from './ScheduledAgentCard'
 import {
   getTrainingSource,
   trainingBudget,
@@ -19,6 +20,13 @@ const targets: TrainingTargets = {
   skills: { basic: 12, dodge: 12, assist: 12, special: 12, chain: 12 },
 }
 describe('upcoming Agent preparation', () => {
+  it('uses the roster avatar for compact rows and keeps the larger directory artwork', () => {
+    const view = render(<ScheduledAgentCard agent={kafka} teamFirst />)
+    const art = () => view.container.querySelector('.scheduled-card__art > [data-visual-slot]')
+    expect(art()).toHaveAttribute('data-visual-slot', 'agent.square-avatar')
+    view.rerender(<ScheduledAgentCard agent={kafka} directory />)
+    expect(art()).toHaveAttribute('data-visual-slot', 'agent.factual-card')
+  })
   it('matches the planned identity and aliases in the separate list only', () => {
     expect(kafka.stableId).toBe('agent-kafka')
     for (const query of ['卡妈', '卡芙卡', 'KaF ka']) {

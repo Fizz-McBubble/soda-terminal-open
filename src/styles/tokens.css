@@ -10,6 +10,23 @@
     U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
 }
 
+/* The existing Windows UI fallback can cover Han text directly. Keep Latin,
+   display faces and the fallback stack for missing or unavailable local faces. */
+@font-face {
+  font-family: 'Soda UI Han';
+  src: local('MicrosoftYaHeiUI');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF01-FF60;
+}
+@font-face {
+  font-family: 'Soda UI Han';
+  src: local('MicrosoftYaHeiUI-Bold');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF01-FF60;
+}
+
 /* Document colours also reach portals. QR artwork owns its white backing. */
 :root {
   color-scheme: light;
@@ -111,9 +128,9 @@
 
 :root {
   --soda-font-ui:
-    'Soda Inter', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont,
-    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
-    'Source Han Sans SC', sans-serif;
+    'Soda Inter', 'Soda UI Han', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system,
+    BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC',
+    'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
   --soda-font-display:
     'Bahnschrift', 'DIN Condensed', 'Segoe UI Variable Display', 'Soda Inter', 'Inter',
     'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC',

@@ -11,7 +11,7 @@ import {
 const blockBytes = 64 * 1024
 const maxTokenLength = 6 * 32 // every character in a known key or format may use \uXXXX
 
-async function inspectEnvelope(file: File): Promise<BackupReadIssue | null> {
+async function inspectEnvelope(file: File, accountOnly: boolean): Promise<BackupReadIssue | null> {
   const decoder = new TextDecoder()
   const header: { format?: string; schema?: string } = {}
   const seen = new Set<string>()
@@ -51,6 +51,8 @@ async function inspectEnvelope(file: File): Promise<BackupReadIssue | null> {
           }
         } else if (key === 'format' || key === 'schema') {
           header[key] = label
+          if (accountOnly && key === 'format' && label !== 'soda-terminal-account-backup')
+            return 'file_too_large'
           if (key === 'format' || classifyLocalDataFile(header) === 'asset-snapshot') {
             const checked = checkBackupInput(header, file.size)
             if ('issue' in checked) return checked.issue
@@ -81,6 +83,7 @@ async function inspectEnvelope(file: File): Promise<BackupReadIssue | null> {
     }
   }
   if (!ended || depth || quoted) return 'invalid'
+  if (accountOnly && (header.format !== 'soda-terminal-account-backup' || !data)) return 'invalid'
   const checked = checkBackupInput(header, file.size)
   if ('issue' in checked) return checked.issue
   if (
@@ -91,10 +94,15 @@ async function inspectEnvelope(file: File): Promise<BackupReadIssue | null> {
   return null
 }
 
-export async function readLargeBackupInput(file: File): Promise<ReadResult> {
+export async function readLargeBackupInput(
+  file: File,
+  routeAccountOnly = false,
+): Promise<ReadResult> {
   try {
-    const issue = await inspectEnvelope(file)
+    const issue = await inspectEnvelope(file, routeAccountOnly)
     if (issue) return { issue }
+    // The scanner forwards the original File. The accounts route owns JSON parsing and preflight.
+    if (routeAccountOnly) return { value: 'account-backup' }
   } catch (error) {
     return { issue: error instanceof SyntaxError ? 'invalid' : 'unavailable' }
   }

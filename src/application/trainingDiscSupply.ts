@@ -2,8 +2,11 @@ import { discSetPatterns } from '../accounts/discSetTarget'
 import type { CoreWarehouse } from '../accounts/coreWarehouse'
 import type { AccountPlanningDraft } from '../accounts/types'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
+import { scoringDiscRecordIssue } from '../domain/discScoringInput'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden/types'
 import { assessTrainingDiscs as assessStandardDiscs, buildGoalGaps } from './buildReadiness'
+import { publicAssetDiscSetById } from './publicAssetCatalog'
+import { publicDriveDiscData } from './publicDataProjection'
 
 export function recommendedDiscPatterns(subject: Pick<Build, 'graduation' | 'warehouseFit'>) {
   const sets = subject.warehouseFit?.sets
@@ -126,9 +129,19 @@ export function idleDiscSupply(
   for (const draft of drafts)
     if (draft.accountId === warehouse.accountId)
       for (const id of resolvePlanningDiscReferences(draft).referenceIds) busy.add(id)
+  const seen = new Set<string>()
+  for (const { id } of warehouse.discs) {
+    if (seen.has(id)) busy.add(id)
+    seen.add(id)
+  }
   const idle = new Set<string>()
   for (const disc of warehouse.discs) {
-    if (disc.rarity !== 'S' || busy.has(disc.id)) continue
+    if (
+      busy.has(disc.id) ||
+      !publicAssetDiscSetById.has(disc.setId) ||
+      scoringDiscRecordIssue(disc, publicDriveDiscData?.rules) !== null
+    )
+      continue
     idle.add(slotKey(disc.setId, disc.slot, disc.mainStat))
   }
   return idle

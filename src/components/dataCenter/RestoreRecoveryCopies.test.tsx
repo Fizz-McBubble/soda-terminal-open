@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  countRestoreRecoveries,
   readRestoreRecoveryInventory,
   removeDamagedRestoreRecovery,
 } from '../../accounts/restoreRecovery'
@@ -16,9 +17,13 @@ import { contentHash } from '../../application/contentHash'
 import { downloadJson } from './dataCenterTypes'
 import { RestoreRecoveryCopies } from './RestoreRecoveryCopies'
 
-const quickReads = vi.hoisted(() => vi.fn(async (): Promise<unknown[]> => []))
+const quickReads = vi.hoisted(() =>
+  vi.fn(async (): Promise<{ key: string; updatedAt: string; value: unknown }[]> => []),
+)
+const quickKeys = vi.hoisted(() => vi.fn(async (): Promise<string[]> => []))
 
 vi.mock('../../accounts/restoreRecovery', () => ({
+  countRestoreRecoveries: vi.fn(),
   readRestoreRecoveryInventory: vi.fn(),
   removeDamagedRestoreRecovery: vi.fn(),
   removeSavedRestoreRecovery: vi.fn(),
@@ -37,8 +42,10 @@ vi.mock('../../db/databaseCore', () => ({
   database: {
     accountPreferences: {
       where: () => ({
-        equals: () => ({
-          toArray: quickReads,
+        startsWith: (prefix: string) => ({
+          primaryKeys: quickKeys,
+          toArray: async () =>
+            (await quickReads()).map((row) => ({ ...row, accountId: prefix.split(':')[0] })),
         }),
       }),
     },
@@ -52,11 +59,15 @@ vi.mock('./dataCenterTypes', async (importOriginal) => {
 describe('RestoreRecoveryCopies damaged records', () => {
   beforeEach(() => {
     quickReads.mockReset()
+    quickKeys.mockReset()
+    vi.mocked(countRestoreRecoveries).mockReset().mockResolvedValue(0)
+    vi.mocked(readRestoreRecoveryInventory).mockReset()
     vi.mocked(downloadJson).mockReset()
     vi.mocked(removeDamagedRestoreRecovery).mockReset()
   })
 
   it('labels and downloads the exact raw record before fingerprint-confirmed removal', async () => {
+    vi.mocked(countRestoreRecoveries).mockResolvedValue(1)
     const user = userEvent.setup()
     const rawValue = {
       key: 'backup-restore-recovery-v1-damaged',
@@ -80,8 +91,11 @@ describe('RestoreRecoveryCopies damaged records', () => {
     ])
 
     render(<RestoreRecoveryCopies accountId="account-synthetic" />)
-    await user.click(await screen.findByRole('button', { name: '恢复前备份（1）' }))
-    expect(screen.getByText(/1 份记录已损坏/)).toBeInTheDocument()
+    const trigger = await screen.findByRole('button', { name: '恢复前备份（1）' })
+    expect(readRestoreRecoveryInventory).not.toHaveBeenCalled()
+    expect(quickReads).not.toHaveBeenCalled()
+    await user.click(trigger)
+    expect(await screen.findByText(/1 份记录已损坏/)).toBeInTheDocument()
     expect(screen.getByText(/创建时间无效；可下载原始内容留档/)).toBeInTheDocument()
     const row = screen.getByText(/损坏记录 · 损坏的合成恢复副本/).closest('.restore-recovery__row')
     if (!(row instanceof HTMLElement)) throw new Error('Expected the damaged recovery row.')
@@ -107,6 +121,7 @@ describe('RestoreRecoveryCopies damaged records', () => {
   })
 
   it('explains the full quota and the safe next action', async () => {
+    vi.mocked(countRestoreRecoveries).mockResolvedValue(10)
     const user = userEvent.setup()
     vi.mocked(readRestoreRecoveryInventory).mockResolvedValue(
       Array.from({ length: 10 }, (_, index) => ({
@@ -124,12 +139,13 @@ describe('RestoreRecoveryCopies damaged records', () => {
 
     render(<RestoreRecoveryCopies accountId="account-synthetic" />)
     await user.click(await screen.findByRole('button', { name: '恢复前备份（10）' }))
-    expect(screen.getByText(/其中 10 份记录已损坏/)).toBeInTheDocument()
+    expect(await screen.findByText(/其中 10 份记录已损坏/)).toBeInTheDocument()
     expect(screen.getByText(/恢复前副本已达 10 份上限/)).toBeInTheDocument()
     expect(screen.getByText(/系统不会自动清理/)).toBeInTheDocument()
   })
 
   it('keeps NaN and cyclic records visible without marking them downloaded or removable', async () => {
+    vi.mocked(countRestoreRecoveries).mockResolvedValue(2)
     const user = userEvent.setup()
     vi.mocked(readRestoreRecoveryInventory).mockResolvedValue([
       {
@@ -158,7 +174,7 @@ describe('RestoreRecoveryCopies damaged records', () => {
 
     render(<RestoreRecoveryCopies accountId="account-synthetic" />)
     await user.click(await screen.findByRole('button', { name: '恢复前备份（2）' }))
-    const downloads = screen.getAllByRole('button', { name: '无法安全导出' })
+    const downloads = await screen.findAllByRole('button', { name: '无法安全导出' })
     const removals = screen.getAllByRole('button', { name: '无法安全移除' })
     expect(downloads).toHaveLength(2)
     expect(removals).toHaveLength(2)
@@ -176,6 +192,10 @@ describe('RestoreRecoveryCopies damaged records', () => {
     const value = { historical: 'receipt' }
     const downloaded = { account: { id: copyId } } as AccountBackup
     vi.mocked(readRestoreRecoveryInventory).mockResolvedValue([])
+    quickKeys.mockResolvedValue([
+      sourceId + ':' + recoveryKey,
+      sourceId + ':asset-quick-read-recovery-invalid',
+    ])
     quickReads.mockResolvedValue([
       { key: recoveryKey, updatedAt: '2026-10-10T00:00:00.000Z', value },
     ])
@@ -183,7 +203,7 @@ describe('RestoreRecoveryCopies damaged records', () => {
     vi.mocked(getAccountBackupFilename).mockReturnValue('before-import.json')
     render(<RestoreRecoveryCopies accountId={sourceId} />)
     await user.click(await screen.findByRole('button', { name: '恢复前备份（1）' }))
-    await user.click(screen.getByRole('button', { name: '导出导入前资产' }))
+    await user.click(await screen.findByRole('button', { name: '导出导入前资产' }))
     expect(createQuickReadBeforeBackup).toHaveBeenCalledExactlyOnceWith(
       sourceId,
       recoveryKey,
@@ -196,6 +216,27 @@ describe('RestoreRecoveryCopies damaged records', () => {
     expect(downloadJson).toHaveBeenCalledExactlyOnceWith(downloaded, 'before-import.json')
     expect(screen.getByRole('button', { name: '移除本机副本' })).toBeDisabled()
   })
+  it('does not retain a pending recovery dialog or load backup contents after switching accounts', async () => {
+    const user = userEvent.setup()
+    const key = 'asset-quick-read-recovery-' + 'a'.repeat(64)
+    quickKeys.mockResolvedValue(['account-alpha:' + key])
+    quickReads.mockResolvedValue([{ key, updatedAt: '2026-10-10T00:00:00.000Z', value: {} }])
+    const view = render(
+      <RestoreRecoveryCopies accountId="account-alpha" onSpaceAvailable={vi.fn()} />,
+    )
+    const trigger = await screen.findByRole('button', { name: '管理快读副本' })
+    expect(quickReads).not.toHaveBeenCalled()
+    await user.click(trigger)
+    await screen.findByRole('button', { name: '导出导入前资产' })
+    quickKeys.mockResolvedValue(['account-beta:' + key])
+    quickReads.mockClear()
+    view.rerender(<RestoreRecoveryCopies accountId="account-beta" onSpaceAvailable={vi.fn()} />)
+    await screen.findByRole('button', { name: '管理快读副本' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(quickReads).not.toHaveBeenCalled()
+    expect(readRestoreRecoveryInventory).not.toHaveBeenCalled()
+  })
+
   it('frees one Quick Read slot from the blocked preview only after the oldest copy is saved', async () => {
     const user = userEvent.setup()
     const released = vi.fn()
@@ -211,9 +252,10 @@ describe('RestoreRecoveryCopies damaged records', () => {
     vi.mocked(createAccountBackup).mockResolvedValue(backup)
     vi.mocked(getAccountBackupFilename).mockReturnValue('account.json')
     quickReads.mockResolvedValue(rows)
+    quickKeys.mockResolvedValue(rows.map((row) => 'synthetic:' + row.key))
     render(<RestoreRecoveryCopies accountId="synthetic" onSpaceAvailable={released} />)
     await user.click(await screen.findByRole('button', { name: '管理快读副本' }))
-    const first = screen.getAllByRole('button', { name: '移除本机副本' })[0]!
+    const first = (await screen.findAllByRole('button', { name: '移除本机副本' }))[0]!
     expect(first).toBeDisabled()
     await user.click(screen.getAllByRole('button', { name: '下载备份' })[0]!)
     expect(downloadJson).toHaveBeenCalledWith(backup, 'account.json')

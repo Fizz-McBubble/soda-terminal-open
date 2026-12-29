@@ -20,6 +20,9 @@ export function createAccountCalculationScope(
   }
   const guarded = scopedAccountEpochGuard(state, accountIdentity)
   const queryRun = scopedAccountRunGuard(state.runs, guarded)
+  let facts = new AbortController()
+  const factsSignal = (signal?: AbortSignal) =>
+    signal ? AbortSignal.any([signal, facts.signal]) : facts.signal
   const client: CalculationQueryClient = {
     ...queryClient,
     ...scopedPersonalDevelopmentClient(queryClient, state, accountId, accountIdentity, guarded),
@@ -71,7 +74,9 @@ export function createAccountCalculationScope(
           guarded(() => {
             if (query.input.warehouse.accountId !== accountId)
               throw new Error('养成事实输入不属于当前账户。')
-            return queryClient.queryDevelopmentWorkbenchFacts!(query, options)
+            return queryClient.queryDevelopmentWorkbenchFacts!(query, {
+              signal: factsSignal(options?.signal),
+            })
           })
       : undefined,
     queryDevelopmentDirectoryFacts: queryClient.queryDevelopmentDirectoryFacts
@@ -79,7 +84,9 @@ export function createAccountCalculationScope(
           guarded(() => {
             if (query.input.warehouse.accountId !== accountId)
               throw new Error('养成目录事实输入不属于当前账户。')
-            return queryClient.queryDevelopmentDirectoryFacts!(query, options)
+            return queryClient.queryDevelopmentDirectoryFacts!(query, {
+              signal: factsSignal(options?.signal),
+            })
           })
       : undefined,
     queryWarehouseActions: queryClient.queryWarehouseActions
@@ -106,6 +113,8 @@ export function createAccountCalculationScope(
     return () => {
       state.active = false
       state.epoch += 1
+      facts.abort()
+      facts = new AbortController()
       for (const id of state.runs) queryClient.releaseAccountDecisionRun?.(id)
       state.runs.clear()
       releaseScopedPersonalSessions(queryClient, state.personalSessions)

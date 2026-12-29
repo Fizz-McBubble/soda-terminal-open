@@ -7,10 +7,11 @@ import { buildReadinessTargets, type ReadinessTarget } from '../application/buil
 import type { AccountRoster, RosterAgent } from '../assault/types'
 import type { DriveDisc } from '../domain/schemas'
 import type { TeamExecutionMember } from '../decision/teamExecutionProjection'
-import { resolveWEngine, type ResolvedWEngine } from '../decision/wEngineResolver'
+import { resolveWEngine } from '../decision/wEngineResolver'
 import { getAgentProfile } from '../gameDataPacks/agentProfile'
 import { currentPanelData } from '../gameDataPacks/panel/currentPanelData'
-import { defaultAscensionForLevel } from '../gameDataPacks/panel/wEngineGrowth'
+import { resolveSuggestedWEngineParameters, type WEngineFact } from '../decision/suggestedWEngineParameters'
+export { resolveSuggestedWEngineParameters } from '../decision/suggestedWEngineParameters'
 import { type CurrentBuildTargetPanelContext } from '../gameDataPacks/currentBuildAuthority'
 import { getCandidateWarehouseConstraintForTeam } from '../gameDataPacks/candidateWarehouseConstraints'
 import { resolveReviewedTeamDiscDirections } from '../gameDataPacks/reviewedTeamDiscConditions'
@@ -119,27 +120,6 @@ function sourceStatus(status: string | undefined): TeamExecutionAttributeTargetS
 
 function currentGameVersion() {
   return currentPanelData.version.match(/^(\d+\.\d+)/)?.[1] ?? null
-}
-
-type WEngineFact = Pick<ResolvedWEngine, 'engineId' | 'level' | 'ascension' | 'refinement'>
-
-/**
- * Team Execution records the confirmed refinement as part of its suggested
- * equipment parameter. Explicit growth parameters take precedence; legacy
- * recommendations retain the level-60 baseline. Neither inherits growth from
- * the currently equipped account copy.
- */
-export function resolveSuggestedWEngineParameters(
-  suggested: TeamExecutionMember['suggested']['wEngine'],
-  recommendedPrimary: WEngineFact | null,
-): WEngineFact | null {
-  if (!suggested) return recommendedPrimary
-  return {
-    engineId: suggested.engineId,
-    level: suggested.level ?? 60,
-    ascension: suggested.ascension ?? defaultAscensionForLevel(suggested.level ?? 60),
-    refinement: suggested.refinement,
-  }
 }
 
 function displayTargetConditions(conditions: readonly string[]) {

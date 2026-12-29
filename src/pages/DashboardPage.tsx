@@ -325,18 +325,19 @@ export function DashboardPage() {
         : decisionWorld.refresh()
     void retry.catch(() => undefined).finally(() => setRetryingAccountRead(false))
   }
-  const nextSignal = deriveDashboardNextSignal({
-    hasAccount: Boolean(home.account),
-    hasDiscs: hasRecommendableDiscs,
-    decisionWorld,
-    retryingAccountRead,
-    pendingStagingStatus,
-    pendingStagingRead,
-    savedTeamPlansLength: savedTeamPlans.length,
-    retryAnalysis,
-    setPendingStagingRetry,
-    locale,
-  })
+  const nextSignal: React.ComponentProps<typeof F5HomeGoldenView>['nextSignal'] =
+    deriveDashboardNextSignal({
+      hasAccount: Boolean(home.account),
+      hasDiscs: hasRecommendableDiscs,
+      decisionWorld,
+      retryingAccountRead,
+      pendingStagingStatus,
+      pendingStagingRead,
+      savedTeamPlansLength: savedTeamPlans.length,
+      retryAnalysis,
+      setPendingStagingRetry,
+      locale,
+    })
   const assetCacheLabel =
     assetManagementError ??
     (assetCacheStatus.kind === 'loading'
@@ -370,6 +371,7 @@ export function DashboardPage() {
   return (
     <>
       <F5HomeGoldenView
+        releaseIdle={!nextSignal.busy && !retryingAccountRead && !assetOperationPending}
         statusLabel={homeStageLabel}
         headline={headline as [string, string]}
         headlineLabel={nextAction.title}

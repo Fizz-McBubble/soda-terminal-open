@@ -4,45 +4,38 @@ import {
   assetQuickReadBridgeUrl,
   assetQuickReadBridgeUrls,
 } from './bridgeClient'
+import { health, job, jobId, session, transport } from './bridgeClient.testFixture'
 
-const jobId = '1e80b26d-39fa-41a5-afbf-fca374acb6ee'
-const health = {
-  service: 'soda-asset-quick-read',
-  version: '1.0.0',
-  protocolVersion: 1,
-  capabilities: ['asset_snapshot', 'explicit_uac_start', 'cancel'],
-  state: 'idle',
-}
-const job = {
-  jobId,
-  targetAccountId: 'account-synthetic',
-  state: 'starting',
-  phase: 'awaiting_elevation',
-  code: null,
-  startedAt: '2026-10-10T00:00:00Z',
-  readyAt: null,
-  deadline: null,
-  remainingSeconds: null,
-  counts: { discs: 0, engines: 0, agents: 0 },
-  candidateAvailable: false,
-}
-function transport(responses: Array<{ status?: number; body: unknown }>) {
-  return vi.fn<typeof fetch>().mockImplementation(async () => {
-    const item = responses.shift()
-    if (!item) throw new Error('Unexpected request')
-    return new Response(JSON.stringify(item.body), { status: item.status ?? 200 })
-  })
-}
-const session = {
-  token: ['synthetic', 'session', 'value', '000000000000000000000'].join('-'),
-  version: '1.0.0',
-  expiresAt: '2026-10-10T01:00:00Z',
-}
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 describe('independent asset bridge client', () => {
+  it('refuses a locally expired session before dispatching a read', async () => {
+    const fetcher = transport([
+      { body: health },
+      { body: { ...session, expiresAt: new Date(0).toISOString() } },
+    ])
+    const client = new AssetQuickReadBridgeClient(fetcher)
+    await client.connect()
+    await expect(client.start('synthetic-directory', job.targetAccountId)).rejects.toMatchObject({
+      diagnosticCode: 'token_invalid',
+    })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+  it('preserves a native 401 after a service restart', async () => {
+    const fetcher = transport([
+      { body: health },
+      { body: session },
+      { status: 401, body: { error: { code: 'token_invalid' } } },
+    ])
+    const client = new AssetQuickReadBridgeClient(fetcher)
+    await client.connect()
+    await expect(client.start('synthetic-directory', job.targetAccountId)).rejects.toMatchObject({
+      diagnosticCode: 'token_invalid',
+    })
+    expect(fetcher).toHaveBeenCalledTimes(3)
+  })
   it('checks only the selected directory through the paired local bridge, without starting a job', async () => {
     const version = '1.1.4'
     const reply = { edition: 'global', liveSupported: false }

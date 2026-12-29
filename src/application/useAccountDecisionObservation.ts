@@ -18,7 +18,7 @@ export function useAccountDecisionObservation({
   const retainedInput = requestedInput?.warehouse.accountId === accountId ? requestedInput : null
   const observingInput = observeInput !== 'disabled' && (observeInput || retainedInput !== null)
   const observed = useLiveQuery(async () => {
-    if (!observingInput) return undefined
+    if (!observingInput || !accountId) return undefined
     try {
       const input = await loadWorldInput(activeAccount)
       return input?.warehouse.accountId === accountId ? input : null
@@ -37,7 +37,7 @@ export function useAccountDecisionObservation({
   return {
     liveInput: !observingInput
       ? undefined
-      : observed === undefined
+      : !accountId ? null : observed === undefined
         ? (retainedInput ?? undefined)
         : observed?.warehouse.accountId === accountId
           ? observed

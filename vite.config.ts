@@ -108,6 +108,32 @@ const derivedStorageRoot = resolveBuildStorage().derivedRoot
  */
 const previewApiTarget = process.env.SODA_PREVIEW_API_TARGET ?? 'http://127.0.0.1:8787'
 
+// Discover the two shared route sheets while the browser fetches React. Only
+// routeStyles.ts applies them, in cascade order, after the inline foundations.
+function communityStylePreloads(): Plugin {
+  return {
+    name: 'soda-community-style-preloads',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (process.env.VITE_SODA_COMMUNITY_BUILD !== 'true' || !bundle) return html
+        const files = Object.keys(bundle)
+        return ['f5-golden', 'f5-route-finish'].map((sheet) => {
+          const matches = files.filter(
+            (file) => file.startsWith('assets/' + sheet + '-') && file.endsWith('.css'),
+          )
+          if (matches.length !== 1) throw new Error('shared_route_stylesheet_missing:' + sheet)
+          return {
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'style', href: '/' + matches[0] },
+          }
+        })
+      },
+    },
+  }
+}
+
 // Keep recovery independent of the entry and React. External and async so
 // it needs no inline script permission and never blocks a healthy startup.
 function entryRecoveryPlugin(): Plugin {
@@ -617,6 +643,7 @@ export default defineConfig({
     communitySourceProjectionPlugin(),
     react(),
     publicEntryPlugin(),
+    communityStylePreloads(),
     entryRecoveryPlugin(),
     officialCatalogCachePlugin(),
     catalogCodeSplitting(

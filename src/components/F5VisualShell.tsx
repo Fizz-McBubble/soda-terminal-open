@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react'
 import { Menu, Moon, Sun, X } from 'lucide-react'
@@ -28,11 +27,13 @@ import { useRouteContentMotion } from '../motion/useRouteContentMotion'
 import { useRouteViewTransition } from '../motion/viewTransition'
 import { F5RailFooter } from './F5RailFooter'
 import { useShellViewport } from './useShellViewport'
+import { scrollScannerFromInitialHeading } from './scrollScannerFromInitialHeading'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { FizzCardLink, SponsorProvider, SponsorRail } from './SponsorSupport'
 import { ReleaseNotes } from './ReleaseNotes'
 import { TerminalRadio } from './TerminalRadio'
 import { TestingBadge } from './TestingBadge'
+import { ReleaseUpdateNotice } from '../offline/ReleaseUpdateNotice'
 
 const GlobalCommandPalette = lazy(() => import('./GlobalCommandPalette'))
 
@@ -137,6 +138,7 @@ function F5VisualShellContent({
     activeSelector: 'a[aria-current="page"]',
     activeKey: currentNavigation?.path ?? currentPath,
     axis: 'vertical',
+    measureAfterLayout: true,
     enabled: !narrowNavigation || sidebarOpen,
   })
   useLocationPillMotion({
@@ -156,41 +158,6 @@ function F5VisualShellContent({
     signalRef,
     account.accountId,
   )
-  const scrollScannerFromInitialHeading = (event: KeyboardEvent<HTMLElement>) => {
-    if (!isScanner || !(event.target instanceof HTMLElement)) return
-    if (!event.target.matches('h1[tabindex="-1"]')) return
-    const owner = pageFrameRef.current
-    if (!owner || event.currentTarget !== owner) return
-    const maxScrollTop = Math.max(0, owner.scrollHeight - owner.clientHeight)
-    const pageStep = Math.max(40, Math.round(owner.clientHeight * 0.9))
-    let nextTop: number | null = null
-    switch (event.key) {
-      case 'PageDown':
-        nextTop = owner.scrollTop + pageStep
-        break
-      case 'PageUp':
-        nextTop = owner.scrollTop - pageStep
-        break
-      case 'ArrowDown':
-        nextTop = owner.scrollTop + 40
-        break
-      case 'ArrowUp':
-        nextTop = owner.scrollTop - 40
-        break
-      case 'Home':
-        nextTop = 0
-        break
-      case 'End':
-        nextTop = maxScrollTop
-        break
-      case ' ':
-        nextTop = owner.scrollTop + (event.shiftKey ? -pageStep : pageStep)
-        break
-    }
-    if (nextTop === null) return
-    event.preventDefault()
-    owner.scrollTop = Math.max(0, Math.min(maxScrollTop, nextTop))
-  }
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const previousFocusRef = useRef<HTMLElement | null>(null)
@@ -445,6 +412,20 @@ function F5VisualShellContent({
           </div>
         </header>
         <div className={`f5v-page-content ${isWorkspaceRoute ? 'is-workspace' : 'is-page'}`}>
+          {import.meta.env.VITE_SODA_COMMUNITY_BUILD === 'true' && (
+            <ReleaseUpdateNotice
+              home={
+                currentPath === '/' &&
+                systemStatus === 'ready' &&
+                account.status === 'ready' &&
+                !account.hydrating &&
+                !routePending &&
+                !navigationPending &&
+                !navigationDialogOpen &&
+                !commandPaletteOpen
+              }
+            />
+          )}
           <span
             className="f5v-route-track"
             data-pending={showPendingTrack ? 'true' : undefined}
@@ -463,7 +444,11 @@ function F5VisualShellContent({
             id="main-content"
             data-f5-scroll-owner
             aria-busy={routePending || undefined}
-            onKeyDown={scrollScannerFromInitialHeading}
+            onKeyDown={
+              isScanner
+                ? (event) => scrollScannerFromInitialHeading(event, pageFrameRef.current)
+                : undefined
+            }
             onPointerOverCapture={(event) => preloadPlayerRouteIntent(event.target)}
             onFocusCapture={(event) => preloadPlayerRouteIntent(event.target)}
             onPointerDownCapture={(event) => preloadPlayerRouteIntent(event.target)}

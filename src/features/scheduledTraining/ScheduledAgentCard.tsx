@@ -62,7 +62,9 @@ export function ScheduledAgentCard({
     <>
       <button
         type="button"
-        className="scheduled-card"
+        className={
+          directory || backup ? 'scheduled-card' : 'scheduled-card scheduled-card--compact'
+        }
         aria-haspopup="dialog"
         onClick={() => {
           setVisible(true)
@@ -76,7 +78,7 @@ export function ScheduledAgentCard({
           <VisualEntityImage
             entityType="agent"
             entityId={agent.stableId}
-            slotId="agent.factual-card"
+            slotId={directory ? 'agent.factual-card' : 'agent.square-avatar'}
             consumer={directory ? 'agent-development.overview' : 'scheduled-training.card'}
             name={name}
             compactFallback

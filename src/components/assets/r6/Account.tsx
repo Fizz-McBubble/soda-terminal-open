@@ -173,7 +173,7 @@ export function AccountWorkspace({ props }: { props: AssetGoldenProps }) {
     setRenaming(true)
     setRenameError(null)
     try {
-      await props.onRenameAccount(renameTarget.id, displayName)
+      await props.onRenameAccount(renameTarget.id, displayName, renameTarget.displayName)
       renamePendingRef.current = false
       closeRenameDialog()
     } catch (error) {

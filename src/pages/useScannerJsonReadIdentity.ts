@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import type { HandoffState } from './scannerAssistantPresentation'
 
@@ -19,14 +19,32 @@ export function useScannerJsonReadIdentity({
   setTaskSource: (source: 'scanner' | 'scan-file' | 'quick-read') => void
   setHandoffState: (state: HandoffState) => void
 }) {
-  const jsonReadRef = useRef(0)
-  const fileReadMountedRef = useRef(false)
-  useEffect(() => {
-    fileReadMountedRef.current = true
-    return () => {
-      fileReadMountedRef.current = false
-    }
+  const sequence = useRef(0)
+  const activeReader = useRef<AbortController | null>(null)
+  const cancelRead = useCallback(() => {
+    activeReader.current?.abort()
+    activeReader.current = null
   }, [])
+  useEffect(() => cancelRead, [cancelRead])
+
+  function beginRead() {
+    cancelRead()
+    const reader = new AbortController()
+    activeReader.current = reader
+    filePendingRef.current = true
+    setFilePending(true)
+    return {
+      requestId: ++sequence.current,
+      signal: reader.signal,
+      finish() {
+        if (activeReader.current !== reader) return
+        activeReader.current = null
+        filePendingRef.current = false
+        setFilePending(false)
+      },
+    }
+  }
+
   const jsonTargetRef = useRef(effectiveSelectedAccountId)
   const jsonRuntimeIdentityRef = useRef(
     JSON.stringify([
@@ -44,7 +62,7 @@ export function useScannerJsonReadIdentity({
       snapshot.summary?.resultFileHandle,
     ])
     if (identity !== jsonRuntimeIdentityRef.current) {
-      jsonReadRef.current += 1
+      cancelRead()
       if (filePendingRef.current) {
         filePendingRef.current = false
         setFilePending(false)
@@ -54,6 +72,7 @@ export function useScannerJsonReadIdentity({
     }
     jsonRuntimeIdentityRef.current = identity
   }, [
+    cancelRead,
     snapshot.state,
     snapshot.diagnostics?.reportId,
     snapshot.summary?.resultFileHandle,
@@ -66,7 +85,7 @@ export function useScannerJsonReadIdentity({
     const previous = jsonTargetRef.current
     jsonTargetRef.current = effectiveSelectedAccountId
     if (previous && previous !== effectiveSelectedAccountId && filePendingRef.current) {
-      jsonReadRef.current += 1
+      cancelRead()
       filePendingRef.current = false
       setFilePending(false)
       setTaskSource('scan-file')
@@ -76,7 +95,14 @@ export function useScannerJsonReadIdentity({
         issueCode: 'scan_file_invalid',
       })
     }
-  }, [effectiveSelectedAccountId, setHandoffState, filePendingRef, setFilePending, setTaskSource])
+  }, [
+    cancelRead,
+    effectiveSelectedAccountId,
+    setHandoffState,
+    filePendingRef,
+    setFilePending,
+    setTaskSource,
+  ])
 
-  return { jsonReadRef, fileReadMountedRef }
+  return { beginRead, cancelRead }
 }

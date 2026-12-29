@@ -2,20 +2,7 @@ import { candidateIssueGuidance } from "./candidateIssueGuidance";
 import { getAppLocale, type AppLocale } from "../i18n/locale";
 import contract from "../scanner/scanFeedback.contract.json";
 
-const compatibilityProblems = (isEn: boolean): Record<string, string> => ({
-  client_dispatch_version_rejected: isEn
-    ? "The game client configuration version failed validation."
-    : "客户端配置版本未通过检查。",
-  client_dispatch_seed_shape_rejected: isEn
-    ? "The client request parameters use an unsupported format."
-    : "客户端请求参数格式未通过检查。",
-  client_dispatch_version_and_seed_shape_rejected: isEn
-    ? "Both the client configuration version and the request format failed validation."
-    : "客户端配置版本与请求参数格式均未通过检查。",
-  client_dispatch_version_or_seed_shape_rejected: isEn
-    ? "The game client version or configuration failed validation."
-    : "客户端版本或配置未通过检查。",
-});
+import { clientCompatibilityGuidance } from "./clientCompatibilityGuidance";
 
 type AssetFailureEvidence = {
   nativeErrorCode?: number;
@@ -97,6 +84,20 @@ export function assetFailureGuidance(
       "先检查是否已有保留结果。",
       "The read process did not finish in time.",
       "Check for a saved result.",
+    );
+  if (code === "job_limit_restart_bridge")
+    return explain(
+      "本次运行的读取次数已达上限。",
+      "请先保存所需结果，退出并重新打开资产快读，然后重新连接。",
+      "This instance of Quick Read has reached its read limit.",
+      "Save the results you need, restart Quick Read and reconnect.",
+    );
+  if (code === "cancel_pending")
+    return explain(
+      "工具尚未确认停止。",
+      "请稍后再尝试停止本次读取。",
+      "Quick Read has not confirmed the stop request.",
+      "Try stopping this read again shortly.",
     );
   if (code === "cancel_handler_unavailable")
     return explain(
@@ -207,26 +208,8 @@ export function assetFailureGuidance(
         ? "Select the physical game directory. Shortcuts, junctions and directory links are unsupported."
         : "请选择游戏实际所在目录，不要使用快捷方式、junction 或目录链接。",
     };
-  const compatibility = compatibilityProblems(isEn)[code];
-  if (compatibility)
-    return {
-      problem: compatibility,
-      nextAction: isEn
-        ? "Keep your game files and account details on your device."
-        : "无需上传游戏文件或账户。",
-    };
-  if (
-    code.startsWith("client_resource_") ||
-    code.startsWith("client_dispatch_")
-  )
-    return {
-      problem: isEn
-        ? "A game resource could not be read or failed a compatibility check."
-        : "游戏资源未通过读取或兼容检查。",
-      nextAction: isEn
-        ? "Confirm the directory belongs to your current game installation."
-        : "确认所选目录是当前游戏的实际安装目录。",
-    };
+  const compatibility = clientCompatibilityGuidance(code, isEn);
+  if (compatibility) return compatibility;
   if (code === "import_review_required") {
     switch (evidence?.reviewReason) {
       case "public_disc_catalog_unavailable":

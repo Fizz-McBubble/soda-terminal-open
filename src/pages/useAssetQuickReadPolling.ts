@@ -5,7 +5,9 @@ import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
 import { assetFailureDiagnostic, type AssetDiagnosticAction } from '../assetQuickRead/diagnostics'
 import { assetFailureGuidance } from '../assetQuickRead/diagnosticGuidance'
 import { assetCompatibilityMessage } from '../assetQuickRead/snapshotRecovery'
+import { confirmQuickReadStop, ForeignStopResponse } from './quickReadStop'
 import {
+  expiredQuickReadConnection,
   assetQuickReadJobActive as active,
   assetQuickReadErrorMessage as message,
   type Bridge,
@@ -29,6 +31,7 @@ type PollingOptions = {
   setJob: Dispatch<SetStateAction<AssetBridgeJob | null>>
   setState: Dispatch<SetStateAction<AssetQuickReadState>>
   setError: Dispatch<SetStateAction<string>>
+  disconnected: (failure: unknown) => void
 }
 
 // Keep the original effect lifetime and account generation checks together.
@@ -43,6 +46,7 @@ export function useAssetQuickReadPolling({
   setJob,
   setState,
   setError,
+  disconnected,
 }: PollingOptions) {
   useEffect(() => {
     if (!job || !active(job)) return
@@ -60,7 +64,13 @@ export function useAssetQuickReadPolling({
       if (stopAttempted || !valid() || !matches(ownedJob.current) || !active(ownedJob.current))
         return null
       stopAttempted = true
-      const stopped = await client.cancel(currentJob.jobId).catch(() => null)
+      const stopped = await confirmQuickReadStop(client, currentJob, valid).catch(
+        (error: unknown) => {
+          if (error instanceof ForeignStopResponse) feedbackScope = undefined
+          if (valid() && expiredQuickReadConnection(error)) disconnected(error)
+          return null
+        },
+      )
       if (!valid() || !stopped) return null
       if (!matches(stopped)) {
         feedbackScope = undefined
@@ -71,6 +81,7 @@ export function useAssetQuickReadPolling({
       return stopped
     }
     const timer = setTimeout(() => {
+      if (!valid()) return
       void (async () => {
         try {
           const isEn = getAppLocale() === 'en'
@@ -85,6 +96,7 @@ export function useAssetQuickReadPolling({
               return client.status(currentJob.jobId)
             })
             .catch(async (failure: unknown) => {
+              if (expiredQuickReadConnection(failure)) throw failure
               // The bridge refreshes before cancelling. Keep the verified terminal
               // cause instead of replacing it with a dropped status response.
               const stopped = await stopAfterFailure()
@@ -144,6 +156,7 @@ export function useAssetQuickReadPolling({
           }
         } catch (failure) {
           if (valid()) {
+            if (expiredQuickReadConnection(failure)) return disconnected(failure)
             recordFailure(
               failureStage,
               failure,

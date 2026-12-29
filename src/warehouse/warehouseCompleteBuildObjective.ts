@@ -19,7 +19,7 @@ import {
   projectCandidateEffectiveCritObjective,
   type CandidateEffectiveCritObjective,
 } from '../optimizer/candidateEffectiveCritObjective'
-import { resolveSuggestedWEngineParameters } from '../pages/teamExecutionAttributePanel'
+import { resolveSuggestedWEngineParameters } from '../decision/suggestedWEngineParameters'
 import type { WarehouseDemandContext } from './warehouseDemandContexts'
 import { hasReliableWarehouseDiscRecord } from './warehouseDiscQuality'
 import { isConstraintCompatible } from './discEnhancementPotential'

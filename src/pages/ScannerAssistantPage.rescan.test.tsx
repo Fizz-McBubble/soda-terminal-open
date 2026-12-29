@@ -26,7 +26,7 @@ const runtime = vi.hoisted(() => ({
     requestResultFile: vi.fn(),
   },
 }))
-vi.mock('../scanner/runtime', () => ({ useScannerAssistantRuntime: () => runtime }))
+vi.mock('../scanner/runtimeHooks', () => ({ useScannerAssistantRuntime: () => runtime }))
 const page = () => (
   <MemoryRouter>
     <ScannerAssistantPage />

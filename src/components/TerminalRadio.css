@@ -89,15 +89,11 @@
   position: absolute;
   inset: -3px;
   border-radius: inherit;
-  background: conic-gradient(
-    from 40deg,
-    var(--scene-edge),
-    var(--scene-accent) 25%,
-    var(--scene-edge) 53%,
-    var(--scene-accent) 75%,
-    var(--scene-edge)
-  );
+  background: url('../styles/radio-ring-light.png?inline') center / 100% 100% no-repeat;
   mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+[data-palette='dark'] .soda-radio button.radio-play::before {
+  background-image: url('../styles/radio-ring-dark.png?inline');
 }
 .soda-radio button.radio-play:hover {
   background: var(--scene-accent);

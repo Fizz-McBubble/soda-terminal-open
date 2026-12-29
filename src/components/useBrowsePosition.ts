@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { Location } from 'react-router-dom'
+import { afterRouteLayout } from './afterRouteLayout'
 
 export function useBrowsePosition(
   location: Location,
@@ -32,7 +33,7 @@ export function useBrowsePosition(
     }
     scrollOwner?.addEventListener('scroll', remember, { passive: true })
     pageContent?.addEventListener('scroll', remember, { passive: true })
-    const frame = window.requestAnimationFrame(() => {
+    const cancelRestore = afterRouteLayout(() => {
       if (location.hash) {
         // Only ordinary anchor fragments participate in route restoration. Tooling
         // integrations may put parameter payloads in the fragment, which are not
@@ -56,7 +57,7 @@ export function useBrowsePosition(
       document.body.scrollTop = 0
     })
     return () => {
-      window.cancelAnimationFrame(frame)
+      cancelRestore()
       scrollOwner?.removeEventListener('scroll', remember)
       pageContent?.removeEventListener('scroll', remember)
     }

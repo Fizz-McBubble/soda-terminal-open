@@ -107,6 +107,7 @@ function waitForResponse<T>(pending: Promise<T>, signal: AbortSignal): Promise<T
 
 export class AssetQuickReadBridgeClient {
   private token: string | null = null
+  private expiresAt = 0
   private activeConnectId: string | null = null
   private activeBaseUrl: string = assetQuickReadBridgeUrl
   private readonly fetcher: typeof fetch
@@ -337,6 +338,7 @@ export class AssetQuickReadBridgeClient {
     }
     this.activeBaseUrl = baseUrl
     this.token = session.token
+    this.expiresAt = Date.parse(session.expiresAt)
     return health
   }
 
@@ -359,6 +361,8 @@ export class AssetQuickReadBridgeClient {
   }
 
   async start(clientDirectory: string, targetAccountId: string) {
+    if (this.token && !(Date.now() < this.expiresAt))
+      throw new AssetQuickReadRequestError('token_invalid', errorMessages.session_invalid!)
     if (!clientDirectory.trim() || !targetAccountId)
       throw new Error('请先选择目标账户并填写游戏安装目录。')
     return jobSchema.parse(

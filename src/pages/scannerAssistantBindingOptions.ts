@@ -1,4 +1,5 @@
-import type { ScannerAssistantSnapshot, useScannerAssistantRuntime } from '../scanner/runtime'
+import type { ScannerAssistantSnapshot } from '../scanner/runtime'
+import type { useScannerAssistantRuntime } from '../scanner/runtimeHooks'
 import type { useScannerActions } from './useScannerActions'
 import type { ScannerAccounts } from './ScannerAccountHydrationGate'
 import type { CompletedScannerImport } from './scannerAssistantStatePresentation'

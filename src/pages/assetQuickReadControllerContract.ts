@@ -141,6 +141,7 @@ export function assetQuickReadConnectionGuidance(
     }
   }
   const entries = connectionGuidance(isEn)
+  if (code === 'token_invalid') return entries.session_invalid
   return Object.hasOwn(entries, code) ? entries[code] : undefined
 }
 export function assetQuickReadConnectionMessage(code: string, connectionStage?: string) {
@@ -163,6 +164,7 @@ export const assetQuickReadConnectionStatus = (
   reported = false,
 ) => {
   if (!error) return ''
+  if (diagnostic && isExpiredQuickReadCode(diagnostic.code)) return error
   if (
     diagnostic &&
     (diagnostic.stage === 'connection' || diagnostic.code === 'origin_not_allowed')
@@ -182,3 +184,8 @@ export const assetQuickReadConnectionStatus = (
 }
 export const assetQuickReadJobActive = (job: AssetBridgeJob | null) =>
   job?.state === 'starting' || job?.state === 'capturing'
+
+const isExpiredQuickReadCode = (code: string) =>
+  code === 'session_invalid' || code === 'token_invalid'
+export const expiredQuickReadConnection = (error: unknown) =>
+  error instanceof AssetQuickReadRequestError && isExpiredQuickReadCode(error.diagnosticCode)

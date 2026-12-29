@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "packVersion": "zzz-visual-assets-3.1.23",
+  "packVersion": "zzz-visual-assets-3.1.24",
   "gameVersion": "3.4",
   "publishedAt": "2026-07-05T00:00:00.000Z",
-  "updatedAt": "2026-12-27T13:19:00.720Z",
-  "verifiedAt": "2026-12-27T13:19:00.720Z",
+  "updatedAt": "2026-12-28T10:03:23.716Z",
+  "verifiedAt": "2026-12-28T10:03:23.716Z",
   "cacheMode": "explicit-personal-cache",
   "supportedEntityTypes": [
     "agent",
@@ -6438,7 +6438,23 @@
       "verifiedAt": "2026-12-27T13:19:00.720Z",
       "status": "verified",
       "contentHash": "sha256-0c5939aa68e97fabf188d5902beb0e6b5ef425f9459549399981fe2800402eb9"
+    },
+    {
+      "entityType": "agent",
+      "entityId": "agent-kafka",
+      "name": "卡芙卡",
+      "variant": "square_avatar",
+      "remoteUrl": "https://static.nanoka.cc/assets/zzz/IconRoleCrop1651.webp",
+      "localCache": null,
+      "sourcePage": "https://zzz.nanoka.cc/",
+      "sourceType": "community",
+      "license": "reference-only-no-redistribution",
+      "attribution": "Nanoka IconRoleCrop1651 for 3.4 Agent 1651. HoYoverse game art. Personal cache only.",
+      "cachePolicy": "explicit-personal-cache",
+      "verifiedAt": "2026-12-28T10:03:23.716Z",
+      "status": "verified",
+      "contentHash": "sha256-d470b3fab1bc3688d0555705aeeb007dfa34e12d571d4e9bfe8a647e7e7af9b8"
     }
   ],
-  "contentHash": "sha256-bcf8b8be7848231d25d3003f7ff250cbaf45ffac6dfac003034e075a5a15e21d"
+  "contentHash": "sha256-1080f87db0f7454b167ba974c419130cf25c64ba5fae8fe5e8ec17c73168a11c"
 }

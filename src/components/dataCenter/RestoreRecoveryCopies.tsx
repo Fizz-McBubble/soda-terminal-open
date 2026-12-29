@@ -23,13 +23,17 @@ function recoveryFilenameSuffix(key: string) {
   return key.slice(-8).replace(/^-+/, '') || 'record'
 }
 
-export function RestoreRecoveryCopies({
-  accountId,
-  onSpaceAvailable,
-}: {
+type CopyProps = {
   accountId?: string
   onSpaceAvailable?: () => void
-}) {
+}
+
+export function RestoreRecoveryCopies(props: CopyProps) {
+  // Never carry a downloaded fingerprint, pending confirmation or previous query into another account.
+  return <RecoveryDialog key={props.accountId} {...props} />
+}
+
+function RecoveryDialog({ accountId, onSpaceAvailable }: CopyProps) {
   const quickOnly = Boolean(onSpaceAvailable)
   const { t, locale } = useI18n()
   const isEn = locale === 'en'
@@ -57,7 +61,8 @@ export function RestoreRecoveryCopies({
   const titleId = useId()
   const confirmTitleId = useId()
   const confirmDescId = useId()
-  const copies = useRecoveryCopies(accountId, quickOnly)
+  const inventory = useRecoveryCopies(accountId, quickOnly, open)
+  const copies = open ? inventory.copies : []
   useLayoutEffect(() => {
     if (!confirmTarget) return
     const modal = confirmDialogRef.current
@@ -78,7 +83,7 @@ export function RestoreRecoveryCopies({
   const unexportableCopies = damagedCopies.filter((copy) => !copy.exportable)
   const quotaReached = restoreCopies.length >= restoreRecoveryLimit
   const quickReadQuotaReached = quickReadCopies.length >= quickReadRecoveryQuotaLimit
-  if (!copies.length && !open) return null
+  if (!inventory.count && !open) return null
 
   function close() {
     dialogRef.current?.close?.()
@@ -256,7 +261,7 @@ export function RestoreRecoveryCopies({
 
   return (
     <>
-      {copies.length > 0 && (
+      {inventory.count > 0 && (
         <button
           ref={openerRef}
           type="button"
@@ -271,7 +276,7 @@ export function RestoreRecoveryCopies({
             ? isEn
               ? 'Manage Quick Read copies'
               : '管理快读副本'
-            : t('recovery.button', { count: copies.length })}
+            : t('recovery.button', { count: inventory.count })}
         </button>
       )}
       <dialog

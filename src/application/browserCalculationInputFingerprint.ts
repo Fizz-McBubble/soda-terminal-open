@@ -2,17 +2,32 @@ import type { AccountDecisionQueryInput } from './calculationQueryContract'
 import { contentHash } from './contentHash'
 import { projectRemoteAccountDecisionInput } from './remoteCalculationInput'
 
-// Owned inputs can also be mutated in place. Retain a digest only while both the
-// object and its projected serializable content still match the previous call.
-const observed = new WeakMap<AccountDecisionQueryInput, { serialized: string; digest: string }>()
+type Observation = { serialized: string; digest: string }
+const observed = new WeakMap<AccountDecisionQueryInput, Observation>()
+// Worker capture and the final database reread create distinct objects. Share
+// the most recent projection without keeping it alive after the inputs go away.
+let latest: WeakRef<Observation> | undefined
 
 /** A light, synchronous UI change detector. The Worker returns the authoritative core fingerprint. */
 export function browserCalculationInputFingerprint(input: AccountDecisionQueryInput): string {
   const projected = projectRemoteAccountDecisionInput(input)
   const serialized = JSON.stringify(projected)
-  const previous = observed.get(input)
-  if (previous?.serialized === serialized) return previous.digest
-  const digest = contentHash({
+  const recent = latest?.deref()
+  let entry = observed.get(input)
+  // A caller can edit the same object in place. Both paths require exact equality.
+  if (entry?.serialized !== serialized) {
+    entry =
+      recent?.serialized === serialized
+        ? recent
+        : { serialized, digest: digestProjection(projected) }
+    observed.set(input, entry)
+  }
+  if (entry !== recent && typeof WeakRef === 'function') latest = new WeakRef(entry)
+  return entry.digest
+}
+
+function digestProjection(projected: AccountDecisionQueryInput) {
+  return contentHash({
     ...projected,
     // The core fingerprint treats this legacy display preference as non-calculating.
     preference: { ...projected.preference, favoriteAgentIds: [] },
@@ -29,6 +44,4 @@ export function browserCalculationInputFingerprint(input: AccountDecisionQueryIn
       },
     },
   })
-  observed.set(input, { serialized, digest })
-  return digest
 }

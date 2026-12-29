@@ -59,10 +59,11 @@ export function createAccountOptimizerKnowledge(
   return { ...core, contentHash: contentHash({ profileVersion: profile.version, ...core }) }
 }
 
-function choiceFromContribution(item: DiscContribution, profile: AgentDiscProfile) {
+export function choiceFromContribution(item: DiscContribution, profile: AgentDiscProfile) {
   const effective = item.disc.subStats.filter((stat) => (profile.statWeights[stat.stat] ?? 0) > 0)
   return {
     ...item,
+    effectiveStatKeys: effective.map((stat) => stat.stat),
     effectiveLines: effective.length,
     effectiveRolls: effective.reduce((sum, stat) => sum + stat.upgrades + 1, 0),
     wastedUpgrades: item.disc.subStats

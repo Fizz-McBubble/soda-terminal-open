@@ -148,16 +148,18 @@ export function followRadio(
   const onTime = () => {
     if ((!analyser || reduced.matches) && !document.hidden) paint(ctx)
   }
-  const resize = new ResizeObserver(refresh)
-  resize.observe(canvas)
-  refresh()
+  // The first resize notification paints the waveform before presentation. Reading
+  // clientWidth here would force layout while the shell is still mounting.
+  const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null
+  if (resize) resize.observe(canvas)
+  else refresh()
   window.addEventListener('resize', refresh)
   document.addEventListener('visibilitychange', refresh)
   reduced.addEventListener('change', refresh)
   audio.addEventListener('timeupdate', onTime)
   return () => {
     cancelAnimationFrame(frame)
-    resize.disconnect()
+    resize?.disconnect()
     window.removeEventListener('resize', refresh)
     document.removeEventListener('visibilitychange', refresh)
     reduced.removeEventListener('change', refresh)

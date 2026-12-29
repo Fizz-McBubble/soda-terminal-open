@@ -257,19 +257,50 @@
     var(--f5-paper);
 }
 
+.f5v-shell :where(.soda-release-update) {
+  width: min(25rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--soda-line);
+  border-radius: var(--soda-radius-panel);
+  background: var(--soda-surface);
+  color: var(--soda-text);
+  box-shadow: 0 12px 48px rgb(16 14 35 / 20%);
+}
+
+/* During verification the dialog itself receives focus. Actions keep the shell focus ring. */
+.f5v-shell :where(.soda-release-update):focus {
+  outline: none;
+}
+
+.f5v-shell :where(.soda-release-update)::backdrop {
+  background: rgb(16 14 35 / 52%);
+}
+
+.f5v-shell :where(.soda-release-update) h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.f5v-shell :where(.soda-release-update) p {
+  margin: 0.75rem 0 0;
+  line-height: 1.6;
+}
+
+.f5v-shell :where(.soda-release-update) button {
+  min-height: 2.25rem;
+  padding-inline: 1rem;
+  margin-top: 1.25rem;
+}
+
 .f5v-page-content::before {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: linear-gradient(
-    in srgb 90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--soda-accent) 15%, transparent) 20%,
-    color-mix(in srgb, var(--soda-accent) 28%, transparent) 50%,
-    color-mix(in srgb, var(--soda-accent) 15%, transparent) 80%,
-    transparent 100%
-  );
+  background: var(--soda-accent);
+  mask: url('./page-seam.png?inline') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
   opacity: 0.55;
 }

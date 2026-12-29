@@ -1,3 +1,4 @@
+import { captureTeamDiscScores } from '../accounts/savedTeamDiscScores'
 import { verifyRemainingBoxReservation } from '../application/remainingBox'
 import type { TargetTeamWarehouseFitQueryResult } from '../application/calculationQueryContract'
 import type { AccountPlanningDraft } from '../accounts/types'
@@ -74,6 +75,7 @@ export function projectPlanEditorCandidateWarehouse(
       ...(loadout.reviewedDiscAlternative
         ? { reviewedDiscAlternative: { ...loadout.reviewedDiscAlternative } }
         : {}),
+      ...(plan.scope === 'team' ? { discScores: captureTeamDiscScores(loadout) } : {}),
       totalScore: loadout.totalScore,
       discIds: loadout.discs.map((choice) => choice.disc.id),
       effectiveRolls: loadout.discs.reduce((total, choice) => total + choice.effectiveRolls, 0),

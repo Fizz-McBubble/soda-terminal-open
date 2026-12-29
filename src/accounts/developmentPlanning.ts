@@ -1,5 +1,6 @@
 import { database, type SodaDatabase } from '../db/databaseCore'
 import { getAccountPreference, saveAccountPreference } from './repository'
+import type { AccountPlanningDraft } from './types'
 import {
   comparePersonalCurrentReferences,
   isPersonalCurrentReference,
@@ -34,19 +35,29 @@ export async function getActiveDevelopmentPlanIds(accountId: string, db?: SodaDa
   )
 }
 
-/** Current read model. v9 rows win; the legacy preference remains a rollback-only fallback. */
 export async function getSavedAgentBuildIds(accountId: string, db?: SodaDatabase) {
   const storage = db ?? database
   const legacy = await getActiveDevelopmentPlanIds(accountId, storage)
-  const current = await storage.accountPlanningDrafts
+  const drafts = await storage.accountPlanningDrafts
     .where('[accountId+kind]')
     .equals([accountId, 'agent'])
-    .filter(
-      (plan) =>
-        plan.selection.agentIds.length === 1 &&
-        isPersonalCurrentReference(plan, plan.selection.agentIds[0]!),
-    )
     .toArray()
+  return resolveSavedAgentBuildIds(accountId, drafts, legacy)
+}
+
+/** Current read model. v9 rows win; the legacy preference remains a rollback-only fallback. */
+export function resolveSavedAgentBuildIds(
+  accountId: string,
+  drafts: readonly AccountPlanningDraft[],
+  legacy: Record<string, string>,
+) {
+  const current = drafts.filter(
+    (plan) =>
+      plan.accountId === accountId &&
+      plan.kind === 'agent' &&
+      plan.selection.agentIds.length === 1 &&
+      isPersonalCurrentReference(plan, plan.selection.agentIds[0]!),
+  )
   current.sort((left, right) => comparePersonalCurrentReferences(right, left))
   return {
     ...legacy,

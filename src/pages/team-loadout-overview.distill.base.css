@@ -414,33 +414,6 @@
   }
 }
 
-.f5v-box-team-overview .f5v-box-team-row__identity,
-.f5v-box-team-overview .f5v-box-team-decision-card__copy {
-  display: grid;
-  align-content: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.f5v-box-team-overview .f5v-box-team-card__title-line,
-.f5v-box-team-overview .f5v-box-team-card__meta-line {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  min-width: 0;
-}
-
-.f5v-box-team-overview .f5v-box-team-card__title-line > strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.f5v-box-team-overview .f5v-box-team-card__meta-line > * {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
 .f5v-box-team-overview .f5v-box-team-decision-card__reason {
   color: var(--soda-text-2);
   font-size: 13px;

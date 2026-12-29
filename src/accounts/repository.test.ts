@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyRoster } from '../assault/catalog'
 import { SodaDatabase } from '../db/database'
 import { sampleDiscs } from '../evaluation/fixtures'
+import { activeAccountKey, readAccountSelection } from './accountSelectionDiagnostic'
 import { loadCoreWarehouse, loadCoreWarehouseSummary } from './coreWarehouse'
 import {
   createAccount,
@@ -26,6 +27,36 @@ afterEach(async () => {
 })
 
 describe('account-scoped repository', () => {
+  it('resolves the shell account and diagnostic together from one list and one pointer read', async () => {
+    const name = `soda-shell-selection-${crypto.randomUUID()}`
+    names.push(name)
+    const db = new SodaDatabase(name)
+    const fallback = await createAccount('默认', db, { id: 'account-first', makeDefault: true })
+    const other = await createAccount('当前', db, { id: 'account-second' })
+    await setActiveAccount(other.id, db)
+    const settings = vi.spyOn(db.settings, 'get')
+    const list = vi.spyOn(db.accounts, 'toArray')
+    const account = vi.spyOn(db.accounts, 'get')
+    expect(await readAccountSelection(db)).toEqual({ account: other, diagnostic: null })
+    expect(settings).toHaveBeenCalledOnce()
+    expect(settings).toHaveBeenCalledWith(activeAccountKey)
+    expect(list).toHaveBeenCalledOnce()
+    expect(account).not.toHaveBeenCalled()
+
+    await db.accounts.update(other.id, { status: 'archived' })
+    expect(await readAccountSelection(db)).toEqual({
+      account: fallback,
+      diagnostic: expect.objectContaining({
+        kind: 'invalid-active-pointer',
+        retainedAccountCount: 2,
+      }),
+    })
+    expect(await db.settings.get(activeAccountKey)).toMatchObject({ value: other.id })
+    expect(await getActiveAccount(db)).toEqual(fallback)
+    await db.settings.delete(activeAccountKey)
+    expect(await readAccountSelection(db)).toEqual({ account: fallback, diagnostic: null })
+  })
+
   it('does not rewrite the active pointer when the same account is selected again', async () => {
     const name = `soda-account-same-active-${crypto.randomUUID()}`
     names.push(name)

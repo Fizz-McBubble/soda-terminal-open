@@ -15,7 +15,7 @@ import { getCurrentBuildTargetPanel } from '../gameDataPacks/currentBuildAuthori
 import { targetPanelMetricSemanticEntries } from '../gameDataPacks/targetPanelSemantics'
 import { currentPanelData } from '../gameDataPacks/panel/currentPanelData'
 import { defaultAscensionForLevel } from '../gameDataPacks/panel/wEngineGrowth'
-import { resolveSuggestedWEngineParameters } from '../pages/teamExecutionAttributePanel'
+import { resolveSuggestedWEngineParameters } from './suggestedWEngineParameters'
 import type { TeamExecution, TeamExecutionMember } from './teamExecutionProjection'
 import { resolveSavedGraduationTarget } from './savedGraduationTargetContext'
 import { resolveReviewedZhaoHpTarget } from '../gameDataPacks/reviewedZhaoSupportTarget'

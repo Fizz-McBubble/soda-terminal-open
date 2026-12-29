@@ -25,7 +25,11 @@ import { storedDiscSchema } from '../domain/discOrderSource'
 import { discEvaluationSchema, driveDiscSchema } from '../domain/schemas'
 import { accountIdSchema, accountProfileSchema } from './types'
 import { ratedTeamPlayIdPattern } from './savedTeamRatingPlayIdentity'
-import { accountScopeShape, optimizationResultSchema } from './backupRecordSchemas'
+import {
+  accountScopeShape,
+  candidateWarehouseSchema,
+  optimizationResultSchema,
+} from './backupRecordSchemas'
 import { authorComparisonAccountFactBindingSchema } from './backupAuthorComparisonSchemas'
 import { isSourceResourceGrantDeclaration32 } from '../calculation/sourceMechanismResourceGrantContract32'
 import { savedDeclaredLuminizeSettlement32Schema } from './luminizeSavedContract32'
@@ -483,28 +487,6 @@ const planningSolutionContextSchema = z.object({
   resourceTimelineDeclaration32: resourceTimelineDeclarationSchema32.optional(),
   resourceTimelineDeclarationIdentity32: z.string().min(1).optional(),
   comparisonParameters: developmentComparisonParametersSchema.optional(),
-})
-
-const candidateWarehouseSchema = z.object({
-  inventoryTransition: z.literal(true).optional(),
-  scope: z.enum(['agent', 'team', 'portfolio']),
-  totalScore: z.number(),
-  loadouts: z.array(
-    z.object({
-      agentId: z.string().min(1),
-      reviewedDiscAlternative: z
-        .object({ id: z.string().min(1), sourceHash: z.string().regex(/^fnv1a-[0-9a-f]{8}$/u) })
-        .strict()
-        .optional(),
-      totalScore: z.number(),
-      discIds: z.array(z.string().min(1)),
-      effectiveRolls: z.number(),
-      setPattern: z.enum(['4+2', '2+2+2', 'scattered']),
-      degraded: z.boolean(),
-    }),
-  ),
-  boundary: z.string(),
-  panelObjectiveNote: z.string().optional(),
 })
 
 const teamEquipmentParameterSelectionSchema = z

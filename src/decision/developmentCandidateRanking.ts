@@ -13,7 +13,7 @@ import { evaluateCandidateSetPlanEligibility } from '../gameDataPacks/candidateS
 import { candidateLoadoutMatchesSetPlan } from '../optimizer/candidateWarehouseAlternativeRanking'
 import { compareCandidatePanelPriority } from '../optimizer/candidateSearchFacts'
 import type { CandidateWarehousePlan } from '../optimizer/candidateWarehouseSolver'
-import { evaluateDevelopmentRecordedDiscs } from '../pages/developmentRecordedDiscEvaluation'
+import { evaluateDevelopmentRecordedDiscs } from '../application/developmentRecordedDiscEvaluation'
 import type { CandidateSetPlanEligibilityContext } from '../gameDataPacks/candidateSetPlanEligibility'
 import { refineComparableCandidatePool } from '../optimizer/refineComparableCandidatePool'
 import type { AgentIndependentBuildIntent } from './buildIntent'

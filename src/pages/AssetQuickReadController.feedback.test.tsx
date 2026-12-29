@@ -1,4 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { registerQuickReadStatusCases } from './quickReadStatusCases'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import {
   bridge,
@@ -24,6 +25,14 @@ import { AssetQuickReadUnavailableError } from '../assetQuickRead/launcher'
 
 vi.mock('../components/ExplanationPopover', () => import('../testing/ExplanationPopoverStub'))
 beforeEach(() => localStorage.clear())
+function workbench({ preparation, task }: { preparation: React.ReactNode; task: React.ReactNode }) {
+  return (
+    <>
+      {preparation}
+      {task}
+    </>
+  )
+}
 it.each([
   [
     'capture_open_failed',
@@ -186,6 +195,40 @@ it('captures a connection failure locally in the original preparation area', asy
   expect(document.body).not.toHaveTextContent('private path')
 })
 
+it('shows a protocol startup timeout in preparation and diagnosis without describing a download failure', async () => {
+  const client = bridge()
+  client.connect.mockRejectedValue(
+    new AssetQuickReadUnavailableError('Private synthetic launch error', {
+      diagnostic: {
+        connectionStage: 'protocol_launch',
+        protocolLaunchAttempted: true,
+        healthProbeAttempts: 3,
+      },
+    }),
+  )
+  render(
+    <AssetQuickReadController
+      client={client}
+      targetAccountId={targetAccountId}
+      activeAccountId={targetAccountId}
+      targetAccountName="合成账户"
+      workbench={workbench}
+    />,
+  )
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
+  expectVisibleMainError('等待资产快读连接超时。')
+  fireEvent.click(screen.getByText('查看诊断'))
+  expect(diagnosticRegion()).toHaveTextContent('允许浏览器访问本机设备后重新连接')
+  expect(screen.queryByRole('link', { name: '报告下载问题' })).not.toBeInTheDocument()
+  expect(readAssetDiagnostic()).toMatchObject({
+    stage: 'connection',
+    code: 'bridge_unavailable',
+    evidence: { connectionStage: 'protocol_launch', protocolLaunchAttempted: true },
+  })
+  expect(document.body).not.toHaveTextContent('Private')
+  expect(client.start).not.toHaveBeenCalled()
+})
+
 it.each([
   ['origin_not_allowed', '资产快读尚未允许当前站点连接。', '核对工具版本与当前页面地址'],
   ['bridge_incompatible', '资产快读版本不兼容。', '更新资产快读后重新连接'],
@@ -203,12 +246,7 @@ it.each([
         targetAccountId={targetAccountId}
         activeAccountId={targetAccountId}
         targetAccountName="合成账户"
-        workbench={({ preparation, task }) => (
-          <>
-            {preparation}
-            {task}
-          </>
-        )}
+        workbench={workbench}
       />,
     )
     fireEvent.change(screen.getByLabelText('游戏安装目录'), {
@@ -251,23 +289,16 @@ it('shows explicit close-game guidance directly in workbench failure view when g
       targetAccountId={targetAccountId}
       activeAccountId={targetAccountId}
       targetAccountName="合成账户"
-      workbench={({ preparation, task }) => (
-        <>
-          {preparation}
-          {task}
-        </>
-      )}
+      workbench={workbench}
     />,
   )
   await prepareStart()
   await act(async () =>
-    fireEvent.click(
-      screen.getByRole('button', { name: /^(一键读取|开始本次资产快读|开始读取)$/ }),
-    ),
+    fireEvent.click(screen.getByRole('button', { name: /^(一键读取|开始本次资产快读|开始读取)$/ })),
   )
   const failureBox = document.querySelector('.asset-quick-read__failure')
   expect(failureBox).not.toBeNull()
-  expect(failureBox).toHaveTextContent('游戏仍在运行。')
+  expect(failureBox).toHaveTextContent('游戏仍在运行。停在登录界面也需退出。')
   expect(failureBox).toHaveTextContent('退出游戏，开始读取。')
   expect(document.body).not.toHaveTextContent('启动请求未完成')
 })
@@ -275,17 +306,7 @@ it('shows explicit close-game guidance directly in workbench failure view when g
 it('does not infer a directory, permission denial or stopped service from an unknown connection exception', async () => {
   const client = bridge()
   client.connect.mockRejectedValue(new Error("soda-source-ref:7b49bd2ecb2f513254b218dbc48fc648"))
-  render(
-    <AssetQuickReadController
-      client={client}
-      workbench={({ preparation, task }) => (
-        <>
-          {preparation}
-          {task}
-        </>
-      )}
-    />,
-  )
+  render(<AssetQuickReadController client={client} workbench={workbench} />)
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
   expect(screen.getByRole('alert')).toHaveTextContent('请确认工具已运行')
   expect(screen.getByRole('alert')).toHaveTextContent('允许本站访问本机设备')
@@ -301,17 +322,7 @@ it('preserves the same safe connection code on a fresh failed retry instead of t
   client.connect.mockRejectedValue(
     new AssetQuickReadRequestError('origin_not_allowed', 'private response'),
   )
-  render(
-    <AssetQuickReadController
-      client={client}
-      workbench={({ preparation, task }) => (
-        <>
-          {preparation}
-          {task}
-        </>
-      )}
-    />,
-  )
+  render(<AssetQuickReadController client={client} workbench={workbench} />)
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
   const previousId = readAssetDiagnostic()!.reportId
   expect(screen.getByRole('alert')).toHaveTextContent('资产快读尚未允许当前站点连接。')
@@ -448,75 +459,4 @@ it('keeps the recovery quota reason without the captured job facts or account wr
   expect(screen.getByRole('button', { name: '导入' })).toBeDisabled()
 })
 
-it('returns an expired start to connection without replaying the read or losing the target', async () => {
-  const client = bridge()
-  client.start.mockRejectedValueOnce(
-    new AssetQuickReadRequestError('session_invalid', 'private detail'),
-  )
-  render(
-    <AssetQuickReadController
-      client={client}
-      targetAccountId={targetAccountId}
-      activeAccountId={targetAccountId}
-      targetAccountName="合成账户"
-      workbench={({ preparation, task }) => (
-        <>
-          {preparation}
-          {task}
-        </>
-      )}
-    />,
-  )
-  await prepareStart()
-  const start = () => screen.getByRole('button', { name: '一键读取' })
-  await act(async () => fireEvent.click(start()))
-  expectVisibleMainError('资产快读连接已失效。请重新连接资产快读。')
-  expect(screen.queryByRole('button', { name: '一键读取' })).not.toBeInTheDocument()
-  expect(screen.getByLabelText('游戏安装目录')).toHaveValue("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18")
-  expect(document.body).not.toHaveTextContent('private detail')
-  expect(readAssetDiagnostic()).toMatchObject({
-    stage: 'connection',
-    code: 'session_invalid',
-    evidence: { lastAction: 'start' },
-  })
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: '连接资产快读' })))
-  expect(start()).toBeEnabled()
-  expect(document.body).not.toHaveTextContent('资产快读连接已失效')
-  expect(client.start).toHaveBeenCalledTimes(1)
-  await act(async () => fireEvent.click(start()))
-  expect(client.start).toHaveBeenCalledTimes(2)
-  expect(client.start).toHaveBeenLastCalledWith("soda-source-ref:24d5780e541a1a1ad1393e8962be6e18", targetAccountId)
-  expect(persistence.confirm).not.toHaveBeenCalled()
-})
-
-it('records unavailable transport during startup as a connection failure code', async () => {
-  const client = bridge()
-  client.start.mockRejectedValue(new AssetQuickReadUnavailableError('未能连接'))
-  mount(client)
-  await prepareStart()
-  await act(async () =>
-    fireEvent.click(screen.getByRole('button', { name: /^(一键读取|开始本次资产快读|开始读取)$/ })),
-  )
-  expect(readAssetDiagnostic()).toMatchObject({
-    stage: 'startup',
-    code: 'bridge_unavailable',
-    evidence: {},
-    durationMs: null,
-  })
-})
-
-it.each([false, true])('retry status GET (closed %s)', async (closed) => {
-  const client = bridge()
-  client.status.mockRejectedValueOnce(new AssetQuickReadUnavailableError('offline'))
-  mount(client)
-  await startAndReceive()
-  expect(client.status).toHaveBeenCalledOnce()
-  if (closed) cleanup()
-  await act(async () => vi.advanceTimersByTimeAsync(250))
-  expect(client.status).toHaveBeenCalledTimes(closed ? 1 : 2)
-  expect(client.status).toHaveBeenLastCalledWith(job.jobId)
-  expect(client.start).toHaveBeenCalledOnce()
-  expect(client.result).toHaveBeenCalledTimes(closed ? 0 : 1)
-  if (!closed) expect(client.cancel).not.toHaveBeenCalled()
-  expect(persistence.confirm).not.toHaveBeenCalled()
-})
+registerQuickReadStatusCases(workbench)

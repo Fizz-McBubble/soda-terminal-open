@@ -36,6 +36,7 @@ type Tab = { id: string; release?: string; postMessage: ReturnType<typeof vi.fn>
 export function createWorker(
   options: {
     release?: string
+    entries?: Map<string, Map<string, Response>>
     old?: string[]
     legacyNames?: boolean
     fail?: string
@@ -49,7 +50,7 @@ export function createWorker(
 ) {
   const release = options.release ?? current
   const listeners = new Map<string, (event: Record<string, unknown>) => void>()
-  const entries = new Map<string, Map<string, Response>>()
+  const entries = options.entries ?? new Map<string, Map<string, Response>>()
   for (const release of options.old ?? [])
     entries.set(
       options.legacyNames ? `soda-public-shell-${release}` : name(release),
@@ -182,7 +183,7 @@ export function createWorker(
   }
   const tag = (id: string, release: string) =>
     dispatch('message', {
-      source: { id },
+      source: tabs.find((tab) => tab.id === id) ?? { id },
       data: { type: 'soda-offline-release-tag', releaseId: release },
     })
   const asset = (path: string, clientId = 'new') =>

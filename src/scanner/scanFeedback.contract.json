@@ -520,6 +520,8 @@
       "capture_receive_failed",
       "dll_search_restriction_failed",
       "cancel_handler_unavailable",
+      "cancel_pending",
+      "job_limit_restart_bridge",
       "live_capture_requires_windows",
       "report_serialization_failed",
       "output_create_failed_or_already_exists",

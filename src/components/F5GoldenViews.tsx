@@ -21,6 +21,7 @@ export type F5HomeJourneyItem = {
 }
 
 type F5HomeGoldenViewProps = {
+  releaseIdle?: boolean
   statusLabel: string
   headline: readonly [string, string]
   headlineLabel: string
@@ -52,6 +53,7 @@ type F5HomeGoldenViewProps = {
 }
 
 export function F5HomeGoldenView({
+  releaseIdle,
   statusLabel,
   headline,
   headlineLabel,
@@ -80,7 +82,7 @@ export function F5HomeGoldenView({
   const discCountLabel = t('home.readiness.discCount', { count: readiness.discCount })
 
   return (
-    <div className="soda-home soda-home--golden">
+    <div className="soda-home soda-home--golden" data-release-idle={releaseIdle}>
       <section
         ref={heroFocusRef}
         className="home-focus"

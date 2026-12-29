@@ -15,6 +15,8 @@ type SlidingIndicatorOptions = {
   axis?: SlidingIndicatorAxis
   placement?: SlidingIndicatorPlacement
   enabled?: boolean
+  /** Measure the active item in the browser's pre-paint resize delivery instead of the React commit. */
+  measureAfterLayout?: boolean
 }
 
 type RectBox = {
@@ -111,9 +113,54 @@ function applyIndicatorGeometry(
   indicator.style.height = `${Math.round(box.height)}px`
 }
 
+function animateSlide(
+  indicator: HTMLElement,
+  prevBox: RectBox,
+  nextBox: RectBox,
+  axis: SlidingIndicatorAxis,
+  placement: SlidingIndicatorPlacement,
+) {
+  const dx = axis === 'vertical' ? 0 : prevBox.left - nextBox.left
+  const dy =
+    placement === 'bottom-edge'
+      ? prevBox.top + prevBox.height - (nextBox.top + nextBox.height)
+      : axis === 'horizontal'
+        ? 0
+        : prevBox.top - nextBox.top
+  const sx =
+    axis === 'vertical' || nextBox.width <= 0 ? 1 : Math.max(0.25, prevBox.width / nextBox.width)
+  const sy =
+    placement === 'bottom-edge' || axis === 'horizontal' || nextBox.height <= 0
+      ? 1
+      : Math.max(0.25, prevBox.height / nextBox.height)
+
+  if (
+    Math.abs(dx) > 0.5 ||
+    Math.abs(dy) > 0.5 ||
+    Math.abs(sx - 1) > 0.02 ||
+    Math.abs(sy - 1) > 0.02
+  ) {
+    indicator.style.transformOrigin = 'left top'
+    waapiMotion.fromTo(
+      [indicator],
+      {
+        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+      },
+      {
+        transform: 'translate3d(0, 0, 0) scale(1, 1)',
+      },
+      {
+        durationMs: 260,
+        easing: SLIDE_EASING,
+        ownedProperties: SLIDE_PROPERTIES,
+      },
+    )
+  }
+}
+
 /**
  * FLIP-based WAAPI sliding indicator connecting two already-committed active states.
- * Commits exact CSS geometry synchronously, then bridges only compositor transform deltas.
+ * Commits exact CSS geometry before paint, then bridges only compositor transform deltas.
  */
 export function useSlidingIndicator({
   containerRef,
@@ -124,6 +171,7 @@ export function useSlidingIndicator({
   axis = 'horizontal',
   placement = 'fill',
   enabled = true,
+  measureAfterLayout = false,
 }: SlidingIndicatorOptions) {
   const previousBoxRef = useRef<RectBox | null>(null)
   const previousKeyRef = useRef<string | number | null | undefined>(undefined)
@@ -133,88 +181,48 @@ export function useSlidingIndicator({
     const indicator = indicatorRef.current
     if (!container || !indicator) return
 
-    const syncStatic = () => {
-      const currentActive = container.querySelector<HTMLElement>(activeSelector)
-      const nextBox = currentActive ? measureRelativeBox(container, currentActive) : null
-      // Observing a node queues an initial notification even without a resize.
-      // Do not cancel the in-flight slide until the target really moves.
-      const previous = previousBoxRef.current
+    let disposed = false
+    let initial = true
+    const sync = () => {
+      if (disposed) return
+      const target = container.querySelector<HTMLElement>(activeSelector)
+      const nextBox = target ? measureRelativeBox(container, target) : null
+      const prevBox = previousBoxRef.current
+      // The first resize delivery may repeat the committed box. Keep an active slide alive.
       if (
-        previous?.left === nextBox?.left &&
-        previous?.top === nextBox?.top &&
-        previous?.width === nextBox?.width &&
-        previous?.height === nextBox?.height
+        !initial &&
+        prevBox?.left === nextBox?.left &&
+        prevBox?.top === nextBox?.top &&
+        prevBox?.width === nextBox?.width &&
+        prevBox?.height === nextBox?.height
       )
         return
+
+      const keyChanged =
+        previousKeyRef.current !== undefined && previousKeyRef.current !== activeKey
+      initial = false
       waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
       applyIndicatorGeometry(indicator, nextBox, axis, placement)
       previousBoxRef.current = nextBox
-    }
-
-    const activeElement = container.querySelector<HTMLElement>(activeSelector)
-    const nextBox = activeElement ? measureRelativeBox(container, activeElement) : null
-    const prevBox = previousBoxRef.current
-    const keyChanged = previousKeyRef.current !== undefined && previousKeyRef.current !== activeKey
-
-    waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
-    applyIndicatorGeometry(indicator, nextBox, axis, placement)
-    previousBoxRef.current = nextBox
-    previousKeyRef.current = activeKey
-
-    if (enabled && keyChanged && prevBox && nextBox && !prefersReducedMotion()) {
-      const dx = axis === 'vertical' ? 0 : prevBox.left - nextBox.left
-      const dy =
-        placement === 'bottom-edge'
-          ? prevBox.top + prevBox.height - (nextBox.top + nextBox.height)
-          : axis === 'horizontal'
-            ? 0
-            : prevBox.top - nextBox.top
-      const sx =
-        axis === 'vertical' || nextBox.width <= 0
-          ? 1
-          : Math.max(0.25, prevBox.width / nextBox.width)
-      const sy =
-        placement === 'bottom-edge' || axis === 'horizontal' || nextBox.height <= 0
-          ? 1
-          : Math.max(0.25, prevBox.height / nextBox.height)
-
-      if (
-        Math.abs(dx) > 0.5 ||
-        Math.abs(dy) > 0.5 ||
-        Math.abs(sx - 1) > 0.02 ||
-        Math.abs(sy - 1) > 0.02
-      ) {
-        indicator.style.transformOrigin = 'left top'
-        waapiMotion.fromTo(
-          [indicator],
-          {
-            transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
-          },
-          {
-            transform: 'translate3d(0, 0, 0) scale(1, 1)',
-          },
-          {
-            durationMs: 260,
-            easing: SLIDE_EASING,
-            ownedProperties: SLIDE_PROPERTIES,
-          },
-        )
+      previousKeyRef.current = activeKey
+      if (enabled && keyChanged && prevBox && nextBox && !prefersReducedMotion()) {
+        animateSlide(indicator, prevBox, nextBox, axis, placement)
       }
     }
 
-    let rafId: number | null = null
-    if (!nextBox && typeof requestAnimationFrame === 'function') {
-      rafId = requestAnimationFrame(() => {
-        rafId = null
-        syncStatic()
-      })
-    }
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null
+    const activeElement = container.querySelector<HTMLElement>(activeSelector)
+    resizeObserver?.observe(container)
+    if (activeElement) resizeObserver?.observe(activeElement)
 
-    let resizeObserver: ResizeObserver | null = null
-    if (typeof ResizeObserver === 'function') {
-      resizeObserver = new ResizeObserver(syncStatic)
-      resizeObserver.observe(container)
-      if (activeElement) resizeObserver.observe(activeElement)
+    // Each new subscription receives the laid-out geometry, including on a route change.
+    // Missing targets still need to hide the old marker immediately.
+    let rafId: number | null = null
+    if (!measureAfterLayout || !resizeObserver || !activeElement) {
+      sync()
+      if (!previousBoxRef.current && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(sync)
+      }
     }
 
     const unsubscribe = subscribeMotionPreference(() => {
@@ -224,6 +232,7 @@ export function useSlidingIndicator({
     })
 
     return () => {
+      disposed = true
       if (rafId !== null && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(rafId)
       }
@@ -231,5 +240,15 @@ export function useSlidingIndicator({
       unsubscribe()
       waapiMotion.cancel([indicator], SLIDE_PROPERTIES)
     }
-  }, [containerRef, indicatorRef, activeSelector, activeKey, layoutKey, axis, placement, enabled])
+  }, [
+    containerRef,
+    indicatorRef,
+    activeSelector,
+    activeKey,
+    layoutKey,
+    axis,
+    placement,
+    enabled,
+    measureAfterLayout,
+  ])
 }

@@ -392,7 +392,8 @@ it("stops during reading and ignores a result already in flight", async () => {
       sha256: "a".repeat(64),
     }),
   );
-  expect(screen.getByRole("status")).toHaveTextContent("已停止");
+  expect(screen.getByRole("status")).toHaveTextContent("读取在停止前已完成，本次结果未导入");
+  expect(screen.getByRole("status")).not.toHaveTextContent("读取已停止");
   expect(persistence.prepare).not.toHaveBeenCalled();
   expect(persistence.confirm).not.toHaveBeenCalled();
 });

@@ -54,7 +54,7 @@ export const health: BridgeHealth = {
   service: 'soda-asset-quick-read',
   version: '1.0.0',
   protocolVersion: 1,
-  capabilities: ['asset_snapshot', 'explicit_uac_start', 'cancel'],
+  capabilities: ['asset_snapshot', 'explicit_uac_start', 'cancel', 'confirmed_cancel'],
   state: 'idle',
 }
 export function bridge() {

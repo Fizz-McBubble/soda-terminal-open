@@ -70,14 +70,9 @@
   inset: 4% 0 6% auto;
   width: 2px;
   pointer-events: none;
-  background: linear-gradient(
-    in srgb 180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--soda-accent) 22%, transparent) 22%,
-    color-mix(in srgb, var(--soda-accent) 42%, transparent) 48%,
-    color-mix(in srgb, var(--soda-accent) 24%, transparent) 78%,
-    transparent 100%
-  );
+  /* Shared shell masks are sampled by scripts/shell-paint-textures.mjs. */
+  background: var(--soda-accent);
+  mask: url('./rail-seam.png?inline') 0 0 / 100% 100% no-repeat;
   opacity: 0.42;
 }
 

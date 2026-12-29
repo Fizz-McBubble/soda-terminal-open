@@ -1,3 +1,4 @@
+import { registerAccountInputCases } from './accountInputCases'
 import Dexie from 'dexie'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -213,19 +214,7 @@ describe('account-owned loading lifecycle', () => {
     }
   })
 
-  it('reuses an already resolved account instead of looking up the active pointer again', async () => {
-    await database.open()
-    const account = await createAccount('已解析账户复用')
-    const settingsGet = vi.spyOn(database.settings, 'get')
-    try {
-      await expect(loadWorldInput(account)).resolves.toMatchObject({
-        warehouse: { accountId: account.id },
-      })
-      expect(settingsGet).not.toHaveBeenCalledWith('active-account-id')
-    } finally {
-      settingsGet.mockRestore()
-    }
-  })
+  registerAccountInputCases()
 
   it('uses the observed team input once and still reads fresh data before publishing', async () => {
     const { client, pending, calculate } = await setup()

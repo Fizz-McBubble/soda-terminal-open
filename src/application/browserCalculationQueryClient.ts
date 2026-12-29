@@ -10,6 +10,7 @@ import { warehouseAnalysisStopReason } from './warehouseActionContract'
 import * as factsTransport from './browserDevelopmentFactsClient'
 import { createBrowserPlanningQueries } from './browserPlanningQueries'
 import {
+  canStartOnFreshDevelopmentWorker,
   createBrowserAccountDecisionCalculation,
   createBrowserPersonalDevelopmentClient,
 } from './browserPersonalDevelopmentClient'
@@ -22,7 +23,7 @@ import {
   type BrowserCalculationQueryResponse,
 } from './browserCalculationQueryProtocol'
 
-type WorkerPort = Pick<Worker, 'postMessage' | 'terminate'> & {
+export type WorkerPort = Pick<Worker, 'postMessage' | 'terminate'> & {
   onmessage: ((event: MessageEvent<BrowserCalculationQueryResponse>) => void) | null
   onerror: ((event: ErrorEvent) => void) | null
   onmessageerror: ((event: MessageEvent<unknown>) => void) | null
@@ -98,7 +99,7 @@ function createBrowserCalculationQueryChannel(
     for (const listener of runListeners) listener()
   }
 
-  function invalidate(error: Error) {
+  function invalidate(error: Error, retainIndependent = false) {
     generation += 1
     if (workerReadyTimer) clearTimeout(workerReadyTimer)
     workerReadyTimer = null
@@ -113,13 +114,22 @@ function createBrowserCalculationQueryChannel(
     prepareOnReady = false
     preparationSent = false
     if (active) clearTimeout(active.request.timeout)
-    for (const request of pending.values()) {
+    for (const [id, request] of pending) {
+      // Keep only work that can start without state from the stopped worker.
+      // Its timeout and abort listener still belong to the original submission.
+      if (
+        retainIndependent &&
+        id !== active?.id &&
+        canStartOnFreshDevelopmentWorker(request.query, active?.request.ownerKey)
+      )
+        continue
+      pending.delete(id)
       clearTimeout(request.timeout)
       request.removeAbortListener()
       request.reject(error)
     }
-    pending.clear()
     queue.length = 0
+    queue.push(...pending.keys())
     active = null
     stopWatchingIdleDeadlines()
     const hadRuns = liveRuns.size > 0
@@ -127,6 +137,7 @@ function createBrowserCalculationQueryChannel(
     livePersonalSessions.clear()
     fingerprints.clear()
     if (hadRuns) notifyRunChange()
+    dispatchNext()
   }
 
   function expireRequest(requestId: number) {
@@ -136,6 +147,7 @@ function createBrowserCalculationQueryChannel(
     if (current) {
       invalidate(
         queryError('BrowserCalculationTimeoutError', '本机计算超时，可在当前页面重新分析。'),
+        true,
       )
       return
     }
@@ -201,8 +213,13 @@ function createBrowserCalculationQueryChannel(
       if (request?.ownerKey === ownerKey) cancelRequest(id, request, error)
     }
     if (!active || active.request.ownerKey !== ownerKey || !pending.has(active.id)) return
-    if (releaseOwner && pending.size === 1 && !liveRuns.size && !livePersonalSessions.size) {
-      invalidate(error)
+    if (
+      releaseOwner &&
+      (pending.size === 1 || personalLane) &&
+      !liveRuns.size &&
+      !livePersonalSessions.size
+    ) {
+      invalidate(error, true)
       return
     }
     cancelRequest(active.id, active.request, error)
@@ -422,11 +439,11 @@ function createBrowserCalculationQueryChannel(
         if (
           active?.id === requestId &&
           request.runtime &&
-          pending.size === 1 &&
           !liveRuns.size &&
-          ((factsLane && query.kind !== 'development_directory_facts') || canStopPersonalSolve)
+          ((factsLane && (query.kind !== 'development_directory_facts' || pending.size > 1)) ||
+            canStopPersonalSolve)
         ) {
-          invalidate(queryError('AbortError', '本机计算已取消，请重新分析。'))
+          invalidate(queryError('AbortError', '本机计算已取消，请重新分析。'), true)
           return
         }
         cancelRequest(requestId, request, queryError('AbortError', '已取消本次计算。'))

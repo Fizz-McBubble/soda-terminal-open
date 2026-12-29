@@ -346,7 +346,8 @@ export function AssetQuickReadEntry({
     currentStep === 0 &&
     Boolean(installerStatus.text) &&
     !pendingAction &&
-    !actionError;
+    !actionError &&
+    !(installerStatus.passiveUpdate && errorMessage);
   const compactStatus =
     pendingAction === "connect"
       ? isEn

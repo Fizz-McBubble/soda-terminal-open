@@ -8,6 +8,16 @@ import { type BrowserCalculationQuery } from './browserCalculationQueryProtocol'
 import { personalDevelopmentInputFingerprint } from './publicPersonalDevelopment'
 import { contentHash } from './contentHash'
 
+// Queued facts and new sessions carry their entire input. A candidate or a
+// route depends on the discarded Worker's session and must never be replayed.
+export function canStartOnFreshDevelopmentWorker(query: BrowserCalculationQuery, owner?: string) {
+  return (
+    query.kind === 'development_directory_facts' ||
+    query.kind === 'development_workbench_facts' ||
+    (query.kind === 'personal_development_open' && owner !== `personal:${query.sessionId}`)
+  )
+}
+
 export function createBrowserPersonalDevelopmentClient(options: {
   personalLane: boolean
   publicDevelopment: boolean

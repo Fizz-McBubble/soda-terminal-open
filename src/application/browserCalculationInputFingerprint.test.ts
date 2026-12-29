@@ -1,11 +1,67 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ascensionAgent,
   ascensionInput,
   ascensionPlan,
 } from './accountDecisionAscension.testFixture'
 import { browserCalculationInputFingerprint as fingerprint } from './browserCalculationInputFingerprint'
+import * as hashes from './contentHash'
 import { projectRemoteAccountDecisionInput } from './remoteCalculationInput'
+
+describe('browser calculation capture reuse', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('shares one digest between observation, worker capture and equal reread', () => {
+    const observed = ascensionInput()
+    observed.warehouse.accountId = 'account-reuse-observed'
+    const captured = structuredClone(observed)
+    const reread = structuredClone(observed)
+    const hash = vi.spyOn(hashes, 'contentHash')
+    const original = fingerprint(observed)
+    expect(fingerprint(captured)).toBe(original)
+    expect(fingerprint(reread)).toBe(original)
+    expect(hash).toHaveBeenCalledTimes(1)
+
+    ascensionAgent(reread).mindscape = 1
+    expect(fingerprint(reread)).not.toBe(original)
+    expect(hash).toHaveBeenCalledTimes(2)
+    // A hit on an older live object makes that exact projection the latest one.
+    expect(fingerprint(captured)).toBe(original)
+    expect(fingerprint(structuredClone(observed))).toBe(original)
+    expect(hash).toHaveBeenCalledTimes(2)
+    captured.warehouse.accountId = 'account-reuse-switched'
+    expect(fingerprint(captured)).not.toBe(original)
+    expect(hash).toHaveBeenCalledTimes(3)
+  })
+
+  it('requires an exact projection match even if the final digest ignores a timestamp', () => {
+    const input = ascensionInput()
+    input.warehouse.accountId = 'account-reuse-timestamp'
+    const copy = structuredClone(input)
+    copy.warehouse.roster.updatedAt = '2026-10-04T00:00:00.000Z'
+    const hash = vi.spyOn(hashes, 'contentHash')
+    expect(fingerprint(copy)).toBe(fingerprint(input))
+    expect(hash).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps in-place edits detectable without weak references', () => {
+    const input = ascensionInput()
+    input.warehouse.accountId = 'account-without-weak-ref'
+    const copy = structuredClone(input)
+    const hash = vi.spyOn(hashes, 'contentHash')
+    vi.stubGlobal('WeakRef', undefined)
+    const initial = fingerprint(input)
+    expect(fingerprint(input)).toBe(initial)
+    expect(fingerprint(copy)).toBe(initial)
+    expect(hash).toHaveBeenCalledTimes(2)
+    ascensionAgent(copy).potentialImage = 1
+    expect(fingerprint(copy)).not.toBe(initial)
+    expect(hash).toHaveBeenCalledTimes(3)
+  })
+})
 
 describe('browser calculation fact coverage', () => {
   it('ignores presentation order and legacy favorite filter without ignoring actual inputs', () => {

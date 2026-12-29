@@ -92,5 +92,6 @@
   "skill-special": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeySpecial.png",
   "skill-chain": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyUltimate.png",
   "skill-core": "https://raw.githubusercontent.com/frzyc/genshin-optimizer/c3586033db8a0e1717b494cfd845a87cf9ae79ec/libs/zzz/assets/src/common/skill/IconRoleSkillKeyCoreSkill.png",
+  "agent-kafka-square": "https://static.nanoka.cc/assets/zzz/IconRoleCrop1651.webp",
   "agent-kafka-interknot": "https://enka.network/ui/zzz/IconInterKnotRole1651.png"
 }

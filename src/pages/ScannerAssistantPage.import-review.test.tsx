@@ -23,7 +23,7 @@ import {
 
 const runtime = vi.hoisted(() => ({ snapshot: {} as Record<string, unknown> }))
 const commands = createScannerRuntimeCommands(vi.fn)
-vi.mock('../scanner/runtime', () => ({
+vi.mock('../scanner/runtimeHooks', () => ({
   useScannerAssistantRuntime: () => ({ snapshot: runtime.snapshot, commands }),
 }))
 // jsdom uses the existing disclosure fallback; native top-layer positioning is checked in Chrome.

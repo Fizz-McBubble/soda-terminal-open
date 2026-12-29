@@ -1,8 +1,5 @@
-import {
-  getActiveAccount,
-  getAccountRoster,
-  getAccountSelectionDiagnostic,
-} from '../accounts/repository'
+import { readAccountSelection } from '../accounts/accountSelectionDiagnostic'
+import { getAccountRoster } from '../accounts/repository'
 import { database } from '../db/databaseCore'
 
 import { readEntryState } from '../application/entryReadState'
@@ -13,10 +10,7 @@ export function readShellAccountSummary() {
         'r',
         [database.settings, database.accounts, database.accountDriveDiscs, database.accountRosters],
         async () => {
-          const [account, accountDiagnostic] = await Promise.all([
-            getActiveAccount(),
-            getAccountSelectionDiagnostic(),
-          ])
+          const { account, diagnostic: accountDiagnostic } = await readAccountSelection()
           if (!account)
             return {
               accountId: null,

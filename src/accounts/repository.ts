@@ -24,6 +24,7 @@ export {
   type AccountSelectionDiagnostic,
 }
 export { saveAccountPreference, getAccountPreference } from './accountPreferenceRepository'
+export { setActiveAccount } from './accountSelectionDiagnostic'
 
 export async function createAccount(
   displayName: string,
@@ -38,40 +39,34 @@ export async function renameAccount(
   displayName: string,
   db: SodaDatabase = database,
   now = new Date(),
+  expectedName?: string,
 ) {
   accountIdSchema.parse(accountId)
   const normalized = displayName.trim()
   if (!normalized) throw new Error('账号名称不能为空。')
   if (normalized.length > 40) throw new Error('账号名称不能超过 40 个字符。')
-  const current = await db.accounts.get(accountId)
-  if (!current) throw new Error('账号不存在。')
-  const duplicateNames = await db.accounts
-    .filter(
-      (account) =>
-        account.id !== accountId &&
-        account.status === 'active' &&
-        account.displayName.toLocaleLowerCase() === normalized.toLocaleLowerCase(),
-    )
-    .toArray()
-  const account = { ...current, displayName: normalized, updatedAt: now.toISOString() }
-  await db.accounts.put(account)
-  return {
-    account,
-    warning:
-      duplicateNames.length > 0
-        ? `已有 ${duplicateNames.length} 个同名账号，请通过创建日期和账号 ID 后缀区分。`
+  return db.transaction('rw', db.accounts, async () => {
+    const current = await db.accounts.get(accountId)
+    if (!current || current.status !== 'active') throw new Error('账号不存在或已归档。')
+    if (expectedName !== undefined && current.displayName !== expectedName)
+      throw new Error('账户名称已变化，请关闭窗口后重新确认。')
+    const duplicateNames = await db.accounts
+      .filter(
+        (account) =>
+          account.id !== accountId &&
+          account.status === 'active' &&
+          account.displayName.toLocaleLowerCase() === normalized.toLocaleLowerCase(),
+      )
+      .count()
+    const changes = { displayName: normalized, updatedAt: now.toISOString() }
+    await db.accounts.update(accountId, changes)
+    return {
+      account: { ...current, ...changes },
+      warning: duplicateNames
+        ? `已有 ${duplicateNames} 个同名账号，请通过创建日期和账号 ID 后缀区分。`
         : null,
-  }
-}
-
-export async function setActiveAccount(accountId: string, db: SodaDatabase = database) {
-  accountIdSchema.parse(accountId)
-  const account = await db.accounts.get(accountId)
-  if (!account || account.status !== 'active') throw new Error('账号不存在或已归档。')
-  const current = await db.settings.get(activeAccountKey)
-  if (current?.value !== accountId)
-    await db.settings.put({ key: activeAccountKey, value: accountId })
-  return account
+    }
+  })
 }
 
 export type AccountDeleteResult = {
@@ -184,6 +179,10 @@ export async function listAccountDriveDiscs(accountId: string, db: SodaDatabase 
 export function accountDriveDiscRevision(disc: DriveDisc) {
   return JSON.stringify({
     id: disc.id,
+    // Re-import can preserve the local ID, panel and timestamp across captures.
+    importBatchId: disc.importBatchId,
+    importSource: disc.importSource,
+    rarity: disc.rarity,
     setId: disc.setId,
     slot: disc.slot,
     level: disc.level,

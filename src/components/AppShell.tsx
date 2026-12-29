@@ -1,6 +1,7 @@
 import { readShellAccountSummary } from './readShellAccountSummary'
 
 import { useBrowsePosition } from './useBrowsePosition'
+import { afterRouteLayout } from './afterRouteLayout'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   useCallback,
@@ -187,8 +188,17 @@ export function AppShell({
     const main = document.querySelector('main')
     if (!main) return
     const initialFocus = document.activeElement
-    const observer = new MutationObserver(focusHeading)
+    let cancelFocus: (() => void) | undefined
+    const observer = new MutationObserver(scheduleFocus)
+    function scheduleFocus() {
+      if (cancelFocus) return
+      const heading = main?.querySelector('h1')
+      if (!heading || heading.closest('[data-route-content-loading]')) return
+      cancelFocus = afterRouteLayout(focusHeading)
+    }
     function focusHeading() {
+      // The route, focus or modal state may change while waiting for layout.
+      cancelFocus = undefined
       const heading = main?.querySelector<HTMLElement>('h1')
       if (!heading || heading.closest('[data-route-content-loading]')) return
       // Once the destination is ready, inventory changes no longer need a focus check.
@@ -206,12 +216,10 @@ export function AppShell({
       heading.tabIndex = -1
       heading.focus({ preventScroll: true })
     }
-    const frame = window.requestAnimationFrame(() => {
-      observer.observe(main, { childList: true, subtree: true })
-      focusHeading()
-    })
+    observer.observe(main, { childList: true, subtree: true })
+    scheduleFocus()
     return () => {
-      window.cancelAnimationFrame(frame)
+      cancelFocus?.()
       observer.disconnect()
     }
   }, [location.pathname, location.search, location.state?.preserveWorkbenchPosition])

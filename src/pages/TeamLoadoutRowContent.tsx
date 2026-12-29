@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { TeamLoadoutEntityPortraits } from './TeamLoadoutEntityPortraits'
+import './team-loadout-row-content.css'
 
 /** The same portrait and identity structure serves recommendation and saved rows. */
 export function TeamLoadoutRowContent({

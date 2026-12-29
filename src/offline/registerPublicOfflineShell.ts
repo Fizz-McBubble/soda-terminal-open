@@ -1,4 +1,5 @@
-import { browserRelease } from './browserRelease'
+import { browserRelease, registerReleaseWorker, releaseScript } from './browserRelease'
+import { confirmReload } from './releaseUpdate'
 
 const taggedContainers = new WeakMap<object, Set<string>>()
 
@@ -42,14 +43,16 @@ export async function registerPublicOfflineShell(
     taggedContainers.set(serviceWorker, taggedReleases)
   }
 
-  const script = '/service-worker.js?release=' + encodeURIComponent(releaseId)
+  const script = releaseScript(releaseId)
   const tag = { type: 'soda-offline-release-tag', releaseId }
   const current = serviceWorker.controller
   // This exact worker already completed the audited install. Keep the tab tagged
   // without downloading the entire manifest and registering again on each visit.
   if (
     current?.state === 'activated' &&
-    current.scriptURL === new URL(script, window.location.origin).href
+    ((await confirmReload(current, releaseId)) ||
+      current.scriptURL === new URL(script, window.location.origin).href) &&
+    serviceWorker.controller === current
   ) {
     try {
       current.postMessage(tag)
@@ -95,10 +98,7 @@ export async function registerPublicOfflineShell(
         : manifest.publicCoreSeparated !== true)
     )
       return false
-    const registration = await serviceWorker.register(script, {
-      scope: '/',
-      updateViaCache: 'none',
-    })
+    const registration = await registerReleaseWorker(serviceWorker, releaseId)
     registration?.active?.postMessage(tag)
     if (serviceWorker.controller !== registration?.active)
       serviceWorker.controller?.postMessage(tag)

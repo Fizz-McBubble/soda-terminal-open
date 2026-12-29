@@ -51,7 +51,11 @@ describe('account management renaming', () => {
     fireEvent.change(input, { target: { value: '  新名字  ' } })
     fireEvent.submit(form)
     fireEvent.submit(form)
-    expect(props.onRenameAccount).toHaveBeenCalledExactlyOnceWith('account-other', '新名字')
+    expect(props.onRenameAccount).toHaveBeenCalledExactlyOnceWith(
+      'account-other',
+      '新名字',
+      '另一个账户',
+    )
     expect(input).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: '取消' })).toBeDisabled()
     const cancel = new Event('cancel', { cancelable: true })

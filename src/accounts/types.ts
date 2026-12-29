@@ -132,6 +132,13 @@ export type AccountPlanningDraft = {
       reviewedDiscAlternative?: import('../gameDataPacks/reviewedPlayerDiscAlternatives').ReviewedPlayerDiscBinding
       totalScore: number
       discIds: string[]
+      /** Frozen team-card evidence only. Never used to rank, equip or reserve discs. */
+      discScores?: Array<{
+        discId: string
+        factHash: string
+        score: number
+        effectiveStatKeys?: import('../domain/schemas').StatKey[]
+      }>
       effectiveRolls: number
       setPattern: '4+2' | '2+2+2' | 'scattered'
       degraded: boolean

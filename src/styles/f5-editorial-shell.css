@@ -441,14 +441,7 @@
   flex-shrink: 0;
   height: 100%;
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 18%,
-    #000 82%,
-    transparent 100%
-  );
+  mask: url('./location-fade.png?inline') 0 0 / 100% 100% no-repeat;
 }
 
 .f5v-shell .f5v-topbar .f5v-location strong,

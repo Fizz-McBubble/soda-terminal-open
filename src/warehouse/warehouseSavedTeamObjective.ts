@@ -28,7 +28,7 @@ import { stableContentHash } from '../gameDataPacks/types'
 import type { AccountLoadout } from '../optimizer/optimizeAccountBuilds'
 import { candidateDiscFactKey } from '../optimizer/candidateSearchFacts'
 import { candidatePanelInputForSchemeAgent } from '../optimizer/optimizeAccountBuildsPanelInput'
-import { resolveSuggestedWEngineParameters } from '../pages/teamExecutionAttributePanel'
+import { resolveSuggestedWEngineParameters } from '../decision/suggestedWEngineParameters'
 import type {
   WarehouseCompleteBuildImprovement,
   WarehouseFiniteLuminizeCoverage,

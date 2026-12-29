@@ -1,7 +1,7 @@
 import { validCinema } from './publicDevelopmentDirectoryContract'
 import type { GoldenWorkbenchData } from '../features/agentDevelopmentGolden'
 import type { DriveDisc } from '../domain/schemas'
-import type { evaluateDevelopmentRecordedDiscs } from '../pages/developmentRecordedDiscEvaluation'
+import type { evaluateDevelopmentRecordedDiscs } from './developmentRecordedDiscEvaluation'
 import type { createAgentDevelopmentPanelProjection } from '../pages/agentDevelopmentPanelProjection'
 import type { createAgentDevelopmentWorkbenchViewModel } from '../pages/agentDevelopmentWorkbenchViewModel'
 import type { RosterAgent } from '../assault/types'

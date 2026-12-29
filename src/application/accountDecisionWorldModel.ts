@@ -1,10 +1,12 @@
 import { playerErrorMessage } from './playerErrorMessage'
 import {
+  getActiveDevelopmentPlanIds,
   getDevelopmentPriorityAgentIds,
-  getSavedAgentBuildIds,
+  resolveSavedAgentBuildIds,
 } from '../accounts/developmentPlanning'
-import { loadCoreWarehouse, loadCoreWarehouseForAccount } from '../accounts/coreWarehouse'
+import { loadCoreWarehouseForAccount } from '../accounts/coreWarehouse'
 import { listAccountPlanningDrafts } from '../accounts/planningDraftReads'
+import { getActiveAccount } from '../accounts/repository'
 import { getTeamPortfolioPreference } from '../accounts/teamPortfolioPreference'
 import type { AccountProfile } from '../accounts/types'
 import {
@@ -94,17 +96,19 @@ export async function observeRuntimeSelection(
 export async function loadWorldInput(
   activeAccount?: AccountProfile | null,
 ): Promise<AccountDecisionWorldInput | null> {
-  const warehouse =
-    activeAccount === undefined
-      ? await loadCoreWarehouse()
-      : await loadCoreWarehouseForAccount(activeAccount)
-  if (!warehouse.accountId) return null
-  const [drafts, activePlanIds, developmentPriorityAgentIds, preference] = await Promise.all([
-    listAccountPlanningDrafts(warehouse.accountId),
-    getSavedAgentBuildIds(warehouse.accountId),
-    getDevelopmentPriorityAgentIds(warehouse.accountId),
-    getTeamPortfolioPreference(warehouse.accountId),
+  // Decisions require an account. The unscoped legacy warehouse is only for its own readers.
+  const account = activeAccount === undefined ? await getActiveAccount() : activeAccount
+  if (!account?.id) return null
+  const accountId = account.id
+  const [warehouse, drafts, legacy, developmentPriorityAgentIds, preference] = await Promise.all([
+    loadCoreWarehouseForAccount(account),
+    listAccountPlanningDrafts(accountId),
+    getActiveDevelopmentPlanIds(accountId),
+    getDevelopmentPriorityAgentIds(accountId),
+    getTeamPortfolioPreference(accountId),
   ])
+  if (warehouse.accountId !== accountId) return null
+  const activePlanIds = resolveSavedAgentBuildIds(accountId, drafts, legacy)
   return { warehouse, drafts, activePlanIds, developmentPriorityAgentIds, preference }
 }
 

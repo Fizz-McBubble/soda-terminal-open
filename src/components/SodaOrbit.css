@@ -15,14 +15,24 @@
     transparent 97%
   );
 }
+/* Rotate CSS boxes around the shared center. Animating SVG children relayouts the dial every frame. */
+.soda-orbit__dial,
+.soda-orbit__ticks,
+.soda-orbit__sectors,
+.soda-orbit__spark {
+  position: absolute;
+  inset: 0;
+}
+.soda-orbit__dial {
+  transform: perspective(660px) rotateY(-32deg) rotateX(22deg) rotateZ(-14deg);
+}
 .soda-orbit svg {
   display: block;
   width: 100%;
   height: 100%;
   stroke: currentColor;
-  transform: perspective(660px) rotateY(-32deg) rotateX(22deg) rotateZ(-14deg);
 }
-.soda-orbit g:not(.soda-orbit__spark) {
+.soda-orbit__sectors > g {
   opacity: 0.38;
   transition: opacity 220ms;
 }
@@ -73,11 +83,7 @@
   opacity: 0.42;
   z-index: -1;
 }
-.soda-orbit__spark,
-.soda-orbit__ticks {
-  transform-origin: 150px 150px;
-}
-.soda-orbit__spark {
+.soda-orbit__spark g {
   stroke: white;
   stroke-linecap: round;
   filter: drop-shadow(0 0 3px var(--soda-link));
@@ -206,7 +212,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .soda-orbit svg {
+  .soda-orbit__dial {
     animation: soda-orbit-lock 410ms var(--soda-ease-out);
   }
   .soda-orbit g[data-lit] path:first-child {

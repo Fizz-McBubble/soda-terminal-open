@@ -163,10 +163,14 @@ function classifyRestoreRecovery(row: {
   }
 }
 
+export function countRestoreRecoveries(db: SodaDatabase = database) {
+  return db.settings.where('key').startsWith(prefix).count()
+}
+
 // Stored outside account tables so a complete vault replacement cannot erase undo inputs.
 // Call inside the replacement transaction: failed writes roll back the receipt as well.
 export async function saveRestoreRecovery(backup: unknown, scope: string, db: SodaDatabase) {
-  const saved = await db.settings.filter((row) => row.key.startsWith(prefix)).count()
+  const saved = await countRestoreRecoveries(db)
   if (saved >= restoreRecoveryLimit) {
     const state =
       saved === restoreRecoveryLimit ? '已达 10 份配额' : `已超过 10 份上限（${saved} 份）`
@@ -200,7 +204,7 @@ export async function saveRestoreRecovery(backup: unknown, scope: string, db: So
 export async function readRestoreRecoveryInventory(
   db: SodaDatabase = database,
 ): Promise<RestoreRecoveryInventoryEntry[]> {
-  const rows = await db.settings.filter((row) => row.key.startsWith(prefix)).toArray()
+  const rows = await db.settings.where('key').startsWith(prefix).toArray()
   return rows.map(classifyRestoreRecovery).sort((left, right) => {
     const leftDate = left.status === 'valid' ? left.recovery.createdAt : left.createdAt
     const rightDate = right.status === 'valid' ? right.recovery.createdAt : right.createdAt

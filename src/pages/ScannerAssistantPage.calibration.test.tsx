@@ -21,7 +21,7 @@ import { createCalibrationTestFixture } from './scannerCalibrationTestFixture'
 const runtime = vi.hoisted(() => ({ snapshot: {} as Record<string, unknown> }))
 const evidence = vi.hoisted(() => ({ request: vi.fn() }))
 const commands = createScannerRuntimeCommands(vi.fn)
-vi.mock('../scanner/runtime', () => ({
+vi.mock('../scanner/runtimeHooks', () => ({
   useScannerAssistantRuntime: () => ({ snapshot: runtime.snapshot, commands }),
 }))
 vi.mock('../scanner/detailEvidenceClient', () => ({

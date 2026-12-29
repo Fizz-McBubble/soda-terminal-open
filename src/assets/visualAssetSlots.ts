@@ -63,9 +63,8 @@ export const visualAssetSlots = {
     minimumSize: { width: 104, height: 84 },
     minimumSizeByConsumer: {
       'agent-development.overview': { width: 76, height: 72 },
-      'scheduled-training.card': { width: 34, height: 34 },
     },
-    allowedConsumers: ['assets.catalog', 'agent-development.overview', 'scheduled-training.card'],
+    allowedConsumers: ['assets.catalog', 'agent-development.overview'],
   },
   'agent.square-avatar': {
     slotId: 'agent.square-avatar',
@@ -80,6 +79,7 @@ export const visualAssetSlots = {
     minimumSize: { width: 36, height: 36 },
     allowedConsumers: [
       'assets.editor',
+      'scheduled-training.card',
       'agent-development.overview',
       'agent-development.workbench',
       'box.team-overview',

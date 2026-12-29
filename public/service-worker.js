@@ -200,16 +200,72 @@ async function requestWithin(ms, run) {
   }
 }
 
-async function sameOnlineRelease(signal) {
-  const response = await fetch('/_soda/health', {
+// Record only the server-confirmed replacement, never the health response or a
+// release supplied by a tab. The marker survives a restart even if eviction fails.
+const retirementCache = 'soda-shell-retirement-v1'
+const retirementKey = (id) => '/_soda/retired-shell/' + id
+const notified = new Map()
+const replacedReleases = new Set()
+let requiredRelease
+let retirementRead
+async function retiredBy(id) {
+  const stored = await caches.match(retirementKey(id), { cacheName: retirementCache })
+  return stored?.text()
+}
+
+async function requiredUpdate() {
+  if (requiredRelease) return requiredRelease
+  retirementRead ??= retiredBy(releaseId).catch((error) => {
+    retirementRead = undefined
+    throw error
+  })
+  const target = await retirementRead
+  if (!requiredRelease && validRelease(target) && target !== releaseId) requiredRelease = target
+  return requiredRelease
+}
+
+function requireRelease(client, target) {
+  if (notified.get(client.id) === target) return
+  client.postMessage({ type: 'soda-offline-release-required', releaseId: target })
+  notified.set(client.id, target)
+}
+
+async function observeRelease(response) {
+  if (
+    response.status !== 200 ||
+    response.redirected ||
+    response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json'
+  )
+    return false
+  const health = await response.json()
+  if (health?.status !== 'edge_ready' || !validRelease(health.releaseId)) return false
+  const target = health.releaseId
+  if (target === releaseId) return !(await requiredUpdate())
+  if (target === requiredRelease) return false
+  requiredRelease = target
+  await Promise.allSettled([
+    caches
+      .open(retirementCache)
+      .then((cache) => cache.put(retirementKey(releaseId), new Response(target))),
+    pruneReleaseCaches(target),
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) requireRelease(client, target)
+    }),
+  ])
+  return false
+}
+
+function healthRequest(signal) {
+  return fetch('/_soda/health', {
     cache: 'no-store',
     credentials: 'omit',
     redirect: 'error',
     signal,
   })
-  if (!response.ok) return false
-  const health = await response.json()
-  return health?.status === 'edge_ready' && health.releaseId === releaseId
+}
+
+async function sameOnlineRelease(signal) {
+  return observeRelease(await healthRequest(signal))
 }
 
 let lastOnlineClient
@@ -235,6 +291,7 @@ async function fetchNavigation(request, resultingClientId) {
 }
 
 async function cachedNavigation() {
+  if (await requiredUpdate()) return
   const cache = await caches.open(cacheName)
   const stored = await cache.match('/offline-shell-manifest.json')
   const manifest = await stored?.json()
@@ -243,6 +300,7 @@ async function cachedNavigation() {
   const cached = await cache.match('/index.html')
   if (!cached) return
   await verifyAsset(cached, expected)
+  if (requiredRelease) return
   // Static Assets redirects /index.html to /. The verified bytes can answer a
   // navigation, but the cached redirect flag cannot be carried into that response.
   return new Response(cached.body, {
@@ -266,7 +324,7 @@ function manifestWithoutCache() {
   return networkManifest
 }
 
-// A previous release is usable only if its install finished and its required assets remain.
+// Readiness requires the entire critical set for the running release.
 async function installedRelease(name) {
   if (completeReleases.has(name)) return true
   const id = cachedRelease(name)
@@ -285,30 +343,27 @@ async function installedRelease(name) {
   }
 }
 
-async function retainedReleaseCaches() {
-  const names = (await caches.keys()).filter(cachedRelease)
-  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const active = new Set()
-  let unknown = false
-  for (const client of clients) {
-    const id = clientReleases.get(client.id)
-    if (validRelease(id)) active.add(id)
-    else unknown = true
+async function pruneReleaseCaches(target = releaseId) {
+  for (const name of await caches.keys()) {
+    const id = cachedRelease(name)
+    if (!id || name === cachePrefix + target) continue
+    // An older controller can receive health just as its successor installs.
+    // Leave caches owned by installing or waiting workers alone.
+    if (target !== releaseId && name !== cacheName) continue
+    const stored = await caches.match('/offline-shell-manifest.json', { cacheName: name })
+    const manifest = await stored?.json().catch(() => null)
+    if (
+      manifest?.releaseId !== id ||
+      !Array.isArray(manifest.criticalAssets) ||
+      !manifest.criticalAssets.includes('/index.html')
+    )
+      continue
+    if (name !== cacheName && (self.registration?.installing || self.registration?.waiting))
+      continue
+    if (target === releaseId) replacedReleases.add(id)
+    await caches.delete(name)
+    completeReleases.delete(name)
   }
-  let previous
-  for (const name of [...names].reverse()) {
-    // Only the current cache format can be a repair source after installation.
-    // Legacy shells may still belong to live tabs, but never keep one just for age.
-    if (name.startsWith(cachePrefix) && name !== cacheName && (await installedRelease(name))) {
-      previous = name
-      break
-    }
-  }
-  // An unrecognised tab may be using any old release. Keep all until it closes.
-  if (unknown) return { names, keep: new Set(names), previous }
-  const keep = new Set([cacheName, previous].filter(Boolean))
-  for (const name of names) if (active.has(cachedRelease(name))) keep.add(name)
-  return { names, keep, previous }
 }
 
 // The manifest is immutable for this worker. Share reads across parallel module requests.
@@ -329,59 +384,6 @@ function readInstalledManifest(cache) {
       })
   }
   return installedManifest
-}
-
-// Coalesce lookups for a burst, but never use a snapshot for pruning or across a tab update.
-let lookup
-function previousReleasesForRead() {
-  if (!lookup || lookup.until <= Date.now()) {
-    const pending = retainedReleaseCaches()
-    lookup = { until: Date.now() + 1000, pending }
-    pending.catch(() => {
-      if (lookup?.pending === pending) lookup = undefined
-    })
-  }
-  return lookup.pending
-}
-
-async function pruneReleaseCaches() {
-  lookup = undefined
-  const { names, keep } = await retainedReleaseCaches()
-  // A tag from an existing tab can arrive before a successor commits its
-  // manifest. Only prune when no installation or waiting worker owns a cache.
-  if (self.registration?.installing || self.registration?.waiting) return
-  if (!names.includes(cacheName)) return
-  for (const name of names) {
-    if (keep.has(name)) continue
-    if (name.startsWith(legacyCachePrefix)) {
-      // Match the exact old shell, even when another cache shares the prefix.
-      // CacheStorage.match never recreates an already retired cache.
-      const stored = await caches.match('/offline-shell-manifest.json', { cacheName: name })
-      const manifest = await stored?.json().catch(() => null)
-      if (manifest?.releaseId !== cachedRelease(name) || !manifest.criticalAssets?.includes('/index.html')) continue
-    }
-    if (self.registration?.installing || self.registration?.waiting) return
-    await caches.delete(name)
-    completeReleases.delete(name)
-  }
-  lookup = undefined
-}
-
-async function matchingOldAsset(request, clientId) {
-  const { names, keep, previous } = await previousReleasesForRead()
-  const tagged = clientReleases.get(clientId)
-  const ordered =
-    validRelease(tagged) && tagged !== releaseId
-      ? names.filter((name) => cachedRelease(name) === tagged).reverse()
-      : tagged === releaseId
-        ? [previous]
-        : names.slice().reverse()
-  for (const name of ordered) {
-    if (!name || name === cacheName || !keep.has(name) || !(await installedRelease(name))) continue
-    const response = await (await caches.open(name)).match(request)
-    if (response) return response
-  }
-  return undefined
 }
 
 // An earlier install is a source of candidate bytes, never the authority for this
@@ -468,6 +470,7 @@ async function installCriticalAssets(cache, previous, manifest, existed) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
+      if (await requiredUpdate()) throw new Error('retired_release')
       const { manifest, response } = await checkedManifest()
       const names = await caches.keys()
       const existed = names.includes(cacheName)
@@ -490,18 +493,49 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       await self.clients.claim()
+      await pruneReleaseCaches((await requiredUpdate()) ?? releaseId)
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       for (const client of clients) client.postMessage({ type: 'soda-offline-release-query' })
-      await pruneReleaseCaches()
     })(),
   )
 })
 
 self.addEventListener('message', (event) => {
+  // Browsers may install new bytes at a previous release's script URL. Only
+  // the running worker knows the identity pinned into those bytes.
+  if (event.data?.type === 'soda-offline-release-check' && event.ports?.[0]) {
+    const port = event.ports[0]
+    event.waitUntil(
+      (async () => {
+        const ready =
+          event.data.releaseId === releaseId &&
+          !(await requiredUpdate()) &&
+          (await installedRelease(cacheName)) &&
+          Boolean(await cachedNavigation())
+        port.postMessage({ releaseId, ready })
+      })().catch(() => port.postMessage({ releaseId, ready: false })),
+    )
+    return
+  }
   if (event.data?.type !== 'soda-offline-release-tag' || !validRelease(event.data.releaseId)) return
   if (!event.source?.id) return
   clientReleases.set(event.source.id, event.data.releaseId)
-  event.waitUntil(pruneReleaseCaches())
+  // A mismatched tab can already be running newer online bytes. Only direct
+  // it to this controller if we know this controller replaced its release.
+  event.waitUntil(
+    (async () => {
+      const page = event.data.releaseId
+      const target = await requiredUpdate()
+      if (target) {
+        if (page !== target) requireRelease(event.source, target)
+      } else if (
+        page !== releaseId &&
+        (replacedReleases.has(page) || (await retiredBy(page)) === releaseId)
+      ) {
+        requireRelease(event.source, requiredRelease ?? releaseId)
+      }
+    })().catch(() => {}),
+  )
 })
 
 // On-demand radio is independent of the release cache. Never fetch music at install time.
@@ -567,6 +601,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  if (url.pathname === '/_soda/health' && !url.search && request.mode !== 'navigate') {
+    const live = healthRequest(request.signal)
+    event.waitUntil(live.then((response) => observeRelease(response.clone())).catch(() => {}))
+    event.respondWith(live)
+    return
+  }
   if (
     request.destination === 'audio' &&
     request.mode === 'cors' &&
@@ -606,19 +646,10 @@ self.addEventListener('fetch', (event) => {
       let cache
       let manifest
       try {
-        const tagged = clientReleases.get(event.clientId)
-        // Vite's hashed JS/CSS URLs identify immutable bytes across releases.
-        // An untagged page requests its entry chunks before it can send a tag;
-        // do not enumerate all old caches and tabs for every such current hit.
-        const preferCurrent =
-          tagged === releaseId ||
-          (!validRelease(tagged) && (immutableAsset(url.pathname) || shellMedia(url.pathname)))
-        if (!preferCurrent) {
-          const old = await matchingOldAsset(request, event.clientId)
-          if (old) return old
-        }
+        if (await requiredUpdate()) return fetch(request, { cache: 'no-store' })
         cache = await caches.open(cacheName)
         const cached = await cache.match(request)
+        if (requiredRelease) return fetch(request, { cache: 'no-store' })
         if (cached) return cached
         manifest = await readInstalledManifest(cache)
         // Precache uses a URL, while module requests can include Origin. Some
@@ -634,24 +665,8 @@ self.addEventListener('fetch', (event) => {
               try {
                 return await verifyAsset(local, expected)
               } catch {
-                // Continue to a verified prior copy or network repair.
+                // Continue to verified network repair.
               }
-            }
-          }
-        }
-        if (preferCurrent) {
-          const previous = await matchingOldAsset(request, event.clientId)
-          if (previous) {
-            const expected =
-              manifest?.criticalAssetSha256?.[url.pathname] ??
-              manifest?.onDemandAssetSha256?.[url.pathname]
-            if (!expected) return previous
-            try {
-              await verifyAsset(previous, expected)
-              event.waitUntil(cache.put(request, previous.clone()).catch(() => {}))
-              return previous
-            } catch {
-              // Ignore unverified older bytes and try the current URL below.
             }
           }
         }

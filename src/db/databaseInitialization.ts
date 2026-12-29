@@ -26,10 +26,9 @@ export async function syncRuntimeTemplates() {
 export async function ensureBuiltInTemplates() {
   const builtIns = getBuiltInTemplates()
   await database.transaction('rw', database.buildProfiles, async () => {
-    for (const builtIn of builtIns) {
-      const existing = await database.buildProfiles.get(builtIn.id)
-      if (!existing || existing.isDefault) await database.buildProfiles.put(builtIn)
-    }
+    const existing = await database.buildProfiles.bulkGet(builtIns.map(({ id }) => id))
+    const defaults = builtIns.filter((_, index) => !existing[index] || existing[index].isDefault)
+    if (defaults.length) await database.buildProfiles.bulkPut(defaults)
   })
   await syncRuntimeTemplates()
   return builtIns

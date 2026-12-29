@@ -18,7 +18,6 @@ import { createResultEvidenceReader } from './runtimeResultEvidenceReader'
 import { connectingSnapshot } from './runtimeSnapshots'
 import { resolveScannerHelperSessionToken } from './scannerSessionToken'
 export type { ScannerAssistantCommands } from './runtimeCommands'
-export { useScannerAssistantRuntime } from './runtimeHooks'
 export type { ScannerAssistantSnapshot, ScannerAssistantState } from './runtimeSnapshotTypes'
 
 import type { ScannerAssistantSnapshot } from './runtimeSnapshotTypes'

@@ -7,7 +7,7 @@ import type {
 import type { TeamExecution, TeamExecutionPortfolio } from '../decision/teamExecutionProjection'
 import type { BuildIntentRecommendation } from '../decision/buildIntent'
 import type { TeamDeploymentOrder } from '../decision/teamDeployment'
-import type { AccountLoadout } from '../optimizer/optimizeAccountBuilds'
+import type { TeamDiscDisplayLoadout } from '../accounts/savedTeamDiscScores'
 import { presentTeamExecution, presentTeamExecutionPortfolio } from './teamExecutionPresentation'
 import { TeamExecutionPortfolioSummary } from './teamExecutionPortfolioPanel'
 import {
@@ -42,7 +42,7 @@ function TeamExecutionPanelState({
   execution: TeamExecution
   playId?: string
   warehouse: CoreWarehouse
-  allocation?: readonly AccountLoadout[]
+  allocation?: readonly TeamDiscDisplayLoadout[]
   alternate?: TeamExecutionWorkspaceAlternate
   targetTeamFit?: TargetTeamWarehouseFitQueryResult
   savedPotentialByAgentId?: Readonly<Record<string, number>>
@@ -103,7 +103,7 @@ export function TeamExecutionPanel({
   execution: TeamExecution
   playId?: string
   warehouse: CoreWarehouse
-  allocation?: readonly AccountLoadout[]
+  allocation?: readonly TeamDiscDisplayLoadout[]
   alternate?: TeamExecutionWorkspaceAlternate
   targetTeamFit?: TargetTeamWarehouseFitQueryResult
   savedPotentialByAgentId?: Readonly<Record<string, number>>

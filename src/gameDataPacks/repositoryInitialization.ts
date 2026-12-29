@@ -127,11 +127,15 @@ function reviewedPredecessor(
 
 export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
   await db.transaction('rw', db.gameDataPacks, db.gameDataPackState, db.settings, async () => {
-    const state = await db.gameDataPackState.get(stateId)
-    const selected = state?.activeFormalByKind['game-base']
     const keys = migrationKeys[current.gameVersion] ?? []
     const marker = keys.at(-1)
-    const markers = await db.settings.bulkGet([current31MigrationKey, ...keys])
+    const bundledIds = bundledGameDataPacks.map(({ id }) => id)
+    const [state, markers, stored] = await Promise.all([
+      db.gameDataPackState.get(stateId),
+      db.settings.bulkGet([current31MigrationKey, ...keys]),
+      db.gameDataPacks.bulkGet(bundledIds),
+    ])
+    const selected = state?.activeFormalByKind['game-base']
     const completed = new Set(markers.flatMap((item) => (item?.value ? [item.key] : [])))
     const retrySkipped32 =
       marker === current34MigrationKey &&
@@ -141,17 +145,19 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
     const migrating = marker && (!completed.has(marker) || retrySkipped32)
     // Read before seeding missing rows. A newly inserted copy cannot prove
     // the identity of a previously selected, missing or external package.
-    const previous =
-      migrating && selected && selected !== current.id
-        ? await db.gameDataPacks.get(selected)
-        : undefined
+    let previous: GameDataPackageManifest | undefined
+    if (migrating && selected && selected !== current.id) {
+      const index = bundledIds.indexOf(selected)
+      previous = index < 0 ? await db.gameDataPacks.get(selected) : stored[index]
+    }
+    const missing: GameDataPackageManifest[] = []
     let targetReady = true
-    for (const pack of bundledGameDataPacks) {
-      const existing = await db.gameDataPacks.get(pack.id)
+    for (const [index, pack] of bundledGameDataPacks.entries()) {
+      const existing = stored[index]
       if (!existing) {
         // Seeding a missing selected predecessor could falsely validate it on the next visit.
         if (pack.id === selected && selected !== current.id) continue
-        await db.gameDataPacks.add(pack)
+        missing.push(pack)
         continue
       }
       if (pack.id !== current.id) continue
@@ -170,6 +176,7 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
       )
         await db.gameDataPacks.put(pack)
     }
+    if (missing.length) await db.gameDataPacks.bulkAdd(missing)
     if (!state) await db.gameDataPackState.add(initialState())
     if (!migrating) return
     if (
@@ -195,8 +202,9 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
       // A rejected selection is not evidence of a completed upgrade.
       return
     }
-    for (const key of keys) {
-      if (!completed.has(key)) await db.settings.put({ key, value: true })
-    }
+    const pendingMarkers = keys
+      .filter((key) => !completed.has(key))
+      .map((key) => ({ key, value: true }))
+    if (pendingMarkers.length) await db.settings.bulkPut(pendingMarkers)
   })
 }

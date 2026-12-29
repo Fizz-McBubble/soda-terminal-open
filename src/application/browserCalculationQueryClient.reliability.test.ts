@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { registerDevelopmentLifecycleCases } from './browserDevelopmentLifecycleCases'
 import { createBrowserCalculationQueryClient } from './browserCalculationQueryClient'
 import type { CurrentGameDataRuntimeSelection } from '../gameDataPacks/runtimeSelection'
 import {
@@ -59,6 +60,8 @@ class WorkerPort {
 }
 
 afterEach(() => vi.useRealTimers())
+
+registerDevelopmentLifecycleCases(WorkerPort, current)
 
 describe('browser calculation request recovery', () => {
   it('cancels an active personal route observer without destroying its session or a following query', async () => {

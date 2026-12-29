@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/assets/soda-brand-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/inter-latin-5.3.2.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#071b2b" />
     <meta name="description" content="Soda Terminal - 清爽、聪明、可解释的绝区零养成决策终端" />
@@ -36,7 +43,7 @@
         font:
           14px/1.6 system-ui,
           sans-serif;
-        animation: soda-startup-reveal 0s 0.45s backwards;
+        animation: soda-startup-hint-reveal 0s 0.45s backwards;
       }
       .soda-startup-hint strong {
         letter-spacing: 0.035em;
@@ -70,6 +77,14 @@
       }
       .soda-startup-hint a {
         color: inherit;
+      }
+      /* Skip text layout only while the whole hint is hidden. Once shown,
+         reserve the help line so the heading stays put when the link appears. */
+      @keyframes soda-startup-hint-reveal {
+        from {
+          visibility: hidden;
+          content-visibility: hidden;
+        }
       }
       @keyframes soda-startup-reveal {
         from {

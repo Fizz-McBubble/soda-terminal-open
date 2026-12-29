@@ -19,7 +19,7 @@ import { getCurrentBuildTargetPanel } from '../gameDataPacks/currentBuildAuthori
 import { canDisplayStaticPanelTarget } from '../gameDataPacks/targetPanelSemantics'
 import { projectDevelopmentSaveKnowledge } from './developmentSaveKnowledge'
 import { readSavedAgentComparisonContext } from './readSavedAgentComparisonContext'
-import { evaluateDevelopmentRecordedDiscs } from '../pages/developmentRecordedDiscEvaluation'
+import { evaluateDevelopmentRecordedDiscs } from './developmentRecordedDiscEvaluation'
 import { developmentComparisonParametersSchema } from '../accounts/developmentComparisonParametersSchema'
 import {
   developmentComparisonPanelsContract,

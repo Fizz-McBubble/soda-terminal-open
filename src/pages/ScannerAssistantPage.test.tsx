@@ -69,7 +69,7 @@ function subscribeRuntimeSnapshot(listener: () => void) {
 const readRuntimeSnapshot = () => runtimeState.snapshot
 let uuidCounter = 0
 
-vi.mock('../scanner/runtime', () => ({
+vi.mock('../scanner/runtimeHooks', () => ({
   useScannerAssistantRuntime: () => {
     runtimeMock.hookCalls += 1
     const snapshot = useSyncExternalStore(subscribeRuntimeSnapshot, readRuntimeSnapshot)
