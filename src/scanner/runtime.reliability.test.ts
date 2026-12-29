@@ -13,6 +13,111 @@ const connectedReadySnapshot = {
 describe('scanner connection recovery', () => {
   afterEach(() => vi.restoreAllMocks())
 
+  it.each([
+    ['received', 'completed'],
+    ['legacy received', 'completed'],
+    ['idle', 'unchecked'],
+    ['stopped', 'unchecked'],
+    ['legacy idle', 'connection_failed'],
+    ['scanning', 'connection_failed'],
+    ['unread', 'connection_failed'],
+    ['other handle', 'connection_failed'],
+    ['authentication', 'connection_failed'],
+    ['failed stream setup', 'connection_failed'],
+  ])('keeps the result and connection states separate on %s', async (scenario, expected) => {
+    vi.useFakeTimers()
+    const fallback = helperFetch()
+    const listener = vi.fn()
+    const launchProtocol = vi.fn()
+    let stream!: ReadableStreamDefaultController<Uint8Array>
+    const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
+      const path = new URL(String(input)).pathname
+      if (path === '/')
+        return Response.json({
+          ...nativeIdentity,
+          capabilities: scenario.startsWith('legacy') ? [] : ['idle_exit'],
+        })
+      if (path === '/api/events') {
+        if (scenario === 'failed stream setup') throw new TypeError('network')
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              stream = controller
+            },
+          }),
+        )
+      }
+      if (path.startsWith('/api/result/')) return Response.json({ items: [] })
+      return fallback(input, init)
+    })
+    const runtime = createScannerAssistantRuntime({
+      fetchImpl,
+      launchProtocol,
+      deferInitialConnection: true,
+      reconnectDelayMs: 100,
+    })
+    const unsubscribe = runtime.subscribe(listener)
+    try {
+      await runtime.commands.retryConnection()
+      await vi.advanceTimersByTimeAsync(0)
+      const summary = {
+        resultFileHandle: 'scanner-r10c-test',
+        resultStatus: 'needs_review',
+        reliable: 8,
+        needsReview: 1,
+        unreadable: 0,
+        uniqueRecords: 9,
+        totalSeconds: 12,
+      }
+      if (scenario === 'scanning' || scenario === 'stopped') await runtime.commands.startScan()
+      if (scenario === 'stopped') await runtime.commands.safeStop()
+      if (expected === 'completed' || scenario === 'unread' || scenario === 'other handle') {
+        const completed = { ...readySnapshot, state: 'completed', summary }
+        stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(completed)}\n\n`))
+        await vi.advanceTimersByTimeAsync(0)
+        const file = await runtime.commands.requestResultFile()
+        if (scenario !== 'unread')
+          await runtime.commands.requestResultStaging(
+            scenario === 'other handle' ? 'other' : file.resultFileHandle,
+          )
+      }
+      const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(scenario === 'received')
+      const requests = fetchImpl.mock.calls.length
+      if (scenario === 'authentication') stream.error(new Error('helper_events_failed_401'))
+      else if (scenario === 'legacy received') stream.error(new TypeError('network'))
+      else if (scenario !== 'failed stream setup') stream.close()
+      await vi.advanceTimersByTimeAsync(0)
+      const last = listener.mock.calls.at(-1)?.[0]
+      expect(last).toMatchObject({
+        state: expected,
+        readiness: { helperConnected: false, gameFrameReadable: false, accountWriteEnabled: false },
+      })
+      expect(launchProtocol).not.toHaveBeenCalled()
+      if (expected === 'connection_failed') {
+        expect(last.error.diagnosticCode).toBe('helper_unavailable')
+        return
+      }
+      if (expected === 'completed') expect(last.summary).toEqual(summary)
+      expect(last.error).toBeUndefined()
+      hidden.mockReturnValue(false)
+      document.dispatchEvent(new Event('visibilitychange'))
+      await vi.advanceTimersByTimeAsync(500)
+      expect(fetchImpl).toHaveBeenCalledTimes(requests)
+      expect(launchProtocol).not.toHaveBeenCalled()
+      await runtime.commands.openHelper(true)
+      expect(launchProtocol).toHaveBeenCalledOnce()
+      expect(listener.mock.calls.at(-1)?.[0].state).toBe('ready')
+      const paths = fetchImpl.mock.calls.map(([url]) => new URL(String(url)).pathname)
+      expect(paths.filter((path) => path === '/token')).toHaveLength(2)
+      expect(paths.filter((path) => path === '/api/start')).toHaveLength(
+        scenario === 'stopped' ? 1 : 0,
+      )
+    } finally {
+      unsubscribe()
+      vi.useRealTimers()
+    }
+  })
+
   it.each(['/', '/token', '/api/retry'])(
     'settles a stalled connection at %s and cancels its transport',
     async (stalledPath) => {

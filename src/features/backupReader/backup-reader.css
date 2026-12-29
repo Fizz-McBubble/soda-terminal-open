@@ -52,7 +52,7 @@
   opacity: 0.6;
 }
 .backup-reader :focus-visible {
-  outline: 2px solid var(--soda-accent);
+  outline: 2px solid var(--soda-link);
   outline-offset: -3px;
 }
 .backup-reader :is(select, input) {
@@ -257,7 +257,7 @@
 }
 .br-help-heading .journey-guide-start:focus-visible,
 .br-transfer button:focus-visible {
-  outline-color: var(--soda-accent);
+  outline-color: var(--soda-link);
 }
 .br-transfer {
   border-radius: 12px;
@@ -511,7 +511,7 @@
 }
 .br-files .br-file-button:focus-visible,
 .br-save button:focus-visible {
-  outline-color: var(--soda-line);
+  outline-color: var(--soda-on-accent);
 }
 .br-bar button,
 .br-identity button {

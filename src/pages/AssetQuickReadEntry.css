@@ -367,6 +367,21 @@
   margin: 3px 0 0;
 }
 
+.asset-quick-read__sync-toggle > span,
+.asset-quick-read__result-panel > .asset-quick-read__transaction-notice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.asset-quick-read__result-panel > .asset-quick-read__transaction-notice {
+  margin: 0 0 8px;
+}
+
+.asset-quick-read__sync-toggle + .asset-quick-read__transaction-notice {
+  margin-top: 8px;
+}
+
 .asset-quick-read__task .asset-quick-read__confirmation {
   margin: 10px 0;
 }

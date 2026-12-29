@@ -30,9 +30,12 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
   let nativeIdentityVerified = false
   let nativeHelperVersion: string | null = null
   let nativeInstallerVersion: string | null = null
+  let supportsIdleExit = false
   let connectionStep: 'identity' | 'pairing' | 'command' | 'events' = 'identity'
   let connectionAttemptId = crypto.randomUUID()
   let lastSnapshot: ScannerAssistantSnapshot | undefined
+  let receivedHandle: string | undefined
+  let startingScan = false
   let eventRevision = 0
   function failureSnapshot(error: unknown, step = connectionStep) {
     return presentRuntimeConnectionFailure(error, {
@@ -78,6 +81,12 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
   }
 
   function presentConnectedSnapshot(next: ScannerAssistantSnapshot) {
+    if (
+      next.state !== 'completed' ||
+      next.summary?.resultFileHandle !== receivedHandle ||
+      next.diagnostics?.reportId !== lastSnapshot?.diagnostics?.reportId
+    )
+      receivedHandle = undefined
     const presented = presentScannerHelperSnapshot(
       next,
       nativeHelperVersion,
@@ -98,6 +107,42 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       },
     }
     return lastSnapshot
+  }
+
+  function disconnect(snapshot = connectingSnapshot) {
+    token = ''
+    tokenResolved = false
+    nativeIdentityVerified = false
+    nativeHelperVersion = null
+    nativeInstallerVersion = null
+    supportsIdleExit = false
+    receivedHandle = undefined
+    lastSnapshot = undefined
+    if (activeSubscription) {
+      activeSubscription.interrupted = false
+      activeSubscription.events?.close()
+      activeSubscription.events = null
+      activeSubscription.abort?.abort()
+      // Detach the old stream so a queued reconnect cannot renew its session.
+      activeSubscription.abort = null
+      activeSubscription.listener(snapshot)
+    }
+  }
+
+  function settleIdleDisconnect(subscription: ScannerRuntimeSubscription) {
+    if (subscription !== activeSubscription) return true
+    if (startingScan || !lastSnapshot?.readiness.helperConnected || lastSnapshot.error) return false
+    // A closed stream proves disconnection, not that a particular helper exited.
+    if (lastSnapshot.state === 'completed' && receivedHandle) {
+      disconnect({
+        ...connectingSnapshot,
+        state: 'completed',
+        summary: lastSnapshot.summary,
+        diagnostics: lastSnapshot.diagnostics,
+      })
+    } else if (lastSnapshot.state === 'ready' && supportsIdleExit) disconnect()
+    else return false
+    return true
   }
 
   function connectEvents(subscription: NonNullable<typeof activeSubscription>, issued: string) {
@@ -128,6 +173,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     }
     events.onerror = () => {
       if (subscription.disposed || subscription.events !== events) return
+      if (settleIdleDisconnect(subscription)) return
       subscription.interrupted = true
       if (!document.hidden)
         subscription.listener(failureSnapshot(new Error('helper_events_disconnected'), 'events'))
@@ -185,6 +231,13 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     } catch (error) {
       if (subscription.disposed || subscription.abort !== controller) return
       if (controller.signal.aborted) return
+      if (
+        reader &&
+        (error instanceof TypeError ||
+          (error instanceof Error && error.message === 'helper_events_disconnected')) &&
+        settleIdleDisconnect(subscription)
+      )
+        return
       subscription.interrupted = true
       controller.abort()
       if (!document.hidden) {
@@ -222,6 +275,8 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     checkLoopbackAccess()
     const { version, identity } = await readScannerHelperIdentity(baseUrl, fetchImpl, signal)
     nativeHelperVersion = version
+    supportsIdleExit =
+      Array.isArray(identity.capabilities) && identity.capabilities.includes('idle_exit')
     nativeInstallerVersion =
       typeof identity.installerVersion === 'string' &&
       /^\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(identity.installerVersion)
@@ -472,8 +527,13 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       },
       async startScan() {
         const beforeEvents = eventRevision
-        const next = await command('/api/start')
-        if (eventRevision === beforeEvents) publishSnapshot(next)
+        startingScan = true
+        try {
+          const next = await command('/api/start')
+          if (eventRevision === beforeEvents) publishSnapshot(next)
+        } finally {
+          startingScan = false
+        }
       },
       async safeStop() {
         const beforeEvents = eventRevision
@@ -482,22 +542,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       },
       async revokePairing() {
         await command('/api/revoke')
-        token = ''
-        tokenResolved = false
-        nativeIdentityVerified = false
-        nativeHelperVersion = null
-        nativeInstallerVersion = null
-        lastSnapshot = undefined
-        if (activeSubscription) {
-          activeSubscription.interrupted = false
-          activeSubscription.events?.close()
-          activeSubscription.events = null
-          activeSubscription.abort?.abort()
-          // A previously queued reconnect belongs to the old stream. Detach
-          // its handle so it cannot pair again after the user disconnects.
-          activeSubscription.abort = null
-          activeSubscription.listener(connectingSnapshot)
-        }
+        disconnect()
       },
       async requestResultFile(signal?: AbortSignal) {
         return readResult('/api/result', 'POST', signal) as Promise<{
@@ -507,7 +552,20 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         }>
       },
       async requestResultStaging(resultFileHandle, signal?: AbortSignal) {
-        return readResult(`/api/result/${encodeURIComponent(resultFileHandle)}`, 'GET', signal)
+        const reportId = lastSnapshot?.diagnostics?.reportId
+        const result = await readResult(
+          `/api/result/${encodeURIComponent(resultFileHandle)}`,
+          'GET',
+          signal,
+        )
+        if (
+          result &&
+          lastSnapshot?.state === 'completed' &&
+          lastSnapshot.summary?.resultFileHandle === resultFileHandle &&
+          lastSnapshot.diagnostics?.reportId === reportId
+        )
+          receivedHandle = resultFileHandle
+        return result
       },
       requestResultEvidence: createResultEvidenceReader({
         command,

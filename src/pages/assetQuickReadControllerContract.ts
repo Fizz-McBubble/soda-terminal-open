@@ -167,12 +167,25 @@ export const assetQuickReadConnectionErrorMessage = (error: unknown) =>
     error instanceof AssetQuickReadRequestError ? error.diagnosticCode : 'bridge_unavailable',
     error instanceof AssetQuickReadUnavailableError ? error.diagnostic?.connectionStage : undefined,
   )
+export const quickReadStopUnconfirmed = (isEn: boolean) =>
+  isEn
+    ? 'The tool could not confirm that reading stopped. Check Quick Read before starting another read. Nothing was imported.'
+    : '工具未确认停止。请先检查资产快读，确认任务结束后再试。本次未导入。'
+
+// A missing start response cannot tell us whether the tool received the request.
+export const quickReadStartUnconfirmed = () =>
+  getAppLocale() === 'en'
+    ? 'Quick Read did not respond. Check whether the tool is already reading before reconnecting.'
+    : '资产快读未响应。请先确认工具是否已开始读取，再重新连接。'
+
 export const assetQuickReadConnectionStatus = (
   error: string,
   diagnostic: AssetDiagnosticReport | null,
   reported = false,
 ) => {
   if (!error) return ''
+  if (diagnostic?.stage === 'startup' && diagnostic.code === 'bridge_unavailable')
+    return quickReadStartUnconfirmed()
   if (diagnostic && isExpiredQuickReadCode(diagnostic.code)) return error
   if (
     diagnostic &&

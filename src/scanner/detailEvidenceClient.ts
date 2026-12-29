@@ -17,32 +17,47 @@ export function createScannerDetailEvidenceClient(
   const fetchImpl = options.fetchImpl ?? fetch
   const createObjectURL = options.createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob))
   const revokeObjectURL = options.revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url))
-  let token = options.initialToken ?? import.meta.env.VITE_SCANNER_HELPER_TOKEN ?? ''
-  let tokenResolved = false
+  const initialToken = options.initialToken ?? import.meta.env.VITE_SCANNER_HELPER_TOKEN ?? ''
+  let token = ''
 
   async function resolveToken(signal: AbortSignal) {
-    if (tokenResolved && token) return token
-    token = await resolveScannerHelperSessionToken({
+    if (token) return token
+    const next = await resolveScannerHelperSessionToken({
       baseUrl,
-      initialToken: token,
+      initialToken,
       fetchImpl,
       origin: window.location.origin,
       fallbackErrorCode: 'detail_evidence_token_request_failed',
       signal,
     })
     signal.throwIfAborted()
-    tokenResolved = true
+    token = next
     return token
   }
 
   return async function requestDetailEvidence(resultHandle: string, itemId: string) {
     const { projection, blob } = await readScannerResultWithDeadline(
       async (signal) => {
-        const sessionToken = await resolveToken(signal)
-        const headers = { 'X-Soda-Scanner-Token': sessionToken }
-        const projectionResponse = await fetchImpl(
+        // After a helper restart a cached session may expire. Only retry the
+        // failed read, once per item, within the original request deadline.
+        let refreshed = false
+        async function getDetail(url: string | URL): Promise<Response> {
+          const session = await resolveToken(signal)
+          signal.throwIfAborted()
+          const response = await fetchImpl(url, {
+            method: 'GET',
+            headers: { 'X-Soda-Scanner-Token': session },
+            signal,
+          })
+          if (response.status !== 401) return response
+          if (session === token) token = ''
+          if (refreshed) return response
+          signal.throwIfAborted()
+          refreshed = true
+          return getDetail(url)
+        }
+        const projectionResponse = await getDetail(
           `${baseUrl}/api/result/${encodeURIComponent(resultHandle)}/evidence/${encodeURIComponent(itemId)}`,
-          { method: 'GET', headers, signal },
         )
         if (!projectionResponse.ok) throw new Error('detail_evidence_projection_unavailable')
         const projection = (await projectionResponse.json()) as {
@@ -57,7 +72,7 @@ export function createScannerDetailEvidenceClient(
           !detailUrl.pathname.startsWith('/api/result/')
         )
           throw new Error('detail_evidence_origin_invalid')
-        const imageResponse = await fetchImpl(detailUrl, { method: 'GET', headers, signal })
+        const imageResponse = await getDetail(detailUrl)
         if (!imageResponse.ok || !imageResponse.headers.get('content-type')?.startsWith('image/'))
           throw new Error('detail_evidence_image_unavailable')
         const blob = await imageResponse.blob()

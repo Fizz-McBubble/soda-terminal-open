@@ -59,12 +59,11 @@ function quickUid(source?: OrderedDiscImportSource) {
   return Number.isSafeInteger(id) && id <= 0xffffffff ? id : undefined
 }
 
-// Preserve every local record. Only older A/B from a known Quick Read may
-// follow the current grid. A viewer can use this partition for ordering;
-// marking must also match the receipt, observed count and panel facts.
+// Display callers can separate older A/B discs. S discs additionally require
+// independent evidence of retention from the importing account.
 export function splitQuickReadHistory<
   T extends Pick<QuickKey, 'rarity' | 'importSource' | 'importBatchId'>,
->(discs: readonly T[], batch: string, capturedAt: string) {
+>(discs: readonly T[], batch: string, capturedAt: string, retainedS?: (disc: T) => boolean) {
   if (!quickBatch.test(batch) || !Number.isFinite(Date.parse(capturedAt))) return
   const current: T[] = []
   const retained: T[] = []
@@ -79,7 +78,9 @@ export function splitQuickReadHistory<
       current.push(disc)
     } else {
       if (
-        (disc.rarity !== 'A' && disc.rarity !== 'B') ||
+        (disc.rarity !== 'A' &&
+          disc.rarity !== 'B' &&
+          !(disc.rarity === 'S' && retainedS?.(disc))) ||
         !quickBatch.test(disc.importBatchId ?? '') ||
         !(Date.parse(source.capturedAt ?? '') < Date.parse(capturedAt))
       )

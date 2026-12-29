@@ -16,10 +16,12 @@ import {
 } from '../scanner/targetAccountBinding'
 import { discardedScannerResultHandleKey } from './scannerAssistantStatePresentation'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
+import { scannerDistributionManifest } from '../scanner/distribution'
 
 const runtime = vi.hoisted(() => ({
   snapshot: {} as Record<string, unknown>,
   commands: {
+    openHelper: vi.fn(),
     retryConnection: vi.fn(),
     startScan: vi.fn(),
     safeStop: vi.fn(),
@@ -156,6 +158,33 @@ describe('preparing another scan', () => {
     expect(
       await screen.findByRole('heading', { name: '画面扫描正在检查游戏与权限' }),
     ).toBeInTheDocument()
+  })
+
+  it('returns a completed offline scan to the connect button without contacting the helper', async () => {
+    const account = await createAccount('完成账户', database, { id: 'account-offline-complete' })
+    await setActiveAccount(account.id, database)
+    const result = createScannerRuntimeSnapshot('completed')
+    runtime.snapshot = {
+      ...result,
+      readiness: { ...result.readiness, helperConnected: false, gameFrameReadable: false },
+    }
+    localStorage.setItem(
+      'soda.scanner.completedImport',
+      JSON.stringify({ accountId: account.id, count: 1, resultFileHandle: 'local-staging.json' }),
+    )
+    render(page())
+    await userEvent.setup().click(await screen.findByRole('button', { name: '重新扫描' }))
+    const connect = await screen.findByRole('button', { name: '重新连接画面扫描' })
+    expect(connect).toBeEnabled()
+    expect(runtime.commands.retryConnection).not.toHaveBeenCalled()
+    expect(runtime.commands.openHelper).not.toHaveBeenCalled()
+    await userEvent.setup().click(connect)
+    if (scannerDistributionManifest.runtime.releaseState === 'not_published')
+      expect(runtime.commands.retryConnection).toHaveBeenCalledOnce()
+    else expect(runtime.commands.openHelper).toHaveBeenCalledWith(true)
+    expect(runtime.commands.requestResultFile).not.toHaveBeenCalled()
+    expect(runtime.commands.startScan).not.toHaveBeenCalled()
+    expect(await database.accountDriveDiscs.count()).toBe(0)
   })
 
   it('ignores the same attempt replay but presents a new external scan and its completion', async () => {

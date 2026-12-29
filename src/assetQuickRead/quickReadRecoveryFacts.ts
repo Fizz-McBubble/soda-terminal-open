@@ -80,13 +80,26 @@ export async function readQuickReadMarks(
   batchId: string,
   when: number,
 ) {
+  return (await readQuickReadEvidence(db, accountId, batchId, when))?.marks
+}
+
+// A mark cache alone cannot prove that a surplus S disc was kept from the
+// previous inventory. Only the original, account-bound undo record can.
+export async function readQuickReadEvidence(
+  db: SodaDatabase,
+  accountId: string,
+  batchId: string,
+  when: number,
+) {
   const key = 'asset-quick-read-recovery-' + batchId.slice(-64)
   const row = await db.accountPreferences.get(getScopedId(accountId, key))
   const value = row?.value as Partial<Recovery> | undefined
   if (!row) {
     const cached = (await db.settings.get(quickReadMarkCacheKey(accountId, batchId)))
       ?.value as Recovery['markSnapshot']
-    return cached?.bySource && Date.parse(cached.capturedAt) === when ? cached : undefined
+    return cached?.bySource && Date.parse(cached.capturedAt) === when
+      ? { marks: cached, recovery: undefined }
+      : undefined
   }
   if (
     row.accountId === accountId &&
@@ -98,5 +111,5 @@ export async function readQuickReadMarks(
     value.markSnapshot?.bySource &&
     Date.parse(value.markSnapshot.capturedAt) === when
   )
-    return value.markSnapshot
+    return { marks: value.markSnapshot, recovery: value }
 }

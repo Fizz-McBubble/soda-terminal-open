@@ -19,9 +19,10 @@ export function AutomaticFeedbackPreference({
   const details = useId()
   const [error, setError] = useState(false)
   if (!feedbackAvailable()) return null
+  const privacy = placement === 'privacy'
   const title = en ? 'Share import failures and marking results' : '自动反馈导入故障和补标结果'
   const hint = checked
-    ? placement === 'privacy'
+    ? privacy
       ? en
         ? 'On for new tasks in this browser. Uncheck to stop automatic reports.'
         : '已为本浏览器开启。取消勾选即可停止自动反馈。'
@@ -41,9 +42,20 @@ export function AutomaticFeedbackPreference({
       <div className="import-feedback-choice__copy" id={details}>
         <strong>{hint}</strong>
         <span>
+          {privacy
+            ? en
+              ? 'Adults only. '
+              : '限成年人自愿参与。'
+            : en
+              ? 'Participation is voluntary. '
+              : '自愿参与。'}
           {en
-            ? 'Adults only. Soda uses version, window size, failure step, grid position and marking counts, including successes, to improve imports. No screenshots or account data. Cloudflare may process this abroad and retains it for 30 days.'
-            : '限成年人自愿参与。版本、窗口尺寸、故障步骤、格位及补标结果（含成功）仅供汽水终端改进导入。不含截图和账户资料。Cloudflare 可能在境外处理，保留 30 天。'}
+            ? 'Soda uses version, window size, failure step, grid position and marking counts, including successes, to improve imports. No screenshots or account data.'
+            : '版本、窗口尺寸、故障步骤、格位及补标结果（含成功）仅供汽水终端改进导入。不含截图和账户资料。'}
+          {privacy &&
+            (en
+              ? ' Cloudflare may process this abroad and retains it for 30 days.'
+              : 'Cloudflare 可能在境外处理，保留 30 天。')}
         </span>
       </div>
       <label>

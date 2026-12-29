@@ -71,14 +71,12 @@
   font-family: var(--soda-font-ui, system-ui, sans-serif);
   font-size: 0.94rem;
   font-weight: 500;
-  outline: none !important;
   box-shadow: none !important;
 }
 
-.f5v-cmdk-input:focus,
-.f5v-cmdk-input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+:root .f5v-shell .f5v-cmdk-dialog :is(input, button):focus-visible {
+  outline: 2px solid var(--soda-link);
+  outline-offset: 2px;
 }
 
 .f5v-cmdk-input::placeholder {
@@ -176,7 +174,6 @@
 .f5v-cmdk-item:focus-visible {
   background: color-mix(in srgb, var(--agent-sig, #5849a8) 10%, var(--soda-surface));
   border-color: color-mix(in srgb, var(--agent-sig, #5849a8) 28%, transparent);
-  outline: none;
 }
 
 .f5v-cmdk-item__icon {

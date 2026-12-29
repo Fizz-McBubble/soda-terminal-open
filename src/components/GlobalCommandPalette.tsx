@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useRouteViewTransition } from '../motion/viewTransition'
 import { Compass, CornerDownLeft, Search, X } from 'lucide-react'
@@ -96,8 +104,10 @@ export default function GlobalCommandPalette({
   const viewTransition = useRouteViewTransition()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
 
   const allItems = useMemo<readonly CommandPaletteItem[]>(() => {
     const assetsPath = hasAccount ? '/assets/agents' : '/assets'
@@ -210,19 +220,28 @@ export default function GlobalCommandPalette({
   }, [])
 
   useEffect(() => {
-    const onWinKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (
-        event.key === 'Escape' &&
-        !event.defaultPrevented &&
-        !event.isComposing &&
-        event.keyCode !== 229
-      ) {
+    // A pointer click on a non-interactive header can leave focus on the document body.
+    const handleDialogKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+      if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
       }
+      const dialog = dialogRef.current
+      if (event.key !== 'Tab' || !dialog) return
+      // Keep each result tabbable. The close button is last when there are no matches.
+      const first = inputRef.current
+      const buttons = dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+      const last = buttons[buttons.length - 1]
+      const active = document.activeElement
+      if (!dialog.contains(active) || active === (event.shiftKey ? first : last)) {
+        event.preventDefault()
+        const target = event.shiftKey ? last : first
+        target?.focus()
+      }
     }
-    window.addEventListener('keydown', onWinKeyDown)
-    return () => window.removeEventListener('keydown', onWinKeyDown)
+    window.addEventListener('keydown', handleDialogKeyDown)
+    return () => window.removeEventListener('keydown', handleDialogKeyDown)
   }, [onClose])
 
   useEffect(() => {
@@ -264,6 +283,7 @@ export default function GlobalCommandPalette({
       }}
     >
       <div
+        ref={dialogRef}
         className="f5v-cmdk-dialog"
         role="dialog"
         aria-modal="true"
@@ -288,6 +308,10 @@ export default function GlobalCommandPalette({
             }
             aria-label={en ? 'Search pages and Agents' : '搜索板块或代理人'}
             aria-autocomplete="list"
+            aria-controls={listId}
+            aria-activedescendant={
+              clampedIndex < 0 ? undefined : `${listId}-${results[clampedIndex].id}`
+            }
           />
           <button
             type="button"
@@ -299,9 +323,15 @@ export default function GlobalCommandPalette({
           </button>
         </div>
 
-        <div ref={listRef} className="f5v-cmdk-list" role="listbox">
+        <div
+          ref={listRef}
+          id={listId}
+          className="f5v-cmdk-list"
+          role="listbox"
+          aria-label={en ? 'Pages and Agents' : '板块与代理人'}
+        >
           {results.length === 0 ? (
-            <p className="f5v-cmdk-empty">
+            <p className="f5v-cmdk-empty" role="status">
               {en ? 'No matching page or Agent found.' : '未找到匹配的板块或代理人。'}
             </p>
           ) : (
@@ -326,6 +356,7 @@ export default function GlobalCommandPalette({
                   <button
                     type="button"
                     role="option"
+                    id={`${listId}-${item.id}`}
                     aria-selected={active}
                     data-cmdk-index={idx}
                     className={`f5v-cmdk-item${active ? ' is-active' : ''}`}

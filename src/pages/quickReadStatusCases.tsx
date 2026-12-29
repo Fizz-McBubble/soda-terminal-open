@@ -61,6 +61,7 @@ export function registerQuickReadStatusCases(
         client={client}
         targetAccountId={targetAccountId}
         activeAccountId={targetAccountId}
+        targetAccountName="合成账户"
         workbench={workbench}
       />,
     )
@@ -68,6 +69,55 @@ export function registerQuickReadStatusCases(
   async function click(name: string) {
     await act(async () => fireEvent.click(screen.getByRole('button', { name })))
   }
+  it('returns an unused short-lived connection to the launcher without starting anything', async () => {
+    const client = bridge()
+    client.connect.mockResolvedValue({
+      ...health,
+      capabilities: [...health.capabilities, 'idle_exit'],
+    })
+    mountTask(client)
+    await prepareStart()
+    await act(async () => vi.advanceTimersByTimeAsync(90_000))
+    expect(screen.getByRole('button', { name: '连接资产快读' })).toBeEnabled()
+    expect(client.connect).toHaveBeenCalledOnce()
+    expect(client.start).not.toHaveBeenCalled()
+    expect(client.status).not.toHaveBeenCalled()
+  })
+  it('keeps the result after a short-lived tool exits and only reconnects on request', async () => {
+    const client = bridge()
+    client.connect.mockResolvedValue({
+      ...health,
+      capabilities: [...health.capabilities, 'idle_exit'],
+    })
+    mountTask(client)
+    await startAndReceive()
+    await act(async () => vi.advanceTimersByTimeAsync(95_000))
+    expect(screen.getByRole('button', { name: '导入' })).toBeEnabled()
+    await click('导入')
+    expect(persistence.confirm).toHaveBeenCalledOnce()
+    await click('重新读取')
+    // Wait for the account's pending-result check before a new read is allowed.
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(client.connect).toHaveBeenCalledOnce()
+    await click('连接资产快读')
+    expect(screen.getByRole('button', { name: '一键读取' })).toBeEnabled()
+    expect(client.start).toHaveBeenCalledOnce()
+    expect(client.connect).toHaveBeenCalledTimes(2)
+    expect(persistence.confirm).toHaveBeenCalledOnce()
+  })
+  it('does not retry a lost start response or assume the job never started', async () => {
+    const client = bridge()
+    client.start.mockRejectedValueOnce(new AssetQuickReadUnavailableError('private'))
+    mountTask(client)
+    await prepareStart()
+    await click('一键读取')
+    expectVisibleMainError('请先确认工具是否已开始读取')
+    expect(screen.queryByRole('button', { name: '一键读取' })).not.toBeInTheDocument()
+    await click('连接资产快读')
+    expect(client.start).toHaveBeenCalledOnce()
+    expect(client.cancel).not.toHaveBeenCalled()
+    expect(persistence.confirm).not.toHaveBeenCalled()
+  })
   it.each(['poll', 'stop', 'result'])(
     'allows manual pairing after expiry during %s without taking over or replaying',
     async (phase) => {

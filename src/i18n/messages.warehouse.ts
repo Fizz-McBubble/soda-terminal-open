@@ -118,7 +118,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.pairedLayout':
     '快读共 {total} 格，已按扫描顺序匹配 {count} 张 S 级盘。补标前自动复查游戏格数。',
   'warehouse.marks.quickLayout':
-    '快读共 {total} 格，含 {count} 张 S 级盘。另有 {retained} 张旧 A/B 盘留在本机，不占本次格位。',
+    '本次快读共 {total} 张，其中 S 级 {count} 张。另有 {retained} 张旧盘保留在本机，不参与本次补标。',
   'warehouse.marks.readOnly': '只列未标记的盘。确认后，扫描器会在游戏内核对盘位。',
   'warehouse.marks.scanReady': '已有全扫顺序，无需再次导入。',
   'warehouse.marks.calibratedReady': '快读沿用实扫顺序，无需重扫。',

@@ -127,7 +127,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.pairedLayout':
     'Quick Read counted {total} slots. Matched {count} S-Rank discs in scan order. The scanner will recheck the count in game.',
   'warehouse.marks.quickLayout':
-    'Quick Read found {total} discs, including {count} S-Rank. Older A/B discs kept locally ({retained}) do not count toward these slots.',
+    'Quick Read found {total} Discs, including {count} S-Rank. The {retained} older Discs kept on this device are excluded from marking.',
   'warehouse.marks.readOnly':
     'Only unmarked discs are shown. After confirmation, the scanner checks each target automatically.',
   'warehouse.marks.scanReady': 'Full scan order available. No need to import again.',

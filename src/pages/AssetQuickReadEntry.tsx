@@ -799,7 +799,7 @@ export function AssetQuickReadEntry({
                   </QuickReadDetail>
                 ))}
               {transactionNotice && importAvailable && (
-                <p>{transactionNotice}</p>
+                <p className="asset-quick-read__transaction-notice">{transactionNotice}</p>
               )}
               {!onImport && (
                 <p className="asset-quick-read__muted">

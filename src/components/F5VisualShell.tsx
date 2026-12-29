@@ -2,6 +2,8 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -162,35 +164,46 @@ function F5VisualShellContent({
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const previousFocusRef = useRef<HTMLElement | null>(null)
 
+  const openCommandPalette = () => {
+    // The rail hands off to Quick Jump. A confirmation or another modal owns its keyboard.
+    if (
+      document.querySelector(
+        'dialog[open], [aria-modal="true"]:not(dialog, #primary-navigation-panel)',
+      )
+    )
+      return
+    const opener = navigationDialogOpen ? menuRef.current : document.activeElement
+    previousFocusRef.current = opener instanceof HTMLElement ? opener : null
+    closeSidebar()
+    setCommandPaletteOpen(true)
+  }
+
+  const closeCommandPalette = () => setCommandPaletteOpen(false)
+  const toggleCommandPalette = useEffectEvent(() => {
+    if (commandPaletteOpen) closeCommandPalette()
+    else openCommandPalette()
+  })
   useEffect(() => {
     const onGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setCommandPaletteOpen((open) => {
-          if (!open && document.activeElement instanceof HTMLElement) {
-            previousFocusRef.current = document.activeElement
-          }
-          return !open
-        })
-      }
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      if (!event.repeat) toggleCommandPalette()
     }
     window.addEventListener('keydown', onGlobalKeyDown)
     return () => window.removeEventListener('keydown', onGlobalKeyDown)
   }, [])
 
-  const openCommandPalette = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      previousFocusRef.current = document.activeElement
-    }
-    closeSidebar()
-    setCommandPaletteOpen(true)
-  }
-
-  const closeCommandPalette = () => {
-    setCommandPaletteOpen(false)
-    previousFocusRef.current?.focus?.()
+  // Restore only after React removes inert, including on a second shortcut.
+  useLayoutEffect(() => {
+    if (commandPaletteOpen) return
+    const opener = previousFocusRef.current
     previousFocusRef.current = null
-  }
+    if (opener?.isConnected) {
+      const target = opener.closest('[inert]') ? menuRef.current : opener
+      target?.focus({ preventScroll: true })
+    }
+  }, [commandPaletteOpen])
 
   useEffect(() => {
     if (navigationDialogOpen) closeRef.current?.focus()
@@ -218,7 +231,7 @@ function F5VisualShellContent({
         ref={railRef}
         id="primary-navigation-panel"
         className={`f5v-rail ${sidebarOpen ? 'is-open' : ''}`}
-        inert={narrowNavigation && !sidebarOpen}
+        inert={commandPaletteOpen || (narrowNavigation && !sidebarOpen)}
         aria-hidden={narrowNavigation && !sidebarOpen ? true : undefined}
         role={navigationDialogOpen ? 'dialog' : undefined}
         aria-modal={navigationDialogOpen ? true : undefined}
@@ -344,7 +357,7 @@ function F5VisualShellContent({
         />
       ) : null}
 
-      <div className="f5v-content" inert={navigationDialogOpen}>
+      <div className="f5v-content" inert={navigationDialogOpen || commandPaletteOpen}>
         <div className="f5v-workspace-color-field" aria-hidden="true" />
         <header className="f5v-topbar">
           <button

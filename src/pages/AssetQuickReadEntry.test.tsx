@@ -1,11 +1,50 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest } from '../i18n/locale'
 import { AssetQuickReadEntry } from './AssetQuickReadEntry'
 
 import { registerAssetQuickReadEntryPreparationCases } from './AssetQuickReadEntry.testCases'
 import { preview } from './assetQuickReadEntryTestFixture'
 
 vi.mock('../components/ExplanationPopover', () => import('../testing/ExplanationPopoverStub'))
+
+it.each(['zh-CN', 'en'] as const)(
+  'keeps the import notice next to the sync choice without making it part of the toggle (%s)',
+  (locale) => {
+    resetAppLocaleForTest(locale)
+    const en = locale === 'en'
+    const notice = en
+      ? 'A recovery copy is saved first. Unobserved assets and disc tags are kept.'
+      : '导入前自动保存恢复副本；未读取的资产与盘标签保留。'
+    const onSyncModeChange = vi.fn()
+    const view = render(
+      <AssetQuickReadEntry
+        state="received"
+        capability="ready"
+        targetAccountId="account-a"
+        targetAccountName="Test"
+        preview={{ ...preview, removableDiscs: 33 }}
+        canImport
+        onImport={vi.fn()}
+        syncMode="full_sync"
+        onSyncModeChange={onSyncModeChange}
+        transactionNotice={notice}
+        renderParts={({ task }) => task}
+      />,
+    )
+    const toggle = screen.getByRole('checkbox', { name: en ? /Remove 33/ : /同步移除.*33/ })
+    const copy = screen.getByText(notice)
+    expect(toggle).toBeChecked()
+    expect(toggle.closest('label')?.nextElementSibling).toBe(copy)
+    expect(copy).toHaveClass('asset-quick-read__transaction-notice')
+    fireEvent.click(copy)
+    expect(onSyncModeChange).not.toHaveBeenCalled()
+    fireEvent.click(toggle)
+    expect(onSyncModeChange).toHaveBeenCalledWith('merge_only')
+    view.unmount()
+    resetAppLocaleForTest()
+  },
+)
 
 it('keeps blocked import disabled while preserving every issue in a collapsed disclosure', () => {
   const issues = ['词条需要核对', '词条需要核对', '代理人数需要核对']

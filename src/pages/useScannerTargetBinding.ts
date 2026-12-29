@@ -304,7 +304,7 @@ export function useScannerTargetBinding(
     stageFocusRequestedRef.current = true
     try {
       if (snapshot.state === 'scanning') await commands.safeStop()
-      await commands.retryConnection()
+      if (latestSnapshotRef.current.readiness.helperConnected) await commands.retryConnection()
     } catch {
       setAccountMessage('暂时无法返回准备步骤，请停止本次扫描后重试。')
     }

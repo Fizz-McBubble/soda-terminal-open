@@ -4,7 +4,8 @@ import { discTargetIdentity } from '../accounts/savedDiscTargets'
 import { resolvePlanningDiscReferences } from '../accounts/planningDiscReferences'
 import {
   latestQuickReadBatch,
-  readQuickReadMarks,
+  readQuickReadEvidence,
+  validRecovery,
   type Recovery,
 } from '../assetQuickRead/quickReadRecoveryFacts'
 import { getPublicFormalImportActiveAccount } from '../application/publicFormalImportAccount'
@@ -128,18 +129,65 @@ export function reconcileMarkSources(
   return observed
 }
 
-// A retained lower-rarity record is still a local asset, but not a cell in
-// this capture. Never infer omissions from a legacy receipt or from age alone.
+// Keeping an earlier S disc does not make it a cell in the new capture. Require
+// a verified pre-import copy, at least one unchanged S instance bridging the
+// two reads, and a one-to-one match for every cell in the confirmed receipt.
+function retainedSCheck(
+  accountId: string,
+  discs: readonly DriveDisc[],
+  batchId: string,
+  recovery: Partial<Recovery> | undefined,
+) {
+  if (!discs.some((d) => d.rarity === 'S' && d.importBatchId !== batchId)) return
+  if (!validRecovery(recovery, accountId)) return
+  const previous = new Map(recovery.before.discs.map((d) => [d.id, d]))
+  if (previous.size !== recovery.before.discs.length) return
+  function sameInstance(d: DriveDisc) {
+    const old = previous.get(d.id)
+    return old?.importSource?.adapter === 'asset-quick-read' &&
+      old.importSource.sourceId === d.importSource?.sourceId &&
+      driveDiscFactIdentity(old) === driveDiscFactIdentity(d)
+      ? old
+      : undefined
+  }
+  if (
+    !discs.some(
+      (d) =>
+        d.rarity === 'S' &&
+        d.importBatchId === batchId &&
+        Date.parse(sameInstance(d)?.importSource?.capturedAt ?? '') <
+          Date.parse(d.importSource?.capturedAt ?? ''),
+    )
+  )
+    return
+  return (d: DriveDisc) => {
+    const old = sameInstance(d)
+    return (
+      !!old &&
+      old.importBatchId === d.importBatchId &&
+      old.importSource?.capturedAt === d.importSource?.capturedAt &&
+      sameOrderSource(old.importSource, d.importSource)
+    )
+  }
+}
+
 function quickReadGrid(
+  accountId: string,
   discs: readonly DriveDisc[],
   batchId: string | undefined,
-  quick: Recovery['markSnapshot'],
+  receipt: Awaited<ReturnType<typeof readQuickReadEvidence>>,
   requireReceipt = false,
 ) {
+  const quick = receipt?.marks
   if (!batchId || quick?.warehouseTotal === undefined) return requireReceipt ? undefined : discs
   const total = quick.warehouseTotal
   if (!Number.isSafeInteger(total) || total < 1 || total > 3000) return
-  const groups = splitQuickReadHistory(discs, batchId, quick.capturedAt)
+  const groups = splitQuickReadHistory(
+    discs,
+    batchId,
+    quick.capturedAt,
+    retainedSCheck(accountId, discs, batchId, receipt?.recovery),
+  )
   if (!groups || groups.current.length !== total) return
   if (requireReceipt || groups.retained.length) {
     if (Object.keys(quick.bySource).length !== total) return
@@ -153,7 +201,8 @@ function quickReadGrid(
 
 async function readEvidence(accountId: string, discs: readonly DriveDisc[], db = database) {
   const { batchId, when } = latestQuickReadBatch(discs)
-  const quick = batchId ? await readQuickReadMarks(db, accountId, batchId, when) : undefined
+  const receipt = batchId ? await readQuickReadEvidence(db, accountId, batchId, when) : undefined
+  const quick = receipt?.marks
   const active = (await db.settings.get(activeScannerResultBatchSettingKey(accountId)))?.value
   const batches = await db.accountScanImportBatches.where('accountId').equals(accountId).toArray()
   // UTC input may omit milliseconds. Compare instants, and never let storage
@@ -182,7 +231,23 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
   // this count against the game before navigating to any target.
   const pair =
     !batch?.manifest?.markLayout && index && discs.some((d) => d.rarity !== 'S') ? index : undefined
-  const grid = index && !pair ? discs : quickReadGrid(discs, batchId, quick, !!pair)
+  const confirmed = quickReadGrid(accountId, discs, batchId, receipt, !!pair)
+  // Prefer a newer complete scan. If it matches just the confirmed batch,
+  // compare its S panels against that batch, not against surplus local rows.
+  const useConfirmed =
+    index &&
+    confirmed &&
+    batch &&
+    latest > when &&
+    index.length === batch.total &&
+    index.length === confirmed.filter((d) => d.rarity === 'S').length &&
+    (batch.manifest?.markLayout?.warehouseTotal ?? confirmed.length) === confirmed.length
+  const grid = index && !pair && !useConfirmed ? discs : confirmed
+  const marks = reconcileMarkSources(discs, quick, batchId, index)
+  if (marks && grid && grid.length < discs.length) {
+    const observed = new Set(grid.map((d) => d.id))
+    for (const disc of discs) if (!observed.has(disc.id)) marks.set(disc.id, 'unknown')
+  }
   const paired =
     !!pair &&
     !!grid &&
@@ -204,10 +269,12 @@ async function readEvidence(accountId: string, discs: readonly DriveDisc[], db =
       ? JSON.stringify([
           batch!.manifest!.sourceHash,
           batch!.manifest!.payloadHash,
-          ...(paired ? [batchId, when, grid.length] : []),
+          ...(paired || (useConfirmed && grid && grid.length < discs.length)
+            ? [batchId, when, grid.length]
+            : []),
         ])
       : JSON.stringify([batchId, when, quick?.warehouseTotal]),
-    marks: reconcileMarkSources(discs, quick, batchId, index),
+    marks,
   }
 }
 
@@ -390,6 +457,10 @@ export async function checkMarkScan(
 
     const evidence = await readEvidence(accountId, live)
     const { batch, index, marks, quickTime } = evidence
+    if (evidence.grid && evidence.grid.length < live.length) {
+      const observed = new Set(evidence.grid.map((d) => d.id))
+      if (selected.some((disc) => !observed.has(disc.id))) return { state: 'changed' } as const
+    }
     if (
       live.some((d) => expected?.get(d.id) !== marks?.get(d.id)) ||
       (marks && selected.some((d) => marks.get(d.id) !== 'clear'))

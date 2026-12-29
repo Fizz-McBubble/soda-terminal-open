@@ -3,8 +3,42 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import GlobalCommandPalette from './GlobalCommandPalette'
-import { F5VisualShell } from './F5VisualShell'
 import { resetAppLocaleForTest } from '../i18n'
+import { useState } from 'react'
+import { F5VisualShell } from './F5VisualShell'
+
+function mockWidth(matches: boolean) {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({
+    matches,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })))
+}
+function Harness() {
+  const [open, setOpen] = useState(false)
+  return (
+        <F5VisualShell
+          currentPath="/"
+          currentTitle="首页"
+          currentVersion="测试"
+          account={{
+            hydrating: false,
+            status: 'ready',
+            name: '',
+            agentCount: 0,
+            discCount: 0,
+            hasAccount: false,
+          }}
+          systemStatus="ready"
+          sidebarOpen={open}
+          closeSidebar={() => setOpen(false)}
+          toggleSidebar={() => setOpen((value) => !value)}
+          isPrimaryCurrent={(path) => path === '/'}
+        >
+          <button>页面操作</button>
+        </F5VisualShell>
+  )
+}
 
 function LocationProbe() {
   const loc = useLocation()
@@ -77,6 +111,27 @@ describe('GlobalCommandPalette', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('keeps the active option linked and cycles Tab in both directions, including no matches', async () => {
+    const user = userEvent.setup()
+    const { input } = openPalette()
+    const options = screen.getAllByRole('option')
+    expect(input).toHaveAttribute('aria-controls', screen.getByRole('listbox').id)
+    expect(input).toHaveAttribute('aria-activedescendant', options[0].id)
+    await user.keyboard('{ArrowDown}')
+    expect(input).toHaveAttribute('aria-activedescendant', options[1].id)
+    await user.tab({ shift: true })
+    expect(options.at(-1)).toHaveFocus()
+    await user.tab()
+    expect(input).toHaveFocus()
+    fireEvent.change(input, { target: { value: 'no-matching-command' } })
+    expect(input).not.toHaveAttribute('aria-activedescendant')
+    expect(screen.queryByRole('option')).toBeNull()
+    await user.tab({ shift: true })
+    expect(screen.getByRole('button', { name: '关闭快捷跳转' })).toHaveFocus()
+    await user.tab()
+    expect(input).toHaveFocus()
+  })
+
   it('lets the focused close button handle Enter without navigating', async () => {
     const user = userEvent.setup()
     const { input, location, onClose } = openPalette()
@@ -107,41 +162,44 @@ describe('GlobalCommandPalette', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('recovers focus and still accepts Escape after clicking a non-focusable area', async () => {
+    const user = userEvent.setup()
+    const { input, onClose } = openPalette()
+    input.blur()
+    await user.tab()
+    expect(input).toHaveFocus()
+    input.blur()
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('opens with the global shortcut and restores the initiating control on Escape', async () => {
-    vi.stubGlobal('matchMedia', vi.fn(() => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })))
+    mockWidth(false)
     const user = userEvent.setup()
     const view = render(
       <MemoryRouter>
-        <F5VisualShell
-          currentPath="/"
-          currentTitle="首页"
-          currentVersion="测试"
-          account={{
-            hydrating: false,
-            status: 'ready',
-            name: '',
-            agentCount: 0,
-            discCount: 0,
-            hasAccount: false,
-          }}
-          systemStatus="ready"
-          sidebarOpen={false}
-          closeSidebar={vi.fn()}
-          toggleSidebar={vi.fn()}
-          isPrimaryCurrent={(path) => path === '/'}
-        >
-          <button>页面操作</button>
-        </F5VisualShell>
+        <Harness />
       </MemoryRouter>,
     )
     try {
       const initial = screen.getByRole('button', { name: '页面操作' })
       initial.focus()
+      const rail = screen.getByRole('navigation', { name: '主导航' }).closest('aside')
+      const content = initial.closest('.f5v-content')
+      fireEvent.keyDown(initial, { ctrlKey: true, key: 'k', isComposing: true })
+      expect(screen.queryByRole('searchbox')).toBeNull()
       await user.keyboard('{Control>}k{/Control}')
+      expect(await screen.findByRole('searchbox')).toHaveFocus()
+      expect(rail).toHaveAttribute('inert')
+      expect(content).toHaveAttribute('inert')
+      fireEvent.keyDown(screen.getByRole('searchbox'), { ctrlKey: true, key: 'k', repeat: true })
+      expect(screen.getByRole('searchbox')).toHaveFocus()
+      await user.keyboard('{Control>}k{/Control}')
+      expect(screen.queryByRole('searchbox')).toBeNull()
+      expect(rail).not.toHaveAttribute('inert')
+      expect(content).not.toHaveAttribute('inert')
+      expect(initial).toHaveFocus()
+      await user.keyboard('{Meta>}k{/Meta}')
       expect(await screen.findByRole('searchbox')).toHaveFocus()
       await user.keyboard('{Escape}')
       expect(screen.queryByRole('searchbox')).toBeNull()
@@ -151,6 +209,48 @@ describe('GlobalCommandPalette', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('respects native and ARIA modal ownership and ignores a closed native dialog', async () => {
+    const user = userEvent.setup()
+    const view = render(
+      <MemoryRouter>
+        <Harness />
+        <dialog open aria-modal="true" />
+      </MemoryRouter>,
+    )
+    await user.keyboard('{Control>}k{/Control}')
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    const modal = render(<section role="dialog" aria-modal="true" />)
+    view.container.querySelector('dialog[open]')!.removeAttribute('open')
+    await user.keyboard('{Meta>}k{/Meta}')
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    modal.unmount()
+    await user.keyboard('{Control>}k{/Control}')
+    expect(await screen.findByRole('searchbox')).toHaveFocus()
+  })
+
+  it('hands focus back to the visible menu button after launching from the narrow rail', async () => {
+    mockWidth(true)
+    const user = userEvent.setup()
+    const view = render(
+      <MemoryRouter>
+        <Harness />
+      </MemoryRouter>,
+    )
+    try {
+      const menu = screen.getByRole('button', { name: '打开导航' })
+      await user.click(menu)
+      await user.click(screen.getByRole('button', { name: /快速跳转/ }))
+      expect(await screen.findByRole('searchbox')).toHaveFocus()
+      expect(menu).toHaveAttribute('aria-expanded', 'false')
+      await user.keyboard('{Escape}')
+      expect(menu).toHaveFocus()
+    } finally {
+      view.unmount()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('filters Agents by Chinese or English name and navigates directly on Enter', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()

@@ -1,4 +1,35 @@
-import { type RefObject, useCallback, useRef, useState } from 'react'
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import type { AssetQuickReadState } from './assetQuickReadEntryContract'
+import { assetQuickReadJobActive, type Bridge } from './assetQuickReadControllerContract'
+import type { AssetBridgeJob } from '../assetQuickRead/bridgeClient'
+
+// Only short-lived hosts need a fresh pairing after a job. An unused pairing
+// expires locally without background probes, launches, or an automatic retry.
+export function useQuickReadPairing(state: AssetQuickReadState, job: AssetBridgeJob | null) {
+  const [paired, setConnected] = useState(false)
+  const [idleExit, setIdleExit] = useState(false)
+  const terminal =
+    !assetQuickReadJobActive(job) && ['stopped', 'timed_out', 'error'].includes(state)
+  useEffect(() => {
+    if (!paired || !idleExit || state !== 'idle') return
+    const timer = setTimeout(() => setConnected(false), 90_000)
+    return () => clearTimeout(timer)
+  }, [paired, idleExit, state])
+  function pairedWith(health: Awaited<ReturnType<Bridge['connect']>>) {
+    setIdleExit(health.capabilities?.includes('idle_exit') ?? false)
+    setConnected(true)
+  }
+  function releaseCompletedPairing() {
+    if (idleExit) setConnected(false)
+  }
+  return {
+    connected: paired && !(idleExit && terminal),
+    setConnected,
+    pairedWith,
+    releaseCompletedPairing,
+  }
+}
+
 export function useQuickReadOperations(generation: RefObject<number>, blocked: boolean) {
   const [operation, setOperation] = useState<string | null>(null)
   const operationRef = useRef<string | null>(null)

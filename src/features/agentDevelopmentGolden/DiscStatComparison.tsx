@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { getEffectiveZoom } from '../../components/floatingLayerGeometry'
+import { fitFloatingLayer, getEffectiveZoom } from '../../components/floatingLayerGeometry'
 import { useI18n } from '../../i18n'
 import type { DiscFact } from './types'
 import { DevelopmentDiscCard } from './DevelopmentDiscCard'
@@ -17,34 +17,54 @@ export function DiscStatComparisonDisclosure(props: {
 
   useLayoutEffect(() => {
     if (!open) return
-    const buttonBounds = trigger.current?.getBoundingClientRect()
-    if (buttonBounds && window.innerHeight - buttonBounds.bottom < 140) {
-      trigger.current?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    const control = trigger.current
+    const card = control?.closest('.comparison-disc-result')
+    const layer = panel.current
+    if (!control || !card || !layer) return
+    const minimumHeight = 140
+    if (window.innerHeight - control.getBoundingClientRect().bottom < minimumHeight) {
+      control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
     }
     const position = () => {
-      const card = trigger.current?.closest('.comparison-disc-result')
-      const anchor = card?.getBoundingClientRect()
-      const button = trigger.current?.getBoundingClientRect()
-      const layer = panel.current
-      if (!anchor || !button || !layer) return
+      const anchor = card.getBoundingClientRect()
+      const button = control.getBoundingClientRect()
+      if (
+        button.bottom <= 0 ||
+        button.top >= window.innerHeight ||
+        button.right <= 0 ||
+        button.left >= window.innerWidth
+      ) {
+        layer.hidePopover?.()
+        return
+      }
       const scale = getEffectiveZoom(layer)
-      const topInViewport = button.bottom + 6
-      const availableHeight = Math.max(0, window.innerHeight - topInViewport - 12)
-      layer.style.left = `${anchor.left / scale}px`
-      layer.style.top = `${topInViewport / scale}px`
-      layer.style.width = `${anchor.width / scale}px`
-      layer.style.maxHeight = `${availableHeight / scale}px`
-      layer.style.overflowY = 'auto'
+      const fitted = fitFloatingLayer({
+        anchor: { left: anchor.left, right: anchor.right, top: button.top, bottom: button.bottom },
+        width: anchor.width,
+        height: Math.max(1, layer.scrollHeight * scale),
+        minimumHeight,
+        scale,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+      })
+      layer.style.left = `${fitted.left}px`
+      layer.style.top = `${fitted.top}px`
+      layer.style.width = `${fitted.width}px`
+      layer.style.maxHeight = `${fitted.maxHeight}px`
     }
     position()
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element && !event.target.contains(control)) return
+      position()
+    }
     window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
+    window.addEventListener('scroll', onScroll, true)
     const observer = new ResizeObserver(position)
-    const card = trigger.current?.closest('.comparison-disc-result')
-    if (card) observer.observe(card)
+    observer.observe(card)
+    if (layer.firstElementChild) observer.observe(layer.firstElementChild)
     return () => {
       window.removeEventListener('resize', position)
-      window.removeEventListener('scroll', position, true)
+      window.removeEventListener('scroll', onScroll, true)
       observer.disconnect()
     }
   }, [open])

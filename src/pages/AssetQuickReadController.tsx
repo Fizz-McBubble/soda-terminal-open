@@ -1,6 +1,7 @@
 import { renderQuickReadWorkbench } from "./renderQuickReadWorkbench";
 
-import { useQuickReadConnection, useQuickReadOperations } from "./useQuickReadOperations";
+import { AssetQuickReadUnavailableError } from "../assetQuickRead/launcher";
+import { useQuickReadConnection, useQuickReadOperations, useQuickReadPairing } from "./useQuickReadOperations";
 
 import { useQuickReadRecovery } from "./useQuickReadRecovery";
 import { useAppLocale } from "../i18n/translate";
@@ -59,6 +60,8 @@ import {
   assetQuickReadConnectionStatus,
   assetQuickReadJobActive as active,
   expiredQuickReadConnection,
+  quickReadStartUnconfirmed,
+  quickReadStopUnconfirmed,
   type Bridge,
   type AssetQuickReadControllerProps as Props,
 } from "./assetQuickReadControllerContract";
@@ -87,7 +90,16 @@ function AccountBoundQuickRead({
   const [client] = useState<Bridge>(
     () => suppliedClient ?? new AssetQuickReadBridgeClient(),
   );
-  const [connected, setConnected] = useState(false);
+  const [supportsConfirmedStop, setSupportsConfirmedStop] = useState(false);
+  const [reportedState, setState] = useState<AssetQuickReadState>("idle");
+  const [job, setJob] = useState<AssetBridgeJob | null>(null);
+  // Older tools may acknowledge cancellation before the reader exits.
+  const unconfirmedStop =
+    !supportsConfirmedStop &&
+    (reportedState === "stopped" ||
+      (reportedState === "error" && job?.state === "stopped"));
+  const state = unconfirmedStop ? "error" : reportedState;
+  const { connected, setConnected, pairedWith, releaseCompletedPairing } = useQuickReadPairing(state, job);
   const [toolVersion, setToolVersion] = useState<string | undefined>();
   const [directory, setDirectory] = useState(readAssetQuickReadDirectory);
   const [supportsEdition, setSupportsEdition] = useState(false);
@@ -116,15 +128,6 @@ function AccountBoundQuickRead({
     setDirectory(value);
     saveAssetQuickReadDirectory(value);
   };
-  const [supportsConfirmedStop, setSupportsConfirmedStop] = useState(false);
-  const [reportedState, setState] = useState<AssetQuickReadState>("idle");
-  const [job, setJob] = useState<AssetBridgeJob | null>(null);
-  // Older tools may acknowledge cancellation before the reader exits.
-  const unconfirmedStop =
-    !supportsConfirmedStop &&
-    (reportedState === "stopped" ||
-      (reportedState === "error" && job?.state === "stopped"));
-  const state = unconfirmedStop ? "error" : reportedState;
   const [review, setReview] = useState<Reviewed | null>(null);
   const canVerifyOriginal =
     state === "received" && isUnverifiedPendingAssetSnapshot(review?.raw);
@@ -133,11 +136,7 @@ function AccountBoundQuickRead({
     [review],
   );
   const [readError, setError] = useState("");
-  const error = unconfirmedStop
-    ? isEn
-      ? "The tool could not confirm that reading stopped. Check Quick Read before starting another read. Nothing was imported."
-      : "工具未确认停止。请先检查资产快读，确认任务结束后再试。本次未导入。"
-    : readError;
+  const error = unconfirmedStop ? quickReadStopUnconfirmed(isEn) : readError;
   const {
     diagnostic,
     setDiagnostic,
@@ -209,8 +208,8 @@ function AccountBoundQuickRead({
     resetOperation();
     // Account-bound state must reset before paint without remounting the workbench.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setConnected(false);
     setJob(null);
+    setConnected(false);
     setReview(null);
     setState("idle");
     setError("");
@@ -224,7 +223,7 @@ function AccountBoundQuickRead({
     setRestoreFailure("");
     setRestoring(false);
     setSelecting(false);
-  }, [targetAccountId, client, resetOperation, resetConnection, ownedJob, starting, pendingRevision]);
+  }, [targetAccountId, client, resetOperation, setConnected, resetConnection, ownedJob, starting, pendingRevision]);
   useEffect(() => {
     const guard = generation;
     return () => {
@@ -277,7 +276,7 @@ function AccountBoundQuickRead({
         setSupportsConfirmedStop(health.capabilities?.includes("confirmed_cancel") ?? false);
         setSupportsEdition(health.capabilities?.includes("client_edition") ?? false);
         setSupportsGlobalRegions(health.capabilities?.includes("global_regions") ?? false);
-        setConnected(true);
+        pairedWith(health);
         setState("idle");
       },
       (failure) =>
@@ -350,8 +349,10 @@ function AccountBoundQuickRead({
           setState("idle");
         } else {
           recordFailure("startup", failure, null, "start", feedbackScope);
-          setError(message(failure));
-          setState("error");
+          const offline = failure instanceof AssetQuickReadUnavailableError;
+          if (offline) setConnected(false);
+          setError(offline ? quickReadStartUnconfirmed() : message(failure));
+          setState(offline ? "idle" : "error");
         }
       }
       throw failure;
@@ -591,6 +592,7 @@ function AccountBoundQuickRead({
   const selectTarget = () => runOperation("select", performSelectTarget);
   function returnToIdle() {
     generation.current++;
+    releaseCompletedPairing();
     pendingRevision.current = undefined;
     setPendingSaveNotice("");
     ownedJob.current = null;
