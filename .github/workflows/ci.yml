@@ -34,6 +34,9 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Verify source and runtime
         if: steps.reuse.outputs.run-id == ''
+        env:
+          # TypeScript checks the full generated catalog and test graph together.
+          NODE_OPTIONS: --max-old-space-size=6144
         run: node scripts/test-community.mjs --preflight
       - name: Run Node release checks
         if: steps.reuse.outputs.run-id == ''
