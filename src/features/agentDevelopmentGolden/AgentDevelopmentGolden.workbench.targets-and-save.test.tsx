@@ -569,26 +569,30 @@ describe('AgentDevelopmentGolden warehouse candidate controls', () => {
   })
 })
 
+function comparisonRow(label: string, sets: string): GoldenTop10Data['baseline'] {
+  return {
+    rank: 0,
+    label,
+    fit: '—',
+    panel: '',
+    sets,
+    effective: '—',
+    swaps: 0,
+    conflict: '',
+    cost: '',
+    staticDps: null,
+    statDeltaSummary: '',
+    finalStats: {},
+    discIds: workbench.discs.map((d) => d.id) as [string, string, string, string, string, string],
+  }
+}
+
 describe('retaining equipped six-disc reference', () => {
   it('selects the equipped rank zero while keeping saved reference and alternatives visible without writing', async () => {
     const user = userEvent.setup()
     const save = vi.fn()
     const select = vi.fn()
-    const row: GoldenTop10Data['baseline'] = {
-      rank: 0,
-      label: '保留当前装备',
-      fit: '—',
-      panel: '',
-      sets: '当前六盘',
-      effective: '—',
-      swaps: 0,
-      conflict: '',
-      cost: '',
-      staticDps: null,
-      statDeltaSummary: '',
-      finalStats: {},
-      discIds: workbench.discs.map((d) => d.id) as [string, string, string, string, string, string],
-    }
+    const row = comparisonRow('保留当前装备', '当前六盘')
     render(
       <AgentDevelopmentGolden
         initialView="top10"
@@ -628,21 +632,7 @@ describe('retaining equipped six-disc reference', () => {
 describe('comparison set summary wrapping', () => {
   it('keeps the full set/count items in baseline and candidate text without removing the filter', () => {
     const sets = '啄啄沙龙 4件 + 月光骑士颂 2件'
-    const row: GoldenTop10Data['baseline'] = {
-      rank: 0,
-      label: '当前装备',
-      fit: '—',
-      panel: '',
-      sets,
-      effective: '—',
-      swaps: 0,
-      conflict: '',
-      cost: '',
-      staticDps: null,
-      statDeltaSummary: '',
-      finalStats: {},
-      discIds: workbench.discs.map((d) => d.id) as [string, string, string, string, string, string],
-    }
+    const row = comparisonRow('当前装备', sets)
     const { container } = render(
       <AgentDevelopmentGolden
         initialView="top10"
