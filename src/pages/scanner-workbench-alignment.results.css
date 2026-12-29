@@ -10,6 +10,8 @@
   flex-wrap: wrap;
   align-self: flex-start;
   width: auto;
+  min-width: 0;
+  max-width: 100%;
   gap: 10px;
 }
 .f5v-shell .scanner-workbench .asset-quick-read__task > .asset-quick-read__result-panel {
@@ -207,10 +209,11 @@
   .asset-quick-read__result-panel
   > .asset-quick-read__actions
   > .button.button--primary {
+  --scanner-action-height: auto;
+  --scanner-action-wrap: normal;
   min-width: 0;
   max-width: 100%;
-  height: auto;
-  white-space: normal;
+  padding-block: 5px;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

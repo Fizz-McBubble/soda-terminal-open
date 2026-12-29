@@ -433,7 +433,7 @@
   width: auto !important;
   min-width: 0 !important;
   flex: 0 0 auto !important;
-  height: 42px !important;
+  height: var(--scanner-action-height, 42px) !important;
   min-height: 42px !important;
 }
 
@@ -447,7 +447,7 @@
   .scanner-installer__control:not(.is-pending)
   .scanner-prepare__download {
   padding-inline: 18px !important;
-  white-space: nowrap !important;
+  white-space: var(--scanner-action-wrap, nowrap) !important;
 }
 
 .f5v-shell .scanner-workbench__quick .button.button--primary {

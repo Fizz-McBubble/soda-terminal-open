@@ -911,18 +911,23 @@ document.getElementById('btn-lang').addEventListener('click', () => {
 document
   .getElementById('btn-theme')
   .addEventListener('click', () => document.body.classList.toggle('theme-dark'))
+function displaySliderPercent(slider, output) {
+  const value = slider.value + '%'
+  output.textContent = value
+  slider.setAttribute('aria-valuetext', value)
+}
 document.getElementById('btn-explode').addEventListener('click', () => {
   isExploded = !isExploded
   const v = isExploded ? 220 : 100
   depthRange.value = v
-  depthVal.textContent = v + '%'
+  displaySliderPercent(depthRange, depthVal)
   card.style.setProperty('--depth-scale', (v / 100).toFixed(2))
   render()
 })
 depthRange.addEventListener('input', () => {
   const v = +depthRange.value
   isExploded = v >= 200
-  depthVal.textContent = v + '%'
+  displaySliderPercent(depthRange, depthVal)
   card.style.setProperty('--depth-scale', (v / 100).toFixed(2))
   document.getElementById('btn-explode').textContent = isExploded
     ? COPY[lang].explodeOn
@@ -930,7 +935,7 @@ depthRange.addEventListener('input', () => {
 })
 foilRange.addEventListener('input', () => {
   const v = +foilRange.value
-  foilVal.textContent = v + '%'
+  displaySliderPercent(foilRange, foilVal)
   card.style.setProperty('--foil-boost', (v / 100).toFixed(2))
 })
 callsignInput.addEventListener('input', () => {
