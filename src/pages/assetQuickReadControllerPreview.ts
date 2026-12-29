@@ -81,6 +81,16 @@ const issueDescriptions: Readonly<Record<string, readonly [string, string]>> = {
     'This version cannot import the result yet. Export the file and review it after Quick Read is updated. Your account is unchanged.',
   ],
 }
+export function quickReadImportNotice(isEn: boolean, removedDiscs = 0) {
+  if (removedDiscs > 0)
+    return isEn
+      ? 'Soda saves a backup first. Removal only affects this device. Agent progress and Drive Discs are updated, tags stay intact, and you can edit later.'
+      : '导入前自动备份。移除只影响本机。更新代理人养成和驱动盘，保留盘标签，之后仍可编辑。'
+  return isEn
+    ? 'Soda saves a backup first. You can edit the imported Agent progress and Drive Discs. Tags and anything not read are kept.'
+    : '导入前自动备份。更新读到的代理人养成和驱动盘，保留其余资料和盘标签。导入后可编辑。'
+}
+
 export function previewOf(
   review: Reviewed,
   locale: AppLocale = getAppLocale(),

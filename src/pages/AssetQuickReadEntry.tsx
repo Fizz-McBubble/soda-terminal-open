@@ -760,8 +760,8 @@ export function AssetQuickReadEntry({
                     />
                     <span>
                       {isEn
-                        ? `Remove ${preview.removableDiscs} missing S-Rank discs locally. Clear this if the game count differs. A recovery copy is saved.`
-                        : `同步移除本次未读到的 ${preview.removableDiscs} 张本机 S 级旧盘。数量与游戏不符时请取消勾选。导入前自动备份。`}
+                      ? `Remove ${preview.removableDiscs} missing S-Rank Discs from this device. Uncheck if the count differs from the game.`
+                      : `同步移除本次未读到的 ${preview.removableDiscs} 张本机 S 级旧盘。数量与游戏不符时请取消勾选。`}
                     </span>
                   </label>
                 )}

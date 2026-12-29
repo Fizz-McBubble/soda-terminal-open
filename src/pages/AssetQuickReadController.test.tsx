@@ -853,7 +853,7 @@ it("imports the observed candidate directly once without a manual synchronizatio
   );
   await startAndReceive();
   const impact = screen.getByText(
-    "导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。",
+    "导入前自动备份。更新读到的代理人养成和驱动盘，保留其余资料和盘标签。导入后可编辑。",
   );
   expect(impact).toBeVisible();
   expect(screen.getByTestId("task")).toContainElement(impact);

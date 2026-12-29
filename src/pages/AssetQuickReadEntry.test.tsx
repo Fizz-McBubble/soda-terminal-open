@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { resetAppLocaleForTest } from '../i18n/locale'
 import { AssetQuickReadEntry } from './AssetQuickReadEntry'
+import { quickReadImportNotice } from './assetQuickReadControllerPreview'
 
 import { registerAssetQuickReadEntryPreparationCases } from './AssetQuickReadEntry.testCases'
 import { preview } from './assetQuickReadEntryTestFixture'
@@ -13,9 +14,13 @@ it.each(['zh-CN', 'en'] as const)(
   (locale) => {
     resetAppLocaleForTest(locale)
     const en = locale === 'en'
-    const notice = en
-      ? 'A recovery copy is saved first. Unobserved assets and disc tags are kept.'
-      : '导入前自动保存恢复副本；未读取的资产与盘标签保留。'
+    const notice = quickReadImportNotice(en, 33)
+    expect(notice).toContain(en ? 'Removal only affects this device' : '移除只影响本机')
+    expect(notice).toContain(en ? 'saves a backup first' : '导入前自动备份')
+    expect(notice).not.toContain(en ? 'anything not read' : '保留其余资料')
+    const keep = quickReadImportNotice(en, 0)
+    expect(keep).toContain(en ? 'Tags and anything not read are kept' : '保留其余资料和盘标签')
+    expect(keep).not.toContain(en ? 'Removal' : '移除')
     const onSyncModeChange = vi.fn()
     const view = render(
       <AssetQuickReadEntry
@@ -23,7 +28,7 @@ it.each(['zh-CN', 'en'] as const)(
         capability="ready"
         targetAccountId="account-a"
         targetAccountName="Test"
-        preview={{ ...preview, removableDiscs: 33 }}
+        preview={{ ...preview, removableDiscs: 33, removedDiscs: 33 }}
         canImport
         onImport={vi.fn()}
         syncMode="full_sync"

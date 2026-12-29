@@ -40,7 +40,7 @@ import {
   restoreAssetQuickReadImport,
   type AssetQuickReadSyncMode,
 } from "../assetQuickRead/accountImport";
-import { previewOf, type Reviewed } from "./assetQuickReadControllerPreview";
+import { previewOf, quickReadImportNotice, type Reviewed } from "./assetQuickReadControllerPreview";
 import { PendingAssetResultChangedError } from "../assetQuickRead/importErrors";
 import { AssetQuickReadPendingResult } from "./AssetQuickReadPendingResult";
 import { ImportIncrementalRecap } from "../components/ImportIncrementalRecap";
@@ -802,11 +802,7 @@ function AccountBoundQuickRead({
                 ? returnToIdle
                 : undefined
             }
-            transactionNotice={
-              isEn
-                ? "Import updates the observed Agent progress and Drive Discs. A recovery copy is saved first. Unobserved assets and disc tags are kept. You can edit your data afterwards."
-                : "导入会更新本次读到的代理人养成与驱动盘，之后仍可自行修改。导入前自动保存恢复副本；未读取的资产与盘标签保留。"
-            }
+            transactionNotice={quickReadImportNotice(isEn, preview?.removedDiscs)}
             errorMessage={
               (workbench && !unconfirmedStop
                 ? assetQuickReadConnectionStatus(

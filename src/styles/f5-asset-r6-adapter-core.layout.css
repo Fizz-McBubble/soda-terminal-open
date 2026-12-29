@@ -511,3 +511,25 @@
     font-size: inherit;
   }
 }
+
+@container soda-viewport (width < 390px) {
+  .f5v-shell .r6-golden--content-only .asset-tabs > button > .tab-label {
+    max-width: none;
+  }
+  /* Keep the mode switch and count together without widening the whole disc grid. */
+  .f5v-shell .r6-golden .split--disc-browse .section-head__actions {
+    flex-wrap: wrap;
+  }
+  .f5v-shell .r6-golden .split--disc-browse .section-head__actions > :first-child {
+    flex-basis: 100%;
+  }
+  .f5v-shell .r6-golden .catalog .filterbar > input {
+    padding-inline: 6px;
+    text-overflow: ellipsis;
+  }
+  .f5v-shell .r6-golden .catalog .filterbar .filter-select__trigger {
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: var(--soda-font-caption);
+  }
+}
