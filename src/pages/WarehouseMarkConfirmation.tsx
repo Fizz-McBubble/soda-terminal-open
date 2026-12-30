@@ -7,9 +7,11 @@ import { diagnosticFromMarkReceipt, type MarkDiagnosticReport } from '../scanner
 import {
   beginFeedbackAttempt,
   queueMarkFeedback,
+  retryMarkFeedback,
   useFeedbackDelivery,
 } from '../scanner/automaticFeedback'
 import { discPositionProblem } from './discPositionIssue'
+import { ScannerWindowModeGuidance } from './ScannerPrepareChecklist.guidance'
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { LockKeyhole, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -242,13 +244,24 @@ export function WarehouseMarkConfirmation({
                   : delivery.pending
                     ? t('warehouse.marks.feedbackSending')
                     : t('warehouse.marks.feedbackUnconfirmed')}
+                {delivery.unconfirmed && (
+                  <button
+                    type="button"
+                    className="button button--quiet"
+                    onClick={() => retryMarkFeedback(feedback)}
+                  >
+                    {locale === 'en' ? 'Resend report only' : '仅重发反馈'}
+                  </button>
+                )}
               </p>
             )}
           </>
         ) : (
           <>
             {t('warehouse.marks.risk')}
-            <p>{t('warehouse.marks.setup')}</p>
+            <p>
+              {t('warehouse.marks.setup')} <ScannerWindowModeGuidance />
+            </p>
           </>
         )}
       </div>

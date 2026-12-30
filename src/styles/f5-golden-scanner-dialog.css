@@ -106,31 +106,9 @@
   border-top: 1px solid var(--soda-line);
 }
 
-.f5v-shell .scanner-dialog-import__impact {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.f5v-shell .scanner-dialog-import__impact div {
-  display: grid;
-  gap: 3px;
-}
-
-.f5v-shell .scanner-dialog-import__impact span,
 .f5v-shell .scanner-dialog-import__scope {
   color: var(--f5-muted);
   font-size: 0.8rem;
-}
-
-.f5v-shell .scanner-dialog-import__impact strong {
-  font-size: 1rem;
-}
-
-.f5v-shell .scanner-dialog-import__impact b {
-  color: var(--soda-amber);
-  font-size: 1.2rem;
 }
 
 .f5v-shell .scanner-dialog-import__ready > p,
@@ -157,12 +135,6 @@
 }
 
 @container soda-viewport (max-width: 560px) {
-  .f5v-shell .scanner-dialog-import__impact {
-    align-items: start;
-    flex-direction: column;
-    gap: var(--soda-space-2);
-  }
-
   .f5v-shell .scanner-dialog-import__actions {
     align-items: stretch;
     flex-direction: column-reverse;

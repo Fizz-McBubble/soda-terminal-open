@@ -5,7 +5,9 @@ import { readAssetReceipt, submitAssetFeedback } from '../assetQuickRead/feedbac
 import {
   isReportId,
   isMarkDiagnosticReport,
+  sanitizeMarkDiagnostic,
   sanitizeScanDiagnostic,
+  type MarkDiagnosticReport,
   type ScanDiagnosticReport,
 } from './diagnostics'
 import { readScanFeedbackReceipt, submitScanFeedback } from './scanFeedback'
@@ -100,6 +102,8 @@ export function holdScanDelivery(attempt: FeedbackAttempt, report: ScanDiagnosti
   const key = JSON.stringify(report)
   if (
     attempt.sent ||
+    report.outcome !== 'failed' ||
+    excluded.has(report.code) ||
     attempt.generation !== grant() ||
     deliveries.has(key) ||
     readScanFeedbackReceipt(report)
@@ -156,15 +160,31 @@ function sendOnce(attempt: FeedbackAttempt | null, report: Report, marking: bool
   )
     return
   attempt.sent = true
+  deliver(safe, key, attempt.generation)
+}
+
+// Only a button click can retry the exact, unconfirmed marking summary. It
+// never restarts marking, retries automatically or creates a new report ID.
+export function retryMarkFeedback(report: MarkDiagnosticReport) {
+  const safe = sanitizeMarkDiagnostic(report)
+  if (!safe || !feedbackAvailable() || safe.release !== browserRelease()) return
+  const key = JSON.stringify(safe)
+  if (!deliveries.get(key)?.unconfirmed || readScanFeedbackReceipt(safe)) return
+  deliver(safe, key, null)
+}
+
+function deliver(safe: Report, key: string, generation: string | null) {
   const controller = new AbortController()
-  active.set(controller, attempt.generation)
-  window.addEventListener('storage', changed)
+  if (generation !== null) {
+    active.set(controller, generation)
+    window.addEventListener('storage', changed)
+  }
   deliveries.set(key, { pending: true })
   notify()
   const send: typeof fetch = (url, init) => {
     if (
       controller.signal.aborted ||
-      grant() !== attempt.generation ||
+      (generation !== null && grant() !== generation) ||
       url !== contract.endpoint ||
       init?.body !== key ||
       init.method !== 'POST'

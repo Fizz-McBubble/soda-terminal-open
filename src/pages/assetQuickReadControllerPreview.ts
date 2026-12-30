@@ -118,6 +118,10 @@ export function previewOf(
         : isEn
           ? `S-Rank ${ranks.S} · A-Rank ${ranks.A} · B-Rank ${ranks.B}. Only S-Rank discs are used for builds and analysis.`
           : `S 级 ${ranks.S} 张 · A 级 ${ranks.A} 张 · B 级 ${ranks.B} 张。配装与分析只使用 S 级盘。`
+  // Compare the read with the current inventory, even if import will keep missing discs.
+  const previousCount = plan?.importable
+    ? plan.summary.updatedDiscs + plan.summary.retainedDiscs + plan.summary.removedDiscs
+    : undefined
   const inferred = plan?.summary.inferredDiscLinks ?? 0
   const inferredSummary = inferred
     ? isEn
@@ -185,7 +189,12 @@ export function previewOf(
       : {}),
     ...(review.live ? { liveCapture: true } : {}),
     counts: { agents: candidate.counts.importableAgents, discs: candidate.counts.discs },
-    removableDiscs: plan?.summary.removableDiscs ?? 0,
+    ...(previousCount !== undefined &&
+    Number.isSafeInteger(previousCount) &&
+    ranksVerified &&
+    !countMismatch
+      ? { previousDiscCount: previousCount }
+      : {}),
     removedDiscs: plan?.summary.removedDiscs ?? 0,
     compactSummary: [
       rankSummary,

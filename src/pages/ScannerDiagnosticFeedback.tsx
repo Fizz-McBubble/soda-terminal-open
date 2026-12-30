@@ -19,6 +19,7 @@ import {
   scannerDiagnosticCopy,
   scannerReviewCount,
   scannerStageLabel,
+  scannerWindowSummary,
 } from './scannerDiagnosticCopy'
 import { playerResultMessage } from './scannerAssistantStatePresentation'
 import { importReviewDiagnosticCategories } from '../scanner/importReviewDiagnostic'
@@ -30,7 +31,7 @@ type FeedbackState = {
   reportId: string
   reportKey: string
   pending?: boolean
-  message: 'received' | 'sending' | 'unavailable' | 'releaseChanged' | 'failed'
+  message: 'received' | 'sending' | 'unavailable' | 'releaseChanged' | 'failed' | 'unconfirmed'
   receivedAt?: string
   receivedReportId?: string
 }
@@ -112,7 +113,7 @@ export function ScannerDiagnosticFeedback({
             reportId: safe.reportId,
             reportKey,
             pending: delivery.pending,
-            message: delivery.pending ? 'sending' : 'failed',
+            message: delivery.pending ? 'sending' : 'unconfirmed',
           }
         : savedReceipt || delivery?.receivedAt
           ? {
@@ -140,7 +141,14 @@ export function ScannerDiagnosticFeedback({
       )
 
   async function submit() {
-    if (!safe || !reportKey || pendingId.current === reportKey || currentState?.receivedAt) return
+    if (
+      !safe ||
+      !reportKey ||
+      pendingId.current === reportKey ||
+      currentState?.pending ||
+      currentState?.receivedAt
+    )
+      return
     const reportId = safe.reportId
     pendingId.current = reportKey
     setState({ reportId, reportKey, pending: true, message: 'sending' })
@@ -204,14 +212,18 @@ export function ScannerDiagnosticFeedback({
         ? copyText.sendPending
         : currentState?.receivedAt
           ? copyText.sent
-          : isStatus
-            ? copyText.sendStatus
-            : copyText.sendProblem}
+          : delivery?.unconfirmed
+            ? copyText.resend
+            : isStatus
+              ? copyText.sendStatus
+              : copyText.sendProblem}
     </button>
   )
   const metadata: string[] = []
   const stage = scannerStageLabel(safe.stage, locale)
   if (stage && !isStatus) metadata.push(isEn ? `Stage: ${stage}` : `扫描阶段：${stage}`)
+  const gameWindow = !isStatus && scannerWindowSummary(safe, locale)
+  if (gameWindow) metadata.push(gameWindow)
   if (typeof safe.counts.reviewRequired === 'number' && safe.counts.reviewRequired > 0)
     metadata.push(
       isEn

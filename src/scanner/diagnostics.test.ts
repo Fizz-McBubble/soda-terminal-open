@@ -24,6 +24,55 @@ export const validReport = {
 }
 
 describe('allowlisted diagnostic privacy boundary', () => {
+  it('leaves a previous connection out of failed identity reports', () => {
+    const result = diagnosticFromSnapshot(
+      {
+        ...connectingSnapshot,
+        connectedVersions: { helper: '2.5.5', installer: '1.5.1' },
+        diagnostics: {
+          ...validReport,
+          code: 'helper_unavailable',
+          stage: 'connection',
+          environment: {},
+          evidence: {
+            diagnosticSource: 'browser_connection',
+            connectionStep: 'identity',
+            connectionFailure: 'timeout',
+          },
+        },
+      },
+      reportId,
+    )
+    expect(result.versions).toEqual({})
+  })
+
+  it('sends only enumerated game surfaces to the receiver, never a caption or monitor ID', () => {
+    for (const mode of [
+      'maximized',
+      'windowed',
+      'borderless_fullscreen',
+      'borderless_windowed',
+      'unknown',
+    ]) {
+      const report = sanitizeScanDiagnostic({
+        ...validReport,
+        evidence: { clientKind: 'cloud', windowMode: mode, title: 'private' },
+        environment: { ...validReport.environment, monitorId: 'private' },
+      })!
+      expect(report.evidence).toEqual({ clientKind: 'cloud', windowMode: mode })
+      expect(JSON.stringify(report)).not.toContain('private')
+      expect(sanitizeScanFeedbackPayload(report)).toEqual({ ok: true, record: report })
+      expect(
+        sanitizeScanFeedbackPayload({ ...report, evidence: { windowMode: 'private' } }),
+      ).toEqual({
+        status: 400,
+      })
+    }
+    expect(
+      sanitizeScanDiagnostic({ ...validReport, evidence: { windowMode: 'private' } })!.evidence,
+    ).toEqual({})
+  })
+
   it('preserves exact scanner r38 candidate identity and historical revisions without retaining unknown scanner identities', () => {
     for (const scanner of [
       'ZZZ-Scanner.Next-1.0.49-soda-r22',

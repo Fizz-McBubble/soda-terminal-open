@@ -1,9 +1,37 @@
 import type React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
+import { resetAppLocaleForTest } from '../i18n/locale'
 import { AssetQuickReadEntry } from './AssetQuickReadEntry'
 
 export function registerAssetQuickReadEntryPreparationCases() {
+  it('distinguishes launcher setup, process presence and confirmed timeout in English', () => {
+    resetAppLocaleForTest('en')
+    onTestFinished(() => resetAppLocaleForTest())
+    const view = render(<AssetQuickReadEntry capability="ready" />)
+    expect(screen.getByText(/Open the launcher and leave the game closed/)).toHaveTextContent(
+      'The 180-second countdown starts when Quick Read is ready',
+    )
+    view.rerender(<AssetQuickReadEntry state="starting" gameRunning remainingSeconds={0} />)
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('Keep the game closed')
+    view.rerender(
+      <AssetQuickReadEntry state="capturing" gameRunning={false} remainingSeconds={110} />,
+    )
+    expect(screen.getByRole('timer')).toHaveTextContent('Remaining: 110 s')
+    expect(screen.getByRole('status')).toHaveTextContent('No game detected yet')
+    view.rerender(<AssetQuickReadEntry state="capturing" gameRunning />)
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('Sign in and enter the game')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Launch the game')
+    view.rerender(<AssetQuickReadEntry state="capturing" />)
+    expect(screen.getByRole('status')).not.toHaveTextContent(/detected|running/)
+    view.rerender(<AssetQuickReadEntry state="timed_out" />)
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing was imported')
+    expect(screen.getByRole('status')).toHaveTextContent('Reconnect Quick Read')
+    expect(screen.queryByRole('timer')).toBeNull()
+  })
+
   it('links full risk information and guards blocked or unavailable compact starts', () => {
     const onStart = vi.fn()
     const props = {
@@ -23,7 +51,12 @@ export function registerAssetQuickReadEntryPreparationCases() {
     expect(screen.getByRole('button', { name: '一键读取' })).toBeDisabled()
     view.rerender(<AssetQuickReadEntry {...props} capability="unavailable" />)
     expect(screen.getByText('完成游戏更新及首次着色器编译，然后完全退出客户端。')).toBeVisible()
-    expect(screen.getByText('点击读取，等页面显示“已就绪”后再启动游戏并登录。')).toBeVisible()
+    expect(
+      screen.getByText('先打开启动器，暂不启动游戏。资产快读就绪后开始 180 秒倒计时。'),
+    ).toBeVisible()
+    expect(
+      screen.getByText('点击“一键读取”，看到“已就绪”后立即启动游戏，登录并进入游戏。'),
+    ).toBeVisible()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '一键读取' })).not.toBeInTheDocument()
     expect(onStart).not.toHaveBeenCalled()

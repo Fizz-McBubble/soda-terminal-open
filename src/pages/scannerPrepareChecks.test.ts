@@ -17,6 +17,33 @@ function warehouseStatus(width: number, height: number, errors: string[] = []) {
 }
 
 describe('scanner preparation client geometry', () => {
+  it('keeps a missing count distinct from an unrecognized warehouse or an empty list', () => {
+    const snapshot: ScannerAssistantSnapshot = {
+      ...(baseScannerSnapshot as ScannerAssistantSnapshot),
+      state: 'connection_failed',
+      prepare: { ...baseScannerSnapshot.prepare, observedTotal: null },
+    }
+    expect(createPrepareChecks(snapshot)[0]).toMatchObject({
+      status: 'blocked',
+      feedback: '还没有读到当前仓库数量',
+    })
+    expect(createPrepareChecks(snapshot, 'en')[0]?.feedback).toBe(
+      'The inventory count could not be read',
+    )
+    expect(
+      createPrepareChecks({
+        ...snapshot,
+        prepare: { ...snapshot.prepare, errors: ['warehouse_page_not_recognized'] },
+      })[0]?.feedback,
+    ).toBe('未能识别驱动仓库完整列表')
+    expect(
+      createPrepareChecks({
+        ...snapshot,
+        prepare: { ...snapshot.prepare, observedTotal: 0 },
+      })[0]?.feedback,
+    ).toContain('0 / 3000')
+  })
+
   it.each([
     [1920, 1080],
     [1920, 1081],

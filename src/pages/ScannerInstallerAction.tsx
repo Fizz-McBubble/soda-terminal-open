@@ -20,6 +20,7 @@ import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 
 export function ScannerInstallerAction({
   distribution,
+  detectedInstallerVersion,
   issueCode,
   onConnect,
   connectionBlocked = false,
@@ -27,6 +28,7 @@ export function ScannerInstallerAction({
   upgradeNotice,
 }: {
   distribution: ScannerDistributionSnapshot
+  detectedInstallerVersion?: string
   issueCode?: string
   onConnect?: () => void | Promise<void>
   connectionBlocked?: boolean
@@ -164,6 +166,7 @@ export function ScannerInstallerAction({
       : '')
   const hidden =
     scannerDistributionManifest.runtime.releaseState !== 'published' ||
+    (state === 'idle' && compareToolVersion(detectedInstallerVersion, installerVersion) === 1) ||
     (distribution.state === 'ready' && !update && !pending)
   const transferText =
     state === 'downloading' && transfer ? installerTransferStatus(transfer, locale) : progressText

@@ -561,7 +561,7 @@
   width: 100%;
   max-width: none;
 }
-.f5v-shell .scanner-workbench .scanner-web__handoff > :not(button) {
+.f5v-shell .scanner-workbench .scanner-web__handoff > :not(button, .scanner-dialog-import) {
   flex: 0 0 auto;
 }
 .f5v-shell

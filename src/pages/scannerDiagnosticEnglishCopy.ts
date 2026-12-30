@@ -29,7 +29,7 @@ const guidance: Record<string, Guidance> = {
   game_window_ambiguous: {
     problem: 'Screen Scan found several possible game windows.',
     nextAction:
-      'Keep only the game window you intend to scan, bring it to the foreground, and try again.',
+      'Bring the Drive Disc Storage window you want to scan to the front and retry. If prompted again, keep only that game window open.',
   },
   game_window_not_foreground: {
     problem: 'The game window did not stay in the foreground.',
@@ -47,12 +47,12 @@ const guidance: Record<string, Guidance> = {
   },
   game_window_not_visible: {
     problem: 'The full game window was not visible.',
-    nextAction: 'Restore the game window, clear anything covering it, and try again.',
+    nextAction: 'Move the entire game window onto the screen, clear any obstructions and retry.',
   },
   ppocrv6_detail_geometry_incompatible: {
-    problem: 'The game window size or Drive Disc detail layout is incompatible with Screen Scan.',
+    problem: 'Screen Scan could not locate the Drive Disc details.',
     nextAction:
-      'Use a supported 16:9 layout from the Screen Scan guide and open the full Drive Disc Storage list. Keep the game fully visible and try again.',
+      'Keep your current display mode. Wait until the full Drive Disc Storage list and disc details are visible, then retry. If this fails again, download the diagnostics.',
   },
   helper_unavailable: {
     problem: 'The website could not connect to Screen Scan.',
@@ -81,13 +81,15 @@ const guidance: Record<string, Guidance> = {
     nextAction: 'Start a new scan when you are ready and confirm the Windows prompt.',
   },
   game_process_not_found: {
-    problem: 'Screen Scan could not find the running game.',
-    nextAction: 'Open Zenless Zone Zero and enter the game, then try again.',
+    problem: 'Screen Scan could not find a game window to scan.',
+    nextAction:
+      'Open Drive Disc Storage in the local game or Cloud ZZZ for Windows and retry. The launcher alone cannot be scanned.',
   },
   inventory_count_ocr_failed: {
-    problem: 'Screen Scan could not read the inventory count before scanning.',
+    problem:
+      'Screen Scan found Drive Disc Storage but could not read the disc count before scanning.',
     nextAction:
-      'Set in-game text to English or Simplified Chinese. Close any cloud overlay and wait for the full inventory count before retrying.',
+      'Wait for the full count to appear in English or Simplified Chinese and retry. If the numbers are already clear, you can download the diagnostics first.',
   },
   scan_no_importable_s_discs: {
     problem: 'The scan found no S-Rank Drive Discs eligible for import.',
@@ -212,21 +214,17 @@ const preflightGuidance: Record<string, Guidance> = {
   capture_unavailable: {
     problem: 'Screen Scan could not capture the game for its pre-scan checks.',
     nextAction:
-      'Restore the game window and make sure it stays visible and is not minimized. Report the issue if it persists.',
+      'Restore the game window, clear any obstructions and retry. If the fullscreen image is still black or obstructed, try windowed mode.',
   },
   inventory_screen_unreadable: {
     problem:
-      'Some inventory features were detected, but Screen Scan could not confirm Drive Disc Storage.',
+      'Screen Scan recognized only part of the screen and could not confirm Drive Disc Storage.',
     nextAction:
-      'Make sure the Drive Disc Storage heading and full list are visible in English or Simplified Chinese. Wait for the page to load and try again.',
-  },
-  unsupported_display_layout: {
-    problem: 'The game window did not pass the supported layout checks.',
-    nextAction:
-      'Use a supported 16:9 resolution for the local game. For Cloud ZZZ on Windows, try Windowed or Large Window mode and close the cloud overlay.',
+      'Set the game text to English or Simplified Chinese. Wait for the Drive Disc Storage heading and full list to appear, then retry.',
   },
   inventory_screen_not_detected: {
-    problem: 'Screen Scan could not confirm the Drive Disc Storage heading and list layout.',
+    problem:
+      'Screen Scan could not recognize the Drive Disc Storage heading and list before scanning.',
     nextAction:
       'Check that the game is in English or Simplified Chinese. Wait until the full Drive Disc Storage list loads and try again.',
   },
@@ -249,7 +247,7 @@ export function englishScannerDiagnosticGuidance(
         ? {
             ...result,
             problem:
-              'Some inventory features were detected, but the Drive Disc Storage heading was not confirmed.',
+              'Screen Scan recognized only part of the screen and could not read the Drive Disc Storage heading.',
           }
         : result
     }

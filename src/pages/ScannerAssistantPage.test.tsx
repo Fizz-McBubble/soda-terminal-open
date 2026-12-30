@@ -460,7 +460,7 @@ describe('ScannerAssistantPage', () => {
     expect(
       within(preparation).getByText(/打开「驱动仓库」，清除筛选.*「稀有度」默认排序/),
     ).toBeVisible()
-    expect(within(preparation).getByText(/扫描时暂不操作键鼠或切换窗口/)).toBeVisible()
+    expect(within(preparation).getByText(/扫描时保持画面可见，勿操作键鼠或切换窗口/)).toBeVisible()
     expect(screen.getByRole('heading', { name: '画面扫描未连接' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: '实际准备检查结果' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '连接画面扫描' })).toHaveLength(1)

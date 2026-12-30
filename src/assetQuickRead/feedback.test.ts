@@ -325,7 +325,7 @@ it.each(['import_recovery_limit_reached', 'import_snapshot_reused'] as const)(
   },
 )
 
-it('retains the named Bridge 1.1.6 candidate and historical identities in failure and status producers', () => {
+it('retains the named Bridge 1.1.7 candidate and historical identities in failure and status producers', () => {
   for (const version of [
     '1.0.0',
     '1.0.7',
@@ -337,6 +337,7 @@ it('retains the named Bridge 1.1.6 candidate and historical identities in failur
     '1.1.4',
     '1.1.5',
     '1.1.6',
+    '1.1.7',
   ]) {
     for (const report of [
       assetFailureDiagnostic('startup', undefined, failedNativeJob, version),
@@ -357,7 +358,7 @@ it('keeps unknown Bridge identities unknown and rejects invented runtime version
   for (const version of [
     undefined,
     'unknown',
-    '1.1.7',
+    '1.1.8',
     '1.1.9',
     '1.2.0',
     '1.2.1',

@@ -21,6 +21,10 @@ export function ScannerGuide() {
           <dd>{t('scanner.guide.prepareBody')}</dd>
         </div>
         <div>
+          <dt>{t('scanner.guide.displayTitle')}</dt>
+          <dd>{t('scanner.guide.displayBody')}</dd>
+        </div>
+        <div>
           <dt>{t('scanner.guide.startTitle')}</dt>
           <dd>{t('scanner.guide.startBody')}</dd>
         </div>

@@ -81,16 +81,20 @@ export function DiagnosticPopover({
   const isEn = locale === 'en'
   const resolvedLabel = delivery?.receivedAt
     ? isEn
-      ? 'Sent · Details'
+      ? 'Auto-report sent · Details'
       : '已自动反馈 · 查看'
     : delivery?.pending
       ? isEn
         ? 'Sending…'
         : '反馈中…'
-      : delivery?.unconfirmed && !receiptId
-        ? isEn
-          ? 'Unconfirmed · Details'
-          : '未确认送达 · 查看'
+      : delivery?.unconfirmed
+        ? receiptId
+          ? isEn
+            ? 'Sent · Details'
+            : '已反馈 · 查看'
+          : isEn
+            ? 'Delivery unconfirmed · Details'
+            : '反馈未确认 · 查看诊断'
         : (label ?? (isEn ? 'Diagnostics' : '查看诊断'))
   const resolvedMetaLabel = metadataLabel ?? (isEn ? 'Diagnostic summary' : '本次诊断概况')
   return (

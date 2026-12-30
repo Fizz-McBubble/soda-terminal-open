@@ -69,6 +69,84 @@ export function registerQuickReadStatusCases(
   async function click(name: string) {
     await act(async () => fireEvent.click(screen.getByRole('button', { name })))
   }
+  it('uses the tool countdown only after ready and requires a fresh start after a timeout', async () => {
+    const client = bridge()
+    const waiting = {
+      ...job,
+      state: 'capturing',
+      phase: 'capture',
+      readyAt: '2026-10-10T00:00:01Z',
+      deadline: '2026-10-10T00:03:01Z',
+    }
+    client.status
+      .mockResolvedValueOnce({ ...waiting, gameRunning: false, remainingSeconds: 180 })
+      .mockResolvedValueOnce({ ...waiting, gameRunning: true, remainingSeconds: 110 })
+      .mockResolvedValueOnce({ ...waiting, gameRunning: null, remainingSeconds: 109 })
+      .mockResolvedValueOnce({ ...waiting, remainingSeconds: 108 })
+      .mockResolvedValueOnce({ ...waiting, gameRunning: true, remainingSeconds: 0 })
+      .mockResolvedValueOnce({ ...waiting, state: 'timed_out', remainingSeconds: 0 })
+    mountTask(client)
+    await prepareStart()
+    await click('一键读取')
+    expect(screen.getByText(/先打开启动器，暂不启动游戏/)).toBeVisible()
+    expect(screen.queryByRole('timer')).toBeNull()
+    const poll = () => act(async () => vi.advanceTimersByTimeAsync(1000))
+    await poll()
+    expect(screen.getByRole('timer')).toHaveTextContent('剩余 180 秒已等待 0 秒')
+    expect(screen.getByText(/暂未检测到游戏/, { selector: 'strong' })).toHaveTextContent(
+      '启动游戏，登录并进入游戏',
+    )
+    await poll()
+    expect(screen.getByRole('timer')).toHaveTextContent('剩余 110 秒已等待 70 秒')
+    const running = screen.getByText(/已检测到游戏进程/, { selector: 'strong' })
+    expect(running).toHaveTextContent('请登录并进入游戏')
+    expect(running).not.toHaveTextContent('启动游戏')
+    for (const remaining of [109, 108]) {
+      await poll()
+      expect(screen.getByRole('timer')).toHaveTextContent(`剩余 ${remaining} 秒`)
+      expect(screen.getByText(/资产快读已就绪/, { selector: 'strong' })).not.toHaveTextContent(
+        '检测到',
+      )
+    }
+    await poll()
+    expect(screen.getByRole('timer')).toHaveTextContent('剩余 0 秒')
+    expect(screen.getByText(/正在等待资产快读确认结果/, { selector: 'strong' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: '一键读取' })).toBeNull()
+    await poll()
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(screen.getByRole('region', { name: '等待已结束 · 未收到完整数据' })).toHaveTextContent(
+      '180 秒内未收齐数据，本次未导入。请完全退出游戏，保持启动器打开。重新开始读取。',
+    )
+    expect(client.result).not.toHaveBeenCalled()
+    expect(persistence.confirm).not.toHaveBeenCalled()
+    expect(client.start).toHaveBeenCalledOnce()
+    await click('一键读取')
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(screen.queryByText(/180 秒内未收齐数据/)).toBeNull()
+    await poll()
+    expect(screen.getByRole('button', { name: '导入' })).toBeEnabled()
+    expect(client.start).toHaveBeenCalledTimes(2)
+    expect(client.result).toHaveBeenCalledOnce()
+    expect(persistence.confirm).not.toHaveBeenCalled()
+  })
+  it('guides a timed-out short-lived tool back to explicit connection without retrying', async () => {
+    const client = bridge()
+    client.connect.mockResolvedValue({
+      ...health,
+      capabilities: [...health.capabilities, 'idle_exit'],
+    })
+    client.status.mockResolvedValueOnce({ ...job, state: 'timed_out', remainingSeconds: 0 })
+    mountTask(client)
+    await startAndReceive()
+    expect(screen.getByRole('region', { name: '等待已结束 · 未收到完整数据' })).toHaveTextContent(
+      '重新连接资产快读，再开始读取',
+    )
+    await click('连接资产快读')
+    expect(screen.getByRole('button', { name: '一键读取' })).toBeEnabled()
+    expect(client.start).toHaveBeenCalledOnce()
+    expect(client.connect).toHaveBeenCalledTimes(2)
+    expect(persistence.confirm).not.toHaveBeenCalled()
+  })
   it('returns an unused short-lived connection to the launcher without starting anything', async () => {
     const client = bridge()
     client.connect.mockResolvedValue({
@@ -202,6 +280,11 @@ export function registerQuickReadStatusCases(
         await click('尝试停止本次资产快读')
       }
       expect(document.body).toHaveTextContent('读取已停止')
+      expect(
+        screen
+          .getByRole('region', { name: '读取已停止' })
+          .textContent?.match(/本次资产快读已停止/g),
+      ).toHaveLength(1)
       expect(client.status).toHaveBeenCalledTimes(
         kind === 'delayed' ? 1 : kind === 'foreign' ? 0 : 4,
       )

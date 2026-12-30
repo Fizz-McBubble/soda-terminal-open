@@ -1,27 +1,27 @@
+import { runtimeTransport } from './runtimeTransport'
 import {
   checkLoopbackAccess,
   LoopbackAccessDenied,
   loopbackAccessBlocked,
   observeLoopbackAccess,
 } from './loopbackAccess'
-import { withScannerRequestDeadline } from './requestDeadline'
+import { connectScannerStream, detachScannerStream } from './runtimeAuthenticatedEventStream'
 import { readScannerResultWithDeadline } from './resultRead'
 import type { ScannerAssistantCommands } from './runtimeCommands'
 import { isAuthenticationFailure, isCompatibilityFailure } from './runtimeConnectionErrors'
 import { presentRuntimeConnectionFailure } from './runtimeFailureSnapshot'
 import {
-  presentScannerHelperSnapshot,
+  presentConnectedScannerSnapshot,
   requireCurrentScannerHelper,
-  readScannerHelperIdentity,
+  probeScannerHelper,
 } from './runtimeHelperVersion'
 import { createResultEvidenceReader } from './runtimeResultEvidenceReader'
 import { connectingSnapshot } from './runtimeSnapshots'
 import { resolveScannerHelperSessionToken } from './scannerSessionToken'
+import type { ScannerAssistantRuntimeOptions, ScannerRuntimeSubscription } from './runtimeOptions'
+import type { ScannerAssistantSnapshot } from './runtimeSnapshotTypes'
 export type { ScannerAssistantCommands } from './runtimeCommands'
 export type { ScannerAssistantSnapshot, ScannerAssistantState } from './runtimeSnapshotTypes'
-
-import type { ScannerAssistantSnapshot } from './runtimeSnapshotTypes'
-import type { ScannerAssistantRuntimeOptions, ScannerRuntimeSubscription } from './runtimeOptions'
 
 export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOptions = {}) {
   const baseUrl = options.baseUrl ?? 'http://127.0.0.1:43127'
@@ -30,7 +30,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
   let nativeIdentityVerified = false
   let nativeHelperVersion: string | null = null
   let nativeInstallerVersion: string | null = null
-  let supportsIdleExit = false
+  let nativeCapabilities: string[] = []
   let connectionStep: 'identity' | 'pairing' | 'command' | 'events' = 'identity'
   let connectionAttemptId = crypto.randomUUID()
   let lastSnapshot: ScannerAssistantSnapshot | undefined
@@ -46,27 +46,9 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       nativeInstallerVersion,
     })
   }
-  const fetchImpl = options.fetchImpl ?? fetch
-  const EventSourceImpl = options.EventSourceImpl ?? null
-  const reconnectDelayMs = options.reconnectDelayMs ?? 250
-  const maxReconnectAttempts = options.maxReconnectAttempts ?? Infinity
-  const helperRequestTimeoutMs = options.helperRequestTimeoutMs ?? 30000
-  const createObjectURL = options.createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob))
-  const revokeObjectURL = options.revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url))
+  const transport = runtimeTransport(options)
+  const { fetchImpl, createObjectURL } = transport
   let activeSubscription: ScannerRuntimeSubscription | null = null
-
-  function withHelperDeadline<T>(
-    operation: (signal: AbortSignal) => Promise<T>,
-    signal?: AbortSignal,
-  ) {
-    return withScannerRequestDeadline(operation, signal, helperRequestTimeoutMs, () => {
-      const error = new Error(
-        '连接尚未完成。请确认画面扫描已运行；若浏览器显示本机设备权限，请先允许，再重新连接。',
-      )
-      error.name = 'ScannerHelperTimeoutError'
-      return error
-    })
-  }
 
   function publishSnapshot(value: unknown) {
     const next = value as ScannerAssistantSnapshot | undefined
@@ -87,25 +69,12 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       next.diagnostics?.reportId !== lastSnapshot?.diagnostics?.reportId
     )
       receivedHandle = undefined
-    const presented = presentScannerHelperSnapshot(
+    lastSnapshot = presentConnectedScannerSnapshot(
       next,
       nativeHelperVersion,
-      next.readiness.helperConnected
-        ? {
-            installer: next.connectedVersions?.installer ?? nativeInstallerVersion,
-            runtime: next.connectedVersions?.runtime ?? next.distribution?.installedVersion,
-            scanner: next.connectedVersions?.scanner,
-          }
-        : {},
+      nativeInstallerVersion,
+      nativeCapabilities,
     )
-    lastSnapshot = {
-      ...presented,
-      connectedVersions: {
-        ...presented.connectedVersions,
-        ...(nativeHelperVersion ? { helper: nativeHelperVersion, protocol: '5' } : {}),
-        ...(nativeInstallerVersion ? { installer: nativeInstallerVersion } : {}),
-      },
-    }
     return lastSnapshot
   }
 
@@ -115,173 +84,91 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     nativeIdentityVerified = false
     nativeHelperVersion = null
     nativeInstallerVersion = null
-    supportsIdleExit = false
+    nativeCapabilities = []
     receivedHandle = undefined
     lastSnapshot = undefined
     if (activeSubscription) {
-      activeSubscription.interrupted = false
-      activeSubscription.events?.close()
-      activeSubscription.events = null
-      activeSubscription.abort?.abort()
-      // Detach the old stream so a queued reconnect cannot renew its session.
-      activeSubscription.abort = null
+      detachScannerStream(activeSubscription)
       activeSubscription.listener(snapshot)
     }
   }
 
-  function settleIdleDisconnect(subscription: ScannerRuntimeSubscription) {
-    if (subscription !== activeSubscription) return true
-    if (startingScan || !lastSnapshot?.readiness.helperConnected || lastSnapshot.error) return false
-    // A closed stream proves disconnection, not that a particular helper exited.
-    if (lastSnapshot.state === 'completed' && receivedHandle) {
-      disconnect({
-        ...connectingSnapshot,
-        state: 'completed',
-        summary: lastSnapshot.summary,
-        diagnostics: lastSnapshot.diagnostics,
-      })
-    } else if (lastSnapshot.state === 'ready' && supportsIdleExit) disconnect()
-    else return false
-    return true
-  }
-
-  function connectEvents(subscription: NonNullable<typeof activeSubscription>, issued: string) {
-    if (subscription.disposed) return
-    subscription.interrupted = false
-    subscription.events?.close()
-    subscription.abort?.abort()
-    // A retry may already have delivered its snapshot. A refused follow-up
-    // stream must not replace that receipt with a connection error.
-    if (loopbackAccessBlocked()) return
-    if (!EventSourceImpl) {
-      const controller = new AbortController()
-      subscription.abort = controller
-      void readAuthenticatedEvents(subscription, issued, controller)
-      return
-    }
-    // The injected event source is used by isolated tests; production uses fetch
-    // because browser EventSource cannot send an authorization header.
-    const events = new EventSourceImpl(`${baseUrl}/api/events`, {
-      headers: { 'X-Soda-Scanner-Token': issued },
-    } as EventSourceInit)
-    subscription.events = events
-    events.onmessage = (event) => {
-      if (subscription.disposed || subscription.events !== events) return
-      const next = JSON.parse(event.data) as ScannerAssistantSnapshot
-      eventRevision += 1
-      subscription.listener(presentConnectedSnapshot(next))
-    }
-    events.onerror = () => {
-      if (subscription.disposed || subscription.events !== events) return
-      if (settleIdleDisconnect(subscription)) return
-      subscription.interrupted = true
-      if (!document.hidden)
-        subscription.listener(failureSnapshot(new Error('helper_events_disconnected'), 'events'))
-    }
-  }
-
-  async function readAuthenticatedEvents(
-    subscription: NonNullable<typeof activeSubscription>,
-    issued: string,
-    controller: AbortController,
-  ) {
-    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
-    try {
-      const response = await withHelperDeadline(
-        () =>
-          fetchImpl(`${baseUrl}/api/events`, {
-            headers: { 'X-Soda-Scanner-Token': issued },
-            signal: controller.signal,
-            cache: 'no-store',
-          }),
-        controller.signal,
-      )
-      if (!response.ok || !response.body) throw new Error(`helper_events_failed_${response.status}`)
-      subscription.reconnectAttempts = 0
-      reader = response.body.getReader()
-      const decoder = new TextDecoder()
-      let pending = ''
-      while (!controller.signal.aborted) {
-        const { done, value } = await withScannerRequestDeadline(
-          () => reader!.read(),
-          controller.signal,
-          options.streamIdleTimeoutMs ?? 45000,
-          () => new Error('helper_events_timeout'),
-        )
-        if (done) break
-        pending += decoder.decode(value, { stream: true })
-        let separator = /\r?\n\r?\n/.exec(pending)
-        while (separator) {
-          const frame = pending.slice(0, separator.index).replaceAll('\r', '')
-          pending = pending.slice(separator.index + separator[0].length)
-          const data = frame
-            .split('\n')
-            .filter((line) => line.startsWith('data:'))
-            .map((line) => line.slice(5).trimStart())
-            .join('\n')
-          if (data && !subscription.disposed && subscription.abort === controller) {
-            const next = JSON.parse(data) as ScannerAssistantSnapshot
-            eventRevision += 1
-            subscription.listener(presentConnectedSnapshot(next))
+  function connectEvents(subscription: ScannerRuntimeSubscription, issued: string) {
+    connectScannerStream({
+      subscription,
+      transport,
+      url: baseUrl + '/api/events',
+      token: issued,
+      idleTimeoutMs: options.streamIdleTimeoutMs ?? 45000,
+      onData: (data) => {
+        const next = JSON.parse(data) as ScannerAssistantSnapshot
+        eventRevision += 1
+        subscription.listener(presentConnectedSnapshot(next))
+      },
+      onError: (error, streamOpened) => {
+        if (subscription !== activeSubscription) return
+        const controller = subscription.abort
+        if (
+          streamOpened &&
+          (error instanceof TypeError ||
+            (error instanceof Error && error.message === 'helper_events_disconnected')) &&
+          lastSnapshot?.readiness.helperConnected &&
+          !startingScan &&
+          !lastSnapshot.error
+        ) {
+          // A closed stream proves disconnection, not that a particular helper exited.
+          if (lastSnapshot.state === 'completed' && receivedHandle)
+            return disconnect({
+              ...connectingSnapshot,
+              state: 'completed',
+              summary: lastSnapshot.summary,
+              diagnostics: lastSnapshot.diagnostics,
+            })
+          if (lastSnapshot.state === 'ready' && nativeCapabilities.includes('idle_exit'))
+            return disconnect({
+              ...connectingSnapshot,
+              ...(nativeInstallerVersion && { lastInstallerVersion: nativeInstallerVersion }),
+              ...(lastSnapshot.stopReason === 'escape' && { stopReason: 'escape' as const }),
+            })
+        }
+        subscription.interrupted = true
+        if (!document.hidden) {
+          subscription.listener(failureSnapshot(error, 'events'))
+          if (controller && subscription.reconnectAttempts++ < transport.maxReconnectAttempts) {
+            window.setTimeout(() => {
+              if (subscription.disposed || subscription.abort !== controller) return
+              if (error instanceof Error && error.message === 'helper_events_failed_401') {
+                token = ''
+                tokenResolved = false
+              }
+              void transport
+                .withHelperDeadline((signal) => ensureSessionToken(signal))
+                .then((next) => {
+                  if (subscription.disposed || subscription.abort !== controller) return
+                  connectEvents(subscription, next)
+                })
+                .catch((failure) => {
+                  if (!subscription.disposed && subscription.abort === controller)
+                    subscription.listener(failureSnapshot(failure))
+                })
+            }, transport.reconnectDelayMs)
           }
-          separator = /\r?\n\r?\n/.exec(pending)
         }
-      }
-      if (!controller.signal.aborted) throw new Error('helper_events_disconnected')
-    } catch (error) {
-      if (subscription.disposed || subscription.abort !== controller) return
-      if (controller.signal.aborted) return
-      if (
-        reader &&
-        (error instanceof TypeError ||
-          (error instanceof Error && error.message === 'helper_events_disconnected')) &&
-        settleIdleDisconnect(subscription)
-      )
-        return
-      subscription.interrupted = true
-      controller.abort()
-      if (!document.hidden) {
-        subscription.listener(failureSnapshot(error, 'events'))
-        if (subscription.reconnectAttempts++ < maxReconnectAttempts) {
-          window.setTimeout(() => {
-            if (subscription.disposed || subscription.abort !== controller) return
-            if (error instanceof Error && error.message === 'helper_events_failed_401') {
-              token = ''
-              tokenResolved = false
-            }
-            void withHelperDeadline((signal) => ensureSessionToken(signal))
-              .then((next) => {
-                if (subscription.disposed || subscription.abort !== controller) return
-                connectEvents(subscription, next)
-              })
-              .catch((failure) => {
-                if (!subscription.disposed && subscription.abort === controller)
-                  subscription.listener(failureSnapshot(failure))
-              })
-          }, reconnectDelayMs)
-        }
-      }
-    } finally {
-      if (reader) void reader.cancel().catch(() => {})
-    }
+      },
+    })
   }
 
   function reconnectActiveSubscription() {
     if (activeSubscription && token) connectEvents(activeSubscription, token)
   }
 
-  async function verifyNativeHelper(signal?: AbortSignal) {
+  async function verifyNativeHelper(signal?: AbortSignal, opening = false) {
     connectionStep = 'identity'
     checkLoopbackAccess()
-    const { version, identity } = await readScannerHelperIdentity(baseUrl, fetchImpl, signal)
-    nativeHelperVersion = version
-    supportsIdleExit =
-      Array.isArray(identity.capabilities) && identity.capabilities.includes('idle_exit')
-    nativeInstallerVersion =
-      typeof identity.installerVersion === 'string' &&
-      /^\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(identity.installerVersion)
-        ? identity.installerVersion
-        : null
+    const helper = await probeScannerHelper(baseUrl, fetchImpl, signal, opening)
+    nativeHelperVersion = helper.version
+    nativeInstallerVersion = helper.installer
+    nativeCapabilities = helper.capabilities
     nativeIdentityVerified = true
   }
 
@@ -307,30 +194,55 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     return token
   }
 
-  async function command(path: string, method = 'POST', signal?: AbortSignal) {
-    return withHelperDeadline(
-      (requestSignal) => executeCommand(path, method, requestSignal),
-      signal,
-    ).catch((error) => {
-      if (path !== '/api/retry' && !signal?.aborted)
-        activeSubscription?.listener(failureSnapshot(error))
-      throw error
-    })
+  async function command(
+    path: string,
+    method = 'POST',
+    signal?: AbortSignal,
+    jsonBody?: Record<string, unknown>,
+  ) {
+    return transport
+      .withHelperDeadline(
+        (requestSignal) => executeCommand(path, method, requestSignal, jsonBody),
+        signal,
+      )
+      .catch((error) => {
+        if (path !== '/api/retry' && !signal?.aborted)
+          activeSubscription?.listener(failureSnapshot(error))
+        throw error
+      })
   }
 
-  async function executeCommand(path: string, method: string, signal: AbortSignal) {
-    await verifyNativeHelper(signal)
+  async function executeCommand(
+    path: string,
+    method: string,
+    signal: AbortSignal,
+    jsonBody?: Record<string, unknown>,
+  ) {
+    await verifyNativeHelper(signal, path === '/api/retry')
     signal?.throwIfAborted()
     if (path === '/api/start') requireCurrentScannerHelper(nativeHelperVersion)
+    if (
+      jsonBody?.scanMode === 'incremental_prefix' &&
+      !nativeCapabilities.includes('incremental_prefix')
+    ) {
+      throw new Error('当前扫描助手只支持完整扫描。请切回完整扫描，或更新扫描助手。')
+    }
     await ensureSessionToken(signal)
     signal?.throwIfAborted()
     const request = () => {
       checkLoopbackAccess()
       connectionStep = 'command'
       if (path === '/api/start') requireCurrentScannerHelper(nativeHelperVersion)
+      const headers: Record<string, string> = { 'X-Soda-Scanner-Token': token }
+      let body: string | undefined
+      if (jsonBody) {
+        headers['Content-Type'] = 'application/json'
+        body = JSON.stringify(jsonBody)
+      }
       return fetchImpl(`${baseUrl}${path}`, {
         method,
-        headers: { 'X-Soda-Scanner-Token': token },
+        headers,
+        ...(body !== undefined ? { body } : {}),
         ...(signal ? { signal } : {}),
       })
     }
@@ -363,14 +275,14 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
   }
 
   async function readAuthenticatedImage(path: string) {
-    await withHelperDeadline((signal) => ensureSessionToken(signal))
+    await transport.withHelperDeadline((signal) => ensureSessionToken(signal))
     const imageUrl = new URL(path, baseUrl)
     if (
       imageUrl.origin !== new URL(baseUrl).origin ||
       !imageUrl.pathname.startsWith('/api/result/')
     )
       throw new Error('helper_evidence_origin_invalid')
-    const blob = await withHelperDeadline(async (signal) => {
+    const blob = await transport.withHelperDeadline(async (signal) => {
       const response = await fetchImpl(imageUrl.toString(), {
         headers: { 'X-Soda-Scanner-Token': token },
         signal,
@@ -397,48 +309,50 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
     connectionStep = 'identity'
     connectionAttemptId = crypto.randomUUID()
     const attemptId = connectionAttemptId
-    return withHelperDeadline(async (signal) => {
-      let lastError: unknown
-      for (let attempt = 0; attempt < maxReconnectAttempts; attempt += 1) {
-        signal.throwIfAborted()
-        if (connectionAttemptId !== attemptId) return
-        try {
-          const beforeEvents = eventRevision
-          const snapshot = await command('/api/retry', 'POST', signal)
+    return transport
+      .withHelperDeadline(async (signal) => {
+        let lastError: unknown
+        for (let attempt = 0; attempt < transport.maxReconnectAttempts; attempt += 1) {
           signal.throwIfAborted()
           if (connectionAttemptId !== attemptId) return
-          if (eventRevision === beforeEvents) publishSnapshot(snapshot)
-          return
-        } catch (error) {
-          signal.throwIfAborted()
-          if (connectionAttemptId !== attemptId) return
-          if (stopConnectionRetry(error)) throw error
-          checkLoopbackAccess()
-          lastError = error
-          if (attempt + 1 < maxReconnectAttempts) {
-            await new Promise<void>((resolve, reject) => {
-              const timer = window.setTimeout(() => {
-                signal.removeEventListener('abort', abort)
-                resolve()
-              }, reconnectDelayMs)
-              const abort = () => {
-                window.clearTimeout(timer)
-                signal.removeEventListener('abort', abort)
-                reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
-              }
-              signal.addEventListener('abort', abort, { once: true })
-              if (signal.aborted) abort()
-            })
+          try {
+            const beforeEvents = eventRevision
+            const snapshot = await command('/api/retry', 'POST', signal)
+            signal.throwIfAborted()
+            if (connectionAttemptId !== attemptId) return
+            if (eventRevision === beforeEvents) publishSnapshot(snapshot)
+            return
+          } catch (error) {
+            signal.throwIfAborted()
+            if (connectionAttemptId !== attemptId) return
+            if (stopConnectionRetry(error)) throw error
+            checkLoopbackAccess()
+            lastError = error
+            if (attempt + 1 < transport.maxReconnectAttempts) {
+              await new Promise<void>((resolve, reject) => {
+                const timer = window.setTimeout(() => {
+                  signal.removeEventListener('abort', abort)
+                  resolve()
+                }, transport.reconnectDelayMs)
+                const abort = () => {
+                  window.clearTimeout(timer)
+                  signal.removeEventListener('abort', abort)
+                  reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+                }
+                signal.addEventListener('abort', abort, { once: true })
+                if (signal.aborted) abort()
+              })
+            }
           }
         }
-      }
-      throw lastError instanceof Error ? lastError : new Error('helper_unavailable')
-    }).catch((error) => {
-      if (connectionAttemptId === attemptId) {
-        activeSubscription?.listener(failureSnapshot(error))
-      }
-      throw error
-    })
+        throw lastError instanceof Error ? lastError : new Error('helper_unavailable')
+      })
+      .catch((error) => {
+        if (connectionAttemptId === attemptId) {
+          activeSubscription?.listener(failureSnapshot(error))
+        }
+        throw error
+      })
   }
 
   return {
@@ -458,7 +372,8 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         if (!document.hidden && subscription.interrupted && !subscription.disposed) {
           subscription.interrupted = false
           const interruptedStream = subscription.abort
-          void withHelperDeadline((signal) => ensureSessionToken(signal))
+          void transport
+            .withHelperDeadline((signal) => ensureSessionToken(signal))
             .then((issued) => {
               if (subscription.disposed || subscription.abort !== interruptedStream) return
               connectEvents(subscription, issued)
@@ -475,7 +390,8 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       // User-facing pages explain local-device access before the first loopback
       // fetch. Explicit background clients may opt into immediate connection.
       if (!options.deferInitialConnection)
-        void withHelperDeadline((signal) => ensureSessionToken(signal))
+        void transport
+          .withHelperDeadline((signal) => ensureSessionToken(signal))
           .then((issued) => {
             connectEvents(subscription, issued)
           })
@@ -529,7 +445,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
         const beforeEvents = eventRevision
         startingScan = true
         try {
-          const next = await command('/api/start')
+          const next = await command('/api/start', 'POST')
           if (eventRevision === beforeEvents) publishSnapshot(next)
         } finally {
           startingScan = false
@@ -570,7 +486,7 @@ export function createScannerAssistantRuntime(options: ScannerAssistantRuntimeOp
       requestResultEvidence: createResultEvidenceReader({
         command,
         readAuthenticatedImage,
-        revokeObjectURL,
+        revokeObjectURL: transport.revokeObjectURL,
       }),
     } satisfies ScannerAssistantCommands,
   }

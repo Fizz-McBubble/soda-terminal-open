@@ -53,11 +53,14 @@ describe('compact OCR import preflight', () => {
     })
     const view = render(page())
     await waitFor(() => expect(screen.getByRole('button', { name: '导入' })).toBeEnabled())
-    expect(screen.getByText('343 张 S 级驱动盘')).toBeInTheDocument()
+    expect(screen.getByText('S 级驱动盘')).toBeVisible()
+    expect(screen.getByText('343 张')).toBeVisible()
+    expect(screen.getByRole('img', { name: '比上次多 343 张' })).toHaveTextContent('+343')
     expect(screen.getByText('测试账户')).toBeInTheDocument()
-    expect(screen.getByText(/替换此账户已确认的 S 级驱动盘/)).toBeVisible()
-    expect(screen.getByText(/只替换该账户已确认的 S 级记录/)).toBeVisible()
-    expect(screen.getByText(/A\/B 级和品质未确认记录保留/)).toBeVisible()
+    expect(screen.getByRole('heading', { name: '本次扫描结果' })).toBeVisible()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.queryByText(/方案关联|导出备份|确认的 S 级记录/)).not.toBeInTheDocument()
     expect(screen.queryByText(/仓库\s*\d+\s*→\s*\d+\s*张/)).not.toBeInTheDocument()
     expect(screen.queryByText(/重新检查通过/)).not.toBeInTheDocument()
     view.rerender(page())
@@ -65,6 +68,40 @@ describe('compact OCR import preflight', () => {
     expect(mocks.arm).not.toHaveBeenCalled()
     expect(mocks.replace).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [527, 527, '比上次少 33 张'],
+    [527, 500, '比上次少 6 张'],
+    [527, 494, '数量不变'],
+    [527, 480, '比上次多 14 张'],
+  ] as const)(
+    'uses the current complete scan with %d local discs including %d S-Rank',
+    (total, sDiscs, change) => {
+      const current = createSyntheticFormalImportCurrent()
+      mocks.current = {
+        ...current,
+        discs: total,
+        sDiscs,
+        binding: { ...current.binding, baselineDiscCount: total },
+        items: Array.from({ length: 494 }, (_, i) => ({ sourceIdentity: String(i) })),
+        summary: { ...current.summary, ready: 494, total: 494 },
+        batch: { ...current.batch, total: 494, manifest: { expectedTotal: 494 } },
+      }
+      render(page())
+      expect(screen.getByText('494 张')).toBeVisible()
+      const delta = screen.getByRole('img', { name: change })
+      expect(delta).toBeVisible()
+      expect(delta).toHaveTextContent(
+        sDiscs === 494 ? '持平' : sDiscs < 494 ? '+14' : `−${sDiscs - 494}`,
+      )
+      if (sDiscs !== 494) expect(screen.getByText(String(sDiscs))).toBeVisible()
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByRole('list')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '导入并替换 S 级盘' })).toBeEnabled()
+      expect(mocks.arm).not.toHaveBeenCalled()
+      expect(mocks.replace).not.toHaveBeenCalled()
+    },
+  )
 
   it('keeps failed checking blocked without an automatic loop, and retries explicitly', async () => {
     mocks.preflight.mockRejectedValue(new Error('复核草稿已被其他页面更新，请重读后重新预检。'))

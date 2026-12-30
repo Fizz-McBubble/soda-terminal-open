@@ -11,6 +11,7 @@ import { AutomaticFeedbackPreference } from './AutomaticFeedbackPreference'
 import { AssetQuickReadFeedback } from './AssetQuickReadFeedback'
 import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
 import { ScannerGuide } from './ScannerGuide'
+import { ScannerWindowModeGuidance } from './ScannerPrepareChecklist.guidance'
 import { UsageStatisticsPreference } from '../usageStatistics/UsageStatistics'
 import { useAppHealth } from '../appHealthContext'
 import { getCalculationProcessingDisclosure } from '../application/calculationProcessingDisclosure'
@@ -290,7 +291,9 @@ export function HelpAndPrivacyPage() {
             <div className="help-privacy__methods" aria-label={t('help.scanner.methodsAria')}>
               <article>
                 <h3>{t('help.scanner.screenScanTitle')}</h3>
-                <p>{t('help.scanner.screenScanDesc')}</p>
+                <p>
+                  {t('help.scanner.screenScanDesc')} <ScannerWindowModeGuidance />
+                </p>
               </article>
               <article>
                 <h3>{t('help.scanner.quickReadTitle')}</h3>

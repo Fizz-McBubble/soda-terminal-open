@@ -239,6 +239,18 @@ it('keeps an unpublished candidate download hidden', () => {
   render(<ScannerInstallerAction distribution={initialDistributionSnapshot} />)
   expect(screen.queryByRole('button', { name: '下载画面扫描' })).not.toBeInTheDocument()
 })
+it('does not suggest a downgrade when a newer installer lost its status stream', () => {
+  const { rerender } = render(
+    <ScannerInstallerAction
+      distribution={initialDistributionSnapshot}
+      issueCode="helper_unavailable"
+      detectedInstallerVersion="99.0.0"
+    />,
+  )
+  expect(screen.queryByRole('button', { name: '下载画面扫描' })).not.toBeInTheDocument()
+  rerender(<ScannerInstallerAction distribution={initialDistributionSnapshot} />)
+  expect(screen.getByRole('button', { name: '下载画面扫描' })).toBeVisible()
+})
 it('offers an upgrade only for a detected old installation', () => {
   const { rerender } = render(
     <ScannerInstallerAction

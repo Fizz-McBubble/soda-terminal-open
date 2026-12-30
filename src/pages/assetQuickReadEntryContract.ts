@@ -20,7 +20,7 @@ export interface AssetQuickReadPreview {
   compactSummary?: string[]
   issues: string[]
   issueSummary?: string[]
-  removableDiscs?: number
+  previousDiscCount?: number
   removedDiscs?: number
   agents: Array<{
     agentId: string
@@ -64,9 +64,11 @@ export interface AssetQuickReadEntryProps {
   recoveryManagement?: ReactNode
   preview?: AssetQuickReadPreview
   syncMode?: 'full_sync' | 'merge_only'
-  onSyncModeChange?: (mode: 'full_sync' | 'merge_only') => void
+  onPreviewKeepingDiscs?: () => void
   elapsedSeconds?: number
   remainingSeconds?: number
+  /** Process presence only. A missing value says nothing about the game or login state. */
+  gameRunning?: boolean | null
   /** Describes the adapter's actual transaction scope and recovery behavior. */
   transactionNotice?: string
   resultSaveNotice?: string

@@ -14,17 +14,87 @@
   max-width: 100%;
   gap: 10px;
 }
-.f5v-shell .scanner-workbench .asset-quick-read__task > .asset-quick-read__result-panel {
+.f5v-shell .scanner-workbench .asset-quick-read__task > .asset-quick-read__result-panel,
+.f5v-shell .scanner-workbench .scanner-dialog-import {
   min-height: min-content;
 }
-.f5v-shell .scanner-workbench .asset-quick-read__result-panel > h3 {
+.f5v-shell .scanner-workbench .import-result-heading {
   margin: 0 0 10px;
+  font-size: var(--soda-type-subsection, 14px);
+  line-height: 1.4;
 }
-.f5v-shell .scanner-workbench .asset-quick-read__result-panel > .asset-quick-read__target,
-.f5v-shell .scanner-workbench .asset-quick-read__result-panel > .asset-quick-read__counts,
-.f5v-shell .scanner-workbench .asset-quick-read__result-panel > .asset-quick-read__summary {
-  margin-top: 0;
-  margin-bottom: 8px;
+.f5v-shell .scanner-workbench .import-result-summary {
+  min-width: 0;
+  margin: 0 0 8px;
+  font-size: var(--soda-font-body, 14px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.f5v-shell .scanner-workbench .import-result-summary :is(p, dl, dt, dd) {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.import-result-region {
+  color: var(--soda-text-3);
+}
+.f5v-shell .scanner-workbench .import-result-summary p,
+.import-result-summary--standalone .asset-quick-read__target {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+.f5v-shell .scanner-workbench .import-result-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.f5v-shell .scanner-workbench .import-result-summary dl > div,
+.f5v-shell .scanner-workbench .import-result-summary :is(dt, dd, .import-result-previous) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.f5v-shell .scanner-workbench .import-result-summary dl > div {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.f5v-shell .scanner-workbench .import-result-summary dt {
+  color: var(--soda-text-2);
+}
+.f5v-shell .scanner-workbench .import-result-summary dt svg {
+  color: var(--soda-accent-deep);
+  flex: none;
+}
+.f5v-shell .scanner-workbench .import-result-summary dd {
+  white-space: nowrap;
+}
+.f5v-shell .scanner-workbench .import-result-summary .import-result-previous {
+  color: var(--soda-text-3);
+}
+.f5v-shell .scanner-workbench .import-result-summary dd strong {
+  font-size: var(--soda-type-section);
+  font-weight: 700;
+  color: var(--soda-text);
+}
+.f5v-shell .scanner-workbench .import-result-summary .import-result-change {
+  color: var(--soda-text-3);
+  font-weight: 700;
+  line-height: 1.4;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.f5v-shell .scanner-workbench .import-result-change[data-delta-sign='positive'] {
+  color: var(--soda-green);
+}
+.f5v-shell .scanner-workbench .import-result-change[data-delta-sign='negative'] {
+  color: var(--soda-coral);
 }
 .f5v-shell .scanner-workbench .asset-quick-read__result-panel > .asset-quick-read__issues {
   margin: 0;
@@ -139,6 +209,9 @@
   align-items: center;
   gap: 6px;
 }
+.f5v-shell .scanner-workbench .scanner-web__progress-meta .scanner-web__window {
+  text-wrap: balance;
+}
 .f5v-shell .scanner-workbench .scanner-web__progress progress {
   appearance: none;
   width: 100%;
@@ -204,18 +277,64 @@
   font-size: var(--soda-font-body);
   line-height: 1.4;
 }
-.f5v-shell
-  .scanner-task.scanner-workbench
-  .asset-quick-read__result-panel
-  > .asset-quick-read__actions
-  > .button.button--primary {
+.f5v-shell .scanner-workbench__method:has(.import-result-summary) {
+  container: import-result / inline-size;
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-actions .button.button--quiet {
+  padding-inline: 12px !important;
+  font-size: var(--soda-font-body);
+}
+@container import-result (max-width: 320px) {
+  .f5v-shell .scanner-workbench .import-result-summary dl > div,
+  .f5v-shell .scanner-workbench .import-result-summary :is(dt, dd, .import-result-previous) {
+    column-gap: 4px;
+  }
+  .f5v-shell .scanner-task.scanner-workbench .import-result-actions .button.button--quiet {
+    padding-inline: 5px !important;
+  }
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-actions {
+  width: 100%;
+  max-width: 100%;
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-actions .import-result-primary > .button,
+.f5v-shell .scanner-task.scanner-workbench .import-result-actions > .button.button--primary {
   --scanner-action-height: auto;
   --scanner-action-wrap: normal;
+  height: auto;
+  min-height: var(--soda-control-height, 42px);
   min-width: 0;
   max-width: 100%;
-  padding-block: 5px;
+  padding: 5px 12px;
+  font-size: var(--soda-font-body);
+  white-space: normal;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-options > .explanation__trigger.button {
+  width: var(--soda-control-height, 42px);
+  padding-inline: 0 !important;
+  gap: 0;
+  justify-content: center;
+}
+/* Keep export, discard and diagnostics on the same line below the main action. */
+@container import-result (max-width: 470px) {
+  .f5v-shell .scanner-task.scanner-workbench .import-result-actions {
+    --result-primary-basis: 100%;
+    --result-primary-grow: 1;
+  }
+}
+@container import-result (max-width: 580px) {
+  .f5v-shell .scanner-task.scanner-workbench .import-result-actions:lang(en) {
+    --result-primary-basis: 100%;
+    --result-primary-grow: 1;
+  }
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-actions > :first-child {
+  flex-basis: var(--result-primary-basis, auto);
+}
+.f5v-shell .scanner-task.scanner-workbench .import-result-primary > .button {
+  flex-grow: var(--result-primary-grow, 0);
 }
 .f5v-shell .scanner-workbench .scanner-result-ready {
   display: flex;

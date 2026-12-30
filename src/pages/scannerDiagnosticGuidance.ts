@@ -24,7 +24,7 @@ const guidance: Record<string, Guidance> = {
   },
   game_window_ambiguous: {
     problem: '找到了多个游戏窗口，无法确定要扫描哪一个。',
-    nextAction: '只保留本次要扫描的游戏窗口，将其置于前台后重试。',
+    nextAction: '把要扫描的驱动仓库切到前台后重试。若仍无法区分，只保留要扫描的游戏窗口。',
   },
   game_window_not_foreground: {
     problem: '游戏窗口未保持在前台。',
@@ -40,12 +40,11 @@ const guidance: Record<string, Guidance> = {
   },
   game_window_not_visible: {
     problem: '游戏画面未完整显示在屏幕内。',
-    nextAction: '恢复游戏窗口并使画面完整可见，关闭遮挡后重试。',
+    nextAction: '将整个游戏窗口移回屏幕内，移开遮挡后重试。',
   },
   ppocrv6_detail_geometry_incompatible: {
-    problem: '当前游戏画面尺寸或驱动盘详情布局不适合扫描。',
-    nextAction:
-      '按画面扫描指南使用支持的 16:9 画面，打开驱动仓库完整列表，保持画面完整可见后重试。',
+    problem: '未能确认驱动盘详情的位置。',
+    nextAction: '保留当前显示模式，等驱动仓库列表和详情完整显示后重试。若仍失败，可下载诊断。',
   },
   helper_unavailable: {
     problem: '网页暂时没有连接到画面扫描。',
@@ -72,12 +71,12 @@ const guidance: Record<string, Guidance> = {
     nextAction: '准备继续扫描时重新开始，并确认本次权限提示。',
   },
   game_process_not_found: {
-    problem: '画面扫描暂时没有找到正在运行的游戏。',
-    nextAction: '打开绝区零并进入游戏，再尝试扫描。',
+    problem: '没有找到可扫描的游戏窗口。',
+    nextAction: '请在本地版或 Windows 云绝中进入驱动仓库后重试。只打开启动器还不能扫描。',
   },
   inventory_count_ocr_failed: {
-    problem: '扫描前未能识别仓库数量。',
-    nextAction: '请将游戏内文字设为简体中文或英文，收起云端面板，等仓库数量完整显示后重试。',
+    problem: '已找到驱动仓库，但扫描前未能识别仓库数量。',
+    nextAction: '请在简体中文或英文界面等数量完整显示后重试。若数字已清晰可见，可先下载诊断。',
   },
   scan_no_importable_s_discs: {
     problem: '本次结果没有可导入的 S 级驱动盘。',
@@ -212,22 +211,15 @@ const detailGuidance: Record<string, Guidance> = {
 const preflightGuidance: Record<string, Guidance> = {
   capture_unavailable: {
     problem: '开始扫描前，未取得可用于检查的游戏画面。',
-    nextAction: '恢复游戏窗口并保持画面可见、未最小化后重试；仍失败时请反馈此问题。',
+    nextAction: '恢复游戏窗口，移开遮挡后重试。若全屏时仍黑屏或有遮挡，可试窗口模式。',
   },
   inventory_screen_unreadable: {
-    problem: '已检测到部分仓库特征，但未达到驱动仓库的联合确认条件。',
-    nextAction:
-      '检查简体中文或英文的驱动仓库标题和完整列表是否可见，等待页面加载完成后重试；仍失败时请反馈此问题。',
-  },
-  unsupported_display_layout: {
-    problem: '当前游戏画面尺寸未通过支持布局检查。',
-    nextAction:
-      '本机版请使用支持的 16:9 分辨率。Windows 云绝推荐窗口或大窗口模式，收起云端面板后重试。',
+    problem: '只识别到部分画面，暂时无法确认是驱动仓库。',
+    nextAction: '请将游戏文字设为简体中文或英文，等驱动仓库标题和完整列表显示后重试。',
   },
   inventory_screen_not_detected: {
-    problem: '开始扫描前，未能确认驱动仓库标题和列表布局。',
-    nextAction:
-      '检查游戏是否为简体中文或英文，并在驱动仓库完整列表加载完成后重试；仍失败时请反馈此问题。',
+    problem: '扫描前未能识别驱动仓库的标题和列表。',
+    nextAction: '请将游戏文字设为简体中文或英文，等驱动仓库完整列表显示后重试。',
   },
 }
 // Use the scanner's actual stop reason. The number of processed discs alone
@@ -308,8 +300,51 @@ function guidanceForScan(
   locale: AppLocale,
   reported: boolean,
 ): Guidance {
+  // A failed panel or title check alone does not establish a size mismatch.
+  if (
+    (report.code === 'visual_preflight_failed' &&
+      report.evidence.preflightState === 'unsupported_display_layout') ||
+    (report.code === 'ppocrv6_detail_geometry_incompatible' &&
+      report.evidence.geometryFailure === 'client_size_unsupported')
+  ) {
+    const en = locale === 'en'
+    const client = report.evidence.clientKind
+    const local = en
+      ? 'On local PC, choose a 16:9 resolution such as 1920×1080 or 1280×720 in the game’s display settings.'
+      : '本地版请在游戏显示设置中选 16:9 分辨率，如 1920×1080 或 1280×720。'
+    const cloud = en
+      ? 'For Cloud ZZZ, hide the cloud panel and try Large Window or Windowed mode.'
+      : '云绝请收起云端面板，试「大尺寸窗口」或「窗口」。'
+    return {
+      problem: en
+        ? 'Screen Scan does not support this game view size.'
+        : '当前游戏画面尺寸不适合扫描。',
+      nextAction:
+        client === 'local'
+          ? local
+          : client === 'cloud'
+            ? cloud
+            : [local, cloud].join(en ? ' ' : ''),
+    }
+  }
   if (report.code === 'helper_unavailable' && loopbackAccessBlocked())
     return loopbackGuidance(locale === 'en')
+  if (
+    report.code === 'helper_unavailable' &&
+    report.evidence.connectionStep === 'identity' &&
+    report.evidence.connectionFailure === 'timeout'
+  )
+    return locale === 'en'
+      ? {
+          problem: 'Screen Scan did not respond in time.',
+          nextAction:
+            'If the browser asks to open Screen Scan, choose Open. If you just installed it, open it from the Start menu, then reconnect here.',
+        }
+      : {
+          problem: '等待画面扫描响应超时。',
+          nextAction:
+            '浏览器询问是否打开工具时，请选「打开」。已安装但没有弹窗时，可从开始菜单打开画面扫描，再回到这里重新连接。',
+        }
   if (
     report.evidence.diagnosticSource === 'terminal_details' &&
     report.evidence.phase === 'row_scroll' &&
@@ -362,7 +397,7 @@ function guidanceForScan(
         state === 'inventory_screen_unreadable' &&
         report.evidence.warehouseHeaderDetected === false
       )
-        return { ...result, problem: '已检测到部分仓库特征，但未能确认驱动仓库标题。' }
+        return { ...result, problem: '只识别到部分画面，未能读出驱动仓库标题。' }
       return result
     }
   }

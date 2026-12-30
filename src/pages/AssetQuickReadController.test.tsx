@@ -852,11 +852,10 @@ it("imports the observed candidate directly once without a manual synchronizatio
     />,
   );
   await startAndReceive();
-  const impact = screen.getByText(
-    "导入前自动备份。更新读到的代理人养成和驱动盘，保留其余资料和盘标签。导入后可编辑。",
-  );
-  expect(impact).toBeVisible();
-  expect(screen.getByTestId("task")).toContainElement(impact);
+  const impact = screen.getByTestId('task')
+  expect(impact).toHaveTextContent('驱动盘')
+  expect(impact).not.toHaveTextContent(/导入前自动备份|游戏标记|配装与分析|同步移除/)
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   expect(
     screen.queryByRole("region", { name: "同步手动养成" }),
   ).not.toBeInTheDocument();

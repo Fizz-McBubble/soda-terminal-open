@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { resetAppLocaleForTest } from '../i18n/locale'
 import { AssetQuickReadEntry } from './AssetQuickReadEntry'
 import { quickReadImportNotice } from './assetQuickReadControllerPreview'
@@ -10,9 +10,10 @@ import { preview } from './assetQuickReadEntryTestFixture'
 vi.mock('../components/ExplanationPopover', () => import('../testing/ExplanationPopoverStub'))
 
 it.each(['zh-CN', 'en'] as const)(
-  'keeps the import notice next to the sync choice without making it part of the toggle (%s)',
-  (locale) => {
+  'shows the change in read count, names actual removals and waits for one click without a sync toggle (%s)',
+  async (locale) => {
     resetAppLocaleForTest(locale)
+    onTestFinished(() => resetAppLocaleForTest())
     const en = locale === 'en'
     const notice = quickReadImportNotice(en, 33)
     expect(notice).toContain(en ? 'Removal only affects this device' : '移除只影响本机')
@@ -21,33 +22,43 @@ it.each(['zh-CN', 'en'] as const)(
     const keep = quickReadImportNotice(en, 0)
     expect(keep).toContain(en ? 'Tags and anything not read are kept' : '保留其余资料和盘标签')
     expect(keep).not.toContain(en ? 'Removal' : '移除')
-    const onSyncModeChange = vi.fn()
+    const onImport = vi.fn()
     const view = render(
       <AssetQuickReadEntry
         state="received"
         capability="ready"
         targetAccountId="account-a"
         targetAccountName="Test"
-        preview={{ ...preview, removableDiscs: 33, removedDiscs: 33 }}
+        preview={{
+          ...preview,
+          counts: { agents: 37, discs: 494 },
+          issues: [],
+          previousDiscCount: 527,
+          removedDiscs: 35,
+        }}
         canImport
-        onImport={vi.fn()}
+        onImport={onImport}
         syncMode="full_sync"
-        onSyncModeChange={onSyncModeChange}
-        transactionNotice={notice}
         renderParts={({ task }) => task}
       />,
     )
-    const toggle = screen.getByRole('checkbox', { name: en ? /Remove 33/ : /同步移除.*33/ })
-    const copy = screen.getByText(notice)
-    expect(toggle).toBeChecked()
-    expect(toggle.closest('label')?.nextElementSibling).toBe(copy)
-    expect(copy).toHaveClass('asset-quick-read__transaction-notice')
-    fireEvent.click(copy)
-    expect(onSyncModeChange).not.toHaveBeenCalled()
-    fireEvent.click(toggle)
-    expect(onSyncModeChange).toHaveBeenCalledWith('merge_only')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    const change = screen.getByRole('img', { name: en ? '33 fewer' : '比上次少 33 张' })
+    expect(change).toHaveTextContent('−33')
+    expect(screen.getByText('527')).toBeVisible()
+    expect(screen.getByText(en ? '494' : '494 张')).toBeVisible()
+    expect(change).toBeVisible()
+    fireEvent.click(change)
+    expect(onImport).not.toHaveBeenCalled()
+    const button = screen.getByRole('button', {
+      name: en ? 'Import & remove 35 locally' : '导入并移除 35 张旧盘',
+    })
+    expect(button).toBeEnabled()
+    await act(async () => fireEvent.click(button))
+    expect(onImport).toHaveBeenCalledTimes(1)
     view.unmount()
-    resetAppLocaleForTest()
   },
 )
 

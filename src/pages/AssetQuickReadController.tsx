@@ -1,3 +1,4 @@
+import { quickReadWaitProps } from './assetQuickReadWait'
 import { renderQuickReadWorkbench } from "./renderQuickReadWorkbench";
 
 import { AssetQuickReadUnavailableError } from "../assetQuickRead/launcher";
@@ -774,22 +775,17 @@ function AccountBoundQuickRead({
               ) : null
             }
             syncMode={review?.plan?.syncMode ?? "merge_only"}
-            onSyncModeChange={(next) => {
-              if (review) previewMode(review, next, "start");
-            }}
+            onPreviewKeepingDiscs={
+              review?.plan?.syncMode === 'full_sync' && review.plan.summary.removedDiscs > 0
+                ? () => previewMode(review, 'merge_only', 'start')
+                : undefined
+            }
             canImport={accountReady && Boolean(review?.plan?.importable)}
             onImport={importResult}
             onDiscard={discardResult}
             onPrepareAgain={active(job) ? undefined : prepareAgain}
             onExport={safeExport ? exportResult : undefined}
-            elapsedSeconds={
-              job?.readyAt && job.remainingSeconds !== null
-                ? Math.max(0, 180 - job.remainingSeconds)
-                : undefined
-            }
-            remainingSeconds={
-              job?.readyAt ? (job.remainingSeconds ?? undefined) : undefined
-            }
+            {...quickReadWaitProps(job)}
             resultSaveNotice={pendingSaveNotice}
             onReviewSaved={
               pending.state.status === "available" &&
@@ -802,7 +798,9 @@ function AccountBoundQuickRead({
                 ? returnToIdle
                 : undefined
             }
-            transactionNotice={quickReadImportNotice(isEn, preview?.removedDiscs)}
+            transactionNotice={
+              workbench ? undefined : quickReadImportNotice(isEn, preview?.removedDiscs)
+            }
             errorMessage={
               (workbench && !unconfirmedStop
                 ? assetQuickReadConnectionStatus(

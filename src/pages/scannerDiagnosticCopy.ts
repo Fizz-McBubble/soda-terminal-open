@@ -1,4 +1,6 @@
 import type { AppLocale } from '../i18n'
+import type { ScanDiagnosticReport } from '../scanner/diagnostics'
+import contract from '../scanner/scanFeedback.contract.json'
 
 const chinese = {
   title: '扫描诊断',
@@ -13,6 +15,8 @@ const chinese = {
   unavailable: '反馈暂时无法发送，请稍后再试。',
   releaseChanged: '这份反馈已更新，请重新尝试。',
   failed: '反馈发送未完成，请重试。',
+  unconfirmed: '暂未收到反馈回执。可手动重发或下载诊断，无需重新扫描。',
+  resend: '重新发送反馈',
   copied: '诊断已复制。',
   copyError: '复制未完成，可下载诊断。',
   downloaded: '已开始下载诊断。',
@@ -45,6 +49,9 @@ const english: typeof chinese = {
   unavailable: 'Feedback is temporarily unavailable. Try again later.',
   releaseChanged: 'This report was updated. Try submitting it again.',
   failed: 'Feedback could not be sent. Try again.',
+  unconfirmed:
+    'No receipt yet. Resend the report or download the diagnostics without scanning again.',
+  resend: 'Resend feedback',
   copied: 'Diagnostics copied.',
   copyError: 'Could not copy diagnostics. You can download them instead.',
   downloaded: 'Diagnostics download started.',
@@ -100,4 +107,48 @@ export function scannerReviewCount(
 
 export function scannerStageLabel(stage: string, locale: AppLocale) {
   return stageLabels[stage]?.[locale === 'en' ? 1 : 0]
+}
+
+const windowModes = {
+  windowed: ['窗口模式', 'Windowed'],
+  maximized: ['最大化窗口', 'Maximized'],
+  borderless_fullscreen: ['无边框铺满屏幕', 'Borderless (fills screen)'],
+  borderless_windowed: ['无边框窗口', 'Borderless window'],
+  unknown: ['显示模式未确认', 'Display mode unconfirmed'],
+} as const
+
+export function scannerGameViewSize(environment: ScanDiagnosticReport['environment'] | undefined) {
+  const { width, height } = environment ?? {}
+  const pixels = (value: unknown, max: number) =>
+    typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= max
+  return pixels(width, contract.environmentLimits.width) &&
+    pixels(height, contract.environmentLimits.height)
+    ? `${width} × ${height}`
+    : ''
+}
+
+export function scannerWindowSummary(
+  diagnostic: Pick<ScanDiagnosticReport, 'evidence' | 'environment'> | undefined,
+  locale: AppLocale,
+) {
+  const mode = diagnostic?.evidence?.windowMode
+  // Legacy reports can have a client size without a verified display mode.
+  if (typeof mode !== 'string' || !Object.hasOwn(windowModes, mode)) return ''
+  const en = locale === 'en'
+  const kind = diagnostic?.evidence?.clientKind
+  const client =
+    kind === 'local'
+      ? en
+        ? 'Local PC'
+        : '本地版'
+      : kind === 'cloud'
+        ? en
+          ? 'Cloud ZZZ'
+          : '云绝'
+        : ''
+  const dimensions = scannerGameViewSize(diagnostic?.environment)
+  const size = dimensions ? `${en ? 'Game view' : '画面'} ${dimensions}` : ''
+  return [client, windowModes[mode as keyof typeof windowModes][en ? 1 : 0], size]
+    .filter(Boolean)
+    .join(' · ')
 }

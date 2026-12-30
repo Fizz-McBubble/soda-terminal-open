@@ -1,12 +1,17 @@
 import { createRef, useContext, useEffect } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n/locale'
+import { connectingSnapshot } from '../scanner/runtimeSnapshots'
 import { PrepareChecklist } from './ScannerPrepareChecklist'
 import { ScannerPreparationStatus } from './ScannerPreparationStatus'
 import { createScannerRuntimeSnapshot } from './scannerAssistantTestFixture'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  resetAppLocaleForTest()
+})
 
 it('shows failed preparation checks directly before recovery and keeps measurements in details', () => {
   vi.stubGlobal(

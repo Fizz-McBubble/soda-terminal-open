@@ -18,6 +18,7 @@ import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
 import { ScannerInstallerAction } from './ScannerInstallerAction'
 import { ScannerAccountGate, type ScannerAccounts } from './ScannerAccountHydrationGate'
 import {
+  scannerInstallerVersion,
   saveCompletedScannerImport,
   getCompletedScannerImportCount,
   shouldPrepareAnotherScannerRun,
@@ -398,6 +399,7 @@ function HydratedScannerAssistantPage({
   const renderInstaller = (connectionBlocked = false) => (
     <ScannerInstallerAction
       distribution={distribution}
+      detectedInstallerVersion={scannerInstallerVersion(snapshot)}
       issueCode={snapshot.error?.diagnosticCode}
       onConnect={() => connectScanner(commands.retryConnection)}
       connectionBlocked={connectionBlocked}
@@ -902,8 +904,8 @@ function HydratedScannerAssistantPage({
                         {guidingScan && !inlineImportOpen ? (
                           <p className="scanner-workbench__scope" role="status">
                             {isEn
-                              ? 'To restore positions only, keep the marking window open and run a Full scan on the same account. A partial scan cannot locate your selection.'
-                              : '只补盘序时，保留原补标窗口，用同一账户选「完整扫描」。仅扫新增盘无法定位。'}
+                              ? 'To locate your selected discs, keep the marking window open and run a full scan on the same account. Keep the default Rarity order.'
+                              : '只补盘序时，保留原补标窗口，用同一账户完整扫描。保持「稀有度」默认排序即可。'}
                           </p>
                         ) : (
                           <p className="scanner-workbench__scope">

@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createScannerAssistantRuntime } from './runtime'
 import { scannerDistributionManifest } from './distribution'
-import { presentScannerHelperSnapshot } from './runtimeHelperVersion'
+import {
+  presentConnectedScannerSnapshot,
+  presentScannerHelperSnapshot,
+} from './runtimeHelperVersion'
 import { FakeEventSource, helperFetch, nativeIdentity, readySnapshot } from './runtime.testFixture'
 
 const minimumFixture = vi.hoisted(() => ({ version: null as string | null }))
@@ -26,11 +29,45 @@ beforeEach(() => {
 })
 
 describe('scanner Helper version and update policy', () => {
+  it('shows Esc only for a matching connected runtime and clears stale stop notices', () => {
+    const current = {
+      ...readySnapshot,
+      capabilities: ['scan_escape'],
+      stopReason: 'escape' as const,
+      connectedVersions: { scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r60' },
+    }
+    const present = (next: typeof readySnapshot, flags = ['scan_escape']) =>
+      presentConnectedScannerSnapshot(next, '2.5.6', '1.5.2', flags)
+    expect(present(current)).toMatchObject({ stopReason: 'escape', capabilities: ['scan_escape'] })
+    const updated = {
+      ...current,
+      connectedVersions: { scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r61' },
+    }
+    expect(
+      presentConnectedScannerSnapshot(updated, '2.5.6', '1.5.3', ['scan_escape']),
+    ).toMatchObject({
+      stopReason: 'escape',
+      capabilities: ['scan_escape'],
+    })
+    expect(present({ ...current, state: 'scanning' }).stopReason).toBeUndefined()
+    for (const snapshot of [
+      present(current, []),
+      present(updated, []),
+      present({ ...updated, connectedVersions: { scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r62' } }),
+      present({ ...current, connectedVersions: { scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r59' } }),
+      present({ ...current, readiness: { ...current.readiness, helperConnected: false } }),
+    ]) {
+      expect(snapshot.capabilities).toBeUndefined()
+      expect(snapshot.stopReason).toBeUndefined()
+    }
+  })
+
   it.each([
     { ...nativeIdentity, version: '2.2.0' },
     { ...nativeIdentity, version: '99.0.0' },
     { ...nativeIdentity, version: '2.3.0' },
-    { ...nativeIdentity, version: '2.5.6' },
+    { ...nativeIdentity, version: '2.5.7' },
+    { ...nativeIdentity, version: '2.5.6', protocolVersion: 4 },
     { ...nativeIdentity, version: '2.5.5', protocolVersion: 4 },
     { ...nativeIdentity, version: ['2.3.9'] },
     { ...nativeIdentity, transport: 'node-compatibility' },
@@ -74,6 +111,7 @@ describe('scanner Helper version and update policy', () => {
     '2.5.3',
     '2.5.4',
     '2.5.5',
+    '2.5.6',
     scannerDistributionManifest.helper.version,
   ])('connects to known Helper %s for updating and result recovery', async (version) => {
     const otherRequests = helperFetch()
@@ -186,7 +224,17 @@ describe('scanner Helper version and update policy', () => {
     ).toBe(true)
   })
 
-  it('starts with the reviewed 1.4.9 helper and advertises the published runtime upgrade', async () => {
+  it('stops the previous release before pairing or starting a new scan', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      Response.json({ ...nativeIdentity, version: '2.5.5', installerVersion: '1.5.1' }),
+    )
+    const runtime = createScannerAssistantRuntime({ fetchImpl })
+    await expect(runtime.commands.startScan()).rejects.toThrow('请更新画面扫描后再扫描')
+    expect(fetchImpl.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(['/'])
+  })
+
+  it('keeps the historical 1.4.9 start path at its reviewed Helper minimum', async () => {
+    minimumFixture.version = '2.5.5'
     const requests = helperFetch()
     const fetchImpl = vi.fn<typeof fetch>((input, init) =>
       new URL(String(input)).pathname === '/'

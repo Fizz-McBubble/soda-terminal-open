@@ -3,7 +3,11 @@ import { expect, it, vi } from 'vitest'
 import type { ComponentType } from 'react'
 import { createAccount, setActiveAccount } from '../accounts/repository'
 import { database } from '../db/database'
-import { baseScannerSnapshot as baseSnapshot } from './scannerAssistantTestFixture'
+import {
+  baseScannerSnapshot as baseSnapshot,
+  createScannerRuntimeSnapshot,
+} from './scannerAssistantTestFixture'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import { readLastScanDiagnostic } from '../scanner/scanFeedback'
 import { scannerDistributionManifest } from '../scanner/distribution'
 import {
@@ -34,6 +38,123 @@ export function registerScannerRecoveryTests({
   setRuntimeState: (state: string) => void
   setPublishedRelease: () => void
 }) {
+  it('keeps the preflight count failure, diagnostics and retry without suggesting the game is closed', async () => {
+    setAppLocale('en')
+    try {
+      const account = await createAccount('Test', database, { id: 'account-count-failure' })
+      await setActiveAccount(account.id, database)
+      runtimeMock.snapshot = {
+        ...createScannerRuntimeSnapshot('connection_failed'),
+        prepare: undefined,
+        error: {
+          userMessage: '未能识别仓库数量',
+          diagnosticCode: 'inventory_count_ocr_failed',
+          recoveryAction: 'retry',
+        },
+      }
+      render(<App />)
+      const back = await screen.findByRole(
+        'button',
+        { name: 'Back to preparation' },
+        { timeout: 10000 },
+      )
+      const task = screen.getByRole('region', { name: 'Screen Scan actions and results' })
+      expect(task).toHaveTextContent(
+        /could not read the disc count.*previous result are unchanged.*download the diagnostics/,
+      )
+      expect(task).not.toHaveTextContent(
+        /launch the game|bring the game to the foreground|inventory_count_ocr_failed|\p{Script=Han}/iu,
+      )
+      const diagnostics = within(screen.getByRole('region', { name: 'Scanner Diagnostics' }))
+      fireEvent.click(diagnostics.getByText('Diagnostics'))
+      expect(diagnostics.getByRole('button', { name: 'Download diagnostics' })).toBeEnabled()
+      expect(readLastScanDiagnostic()).toMatchObject({
+        code: 'inventory_count_ocr_failed',
+        stage: 'preflight',
+      })
+      fireEvent.click(back)
+      expect(await screen.findByRole('button', { name: 'Retry Scan' })).toBeEnabled()
+      expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+      expect(await database.accountDriveDiscs.count()).toBe(0)
+    } finally {
+      resetAppLocaleForTest()
+    }
+  }, 15000)
+
+  it.each([
+    ['zh-CN', 'local', /本次画面 1920 × 1200.*游戏显示设置.*1920×1080/, /云绝|缩放/],
+    [
+      'en',
+      'cloud',
+      /Game view: 1920 × 1200.*cloud panel.*Large Window or Windowed/,
+      /resolution|display settings|scaling/,
+    ],
+  ] as const)(
+    'shows the measured %s game view and the correct fix before opening diagnostics',
+    async (locale, clientKind, action, excluded) => {
+      setAppLocale(locale)
+      try {
+        const account = await createAccount('Test', database, { id: 'account-size-failure' })
+        await setActiveAccount(account.id, database)
+        const code = 'ppocrv6_detail_geometry_incompatible'
+        runtimeMock.snapshot = {
+          ...createScannerRuntimeSnapshot('connection_failed'),
+          prepare: undefined,
+          error: { userMessage: '画面检查未通过', diagnosticCode: code, recoveryAction: 'retry' },
+          diagnostics: {
+            reportId: crypto.randomUUID(),
+            code,
+            outcome: 'failed',
+            stage: 'preflight',
+            environment: { width: 1920, height: 1200 },
+            evidence: { clientKind, geometryFailure: 'client_size_unsupported' },
+            versions: {},
+            counts: {},
+            durationMs: null,
+          },
+        }
+        render(<App />)
+        const heading = await screen.findByRole(
+          'heading',
+          { name: locale === 'en' ? 'The scan did not finish' : '本次扫描未完成' },
+          { timeout: 10000 },
+        )
+        const main = heading.nextElementSibling
+        expect(main).toBeVisible()
+        expect(main).toHaveTextContent(action)
+        expect(main).not.toHaveTextContent(excluded)
+        expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
+      } finally {
+        resetAppLocaleForTest()
+      }
+    },
+    15000,
+  )
+
+  it('acknowledges an in-game stop only after the native scan returns to ready', async () => {
+    const account = await createAccount('停止扫描', database, { id: 'account-scan-stop' })
+    await setActiveAccount(account.id, database)
+    const capabilities = ['scan_escape']
+    runtimeMock.snapshot = { ...createScannerRuntimeSnapshot('scanning'), capabilities }
+    render(<App />)
+    expect(await screen.findByText(/在游戏中按 Esc/, {}, { timeout: 10000 })).toBeVisible()
+    expect(screen.queryByText(/扫描已停止，本次未导入/)).not.toBeInTheDocument()
+    act(() => {
+      runtimeMock.snapshot = {
+        ...createScannerRuntimeSnapshot('ready'),
+        capabilities,
+        stopReason: 'escape',
+      }
+    })
+    expect(await screen.findByText(/扫描已停止，本次未导入/)).toBeVisible()
+    expect(screen.queryByText(/在游戏中按 Esc/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '停止本次扫描' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '开始扫描' })).toBeEnabled()
+    expect(runtimeMock.commands.safeStop).not.toHaveBeenCalled()
+    expect(await database.accountScanImportBatches.count()).toBe(0)
+    expect(await database.accountDriveDiscs.count()).toBe(0)
+  }, 15000)
+
   it('offers updating a connected old Helper and prevents starting another scan', async () => {
     setPublishedRelease()
     const account = await createAccount('主账号', database, { id: 'account-main' })

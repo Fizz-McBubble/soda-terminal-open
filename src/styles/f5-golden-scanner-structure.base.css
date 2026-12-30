@@ -5,7 +5,9 @@
   color: var(--f5-ink) !important;
 }
 
-.f5v-shell .scanner-golden :is(h1, h2, h3, strong, label, dt, dd, p, li, span, small) {
+.f5v-shell
+  .scanner-golden
+  :is(h1, h2, h3, strong, label, dt, dd, p, li, span:not(:where(.import-result-change)), small) {
   color: inherit !important;
 }
 

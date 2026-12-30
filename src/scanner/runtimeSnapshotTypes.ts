@@ -72,6 +72,8 @@ export type ScannerAssistantSnapshot = {
   distribution?: ScannerDistributionSnapshot
   /** Per-attempt, allowlisted technical facts from Helper; no raw log or account data. */
   diagnostics?: ScannerAttemptDiagnostics
+  /** UI-only hint after an idle close. Never report it as a live connection. */
+  lastInstallerVersion?: string
   /** Component identities from the current verified runtime connection, not an old scan. */
   connectedVersions?: {
     installer?: string
@@ -80,4 +82,7 @@ export type ScannerAssistantSnapshot = {
     helper?: string
     protocol?: string
   }
+  /** Optional feature flags advertised by the connected native Helper (e.g. incremental_prefix). */
+  capabilities?: string[]
+  stopReason?: 'escape'
 }

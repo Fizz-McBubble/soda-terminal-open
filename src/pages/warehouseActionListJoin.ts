@@ -5,7 +5,7 @@ import {
   compareDiscCatalogOrder,
   compareDiscGameOrder,
   compareDiscLevelOrder,
-  quickReadGameOrder,
+  quickReadDisplayOrder,
   type DiscOrderContext,
   type DiscSortMode,
 } from '../domain/discOrdering'
@@ -74,7 +74,7 @@ export function projectWarehouseActionListJoin(
         compareDiscGameOrder(a.disc, b.disc, options),
     )
   } else if (options.sortMode === 'game') {
-    const ordered = quickReadGameOrder(rows, ({ disc, item }) => ({
+    const ordered = quickReadDisplayOrder(rows, ({ disc, item }) => ({
       ...disc,
       equipped: item.statuses.includes('currently_equipped'),
     }))

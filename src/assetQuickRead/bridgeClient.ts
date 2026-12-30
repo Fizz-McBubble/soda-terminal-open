@@ -28,6 +28,7 @@ const jobSchema = z
     readyAt: z.string().nullable(),
     deadline: z.string().nullable(),
     remainingSeconds: z.number().nonnegative().nullable(),
+    gameRunning: z.boolean().nullish(),
     counts: z.object({
       discs: z.number().int().nonnegative(),
       engines: z.number().int().nonnegative(),

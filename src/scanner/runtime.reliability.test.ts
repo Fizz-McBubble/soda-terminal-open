@@ -10,8 +10,80 @@ const connectedReadySnapshot = {
   },
 }
 
+const completed = {
+  ...readySnapshot,
+  state: 'completed' as const,
+  summary: {
+    resultFileHandle: 'scanner-r10c-test',
+    resultStatus: 'needs_review' as const,
+    reliable: 8,
+    needsReview: 1,
+    unreadable: 0,
+    uniqueRecords: 9,
+    totalSeconds: 12,
+  },
+}
+
+function scannerSession(idleExit: boolean, failStreamSetup = false) {
+  const fallback = helperFetch()
+  const launchProtocol = vi.fn()
+  const listener = vi.fn()
+  let stream!: ReadableStreamDefaultController<Uint8Array>
+  const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
+    const path = new URL(String(input)).pathname
+    if (path === '/')
+      return Response.json({
+        ...nativeIdentity,
+        installerVersion: '99.0.0',
+        capabilities: idleExit ? ['idle_exit', 'scan_escape'] : [],
+      })
+    if (path === '/api/events') {
+      if (failStreamSetup) throw new TypeError('network')
+      return new Response(
+        new ReadableStream({
+          start: (controller) => {
+            stream = controller
+          },
+        }),
+      )
+    }
+    if (path.startsWith('/api/result/')) return Response.json({ items: [] })
+    return fallback(input, init)
+  })
+  const runtime = createScannerAssistantRuntime({
+    fetchImpl,
+    launchProtocol,
+    reconnectDelayMs: 10,
+    deferInitialConnection: true,
+  })
+  return {
+    commands: runtime.commands,
+    unsubscribe: runtime.subscribe(listener),
+    fetchImpl,
+    launchProtocol,
+    listener,
+    stream: () => stream,
+  }
+}
+
 describe('scanner connection recovery', () => {
   afterEach(() => vi.restoreAllMocks())
+
+  it('opens the authenticated stream with a browser-compatible fetch receiver', async () => {
+    const session = scannerSession(true)
+    try {
+      await session.commands.retryConnection()
+      const { calls, contexts } = session.fetchImpl.mock
+      const events = calls.findIndex(([url]) => new URL(String(url)).pathname === '/api/events')
+      expect(events).toBeGreaterThanOrEqual(0)
+      // A mocked fetch accepts arbitrary receivers. Window.fetch throws before sending.
+      expect([undefined, globalThis]).toContain(contexts[events])
+      session.stream().enqueue(new TextEncoder().encode(`data: ${JSON.stringify(completed)}\n\n`))
+      await vi.waitFor(() => expect(session.listener.mock.lastCall?.[0].state).toBe('completed'))
+    } finally {
+      session.unsubscribe()
+    }
+  })
 
   it.each([
     ['received', 'completed'],

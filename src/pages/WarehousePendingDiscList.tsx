@@ -2,7 +2,7 @@ import {
   compareDiscCatalogOrder,
   compareDiscGameOrder,
   compareDiscLevelOrder,
-  quickReadGameOrder,
+  quickReadDisplayOrder,
 } from '../domain/discOrdering'
 import { useEffect, useMemo, useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import type { RosterAgent } from '../assault/types'
@@ -75,7 +75,10 @@ export function WarehousePendingDiscList({
     const visible = discs.filter((disc) => matchesDiscFacts(disc, filters))
     if (filters.sort === 'game' && agents) {
       const equipped = new Set(agents.flatMap((a) => a.equippedDiscIds ?? []))
-      const ordered = quickReadGameOrder(visible, (d) => ({ ...d, equipped: equipped.has(d.id) }))
+      const ordered = quickReadDisplayOrder(visible, (d) => ({
+        ...d,
+        equipped: equipped.has(d.id),
+      }))
       if (ordered) return ordered
     }
     return visible.sort((a, b) =>

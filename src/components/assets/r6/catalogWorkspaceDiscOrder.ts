@@ -4,8 +4,7 @@ import {
   compareDiscCatalogOrder,
   compareDiscGameOrder,
   compareDiscLevelOrder,
-  quickReadGameOrder,
-  splitQuickReadHistory,
+  quickReadDisplayOrder,
   type DiscSortMode,
 } from '../../../domain/discOrdering'
 import type { DiscItem } from './types'
@@ -19,19 +18,12 @@ export function sortDiscs(
   discSortMode: Exclude<DiscSortMode, 'development'>,
 ): DiscItem[] {
   if (discSortMode === 'game') {
-    const sample = discs.find((d) => d.rarity === 'S')
-    const batch = sample?.importBatchId
-    const capturedAt = sample?.importSource?.capturedAt
-    const groups =
-      batch && capturedAt && discs.some((d) => d.importBatchId !== batch)
-        ? splitQuickReadHistory(discs, batch, capturedAt)
-        : undefined
-    const ordered = quickReadGameOrder(groups?.current ?? discs, (d) => ({
+    const ordered = quickReadDisplayOrder(discs, (d) => ({
       ...d,
       setId: d.set.stableId,
       equipped: Boolean(d.equippedAgent),
     }))
-    if (ordered) return groups ? ordered.concat(groups.retained) : ordered
+    if (ordered) return ordered
   }
   return [...discs].sort((left, right) => {
     const leftKey = {

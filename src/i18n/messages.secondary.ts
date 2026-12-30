@@ -205,8 +205,8 @@ export const secondaryMessagesZhCn = {
   "scanner.methods.scanLimit1Mid": "。不支持网页云游戏。",
   "scanner.methods.scanLimit1NoRelogin": "无需重新登录",
   "scanner.methods.scanLimit1Suffix": "。",
-  "scanner.methods.scanLimit2":
-    "自动点击和翻页，需保持画面可见，期间不能同时操作游戏。",
+  'scanner.methods.scanLimit2':
+    '会恢复已最小化的游戏，切到前台自动点击和翻页。请保持画面可见，期间勿操作游戏。',
   "scanner.methods.scanLimit3":
     "文字识别可能出错，结果可检查修正；盘越多，等待越久。",
   "scanner.methods.quickScopePrefix": "驱动盘仓库、",
@@ -226,17 +226,20 @@ export const secondaryMessagesZhCn = {
   "scanner.guide.label": "画面扫描指南",
   "scanner.guide.close": "关闭画面扫描指南",
   "scanner.guide.prepareTitle": "准备游戏",
-  "scanner.guide.prepareBody":
-    "打开驱动仓库，清除筛选并关闭弹窗和侧栏，保持游戏画面完整可见。",
+  'scanner.guide.prepareBody':
+    '打开驱动仓库，清除筛选、关闭弹窗和侧栏，回到第一格，保持游戏画面完整可见。完整扫描和补标都用「稀有度」默认排序，无需切换。',
+  'scanner.guide.displayTitle': '游戏画面',
+  'scanner.guide.displayBody':
+    '全屏或窗口能正常识别就不用切换。本地版以游戏画面为准，限 16:9，1280×720 至 3840×2160。若提示尺寸不兼容，请在游戏显示设置中选 1920×1080 或 1280×720。云绝请收起云端面板，尺寸不兼容时试「大尺寸窗口」或「窗口」。',
   "scanner.guide.startTitle": "开始与停止",
-  "scanner.guide.startBody":
-    "连接工具后点击“开始扫描”，画面检查通过后会扫描 S 级盘。点击“停止本次扫描”即可中止，本次结果不会导入。",
+  'scanner.guide.startBody':
+    '连接后点击「开始扫描」，游戏会切到前台，若已最小化会先恢复。检查通过后扫描 S 级盘。若要中止，在网页点击「停止本次扫描」，等扫描停止后再操作。本次结果不会导入。',
   "scanner.guide.importTitle": "扫描与导入",
   "scanner.guide.importBody":
     "先核对目标账户和识别数量，有待校准项时先修正再确认导入。只有已确认的 S 级盘记录会被替换。已有扫描结果可从“选择本机文件（JSON）”打开。",
   "scanner.guide.cantStartTitle": "无法开始",
-  "scanner.guide.cantStartBody":
-    "按页面提示处理窗口或权限问题，再重试。仍无法解决时，可在失败提示中反馈问题。",
+  'scanner.guide.cantStartBody':
+    '按提示检查游戏画面或权限后重试。若仓库数量清晰可见却读不到，可打开「查看诊断」下载记录或反馈问题。',
   "scanner.guide.blockedTitle": "下载或启动受阻",
   "scanner.guide.blockedSub": "下载、拦截或连接失败怎么处理",
   "scanner.guide.blockTitle": "画面扫描下载与启动故障排查",

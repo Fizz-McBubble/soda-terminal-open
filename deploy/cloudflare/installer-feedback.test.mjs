@@ -84,7 +84,7 @@ test('same-version repair and classified service failures survive reception and 
   }
 })
 
-test('installer receiver accepts the reviewed 1.3.2 candidate and historical versions only', () => {
+test('installer receiver accepts the reviewed 1.3.3 candidate and historical versions only', () => {
   for (const installerVersion of [
     '1.0.9',
     '1.1.0',
@@ -101,11 +101,12 @@ test('installer receiver accepts the reviewed 1.3.2 candidate and historical ver
     '1.3.0',
     '1.3.1',
     '1.3.2',
+    '1.3.3',
   ]) {
     const report = { ...validReport, installerVersion }
     assert.deepEqual(sanitizeScanFeedbackPayload(report).record, report)
   }
-  for (const installerVersion of ['1.2.10', '1.3.3', '1.4.0', '2.0.0', '1000.0.0'])
+  for (const installerVersion of ['1.2.10', '1.3.4', '1.4.0', '2.0.0', '1000.0.0'])
     assert.equal(sanitizeScanFeedbackPayload({ ...validReport, installerVersion }).status, 400)
   for (const patch of [{ bridgeVersion: '1.2.0' }, { protocolVersion: '3.3' }])
     assert.equal(
@@ -140,6 +141,12 @@ test('scanner installer uses the same receiver with a separate finite contract',
     attempts: [],
   }
   assert.deepEqual(sanitizeScanFeedbackPayload(scanner).record, scanner)
+  for (const installerVersion of ['1.5.0', '1.5.1', '1.5.2', '1.5.3']) {
+    const report = { ...scanner, installerVersion }
+    assert.deepEqual(sanitizeScanFeedbackPayload(report), { ok: true, record: report })
+  }
+  for (const installerVersion of ['1.5.4', '1.5.10', '1.5.2-local', '1.5.02'])
+    assert.equal(sanitizeScanFeedbackPayload({ ...scanner, installerVersion }).status, 400)
   for (const patch of [
     { stage: 'protocol' },
     { code: 'protocol_download_timeout' },

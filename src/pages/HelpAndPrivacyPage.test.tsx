@@ -180,6 +180,9 @@ it('keeps the local data, methodology, and confirmed-import boundaries in a conc
   const methods = screen.getByLabelText('扫描方式')
   expect(methods).toHaveTextContent('只扫描 S 级驱动盘，无需重新登录')
   expect(methods).toHaveTextContent(
+    /置于前台.*最小化.*恢复.*本地版限 16:9.*1920×1080 窗口.*云绝推荐大尺寸窗口/,
+  )
+  expect(methods).toHaveTextContent(
     '支持国服和国际服 Windows 客户端及官方 Windows 版云·绝区零。游戏文字须为简体中文或英文，不支持网页云游戏',
   )
   expect(methods).toHaveTextContent('在本机游戏登录时读取代理人养成')
@@ -293,6 +296,7 @@ it('shows one retention notice for a saved failure and keeps automatic reports o
   )
   const choice = screen.getByRole('checkbox', { name: '自动反馈导入故障和补标结果' })
   expect(choice).not.toBeChecked()
+  expect(choice).toHaveAccessibleDescription(/游戏窗口类型、显示模式、画面尺寸.*不发送窗口标题/)
   expect(screen.getByRole('region', { name: '最近诊断' })).toBeVisible()
   expect(screen.getAllByText(/Cloudflare.*30 天/)).toHaveLength(1)
   await userEvent.click(choice)
@@ -300,6 +304,24 @@ it('shows one retention notice for a saved failure and keeps automatic reports o
   await userEvent.click(choice)
   expect(choice).not.toBeChecked()
   expect(screen.getByRole('button', { name: '反馈此问题' })).toBeEnabled()
+})
+
+it('explains which window details are shared without opting in for the player', () => {
+  vi.stubEnv('VITE_SODA_RELEASE_ID', 'test-soda-import')
+  vi.stubGlobal('location', { origin: 'https://sodaterminal.com' })
+  setAppLocale('en', { persist: false })
+  render(
+    <MemoryRouter>
+      <HelpAndPrivacyPage />
+    </MemoryRouter>,
+  )
+  const choice = screen.getByRole('checkbox', {
+    name: 'Automatically share import failures and marking results',
+  })
+  expect(choice).not.toBeChecked()
+  expect(choice).toHaveAccessibleDescription(
+    /game window type, display mode, game view size.*Window titles are never sent.*Cloudflare.*30 days/,
+  )
 })
 
 it('offers the sanitized last failed scan directly on the Help page without requiring external contact', async () => {

@@ -216,7 +216,7 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.methods.scanLimit1NoRelogin': 'No relogin required',
   'scanner.methods.scanLimit1Suffix': '.',
   'scanner.methods.scanLimit2':
-    'Automates clicks and paging — keep the game window visible and avoid interacting while scanning.',
+    'Screen Scan restores the game if minimized, brings it to the front, then clicks and scrolls automatically. Keep the game visible and avoid interacting with it.',
   'scanner.methods.scanLimit3':
     'Some text may be read incorrectly. You can review and correct it before importing. More discs take longer to scan.',
   'scanner.methods.quickScopePrefix': 'Drive Disc inventory, ',
@@ -237,16 +237,19 @@ export const secondaryMessagesEn: Record<SecondaryMessageKey, string> = {
   'scanner.guide.close': 'Close Screen Scan Guide',
   'scanner.guide.prepareTitle': 'Prepare the Game',
   'scanner.guide.prepareBody':
-    'Open Drive Disc Storage, clear all filters, close popups and sidebars, and keep the full game screen visible.',
+    'Open Drive Disc Storage, clear filters, close pop-ups and sidebars, then select the first disc. Keep the game fully visible. Full scans and marking both use the default Rarity order.',
+  'scanner.guide.displayTitle': 'Game View',
+  'scanner.guide.displayBody':
+    'Keep fullscreen or windowed mode if Screen Scan can read the game. On local PC, the game view must be 16:9, from 1280×720 to 3840×2160. If the size is unsupported, choose 1920×1080 or 1280×720 in the game’s display settings. For Cloud ZZZ, hide the cloud panel. If the size is unsupported, try Large Window or Windowed mode.',
   'scanner.guide.startTitle': 'Start & Stop',
   'scanner.guide.startBody':
-    'Connect Screen Scan and select “Start Scan”. After the screen check, it scans S-Rank Drive Discs. Select “Stop Scan” to stop without importing the results.',
+    'Connect Screen Scan and select “Start Scan”. It restores the game if minimized and brings it to the front. After the checks, it scans S-Rank discs. To stop, select “Stop this scan” on the web page and wait for the scan to end. Partial results won’t be imported.',
   'scanner.guide.importTitle': 'Review & Import',
   'scanner.guide.importBody':
     'Verify the target account and counts, fix any flagged discs, then confirm. Only verified S-Rank discs are replaced. Existing scan files can be opened via "Choose Local File (JSON)".',
   'scanner.guide.cantStartTitle': 'Cannot Start',
   'scanner.guide.cantStartBody':
-    'Follow the on-screen window or permission prompts and retry. If the issue persists, submit diagnostics from the failure banner.',
+    'Check the game window or permissions as prompted and retry. If Screen Scan still can’t read a clearly visible count, open “Diagnostics” to download the report or send feedback.',
   'scanner.guide.blockedTitle': 'Download or Launch Blocked',
   'scanner.guide.blockedSub':
     'How to fix blocked downloads, antivirus prompts, or connection errors',

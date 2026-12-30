@@ -83,7 +83,7 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.retryApply': '重新连接并补标',
   'warehouse.marks.confirm': '确认补标',
   'warehouse.marks.setup':
-    '本地客户端和 Windows 云绝均需画面扫描 1.4.8 或更新版本执行补标。盘库未变时无需重扫全仓。使用 16:9 全屏或窗口（720p 至 4K）。清空筛选，按稀有度默认排序回到首格。',
+    '本地客户端和 Windows 云绝均需画面扫描 1.4.8 或更新版本。盘库未变时无需重扫全仓。清空筛选，按「稀有度」默认排序回到第一格。补标会将游戏置于前台，若已最小化会先恢复。',
   'warehouse.marks.risk':
     '补标会在游戏内自动点击锁定或弃置标记，可能带来账号风险。跳过已标记或已装备的盘，不会拆解驱动盘。',
   'warehouse.marks.preparing': '正在连接画面扫描并自动核对所选盘…',
@@ -106,13 +106,13 @@ export const warehouseMessagesZhCn = {
   'warehouse.marks.occupied': '画面扫描正在运行，结束后请重试。',
   'warehouse.marks.update':
     '当前画面扫描版本无法核对换位后的盘。请更新到 1.4.8 或更高版本并重新打开，所选盘会保留。',
-  'warehouse.marks.during': '已自动接管游戏窗口，期间请勿移动鼠标或按键；按 Esc 可随时停止。',
+  'warehouse.marks.during': '保持游戏在前台，勿操作键鼠或切换窗口。按 Esc 可随时停止。',
   'warehouse.marks.reviewSelection': '核对已选盘',
   'warehouse.marks.finish': '完成',
   'warehouse.marks.markLocked': '锁定',
   'warehouse.marks.markDiscard': '弃置',
   'warehouse.marks.confirmChanged':
-    '未能确认盘的位置，已停止。请恢复默认排序、清空筛选并回到首行。盘库有变动时，先重新快读或扫描。',
+    '未能确认盘的位置，已停止。请恢复默认排序「稀有度」，清空筛选并回到第一格。盘库有变动时，先重新快读或完整扫描。',
   'warehouse.marks.readAgain': '下次快读或扫描时会更新游戏标记。',
   'warehouse.marks.layout': '扫描共 {total} 格，前 {count} 张是 S 级。A/B 只参与定位。',
   'warehouse.marks.pairedLayout':

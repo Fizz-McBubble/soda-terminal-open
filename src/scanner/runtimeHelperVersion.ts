@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { awaitingLoopbackPermission } from './loopbackAccess'
+import { withScannerRequestDeadline } from './requestDeadline'
 import { initialDistributionSnapshot, scannerDistributionManifest } from './distribution'
 import type { ScannerAssistantSnapshot } from './runtimeSnapshotTypes'
 import {
@@ -35,6 +37,7 @@ function isCompatibleScannerHelper(version: string) {
     version === '2.5.3' ||
     version === '2.5.4' ||
     version === '2.5.5' ||
+    version === '2.5.6' ||
     /^2\.3\.[1-9]\d*$/u.test(version)
   )
 }
@@ -70,6 +73,32 @@ export async function readScannerHelperIdentity(
   const identity = response.ok ? await response.json() : null
   signal?.throwIfAborted()
   return { version: verifyScannerHelperIdentity(identity), identity }
+}
+
+export async function probeScannerHelper(
+  baseUrl: string,
+  fetchImpl: typeof fetch,
+  signal: AbortSignal | undefined,
+  opening: boolean,
+) {
+  // Bound only the read-only identity probe while the helper is starting.
+  // A stalled GET must not consume the entire connection window. Leave a
+  // browser permission prompt and all authenticated operations alone.
+  const read = (s?: AbortSignal) => readScannerHelperIdentity(baseUrl, fetchImpl, s)
+  const { version, identity } =
+    opening && !awaitingLoopbackPermission()
+      ? await withScannerRequestDeadline(read, signal, 5000, () => new Error('identity_stalled'))
+      : await read(signal)
+  signal?.throwIfAborted()
+  const installer =
+    typeof identity.installerVersion === 'string' &&
+    /^\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(identity.installerVersion)
+      ? identity.installerVersion
+      : null
+  const capabilities = Array.isArray(identity.capabilities)
+    ? identity.capabilities.filter((entry: unknown): entry is string => typeof entry === 'string')
+    : []
+  return { version, installer, capabilities }
 }
 
 export function requireCurrentScannerHelper(version: string | null) {
@@ -148,4 +177,42 @@ export function presentScannerHelperSnapshot(
   }
   const updated = presentScannerHelperUpdate(repairedClassification)
   return { ...updated, distribution: { ...updated.distribution!, message: notice } }
+}
+
+export function presentConnectedScannerSnapshot(
+  next: ScannerAssistantSnapshot,
+  nativeHelperVersion: string | null,
+  nativeInstallerVersion: string | null,
+  nativeCapabilities: readonly string[],
+): ScannerAssistantSnapshot {
+  const presented = presentScannerHelperSnapshot(
+    next,
+    nativeHelperVersion,
+    next.readiness.helperConnected
+      ? {
+          installer: next.connectedVersions?.installer ?? nativeInstallerVersion,
+          runtime: next.connectedVersions?.runtime ?? next.distribution?.installedVersion,
+          scanner: next.connectedVersions?.scanner,
+        }
+      : {},
+  )
+  // A newer Helper can still be paired with a previous scanner runtime.
+  const canStopInGame =
+    next.readiness.helperConnected &&
+    (next.connectedVersions?.scanner === 'ZZZ-Scanner.Next-1.0.49-soda-r60' ||
+      next.connectedVersions?.scanner === 'ZZZ-Scanner.Next-1.0.49-soda-r61') &&
+    nativeCapabilities.includes('scan_escape')
+  const capabilities = nativeCapabilities.filter((item) => item !== 'scan_escape' || canStopInGame)
+  const { stopReason, ...current } = presented
+  delete current.capabilities
+  return {
+    ...current,
+    ...(canStopInGame && next.state === 'ready' && stopReason === 'escape' ? { stopReason } : {}),
+    connectedVersions: {
+      ...presented.connectedVersions,
+      ...(nativeHelperVersion ? { helper: nativeHelperVersion, protocol: '5' } : {}),
+      ...(nativeInstallerVersion ? { installer: nativeInstallerVersion } : {}),
+    },
+    ...(capabilities.length ? { capabilities } : {}),
+  }
 }

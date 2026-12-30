@@ -4,6 +4,7 @@ import { StatusBanner } from '../components/ui/StatusBanner'
 import { useI18n } from '../i18n'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import type { ScannerTargetAccountBinding } from '../scanner/targetAccountBinding'
+import { scannerEscapeHint } from './scannerAssistantStatePresentation'
 import { ScannerProgress } from './ScannerProgress'
 
 export function ScannerScanningSection({
@@ -23,6 +24,8 @@ export function ScannerScanningSection({
 }) {
   const { locale } = useI18n()
   const isEn = locale === 'en'
+  const canStopInGame =
+    snapshot.state === 'scanning' && snapshot.capabilities?.includes('scan_escape')
   return (
     <>
       {targetBinding ? (
@@ -61,6 +64,7 @@ export function ScannerScanningSection({
           {isEn
             ? 'Do not interact with the game, switch windows or minimize the game while scanning.'
             : '扫描期间请不要操作、切换或最小化游戏。'}
+          {canStopInGame && scannerEscapeHint(isEn)}
         </p>
       </div>
       {frozenTargetIssue ? (
@@ -87,8 +91,8 @@ export function ScannerScanningSection({
         {diagnosticFeedback}
         <small>
           {isEn
-            ? 'You can start a new scan after stopping. Partial results are kept out of the account inventory.'
-            : '停止后不会导入，可重新扫描。'}
+            ? 'Wait for the scan to stop before starting again. Partial results won’t be imported.'
+            : '等扫描停止后再重新扫描。未完成的结果不会导入。'}
         </small>
       </div>
     </>

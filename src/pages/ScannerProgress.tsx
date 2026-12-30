@@ -1,6 +1,6 @@
 import { Clock3, LoaderCircle, Pause } from 'lucide-react'
 import { useI18n } from '../i18n'
-import { scannerStageLabel } from './scannerDiagnosticCopy'
+import { scannerStageLabel, scannerWindowSummary } from './scannerDiagnosticCopy'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import { getAverageScannerRate } from './scannerAssistantPresentation'
 
@@ -17,6 +17,7 @@ export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapsh
     : null
   const paused = snapshot.state === 'paused'
   const averageRate = getAverageScannerRate(snapshot)
+  const gameWindow = !paused && scannerWindowSummary(snapshot.diagnostics, locale)
   const pendingTotal = isEn ? 'Total not yet known' : '总量待确认'
   const currentStage = paused
     ? isEn
@@ -71,6 +72,7 @@ export function ScannerProgress({ snapshot }: { snapshot: ScannerAssistantSnapsh
           )}
           {currentStage}
         </span>
+        {gameWindow && <span className="scanner-web__window">{gameWindow}</span>}
         {averageRate == null ? null : (
           <span>
             <Clock3 aria-hidden="true" size={16} />

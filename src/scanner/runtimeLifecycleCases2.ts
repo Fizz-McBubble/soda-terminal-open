@@ -1,3 +1,5 @@
+import { createScannerAssistantRuntime } from './runtime'
+import { presentRuntimeConnectionFailure } from './runtimeFailureSnapshot'
 import { expect, it, vi } from 'vitest'
 import {
   createNativeFixtureRuntime,
@@ -230,6 +232,61 @@ export function registerruntimeLifecycleCases2() {
     await expect(pending).resolves.toBeUndefined()
     expect(launch).toHaveBeenCalledOnce()
     vi.useRealTimers()
+  })
+
+  it('retries a hung identity read without relaunching or replaying a command', async () => {
+    vi.useFakeTimers()
+    try {
+      const paths: string[] = []
+      const launch = vi.fn()
+      let first: AbortSignal | null | undefined
+      let finish!: (value: Response) => void
+      const fetchImpl: typeof fetch = async (input, init) => {
+        const path = new URL(String(input)).pathname
+        paths.push(path)
+        if (paths.length === 1) {
+          first = init?.signal
+          return new Promise<Response>((resolve) => (finish = resolve))
+        }
+        if (path === '/') return Response.json(nativeIdentity)
+        if (path === '/token') return Response.json({ token: 'k'.repeat(48) })
+        if (path === '/api/retry') return Response.json(readySnapshot)
+        throw new Error('unexpected command')
+      }
+      const runtime = createScannerAssistantRuntime({
+        fetchImpl,
+        launchProtocol: launch,
+        deferInitialConnection: true,
+      })
+      const pending = runtime.commands.openHelper(true)
+      await vi.advanceTimersByTimeAsync(5500)
+      await pending
+      expect(first?.aborted).toBe(true)
+      finish(Response.json(nativeIdentity))
+      await vi.advanceTimersByTimeAsync(500)
+      expect(launch).toHaveBeenCalledOnce()
+      expect(paths).toEqual(['/', '/', '/token', '/api/retry'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('never attributes a failed identity check to the previously connected release', () => {
+    const failure = presentRuntimeConnectionFailure(
+      Object.assign(new Error('timeout'), { name: 'ScannerHelperTimeoutError' }),
+      {
+        connectionAttemptId: crypto.randomUUID(),
+        step: 'identity',
+        nativeInstallerVersion: '1.5.1',
+        nativeHelperVersion: '2.5.5',
+        lastSnapshot: {
+          ...readySnapshot,
+          connectedVersions: { scanner: 'ZZZ-Scanner.Next-1.0.49-soda-r59' },
+        },
+      },
+    )
+    expect(failure.diagnostics?.versions).toEqual({})
+    expect(failure.diagnostics?.evidence.connectionFailure).toBe('timeout')
   })
 
   it('fails with timeout when helper remains unavailable beyond the full 30s deadline', async () => {

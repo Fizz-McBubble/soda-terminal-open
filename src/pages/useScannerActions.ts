@@ -5,7 +5,7 @@ import {
   queueFailureFeedback,
   type FeedbackAttempt,
 } from '../scanner/automaticFeedback'
-import type { ScanDiagnosticReport } from '../scanner/diagnostics'
+import { isReportId, type ScanDiagnosticReport } from '../scanner/diagnostics'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 
 import {
@@ -90,11 +90,16 @@ export function useScannerFailureDelivery(
   account: string,
   blocked: boolean,
 ) {
-  const observed = useRef<{ attempt: FeedbackAttempt; reportId?: string; until?: number } | null>(
-    null,
-  )
+  const observed = useRef<{
+    attempt: FeedbackAttempt
+    reportId?: string
+    connectionId?: string
+    until?: number
+  } | null>(null)
   const state = snapshot.state
-  const native = Boolean(snapshot.diagnostics)
+  const hasDiagnostics = Boolean(snapshot.diagnostics)
+  const reportId = snapshot.diagnostics?.reportId
+  const liveId = isReportId(reportId) ? reportId : undefined
   useEffect(() => {
     observed.current = null
     activeScanRef.current = null
@@ -106,16 +111,33 @@ export function useScannerFailureDelivery(
     }
     if (failedCommand && report) {
       // Never attach a previous native scan to a failed attempt to start a new one.
-      if (!native || report.stage === 'connection') queueFailureFeedback(failedCommand, report)
+      if (!hasDiagnostics || report.stage === 'connection')
+        queueFailureFeedback(failedCommand, report)
       return
     }
     const attempt = activeScanRef.current
     if (state === 'scanning' || state === 'checking' || state === 'awaiting_elevation') {
-      observed.current = attempt ? { attempt } : null
+      const prior = observed.current?.attempt === attempt ? observed.current : null
+      if (
+        prior &&
+        ((prior.reportId && liveId && prior.reportId !== liveId) ||
+          (prior.connectionId && (!prior.reportId || !liveId)))
+      ) {
+        observed.current = activeScanRef.current = null
+        return
+      }
+      observed.current = attempt ? { attempt, reportId: liveId ?? prior?.reportId } : null
     } else if (state === 'connection_failed' && report) {
       const current = observed.current
       if (!attempt || current?.attempt !== attempt) return
-      if (current.reportId && current.reportId !== report.reportId) {
+      // The events connection has its own ID. Its failure is provisional. Only a
+      // known live scan may replace it with native details after a reconnect.
+      const connection =
+        report.stage === 'connection' && report.evidence.diagnosticSource === 'browser_connection'
+      const wrongAttempt = connection
+        ? current.connectionId && current.connectionId !== report.reportId
+        : (current.reportId || current.connectionId) && current.reportId !== report.reportId
+      if (wrongAttempt || report.outcome !== 'failed') {
         observed.current = activeScanRef.current = null
         return
       }
@@ -126,14 +148,14 @@ export function useScannerFailureDelivery(
       }
       // Allow two 250 ms Helper reconnect intervals, without delaying the UI
       // or extending the deadline when the same failure is observed again.
-      if (
-        native &&
-        report.outcome === 'failed' &&
-        report.evidence.diagnosticSource !== 'terminal_details'
-      ) {
+      if (hasDiagnostics && report.evidence.diagnosticSource !== 'terminal_details') {
         const release = holdScanDelivery(attempt, report)
-        if (!release) return
-        current.reportId = report.reportId
+        if (!release) {
+          observed.current = activeScanRef.current = null
+          return
+        }
+        if (connection) current.connectionId = report.reportId
+        else current.reportId = report.reportId
         current.until ??= performance.now() + 500
         const timer = window.setTimeout(
           () => {
@@ -151,5 +173,5 @@ export function useScannerFailureDelivery(
     } else if (state === 'ready' || state === 'completed' || state === 'paused') {
       observed.current = activeScanRef.current = null
     }
-  }, [activeScanRef, failedCommand, state, native, report, blocked, account])
+  }, [activeScanRef, failedCommand, state, hasDiagnostics, liveId, report, blocked, account])
 }

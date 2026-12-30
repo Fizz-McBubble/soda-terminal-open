@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n'
 import { ScannerScanningSection } from './ScannerScanningSection'
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import { createScannerTargetAccountBinding } from '../scanner/targetAccountBinding'
@@ -13,6 +14,70 @@ const binding = () =>
   })
 
 describe('OCR in-card scanning progress', () => {
+  afterEach(() => resetAppLocaleForTest())
+
+  it.each([
+    ['zh-CN', 'local', 'windowed', '本地版 · 窗口模式 · 画面 1920 × 1080'],
+    ['zh-CN', 'cloud', 'maximized', '云绝 · 最大化窗口 · 画面 1920 × 1080'],
+    [
+      'en',
+      'local',
+      'borderless_fullscreen',
+      'Local PC · Borderless (fills screen) · Game view 1920 × 1080',
+    ],
+    ['en', 'cloud', 'borderless_windowed', 'Cloud ZZZ · Borderless window · Game view 1920 × 1080'],
+    ['en', 'local', 'unknown', 'Local PC · Display mode unconfirmed · Game view 1920 × 1080'],
+  ] as const)(
+    'shows only the measured game view during a scan (%s, %s, %s)',
+    (locale, clientKind, windowMode, label) => {
+      setAppLocale(locale, { persist: false })
+      const current = snapshot()
+      current.diagnostics = {
+        reportId: crypto.randomUUID(),
+        outcome: 'unknown',
+        stage: 'capture',
+        code: 'none',
+        evidence: { clientKind, windowMode, windowTitle: 'private title' },
+        environment: { width: 1920, height: 1080 },
+        counts: {},
+        versions: {},
+        durationMs: null,
+      }
+      const props = {
+        targetBinding: binding(),
+        frozenTargetIssue: null,
+        onReturnToTargetSelection: vi.fn(),
+        onSafeStop: vi.fn(),
+      }
+      const { rerender, container } = render(
+        <ScannerScanningSection {...props} snapshot={current} />,
+      )
+      const meta = container.querySelector('.scanner-web__progress-meta')
+      expect(meta).toContainElement(screen.getByText(label))
+      expect(meta).not.toHaveTextContent(/private title|独占|exclusive|unknown|borderless_/i)
+      rerender(
+        <ScannerScanningSection
+          {...props}
+          snapshot={{
+            ...current,
+            diagnostics: { ...current.diagnostics, evidence: { clientKind } },
+          }}
+        />,
+      )
+      expect(meta).not.toHaveTextContent(/1920|本地版|云绝|Local PC|Cloud ZZZ/)
+      rerender(
+        <ScannerScanningSection
+          {...props}
+          snapshot={{
+            ...current,
+            diagnostics: { ...current.diagnostics, environment: { width: 1920, height: -1 } },
+          }}
+        />,
+      )
+      expect(meta).not.toHaveTextContent(/1920|1080|-1/)
+    },
+  )
+
   it('shows the target and live progress with a working safe-stop action', () => {
     const stop = vi.fn()
     render(
@@ -28,8 +93,25 @@ describe('OCR in-card scanning progress', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', '128')
     expect(screen.getByRole('progressbar')).toHaveAttribute('max', '384')
     expect(screen.getByRole('alert')).toHaveTextContent('扫描期间请不要操作、切换或最小化游戏')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Esc')
     fireEvent.click(screen.getByRole('button', { name: '停止本次扫描' }))
     expect(stop).toHaveBeenCalledOnce()
+  })
+
+  it('offers Esc only during a live scan with native support and keeps the web stop button', () => {
+    const props = {
+      targetBinding: binding(),
+      frozenTargetIssue: null,
+      onReturnToTargetSelection: vi.fn(),
+      onSafeStop: vi.fn(),
+    }
+    const current = { ...snapshot(), capabilities: ['scan_escape'] }
+    const { rerender } = render(<ScannerScanningSection {...props} snapshot={current} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('在游戏中按 Esc')
+    expect(screen.getByRole('button', { name: '停止本次扫描' })).toBeEnabled()
+    rerender(<ScannerScanningSection {...props} snapshot={{ ...current, state: 'paused' }} />)
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Esc')
+    expect(screen.getByRole('button', { name: '停止本次扫描' })).toBeEnabled()
   })
 
   it('does not invent a percentage or total when the scanner has not observed one', () => {

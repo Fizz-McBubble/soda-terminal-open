@@ -222,7 +222,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
   }
 
   it('accepts released and candidate scanner installer feedback through browser and receiver validation', () => {
-    expect(installerReport.installerVersion).toBe('1.5.1')
+    expect(installerReport.installerVersion).toBe('1.5.3')
     expect(sanitizeInstallerFeedback(installerReport)).toEqual(installerReport)
     expect(sanitizeScanFeedbackPayload(installerReport)).toEqual({
       ok: true,
@@ -251,6 +251,8 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
       '1.4.8',
       '1.4.9',
       '1.5.0',
+      '1.5.2',
+      '1.5.3',
     ]) {
       const previousReport = { ...installerReport, installerVersion }
       expect(sanitizeInstallerFeedback(previousReport)).toEqual(previousReport)
@@ -265,7 +267,8 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     { installerVersion: '1.0.9' },
     { installerVersion: '1.3.10' },
     { installerVersion: '1.4.10' },
-    { installerVersion: '1.5.2' },
+    { installerVersion: '1.5.4' },
+    { installerVersion: '1.5.2+unreviewed' },
     { installerVersion: '2.0.0' },
     { installerVersion: '01.3.0' },
     { installerVersion: '1.3.0+unreviewed' },
@@ -291,7 +294,7 @@ describe('versionConsistencyAudit (real consumer imports)', () => {
     expect(scannerInstallerManifest.helperVersion).not.toBe('1.0.49')
     expect(scannerRuntimeManifest.captureVersion).toMatch(/1\.0\.49/)
     expect(scannerInstallerManifest.version).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(scannerInstallerManifest.helperVersion).toBe('2.5.5')
+    expect(scannerInstallerManifest.helperVersion).toBe('2.5.6')
     expect(scannerRuntimeManifest.captureVersion).toBe(
       scannerDistributionManifest.runtime.nativeCapture.componentVersion,
     )

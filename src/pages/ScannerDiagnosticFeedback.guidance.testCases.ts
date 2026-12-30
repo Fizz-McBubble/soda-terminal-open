@@ -4,6 +4,17 @@ import contract from '../scanner/scanFeedback.contract.json'
 import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
 
 export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDiagnosticReport) {
+  it('explains a timed out tool launch separately from capture failures', () => {
+    const report = makeReport()
+    report.code = 'helper_unavailable'
+    report.evidence = {
+      diagnosticSource: 'browser_connection',
+      connectionStep: 'identity',
+      connectionFailure: 'timeout',
+    }
+    expect(scannerDiagnosticGuidance(report).nextAction).toContain('开始菜单')
+    expect(scannerDiagnosticGuidance(report, 'en').nextAction).toContain('Start menu')
+  })
   it('uses selection evidence instead of treating stable panel frames as a stable target', () => {
     const report = makeReport()
     report.code = 'panel_capture_timeout'
@@ -22,9 +33,9 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
   })
   it.each([
     ['capture_unavailable', '未取得可用于检查的游戏画面', '恢复游戏窗口'],
-    ['inventory_screen_unreadable', '联合确认条件', '标题和完整列表'],
-    ['unsupported_display_layout', '支持布局检查', '16:9'],
-    ['inventory_screen_not_detected', '未能确认驱动仓库标题和列表布局', '简体中文'],
+    ['inventory_screen_unreadable', '只识别到部分画面', '标题和完整列表'],
+    ['unsupported_display_layout', '游戏画面尺寸不适合扫描', '16:9'],
+    ['inventory_screen_not_detected', '未能识别驱动仓库的标题和列表', '简体中文'],
   ])(
     'explains preflight observation %s with a specific recovery',
     (preflightState, problem, action) => {
@@ -36,10 +47,70 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
       const result = scannerDiagnosticGuidance(report)
       expect(result.problem).toContain(problem)
       expect(result.nextAction).toContain(action)
-      expect(result.problem).not.toMatch(/遮挡|没有打开|晃动|锚点/)
+      expect(result.problem).not.toMatch(/遮挡|没有打开|晃动|锚点|联合确认|支持布局检查/)
       expect(result.nextAction).not.toContain('更新画面扫描')
     },
   )
+
+  it.each([
+    ['visual_preflight_failed', { preflightState: 'unsupported_display_layout' }],
+    ['ppocrv6_detail_geometry_incompatible', { geometryFailure: 'client_size_unsupported' }],
+  ] as const)(
+    'only gives client-specific display fixes for verified size failures (%s)',
+    (code, details) => {
+      for (const locale of ['zh-CN', 'en'] as const) {
+        const getAction = (clientKind: 'local' | 'cloud') =>
+          scannerDiagnosticGuidance(
+            { ...makeReport(), code, evidence: { ...details, clientKind } },
+            locale,
+          ).nextAction
+        const local = getAction('local')
+        const cloud = getAction('cloud')
+        expect(local).toMatch(/16:9.*1920×1080.*1280×720/)
+        expect(local).toMatch(/游戏显示设置|game’s display settings/)
+        expect(local).not.toMatch(/云绝|Cloud ZZZ|Windows|缩放|scaling/)
+        expect(cloud).toMatch(
+          /收起云端面板.*大尺寸窗口.*「窗口」|hide the cloud panel.*Large Window or Windowed/,
+        )
+        expect(cloud).not.toMatch(
+          /16:9|分辨率|显示设置|1920|resolution|display settings|Windows|缩放|scaling/,
+        )
+      }
+    },
+  )
+
+  it.each(['profile_mismatch', 'detail_bounds_invalid', 'roi_mapping_incompatible'])(
+    'keeps the current display mode when only panel alignment fails (%s)',
+    (geometryFailure) => {
+      const report = {
+        ...makeReport(),
+        code: 'ppocrv6_detail_geometry_incompatible',
+        evidence: { clientKind: 'local', geometryFailure },
+      }
+      expect(scannerDiagnosticGuidance(report).nextAction).toContain('保留当前显示模式')
+      expect(scannerDiagnosticGuidance(report, 'en').nextAction).toContain(
+        'Keep your current display mode',
+      )
+    },
+  )
+
+  it('distinguishes multiple windows, focus loss and an unavailable image', () => {
+    const messages = (code: string, evidence = {}) => {
+      const report = { ...makeReport(), code, evidence }
+      return [scannerDiagnosticGuidance(report), scannerDiagnosticGuidance(report, 'en')]
+    }
+    const ambiguous = messages('game_window_ambiguous')
+    const lost = messages('game_window_not_foreground')
+    const capture = messages('visual_preflight_failed', { preflightState: 'capture_unavailable' })
+    expect(ambiguous[0].problem).toContain('多个游戏窗口')
+    expect(ambiguous[1].problem).toContain('several possible game windows')
+    expect(lost[0].nextAction).toContain('不要切换窗口')
+    expect(lost[1].nextAction).toContain('foreground')
+    expect(capture[0].nextAction).toMatch(/仍黑屏或有遮挡.*窗口模式/)
+    expect(capture[1].nextAction).toMatch(/still black or obstructed.*windowed mode/)
+    for (const { nextAction } of [...ambiguous, ...lost, ...capture])
+      expect(nextAction).not.toMatch(/16:9|1920|分辨率|resolution/)
+  })
 
   it('describes a missing title confirmation without diagnosing why it failed', () => {
     const result = scannerDiagnosticGuidance({
@@ -56,8 +127,27 @@ export function registerScannerDiagnosticGuidanceCases(makeReport: () => ScanDia
         stableFrames: 0,
       },
     })
-    expect(result.problem).toBe('已检测到部分仓库特征，但未能确认驱动仓库标题。')
+    expect(result.problem).toBe('只识别到部分画面，未能读出驱动仓库标题。')
     expect(result.problem).not.toMatch(/遮挡|没有打开|晃动|锚点/)
+    expect(result.nextAction).not.toMatch(/16:9|分辨率|1920|窗口模式/)
+  })
+
+  it('distinguishes a failed count from an absent game in both languages', () => {
+    const report = sanitizeScanDiagnostic({
+      ...makeReport(),
+      code: 'inventory_count_ocr_failed',
+      stage: 'preflight',
+      counts: { processed: 0, total: null },
+      evidence: { diagnosticSource: 'terminal_details', warehouseHeaderDetected: true },
+    })!
+    const zh = scannerDiagnosticGuidance(report)
+    expect(zh.problem).toContain('未能识别仓库数量')
+    expect(zh.nextAction).toMatch(/数字已清晰可见.*下载诊断/)
+    expect(zh.problem + zh.nextAction).not.toMatch(/启动游戏|未打开|重装|删除账户|OCR/)
+    const en = scannerDiagnosticGuidance(report, 'en')
+    expect(en.problem).toMatch(/found Drive Disc Storage.*could not read the disc count/)
+    expect(en.nextAction).toMatch(/already clear.*download the diagnostics/)
+    expect(en.problem + en.nextAction).not.toMatch(/launch|reinstall|OCR|\p{Script=Han}/iu)
   })
 
   it.each([undefined, 'unknown_private_reason'])(

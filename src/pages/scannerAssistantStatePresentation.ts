@@ -1,10 +1,80 @@
 import type { ScannerAssistantSnapshot } from '../scanner/runtime'
 import type { AppLocale } from '../i18n'
 import { scannerDiagnosticGuidance } from './scannerDiagnosticGuidance'
+import { scannerGameViewSize } from './scannerDiagnosticCopy'
 import { englishScannerPlayerMessage } from './scannerAssistantEnglishCopy'
 
 export const discardedScannerResultHandleKey = 'soda.scanner.discardedResultHandle'
 export const completedScannerImportKey = 'soda.scanner.completedImport'
+
+export function scannerInstallerVersion(snapshot: ScannerAssistantSnapshot) {
+  return (
+    snapshot.connectedVersions?.installer ??
+    snapshot.lastInstallerVersion ??
+    (snapshot.diagnostics?.stage === 'connection'
+      ? snapshot.diagnostics.versions.installer
+      : undefined)
+  )
+}
+
+export function scannerEscapeHint(isEn: boolean) {
+  return isEn
+    ? ' To stop, press Esc in the game once. This may also close the inventory.'
+    : '要停止扫描，在游戏中按 Esc 一次。仓库可能同时关闭。'
+}
+
+export function isScannerPreparationState(state: ScannerAssistantSnapshot['state']) {
+  return [
+    'unchecked',
+    'connecting',
+    'checking',
+    'awaiting_elevation',
+    'connection_failed',
+    'ready',
+  ].includes(state)
+}
+
+export function getScannerWorkbenchVisualState(
+  state: ScannerAssistantSnapshot['state'],
+  preparing: boolean,
+  completedBindingIssue: boolean,
+  canReview: boolean,
+) {
+  if (state === 'connection_failed') return state
+  if (preparing) return 'ready'
+  if (state !== 'completed') return state
+  if (completedBindingIssue) return 'review_required'
+  return canReview ? 'import_ready' : 'completed'
+}
+
+export function shouldResetScannerResultHandoff(
+  previous: ScannerAssistantSnapshot,
+  snapshot: ScannerAssistantSnapshot,
+  startingScan: boolean,
+) {
+  const changedAttempt = Boolean(
+    snapshot.diagnostics?.reportId &&
+    previous.diagnostics?.reportId &&
+    snapshot.diagnostics.reportId !== previous.diagnostics.reportId,
+  )
+  const changedResult = Boolean(
+    snapshot.summary?.resultFileHandle &&
+    previous.summary?.resultFileHandle &&
+    snapshot.summary.resultFileHandle !== previous.summary.resultFileHandle,
+  )
+  const beganScanning = snapshot.state === 'scanning' && previous.state !== 'scanning'
+  const acceptedStart =
+    startingScan &&
+    ['checking', 'awaiting_elevation', 'scanning', 'paused'].includes(snapshot.state)
+  // A connection replay is not a new scan. Browser diagnostic IDs cannot
+  // promote a previous terminal result into the current workspace.
+  return (
+    acceptedStart ||
+    beganScanning ||
+    changedResult ||
+    (changedAttempt && ['scanning', 'paused'].includes(snapshot.state))
+  )
+}
 
 export function getScannerPreparationBody(
   snapshot: ScannerAssistantSnapshot,
@@ -79,7 +149,7 @@ export function scannerSnapshotErrorGuidance(
     diagnostic?.code ??
     snapshot.error?.diagnosticCode ??
     (snapshot.readiness.helperConnected ? 'scanner_failure' : 'helper_unavailable')
-  return scannerDiagnosticGuidance(
+  const guidance = scannerDiagnosticGuidance(
     {
       code,
       outcome: diagnostic?.outcome ?? 'failed',
@@ -87,6 +157,15 @@ export function scannerSnapshotErrorGuidance(
     },
     locale,
   )
+  const size = scannerGameViewSize(diagnostic?.environment)
+  if (!size) return guidance
+  return {
+    ...guidance,
+    problem:
+      locale === 'en'
+        ? `${guidance.problem} Game view: ${size}.`
+        : `${guidance.problem}本次画面 ${size}。`,
+  }
 }
 
 export function playerResultMessage(message: string, locale: AppLocale = 'zh-CN') {
@@ -176,22 +255,24 @@ export function getScannerStateCopy(
               ? 'Starting a scan switches to the game and runs readiness checks.'
               : '点击后会切换到游戏，并自动检查扫描准备情况。',
       }
-    case 'connection_failed':
+    case 'connection_failed': {
+      const { problem, nextAction } = scannerSnapshotErrorGuidance(snapshot, locale)
       return snapshot.readiness.helperConnected
         ? {
             eyebrow: isEn ? 'Scan recovery' : '扫描恢复',
             title: isEn ? 'The scan did not finish' : '本次扫描未完成',
             body: isEn
-              ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${snapshot.progress?.processed ? ` Discs read: ${snapshot.progress.processed}. Partial results cannot replace a full inventory.` : ''} Open the full Drive Disc Storage list and bring the game to the foreground before retrying. Your current account and previous result are kept.`
-              : `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${snapshot.progress?.processed ? ` 本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''} 请确认游戏已启动并显示完整驱动仓库，再重新切换到游戏。现有账户与上次结果不会被覆盖。`,
+              ? `${problem}${snapshot.progress?.processed ? ` Discs read: ${snapshot.progress.processed}. Partial results cannot replace a full inventory.` : ''} Your account and previous result are unchanged. ${nextAction}`
+              : `${problem}${snapshot.progress?.processed ? `本次已处理 ${snapshot.progress.processed} 张，部分结果不会作为完整仓库导入。` : ''}现有账户与上次结果未改动。${nextAction}`,
           }
         : {
             eyebrow: isEn ? 'Connection recovery' : '连接恢复',
             title: isEn ? 'Screen Scan has not connected' : '画面扫描尚未连接',
             body: isEn
-              ? `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${window.location.protocol === 'https:' ? ' Allow local device access in your browser, then select Reconnect. If access was previously denied, change the permission in your browser settings.' : ''}`
-              : `${scannerSnapshotErrorGuidance(snapshot, locale).problem}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备。如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
+              ? `${problem}${window.location.protocol === 'https:' ? ' Allow local device access in your browser, then select Reconnect. If access was previously denied, change the permission in your browser settings.' : ''}`
+              : `${problem}${window.location.protocol === 'https:' ? ' 首次连接时，请允许浏览器访问本机设备。如果曾拒绝，请到此网站的浏览器权限设置中改为允许，再点击重新连接。' : ''}`,
           }
+    }
     case 'ready':
       return {
         eyebrow: !targetReady
@@ -225,8 +306,8 @@ export function getScannerStateCopy(
         eyebrow: isEn ? 'Checking readiness' : '正在核验',
         title: isEn ? 'Checking the game window and permissions' : '画面扫描正在检查游戏与权限',
         body: isEn
-          ? 'Screen Scan checks the game window and permissions before scanning automatically.'
-          : '正在检查游戏画面和所需权限；检查通过后会自动开始扫描。',
+          ? `Scanning starts automatically once the checks pass.${snapshot.capabilities?.includes('scan_escape') ? scannerEscapeHint(true) : ''}`
+          : `检查通过后会自动开始扫描。${snapshot.capabilities?.includes('scan_escape') ? scannerEscapeHint(false) : ''}`,
       }
     case 'awaiting_elevation':
       return {

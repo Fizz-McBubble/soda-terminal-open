@@ -283,6 +283,9 @@ export function diagnosticFromSnapshot(
         contract.codes.includes(value) &&
         !['scanner_failure', 'scanner_exit', 'unknown', 'none'].includes(value),
     ) ?? candidates.find((value) => typeof value === 'string' && contract.codes.includes(value))
+  const unverifiedIdentity =
+    object(raw.evidence).diagnosticSource === 'browser_connection' &&
+    object(raw.evidence).connectionStep === 'identity'
   const connectionIssue = Boolean(
     issueCode &&
     (issueCode === 'scanner_workspace_failed' ||
@@ -299,7 +302,7 @@ export function diagnosticFromSnapshot(
       : (raw.outcome ?? (snapshot.state === 'completed' ? 'completed' : 'failed')),
     stage: stages[String(code)] ?? raw.stage ?? 'unknown',
     code,
-    versions: { ...snapshot.connectedVersions, ...object(raw.versions) },
+    versions: unverifiedIdentity ? {} : { ...snapshot.connectedVersions, ...object(raw.versions) },
     counts: connectionIssue
       ? {}
       : (raw.counts ?? {
@@ -308,7 +311,7 @@ export function diagnosticFromSnapshot(
         }),
     durationMs: connectionIssue ? null : (raw.durationMs ?? null),
     environment: {
-      ...snapshot.prepare?.geometry?.client,
+      ...(unverifiedIdentity ? {} : snapshot.prepare?.geometry?.client),
       ...object(raw.environment),
       ...browserDiagnostic(navigator.userAgent),
     },

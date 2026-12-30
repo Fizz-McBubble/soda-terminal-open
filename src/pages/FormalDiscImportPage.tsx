@@ -446,6 +446,7 @@ export function FormalDiscImportPage({
           forMarking={searchParams.get('guide') === 'mark-order'}
           accountName={current.account.displayName}
           baselineCount={current.binding.baselineDiscCount}
+          currentSCount={current.sDiscs}
           count={current.items.length}
           ready={readyForConfirmation}
           complete={readyForPreflight}

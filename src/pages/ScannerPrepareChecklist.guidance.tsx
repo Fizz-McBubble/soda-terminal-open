@@ -5,15 +5,15 @@ export function ScannerWindowModeGuidance() {
   if (locale === 'en') {
     return (
       <>
-        Use <strong>Windowed or Large Window mode</strong> for Cloud ZZZ on Windows, or{' '}
-        <strong>1080p Windowed mode</strong> on local PC. Close the cloud overlay before scanning.
+        Local PC requires 16:9. We recommend <strong>1920×1080 windowed</strong> on PC and{' '}
+        <strong>Large Window</strong> with the cloud panel hidden for Cloud ZZZ.
       </>
     )
   }
   return (
     <>
-      Windows 云绝推荐<strong>窗口模式或大窗口模式</strong>，请收起云端面板。本地版推荐{' '}
-      <strong>1080p 窗口模式</strong>。
+      本地版限 16:9，推荐 <strong>1920×1080 窗口</strong>。云绝推荐<strong>大尺寸窗口</strong>
+      ，收起云端面板。
     </>
   )
 }
@@ -41,8 +41,8 @@ export function ScannerPrepareGuidance({ isEn }: { isEn: boolean }) {
         </span>
         <p>
           {isEn
-            ? 'Keep the game fully visible. Leave the window in place and avoid interacting with the game during the scan.'
-            : '保持游戏画面完整可见；勿移动、缩放、切换窗口或操作游戏。'}
+            ? 'Screen Scan brings the game to the front and restores it if minimized. Keep it fully visible. Avoid moving or resizing the window or using the mouse or keyboard.'
+            : '扫描会将游戏置于前台，若已最小化会先恢复。保持画面完整可见，勿移动或缩放窗口、操作键鼠。'}
         </p>
       </div>
     </div>

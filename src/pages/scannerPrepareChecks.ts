@@ -50,10 +50,7 @@ export function createPrepareChecks(
     !errors.includes('client_size_changed') &&
     !errors.includes('ppocrv6_detail_geometry_incompatible')
   const warehouseReady =
-    Boolean(snapshot.prepare) &&
-    observedTotal !== null &&
-    observedTotal !== undefined &&
-    !errors.includes('warehouse_page_not_recognized')
+    Boolean(snapshot.prepare) && !errors.includes('warehouse_page_not_recognized')
   const warehouseCountReadable =
     observedTotal !== null &&
     observedTotal !== undefined &&
@@ -68,15 +65,15 @@ export function createPrepareChecks(
     : !clientReady
       ? clientWidth && clientHeight
         ? isEn
-          ? `Game window: ${clientWidth} × ${clientHeight}`
+          ? `Game view: ${clientWidth} × ${clientHeight}`
           : `当前画面为 ${clientWidth} × ${clientHeight}`
         : isEn
-          ? 'Game window size could not be read'
+          ? 'Game view size could not be read'
           : '还没有读到游戏画面尺寸'
       : !warehouseReady
         ? isEn
-          ? 'The full Drive Disc Storage list is not visible'
-          : '当前没有显示驱动仓库完整列表'
+          ? 'Screen Scan could not recognize the full Drive Disc Storage list'
+          : '未能识别驱动仓库完整列表'
         : !warehouseCountReadable
           ? isEn
             ? 'The inventory count could not be read'
@@ -88,7 +85,7 @@ export function createPrepareChecks(
   return [
     {
       id: 'warehouse-ready',
-      label: isEn ? 'Open Zenless Zone Zero' : '启动绝区零',
+      label: isEn ? 'Drive Disc Storage' : '驱动仓库',
       status: checkStatus(snapshot, warehouseTaskReady),
       instruction: isEn ? 'Open the full Drive Disc Storage list' : '打开“驱动仓库”完整列表',
       feedback: warehouseTaskResult,

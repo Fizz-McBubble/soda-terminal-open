@@ -62,6 +62,7 @@ it.each(['changed', 'stopped'] as const)(
       expect(screen.getByText(/已确认锁定 1 张/)).toBeVisible()
       await userEvent.click(review)
       expect(back).toHaveBeenCalledOnce()
+      expect(screen.queryByRole('button', { name: '仅重发反馈' })).not.toBeInTheDocument()
       expect(run).toHaveBeenCalledOnce()
     } finally {
       run.mockRestore()
@@ -91,7 +92,7 @@ it('lets players stop during setup without showing takeover or asking to install
     )
     await userEvent.click(screen.getByRole('button', { name: '确认补标' }))
     expect(await screen.findByText(/正在连接画面扫描/)).toBeVisible()
-    expect(screen.queryByText(/已自动接管/)).toBeNull()
+    expect(screen.queryByText(/已自动接管|保持游戏在前台/)).toBeNull()
     await vi.waitFor(() => expect(run).toHaveBeenCalledOnce())
     await userEvent.click(screen.getByRole('button', { name: '停止' }))
     await userEvent.click(await screen.findByRole('button', { name: '核对已选盘' }))

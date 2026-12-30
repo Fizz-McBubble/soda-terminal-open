@@ -23,6 +23,10 @@ export function observeLoopbackAccess() {
   return (observing ??= observe())
 }
 
+export function awaitingLoopbackPermission() {
+  return access?.state === 'prompt'
+}
+
 export function loopbackAccessBlocked() {
   return access?.state === 'denied'
 }

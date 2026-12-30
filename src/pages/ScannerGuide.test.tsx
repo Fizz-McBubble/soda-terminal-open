@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { resetAppLocaleForTest, setAppLocale } from '../i18n/locale'
 import { ScannerGuide, ScannerBlockGuide } from './ScannerGuide'
 import { scannerDistributionManifest } from '../scanner/distribution'
 import { installerReleaseUrl, parseInstallerRelease } from '../scanner/installerRelease'
@@ -15,14 +16,37 @@ vi.mock('../scanner/distribution', async (importOriginal) => {
 })
 
 describe('ScannerGuide component', () => {
+  afterEach(() => resetAppLocaleForTest())
   it('provides the supported scanning instructions through the shared popover', () => {
     render(<ScannerGuide />)
     const trigger = screen.getByRole('button', { name: '画面扫描指南' })
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByText(/保持游戏画面完整可见/)).toBeInTheDocument()
+    expect(screen.getByText(/清除筛选.*第一格.*完整扫描和补标.*默认排序/)).toBeInTheDocument()
+    expect(screen.getByText(/全屏或窗口.*不用切换.*16:9.*1280×720 至 3840×2160/)).toHaveTextContent(
+      /尺寸不兼容.*游戏显示设置.*1920×1080.*云绝.*收起云端面板.*大尺寸窗口.*「窗口」/,
+    )
+    expect(screen.getByText(/切到前台.*最小化.*恢复/)).toBeInTheDocument()
     expect(screen.getByText(/停止本次扫描.*本次结果不会导入/)).toBeInTheDocument()
+    expect(screen.queryByText(/Esc|获取时间|补扫/)).not.toBeInTheDocument()
     expect(screen.getByText(/有待校准项时先修正再确认导入/)).toBeInTheDocument()
+  })
+
+  it('names the actual web stop action and the shared default order in English', () => {
+    setAppLocale('en', { persist: false })
+    render(<ScannerGuide />)
+    expect(
+      screen.getByText(/clear filters.*first disc.*Full scans and marking.*default Rarity/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Stop this scan.*web page.*won’t be imported/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Keep fullscreen or windowed.*16:9.*1280×720 to 3840×2160/),
+    ).toHaveTextContent(
+      /size is unsupported.*1920×1080.*game’s display settings.*Cloud ZZZ.*Large Window or Windowed/,
+    )
+    expect(screen.getByText(/clearly visible count.*Diagnostics/)).toBeInTheDocument()
+    expect(screen.queryByText(/Esc|Time Acquired|Quick Scan/)).not.toBeInTheDocument()
   })
 
   it('includes actionable tool block guidance covering all four failure modes', () => {

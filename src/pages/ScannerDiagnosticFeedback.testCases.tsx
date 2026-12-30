@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { ScannerDiagnosticFeedback } from './ScannerDiagnosticFeedback'
+import { setAppLocale } from '../i18n'
 import { sanitizeScanDiagnostic } from '../scanner/diagnostics'
 
 const makeReport = () =>
@@ -15,6 +16,48 @@ const makeReport = () =>
   })!
 
 export function registerScannerDiagnosticReceiptCases() {
+  it.each(['zh-CN', 'en'] as const)(
+    'shows verified window facts in the failed scan’s diagnostic summary (%s)',
+    (locale) => {
+      setAppLocale(locale, { persist: false })
+      const en = locale === 'en'
+      const report = {
+        ...makeReport(),
+        stage: 'preflight',
+        code: 'inventory_count_ocr_failed',
+        environment: { width: 2130, height: 1190 },
+        evidence: {
+          clientKind: 'cloud',
+          windowMode: 'borderless_fullscreen',
+          windowTitle: 'private title',
+        },
+      }
+      const { container, rerender } = render(<ScannerDiagnosticFeedback report={report} compact />)
+      fireEvent.click(screen.getByText(en ? 'Diagnostics' : '查看诊断'))
+      const summary = screen.getByLabelText(en ? 'Scan summary' : '本次扫描概况')
+      expect(summary).toHaveTextContent(
+        en
+          ? 'Cloud ZZZ · Borderless (fills screen) · Game view 2130 × 1190'
+          : '云绝 · 无边框铺满屏幕 · 画面 2130 × 1190',
+      )
+      expect(container).not.toHaveTextContent(/private title|独占|exclusive|borderless_/i)
+      rerender(
+        <ScannerDiagnosticFeedback
+          report={{ ...report, evidence: { ...report.evidence, windowMode: 'unknown' } }}
+          compact
+        />,
+      )
+      fireEvent.click(screen.getByText(en ? 'Diagnostics' : '查看诊断'))
+      expect(screen.getByLabelText(en ? 'Scan summary' : '本次扫描概况')).toHaveTextContent(
+        en ? 'Display mode unconfirmed' : '显示模式未确认',
+      )
+      rerender(<ScannerDiagnosticFeedback report={{ ...report, evidence: {} }} compact />)
+      expect(container).not.toHaveTextContent(
+        /2130|云绝|Cloud ZZZ|显示模式未确认|Display mode unconfirmed/,
+      )
+    },
+  )
+
   it('binds the receipt to exact submitted content when terminal details arrive with the same ID', async () => {
     const report = { ...makeReport(), code: 'scanner_failure' }
     vi.stubGlobal(

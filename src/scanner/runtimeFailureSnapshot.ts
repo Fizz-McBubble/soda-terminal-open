@@ -15,10 +15,16 @@ export function presentRuntimeConnectionFailure(
     step: state.step,
     reportId: state.connectionAttemptId,
     lastSnapshot: state.lastSnapshot,
-    versions: {
-      ...state.lastSnapshot?.connectedVersions,
-      ...(state.nativeHelperVersion ? { helper: state.nativeHelperVersion, protocol: '5' } : {}),
-      ...(state.nativeInstallerVersion ? { installer: state.nativeInstallerVersion } : {}),
-    },
+    // A previous connection does not identify the process we failed to reach.
+    versions:
+      state.step === 'identity'
+        ? {}
+        : {
+            ...state.lastSnapshot?.connectedVersions,
+            ...(state.nativeHelperVersion
+              ? { helper: state.nativeHelperVersion, protocol: '5' }
+              : {}),
+            ...(state.nativeInstallerVersion ? { installer: state.nativeInstallerVersion } : {}),
+          },
   })
 }

@@ -10,7 +10,10 @@ import {
   ScannerPrepareGuidance,
   ScannerWindowModeGuidance,
 } from './ScannerPrepareChecklist.guidance'
-import { scannerSnapshotErrorGuidance } from './scannerAssistantStatePresentation'
+import {
+  scannerEscapeHint,
+  scannerSnapshotErrorGuidance,
+} from './scannerAssistantStatePresentation'
 import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPreparationStatus'
 
 export function PrepareChecklist({
@@ -94,6 +97,15 @@ export function PrepareChecklist({
   const unchecked = snapshot.state === 'unchecked'
   const requestInFlight =
     actionPending || snapshot.state === 'checking' || snapshot.state === 'awaiting_elevation'
+  const stoppedByEscape =
+    (snapshot.state === 'ready' || unchecked) && snapshot.stopReason === 'escape'
+  const showEscapeHint =
+    snapshot.state === 'ready' &&
+    startReady &&
+    !blocked &&
+    !requestInFlight &&
+    !stoppedByEscape &&
+    snapshot.capabilities?.includes('scan_escape')
   const waitingForPlayer = snapshot.state === 'ready' && !snapshot.prepare
   const needsConnection = !snapshot.readiness.helperConnected
   const canSelectTarget =
@@ -111,8 +123,8 @@ export function PrepareChecklist({
   const Heading = compact ? 'h4' : 'h2'
   const gateExplanation = startReady
     ? isEn
-      ? 'Switches to the game and checks the window and Drive Disc Storage before scanning.'
-      : '点击后会切换到游戏，检查画面和仓库是否就绪；检查通过后才开始扫描。'
+      ? 'Scanning starts once the game view and Drive Disc Storage pass the checks.'
+      : '画面和驱动仓库检查通过后才开始扫描。'
     : !targetReady
       ? isEn
         ? 'Select or create a target account first.'
@@ -126,10 +138,11 @@ export function PrepareChecklist({
     (needsConnection ||
       installerStatus.pending ||
       snapshot.distribution?.state === 'update_available')
-  const remedy =
-    snapshot.error && (isEn || snapshot.error.diagnosticCode)
-      ? scannerSnapshotErrorGuidance(snapshot, locale).nextAction
-      : snapshot.error?.remedy
+  const failure =
+    snapshot.error && (isEn || snapshot.error.diagnosticCode || snapshot.diagnostics?.code)
+      ? scannerSnapshotErrorGuidance(snapshot, locale)
+      : null
+  const remedy = failure?.nextAction || snapshot.error?.remedy
   const blockedByBrowser =
     needsConnection &&
     snapshot.error?.diagnosticCode === 'helper_unavailable' &&
@@ -145,7 +158,9 @@ export function PrepareChecklist({
           : '请在这台电脑上打开画面扫描。若浏览器询问本地网络权限，请允许本站连接。'
         : compact
           ? snapshot.state === 'connection_failed'
-            ? remedy || body
+            ? failure && snapshot.readiness.helperConnected
+              ? [failure.problem, failure.nextAction].join(isEn ? ' ' : '')
+              : remedy || body
             : gateExplanation
           : body
 
@@ -165,16 +180,17 @@ export function PrepareChecklist({
             <ul>
               <li>
                 {isEn
-                  ? 'Open Drive Disc Storage, clear all filters, and close popups and sidebars.'
-                  : '打开「驱动仓库」，清除筛选并关闭弹窗和侧栏，保持「稀有度」默认排序（如用过获取时间请切回）。'}
+                  ? 'Open Drive Disc Storage, clear filters, close pop-ups and sidebars, then select the first disc. Full scans and marking both use the default Rarity order.'
+                  : '打开「驱动仓库」，清除筛选，关闭弹窗和侧栏，回到第一格。完整扫描和补标都用「稀有度」默认排序，无需切换。'}
               </li>
               <li>
                 <ScannerWindowModeGuidance />
               </li>
               <li>
                 {isEn
-                  ? 'Keep the game screen fully visible and avoid mouse/keyboard input while scanning.'
-                  : '保持游戏画面完整可见，扫描时暂不操作键鼠或切换窗口。'}
+                  ? 'Screen Scan brings the game to the front and restores it if minimized. Keep it visible. Avoid mouse or keyboard input and switching windows.'
+                  : '游戏会切到前台，若已最小化会先恢复。扫描时保持画面可见，勿操作键鼠或切换窗口。'}
+                {showEscapeHint && scannerEscapeHint(isEn)}
               </li>
             </ul>
           </section>
@@ -200,7 +216,7 @@ export function PrepareChecklist({
                 >
                   {snapshot.prepare?.geometry?.client && (
                     <p>
-                      {isEn ? 'Game window: ' : '检测画面：'}
+                      {isEn ? 'Game view: ' : '检测画面：'}
                       {snapshot.prepare.geometry.client.width} ×{' '}
                       {snapshot.prepare.geometry.client.height}
                     </p>
@@ -218,7 +234,15 @@ export function PrepareChecklist({
             id={compact ? 'scanner-gate-explanation' : undefined}
             aria-live={compact ? 'polite' : undefined}
           >
-            {showInstallerStatus ? installerStatus.text : currentBody}
+            {stoppedByEscape &&
+              !requestInFlight &&
+              !showInstallerStatus &&
+              (isEn ? 'Scan stopped. Nothing was imported. ' : '扫描已停止，本次未导入。')}
+            {showInstallerStatus
+              ? installerStatus.text
+              : stoppedByEscape && unchecked && !requestInFlight
+                ? null
+                : currentBody}
           </p>
           {!compact &&
           snapshot.state === 'connection_failed' &&

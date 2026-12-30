@@ -89,7 +89,7 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.retryApply': 'Reconnect and mark',
   'warehouse.marks.confirm': 'Confirm marks',
   'warehouse.marks.setup':
-    'Screen Scan 1.4.8+ applies the marks on the local or Windows cloud client. No full scan is needed if your inventory is unchanged. Use 16:9 (720p to 4K), fullscreen or windowed. Clear filters, sort by default Rarity and return to the first disc.',
+    'Local PC and Cloud ZZZ on Windows require Screen Scan 1.4.8 or later. No full scan is needed if your inventory is unchanged. Clear filters, keep the default Rarity order and return to the first disc. Marking brings the game to the front and restores it if minimized.',
   'warehouse.marks.risk':
     'Automated clicks to lock or mark discs for discard may put your account at risk. Equipped and marked discs are skipped. No discs are dismantled.',
   'warehouse.marks.preparing': 'Connecting to Screen Scan and checking your selection…',
@@ -114,13 +114,13 @@ export const warehouseMessagesEn: Record<WarehouseMessageKey, string> = {
   'warehouse.marks.update':
     'Screen Scan cannot verify moved discs. Update to 1.4.8 or later and reopen it. Your selection will be kept.',
   'warehouse.marks.during':
-    'Game window is focused automatically. Avoid moving the mouse or pressing keys; press Esc to stop anytime.',
+    'Keep the game in front. Avoid mouse or keyboard input and switching windows. Press Esc to stop at any time.',
   'warehouse.marks.reviewSelection': 'Review selection',
   'warehouse.marks.finish': 'Done',
   'warehouse.marks.markLocked': 'Lock',
   'warehouse.marks.markDiscard': 'Mark for discard',
   'warehouse.marks.confirmChanged':
-    'Stopped because disc positions could not be verified. Restore default sorting, clear filters and return to the top. If your inventory changed, use Quick Read or scan again.',
+    'Stopped because disc positions could not be verified. Restore the default Rarity order, clear filters and return to the first disc. If your inventory changed, use Quick Read or run a full scan again.',
   'warehouse.marks.readAgain': 'Quick Read or a new scan will refresh the game marks.',
   'warehouse.marks.layout':
     'The first {count} of {total} scanned slots hold S-Rank discs. A/B discs only help locate them.',

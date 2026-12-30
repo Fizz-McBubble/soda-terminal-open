@@ -155,6 +155,41 @@ export function quickReadGameOrder<T>(items: readonly T[], describe: (item: T) =
   return rows.map((row) => row.item)
 }
 
+// Display only. A retained batch belongs after the newer capture, but never
+// grants a position to a marking request. Validate each capture independently.
+export function quickReadDisplayOrder<T>(items: readonly T[], describe: (item: T) => QuickKey) {
+  if (!items.length) return
+  const batch = describe(items[0]!).importBatchId
+  if (items.every((item) => describe(item).importBatchId === batch)) {
+    return quickReadGameOrder(items, describe)
+  }
+  const groups = new Map<string, { time: number; items: T[] }>()
+  const times = new Set<number>()
+  const seen = new Set<number>()
+  for (const item of items) {
+    const { importBatchId, importSource } = describe(item)
+    const uid = quickUid(importSource)
+    if (!importBatchId || !uid || seen.has(uid)) return
+    seen.add(uid)
+    let group = groups.get(importBatchId)
+    if (!group) {
+      const time = Date.parse(importSource?.capturedAt ?? '')
+      if (!Number.isFinite(time) || times.has(time)) return
+      times.add(time)
+      group = { time, items: [] }
+      groups.set(importBatchId, group)
+    }
+    group.items.push(item)
+  }
+  const result: T[] = []
+  for (const group of [...groups.values()].sort((a, b) => b.time - a.time)) {
+    const ordered = quickReadGameOrder(group.items, describe)
+    if (!ordered) return
+    result.push(...ordered)
+  }
+  return result
+}
+
 export function scanPosition(disc: DiscOrderKey) {
   if (
     disc.importSource?.adapter !== 'soda-terminal-scan-staging' ||
