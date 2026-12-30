@@ -2379,7 +2379,7 @@
     "src/pages/scannerCalibrationSave.ts": "6cb3a0f064edf05c629826e2ac48a5c0d31b02c3c11ec99010e0ffd602147afd",
     "src/pages/scannerCalibrationTestFixture.ts": "ee61564204cb066d710e7ae9860a08d2ad6be3760b690adcb3e62580faa47c2a",
     "src/pages/ScannerCompletedSummary.tsx": "69d83d8197ec152330f202e270527e8443884232f82db4e62777e2ccac031a58",
-    "src/pages/scannerDataFileCompatibilityTests.tsx": "13591b4cea370b746e65410e456530137a6291d99139ff452d362ae1df24bcd4",
+    "src/pages/scannerDataFileCompatibilityTests.tsx": "b1aed470d1a548e9b4777586ebbc1a9a92e49151419b1d4d3ce6e2da8a4f3138",
     "src/pages/scannerDiagnosticCopy.ts": "a190f5d9eed931db2800ec849489ef90be50654882e9727f1f6fe87cd0e60a3e",
     "src/pages/scannerDiagnosticEnglishCopy.ts": "6bf9c98d3e8b041e57987dc318c9249fae486557d87217bea5e5dcb47dbb260a",
     "src/pages/ScannerDiagnosticFeedback.guidance.testCases.ts": "d104dbe9924afbe042cfd76308f686a2f2cf49966e44db2d30e373008bc86dd7",

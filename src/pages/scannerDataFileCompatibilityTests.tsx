@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { StrictMode, type ComponentType } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAccountBackup } from '../accounts/backup'
@@ -87,7 +88,9 @@ export function registerScannerDataFileCompatibilityTests({
       const deferFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(-1)
       let dialog: HTMLElement
       try {
-        fireEvent.change(fileInput, { target: { files: [file] } })
+        // Exercise a file selection after mount, including Strict Mode's effect replay.
+        expect(fileInput).toBeEnabled()
+        await userEvent.upload(fileInput, file)
         dialog = await screen.findByRole(
           'dialog',
           { name: '用所选备份恢复账户？' },
