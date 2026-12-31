@@ -25,29 +25,31 @@
 .f5v-shell .scanner-method-steps > li:not(:last-child)::after {
   content: '';
   flex: 1;
-  height: 1px;
+  height: 6px;
   margin-left: 6px;
-  background: var(--soda-line);
-  background-image: linear-gradient(var(--soda-accent), var(--soda-accent));
-  background-repeat: no-repeat;
-  background-size: 0% 100%;
-  transition: background-size var(--soda-motion-route) var(--soda-ease-out);
+  background: var(--scene-print-dots) center / 7px 6px repeat-x;
 }
 
-.f5v-shell .scanner-method-steps > li.is-complete::after {
-  background-size: 100% 100%;
+.f5v-shell .scanner-method-steps > li:is(.is-current, .is-complete):not(:last-child)::after {
+  background: repeating-linear-gradient(112deg, var(--soda-link) 0 3px, transparent 3px 7px);
+}
+
+.f5v-shell .scanner-method-steps > li.is-current:not(:last-child)::after {
+  mask-image: linear-gradient(90deg, black, transparent);
 }
 
 .f5v-shell .scanner-method-steps__number {
   display: inline-flex;
-  flex: 0 0 20px;
+  flex: 0 0 24px;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--soda-surface-raised, #f4f2f8);
-  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--scene-index-radius);
+  border: 1px solid rgba(var(--soda-rule), 0.14);
+  background: var(--soda-surface-raised);
+  color: var(--soda-text);
+  font: 900 14px/1 var(--scene-index-font);
   font-variant-numeric: tabular-nums;
   transition:
     background-color var(--soda-motion-fast) var(--soda-ease-out),

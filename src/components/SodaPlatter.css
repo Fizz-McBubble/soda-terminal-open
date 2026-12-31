@@ -14,14 +14,48 @@
     display: grid;
     place-items: center;
     z-index: -1;
-    --plate-size: clamp(135px, 15cqw, 224px);
-    --plate-depth: 36px;
-    width: min(42%, 560px);
-    right: 5%;
-    height: min(100%, 260px);
-    top: 0;
+    --plate-size: clamp(116px, 11cqw, 158px);
+    --plate-depth: calc(0.14 * var(--plate-size));
+    width: min(41%, 520px);
+    height: 196px;
+    top: -53px;
+    right: 2%;
     overflow: clip;
-    background: radial-gradient(ellipse closest-side, #794cff47, transparent);
+    background: radial-gradient(ellipse closest-side, #8158f440, transparent);
+  }
+
+  .soda-platter--team::before,
+  .soda-platter--team::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .soda-platter--team::before {
+    inset: 0;
+    background: radial-gradient(circle, var(--scene-dots) 1px, transparent 1.4px) 50% 50% / 6px 6px;
+    mask-image: radial-gradient(ellipse closest-side, black 20%, transparent);
+  }
+
+  .soda-platter--team::after {
+    width: 88%;
+    height: 38%;
+    border: 1px solid color-mix(in srgb, var(--scene-outline) 33%, transparent);
+    border-radius: 50%;
+    transform: rotate(-9deg);
+    z-index: -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .soda-platter--team .soda-platter__stage {
+      transition: transform 240ms var(--soda-ease-out);
+    }
+
+    .f5v-box-analysis-entry__action:is(:hover, :focus-visible)
+      + .soda-platter--team
+      .soda-platter__stage {
+      transform: translateY(-3px) rotateX(-12deg);
+    }
   }
 }
 @container soda-viewport (max-width: 980px) {
@@ -178,9 +212,9 @@
     rotate: y calc(var(--spot-nx, 0) * 24deg);
     transition: rotate 280ms var(--soda-ease-out);
   }
-  .soda-platter--loadout .soda-platter__tilt,
   .soda-platter--team .soda-platter__tilt {
-    animation: soda-platter-rock 7s ease-in-out infinite alternate;
+    transform: rotateX(44deg) rotateY(-15deg);
+    rotate: y calc(var(--spot-nx, 0) * 14deg);
   }
   .soda-platter__vinyl {
     animation: soda-platter-spin 6s linear infinite;
@@ -209,17 +243,6 @@
   }
   to {
     translate: 0 var(--beam-travel, 19px);
-  }
-}
-@keyframes soda-platter-rock {
-  0% {
-    transform: rotateX(54deg) rotateY(-19deg);
-  }
-  52% {
-    transform: rotateX(32deg) rotateY(8deg);
-  }
-  100% {
-    transform: rotateX(59deg) rotateY(16deg);
   }
 }
 @keyframes soda-platter-spin {
@@ -257,46 +280,27 @@
 .disc-position-signal__track {
   display: none;
 }
-@container disc-signal (min-width: 76px) {
+@container disc-signal (min-width: 112px) {
   .disc-position-signal__track {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
-    justify-content: center;
-    margin-inline-start: auto;
-    gap: 14px;
-    width: min(100%, 250px);
-    height: 40px;
-    translate: 0 -50%;
-    background: radial-gradient(ellipse closest-side, var(--soda-accent-soft-tint), transparent);
-  }
-  .soda-platter--loadout {
-    --plate-size: 37px;
-    --plate-depth: 6px;
-    display: grid;
-    place-items: center;
-  }
-}
-.disc-position-signal__slots {
-  display: none;
-}
-@container disc-signal (min-width: 162px) {
-  .disc-position-signal__slots {
-    display: flex;
     gap: 4px;
-    align-items: center;
-    height: 22px;
-    transform: skew(-16deg);
+    height: 20px;
+    translate: 0 -50%;
+    color: var(--soda-link);
   }
-  .disc-position-signal__slots i {
-    width: clamp(7px, 4cqw, 13px);
+  .disc-position-signal i {
+    width: 10px;
     height: 7px;
     border-radius: 2px;
-    background: color-mix(in srgb, var(--scene-accent) 22%, transparent);
+    background: currentColor;
+    opacity: 0.32;
+    transform: skewX(-16deg);
   }
-  .disc-position-signal__slots i[data-lit] {
-    height: 16px;
-    background: linear-gradient(var(--scene-accent), var(--soda-accent));
-    box-shadow: 0 0 12px color-mix(in srgb, var(--scene-accent) 38%, transparent);
+  .disc-position-signal i[data-lit] {
+    transform: skewX(-16deg) scaleY(2);
+    opacity: 1;
   }
 }
 @container team-member (min-width: 960px) {
@@ -305,9 +309,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .disc-position-signal__slots i {
+  .disc-position-signal i {
     transition:
-      height 250ms var(--soda-ease-spring),
-      box-shadow 250ms;
+      transform 250ms var(--soda-ease-out),
+      opacity 250ms;
   }
 }

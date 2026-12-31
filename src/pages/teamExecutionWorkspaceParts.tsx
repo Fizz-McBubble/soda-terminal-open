@@ -171,6 +171,7 @@ export function TeamExecutionAttributeInspector({
   accountId,
   matchedAttributeKeys,
   selectedAttributeKey,
+  matchedSlots,
   onSelectAttribute,
   onDeselectAttribute,
 }: {
@@ -179,6 +180,7 @@ export function TeamExecutionAttributeInspector({
   accountId?: string
   matchedAttributeKeys?: ReadonlySet<string>
   selectedAttributeKey?: string | null
+  matchedSlots?: readonly number[]
   onSelectAttribute?: (keyOrLabel: string) => void
   onDeselectAttribute?: () => void
 }) {
@@ -291,6 +293,7 @@ export function TeamExecutionAttributeInspector({
             showAccount={showAccountColumn}
             matchedKeys={matchedAttributeKeys}
             selectedKey={selectedAttributeKey}
+            matchedSlots={matchedSlots}
             onSelectRow={onSelectAttribute}
             onDeselect={onDeselectAttribute}
           />

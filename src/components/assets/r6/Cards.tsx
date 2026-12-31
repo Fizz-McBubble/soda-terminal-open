@@ -1,3 +1,5 @@
+import { Bookmark } from 'lucide-react'
+import { showsPlanMark } from './catalogWorkspaceHelpers'
 import { GameRank } from '../../GameRank'
 import type { CSSProperties } from 'react'
 import { VisualEntityImage } from '../../VisualEntityImage'
@@ -203,6 +205,10 @@ export function DiscEquippedAvatar({
   )
 }
 
+export function DiscPlanMark() {
+  return <Bookmark size={16} fill="currentColor" aria-hidden="true" />
+}
+
 export function DiscCard({
   item,
   selected,
@@ -287,13 +293,13 @@ export function DiscCard({
       </span>
       {item.equippedAgent && !bulk ? (
         <DiscEquippedAvatar agent={item.equippedAgent} compact />
-      ) : planned && !equipped ? (
+      ) : !bulk && showsPlanMark(item) ? (
         <span
           className="disc-protection"
           aria-hidden="true"
           title={t('assets.card.protection.planned')}
         >
-          {t('assets.card.protection.planned')}
+          <DiscPlanMark />
         </span>
       ) : null}
     </button>

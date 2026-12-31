@@ -1,7 +1,7 @@
 import './SodaOrbit.css'
 
 /** Decorative only. Selection is owned by the six existing disc controls. */
-export function SodaOrbit({ slot }: { slot?: number }) {
+export function SodaOrbit({ slot }: { slot?: number | readonly number[] }) {
   return (
     <span className="soda-orbit" aria-hidden="true">
       <span className="soda-orbit__dial">
@@ -24,7 +24,7 @@ export function SodaOrbit({ slot }: { slot?: number }) {
             <g
               key={n}
               transform={`rotate(${60 * (n - 1)} 150 150)`}
-              data-lit={slot === n || undefined}
+              data-lit={(typeof slot === 'number' ? slot === n : slot?.includes(n)) || undefined}
             >
               <path d="M94 39 A124.3 124.3 0 0 1 206 39" strokeWidth="6" />
               <path d="M149.8 9v12" strokeWidth="1.5" />

@@ -748,14 +748,14 @@ export const coreMessagesEn: Readonly<Record<CoreMessageKey, string>> = {
   'home.journey.development.hasGap': 'Continue build upgrades',
   'home.journey.development.ready': 'Current builds ready',
   'home.journey.development.awaitingAgents': 'Add owned Agents',
-  'home.journey.team.savedPlans': '{count} saved plan(s)',
+  'home.journey.team.savedPlans': 'Saved plans · {count}',
   'home.journey.team.awaitingPlans': 'No saved plans yet',
   'home.journey.warehouse.withPlans': 'Disc roles & keep guide',
   'home.journey.warehouse.default': 'Disc fit & upgrades',
 
   'home.signal.stale.label': 'Recommendations out of date',
   'home.signal.stale.summary': 'Refresh guidance for your latest Agents and discs.',
-  'home.signal.saved.label': '{count} saved team plan(s)',
+  'home.signal.saved.label': 'Saved team plans · {count}',
   'home.signal.saved.summary': 'Open a saved plan to continue.',
   'home.signal.default.label': 'Workflow',
   'home.signal.default.summary':

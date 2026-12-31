@@ -49,6 +49,12 @@ const sharedActionEnOverrides: Readonly<
     label: 'Team Loadouts',
     description: 'Re-run optimization with your latest Agents and Drive Discs.',
   },
+  队伍建议已准备好: {
+    title: 'Team Suggestions Ready',
+    label: 'Team Suggestions',
+    description:
+      'See which teams to build first and what to adjust with your current Agents and equipment.',
+  },
   继续完成当前方案: {
     title: 'Continue Current Plan',
     label: 'Team Loadouts',
@@ -356,6 +362,7 @@ export function deriveDashboardJourney({
 
 const headlinePairs: Readonly<Record<string, readonly [string, string]>> = {
   创建账户并扫描: ['创建账户', '开始扫描'],
+  队伍建议已准备好: ['查看当前', '队伍建议'],
   继续完成当前方案: ['继续完成', '当前方案'],
   更新配装建议: ['更新', '配装建议'],
   建立或恢复账户: ['建立或恢复', '本地账户'],
@@ -367,6 +374,7 @@ const headlinePairs: Readonly<Record<string, readonly [string, string]>> = {
   重新生成队伍方案: ['恢复队伍', '配装方案'],
   选择队伍并配装: ['选择队伍', '搭配装备'],
   'Create Account & Import': ['Create Account', 'Start Importing'],
+  'Team Suggestions Ready': ['Review Team', 'Suggestions'],
   'Continue Current Plan': ['Continue Your', 'Current Plan'],
   'Refresh Loadout Advice': ['Refresh', 'Loadout Advice'],
   'Scan or Import Local Data': ['Scan or Import', 'Local Data'],

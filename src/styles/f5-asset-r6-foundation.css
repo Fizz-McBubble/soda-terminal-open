@@ -501,16 +501,15 @@
 .r6-golden .disc-protection {
   position: absolute;
   z-index: 3;
-  left: 5px;
-  bottom: 5px;
-  max-width: calc(50% - 8px);
-  overflow: hidden;
-  color: var(--soda-text-2);
-  font-size: var(--soda-font-caption);
-  font-weight: 800;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  left: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  color: var(--soda-link);
+  background: var(--soda-surface);
 }
 .r6-golden .disc-equipped-avatar {
   display: block;
@@ -552,9 +551,6 @@
   place-items: center;
   color: var(--soda-link);
   font-size: var(--soda-font-body);
-}
-.r6-golden .disc.is-bulk .disc-protection {
-  display: none;
 }
 .r6-golden .missing-image {
   width: 100%;

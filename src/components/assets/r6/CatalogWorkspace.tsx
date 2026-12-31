@@ -1,6 +1,6 @@
 import { useSlidingIndicator } from '../../../motion/useSlidingIndicator'
 import { useEffect, useRef, useState } from 'react'
-import { CatalogCard, DiscCard } from './Cards'
+import { CatalogCard, DiscCard, DiscPlanMark } from './Cards'
 import { useReconciledSelection } from './state'
 import { PlayerSelect } from '../../PlayerSelect'
 import type { AssetGoldenProps, CatalogItem, CatalogKind, DiscItem } from './types'
@@ -25,6 +25,7 @@ import {
   incomingDiscSelection,
   isOwned,
   matchesCatalogSearch,
+  showsPlanMark,
   specialtyLabel,
 } from './catalogWorkspaceHelpers'
 import { sortDiscs } from './catalogWorkspaceDiscOrder'
@@ -164,6 +165,10 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
     columns[kind],
     browseKey,
   )
+  const showPlanKey =
+    kind === 'discs' &&
+    !bulk &&
+    pagination.visible.some((item) => 'protections' in item && showsPlanMark(item))
   const frameRef = useRef<HTMLSpanElement>(null)
   const visibleIndex = pagination.visible.findIndex((item) => item.stableId === selectedId)
   useSlidingIndicator({
@@ -261,17 +266,25 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
                   />
                 </>
               ) : null}
-              <strong
-                className="count"
-                role="status"
-                aria-label={t('assets.workspace.countAria', {
-                  shown: filtered.length,
-                  kind: kindLabel,
-                  total: rows.length,
-                })}
-              >
-                {filtered.length} / {rows.length}
-              </strong>
+              <div className="catalog-totals">
+                {showPlanKey && (
+                  <span className="disc-plan-key">
+                    <DiscPlanMark />
+                    {t('assets.card.protection.planned')}
+                  </span>
+                )}
+                <strong
+                  className="count"
+                  role="status"
+                  aria-label={t('assets.workspace.countAria', {
+                    shown: filtered.length,
+                    kind: kindLabel,
+                    total: rows.length,
+                  })}
+                >
+                  {filtered.length} / {rows.length}
+                </strong>
+              </div>
             </div>
           </header>
           <CatalogWorkspaceFilterBar

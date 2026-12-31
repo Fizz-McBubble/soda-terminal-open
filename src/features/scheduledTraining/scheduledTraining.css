@@ -141,7 +141,8 @@ dialog.scheduled-training {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  text-decoration: underline;
+  text-decoration: none;
+  font-weight: 650;
   color: inherit;
 }
 .scheduled-training__targets {
@@ -567,7 +568,7 @@ button.scheduled-card--compact {
   align-items: center;
   min-height: 36px;
   color: var(--soda-link);
-  text-underline-offset: 3px;
+  text-decoration: none;
   font-weight: 650;
 }
 .previous-preview__member {

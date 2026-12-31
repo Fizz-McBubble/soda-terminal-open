@@ -637,9 +637,7 @@
     }
     & :is(.asset-quick-read__heading, .scanner-workbench__method-heading) h3 {
       color: var(--scene-text);
-      font-size: clamp(18px, 1.18rem, 22px);
       gap: 10px;
-      letter-spacing: -0.02em;
     }
     & :is(.scanner-prepare__intro, .asset-quick-read__connection-summary) {
       border-inline-start: 3px solid var(--capture-hue);
@@ -674,10 +672,6 @@
     }
     & .scanner-method-steps [aria-current='step'] {
       color: var(--scene-current-ink);
-    }
-    & .scanner-method-steps > li[aria-current='step']::after {
-      height: 2px;
-      background: linear-gradient(90deg, var(--capture-hue), var(--soda-line) 72%);
     }
     & :is(.scanner-prepare__actions, .asset-quick-read__actions) > .button {
       border-radius: 10px;

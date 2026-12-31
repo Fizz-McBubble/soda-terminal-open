@@ -106,24 +106,9 @@
     background: transparent;
   }
   .team-execution__loadout {
-    isolation: isolate;
-    position: relative;
-    padding: 18px;
-    border-radius: 28px;
-    background: var(--scene-sky);
+    padding: 0;
+    background: transparent;
   }
-  .team-execution__loadout::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(circle at center, var(--scene-dots) 1.25px, transparent 1.75px) 0
-      0 /9px 9px;
-    mask-image: linear-gradient(143deg, #000, transparent 34%, #000 65%, transparent);
-  }
-
   .team-execution__member-strip {
     border: 0;
     padding: 0;
@@ -147,9 +132,8 @@
     }
     &[aria-selected='true'] {
       color: var(--scene-current-ink);
-      background: linear-gradient(105deg, var(--scene-current), var(--soda-accent-soft-tint));
-      box-shadow: inset 0 -3px var(--scene-accent);
-      border-color: var(--scene-accent);
+      border-color: var(--soda-link);
+      box-shadow: inset 0 0 0 1px var(--soda-link);
     }
     &:focus-visible {
       outline: 3px solid var(--scene-text);
@@ -213,10 +197,6 @@
     box-shadow: 0 6px 18px #100e2528;
     border-radius: 18px;
     border-color: transparent;
-  }
-  .team-execution__inspector .team-execution__attribute-row.is-priority:not(.is-selected) {
-    background: var(--soda-selected);
-    box-shadow: inset 4px 0 #8164dc;
   }
   .team-execution__loadout-heading {
     .team-execution__scheme-control--wengine:not(.team-execution__scheme-control--static) {
@@ -303,23 +283,23 @@
       border-radius: 13px;
       border-color: var(--scene-edge);
       color: var(--scene-text);
-      &:is(:hover, :focus-within, .is-expanded, .is-stat-matched) {
-        border-color: var(--scene-outline);
+      &:is(:hover, :focus-within, .is-expanded, .is-stat-matched, .is-selected) {
+        border-color: var(--soda-link);
       }
       .team-execution__disc-summary-heading > span:first-child,
       .team-execution__disc-summary-main > strong {
-        color: var(--scene-text);
+        color: var(--disc-source-ink, var(--scene-text));
         font-size: var(--scene-meta);
       }
       .team-execution__disc-summary-set,
       .team-execution__disc-substats-summary,
       .team-execution__disc-substats-summary > * {
-        color: var(--scene-secondary);
+        color: var(--disc-source-ink, var(--scene-secondary));
       }
       .team-execution__disc-summary-meta b,
       .team-execution__disc-summary-main > b,
       .team-execution__disc-summary-action {
-        color: var(--scene-action);
+        color: var(--disc-source-ink, var(--scene-action));
       }
       .team-execution__disc-state {
         color: var(--scene-ink);
@@ -418,9 +398,10 @@
         color: var(--scene-text);
         box-shadow: 0 4px 12px #1612272e;
       }
-      &:is(:hover, :focus-visible, .is-stat-matched, .is-expanded) .development-disc-card {
-        border-color: var(--scene-outline);
-        box-shadow: 0 0 0 1px var(--scene-outline);
+      &:is(:hover, :focus-visible, .is-stat-matched, .is-expanded, .is-selected)
+        .development-disc-card {
+        border-color: var(--soda-link);
+        box-shadow: 0 0 0 1px var(--soda-link);
       }
       .development-disc-card__slot,
       .development-disc-card__badge,
@@ -461,7 +442,7 @@
         span,
         b {
           white-space: normal;
-          color: var(--scene-secondary);
+          color: var(--disc-source-ink, var(--scene-secondary));
         }
         em {
           white-space: nowrap;
@@ -483,7 +464,7 @@
           &,
           > b,
           > span {
-            color: var(--scene-secondary);
+            color: var(--disc-source-ink, var(--scene-secondary));
           }
           > span {
             gap: 3px;
@@ -508,33 +489,8 @@
             padding: 0 2px;
           }
           &.is-effective > :is(b, span) {
-            color: var(--scene-text);
+            color: var(--disc-source-ink, var(--scene-text));
           }
-        }
-      }
-      &.is-selected .development-disc-card {
-        background: linear-gradient(155deg, var(--scene-current), var(--scene-paper));
-        border-color: var(--scene-accent);
-        color: var(--scene-text);
-        box-shadow:
-          0 0 0 1.5px var(--scene-accent),
-          0 6px 20px var(--scene-lift);
-        :is(strong, b, span, em, li):not(
-          .development-disc-card__tooltip,
-          .development-disc-card__main-stat em,
-          .development-disc-card__slot
-        ) {
-          color: var(--scene-text);
-        }
-        .development-disc-card__slot {
-          background: var(--soda-accent);
-          color: var(--soda-on-accent);
-        }
-        > ul > li.is-effective {
-          background: var(--scene-tint);
-        }
-        .development-disc-card__fullness i {
-          background: var(--scene-accent);
         }
       }
     }
@@ -596,9 +552,6 @@
     }
   }
   @container soda-viewport (max-width:640px) {
-    .team-execution__loadout {
-      padding: 9px;
-    }
     .team-execution__member-strip {
       gap: 7px;
     }
@@ -693,22 +646,14 @@
     transform: skewX(-8deg);
     overflow-wrap: anywhere;
   }
-  .team-scene__index {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-    transform: skewX(-18deg);
+  .team-scene__ink > .disc-position-signal {
+    flex: none;
+    width: min(100%, 158px);
+    margin-block: 12px;
   }
-  .team-scene__index i {
-    width: 10px;
-    height: 8px;
-    border-radius: 2px;
-    background: #e4e0ff88;
-  }
-  .team-scene__index [data-active] {
-    height: 13px;
-    background: white;
-    box-shadow: 0 0 12px #cfbaff;
+  .team-scene__ink .disc-position-signal__track {
+    color: white;
+    justify-content: flex-start;
   }
 }
 
@@ -749,11 +694,6 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .team-scene__index i {
-    transition:
-      height 220ms var(--soda-ease-spring),
-      background 180ms;
-  }
   /* Independent of the cards, so hit targets, focus and stats never move. */
   .team-scene-layout > .disc-finder[data-indicator-visible='true'] {
     display: block;

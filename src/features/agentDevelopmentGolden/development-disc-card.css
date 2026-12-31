@@ -268,3 +268,24 @@
   border-color: #f2deb9;
   font-weight: 700;
 }
+
+/* Lift the actual disc, never a text fallback, the old equipment or the hit area. */
+.f5v-shell
+  :is(
+    .team-execution__disc-card:is(.is-selected, .is-stat-matched),
+    .comparison-disc-result > .development-disc-card[data-comparison='changed']
+  )
+  :is(.development-disc-card__main > img, img.team-execution__disc-summary-visual) {
+  filter: drop-shadow(0 4px 3px var(--scene-lift));
+  @media (prefers-reduced-motion: no-preference) {
+    transform: perspective(128px) translate3d(0, -4px, 11px) rotateX(27deg) rotateY(-13deg)
+      rotateZ(-9deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .f5v-shell
+    .team-execution__disc-card
+    :is(.development-disc-card__main > img, img.team-execution__disc-summary-visual) {
+    transition: transform 250ms var(--soda-ease-out);
+  }
+}

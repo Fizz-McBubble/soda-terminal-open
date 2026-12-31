@@ -8,6 +8,40 @@
   padding-top: 24px;
 }
 
+/* Size the artwork against the usable page, after navigation and filing take
+ * their natural height. Keep the content minimum so short pages still scroll. */
+@container soda-viewport (min-width: 1401px) {
+  .f5v-shell .soda-home--golden {
+    height: 100%;
+    grid-template-rows: minmax(min-content, 604px) auto minmax(min-content, 1fr);
+  }
+
+  .f5v-shell .soda-home--golden .home-focus {
+    min-height: 560px;
+  }
+}
+
+@container soda-viewport (min-width: 1401px) and (max-height: 920px) {
+  html[lang='en'] .f5v-shell .soda-home--golden .home-focus__lead {
+    max-width: 30rem;
+    margin-block: 14px 18px;
+  }
+
+  html[lang='en'] .f5v-shell .soda-home--golden .focus-copy h1 {
+    margin-top: 18px;
+  }
+}
+
+@container soda-viewport (min-width: 1401px) and (max-height: 888px) {
+  .f5v-shell .soda-home--golden .home-journey {
+    margin-top: 8px;
+  }
+
+  .f5v-shell .soda-home--golden .home-section-heading {
+    height: 40px;
+  }
+}
+
 .f5v-shell .home-focus {
   border: 1.5px solid rgba(var(--soda-rule), 0.2);
   border-radius: 16px;
@@ -61,7 +95,9 @@
   transform: none;
   margin: 0;
   z-index: 2;
-  overflow: visible;
+  /* Bound the orbit's projected corners but preserve the portrait and its shadow. */
+  overflow: clip;
+  overflow-clip-margin: 96px;
 }
 
 .f5v-shell .home-scene::before {
@@ -140,7 +176,7 @@
   width: auto;
   height: var(--kv-h);
   max-width: none;
-  max-height: none;
+  max-height: calc(100% + 46px);
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 18px 24px rgba(14, 12, 28, 0.32));
@@ -383,31 +419,17 @@
   border-color: rgba(var(--soda-rule), 0.2);
 }
 
-/* Five-step journey strip with bold condensed display indices & stationary hairline sweep */
+/* Outline the step without drawing a bar over the label. */
 .f5v-shell .journey-list--five .journey-item {
   position: relative;
   overflow: hidden;
   border: 1.5px solid rgba(var(--soda-rule), 0.12);
+  border-radius: var(--scene-step-radius);
   background: rgba(var(--soda-glass), 0.9);
   transition:
     border-color var(--soda-motion-fast) var(--soda-ease-out),
     background-color var(--soda-motion-fast) var(--soda-ease-out),
     box-shadow var(--soda-motion-fast) var(--soda-ease-out);
-}
-
-.f5v-shell .journey-list--five .journey-item::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2.5px;
-  background: linear-gradient(90deg, var(--soda-ink-shell) 0 42%, var(--soda-accent) 42% 100%);
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 240ms var(--soda-ease-out),
-    opacity var(--soda-motion-fast) var(--soda-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -420,11 +442,6 @@
     transform: none;
   }
 
-  .f5v-shell .journey-list--five .journey-item:hover:not(.is-current)::after {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-
   .f5v-shell .journey-list--five .journey-item:hover:not(.is-current) .home-journey__number {
     background: rgba(var(--soda-accent-rgb), 0.14);
     color: var(--soda-accent-deep);
@@ -433,14 +450,13 @@
 }
 
 .f5v-shell .journey-list--five .journey-item.is-current {
-  border: 1.5px solid var(--scene-accent);
-  background: linear-gradient(125deg, var(--soda-accent-soft-tint), var(--scene-paper));
-  box-shadow: inset 0 -3px var(--scene-accent);
+  border-color: var(--soda-link);
+  background: var(--soda-surface);
+  box-shadow: inset 0 0 0 1px var(--soda-link);
 }
 
-.f5v-shell .journey-list--five .journey-item.is-current::after {
-  transform: scaleX(1);
-  opacity: 1;
+.f5v-shell .journey-list--five .journey-item::after {
+  content: none;
 }
 
 .f5v-shell .home-journey__number {
@@ -460,13 +476,15 @@
 }
 
 .f5v-shell .home-journey__number > span {
-  transform: none;
+  transform: skewX(var(--scene-heading-angle));
+  font-size: 1.15em;
+  font-variant-numeric: tabular-nums;
 }
 
 .f5v-shell .journey-item.is-current .home-journey__number {
   background: var(--soda-accent) !important;
   color: #ffffff !important;
-  box-shadow: inset 0 -3px 0 var(--soda-accent);
+  box-shadow: none;
 }
 
 @container soda-viewport (max-width: 1400px) {
@@ -572,8 +590,11 @@
   color: var(--soda-text-2);
   text-decoration: none;
 }
-.f5v-shell .home-filing a:hover {
-  text-decoration: underline;
+.f5v-shell .home-filing a:is(:hover, :focus-visible) {
+  color: var(--soda-link);
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: var(--soda-radius-tag);
 }
 
 /* One light source for the stage, with the copy and links held in place. */
@@ -582,23 +603,82 @@
     border-color: var(--scene-edge);
     border-radius: 24px;
     box-shadow: var(--soda-shadow-panel);
+    isolation: isolate;
     --stage-slice:
+      linear-gradient(118deg, transparent 41.9%, var(--soda-accent) 42% 42.8%, transparent 42.9%),
+      linear-gradient(118deg, transparent 43.5%, var(--soda-selected) 43.6% 43.9%, transparent 44%),
       linear-gradient(118deg, var(--soda-surface) 0 42%, transparent 42.25%),
-      linear-gradient(118deg, transparent 41%, #baa8ff 42.2%, #7763df 42.8%, transparent 43%),
       radial-gradient(ellipse 38% 90% at 69% 60%, #6973c8, transparent 84%),
       radial-gradient(ellipse 31% 82% at 87% 12%, #563f99, transparent),
       linear-gradient(144deg, #221d38, #18172a 85%);
     &::before {
       background: var(--stage-slice);
     }
+    &::after {
+      content: none;
+    }
+    .home-focus__index {
+      display: none;
+    }
+    @container soda-viewport (min-width: 1200px) {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 24%;
+        height: auto;
+        background: radial-gradient(circle, rgb(255 255 255 / 21%) 1px, transparent 1.4px) 0 0 / 6px
+          6px;
+        mask-image: linear-gradient(112deg, transparent 29%, black);
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .focus-copy h1 {
+        letter-spacing: -0.04em;
+        font-weight: 950;
+        /* The heading itself owns the existing entrance animation. */
+        > :is(span, em) {
+          display: inline-block;
+          transform: skewX(var(--scene-heading-angle));
+        }
+      }
+      &:lang(zh) h1 em {
+        margin-inline-start: 0.5em;
+      }
+    }
+    /* Keep the print in the gap between the short CJK title and the artwork. */
+    @container soda-viewport (min-width: 1520px) {
+      &:lang(zh) .home-focus__index {
+        display: block;
+        position: absolute;
+        inset: min(6%, 40px) auto auto 25%;
+        pointer-events: none;
+        user-select: none;
+        transform: skewX(-10deg);
+        font: 900 clamp(104px, 8.65cqi, 170px) / 0.88 var(--scene-index-font);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.08em;
+        color: transparent;
+        -webkit-text-stroke: 1.4px rgba(var(--soda-accent-rgb), 0.23);
+        background: var(--scene-print-dots) 0 0 / 4px 4px;
+        background-clip: text;
+      }
+    }
     .home-next-action__context {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
-      border-radius: 9px;
-      background: var(--soda-accent-soft-tint);
-      color: var(--scene-current-ink);
+      padding: 5px 0;
+      background: transparent;
+      color: var(--soda-link);
+      &::before {
+        content: '';
+        width: 23px;
+        height: 12px;
+        flex: none;
+        transform: skewX(-16deg);
+        background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
+      }
       border: 0;
       clip-path: none;
     }
@@ -616,6 +696,42 @@
       border-radius: 12px;
       box-shadow: 0 5px 16px var(--scene-lift);
       line-height: 1.38;
+    }
+    @container soda-viewport (max-width: 600px) {
+      &:lang(en) .focus-copy h1 {
+        font-size: clamp(1.65rem, 8.4cqi, 2.6rem);
+        overflow-wrap: anywhere;
+      }
+    }
+    @container soda-viewport (max-width: 420px) {
+      &:lang(en) .home-next-action__context {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        height: auto;
+        row-gap: 2px;
+        line-height: 1.35;
+        &::before {
+          grid-row: span 2;
+        }
+        strong::before {
+          content: none;
+        }
+      }
+      .home-primary-action {
+        max-width: 100%;
+        padding: 8px 12px;
+        gap: 6px;
+        text-align: center;
+        text-wrap: balance;
+        letter-spacing: normal;
+      }
+      .home-next-signal {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+      }
+      .home-next-signal p {
+        margin-top: 2px;
+      }
     }
     .home-primary-action:hover {
       background: color-mix(in srgb, var(--soda-accent), #241759 20%);
@@ -657,6 +773,17 @@
       border-radius: 20px;
       box-shadow: 0 12px 32px var(--scene-lift);
       padding: 15px 16px;
+      @container soda-viewport (max-width: 420px) {
+        .home-readiness__heading {
+          flex-wrap: wrap;
+          gap: 6px;
+          strong,
+          b {
+            white-space: normal;
+            overflow-wrap: anywhere;
+          }
+        }
+      }
       .home-readiness__heading strong {
         font-size: var(--scene-title);
         color: var(--scene-text);
@@ -722,9 +849,10 @@
   }
   .home-journey__number {
     clip-path: none;
-    border-radius: 9px;
+    font-family: var(--scene-index-font);
+    border-radius: var(--scene-index-radius);
     color: var(--scene-current-ink);
-    background: var(--scene-current);
+    background: var(--soda-accent-soft-tint);
   }
   .home-journey__number svg {
     position: absolute;
@@ -752,7 +880,7 @@
     > .soda-foam {
       display: block;
       inset: 0 0 0 auto;
-      width: min(38%, 160px);
+      width: min(11%, 34px);
       z-index: -1;
       > span {
         width: 36%;

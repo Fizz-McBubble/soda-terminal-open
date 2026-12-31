@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import type { DiscStatMatch } from '../features/agentDevelopmentGolden/types'
 import { resolveAgentElement } from '../application/agentElementAtmosphere'
 import { useI18n } from '../i18n'
 import type {
@@ -24,7 +25,7 @@ export type TeamExecutionAllMembersViewProps = {
   loadoutProgressLabel: string
   expectedDiscCount: number
   selectedDiscId: string | null
-  isDiscHighlighted: (disc: TeamExecutionDiscPresentation, memberId: string) => boolean
+  discStatMatches: ReadonlyMap<TeamExecutionDiscPresentation, DiscStatMatch>
   onSelectDisc: (disc: TeamExecutionDiscPresentation, memberId: string) => void
   onDeselect: () => void
   onSelectMemberView: (memberId?: string) => void
@@ -42,7 +43,7 @@ export function TeamExecutionAllMembersView({
   loadoutProgressLabel,
   expectedDiscCount,
   selectedDiscId,
-  isDiscHighlighted,
+  discStatMatches,
   onSelectDisc,
   onDeselect,
   onSelectMemberView,
@@ -108,7 +109,7 @@ export function TeamExecutionAllMembersView({
                   disc={disc}
                   key={disc.id}
                   selected={selectedDiscId === disc.id}
-                  highlighted={isDiscHighlighted(disc, member.agentId)}
+                  statMatch={discStatMatches.get(disc)}
                   onSelect={() => onSelectDisc(disc, member.agentId)}
                   onDeselect={onDeselect}
                 />

@@ -24,6 +24,12 @@ it('keeps the six slot angles fixed while the decorative layers rotate independe
     expect(lit[0]).toBe(sectors[slot - 1])
     expect(lit[0]).toHaveAttribute('transform', `rotate(${60 * (slot - 1)} 150 150)`)
   }
+  rerender(<SodaOrbit slot={[1, 4, 6]} />)
+  expect(Array.from(orbit.querySelectorAll('[data-lit]'))).toEqual([
+    sectors[0],
+    sectors[3],
+    sectors[5],
+  ])
   rerender(<SodaOrbit />)
   expect(orbit.querySelector('[data-lit]')).toBeNull()
 })

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { VisualEntityImage } from '../components/VisualEntityImage'
+import type { DiscStatMatch } from '../features/agentDevelopmentGolden/types'
 import { DevelopmentDiscCard } from '../features/agentDevelopmentGolden/DevelopmentDiscCard'
 import {
   resolveAgentName,
@@ -17,20 +18,21 @@ export function TeamExecutionDiscCard({
   disc,
   condensed = false,
   selected = false,
-  highlighted = false,
+  statMatch,
   onSelect,
   onDeselect,
 }: {
   disc: TeamExecutionDiscPresentation
   condensed?: boolean
   selected?: boolean
-  highlighted?: boolean
+  statMatch?: DiscStatMatch
   onSelect?: () => void
   onDeselect?: () => void
 }) {
   const { locale, t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
+  const highlighted = Boolean(statMatch)
   const statusLabel =
     disc.state === 'keep'
       ? t('teamExec.discState.keep')
@@ -96,6 +98,7 @@ export function TeamExecutionDiscCard({
       >
         <DevelopmentDiscCard
           disc={displayedDisc}
+          statMatch={statMatch}
           slotAction={disc.state === 'borrow' || disc.state === 'change' ? statusLabel : undefined}
           conflictContext="equipment_or_plan"
           consumer="box.team-workspace"
@@ -114,7 +117,8 @@ export function TeamExecutionDiscCard({
         name: resolveAgentName(borrowedFrom.agentId, borrowedFrom.name, locale),
       })
     : undefined
-  const summarySubstat = displayedDisc.subs[0]
+  const matchedSub = statMatch?.subs.indexOf(true) ?? -1
+  const summarySubstat = displayedDisc.subs[matchedSub === -1 ? 0 : matchedSub]
   return (
     <li
       aria-label={t('teamExec.discAria', { slot: disc.slot, state: statusLabel })}
@@ -180,10 +184,13 @@ export function TeamExecutionDiscCard({
             />
           ) : null}
           <span className="team-execution__disc-summary-set">{localizedSet}</span>
-          <strong>{localizedMain}</strong>
-          <b>{mainValue}</b>
+          <strong data-linked={statMatch?.main || undefined}>{localizedMain}</strong>
+          <b data-linked={statMatch?.main || undefined}>{mainValue}</b>
         </span>
-        <span className="team-execution__disc-substats-summary">
+        <span
+          className="team-execution__disc-substats-summary"
+          data-linked={matchedSub >= 0 || undefined}
+        >
           {summarySubstat
             ? t('teamExec.discMoreSubs', {
                 name:
@@ -209,6 +216,7 @@ export function TeamExecutionDiscCard({
           <>
             <DevelopmentDiscCard
               disc={displayedDisc}
+              statMatch={statMatch}
               conflictContext="equipment_or_plan"
               consumer="box.team-workspace"
             />

@@ -29,6 +29,8 @@ export const executionMessagesZhCn = {
   'teamExec.inspectorKicker': '所选成员',
   'teamExec.inspectorTitle': '角色详细属性',
   'teamExec.inspectorTableAria': '{name}角色详细属性',
+  'teamExec.matchSlots': '含此词条的盘位 {slots}',
+  'teamExec.noMatchSlots': '未找到对应词条',
   'teamExec.colStat': '属性',
   'teamExec.colAfterPlan': '方案后',
   'teamExec.colDiscContrib': '六盘贡献',

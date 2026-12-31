@@ -1,4 +1,5 @@
 import type { DriveDisc } from '../domain/schemas'
+import type { DiscStatMatch } from '../features/agentDevelopmentGolden/types'
 import labels from '../application/publicCandidateLabels.data.json'
 import type { TeamExecutionAttributeRow } from './teamExecutionAttributePanel'
 import type { TeamExecutionDiscPresentation } from './teamExecutionPresentation'
@@ -42,18 +43,23 @@ export function parseStatLabelToKey(label: string, value?: string) {
   return stat
 }
 
+// Keep positional holes in old snapshots. An unknown sub-stat must not shift the next highlight.
+function orderedDiscStats(disc: TeamExecutionDiscPresentation) {
+  return (
+    disc.recordedStatKeys ?? [
+      parseStatLabelToKey(disc.main, disc.mainValue),
+      ...disc.subs.map((sub) => parseStatLabelToKey(sub.name, sub.value)),
+    ]
+  )
+}
+
 export function extractDiscStatKeys(
   disc: TeamExecutionDiscPresentation,
   warehouseDiscs?: ReadonlyMap<string, DriveDisc>,
 ): Set<string> {
   const physical = warehouseDiscs?.get(disc.id)
   if (physical) return new Set([physical.mainStat, ...physical.subStats.map((sub) => sub.stat)])
-  if (disc.recordedStatKeys) return new Set(disc.recordedStatKeys)
-  const keys = [
-    parseStatLabelToKey(disc.main, disc.mainValue),
-    ...disc.subs.map((sub) => parseStatLabelToKey(sub.name, sub.value)),
-  ]
-  return new Set(keys.filter((key): key is string => Boolean(key)))
+  return new Set(orderedDiscStats(disc).filter((key): key is string => Boolean(key)))
 }
 
 export function getMatchedAttributeKeysForDisc(disc: TeamExecutionDiscPresentation) {
@@ -79,10 +85,19 @@ export function isRowMatched(
   )
 }
 
+export function matchDiscStats(
+  disc: TeamExecutionDiscPresentation,
+  matchingStatKeys: readonly string[],
+): DiscStatMatch | undefined {
+  const [mainKey, ...subKeys] = orderedDiscStats(disc)
+  const main = !!mainKey && matchingStatKeys.includes(mainKey)
+  const subs = subKeys.map((key) => !!key && matchingStatKeys.includes(key))
+  return main || subs.some(Boolean) ? { main, subs } : undefined
+}
+
 export function isDiscMatchingAttribute(
   disc: TeamExecutionDiscPresentation,
   matchingStatKeys: readonly string[],
 ) {
-  const keys = extractDiscStatKeys(disc)
-  return matchingStatKeys.some((key) => keys.has(key))
+  return Boolean(matchDiscStats(disc, matchingStatKeys))
 }

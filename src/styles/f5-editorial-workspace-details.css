@@ -688,8 +688,8 @@
 }
 
 .f5v-shell .r6-golden .object-card[aria-selected='true'] {
-  border-color: var(--soda-accent) !important;
-  box-shadow: 0 0 0 1px var(--soda-accent) !important;
+  border-color: var(--soda-link) !important;
+  box-shadow: inset 0 0 0 2px var(--soda-link) !important;
 }
 
 /* 9.2 资产驱动盘卡片角标 */
@@ -707,18 +707,21 @@
   font-weight: 800;
 }
 
-.f5v-shell .r6-golden .object-card.disc .disc-protection {
-  max-width: calc(100% - 40px);
-  overflow: hidden;
-  text-overflow: ellipsis;
+.f5v-shell .r6-golden .disc-plan-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   white-space: nowrap;
+  font-size: var(--scene-meta);
+  font-weight: 700;
+  color: var(--soda-link);
 }
 
 /* ============================================================================
  * 10. 队伍小队编组甲板 + 驱动盘仓库终端精修
  * ============================================================================ */
 
-/* Selected team rows keep the accent stripe and light texture. */
+/* Keep the selected and idle rows on the same paper. */
 .f5v-shell .f5v-box-team-row {
   --team-light: linear-gradient(transparent, transparent);
   background-image:
@@ -736,29 +739,6 @@
       transparent
     );
   }
-}
-
-.f5v-shell .f5v-box-team-row.is-selected {
-  border-color: var(--soda-accent) !important;
-  background-size: 100% 100%;
-  background-image:
-    var(--team-light),
-    repeating-linear-gradient(
-      -52deg,
-      rgba(var(--soda-accent-rgb), 0.045) 0 4px,
-      transparent 4px 12px
-    ),
-    linear-gradient(96deg, rgba(var(--soda-accent-rgb), 0.07) 0%, var(--soda-selected) 58%) !important;
-  box-shadow: inset 3px 0 0 var(--soda-accent) !important;
-}
-
-/* 10.3 驱动盘仓 KPI 磁带计数器 + 详情抽屉标题竖条 */
-.f5v-shell .warehouse-action-summary__item.is-active {
-  background-image: repeating-linear-gradient(
-    -52deg,
-    rgba(255, 255, 255, 0.055) 0 4px,
-    transparent 4px 12px
-  ) !important;
 }
 
 .f5v-shell .warehouse-action-drawer__section-heading {
@@ -932,11 +912,8 @@
     padding: 0;
     margin: 0;
     pointer-events: none;
-    border-radius: 12px;
-    color: var(--scene-accent);
+    border-radius: var(--scene-step-radius);
+    color: var(--soda-link);
     box-shadow: inset 0 0 0 2px currentColor;
-    background:
-      radial-gradient(ellipse 40% 5px at 50% 0, #fff, transparent),
-      radial-gradient(ellipse 40% 5px at 50% 100%, #fff, transparent);
   }
 }

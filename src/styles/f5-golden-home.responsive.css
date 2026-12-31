@@ -21,11 +21,6 @@
   transform: scale(0.99);
 }
 
-.f5v-shell .journey-list--five .journey-item.is-current {
-  background: linear-gradient(110deg, var(--soda-selected), var(--soda-quiet));
-  box-shadow: 0 4px 10px rgba(93, 78, 129, 0.06);
-}
-
 .f5v-shell .journey-list--five .journey-item a {
   display: contents;
   color: var(--f5-ink);

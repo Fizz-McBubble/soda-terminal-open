@@ -213,6 +213,11 @@
   scrollbar-width: var(--soda-scrollbar-width, thin);
 }
 @container soda-viewport (max-width: 960px) {
+  /* The editor follows the grid on narrow screens. Continue into it at the last row. */
+  .r6-golden--content-only .split--catalog-browse .object-grid,
+  .r6-golden--content-only .split--disc-browse .object-grid.discs {
+    overscroll-behavior-y: auto;
+  }
   .r6-golden--content-only .split--catalog-browse {
     height: auto;
     align-items: start;

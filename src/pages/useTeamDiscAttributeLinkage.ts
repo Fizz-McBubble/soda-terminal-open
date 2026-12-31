@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import type { DiscStatMatch } from '../features/agentDevelopmentGolden/types'
 import type {
   TeamExecutionDiscPresentation,
   TeamExecutionPresentation,
@@ -6,7 +7,7 @@ import type {
 import {
   getMatchedAttributeKeysForDisc,
   getStatKeysForAttributeKeyOrLabel,
-  isDiscMatchingAttribute,
+  matchDiscStats,
 } from './teamLoadoutAttributeLinkage'
 
 type Selection = { scope: string; memberId: string; kind: 'disc' | 'attribute'; key: string }
@@ -44,10 +45,13 @@ export function useTeamDiscAttributeLinkage(
           : { scope, memberId: member.agentId, kind: 'attribute', key },
       )
   }
-  function isDiscHighlighted(disc: TeamExecutionDiscPresentation, owner: string) {
-    return (
-      owner === member?.agentId && statKeys.length > 0 && isDiscMatchingAttribute(disc, statKeys)
-    )
+  // Scope matches to the selected member's displayed discs, including the full-team view.
+  const discStatMatches = new Map<TeamExecutionDiscPresentation, DiscStatMatch>()
+  if (member && statKeys.length) {
+    for (const item of member.discFacts) {
+      const match = matchDiscStats(item, statKeys)
+      if (match) discStatMatches.set(item, match)
+    }
   }
   const memberTabRefs = useRef(new Map<string, HTMLButtonElement>())
   const pendingMemberFocus = useRef<string | null>(null)
@@ -112,7 +116,8 @@ export function useTeamDiscAttributeLinkage(
     matchedAttributeKeys: disc ? getMatchedAttributeKeysForDisc(disc) : undefined,
     handleDiscSelect,
     handleAttributeSelect,
-    isDiscHighlighted,
+    discStatMatches,
+    matchedSlots: Array.from(discStatMatches.keys(), (item) => item.slot).sort((a, b) => a - b),
     handleDeselect: () => setSelection(null),
   }
 }

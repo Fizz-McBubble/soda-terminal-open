@@ -152,9 +152,9 @@
   top: 0;
   width: 0;
   height: 0;
-  border-radius: var(--soda-radius-control);
-  background: var(--soda-selected);
-  box-shadow: inset 0 -3px var(--soda-link);
+  border-radius: var(--scene-step-radius);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--soda-link);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
@@ -175,9 +175,9 @@
   padding: 7px 10px !important;
   row-gap: 2px;
   line-height: 1.25 !important;
-  border-radius: var(--soda-radius-control);
+  border-radius: var(--scene-step-radius);
   color: var(--soda-text-2);
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none !important;
   transition:
     background-color 140ms ease,
@@ -216,9 +216,9 @@
     :hover,
     :focus-visible
   ) {
-  background: var(--soda-selected) !important;
+  background: transparent !important;
   color: var(--soda-accent-deep);
-  box-shadow: inset 0 -3px var(--soda-link);
+  box-shadow: inset 0 0 0 1.5px var(--soda-link);
 }
 
 .f5v-shell
@@ -243,7 +243,7 @@
 
 .f5v-shell .r6-golden :is(.account-overview, .catalog, .editor) {
   border: 1.5px solid rgba(var(--soda-rule), 0.12);
-  border-radius: var(--soda-radius-panel);
+  border-radius: var(--scene-card-radius);
   background: var(--soda-surface);
   box-shadow: var(--soda-shadow-panel);
 }
@@ -262,7 +262,7 @@
 
 .f5v-shell .r6-golden :is(.object-card, .asset-portrait-card, .wengine-compact-card) {
   border: 0 !important;
-  border-radius: var(--soda-radius-control, 10px) !important;
+  border-radius: var(--scene-step-radius) !important;
   background: var(--soda-surface);
   color: var(--soda-text);
   box-shadow:
@@ -307,13 +307,9 @@
     [aria-pressed='true'],
     [aria-current='true']
   ) {
-  border: 0 !important;
-  background: color-mix(in srgb, var(--soda-accent) 6%, var(--soda-surface)) !important;
+  background: var(--soda-surface) !important;
   color: var(--soda-text) !important;
-  box-shadow:
-    inset 0 0 0 1.5px var(--soda-ink-shell),
-    inset 3px 0 0 var(--soda-accent),
-    0 6px 16px rgba(23, 22, 34, 0.09) !important;
+  box-shadow: inset 0 0 0 2px var(--soda-link) !important;
 }
 
 /* 3. 代理人养成 (/development, /development/:agentId, /development/:agentId/loadouts)
@@ -326,7 +322,7 @@
 .f5v-shell .ad-golden .top10 .comparison-candidates,
 .f5v-shell .ad-golden .top10 .comparison-detail {
   border: 1.5px solid rgba(var(--soda-rule), 0.13);
-  border-radius: var(--soda-radius-panel);
+  border-radius: var(--scene-card-radius);
   background: var(--soda-surface);
   box-shadow: var(--soda-shadow-panel);
 }
@@ -481,116 +477,49 @@
  * (.team-execution__workspace, .f5v-saved-plan-list), and narrow select wrappers
  * (.planning-scenario-control) unboxed so text never touches a frame edge.
  */
-/* Three anchors share one arc. Keep it behind the cards so long results
- * naturally cover the artwork without reserving space or clipping menus. */
-@container soda-viewport (min-width: 981px) {
-  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
-  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+/* Use one reading edge for the title, the primary action and saved plans.
+ * Keep ink off the text and leave focus rings outside the list intact. */
+.f5v-shell .f5v-box-analysis-entry--ready {
+  .f5v-box-analysis-entry__content {
     position: relative;
     isolation: isolate;
-    --trio-ink: var(--scene-outline, #bcb0ff);
-    --trio-line: color-mix(in srgb, var(--trio-ink) 56%, transparent);
-    --trio-glow: color-mix(in srgb, var(--trio-ink) 42%, transparent);
-    --trio-blue: color-mix(in srgb, var(--trio-ink) 45%, #5894ff);
   }
 
-  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content {
-    --trio-position: min(16%, 38px) 5% auto auto;
-    --trio-height: min(66%, 184px);
+  .f5v-box-analysis-entry__saved-plans > header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
   }
 
-  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
-    --trio-position: auto auto max(40px, 4.6%) 8%;
-    --trio-height: min(18%, 144px);
+  .f5v-box-analysis-entry__saved-plans > header h2::before {
+    content: '';
+    display: inline-block;
+    width: 17px;
+    height: 0.8em;
+    margin-inline: 2px 8px;
+    background: repeating-linear-gradient(90deg, var(--scene-outline) 0 3px, transparent 3px 6px);
+    transform: skew(-18deg);
   }
 
-  .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
-  .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset: var(--trio-position);
-      width: min(43%, 560px);
-      height: var(--trio-height);
-      z-index: -1;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    &::before {
-      background:
-        radial-gradient(ellipse 47% 26%, transparent 96%, var(--trio-line) 99%, transparent 100%),
-        radial-gradient(ellipse 41% 41%, var(--trio-glow), transparent);
-      transform: rotate(6deg);
-      opacity: 0.52;
-    }
-
-    &::after {
-      --trio-point:
-        var(--trio-ink) 0 5px, transparent 6px 10px, var(--trio-line) 11px, transparent 12px;
-      background:
-        radial-gradient(circle at 10% 53%, var(--trio-point)),
-        radial-gradient(circle at 50% 22%, var(--trio-point)),
-        radial-gradient(circle at 90% 53%, var(--trio-point)),
-        radial-gradient(circle 35px at 10% 53%, var(--trio-glow), transparent),
-        radial-gradient(circle 48px at 50% 22%, var(--trio-glow), transparent),
-        radial-gradient(circle 35px at 90% 53%, var(--trio-glow), transparent),
-        radial-gradient(
-          ellipse 40% 31% at 50% 53%,
-          transparent 98%,
-          var(--trio-blue) 99%,
-          transparent 100%
-        );
-      transform: rotate(-5deg);
-    }
+  .f5v-box-analysis-entry__saved-plan-list {
+    gap: 8px;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @container soda-viewport (min-width: 981px) {
-    .f5v-shell .f5v-box-analysis-entry--ready > .f5v-box-analysis-entry__content,
-    .f5v-shell .f5v-box-team-overview > .f5v-box-team-overview__workspace {
-      &::before {
-        animation: soda-team-echo 7.4s ease-in-out infinite;
-        animation-play-state: var(--signal-play-state, running);
-      }
-      &::after {
-        animation: soda-team-constellation 5.5s ease-in-out infinite;
-        animation-play-state: var(--signal-play-state, running);
-      }
+@container soda-viewport (min-width: 981px) {
+  .f5v-shell .f5v-box-analysis-entry--ready {
+    .f5v-box-analysis-entry__lead-copy {
+      max-width: 55%;
     }
-  }
-}
 
-@keyframes soda-team-constellation {
-  0%,
-  100% {
-    transform: translate3d(-7%, 2%, 0) rotate(-8deg);
-    opacity: 0.8;
-  }
-  30%,
-  38% {
-    transform: translate3d(3%, -4%, 0) rotate(4deg);
-    opacity: 1;
-  }
-  68%,
-  74% {
-    transform: translate3d(0, 3%, 0) rotate(-7deg);
-    opacity: 0.9;
-  }
-}
+    .f5v-box-analysis-entry__content:has(.soda-platter--team) {
+      min-height: 144px;
+    }
 
-@keyframes soda-team-echo {
-  0%,
-  100% {
-    transform: rotate(6deg) scale(0.95);
-    opacity: 0.46;
-  }
-  42%,
-  56% {
-    transform: rotate(1deg) scale(1.03);
-    opacity: 0.78;
+    .f5v-box-analysis-entry__saved-plans {
+      position: relative;
+    }
   }
 }
 
@@ -725,20 +654,14 @@
 
 .f5v-shell .warehouse-action-summary__item.is-active,
 .f5v-shell .warehouse-action-summary__item.is-active:is(:hover, :focus-visible) {
-  border-color: var(--soda-ink-shell) !important;
-  background: var(--soda-ink-shell) !important;
-  color: #ffffff !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    2px 2px 0 rgba(var(--soda-accent-rgb), 0.34) !important;
+  border-color: var(--soda-link) !important;
+  background: var(--soda-surface) !important;
+  color: var(--soda-text) !important;
+  box-shadow: inset 0 0 0 1px var(--soda-link) !important;
 }
 
-.f5v-shell .warehouse-action-summary__item.is-active :is(span, small) {
-  color: #ebe8f6 !important;
-}
-
-.f5v-shell .warehouse-action-summary__item.is-active strong {
-  color: #d6cef7 !important;
+.f5v-shell .warehouse-action-summary__item.is-active :is(span, small, strong) {
+  color: var(--soda-link) !important;
 }
 
 .f5v-shell .warehouse-action-summary__item strong {

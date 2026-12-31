@@ -96,7 +96,8 @@ export function PublicTeamExecutionPanel({
     selectedDiscId,
     selectedAttributeKey,
     matchedAttributeKeys,
-    isDiscHighlighted,
+    discStatMatches,
+    matchedSlots,
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
@@ -436,7 +437,7 @@ export function PublicTeamExecutionPanel({
                           disc={disc}
                           condensed
                           selected={selectedDiscId === disc.id}
-                          highlighted={isDiscHighlighted(disc, member.agentId)}
+                          statMatch={discStatMatches.get(disc)}
                           onSelect={() => handleDiscSelect(disc, member.agentId)}
                           onDeselect={handleDeselect}
                         />
@@ -464,7 +465,7 @@ export function PublicTeamExecutionPanel({
                       key={disc.id}
                       disc={disc}
                       selected={selectedDiscId === disc.id}
-                      highlighted={isDiscHighlighted(disc, selectedMember.agentId)}
+                      statMatch={discStatMatches.get(disc)}
                       onSelect={() => handleDiscSelect(disc, selectedMember.agentId)}
                       onDeselect={handleDeselect}
                     />
@@ -488,6 +489,7 @@ export function PublicTeamExecutionPanel({
             panel={attributePanelsByAgent?.[selectedMember.agentId] ?? null}
             matchedAttributeKeys={matchedAttributeKeys}
             selectedAttributeKey={selectedAttributeKey}
+            matchedSlots={matchedSlots}
             onSelectAttribute={handleAttributeSelect}
             onDeselectAttribute={handleDeselect}
           />

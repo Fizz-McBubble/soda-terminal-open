@@ -5,6 +5,13 @@
   --scene-meta: clamp(0.75rem, calc(0.703125rem / var(--soda-ui-scale, 1)), 1.0625rem);
   --scene-copy: clamp(0.875rem, calc(0.78125rem / var(--soda-ui-scale, 1)), 1.1875rem);
   --scene-title: clamp(1rem, calc(0.90625rem / var(--soda-ui-scale, 1)), 1.375rem);
+  /* Reuse the same press angle, alternating corners and ink across both palettes. */
+  --scene-heading-angle: -6deg;
+  --scene-index-font: 'Soda Shell Display', var(--soda-font-display);
+  --scene-index-radius: 8px 3px;
+  --scene-card-radius: 16px 5px;
+  --scene-step-radius: 10px 4px;
+  --scene-print-dots: radial-gradient(circle, var(--scene-dots) 1px, transparent 1.35px);
   --scene-current: var(--soda-selected);
   --scene-current-ink: var(--soda-accent-deep);
   --scene-paper: var(--soda-surface);
@@ -142,7 +149,6 @@
     color: var(--scene-current-ink);
     background: linear-gradient(105deg, var(--scene-current), var(--soda-accent-soft-tint));
     text-shadow: none;
-    box-shadow: inset 4px 0 var(--scene-accent);
     font-weight: 850;
   }
   .f5v-navigation a.is-current::before {
@@ -151,23 +157,21 @@
   .f5v-navigation a.is-current::after {
     content: '';
     position: absolute;
-    inset: auto -12px -20px auto;
-    border: 1px solid color-mix(in srgb, var(--scene-accent) 16%, transparent);
-    background: none;
-    border-radius: 50%;
-    width: 54px;
-    height: 54px;
-    box-shadow:
-      0 0 0 8px var(--scene-tint),
-      0 0 0 17px var(--scene-tint);
-    opacity: 0.8;
+    inset: 0 0 0 auto;
+    width: 44%;
+    background: radial-gradient(circle, currentColor 0.8px, transparent 1.2px) 0 0 / 5px 5px;
+    mask-image: linear-gradient(95deg, transparent, #000);
     pointer-events: none;
     z-index: -1;
+    opacity: 0.19;
+    transform: none;
+  }
+  .f5v-nav-indicator::after {
+    background: var(--soda-link);
+    border-radius: var(--soda-radius-control);
+    box-shadow: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .f5v-navigation a.is-current::after {
-      animation: soda-navigation-ripple 7s ease-in-out infinite;
-    }
     .f5v-palette-toggle svg {
       transition: transform 240ms var(--soda-ease-out);
     }
@@ -207,8 +211,8 @@
     .f5v-navigation__testing-row:has(> a.is-current)
     .explanation.testing-badge
     > .explanation__trigger:not(.button) {
-    color: white;
-    background: var(--scene-ink);
+    color: var(--soda-on-accent);
+    background: var(--soda-accent);
     border-color: transparent;
   }
   .f5v-topbar {
@@ -260,12 +264,19 @@
     border: 0;
   }
   .f5v-topbar .f5v-location__mark {
-    color: var(--scene-accent);
-    background: transparent;
-    border: none;
+    color: var(--soda-on-accent);
+    border: 0;
+    border-radius: var(--scene-index-radius);
+    background: var(--soda-accent);
     box-shadow: none;
   }
-  .f5v-topbar .f5v-location strong {
+  /* Both labels slide inside the same stationary mask. */
+  .f5v-topbar .f5v-location__label-stage {
+    transform: skewX(var(--scene-heading-angle));
+  }
+  .f5v-topbar .f5v-location :is(strong, .f5v-location__ghost) {
+    font-weight: 900;
+    letter-spacing: -0.025em;
     color: var(--scene-text);
     font-size: max(17px, var(--scene-title));
     text-shadow: none;
@@ -359,6 +370,31 @@
     ) {
     background: transparent;
   }
+  /* Keep copy, controls, editable account names and table values upright.
+     The title carries the angle, so no ornament takes a row in a tool. */
+  :is(
+    .soda-home .home-section-heading h2,
+    .scanner-workbench__method-heading h3,
+    .asset-quick-read__heading h3,
+    .data-center-page .workflow-header h1,
+    .formal-import-success h1,
+    .r6-golden .section-head h1,
+    .r6-golden .account-source .kicker,
+    .ad-golden .page-heading h1,
+    .ad-golden .agent-identity__name-line h1,
+    .f5v-box-analysis-entry__heading h1,
+    .f5v-box-team-group__heading h2,
+    .team-execution__loadout-heading h2,
+    .warehouse-workbench__title-line h1,
+    .help-privacy__header h1
+  ) {
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    @container soda-viewport (min-width: 960px) {
+      transform: skewX(var(--scene-heading-angle));
+      transform-origin: left center;
+    }
+  }
   .soda-home .home-section-heading :is(h2, p),
   .soda-home .home-section-heading,
   .agent-development-directory .page-heading :is(h1, h2),
@@ -376,9 +412,6 @@
     padding: 0;
     > .f5v-box-team-overview__workspace {
       gap: var(--team-gutter);
-      background: var(--scene-sky);
-      border-radius: 24px;
-      padding: var(--team-gutter);
     }
     > :is(
       .f5v-box-team-overview__notice,
@@ -390,20 +423,9 @@
       border-radius: 16px;
       padding: 14px;
     }
-    .f5v-box-team-list,
-    .f5v-box-team-preview {
-      background: var(--scene-paper);
-      border: 1px solid var(--scene-edge);
-      border-radius: 18px;
-      box-shadow: 0 8px 24px var(--scene-lift);
-    }
+    /* The list sits on the page. Only the selected team's details need a sheet. */
     .f5v-box-team-list {
-      padding: var(--team-gutter);
-    }
-    .f5v-box-team-list .f5v-box-team-row.is-selected {
-      background: var(--soda-selected);
-      box-shadow: inset 6px 0 #7855d6;
-      border-color: #8163d6;
+      padding: 4px;
     }
     .f5v-box-team-group__heading h2,
     .f5v-box-team-card__title-line > strong,
@@ -448,24 +470,10 @@
     }
     @container soda-viewport (max-width: 760px) {
       --team-gutter: 10px;
-      > .f5v-box-team-overview__workspace {
-        padding: 0;
-        background: none;
-      }
     }
   }
   .f5v-box-analysis-entry__content {
-    background: var(--scene-sky);
-    padding: clamp(18px, 3vw, 42px);
-    border-radius: 24px;
-    border: 1px solid var(--scene-edge);
-  }
-  .f5v-box-analysis-entry__content h1,
-  .f5v-box-analysis-entry__content p {
-    color: var(--scene-text);
-  }
-  .f5v-box-analysis-entry__content > :is(a, button) {
-    box-shadow: 0 6px 14px var(--scene-lift);
+    min-width: 0;
   }
   .agent-development-directory .ad-golden,
   .agent-development-directory .overview,
@@ -511,9 +519,26 @@
   .agent-development-directory .overview-summary b {
     color: var(--scene-action);
   }
+  .data-center-page:has(#formal-import-heading, #formal-success-heading) {
+    padding: clamp(16px, 2vw, 28px);
+    border-radius: var(--scene-card-radius);
+    background: var(--soda-surface);
+    .workflow-header h1,
+    .formal-import-success h1 {
+      width: fit-content;
+      max-width: 100%;
+      margin-block-start: 0;
+    }
+  }
   .scanner-golden .scanner-golden__workbench {
-    background: var(--scene-wash);
+    background: transparent;
+    border-color: transparent;
     box-shadow: none;
+  }
+  .scanner-workbench__methods .scanner-workbench__method {
+    background: var(--soda-surface);
+    border-radius: var(--scene-card-radius);
+    box-shadow: var(--soda-shadow-panel);
   }
   .scanner-golden
     .scanner-workbench
@@ -528,18 +553,9 @@
     color: var(--soda-text);
     border-color: var(--soda-line);
     box-shadow: var(--soda-shadow-panel);
+    border-radius: var(--scene-card-radius);
     &.catalog > header :is(p, .count) {
       color: var(--soda-text-2);
     }
-  }
-}
-
-@keyframes soda-navigation-ripple {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(0.93);
-  }
-  50% {
-    transform: translate(-11px, -4px) scale(1.08);
   }
 }

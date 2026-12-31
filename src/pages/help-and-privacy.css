@@ -58,6 +58,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 38px;
+  text-decoration: none;
   border-radius: 0;
   background: transparent;
   color: var(--soda-link);
@@ -65,17 +66,18 @@
 }
 
 .f5v-shell .help-privacy .help-privacy__topics a[href]:is(:hover, :focus-visible) {
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--soda-accent-deep);
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  border-radius: var(--soda-radius-tag);
 }
 
 .f5v-shell .help-privacy :is(.help-privacy__facts, .help-privacy__footer) a[href] {
   border-radius: 0;
   background: transparent;
   color: var(--soda-link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -296,8 +298,7 @@
 }
 
 .f5v-shell .help-privacy__brief > summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--soda-link);
 }
 
 .f5v-shell .help-privacy :is(a, summary, pre):focus-visible {

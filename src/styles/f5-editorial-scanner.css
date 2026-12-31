@@ -235,16 +235,19 @@
   gap: 10px;
 }
 
-.f5v-shell .scanner-workbench__method-heading h3,
-.f5v-shell .scanner-workbench .asset-quick-read__heading h3 {
+.f5v-shell
+  .scanner-workbench
+  :is(.scanner-workbench__method-heading, .asset-quick-read__heading)
+  h3 {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   margin: 0;
   color: var(--soda-text);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: max(var(--scene-title), 1.125rem);
+  @container soda-viewport (min-width: 1200px) {
+    font-size: 1.3125rem;
+  }
 }
 
 .f5v-shell .scanner-workbench .asset-quick-read__heading .asset-quick-read__guide-entry,
@@ -303,22 +306,6 @@
   color: var(--soda-text-2);
   font-size: 13px;
   font-weight: 600;
-}
-
-.f5v-shell .scanner-method-steps > li:not(:last-child)::after {
-  height: 2px;
-  border-radius: 999px;
-  background: var(--soda-line);
-}
-
-.f5v-shell .scanner-method-steps__number {
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(var(--soda-rule), 0.14);
-  background: var(--soda-surface-raised);
-  color: var(--soda-text);
-  font-weight: 800;
 }
 
 .f5v-shell .scanner-method-steps .is-current {

@@ -106,7 +106,8 @@ export function TeamExecutionWorkspaceSurface({
     selectedDiscId,
     selectedAttributeKey,
     matchedAttributeKeys,
-    isDiscHighlighted,
+    discStatMatches,
+    matchedSlots,
     handleDiscSelect,
     handleAttributeSelect,
     handleDeselect,
@@ -163,6 +164,7 @@ export function TeamExecutionWorkspaceSurface({
   const sceneRef = useRef<HTMLDivElement>(null)
   const discFinderRef = useRef<HTMLSpanElement>(null)
   const currentSlot = selectedMember?.discFacts.find((disc) => disc.id === selectedDiscId)?.slot
+  const indicatedSlots = currentSlot ? [currentSlot] : matchedSlots
   useSlidingIndicator({
     containerRef: sceneRef,
     indicatorRef: discFinderRef,
@@ -306,7 +308,7 @@ export function TeamExecutionWorkspaceSurface({
                       />
                     )}
                     {selectedMember.discFacts.length > 0 && (
-                      <DiscPositionSignal slots={currentSlot ? [currentSlot] : []} />
+                      <DiscPositionSignal slots={indicatedSlots} />
                     )}
                   </div>
                   <div className="team-execution__heading-meta">
@@ -379,7 +381,7 @@ export function TeamExecutionWorkspaceSurface({
                 <div className="team-scene-layout" ref={sceneRef}>
                   <span ref={discFinderRef} className="disc-finder" aria-hidden="true" />
                   <div className="team-scene" aria-hidden="true">
-                    <SodaOrbit key={selectedMember.agentId} slot={currentSlot} />
+                    <SodaOrbit key={selectedMember.agentId} slot={indicatedSlots} />
                     <VisualEntityImage
                       className="team-scene__art"
                       entityType="agent"
@@ -390,11 +392,7 @@ export function TeamExecutionWorkspaceSurface({
                     />
                     <SodaFoam />
                     <div className="team-scene__ink">
-                      <span className="team-scene__index">
-                        {[1, 2, 3, 4, 5, 6].map((slot) => (
-                          <i key={slot} data-active={currentSlot === slot || undefined} />
-                        ))}
-                      </span>
+                      <DiscPositionSignal slots={indicatedSlots} />
                       <b>{selectedMember.agentName}</b>
                     </div>
                   </div>
@@ -407,7 +405,7 @@ export function TeamExecutionWorkspaceSurface({
                         disc={disc}
                         key={disc.id}
                         selected={selectedDiscId === disc.id}
-                        highlighted={isDiscHighlighted(disc, selectedMember.agentId)}
+                        statMatch={discStatMatches.get(disc)}
                         onSelect={() => handleDiscSelect(disc, selectedMember.agentId)}
                         onDeselect={handleDeselect}
                       />
@@ -429,7 +427,7 @@ export function TeamExecutionWorkspaceSurface({
               loadoutProgressLabel={loadoutProgressLabel}
               expectedDiscCount={expectedDiscCount}
               selectedDiscId={selectedDiscId}
-              isDiscHighlighted={isDiscHighlighted}
+              discStatMatches={discStatMatches}
               onSelectDisc={handleDiscSelect}
               onDeselect={handleDeselect}
               onSelectMemberView={(memberId) => {
@@ -448,6 +446,7 @@ export function TeamExecutionWorkspaceSurface({
             attributePanel={attributePanel}
             matchedAttributeKeys={matchedAttributeKeys}
             selectedAttributeKey={selectedAttributeKey}
+            matchedSlots={matchedSlots}
             onSelectAttribute={handleAttributeSelect}
             onDeselectAttribute={handleDeselect}
           />

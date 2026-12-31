@@ -241,14 +241,13 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
   }
 }
 
-/* Keep the artwork cropped to its official frame. Give metadata its own strip. */
+/* Keep the artwork cropped to its official frame. */
 .f5v-shell[data-palette] .r6-golden {
   .object-card__details {
     display: contents;
   }
   .object-grid .object-card.agent {
     position: relative;
-    container-type: inline-size;
     background: linear-gradient(
       136deg,
       color-mix(in srgb, var(--agent-sig) 26%, var(--soda-quiet)),
@@ -266,30 +265,53 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
       height: 100%;
       object-fit: cover;
       object-position: 50% 30%;
-      mask-image: linear-gradient(to bottom, black 0 60%, transparent 95%);
     }
     & > .visual-asset-fallback.is-compact {
       padding-bottom: 36px;
+    }
+    & .visual-asset-fallback.is-compact {
+      --visual-fallback-ink: #fff;
     }
     &:has(.card-state) > .visual-asset-fallback.is-compact {
       padding-bottom: 50px;
     }
     & > .object-card__details {
       position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: var(--rail-width);
-      background: linear-gradient(175deg, #292637, #37304e 60%, #282335);
-      padding-block: 8px 4px;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--rail-width);
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      /* One continuous fade tracks the actual name and optional status rows. */
+      &::before {
+        content: '';
+        grid-area: 2 / 1 / -1 / -1;
+        margin-top: -20px;
+        background: linear-gradient(
+          transparent,
+          rgb(20 16 38 / 9%) 5px,
+          rgb(20 16 38 / 36%) 12px,
+          rgb(20 16 38 / 70%) 20px,
+          rgb(20 16 38 / 91%)
+        );
+      }
+      &::after {
+        content: '';
+        grid-area: 1 / 2 / -1 / -1;
+        background: linear-gradient(
+          rgb(30 26 52 / 66%),
+          rgb(30 26 52 / 58%) 60%,
+          rgb(30 26 52 / 20%)
+        );
+      }
     }
     & .badge.left,
     & .icon-stack {
       position: static;
+      grid-area: 1 / 2 / -1 / -1;
+      place-self: start center;
+      margin-top: 8px;
+      opacity: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -305,43 +327,39 @@ html[lang='en'] .r6-golden .object-card:not(.disc) .card-name {
       height: 19px;
       width: 19px;
     }
+    & .badge.left ~ .icon-stack {
+      margin-top: 33px;
+    }
     & .icon-stack > .official-icon {
       width: 18px;
       height: 18px;
     }
     & .card-name {
-      position: absolute;
-      inset: auto 100% 17px auto;
+      position: static;
+      grid-area: 2 / 1;
       max-width: none;
-      width: calc(100cqw - var(--rail-width));
-      background: linear-gradient(0deg, #1b172c 0%, #1b172cdb 58%, #1b172c00);
-      padding: 8px 4px 3px;
+      margin: 0 4px 4px;
       line-height: 1.25;
-      max-height: calc(2.5em + 11px);
+      max-height: 2.5em;
       color: #fff;
       font-size: 12px;
       font-weight: 730;
       text-shadow: 0 1px 3px #171426;
       letter-spacing: 0;
+      &:has(+ .card-state) {
+        margin-bottom: 1px;
+      }
     }
     & .card-state {
-      position: absolute;
-      bottom: 0;
-      right: 100%;
-      left: auto;
-      width: calc(100cqw - var(--rail-width));
+      position: static;
+      grid-area: 3 / 1;
       font-size: 11px;
       line-height: 14px;
       color: #fff;
-      background: #1b172c;
-      padding: 0 4px 3px;
+      opacity: 1;
+      margin: 0 4px 4px;
       white-space: nowrap;
     }
-  }
-  .object-grid .object-card[aria-selected='true'] {
-    outline: 2px solid var(--scene-accent);
-    outline-offset: 1px;
-    box-shadow: 0 4px 10px var(--scene-lift);
   }
   .object-grid .object-card:focus-visible {
     outline: 3px solid var(--scene-accent);

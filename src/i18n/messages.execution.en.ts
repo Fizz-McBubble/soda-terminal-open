@@ -31,6 +31,8 @@ export const executionMessagesEn: Record<ExecutionMessageKey, string> = {
   'teamExec.inspectorKicker': 'Selected Member',
   'teamExec.inspectorTitle': 'Agent Stat Breakdown',
   'teamExec.inspectorTableAria': '{name} stat breakdown',
+  'teamExec.matchSlots': 'Slots with this stat · {slots}',
+  'teamExec.noMatchSlots': 'No matching stat found',
   'teamExec.colStat': 'Stat',
   'teamExec.colAfterPlan': 'Planned',
   'teamExec.colDiscContrib': 'Disc Bonuses',

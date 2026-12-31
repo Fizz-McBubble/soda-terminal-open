@@ -20,6 +20,8 @@ export type F5HomeJourneyItem = {
   state: F5JourneyState
 }
 
+const journeyNumber = (index: number) => String(index + 1).padStart(2, '0')
+
 type F5HomeGoldenViewProps = {
   releaseIdle?: boolean
   statusLabel: string
@@ -71,6 +73,9 @@ export function F5HomeGoldenView({
   const { t, locale } = useI18n()
   const viewTransition = useRouteViewTransition()
   const signalState = nextSignal.alert ? 'alert' : nextSignal.busy ? 'busy' : 'idle'
+  const currentIndex = journey.findIndex((step) => step.state === 'current')
+  const stageIndex =
+    currentIndex >= 0 ? currentIndex : journey.findIndex((step) => step.state === 'recovery')
   const journeyRef = useRef<HTMLOListElement>(null)
   const heroFocusRef = useRef<HTMLElement>(null)
   usePointerSpotlight(heroFocusRef)
@@ -89,6 +94,11 @@ export function F5HomeGoldenView({
         aria-labelledby="home-next-action-title"
         data-signal-state={signalState}
       >
+        {stageIndex >= 0 && (
+          <span className="home-focus__index" aria-hidden="true">
+            {journeyNumber(stageIndex)}
+          </span>
+        )}
         <div className="focus-copy">
           <SodaFoam />
           <div className="home-next-action__context">
@@ -245,16 +255,16 @@ export function F5HomeGoldenView({
         <ol className="journey-list--five" ref={journeyRef}>
           {journey.map((step, index) => (
             <li
-              className={`journey-item is-${step.state === 'ready' ? 'complete' : step.state === 'recovery' ? 'current' : step.state}`}
+              className={`journey-item is-${index === stageIndex ? 'current' : step.state === 'ready' ? 'complete' : step.state}`}
               key={step.label}
             >
               <Link
-                aria-current={step.state === 'current' ? 'step' : undefined}
+                aria-current={index === stageIndex ? 'step' : undefined}
                 to={step.path}
                 viewTransition={viewTransition}
               >
                 <span className="home-journey__number">
-                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <span>{journeyNumber(index)}</span>
                   {step.state === 'ready' && <Check size={13} aria-hidden="true" />}
                 </span>
                 <span className="home-journey__copy">

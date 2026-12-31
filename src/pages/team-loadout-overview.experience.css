@@ -11,14 +11,23 @@
 }
 
 @container soda-viewport (min-width: 981px) {
-  .f5v-box-team-overview .f5v-box-team-overview__workspace {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
+  /* Let notices take their actual height before sizing the two scroll panes. */
+  .f5v-page-frame > .f5v-box-team-overview:has(> .f5v-box-team-overview__workspace) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .f5v-box-team-overview > .f5v-box-team-overview__workspace {
+    flex: 1;
+    min-height: 240px;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .f5v-box-team-overview .f5v-box-team-overview__workspace > .f5v-box-team-list,
   .f5v-box-team-overview .f5v-box-team-overview__workspace > .f5v-box-team-preview {
-    max-height: max(240px, calc(var(--soda-viewport-height, 100dvh) - 150px));
+    max-height: 100%;
+    scroll-padding-block-end: 20px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--soda-scrollbar-thumb, #7c6ba6) transparent;

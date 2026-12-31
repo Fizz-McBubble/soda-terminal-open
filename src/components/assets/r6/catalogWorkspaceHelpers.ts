@@ -11,6 +11,14 @@ import {
 import type { SelectMenuOption } from './SelectMenu'
 import type { AssetGoldenProps, CatalogItem, CatalogKind, DiscItem } from './types'
 
+export function showsPlanMark(item: DiscItem) {
+  return (
+    !item.equippedAgent &&
+    !item.protections.includes('equipped') &&
+    item.protections.includes('planned')
+  )
+}
+
 export function incomingDiscSelection(kind: CatalogKind, accountId: string, search: string) {
   if (kind !== 'discs') return undefined
   const params = new URLSearchParams(search)

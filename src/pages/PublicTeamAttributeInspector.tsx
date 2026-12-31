@@ -16,6 +16,7 @@ export function PublicTeamAttributeInspector({
   panel: originalPanel,
   matchedAttributeKeys,
   selectedAttributeKey,
+  matchedSlots,
   onSelectAttribute,
   onDeselectAttribute,
 }: {
@@ -25,6 +26,7 @@ export function PublicTeamAttributeInspector({
   panel: TeamExecutionAttributePanel | null
   matchedAttributeKeys?: ReadonlySet<string>
   selectedAttributeKey?: string | null
+  matchedSlots?: readonly number[]
   onSelectAttribute?: (keyOrLabel: string) => void
   onDeselectAttribute?: () => void
 }) {
@@ -88,6 +90,7 @@ export function PublicTeamAttributeInspector({
         hasFinalPanel={panel.source.current.status === 'exact'}
         matchedKeys={matchedAttributeKeys}
         selectedKey={selectedAttributeKey}
+        matchedSlots={matchedSlots}
         onSelectRow={onSelectAttribute}
         onDeselect={onDeselectAttribute}
       />

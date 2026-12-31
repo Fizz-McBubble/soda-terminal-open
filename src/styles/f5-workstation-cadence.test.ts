@@ -24,6 +24,16 @@ describe('F5 musical workstation polish and style boundary', () => {
     }
   })
 
+  it('uses a complete asset tab outline without reviving the underline animation', () => {
+    const cadence = readStyle('f5-workstation-cadence.css')
+    const tabs = readStyle('f5-editorial-workspaces.css')
+    expect(cadence).not.toContain('soda-cadence-underline-lock')
+    expect(tabs).toMatch(
+      /\.asset-tabs__indicator\s*\{[^}]*box-shadow:\s*inset 0 0 0 [\d.]+px var\(--soda-link\)/,
+    )
+    expect(tabs).not.toMatch(/text-decoration(?:-line)?:[^;]*underline/)
+  })
+
   it('keeps every shell and workstation keyframe compositor-only (transform / opacity)', () => {
     const files = [
       'workspace-color-field.css',
@@ -43,7 +53,7 @@ describe('F5 musical workstation polish and style boundary', () => {
         'soda-rail-seam-glide',
         'soda-cadence-settle',
         'soda-cadence-bar-lock',
-        'soda-cadence-underline-lock',
+        'soda-cadence-busy-sweep',
         'soda-cadence-busy-pulse',
       ]),
     )

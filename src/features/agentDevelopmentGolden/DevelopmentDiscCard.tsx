@@ -5,7 +5,7 @@ import {
   resolveDriveDiscSetName,
   useI18n,
 } from '../../i18n'
-import type { DiscFact } from './types'
+import type { DiscFact, DiscStatMatch } from './types'
 import type { VisualAssetConsumer } from '../../assets/visualAssetSlots'
 import { computeDiscEffectiveFullness } from './targetProgressMeter'
 
@@ -13,6 +13,7 @@ import { computeDiscEffectiveFullness } from './targetProgressMeter'
 export function DevelopmentDiscCard({
   disc,
   changed,
+  statMatch,
   slotAction,
   showGrade = true,
   consumer = 'agent-development.workbench',
@@ -20,6 +21,7 @@ export function DevelopmentDiscCard({
 }: {
   disc: DiscFact
   changed?: boolean | null
+  statMatch?: DiscStatMatch
   slotAction?: string
   showGrade?: boolean
   consumer?: VisualAssetConsumer
@@ -175,6 +177,7 @@ export function DevelopmentDiscCard({
           <strong>{setName}</strong>
           <span
             className="development-disc-card__main-stat"
+            data-linked={statMatch?.main || undefined}
             title={`${mainStatFull} ${disc.mainValue} · +${disc.level}`}
           >
             <span>
@@ -196,6 +199,7 @@ export function DevelopmentDiscCard({
             <li
               className={sub.effective ? 'is-effective' : isEmpty ? 'is-empty' : 'is-non-target'}
               key={index}
+              data-linked={(!isEmpty && statMatch?.subs[index]) || undefined}
             >
               <span>
                 {subLabel}

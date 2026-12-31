@@ -218,6 +218,8 @@
 
   .f5v-shell .r6-golden--content-only .asset-tabs > button > span:not(.tab-label) {
     white-space: normal;
+    word-break: keep-all;
+    text-wrap: balance;
     overflow-wrap: anywhere;
     text-align: center;
   }
@@ -226,9 +228,14 @@
 @container soda-viewport (max-width: 600px) {
   .f5v-shell .r6-golden--content-only .asset-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.3fr));
     height: auto;
     flex-basis: auto;
+  }
+
+  .f5v-shell .r6-golden--content-only .asset-tabs > button:first-of-type {
+    grid-row: span 2;
+    white-space: normal;
   }
 
   .f5v-shell .r6-golden--content-only .asset-tabs > button {
@@ -482,8 +489,16 @@
   }
 }
 
+.f5v-shell .r6-golden .catalog-totals {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--soda-space-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .f5v-shell .r6-golden .section-head__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--soda-space-3);
 }
@@ -498,6 +513,10 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
+  }
+  .f5v-shell .r6-golden .catalog-totals:has(.disc-plan-key) {
+    flex-basis: 100%;
+    justify-content: space-between;
   }
   .f5v-shell .r6-golden .section-head__actions .count {
     font-size: inherit;

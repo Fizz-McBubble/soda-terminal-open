@@ -55,6 +55,11 @@ export type AgentSkillTrainingStatus =
 
 export type OverviewAgent = AgentSummary
 
+export type DiscStatMatch = {
+  main: boolean
+  subs: readonly boolean[]
+}
+
 export type DiscFact = {
   recordedStatKeys?: readonly string[]
   conflicts?: Array<{
