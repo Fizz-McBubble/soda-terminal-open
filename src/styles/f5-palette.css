@@ -403,7 +403,6 @@
     color: var(--scene-text);
   }
   .soda-home .home-section-heading a,
-  .f5v-box-analysis-entry__heading > div > p,
   .agent-development-directory .page-heading p {
     color: var(--scene-secondary);
   }

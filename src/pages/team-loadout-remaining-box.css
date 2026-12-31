@@ -1,8 +1,8 @@
 .f5v-remaining-box-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px 18px;
+  align-items: center;
+  gap: 10px 12px;
   margin: 12px 26px 0;
   color: var(--soda-text);
   font-size: 14px;
@@ -25,9 +25,6 @@
 .f5v-box-team-toolbar .f5v-remaining-box__status {
   display: contents;
 }
-.f5v-box-team-toolbar > .f5v-remaining-box {
-  margin-left: auto;
-}
 .f5v-box-team-toolbar .f5v-remaining-box__status > span {
   color: var(--soda-text-3);
   font-size: 12px;
@@ -37,9 +34,6 @@
   overflow-wrap: anywhere;
   color: var(--soda-text);
   line-height: 1.5;
-}
-.f5v-box-team-toolbar .f5v-remaining-box[open] {
-  margin-left: 0;
 }
 .f5v-remaining-box {
   min-width: 0;
@@ -74,7 +68,7 @@
 }
 .f5v-remaining-box__plans {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -112,6 +106,7 @@
 .f5v-remaining-box__identity strong {
   font-size: 14px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .f5v-remaining-box__readiness {
   grid-column: 2;
@@ -124,10 +119,8 @@
 }
 .f5v-remaining-box__status {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   min-height: 40px;
 }
@@ -138,25 +131,50 @@
 }
 .f5v-remaining-box__content .f5v-box-analysis-entry__action {
   min-height: 40px;
+  max-width: 100%;
   margin: 0;
   padding: 8px 14px;
   font-size: 14px;
+  white-space: normal;
 }
 
-@container soda-viewport (max-width: 1080px) {
-  .f5v-remaining-box__plans {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.f5v-box-analysis-entry__action-block .f5v-remaining-box > summary {
+  width: fit-content;
+  min-height: var(--soda-control-height);
+  line-height: 20px;
+}
+
+.f5v-box-analysis-entry__action-block .f5v-remaining-box[open] {
+  order: 0;
+  flex: 1 1 auto;
+  max-width: 52rem;
+}
+
+.f5v-box-analysis-entry__action-block .f5v-remaining-box__content {
+  /* Size the disclosure from its trigger, not from the longest saved team name. */
+  contain: inline-size;
+  background: var(--soda-surface);
+  border-top: 1px solid var(--soda-line);
+  border-top-right-radius: var(--soda-radius-control);
+}
+
+@container soda-viewport (max-width: 620px) {
+  .f5v-box-analysis-entry__action-block {
+    container-type: inline-size;
   }
-}
-
-@container soda-viewport (max-width: 760px) {
-  .f5v-remaining-box__plans {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Move the animated clip with the plans, leaving the summary in place. */
+  .f5v-box-analysis-entry__action-block .f5v-remaining-box {
+    flex: 1 1 auto;
   }
-}
-
-@container soda-viewport (max-width: 480px) {
-  .f5v-remaining-box__plans {
-    grid-template-columns: minmax(0, 1fr);
+  .f5v-box-analysis-entry__action-block .f5v-remaining-box::details-content {
+    margin-inline-start: calc(100% - 100cqi);
+  }
+  .f5v-box-analysis-entry__action-block .f5v-remaining-box__content {
+    border-top-left-radius: var(--soda-radius-control);
+  }
+  @supports not selector(details::details-content) {
+    .f5v-box-analysis-entry__action-block .f5v-remaining-box[open] {
+      flex-basis: 100%;
+    }
   }
 }

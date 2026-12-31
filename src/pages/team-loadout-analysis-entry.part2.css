@@ -38,8 +38,8 @@
 .f5v-box-analysis-stale {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   max-width: 1500px;
   margin: 38px auto 18px;
   padding: 15px 18px;
@@ -92,12 +92,6 @@
     padding: 28px 18px;
   }
 
-  .f5v-box-analysis-entry__heading,
-  .f5v-box-analysis-stale {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .f5v-box-analysis-entry__primary,
   .f5v-box-analysis-entry__scope,
   .f5v-box-analysis-entry--exception {
@@ -129,7 +123,11 @@
   margin-top: 0;
 }
 
-.f5v-box-analysis-entry--ready .f5v-box-analysis-entry__action-block {
+.f5v-box-analysis-entry__action-block:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
   margin-top: 20px;
 }
 

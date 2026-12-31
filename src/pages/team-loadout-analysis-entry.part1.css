@@ -12,9 +12,9 @@
 
 .f5v-box-analysis-entry__heading {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   width: 100%;
   margin: 0 0 20px;
 }
@@ -22,20 +22,11 @@
 .f5v-box-analysis-entry h1 {
   margin: 0;
   color: var(--soda-text);
-  font-size: 32px;
+  font-size: clamp(26px, 9cqi, 32px);
   font-weight: 740;
   letter-spacing: -0.025em;
   line-height: 1.15;
   text-wrap: balance;
-}
-
-.f5v-box-analysis-entry__heading > div > p {
-  max-width: 70ch;
-  margin: 9px 0 0;
-  color: var(--soda-text-2);
-  font-size: 14px;
-  line-height: 1.65;
-  text-wrap: pretty;
 }
 
 .f5v-box-analysis-entry__account-state {
@@ -114,10 +105,6 @@
   font-size: 15px;
   line-height: 1.7;
   text-wrap: pretty;
-}
-
-.f5v-box-analysis-entry__action-block {
-  margin-top: 28px;
 }
 
 .f5v-box-analysis-entry__action,

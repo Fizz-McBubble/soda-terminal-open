@@ -354,10 +354,6 @@
   margin: 0;
 }
 
-.f5v-box-team-overview .f5v-box-team-toolbar .f5v-box-team-run-state {
-  margin-left: auto;
-}
-
 .f5v-box-team-overview .f5v-box-team-preview__top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

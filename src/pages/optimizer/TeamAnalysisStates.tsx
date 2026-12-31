@@ -110,18 +110,15 @@ export function TeamAnalysisReady({
       {hardConstraintPanel}
       <section className="f5v-box-analysis-entry f5v-box-analysis-entry--ready">
         <div className="f5v-box-analysis-entry__heading">
-          <div>
-            <h1>
-              {saveStatus
-                ? isEn
-                  ? 'Team Plan Saved'
-                  : '队伍方案已保存'
-                : isEn
-                  ? 'Analyze Teams for Active Account'
-                  : '分析当前账户的队伍'}
-            </h1>
-          </div>
-          {remainingBoxSelector}
+          <h1>
+            {saveStatus
+              ? isEn
+                ? 'Team Plan Saved'
+                : '队伍方案已保存'
+              : isEn
+                ? 'Analyze Teams for Active Account'
+                : '分析当前账户的队伍'}
+          </h1>
         </div>
         <div className="f5v-box-analysis-entry__content">
           <p className="f5v-box-analysis-entry__lead-copy" role={saveStatus ? 'status' : undefined}>
@@ -137,8 +134,8 @@ export function TeamAnalysisReady({
                   ? 'See teams you can form. Choose a team to match Drive Discs.'
                   : '先看已有角色能组哪些队，选定队伍后再搭配驱动盘。'}
           </p>
-          {saveStatus !== 'refreshing' && (
-            <div className="f5v-box-analysis-entry__action-block">
+          <div className="f5v-box-analysis-entry__action-block">
+            {saveStatus !== 'refreshing' && (
               <button
                 className="button button--primary f5v-box-analysis-entry__action"
                 type="button"
@@ -146,9 +143,10 @@ export function TeamAnalysisReady({
               >
                 {isEn ? 'Analyze Teams' : '分析当前队伍'}
               </button>
-              <SodaPlatter scene="team" />
-            </div>
-          )}
+            )}
+            {remainingBoxSelector}
+            {saveStatus !== 'refreshing' && <SodaPlatter scene="team" />}
+          </div>
           {!saveStatus &&
             accountSummary.agentCount >= 2 &&
             scheduledAgents().map((agent) => (

@@ -199,7 +199,8 @@
 }
 .f5v-shell .workbench--single-page .disc-guide .disc-guide__secondary-card {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, max-content) auto;
+  justify-content: start;
   align-items: center;
   gap: 8px;
   min-width: 0;

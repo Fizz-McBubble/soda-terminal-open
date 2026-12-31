@@ -52,21 +52,33 @@
     }
 
     .f5v-box-analysis-entry__action:is(:hover, :focus-visible)
-      + .soda-platter--team
+      ~ .soda-platter--team
       .soda-platter__stage {
       transform: translateY(-3px) rotateX(-12deg);
     }
   }
 }
-@container soda-viewport (max-width: 980px) {
-  .f5v-box-analysis-entry--ready .f5v-box-analysis-entry__action-block {
-    display: flex;
-    align-items: center;
+@container soda-viewport (min-width: 1200px) {
+  .f5v-box-analysis-entry__action-block:has(.f5v-remaining-box[open] ~ .soda-platter--team) {
+    padding-inline-end: min(43%, 560px);
   }
+}
+@container soda-viewport (max-width: 1199px) {
+  .f5v-box-analysis-entry--ready .f5v-remaining-box[open] ~ .soda-platter--team {
+    display: none;
+  }
+}
+@container soda-viewport (max-width: 620px) {
+  .f5v-box-analysis-entry--ready .f5v-remaining-box ~ .soda-platter--team {
+    display: none;
+  }
+}
+@container soda-viewport (max-width: 980px) {
   .f5v-box-analysis-entry--ready .soda-platter--team {
     --plate-size: 54px;
     --plate-depth: 9px;
     display: grid;
+    align-self: center;
     flex: 1 1 0;
     min-width: 0;
     height: 0;
