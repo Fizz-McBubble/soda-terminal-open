@@ -118,7 +118,11 @@ export function registerDevelopmentSourceWindowTests32() {
       },
     })
     const before = JSON.stringify(warehouse)
-    const evaluate = (eventConditionDeclaration?: typeof declaredYeState) =>
+    const evaluate = (
+      eventConditionDeclaration?: Parameters<
+        typeof evaluateDevelopmentValueBenchmarkSide
+      >[0]['eventConditionDeclaration'],
+    ) =>
       evaluateDevelopmentValueBenchmarkSide({
         warehouse,
         agentId,
@@ -134,7 +138,12 @@ export function registerDevelopmentSourceWindowTests32() {
           },
         },
       })
-    const undeclared = evaluate()
+    const automatic = evaluate()
+    expect(automatic.state).toBe('supported')
+    expect(automatic.coverage?.includedEffectKeys).toContain(
+      'agent-ye-shunguang:reviewed_unity_crit32',
+    )
+    const undeclared = evaluate({ sourceRefs: ['fixture:explicit-unknown'], ye: {} })
     expect(undeclared.state).toBe('unsupported')
     expect(undeclared.reasons.join(';')).toContain(
       'ye_enlightened_event_state_missing_or_inactive32',

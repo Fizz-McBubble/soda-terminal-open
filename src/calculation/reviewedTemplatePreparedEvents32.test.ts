@@ -178,9 +178,16 @@ describe('reviewed template per-event comparison preparation', () => {
       })
     })
     const before = JSON.stringify(input)
-    const undeclared = compileTargetTeamPlanningContext({
+    const automatic = compileTargetTeamPlanningContext({
       ...input,
       eventConditionDeclarationsByAgentId: undefined,
+    })
+    expect(automatic.status).toBe('supported')
+    const undeclared = compileTargetTeamPlanningContext({
+      ...input,
+      eventConditionDeclarationsByAgentId: {
+        'agent-ye-shunguang': { sourceRefs: ['test:unknown-enhanced-event-state'], ye: {} },
+      },
     })
     expect(undeclared.status).toBe('unsupported')
     if (undeclared.status === 'unsupported')
