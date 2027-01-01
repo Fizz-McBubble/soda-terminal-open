@@ -336,6 +336,8 @@ export type GoldenWorkbenchData = {
     comparison: import('../../calculation/valueBenchmarkComparison').ValueBenchmarkComparison
     stale: boolean
   }
+  /** Shared by the comparison conditions and the six-disc controls. */
+  warehousePending?: boolean
   warehouseAnalysis: {
     inventoryTransition?: boolean
     status: 'idle' | 'ready' | 'unavailable'

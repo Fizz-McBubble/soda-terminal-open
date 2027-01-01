@@ -47,6 +47,7 @@ export function AgentDevelopmentWorkbenchView({
   requestedPlanId,
   selectedCandidateRank,
   setAnalysisVersion,
+  warehousePending,
   setWarehouseRefresh,
   setEditingPresentation,
   setEditingCurrent,
@@ -71,7 +72,7 @@ export function AgentDevelopmentWorkbenchView({
       candidateQueryAbort.current?.abort()
       candidateQueryAbort.current = null
     },
-    [],
+    [accountId, agentId, requestedPlanId],
   )
   const capturePageScope = usePageOperationScope(
     JSON.stringify([accountId, agentId, requestedPlanId]),
@@ -242,6 +243,8 @@ export function AgentDevelopmentWorkbenchView({
         ) => {
           if (selectedBuild && !selectedBuild.selection)
             throw new Error('需要先满足此路线的阵容与养成条件。')
+          // Both the condition popover and the disc controls start this same operation.
+          if (candidateQueryAbort.current) throw new Error('正在搭配…')
           const routeParameters = selectedBuild
             ? {
                 ...requestedParameters,
@@ -262,7 +265,6 @@ export function AgentDevelopmentWorkbenchView({
             inFlight: true,
             presentation: workbenchData,
           })
-          candidateQueryAbort.current?.abort()
           const candidateController = new AbortController()
           candidateQueryAbort.current = candidateController
           const canContinue = () => {
@@ -418,6 +420,7 @@ export function AgentDevelopmentWorkbenchView({
         }
         workbench={{
           ...displayedWorkbenchData,
+          warehousePending,
           overwriteScopeKey: expectedCurrent
             ? JSON.stringify([
                 accountId,
@@ -485,7 +488,10 @@ export function AgentDevelopmentWorkbenchView({
               engineIds={engineIds}
               declarations={declarations}
               pending={
-                savingThisAgent || retainingDuringSave || analysisRefresh?.phase === 'updating'
+                warehousePending ||
+                savingThisAgent ||
+                retainingDuringSave ||
+                analysisRefresh?.phase === 'updating'
               }
               onApply={async (next) => {
                 await analyzeWarehouse?.('compare', undefined, next)

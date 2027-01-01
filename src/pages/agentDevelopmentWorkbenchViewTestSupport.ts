@@ -15,6 +15,7 @@ export function createWorkbenchViewProps(
     agentName: '比利',
     roster: createEmptyRoster('2026-10-04T00:00:00.000Z'),
     workbenchData: { ...workbench, discs: [] },
+    warehousePending: false,
     savingThisAgent: false,
     editingThisAgent: false,
     candidateSnapshotStale: false,

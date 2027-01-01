@@ -83,6 +83,7 @@ export type Props = {
   requestedPlanId: string | null
   selectedCandidateRank: number
   setAnalysisVersion: Dispatch<SetStateAction<number>>
+  warehousePending: boolean
   setWarehouseRefresh: Dispatch<SetStateAction<WarehouseRefresh | null>>
   setEditingPresentation: Dispatch<SetStateAction<EditingPresentation | null>>
   setEditingCurrent: Dispatch<SetStateAction<boolean>>

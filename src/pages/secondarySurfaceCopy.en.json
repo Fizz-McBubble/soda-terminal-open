@@ -32,6 +32,8 @@
   "已发生": "Occurred",
   "裁决易伤（%）": "Verdict Vulnerability (%)",
   "应用比较条件": "Apply Comparison Conditions",
+  "正在应用比较条件…": "Applying comparison conditions…",
+  "正在搭配…": "Matching…",
   "正在计算音擎参数…": "Calculating W-Engine parameters…",
   "保存时的成型参考": "Build Reference at Save",
   "成型参考与培养差距": "Build Reference and Upgrade Gaps",

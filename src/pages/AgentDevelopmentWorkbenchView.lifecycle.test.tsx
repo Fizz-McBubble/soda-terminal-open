@@ -262,6 +262,7 @@ it('keeps the last workbench presentation when a stale account refresh fails', (
 
   expect(mocks.golden!.workbench).toEqual({
     ...workbench,
+    warehousePending: false,
     saveScopeKey: expect.any(String),
   })
   expect(mocks.golden!.currentUpdate).toMatchObject({
@@ -528,6 +529,10 @@ it('does not publish a candidate before its matching route is ready, and keeps e
   await waitFor(() => expect(initial.queryDevelopmentWorkbenchRoute).toHaveBeenCalledOnce())
   expect(mocks.cache).not.toHaveBeenCalled()
   expect(initial.setAnalysisVersion).not.toHaveBeenCalled()
+  await expect((mocks.golden!.onAnalyzeWarehouse as () => Promise<void>)()).rejects.toThrow(
+    '正在搭配…',
+  )
+  expect(initial.queryDevelopmentWorkbenchRoute).toHaveBeenCalledOnce()
   reject(new Error('route unavailable'))
   await expect(pending).rejects.toThrow('route unavailable')
   expect(mocks.cache).not.toHaveBeenCalled()

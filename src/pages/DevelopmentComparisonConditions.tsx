@@ -205,7 +205,7 @@ export function DevelopmentComparisonConditions({
         disabled={busy || !changed || !valid}
         onClick={() => void apply()}
       >
-        {copy('应用比较条件')}
+        {applying ? copy('正在应用比较条件…') : copy('应用比较条件')}
       </button>
     </div>
   )

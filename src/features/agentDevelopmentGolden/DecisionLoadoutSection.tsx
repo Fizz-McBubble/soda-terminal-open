@@ -143,8 +143,11 @@ function DecisionLoadoutSectionContent({
         ? { savedPlanId: subject.justSavedPlanId, refreshPending: false }
         : null
   const planSaved = !!savedNotice
-  const warehouseActionState =
-    warehouseAction.agentId === subject.agentId ? warehouseAction.state : 'idle'
+  const warehouseActionState = subject.warehousePending
+    ? 'running'
+    : warehouseAction.agentId === subject.agentId
+      ? warehouseAction.state
+      : 'idle'
   const warehouseActionError =
     warehouseAction.agentId === subject.agentId ? warehouseAction.error : null
   const discsBySlot = new Map(
@@ -164,7 +167,12 @@ function DecisionLoadoutSectionContent({
   })
 
   const runWarehouseAnalysis = async (intent: WarehouseAnalysisIntent) => {
-    if (!onAnalyzeWarehouse || warehouseRequestRunning.current?.agentId === subject.agentId) return
+    if (
+      !onAnalyzeWarehouse ||
+      subject.warehousePending ||
+      warehouseRequestRunning.current?.agentId === subject.agentId
+    )
+      return
     const isCurrentAction = captureActionScope()
     const token = Symbol()
     warehouseRequestRunning.current = { agentId: subject.agentId, token }
@@ -362,7 +370,7 @@ function DecisionLoadoutSectionContent({
                 carryPersonalFit(subject)
                 onContinueOptimization?.()
               }}
-              disabled={!onContinueOptimization}
+              disabled={!onContinueOptimization || warehouseActionState === 'running'}
             >
               {t('dev.loadout.continueOpt')}
             </button>

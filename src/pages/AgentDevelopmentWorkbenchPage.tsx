@@ -560,6 +560,7 @@ export function AgentDevelopmentWorkbenchPage() {
       requestedPlanId={requestedPlanId}
       selectedCandidateRank={selectedCandidateRank}
       setAnalysisVersion={setAnalysisVersion}
+      warehousePending={Boolean(match && warehouseRefresh?.inFlight)}
       setWarehouseRefresh={setWarehouseRefresh}
       setEditingPresentation={setEditingPresentation}
       setEditingCurrent={setEditingCurrent}
