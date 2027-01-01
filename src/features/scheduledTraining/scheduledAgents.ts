@@ -7,23 +7,27 @@ import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { activeReleaseSourceIdentities } from '../../gameDataPacks/active/currentReleaseIdentities'
 
 // Search only in planning views. A clock tick must never promote an agent into the roster.
-export function scheduledAgents({
-  query = '',
-  rarity = 'all',
-  attribute = 'all',
-  specialty = 'all',
-}: { query?: string; rarity?: string; attribute?: string; specialty?: string } = {}) {
+type Filters = { query?: string; rarity?: string; attribute?: string; specialty?: string }
+export function scheduledAgents(filters: Filters = {}) {
+  return findScheduledAgents(
+    filters,
+    getPendingReleaseAgentSearchAliases(),
+    activeReleaseSourceIdentities,
+    publicAssetCatalog.agents,
+  )
+}
+
+export function findScheduledAgents(
+  { query = '', rarity = 'all', attribute = 'all', specialty = 'all' }: Filters,
+  aliases: ReturnType<typeof getPendingReleaseAgentSearchAliases>,
+  identities: typeof activeReleaseSourceIdentities,
+  released: readonly { stableId: string }[],
+) {
   const term = query.toLowerCase().replace(/\s+/gu, '')
-  return getPendingReleaseAgentSearchAliases().flatMap((alias) => {
+  return aliases.flatMap((alias) => {
     const id = alias.plannedStableId
-    const entry = activeReleaseSourceIdentities.find(
-      (row) => row.domain === 'agent' && row.stableId === id,
-    )
-    if (
-      !entry ||
-      entry.releaseState !== 'scheduled' ||
-      publicAssetCatalog.agents.some((row) => row.stableId === id)
-    )
+    const entry = identities.find((row) => row.domain === 'agent' && row.stableId === id)
+    if (!entry || entry.releaseState !== 'scheduled' || released.some((row) => row.stableId === id))
       return []
     if (
       (rarity !== 'all' && rarity !== entry.rarity) ||

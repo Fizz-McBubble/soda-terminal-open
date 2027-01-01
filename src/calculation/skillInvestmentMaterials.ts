@@ -3,6 +3,7 @@ import phoenixData from './skillInvestmentMaterials33.phoenix.json'
 import severianData from './skillInvestmentMaterials33.severian.json'
 import sunbringerData from '../gameDataPacks/data/skill-investment-materials.3.4.sunbringer.json'
 import robinData from '../gameDataPacks/data/skill-investment-materials.3.4.robin.json'
+import kafkaData from '../gameDataPacks/data/skill-investment-materials.3.4.kafka.json'
 import { stableContentHash } from '../domain/stableContentHash'
 import { getCurrentAgentEventContract } from './currentAgentMechanicContracts'
 import type { SkillKey } from './skillInvestmentPolicy'
@@ -26,6 +27,7 @@ const sources = new Map<string, MaterialSourceRow>(
     severianData as MaterialSourceRow,
     sunbringerData as MaterialSourceRow,
     robinData as MaterialSourceRow,
+    kafkaData as MaterialSourceRow,
   ].map((row) => [row.agentId, row]),
 )
 // Resource attribute belongs to the chip ID, not to a special-attribute owner.
@@ -41,7 +43,7 @@ const chipAttributeBySuffix: Record<string, string> = {
 }
 
 export const skillInvestmentMaterialsIdentity = Object.freeze({
-  revision: 'exact-agent-paid-level-materials-32-33-34-r5',
+  revision: 'exact-agent-paid-level-materials-32-33-34-r6',
   sourceVersion: '3.2+3.3+3.4',
   contentHash: stableContentHash({
     source32: sourceData.contentHash,
@@ -49,6 +51,7 @@ export const skillInvestmentMaterialsIdentity = Object.freeze({
     severian33: severianData,
     sunbringer34: sunbringerData,
     robin34: robinData,
+    kafka34: kafkaData,
   }),
   agentCount: sources.size,
   supportedAgentCount: [...sources.values()].filter((row) => row.status === 'supported').length,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import data from './skillInvestmentMaterials32.data.json'
 import phoenix from './skillInvestmentMaterials33.phoenix.json'
 import severian from './skillInvestmentMaterials33.severian.json'
+import kafka from '../gameDataPacks/data/skill-investment-materials.3.4.kafka.json'
 import robin from '../gameDataPacks/data/skill-investment-materials.3.4.robin.json'
 import sunbringer from '../gameDataPacks/data/skill-investment-materials.3.4.sunbringer.json'
 import { currentAgentEventContracts } from './currentAgentMechanicContracts'
@@ -13,11 +14,11 @@ import {
 
 const skills = ['basic', 'dodge', 'assist', 'special', 'chain'] as const
 const version33Additions = [phoenix, severian]
-const additions = [...version33Additions, robin, sunbringer]
+const additions = [...version33Additions, robin, sunbringer, kafka]
 describe('exact current-agent paid skill materials', () => {
-  it('preserves the 60 locked 3.2 identities and adds the two sourced identities from each of 3.3 and 3.4', () => {
+  it('preserves the 60 locked 3.2 identities and adds two sourced 3.3 and three 3.4 identities', () => {
     expect(data.rows).toHaveLength(60)
-    expect(skillInvestmentMaterialsIdentity.supportedAgentCount).toBe(64)
+    expect(skillInvestmentMaterialsIdentity.supportedAgentCount).toBe(65)
     expect(new Set(data.rows.map((row) => row.agentId)).size).toBe(60)
     expect(data.rows.map((row) => row.gameId).sort()).toEqual(
       currentAgentEventContracts
@@ -25,7 +26,7 @@ describe('exact current-agent paid skill materials', () => {
         .map((row) => row.externalId)
         .sort(),
     )
-    expect(currentAgentEventContracts).toHaveLength(64)
+    expect(currentAgentEventContracts).toHaveLength(65)
     const sourced = new Set(data.rows.map((row) => row.gameId))
     expect(
       currentAgentEventContracts

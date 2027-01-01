@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { releasedAmounts, compareAmounts } from './releasedAmounts'
-import { savedTrainingSource, getTrainingSource } from './trainingBudget'
-import { scheduledAgents } from './scheduledAgents'
+import { savedTrainingSource, getTrainingSource, trainingBudget } from './trainingBudget'
+import { phaseOneAgents } from './phaseOne.fixture'
 import { previewRevision } from './scheduledPlan'
 
 const targets = {
@@ -42,7 +42,7 @@ describe('released materials and preview quantities', () => {
     ).toBeNull()
   })
   it('requires the original release key and source and never promotes on the clock', () => {
-    const agent = scheduledAgents({ query: 'Kafka' })[0]!
+    const agent = phaseOneAgents({ query: 'Kafka' })[0]!
     const row = {
       agentId: agent.stableId,
       version: agent.version,
@@ -57,6 +57,13 @@ describe('released materials and preview quantities', () => {
       { source: 'different' },
     ])
       expect(savedTrainingSource({ ...row, ...patch })).toBeUndefined()
-    expect(releasedAmounts(agent.stableId, targets)).toBeNull()
+    for (const target of [
+      targets,
+      { cap: 60, core: 6, skills: { basic: 12, dodge: 12, assist: 12, special: 12, chain: 12 } },
+    ]) {
+      const expected = trainingBudget(savedTrainingSource(row)!, target)!.totals
+      expect(compareAmounts(expected, releasedAmounts(agent.stableId, target))).toEqual([])
+    }
+    expect(releasedAmounts('agent-not-released', targets)).toBeNull()
   })
 })

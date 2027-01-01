@@ -1,8 +1,8 @@
 {
   "kind": "game-base",
   "id": "game-base-3.4.0-current",
-  "packageVersion": "3.4.0-current.1",
+  "packageVersion": "3.4.0-current.2",
   "gameVersion": "3.4",
-  "contentHash": "fnv1a-a5cb84e4",
+  "contentHash": "fnv1a-f567995f",
   "rollbackTo": null
 }

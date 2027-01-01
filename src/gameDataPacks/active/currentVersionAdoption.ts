@@ -5,6 +5,7 @@ import {
   activeReleaseCheckedAt,
   activeReleaseOfficialEventUrl,
   activeReleaseOfficialPhaseOneUrl,
+  activeReleaseOfficialPhaseTwoUrl,
   activeReleaseOfficialUpdateUrl,
   activeReleaseProviderManifestSha256,
   activeReleaseSourceDeltaSha256,
@@ -13,12 +14,12 @@ import {
 import { createManifest, stableContentHash } from '../types'
 
 const adoptionCore = {
-  id: 'current-version-adoption-3.4-phase-i-r1',
+  id: 'current-version-adoption-3.4-phase-ii-r1',
   gameVersion: '3.4',
-  phase: 'phase_i' as const,
+  phase: 'phase_ii' as const,
   lifecycle: 'current' as const,
   packageId: 'game-base-3.4.0-current',
-  packageVersion: '3.4.0-current.1',
+  packageVersion: '3.4.0-current.2',
   previousPackageId: gameBase33Current.id,
   previousPackageContentHash: gameBase33Current.contentHash,
   sourceIdentity: {
@@ -58,7 +59,7 @@ const adoptionCore = {
     },
   },
   boundary:
-    '截至2026-12-02T11:00:00+08:00，3.4「长日终尽」上半正式采用挽昼、知更鸟、蜃炎梦火、星韵流彩、蛛蜕遗歌（点映返礼）、梦游布、「帕姆」、星之碑与赤翼夜曲，并实装薇薇安/橘福福潜能觉醒、佩洛伊斯M6与凯撒/赛斯反制支援；卡芙卡保留scheduled（2027-01-01下半开放）不提前进入可拥有目录。旧3.1/3.2/3.3字段、哈希与审核保留原来源；current包身份不晋升战斗事件、精准DPS或媒体再分发许可。',
+    '截至2027-01-01T12:00:00+08:00，3.4「长日终尽」下半已开放卡芙卡，沿用上半已开放的蛛蜕遗歌及其他目录。保留历史字段原来源与审核边界，不据发行身份推导账户拥有、战斗事件、精准DPS或媒体许可。',
 } as const
 
 export const currentVersionAdoptionActive = {
@@ -81,6 +82,7 @@ export const gameBaseActiveCurrent = createManifest({
       { label: '3.4 official release scope', url: activeReleaseOfficialUpdateUrl },
       { label: '3.4 Phase I official scope', url: activeReleaseOfficialPhaseOneUrl },
       { label: '3.4 Phase I event scope', url: activeReleaseOfficialEventUrl },
+      { label: '3.4 Phase II official scope', url: activeReleaseOfficialPhaseTwoUrl },
     ].map(({ label, url }) => ({
       label,
       url,
@@ -120,7 +122,7 @@ export const gameBaseActiveCurrent = createManifest({
       sourceContentHash: addition.source.contentHash,
       entityType: entry.domain,
       rarity,
-      classification: '3.4上半实装目录',
+      classification: '3.4实装目录',
       calculationEligibility: 'excluded' as const,
       releaseAt: entry.releaseAt,
       releaseSourceVersion: '3.4',
@@ -128,10 +130,10 @@ export const gameBaseActiveCurrent = createManifest({
   }),
   missing: gameBase33Current.missing,
   changesFromPreviousFormal: [
-    '3.4「长日终尽」上半增量采用：新增挽昼、知更鸟（卡芙卡保留scheduled）、蜃炎梦火、星韵流彩、蛛蜕遗歌、梦游布、「帕姆」、星之碑与赤翼夜曲，并更新薇薇安/橘福福潜能、佩洛伊斯M6与凯撒/赛斯反制支援。',
+    '3.4「长日终尽」增量采用：新增挽昼、知更鸟、卡芙卡、蜃炎梦火、星韵流彩、蛛蜕遗歌、梦游布、「帕姆」、星之碑与赤翼夜曲，并更新薇薇安/橘福福潜能、佩洛伊斯M6与凯撒/赛斯反制支援。',
   ],
   migrationNotes: [
-    '从3.3下半62人父基线平滑迁移至3.4上半64人/106音擎/43邦布/32盘套，保留所有旧账户、驱动盘、方案、锁定、标签与历史哈希。',
+    '从3.3下半62人父基线平滑迁移至3.4下半65人/106音擎/43邦布/32盘套，保留所有旧账户、驱动盘、方案、锁定、标签与历史哈希。',
   ],
   rollbackTo: null,
 })

@@ -1,9 +1,10 @@
 import type { GameData31CatalogEntity } from '../gameData31CatalogSources'
 
-export const activeReleaseCheckedAt = '2026-12-02T02:15:00.000Z'
-export const activeReleaseScopeEffectiveAsOf = '2026-12-02T03:00:00.000Z'
+export const activeReleaseCheckedAt = '2027-01-01T04:25:42.000Z'
+export const activeReleaseScopeEffectiveAsOf = '2027-01-01T04:00:00.000Z'
 export const activeReleaseOfficialUpdateUrl = 'https://zzz.mihoyo.com/news/167408'
 export const activeReleaseOfficialPhaseOneUrl = 'https://zenless.hoyoverse.com/zh-cn/news/167399'
+export const activeReleaseOfficialPhaseTwoUrl = 'https://zenless.hoyoverse.com/zh-cn/news/168538'
 export const activeReleaseOfficialEventUrl = 'https://zenless.hoyoverse.com/zh-cn/news/167400'
 export const activeReleaseProviderManifestSha256 =
   'a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741'
@@ -32,11 +33,8 @@ export type ActiveReleaseSourceIdentity = Readonly<{
   sourceSecondaryStatDivisor?: number
 }>
 
-/**
- * Frozen 3.4 Phase I live source inventory (2026-12-02).
- * Scheduled Phase II objects (agent-kafka, 2027-01-01) are retained explicitly as scheduled
- * and never enter the Phase I account-ownable catalogue.
- */
+/** Phase II retains the verified 3.4 numeric snapshot. The live Kafka file
+ * adds only live2_d, outside the game-data projection. */
 export const activeReleaseSourceIdentities: readonly ActiveReleaseSourceIdentity[] = Object.freeze([
   {
     stableId: 'agent-sunbringer',
@@ -71,7 +69,7 @@ export const activeReleaseSourceIdentities: readonly ActiveReleaseSourceIdentity
     gameId: '1651',
     domain: 'agent',
     displayName: '卡芙卡',
-    releaseState: 'scheduled',
+    releaseState: 'released',
     releaseAt: '2027-01-01T04:00:00.000Z',
     rawSha256: '5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9',
     rarity: 'S',
@@ -227,9 +225,12 @@ export const activeReleaseCatalogEntities: GameData31CatalogEntity[] = activeRel
         ...(identity.sourceSecondaryStatDivisor !== undefined
           ? { sourceSecondaryStatDivisor: identity.sourceSecondaryStatDivisor }
           : {}),
-        releasePhase: 'phase_1',
+        releasePhase: identity.stableId === 'agent-kafka' ? 'phase_2' : 'phase_1',
         releaseAt: identity.releaseAt,
-        officialScopeUrl: activeReleaseOfficialUpdateUrl,
+        officialScopeUrl:
+          identity.stableId === 'agent-kafka'
+            ? activeReleaseOfficialPhaseTwoUrl
+            : activeReleaseOfficialUpdateUrl,
         evidenceGameVersion: '3.4',
         numericSourceProvider: 'nanoka',
         upstreamRawSha256: identity.rawSha256,
@@ -242,10 +243,8 @@ export const activeReleaseCatalogEntities: GameData31CatalogEntity[] = activeRel
         checkedAt: activeReleaseCheckedAt,
         contentHash: identity.rawSha256,
         licenseBoundary:
-          'Nanoka 3.4 live 派生的最小结构化字段；官方公告闭合 3.4 上半发行与可获取身份；未确认媒体再分发许可，不复制正文或媒体进入公开构建，不晋升 Formal 或精准 DPS。',
+          'Nanoka 3.4 live 派生的最小结构化字段；官方公告闭合 3.4 发行与可获取身份；未确认媒体再分发许可，不复制正文或媒体进入公开构建，不晋升 Formal 或精准 DPS。',
       },
-      gaps: [
-        '目录与图鉴存在不代表账户拥有；战斗事件、社区配装共识与 BOX 实算由独立合同准入。',
-      ],
+      gaps: ['目录与图鉴存在不代表账户拥有；战斗事件、社区配装共识与 BOX 实算由独立合同准入。'],
     }
   })

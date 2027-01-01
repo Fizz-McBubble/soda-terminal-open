@@ -71,8 +71,12 @@ const hanChar = /\p{Script=Han}/u
 describe('English locale zero-CJK regression gate', () => {
   afterEach(() => resetAppLocaleForTest())
 
-  it('covers 100% of all 64 active agents W-Engine guidance in English with zero Han characters', () => {
+  it('covers all active agents W-Engine guidance in English with zero Han characters', () => {
     setAppLocale('en')
+    expect(publicDevelopmentDirectoryCatalog).toHaveLength(65)
+    expect(
+      publicDevelopmentDirectoryCatalog.some((entry) => entry.stableId === 'agent-kafka'),
+    ).toBe(true)
     for (const actor of publicDevelopmentDirectoryCatalog) {
       const result = workbenchEnginePresentation(engineSubject(actor.stableId))
       expect(result.advice.length, actor.stableId).toBeGreaterThan(0)
@@ -111,10 +115,11 @@ describe('English locale zero-CJK regression gate', () => {
     }
   })
 
-  it('emits zero Han characters in English workbench team rating notes and rotation summaries across all 64 agents', () => {
+  it('emits zero Han characters in English workbench team rating notes and rotation summaries across all agents', () => {
     setAppLocale('en')
     for (const actor of publicDevelopmentDirectoryCatalog) {
-      const teams = graduationTeamDirections(actor.stableId, [], []).slice(0, 3)
+      const directions = graduationTeamDirections(actor.stableId, [], [])
+      const teams = actor.stableId === 'agent-kafka' ? directions : directions.slice(0, 3)
       for (const team of teams) {
         const note = formatWorkbenchTeamRatingNote(team.rating, team.note, 'en')
         expect(note, `${actor.stableId} rating note`).not.toMatch(hanChar)
@@ -150,7 +155,7 @@ describe('English locale zero-CJK regression gate', () => {
     for (const engine of localized.engines) expect(engine).not.toMatch(hanChar)
   })
 
-  it('emits zero Han characters in English target-panel values and conditions across all 64 agents', () => {
+  it('emits zero Han characters in English target-panel values and conditions across all agents', () => {
     setAppLocale('en')
     const statLabels = [
       '生命值',

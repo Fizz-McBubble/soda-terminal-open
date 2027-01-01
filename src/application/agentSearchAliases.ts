@@ -78,6 +78,7 @@ const AGENT_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   'agent-phoenix': ['phoenix', '菲欧妮', '菲欧妮蕾法爱菈', '凰'],
   'agent-severian': ['severian', '赛维里安'],
   'agent-sunbringer': ['sunbringer', '挽昼', '燎源', '结使', '锋御'],
+  'agent-kafka': ['kafka', '卡芙卡', '卡妈'],
   'agent-robin': ['robin', '知更鸟'],
 }
 
@@ -91,24 +92,10 @@ export type PendingReleaseAgentAliasEntry = Readonly<{
   aliases: readonly string[]
 }>
 
-/**
- * 3.4 Phase II pending-release agent search alias registry (pre-staged, NOT active in Phase I search).
- * Sunbringer & Robin were promoted to AGENT_SEARCH_ALIASES on 2026-12-02 (3.4 Phase I launch);
- * Kafka remains scheduled until 2027-01-01 Phase II release.
- */
+/** Only unreleased identities belong here. */
 export const PENDING_RELEASE_AGENT_SEARCH_ALIASES: Readonly<
   Record<string, PendingReleaseAgentAliasEntry>
-> = Object.freeze({
-  'agent-kafka': Object.freeze({
-    plannedStableId: 'agent-kafka',
-    englishName: 'Kafka',
-    displayName: '卡芙卡',
-    targetVersion: '3.4',
-    phase: 'phase_ii',
-    status: 'pending_cn_release',
-    aliases: Object.freeze(['kafka', '卡芙卡', '卡妈']),
-  }),
-})
+> = Object.freeze({})
 
 export function getPendingReleaseAgentSearchAliases(): readonly PendingReleaseAgentAliasEntry[] {
   return Object.values(PENDING_RELEASE_AGENT_SEARCH_ALIASES)

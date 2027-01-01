@@ -9,6 +9,7 @@ import {
   activeReleaseCheckedAt,
   activeReleaseOfficialEventUrl,
   activeReleaseOfficialPhaseOneUrl,
+  activeReleaseOfficialPhaseTwoUrl,
   activeReleaseOfficialUpdateUrl,
   activeReleaseSourceIdentities,
 } from './active/currentReleaseIdentities.ts'
@@ -18,6 +19,16 @@ export const currentReleasedIdentitySourceRegistry = {
   gameVersion: '3.4' as string,
   sources: [
     {
+      id: 'official-3.4-phase-ii-2027-01-01',
+      url: activeReleaseOfficialPhaseTwoUrl,
+      sourceVersion: '3.4',
+      publishedAt: '2026-12-30',
+      checkedAt: activeReleaseCheckedAt,
+      contentHash: null,
+      stableIds: ['agent-kafka'],
+      boundary: '3.4下半卡芙卡自国服时间2027年1月1日12时开放。账户拥有和机制证据独立核对。',
+    },
+    {
       id: 'official-3.4-update-2026-12-02',
       url: activeReleaseOfficialUpdateUrl,
       sourceVersion: '3.4',
@@ -26,7 +37,7 @@ export const currentReleasedIdentitySourceRegistry = {
       contentHash: null,
       stableIds: activeReleaseSourceIdentities.map((identity) => identity.stableId),
       boundary:
-        '官方公告闭合3.4「长日终尽」上半（2026-12-02）发行与可获取身份，并明确卡芙卡为2027-01-01下半开放（scheduled）；不据发行身份推导账户拥有、Formal或媒体许可。',
+        '官方公告闭合3.4「长日终尽」上半（2026-12-02）发行与可获取身份，并明确卡芙卡为2027-01-01下半开放；不据发行身份推导账户拥有、Formal或媒体许可。',
     },
     {
       id: 'official-3.4-phase-i-2026-12-02',
@@ -155,15 +166,17 @@ export const currentReleasedIdentityMap = {
       releaseAt: identity.releaseAt,
       sourceRefs: [
         identity.releaseState === 'released'
-          ? identity.stableId === 'wengine-14165' || identity.stableId === 'bangboo-pom-pom'
-            ? 'official-3.4-event-2026-12-02'
-            : 'official-3.4-phase-i-2026-12-02'
+          ? identity.stableId === 'agent-kafka'
+            ? 'official-3.4-phase-ii-2027-01-01'
+            : identity.stableId === 'wengine-14165' || identity.stableId === 'bangboo-pom-pom'
+              ? 'official-3.4-event-2026-12-02'
+              : 'official-3.4-phase-i-2026-12-02'
           : 'official-3.4-update-2026-12-02',
       ],
       boundary:
         identity.releaseState === 'released'
-          ? '3.4上半已发布身份；Nanoka 3.4 live 数值保持独立来源与 candidate 字段，不推导账户拥有、精准DPS或媒体再分发许可。'
-          : '3.4下半预约身份（2027-01-01开放）；明确采用前不进入生产可拥有目录。',
+          ? '3.4已发布身份；Nanoka 3.4 live 数值保持独立来源与 candidate 字段，不推导账户拥有、精准DPS或媒体再分发许可。'
+          : '排期身份；明确采用前不进入生产可拥有目录。',
     })),
     ...gameData33SourceIdentities.map((identity) => ({
       stableId: identity.stableId,

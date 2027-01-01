@@ -1085,7 +1085,7 @@
   top: 2px;
   bottom: 2px;
   width: 0;
-  border-radius: calc(var(--soda-radius-control) - 2px);
+  border-radius: var(--soda-radius-control);
   background: color-mix(in srgb, var(--soda-accent) 14%, var(--soda-surface));
   border: 1px solid rgba(var(--soda-accent-rgb), 0.28);
   box-shadow:
@@ -1108,6 +1108,7 @@
   > button[aria-pressed='true'] {
   background: transparent !important;
   border-color: transparent !important;
+  box-shadow: none;
   color: var(--segment-active-text, var(--soda-accent-deep)) !important;
   font-weight: 700;
 }

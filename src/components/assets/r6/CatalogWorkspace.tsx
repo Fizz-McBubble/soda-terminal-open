@@ -178,6 +178,7 @@ export function CatalogWorkspace({ props, kind }: { props: AssetGoldenProps; kin
     activeKey: bulk ? null : selectedId,
     layoutKey: `${kind}:${visibleIndex}:${pagination.visible.length}`,
     axis: 'both',
+    placement: 'selection',
     enabled: !bulk,
   })
   const kindLabel = getCatalogKindLabel(kind, locale)

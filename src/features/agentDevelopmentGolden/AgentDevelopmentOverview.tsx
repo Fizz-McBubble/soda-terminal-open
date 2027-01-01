@@ -185,10 +185,11 @@ export function AgentDevelopmentOverview({
     indicatorRef: frameRef,
     activeSelector: '.agent-tile-link[aria-current="true"]',
     activeKey: selectedAgent?.agentId,
-    layoutKey: `${selectedAgent ? filtered.indexOf(selectedAgent) : -1}:${filtered.length}`,
+    layoutKey: `${upcoming.length}:${selectedAgent ? filtered.indexOf(selectedAgent) : -1}:${filtered.length}`,
     axis: 'both',
+    placement: 'selection',
   })
-  usePointerSpotlight(gridRef, '.agent-tile-link')
+  usePointerSpotlight(gridRef, '.agent-tile-link', '.agent-avatar')
   usePointerSpotlight(detailRef)
   const selectedAgentForPreloadId = selectedAgent?.agentId
   useEffect(() => {
@@ -307,6 +308,11 @@ export function AgentDevelopmentOverview({
             aria-label={t('dev.overview.gridAria')}
             tabIndex={0}
           >
+            {upcoming.map((agent) => (
+              <li key={agent.stableId} className="agent-tile agent-tile--upcoming">
+                <ScheduledAgentCard agent={agent} directory />
+              </li>
+            ))}
             {filtered.map((agent) => {
               const displayName = agentName(agent.agentId, agent.name)
               const progress = getDirectoryProgress(agent)
@@ -383,11 +389,6 @@ export function AgentDevelopmentOverview({
                 </li>
               )
             })}
-            {upcoming.map((agent) => (
-              <li key={agent.stableId} className="agent-tile agent-tile--upcoming">
-                <ScheduledAgentCard agent={agent} directory />
-              </li>
-            ))}
             {!filtered.length && !upcoming.length && !previousPlans.length ? (
               <li className="catalog-empty" role="status">
                 <strong>

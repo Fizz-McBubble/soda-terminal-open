@@ -54,7 +54,7 @@ export function reviewedDevelopmentSource(agentId: string) {
     url: 'https://static.nanoka.cc/zzz/3.4/zh/character/' + gameId + '.json',
     sourceVersion: '3.4',
     evaluatedForVersion: '3.4',
-    checkedAt: '2026-12-03',
+    checkedAt: agentId === 'agent-kafka' ? '2027-01-01' : '2026-12-03',
     contentHash: sha256,
   }
 }
@@ -95,7 +95,31 @@ const sunbringerBattlePanelSource = {
   contentHash: stableContentHash(sunbringerBattlePanel),
 }
 
+// These guides offer provisional ranges. The two milestones are Soda's sheet
+// targets, checked against the released level-60 build, not a buff or DPS gate.
+// Core F + AP Disc 4 = 114 + 54 + 90 + 92 = 350 AP. An AP set and three
+// 9-point substat rolls reach 407 without any temporary effects.
+const kafkaPanelSources = [
+  {
+    id: 'wotpack-34-kafka-stats',
+    url: 'https://wotpack.ru/kafka-v-zenless-zone-zero-gayd-i-bild/',
+    contentHash: stableContentHash({ atk: [2500, 2700], anomalyProficiency: [350, 400] }),
+  },
+  {
+    id: 'showgamer-34-kafka-stats',
+    url: 'https://showgamer.com/en/guides/7718-kafka-v-zzz-luchshiy-bild-amplifikatory-drayv-diski-i-otryady',
+    contentHash: stableContentHash({ atk: [2400, 2700], anomalyProficiency: [350, 450] }),
+  },
+].map((ref) => ({
+  ...ref,
+  sourceVersion: '3.4',
+  evaluatedForVersion: '3.4',
+  checkedAt: '2027-01-01',
+  licenseBoundary: '仅采用社区初版配装区间，分档按国服实装面板复核，音擎数值另取实装原件。',
+}))
+
 const reviewablePanelAgents = [
+  'agent-kafka',
   'agent-sunbringer',
   'agent-severian',
   'agent-phoenix',
@@ -138,6 +162,44 @@ export function reviewedDevelopmentPanel(
   const members = context?.memberIds
   const declaredTrio =
     members && members.length === 3 && new Set(members).size === 3 && members.includes(agentId)
+
+  if (agentId === 'agent-kafka') {
+    const showConversion =
+      !members ||
+      (declaredTrio &&
+        members.some(
+          (id) =>
+            id !== agentId &&
+            ['support', 'anomaly'].includes(
+              getCurrentAgentEventContract(id)?.identity.specialty ?? '',
+            ),
+        ))
+    // 1.2 + (140 / 10) * 0.12. This is an optional ability cap, not a gear minimum.
+    return {
+      ...base,
+      sourceRefs: [...base.sourceRefs, ...kafkaPanelSources],
+      value: {
+        anomalyProficiency: 400,
+        atk: 2500,
+        ...(showConversion && { energyRegen: 2.88 }),
+        targetSemantics: {
+          anomalyProficiency: outOfCombat,
+          atk: outOfCombat,
+          ...(showConversion && { energyRegen: reference }),
+        },
+      },
+      conditions: [
+        '按60级、满核心的局外面板规划。4号位选异常精通，5号位电伤，6号位回能。先补精通，再补攻击力。',
+        '专武叠层、二影和谶羽之誓四件的战斗加成不计入面板目标。',
+        ...(showConversion
+          ? [
+              '队里有支援或另一位异常代理人时，初始能量自动回复达到每秒2.88点可获得最多140点异常掌控。',
+              '进入战斗或队友施加属性异常时触发，持续30秒。无需为满档牺牲异常精通。',
+            ]
+          : []),
+      ],
+    }
+  }
 
   if (agentId === 'agent-sunbringer') {
     return {

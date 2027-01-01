@@ -3384,6 +3384,35 @@
         }
       ],
       "verifiedQuickAssistAgentIds": ["agent-lucia"]
+    },
+    {
+      "playId": "sha256:ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834",
+      "members": "agent-kafka|agent-vivian|agent-yuzuha",
+      "evidence": "66db84e0eaa7f33d8e14e3724d163c926914bf53f4421ef60a2bef17936883d5",
+      "fixedEquipmentSha256": "7fa822058bf7a577521bb9e91c546ab6c224563a166184674e40e504ebc85be1",
+      "engines": {
+        "agent-kafka": "wengine-14165",
+        "agent-vivian": "wengine-14133",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-kafka",
+          "four": "set-34100",
+          "two": "set-moonlight-lullaby"
+        },
+        {
+          "agentId": "agent-vivian",
+          "four": "set-phaethons-melody",
+          "two": "set-chaos-jazz"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }

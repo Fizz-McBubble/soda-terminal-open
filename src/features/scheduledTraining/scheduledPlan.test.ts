@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { createAccount, setActiveAccount } from '../../accounts/repository'
 import { createAccountBackup, restoreAccountBackupIndependently } from '../../accounts/backup'
 import { SodaDatabase } from '../../db/databaseCore'
-import { scheduledAgents } from './scheduledAgents'
+import { phaseOneAgents } from './phaseOne.fixture'
 import {
   blankPlan,
   loadPreview,
@@ -13,7 +13,7 @@ import {
   previewRevision,
 } from './scheduledPlan'
 
-const agent = scheduledAgents({ query: 'kafka' })[0]!
+const agent = phaseOneAgents({ query: 'kafka' })[0]!
 function example() {
   const plan = blankPlan(agent)
   plan.stock = { '10': '10001' }
@@ -174,7 +174,12 @@ it('keeps older previews readable by exact identity without reviving a released 
   const removed = fixture('agent-previous', '3.1')
   const saved = [active, changed, released, removed]
   const before = structuredClone(saved)
-  expect(previousPreviews(saved)).toEqual([changed.value, removed.value, released.value])
+  expect(previousPreviews(saved)).toEqual([
+    active.value,
+    changed.value,
+    removed.value,
+    released.value,
+  ])
   expect(previousPreviews([changed, changed])).toEqual([])
   expect(
     previousPreviews([

@@ -67,7 +67,10 @@ export function getReviewedAgentAttackTypes32(agentId: string) {
       currentGameDataSelection.gameVersion === '3.4')
   )
     return [severian.attackType.key] as AgentAttackType32[]
-  if (agentId === 'agent-sunbringer' && currentGameDataSelection.gameVersion === '3.4')
+  if (
+    (agentId === 'agent-sunbringer' || agentId === 'agent-kafka') &&
+    currentGameDataSelection.gameVersion === '3.4'
+  )
     return ['slash'] as AgentAttackType32[]
   if (agentId === 'agent-robin' && currentGameDataSelection.gameVersion === '3.4')
     return ['strike', 'pierce'] as AgentAttackType32[]

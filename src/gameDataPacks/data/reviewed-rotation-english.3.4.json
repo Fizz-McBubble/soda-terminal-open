@@ -2054,6 +2054,16 @@
         "burst": "Give Severian the Chain Attack during Stun. At 100 Flow, hold Basic and finish the entire combo. Make room for the 100 Flow from his Ultimate, then hold Basic again.",
         "loop": "Ju Fufu keeps building Daze off-field. Swap to Sunna to renew the buff and field as they expire. Keep Severian on-field between refreshes."
       }
+    },
+    "sha256:ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834": {
+      "sourceSha256": "0c49dc2ef3c4292bd367b7f58ee48301e2c0334cb6eb90f7484a7091c550d6e4",
+      "translation": {
+        "condition": "M2 Kafka, M2 Vivian and M2 Ukinami Yuzuha, each with their signature W-Engine at Refinement 1.",
+        "opening": "Open with Yuzuha’s EX Special Attack. Switch to Vivian, finish four Basic Attacks, then use Waltz and the plunge to prepare Guard Feathers.",
+        "handoff": "Switch to Kafka and tap Special Attack. Use Aria twice to build Shock and finish with Recitative.",
+        "burst": "Use Recitative on an enemy with an Attribute Anomaly to trigger Lightning Lash. At 90 points, hold Basic Attack for Disordered Echo. Try to use Kafka’s Ultimate while an Anomaly is active too.",
+        "loop": "Use Kafka’s Basic Attacks to recover Energy. Refresh Yuzuha’s EX Special Attack and follow Vivian’s EX Special Attack or Ultimate with a plunge. At 60 Energy, have Kafka use Aria once and Recitative twice."
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "gameVersion": "3.4",
-  "packageVersion": "3.4.0-current.1",
-  "phase": "phase_i",
+  "packageVersion": "3.4.0-current.2",
+  "phase": "phase_ii",
   "agentId": "agent-roxy",
   "fromMindscape": 1,
   "toMindscape": 2,

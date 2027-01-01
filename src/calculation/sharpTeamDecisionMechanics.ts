@@ -1,3 +1,4 @@
+import kafka from '../gameDataPacks/data/reviewed-kafka-numeric.3.4.json'
 import { canonicalJson, sha256 } from '../application/contentHash'
 import { reviewedReleasedTeamDirections } from '../gameDataPacks/active/releasedTeamGuidance'
 import type { UpstreamExpressionIR } from './currentUpstreamExpressionIR'
@@ -264,13 +265,41 @@ const robinResourceFacts = {
   evidenceLocator: `${robinCore};${robinAbility};skill.special.description;skill.chain.description`,
 }
 
+const kafkaCore = 'passive.level.1651501..1651507.desc[0]'
+const kafkaEffects = [
+  effect(
+    'core_anomProf',
+    'ownBuff.combat.anomProf',
+    'self',
+    coreLevel(kafka.initialPassive.valuesByCoreLevel),
+    kafkaCore,
+    ['character_state', 'literal'],
+  ),
+]
+// Entering the stance alone is not evidence of a paid EX. Keep the exit cost distinct.
+const kafkaResourceFacts = {
+  parameters: {
+    improvisation_per_ex: 15,
+    improvisation_cap: 120,
+    echo_cost: 90,
+    ex_energy_cost: 20,
+    exit_without_ex_energy_cost: 20,
+    hunt_round_cap: 3,
+  },
+  resources: [
+    resource('improvisation', ['improvisation_per_ex'], ['echo_cost'], ['improvisation_cap']),
+    resource('energy', [], ['ex_energy_cost', 'exit_without_ex_energy_cost'], ['hunt_round_cap']),
+  ],
+  evidenceLocator: kafkaCore + ';skill.basic.description;skill.special.description',
+}
+
 function decision(
   agentId: string,
   externalId: string,
   upstreamKey: string,
   rawSha256: string,
   effects: typeof sunEffects,
-  resourceFacts: typeof sunResourceFacts | typeof robinResourceFacts,
+  resourceFacts: typeof sunResourceFacts | typeof robinResourceFacts | typeof kafkaResourceFacts,
 ) {
   const path = `nanoka/3.4/zh/character/${externalId}.json`
   const parameters: Readonly<Record<string, number | undefined>> = resourceFacts.parameters
@@ -300,7 +329,8 @@ function decision(
       agentId,
       gameFactsVersion: '3.4',
       formulaFamily: externalId === '1601' ? 'sharp_damage' : 'standard_direct_damage',
-      objectiveTopology: externalId === '1601' ? 'sharp' : 'support',
+      objectiveTopology:
+        externalId === '1601' ? 'sharp' : externalId === '1651' ? 'anomaly' : 'support',
       resourceFlow: {
         ...resourceFacts,
         parameters,
@@ -373,5 +403,13 @@ export const sharpTeamDecisionContracts34 = [
     '55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065',
     robinEffects,
     robinResourceFacts,
+  ),
+  decision(
+    kafka.stableId,
+    kafka.externalId,
+    'Kafka',
+    kafka.source.rawSha256,
+    kafkaEffects,
+    kafkaResourceFacts,
   ),
 ]

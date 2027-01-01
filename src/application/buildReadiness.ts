@@ -157,7 +157,20 @@ export function buildReadinessTargets(agentId: string, panel: TargetPanel): Read
     | Partial<Record<TargetPanelMetricKey, number>>
     | undefined
   const reviewed = source('reviewed-contextual-target-' + agentId)
-  if (agentId === 'agent-astra' && guide('astra-yao') && reviewed && exact?.atk === raw.atk) {
+  if (
+    agentId === 'agent-kafka' &&
+    source('nanoka-3.4-character-1651:development') &&
+    source('wotpack-34-kafka-stats') &&
+    source('showgamer-34-kafka-stats')
+  ) {
+    add('anomalyProficiency', 350, 'community', 400)
+    add('atk', 2400, 'community', 2500)
+  } else if (
+    agentId === 'agent-astra' &&
+    guide('astra-yao') &&
+    reviewed &&
+    exact?.atk === raw.atk
+  ) {
     add('atk', 3100, 'community')
   } else if (
     agentId === 'agent-pan-yinhu' &&

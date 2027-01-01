@@ -51,10 +51,18 @@ if (
 )
   throw new Error('应用自带游戏资料身份不匹配，无法初始化。')
 
-const current33Revision = current33ManifestRevisions.findIndex(
+// Phase II keeps the 3.4 package id. Even browsers that already completed the
+// cross-version migration still need the reviewed same-id manifest update.
+const current34ManifestRevisions = [
+  ['3.4.0-current.1', 'fnv1a-a5cb84e4'],
+  ['3.4.0-current.2', 'fnv1a-f567995f'],
+] as const
+const revisions =
+  current.gameVersion === '3.4' ? current34ManifestRevisions : current33ManifestRevisions
+const currentRevision = revisions.findIndex(
   ([version, hash]) => current.packageVersion === version && current.contentHash === hash,
 )
-const current33Predecessors = current33ManifestRevisions.slice(0, Math.max(0, current33Revision))
+const sameIdPredecessors = revisions.slice(0, Math.max(0, currentRevision))
 
 export function initialState(now = new Date().toISOString()): GameDataPackState {
   return {
@@ -169,7 +177,7 @@ export async function ensureBundledGameDataPacks(db: SodaDatabase = database) {
         selected === pack.id &&
         !state.expiredCalculationPackageIds.includes(pack.id) &&
         existing.id === pack.id &&
-        current33Predecessors.some(
+        sameIdPredecessors.some(
           ([version, hash]) => existing.packageVersion === version && existing.contentHash === hash,
         ) &&
         validateManifest(existing).success

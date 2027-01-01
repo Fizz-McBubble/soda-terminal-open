@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { WorkbenchCurrentOverview } from './WorkbenchCurrentOverview'
 import { DevelopmentDiscGuide } from './DevelopmentDiscGuide'
+import { localizedTeamGuideText } from '../../pages/reviewedTeamGuideEnglish'
 import { VisualEntityImage } from '../../components/VisualEntityImage'
 import { getAgentSignatureHex } from '../../components/share/agentSignatureColors'
 import { usePointerSpotlight } from '../../motion/usePointerSpotlight'
@@ -368,8 +369,9 @@ export function Workbench({
                           <p>{selectedBuild.engines.join(' · ')}</p>
                         ) : null}
                         {resolvedNote && <p>{resolvedNote}</p>}
+                        {/* Worker results can still carry the original reviewed text. */}
                         {team.conditions?.map((condition) => (
-                          <p key={condition}>{condition}</p>
+                          <p key={condition}>{localizedTeamGuideText(condition, locale)}</p>
                         ))}
                       </div>
                       {memberIds && onOpenRecommendedTeam ? (

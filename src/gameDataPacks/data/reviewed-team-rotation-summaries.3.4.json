@@ -3372,6 +3372,29 @@
           }
         ]
       }
+    },
+    {
+      "playId": "sha256:ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834",
+      "memberIds": ["agent-kafka", "agent-vivian", "agent-yuzuha"],
+      "primaryAgentId": "agent-kafka",
+      "condition": "卡芙卡、薇薇安和浮波柚叶均为 2 影，各用 1 阶专属音擎。",
+      "opening": "柚叶先用强化特殊技。换薇薇安打完四段普攻，继续点按普攻接「悬落」，备好护羽。",
+      "handoff": "换卡芙卡，点按特殊技进入狩猎序曲。先用两次咏叹积蓄感电，再接末轮宣叙。",
+      "burst": "敌人已有属性异常时，用宣叙触发掣电。即兴宣奏攒到 90 点，长按普攻打出失序回响。终结技也尽量在异常期间用。",
+      "loop": "卡芙卡打普攻回能。柚叶补强化特殊技，薇薇安用强化特殊技或终结技接下落攻击。卡芙卡攒够 60 能量后用一次咏叹接两次宣叙。",
+      "deployment": {
+        "order": ["agent-yuzuha", "agent-vivian", "agent-kafka"],
+        "openerAgentId": "agent-yuzuha",
+        "source": {
+          "label": "强化特殊技与异常接力",
+          "url": "https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds"
+        }
+      },
+      "evidence": {
+        "axisSha256": "825faf61d550991b1b20f0df6617947de941a5a11ec9b93d062d455c80154a00",
+        "policySha256": "54978f4fe79fa7c39721e8297b6f48b43bd7187e58c16bbc4afc89672a989f72",
+        "reportSha256": "890545776e75453f157eaddb558f71f222b76609307b28805145eff9176f40cb"
+      }
     }
   ]
 }

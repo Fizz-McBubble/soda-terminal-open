@@ -1,3 +1,4 @@
+import kafka from '../gameDataPacks/data/reviewed-kafka-numeric.3.4.json'
 import { currentAgentDirectory } from '../assault/catalog'
 import { getAgentCapability } from '../assault/agentCapabilities'
 import { getHoyoBuildCurrentSkillDirection32 } from '../gameDataPacks/reviewedHoyoBuildCurrentSkillGuidance32'
@@ -26,8 +27,11 @@ export function supportsFormedCombatPotential(agentId: string) {
   const capability = getAgentCapability(agentId)
   if (!capability?.supportsPotentialImage) return false
   if (capability.sourceVersion !== '3.4') return true
-  return agentId === 'agent-ju-fufu' &&
-    capability.sourceContentHash === '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b'
+  return (
+    agentId === 'agent-ju-fufu' &&
+    capability.sourceContentHash ===
+      '0147956b803c4b26241784b6a933315ef0e6f58fa382e6eac9445c0008709a7b'
+  )
 }
 
 export function formedAgentCultivation(agentId: string, memberIds: readonly string[] = []) {
@@ -57,6 +61,22 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
       evidenceRefs: [reference.source.url],
       sourceHash: reference.source.contentHash,
       conditions: [...reference.conditions],
+    }
+  }
+  if (agentId === kafka.stableId && currentVersionProjection.gameVersion === kafka.gameVersion) {
+    return {
+      agentId,
+      level: 60,
+      mindscape: 2,
+      potential: null,
+      baseSkillLevel: 11,
+      coreLevel: 7,
+      reason: '按已复核关键影画采用2影成型参考',
+      evidenceRefs: [
+        kafka.source.url,
+        'https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds',
+      ],
+      sourceHash: kafka.source.rawSha256,
     }
   }
   if (
@@ -96,8 +116,10 @@ export function formedAgentCultivation(agentId: string, memberIds: readonly stri
   const evidenceRefs = guide ? [guide.source.url] : []
   if (physicalPair) evidenceRefs.push('https://www.prydwen.gg/zenless/characters/jane-doe/')
   const hasModeledCombatPotential = supportsFormedCombatPotential(agentId)
-  const potentialSource = agentId === 'agent-ju-fufu' && hasModeledCombatPotential
-    ? getAgentCapability(agentId)?.sourceUrl : null
+  const potentialSource =
+    agentId === 'agent-ju-fufu' && hasModeledCombatPotential
+      ? getAgentCapability(agentId)?.sourceUrl
+      : null
   if (potentialSource) evidenceRefs.push(potentialSource)
   return {
     agentId,
@@ -125,14 +147,20 @@ export function formedTeamCultivation(memberIds: readonly string[]): FormedTeamR
     (memberIds.includes('agent-phoenix') || memberIds.includes('agent-severian')) &&
     (currentVersionProjection.gameVersion === '3.3' ||
       currentVersionProjection.gameVersion === '3.4')
-  const gameVersion = current33 ? '3.3' : formedTeamCultivationPolicy.gameVersion
+  const currentKafka =
+    memberIds.includes(kafka.stableId) && currentVersionProjection.gameVersion === kafka.gameVersion
+  const gameVersion = currentKafka
+    ? kafka.gameVersion
+    : current33
+      ? '3.3'
+      : formedTeamCultivationPolicy.gameVersion
   return {
     policy: formedTeamCultivationPolicy.id,
     gameVersion,
     identity: stableContentHash({
       policy: formedTeamCultivationPolicy,
       members,
-      ...(current33 ? { gameVersion } : {}),
+      ...(currentKafka || current33 ? { gameVersion } : {}),
     }),
     members: members.map((row) => ({
       agentId: row.agentId,

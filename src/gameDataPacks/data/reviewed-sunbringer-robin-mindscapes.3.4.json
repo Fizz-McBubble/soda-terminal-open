@@ -1,7 +1,7 @@
 {
   "gameVersion": "3.4",
-  "packageVersion": "3.4.0-current.1",
-  "phase": "phase_i",
+  "packageVersion": "3.4.0-current.2",
+  "phase": "phase_ii",
   "durationSeconds": 180,
   "defenses": [700, 1000],
   "resistance": 0.2,

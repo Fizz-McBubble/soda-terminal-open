@@ -5,12 +5,13 @@ import { resolveAgentSharePalette, resolveElementPalette } from './sharePaint'
 import { summarizeActiveDiscSets } from '../../application/agentElementAtmosphere'
 
 describe('Share Card signature colors, element fallback, and set summaries', () => {
-  it('covers 100% of all 64 active agents with official ZZZ signature colors', () => {
+  it('covers all active agents with official ZZZ signature colors', () => {
     const missing = publicAssetCatalog.agents
       .map((agent) => agent.stableId)
       .filter((id) => !getAgentSignatureHex(id))
     expect(missing).toEqual([])
-    expect(Object.keys(AGENT_SIGNATURE_HEX).length).toBeGreaterThanOrEqual(64)
+    expect(Object.keys(AGENT_SIGNATURE_HEX).length).toBeGreaterThanOrEqual(65)
+    expect(resolveAgentSharePalette('agent-kafka', 'electric').signature).toBe('#fe1daa')
     expect(resolveAgentSharePalette('agent-remielle', 'ether').signature).toBe('#ff88b4')
     expect(resolveAgentSharePalette('agent-phoenix', 'fire').signature).toBe('#ff618a')
     expect(resolveAgentSharePalette('agent-velina', 'wind').signature).toBe('#908aff')

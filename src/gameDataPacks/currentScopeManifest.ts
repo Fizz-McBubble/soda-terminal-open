@@ -262,7 +262,7 @@ const scope33 = buildScope(catalogEntities33, '3.3', 'phase_ii', gameData33Scope
 const scopeActive = buildScope(
   catalogEntitiesActive,
   '3.4',
-  'phase_i',
+  'phase_ii',
   activeReleaseScopeEffectiveAsOf,
 )
 /** Historical package identity never depends on the installed selection. */

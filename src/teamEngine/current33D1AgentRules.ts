@@ -115,6 +115,41 @@ export const current33D1AgentRules: AgentRule[] =
                 ],
               } satisfies AgentRule,
               {
+                agentId: 'agent-kafka',
+                name: '卡芙卡',
+                releaseState: 'released',
+                specialty: 'anomaly',
+                faction: '未明界域',
+                attribute: 'electric',
+                fieldTimeDemand: resolveFieldTimeDemand('primary_field'),
+                produces: ['electric_anomaly', 'anomaly_driver'],
+                consumes: [],
+                effects: [],
+                additionalAbility: {
+                  status: 'modeled',
+                  predicate: {
+                    kind: 'category_sum_minimum',
+                    agentId: 'agent-kafka',
+                    terms: [
+                      { kind: 'specialty', value: 'support' },
+                      { kind: 'specialty', value: 'anomaly' },
+                    ],
+                    minimum: 1,
+                    dynamicTerms: [],
+                  },
+                  description: '队里有支援或另一位异常代理人时激活。',
+                },
+                evidence: [
+                  {
+                    sourceId: 'nanoka-kafka-3.4-live',
+                    gameVersion: '3.4',
+                    status: 'limited',
+                    locator:
+                      'https://static.nanoka.cc/zzz/3.4/zh/character/1651.json#passive.level.1651501.desc[1] rawSha256=5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9',
+                  },
+                ],
+              } satisfies AgentRule,
+              {
                 agentId: 'agent-robin',
                 name: '知更鸟',
                 releaseState: 'released',

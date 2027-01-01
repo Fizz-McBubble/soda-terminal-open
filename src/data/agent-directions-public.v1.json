@@ -1,14 +1,14 @@
 {
   "contract": "soda-public-agent-directions/v1",
   "gameVersion": "3.4",
-  "packageVersion": "3.4.0-current.1",
+  "packageVersion": "3.4.0-current.2",
   "fallbackProfile": {
     "id": "agent-profile-projection-3.1-__unknown_agent__",
     "agentId": "__unknown_agent__",
     "agentName": "__unknown_agent__",
     "role": "资料待补",
     "gameVersion": "3.1",
-    "packageVersion": "3.4.0-current.1-agent-projected",
+    "packageVersion": "3.4.0-current.2-agent-projected",
     "status": "missing",
     "updatedAt": "2026-07-27T00:00:00.000Z",
     "scenario": "当前版本资料待补",
@@ -24,7 +24,7 @@
       "当前角色缺少可追溯构筑方向。"
     ],
     "recommendation": null,
-    "contentHash": "fnv1a-f42454cd",
+    "contentHash": "fnv1a-29864b32",
     "sources": []
   },
   "agents": {
@@ -35,7 +35,7 @@
         "agentName": "安比",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "通用击破；电队可提高属性协同。；bangboo-amillion；bangboo-plugboo；电属性击破与失衡窗口前提（跨版本候选）",
@@ -70,7 +70,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-d9db412d",
+        "contentHash": "fnv1a-2f67103e",
         "sources": [
           {
             "label": "build-knowledge-v1a-a00b45f7",
@@ -108,7 +108,7 @@
         "agentName": "猫又",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "需要强击覆盖或物理队友激活獠牙4件。；bangboo-amillion；bangboo-bangvolver；物理强击与失衡窗口前提（跨版本候选）",
@@ -143,7 +143,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c624a24f",
+        "contentHash": "fnv1a-cacd1d98",
         "sources": [
           {
             "label": "build-knowledge-nv1a-33be289",
@@ -181,7 +181,7 @@
         "agentName": "妮可",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "适合爆发窗口与以太队；需保证减防覆盖。；bangboo-amillion；bangboo-resonaboo；以太支援与减防覆盖前提（跨版本候选）",
@@ -215,7 +215,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a321b188",
+        "contentHash": "fnv1a-8efef1b1",
         "sources": [
           {
             "label": "build-knowledge-nv1a-d0d31fd",
@@ -263,7 +263,7 @@
         "agentName": "「11号」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "需要稳定触发灼烧或提供火增益的击破/支援队友。；bangboo-rocketboo；火属性直伤与失衡窗口前提（跨版本候选）",
@@ -297,7 +297,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b7a91579",
+        "contentHash": "fnv1a-31ed05a0",
         "sources": [
           {
             "label": "build-knowledge-v1a-995584ec",
@@ -335,7 +335,7 @@
         "agentName": "伊德海莉",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "裂隙输出：卢西娅为优先辅助，潘引壶为可获得替代；琉音优先击破、莱卡恩替代。邦布方向未作稳定候选。",
@@ -371,7 +371,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-5a9bf791",
+        "contentHash": "fnv1a-6b97220c",
         "sources": [
           {
             "label": "prydwen-yidhari-page-candidate",
@@ -414,7 +414,7 @@
         "agentName": "可琳",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "依赖失衡窗口持续输出；优先击破与物理异常协同。；bangboo-butler；bangboo-bangvolver；物理失衡窗口输出前提（跨版本候选）",
@@ -449,7 +449,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-97da873c",
+        "contentHash": "fnv1a-201bb785",
         "sources": [
           {
             "label": "build-knowledge-v1a-6da7c332",
@@ -487,7 +487,7 @@
         "agentName": "凯撒",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "通用护盾增益或物理异常支援方向；团队套装需避免与队内同一 4 件效果重复，邦布未作为稳定优先级录入。",
@@ -522,7 +522,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1a6b31ca",
+        "contentHash": "fnv1a-dfe34285",
         "sources": [
           {
             "label": "prydwen-caesar-page-candidate",
@@ -571,7 +571,7 @@
         "agentName": "比利",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-15T00:00:00.000Z",
         "scenario": "持续直伤与普攻强化为不同场景，当前模板按持续直伤。；bangboo-amillion；站场物理直伤与失衡窗口（非精确伤害计算）",
@@ -605,7 +605,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a5faabac",
+        "contentHash": "fnv1a-3123b64f",
         "sources": [
           {
             "label": "build-knowledge-v1a-9de0377e",
@@ -643,7 +643,7 @@
         "agentName": "星见雅",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "需持续属性异常覆盖；不等同唯一队伍或正式最优。",
@@ -678,7 +678,7 @@
           "teammates": ["需持续属性异常覆盖；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1a78b82b",
+        "contentHash": "fnv1a-347248c6",
         "sources": [
           {
             "label": "prydwen-miyabi-2.1",
@@ -716,7 +716,7 @@
         "agentName": "珂蕾妲",
         "role": "stun",
         "gameVersion": "3.2",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20T07:02:17.826Z",
         "scenario": "当前来源方向：克拉蕾／珂蕾妲／丽娜；仪玄／珂蕾妲／卢西娅；「11号」／珂蕾妲／露西。；邦布随精确队伍核对额外能力；来源列举不成为自动默认。；潜能对锋御与非锋御的增益接受者不同；使用实际潜能等级，不把满潜能增益自动给未解锁账户。",
@@ -757,7 +757,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-77aebf30",
+        "contentHash": "fnv1a-327fac45",
         "sources": [
           {
             "label": "prydwen-original-koleda32",
@@ -820,7 +820,7 @@
         "agentName": "安东",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "需要电异常覆盖维持雷暴4件效果。；bangboo-safety；bangboo-plugboo；电属性直伤与感电覆盖前提（跨版本候选）",
@@ -855,7 +855,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-7fc1d700",
+        "contentHash": "fnv1a-9006f8b1",
         "sources": [
           {
             "label": "build-knowledge-v1a-54f931f3",
@@ -893,7 +893,7 @@
         "agentName": "本",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "火队或团队防御辅助方向；来源仅列出「11号」协同，未给出可核验邦布优先级。",
@@ -923,7 +923,7 @@
           "teammates": ["火队或团队防御辅助方向；来源仅列出「11号」协同，未给出可核验邦布优先级。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-5f198805",
+        "contentHash": "fnv1a-c3a59a54",
         "sources": [
           {
             "label": "bwiki-ben-unversioned",
@@ -961,7 +961,7 @@
         "agentName": "苍角",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "优先冰属性主C；需满足展旗与攻击增益覆盖。；bangboo-sharkboo；冰属性支援与展旗覆盖前提（跨版本候选）",
@@ -996,7 +996,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b1803e4d",
+        "contentHash": "fnv1a-c3f82f6c",
         "sources": [
           {
             "label": "build-knowledge-v1a-8c73e0f4",
@@ -1044,7 +1044,7 @@
         "agentName": "莱卡恩",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "冰队：雅/艾莲；也可与雨果双击破，通用辅助方向为耀嘉音/柚叶/妮可，冰队可配苍角。邦布方向未作稳定候选。",
@@ -1080,7 +1080,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c5378378",
+        "contentHash": "fnv1a-2a318fe5",
         "sources": [
           {
             "label": "prydwen-lycaon-page-candidate",
@@ -1118,7 +1118,7 @@
         "agentName": "露西",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "需要快速支援入场的主C；攻击目标随小猪继承需求调整。；bangboo-red-moccus；bangboo-rocketboo；支援增益与快速支援前提（跨版本候选）",
@@ -1153,7 +1153,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ec29c895",
+        "contentHash": "fnv1a-1d4aa5e4",
         "sources": [
           {
             "label": "build-knowledge-v1a-7896c764",
@@ -1196,7 +1196,7 @@
         "agentName": "莱特",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "火/冰暴击队的击破与增益方向；套装覆盖依赖队内是否已有 Astral Voice 持有者，邦布未作为稳定优先级录入。",
@@ -1240,7 +1240,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-6ffe8a47",
+        "contentHash": "fnv1a-1ac9fbc",
         "sources": [
           {
             "label": "prydwen-lighter-page-candidate",
@@ -1278,7 +1278,7 @@
         "agentName": "柏妮思",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "火异常/紊乱副C方向；页面示例为爱丽丝 + 柚叶，或与其他异常主C协同；邦布未作为稳定优先级录入。",
@@ -1319,7 +1319,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-e666f016",
+        "contentHash": "fnv1a-dd6f0cdf",
         "sources": [
           {
             "label": "prydwen-burnice-page-candidate",
@@ -1357,7 +1357,7 @@
         "agentName": "格莉丝",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-19T00:00:00.000Z",
         "scenario": "电异常或紊乱副C方向；来源计算队示例为柏妮思+柚叶，具体邦布和版本化异常顺序仍待核验。",
@@ -1398,7 +1398,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-81fbf360",
+        "contentHash": "fnv1a-65518c35",
         "sources": [
           {
             "label": "prydwen-grace-page-candidate",
@@ -1436,7 +1436,7 @@
         "agentName": "艾莲",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "优先冰属性增益、击破与支援队友。；bangboo-sharkboo；bangboo-butler；通用失衡窗口冰直伤（非危局专项）",
@@ -1469,7 +1469,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-333f9876",
+        "contentHash": "fnv1a-4a8d06b7",
         "sources": [
           {
             "label": "build-knowledge-v1a-4da5be63",
@@ -1512,7 +1512,7 @@
         "agentName": "悠真",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-08T00:00:00.000Z",
         "scenario": "击破爆发：琉音/青衣/扳机/安比之一 + 柚叶/妮可/耀嘉音等辅助；电异常对齐会影响 Thunder Metal 覆盖。",
@@ -1547,7 +1547,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1d5173cd",
+        "contentHash": "fnv1a-dc7b2b86",
         "sources": [
           {
             "label": "prydwen-harumasa-page-candidate",
@@ -1585,7 +1585,7 @@
         "agentName": "丽娜",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "电异常：柳/简；电输出：悠真。通过同属性/阵营满足额外能力，并保持 Shock 与人偶部署。邦布方向未作稳定候选。",
@@ -1625,7 +1625,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ff396701",
+        "contentHash": "fnv1a-e40bcea4",
         "sources": [
           {
             "label": "prydwen-rina-2.2",
@@ -1668,7 +1668,7 @@
         "agentName": "柳",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "站场紊乱：耀嘉音 + 扳机/妮可/丽娜/凯撒；页面示例邦布为插头布或恶魔布。",
@@ -1704,7 +1704,7 @@
           "teammates": ["站场紊乱：耀嘉音 + 扳机/妮可/丽娜/凯撒；页面示例邦布为插头布或恶魔布。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b92b954",
+        "contentHash": "fnv1a-ab0617eb",
         "sources": [
           {
             "label": "bwiki-yanagi-2.1",
@@ -1762,7 +1762,7 @@
         "agentName": "朱鸢",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "页面计算假设：琉音与妮可；不等同唯一队伍或正式最优。",
@@ -1798,7 +1798,7 @@
           "teammates": ["页面计算假设：琉音与妮可；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-df34aa54",
+        "contentHash": "fnv1a-54c20823",
         "sources": [
           {
             "label": "prydwen-zhuyuan-2.4",
@@ -1841,7 +1841,7 @@
         "agentName": "青衣",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "面向需要长失衡窗口的强攻主C。；bangboo-officer-cui；bangboo-plugboo；击破窗口与队伍增益（跨版本候选，需 3.0 复核）",
@@ -1872,7 +1872,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a5eaa61d",
+        "contentHash": "fnv1a-8bfa8b08",
         "sources": [
           {
             "label": "build-knowledge-v1a-f01a0a98",
@@ -1910,7 +1910,7 @@
         "agentName": "简",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:30:00.000Z",
         "scenario": "物理异常主C；页面列出薇薇安/柏妮思/赛斯/柚叶/爱丽丝等协同，依赖持续冲击/异常节奏。",
@@ -1943,7 +1943,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-8e45aaec",
+        "contentHash": "fnv1a-c684f431",
         "sources": [
           {
             "label": "prydwen-jane-page-candidate",
@@ -1981,7 +1981,7 @@
         "agentName": "赛斯",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "面向异常队的护盾与异常效率支援；不等同唯一队伍或正式最优。",
@@ -2021,7 +2021,7 @@
           "teammates": ["面向异常队的护盾与异常效率支援；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-16deaf10",
+        "contentHash": "fnv1a-ec968679",
         "sources": [
           {
             "label": "prydwen-seth-1.5",
@@ -2074,7 +2074,7 @@
         "agentName": "派派",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "物理异常或紊乱队；需按队伍确认异常覆盖。；bangboo-bangvolver；bangboo-red-moccus；物理异常与紊乱前提（跨版本候选）",
@@ -2110,7 +2110,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-72674a59",
+        "contentHash": "fnv1a-c308640",
         "sources": [
           {
             "label": "build-knowledge-nv1a-6947b81",
@@ -2153,7 +2153,7 @@
         "agentName": "雨果",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "优先与莱特/莱卡恩/扳机等击破协同；可用青衣/普露夏，辅助方向列出苍角/耀嘉音。邦布方向未作稳定候选。",
@@ -2191,7 +2191,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-4a0527c8",
+        "contentHash": "fnv1a-96ca4a3d",
         "sources": [
           {
             "label": "prydwen-hugo-page-candidate",
@@ -2229,7 +2229,7 @@
         "agentName": "奥菲丝&「鬼火」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "副C/Aftershock：优先席德或零号·安比，可与扳机/橘福福协同；邦布方向未作稳定候选。",
@@ -2269,7 +2269,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-81c2952f",
+        "contentHash": "fnv1a-191c08f8",
         "sources": [
           {
             "label": "prydwen-orphie-magus-page-candidate",
@@ -2307,7 +2307,7 @@
         "agentName": "耀嘉音",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "泛用低站场辅助；与伊芙琳及多数攻击特性角色、或雅/柳/简/柏妮思等异常角色协同。邦布方向未作稳定候选。",
@@ -2339,7 +2339,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-3a51f3ff",
+        "contentHash": "fnv1a-a6324636",
         "sources": [
           {
             "label": "prydwen-astra-page-candidate",
@@ -2392,7 +2392,7 @@
         "agentName": "伊芙琳",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "输出+击破+增伤辅助；页面示例为耀嘉音+莱特/珂蕾妲，邦布可用咔嚓仔或飚速布。",
@@ -2432,7 +2432,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-66ad0da3",
+        "contentHash": "fnv1a-a078e00",
         "sources": [
           {
             "label": "bwiki-evelyn-unversioned",
@@ -2485,7 +2485,7 @@
         "agentName": "薇薇安",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "需要另一名异常主C；页面列出雅/柳/爱丽丝/简/派派/格莉丝与耀嘉音/柚叶/妮可/露西等协同。",
@@ -2519,7 +2519,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b48833b1",
+        "contentHash": "fnv1a-4558d0de",
         "sources": [
           {
             "label": "prydwen-vivian-2.3",
@@ -2562,7 +2562,7 @@
         "agentName": "照",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "防护辅助：以叶瞬光等需要以太帷幕增益的队伍为前提；可用招架/回避支援触发套装。邦布不作固定候选。",
@@ -2592,7 +2592,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-efee29c7",
+        "contentHash": "fnv1a-3980ab16",
         "sources": [
           {
             "label": "prydwen-r5-zhao",
@@ -2630,7 +2630,7 @@
         "agentName": "波可娜",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "余震队优先；非余震队需要M6后再确认泛用收益。；bangboo-bangvolver；余震或击破协同前提（跨版本候选）",
@@ -2664,7 +2664,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b933fe34",
+        "contentHash": "fnv1a-f391f7e1",
         "sources": [
           {
             "label": "build-knowledge-v1a-16f7524b",
@@ -2702,7 +2702,7 @@
         "agentName": "「扳机」",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "后台击破/Aftershock：优先零号·安比，亦可为火/冰队提供击破与团队增益；邦布方向未作稳定候选。",
@@ -2741,7 +2741,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-dde3a964",
+        "contentHash": "fnv1a-76a90f51",
         "sources": [
           {
             "label": "prydwen-trigger-page-candidate",
@@ -2784,7 +2784,7 @@
         "agentName": "仪玄",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "页面计算假设：橘福福与卢西娅；不等同唯一队伍或正式最优。",
@@ -2814,7 +2814,7 @@
           "teammates": ["页面计算假设：橘福福与卢西娅；不等同唯一队伍或正式最优。"],
           "bangboos": []
         },
-        "contentHash": "fnv1a-87bc2b96",
+        "contentHash": "fnv1a-ed027157",
         "sources": [
           {
             "label": "prydwen-yixuan-2.5",
@@ -2852,7 +2852,7 @@
         "agentName": "零号·安比",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "追加攻击队：奥菲丝&「鬼火」与扳机；需击破或支援队友激活额外能力，邦布不作固定候选。",
@@ -2882,7 +2882,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-fa0e02ca",
+        "contentHash": "fnv1a-85b484b",
         "sources": [
           {
             "label": "prydwen-r5-anby-demara-soldier-0",
@@ -2920,7 +2920,7 @@
         "agentName": "橘福福",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "仪玄优先协同；亦可为零号·安比、艾莲、11号、伊芙琳、雨果等提供后台击破与连携/终结技增益。邦布方向未作稳定候选。",
@@ -2965,7 +2965,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-45586409",
+        "contentHash": "fnv1a-be5a41e",
         "sources": [
           {
             "label": "prydwen-jufufu-2.0",
@@ -3028,7 +3028,7 @@
         "agentName": "爱丽丝",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "物理异常主C：与薇薇安、柳、柏妮思或格莉丝等可快速施加异常的副C协同；邦布不作固定候选。",
@@ -3065,7 +3065,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-dd301f1c",
+        "contentHash": "fnv1a-d57a2d91",
         "sources": [
           {
             "label": "prydwen-r5-alice",
@@ -3103,7 +3103,7 @@
         "agentName": "柚叶",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11T00:00:00.000Z",
         "scenario": "异常队优先柳、简、派派并配薇薇安或柏妮思；物理队也可用，按队伍异常需求调整。邦布不作固定候选。",
@@ -3140,7 +3140,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a3169366",
+        "contentHash": "fnv1a-2322ac65",
         "sources": [
           {
             "label": "prydwen-r5-ukinami-yuzuha",
@@ -3183,7 +3183,7 @@
         "agentName": "潘引壶",
         "role": "defense",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-14T00:00:00.000Z",
         "scenario": "只在命破主C队中作为优先兼容建议；需满足攻击力Buff阈值。；命破队攻击增益前提（跨版本候选）",
@@ -3216,7 +3216,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a387a7c4",
+        "contentHash": "fnv1a-598a3a87",
         "sources": [
           {
             "label": "build-knowledge-v1a-a4900cb0",
@@ -3264,7 +3264,7 @@
         "agentName": "叶瞬光",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-19T00:00:00.000Z",
         "scenario": "需要能稳定提供以太帷幕或失衡窗口的队友。；物理直伤与队伍协同前提（跨版本候选）",
@@ -3304,7 +3304,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-8832be7f",
+        "contentHash": "fnv1a-42016302",
         "sources": [
           {
             "label": "build-knowledge-v1a-1c8e9d8c",
@@ -3342,7 +3342,7 @@
         "agentName": "狛野真斗",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T15:40:00.000Z",
         "scenario": "命破主C：卢西娅或潘引壶辅助，戴音或橘福福击破；以生命值转贯穿与失衡爆发为前提。邦布不作固定候选。",
@@ -3383,7 +3383,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-69010321",
+        "contentHash": "fnv1a-7a0efd9e",
         "sources": [
           {
             "label": "prydwen-r5-manato",
@@ -3428,7 +3428,7 @@
         "agentName": "卢西娅",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "命破辅助：仪玄、狛野真斗、般岳或伊德海莉；以持续以太帷幕覆盖为前提。邦布不作固定候选。",
@@ -3463,7 +3463,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-96c195b",
+        "contentHash": "fnv1a-34fcf08",
         "sources": [
           {
             "label": "prydwen-r5-lucia",
@@ -3511,7 +3511,7 @@
         "agentName": "「席德」",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "可与奥菲丝&「鬼火」组成双强攻协同，也可配零号·安比等强攻；角色与队伍能量循环为前提。邦布不作固定候选。",
@@ -3551,7 +3551,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-8a253262",
+        "contentHash": "fnv1a-fd34f951",
         "sources": [
           {
             "label": "prydwen-r5-seed",
@@ -3589,7 +3589,7 @@
         "agentName": "般岳",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "裂隙主C：琉音优先击破、卢西娅辅助；来源页面强调二者的终结技转换和失衡延长协同。邦布方向未作稳定候选。",
@@ -3622,7 +3622,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-968faebb",
+        "contentHash": "fnv1a-b174e7c0",
         "sources": [
           {
             "label": "prydwen-banyue-page-candidate",
@@ -3675,7 +3675,7 @@
         "agentName": "琉音",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-27T00:00:00.000Z",
         "scenario": "击破：叶瞬光、仪玄、伊德海莉或狛野真斗等；以失衡延长与终结技转换为适用前提。邦布不作固定候选。",
@@ -3709,7 +3709,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-f4c03a51",
+        "contentHash": "fnv1a-3af37ac6",
         "sources": [
           {
             "label": "prydwen-r5-dialyn",
@@ -3752,7 +3752,7 @@
         "agentName": "千夏",
         "role": "support",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "叶瞬光+照/琉音，或比利/艾莲/悠真等攻击输出；爱芮队可走异常分支。邦布方向未作稳定候选。",
@@ -3780,7 +3780,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b5591d51",
+        "contentHash": "fnv1a-c9b0a8ba",
         "sources": [
           {
             "label": "prydwen-sunna-2.6",
@@ -3818,7 +3818,7 @@
         "agentName": "爱芮",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T08:54:51.000Z",
         "scenario": "候选计算队为千夏+柚叶；与南宫羽等异常协同需按异常与失衡时机手动对照。邦布方向未作稳定候选。",
@@ -3853,7 +3853,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-49033ca1",
+        "contentHash": "fnv1a-b1aa52d2",
         "sources": [
           {
             "label": "miyoushe-3.1-post-76995934-author-79695828-build-image-001",
@@ -3891,7 +3891,7 @@
         "agentName": "南宫羽",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "异常协同：爱芮/爱丽丝/简/派派/格莉丝/柏妮思/雅/柳等；不同队伍的能量与异常顺序不可混用。邦布方向未作稳定候选。",
@@ -3924,7 +3924,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ebf693b9",
+        "contentHash": "fnv1a-5f3a5c5a",
         "sources": [
           {
             "label": "prydwen-nangong-page-candidate",
@@ -3962,7 +3962,7 @@
         "agentName": "希希芙",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-14T00:00:00.000Z",
         "scenario": "席德优先，千夏/耀嘉音等攻击辅助可用；电队可配扳机。邦布方向未作稳定候选。",
@@ -4000,7 +4000,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9a918190",
+        "contentHash": "fnv1a-c52c2e39",
         "sources": [
           {
             "label": "prydwen-cissia-page-candidate",
@@ -4053,7 +4053,7 @@
         "agentName": "星徽·比利",
         "role": "rupture",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "裂隙：琉音+卢西娅候选计算队；诺姆可提供额外连携的替代方向。邦布方向未作稳定候选。",
@@ -4088,7 +4088,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-2c1193d4",
+        "contentHash": "fnv1a-ac9c3ee5",
         "sources": [
           {
             "label": "prydwen-starlight-billy-2.8",
@@ -4126,7 +4126,7 @@
         "agentName": "普罗米娅",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-14T00:00:00.000Z",
         "scenario": "优先异常或支援队友；不同绽放循环不混为同一场景。；bangboo-sharkboo；3.0冰异常站场与绽放循环",
@@ -4166,7 +4166,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-b93c71e",
+        "contentHash": "fnv1a-f74548a5",
         "sources": [
           {
             "label": "build-knowledge-v1a-c1b8ecb2",
@@ -4204,7 +4204,7 @@
         "agentName": "佩洛伊斯",
         "role": "damage",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-07-08T00:00:00.000Z",
         "scenario": "围绕多终结技循环；队友需补充增益和失衡窗口。；bangboo-resonaboo；终结技循环与以太直伤前提（3.0 候选）",
@@ -4238,7 +4238,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a0ac1d5a",
+        "contentHash": "fnv1a-af5b0745",
         "sources": [
           {
             "label": "build-knowledge-v1a-deba39a5",
@@ -4276,7 +4276,7 @@
         "agentName": "维琳娜",
         "role": "anomaly",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-06-17T00:00:00.000Z",
         "scenario": "优先异常或支援队友；以风化/乱流后台循环为当前场景。；bangboo-ultra-jake；3.0后台异常副C与风化/乱流循环",
@@ -4303,7 +4303,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-9b6cbbdf",
+        "contentHash": "fnv1a-5519fbea",
         "sources": [
           {
             "label": "build-knowledge-v1a-32a7c315",
@@ -4341,7 +4341,7 @@
         "agentName": "诺姆",
         "role": "stun",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-09-07T00:00:00.000Z",
         "scenario": "千夏泛用辅助组合，佩洛伊斯/11号、希希芙/奥菲丝、雨果或裂隙输出可选；团队按额外连携和失衡窗口调整。邦布方向未作稳定候选。",
@@ -4379,7 +4379,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ba794a5a",
+        "contentHash": "fnv1a-efb259a9",
         "sources": [
           {
             "label": "prydwen-norma-page-candidate",
@@ -4410,6 +4410,107 @@
       },
       "preferredStatKeys": ["crit_rate", "crit_dmg", "atk_percent", "pen", "atk_flat"]
     },
+    "agent-kafka": {
+      "profile": {
+        "id": "agent-profile-projection-3.1-agent-kafka",
+        "agentId": "agent-kafka",
+        "agentName": "卡芙卡",
+        "role": "资料待补",
+        "gameVersion": "3.1",
+        "packageVersion": "3.4.0-current.2-agent-projected",
+        "status": "candidate",
+        "updatedAt": "2027-01-01T06:34:00.000Z",
+        "scenario": "卡芙卡、薇薇安、柚叶；邦布需按队伍条件选择。先用柚叶提供增益，让薇薇安补充羽毛并施加以太异常，换卡芙卡触发掣电。；卡芙卡、柳、柚叶；邦布需按队伍条件选择。柚叶先提供增益，月城柳与卡芙卡轮流上场。留意两人的能量，避免同时耗尽。；卡芙卡、柏妮思、柚叶；邦布需按队伍条件选择。让柏妮思先挂火，柚叶补充增益，换卡芙卡打出电异常和紊乱。；卡芙卡、南宫羽、薇薇安；邦布需按队伍条件选择。薇薇安先准备羽毛，南宫羽打出失衡，卡芙卡接快速支援并集中使用强化特殊技。",
+        "assumptions": [
+          "候选方向按字段来源投影；缺少的计算字段只限制精确伤害，不清空已验证的养成与仓库方向。",
+          "字段保留各自的来源与复核版本；3.1 的攻略不因当前目录标题 3.4 自动获得新版本连续性。"
+        ],
+        "gaps": [],
+        "recommendation": {
+          "wEngines": ["wengine-14165", "wengine-13008", "wengine-13003"],
+          "sets": ["executable", "4+2", "set-freedom-blues", "set-moonlight-lullaby"],
+          "mainStats": {
+            "4": ["4号位：异常精通"],
+            "5": ["5号位：电属性伤害"],
+            "6": ["6号位：能量自动回复"]
+          },
+          "subStats": ["副词条：异常精通、攻击力百分比、穿透值"],
+          "skillPriority": ["核心技、特殊技", "普通攻击、连携技与终结技", "支援技、闪避"],
+          "coreTarget": 1,
+          "teammates": [
+            "卡芙卡、薇薇安、柚叶；邦布需按队伍条件选择。先用柚叶提供增益，让薇薇安补充羽毛并施加以太异常，换卡芙卡触发掣电。",
+            "卡芙卡、柳、柚叶；邦布需按队伍条件选择。柚叶先提供增益，月城柳与卡芙卡轮流上场。留意两人的能量，避免同时耗尽。",
+            "卡芙卡、柏妮思、柚叶；邦布需按队伍条件选择。让柏妮思先挂火，柚叶补充增益，换卡芙卡打出电异常和紊乱。",
+            "卡芙卡、南宫羽、薇薇安；邦布需按队伍条件选择。薇薇安先准备羽毛，南宫羽打出失衡，卡芙卡接快速支援并集中使用强化特殊技。"
+          ],
+          "bangboos": []
+        },
+        "contentHash": "fnv1a-e1518b7f",
+        "sources": [
+          {
+            "label": "nanoka-3.4-fairy-recommend:1651",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "icy-veins-34-kafka-build",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1651",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "icy-veins-34-kafka-build",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1651",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "icy-veins-34-kafka-build",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "nanoka-3.4-fairy-recommend:1651",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "icy-veins-34-kafka-build",
+            "updatedAt": "2027-01-01T06:34:00.000Z",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-34-kafka-vivian-yuzuha",
+            "updatedAt": "2027-01-01",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-34-kafka-yanagi-yuzuha",
+            "updatedAt": "2027-01-01",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-34-kafka-burnice-yuzuha",
+            "updatedAt": "2027-01-01",
+            "kind": "community_candidate"
+          },
+          {
+            "label": "enjoygm-34-kafka-nangong-vivian",
+            "updatedAt": "2027-01-01",
+            "kind": "community_candidate"
+          }
+        ]
+      },
+      "preferredStatKeys": ["anomaly_proficiency", "atk_percent", "pen"]
+    },
     "agent-sunbringer": {
       "profile": {
         "id": "agent-profile-projection-3.1-agent-sunbringer",
@@ -4417,7 +4518,7 @@
         "agentName": "挽昼",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-12-20T07:50:00.000Z",
         "scenario": "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。；挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。；挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。；挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。；挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。",
@@ -4446,7 +4547,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-415b8b28",
+        "contentHash": "fnv1a-f5a2c4c3",
         "sources": [
           {
             "label": "nanoka-3.4-fairy-recommend:1601",
@@ -4534,7 +4635,7 @@
         "agentName": "知更鸟",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-12-02T07:08:00.000Z",
         "scenario": "挽昼、知更鸟、诺姆；邦布需按队伍条件选择。挽昼负责锋御输出，知更鸟提供护盾与增益，诺姆补充失衡。；克拉蕾、知更鸟、洛克茜；邦布需按队伍条件选择。克拉蕾负责锋御输出，知更鸟提供护盾与增益，洛克茜补充失衡。；挽昼、知更鸟、洛克茜；邦布需按队伍条件选择。用洛克茜替换击破位，知更鸟在后台维持护盾和防御增益，挽昼在失衡时集中输出。；挽昼、知更鸟、珂蕾妲；邦布需按队伍条件选择。已有珂蕾妲时可用她替换击破位。珂蕾妲解锁强化后的额外能力后，可由挽昼的锋御身份触发。；挽昼、知更鸟、「扳机」；邦布需按队伍条件选择。扳机短暂站场启动后可在后台补失衡，挽昼与知更鸟这组成员无法触发扳机的额外能力。；挽昼、知更鸟、丽娜；邦布需按队伍条件选择。缺少击破位时可尝试双辅助，主要靠挽昼的支援反击积累失衡。",
@@ -4564,7 +4665,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-ca4f146e",
+        "contentHash": "fnv1a-79eb6fdf",
         "sources": [
           {
             "label": "nanoka-3.4-fairy-recommend:1661",
@@ -4677,7 +4778,7 @@
         "agentName": "赛维里安",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-11-11",
         "scenario": "追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。；游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。；泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。；追加能力暴击率超过80%的暴击伤害转化至多按超出15%计（95%封顶），需激活治安铁腕。；M1普通攻击、冲刺攻击、闪避反击与支援攻击无视目标12%风属性抗性；流息获取按招式触发，不默认全程满层。；M2苍风影猎与终结技无视防御及强化特殊技后普攻增伤单列，不推算精确抽取收益或全队DPS。；追加能力要求其他支援、击破或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
@@ -4712,7 +4813,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-1371605d",
+        "contentHash": "fnv1a-74a4ec62",
         "sources": [
           {
             "label": "reviewed-severian-build-guidance-3.3-r1",
@@ -4750,7 +4851,7 @@
         "agentName": "菲欧妮",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-11-02",
         "scenario": "追加能力要求其他异常或同阵营队友；没有精确来源三人及邦布时不补默认队伍。；游戏内slot4/slot2表示4件/2件套；part4/part5/part6按属性合法性映射，不作物理盘位。；泛用成型采用Owner复核M1、Lv60、基础技能11、核心7及S音擎P1；A级队友按A6，均非账户观测。；初始异常掌控255门槛仅在对应静态装备分支满足；瞬时增益不计入初始掌控。；M1队伍异常暴伤需目标处于灼蚀；自身燔焰效率需燃烧攻击造成伤害，不默认全程覆盖。；M2自身对灼蚀目标增伤及自身灼烧延长单列，不推算精确抽取收益或全队DPS。；追加能力要求其他异常或同阵营队友；没有精确来源三人及邦布时不补默认队伍。",
@@ -4785,7 +4886,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c22d3668",
+        "contentHash": "fnv1a-9750707b",
         "sources": [
           {
             "label": "reviewed-phoenix-build-guidance-3.3-r1",
@@ -4848,7 +4949,7 @@
         "agentName": "洛克茜",
         "role": "资料待补",
         "gameVersion": "3.2",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11",
         "scenario": "追加能力需队友为强攻、命破或锋御；与克拉蕾同队可相互满足追加能力。；团队暴伤或锐暴增益需匹配浸染 / 涤净属性及受益角色特性，不能把所有增益同时无条件开启。；邦布来源候选：ZZZ.gg在克拉蕾 + 洛克茜 + 丽娜队列出超极杰克；仅用于该三人场景，需另行核对阵营额外能力，不设自动默认或全局最优。；完整固定轴仍缺逐动作时间与资源记录；来源邦布方向不补足此缺口。",
@@ -4883,7 +4984,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-241b2c29",
+        "contentHash": "fnv1a-140ee774",
         "sources": [
           {
             "label": "gachabase-release-roxy",
@@ -4996,7 +5097,7 @@
         "agentName": "克拉蕾",
         "role": "资料待补",
         "gameVersion": "3.2",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-11",
         "scenario": "追加能力需队友为击破、锋御或同属性；诺姆 / 珂蕾妲 + 丽娜是已读取独立攻略讨论的队伍方向。；洛克茜与克拉蕾相互满足追加能力；该机制适配不代表来源已证明全局最优队伍。；珂蕾妲潜能的锋御锐暴增益需采用正确潜能等级映射，不能把暴击伤害增益直接给锋御。；六次毁伤定性顺序：预攒三层残痕及可用终结技，长特殊技 → 连携 → 普攻三段 → 连携 → 普攻三段 → 终结技 → 长特殊技。；来源声称该顺序可置于十二秒基础失衡窗口，未提供完整动作时间与资源表；不得包装成精确固定轴。；邦布来源候选：ZZZ.gg在克拉蕾 + 洛克茜 + 丽娜队列出超极杰克；仅用于该三人场景，需另行核对阵营额外能力，不设自动默认或全局最优。",
@@ -5031,7 +5132,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-356e8807",
+        "contentHash": "fnv1a-449763e",
         "sources": [
           {
             "label": "gachabase-release-claret",
@@ -5144,7 +5245,7 @@
         "agentName": "希格莉德·德拉叙尔",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20T07:02:19.116Z",
         "scenario": "至少搭配一名击破或支援代理人以满足额外能力；实装后候选以希格莉德 + 击破 + 支援为主。；邦布优先 bangboo-ultra-jake（超极杰克），其次根据队伍选择 bangboo-snap（咔嚓仔）等支援型邦布。",
@@ -5182,7 +5283,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-a2decc59",
+        "contentHash": "fnv1a-fba8fc5a",
         "sources": [
           {
             "label": "prydwen-sigrid-live-build-2026-09-04",
@@ -5445,7 +5546,7 @@
         "agentName": "蕾米埃尔·丹",
         "role": "资料待补",
         "gameVersion": "3.1",
-        "packageVersion": "3.4.0-current.1-agent-projected",
+        "packageVersion": "3.4.0-current.2-agent-projected",
         "status": "candidate",
         "updatedAt": "2026-10-20",
         "scenario": "星见雅、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、比克布利克、超极杰克，额外能力需另行核对。雅按影画使用直伤或精通分支；0影可由直伤转为4自由蓝调+2法厄同之歌，2/6影保留原套装并只替换对应主词。；雅、丹与维丽娜的当前三人身份可由3.2来源复核；完整动作帧、资源循环和强度档位不从成员身份外推。；星见雅在该体系更多需要改为精通配装；0影画可尝试自由4件套、4号精通和6号掌控。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；雅走精通玩法，作为维蕾驾驶员；普罗米娅、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、飚速布、超极杰克、鲨牙布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；普罗米娅在非失衡期也消耗霜刑点打异放，使异常触发更均匀。；普罗米娅置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变冰。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；普罗米娅主打异放伤害，可选对应属性的邦布加快累积异常。；配合冰乱流打出异放伤害，蕾米埃尔提高爆发输出。；三异常触发蕾米埃尔额外能力；普罗米娅主打异放，维琳娜积蓄风异常。邦布也可选其他冰邦布。；爱芮、蕾米埃尔·丹、维琳娜；攻略可选邦布：阿饭、艾瑞儿、超极杰克、左轮布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；爱芮置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变以太；蕾米埃尔满三豆登场爆发，终结技通常留给失衡期。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；三异常角色触发蕾米埃尔额外能力；爱芮承担以太异常爆发，维琳娜补充乱流与风化。；作者另允许其他以太邦布加速以太异常积蓄，未指定额外具名选项。；蕾米埃尔流变以太属性，爱芮配合维琳娜触发乱流，蕾米埃尔提高全队攻击并提供爆发输出。；此来源只讨论三异常基线：三异常才能获得所列初始攻击转全队攻击及额外失衡值增益，不能外推到一或二异常队。；爱芮、维琳娜、蕾米队的虚曜可分别记录侵蚀与风化，耀变属性随各虚曜独立结算，不等同于原异常类型。；三异常提高蕾米埃尔全队加攻与异常积蓄效率，队伍触发以太乱流。；爱丽丝、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、左轮布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；爱丽丝置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变物理；非失衡期使用南十字、失衡期使用北十字。；爱丽丝1、2影画可优化剑仪与极性强击，但不是入队硬门。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；物理异常位也可选择爱丽丝。；三异常触发蕾米埃尔额外能力，爱丽丝极性强击为蕾米埃尔积累资源；队伍不触发紊乱，剑仪回复较慢，1或2影提供额外剑仪回复手段。邦布也可选其他物理邦布。；简、蕾米埃尔·丹、维琳娜；攻略可选邦布：艾瑞儿、左轮布、超极杰克，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；简置于蕾米后一位、维琳娜前一位，使蕾米流变物理；该段采用加强后的简，高分需要手法与排轴；蕾米终结技通常用于失衡期爆发。；简以紊乱队伍为主要方向。；三异常角色触发蕾米埃尔额外能力；耀变不能继承简的强击双暴，维琳娜提供乱流与风化。；作者另允许其他物理邦布，未指定额外具名选项。；三异常角色触发蕾米埃尔全队加攻；简的核心被动可使物理乱流暴击，蕾米埃尔异化队内异常伤害并通过耀变输出。；此来源只讨论三异常基线：三异常才能获得所列初始攻击转全队攻击及额外失衡值增益，不能外推到一或二异常队。；异常角色较少时，可在3.1自选简作为主输出。；采用潜能强化后的简。；派派、蕾米埃尔·丹、维琳娜；攻略可选邦布：磁力布，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；派派置于蕾米埃尔之后、维琳娜之前，使蕾米埃尔流变物理；新人需练习派派手感，蕾米埃尔终结技通常留在失衡期。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；派派异常积蓄较快时，蕾米流明点可能吃紧，可开局先打一轮普攻施加流明点。；没有简时可使用派派替代。；物理异常位也可选择派派。；蕾米埃尔·丹、维琳娜、柳；攻略可选邦布：艾瑞儿，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；月城柳可用自由4件套搭配法厄同2件套。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。；柳的增益偏向紊乱；来源将此队列为可用替代搭配，未提供强度档位。；格莉丝、蕾米埃尔·丹、维琳娜；攻略可选邦布：超极杰克、艾瑞儿，额外能力需另行核对。HoyoBuild页面标记Version 3.2；本条只投影页面直接列出的精确三人成员与明确邦布选项。；不继承页面Tier、DPS、使用率或最佳队伍结论，不将社区页面升级为独立强度标签。；该搭配以格莉丝获得加强后的潜能玩法为语境，快速积攒并施放脉冲。；蕾米使用飞鸟星梦仅在下一位队友为以太属性、使其流变以太时考虑；不可当所有蕾米队通用音擎。；耀变只改变伤害属性而不是原异常类型，因此不继承简的强击双暴、简2影强击无视防御、爱丽丝2影强击增伤或维琳娜1影风化穿抗。",
@@ -5485,7 +5586,7 @@
           ],
           "bangboos": []
         },
-        "contentHash": "fnv1a-c04d0953",
+        "contentHash": "fnv1a-e6504d12",
         "sources": [
           {
             "label": "gamewith-remielle-build-2026-07-30",

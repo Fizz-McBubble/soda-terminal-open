@@ -1,4 +1,12 @@
 export const exactConditionEn: Readonly<Record<string, string>> = {
+  '按60级、满核心的局外面板规划。4号位选异常精通，5号位电伤，6号位回能。先补精通，再补攻击力。':
+    'Use out-of-combat stats at Lv. 60 with Core F. Choose Anomaly Proficiency, Electric DMG and Energy Regen for slots 4–6. Prioritize Proficiency, then ATK.',
+  '专武叠层、二影和谶羽之誓四件的战斗加成不计入面板目标。':
+    'Exclude in-combat bonuses from signature W-Engine stacks, M2 and the four-piece Feathered Fate effect.',
+  '队里有支援或另一位异常代理人时，初始能量自动回复达到每秒2.88点可获得最多140点异常掌控。':
+    'With a Support Agent or another Anomaly Agent on the team, 2.88 initial Energy Regen per second gives Kafka the full 140 Anomaly Mastery bonus.',
+  '进入战斗或队友施加属性异常时触发，持续30秒。无需为满档牺牲异常精通。':
+    'The bonus lasts 30s and triggers on entering combat or when a teammate inflicts an Attribute Anomaly. Keep Anomaly Proficiency even if that leaves you below the cap.',
   // Generic qualifiers & boundaries
   '此属性为来源可选参考，不作为通用毕业要求。':
     'This stat is an optional guide reference, not a universal build requirement.',

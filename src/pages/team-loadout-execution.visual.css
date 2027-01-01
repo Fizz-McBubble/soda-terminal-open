@@ -348,6 +348,7 @@
     }
   }
   .team-execution__member-workspace {
+    --team-disc-radius: 15px;
     position: relative;
     padding: 0;
     border: 0;
@@ -383,7 +384,7 @@
       box-shadow: 0 12px 46px var(--scene-lift);
     }
     .team-execution__shared-disc {
-      border-radius: 15px;
+      border-radius: var(--team-disc-radius);
       color: var(--scene-text);
       box-shadow: none;
       .development-disc-card {
@@ -401,7 +402,7 @@
       &:is(:hover, :focus-visible, .is-stat-matched, .is-expanded, .is-selected)
         .development-disc-card {
         border-color: var(--soda-link);
-        box-shadow: 0 0 0 1px var(--soda-link);
+        box-shadow: inset 0 0 0 1px var(--soda-link);
       }
       .development-disc-card__slot,
       .development-disc-card__badge,
@@ -701,12 +702,12 @@
     pointer-events: none;
     z-index: 3;
     color: var(--scene-accent);
-    border-radius: 12px;
+    border-radius: var(--team-disc-radius);
     &::before,
     &::after {
       content: '';
       position: absolute;
-      inset: -2px;
+      inset: 0;
       border: 3px solid;
       border-radius: inherit;
       clip-path: polygon(0 0, 24px 0, 24px 5px, 5px 5px, 5px 24px, 0 24px);
@@ -715,18 +716,18 @@
       rotate: 180deg;
     }
   }
-  .team-scene-layout .is-selected .development-disc-card:not(:focus-visible) {
+  .team-scene-layout .is-selected:not(:focus-visible) .development-disc-card {
     animation: slot-echo 400ms var(--soda-ease-out);
   }
 }
 @keyframes slot-echo {
   from {
     outline: 3px solid var(--scene-accent);
-    outline-offset: 0;
+    outline-offset: -3px;
   }
   to {
     outline: 1px solid transparent;
-    outline-offset: 6px;
+    outline-offset: -1px;
   }
 }
 @keyframes soda-foam {

@@ -1,0 +1,110 @@
+{
+  "schema": "soda-reviewed-kafka-numeric/v1",
+  "gameVersion": "3.4",
+  "stableId": "agent-kafka",
+  "externalId": "1651",
+  "attackType": {
+    "gameEnum": 101,
+    "key": "slash",
+    "locator": "hit_type.101"
+  },
+  "identity": {
+    "rarity": "S",
+    "attribute": "electric",
+    "specialty": "anomaly",
+    "faction": "nanoka:camp:18"
+  },
+  "baseStats": {
+    "atk_base": 126,
+    "atk_growth": 7.586,
+    "def_base": 49,
+    "def_growth": 6.6882,
+    "hp_base": 626,
+    "hp_growth": 84.9779,
+    "anomMas": 112,
+    "anomProf": 114,
+    "impact": 86,
+    "enerRegen": 1.2
+  },
+  "promotionStats": [
+    {
+      "hp": 0,
+      "atk": 0,
+      "def": 0
+    },
+    {
+      "hp": 430,
+      "atk": 45,
+      "def": 34
+    },
+    {
+      "hp": 859,
+      "atk": 90,
+      "def": 68
+    },
+    {
+      "hp": 1289,
+      "atk": 134,
+      "def": 101
+    },
+    {
+      "hp": 1719,
+      "atk": 179,
+      "def": 135
+    },
+    {
+      "hp": 2149,
+      "atk": 224,
+      "def": 169
+    }
+  ],
+  "coreStats": [
+    {
+      "atk": 0,
+      "anomProf": 18
+    },
+    {
+      "atk": 25,
+      "anomProf": 18
+    },
+    {
+      "atk": 25,
+      "anomProf": 36
+    },
+    {
+      "atk": 50,
+      "anomProf": 36
+    },
+    {
+      "atk": 50,
+      "anomProf": 54
+    },
+    {
+      "atk": 75,
+      "anomProf": 54
+    }
+  ],
+  "source": {
+    "provider": "nanoka",
+    "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1651.json",
+    "rawSha256": "5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9",
+    "providerManifestSha256": "a9f9d799d61f1b356b40fca07517109093f65b4c96ecc8020831fa63c7e8c741",
+    "locators": {
+      "baseStats": "stats",
+      "promotionStats": "level.1..6",
+      "coreStats": "extra_level.1..6.extra",
+      "corePassive": "passive.level",
+      "potential": "potential;potential_detail"
+    }
+  },
+  "potentialAbsence": {
+    "potentialEmpty": true,
+    "potentialDetailEmpty": true
+  },
+  "boundary": "Transformed 3.4 live numeric facts only; no copied source prose, media or executable skill events. Nanoka redistribution license is not asserted.",
+  "initialPassive": {
+    "stat": "anomProf",
+    "condition": "unconditional",
+    "valuesByCoreLevel": [45, 53, 60, 68, 75, 83, 90]
+  }
+}

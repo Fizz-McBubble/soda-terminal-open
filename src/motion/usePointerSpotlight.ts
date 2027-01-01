@@ -2,7 +2,11 @@ import { useEffect, type RefObject } from 'react'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
 /** Use one pointer listener per scope and write local coordinates once per frame. */
-export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector?: string) {
+export function usePointerSpotlight(
+  ref: RefObject<HTMLElement | null>,
+  selector?: string,
+  lightSelector?: string,
+) {
   useEffect(() => {
     const scope = ref.current
     if (!scope) return
@@ -35,12 +39,17 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
       const rect = next.getBoundingClientRect()
       if (!rect.width || !rect.height) return reset()
       active = next
-      // DOM coordinates are physical CSS pixels after desktop zoom. Gradients
-      // use the local box, while parallax uses its normalized axes.
+      // Parallax follows the entire card. A reflection clipped to the portrait
+      // needs its own local origin and size, including at fractional zoom.
+      const light = lightSelector
+        ? next.querySelector(lightSelector)?.getBoundingClientRect()
+        : null
       const rx = Math.min(1, Math.max(0, (x - rect.left) / rect.width))
       const ry = Math.min(1, Math.max(0, (y - rect.top) / rect.height))
-      active.style.setProperty('--spot-x', (100 * rx).toFixed(1) + '%')
-      active.style.setProperty('--spot-y', (100 * ry).toFixed(1) + '%')
+      const lx = light?.width ? (x - light.left) / light.width : rx
+      const ly = light?.height ? (y - light.top) / light.height : ry
+      active.style.setProperty('--spot-x', (100 * lx).toFixed(1) + '%')
+      active.style.setProperty('--spot-y', (100 * ly).toFixed(1) + '%')
       active.style.setProperty('--spot-nx', ((rx - 0.5) * 2).toFixed(3))
       active.style.setProperty('--spot-ny', ((ry - 0.5) * 2).toFixed(3))
       if (!active.dataset.spotlightActive) active.dataset.spotlightActive = 'true'
@@ -74,5 +83,5 @@ export function usePointerSpotlight(ref: RefObject<HTMLElement | null>, selector
       fine.removeEventListener?.('change', clear)
       scope.removeEventListener('scroll', clear, true)
     }
-  }, [ref, selector])
+  }, [ref, selector, lightSelector])
 }

@@ -3,6 +3,15 @@
   "sourceProjectionId": "current-asset-projection-3.4-r1",
   "agents": [
     {
+      "stableId": "agent-kafka",
+      "entityType": "agent",
+      "playerName": "卡芙卡",
+      "rarity": "S",
+      "specialty": "anomaly",
+      "attribute": "electric",
+      "supportsPotentialImage": false
+    },
+    {
       "stableId": "agent-sunbringer",
       "entityType": "agent",
       "playerName": "挽昼",

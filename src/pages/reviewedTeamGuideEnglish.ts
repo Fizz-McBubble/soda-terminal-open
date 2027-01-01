@@ -2,6 +2,14 @@ import type { AppLocale } from '../i18n/locale'
 
 // The source text identifies each reviewed passage across the team and workbench views.
 const english: Readonly<Record<string, string>> = {
+  '先用柚叶提供增益，让薇薇安补充羽毛并施加以太异常，换卡芙卡触发掣电。':
+    'Start with Yuzuha’s buffs. Build up feathers and inflict Corruption with Vivian, then switch to Kafka to trigger her extra Disorder hit.',
+  '柚叶先提供增益，月城柳与卡芙卡轮流上场。留意两人的能量，避免同时耗尽。':
+    'Apply Yuzuha’s buffs, then alternate between Yanagi and Kafka. Keep some Energy in reserve on one of them.',
+  '让柏妮思先挂火，柚叶补充增益，换卡芙卡打出电异常和紊乱。':
+    'Apply Burn with Burnice, add Yuzuha’s buffs, then switch to Kafka to trigger Shock and Disorder.',
+  '薇薇安先准备羽毛，南宫羽打出失衡，卡芙卡接快速支援并集中使用强化特殊技。':
+    'Build up feathers with Vivian and Stun the enemy with Nangong Yu. Bring Kafka in with a Quick Assist and chain her EX Special Attacks.',
   '莱卡恩推进失衡，苍角把攻击加成交给星见雅，星见雅在失衡时集中输出。':
     'Lycaon builds Daze, Soukaku passes her ATK buff to Miyabi, and Miyabi deals her burst damage during Stun.',
   '星见雅先施加烈霜。莱卡恩蓄力普攻推进失衡，苍角用展旗把攻击力加成交给星见雅。':

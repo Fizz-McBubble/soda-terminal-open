@@ -18,6 +18,18 @@ const reviewsEn: Readonly<Partial<Record<string, CinemaReviewEn>>> = {
         'With Crimson Thirst or a high-refinement Bloodmarrow Coffer and enough pulls for M2',
     },
   },
+  'agent-kafka': {
+    conditions: {
+      '先配蛛蜕遗歌。想提高全队紊乱伤害可补一影，再考虑二影提升自身输出':
+        'Equip Requiem Araneae first. Consider M1 for squad Disorder DMG, then M2 for Kafka’s own damage.',
+    },
+    effects: {
+      1: 'Squad Disorder DMG increases by 25%. Kafka’s additional Disorder hit ignores 15% All-Attribute RES. Her Ultimate restores 10 Energy.',
+      2: 'Gain 35 Anomaly Proficiency and 25% DMG during her enhanced state and for 20s after it ends.',
+      4: 'When a Chain Attack lands a heavy hit on a Stunned enemy affected by an Anomaly, Kafka deals 60% of the original Disorder DMG. Once per enemy per Stun.',
+      6: 'Chain up to six EX Special Attacks. After the Ultimate, the next six cost half as much Energy and Recitative gains 45% Anomaly Buildup Rate. Recitative and the extra Disorder hit it triggers ignore 30% DEF.',
+    },
+  },
   'agent-robin': {
     effects: {
       1: 'Start with two charges for special shields. Spending an Accent Beat lets the squad ignore 20% DEF for 80s. Each trigger refreshes the duration.',

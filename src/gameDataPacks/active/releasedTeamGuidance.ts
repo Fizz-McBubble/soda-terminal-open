@@ -98,6 +98,7 @@ function reviewedGuideTeam(
   url: string,
   locator: string,
   sourceVersion: string,
+  checkedAt = '2026-12-02',
 ): ReleasedTeamDirection {
   return {
     memberIds,
@@ -108,7 +109,7 @@ function reviewedGuideTeam(
         url,
         locator,
         sourceVersion,
-        checkedAt: '2026-12-02',
+        checkedAt,
         contentHash: stableContentHash({ memberIds, id, url, locator, sourceVersion }),
         hashDefinition: 'Local reviewed team claim fingerprint',
         verificationStatus: 'reviewed_community_team_membership',
@@ -136,6 +137,42 @@ const rinaTeam = reviewedGuideTeam(
 )
 
 const additionalDirections = [
+  reviewedGuideTeam(
+    ['agent-kafka', 'agent-vivian', 'agent-yuzuha'],
+    ['先用柚叶提供增益，让薇薇安补充羽毛并施加以太异常，换卡芙卡触发掣电。'],
+    'enjoygm-34-kafka-vivian-yuzuha',
+    'https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team',
+    '配队推荐：卡芙卡、薇薇安、浮波柚叶',
+    '3.4',
+    '2027-01-01',
+  ),
+  reviewedGuideTeam(
+    ['agent-kafka', 'agent-yanagi', 'agent-yuzuha'],
+    ['柚叶先提供增益，月城柳与卡芙卡轮流上场。留意两人的能量，避免同时耗尽。'],
+    'enjoygm-34-kafka-yanagi-yuzuha',
+    'https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team',
+    '配队推荐：卡芙卡、月城柳、浮波柚叶',
+    '3.4',
+    '2027-01-01',
+  ),
+  reviewedGuideTeam(
+    ['agent-kafka', 'agent-burnice', 'agent-yuzuha'],
+    ['让柏妮思先挂火，柚叶补充增益，换卡芙卡打出电异常和紊乱。'],
+    'enjoygm-34-kafka-burnice-yuzuha',
+    'https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team',
+    '配队推荐：卡芙卡、柏妮思、浮波柚叶',
+    '3.4',
+    '2027-01-01',
+  ),
+  reviewedGuideTeam(
+    ['agent-kafka', 'agent-nangong', 'agent-vivian'],
+    ['薇薇安先准备羽毛，南宫羽打出失衡，卡芙卡接快速支援并集中使用强化特殊技。'],
+    'enjoygm-34-kafka-nangong-vivian',
+    'https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team',
+    '配队推荐：卡芙卡、南宫羽、薇薇安',
+    '3.4',
+    '2027-01-01',
+  ),
   rinaTeam,
   reviewedGuideTeam(
     ['agent-phoenix', 'agent-velina', 'agent-remielle'],
@@ -214,19 +251,41 @@ export function reviewedReleasedTeamDirections(version: string): ReviewedTeamSou
   }))
 }
 
+function reviewedOutputForTeam(
+  team: ReleasedTeamDirection,
+): ReviewedTeamOutputModuleEvidence['module'] {
+  const ids = team.memberIds
+  if (ids.includes('agent-kafka')) {
+    const stun = ids.includes('agent-nangong')
+    return {
+      ...teamOutputModules.anomalyDisorder,
+      id: 'module-' + team.sourceRefs[0]!.id,
+      reactionMechanisms: ids.includes('agent-yanagi') ? ['polarity', 'disorder'] : ['disorder'],
+      executionChannels: stun
+        ? ['stun_window', 'quick_swap']
+        : ids.includes('agent-yanagi')
+          ? ['quick_swap']
+          : ['off_field', 'quick_swap'],
+      teamFunctions: stun
+        ? ['stun', 'anomaly_amplification']
+        : ['support', 'anomaly_amplification'],
+    }
+  }
+  return {
+    ...teamOutputModules.sharpStun,
+    executionChannels: ['stun_window'],
+    // Rina is a support, not a dedicated stun agent.
+    teamFunctions: team === rinaTeam ? ['support'] : ['stun', 'support'],
+  }
+}
 export const reviewedReleasedTeamOutput: readonly ReviewedTeamOutputModuleEvidence[] = [
   ...teams,
   rinaTeam,
+  ...additionalDirections.filter((team) => team.memberIds.includes('agent-kafka')),
 ].map((team) => ({
   memberIds: team.memberIds,
   classification: 'current_exact_team_review',
-  module: {
-    ...teamOutputModules.sharpStun,
-    executionChannels: ['stun_window'],
-    // In the double-support direction Sunbringer builds Daze through counters.
-    // The source does not assign either support a dedicated Stun role.
-    teamFunctions: team === rinaTeam ? ['support'] : ['stun', 'support'],
-  },
+  module: reviewedOutputForTeam(team),
   sourceEvidence: team.sourceRefs.map((source) => ({
     sourceId: source.id,
     sourceVersion: source.sourceVersion,

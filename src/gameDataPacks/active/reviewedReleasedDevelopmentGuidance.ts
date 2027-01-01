@@ -46,6 +46,19 @@ const releasedSkillReview = {
       '一影与二影改变开场和烬痕轴。各项投入依当前队伍手法决定。',
     ],
   },
+  'agent-kafka': {
+    notableLevels: [
+      {
+        level: 1,
+        direction: '全队紊乱伤害提高25%，掣电无视15%全属性伤害抗性，终结技回复10点能量。',
+      },
+      { level: 2, direction: '狩猎序曲期间异常精通提高35点，自身伤害提高25%，退出后延续20秒。' },
+    ],
+    notes: [
+      '先升级核心技和特殊技，再补普通攻击与连携技。让队友先施加属性异常，再让卡芙卡触发掣电。',
+      '队里有支援或另一位异常代理人时，初始能量自动回复超过1.2的部分，每满0.12可转化为10点异常掌控，最多140点。',
+    ],
+  },
   'agent-robin': {
     notableLevels: [
       { level: 1, direction: '消耗重音后获得80秒全队20%无视防御，并可提供特殊护盾。' },
@@ -65,7 +78,7 @@ function sourceRef(agentId: string): AgentProfileSourceRef | undefined {
     id: source.id,
     url: source.url,
     sourceVersion: '3.4',
-    checkedAt,
+    checkedAt: source.checkedAt,
     contentHash: source.contentHash,
     licenseBoundary: '仅采用国服正式角色的已审养成字段和条件。',
   }
@@ -137,7 +150,7 @@ export function reviewedActiveDevelopmentField34(
     lastChangeVersion: '3.4',
     currentApplicability: 'continuous' as const,
     sourceRefs: [source],
-    verifiedAt: checkedAt,
+    verifiedAt: agentId === 'agent-kafka' ? '2027-01-01' : checkedAt,
     conflict: null,
   }
   if (fieldId === 'build.target_panel') {
@@ -152,7 +165,10 @@ export function reviewedActiveDevelopmentField34(
           ? source
           : {
               ...ref,
-              licenseBoundary: '仅采用作者明确的数值、配装和适用条件。',
+              licenseBoundary:
+                'licenseBoundary' in ref
+                  ? ref.licenseBoundary
+                  : '仅采用作者明确的数值、配装和适用条件。',
             },
       ),
       conditions: panel.conditions,
@@ -256,7 +272,7 @@ export function reviewedActiveDevelopmentVersionImpact34(
     lastChangeVersion: '3.4',
     currentApplicability: 'continuous',
     sourceRefs: [source],
-    verifiedAt: checkedAt,
+    verifiedAt: agentId === 'agent-kafka' ? '2027-01-01' : checkedAt,
     conflict: null,
     conditions: [
       newlyReleased ? '按本次实装原件和已采用养成资料。' : '逐项复核保留原来源、配装和触发条件。',

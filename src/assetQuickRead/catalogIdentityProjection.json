@@ -981,6 +981,11 @@
       "gameId": "1661",
       "id": "agent-robin",
       "name": "知更鸟"
+    },
+    {
+      "gameId": "1651",
+      "id": "agent-kafka",
+      "name": "卡芙卡"
     }
   ]
 }

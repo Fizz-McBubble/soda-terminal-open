@@ -1,9 +1,9 @@
 {
   "gameVersion": "3.4",
   "packageId": "game-base-3.4.0-current",
-  "packageVersion": "3.4.0-current.1",
+  "packageVersion": "3.4.0-current.2",
   "teamSettlementSha256": "ef49cb45a829356e9373950ac1d0778c2f96db5bb10b9b4c6cdf93eb7239d5db",
-  "phase": "phase_i",
+  "phase": "phase_ii",
   "playId": "sha256:7b75e8666663b68b722f9a719083c64e48d6a48e96560863f0aa24b12ae281d9",
   "scope": "member",
   "agentId": "agent-claret",

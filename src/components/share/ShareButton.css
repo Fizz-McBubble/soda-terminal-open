@@ -304,6 +304,9 @@
   pointer-events: none;
   z-index: 0;
 }
+.soda-share-types__indicator[data-indicator-visible='true'] {
+  opacity: 1;
+}
 .soda-share-types button {
   position: relative;
   z-index: 1;

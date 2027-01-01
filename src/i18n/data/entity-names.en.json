@@ -3,7 +3,7 @@
   "locale": "en",
   "sourceProjectionId": "current-asset-projection-3.4-r1",
   "coverage": {
-    "agents": 64,
+    "agents": 65,
     "wengines": 106,
     "bangboos": 43,
     "driveDiscSets": 32
@@ -30,6 +30,7 @@
     "agent-hugo": "Hugo",
     "agent-jane": "Jane Doe",
     "agent-ju-fufu": "Ju Fufu",
+    "agent-kafka": "Kafka",
     "agent-koleda": "Koleda",
     "agent-lighter": "Lighter",
     "agent-lucia": "Lucia",

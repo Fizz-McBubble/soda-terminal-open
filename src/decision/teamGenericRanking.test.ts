@@ -86,8 +86,8 @@ describe('adopted generic ranking and consumer', () => {
       .map((row) => row.stableId)
       .sort()
     expect([...artifact.agentIds].sort()).toEqual(releasedIds)
-    expect(releasedIds).toHaveLength(64)
-    expect(currentGenericTeamRankingStatus.coverage?.total).toBe(41664)
+    expect(releasedIds).toHaveLength(65)
+    expect(currentGenericTeamRankingStatus.coverage?.total).toBe(43_680)
     expect(currentGenericTeamRankingStatus.coverage?.recommended).toBeGreaterThan(100)
     expect(createHash('sha256').update(JSON.stringify(historicalReferences)).digest('hex')).toBe(
       'b724b3ade33e7ca8b0aa479026fcd0b0c66c50da421b5855f3ab6b46958fd8d3',

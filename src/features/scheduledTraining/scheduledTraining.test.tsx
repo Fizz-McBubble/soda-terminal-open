@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import { scheduledAgents } from './scheduledAgents'
+import { phaseOneAgents } from './phaseOne.fixture'
 import { ScheduledAgentCard } from './ScheduledAgentCard'
 import {
   getTrainingSource,
@@ -12,7 +13,7 @@ import { ScheduledTraining } from './ScheduledTraining'
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { matchesAgentSearchQuery } from '../../application/agentSearchAliases'
 
-const kafka = scheduledAgents({ query: 'Kafka' })[0]!
+const kafka = phaseOneAgents({ query: 'Kafka' })[0]!
 const table = getTrainingSource(kafka)!
 const targets: TrainingTargets = {
   cap: 60,
@@ -27,11 +28,11 @@ describe('upcoming Agent preparation', () => {
     view.rerender(<ScheduledAgentCard agent={kafka} directory />)
     expect(art()).toHaveAttribute('data-visual-slot', 'agent.factual-card')
   })
-  it('matches the planned identity and aliases in the separate list only', () => {
+  it('keeps Phase I aliases searchable and promotes exactly once in Phase II', () => {
     expect(kafka.stableId).toBe('agent-kafka')
     for (const query of ['卡妈', '卡芙卡', 'KaF ka']) {
       expect(
-        scheduledAgents({ query, attribute: 'electric', specialty: 'anomaly', rarity: 'S' }),
+        phaseOneAgents({ query, attribute: 'electric', specialty: 'anomaly', rarity: 'S' }),
       ).toEqual([kafka])
     }
     for (const filter of [
@@ -40,9 +41,10 @@ describe('upcoming Agent preparation', () => {
       { attribute: 'fire' },
       { query: 'Miyabi' },
     ])
-      expect(scheduledAgents(filter)).toEqual([])
-    expect(publicAssetCatalog.agents.some((a) => a.stableId === kafka.stableId)).toBe(false)
-    expect(matchesAgentSearchQuery(kafka.stableId, kafka.displayName, '卡妈')).toBe(false)
+      expect(phaseOneAgents(filter)).toEqual([])
+    expect(scheduledAgents({ query: '卡妈' })).toEqual([])
+    expect(publicAssetCatalog.agents.filter((a) => a.stableId === kafka.stableId)).toHaveLength(1)
+    expect(matchesAgentSearchQuery(kafka.stableId, kafka.displayName, '卡妈')).toBe(true)
     expect(getTrainingSource({ ...kafka, rawSha256: 'changed' })).toBeUndefined()
     expect(getTrainingSource({ ...kafka, releaseState: 'released' })).toBeUndefined()
     expect(getTrainingSource({ ...kafka, phase: 'phase_i' })).toBeUndefined()

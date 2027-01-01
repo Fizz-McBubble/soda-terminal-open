@@ -11545,10 +11545,10 @@
       "id": "game-base-3.4.0-current",
       "kind": "game-base",
       "gameVersion": "3.4",
-      "packageVersion": "3.4.0-current.1",
+      "packageVersion": "3.4.0-current.2",
       "status": "formal",
-      "publishedAt": "2026-12-02T02:15:00.000Z",
-      "effectiveFrom": "2026-12-02T03:00:00.000Z",
+      "publishedAt": "2027-01-01T04:25:42.000Z",
+      "effectiveFrom": "2027-01-01T04:00:00.000Z",
       "effectiveTo": null,
       "sources": [
         {
@@ -11706,7 +11706,7 @@
         {
           "label": "3.4 official release scope",
           "url": "https://zzz.mihoyo.com/news/167408",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": null,
           "verification": "official_reference"
@@ -11714,7 +11714,7 @@
         {
           "label": "3.4 Phase I official scope",
           "url": "https://zenless.hoyoverse.com/zh-cn/news/167399",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": null,
           "verification": "official_reference"
@@ -11722,7 +11722,15 @@
         {
           "label": "3.4 Phase I event scope",
           "url": "https://zenless.hoyoverse.com/zh-cn/news/167400",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
+          "sourceVersion": "3.4",
+          "contentHash": null,
+          "verification": "official_reference"
+        },
+        {
+          "label": "3.4 Phase II official scope",
+          "url": "https://zenless.hoyoverse.com/zh-cn/news/168538",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": null,
           "verification": "official_reference"
@@ -11730,7 +11738,7 @@
         {
           "label": "nanoka-3.4-agent-1601",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1",
           "verification": "community_reference"
@@ -11738,15 +11746,23 @@
         {
           "label": "nanoka-3.4-agent-1661",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1661.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065",
           "verification": "community_reference"
         },
         {
+          "label": "nanoka-3.4-agent-1651",
+          "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1651.json",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
+          "sourceVersion": "3.4",
+          "contentHash": "5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9",
+          "verification": "community_reference"
+        },
+        {
           "label": "nanoka-3.4-wengine-14160",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14160.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "9b4c98a5928912aace1a56d845d6054655546430b06d11a168ddde8b1d2446e5",
           "verification": "community_reference"
@@ -11754,7 +11770,7 @@
         {
           "label": "nanoka-3.4-wengine-14166",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14166.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "e7db06fa03d11b65bf3c5e32eeb27089ddc17b89b1824023bdc655371b9b1d5d",
           "verification": "community_reference"
@@ -11762,7 +11778,7 @@
         {
           "label": "nanoka-3.4-wengine-14165",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14165.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "c6f1604e66e77ef5ca1133e3fac68e521acbb67b4ad51d4f6773a281bbb73b7b",
           "verification": "community_reference"
@@ -11770,7 +11786,7 @@
         {
           "label": "nanoka-3.4-bangboo-54024",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54024.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "3d25c59265ccb27448a63c9194e59b6703a61e6904368f60b5084babcf9e4bb5",
           "verification": "community_reference"
@@ -11778,7 +11794,7 @@
         {
           "label": "nanoka-3.4-bangboo-54025",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54025.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "970aec335e5badad0e127cd728454403df3dea315f932ab7e1091f464397b9e2",
           "verification": "community_reference"
@@ -11786,7 +11802,7 @@
         {
           "label": "nanoka-3.4-drive_disc_set-34300",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/equipment/34300.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "31c45c0a52d03130f4a6850f9697e9f27a441d8989b4c7cb85b820b8708a7ed2",
           "verification": "community_reference"
@@ -11794,13 +11810,13 @@
         {
           "label": "nanoka-3.4-drive_disc_set-34400",
           "url": "https://static.nanoka.cc/zzz/3.4/zh/equipment/34400.json",
-          "checkedAt": "2026-12-02T02:15:00.000Z",
+          "checkedAt": "2027-01-01T04:25:42.000Z",
           "sourceVersion": "3.4",
           "contentHash": "bf12d0b3a985421fc43ffed57fc8243b4115f22d1b5761e2b31dd9fc58279106",
           "verification": "community_reference"
         }
       ],
-      "contentHash": "fnv1a-a5cb84e4",
+      "contentHash": "fnv1a-f567995f",
       "coverage": [
         {
           "stableId": "agent-anby",
@@ -15585,11 +15601,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "59cb879dab01a3d143d08f8106186d845000c158cf34aa7e242ac9a4b978f0d1",
           "entityType": "agent",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15601,13 +15617,29 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/character/1661.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "55c8abc0f77b2d65ea02d250db4d3b274379179cdec629f8bd675db6e9f44065",
           "entityType": "agent",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
+          "releaseSourceVersion": "3.4"
+        },
+        {
+          "stableId": "agent-kafka",
+          "displayName": "卡芙卡",
+          "status": "covered",
+          "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
+          "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/character/1651.json",
+          "sourceVersion": "3.4",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
+          "sourceContentHash": "5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9",
+          "entityType": "agent",
+          "rarity": "S",
+          "classification": "3.4实装目录",
+          "calculationEligibility": "excluded",
+          "releaseAt": "2027-01-01T04:00:00.000Z",
           "releaseSourceVersion": "3.4"
         },
         {
@@ -15617,11 +15649,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14160.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "9b4c98a5928912aace1a56d845d6054655546430b06d11a168ddde8b1d2446e5",
           "entityType": "wengine",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15633,11 +15665,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14166.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "e7db06fa03d11b65bf3c5e32eeb27089ddc17b89b1824023bdc655371b9b1d5d",
           "entityType": "wengine",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15649,11 +15681,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/weapon/14165.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "c6f1604e66e77ef5ca1133e3fac68e521acbb67b4ad51d4f6773a281bbb73b7b",
           "entityType": "wengine",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15665,11 +15697,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54024.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "3d25c59265ccb27448a63c9194e59b6703a61e6904368f60b5084babcf9e4bb5",
           "entityType": "bangboo",
           "rarity": "S",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15681,11 +15713,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/bangboo/54025.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "970aec335e5badad0e127cd728454403df3dea315f932ab7e1091f464397b9e2",
           "entityType": "bangboo",
           "rarity": "A",
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15697,11 +15729,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/equipment/34300.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "31c45c0a52d03130f4a6850f9697e9f27a441d8989b4c7cb85b820b8708a7ed2",
           "entityType": "drive_disc_set",
           "rarity": null,
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15713,11 +15745,11 @@
           "note": "目录身份 formal；数值字段 candidate，不晋升战斗审核。",
           "sourceUrl": "https://static.nanoka.cc/zzz/3.4/zh/equipment/34400.json",
           "sourceVersion": "3.4",
-          "sourceCheckedAt": "2026-12-02T02:15:00.000Z",
+          "sourceCheckedAt": "2027-01-01T04:25:42.000Z",
           "sourceContentHash": "bf12d0b3a985421fc43ffed57fc8243b4115f22d1b5761e2b31dd9fc58279106",
           "entityType": "drive_disc_set",
           "rarity": null,
-          "classification": "3.4上半实装目录",
+          "classification": "3.4实装目录",
           "calculationEligibility": "excluded",
           "releaseAt": "2026-12-02T03:00:00.000Z",
           "releaseSourceVersion": "3.4"
@@ -15725,10 +15757,10 @@
       ],
       "missing": [],
       "changesFromPreviousFormal": [
-        "3.4「长日终尽」上半增量采用：新增挽昼、知更鸟（卡芙卡保留scheduled）、蜃炎梦火、星韵流彩、蛛蜕遗歌、梦游布、「帕姆」、星之碑与赤翼夜曲，并更新薇薇安/橘福福潜能、佩洛伊斯M6与凯撒/赛斯反制支援。"
+        "3.4「长日终尽」增量采用：新增挽昼、知更鸟、卡芙卡、蜃炎梦火、星韵流彩、蛛蜕遗歌、梦游布、「帕姆」、星之碑与赤翼夜曲，并更新薇薇安/橘福福潜能、佩洛伊斯M6与凯撒/赛斯反制支援。"
       ],
       "migrationNotes": [
-        "从3.3下半62人父基线平滑迁移至3.4上半64人/106音擎/43邦布/32盘套，保留所有旧账户、驱动盘、方案、锁定、标签与历史哈希。"
+        "从3.3下半62人父基线平滑迁移至3.4下半65人/106音擎/43邦布/32盘套，保留所有旧账户、驱动盘、方案、锁定、标签与历史哈希。"
       ],
       "rollbackTo": null
     },

@@ -1,7 +1,7 @@
 /**
  * Official Zenless Zone Zero per-agent signature colors (`AvatarBaseTemplate.Colors.AccentExtra`),
  * matching each agent's in-game UI accent & PS5 DualSense lightbar hue.
- * Verified 64/64 active 3.4 agents + scheduled `agent-kafka` via EnkaNetwork ZZZ `avatars.json`.
+ * Verified 65/65 active 3.4 agents via EnkaNetwork ZZZ `avatars.json`.
  */
 export const AGENT_SIGNATURE_HEX: Readonly<Record<string, string>> = {
   'agent-alice': '#f43638',

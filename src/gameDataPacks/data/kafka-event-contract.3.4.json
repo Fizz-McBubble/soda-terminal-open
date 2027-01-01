@@ -1,0 +1,969 @@
+{
+  "schema": "soda-current-agent-event-overlay/v1",
+  "gameVersion": "3.4",
+  "agentId": "agent-kafka",
+  "stableId": "agent-kafka",
+  "externalId": "1651",
+  "upstreamKey": "Kafka",
+  "identity": {
+    "rarity": "S",
+    "attribute": "electric",
+    "specialty": "anomaly",
+    "faction": "nanoka:camp:18"
+  },
+  "baseStats": {
+    "atk_base": 126,
+    "atk_growth": 7.586,
+    "def_base": 49,
+    "def_growth": 6.6882,
+    "hp_base": 626,
+    "hp_growth": 84.9779,
+    "anomMas": 112,
+    "anomProf": 114,
+    "impact": 86,
+    "enerRegen": 1.2
+  },
+  "promotionStats": [
+    {
+      "hp": 0,
+      "atk": 0,
+      "def": 0
+    },
+    {
+      "hp": 430,
+      "atk": 45,
+      "def": 34
+    },
+    {
+      "hp": 859,
+      "atk": 90,
+      "def": 68
+    },
+    {
+      "hp": 1289,
+      "atk": 134,
+      "def": 101
+    },
+    {
+      "hp": 1719,
+      "atk": 179,
+      "def": 135
+    },
+    {
+      "hp": 2149,
+      "atk": 224,
+      "def": 169
+    }
+  ],
+  "coreStats": [
+    {
+      "atk": 0,
+      "anomProf": 18
+    },
+    {
+      "atk": 25,
+      "anomProf": 18
+    },
+    {
+      "atk": 25,
+      "anomProf": 36
+    },
+    {
+      "atk": 50,
+      "anomProf": 36
+    },
+    {
+      "atk": 50,
+      "anomProf": 54
+    },
+    {
+      "atk": 75,
+      "anomProf": 54
+    }
+  ],
+  "eventContract": {
+    "schema": "soda-agent-event-contract/v1",
+    "operatorKinds": ["linear_skill_level", "constant"],
+    "eventDimensions": ["direct_damage", "daze_buildup", "anomaly_buildup"],
+    "interpretation": "reviewed_source_action_parameter_aggregates",
+    "events": [
+      {
+        "eventId": "basic.nanoka-1651001.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackTorment",
+        "hitIndex": 0,
+        "sourceSkillId": "1651001",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.701,
+            "growthPerLevel": 0.064,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.386,
+            "growthPerLevel": 0.018,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 39.46
+          }
+        },
+        "sourceLocator": "skill.basic:param.1651001",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1651002.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackTorment",
+        "hitIndex": 1,
+        "sourceSkillId": "1651002",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.868,
+            "growthPerLevel": 0.079,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.539,
+            "growthPerLevel": 0.025,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 52.83
+          }
+        },
+        "sourceLocator": "skill.basic:param.1651002",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1651003.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackTorment",
+        "hitIndex": 2,
+        "sourceSkillId": "1651003",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.569,
+            "growthPerLevel": 0.143,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.925,
+            "growthPerLevel": 0.043,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 92.36
+          }
+        },
+        "sourceLocator": "skill.basic:param.1651003",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1651004.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackTorment",
+        "hitIndex": 3,
+        "sourceSkillId": "1651004",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.083,
+            "growthPerLevel": 0.372,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.515,
+            "growthPerLevel": 0.115,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 247.38
+          }
+        },
+        "sourceLocator": "skill.basic:param.1651004",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "basic.nanoka-1651005.source-parameter",
+        "skill": "basic",
+        "actionId": "BasicAttackEcho",
+        "hitIndex": 0,
+        "sourceSkillId": "1651005",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 10.734,
+            "growthPerLevel": 0.976,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.934,
+            "growthPerLevel": 0.134,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 392.7
+          }
+        },
+        "sourceLocator": "skill.basic:param.1651005",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "basic",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "improvisation_at_least_90_and_hold",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651006.source-parameter",
+        "skill": "special",
+        "actionId": "SpecialAttackHunt",
+        "hitIndex": 0,
+        "sourceSkillId": "1651006",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.327,
+            "growthPerLevel": 0.03,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.257,
+            "growthPerLevel": 0.012,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 23.33
+          }
+        },
+        "sourceLocator": "skill.special:param.1651006",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "special",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": null,
+          "automaticPlanningEligible": true,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651007.source-parameter",
+        "skill": "special",
+        "actionId": "SpecialAttackRhapsody",
+        "hitIndex": 0,
+        "sourceSkillId": "1651007",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.027,
+            "growthPerLevel": 0.094,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.565,
+            "growthPerLevel": 0.026,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 51.33
+          }
+        },
+        "sourceLocator": "skill.special:param.1651007",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "special",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "sufficient_energy_enter_hunt",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651008.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackRecitative",
+        "hitIndex": 0,
+        "sourceSkillId": "1651008",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.19,
+            "growthPerLevel": 0.381,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.799,
+            "growthPerLevel": 0.082,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 97.13
+          }
+        },
+        "sourceLocator": "skill.special:param.1651008",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "hunt_recitative_energy_paid",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651019.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackRecitativeFinalBonus",
+        "hitIndex": 0,
+        "sourceSkillId": "1651019",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.429,
+            "growthPerLevel": 0.13,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.858,
+            "growthPerLevel": 0.039,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 54.06
+          }
+        },
+        "sourceLocator": "skill.special:param.1651019",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "hunt_recitative_last_round_bonus",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651009.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackAria",
+        "hitIndex": 0,
+        "sourceSkillId": "1651009",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.381,
+            "growthPerLevel": 0.217,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.871,
+            "growthPerLevel": 0.086,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 179.2
+          }
+        },
+        "sourceLocator": "skill.special:param.1651009",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "hunt_aria_energy_paid",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "special.nanoka-1651020.source-parameter",
+        "skill": "special",
+        "actionId": "EXSpecialAttackAriaFinalBonus",
+        "hitIndex": 0,
+        "sourceSkillId": "1651020",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.394,
+            "growthPerLevel": 0.127,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.095,
+            "growthPerLevel": 0.05,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 86.17
+          }
+        },
+        "sourceLocator": "skill.special:param.1651020",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "exSpecial",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "hunt_aria_last_round_bonus",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1651010.source-parameter",
+        "skill": "dodge",
+        "actionId": "DashAttackPlunder",
+        "hitIndex": 0,
+        "sourceSkillId": "1651010",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.004,
+            "growthPerLevel": 0.092,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.395,
+            "growthPerLevel": 0.018,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 35.84
+          }
+        },
+        "sourceLocator": "skill.dodge:param.1651010",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "dash",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "after_dodge",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "dodge.nanoka-1651011.source-parameter",
+        "skill": "dodge",
+        "actionId": "DodgeCounterFlash",
+        "hitIndex": 0,
+        "sourceSkillId": "1651011",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.251,
+            "growthPerLevel": 0.296,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.219,
+            "growthPerLevel": 0.101,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 101.7
+          }
+        },
+        "sourceLocator": "skill.dodge:param.1651011",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "dodgeCounter",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "perfect_dodge_counter_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1651012.source-parameter",
+        "skill": "chain",
+        "actionId": "ChainAttackMoonlight",
+        "hitIndex": 0,
+        "sourceSkillId": "1651012",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 10.695,
+            "growthPerLevel": 0.973,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 3.283,
+            "growthPerLevel": 0.15,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 763.86
+          }
+        },
+        "sourceLocator": "skill.chain:param.1651012",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "chain",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "chain_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "chain.nanoka-1651013.source-parameter",
+        "skill": "chain",
+        "actionId": "UltimateElegy",
+        "hitIndex": 0,
+        "sourceSkillId": "1651013",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 19.951,
+            "growthPerLevel": 1.814,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.541,
+            "growthPerLevel": 0.071,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 936
+          }
+        },
+        "sourceLocator": "skill.chain:param.1651013",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "ult",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "ultimate_decibels_ready",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1651014.source-parameter",
+        "skill": "assist",
+        "actionId": "QuickAssist",
+        "hitIndex": 0,
+        "sourceSkillId": "1651014",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.712,
+            "growthPerLevel": 0.065,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0.56,
+            "growthPerLevel": 0.026,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 50.85
+          }
+        },
+        "sourceLocator": "skill.assist:param.1651014",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "quickAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "quick_assist_trigger_available",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1651015.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssist",
+        "hitIndex": 0,
+        "sourceSkillId": "1651015",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.476,
+            "growthPerLevel": 0.113,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 0
+          }
+        },
+        "sourceLocator": "skill.assist:param.1651015",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "incoming_light_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1651016.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssist",
+        "hitIndex": 1,
+        "sourceSkillId": "1651016",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.952,
+            "growthPerLevel": 0.135,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 0
+          }
+        },
+        "sourceLocator": "skill.assist:param.1651016",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "incoming_heavy_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1651017.source-parameter",
+        "skill": "assist",
+        "actionId": "DefensiveAssist",
+        "hitIndex": 2,
+        "sourceSkillId": "1651017",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 0,
+            "growthPerLevel": 0,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 1.192,
+            "growthPerLevel": 0.055,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 0
+          }
+        },
+        "sourceLocator": "skill.assist:param.1651017",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "defensiveAssist",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "incoming_chain_parry",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      },
+      {
+        "eventId": "assist.nanoka-1651018.source-parameter",
+        "skill": "assist",
+        "actionId": "AssistFollowUp",
+        "hitIndex": 0,
+        "sourceSkillId": "1651018",
+        "eventGranularity": "source_skill_parameter_aggregate_not_individual_hit",
+        "operators": {
+          "damageMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 4.332,
+            "growthPerLevel": 0.394,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "dazeMultiplier": {
+            "kind": "linear_skill_level",
+            "base": 2.943,
+            "growthPerLevel": 0.134,
+            "minimumLevel": 1,
+            "maximumLevel": 16
+          },
+          "anomalyBuildup": {
+            "kind": "constant",
+            "value": 288.42
+          }
+        },
+        "sourceLocator": "skill.assist:param.1651018",
+        "scalingAttribute": "atk",
+        "formulaFamily": "standard_direct_damage",
+        "damageType": "assistFollowUp",
+        "formulaProjection": "reviewed_source_aggregate",
+        "formulaBinding": {
+          "status": "limited",
+          "reason": "Source action coefficient only. Excludes Disorder, anomaly snapshots, bounces and time-dependent triggers.",
+          "requiredState": "after_defensive_assist",
+          "automaticPlanningEligible": false,
+          "formalEligible": false
+        },
+        "attribute": "electric",
+        "eventModifierRefs": []
+      }
+    ]
+  },
+  "teamActivationContract": {
+    "status": "compiled",
+    "predicate": {
+      "kind": "category_sum_minimum",
+      "terms": [
+        {
+          "kind": "specialty",
+          "value": "support"
+        },
+        {
+          "kind": "specialty",
+          "value": "anomaly"
+        }
+      ],
+      "minimum": 2,
+      "dynamicTerms": [],
+      "evaluationBoundary": "base_mindscape_static_team_identity",
+      "locator": "1651.json#passive.level.1651501.desc[1]",
+      "normalizedFrom": "active_at_minimum"
+    }
+  },
+  "source": {
+    "repository": "https://static.nanoka.cc",
+    "commit": "sha256:5eae42d3593583cdfa31a41a94c7beb1784cd4a9de344bfe7cc839b36e9827b9",
+    "license": "redistribution_not_confirmed",
+    "statsPath": "nanoka/3.4/zh/character/1651.json",
+    "statsSha256": "5EAE42D3593583CDFA31A41A94C7BEB1784CD4A9DE344BFE7CC839B36E9827B9",
+    "formulaPath": "nanoka/3.4/zh/character/1651.json#skill.*.param",
+    "formulaSha256": "276B9839549C7AE192243162A2FD2E7C7BABBC301595638E763EAD5C97CA6935",
+    "formulaOrigin": "soda_reviewed_source_aggregate_projection",
+    "formulaSha256Definition": "sha256(JSON.stringify(events)); not an upstream formula sheet",
+    "provider": "nanoka",
+    "providerManifestSha256": "A9F9D799D61F1B356B40FCA07517109093F65B4C96ECC8020831FA63C7E8C741",
+    "rawSha256": "5EAE42D3593583CDFA31A41A94C7BEB1784CD4A9DE344BFE7CC839B36E9827B9",
+    "url": "https://static.nanoka.cc/zzz/3.4/zh/character/1651.json",
+    "licenseStatus": "redistribution_not_confirmed"
+  }
+}

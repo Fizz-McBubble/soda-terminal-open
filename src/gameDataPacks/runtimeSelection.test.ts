@@ -1,3 +1,4 @@
+import { registerPhaseOneMigrationCases } from './phaseOneMigrationCases'
 import Dexie from 'dexie'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SodaDatabase } from '../db/database'
@@ -220,6 +221,8 @@ describe('current game-data runtime selection', () => {
       ]),
     ).resolves.toEqual(before)
   })
+
+  registerPhaseOneMigrationCases(createDatabase)
 
   it('migrates a known 3.3 release to 3.4 while preserving the previous manifest and unrelated data', async () => {
     const db = createDatabase()

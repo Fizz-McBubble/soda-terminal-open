@@ -11,10 +11,19 @@ describe('selectReviewedMarginalGains', () => {
       agentId: 'agent-roxy',
       currentMindscape: 1,
       gameVersion: '3.4',
-      packageVersion: '3.4.0-current.1',
-      phase: 'phase_i',
+      packageVersion: '3.4.0-current.2',
+      phase: 'phase_ii',
     })
     expect(matched).toHaveLength(1)
+    expect(
+      selectReviewedMarginalGains({
+        agentId: 'agent-roxy',
+        currentMindscape: 1,
+        gameVersion: '3.4',
+        packageVersion: '3.4.0-current.1',
+        phase: 'phase_i',
+      }),
+    ).toHaveLength(0)
     expect(matched[0].id).toBe('roxy-m1-m2-fixed-rotation-3.4')
     expect(matched[0].scenes).toHaveLength(2)
 
@@ -23,8 +32,8 @@ describe('selectReviewedMarginalGains', () => {
         agentId: 'agent-roxy',
         currentMindscape: 2,
         gameVersion: '3.4',
-        packageVersion: '3.4.0-current.1',
-        phase: 'phase_i',
+        packageVersion: '3.4.0-current.2',
+        phase: 'phase_ii',
       }),
     ).toHaveLength(0)
 
@@ -46,8 +55,8 @@ describe('selectReviewedMarginalGains', () => {
         id: 'sample-m0-m1',
         kind: 'mindscape',
         gameVersion: '3.4',
-        packageVersion: '3.4.0-current.1',
-        phase: 'phase_i',
+        packageVersion: '3.4.0-current.2',
+        phase: 'phase_ii',
         agentId: 'agent-sunbringer',
         fromMindscape: 0,
         toMindscape: 1,
@@ -64,8 +73,8 @@ describe('selectReviewedMarginalGains', () => {
         id: 'sample-sig',
         kind: 'wengine',
         gameVersion: '3.4',
-        packageVersion: '3.4.0-current.1',
-        phase: 'phase_i',
+        packageVersion: '3.4.0-current.2',
+        phase: 'phase_ii',
         agentId: 'agent-sunbringer',
         fromMindscape: 0,
         agents: ['agent-sunbringer', 'agent-robin', 'agent-lucia'],
@@ -82,8 +91,8 @@ describe('selectReviewedMarginalGains', () => {
       agentId: 'agent-sunbringer',
       currentMindscape: 0,
       gameVersion: '3.4',
-      packageVersion: '3.4.0-current.1',
-      phase: 'phase_i',
+      packageVersion: '3.4.0-current.2',
+      phase: 'phase_ii',
       references: custom,
     })
     expect(matched.map((item) => item.kind)).toEqual(['mindscape', 'wengine'])

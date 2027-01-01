@@ -4,6 +4,7 @@ import phoenixEventOverlay from '../gameDataPacks/data/phoenix-event-contract.3.
 import severianEventOverlay from '../gameDataPacks/data/severian-event-contract.3.3.json' with { type: 'json' }
 import sunbringerEventOverlay from '../gameDataPacks/data/sunbringer-event-contract.3.4.json' with { type: 'json' }
 import robinEventOverlay from '../gameDataPacks/data/robin-event-contract.3.4.json' with { type: 'json' }
+import kafkaEventOverlay from '../gameDataPacks/data/kafka-event-contract.3.4.json' with { type: 'json' }
 import { agentCatalog } from '../assault/catalogData'
 import { resolvePotentialImage } from '../assault/agentCapabilities'
 import { canonicalFactionId } from '../decision/bangbooCompositionIdentity'
@@ -103,8 +104,10 @@ const severianCurrentAgentEventContract: CurrentAgentEventContract | null =
   currentGameDataSelection.gameVersion === '3.3' || currentGameDataSelection.gameVersion === '3.4'
     ? severianEventOverlay
     : null
-const phaseOne34EventOverlays =
-  currentGameDataSelection.gameVersion === '3.4' ? [sunbringerEventOverlay, robinEventOverlay] : []
+const current34EventOverlays =
+  currentGameDataSelection.gameVersion === '3.4'
+    ? [sunbringerEventOverlay, robinEventOverlay, kafkaEventOverlay]
+    : []
 export const currentAgentEventContracts: readonly CurrentAgentEventContract[] = Object.freeze([
   ...baseCurrentAgentEventContracts.map((contract) => {
     if (
@@ -128,7 +131,7 @@ export const currentAgentEventContracts: readonly CurrentAgentEventContract[] = 
   }),
   ...(phoenixCurrentAgentEventContract ? [phoenixCurrentAgentEventContract] : []),
   ...(severianCurrentAgentEventContract ? [severianCurrentAgentEventContract] : []),
-  ...phaseOne34EventOverlays,
+  ...current34EventOverlays,
 ])
 export const baseCurrentAgentMechanicIdentity = Object.freeze({
   gameVersion: agentMechanicCatalog.gameVersion,
@@ -180,7 +183,7 @@ export const currentAgentMechanicIdentity = Object.freeze({
                 },
               ]
             : []),
-          ...phaseOne34EventOverlays.map((overlay) => ({
+          ...current34EventOverlays.map((overlay) => ({
             agentId: overlay.stableId,
             provider: 'Nanoka',
             gameVersion: overlay.gameVersion,

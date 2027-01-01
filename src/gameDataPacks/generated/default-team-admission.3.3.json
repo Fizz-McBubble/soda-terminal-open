@@ -1,11 +1,11 @@
 {
   "contract": "default-team-admission/v1",
-  "catalog": "fnv1a-dff1e1d2",
+  "catalog": "fnv1a-57a22860",
   "gameVersion": "3.4",
   "boundary": "Candidates only; exact sightings do not validate every play or prove rotation or strength. Shiyu periods are construction and temporal confirmation, not blind holdout.",
   "inputs": {
-    "generic-team-ranking.v1.json": "58172f9d5163798d580cd731d5146348b9e25ccfad2743e782ac94fe55361ffd",
-    "current31-team-intrinsic-index.v1.json": "d1b1adbd970bcbe0323522e2c70393596e49ec8895fe6b5b5a10f9fb691cd042",
+    "generic-team-ranking.v1.json": "aac64d57d93de164cfc84e96f0be18d8b3ec8017ce42fb25e0eb311cf3db7e52",
+    "current31-team-intrinsic-index.v1.json": "b3d52b1c05dc2a6c471ba7c8251901f9b54f4c6e9fa9dbede0a1cb19e0730cd5",
     "admission-scope-integrated.json": "1b618fabf56b8648e8112fcc111884c6eab5903dbe49a674acfc0109f8601b06",
     "full-observed-trios.json": "1ea2b7b91b4069b1779aa1290a30fb5c3acfad6ce88ff5175007ed46f9a1381a",
     "shiyu-periods-aggregate-v1.json": "84ed63b9ee9c6935c04c60e5cc32f6af467880b74197ebddc5f58aaac55392dd",
@@ -431,7 +431,8 @@
     "reviewed-operation-11bc888ad7306af0b462c3ec62eb7786b0c5369ad6e3887e6c71dfb63a7b5581.json": "ea46fff056f4b9e17a091628ef200b67756a85f0ed62653efe48291307737fc9",
     "reviewed-operation-ec4a3c0a9dd030dcd41466daf8b0044b58681d236072bc0db8f2915ec7dc6d4f.json": "bd8d9b91ea0d3374b78ea11ce0b220b1faa42d94ad539d3a034b4b2b3906fafb",
     "reviewed-operation-87349b65b7999bf83270b935f7d12e160926f8eae0e7a7b60ecd7c76e33d7a88.json": "7c992c84754349b00f498409a7dace6259ade979b608fff2c4eaaaea3c9ecf17",
-    "reviewed-operation-e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30.json": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f"
+    "reviewed-operation-e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30.json": "b5eb2c4270d5354645ad95326d5f0788e9cb4a64208c9de3fdda55352aa27d7f",
+    "reviewed-operation-ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834.json": "66db84e0eaa7f33d8e14e3724d163c926914bf53f4421ef60a2bef17936883d5"
   },
   "rows": [
     [
@@ -10909,6 +10910,13 @@
       "source_backed_core_and_two_contributions_candidate",
       [
         "sha256:e3c3cf085dcbfbcaf065c669b641147b7af87e87c561ee9260a35cf831bf1a30"
+      ]
+    ],
+    [
+      "agent-kafka|agent-vivian|agent-yuzuha",
+      "source_backed_core_and_two_contributions_candidate",
+      [
+        "sha256:ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834"
       ]
     ]
   ]

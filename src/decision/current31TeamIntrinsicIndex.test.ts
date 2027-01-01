@@ -96,12 +96,13 @@ describe('current 3.1 build-time team intrinsic index', () => {
       }
     }
   })
-  it('smoke: covers the legacy 58, GO 60, reviewed 62 and current 64 cohorts exactly once', () => {
+  it('smoke: covers the legacy 58, GO 60, reviewed 62 and current 65 cohorts exactly once', () => {
     expect(oldIds.size).toBe(58)
-    expect(agentIds).toHaveLength(64)
+    expect(agentIds).toHaveLength(65)
     expect(goAgentIds).toHaveLength(60)
     expect(agentIds.filter((id) => !oldIds.has(id))).toEqual([
       'agent-claret',
+      'agent-kafka',
       'agent-phoenix',
       'agent-robin',
       'agent-roxy',
@@ -112,7 +113,13 @@ describe('current 3.1 build-time team intrinsic index', () => {
       agentIds
         .filter(
           (id) =>
-            !['agent-phoenix', 'agent-robin', 'agent-severian', 'agent-sunbringer'].includes(id),
+            ![
+              'agent-kafka',
+              'agent-phoenix',
+              'agent-robin',
+              'agent-severian',
+              'agent-sunbringer',
+            ].includes(id),
         )
         .sort(),
     ).toEqual(goAgentIds)
@@ -129,10 +136,16 @@ describe('current 3.1 build-time team intrinsic index', () => {
       30_856,
     )
     expect(oraclePartitions.reduce((total, partition) => total + partition.addedCompared, 0)).toBe(
-      2 * ((58 * 57) / 2) + 58 + pairCount(60) + pairCount(61) + pairCount(62) + pairCount(63),
+      2 * ((58 * 57) / 2) +
+        58 +
+        pairCount(60) +
+        pairCount(61) +
+        pairCount(62) +
+        pairCount(63) +
+        pairCount(64),
     )
     expect(oraclePartitions.reduce((total, partition) => total + partition.compared, 0)).toBe(
-      41_664,
+      43_680,
     )
     expect(current31TeamIntrinsicIndexStatus).toMatchObject({ status: 'ready', reason: null })
     expect(

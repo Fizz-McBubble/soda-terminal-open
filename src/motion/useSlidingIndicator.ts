@@ -3,7 +3,8 @@ import { waapiMotion } from './waapiRuntime'
 import { prefersReducedMotion, subscribeMotionPreference } from './motionPreference'
 
 export type SlidingIndicatorAxis = 'vertical' | 'horizontal' | 'both'
-export type SlidingIndicatorPlacement = 'fill' | 'bottom-edge'
+/** Selection frames only move between cards. Each card paints its own resting outline. */
+export type SlidingIndicatorPlacement = 'fill' | 'bottom-edge' | 'selection'
 
 type SlidingIndicatorOptions = {
   containerRef: RefObject<HTMLElement | null>
@@ -141,13 +142,16 @@ function animateSlide(
     Math.abs(sy - 1) > 0.02
   ) {
     indicator.style.transformOrigin = 'left top'
+    const transient = placement === 'selection'
     waapiMotion.fromTo(
       [indicator],
       {
         transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+        ...(transient && { opacity: 1 }),
       },
       {
         transform: 'translate3d(0, 0, 0) scale(1, 1)',
+        ...(transient && { opacity: 0 }),
       },
       {
         durationMs: 260,
@@ -160,7 +164,7 @@ function animateSlide(
 
 /**
  * FLIP-based WAAPI sliding indicator connecting two already-committed active states.
- * Commits exact CSS geometry before paint, then bridges only compositor transform deltas.
+ * Commits CSS geometry before paint, then animates only transform and optional opacity.
  */
 export function useSlidingIndicator({
   containerRef,

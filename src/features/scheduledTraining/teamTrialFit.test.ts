@@ -3,7 +3,7 @@ import { absoluteDiscRetentionCatalog } from '../../warehouse/absoluteDiscRetent
 import { publicAssetCatalog } from '../../application/publicAssetCatalog'
 import { describe, expect, it } from 'vitest'
 import { driveDiscSchema } from '../../domain/schemas'
-import { scheduledAgents } from './scheduledAgents'
+import { phaseOneAgents } from './phaseOne.fixture'
 import {
   fitTrial,
   trialDiscRules,
@@ -13,7 +13,7 @@ import {
   type TrialRoster,
 } from './teamTrialFit'
 
-const kafka = scheduledAgents({ query: 'kafka' })[0]!
+const kafka = phaseOneAgents({ query: 'kafka' })[0]!
 const preset = trialPresets(kafka)[0]!
 const engine = { engineId: 'wengine-14165', copyId: 'engine-1', level: 60, refinement: 1 }
 const roster: TrialRoster = {

@@ -70,6 +70,7 @@ export function ShareButton({
   useSlidingIndicator({
     containerRef: typesRef,
     indicatorRef: typesIndicatorRef,
+    axis: 'both',
     activeSelector: "button[aria-pressed='true']",
     activeKey: `${open}:${locale}:${guide}`,
     enabled: open && canSwitch,
@@ -77,6 +78,7 @@ export function ShareButton({
   useSlidingIndicator({
     containerRef: themeRef,
     indicatorRef: themeIndicatorRef,
+    axis: 'both',
     activeSelector: "button[aria-pressed='true']",
     activeKey: `${open}:${locale}:${theme}`,
     enabled: open,

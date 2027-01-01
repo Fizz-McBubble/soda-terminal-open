@@ -2,28 +2,39 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20261231-team-actions',
-  date: '2026-12-31',
-  title: '配队操作放在一起了',
-  summary: '有已保存的队伍时，在「分析当前队伍」旁就能找到「再组一队」。',
+  id: '20270101-kafka',
+  date: '2027-01-01',
+  title: '卡芙卡的养成与配队',
+  summary: '在代理人养成页查看卡芙卡的面板目标、影画建议和配队打法。',
   sections: [
     {
-      title: '队伍配装与养成',
+      title: '卡芙卡',
       changes: [
-        '展开「再组一队」后，可以直接勾选要保留的队伍。分析时，「取消分析」就在标题旁。',
-        '养成页的「适用条件」和「搭配说明」更靠近对应的目标和套装。编辑代理人时，查看资料和保存也更顺手。',
+        '对照当前面板查看达标和毕业参考。与浮波柚叶同队时，还能查看谶羽之誓的搭配建议。',
+        '卡芙卡、薇薇安和浮波柚叶的队伍新增评级和打法，包含起手、强化特殊技的衔接和失序回响的使用时机。',
       ],
+    },
+    {
+      title: '卡片操作',
+      changes: ['卡片上的光效跟随指针移动，选中边框贴合圆角，靠近列表边缘时也能看清。'],
     },
   ],
   english: {
-    title: 'Team actions are now side by side',
-    summary: 'If you have a saved team, you’ll find Build Another Team next to Analyze Teams.',
+    title: 'Kafka builds and teams',
+    summary:
+      'Check Kafka’s stat targets, Mindscape priorities and team rotations in Agent Development.',
     sections: [
       {
-        title: 'Team builds and Agent development',
+        title: 'Kafka',
         changes: [
-          'Open Build Another Team to choose which teams to keep. During analysis, Cancel is next to the heading.',
-          'Details now sit beside the stat targets and Disc sets they explain. The Agent editor also groups its actions together.',
+          'Compare your stats with both target levels. When Ukinami Yuzuha is on the team, you can also review a Feathered Fate build.',
+          'The Kafka, Vivian and Ukinami Yuzuha team now has a rating and a rotation guide covering the opener, EX Special Attack sequences and when to use Disordered Echo.',
+        ],
+      },
+      {
+        title: 'Card controls',
+        changes: [
+          'Card lighting follows your pointer. Selection borders fit the rounded corners and stay visible at the edges of lists.',
         ],
       },
     ],

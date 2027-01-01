@@ -63,6 +63,10 @@ export function readinessReason(basis: ReadinessTarget['basis'], en: boolean, ag
         ? '300 AP caps the Afterburn bonus. Aim for 350+ for the endgame build.'
         : '300 精通吃满余烬加成，毕业配装再追 350 以上。'
     case 'community':
+      if (agentId === 'agent-kafka')
+        return en
+          ? 'Both goals are build recommendations based on early guides and the released stats. Energy Regen only shows the conversion cap.'
+          : '两档是按初版攻略和实装面板整理的配装建议。回能只看转化上限，不计入进度。'
       if (agentId === 'agent-astra' || agentId === 'agent-pan-yinhu')
         return en
           ? 'Ready sets an ATK target for this build. Endgame uses the buff cap for your Core Skill and Mindscape.'

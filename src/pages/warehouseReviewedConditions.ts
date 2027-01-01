@@ -93,6 +93,9 @@ const conditionEnglish: Record<string, string> = {
   '攻击、电伤和穿透率均可选；与妮可同队时优先考虑攻击或电伤，避免直接套用穿透方向。':
     'Compare ATK%, Electric DMG and PEN Ratio. With Nicole, start with ATK% or Electric DMG.',
   '需要队友 琉音。': 'Requires Dialyn on the team.',
+  '需要队友 柚叶。': 'Requires Yuzuha on the team.',
+  '与浮波柚叶同队时，可用谶羽之誓4件和月光骑士颂2件。':
+    'With Yuzuha, try four pieces of Feathered Fate and two of Moonlight Lullaby.',
   '以本的自身输出为目标时可选暴击率；以护盾为主时仍优先防御力。':
     'For Ben, try CRIT Rate for personal damage or DEF% for shields.',
   '摇摆爵士4件＋激素朋克2件的支援构筑可兼顾双暴；先保证展旗的攻击增益，攻击目标随核心技等级变化。':

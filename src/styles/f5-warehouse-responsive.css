@@ -358,9 +358,20 @@
 .f5v-shell .warehouse-pending-row.is-selected {
   background: var(--f5-wash);
 }
-.f5v-shell .warehouse-pending-row:focus-visible {
+/* These edge-to-edge rows leave no room for the shell's outer focus ring. */
+.f5v-shell
+  .warehouse-workbench
+  .warehouse-action-list__body
+  button:is(.warehouse-pending-row, .warehouse-action-row):focus-visible {
   outline: 2px solid var(--f5-accent);
   outline-offset: -2px;
+  box-shadow: none;
+}
+.f5v-shell
+  .warehouse-workbench
+  .warehouse-action-list__body
+  button.warehouse-action-row.is-selected:focus-visible {
+  outline-offset: -5px;
 }
 .f5v-shell .warehouse-pending-detail {
   padding: 16px;

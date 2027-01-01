@@ -111,6 +111,44 @@
           "sourceRefinements": [5]
         }
       ]
+    },
+    "agent-kafka": {
+      "name": "卡芙卡",
+      "reviewedForVersion": "3.4",
+      "reviewedAt": "2027-01-01",
+      "displayEngineIds": ["wengine-14165", "wengine-13008", "wengine-13003"],
+      "reviewedOptions": [
+        {
+          "id": "wengine-14165",
+          "name": "蛛蜕遗歌",
+          "category": "signature",
+          "condition": "回能有助于额外能力转化异常掌控。强化特殊技造成电伤时，每次招式最多叠1层精通，各层持续30秒。叠满3层后再触发掣电可吃到紊乱增伤。",
+          "conditionEn": "Energy Regen feeds her Additional Ability. Each EX Special dealing Electric DMG adds up to one Proficiency stack lasting 30s. Trigger extra Disorder hits at three stacks to benefit from the Disorder DMG bonus.",
+          "sourceRefs": [
+            "https://static.nanoka.cc/zzz/3.4/zh/weapon/14165.json",
+            "https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds"
+          ],
+          "sourceRefinements": [1]
+        },
+        {
+          "id": "wengine-13008",
+          "name": "双生泣星",
+          "category": "budget",
+          "condition": "队伍能频繁施加属性异常时更容易叠加异常精通。敌人从失衡中恢复后需要重新积累。",
+          "conditionEn": "Frequent Attribute Anomalies build Proficiency stacks. Rebuild them after the enemy recovers from Stun.",
+          "sourceRefs": ["https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds"],
+          "sourceRefinements": [5]
+        },
+        {
+          "id": "wengine-13003",
+          "name": "雨林饕客",
+          "category": "alternative",
+          "condition": "消耗能量可短暂提高攻击力。连续使用强化特殊技更容易维持加成。",
+          "conditionEn": "Spending Energy briefly increases ATK. Chaining EX Specials helps maintain the bonus.",
+          "sourceRefs": ["https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds"],
+          "sourceRefinements": [5]
+        }
+      ]
     }
   }
 }

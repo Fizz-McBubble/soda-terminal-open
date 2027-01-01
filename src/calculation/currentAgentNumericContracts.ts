@@ -4,6 +4,7 @@ import severian from '../gameDataPacks/data/reviewed-severian-numeric.3.3.json' 
 import severianEventOverlay from '../gameDataPacks/data/severian-event-contract.3.3.json' with { type: 'json' }
 import sunbringer from '../gameDataPacks/data/reviewed-sunbringer-numeric.3.4.json' with { type: 'json' }
 import robin from '../gameDataPacks/data/reviewed-robin-numeric.3.4.json' with { type: 'json' }
+import kafka from '../gameDataPacks/data/reviewed-kafka-numeric.3.4.json' with { type: 'json' }
 import { currentGameDataSelection } from '../gameDataPacks/currentGameDataSelection'
 import {
   baseCurrentAgentEventContracts,
@@ -17,6 +18,7 @@ export type NanokaNumericSource = (
   | Omit<typeof severian.source, 'provider'>
   | Omit<typeof sunbringer.source, 'provider'>
   | Omit<typeof robin.source, 'provider'>
+  | Omit<typeof kafka.source, 'provider'>
 ) & { provider: 'nanoka' }
 export type CurrentAgentNumericContract = Pick<
   CurrentAgentEventContract,
@@ -62,6 +64,17 @@ const robinContract: CurrentAgentNumericContract = {
   source: { ...robin.source, provider: 'nanoka' },
 }
 const robinBinding = stableContentHash(robinContract)
+const kafkaContract: CurrentAgentNumericContract = {
+  ...kafka,
+  identity: {
+    rarity: 'S',
+    attribute: 'electric',
+    specialty: 'anomaly',
+    faction: 'nanoka:camp:18',
+  },
+  source: { ...kafka.source, provider: 'nanoka' },
+}
+const kafkaBinding = stableContentHash(kafkaContract)
 /** Accept only the reviewed complete numeric/source binding, never a source-tagged lookalike. */
 export function isReviewedPhoenixNumericContract(contract: CurrentAgentNumericContract) {
   return (
@@ -90,7 +103,10 @@ export function isReviewedActiveReleaseNumericContract(contract: CurrentAgentNum
       stableContentHash(contract) === sunbringerBinding) ||
     (contract.source.provider === 'nanoka' &&
       contract.source.rawSha256 === robin.source.rawSha256 &&
-      stableContentHash(contract) === robinBinding)
+      stableContentHash(contract) === robinBinding) ||
+    (contract.source.provider === 'nanoka' &&
+      contract.source.rawSha256 === kafka.source.rawSha256 &&
+      stableContentHash(contract) === kafkaBinding)
   )
 }
 export function isReviewedNanoka33NumericContract(contract: CurrentAgentNumericContract) {
@@ -115,7 +131,7 @@ export const currentAgentNumericContracts: CurrentAgentNumericContract[] = [
     }),
   ),
   ...(isVersion33OrLater ? [phoenixContract, severianContract] : []),
-  ...(isVersion34OrLater ? [sunbringerContract, robinContract] : []),
+  ...(isVersion34OrLater ? [sunbringerContract, robinContract, kafkaContract] : []),
 ]
 export function getCurrentAgentNumericContract(stableId: string) {
   const numeric = currentAgentNumericContracts.find((agent) => agent.stableId === stableId)
@@ -162,6 +178,12 @@ export const sourceBoundPotentialAbsence = [
           source: robinContract.source as NanokaNumericSource,
           ...robin.potentialAbsence,
         },
+        {
+          stableId: kafka.stableId,
+          externalId: kafka.externalId,
+          source: kafkaContract.source as NanokaNumericSource,
+          ...kafka.potentialAbsence,
+        },
       ]
     : []),
 ]
@@ -174,11 +196,14 @@ export function resolveCurrentAgentInitialNumericPassive(agentId: string, coreLe
   if (
     contract.source.provider === 'genshin_optimizer' ||
     isReviewedSeverianNumericContract(contract) ||
-    isReviewedActiveReleaseNumericContract(contract)
+    (isReviewedActiveReleaseNumericContract(contract) && contract.stableId !== kafka.stableId)
   )
     return { status: 'supported' as const, anomalyProficiency: 0, sourceRefs: [] as string[] }
   if (
-    !isReviewedPhoenixNumericContract(contract) ||
+    !(
+      isReviewedPhoenixNumericContract(contract) ||
+      (contract.stableId === kafka.stableId && isReviewedActiveReleaseNumericContract(contract))
+    ) ||
     contract.initialPassive?.condition !== 'unconditional'
   )
     return { status: 'unsupported' as const, reason: '初始被动来源绑定不匹配。' }

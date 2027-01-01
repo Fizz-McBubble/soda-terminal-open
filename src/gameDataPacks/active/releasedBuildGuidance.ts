@@ -60,7 +60,40 @@ const sunbringerFirePair = {
   verified: true,
 }
 
+const kafkaBuildGuide = {
+  id: 'icy-veins-34-kafka-build',
+  url: 'https://www.icy-veins.com/zenless-zone-zero/kafka-guide-best-builds',
+  sourceVersion: '3.4',
+  checkedAt: '2027-01-01T06:34:00.000Z',
+  contentHash: stableContentHash([
+    'Kafka',
+    'Anomaly Proficiency',
+    'Electric DMG',
+    'Energy Regen',
+    'Freedom Blues',
+    'Chaos Jazz',
+    'Feathered Fate with Ukinami Yuzuha',
+    'Moonlight Lullaby',
+    'Swing Jazz',
+  ]),
+  licenseBoundary: '仅采用盘位、词条、套装及与柚叶同队的配装建议，数值以实装为准。',
+  verified: true,
+}
+
 const reviewedBuilds = {
+  'agent-kafka': {
+    primary: 'set-freedom-blues',
+    secondary: ['set-moonlight-lullaby'],
+    mainStats: { 4: ['anomaly_proficiency'], 5: ['electric_dmg'], 6: ['energy_regen'] },
+    subStatWeights: { anomaly_proficiency: 1, atk_percent: 1, pen: 1 },
+    engine: 'wengine-14165',
+    groups: [
+      ['core', 'special'],
+      ['basic', 'chain'],
+      ['assist', 'dodge'],
+    ],
+    gaps: ['优先保证异常精通和回能。额外能力需要支援或另一位异常队友。'],
+  },
   'agent-sunbringer': {
     primary: 'set-34300',
     secondary: ['set-woodpecker-electro', 'set-34200', 'set-inferno-metal'],
@@ -119,6 +152,30 @@ export function getActiveReleasedBuildConstraint(
     secondarySetIds: [secondary],
     purpose: 'recommended',
   }))
+  const isKafka = agentId === 'agent-kafka'
+  if (isKafka) {
+    setPlans.push({
+      pattern: '4+2',
+      primarySetIds: ['set-chaos-jazz'],
+      secondarySetIds: ['set-swing-jazz'],
+      purpose: 'recommended',
+    })
+    setPlans.push({
+      pattern: '4+2',
+      primarySetIds: ['set-34100'],
+      secondarySetIds: ['set-moonlight-lullaby'],
+      purpose: 'conditional',
+      sourceText: '与浮波柚叶同队时，可用谶羽之誓4件和月光骑士颂2件。',
+      condition: {
+        sourceId: kafkaBuildGuide.id,
+        sourceUrl: kafkaBuildGuide.url,
+        sourceVersion: kafkaBuildGuide.sourceVersion,
+        contentHash: kafkaBuildGuide.contentHash,
+        sourceTextVerified: true,
+        rule: { kind: 'teammate', agentId: 'agent-yuzuha' },
+      },
+    })
+  }
   const [{ pattern, primarySetIds, secondarySetIds }] = setPlans
   const gameSourceId = 'nanoka-3.4-fairy-recommend:' + identity.gameId
   const isRobin = agentId === 'agent-robin'
@@ -133,14 +190,14 @@ export function getActiveReleasedBuildConstraint(
         id: gameSourceId,
         url: 'https://static.nanoka.cc/zzz/3.4/zh/character/' + identity.gameId + '.json',
         sourceVersion: '3.4',
-        checkedAt: '2026-12-02T06:00:00.000Z',
+        checkedAt: isKafka ? kafkaBuildGuide.checkedAt : '2026-12-02T06:00:00.000Z',
         contentHash: identity.rawSha256,
         licenseBoundary: '采用已核的盘套、合法盘位、技能分组、音擎身份和技能机制。',
         verified: true,
       },
-      ...(isRobin ? robinBuildSources : [sunbringerFirePair]),
+      ...(isKafka ? [kafkaBuildGuide] : isRobin ? robinBuildSources : [sunbringerFirePair]),
     ],
-    setIds: [reviewed.primary, ...reviewed.secondary],
+    setIds: [...new Set(setPlans.flatMap((p) => [...p.primarySetIds, ...p.secondarySetIds]))],
     setPlans,
     mainStats: reviewed.mainStats,
     ...(isRobin && {
@@ -166,7 +223,9 @@ export function getActiveReleasedBuildConstraint(
       },
     }),
     subStatWeights: reviewed.subStatWeights,
-    wEngineDirections: [reviewed.engine],
+    wEngineDirections: isKafka
+      ? [reviewed.engine, 'wengine-13008', 'wengine-13003']
+      : [reviewed.engine],
     teamAndBangbooPreconditions: [],
     progressionDirection: reviewed.groups.map((group) =>
       group.map((skill) => skillNames[skill]).join('、'),

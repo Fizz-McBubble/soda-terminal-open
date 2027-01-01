@@ -293,17 +293,15 @@
       rgba(255, 255, 255, 0.24),
       transparent 95%
     ),
-    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.14) 46%, transparent 54%);
+    linear-gradient(118deg, transparent 40%, rgba(255, 255, 255, 0.14) 50%, transparent 60%);
   background-size:
     100% 100%,
-    240% 100%;
+    200% 200%;
   background-position:
     0 0,
-    0 0;
+    calc(100% - var(--spot-x, 50%)) calc(100% - var(--spot-y, 50%));
   opacity: 0;
-  transition:
-    background-position 580ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 200ms ease;
+  transition: opacity 140ms ease;
 }
 
 /* Keep text and hit targets flat. Only the artwork turns beneath the fixed rim. */
@@ -350,21 +348,8 @@
   }
 
   .f5v-shell .r6-golden .object-card.agent[data-spotlight-active='true']::before {
-    background-position:
-      100% 0%,
-      100% 0%;
     opacity: 1;
   }
-}
-
-.f5v-shell .r6-golden .object-card.agent[data-portrait][aria-selected='true'] {
-  border-color: var(--soda-accent) !important;
-  box-shadow:
-    0 0 0 1px var(--soda-accent),
-    0 3px 10px -3px rgba(70, 53, 143, 0.34);
-}
-.f5v-shell .r6-golden .object-card.agent[aria-selected='true']::after {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.86);
 }
 
 /* ZZZ HDD Cassette × Soda Terminal detail craft on Development Overview agent tiles (single canonical owner) */
@@ -491,7 +476,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .f5v-shell .ad-golden .overview .agent-tile-link:hover {
-    transform: translateY(-1px);
+    transform: none;
     background: linear-gradient(
       90deg,
       var(--soda-surface) 0%,
@@ -584,20 +569,21 @@
     & > img {
       rotate: y calc(var(--spot-nx) * 9deg);
     }
-    &:has(> img)::after {
+    &:hover:has(> img)::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
+      /* In a double-size layer the 50% stripe crosses the pointer on both axes. */
       background: linear-gradient(
           118deg,
           transparent 31%,
           #98bcff47 44%,
-          #fff7 49%,
+          #fff7 50%,
           #da9aff55 53%,
           transparent 67%
         )
-        calc(100% - var(--spot-x)) center / 220% 100%;
+        calc(100% - var(--spot-x)) calc(100% - var(--spot-y)) / 200% 200% no-repeat;
     }
   }
 }
@@ -665,6 +651,7 @@
 }
 
 .f5v-shell .ad-golden .overview .agent-tile-link:is(.selected, [aria-current='true'])::before {
+  top: 2px;
   width: 36px;
   opacity: 1;
 }
@@ -687,9 +674,18 @@
   box-shadow: 0 1px 3px rgba(23, 22, 34, 0.24);
 }
 
-.f5v-shell .r6-golden .object-card[aria-selected='true'] {
+.f5v-shell .r6-golden .object-card:is([aria-selected='true'], [aria-checked='true']) {
   border-color: var(--soda-link) !important;
   box-shadow: inset 0 0 0 2px var(--soda-link) !important;
+}
+
+/* Artwork can cover an inset shadow. Keep the selected rim above the image. */
+.f5v-shell[data-palette] .r6-golden .object-grid .object-card.agent[aria-selected='true']::after {
+  display: block;
+  z-index: 4;
+  background: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--soda-link);
 }
 
 /* 9.2 资产驱动盘卡片角标 */
@@ -893,13 +889,16 @@
   }
 }
 
-/* The original card owns focus, clicks and accessibility. One frame follows the choice. */
+/* Cards keep their own outline. Only the moving frame is shared between selections. */
 .f5v-shell :is(.overview .agent-grid, .r6-golden .object-grid) {
   position: relative;
   isolation: isolate;
 }
 .f5v-shell .collection-focus {
   display: none;
+}
+.f5v-shell .agent-grid > .collection-focus {
+  --collection-radius: var(--soda-radius-surface);
 }
 @media (prefers-reduced-motion: no-preference) {
   .f5v-shell
@@ -909,10 +908,11 @@
     position: absolute;
     inset: 0 auto auto 0;
     z-index: 3;
+    opacity: 0;
     padding: 0;
     margin: 0;
     pointer-events: none;
-    border-radius: var(--scene-step-radius);
+    border-radius: var(--collection-radius, var(--scene-step-radius));
     color: var(--soda-link);
     box-shadow: inset 0 0 0 2px currentColor;
   }

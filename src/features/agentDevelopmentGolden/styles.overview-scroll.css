@@ -48,7 +48,7 @@
     flex: 0 0 auto;
   }
   .f5v-shell .overview .agent-grid {
-    /* Reserve room for the tiles' selected outline, focus ring, and 2px hover lift inside the scrollport. */
+    /* Keep the first row clear of the scrollport edge. */
     padding-block-start: 6px;
     padding-inline: 2px;
     scroll-padding-block-start: 6px;
@@ -289,9 +289,9 @@
   outline: none;
   box-shadow: inset 0 0 0 2px #8a75c3;
 }
-.f5v-shell .overview .agent-tile-link[aria-current='true']:focus-visible {
-  outline: 2px solid #493278;
-  outline-offset: -5px;
+.f5v-shell .overview .agent-grid :is(.scheduled-card, .agent-tile-link):focus-visible {
+  outline: 2px solid var(--soda-link);
+  outline-offset: -2px;
 }
 .f5v-shell .next-cinema :is(p, small) {
   white-space: normal;
@@ -611,6 +611,12 @@
     outline: 2px solid var(--scene-accent);
     outline-offset: -2px;
     box-shadow: 0 3px 9px var(--scene-lift);
+    &:focus-visible {
+      outline-offset: -5px;
+      box-shadow:
+        inset 0 0 0 2px var(--scene-accent),
+        0 3px 9px var(--scene-lift);
+    }
   }
   /* Keep the catalogue and selected agent independent of the number of results. */
   .overview-layout .next-panel {
