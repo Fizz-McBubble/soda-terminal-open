@@ -96,6 +96,29 @@
   outline: 2px solid var(--soda-accent, #705a9e);
   outline-offset: -2px;
 }
+.f5v-shell .scanner-task .installer-mirror {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 3px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--soda-link);
+  text-decoration: none;
+}
+.f5v-shell .scanner-task .installer-mirror:is(:hover, :focus-visible, .is-suggested) {
+  background: var(--soda-accent-soft-tint);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.f5v-shell .scanner-task .installer-mirror:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 .scanner-installer__feedback {
   display: flex;
   flex-wrap: wrap;

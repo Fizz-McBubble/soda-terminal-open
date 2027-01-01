@@ -12,6 +12,10 @@ export function installerOutcomeMessage(
   timedOut = false,
   locale: AppLocale = 'zh-CN',
 ) {
+  if (state === 'mirror_requested')
+    return locale === 'en'
+      ? 'Check your browser downloads. After installing, select Connect.'
+      : '请在浏览器下载列表查看进度，安装后点击连接。'
   if (locale === 'en') {
     if (state === 'save_requested')
       return 'Open the installer from your browser downloads, install the tool, then select Connect.'

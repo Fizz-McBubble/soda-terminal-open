@@ -1,3 +1,4 @@
+import { InstallerMirrorLink } from './InstallerMirrorLink'
 import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, Download, X } from 'lucide-react'
@@ -47,6 +48,8 @@ export function ScannerInstallerAction({
     start,
     cancel,
     pending,
+    suggestMirror,
+    requestMirror,
     downloadButton,
     cancelButton,
   } = useInstallerTransfer(useInstallerSession().scanner)
@@ -246,6 +249,23 @@ export function ScannerInstallerAction({
           </>
         ) : null}
       </div>
+      {!complete &&
+        state !== 'saving' &&
+        compareToolVersion(detectedInstallerVersion, installerVersion) !== 1 && (
+          <InstallerMirrorLink
+            tool="scanner"
+            release={
+              release ?? {
+                version: installerVersion,
+                size: expectedSize,
+                sha256: scannerDistributionManifest.helper.sha256,
+              }
+            }
+            pending={pending}
+            suggested={suggestMirror}
+            onRequest={requestMirror}
+          />
+        )}
       {feedbackHref || (preparationMessage && !publishStatus) ? (
         <div className="scanner-installer__feedback" role={publishStatus ? undefined : 'status'}>
           {!publishStatus && preparationMessage ? (

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Verify published Scanner and Asset Quick Read installers on CNB (cnb.cool) and optionally
- * update the server-side installer catalog.
+ * update the server catalog and the two browser shortcut pins.
  *
  * Usage:
  *   node scripts/verify-cnb-installer-mirrors.mjs          # dry-run probe (anonymous 302 + Range 206)
@@ -124,6 +124,7 @@ console.log(JSON.stringify({ mode: writeMode ? 'write' : 'probe', results }, nul
 if (!results.every((entry) => entry.ok)) {
   process.exitCode = 1
 } else if (writeMode) {
+  const direct = {}
   const updated = existingMirrors.map((entry) => ({ ...entry }))
   for (const target of targets) {
     const verified = await verifyFullSha256(target)
@@ -135,6 +136,8 @@ if (!results.every((entry) => entry.ok)) {
       sources: [{ provider: 'cnb', url: target.url }],
       chunks: verified.chunks,
     }
+    const { version, size, sha256 } = record
+    direct[target.key] = { version, size, sha256, url: target.url }
     if (existing) updated[updated.indexOf(existing)] = record
     else updated.push(record)
   }
@@ -143,5 +146,9 @@ if (!results.every((entry) => entry.ok)) {
     new URL('../deploy/cloudflare/installer-mirrors.json', import.meta.url),
     JSON.stringify(updated, null, 2) + '\n',
   )
-  console.log('Updated installer-mirrors.json with verified CNB sources.')
+  await writeFile(
+    new URL('../src/scanner/installerMirrorPins.json', import.meta.url),
+    JSON.stringify(direct, null, 2) + '\n',
+  )
+  console.log('Updated the installer catalog and direct links with verified CNB sources.')
 }

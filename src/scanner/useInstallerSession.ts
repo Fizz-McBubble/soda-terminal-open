@@ -7,7 +7,14 @@ import type {
 } from './installerDownload'
 
 type Snapshot<R> = {
-  state: 'idle' | 'downloading' | 'saving' | 'save_requested' | 'error' | 'cancelled'
+  state:
+    | 'idle'
+    | 'downloading'
+    | 'saving'
+    | 'mirror_requested'
+    | 'save_requested'
+    | 'error'
+    | 'cancelled'
   bytes: number
   transfer: InstallerTransferProgress | null
   timedOut: boolean

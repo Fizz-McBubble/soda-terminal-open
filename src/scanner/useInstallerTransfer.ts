@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTransferSnapshot, type InstallerSession } from './useInstallerSession'
 import {
   createInstallerDownloadFeedbackReport,
@@ -19,6 +19,39 @@ export function useInstallerTransfer<R extends Identity>(session: InstallerSessi
   const cancelButton = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
   const { update } = session
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (snapshot.state !== 'downloading') return
+    // Measure new bytes only. Buffered out-of-order ranges count, resumed bytes don't.
+    const received = () => {
+      const { transfer } = session.getSnapshot()
+      return transfer ? (transfer.receivedBytes ?? transfer.bytes) - transfer.resumedBytes : 0
+    }
+    let previous = received()
+    let then = performance.now()
+    const timer = setInterval(() => {
+      const now = performance.now()
+      const bytes = received()
+      setSlow(bytes - previous < ((now - then) / 1000) * 256 * 1024)
+      previous = bytes
+      then = now
+    }, 10_000)
+    return () => clearInterval(timer)
+  }, [session, snapshot.state])
+
+  function requestMirror() {
+    const { state } = session.getSnapshot()
+    if (state === 'saving' || state === 'save_requested') return false
+    session.cancel()
+    update({
+      state: 'mirror_requested',
+      transfer: null,
+      bytes: 0,
+      timedOut: false,
+      feedbackReport: null,
+    })
+    return true
+  }
 
   useEffect(
     () =>
@@ -52,8 +85,10 @@ export function useInstallerTransfer<R extends Identity>(session: InstallerSessi
   ) {
     const controller = session.start()
     if (!controller) return
+    setSlow(false)
     const { signal } = controller
-    const current = () => session.owns(controller)
+    const current = () =>
+      session.owns(controller) && session.getSnapshot().state !== 'mirror_requested'
     const startedAt = performance.now()
     const options: Options = {
       signal,
@@ -142,5 +177,17 @@ export function useInstallerTransfer<R extends Identity>(session: InstallerSessi
       session.finish(controller)
     }
   }
-  return { ...snapshot, pending, downloadButton, cancelButton, cancel, start }
+  const suggestMirror =
+    snapshot.state === 'error' ||
+    (snapshot.state === 'downloading' && (slow || snapshot.transfer?.phase === 'retrying'))
+  return {
+    ...snapshot,
+    pending,
+    downloadButton,
+    cancelButton,
+    cancel,
+    start,
+    suggestMirror,
+    requestMirror,
+  }
 }

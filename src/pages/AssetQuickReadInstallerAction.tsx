@@ -1,3 +1,4 @@
+import { InstallerMirrorLink } from './InstallerMirrorLink'
 import { InstallerFeedbackLinks } from './InstallerFeedbackLinks'
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
@@ -51,6 +52,8 @@ export function AssetQuickReadInstallerAction({
     start,
     cancel,
     pending,
+    suggestMirror,
+    requestMirror,
     downloadButton,
     cancelButton,
   } = useInstallerTransfer(useInstallerSession().quick)
@@ -141,7 +144,11 @@ export function AssetQuickReadInstallerAction({
         ? 'Quick Read could not connect. Try connecting again.'
         : '资产快读连接未完成，请重试连接。'
       : installerOutcomeMessage(state, timedOut, locale)
-  const showOutcome = state === 'error' || state === 'cancelled' || Boolean(notice)
+  const showOutcome =
+    state === 'error' ||
+    state === 'cancelled' ||
+    (!connected && state === 'mirror_requested') ||
+    Boolean(notice)
   const feedback = pending
     ? state === 'downloading' && transfer
       ? installerTransferStatus(transfer, locale)
@@ -223,6 +230,15 @@ export function AssetQuickReadInstallerAction({
           </>
         )}
       </div>
+      {available && !blocked && !connecting && state !== 'saving' && state !== 'save_requested' && (
+        <InstallerMirrorLink
+          tool="quick"
+          release={activeRelease}
+          pending={pending}
+          suggested={suggestMirror}
+          onRequest={requestMirror}
+        />
+      )}
       {feedbackHref || (feedback && !publishStatus) ? (
         <div
           className="asset-quick-read-installer__feedback"

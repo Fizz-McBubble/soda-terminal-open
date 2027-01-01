@@ -1,0 +1,14 @@
+{
+  "quick": {
+    "version": "1.3.3",
+    "size": 100550724,
+    "sha256": "a03ef9eda7bab215a805a233c0c8f450632e87038592f32062ca4a7323b50f40",
+    "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/asset-quick-read-v1.3.3/SodaTerminal-AssetReader-Setup-1.3.3.exe"
+  },
+  "scanner": {
+    "version": "1.5.3",
+    "size": 128222804,
+    "sha256": "030ee48a4e05dc3cc1a0e8f0530c6ddb1c3af92b2951dc8a4caf30969f8f282c",
+    "url": "https://cnb.cool/soda-terminal/tool-downloads/-/releases/download/scanner-installer-v1.5.3/Soda-Scanner-Setup.exe"
+  }
+}
