@@ -3,6 +3,9 @@ import type { AppLocale } from '../i18n/locale'
 // The source text identifies each reviewed passage across the team and workbench views.
 const english: Readonly<Record<string, string>> = {
   强化特殊技与异常接力: 'EX Special Attacks and Anomaly rotations',
+  柏妮思补火与卡芙卡接力: 'Refreshing Burn and switching back to Kafka',
+  月城柳与卡芙卡接力: 'Switching between Yanagi and Kafka',
+  南宫羽失衡期间的异常接力: 'Anomaly rotations during Nangong Yu’s Stun window',
   '先用柚叶提供增益，让薇薇安补充羽毛并施加以太异常，换卡芙卡触发掣电。':
     'Start with Yuzuha’s buffs. Build up feathers and inflict Corruption with Vivian, then switch to Kafka to trigger her extra Disorder hit.',
   '柚叶先提供增益，月城柳与卡芙卡轮流上场。留意两人的能量，避免同时耗尽。':

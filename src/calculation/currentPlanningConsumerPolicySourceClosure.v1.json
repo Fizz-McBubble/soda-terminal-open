@@ -99,6 +99,8 @@
     "../decision/developmentValueBenchmark.ts",
     "../decision/developmentValueBenchmarkProjection.ts",
     "../decision/developmentValueBenchmarkRuntime.ts",
+    "../decision/developmentPersonalEquipment.ts",
+    "../decision/developmentDeclaredEquipmentRuntime.ts",
     "../decision/developmentValueBenchmarkWEngine.ts",
     "../decision/exhaustiveAgentScoring.ts",
     "../decision/formedTeamCultivation.ts",

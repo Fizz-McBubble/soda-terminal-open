@@ -207,20 +207,11 @@ export function compileTargetTeamPlanningContext(input: TargetTeamPlanningContex
     : effectRuntimeMembers.flatMap((member) => {
         const prepared = prepareReviewedTemplateEvents32({
           member,
+          automaticComparison: true,
           eventUsages,
           references: existingReferences[member.agentId],
-          // Event trigger declarations are separate from the numeric scene coordinate.
-          // Only an absent state inherits the scene default; false/null remain explicit.
-          conditionDeclaration: input.eventConditionDeclarationsByAgentId?.[member.agentId]
-            ? {
-                ...input.eventConditionDeclarationsByAgentId[member.agentId]!,
-                enemyStunned:
-                  input.eventConditionDeclarationsByAgentId[member.agentId]!.enemyStunned ===
-                  undefined
-                    ? scenario.enemyStunned
-                    : input.eventConditionDeclarationsByAgentId[member.agentId]!.enemyStunned,
-              }
-            : undefined,
+          conditionDeclaration: input.eventConditionDeclarationsByAgentId?.[member.agentId],
+          scenarioEnemyStunned: scenario.enemyStunned,
         })
         return prepared ? [{ agentId: member.agentId, ...prepared }] : []
       })
@@ -247,6 +238,12 @@ export function compileTargetTeamPlanningContext(input: TargetTeamPlanningContex
     parameters: input.parameters,
     declarations: input.wEngineRuntimeDeclarations,
     prepared: sourceSelection.runtimeByAgentId,
+    comparison: sourceSelection.preparedTeamConditions
+      ? undefined
+      : {
+          declarations: input.eventConditionDeclarationsByAgentId,
+          sourcePackets: sourceSelection.sourcePackets,
+        },
   })
   if (wEngineRuntime.status === 'unsupported') return wEngineRuntime
   const modifierProjection = projectTargetTeamEquipmentModifiers({

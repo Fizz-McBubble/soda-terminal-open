@@ -2064,6 +2064,36 @@
         "burst": "Use Recitative on an enemy with an Attribute Anomaly to trigger Lightning Lash. At 90 points, hold Basic Attack for Disordered Echo. Try to use Kafka’s Ultimate while an Anomaly is active too.",
         "loop": "Use Kafka’s Basic Attacks to recover Energy. Refresh Yuzuha’s EX Special Attack and follow Vivian’s EX Special Attack or Ultimate with a plunge. At 60 Energy, have Kafka use Aria once and Recitative twice."
       }
+    },
+    "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2": {
+      "sourceSha256": "1f407bcbdb3b27425e48b07039ba513e9d23aea6d0f9744e19502cb42c193e18",
+      "translation": {
+        "condition": "M2 Ukinami Yuzuha, M2 Kafka and M2 Burnice, each with their signature W-Engine at Refinement 1. Burnice has Potential 6.",
+        "opening": "Open with Yuzuha’s EX Special Attack. Use Kafka’s four Basic Attacks. Switch to Burnice and tap EX Special Attack for a short spray followed by the blast.",
+        "handoff": "Switch back to Kafka, tap Special Attack and use two Arias to build Shock. Finish with Recitative while Burnice builds Burn from off field.",
+        "burst": "Burn and Shock replace each other. At 90 points, check that an Anomaly is still active before holding Kafka’s Basic Attack for Disordered Echo.",
+        "loop": "Refresh Yuzuha’s buff. Bring Burnice back to replenish Heat. With enough Energy, press EX Special Attack again for the double spray. At 60 Energy, use Kafka’s Aria once and Recitative twice."
+      }
+    },
+    "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e": {
+      "sourceSha256": "b9053488791de37a31e4479781e2b3169e92af7a63bf3f3caf5989925f81a10b",
+      "translation": {
+        "condition": "M2 Ukinami Yuzuha, M2 Kafka and M2 Tsukishiro Yanagi, each with their signature W-Engine at Refinement 1.",
+        "opening": "Open with Yuzuha’s EX Special Attack. Use Kafka’s four Basic Attacks, tap Special Attack and follow two Arias with a final Recitative.",
+        "handoff": "Switch to Yanagi after Shock. Spend 50 Energy on the first cycle. Hold EX Special Attack for two thrusts, release for the plunge, then use Basic Attacks 3 to 5.",
+        "burst": "Yanagi’s plunge and Ultimate can trigger Polarity Disorder on an enemy with an active Anomaly. At 90 points, hold Kafka’s Basic Attack for Disordered Echo.",
+        "loop": "Refresh Yuzuha’s buff. Use Kafka’s Basic Attacks to recover Energy. At 60 Energy, use Aria once and Recitative twice. When Yanagi has 60 Energy, use three thrusts before the plunge."
+      }
+    },
+    "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce": {
+      "sourceSha256": "1eeb01b86f4679e27bf73c5760ff890d29fc4891919e639c4d23e5fd86d349ed",
+      "translation": {
+        "condition": "M2 Vivian, M2 Kafka and M2 Nangong Yu, each with their signature W-Engine at Refinement 1.",
+        "opening": "Start with Vivian’s four Basic Attacks. Continue into Waltz and the plunge to prepare Guard Feathers. Use Nangong Yu’s EX Special Attack, then hold Basic Attack for charged hits 2 and 3.",
+        "handoff": "Switch to Kafka and tap Special Attack. Open with two Arias and a final Recitative. On later cycles, use one Aria and two Recitatives at 60 Energy.",
+        "burst": "After Stun, switch to Nangong Yu for her first charged hit and free EX Special Attack. While an Anomaly is active, use Kafka’s Recitative. Hold Basic Attack at 90 points.",
+        "loop": "Follow Vivian’s EX Special Attack or Ultimate with a plunge to restock Guard Feathers. At 100 Downbeats, follow Nangong Yu’s EX Special Attack or Ultimate with two charged hits."
+      }
     }
   }
 }

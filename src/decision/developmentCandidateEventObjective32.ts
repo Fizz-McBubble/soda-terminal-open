@@ -1,4 +1,5 @@
 import type { RosterAgent } from '../assault/types'
+import { prepareDevelopmentDeclaredEquipmentRuntime } from './developmentDeclaredEquipmentRuntime'
 import { hasCompleteAgentSkillLevels } from '../accounts/agentProgressionRules'
 import { compileNormalizedAgentEventSchedule } from '../calculation/currentNormalizedPlanningBaseline'
 import {
@@ -45,28 +46,32 @@ export function developmentCandidateEventObjective32(input: {
   })
   if (schedule.status !== 'supported') return undefined
   const scenario = resolveCurrentPlanningScenario32(input.scenarioSelection)
+  const equipment = prepareDevelopmentDeclaredEquipmentRuntime(
+    input.eventConditionDeclaration,
+    undefined,
+    panelInput.wEngine.id,
+  )
+  if (equipment.conflict) return undefined
   const preparation = prepareReviewedTemplateEvents32({
+    automaticComparison: true,
     member: { agentId: agent.agentId },
     eventUsages: schedule.eventUsages,
-    conditionDeclaration: input.eventConditionDeclaration
-      ? {
-          ...input.eventConditionDeclaration,
-          enemyStunned:
-            input.eventConditionDeclaration.enemyStunned === undefined
-              ? scenario.enemyStunned
-              : input.eventConditionDeclaration.enemyStunned,
-        }
-      : undefined,
+    conditionDeclaration: input.eventConditionDeclaration,
+    scenarioEnemyStunned: scenario.enemyStunned,
   })
   // Other action families retain their existing producers; their absence is
   // not permission to invent a generic conditional damage event.
-  if (!preparation?.sourceRefs.length || preparation.conditionPreparation?.status === 'unsupported')
+  if (
+    (!preparation?.sourceRefs.length && !equipment.sourceRefs.length) ||
+    preparation?.conditionPreparation?.status === 'unsupported'
+  )
     return undefined
   const sourceRefs = [
     ...new Set([
-      ...preparation.sourceRefs,
+      ...(preparation?.sourceRefs ?? []),
+      ...equipment.sourceRefs,
       ...schedule.eventUsages.flatMap((event) => event.evidenceRefs),
-      `comparison-policy:${preparation.policyId}`,
+      ...(preparation ? [`comparison-policy:${preparation.policyId}`] : []),
     ]),
   ]
   const events = schedule.eventUsages.map((event) => ({
@@ -75,13 +80,14 @@ export function developmentCandidateEventObjective32(input: {
     occurrenceCount: event.occurrenceCount,
     ...(event.durationSeconds === undefined ? {} : { durationSeconds: event.durationSeconds }),
     sourceRefs: [...event.evidenceRefs],
-    baselineReferences: { ...preparation.baselineReferences },
-    ...(preparation.commonAnomalyEvents?.[`${agent.agentId}:${event.eventId}`]
+    baselineReferences: { ...preparation?.baselineReferences },
+    ...(equipment.runtime ? { wEngineRuntime: equipment.runtime } : {}),
+    ...(preparation?.commonAnomalyEvents?.[`${agent.agentId}:${event.eventId}`]
       ? {
           commonAnomalyEvents: preparation.commonAnomalyEvents[`${agent.agentId}:${event.eventId}`],
         }
       : {}),
-    ...(preparation.conditionPreparation
+    ...(preparation?.conditionPreparation && input.eventConditionDeclaration
       ? { whiteWaterBallad: preparation.conditionPreparation.whiteWaterBalladPreparation }
       : {}),
   }))
@@ -96,7 +102,7 @@ export function developmentCandidateEventObjective32(input: {
     id: `personal-source-window:${stableContentHash({
       agentId: agent.agentId,
       scenario: scenario.identity,
-      preparation: preparation.identity,
+      preparation: preparation?.identity,
       payload,
     })}`,
     ...payload,

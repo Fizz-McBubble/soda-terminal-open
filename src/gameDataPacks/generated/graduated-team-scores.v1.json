@@ -7,7 +7,7 @@
     "revision": "3.4-20261202.1"
   },
   "gameVersion": "3.4",
-  "catalogHash": "fnv1a-57a22860",
+  "catalogHash": "fnv1a-cec1403",
   "standardIdentity": "185c1888c9664195ce65ad909b40b0c63045b1e28111d6b49c56161dd8cb1d7a",
   "protocolHash": "fnv1a-ea57e204",
   "workloadIdentity": "fnv1a-39f452ca",
@@ -19847,6 +19847,33 @@
       "score": 95,
       "band": "S+",
       "group": 4533465
+    },
+    {
+      "playId": "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2",
+      "members": "agent-burnice|agent-kafka|agent-yuzuha",
+      "evidence": "79e05065b4b61bf85d6ad603e42e8c8a27d358fc63ea2dbe786f1ba51cdbcd48",
+      "ratingBasis": "standardized_theory",
+      "score": 94,
+      "band": "S",
+      "group": 6252017
+    },
+    {
+      "playId": "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e",
+      "members": "agent-kafka|agent-yanagi|agent-yuzuha",
+      "evidence": "b1ffbb47c1d63f615e9d8016143d671428d926bf56be355a4dd5a7dd851f2daf",
+      "ratingBasis": "standardized_theory",
+      "score": 91,
+      "band": "S",
+      "group": 9410921
+    },
+    {
+      "playId": "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce",
+      "members": "agent-kafka|agent-nangong|agent-vivian",
+      "evidence": "1fd1b0b309889e557e672a16fcca2455f5ee1232795fcada4bc10ed2b2b5ebce",
+      "ratingBasis": "standardized_theory",
+      "score": 86,
+      "band": "A+",
+      "group": 14009274
     }
   ],
   "ratingBasis": "standardized_theory",
@@ -25376,6 +25403,18 @@
     {
       "members": "agent-kafka|agent-vivian|agent-yuzuha",
       "playId": "sha256:ab21188f52d8618c31dafed58b4db2004cabca467c010b9f8fafe7cf6102b834"
+    },
+    {
+      "members": "agent-burnice|agent-kafka|agent-yuzuha",
+      "playId": "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2"
+    },
+    {
+      "members": "agent-kafka|agent-yanagi|agent-yuzuha",
+      "playId": "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e"
+    },
+    {
+      "members": "agent-kafka|agent-nangong|agent-vivian",
+      "playId": "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce"
     }
   ],
   "reviewedSettlement": {
@@ -25387,7 +25426,7 @@
     "workerSha256": [
       "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679"
     ],
-    "ratedPlays": 2204,
+    "ratedPlays": 2207,
     "physicalInputs": 1999,
     "archivedRatedPlays": 2022,
     "archivedPhysicalInputs": 1839,
@@ -29281,6 +29320,36 @@
         "settlementSha256": "890545776e75453f157eaddb558f71f222b76609307b28805145eff9176f40cb",
         "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
         "operatingRange": null
+      },
+      {
+        "playId": "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2",
+        "evidence": "79e05065b4b61bf85d6ad603e42e8c8a27d358fc63ea2dbe786f1ba51cdbcd48",
+        "checkedInputSha256": "79e05065b4b61bf85d6ad603e42e8c8a27d358fc63ea2dbe786f1ba51cdbcd48",
+        "physicalBuildSha256": "2f1afcaed5ef211d9c2d00ecb96969b3728ee4b63a6f1479c9de433f851b03d5",
+        "fixedActionSha256": "06bcfece8ec0c7ba9d3768e7fe78550edca8bdbeb5eec6bf6d0402972ad8c778",
+        "settlementSha256": "72f4444cb0702b62b679d26acdbc90e6c230bb5d7c42dec6921223e2d33e43e9",
+        "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e",
+        "evidence": "b1ffbb47c1d63f615e9d8016143d671428d926bf56be355a4dd5a7dd851f2daf",
+        "checkedInputSha256": "b1ffbb47c1d63f615e9d8016143d671428d926bf56be355a4dd5a7dd851f2daf",
+        "physicalBuildSha256": "f53cb6fef22f7a6a5af0f44d20b9188470d3a994717296ec6ec2645edc4b004d",
+        "fixedActionSha256": "e2d11ec379c4130b5627f726bb23d937ea31685f65e63352f3453bfe48349efb",
+        "settlementSha256": "c0cc651e6897b2a728ebf0acccaa24d203900aeb183c3ffb9491a762f09fad15",
+        "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
+        "operatingRange": null
+      },
+      {
+        "playId": "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce",
+        "evidence": "1fd1b0b309889e557e672a16fcca2455f5ee1232795fcada4bc10ed2b2b5ebce",
+        "checkedInputSha256": "1fd1b0b309889e557e672a16fcca2455f5ee1232795fcada4bc10ed2b2b5ebce",
+        "physicalBuildSha256": "a5bd08ed783de6ae226eb9f205db7460c05ee55d2407efbc63d95b1c9449a725",
+        "fixedActionSha256": "9da691514d891ee67c5187a84d6735f429db94c7f70429debafab828b206607a",
+        "settlementSha256": "9545f52de0afbaecef2dd2204a829158874ce6d26f6300dc8c7f9b3799ad35df",
+        "workerSha256": "bac568a234814c60f85d1fe09ad4e971165f740dbb9ac727577fbbc092152679",
+        "operatingRange": null
       }
     ],
     "supersededArchiveRows": [
@@ -30915,7 +30984,7 @@
         "withdrawalEvidence": "1b2c0a0aabe4e3ef4a7dcd374fa8bcb8d2ecb37fc38cb1e632c397c023957ef2"
       }
     ],
-    "incrementalPhysicalInputs": 391,
+    "incrementalPhysicalInputs": 394,
     "sourceReuse": {
       "contract": "soda-retained-rating-source-review/v1",
       "receiptSha256": "5d5f6d6570f4ca338952e1c1543860c356e8b214f2e9e6cfd1837e165243c621",
@@ -30927,6 +30996,6 @@
       "teams": 1360
     }
   },
-  "algorithmSourceHash": "f4302898229d727b641f5a1f9addcdbeb542645e515aa667b1d2742b89e6968a",
-  "ratingSourceHash": "a5e80cfbd31b0a2928dcf0ad5871559cc395dd3ec14d54a7f7ef492618b12e8f"
+  "algorithmSourceHash": "58708313607c9bff0ba1561f9616c383535bb96cac7e2315ef89583fa5022bd9",
+  "ratingSourceHash": "9a6248ff942f420ee36331f039c6a4286b1e99fead301e7874ae8b81dc6ae421"
 }

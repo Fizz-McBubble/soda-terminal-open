@@ -10,9 +10,13 @@ import type { ReviewedTemplateEventConditionDeclaration32 } from '../calculation
 import type { DeclaredEventGoal32 } from './targetTeamDeclaredEventObjective32'
 import type { CurrentWEngineFormulaRuntime } from '../calculation/currentWEnginePersonalPlanningEffects'
 import { isValidWeaponTriggerHistory } from '../calculation/reviewedSharpTeamWEngines'
-import { currentWEngineSourceRefs, getCurrentWEngineStaticData } from '../gameDataPacks/currentWEngineStaticCatalog'
+import {
+  currentWEngineSourceRefs,
+  getCurrentWEngineStaticData,
+} from '../gameDataPacks/currentWEngineStaticCatalog'
 import { currentFormulaMechanicContractHash } from '../calculation/currentFormulaMechanicContracts'
 import { stableContentHash } from '../gameDataPacks/types'
+import { prepareDevelopmentDeclaredEquipmentRuntime } from './developmentDeclaredEquipmentRuntime'
 import {
   CAGE_OF_CONFINED_SIN_RUNTIME_INPUT_KEYS,
   CAGE_OF_CONFINED_SIN_STABLE_ID,
@@ -170,6 +174,10 @@ export function resolveTargetTeamWEngineRuntime(input: {
   parameters: Pick<TargetTeamEquipmentParameterSelection, 'wEngines'>
   declarations?: readonly TargetTeamWEngineRuntimeDeclaration[]
   prepared?: Readonly<Record<string, CurrentWEngineFormulaRuntime>>
+  comparison?: {
+    declarations?: TargetTeamPlanningContextInput['eventConditionDeclarationsByAgentId']
+    sourcePackets: readonly { agentId: string }[]
+  }
 }) {
   const runtimeByAgentId = structuredClone(input.prepared ?? {}) as Record<
     string,
@@ -203,10 +211,12 @@ export function resolveTargetTeamWEngineRuntime(input: {
     const next: CurrentWEngineFormulaRuntime = { ...previous }
     const history = declaration.runtime.weaponTriggerHistory
     if (history !== undefined) {
-      if (!isValidWeaponTriggerHistory(history) ||
-          history.events.some((event) => !input.memberIds.includes(event.agentId)) ||
-          (previous.weaponTriggerHistory !== undefined &&
-           stableContentHash(history) !== stableContentHash(previous.weaponTriggerHistory))) {
+      if (
+        !isValidWeaponTriggerHistory(history) ||
+        history.events.some((event) => !input.memberIds.includes(event.agentId)) ||
+        (previous.weaponTriggerHistory !== undefined &&
+          stableContentHash(history) !== stableContentHash(previous.weaponTriggerHistory))
+      ) {
         blockers.push(`音擎触发记录与队伍或已核时间线不一致：${declaration.agentId}`)
         continue
       }
@@ -224,6 +234,29 @@ export function resolveTargetTeamWEngineRuntime(input: {
     }
     runtimeByAgentId[declaration.agentId] = next
   }
+  const comparisonWindows = []
+  if (input.comparison)
+    for (const { agentId, engineId } of input.parameters.wEngines) {
+      const prepared = prepareDevelopmentDeclaredEquipmentRuntime(
+        input.comparison.declarations?.[agentId],
+        runtimeByAgentId[agentId],
+        engineId,
+        !seen.has(agentId) &&
+          !input.comparison.sourcePackets.some((row) => row.agentId === agentId),
+      )
+      if (prepared.conflict) {
+        blockers.push(`音擎声明状态与已核准备轴状态冲突：${agentId}/${engineId}`)
+        continue
+      }
+      if (!prepared.sourceRefs.length || !prepared.runtime) continue
+      runtimeByAgentId[agentId] = prepared.runtime
+      comparisonWindows.push({
+        agentId,
+        engineId,
+        identity: prepared.identity,
+        sourceRefs: prepared.sourceRefs,
+      })
+    }
   return blockers.length
     ? { status: 'unsupported' as const, blockers, fingerprint: stableContentHash(input) }
     : {
@@ -232,6 +265,7 @@ export function resolveTargetTeamWEngineRuntime(input: {
         identity: stableContentHash({
           declarations: input.declarations ?? [],
           prepared: input.prepared ?? {},
+          ...(comparisonWindows.length ? { comparisonWindows } : {}),
         }),
       }
 }

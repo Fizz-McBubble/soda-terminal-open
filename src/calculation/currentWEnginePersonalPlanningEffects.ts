@@ -37,6 +37,7 @@ import {
   resolveReconciledSteelCushion,
   steelCushionReconciliation,
 } from './reviewedSteelCushionPlanning'
+export { resolveReconciledSteelCushion }
 import {
   CAGE_OF_CONFINED_SIN_RUNTIME_INPUT_KEYS,
   CAGE_OF_CONFINED_SIN_STABLE_ID,

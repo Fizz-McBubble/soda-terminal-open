@@ -1,5 +1,9 @@
 import { stableContentHash } from '../gameDataPacks/types'
-import { resolveCurrentAgentEvent } from './currentAgentMechanicContracts'
+import {
+  getCurrentAgentEventContract,
+  resolveCurrentAgentEvent,
+} from './currentAgentMechanicContracts'
+import { reviewedYeShunguangEventPolicy32 } from './reviewedYeShunguangEventIdentity32'
 import type { PlanningEffectRuntimeMember } from './currentPlanningEffectDomain'
 import type { PlanningEventUsage } from './planningCalculationContextCompiler'
 import {
@@ -35,6 +39,49 @@ export function reviewedTemplateWindowStateNames32(agentId: string) {
  * It is an explicit neutral coordinate, not an inferred game/account state. */
 export const normalizedLuciaEventReferences32 = Object.freeze({ luciaHarmonyFinalHit32: false })
 
+// Only ordinary, fixed-action comparisons opt in. A recorded declaration (including
+// a partial/unknown one), a reviewed axis or a formal observation is never filled in.
+function automaticFixedAction(
+  agentId: string,
+  usages: readonly PlanningEventUsage[],
+  references: Readonly<Record<string, unknown>> | undefined,
+): ReviewedTemplateEventConditionDeclaration32 | undefined {
+  if (
+    agentId !== 'agent-ye-shunguang' ||
+    Object.keys(references ?? {}).some((key) => key.startsWith('yeShunguang'))
+  )
+    return
+  const contract = getCurrentAgentEventContract(agentId)
+  if (contract?.source.formulaSha256 !== reviewedYeShunguangEventPolicy32.ye.formulaSha256) return
+  const own = usages.filter((event) => event.ownerAgentId === agentId)
+  if (
+    !own.length ||
+    !own.every(({ eventId }) => {
+      const action = contract.eventContract.events.find((row) => row.eventId === eventId)?.actionId
+      return (
+        action?.includes('EnlightenedMind') ||
+        action === 'UltimateChasingStorms' ||
+        action === 'EntrySkillIlluminatingDarkness'
+      )
+    })
+  )
+    return
+  // The action requires Enlightened Mind. Position and vulnerability are a named
+  // reference scenario only. No stun conversion, paid ult or set uptime is inferred.
+  return {
+    sourceRefs: [
+      `${contract.source.formulaPath}#${contract.source.formulaSha256}`,
+      'comparison:ye-enhanced-inside-verdict-at-cap:v1',
+    ],
+    ye: {
+      yeShunguangEnlightenedMind32: true,
+      yeShunguangVerdictActive32: true,
+      yeShunguangVerdictTargetInside32: true,
+      yeShunguangVerdictAtCap32: true,
+    },
+  }
+}
+
 /** Only the normal candidate fixed-event consumers opt into this policy.
  * Each counted event is declared inside the named source window, independently;
  * this does not prove uptime, triggers, resource legality, a rotation or DPS.
@@ -45,12 +92,34 @@ export function prepareReviewedTemplateEvents32(input: {
   eventUsages: readonly PlanningEventUsage[]
   references?: Readonly<Record<string, unknown>>
   conditionDeclaration?: ReviewedTemplateEventConditionDeclaration32
+  automaticComparison?: boolean
+  scenarioEnemyStunned?: boolean | null
 }) {
-  const conditionPreparation = input.conditionDeclaration
+  const provided = input.conditionDeclaration
+  // The scenario can fill a missing coordinate, never an explicit false or unknown.
+  const explicit =
+    provided && provided.enemyStunned === undefined && input.scenarioEnemyStunned !== undefined
+      ? { ...provided, enemyStunned: input.scenarioEnemyStunned }
+      : provided
+  const defaults =
+    input.automaticComparison &&
+    (!explicit ||
+      (!explicit.ye && explicit.sourceRefs.includes('player:explicit-fixed-event-comparison')))
+      ? automaticFixedAction(input.member.agentId, input.eventUsages, input.references)
+      : undefined
+  const declaration =
+    defaults && explicit
+      ? {
+          ...explicit,
+          ye: defaults.ye,
+          sourceRefs: [...explicit.sourceRefs, ...defaults.sourceRefs],
+        }
+      : (defaults ?? explicit)
+  const conditionPreparation = declaration
     ? prepareReviewedTemplateEventConditions32({
         providerAgentId: input.member.agentId,
         eventUsages: input.eventUsages,
-        declaration: input.conditionDeclaration,
+        declaration,
       })
     : null
   const stateNames = reviewedTemplateWindowStateNames32(input.member.agentId)

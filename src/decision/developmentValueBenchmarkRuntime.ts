@@ -26,7 +26,6 @@ import {
   projectNormalizedAccountFinalStatsDetailed,
 } from './normalizedPlanningCandidateEvaluator'
 import { supportsPotentialImage } from '../assault/agentCapabilities'
-import { resolveWEngine } from './wEngineResolver'
 import { developmentSourceAction32 } from './developmentSourceAction32'
 import { prepareReviewedPotentialEvents32 } from '../calculation/reviewedPotentialPreparedEvents32'
 import { prepareReviewedTemplateEvents32 } from '../calculation/reviewedTemplatePreparedEvents32'
@@ -40,6 +39,7 @@ import {
   ariaEventDeclarationFailure,
   prepareDevelopmentDeclaredEquipmentRuntime,
 } from './developmentDeclaredEquipmentRuntime'
+import { personalEquipmentSelection } from './developmentPersonalEquipment'
 import {
   personalDevelopmentObjectiveRoute32,
   resolvePersonalDevelopmentObjective32,
@@ -67,25 +67,7 @@ export function evaluateDevelopmentValueBenchmarkSide(
       engineKey: 'unknown',
       reasons: ['角色身份没有已声明个人收益目标。'],
     })
-  const agent = input.warehouse.roster.agents.find(
-    (item) => item.agentId === input.agentId && item.owned,
-  )
-  const resolution = resolveWEngine({
-    agent,
-    legacyWEngines: input.warehouse.roster.wEngines,
-  })
-  const engine = input.parameters?.wEngine
-    ? { ...input.parameters.wEngine, source: 'agent_current_fact' as const }
-    : resolution.current
-  const engineAscension =
-    input.parameters?.wEngine?.ascension ??
-    (agent && agent.wEngineDetails.id === engine?.engineId
-      ? (agent.wEngineDetails.ascension ?? undefined)
-      : undefined)
-  const potential = input.parameters?.potential ?? agent?.potentialImage
-  const engineKey = engine
-    ? `${engine.engineId}:p${engine.refinement}:lv${engine.level}:asc${engineAscension ?? 'derived'}`
-    : 'missing'
+  const { agent, engine, engineAscension, potential, engineKey } = personalEquipmentSelection(input)
   if (input.stale)
     return unavailable({
       agentId: input.agentId,
@@ -105,6 +87,7 @@ export function evaluateDevelopmentValueBenchmarkSide(
           : '未记录当前音擎；六盘方案仍可查看和保存，固定事件数值比较需明确音擎参数。',
       ],
     })
+  const declaredConditions = input.eventConditionDeclaration
   input = {
     ...input,
     eventConditionDeclaration: compilePersonalComparisonPreparation32({
@@ -262,7 +245,11 @@ export function evaluateDevelopmentValueBenchmarkSide(
         engineKey,
         reasons: ['菲欧妮单次绽放声明包含尚未绑定的额外事件条件。'],
       })
-    const equipment = prepareDevelopmentDeclaredEquipmentRuntime(declaration, undefined)
+    const equipment = prepareDevelopmentDeclaredEquipmentRuntime(
+      declaredConditions,
+      undefined,
+      engine.engineId,
+    )
     if (equipment.conflict)
       return unavailable(equipmentConditionConflict(input.agentId, input.discs, engineKey))
     const side = evaluatePersonalPreparedPhoenixAbloomBenchmarkSide33({
@@ -292,6 +279,14 @@ export function evaluateDevelopmentValueBenchmarkSide(
     })
     return {
       ...side,
+      ...(side.calculationFingerprint && equipment.sourceRefs.length
+        ? {
+            calculationFingerprint: stableContentHash({
+              calculation: side.calculationFingerprint,
+              equipmentConditions: equipment.sourceRefs,
+            }),
+          }
+        : {}),
       personalObjective32: resolvePersonalDevelopmentObjective32(input.agentId, side),
       scenarioSelection: phoenixScenario.selection,
       scenarioIdentity: phoenixScenario.identity,
@@ -598,6 +593,7 @@ export function evaluateDevelopmentValueBenchmarkSide(
     ? null
     : prepareReviewedTemplateEvents32({
         member,
+        automaticComparison: true,
         eventUsages,
         references: {
           ...potentialPreparation?.baselineReferences,
@@ -616,17 +612,8 @@ export function evaluateDevelopmentValueBenchmarkSide(
               ? scenario.enemyStunned
               : input.eventConditionDeclaration.enemyStunned,
         },
-        // Event trigger declarations are separate from the numeric scene coordinate.
-        // Only an absent state inherits the scene default; false/null remain explicit.
-        conditionDeclaration: input.eventConditionDeclaration
-          ? {
-              ...input.eventConditionDeclaration,
-              enemyStunned:
-                input.eventConditionDeclaration.enemyStunned === undefined
-                  ? scenario.enemyStunned
-                  : input.eventConditionDeclaration.enemyStunned,
-            }
-          : undefined,
+        conditionDeclaration: input.eventConditionDeclaration,
+        scenarioEnemyStunned: scenario.enemyStunned,
       })
   if (templatePreparation?.conditionPreparation?.status === 'unsupported')
     return unavailable({
@@ -678,7 +665,7 @@ export function evaluateDevelopmentValueBenchmarkSide(
     Object.keys(functionalConditions.engineFlags).length > 0 ||
     Object.keys(functionalConditions.stacks).length > 0
   const equipmentContext = prepareDevelopmentDeclaredEquipmentRuntime(
-    input.eventConditionDeclaration,
+    declaredConditions,
     hasFunctionalEngine
       ? {
           ...preparedEngine,
@@ -686,6 +673,8 @@ export function evaluateDevelopmentValueBenchmarkSide(
           accumulators: { ...preparedEngine?.accumulators, ...functionalConditions.stacks },
         }
       : preparedEngine,
+    engine.engineId,
+    !sourceAction && !miyabiAction,
   )
   if (equipmentContext.conflict)
     return unavailable(equipmentConditionConflict(input.agentId, input.discs, engineKey))
@@ -921,6 +910,9 @@ export function evaluateDevelopmentValueBenchmarkSide(
     planningDps: atomicAction ? null : runtime.planningDps,
     calculationFingerprint: stableContentHash({
       dimensions,
+      ...(equipmentContext.sourceRefs.length
+        ? { equipmentConditions: equipmentContext.sourceRefs }
+        : {}),
       runtime,
       coverage,
       modelQualification32,

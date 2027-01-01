@@ -3395,6 +3395,75 @@
         "policySha256": "54978f4fe79fa7c39721e8297b6f48b43bd7187e58c16bbc4afc89672a989f72",
         "reportSha256": "890545776e75453f157eaddb558f71f222b76609307b28805145eff9176f40cb"
       }
+    },
+    {
+      "playId": "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2",
+      "memberIds": ["agent-burnice", "agent-kafka", "agent-yuzuha"],
+      "primaryAgentId": "agent-kafka",
+      "condition": "浮波柚叶、卡芙卡和柏妮思均为 2 影，各用 1 阶专属音擎。柏妮思潜能激发 6 阶。",
+      "opening": "柚叶先用强化特殊技。卡芙卡打完四段普攻，换柏妮思点按强化特殊技，单手喷火后接火焰冲击。",
+      "handoff": "换回卡芙卡，点按特殊技进入狩猎序曲。用两次咏叹积蓄感电，再接末轮宣叙，让柏妮思在后台补火。",
+      "burst": "灼烧和感电会互相替换。即兴宣奏攒到 90 点时，确认目标仍有属性异常，再长按普攻打出失序回响。",
+      "loop": "柚叶补增益。柏妮思回场补燃点，能量充足时再按一次强化特殊技改为双手喷火。卡芙卡攒够 60 能量后用一次咏叹接两次宣叙。",
+      "deployment": {
+        "order": ["agent-yuzuha", "agent-kafka", "agent-burnice"],
+        "openerAgentId": "agent-yuzuha",
+        "source": {
+          "label": "柏妮思补火与卡芙卡接力",
+          "url": "https://www.miyoushe.com/zzz/article/80653818"
+        }
+      },
+      "evidence": {
+        "axisSha256": "06bcfece8ec0c7ba9d3768e7fe78550edca8bdbeb5eec6bf6d0402972ad8c778",
+        "policySha256": "d1ba690ac0e9af42062a5324db0befd0435ec6c0cfdd21e5205f6e3bc09802a5",
+        "reportSha256": "72f4444cb0702b62b679d26acdbc90e6c230bb5d7c42dec6921223e2d33e43e9"
+      }
+    },
+    {
+      "playId": "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e",
+      "memberIds": ["agent-kafka", "agent-yanagi", "agent-yuzuha"],
+      "primaryAgentId": "agent-kafka",
+      "condition": "浮波柚叶、卡芙卡和月城柳均为 2 影，各用 1 阶专属音擎。",
+      "opening": "柚叶先用强化特殊技。卡芙卡打完四段普攻，点按特殊技进入狩猎序曲，用两次咏叹接末轮宣叙。",
+      "handoff": "目标感电后换月城柳。首轮用 50 点能量，长按强化特殊技，突刺两次后松开接下落攻击，再接第三至第五段普攻。",
+      "burst": "月城柳的下落攻击和终结技都能在目标已有异常时触发极性紊乱。卡芙卡攒到 90 点即兴宣奏后，长按普攻打出失序回响。",
+      "loop": "柚叶补增益，卡芙卡用普攻回能，攒够 60 能量后用一次咏叹接两次宣叙。月城柳有 60 能量时，突刺三次再接下落攻击。",
+      "deployment": {
+        "order": ["agent-yuzuha", "agent-kafka", "agent-yanagi"],
+        "openerAgentId": "agent-yuzuha",
+        "source": {
+          "label": "月城柳与卡芙卡接力",
+          "url": "https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team"
+        }
+      },
+      "evidence": {
+        "axisSha256": "e2d11ec379c4130b5627f726bb23d937ea31685f65e63352f3453bfe48349efb",
+        "policySha256": "a76487063aae253ac2c26abd8e4098eb4c1e2ea59ca9205bbc5ef2b458dc4ac3",
+        "reportSha256": "c0cc651e6897b2a728ebf0acccaa24d203900aeb183c3ffb9491a762f09fad15"
+      }
+    },
+    {
+      "playId": "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce",
+      "memberIds": ["agent-kafka", "agent-nangong", "agent-vivian"],
+      "primaryAgentId": "agent-kafka",
+      "condition": "薇薇安、卡芙卡和南宫羽均为 2 影，各用 1 阶专属音擎。",
+      "opening": "薇薇安先打四段普攻，继续点按普攻接「悬落」备好护羽。换南宫羽用强化特殊技，长按普攻接第二、第三段蓄力。",
+      "handoff": "换卡芙卡，点按特殊技进入狩猎序曲。用两次咏叹接末轮宣叙，后续攒够 60 能量就用一次咏叹接两次宣叙。",
+      "burst": "敌人失衡后，换南宫羽接第一段蓄力，再用一次不耗能的强化特殊技。趁敌人仍有异常，换卡芙卡用宣叙，攒够 90 点即兴宣奏后长按普攻。",
+      "loop": "薇薇安用强化特殊技或终结技接下落攻击补护羽。南宫羽攒满 100 点重拍后，用强化特殊技或终结技接两段蓄力。",
+      "deployment": {
+        "order": ["agent-vivian", "agent-kafka", "agent-nangong"],
+        "openerAgentId": "agent-vivian",
+        "source": {
+          "label": "南宫羽失衡期间的异常接力",
+          "url": "https://www.enjoygm.com/zh-TW/blog/zenless-zone-zero/zzz-kafka-best-team"
+        }
+      },
+      "evidence": {
+        "axisSha256": "9da691514d891ee67c5187a84d6735f429db94c7f70429debafab828b206607a",
+        "policySha256": "55fc1713827c3566fafe3adc02c844ac6640574fcea469e49b5c5acf3ccb7acf",
+        "reportSha256": "9545f52de0afbaecef2dd2204a829158874ce6d26f6300dc8c7f9b3799ad35df"
+      }
     }
   ]
 }

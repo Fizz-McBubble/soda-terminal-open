@@ -3413,6 +3413,93 @@
         }
       ],
       "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:207ab2ff219659006ac618391fc3ffe788fbfe06557efc86b00a25cc8b4c49f2",
+      "members": "agent-burnice|agent-kafka|agent-yuzuha",
+      "evidence": "79e05065b4b61bf85d6ad603e42e8c8a27d358fc63ea2dbe786f1ba51cdbcd48",
+      "fixedEquipmentSha256": "2f1afcaed5ef211d9c2d00ecb96969b3728ee4b63a6f1479c9de433f851b03d5",
+      "engines": {
+        "agent-burnice": "wengine-14117",
+        "agent-kafka": "wengine-14165",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-burnice",
+          "four": "set-chaos-jazz",
+          "two": "set-freedom-blues"
+        },
+        {
+          "agentId": "agent-kafka",
+          "four": "set-34100",
+          "two": "set-moonlight-lullaby"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:38d81293cb96ab4eafa008f74d3b3c6b1709926d8d8bfca4754cfb03b2f6970e",
+      "members": "agent-kafka|agent-yanagi|agent-yuzuha",
+      "evidence": "b1ffbb47c1d63f615e9d8016143d671428d926bf56be355a4dd5a7dd851f2daf",
+      "fixedEquipmentSha256": "f53cb6fef22f7a6a5af0f44d20b9188470d3a994717296ec6ec2645edc4b004d",
+      "engines": {
+        "agent-kafka": "wengine-14165",
+        "agent-yanagi": "wengine-14122",
+        "agent-yuzuha": "wengine-14141"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-kafka",
+          "four": "set-34100",
+          "two": "set-moonlight-lullaby"
+        },
+        {
+          "agentId": "agent-yanagi",
+          "four": "set-chaos-jazz",
+          "two": "set-freedom-blues"
+        },
+        {
+          "agentId": "agent-yuzuha",
+          "four": "set-moonlight-lullaby",
+          "two": "set-phaethons-melody"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
+    },
+    {
+      "playId": "sha256:a4ed101f37d56a92ef416c0fcf1d7b5c59872d48d8715ecd9f6430c59cd163ce",
+      "members": "agent-kafka|agent-nangong|agent-vivian",
+      "evidence": "1fd1b0b309889e557e672a16fcca2455f5ee1232795fcada4bc10ed2b2b5ebce",
+      "fixedEquipmentSha256": "a5bd08ed783de6ae226eb9f205db7460c05ee55d2407efbc63d95b1c9449a725",
+      "engines": {
+        "agent-kafka": "wengine-14165",
+        "agent-nangong": "wengine-14151",
+        "agent-vivian": "wengine-14133"
+      },
+      "pairs": [
+        {
+          "agentId": "agent-kafka",
+          "four": "set-freedom-blues",
+          "two": "set-moonlight-lullaby"
+        },
+        {
+          "agentId": "agent-nangong",
+          "four": "set-phaethons-melody",
+          "two": "set-freedom-blues"
+        },
+        {
+          "agentId": "agent-vivian",
+          "four": "set-phaethons-melody",
+          "two": "set-chaos-jazz"
+        }
+      ],
+      "verifiedQuickAssistAgentIds": []
     }
   ]
 }

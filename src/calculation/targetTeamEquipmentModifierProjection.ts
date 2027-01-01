@@ -25,6 +25,7 @@ import {
 import {
   bindCurrentWEngineFormulaRuntime,
   FIRST_PLUMAGE_WINDOW_FLAG,
+  resolveReconciledSteelCushion,
   type CurrentWEngineFormulaRuntime,
 } from './currentWEnginePersonalPlanningEffects'
 import type { PlanningEffectRuntimeMember } from './currentPlanningEffectRuntime'
@@ -53,72 +54,70 @@ export function projectTargetTeamWEngineModifiers(input: {
   selectionScope?: 'complete_team' | 'declared_subset'
 }) {
   const wEngines = input.parameters.wEngines.map((selection) => {
-    const staticData = getCurrentWEngineStaticData(selection.engineId)
-    const agentSpecialty = agentSpecialtyById.get(selection.agentId) ?? null
-    const specialtyMatches = Boolean(
-      staticData && agentSpecialty && staticData.specialty === agentSpecialty,
-    )
+    const { agentId, engineId, refinement } = selection
+    const staticData = getCurrentWEngineStaticData(engineId)
+    const agentSpecialty = agentSpecialtyById.get(agentId) ?? null
+    const specialtyMatches = !!agentSpecialty && staticData?.specialty === agentSpecialty
     const hasRuntime = Boolean(input.members || input.runtimeByAgentId)
-    const usesReviewedCandleglowRuntime =
-      hasRuntime && selection.engineId === TRICK_OF_CANDLEGLOW_STABLE_ID
-    const usesReviewedFirstPlumage = selection.engineId === FIRST_PLUMAGE_STABLE_ID
-    const usesReviewedCageOfConfinedSin = selection.engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
-    const sharpTeamResult = isSharpTeamWEngine(selection.engineId)
+    const hasCandleglow = hasRuntime && engineId === TRICK_OF_CANDLEGLOW_STABLE_ID
+    const isFirstPlumage = engineId === FIRST_PLUMAGE_STABLE_ID
+    const isCageOfConfinedSin = engineId === CAGE_OF_CONFINED_SIN_STABLE_ID
+    const sharpTeamResult = isSharpTeamWEngine(engineId)
       ? resolveSharpTeamWEnginePassive({
-          engineId: selection.engineId,
-          agentId: selection.agentId,
-          refinement: selection.refinement,
+          engineId,
+          agentId,
+          refinement,
           specialtyMatches,
-          history: input.runtimeByAgentId?.[selection.agentId]?.weaponTriggerHistory,
+          history: input.runtimeByAgentId?.[agentId]?.weaponTriggerHistory,
           multipleStarsongWearers:
-            selection.engineId === 'wengine-14166' &&
+            engineId === 'wengine-14166' &&
             input.parameters.wEngines.some(
               (other) =>
-                other.agentId !== selection.agentId &&
-                other.engineId === selection.engineId &&
+                other.agentId !== agentId &&
+                other.engineId === engineId &&
                 agentSpecialtyById.get(other.agentId) === 'defense',
             ),
         })
       : null
+    const bind = (targetAgentId: string) =>
+      bindCurrentWEngineFormulaRuntime({
+        agentId,
+        engineId,
+        member: input.members?.find((row) => row.agentId === agentId),
+        targetAgentId,
+        runtime: input.runtimeByAgentId?.[agentId],
+      })
     const localBoundRuntime =
-      usesReviewedCandleglowRuntime || usesReviewedFirstPlumage || usesReviewedCageOfConfinedSin
-        ? bindCurrentWEngineFormulaRuntime({
-            agentId: selection.agentId,
-            engineId: selection.engineId,
-            member: input.members?.find((row) => row.agentId === selection.agentId),
-            targetAgentId: selection.agentId,
-            runtime: input.runtimeByAgentId?.[selection.agentId],
-          })
-        : null
+      hasCandleglow || isFirstPlumage || isCageOfConfinedSin ? bind(agentId) : null
     const recipientResults =
       hasRuntime && !localBoundRuntime && !sharpTeamResult
         ? input.memberIds.map((recipientAgentId) => {
-            const bound = bindCurrentWEngineFormulaRuntime({
-              agentId: selection.agentId,
-              engineId: selection.engineId,
-              member: input.members?.find((row) => row.agentId === selection.agentId),
-              targetAgentId: recipientAgentId,
-              runtime: input.runtimeByAgentId?.[selection.agentId],
-            })
-            const result = resolveCurrentFormulaWEngineContract({
-              stableId: selection.engineId,
-              refinement: selection.refinement,
-              specialtyMatches,
-              runtimePolicy: 'exclude_unobserved',
-              runtime: bound,
-            })
+            const bound = bind(recipientAgentId)
+            const steel =
+              engineId === 'wengine-14102' &&
+              specialtyMatches &&
+              typeof bound.flags['SteelCushion:hit_behind'] === 'boolean'
+            const result = steel
+              ? resolveReconciledSteelCushion({ refinement, runtime: bound })
+              : resolveCurrentFormulaWEngineContract({
+                  stableId: engineId,
+                  refinement,
+                  specialtyMatches,
+                  runtimePolicy: 'exclude_unobserved',
+                  runtime: bound,
+                })
             return { recipientAgentId, bound, result }
           })
         : null
     const localResult = localBoundRuntime
-      ? usesReviewedFirstPlumage
+      ? isFirstPlumage
         ? resolveFirstPlumagePassive({
             refinement: selection.refinement,
             specialtyMatches,
             runtimePolicy: 'exclude_unobserved',
             teamAnomalyCritWindowActive: localBoundRuntime.flags?.[FIRST_PLUMAGE_WINDOW_FLAG],
           })
-        : usesReviewedCageOfConfinedSin
+        : isCageOfConfinedSin
           ? resolveCageOfConfinedSinPassive({
               refinement: selection.refinement,
               specialtyMatches,
@@ -149,15 +148,13 @@ export function projectTargetTeamWEngineModifiers(input: {
               ...localResult,
               // First Plumage's permanent AP is already in the initial panel.
               effects: localResult.effects
-                .filter(
-                  (effect) => !usesReviewedFirstPlumage || effect.stat !== 'anomaly_proficiency',
-                )
+                .filter((effect) => !isFirstPlumage || effect.stat !== 'anomaly_proficiency')
                 .map((effect) => ({
                   kind: 'modifier',
                   ...effect,
-                  ...(usesReviewedFirstPlumage
+                  ...(isFirstPlumage
                     ? { stat: 'combat.dmg_.fire' }
-                    : usesReviewedCageOfConfinedSin && effect.stat === 'resistance_ignore'
+                    : isCageOfConfinedSin && effect.stat === 'resistance_ignore'
                       ? { stat: 'combat.resIgn_.wind' }
                       : {}),
                   recipientAgentIds: [selection.agentId],

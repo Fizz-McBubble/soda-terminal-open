@@ -481,6 +481,7 @@ export function AgentDevelopmentWorkbenchView({
             <DevelopmentComparisonConditions
               key={JSON.stringify([accountId, agentId, engineIds, declarations, requestedPlanId])}
               agentId={agentId}
+              mindscape={currentAgent?.mindscape}
               engineIds={engineIds}
               declarations={declarations}
               pending={

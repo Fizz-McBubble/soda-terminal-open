@@ -1,4 +1,6 @@
 import { rematchOutcome } from './developmentComparisonSnapshot'
+import { DevelopmentComparisonConditions } from './DevelopmentComparisonConditions'
+import { hasDevelopmentComparisonConditions } from './developmentComparisonConditionAvailability'
 import { projectDevelopmentComparisonView } from './projectDevelopmentComparisonView'
 import {
   comparisonSaveScope,
@@ -197,6 +199,12 @@ export function AgentLoadoutComparisonPage() {
       ? { staleReason: personal.staleReason }
       : {}),
   });
+  const comparisonEngines = [
+    agent.wEngineDetails?.id ??
+      warehouse.roster.wEngines?.find((engine) => engine.copyId === agent.wEngineCopyId)?.engineId,
+    candidateSnapshot.candidateParametersByRank?.[selectedCandidateRank ?? 1]?.wEngine?.engineId,
+    candidateSnapshot.valueBenchmarks?.[0]?.baseline.dimensions.w_engine?.split(':')[0],
+  ]
   const persist = (rank: number) => {
     const common = {
       expectedCurrent: currentPlan ? { id: currentPlan.id, revision: currentPlan.revision } : null,
@@ -349,6 +357,30 @@ export function AgentLoadoutComparisonPage() {
           personal.enabled && personal.capture?.result.mode !== "compare"
             ? undefined
             : persist
+        }
+        comparisonEquipmentControl={
+          !snapshotStale && hasDevelopmentComparisonConditions(agentId, comparisonEngines) ? (
+            <DevelopmentComparisonConditions
+              key={JSON.stringify([
+                accountId,
+                agentId,
+                selectedCandidateRank,
+                candidateSnapshot.comparisonFingerprint,
+                comparisonEngines,
+              ])}
+              agentId={agentId}
+              mindscape={agent.mindscape}
+              engineIds={comparisonEngines}
+              declarations={candidateSnapshot.eventConditionDeclarationsByAgentId}
+              pending={comparisonPending || personal.comparing}
+              onApply={async (next) => {
+                await recalculateComparison(
+                  candidateSnapshot.scenarioSelection ?? defaultPlanningScenarioSelection32,
+                  next,
+                )
+              }}
+            />
+          ) : undefined
         }
         comparisonScenarioControl={
           personal.comparing ? (
