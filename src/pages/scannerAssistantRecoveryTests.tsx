@@ -68,10 +68,13 @@ export function registerScannerRecoveryTests({
       const diagnostics = within(screen.getByRole('region', { name: 'Scanner Diagnostics' }))
       fireEvent.click(diagnostics.getByText('Diagnostics'))
       expect(diagnostics.getByRole('button', { name: 'Download diagnostics' })).toBeEnabled()
-      expect(readLastScanDiagnostic()).toMatchObject({
-        code: 'inventory_count_ocr_failed',
-        stage: 'preflight',
-      })
+      // The panel renders before useScannerFailureDiagnostic persists its report.
+      await waitFor(() =>
+        expect(readLastScanDiagnostic()).toMatchObject({
+          code: 'inventory_count_ocr_failed',
+          stage: 'preflight',
+        }),
+      )
       fireEvent.click(back)
       expect(await screen.findByRole('button', { name: 'Retry Scan' })).toBeEnabled()
       expect(runtimeMock.commands.startScan).not.toHaveBeenCalled()
