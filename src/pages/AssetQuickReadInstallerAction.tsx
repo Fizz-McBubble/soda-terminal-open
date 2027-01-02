@@ -145,7 +145,7 @@ export function AssetQuickReadInstallerAction({
       ? isEn
         ? 'Quick Read could not connect. Try connecting again.'
         : '资产快读连接未完成，请重试连接。'
-      : installerOutcomeMessage(state, timedOut, locale)
+      : installerOutcomeMessage(state, timedOut, locale, feedbackReport?.download.waitReason)
   const showOutcome =
     state === 'error' ||
     state === 'cancelled' ||

@@ -33,7 +33,22 @@ export function installerOutcomeMessage(
   state: string,
   timedOut = false,
   locale: AppLocale = 'zh-CN',
+  reason?: InstallerTransferProgress['waitReason'],
 ) {
+  if (state === 'error' && !timedOut) {
+    if (reason === 'rate_limit')
+      return locale === 'en'
+        ? 'Too many downloads. Try again later.'
+        : '下载请求过多，请稍后继续下载。'
+    if (reason === 'server_busy')
+      return locale === 'en'
+        ? 'The download service is busy. Try again later.'
+        : '下载服务繁忙，请稍后继续下载。'
+    if (reason === 'network')
+      return locale === 'en'
+        ? 'Download interrupted. Check your connection and try again.'
+        : '下载连接中断，请检查网络后继续下载。'
+  }
   if (state === 'mirror_requested')
     return locale === 'en'
       ? 'Check your browser downloads. After installing, select Connect.'
@@ -69,6 +84,20 @@ export function installerTransferStatus(
   locale: AppLocale = 'zh-CN',
 ) {
   const isEn = locale === 'en'
+  if (
+    progress.phase === 'retrying' &&
+    ['rate_limit', 'server_busy'].includes(progress.waitReason ?? '')
+  ) {
+    const busy = progress.waitReason === 'server_busy'
+    const message = isEn
+      ? busy
+        ? 'Download service busy'
+        : 'Too many downloads'
+      : busy
+        ? '下载服务繁忙'
+        : '下载请求过多'
+    return message + (isEn ? ' · Retrying' : '，等待重试') + ' (' + progress.retryAttempt + '/3)'
+  }
   if (progress.phase === 'retrying')
     return isEn
       ? `Connection interrupted. ${progress.bytes ? 'Resuming' : 'Retrying'} (${progress.retryAttempt}/3)`

@@ -18,13 +18,16 @@ export function InstallerMirrorLink({ pin, pending, suggested, onRequest }: Prop
       ? 'Stop this transfer and download from the beginning in your browser.'
       : '停止当前下载，改由浏览器从头下载。'
     : en
-      ? 'Download from CNB in your browser.'
-      : '由浏览器从 CNB 下载。'
+      ? 'Start a new download from CNB. Use the original download button to resume.'
+      : '新下载可选国内镜像，续传请用原下载按钮。'
   const name =
     pin.tool === 'quick' ? (en ? 'Quick Read' : '资产快读') : en ? 'Screen Scan' : '画面扫描'
   return (
     <a
-      className={'button button--quiet installer-mirror' + (suggested ? ' is-suggested' : '')}
+      className={
+        'button button--quiet installer-mirror' +
+        (suggested || (!pending && !en) ? ' is-suggested' : '')
+      }
       href={pin.url}
       target="_blank"
       rel="noopener noreferrer"
@@ -37,6 +40,7 @@ export function InstallerMirrorLink({ pin, pending, suggested, onRequest }: Prop
       }}
     >
       {label}
+      {!pending && !en && <small>新下载</small>}
       <ArrowUpRight aria-hidden="true" size={14} />
     </a>
   )

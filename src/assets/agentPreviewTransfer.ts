@@ -1,8 +1,14 @@
 import { catalogRequest } from './catalogTraffic'
 import index from './agent-card-previews.json'
 
+export const previewGroupBusy = Symbol('preview-group-busy')
 type Fetcher = typeof fetch
-type Job = { path: string; done: (value: Response | null) => void; signal: AbortSignal }
+type Job = {
+  path: string
+  done: (value: Response | null) => void
+  busy: () => void
+  signal: AbortSignal
+}
 type Schedule = (signal: AbortSignal, run: () => Promise<void>) => Promise<void>
 const groups = new WeakMap<Fetcher, { items: Job[]; flush: () => void }>()
 const prefix = 'https://fastcdn.hoyoverse.com/content-v2/nap/'
@@ -17,7 +23,7 @@ export function requestAgentPreview(
 ) {
   if (!url.startsWith(prefix) || !url.endsWith(index.variant)) return null
   const path = url.slice(prefix.length, -index.variant.length)
-  return new Promise<Response | null>((done) => {
+  return new Promise<Response | null>((done, reject) => {
     let group = groups.get(fetcher)
     if (!group) {
       const items: Job[] = []
@@ -37,9 +43,15 @@ export function requestAgentPreview(
               signal: AbortSignal.any([signal, AbortSignal.timeout(3500)]),
             })
           let response = await catalogRequest(fetcher, signal, send)
-          if (response.status === 429) {
+          if (response.status === 429 || response.status === 503) {
             await response.body?.cancel()
             response = await catalogRequest(fetcher, signal, send, 2)
+            // A rejected group is not four absent or unsupported thumbnails.
+            if (response.status === 429 || response.status === 503) {
+              void response.body?.cancel().catch(() => {})
+              for (const job of jobs) job.busy()
+              return
+            }
           }
           if (
             !response.ok ||
@@ -72,7 +84,7 @@ export function requestAgentPreview(
       groups.set(fetcher, group)
       setTimeout(flush, 40)
     }
-    group.items.push({ path, signal, done })
+    group.items.push({ path, signal, done, busy: () => reject(previewGroupBusy) })
     if (group.items.length === 4) group.flush()
   })
 }

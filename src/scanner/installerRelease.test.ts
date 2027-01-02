@@ -74,6 +74,23 @@ it('rejects HTTP failures and malformed JSON without using the static release', 
   await expect(readInstallerRelease(new AbortController().signal)).rejects.toThrow()
 })
 
+it.each([
+  [429, 'rate_limit'],
+  [503, 'server_busy'],
+] as const)(
+  'preserves HTTP %s from the release document without another request',
+  async (status, waitReason) => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status, headers: { 'retry-after': '3' } }))
+    vi.stubGlobal('fetch', fetcher)
+    await expect(readInstallerRelease(new AbortController().signal)).rejects.toMatchObject({
+      details: { phase: 'manifest', httpStatus: status, waitReason, attemptCount: 1 },
+    })
+    expect(fetcher).toHaveBeenCalledOnce()
+  },
+)
+
 it('cancels a non-settling manifest fetch and disposes its late response', async () => {
   let finish!: (value: Response) => void
   vi.stubGlobal(

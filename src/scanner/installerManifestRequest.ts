@@ -1,4 +1,4 @@
-import { retryPause, waitForAbortable } from './installerDownloadSupport'
+import { InstallerDownloadError, retryPause, waitForAbortable } from './installerDownloadSupport'
 
 // The transfer owns the 60 s budget. Reserve time for a single fresh connection
 // when the small release document stalls. Never retry parsing or identity checks.
@@ -50,11 +50,29 @@ export async function readInstallerManifestText(
         attempt ||
         response.headers.has('retry-after') ||
         ![408, 502, 503, 504].includes(response.status)
-      )
-        throw new Error(unavailable)
+      ) {
+        const status = response.status
+        throw new InstallerDownloadError(new Error(unavailable), {
+          code:
+            status === 429 ? 'installer_download_rate_limited' : 'installer_download_unavailable',
+          phase: 'manifest',
+          bytesReceived: 0,
+          attemptCount: attempt + 1,
+          waitReason: status === 429 ? 'rate_limit' : status === 503 ? 'server_busy' : 'none',
+          httpStatus: status,
+        })
+      }
     } catch (error) {
       signal.throwIfAborted()
-      if (attempt || (!deadline.signal.aborted && !(error instanceof TypeError))) throw error
+      if (!deadline.signal.aborted && !(error instanceof TypeError)) throw error
+      if (attempt)
+        throw new InstallerDownloadError(error, {
+          code: 'installer_download_request_failed',
+          phase: 'manifest',
+          bytesReceived: 0,
+          attemptCount: attempt + 1,
+          waitReason: 'network',
+        })
     } finally {
       clearTimeout(timer)
     }

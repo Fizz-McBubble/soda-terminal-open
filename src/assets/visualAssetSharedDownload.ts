@@ -1,3 +1,4 @@
+import { withCatalogLock } from './catalogTraffic'
 import { requestAgentPreview } from './agentPreviewTransfer'
 import type { VisualAssetCacheRuntime } from './visualAssetBrowserRuntime'
 import { fetchOfficialVisualAsset } from './visualAssetCacheLookup'
@@ -83,6 +84,7 @@ export function downloadVisualAsset(
     if (digest !== asset.contentHash) throw new Error(`${asset.name} 内容哈希不一致`)
     return response
   }
+  let alreadyStored = false
   let start!: Download['start']
   const image = new Promise<Response>((resolve, reject) => {
     let started = false
@@ -107,12 +109,36 @@ export function downloadVisualAsset(
         }
         return inTransferSlot(Boolean(visible), signal, fetchVerified)
       }
-      return run().then(resolve, reject)
+      // A completed write can race a miss from another tab or a queued slot.
+      // This lock never takes the pack lock. Keep it through the actual write,
+      // while the first caller can already render the verified response.
+      return withCatalogLock(
+        signal,
+        async () => {
+          let cached: Response | undefined
+          try {
+            const cache = await waitForAbortable(runtime.cacheStorage.open(cacheName), signal)
+            cached = await waitForAbortable(cache.match(asset.remoteUrl), signal)
+            if (cached) {
+              const bytes = await waitForAbortable(cached.clone().arrayBuffer(), signal)
+              alreadyStored =
+                (await waitForAbortable(runtime.digest(bytes), signal)) === asset.contentHash
+            }
+          } catch {
+            // Denied storage must not block a visible image.
+            throwIfAborted(signal)
+          }
+          throwIfAborted(signal)
+          resolve(alreadyStored && cached ? cached : await run())
+          await saved
+        },
+        'soda-terminal:image:' + cacheName + ':' + asset.contentHash,
+      ).catch(reject)
     }
   })
   const saved = image.then((response) => {
     throwIfAborted(signal)
-    return waitForAbortable(save(response.clone()), signal)
+    if (!alreadyStored) return waitForAbortable(save(response.clone()), signal)
   })
   // A visible consumer joining a queued or throttled image needs the same
   // response immediately, even when automatic requests would otherwise yield.

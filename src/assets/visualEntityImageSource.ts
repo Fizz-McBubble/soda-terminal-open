@@ -1,4 +1,5 @@
 import { getVisualAsset, resolveCachedVisualAsset, type VisualAsset } from './visualAssets'
+import { previewGroupBusy } from './agentPreviewTransfer'
 import { prioritizeVisualAsset } from './visualAssetDownloadOrder'
 import { loadVisibleCatalogImage } from './visibleCatalogDownload'
 import { resolveVisualAssetSlot, type VisualAssetSlotSpec } from './visualAssetSlots'
@@ -173,8 +174,9 @@ export async function resolveVisibleSessionVisualSource(
       }
       sessionVisualSources.set(key, source)
       return source
-    } catch {
+    } catch (error) {
       if (source) URL.revokeObjectURL(source)
+      if (cardOriginal && error === previewGroupBusy) throw error
       return null
     } finally {
       const next = waitingForImage.shift()

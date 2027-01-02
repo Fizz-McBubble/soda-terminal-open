@@ -1,4 +1,4 @@
-import { beginInstallerTransfer } from '../assets/catalogStartup'
+import { beginInstallerTransfer, reportInstallerContention } from '../assets/catalogStartup'
 import {
   InstallerDownloadCache,
   installerDownloadChunkSize,
@@ -49,11 +49,7 @@ async function receiveRange(
   sha256: string,
   signal: AbortSignal,
   progress: (bytes: number) => void,
-  observe: (event: {
-    attempt?: true
-    status?: number
-    waitReason?: InstallerDownloadFailureDetails['waitReason']
-  }) => void,
+  observe: (event: { attempt?: true; status?: number }) => void,
 ) {
   const end = Math.min(offset + installerDownloadChunkSize, size) - 1
   const attempt = new AbortController()
@@ -119,8 +115,8 @@ async function receiveRange(
       if (etag !== `"${sha256}"`) throw new ReleaseChangedTransferError(206)
       length = end - offset + 1
     } else if (response.status === 200) {
-      if (offset) throw new RestartTransfer()
       if (etag !== null && etag !== `"${sha256}"`) throw new ReleaseChangedTransferError(200)
+      if (offset) throw new RestartTransfer()
       length = size
     } else throw new Error('invalid_download_range')
     const contentLength = response.headers.get('content-length')
@@ -204,7 +200,7 @@ export async function downloadScannerInstaller({
   let phase: InstallerDownloadFailureDetails['phase'] = 'range'
   let attemptCount = 0
   let httpStatus: number | undefined
-  let waitReason: InstallerDownloadFailureDetails['waitReason'] = 'none'
+  let resumeAt = 0
   let lastProgress = 0
   try {
     phase = 'storage'
@@ -217,16 +213,10 @@ export async function downloadScannerInstaller({
       Math.ceil((expectedSize - activeCache.bytes) / installerDownloadChunkSize),
     )
     let restarted = false
-    lastProgress = activeCache.bytes
     phase = 'range'
-    const observe = (event: {
-      attempt?: true
-      status?: number
-      waitReason?: InstallerDownloadFailureDetails['waitReason']
-    }) => {
+    const observe = (event: { attempt?: true; status?: number }) => {
       if (event.attempt) attemptCount += 1
       if (event.status !== undefined) httpStatus = event.status
-      if (event.waitReason) waitReason = event.waitReason
       phase = 'range'
     }
     const notify = (
@@ -235,6 +225,7 @@ export async function downloadScannerInstaller({
       phase: InstallerTransferProgress['phase'] = 'downloading',
       retryAttempt = 0,
       receivedBytes = bytes,
+      waitReason?: InstallerDownloadFailureDetails['waitReason'],
     ) =>
       onTransfer?.({
         bytes,
@@ -244,6 +235,7 @@ export async function downloadScannerInstaller({
         receivedBytes,
         phase,
         retryAttempt,
+        ...(waitReason ? { waitReason } : {}),
       })
     const reportProgress = (bytes: number, allowReset = false) => {
       const next = Math.min(expectedSize, Math.max(allowReset ? 0 : lastProgress, bytes))
@@ -294,6 +286,9 @@ export async function downloadScannerInstaller({
       const receive = async (offset: number) => {
         let failures = 0
         while (true) {
+          // A different offset may have extended the same package's cooldown.
+          // In-flight responses still finish and checkpoint in order.
+          while (resumeAt > Date.now()) await retryPause(resumeAt - Date.now(), batchSignal)
           batchSignal.throwIfAborted()
           try {
             return await receiveRange(
@@ -312,11 +307,14 @@ export async function downloadScannerInstaller({
             loaded.delete(offset)
             batchSignal.throwIfAborted()
             if (!(error instanceof RetryableTransferError)) throw error
-            observe({ status: error.status, waitReason: error.waitReason })
-            if (failures >= 3) throw error.cause
+            reportInstallerContention()
+            if (failures >= 3) throw error
             failures++
-            notify(aggregateBytes(), 0, 'retrying', failures, receivedBytes())
-            await retryPause(error.retryAfter ?? 1000 * 2 ** (failures - 1), batchSignal)
+            notify(aggregateBytes(), 0, 'retrying', failures, receivedBytes(), error.waitReason)
+            const delay = error.retryAfter ?? 1000 * 2 ** (failures - 1)
+            if (error.status === 429 || error.status === 503)
+              resumeAt = Math.max(resumeAt, Date.now() + delay)
+            else await retryPause(delay, batchSignal)
           }
         }
       }
@@ -432,13 +430,16 @@ export async function downloadScannerInstaller({
       phase,
       bytesReceived: Math.max(lastProgress, cache?.bytes ?? 0),
       attemptCount,
-      waitReason,
+      waitReason: 'none',
       httpStatus,
     })
     if (details.code === 'installer_download_release_changed' && cache) {
       await waitForAbortable(cache.discard(), signal).catch(() => {})
     }
-    throw new InstallerDownloadError(error, details)
+    throw new InstallerDownloadError(
+      error instanceof RetryableTransferError ? error.cause : error,
+      details,
+    )
   } finally {
     releaseTransfer?.()
     void cache?.close()

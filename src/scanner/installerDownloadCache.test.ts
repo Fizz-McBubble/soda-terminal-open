@@ -336,6 +336,7 @@ it('resumes the actual downloader from IDB after an interrupted transfer and cle
   abort.abort()
   await rejected
   await reload()
+  input.onProgress.mockClear()
   const nextFetcher = vi.fn().mockResolvedValue(makeResponse(chunkSize))
   vi.stubGlobal('fetch', nextFetcher)
   const nextModule = await import('./installerDownload')
@@ -349,6 +350,7 @@ it('resumes the actual downloader from IDB after an interrupted transfer and cle
     'If-Range': `"${sha}"`,
   })
   expect(onTransfer.mock.calls[0]![0].resumedBytes).toBe(chunkSize)
+  expect(input.onProgress.mock.calls[0]).toEqual([chunkSize])
   expect(createObjectURL.mock.calls[0]![0].size).toBe(bytes.length)
   expect(await database((db) => db.table('entries').count())).toBe(0)
   expect(await database((db) => db.table('chunks').count())).toBe(0)

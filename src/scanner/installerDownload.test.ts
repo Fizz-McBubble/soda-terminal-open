@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { webcrypto } from 'node:crypto'
 import Dexie from 'dexie'
+import pins from './installerMirrorPins.json'
 import {
   downloadScannerInstaller,
   installerDownloadRequestCount,
@@ -45,6 +46,9 @@ it('derives the save filename from the installer version', () => {
   expect(scannerInstallerFileName('1.0.6')).toBe('Soda-画面扫描-1.0.6.exe')
 })
 it('keeps the published request grid finite for both current tools', () => {
+  expect(installerDownloadRequestCount(pins.scanner.size)).toBe(31)
+  expect(installerDownloadRequestCount(pins.quick.size)).toBe(24)
+  // Preserve the larger historical download grid as a separate regression.
   const scannerSize = 154_989_210
   const quickReadSize = 100_172_302
   expect(installerDownloadRequestCount(scannerSize)).toBe(37)

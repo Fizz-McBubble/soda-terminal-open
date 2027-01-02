@@ -233,6 +233,65 @@ export function registerInstallerDownloadRangeCases(context: {
     expect(resumed.onTransfer.mock.calls[0]![0].resumedBytes).toBe(installerDownloadChunkSize)
   })
 
+  it('does not start the obsolete first chunk again when If-Range returns a new file', async () => {
+    const bytes = binary(installerDownloadChunkSize + 8)
+    const input = await pinned(bytes)
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(segment(bytes, input.expectedSha256))
+      .mockImplementation(async () => new Response(bytes, { headers: { etag: '"new"' } }))
+    vi.stubGlobal('fetch', fetcher)
+    await expect(downloadScannerInstaller(input)).rejects.toMatchObject({
+      details: { code: 'installer_download_release_changed', httpStatus: 200 },
+    })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(createObjectURL).not.toHaveBeenCalled()
+  })
+
+  it('does not report a stale throttle after a later network failure', async () => {
+    vi.useFakeTimers()
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockRejectedValue(new TypeError('offline'))
+    vi.stubGlobal('fetch', fetcher)
+    const pending = downloadScannerInstaller(options()).catch(installerDownloadFailureDetails)
+    await vi.advanceTimersByTimeAsync(8000)
+    const failure = await pending
+    expect(failure).toMatchObject({
+      code: 'installer_download_request_failed',
+      waitReason: 'network',
+      attemptCount: 4,
+    })
+    expect(failure).not.toHaveProperty('httpStatus')
+  })
+
+  it('halts new offsets until the latest busy or throttle deadline, then saves in order', async () => {
+    const bytes = binary(installerDownloadChunkSize * installerDownloadConcurrency + 8)
+    const input = await pinned(bytes)
+    vi.useFakeTimers()
+    let sent = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const offset = Number(
+          /^bytes=(\d+)-/u.exec(new Headers(init.headers).get('range') ?? '')![1],
+        )
+        sent++
+        if (sent === 2) return new Response(null, { status: 429, headers: { 'retry-after': '1' } })
+        if (sent === 3) return new Response(null, { status: 503, headers: { 'retry-after': '3' } })
+        return segment(bytes, input.expectedSha256, offset)
+      }),
+    )
+    const pending = downloadScannerInstaller(input)
+    await vi.advanceTimersByTimeAsync(2999)
+    const beforeDeadline = sent
+    await vi.advanceTimersByTimeAsync(1)
+    await expect(pending).resolves.toBe('save_requested')
+    expect(beforeDeadline).toBe(installerDownloadConcurrency)
+    expect(sent).toBe(installerDownloadConcurrency + 3)
+  })
+
   it('safely restarts from zero when a server ignores a resumed Range', async () => {
     const bytes = binary(installerDownloadChunkSize + 8)
     const input = await pinned(bytes)

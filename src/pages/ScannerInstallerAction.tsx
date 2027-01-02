@@ -163,7 +163,7 @@ export function ScannerInstallerAction({
         ? 'Start Screen Scan, then select Connect.'
         : '启动画面扫描后点击连接'
       : '') ||
-    installerOutcomeMessage(state, timedOut, locale) ||
+    installerOutcomeMessage(state, timedOut, locale, feedbackReport?.download.waitReason) ||
     (updateMessage
       ? isEn
         ? 'A verified Screen Scan update is available.'

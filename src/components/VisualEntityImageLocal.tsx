@@ -234,14 +234,21 @@ export function VisualEntityImage({
       const primary = preview
         ? resolveVisibleSessionVisualSource(preview, () => active, false, asset)
         : resolveVisibleSessionVisualSource(asset, () => active, eager)
-      void primary.then(async (cachedUrl) => {
-        if (!cachedUrl && preview && active) {
-          cachedUrl = await resolveVisibleSessionVisualSource(asset, () => active)
-        }
-        if (!active) return
-        if (assetKey)
-          setCachedSource({ assetKey, retryKey, objectUrl: cachedUrl, revision: runtimeRevision })
-      })
+      // Only an unsupported or missing preview should fetch the original.
+      // On a busy route wait for the existing pack progress / online event.
+      void primary
+        .then(
+          (cachedUrl) =>
+            !cachedUrl && preview && active
+              ? resolveVisibleSessionVisualSource(asset, () => active)
+              : cachedUrl,
+          () => null,
+        )
+        .then((cachedUrl) => {
+          if (!active) return
+          if (assetKey)
+            setCachedSource({ assetKey, retryKey, objectUrl: cachedUrl, revision: runtimeRevision })
+        })
     }
     return () => {
       active = false

@@ -2,12 +2,16 @@ import { throwIfAborted, waitForAbortable } from './visualAssetCacheRuntimeSuppo
 
 // A browser profile shares the verified cache. Wait before checking it so a
 // second tab can reuse the first fill. On-demand thumbnails never take this lock.
-export async function withCatalogLock(signal: AbortSignal, fill: () => Promise<void>) {
+export async function withCatalogLock(
+  signal: AbortSignal,
+  fill: () => Promise<void>,
+  name = 'soda-terminal:catalog-fill',
+) {
   let acquired = false
   try {
     const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
     if (locks) {
-      return await locks.request('soda-terminal:catalog-fill', { signal }, async () => {
+      return await locks.request(name, { signal }, async () => {
         acquired = true
         throwIfAborted(signal)
         await fill()
@@ -42,7 +46,7 @@ export async function waitForCatalogRetry(remaining: number, signal?: AbortSigna
 type State = { until: number; probe?: Promise<void> }
 const cooldowns = new WeakMap<typeof fetch, Map<string, State>>()
 
-// Coordinate pack, foreground and batched requests. After a 429 let one
+// Coordinate pack, foreground and batched requests. After a 429 or 503 let one
 // request test the route before the other callers resume.
 export async function catalogRequest(
   fetcher: typeof fetch,
@@ -93,10 +97,13 @@ async function throughCooldown(
     if (signal) throwIfAborted(signal)
     const response = await send()
     if (
-      response.status === 429 &&
+      (response.status === 429 || response.status === 503) &&
       (response.headers.get('x-soda-limit') === 'upstream') === upstream
     ) {
-      const seconds = Number(response.headers.get('retry-after'))
+      const raw = response.headers.get('retry-after') ?? ''
+      const seconds = /^\d+(?:\.\d+)?$/u.test(raw.trim())
+        ? Number(raw)
+        : (Date.parse(raw) - Date.now()) / 1000
       const delay =
         Number.isFinite(seconds) && seconds > 0
           ? Math.min(2_147_483_647, seconds * 1000)

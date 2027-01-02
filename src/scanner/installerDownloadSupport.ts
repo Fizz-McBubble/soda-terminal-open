@@ -1,7 +1,9 @@
+import contract from './scanFeedback.contract.json'
 import { installerDownloadChunkSize } from './installerDownloadCache'
 
 export type InstallerDownloadResult = 'save_requested'
-export const installerDownloadConcurrency = 8
+// Two tools share the eight pinned-range slots on a cold edge.
+export const installerDownloadConcurrency = 4
 export const installerDownloadMaximumSize = 1024 * 1024 * 1024
 export type InstallerTransferProgress = {
   bytes: number
@@ -12,6 +14,7 @@ export type InstallerTransferProgress = {
   resumedBytes: number
   phase: 'downloading' | 'retrying'
   retryAttempt: number
+  waitReason?: InstallerDownloadFailureDetails['waitReason']
 }
 
 export type InstallerDownloadErrorCode =
@@ -116,7 +119,10 @@ export function createInstallerDownloadFeedbackReport({
       bytesReceived: failure.bytesReceived,
       attemptCount: failure.attemptCount,
       waitReason: failure.waitReason,
-      ...(failure.httpStatus !== undefined ? { httpStatus: failure.httpStatus } : {}),
+      ...(failure.httpStatus !== undefined &&
+      contract.installerDownload.httpStatuses.includes(failure.httpStatus)
+        ? { httpStatus: failure.httpStatus }
+        : {}),
       expectedRelease: { size: expectedSize, sha256: expectedSha256 },
     },
   }
@@ -208,7 +214,7 @@ export function transferFailureDetails(
     error instanceof ResponseTransferError ||
     error instanceof ReleaseChangedTransferError ||
     error instanceof RetryableTransferError
-      ? (error.status ?? state.httpStatus)
+      ? error.status
       : state.httpStatus
   let code: InstallerDownloadErrorCode
   if (status === 429) code = 'installer_download_rate_limited'
@@ -218,7 +224,10 @@ export function transferFailureDetails(
     status === 416
   )
     code = 'installer_download_release_changed'
-  else if (error instanceof DOMException && error.name === 'TimeoutError')
+  else if (
+    (error instanceof DOMException && error.name === 'TimeoutError') ||
+    (error instanceof RetryableTransferError && error.waitReason === 'timeout')
+  )
     code = 'installer_download_timeout'
   else if (message === 'incomplete_download') code = 'installer_download_incomplete'
   else if (
@@ -243,7 +252,7 @@ export function transferFailureDetails(
     phase: state.phase,
     bytesReceived: Math.min(installerDownloadMaximumSize, Math.max(0, state.bytesReceived)),
     attemptCount: Math.min(1024, Math.max(0, state.attemptCount)),
-    waitReason: state.waitReason,
+    waitReason: error instanceof RetryableTransferError ? error.waitReason : state.waitReason,
     ...(Number.isInteger(status) && status! >= 100 && status! <= 599 ? { httpStatus: status } : {}),
   }
 }

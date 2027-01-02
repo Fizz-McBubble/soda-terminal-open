@@ -5,7 +5,10 @@ import { ScannerPreparationStatus, type PreparationStatus } from './ScannerPrepa
 import { ScannerInstallerAction } from './ScannerInstallerAction'
 import { AssetQuickReadInstallerAction } from './AssetQuickReadInstallerAction'
 import { initialDistributionSnapshot } from '../scanner/distribution'
-import { installerTransferStatus } from '../scanner/installerTransferStatus'
+import {
+  installerOutcomeMessage,
+  installerTransferStatus,
+} from '../scanner/installerTransferStatus'
 import type { InstallerTransferProgress } from '../scanner/installerDownload'
 import { assetQuickReadRelease } from '../assetQuickRead/distribution'
 
@@ -80,6 +83,17 @@ it.each([
     expect(screen.queryByRole('button', { name: '切换线路' })).not.toBeInTheDocument()
   },
 )
+
+it.each([
+  ['rate_limit', '下载请求过多', 'Too many downloads'],
+  ['server_busy', '下载服务繁忙', 'Download service busy'],
+  ['network', '下载连接中断', 'Connection interrupted'],
+] as const)('distinguishes %s from local tool readiness', (waitReason, zh, en) => {
+  const retrying = { ...progress, phase: 'retrying' as const, retryAttempt: 1, waitReason }
+  expect(installerTransferStatus(retrying, 'en')).toContain(en)
+  expect(installerOutcomeMessage('error', false, 'zh-CN', waitReason)).toContain(zh)
+  expect(installerOutcomeMessage('error', true, 'zh-CN', waitReason)).toContain('下载超时')
+})
 
 it('formats connecting, small bytes and unknown numbers without inventing speed', () => {
   expect(

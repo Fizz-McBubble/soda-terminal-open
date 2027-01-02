@@ -5,6 +5,12 @@ const shellGrace = 15_000
 // Both installers share this tab's network. Only count a transfer once it
 // actually needs bytes, never a selection, local resume check or file save.
 let transfers = 0
+let congested = false
+
+// An observed failure takes precedence over a nominal 4G classification.
+export function reportInstallerContention() {
+  if (transfers) congested = true
+}
 let drained: AbortController | undefined
 
 export function beginInstallerTransfer() {
@@ -12,6 +18,7 @@ export function beginInstallerTransfer() {
   transfers++
   return () => {
     if (--transfers) return
+    congested = false
     const done = drained
     drained = undefined
     done?.abort()
@@ -19,7 +26,7 @@ export function beginInstallerTransfer() {
 }
 
 export function installerTransferPending(priority: AbortSignal) {
-  return !!drained && !priority.aborted && catalogConcurrency() !== 3
+  return !!drained && !priority.aborted && (congested || catalogConcurrency() !== 3)
 }
 
 export async function waitForInstallerTransfers(signal: AbortSignal, priority: AbortSignal) {
