@@ -564,6 +564,7 @@
     "src/assets/visualAssetManifestView.ts": "64c4c509564a7791513fd52d842027de3869edd67240182b467932ae07a8cf06",
     "src/assets/visualAssetPackSynchronization.ts": "01e2a920a626cf9b45f0730537011e460e2ac4cb1e515bd7724f2875cb10bb83",
     "src/assets/visualAssets.ts": "9aad78a3d011d7821d548e775ae915e4e4760ebc2bb2241593932403dd7b20b1",
+    "src/assets/visualAssetsCacheIntegrityFixture.ts": "b68bab9048968d764eeccd3dd1ad6677be2c69b146f9644f4e22dc126439d3b2",
     "src/assets/visualAssetSchemas.ts": "46e6988dd5977b294556eaeb954931d9f7af8adbbd2c25fa7f8668fbc405494b",
     "src/assets/visualAssetSharedDownload.ts": "d3dabba38a3edfb6c38f7fed3bfe1ff277c006347d308ebea0b63a971a9b198e",
     "src/assets/visualAssetSlots.ts": "d7c3927d644cd77cbf8a84bbb231566a8f2e7f8e4229582abb2a960a9b6ffcdb",
