@@ -1,5 +1,27 @@
+import pins from './installerMirrorPins.json'
 import type { AppLocale } from '../i18n'
 import type { InstallerTransferProgress } from './installerDownload'
+
+export type InstallerMirror = { tool: keyof typeof pins; url: string; version: string }
+
+export function verifiedInstallerMirror(
+  tool: keyof typeof pins,
+  release: { version: string; size: number | null; sha256: string | null },
+): InstallerMirror | null {
+  const pin = pins[tool]
+  return release.version === pin.version &&
+    release.size === pin.size &&
+    release.sha256 === pin.sha256
+    ? { tool, url: pin.url, version: pin.version }
+    : null
+}
+
+export function installerMirrorHint(text: string, show: boolean, locale: AppLocale) {
+  if (!show) return text
+  return (
+    text + (locale === 'en' ? ' · Switching mirrors starts over.' : ' · 换用国内镜像会从头下载。')
+  )
+}
 
 export function installerConnectionHint(locale: AppLocale) {
   return locale === 'en'

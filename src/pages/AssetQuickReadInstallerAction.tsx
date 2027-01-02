@@ -16,6 +16,8 @@ import { useInstallerSession } from '../scanner/useInstallerSession'
 import { useInstallerTransfer } from '../scanner/useInstallerTransfer'
 import {
   installerTransferStatus,
+  installerMirrorHint,
+  verifiedInstallerMirror,
   installerOutcomeMessage,
 } from '../scanner/installerTransferStatus'
 import './scanner-installer-action.css'
@@ -149,10 +151,16 @@ export function AssetQuickReadInstallerAction({
     state === 'cancelled' ||
     (!connected && state === 'mirror_requested') ||
     Boolean(notice)
+  const mirror =
+    available && !blocked && !connecting && state !== 'saving' && state !== 'save_requested'
+      ? verifiedInstallerMirror('quick', activeRelease)
+      : null
   const feedback = pending
-    ? state === 'downloading' && transfer
-      ? installerTransferStatus(transfer, locale)
-      : progress
+    ? installerMirrorHint(
+        state === 'downloading' && transfer ? installerTransferStatus(transfer, locale) : progress,
+        Boolean(mirror && suggestMirror),
+        locale,
+      )
     : showOutcome
       ? outcomeText
       : connected
@@ -230,10 +238,9 @@ export function AssetQuickReadInstallerAction({
           </>
         )}
       </div>
-      {available && !blocked && !connecting && state !== 'saving' && state !== 'save_requested' && (
+      {mirror && (
         <InstallerMirrorLink
-          tool="quick"
-          release={activeRelease}
+          pin={mirror}
           pending={pending}
           suggested={suggestMirror}
           onRequest={requestMirror}

@@ -14,7 +14,8 @@ afterEach(() => vi.unstubAllGlobals())
 it('binds the published version, save name, same-origin alias, size and full hash', async () => {
   const fetcher = vi.fn().mockResolvedValue(Response.json(release))
   vi.stubGlobal('fetch', fetcher)
-  const signal = new AbortController().signal
+  const controller = new AbortController()
+  const signal = controller.signal
   await expect(readInstallerRelease(signal)).resolves.toEqual({
     version: release.version,
     helperVersion: release.helperVersion,
@@ -29,8 +30,13 @@ it('binds the published version, save name, same-origin alias, size and full has
     cache: 'no-store',
     mode: 'same-origin',
     redirect: 'error',
-    signal,
+    signal: expect.any(AbortSignal),
   })
+  const active = fetcher.mock.calls[0][1].signal
+  expect(active.aborted).toBe(false)
+  controller.abort()
+  expect(active.aborted).toBe(true)
+  expect(active.reason).toBe(signal.reason)
 })
 
 it.each([

@@ -141,6 +141,8 @@ export function createWorker(
     Set,
     Uint8Array,
     AbortController,
+    AbortSignal,
+    performance,
     setTimeout,
     clearTimeout,
     crypto: webcrypto,

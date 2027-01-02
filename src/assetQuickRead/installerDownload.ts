@@ -1,8 +1,8 @@
 import {
   downloadScannerInstaller,
   installerDownloadMaximumSize,
-  waitForAbortable,
 } from '../scanner/installerDownload'
+import { readInstallerManifestText } from '../scanner/installerManifestRequest'
 import { assetQuickReadDownloadAvailable, type AssetQuickReadRelease } from './distribution'
 
 export const assetQuickReadInstallerReleaseUrl = '/downloads/asset-quick-read-release.v1.json'
@@ -72,33 +72,13 @@ export function parseAssetQuickReadInstallerRelease(value: unknown): AssetQuickR
 export async function readAssetQuickReadInstallerRelease(
   signal: AbortSignal,
 ): Promise<AssetQuickReadRelease> {
-  signal.throwIfAborted()
   const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(60_000)])
-  const responsePromise = fetch(assetQuickReadInstallerReleaseUrl, {
-    credentials: 'omit',
-    priority: 'high',
-    cache: 'no-store',
-    mode: 'same-origin',
-    redirect: 'error',
-    signal: requestSignal,
-  })
-  void responsePromise.then(
-    (response) => {
-      if (requestSignal.aborted) void response.body?.cancel().catch(() => {})
-    },
-    () => {},
+  const text = await readInstallerManifestText(
+    assetQuickReadInstallerReleaseUrl,
+    requestSignal,
+    'asset_quick_read_release_unavailable',
+    maximumManifestBytes,
   )
-  const response = await waitForAbortable(responsePromise, requestSignal)
-  requestSignal.throwIfAborted()
-  const contentLength = response.headers.get('content-length')
-  if (
-    !response.ok ||
-    response.redirected ||
-    (contentLength !== null &&
-      (!/^\d+$/u.test(contentLength) || Number(contentLength) > maximumManifestBytes))
-  )
-    throw new Error('asset_quick_read_release_unavailable')
-  const text = await waitForAbortable(response.text(), requestSignal)
   requestSignal.throwIfAborted()
   if (new TextEncoder().encode(text).byteLength > maximumManifestBytes)
     throw new Error('invalid_asset_quick_read_release')

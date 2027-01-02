@@ -44,7 +44,8 @@ for (const { key, name, manifest, path, ui } of tools) {
     const fetcher = vi.fn()
     vi.stubGlobal('fetch', fetcher)
     render(ui)
-    const link = screen.getByRole('link', { name: '国内直连 · ' + name })
+    const link = screen.getByRole('link', { name: '国内镜像 · ' + name })
+    expect(link).toHaveClass('button', 'button--quiet')
     expect(link).toHaveAttribute('href', url)
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(link).toHaveAttribute('referrerpolicy', 'no-referrer')
@@ -65,10 +66,11 @@ for (const { key, name, manifest, path, ui } of tools) {
     vi.stubGlobal('fetch', request)
     render(ui)
     fireEvent.click(screen.getByRole('button', { name: '下载' + name }))
-    const link = screen.getByRole('link', { name: '切换国内直连 · ' + name })
+    const link = screen.getByRole('link', { name: '换用国内镜像 · ' + name })
     expect(link).not.toHaveClass('is-suggested')
     await act(() => vi.advanceTimersByTimeAsync(10000))
     expect(link).toHaveClass('is-suggested')
+    expect(screen.getByText(/换用国内镜像会从头下载/)).toBeVisible()
     expect(request.mock.calls[0][1].signal?.aborted).toBe(false)
     expect(trigger).not.toHaveBeenCalled()
     await act(async () => {
@@ -86,7 +88,7 @@ for (const { key, name, manifest, path, ui } of tools) {
     render(ui)
     fireEvent.click(screen.getByRole('button', { name: '下载' + name }))
     await waitFor(() =>
-      expect(screen.getByRole('link', { name: '国内直连 · ' + name })).toHaveClass('is-suggested'),
+      expect(screen.getByRole('link', { name: '国内镜像 · ' + name })).toHaveClass('is-suggested'),
     )
   })
 }

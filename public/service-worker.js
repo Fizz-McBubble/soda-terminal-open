@@ -271,13 +271,25 @@ async function sameOnlineRelease(signal) {
 let lastOnlineClient
 async function fetchNavigation(request, resultingClientId) {
   // Never race a healthy navigation against an installed document.
-  const response = await requestWithin(30000, (signal) =>
-    fetch(request, { cache: 'no-store', signal }),
-  ).catch(() => undefined)
-  if (response && response.status < 500 && response.status !== 408 && response.status !== 429) {
-    if (response.ok && resultingClientId) lastOnlineClient = resultingClientId
-    return response
+  const deadline = performance.now() + 30000
+  const load = async (ms) => {
+    const page = await requestWithin(ms, (signal) =>
+      fetch(request, {
+        cache: 'no-store',
+        signal:
+          request.signal && AbortSignal.any ? AbortSignal.any([request.signal, signal]) : signal,
+      }),
+    )
+    if (page.ok && resultingClientId) lastOnlineClient = resultingClientId
+    return page
   }
+  let disconnected = false
+  const response = await load(30000).catch((error) => {
+    disconnected = error?.name === 'TypeError'
+  })
+  if (response && response.status < 500 && response.status !== 408 && response.status !== 429)
+    return response
+  if (request.signal?.aborted) return Response.error()
   // A newly loaded tab can already be running a different build while the
   // previous controller finishes installing its successor.
   const lastRelease = clientReleases.get(lastOnlineClient)
@@ -286,6 +298,13 @@ async function fetchNavigation(request, resultingClientId) {
   if (offline || (await requestWithin(3000, sameOnlineRelease).catch(() => false))) {
     const page = await cachedNavigation().catch(() => undefined)
     if (page) return page
+  }
+  // A dropped connection can outlive the health check. Retry only the original
+  // online GET, once, with the time left. Never retry HTTP errors or revive a retired shell.
+  if (disconnected && !offline && !(await requiredUpdate().catch(() => true))) {
+    const remaining = deadline - performance.now()
+    if (remaining > 0 && !request.signal?.aborted && self.navigator?.onLine !== false)
+      return load(Math.min(8000, remaining)).catch(() => Response.error())
   }
   return response ?? Response.error()
 }

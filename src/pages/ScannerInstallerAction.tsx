@@ -12,6 +12,8 @@ import { useInstallerTransfer } from '../scanner/useInstallerTransfer'
 import { downloadScannerInstaller } from '../scanner/installerDownload'
 import {
   installerTransferStatus,
+  installerMirrorHint,
+  verifiedInstallerMirror,
   installerOutcomeMessage,
 } from '../scanner/installerTransferStatus'
 import { readInstallerRelease } from '../scanner/installerRelease'
@@ -171,8 +173,24 @@ export function ScannerInstallerAction({
     scannerDistributionManifest.runtime.releaseState !== 'published' ||
     (state === 'idle' && compareToolVersion(detectedInstallerVersion, installerVersion) === 1) ||
     (distribution.state === 'ready' && !update && !pending)
-  const transferText =
-    state === 'downloading' && transfer ? installerTransferStatus(transfer, locale) : progressText
+  const mirror =
+    !complete &&
+    state !== 'saving' &&
+    compareToolVersion(detectedInstallerVersion, installerVersion) !== 1
+      ? verifiedInstallerMirror(
+          'scanner',
+          release ?? {
+            version: installerVersion,
+            size: expectedSize,
+            sha256: scannerDistributionManifest.helper.sha256,
+          },
+        )
+      : null
+  const transferText = installerMirrorHint(
+    state === 'downloading' && transfer ? installerTransferStatus(transfer, locale) : progressText,
+    Boolean(mirror && pending && suggestMirror),
+    locale,
+  )
   const preparationMessage = hidden ? '' : pending ? transferText : message
   const feedbackHref = feedbackReport
     ? `/installer-feedback${isEn ? '?lang=en' : ''}#${encodeURIComponent(JSON.stringify(feedbackReport))}`
@@ -249,23 +267,14 @@ export function ScannerInstallerAction({
           </>
         ) : null}
       </div>
-      {!complete &&
-        state !== 'saving' &&
-        compareToolVersion(detectedInstallerVersion, installerVersion) !== 1 && (
-          <InstallerMirrorLink
-            tool="scanner"
-            release={
-              release ?? {
-                version: installerVersion,
-                size: expectedSize,
-                sha256: scannerDistributionManifest.helper.sha256,
-              }
-            }
-            pending={pending}
-            suggested={suggestMirror}
-            onRequest={requestMirror}
-          />
-        )}
+      {mirror && (
+        <InstallerMirrorLink
+          pin={mirror}
+          pending={pending}
+          suggested={suggestMirror}
+          onRequest={requestMirror}
+        />
+      )}
       {feedbackHref || (preparationMessage && !publishStatus) ? (
         <div className="scanner-installer__feedback" role={publishStatus ? undefined : 'status'}>
           {!publishStatus && preparationMessage ? (

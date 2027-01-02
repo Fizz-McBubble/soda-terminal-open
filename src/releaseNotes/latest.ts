@@ -2,20 +2,22 @@ import type { ReleaseNote } from './data'
 
 // Keep only this entry in the initial shell. Move it to data.ts on the next release.
 export const latestRelease = {
-  id: '20270102-installer-mirrors',
+  id: '20270102-download-choice',
   date: '2027-01-02',
-  title: '导入工具新增国内直连',
+  title: '下载慢时可换用国内镜像',
   scope: '扫描与导入',
   changes: [
-    '画面扫描和资产快读都可以选「国内直连」。网页下载慢或中断时，会突出显示这个入口。',
-    '切换后，浏览器会从头下载安装包。想接着上次的进度下载，请继续用原下载按钮。',
+    '「国内直连」改名为「国内镜像」。切换后浏览器会从头下载，想继续上次的进度请点原下载按钮。',
+    '再次打开网页或检查安装包版本时，如果连接突然中断，网页会自动重试一次。',
+    '等待资产快读启动时，网页会逐渐减少连接尝试，仍会等待 30 秒。',
   ],
   english: {
-    title: 'A China mirror for both import tools',
+    title: 'Switch mirrors when a download slows down',
     scope: 'Scan & Import',
     changes: [
-      'Screen Scan and Quick Read now offer a China mirror. The link is highlighted when a download is slow or interrupted.',
-      'Switching restarts the download in your browser. To resume a previous transfer, use the original download button.',
+      'The China mirror button now sits beside Download. Switching starts over in your browser. Use Download to resume.',
+      'If the connection drops when you revisit the site or check an installer version, the page retries once.',
+      'The page checks less often while waiting for Quick Read to open. The connection timeout is still 30 seconds.',
     ],
   },
 } as const satisfies ReleaseNote

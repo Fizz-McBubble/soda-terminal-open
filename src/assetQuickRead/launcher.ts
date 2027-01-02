@@ -43,7 +43,7 @@ export async function awaitAssetQuickReadService<T>({
   signal,
   sleep = pause,
   timeoutMs = 30000,
-  retryDelayMs = 350,
+  retryDelayMs,
   maxAttempts,
 }: {
   probe: (probeSignal?: AbortSignal, requestTimeoutMs?: number) => Promise<T>
@@ -57,7 +57,8 @@ export async function awaitAssetQuickReadService<T>({
 }): Promise<T> {
   signal?.throwIfAborted()
   const deadline = Date.now() + timeoutMs
-  const effectiveMaxAttempts = maxAttempts ?? Math.ceil(timeoutMs / retryDelayMs)
+  const initialDelay = retryDelayMs ?? 350
+  const effectiveMaxAttempts = maxAttempts ?? Math.ceil(timeoutMs / initialDelay)
   const timeoutError = (protocolLaunchAttempted: boolean, healthProbeAttempts: number) =>
     new AssetQuickReadUnavailableError(
       '资产快读尚未启动。请先下载并完成安装，再点击连接；允许浏览器打开资产快读和访问本机设备。',
@@ -92,7 +93,12 @@ export async function awaitAssetQuickReadService<T>({
   for (let attempt = 0; attempt < effectiveMaxAttempts && Date.now() < deadline; attempt++) {
     const remaining = deadline - Date.now()
     if (remaining <= 0) break
-    await sleep(Math.min(retryDelayMs, remaining), signal)
+    // Poll quickly during startup. Space out subsequent three-port probes,
+    // leaving a final opportunity to connect just before the original deadline.
+    const delay = retryDelayMs ?? (attempt < 6 ? initialDelay : attempt < 12 ? 700 : 1000)
+    const budget =
+      retryDelayMs == null && remaining > initialDelay ? remaining - initialDelay : remaining
+    await sleep(Math.min(delay, budget), signal)
     signal?.throwIfAborted()
     if (Date.now() >= deadline) break
     try {

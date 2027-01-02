@@ -1,4 +1,5 @@
-import { scannerInstallerFileName, waitForAbortable } from './installerDownload'
+import { scannerInstallerFileName } from './installerDownload'
+import { readInstallerManifestText } from './installerManifestRequest'
 
 export const installerReleaseUrl = '/downloads/scanner-installer-release.v1.json'
 const maximumInstallerSize = 1024 * 1024 * 1024
@@ -48,25 +49,11 @@ export function parseInstallerRelease(value: unknown): InstallerRelease {
 }
 
 export async function readInstallerRelease(signal: AbortSignal): Promise<InstallerRelease> {
-  signal.throwIfAborted()
-  const responsePromise = fetch(installerReleaseUrl, {
-    credentials: 'omit',
-    priority: 'high',
-    cache: 'no-store',
-    mode: 'same-origin',
-    redirect: 'error',
+  const text = await readInstallerManifestText(
+    installerReleaseUrl,
     signal,
-  })
-  void responsePromise.then(
-    (response) => {
-      if (signal.aborted) void response.body?.cancel().catch(() => {})
-    },
-    () => {},
+    'installer_release_unavailable',
   )
-  const response = await waitForAbortable(responsePromise, signal)
   signal.throwIfAborted()
-  if (!response.ok || response.redirected) throw new Error('installer_release_unavailable')
-  const value: unknown = await waitForAbortable(response.json(), signal)
-  signal.throwIfAborted()
-  return parseInstallerRelease(value)
+  return parseInstallerRelease(JSON.parse(text))
 }

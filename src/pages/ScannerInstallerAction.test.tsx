@@ -1,3 +1,4 @@
+import { deferred } from '../testing/deferred'
 import { InstallerSessions } from '../scanner/InstallerSessions'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -457,37 +458,36 @@ it('offers explicit bounded download feedback after package integrity failure', 
 })
 it('times out a stalled manifest independently and ignores its late release', async () => {
   vi.useFakeTimers()
-  let finish!: (response: Response) => void
+  const { promise, resolve: finish } = deferred<Response>()
   const fetcher = vi
     .fn()
-    .mockReturnValueOnce(
-      new Promise<Response>((resolve) => {
-        finish = resolve
-      }),
-    )
+    .mockReturnValueOnce(promise)
     .mockReturnValue(new Promise(() => {}))
   vi.stubGlobal('fetch', fetcher)
   render(<ScannerInstallerAction distribution={initialDistributionSnapshot} />)
   fireEvent.click(screen.getByRole('button', { name: '下载画面扫描' }))
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(60 * 1000)
+    await vi.advanceTimersByTimeAsync(14_999)
   })
+  expect(fetcher).toHaveBeenCalledOnce()
+  expect(fetcher.mock.calls[0][1].signal.aborted).toBe(false)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60_000 - 14_999)
+  })
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([installerReleaseUrl, installerReleaseUrl])
+  expect(fetcher.mock.calls[1][1].signal.aborted).toBe(true)
   expect(screen.getByRole('status')).toHaveTextContent('下载超时，请重试下载。')
   expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true)
   await act(async () => {
     finish(Response.json(freshRelease))
   })
-  expect(fetcher).toHaveBeenCalledOnce()
+  expect(fetcher).toHaveBeenCalledTimes(2)
   expect(screen.getByRole('button', { name: '下载画面扫描' })).toBeEnabled()
   expect(createObjectURL).not.toHaveBeenCalled()
 })
 it('cancels an unmounted manifest refresh and ignores its late release', async () => {
-  let finish!: (response: Response) => void
-  const fetcher = vi.fn().mockReturnValue(
-    new Promise<Response>((resolve) => {
-      finish = resolve
-    }),
-  )
+  const { promise, resolve: finish } = deferred<Response>()
+  const fetcher = vi.fn().mockReturnValue(promise)
   vi.stubGlobal('fetch', fetcher)
   const { unmount } = render(<ScannerInstallerAction distribution={initialDistributionSnapshot} />)
   fireEvent.click(screen.getByRole('button', { name: '下载画面扫描' }))

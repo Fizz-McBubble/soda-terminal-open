@@ -103,6 +103,54 @@ describe('click-scoped independent service launcher', () => {
     expect(launch).toHaveBeenCalledOnce()
     vi.useRealTimers()
   })
+
+  it('backs off only after fast startup and checks again near the original deadline', async () => {
+    vi.useFakeTimers()
+    try {
+      const start = Date.now()
+      const times: number[] = []
+      const launch = vi.fn()
+      const pending = awaitAssetQuickReadService({
+        launchIfMissing: true,
+        protocolLauncher: launch,
+        probe: async () => {
+          const now = Date.now() - start
+          times.push(now)
+          if (now < 29600) throw missing()
+          return 'ready'
+        },
+      })
+      await vi.advanceTimersByTimeAsync(29650)
+      await expect(pending).resolves.toBe('ready')
+      expect(times.slice(0, 7)).toEqual([0, 350, 700, 1050, 1400, 1750, 2100])
+      expect(times.at(-1)).toBe(29650)
+      expect(times.length).toBeLessThanOrEqual(37)
+      expect(launch).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('can cancel a backed-off wait without starting another probe', async () => {
+    vi.useFakeTimers()
+    try {
+      const controller = new AbortController()
+      const probe = vi.fn().mockRejectedValue(missing())
+      const pending = awaitAssetQuickReadService({
+        probe,
+        protocolLauncher: vi.fn(),
+        launchIfMissing: true,
+        signal: controller.signal,
+      })
+      await vi.advanceTimersByTimeAsync(7000)
+      const before = probe.mock.calls.length
+      controller.abort()
+      await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+      await vi.advanceTimersByTimeAsync(30000)
+      expect(probe).toHaveBeenCalledTimes(before)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('fails only after the full bounded deadline (approx 30s) is exhausted', async () => {
     vi.useFakeTimers()
     const launch = vi.fn()

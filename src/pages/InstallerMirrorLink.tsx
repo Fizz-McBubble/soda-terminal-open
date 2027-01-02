@@ -1,22 +1,18 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useI18n } from '../i18n'
-import pins from '../scanner/installerMirrorPins.json'
+import type { InstallerMirror } from '../scanner/installerTransferStatus'
 
 type Props = {
-  tool: keyof typeof pins
-  release: { version: string; size: number | null; sha256: string | null }
+  pin: InstallerMirror
   pending: boolean
   suggested: boolean
   onRequest: () => boolean
 }
 
 /** A user-initiated navigation. The browser, not the page, manages the new download. */
-export function InstallerMirrorLink({ tool, release, pending, suggested, onRequest }: Props) {
+export function InstallerMirrorLink({ pin, pending, suggested, onRequest }: Props) {
   const en = useI18n().locale === 'en'
-  const pin = pins[tool]
-  if (release.version !== pin.version || release.size !== pin.size || release.sha256 !== pin.sha256)
-    return null
-  const label = pending ? (en ? 'Switch to CNB' : '切换国内直连') : en ? 'China mirror' : '国内直连'
+  const label = pending ? (en ? 'Switch mirror' : '换用国内镜像') : en ? 'China mirror' : '国内镜像'
   const detail = pending
     ? en
       ? 'Stop this transfer and download from the beginning in your browser.'
@@ -24,10 +20,11 @@ export function InstallerMirrorLink({ tool, release, pending, suggested, onReque
     : en
       ? 'Download from CNB in your browser.'
       : '由浏览器从 CNB 下载。'
-  const name = tool === 'quick' ? (en ? 'Quick Read' : '资产快读') : en ? 'Screen Scan' : '画面扫描'
+  const name =
+    pin.tool === 'quick' ? (en ? 'Quick Read' : '资产快读') : en ? 'Screen Scan' : '画面扫描'
   return (
     <a
-      className={suggested ? 'installer-mirror is-suggested' : 'installer-mirror'}
+      className={'button button--quiet installer-mirror' + (suggested ? ' is-suggested' : '')}
       href={pin.url}
       target="_blank"
       rel="noopener noreferrer"
